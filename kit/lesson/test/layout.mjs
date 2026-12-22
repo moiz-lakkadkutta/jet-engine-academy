@@ -52,20 +52,25 @@ async function run([u, w, h, kb]) {
     await pg.goto('about:blank'); await pg.goto('file://' + ROOT + u.out + '#theme=light');
     await pg.evaluate(s => { localStorage.clear(); if (s) localStorage.setItem('jet-course-skills', JSON.stringify(s)); }, seed);
     await pg.goto('about:blank'); await pg.goto('file://' + ROOT + u.out + (sk && name !== 'exam' ? '#practise' : sk ? '' : '#review')); await pg.waitForTimeout(250);
-    /* every step open at once, as a unit's exam stage asks it (P.multi): the same problem in each unit's own skill */
+    /* a problem of several steps on your own (P.multi), the same one in each unit's own skill: the final box alone, and after a miss every step open at once */
     if (name === 'exam') { await pg.evaluate(i => { const S = window.JetSkills[i], g = S.gen; S.gen = (...a) => { let p; for (let k = 0; k < 60; k++) { p = g.apply(S, a); if (p.steps.length > 1) break; } p.multi = true; p.steps.forEach(x => { delete x.key; }); return p; }; location.hash = '#practise'; }, sk); await pg.waitForTimeout(350); }
     const start = pg.locator('.u-part:not([hidden]) .mount > button'); if (await start.count() && await start.first().isVisible()) { await start.first().click(); await pg.waitForTimeout(250); }
     const tag = `${id} ${at} ${name}:`, v = await pg.evaluate(LOOK); if (!v) { ok(false, `${tag} no problem on the page`); continue; }
-    if (name === 'exam') ok(v.rows > 1, `${tag} every step is open at once (${v.rows})`);
+    if (name === 'exam') ok(v.rows === 1, `${tag} the final box alone (${v.rows})`);
     if (SHOTS) await pg.screenshot({ path: `${SHOTS}/${id}-${w}x${h}-${name}.png` });
     if (!phone) { const s = await pg.evaluate(() => ({ label: (document.querySelector('#u-stage .u-fig svg') || { getAttribute() {} }).getAttribute('aria-label'), px: getComputedStyle(document.querySelector('#u-stage')).visibility === 'hidden' ? 0 : document.querySelector('#u-stage').getBoundingClientRect().width, wide: document.documentElement.scrollWidth <= innerWidth }));
       ok(s.wide && (s.label !== hook || !s.px || (s.px <= w * .36 && s.px >= 300)), `${tag} L3: the unit's own picture, which is not the problem's, takes a third of the window at most, and is left out where that is too narrow to read (${Math.round(s.px)} px)`); }
     ok(v.ctxSeen === v.ctxLines || (v.ctxSeen >= 5 && h < 520), `${tag} L2: the question can be read as the problem opens (${v.ctxSeen} of ${v.ctxLines} lines; sheet ${v.snap})`);
+    const pins = async (v, tag) => {
     const seen = [v]; for (let y = 0; y <= v.max; y += Math.max(40, Math.round(h / 8))) { await pg.evaluate(t => { document.querySelector('#u-scroll').scrollTop = t; }, y); seen.push(await pg.evaluate(LOOK)); }
     const most = Math.max(...seen.map(x => x.pinned.length)), un = [...new Set(seen.flatMap(x => x.unnamed))], cov = [...new Set(seen.flatMap(x => x.cover))];
     ok(most <= (short || kb || v.rows > 1 ? 0 : 1), `${tag} L1: ${short || kb ? 'no row is pinned in a short window' : v.rows > 1 ? 'no row is pinned while several are open' : 'at most one row is pinned'} (${most}, ${v.rows} open)`);
     ok(!un.length, `${tag} L1: the pinned row carries its step's name (${un.join('; ')})`);
     ok(!cov.length, `${tag} L1: the pinned row covers no other box or Check (${cov.join('; ')})`);
+    }; await pins(v, tag);
+    if (name === 'exam') { const box = pg.locator('.u-part:not([hidden]) .item form.final input'); if (!await box.count()) continue; await box.fill(String(await pg.evaluate(() => +(window.__practice.P.ans * 1.37 + 7).toPrecision(5)))); await box.press('Enter'); await pg.waitForTimeout(150);
+      const m = await pg.evaluate(LOOK), t2 = `${tag} after a miss,`, f = await pg.evaluate(() => { const fb = [...document.querySelectorAll('.item .fb')].find(e => e.offsetParent), i = document.activeElement, sc = document.querySelector('#u-scroll').getBoundingClientRect(), a = i.getBoundingClientRect(), r = fb ? fb.getBoundingClientRect() : a; return { input: i.matches('.item form input'), box: a.top >= sc.top && a.bottom <= sc.bottom + 1, msg: !!fb && r.top + 20 <= sc.bottom && r.top >= sc.top }; });
+      ok(m.rows > 1, `${t2} every step is open at once (${m.rows})`); ok(f.input && f.box && f.msg, `${t2} the box and its message are on screen (${JSON.stringify(f)})`); if (SHOTS) await pg.screenshot({ path: `${SHOTS}/${id}-${w}x${h}-exam-missed.png` }); await pins(m, t2); }
   }
   await ctx.close();
 }

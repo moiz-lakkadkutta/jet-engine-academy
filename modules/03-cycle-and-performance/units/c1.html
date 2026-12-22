@@ -4319,7 +4319,8 @@ for (const id of new Set(Object.keys(WAYS).map(v => v.split(':')[0]))) { const s
 
    Stages. Numbers: 0 worked (all but the last step done), 1 guided (the step labels are the plan; each step's
    working is behind "Show how", which counts as a hint), 2 on your own (one answer; a problem marked multi
-   asks for every step, labels only, as an exam does). Formulas: 0 a different formula worked line by line,
+   has several steps: it asks for the final answer alone and brings the steps back, by name, after a miss. Steps marked key are
+   results the question asks for: each keeps its box, and they are marked together). Formulas: 0 a different formula worked line by line,
    then yours with its first line given; 1 first line given; 2 on your own.
    Feedback. Every step is checked against its own slips and the common ones (×1,000, ×60, sign, ×2).
    A rounded form of the answer is "close" and costs nothing. A problem with judge asks a verdict after the number. */
@@ -4413,7 +4414,7 @@ function item(el, id, stage, done, meta, opts = {}) {
   const multi = !formula && stage >= 2 && !!P.multi;
   const keyOnly = multi && P.steps.some(x => x.key);   // the exam stage: data in, only the asked results, marked together
   const n = formula ? 0 : P.steps.length;
-  const chain = !formula && (stage < 2 || multi), solo = !chain;
+  let chain = !formula && (stage < 2 || multi);
   const filled = !chain ? n : stage === 0 ? n - 1 : 0;           // worked: all but the last; guided and exam: none
   const hideHow = chain && stage >= 1;                              // guided and exam: the step label is the plan, the working is a hint
   const st = { strokes: [], text: '', calc: '', hints: 0, wrong: 0, sol: false };
@@ -4423,6 +4424,9 @@ function item(el, id, stage, done, meta, opts = {}) {
   const stepRow = (s, i) => keyOnly && !s.key ? '' : i < filled
     ? `<li class="done"><span class="lab">${s.label}<span class="vh">:</span></span><span class="sh">${s.show}</span><span class="val">= ${vu(s)}</span></li>`
     : `<li class="blank" data-i="${i}"><span class="lab">${s.label}<span class="vh">:</span></span><span class="sh">${!hideHow && i === filled ? s.show : hideHow ? `${keyOnly ? '' : `<button type="button" class="how" data-how="${i}" aria-label="Show how: ${esc(s.label)}" ${live(i) ? '' : 'disabled'}>Show how</button>`}` : ''}</span><form class="num-row"><input inputmode="decimal" aria-label="${lab(s)}${live(i) ? '' : `, opens after step ${i}`}" ${live(i) ? '' : `disabled placeholder="after step ${i}"`}>${pm(s.v < 0, esc(s.label), !live(i))} <span>${s.unit}</span> ${keyOnly ? '' : `<button class="btn primary" type="submit" aria-label="Check ${esc(s.label)}" ${live(i) ? '' : 'disabled'}>Check</button>`}</form></li>`;
+  /* on your own, several steps to one answer: the final box alone, so that choosing the steps is the learner's; stepsBack() shows them after a miss */
+  const rows = chain ? P.steps.map(stepRow).join('') : '', lone = multi && !keyOnly && n > 1; if (lone) chain = false;
+  const solo = !chain;
   // formulas: a different formula worked line by line at stage 0; the first line of yours at stages 0 and 1
   let ex = null; if (formula && stage === 0) for (let i = 0; i < 30; i++) { ex = fresh(S, id, {}, [P.variant]); if (!P.m || ex.m === P.m) break; }   // a different formula, worked by the same method (rearranging, or substituting)
   if (ex) { remember(id, ex.variant); if (ST.skills[id]) ST.skills[id].wx = ex.variant; }
@@ -4432,15 +4436,15 @@ function item(el, id, stage, done, meta, opts = {}) {
   const nf = x => x.replace(/[^A-Za-z0-9θα-ωΔ₀-₉²³=+\-−×÷/*^()√]/g, '').replace(/and/g, '');   /* formulas only: words, spaces and punctuation out */
   const given = formula && stage < 2 && !restate && P.work ? P.work[0].split(/,?\s+and\s+|;\s*/).map(nf).filter(x => x.includes('=')) : [];
   const HINTS = (formula && stage < 2 && !restate && P.hints1 ? P.hints1 : P.hints || []).map(h => given.length ? h.split(/(?<=\.)\s+/).filter(t => !given.every(g => nf(t).includes(g))).join(' ') : h).filter(h => h.trim());   /* a sentence that only repeats the given first line is dropped; the rest of the hint stays */
-  const back = opts.same ? 'Same type again' : 'Back to an earlier type', stageName = opts.repeat ? `${back}: on your own` : opts.owed ? (formula ? `${back}: ${fl}` : `${back}: guided`) : formula && opts.newKind ? `New type of problem: ${fl}` : formula ? ['Formula · worked example first', `Formula · ${fl}`, 'Formula · on your own'][Math.min(stage, 2)] : keyOnly ? 'Exam: the results only, marked together' : multi ? 'Exam: every step, on your own' : opts.newKind ? 'New type of problem: guided first' : STAGE[Math.min(stage, 2)];
-  el.innerHTML = `<div class="item${multi && n > 1 ? ' many' : ''}">
+  const back = opts.same ? 'Same type again' : 'Back to an earlier type', stageName = opts.repeat ? `${back}: on your own` : opts.owed ? (formula ? `${back}: ${fl}` : `${back}: guided`) : formula && opts.newKind ? `New type of problem: ${fl}` : formula ? ['Formula · worked example first', `Formula · ${fl}`, 'Formula · on your own'][Math.min(stage, 2)] : keyOnly ? 'Exam: the results only, marked together' : opts.newKind ? 'New type of problem: guided first' : STAGE[Math.min(stage, 2)];
+  el.innerHTML = `<div class="item${keyOnly && n > 1 ? ' many' : ''}">
     <p class="meta">${meta || ''}<span class="stage s${Math.min(stage, 2)}">${stageName}</span></p>
     ${stage === 0 && S.intro ? `<p class="intro">${S.intro}</p>` : ''}
     ${ex ? `<div class="worked"><p class="kick">Worked example: a different formula, the same method</p><p>${ex.ctx}</p><ol>${(ex.work || [ex.show]).map(w => `<li>${w}</li>`).join('')}</ol><p class="how">${METHOD[ex.m] || METHOD.solve}</p></div><p class="kick">Your turn</p>` : ''}
     <p class="ctx" id="q-${id.replace(/\W/g, '')}">${P.ctx}</p><p class="vh" aria-live="polite"></p>
     ${vals.length ? `<ul class="givens">${vals.map(([k, v, u, f]) => `<li>${k} = <strong>${f ?? sig(v, 5)}</strong> ${u}</li>`).join('')}</ul>` : ''}
     ${S.pic && P.tri ? `<div class="pic">${S.pic(P)}</div>` : ''}
-    ${chain ? `<ol class="chain">${P.steps.map(stepRow).join('')}</ol>${keyOnly ? '<button class="btn primary markall" type="button">Mark my answers</button><p class="marknote">Work on paper or the scratch pad. All boxes are marked together; you can correct any that are wrong.</p>' : ''}`
+    ${chain ? `<ol class="chain">${rows}</ol>${keyOnly ? '<button class="btn primary markall" type="button">Mark my answers</button><p class="marknote">Work on paper or the scratch pad. All boxes are marked together; you can correct any that are wrong.</p>' : ''}`
       : formula ? `${start}<form class="num-row formula final"><label>${P.ask}</label> <input spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="Your formula for ${esc(P.ask.replace(/\s*=\s*$/, ''))}"> <button class="btn primary" type="submit">Check</button></form>${LP.formulaHelp(P.vars, `${P.ctx} ${P.ask}`)}`
       : `<form class="num-row final"><label>${P.ask} =</label> <input inputmode="decimal" aria-label="${esc(P.ask)}${P.unit && !P.unit.startsWith('(') ? ' in ' + esc(P.unit) : ''}">${pm(P.ans < 0 || P.absOK, esc(P.ask))} <span>${P.unit}</span> <button class="btn primary" type="submit">Check</button></form>`}
     ${formula ? '' : '<p class="prec">Give 3 significant figures; keep full precision until the last step. If you give fewer, you get a free reminder, not a miss.</p>'}
@@ -4590,11 +4594,24 @@ function item(el, id, stage, done, meta, opts = {}) {
   };
   else if (solo) $('form.final').onsubmit = e => {
     e.preventDefault();
-    const m = judgeNum($('form.final input').value, P.ans, P.tol, P.traps, P.unit, true);
+    const inp = $('form.final input'), raw = inp.value, seen = new Set((P.traps || []).map(t => t[1])), m = judgeNum(raw, P.ans, P.tol, lone ? [...(P.traps || []), ...(P.steps[n - 1].traps || []).filter(t => !seen.has(t[1]))] : P.traps, P.unit, true);
     if (!m) return verdictThen();
-    miss(m, $('form.final input').value);
+    /* within 1 % after several steps: values rounded on the way, a free note as in the last step's own box */
+    if (lone && !m.empty && !m.close && !m.trap && !m.unit && LP.nums(raw).some(v => Math.abs((P.absOK ? Math.abs(v) : v) - P.ans) <= Math.abs(P.ans) * 0.01)) m.close = true;
+    miss(m, raw, lone ? n - 1 : 'f');
+    if (lone && (st.wrong || (st.closes || 0) >= 2)) stepsBack();   // a miss, or notes that can no longer end clean
   };
-  else {
+  /* the steps, by name, each with its box. The answer box moves into the last one as it is (an open calculator writes into it), with its message and the focus */
+  const stepsBack = () => {
+    const form = $('form.final'), inp = form.querySelector('input'), a0 = document.activeElement, val = inp.value;
+    form.insertAdjacentHTML('beforebegin', `<ol class="chain">${rows}</ol>`); chain = true; $('.item').classList.add('many');
+    const li = $('.chain').lastElementChild, box = li.querySelector('input'); inp.setAttribute('aria-label', box.getAttribute('aria-label')); box.replaceWith(inp); form.remove(); li.append(fb); inp.value = val;
+    el.querySelectorAll('.chain input').forEach(x => { if (x !== inp) x.setAttribute('aria-describedby', qid); });
+    wireSteps(); wireRow($('.chain'));
+    if (a0 === fb) fb.focus({ preventScroll: true }); else { inp.focus({ preventScroll: true }); inp.select(); }
+    showFb(fb, inp.closest('form'));
+  };
+  const wireSteps = () => {
   const stepTol = (s, i) => i === n - 1 ? P.tol : s.tol ? s.tol : s.tol4 ? 6e-4 : s.unit === '°' ? 0.2 : Math.max(Math.abs(s.v) * 0.01, 1e-9);   // angles to 0.2°, as final answers
   const checkStep = (f, quiet) => {
     const li = f.closest('li'), i = +li.dataset.i, s = P.steps[i], inp = f.querySelector('input');
@@ -4606,9 +4623,10 @@ function item(el, id, stage, done, meta, opts = {}) {
     if (m && !m.empty && !m.close && !last && !keyOnly && judgeNum(inp.value, P.ans, P.tol, [], P.unit, true) === null) { inp.removeAttribute('aria-invalid'); const fin = { msg: 'That is the right answer to the last step. Type this step’s own result here. Not counted as wrong.', empty: true }; miss(fin, inp.value, i); return fin; }   /* the final answer, worked out ahead */
     if (m) { if (!quiet) miss(m, inp.value, i); if (!m.close && !m.empty) inp.setAttribute('aria-invalid', 'true'); else inp.removeAttribute('aria-invalid'); return m; }   /* a free note is not an invalid entry */
     inp.removeAttribute('aria-invalid');
-    li.classList.replace('blank', 'done'); li.querySelector('.sh').innerHTML = s.show; f.outerHTML = `<span class="val">= ${vu(s)}</span>`;
+    close(li);
     return null;
   };
+  const close = li => { const s = P.steps[+li.dataset.i]; li.classList.replace('blank', 'done'); li.querySelector('.sh').innerHTML = s.show; li.querySelector('form').outerHTML = `<span class="val">= ${vu(s)}</span>`; };
   if (keyOnly) $('.markall').onclick = () => {
     const forms = [...el.querySelectorAll('.chain li.blank form')], res = forms.map(f => [f.closest('li').querySelector('.lab').textContent.replace(/:$/, ''), checkStep(f, true)]);
     const bad = res.filter(([, m]) => m && !m.empty), empty = res.filter(([, m]) => m && m.empty);
@@ -4626,6 +4644,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     const li = f.closest('li'), i = +li.dataset.i;
     if (checkStep(f)) return;
     fb.hidden = true; fb.innerHTML = ''; el.querySelector('.vh').textContent = `${P.steps[i].label}: right.`;   // said once, quietly, for screen readers
+    if (lone && i === n - 1) el.querySelectorAll('.chain li.blank').forEach(close);   // the answer is right: the problem is finished, and the steps left open show their working
     if (!el.querySelector('.chain li.blank')) return verdictThen();
     if (multi) { el.querySelector('.chain li.blank input')?.focus(); return; }
     const nx = el.querySelector(`.chain li[data-i="${i + 1}"]`);
@@ -4633,9 +4652,14 @@ function item(el, id, stage, done, meta, opts = {}) {
     nx.querySelectorAll('input, button').forEach(x => { x.disabled = false; x.removeAttribute('placeholder'); if (x.matches('input')) x.setAttribute('aria-label', x.getAttribute('aria-label').replace(/, opens after step \d+$/, '')); });
     nx.querySelector('input').focus();
   });
-  }
-  el.querySelectorAll('.pm').forEach(b => b.onclick = () => { const inp = b.parentElement.querySelector('input'); inp.value = /^\s*[-−]/.test(inp.value) ? inp.value.replace(/^\s*[-−]/, '') : '-' + inp.value; inp.focus(); });
-  el.querySelectorAll('.how').forEach(b => b.onclick = () => { st.hints++; const i = +b.dataset.how, sh = b.parentElement; sh.innerHTML = P.steps[i].show; sh.id = sh.id || `sh${i}-${Math.random().toString(36).slice(2, 6)}`; const inp = el.querySelector(`.chain li[data-i="${i}"] input`); if (inp) { inp.setAttribute('aria-describedby', `${inp.getAttribute('aria-describedby') || ''} ${sh.id}`.trim()); inp.focus(); } });   /* the working just shown is read with its box */
+  };
+  if (chain) wireSteps();
+  const qid = `q-${id.replace(/\W/g, '')}`;
+  const wireRow = root => {
+  root.querySelectorAll('.pm').forEach(b => b.onclick = () => { const inp = b.parentElement.querySelector('input'); inp.value = /^\s*[-−]/.test(inp.value) ? inp.value.replace(/^\s*[-−]/, '') : '-' + inp.value; inp.focus(); });
+  root.querySelectorAll('.how').forEach(b => b.onclick = () => { st.hints++; const i = +b.dataset.how, sh = b.parentElement; sh.innerHTML = P.steps[i].show; sh.id = sh.id || `sh${i}-${Math.random().toString(36).slice(2, 6)}`; const inp = el.querySelector(`.chain li[data-i="${i}"] input`); if (inp) { inp.setAttribute('aria-describedby', `${inp.getAttribute('aria-describedby') || ''} ${sh.id}`.trim()); inp.focus(); } });   /* the working just shown is read with its box */
+  };
+  wireRow(el);
   const activeInput = () => el.querySelector('.blank input:not(:disabled), form.final input');
   const padEl = $('.pad'), calcEl = $('.calc'), hintsEl = $('.hints');
   LP.escClose(el);
@@ -4651,7 +4675,7 @@ function item(el, id, stage, done, meta, opts = {}) {
   // a new item: its top comes into view and focus goes to the first answer box
   el.scrollIntoView({ block: 'start', behavior: 'auto' });
   el.dataset.started = '1';
-  el.querySelectorAll('.chain input, form.final input').forEach(x => x.setAttribute('aria-describedby', `q-${id.replace(/\W/g, '')}`));   // each box is read with its question
+  el.querySelectorAll('.chain input, form.final input').forEach(x => x.setAttribute('aria-describedby', qid));   // each box is read with its question
   if (toQuestion(el)) return go;
   const ai = activeInput(); if (ai) { ai.focus({ preventScroll: true }); if (ai.getBoundingClientRect().bottom > innerHeight - 8) ai.scrollIntoView({ block: 'end', behavior: 'auto' }); }   // the focused box is on screen
   return go;

@@ -1,0 +1,91 @@
+/* On your own, a problem with several steps asks for its final answer only (owner, 2026-12-22): no step names and no step boxes.
+     1  one box, with what is asked and its unit; no step name on the page; the question and the figures are there
+     2  a right final answer finishes the problem and counts as clean
+     3  a miss brings every labelled step back, keeps what was typed and its message at the last box, and is not clean afterwards;
+        a right last box then finishes the problem, whatever the other boxes hold
+     4  a note that costs nothing (too few figures, nothing typed) brings no steps back
+     5  the calculator opened before a miss still writes into the box
+     6  a problem with several results (steps marked key) keeps all its boxes, and still prints no other step
+     7  progress saved in the middle of such a skill, also by the page before this change, still loads
+   Every type of problem of every skill of the built units, drawn until each multi-step type has been seen.
+     node kit/lesson/test/exam-stage.mjs [unit…]      SHOTS=<folder> saves pictures at 390 and 1280 */
+import { readFileSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
+const { chromium } = await import(ROOT + 'tools/qa/node_modules/playwright/index.mjs');
+const want = process.argv.slice(2), units = JSON.parse(readFileSync(ROOT + 'tools/pages.json', 'utf8')).units.filter(u => !want.length || want.includes(u.unit));
+if (!units.length) { console.log(`FAIL no built unit named ${want.join(', ')}`); process.exit(1); }
+const SHOTS = process.env.SHOTS || '';
+let fails = 0, passes = 0; const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL ' + m); } };
+const b = await chromium.launch();
+
+/* the page at one skill, on its own, serving only the wanted type of problem */
+async function open(u, id, kind, w, old) {
+  const ctx = await b.newContext({ viewport: { width: w, height: w < 600 ? 844 : 800 }, reducedMotion: 'reduce', hasTouch: w < 600 }), pg = await ctx.newPage(), errs = [];
+  pg.on('pageerror', e => errs.push(e.message)); await ctx.route(/^(https?|wss?):/, r => r.abort());
+  await pg.goto('file://' + ROOT + u.out + '#theme=light');
+  await pg.evaluate(([id, kind, old]) => { const all = Object.keys(window.JetSkills), done = { stage: 2, streak: 3, right: 3, tries: 3, mastered: true, box: 3, due: Date.now() + 9e9, seen: [] };
+    const mine = old ? { stage: 2, streak: 1, mastered: false, box: -1, due: 0, right: 4, tries: 6, guided: 2, counted: 5, clean: 2, seen: [kind], owed: [kind], cleanK: [], missV: [], recent: [] } : { stage: 2, streak: 1, mastered: false, box: -1, due: 0, right: 1, tries: 1, guided: 1, seen: [kind], cleanK: [] };
+    localStorage.clear(); localStorage.setItem('jet-course-skills', JSON.stringify({ v: 1, skills: Object.fromEntries(all.map(i => [i, i === id ? mine : done])), done: {} })); }, [id, kind, old]);
+  await pg.goto('about:blank'); await pg.goto('file://' + ROOT + u.out + '#theme=light'); await pg.waitForTimeout(150);
+  await pg.evaluate(([id, kind]) => { const S = window.JetSkills[id], g = S.gen; S.gen = (...a) => { let p; for (let k = 0; k < 400; k++) { p = g.apply(S, a); if (p.kind === kind) break; } return p; }; location.hash = S.depth ? '#deep' : '#practise'; }, [id, kind]);
+  await pg.waitForTimeout(300); const start = pg.locator('.u-part:not([hidden]) .mount > button'); if (await start.count() && await start.first().isVisible()) { await start.first().click(); await pg.waitForTimeout(200); } const nav = pg.locator(`button[data-s="${id}"]`); if (await nav.count()) { await nav.first().evaluate(e => e.click()); await pg.waitForTimeout(150); }
+  return { ctx, pg, errs };
+}
+const SEE = () => { const it = [...document.querySelectorAll('.item')].find(e => e.offsetParent), P = window.__practice.P, vis = e => !!e && !!e.offsetParent, txt = [...it.querySelectorAll('.chain .lab')].filter(vis).map(e => e.textContent.replace(/:$/, '').trim());
+  const boxes = [...it.querySelectorAll('form.num-row input')].filter(e => vis(e) && !e.closest('.panel')), fb = it.querySelector('.fb'), s = JSON.parse(localStorage.getItem('jet-course-skills')).skills[window.__practice.id];
+  return { id: window.__practice.id, kind: P.kind, ans: P.ans, tol: P.tol, unit: P.unit, ask: P.ask, n: P.steps.length, steps: P.steps.map(x => ({ v: x.v, label: x.label.replace(/<[^>]+>/g, ''), key: !!x.key })), judge: [].concat(P.judge || []).map(q => q.ans), traps: (P.traps || []).filter(t => !(t[2] && t[2].soft) && Math.abs(t[0] - P.ans) > .05 * Math.abs(P.ans)).map(t => [t[0], t[1]]),
+    labels: txt, boxes: boxes.length, last: boxes.length ? boxes[boxes.length - 1].value : null, focus: document.activeElement === boxes[boxes.length - 1], form: vis(it.querySelector('form.final')) ? it.querySelector('form.final').textContent.replace(/\s+/g, ' ').trim() : '', ctx: vis(it.querySelector('.ctx')), givens: it.querySelectorAll('.givens li').length, given: (P.givens || []).length, stage: it.querySelector('.stage').textContent,
+    fb: vis(fb) ? fb.textContent.trim() : '', bad: fb.classList.contains('bad'), fbIn: !!fb.closest('li') && fb.closest('li') === [...it.querySelectorAll('.chain > li')].pop(), over: vis(it.querySelector('.go')), streak: s.streak, clean: s.clean || 0, tries: s.tries }; };
+const typed = v => String(+(+v).toPrecision(7));
+
+async function kinds(u) {
+  const ctx = await b.newContext(), pg = await ctx.newPage(); await ctx.route(/^(https?|wss?):/, r => r.abort()); await pg.goto('file://' + ROOT + u.out);
+  const r = await pg.evaluate(() => { const own = Object.keys(window.JetSkills).filter(i => window.JetSkills[i].unit === window.JET_UNIT.id && window.JetSkills[i].kind !== 'formula'), out = {}; for (const id of own) for (let k = 0; k < 160; k++) { const p = window.JetSkills[id].gen(Math.random, { solo: true }); if (!p.steps) continue; out[`${id}|${p.kind}`] = { id, kind: p.kind, multi: !!p.multi && p.steps.length > 1, keys: p.steps.filter(s => s.key).length, n: p.steps.length }; } return Object.values(out); });
+  await ctx.close(); return r;
+}
+
+async function one(u, k, w, first) {
+  const tag = `${u.unit} ${w} ${k.kind}:`, x = await open(u, k.id, k.kind, w), pg = x.pg, see = () => pg.evaluate(SEE); let s = await see();
+  const P = '.u-part:not([hidden]) ';
+  if (s.kind !== k.kind || s.id !== k.id) { ok(false, `${tag} the page shows this type of problem (${s.id} ${s.kind})`); await x.ctx.close(); return; }
+  if (k.keys) {   // several results: every one keeps its box, no other step is named
+    ok(s.boxes === k.keys && s.labels.length === k.keys, `${tag} each of its ${k.keys} results keeps its box, and no other step shows (${s.boxes} boxes; ${s.labels.join(', ')})`);
+    if (SHOTS && first) await pg.screenshot({ path: `${SHOTS}/${u.unit}-${w}-results.png` }); await x.ctx.close(); return; }
+  const plain = t => t.replace(/<[^>]+>/g, '');
+  ok(s.boxes === 1 && !s.labels.length, `${tag} one box and no step names (${s.boxes} boxes; ${s.labels.join(', ')})`);
+  ok(s.form.includes(plain(s.ask)) && (!s.unit || s.form.includes(plain(s.unit))) && s.ctx && s.givens === s.given, `${tag} the question, the figures, what is asked and its unit are there ("${s.form}", ${s.givens} of ${s.given} figures)`);
+  ok(!/every step/i.test(s.stage), `${tag} the stage's name does not promise steps ("${s.stage}")`);
+  if (SHOTS && first) await pg.screenshot({ path: `${SHOTS}/${u.unit}-${w}-1-asked.png` });
+  if (s.boxes !== 1) { await x.ctx.close(); return; }
+  const box = () => pg.locator(P + '.item form.num-row input:visible').last(), send = async v => { await box().fill(v); await box().press('Enter'); await pg.waitForTimeout(60); return see(); };
+  const verdicts = async js => { for (let j = 0; j < js.length; j++) await pg.locator(`${P}.jq[data-n="${j}"] button[data-j="${js[j]}"]`).click(); return see(); };
+  /* 4: nothing typed, then one figure too few */
+  await box().press('Enter'); s = await see(); ok(s.boxes === 1 && !s.bad, `${tag} an empty box brings no steps back`);
+  const two = (+s.ans.toPrecision(1)).toString(); if (Math.abs(+two - s.ans) > s.tol && Math.abs(+two - s.ans) < .02 * Math.abs(s.ans)) { s = await send(two); ok(s.boxes === 1 && !s.bad, `${tag} ${two} for ${s.ans}, a rounding, brings no steps back ("${s.fb.slice(0, 60)}")`); }
+  /* 2 */
+  s = await send(typed(s.ans)); if (s.judge.length) s = await verdicts(s.judge); ok(s.over && s.clean === 1 && s.streak === 2, `${tag} the right final answer finishes the problem, clean (over ${s.over}, clean ${s.clean}, streak ${s.streak}, "${s.fb.slice(0, 60)}")`);
+  if (SHOTS && first) await pg.screenshot({ path: `${SHOTS}/${u.unit}-${w}-2-right.png` });
+  /* 3 and 5, on a new problem of the type */
+  await pg.locator(P + '.item > .go').click(); await pg.waitForTimeout(150); s = await see(); const fresh = s.boxes; await pg.locator(P + '.tool[data-t="calc"]').click(); await pg.waitForTimeout(60);
+  const slip = s.traps[0] || [s.ans * 1.37, '']; s = await send(typed(slip[0]));
+  ok(fresh === 1 && s.boxes === s.n && s.labels.length === s.n && s.labels.every((l, i) => l === s.steps[i].label), `${tag} a miss brings all ${s.n} steps back by name (${s.boxes} boxes; ${s.labels.join(', ')})`);
+  ok(s.bad && s.fbIn && s.last === typed(slip[0]) && s.focus, `${tag} what was typed and its message stay with the last box, which keeps the focus (in the box's step ${s.fbIn}, "${s.last}", focus ${s.focus}, "${s.fb.slice(0, 70)}")`);
+  if (slip[1]) ok(s.fb.includes(plain(slip[1]).slice(0, 25)), `${tag} the mistake is still named ("${s.fb.slice(0, 80)}")`);
+  if (SHOTS && first) await pg.screenshot({ path: `${SHOTS}/${u.unit}-${w}-3-missed.png` });
+  { const c = pg.locator(P + '.panel.calc'); await c.locator('input').fill('6*7'); await c.locator('[data-k="="]').click(); await c.locator('[data-use]').click(); await pg.waitForTimeout(60); const v = await box().inputValue(); ok(v === '42', `${tag} the calculator opened before the miss still fills the answer box ("${v}")`); }
+  { const f = pg.locator(P + '.chain li[data-i="0"] input'); await f.fill(typed(s.steps[0].v)); await f.press('Enter'); await pg.waitForTimeout(60); const t = await see(); ok(t.boxes === s.n - 1 && !t.over, `${tag} a step can be checked on its own (${t.boxes} boxes left)`); }
+  s = await send(typed(s.ans)); if (s.judge.length) s = await verdicts(s.judge); ok(s.over && s.clean === 1 && s.streak === 2, `${tag} the right last box then finishes it, not clean (over ${s.over}, clean ${s.clean}, streak ${s.streak})`);
+  const left = await pg.locator(P + '.chain li.blank').count(), vals = await pg.locator(P + '.chain li.done .val').count(); ok(!left && vals >= s.n, `${tag} every step then shows its working (${vals} of ${s.n})`);
+  ok(!x.errs.length, `${tag} no page errors (${x.errs.slice(0, 2).join(' | ')})`); await x.ctx.close();
+  /* 7 */
+  if (first) { const y = await open(u, k.id, k.kind, w, true), t = await y.pg.evaluate(SEE); ok(t.id === k.id && t.boxes === 1 && t.streak === 1 && t.tries === 6 && !y.errs.length, `${tag} progress saved in the middle of the skill loads (${t.id}, ${t.boxes} box, streak ${t.streak}, ${t.tries} tries; ${y.errs.join(' | ')})`); await y.ctx.close(); }
+}
+
+const jobs = [], list = [];
+for (const u of units) { const K = (await kinds(u)).filter(k => k.multi); list.push(`${u.unit}: ${K.length ? K.map(k => `${k.id} ${k.kind} (${k.keys ? k.keys + ' results' : k.n + ' steps'})`).join(', ') : 'none'}`); let f1 = true, f2 = true; for (const k of K) { const first = k.keys ? f2 : f1; if (k.keys) f2 = false; else f1 = false; for (const w of [390, 1280]) jobs.push(() => one(u, k, w, first)); } }
+console.log('problems with several steps, on your own\n  ' + list.join('\n  '));
+await Promise.all(Array.from({ length: 3 }, async () => { while (jobs.length) { try { await jobs.shift()(); } catch (e) { ok(false, String(e.message).split('\n')[0]); } } }));
+await b.close();
+console.log(`exam stage: ${units.length} unit(s): ${passes} passed, ${fails} failed`);
+process.exit(fails ? 1 : 0);
