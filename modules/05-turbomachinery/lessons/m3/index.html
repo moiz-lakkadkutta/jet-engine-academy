@@ -230,7 +230,7 @@
   const more = `Fewer stages make the engine shorter and lighter. The total work, the shaft speed and the mean radius stay as in the lesson. We assume equal work in every stage and a reaction of one half. The Mach number is for the first moving blades, at the mean radius. Both limits are assumptions for this task.`;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const read = raw => { const r = LP.nums(raw); return r.length ? r[0] : NaN; };
-  const badN = v => !Number.isFinite(v) ? 'Type the number of stages first.' : v < 1 || v > 30 || v !== Math.round(v) ? 'The number of stages is a whole number, for example 9.' : '';
+  const badN = v => !Number.isFinite(v) ? 'Type the number of stages first.' : v < 1 || v > 99 || v !== Math.round(v) ? 'The number of stages is a whole number, for example 9.' : '';
   const badP = (raw, v) => !Number.isFinite(v) ? 'Type a flow coefficient first.' : v < LO / 100 || v > HI / 100 ? `“${esc(raw.trim())}” is outside this model. Give φ between ${p2(LO)} and ${p2(HI)}.` : '';
   /* a design task left half-way is kept in this browser; cleared when it is finished, and by the reset button */
   const KEY = 'jet-m3-do', saved = v => { try { if (v === null) localStorage.removeItem(KEY); else if (v) localStorage.setItem(KEY, JSON.stringify(v)); else return JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* private mode: kept for this visit only */ } };
