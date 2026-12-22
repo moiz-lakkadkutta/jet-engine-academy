@@ -234,7 +234,7 @@
       clearTimeout(sumT); sumT = setTimeout(() => { if (document.activeElement !== rng) q('.sum').textContent = `${txt}: ${m.summary}`; }, 600); };
     rng.addEventListener('keydown', e => { if (e.key !== 'PageUp' && e.key !== 'PageDown') return; e.preventDefault(); rng.value = Math.min(HI, Math.max(LO, +rng.value + (e.key === 'PageUp' ? 10 : -10))); draw(); });
     q('.dpic').innerHTML = PIC.doModel(+rng.value, true);   // the stage shows the model from the start, symbols only: no temperature before the prediction
-    rng.oninput = draw; q('.dpic').model = { at: x => model(x).svg, min: +rng.min, max: +rng.max };   // a unit page frames its stage for the whole range (docs/lessons/player/unit.js)
+    rng.oninput = draw; q('.dpic').model = { at: x => model(x).svg, min: +rng.min, max: +rng.max };   // a unit page frames its stage for the whole range (kit/lesson/unit.js)
     el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { rng.value = Math.min(HI, Math.max(LO, +rng.value + +b.dataset.d)); draw(); });
     q('form.predict').onsubmit = e => { e.preventDefault(); const raw = q('#dpred').value, v = read(raw);
       if (!Number.isFinite(v)) { q('.fbp').textContent = 'Type a number first: your best estimate is fine.'; return; }

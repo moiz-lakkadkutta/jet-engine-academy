@@ -1,4 +1,4 @@
-/* Jet Engine Academy · unit page, the "Stage" page (kit/DESIGN.md §13; docs/lessons/player/unit.js builds the frame).
+/* Jet Engine Academy · unit page, the "Stage" page (kit/DESIGN.md §13; kit/lesson/unit.js builds the frame).
    Loaded after player.css. Tokens only. The stage is always dark; the sheet, the course bar and panels follow the theme.
    player.css was written for a dark page: inside the sheet its ink tokens are remapped to the sheet's, so the Watch
    controls, the questions and the practice cards follow the light or dark theme without a second set of rules. */

@@ -1,5 +1,5 @@
 /* Jet Engine Academy · unit f1 skills (plan v2 §3): units as factors, turning a formula round, tip speed both ways, and
-   angles from two sides. Loaded after the runtime (docs/lessons/player/skills-runtime.js, which documents the problem
+   angles from two sides. Loaded after the runtime (kit/lesson/skills-runtime.js, which documents the problem
    format). New ids: the v1 ids f1.tip, f1.rpm, f1.units and f1.rel stay in docs/lessons/foundations/skills.js, so stored
    progress on them keeps working. Skill ids are frozen once shipped.
    gen(r, o): o.first gives the Watch-like problem (ESN 011-style numbers), used for the worked and guided items. */
