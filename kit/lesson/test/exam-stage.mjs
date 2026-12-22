@@ -12,7 +12,7 @@
      7  progress saved in the middle of such a skill, also by the page before this change, still loads
    Every type of problem of every skill of the built units, drawn until each multi-step type has been seen.
      node kit/lesson/test/exam-stage.mjs [unit…]      SHOTS=<folder> saves pictures at 390 and 1280 */
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const { chromium } = await import(ROOT + 'tools/qa/node_modules/playwright/index.mjs');
@@ -28,7 +28,9 @@ const ONE = (ans, tol) => { const t = +ans.toPrecision(1), d = Math.abs(t - ans)
 const NEAR = P => { const T = [...(P.traps || []), ...(P.steps[P.steps.length - 1].traps || [])].filter(t => !(t[2] && t[2].soft)).map(t => t[0]); return [.9902, .993, .9958, 1.0042, 1.0071, 1.0097].map(f => +(P.ans * f).toPrecision(6)).filter(v => Math.abs(v - P.ans) > 1.05 * P.tol && !T.some(t => Math.abs(v - t) <= Math.abs(v - P.ans))).map(String); };
 /* the page at one skill, on its own, serving only the wanted type of problem, and only problems the check can use (need: 'one' an answer
    with such a rounding, 'near' two such near values, 'both' these two together, 'trap' a named mistake far from it). A check that a draw could skip would hide a fault.
-   What a type gives in fewer than 1 problem of 20 (an answer right to within 1 % has no near values) is not asked of it: kinds() finds that, the same in every run, and it is printed */
+   A type that gives it in fewer than 1 problem of 20 (an answer right to within 1 % has no near values) FAILS, unless the unit names it in
+   <unit folder>/test/exam-stage-allow.json, as { "<check>": { "<type>": "<reason>" } }. A name that is not needed any more fails too.
+   kinds() counts over one fixed series, the same in every run. 'both' needs a name of its own only where 'one' and 'near' need none */
 const HAS = { one: p => !!ONE(p.ans, p.tol), near: p => NEAR(p).length >= 2, both: p => !!ONE(p.ans, p.tol) && NEAR(p).length >= 2, trap: p => (p.traps || []).some(t => !(t[2] && t[2].soft) && Math.abs(t[0] - p.ans) > .05 * Math.abs(p.ans)) };
 const LIB = `const ONE = ${ONE}, NEAR = ${NEAR}, HAS = { ${Object.entries(HAS).map(([k, f]) => `${k}: ${f}`).join(', ')} }; HAS`;
 async function open(u, id, kind, w, old, need = []) {
@@ -102,7 +104,7 @@ async function near(u, k, w) {
   const run = async (what, pick, after, need = 'near') => { const x = await open(u, k.id, k.kind, w, false, [need]), pg = x.pg, see = () => pg.evaluate(SEE), box = () => pg.locator(P + '.item form.num-row input:visible').last(), send = async v => { await box().fill(v); await box().press('Enter'); await pg.waitForTimeout(60); return see(); };
     const vals = await pg.evaluate(near => eval(near)(window.__practice.P), `(${NEAR})`);
     if (vals.length < 2) ok(false, `${tag} ${what}: two near values to type (${vals.join(', ')})`);
-    else { const typedIn = pick(vals, ONE(...await pg.evaluate(() => [window.__practice.P.ans, window.__practice.P.tol]))), at = []; let s; for (const v of typedIn) { s = await send(v); at.push(s.boxes); if (s.boxes > 1) break; } const mid = s; s = await send(typed(s.ans)); if (s.judge.length) { for (let j = 0; j < s.judge.length; j++) await pg.locator(`${P}.jq[data-n="${j}"] button[data-j="${s.judge[j]}"]`).click(); s = await see(); } after(s, at, mid, typedIn); }
+    else { const typedIn = pick(vals, ONE(...await pg.evaluate(() => [window.__practice.P.ans, window.__practice.P.tol]))), at = []; let s; if (!typedIn.every(Boolean)) { ok(false, `${tag} ${what}: every value to type is there (${typedIn.map(v => v || 'none').join(', ')})`); await x.ctx.close(); return; } for (const v of typedIn) { s = await send(v); at.push(s.boxes); if (s.boxes > 1) break; } const mid = s; s = await send(typed(s.ans)); if (s.judge.length) { for (let j = 0; j < s.judge.length; j++) await pg.locator(`${P}.jq[data-n="${j}"] button[data-j="${s.judge[j]}"]`).click(); s = await see(); } after(s, at, mid, typedIn); }
     ok(!x.errs.length, `${tag} ${what}: no page errors (${x.errs.slice(0, 2).join(' | ')})`); await x.ctx.close(); };
   await run('two near values', v => v.slice(0, 3), (s, at, mid, v) => ok(at.length === 2 && at[0] === 1 && at[1] === mid.n && !mid.bad && s.over && !s.clean && s.streak < 2, `${tag} a first near value is free, a second one brings the ${mid.n} steps back and is not clean (${v.join(', ')} for ${s.ans}: ${at.join(', ')} boxes; then over ${s.over}, clean ${s.clean}, streak ${s.streak}; "${mid.fb.slice(-120)}")`));
   if (k.can.includes('both')) {   // 4c
@@ -112,8 +114,20 @@ async function near(u, k, w) {
   await run('one near value, typed again', v => [v[0], v[0], v[0] + (v[0].includes('.') ? '0' : '.0')], (s, at, mid, v) => ok(at.join() === '1,1,1' && s.over && s.clean === 1 && s.streak === 2, `${tag} the same near value again costs nothing (${v.join(', ')} for ${s.ans}: ${at.join(', ')} boxes; then over ${s.over}, clean ${s.clean}, streak ${s.streak})`));
 }
 
+/* the types a unit exempts from a check, against what its problems give; the exemptions that stand are printed */
+const FEWEST = { one: 'a 1-figure rounding near the answer', near: 'two values within 1 % of the answer that are not right', both: 'such a rounding and such values together', trap: 'a named mistake far from the answer' };
+function allowed(u, K) {
+  const file = `${u.src}/test/exam-stage-allow.json`, A = existsSync(ROOT + file) ? JSON.parse(readFileSync(ROOT + file, 'utf8')) : {}, used = [], L = K.filter(k => !k.keys);
+  const needs = (k, h) => !k.can.includes(h) && (h !== 'both' || (k.can.includes('one') && k.can.includes('near')));
+  for (const k of L) for (const h of Object.keys(HAS)) if (needs(k, h)) { const why = (A[h] || {})[k.kind]; if (why) used.push(`${k.kind} ${h}: ${why}`);
+    ok(!!why, `${u.unit} ${k.kind}: only ${k.has[h]} of ${k.seen} problems have ${FEWEST[h]}, so the '${h}' check cannot run. Was a tolerance loosened? If it is meant, name the type under "${h}" in ${file}, with the reason`); }
+  for (const [h, types] of Object.entries(A)) for (const [kind, why] of Object.entries(types)) { const k = L.find(x => x.kind === kind);
+    ok(!!HAS[h] && !!k && needs(k, h) && typeof why === 'string' && why.trim().length > 9, `${file}: "${h}" for ${kind} ${!HAS[h] ? `is no check (${Object.keys(HAS).join(', ')})` : !k ? 'names no one-box type of this unit' : !needs(k, h) ? `is not needed (${k.has[h]} of ${k.seen} problems allow it${h === 'both' ? ", or 'one' or 'near' is exempt already" : ''}): delete it` : 'needs a reason'}`); }
+  return used;
+}
+
 const jobs = [], list = [];
-for (const u of units) { const K = (await kinds(u)).filter(k => k.multi); list.push(`${u.unit}: ${K.length ? K.map(k => `${k.id} ${k.kind} (${k.keys ? k.keys + ' results' : k.n + ' steps' + (k.can.includes('one') ? '' : '; too few 1-figure roundings') + (k.can.includes('near') ? '' : '; too few near values') + (k.can.includes('both') || !k.can.includes('one') || !k.can.includes('near') ? '' : '; too few with both') + (k.can.includes('trap') ? '' : '; too few named mistakes')})`).join(', ') : 'none'}`); let f1 = true, f2 = true; for (const k of K) { const first = k.keys ? f2 : f1; if (k.keys) f2 = false; else f1 = false; for (const w of [390, 1280]) { const add = f => jobs.push(() => f().catch(e => ok(false, `${u.unit} ${w} ${k.kind}: ${String(e.message).split('\n').slice(0, 4).join(' ')}`))); add(() => one(u, k, w, first)); if (!k.keys && k.can.includes('near')) add(() => near(u, k, w)); } } }
+for (const u of units) { const K = (await kinds(u)).filter(k => k.multi); list.push(`${u.unit}: ${K.length ? K.map(k => `${k.id} ${k.kind} (${k.keys ? k.keys + ' results' : k.n + ' steps'})`).join(', ') : 'none'}`); for (const x of allowed(u, K)) list.push(`  exempt: ${x}`); let f1 = true, f2 = true; for (const k of K) { const first = k.keys ? f2 : f1; if (k.keys) f2 = false; else f1 = false; for (const w of [390, 1280]) { const add = f => jobs.push(() => f().catch(e => ok(false, `${u.unit} ${w} ${k.kind}: ${String(e.message).split('\n').slice(0, 4).join(' ')}`))); add(() => one(u, k, w, first)); if (!k.keys && k.can.includes('near')) add(() => near(u, k, w)); } } }
 console.log('problems with several steps, on your own\n  ' + list.join('\n  '));
 await Promise.all(Array.from({ length: 3 }, async () => { while (jobs.length) { await jobs.shift()(); } }));
 await b.close();
