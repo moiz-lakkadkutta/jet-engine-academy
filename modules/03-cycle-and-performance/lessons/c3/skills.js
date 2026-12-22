@@ -1,5 +1,5 @@
 /* Jet Engine Academy · unit c3 skills (plan v2 §3): where the fuel's power goes. Loaded after the runtime
-   (docs/lessons/player/skills-runtime.js, which documents the problem format and the rules). Skill ids are frozen once merged.
+   (kit/lesson/skills-runtime.js, which documents the problem format and the rules). Skill ids are frozen once merged.
    Every problem is one consistent machine: its speeds and flows are drawn together, the power added, thrust or fuel flow that a
    learner reads is worked out from them and printed to 4 figures, and the answer is worked from the printed figures.
    One jet unless a problem says two; every jet speed is the one reached once the jet has spread out to the outside pressure;

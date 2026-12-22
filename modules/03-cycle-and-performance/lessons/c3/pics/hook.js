@@ -35,7 +35,7 @@ svg.c3.c3 .pipe{fill:none;stroke:#1a1e25;stroke-width:11;stroke-linecap:round}sv
 @media (prefers-reduced-motion:no-preference){svg.c3.c3 .aw,svg.c3.c3 .jet{animation:c3air 1s linear infinite}svg.c3.c3 .liq{animation:c3liq .9s linear infinite}svg.c3.c3 .fanb{animation:c3fan .5s linear infinite}svg.c3.c3 .turb{animation:c3tur .3s linear infinite}svg.c3.c3 .fire{transform-origin:219px ${Y}px;animation:c3fire 1.3s ease-in-out infinite alternate}svg.c3.c3 .plume{transform-origin:304px ${Y}px;animation:c3plume 1.7s ease-in-out infinite alternate}}
 html.rm svg.c3.c3 :is(.aw,.jet,.liq,.fanb,.turb,.fire,.plume){animation:none}
 @keyframes c3air{to{stroke-dashoffset:-36px}}@keyframes c3liq{to{stroke-dashoffset:-18px}}@keyframes c3fan{to{transform:translateY(18px)}}@keyframes c3tur{to{transform:translateY(9px)}}@keyframes c3fire{from{opacity:.72;transform:scale(.94)}to{opacity:1;transform:scale(1.05)}}@keyframes c3plume{from{opacity:.75;transform:scaleX(.95)}to{opacity:1;transform:none}}`;
-const ENGINE = `<ellipse cx="230" cy="${Y}" rx="236" ry="118" fill="url(#c3fl)"/>
+const ENGINE = `<ellipse cx="230" cy="${Y}" rx="236" ry="104" fill="url(#c3fl)"/>
   <path class="plume" d="M300 ${Y - 21}C350 ${Y - 24} 410 ${Y - 27} 476 ${Y - 28}V${Y + 28}C410 ${Y + 27} 350 ${Y + 24} 300 ${Y + 21}Z" fill="url(#c3pl)"/>${both(lane(`M330 ${Y - 11}H474`, 'jet', .62))}
   ${air}${out}
   <path d="M112 ${Y - 26}L130 ${Y - 30}L186 ${Y - 17}L196 ${Y - 25}H242L270 ${Y - 36}L302 ${Y - 21}V${Y + 21}L270 ${Y + 36}L242 ${Y + 25}H196L186 ${Y + 17}L130 ${Y + 30}L112 ${Y + 26}Z" fill="#12161d"/>

@@ -1,4 +1,4 @@
-// c3 Watch in a browser (the m1 cue and layout checks of docs/lessons/player/test/cues.mjs, adapted to c3's steps):
+// c3 Watch in a browser (the m1 cue and layout checks of kit/lesson/test/cues.mjs, adapted to c3's steps):
 //   node modules/03-cycle-and-performance/lessons/c3/test/cues.mjs
 // (a) every data-at part of every step's own picture is hidden before its sentence and shown at it (?mute paces the captions);
 // (l) every question step at 1280×800 shows the picture, board and question above the bar, and at 390 the question heading;
