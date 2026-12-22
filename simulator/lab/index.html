@@ -65,6 +65,7 @@ header>*{pointer-events:auto}
 /* storage-off notice (DESIGN.md: one line at the top of the sheet, dismissible, never a modal) */
 .store-note{display:flex;align-items:center;gap:8px;margin:0 0 10px;padding:2px 2px 2px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--raise);font-size:var(--fs-min);line-height:1.4;color:var(--ink2)}
 .store-note[hidden]{display:none}
+main>.store-note,#results>.store-note{margin:10px 12px;flex:none}
 .store-note p{margin:0;flex:1}
 .store-note button{flex:none;width:var(--ctl-h);height:var(--ctl-h);border:0;border-radius:8px;background:transparent;color:var(--ink3);font-size:20px;cursor:pointer}
 .store-note button:hover{color:var(--ink)}
@@ -310,6 +311,10 @@ const store = { get(k, d) { try { const v = localStorage.getItem('engine-lab-' +
   try { localStorage.setItem('engine-lab-probe', '1'); localStorage.removeItem('engine-lab-probe'); } catch (e) { ok = false; }
   const n = document.getElementById('storeNote'); if (ok || !n) return;
   n.hidden = false;
+  /* the Design panel starts closed below 900 px, so the notice goes to the top of a surface that is open on load */
+  const home = n.parentNode, narrow = matchMedia('(max-width:900px)'), phone = matchMedia('(max-width:700px)');
+  const place = () => { const to = phone.matches ? document.querySelector('main') : narrow.matches ? document.getElementById('results') : home; to.insertBefore(n, to.firstChild); };
+  place(); narrow.addEventListener('change', place); phone.addEventListener('change', place);
   n.querySelector('button').onclick = () => { n.hidden = true; const t = document.querySelector('#design .seg [aria-pressed=true]'); if (t) t.focus(); };
 })();
 
@@ -954,12 +959,13 @@ function labels3D() {
     const txt = `<b>${it.t}</b>${T ? `<span>${nf(T - 273.15)} °C</span>` : ''}`; if (el.innerHTML !== txt) el.innerHTML = txt;
     const w = el.offsetWidth || 120, hgt = el.offsetHeight || 26;
     const y0 = it.y, hits = q => Math.abs(q.x - it.x) < (w + q.w) / 2 + 6 && Math.abs(q.y - it.y) < hgt + 4;
-    for (const q of placed) if (hits(q)) it.y = q.y - hgt - 6;
+    /* pull the label inside the edges before looking for a free spot: doing it after could slide it over a neighbour */
+    if (it.ok && it.x > -w && it.x < W + w) it.x = Math.max(w / 2 + 6, Math.min(W - w / 2 - 6, it.x));
+    for (let n = 0, q; n < placed.length && (q = placed.find(hits)); n++) it.y = q.y - hgt - 6;
     /* no room above (the 14 px labels stack higher on a phone): hang it below its anchor rather than hide it */
     const below = it.ok && it.y - hgt < 56;
     if (below) { it.y = y0 + 36 + hgt; for (let n = 0, q; n < placed.length && (q = placed.find(hits)); n++) it.y = q.y + hgt + 6; }
     el.classList.toggle('below', below);
-    if (it.ok && it.x > -w && it.x < W + w) it.x = Math.max(w / 2 + 6, Math.min(W - w / 2 - 6, it.x));
     const ax = sr.left + it.x, ay = sr.top + it.y;
     const hidden = !it.ok || it.x < 0 || it.x > W || it.y - hgt < 56 || it.y > H || rects.some(r => ax + w / 2 > r.left && ax - w / 2 < r.right && ay > r.top && ay - hgt < r.bottom);
     placed.push({ x: it.x, y: it.y, w });
