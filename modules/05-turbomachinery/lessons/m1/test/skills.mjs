@@ -5,6 +5,7 @@ import vm from 'node:vm'; import { readFileSync } from 'node:fs'; import { creat
 import { ROOT, RUNTIME_SCRIPTS } from '../../../../../kit/lesson/paths.mjs';
 const require = createRequire(import.meta.url);
 const ctx = { JetRef: require(ROOT + 'kit/reference/reference.js'), console, document: { readyState: 'loading', addEventListener() {} }, queueMicrotask() {} }; ctx.window = ctx; vm.createContext(ctx);
+vm.runInContext('{ let s = 7; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647; }', ctx);   // the runtime shuffles variants with Math.random: seeded, so every run draws the same problems
 const run = f => vm.runInContext(readFileSync(f, 'utf8'), ctx, { filename: String(f) });
 for (const f of RUNTIME_SCRIPTS) if (/player\.js$|skills-runtime\.js$/.test(f)) run(ROOT + f);
 run(new URL('../skills.js', import.meta.url));

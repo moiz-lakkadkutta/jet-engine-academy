@@ -5,6 +5,7 @@ import vm from 'node:vm'; import { readFileSync } from 'node:fs'; import { creat
 import { ROOT, RUNTIME_SCRIPTS } from '../../../../../kit/lesson/paths.mjs';
 const require = createRequire(import.meta.url);
 const ctx = { JetRef: require(ROOT + 'kit/reference/reference.js'), console, document: { readyState: 'loading', addEventListener() {} }, queueMicrotask() {} }; ctx.window = ctx; vm.createContext(ctx);
+vm.runInContext('{ let s = 7; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647; }', ctx);   // the runtime shuffles variants with Math.random: seeded, so every run draws the same problems
 const run = f => vm.runInContext(readFileSync(f, 'utf8'), ctx, { filename: String(f) });
 for (const f of RUNTIME_SCRIPTS) if (/player\.js$|skills-runtime\.js$/.test(f)) run(ROOT + f);
 run(new URL('../calc.js', import.meta.url)); run(new URL('../skills.js', import.meta.url));
@@ -29,8 +30,8 @@ says(['c1.two']);
 { const ps = draws('c1.ram:0', 1000), n = pct(ps, p => { const [F, m, V] = G(p); return !right(p, r(r(F, 4) - r(m * V / 1000, 3), 3)); });
   ok(ps.length === 1000 && n <= 1.5, `c1.ram:0: ram drag rounded to 3 figures: ${n} % refused, want at most 1.5`);
   const s = pct(ps, p => { const [F, m, V] = G(p), D = m * V / 1000; return hit(p, [F, D, F + D, F - D * 1000]); }); ok(s === 0, `c1.ram:0: a named slip is accepted in ${s} %, want 0`); }
-{ const ps = draws('c1.net:1', 1000), n = pct(ps, p => { const [m, V0, Vj] = G(p); return !right(p, r(r(m * Vj / 1000, 3) - r(m * V0 / 1000, 3), 3)); });
-  ok(ps.length === 1000 && n <= 1.5, `c1.net:1: both forces rounded to 3 figures: ${n} % refused, want at most 1.5`);
+{ const ps = draws('c1.net:1', 4000), n = pct(ps, p => { const [m, V0, Vj] = G(p); return !right(p, r(r(m * Vj / 1000, 3) - r(m * V0 / 1000, 3), 3)); });
+  ok(ps.length === 4000 && n <= 1.5, `c1.net:1: both forces rounded to 3 figures: ${n} % refused, want at most 1.5`);
   const s = pct(ps, p => { const [m, V0, Vj] = G(p); return hit(p, [m * Vj / 1000, m * V0 / 1000, m * (Vj + V0) / 1000, m * (Vj - V0), m * (Vj - V0) ** 2 / 2000]); }); ok(s === 0, `c1.net:1: a named slip is accepted in ${s} %, want 0`); }
 { /* the Watch's bypass push, ṁ₁₉V₁₉: the page asks for 3 figures, so 109 is right */
   const src = readFileSync(new URL('../lesson.js', import.meta.url), 'utf8').split('\n').find(l => /ask: .*What push does that jet give/.test(l)) || '', tol = +(/num: C\.mom19 \/ 1000, tol: ([\d.]+)/.exec(src) || [])[1], a = ctx.C1.mom19 / 1000;
