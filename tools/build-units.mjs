@@ -16,6 +16,7 @@
      - resolves data-unit-href links at build time, and turns links to watch.html into #watch;
      - takes the unit's concept (Back goes to the module page at #c=<concept>): window.LESSON.concept in lesson.js, else
        the unit id when it is a concept of the module (see moduleOf);
+     - takes the comments out of every script and style it inlines (stripJs, stripCss); a licence notice stays;
      - drops the Google Fonts links and embeds the subset WOFF2 faces in kit/fonts/ as data: URLs (§13 "Fonts embedded");
      - adds the theme pre-paint snippet (first in <head>, DESIGN.md §2), JetTheme, JetStory, JetConcepts and JetCourse
        (the course bar's links carry #jp=…&deck=…).
@@ -57,6 +58,39 @@ const safeJs = s => s.replace(/<\/script/gi, '<\\/script').replace(/<!--/g, '<\\
 const safeCss = s => s.replace(/<\/style/gi, '<\\/style');
 const unitName = dir => dir.split('/').filter(Boolean).pop();
 const outOf = dir => dir.replace(/\/lessons\/([^/]+)\/?$/, '/units/$1.html');
+
+/* ---------- comments: a built page carries none (they were 8 % of m1's page) ----------
+   Only comments go: names, code and line breaks stay, so an error in a built page still points at a readable line. A licence
+   or copyright notice, and a comment that starts with !, stays. Scripts are read by Babel's parser, the one inside the
+   Playwright that tools/qa pins (cd tools/qa && npm ci), so a string, a template or a regex literal is never taken for a
+   comment; without it the build fails rather than write a page of another size. Styles are read token by token (CSS Syntax 3:
+   strings, unquoted url(), comments), as the repo has no CSS parser. */
+const NOTICE = /^\/[/*]!|@preserve|copyright|©|\blicen[cs]ed?\b|\bOFL\b/i;
+const parserFrom = b => { if (typeof b.babelParse !== 'function') throw new Error('UNIT_NO_PARSER: the Playwright in tools/qa has no babelParse any more, so comments cannot be taken out of the scripts. Fix: install the version tools/qa/package.json pins (cd tools/qa && npm ci), or point parser() at the new name'); return b; };
+let babel = null;
+const parser = () => { if (babel) return babel; let b; try { b = require(join(ROOT, 'tools/qa/node_modules/playwright/lib/transform/babelBundle.js')); } catch (e) { throw new Error(`UNIT_NO_PARSER: comments cannot be taken out of the scripts (${e.code || e.message}). Fix: cd tools/qa && npm ci`); } return babel = parserFrom(b); };
+/* cut [start, end] pieces out of a text; gap(text, start, end) says what stands in a piece's place. Spaces left at the end of a line go too */
+const cutOut = (s, list, gap) => { let out = '', at = 0; for (const [a, b] of list) { out += s.slice(at, a); const g = gap(s, a, b); if (/^\n/.test(g) || (!g && (b >= s.length || /[\r\n\u2028\u2029]/.test(s[b])))) out = out.replace(/[ \t]+$/, ''); out += g; at = b; } return out + s.slice(at); };
+const breaks = t => '\n'.repeat((t.match(/\r\n|[\n\r\u2028\u2029]/g) || []).length), space = c => c === undefined || /\s/.test(c);
+const jsNotes = (s, name) => { let ast; try { ast = parser().babelParse(s, 'script.js', false); } catch (e) { if (/^UNIT_NO_PARSER/.test(e.message)) throw e; throw new Error(`${name}: the script does not parse (${e.message.split('\n')[0]})`); } return ast.comments.map(c => [c.start, c.end]).filter(([a, b]) => !NOTICE.test(s.slice(a, b))); };
+export const stripJs = (s, name = 'script') => cutOut(s, jsNotes(s, name), (t, a, b) => breaks(t.slice(a, b)) || (space(t[a - 1]) || space(t[b]) ? '' : ' '));
+const cssNotes = s => { const out = []; let i = 0;
+  while (i < s.length) { const c = s[i];
+    if (c === '/' && s[i + 1] === '*') { const e = s.indexOf('*/', i + 2), b = e < 0 ? s.length : e + 2; if (!NOTICE.test(s.slice(i, b))) out.push([i, b]); i = b; }
+    else if (c === '"' || c === "'") { i++; while (i < s.length && s[i] !== c && s[i] !== '\n') i += s[i] === '\\' ? 2 : 1; i++; }
+    else if (c === '\\') i += 2;
+    else if (/[\w-]|[^\x00-\x7f]/.test(c)) { let j = i; while (j < s.length && (/[\w-]|[^\x00-\x7f]/.test(s[j]) || s[j] === '\\')) j += s[j] === '\\' ? 2 : 1;   // a name; url( without a quote runs to its )
+      if (s[j] === '(' && s.slice(i, j).toLowerCase() === 'url') { let k = j + 1; while (/\s/.test(s[k] || '')) k++; if (s[k] !== '"' && s[k] !== "'") { while (k < s.length && s[k] !== ')') k += s[k] === '\\' ? 2 : 1; j = k; } }
+      i = j; }
+    else i++; }
+  return out; };
+/* between two tokens an empty comment stays: a space there would change .a.b, and nothing would change 1px 2px */
+const apart = (t, a, b) => { const l = t[a - 1], n = t[b]; return space(l) || space(n) || /[{};,]/.test(l) || /[{};,]/.test(n); };
+export const stripCss = s => cutOut(s, cssNotes(s).filter(([a, b]) => b - a > 4 || apart(s, a, b)), (t, a, b) => apart(t, a, b) ? breaks(t.slice(a, b)) : '/**/');
+/* the comments still in a page's scripts and styles, by source */
+const CODE = /<(script|style)\b([^>]*)>([\s\S]*?)<\/\1>/gi, isJs = attrs => !/\bsrc=/.test(attrs.replace(/data-src=/g, '')) && !/\btype="(?!text\/javascript|module)/.test(attrs);
+export const commentsLeft = html => { const out = []; for (const m of html.replace(/^<!DOCTYPE[^>]*>\s*<!--[\s\S]*?-->/i, '').matchAll(CODE)) { const css = /^style$/i.test(m[1]); if (!css && !isJs(m[2])) continue;
+  const name = (/data-src="([^"]+)"/.exec(m[2]) || [, 'an inline ' + m[1]])[1], n = css ? stripCss(m[3]) !== m[3] && cssNotes(m[3]).length : jsNotes(m[3], name).length; if (n) out.push(`${name} ×${n}`); } return out; };
 
 /* the tags of an HTML <head> (or a fragment), in order: external and inline scripts, stylesheet links, <style>, <title> */
 function headTags(html) {
@@ -121,8 +155,8 @@ export function buildUnit(dir) {
   const idx = read(dir + 'index.html', dir), watch = existsSync(join(ROOT, dir, 'watch.html')) ? read(dir + 'watch.html', dir) : '';
   const used = [], seen = new Set(), assets = [];
   const asset = (name, text) => { assets.push({ name, bytes: Buffer.byteLength(text) }); return text; };
-  const js = (p, from) => { const r = rel(resolve(ROOT, p)); if (seen.has(r)) return ''; seen.add(r); used.push(r); return `<script data-src="${r}">\n${asset(r, safeJs(read(r, from)).replace(/\s+$/, ''))}\n</script>`; };
-  const css = (p, from) => { const r = rel(resolve(ROOT, p)); if (seen.has(r)) return ''; seen.add(r); used.push(r); return `<style data-src="${r}">\n${asset(r, safeCss(read(r, from)).replace(/\s+$/, ''))}\n</style>`; };
+  const js = (p, from) => { const r = rel(resolve(ROOT, p)); if (seen.has(r)) return ''; seen.add(r); used.push(r); return `<script data-src="${r}">\n${asset(r, safeJs(stripJs(read(r, from), r)).replace(/\s+$/, ''))}\n</script>`; };
+  const css = (p, from) => { const r = rel(resolve(ROOT, p)); if (seen.has(r)) return ''; seen.add(r); used.push(r); return `<style data-src="${r}">\n${asset(r, safeCss(stripCss(read(r, from))).replace(/\s+$/, ''))}\n</style>`; };
   const fromDir = (p, base) => rel(resolve(ROOT, base, p));
   let title = `${id} · unit`;
   const head = [];
@@ -133,7 +167,7 @@ export function buildUnit(dir) {
         if (!t.href || /^https?:/.test(t.href) || t.rel !== 'stylesheet') continue;   // preconnects and CDN fonts: the faces are embedded
         head.push(css(fromDir(t.href, base), `${dir}${label}.html`)); if (/tokens\.css$/.test(t.href)) head.push(css(LESSON_RUNTIME + 'player.css', label)); continue;
       }
-      if (t.kind === 'style') { head.push(`<style data-src="${dir}${label}.html">${asset(`${dir}${label}.html <style>`, t.text)}</style>`); continue; }
+      if (t.kind === 'style') { head.push(`<style data-src="${dir}${label}.html">${asset(`${dir}${label}.html <style>`, stripCss(t.text))}</style>`); continue; }
       if (t.kind === 'script') {
         if (/kit\/lesson\/paths\.js$/.test(t.src)) continue;   // the resolver is dropped; JetLessonPaths below is static
         if (/(^|\/)voice\.js$/.test(t.src)) continue;            // embedded as JSON (voiceOf)
@@ -143,7 +177,7 @@ export function buildUnit(dir) {
       if (t.kind === 'inline') {
         const { files, rest } = resolverCalls(t.text);
         if (files.length) { files.forEach(f => head.push(/\.css$/.test(f) ? css(f, label) : js(f, label))); if (rest) throw new Error(`${dir}${label}.html: an inline script mixes JetLessonPaths loads with other code: ${t.text.trim().slice(0, 80)}`); continue; }
-        head.push(`<script data-src="${dir}${label}.html">${asset(`${dir}${label}.html <script>`, safeJs(t.text))}</script>`);
+        head.push(`<script data-src="${dir}${label}.html">${asset(`${dir}${label}.html <script>`, safeJs(stripJs(t.text, `${dir}${label}.html <script>`)))}</script>`);
       }
     }
   };
@@ -158,6 +192,7 @@ export function buildUnit(dir) {
     .replace(/<main\b([^>]*)>/, '<div$1>').replace(/<\/main>(?![\s\S]*<\/main>)/, '</div>')
     .replace(/\bdata-unit-href="([^"]+)"/g, (m, a) => `href="${posix.relative(outDir, a) || '.'}" ${m}`)
     .replace(/\bhref="watch\.html"/g, 'href="#watch"');
+  bodyHtml = bodyHtml.replace(CODE, (m, tag, attrs, text) => /^style$/i.test(tag) ? `<${tag}${attrs}>${stripCss(text)}</${tag}>` : isJs(attrs) ? `<${tag}${attrs}>${stripJs(text, `${dir}index.html <body> script`)}</${tag}>` : m);
   asset(`${dir}index.html <body>`, bodyHtml);
   const mod = moduleOf(dir, id), voice = voiceOf(dir);
   const unit = { id, title: (/<h1>[\s\S]*?·\s*([^<]+)<\/h1>/.exec(idx) || [, title])[1].trim(), path: out,
@@ -165,7 +200,8 @@ export function buildUnit(dir) {
     concept: mod.concept, hub: posix.relative(outDir, 'index.html'),
     skills: arr(idx, 'SKILLS', dir, true), pre: arr(idx, 'PRE', dir), deep: arr(idx, 'DEEP', dir), voice: !!voice };
   const F = fonts();
-  const shim = `<script data-src="tools/build-units.mjs">/* the unit address resolver, static: the build wrote every link (kit/lesson/paths.js is not in a built page) */
+  /* the unit address resolver, static: the build wrote every link (kit/lesson/paths.js is not in a built page) */
+  const shim = `<script data-src="tools/build-units.mjs">
 window.JetLessonPaths = Object.freeze({ UNIT_BASE: new URL('${posix.relative(outDir, '.') || '.'}/', location.href).href, href: a => new URL(a, new URL('${posix.relative(outDir, '.') || '.'}/', location.href)).href, links: () => {} });
 window.JET_UNIT = ${JSON.stringify(unit)};</script>`;
   const html = `<!DOCTYPE html>
@@ -296,9 +332,28 @@ function selfTest() {
   for (const [h, why] of [["const SKILLS = ['a.b', 'a.c',];", 'cannot be read'], ['const SKILLS = IDS.slice(1);', 'cannot be read'], ["const SKILLS = ['a.b', 7];", 'cannot be read'], ['const SKILLS = [];', 'is empty'], ['const OTHER = 1;', 'is missing']])
     ok(new RegExp(`UNIT_LIST_UNREADABLE modules/00-x/lessons/a/index\\.html: SKILLS ${why}`).test(list(h, 'SKILLS', true)), `a SKILLS list that ${why} fails the build, named: ${h}`);
   ok(/UNIT_LIST_UNREADABLE.*PRE cannot be read/.test(list('const PRE = [f1.a];', 'PRE')), 'an unreadable PRE fails the build');
+  /* comments: gone, and nothing else is. Everything here that looks like a comment and is not one stays */
+  const J = (src, want, m) => { let got; try { got = stripJs(src); } catch (e) { got = e.message; } ok(got === want, `${m}: ${JSON.stringify(got)}`); };
+  J('const a = 1; // one\n/* two\n   lines */\nlet b = 2; /* x */ let c = 3;', 'const a = 1;\n\n\nlet b = 2;  let c = 3;', 'script comments go, line breaks stay');
+  J("f('http://a/*b*/', \"//c\", `//d ${ x /* in */ + 1 } /*e*/\n  // f`);", "f('http://a/*b*/', \"//c\", `//d ${ x  + 1 } /*e*/\n  // f`);", 'strings and templates stay, a comment inside ${} goes');
+  J('const r = /[/*]\\/\\/ */g, q = a / b / /* c */ d; x = y++ / 2; // z / 3', 'const r = /[/*]\\/\\/ */g, q = a / b /  d; x = y++ / 2;', 'regex literals and divisions stay');
+  J('function f() { return /* a\nb */ 1; }', 'function f() { return\n 1; }', 'a comment with a line break still breaks the line (return ends there)');
+  for (const [c, n] of [['\u2028', 'U+2028'], ['\u2029', 'U+2029'], ['\r', 'a lone CR'], ['\r\n', 'CR LF']]) J(`function f() { return /* a${c}b */ 1; }`, 'function f() { return\n 1; }', `${n} in a comment is one line break too`);
+  ok(/UNIT_NO_PARSER.*babelParse/.test((() => { try { parserFrom({ parse() {} }); return ''; } catch (e) { return e.message; } })()), 'a Playwright without babelParse is named as the cause, not our script');
+  J('a/**/in/**/b', 'a in b', 'two words never join');
+  J('/*! kept */ /* (c) SIL Open Font License */ /* Copyright 2026 X */ /* gone */ a;', '/*! kept */ /* (c) SIL Open Font License */ /* Copyright 2026 X */  a;', 'licence and copyright notices stay');
+  ok((() => { try { stripJs('let = = 1;', 'x.js'); return false; } catch (e) { return /x\.js/.test(e.message); } })(), 'a script that does not parse fails the build, named');
+  const C = (src, want, m) => { let got; try { got = stripCss(src); } catch (e) { got = e.message; } ok(got === want, `${m}: ${JSON.stringify(got)}`); };
+  C('/* a */\n.b{color:red} /* c\n d */\n.e/* f */.g{margin:1px/**/2px}', '\n.b{color:red}\n\n.e/**/.g{margin:1px/**/2px}', 'style comments go; between two tokens an empty one stays, so .e.g and 1px 2px mean the same');
+  C('.a{background:url(http://x/*y*/z.png);content:"/* s */ \\" /* t */"} .b{background:url( "p/*q*/" )}', '.a{background:url(http://x/*y*/z.png);content:"/* s */ \\" /* t */"} .b{background:url( "p/*q*/" )}', 'strings and url() stay');
+  C('.a{b:1} /*! kept */ /* never closed', '.a{b:1} /*! kept */', 'a notice stays; an open comment runs to the end');
+  const page = '<style data-src="a.css">/* a */b{c:1}</style><!-- built by x -->\n<script data-src="a.js">/* b */d();</script><script type="application/json">{"k":"/* v */"}</script>';
+  ok(commentsLeft(page).length === 2 && commentsLeft(page.replace('/* a */', '').replace('/* b */', '')).length === 0, 'a page that still has comments is found, named by its source; data is not code');
   /* every unit on disk builds, and the built m1 has its parts */
   for (const d of allUnits()) { let b = null; try { b = buildUnit(d); } catch (e) { console.log('     ' + e.message); }
-    ok(b && !b.html.includes('kit/lesson/paths.js"') && !/fonts\.googleapis/.test(b.html.replace(/<!--[\s\S]*?-->/g, '').replace(/<script[\s\S]*?<\/script>/g, '')) && b.html.indexOf(PREPAINT) < b.html.indexOf('<meta'), `${d}: builds, no resolver, no CDN fonts, pre-paint first`); }
+    ok(b && !b.html.includes('kit/lesson/paths.js"') && !/fonts\.googleapis/.test(b.html.replace(/<!--[\s\S]*?-->/g, '').replace(/<script[\s\S]*?<\/script>/g, '')) && b.html.indexOf(PREPAINT) < b.html.indexOf('<meta'), `${d}: builds, no resolver, no CDN fonts, pre-paint first`);
+    const left = b ? commentsLeft(b.html) : ['no page']; ok(!left.length, `${d}: no comments in its scripts and styles (${left.join(', ')})`);
+    ok(b && b.html.startsWith('<!DOCTYPE html>\n<!-- built by tools/build-units.mjs from ') && b.used.every(f => b.html.includes(`data-src="${f}"`)), `${d}: keeps its "built by" line and every data-src label`); }
   console.log(`build-units self-test: ${pass} passed, ${fail} failed`);
   return fail ? 1 : 0;
 }
