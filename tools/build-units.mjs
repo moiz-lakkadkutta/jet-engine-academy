@@ -66,11 +66,12 @@ const outOf = dir => dir.replace(/\/lessons\/([^/]+)\/?$/, '/units/$1.html');
    comment; without it the build fails rather than write a page of another size. Styles are read token by token (CSS Syntax 3:
    strings, unquoted url(), comments), as the repo has no CSS parser. */
 const NOTICE = /^\/[/*]!|@preserve|copyright|©|\blicen[cs]ed?\b|\bOFL\b/i;
+const parserFrom = b => { if (typeof b.babelParse !== 'function') throw new Error('UNIT_NO_PARSER: the Playwright in tools/qa has no babelParse any more, so comments cannot be taken out of the scripts. Fix: install the version tools/qa/package.json pins (cd tools/qa && npm ci), or point parser() at the new name'); return b; };
 let babel = null;
-const parser = () => { if (!babel) try { babel = require(join(ROOT, 'tools/qa/node_modules/playwright/lib/transform/babelBundle.js')); } catch (e) { throw new Error(`UNIT_NO_PARSER: comments cannot be taken out of the scripts (${e.code || e.message}). Fix: cd tools/qa && npm ci`); } return babel; };
+const parser = () => { if (babel) return babel; let b; try { b = require(join(ROOT, 'tools/qa/node_modules/playwright/lib/transform/babelBundle.js')); } catch (e) { throw new Error(`UNIT_NO_PARSER: comments cannot be taken out of the scripts (${e.code || e.message}). Fix: cd tools/qa && npm ci`); } return babel = parserFrom(b); };
 /* cut [start, end] pieces out of a text; gap(text, start, end) says what stands in a piece's place. Spaces left at the end of a line go too */
-const cutOut = (s, list, gap) => { let out = '', at = 0; for (const [a, b] of list) { out += s.slice(at, a); const g = gap(s, a, b); if (/^\n/.test(g) || (!g && (b >= s.length || /[\r\n]/.test(s[b])))) out = out.replace(/[ \t]+$/, ''); out += g; at = b; } return out + s.slice(at); };
-const breaks = t => '\n'.repeat((t.match(/\n/g) || []).length), space = c => c === undefined || /\s/.test(c);
+const cutOut = (s, list, gap) => { let out = '', at = 0; for (const [a, b] of list) { out += s.slice(at, a); const g = gap(s, a, b); if (/^\n/.test(g) || (!g && (b >= s.length || /[\r\n\u2028\u2029]/.test(s[b])))) out = out.replace(/[ \t]+$/, ''); out += g; at = b; } return out + s.slice(at); };
+const breaks = t => '\n'.repeat((t.match(/\r\n|[\n\r\u2028\u2029]/g) || []).length), space = c => c === undefined || /\s/.test(c);
 const jsNotes = (s, name) => { let ast; try { ast = parser().babelParse(s, 'script.js', false); } catch (e) { if (/^UNIT_NO_PARSER/.test(e.message)) throw e; throw new Error(`${name}: the script does not parse (${e.message.split('\n')[0]})`); } return ast.comments.map(c => [c.start, c.end]).filter(([a, b]) => !NOTICE.test(s.slice(a, b))); };
 export const stripJs = (s, name = 'script') => cutOut(s, jsNotes(s, name), (t, a, b) => breaks(t.slice(a, b)) || (space(t[a - 1]) || space(t[b]) ? '' : ' '));
 const cssNotes = s => { const out = []; let i = 0;
@@ -337,6 +338,8 @@ function selfTest() {
   J("f('http://a/*b*/', \"//c\", `//d ${ x /* in */ + 1 } /*e*/\n  // f`);", "f('http://a/*b*/', \"//c\", `//d ${ x  + 1 } /*e*/\n  // f`);", 'strings and templates stay, a comment inside ${} goes');
   J('const r = /[/*]\\/\\/ */g, q = a / b / /* c */ d; x = y++ / 2; // z / 3', 'const r = /[/*]\\/\\/ */g, q = a / b /  d; x = y++ / 2;', 'regex literals and divisions stay');
   J('function f() { return /* a\nb */ 1; }', 'function f() { return\n 1; }', 'a comment with a line break still breaks the line (return ends there)');
+  for (const [c, n] of [['\u2028', 'U+2028'], ['\u2029', 'U+2029'], ['\r', 'a lone CR'], ['\r\n', 'CR LF']]) J(`function f() { return /* a${c}b */ 1; }`, 'function f() { return\n 1; }', `${n} in a comment is one line break too`);
+  ok(/UNIT_NO_PARSER.*babelParse/.test((() => { try { parserFrom({ parse() {} }); return ''; } catch (e) { return e.message; } })()), 'a Playwright without babelParse is named as the cause, not our script');
   J('a/**/in/**/b', 'a in b', 'two words never join');
   J('/*! kept */ /* (c) SIL Open Font License */ /* Copyright 2026 X */ /* gone */ a;', '/*! kept */ /* (c) SIL Open Font License */ /* Copyright 2026 X */  a;', 'licence and copyright notices stay');
   ok((() => { try { stripJs('let = = 1;', 'x.js'); return false; } catch (e) { return /x\.js/.test(e.message); } })(), 'a script that does not parse fails the build, named');
