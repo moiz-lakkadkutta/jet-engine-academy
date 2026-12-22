@@ -12,7 +12,7 @@ const A_ = {                         // declared assumptions (plan v2 rule 10)
   HPC_DH: 554100,                    // J/kg, total work of the HP compressor for each kilogram of air
   T25: 377.6,                        // K, total temperature at its inlet
   T_IN: [377.6, 427.3, 476.7, 525.6, 574.0, 622.0, 669.5, 716.4, 762.9, 808.9, 854.5],   // K, inlet of each of 11 equal-work stages, with air's real cp
-  HPT_DH: 599300, HPT_N: 2,          // J/kg of gas entering the turbine's rotor, and its stages (as unit m2)
+  HPT_DH: 599300, HPT_N: 2, HPT_R: 0.41,   // J/kg of gas entering the turbine's rotor, its stages and mean radius in metres (as unit m2)
   /* the lesson's design */
   RM: 0.34,                          // m, mean radius, the same in every stage
   PHI: 0.55, PSI: 0.37, REACT: 0.5,  // flow coefficient, the loading allowed at that φ, reaction
@@ -60,7 +60,7 @@ const hand = p => { const phi = p / 100, s = stage(bestN, phi), dh = A_.HPC_DH /
     { k: 'pn', label: 'Last stage’s pressure ratio', v: b, tol: b * 0.009, hint: `The same work, but the air comes in at ${LP.f(TL, 1)} K.`,
       traps: [[Math.pow(1 + dh / (cp * TL), EX), EFF], [1 + dh / (cp * TL), 'That is the temperature ratio. Raise it to the power 3.5 × η.'], [pr(dh / 1000, TL), KJ], [Math.pow(dh / (cp * TL), EX * eta), ONE], [a, `That is the first stage. The last one takes in air at ${LP.f(TL, 1)} K.`]] }]; };
 const judge = (h, raw) => { const c = LP.nums(raw); if (!c.length) return 'Type a number.'; if (Math.abs(c[0] - h.v) <= h.tol) return ''; const t = LP.nearestTrap(c[0], h.traps, h.tol); return t ? t[1] : h.hint; };
-const hpt = { dh: A_.HPT_DH / A_.HPT_N, total: A_.HPT_DH, n: A_.HPT_N };
+const hpt = { dh: A_.HPT_DH / A_.HPT_N, total: A_.HPT_DH, n: A_.HPT_N, r: A_.HPT_R, U: 2 * PI * A_.HPT_R * N2 / 60 }; hpt.psi = hpt.dh / hpt.U ** 2;
 window.M3 = { A: A_, cp, g, Rg, EX, eta, N2, PR, P3, P25, T3, W25, U, U2, one, x, N, S, dh1, stages, first, last, total, ex, cold3, hpt, times: hpt.dh / dh1,
   w1, w2, deH, psiMax, mach, pr, rise, stage, LO, HI, NMIN, NMAX, bestN, win, needs, passes, hand, judge };
 })();

@@ -1,38 +1,116 @@
-/* m3 · Watch: "Why eleven stages to climb one hill". SKELETON (tools/new-unit.mjs, 2026-12-22): every line that says Placeholder is replaced
-   by the lane. Plan v2: at most 4 minutes to listen, the learner computes or derives, every number computed.
-   Numbers: calc.js (JetRef + declared assumptions). check.mjs enforces calc/lit, asserts, the referee and the M1C classes. */
+/* m3 · Watch: "Why eleven stages to climb one hill". Plan v2: at most 4 minutes to listen; the learner works out the work of one
+   stage, derives and computes the stage count, and computes the first stage's pressure ratio. Numbers: calc.js (JetRef + declared
+   assumptions). check.mjs enforces calc/lit, the asserts and the M1C classes; test/referee.mjs referees the engine model's values. */
 (function () {
 'use strict';
-const LP = window.LP, M = window.M3, f = LP.f, P = window.M3P;   // P: the pictures, built in pics/*.js
-const SRC = ['ESN 011 numbers: JetRef (kit/reference/), take-off mass flow',
-  'Placeholder: the textbook chapters this unit follows'];
+const LP = window.LP, M = window.M3, A = M.A, f = LP.f, P = window.M3P, S = M.S, K = v => v / 1000, T1 = M.first, TN = M.last, E = M.ex;   // P: the pictures, built in pics/*.js
+const s10 = M.stage(10, A.PHI), dT = M.dh1 / M.cp, lo = M.deH(A.LOW, A.PSI), hi = M.deH(A.HIGH, A.PSI), a1 = (1 + A.PSI) / 2, a2 = (1 - A.PSI) / 2;
+const SRC = ['ESN 011 numbers: JetRef (kit/reference/), take-off: shaft speed, pressure ratio, mass flow, exit temperature and pressure of the high-pressure compressor, and its efficiency',
+  'The compressor’s work, its inlet temperature, each stage’s inlet temperature and the turbine’s work: from the course engine model at take-off',
+  `This lesson’s design, not facts about ESN 011: ${f(M.N)} stages, a mean radius of ${f(A.RM, 2)} m in every stage, φ = ${f(A.PHI, 2)}, a reaction of one half, equal work in every stage, and a Mach number limit of ${f(A.M_MAX, 1)}`,
+  'De Haller’s limit, W₂/W₁ of at least 0.72, is a rule from tests of compressor blades. It is a guide for a first design, not a law',
+  'Dixon & Hall, Fluid Mechanics and Thermodynamics of Turbomachinery, ch. 5 (axial-flow compressors and fans)',
+  'Saravanamuttoo, Rogers & Cohen, Gas Turbine Theory, ch. 5 (axial flow compressors)',
+  'The GEnx-1B’s ten compressor stages: EASA type-certificate data sheet IM.E.102'];
+const ratio = LP.fr(['w2|W₂|v'], ['w1|W₁|v']), prB = [['p|Pt₂/Pt₁|v', 'e|=|o', 't|(Tt₂/Tt₁)|v', 'x|^(3.5η)|v']], bkB = [['t|Tt₂/Tt₁|v', 'e|=|o', 'p|(Pt₂/Pt₁)|v', 'x|^(1/(3.5η))|v']];
 
 const B = [
 { ch: 0, pic: P.hook,
-  say: `Placeholder hook. At take-off, our engine takes in ${f(M.W)} kilograms of air every second. What question does that number raise?` },
-{ ch: 0, pic: P.hook, ask: { guess: true, q: 'Placeholder guess. Where does most of that air go after the fan?', choices: ['Round the core, through the bypass duct', 'Through the core', 'Out through the side of the engine'], ans: 0,
-    whyNot: ['', 'Placeholder: why this choice is wrong.', 'Placeholder: why this choice is wrong.'],
-    why: 'Placeholder: the explanation after the guess.' },
-  say: 'Guess first. Where does most of the air go?' },
-{ ch: 1, pic: P.hook,
-  ask: { q: `Placeholder question. The engine takes in ${f(M.W)} kg/s. How many kilograms of air pass through it in one minute?`, num: M.perMin, tol: M.perMin * 0.005, unit: 'kg',
-    vals: [['mass flow', M.W, 'kg/s'], ['time', M.A.MIN, 's']],
-    hints: ['Mass = mass flow × time.', 'kg/s × s = kg.'],
-    traps: [[M.W / M.A.MIN, 'Multiply, do not divide: kg/s × s = kg.'], [M.W * M.A.MIN * M.A.MIN, 'One minute is 60 seconds, not an hour.']],
-    why: `${f(M.W)} kg/s × ${f(M.A.MIN)} s = ${f(M.perMin)} kg.` },
-  tone: 'encouraging', say: 'Your turn. Work out the mass of air in one minute.' },
-{ ch: 1, pic: P.hook, card: { kick: 'Next', title: 'Practise, then the design task', body: 'Placeholder: what the learner does next.', cta: { href: 'index.html#practise', label: 'Start practising ›' } },
-  tone: 'warmly', say: 'Placeholder ending. Now practise it, then try the design task.' }
+  tone: ['warmly', null, null, null, null, null, 'curious'],
+  say: `This is ESN 011’s high-pressure shaft, with its casing cut open. At the back, the turbine takes energy out of hot gas. At the front, the compressor squeezes the air. The turbine drives the compressor. In this lesson’s design, the compressor has ${f(M.N)} stages. The turbine has only ${f(M.hpt.n)}. Why does the compressor need so many?`,
+  more: `A stage is one row of moving blades and one row of still vanes. The turbine and the compressor are joined by the shaft, so the turbine must supply the power the compressor uses. The turbine’s two stages are the ones you met in unit m2. The ${f(M.N)} compressor stages are the design we work out here: the course does not say how many ESN 011 has. The GEnx-1B, a real engine of this size, has ten. The end of this unit says how it can do that.` },
+{ ch: 0, pic: P.hook,
+  ask: { guess: true, q: 'What stops one compressor stage from doing much more work?', choices: ['The turbine cannot supply more power', 'The blades would break', 'The air would stop following the blades'], ans: 2,
+    whyNot: ['The turbine’s power is the same however you share it. Fewer stages would need no more power in total.', 'Strength does limit the blade speed. But at this speed, something else limits the work first.', ''],
+    why: 'The air sets the limit. It can only be slowed so much before it turns back. The next steps show why, and put a number on it.' },
+  tone: 'encouraging', say: 'Guess first. What limits one compressor stage?' },
+
+{ ch: 1, pic: P.hill,
+  eq: [['w|speed|v', 'a|↓|o', 'n|so|u', 'p|pressure|v', 'b|↑|o']],
+  say: 'The passage between two compressor blades gets wider. So the air slows down, and its pressure rises. That pressure pushes back on the air. Along the blade lies a thin layer of slow air. If the pressure rises too fast, it stops and turns back. Then the flow breaks away.',
+  more: 'The thin layer is the boundary layer: air slowed by friction on the blade’s surface. Fast air can move towards higher pressure, like a fast ball rolling uphill. The slow layer has little energy left, so it is the first to stop. Once the flow has broken away, the passage no longer slows the main flow well, so the pressure rises less and more energy is lost. The picture is not to scale.' },
+{ ch: 1, pic: P.limit,
+  eq: [[ratio, 'e|=|o', LP.fr(['a|√(φ² + ((1 − ψ)/2)²)|v'], ['b|√(φ² + ((1 + ψ)/2)²)|v'])]],
+  eqAt: { 0: [[ratio]], 2: [[ratio, 'e|≥|o', `l|${f(A.DH_MIN, 2)}|n`]], 7: [[ratio, 'e|=|o', LP.fr(['a|√(φ² + ((1 − ψ)/2)²)|v'], ['b|√(φ² + ((1 + ψ)/2)²)|v'])]] },
+  say: `How much may the air slow down? W is its speed as the moving blade sees it: W₁ going in, W₂ coming out. De Haller’s rule says: keep W₂ at ${f(A.DH_MIN * 100)} percent of W₁, or more. Count both in blade speeds. Along the shaft, both have φ. We assume a reaction of one half. Then the other side is half of 1 plus ψ going in, and half of 1 minus ψ coming out. Pythagoras gives both speeds. At a φ of ${f(A.PHI, 2)}, the rule allows a loading of about ${f(A.PSI, 2)}.`,
+  more: `One case in full, with φ = ${f(A.PHI, 2)} and ψ = ${f(A.PSI, 2)}. Going in, half of 1 + ψ is ${f(a1, 3)}. So W₁/U = √(${f(A.PHI, 2)}² + ${f(a1, 3)}²) = ${f(M.w1(A.PHI, A.PSI), 3)}. Coming out, half of 1 − ψ is ${f(a2, 3)}. So W₂/U = √(${f(A.PHI, 2)}² + ${f(a2, 3)}²) = ${f(M.w2(A.PHI, A.PSI), 3)}. Divide: W₂/W₁ = ${f(M.deH(A.PHI, A.PSI), 3)}, just inside the limit. The two halves come from unit m2: the blade sees R + ψ/2 before it and R − ψ/2 after it, and here R is one half. The still vanes mirror the moving blades, so they slow the air by the same share. De Haller’s rule is a quick first check. Designers also use the diffusion factor, which counts how close the blades stand as well.` },
+{ ch: 1, pic: P.trade,
+  eq: [['p|φ ↑|v', 'a|:|o', 'b|W₂/W₁ ↑|v', 'n|but|u', 'm|Mach ↑|v']],
+  eqAt: { 0: [['p|φ ↑|v']], 1: [['p|φ ↑|v', 'a|:|o', 'b|W₂/W₁ ↑|v']], 3: [['p|φ ↑|v', 'a|:|o', 'b|W₂/W₁ ↑|v', 'n|but|u', 'm|Mach ↑|v']] },
+  say: `Here is the same loading with a low φ and a high φ. Faster air loses a smaller share of its speed. That leaves room for more loading. But the air also meets the blade closer to the speed of sound. We allow a Mach number of up to ${f(A.M_MAX, 1)}.`,
+  more: `The loading is ${f(A.PSI, 2)} in both triangles, so the blade changes the swirl by the same amount. At φ = ${f(A.LOW, 2)}, W₂/W₁ is ${f(lo, 2)}: too low. At φ = ${f(A.HIGH, 2)} it is ${f(hi, 2)}: fine. The Mach number is the air’s speed divided by the speed of sound. Here it is the air’s speed as the first moving blade sees it, W₁, and it goes from ${f(M.mach(A.LOW, A.PSI), 2)} to ${f(M.mach(A.HIGH, A.PSI), 2)}. Near and above Mach 1, shock waves form between the blades and waste energy, unless the blades are thin and shaped for it. Fan tips and the front stages of many modern compressors do run above Mach 1. Our limit of ${f(A.M_MAX, 1)} is for simpler blades.` },
+
+{ ch: 2, pic: P.step, eq: [['w|work of one stage|v', 'e|=|o', 's|ψ|v', 'u|U²|v']],
+  ask: { q: `The loading may be ψ = ${f(A.PSI, 2)}. The blade speed is U = ${f(M.U, 1)} m/s. How much work may one stage do on each kilogram, in kJ/kg?`, num: K(M.one), tol: 0.4, unit: 'kJ/kg',
+    vals: [['ψ', A.PSI, ''], ['U', +M.U.toFixed(1), 'm/s']],
+    hints: ['Loading is work divided by U². So work is loading times U².', 'm²/s² is the same as J/kg. Divide by 1,000 for kJ/kg.'],
+    traps: [[M.one, 'That is in J/kg. Divide by 1,000 for kJ/kg.'], [A.PSI * M.U, 'Square the blade speed.'], [A.PSI * M.U / 1000, 'Square the blade speed.'], [K(M.U2), 'That is U² alone. Multiply it by the loading.'], [K(M.U2 / A.PSI), 'Multiply by ψ, do not divide by it.'], [K(M.one) / 2, 'This course uses U², not ½U².']],
+    why: `${f(A.PSI, 2)} × ${f(M.U, 1)}² = ${f(+(A.PSI * 373.8 ** 2).toPrecision(3))} J/kg, which is ${f(K(M.one), 1)} kJ/kg.` },
+  tone: 'encouraging', say: `Now turn the loading into work. Our blades move at ${f(M.U, 1)} metres per second. How much work may one stage do?`,
+  more: `The blade speed is 2π × ${f(A.RM, 2)} m × ${f(M.N2)} rpm ÷ 60 = ${f(M.U, 1)} m/s. The radius of ${f(A.RM, 2)} m is this lesson’s choice. We take it halfway up the blade, and we keep it the same in every stage.` },
+{ ch: 2, pic: P.stair, eq: [['n|n|v', 'e|=|o', 'q|?|o']], eqDone: [['n|n|v', 'e|=|o', LP.fr(['h|Δh₀|v'], ['s|ψ|v', 'u|U²|v'])]],
+  ask: { q: 'The whole compressor does the work Δh₀. Every stage has the loading ψ at the blade speed U. Type the number of stages n, using Δh₀, ψ and U.', expr: 'dh/(psi*U^2)', placeholder: 'e.g. … ÷ (…)', vars: { dh: [300000, 700000], psi: [0.25, 0.45], U: [250, 420] },
+    hints: ['How much work does one stage do? You have just used that rule.', 'Divide the total by the work of one stage. Put the work of one stage in brackets.'],
+    traps: [['psi*U^2/dh', 'Inverted: the total work goes on top.'], ['dh/(psi*U)', 'The work of one stage has U squared in it.'], ['dh*psi*U^2', 'Divide the total by the work of one stage.'], ['dh/U^2', 'That is the loading if one stage did it all. Divide by ψ too.'], ['dh*psi/U^2', 'ψ belongs below the line, with U².'], ['dh/psi', 'One stage does ψ × U², not ψ alone.']],
+    why: 'n = Δh₀/(ψU²): the total work, divided by the work of one stage. Round up, because a compressor needs whole stages.' },
+  tone: 'encouraging', say: 'The whole compressor must do the work Δh₀. Every stage does an equal part. Your turn: type the number of stages, n.',
+  more: 'Think of a staircase. The whole height is Δh₀. Each step is as high as the work of one stage. How many steps reach the top? We assume that all stages do equal work. Real designs often give the first and last stages a little less.' },
+{ ch: 2, pic: P.count, eq: [['n|n|v', 'e|=|o', 'q|?|o']], eqDone: [['n|n|v', 'e|=|o', `x|${f(M.x, 1)}|n`, 'a|→|o', `r|${f(M.N)}|n`]],
+  ask: { q: `The compressor’s total work is ${f(K(A.HPC_DH), 1)} kJ/kg. One stage may do ${f(K(M.one), 1)} kJ/kg. How many stages does it need?`, num: M.N, tol: 0.01, unit: 'stages',
+    vals: [['total', K(A.HPC_DH), 'kJ/kg'], ['one stage', +K(M.one).toFixed(1), 'kJ/kg']],
+    hints: ['Divide the total work by the work of one stage.', 'You cannot build a part of a stage. Which whole number keeps the loading within the limit?'],
+    traps: [[Math.floor(M.x), 'Round up. With fewer stages, each one would carry more than the limit.'], [+M.x.toFixed(1), 'Right division. Now give a whole number of stages that keeps to the limit.'], [M.one / A.HPC_DH, 'Inverted: the total goes on top.']],
+    why: `${f(K(A.HPC_DH), 1)} ÷ ${f(K(M.one), 1)} = ${f(M.x, 1)}, so it needs ${f(M.N)} stages.` },
+  say: `The cycle asks for ${f(K(A.HPC_DH), 1)} kilojoules in every kilogram. One stage may do ${f(K(M.one), 1)}. How many stages is that?` },
+{ ch: 2, pic: P.why,
+  eq: [['a|loading:|u', `t|${f(M.hpt.psi, 1)}|n`, 'n|against|u', `c|${f(S.psi, 2)}|n`]],
+  eqAt: { 0: [['a|10 stages:|u', `c|ψ = ${f(s10.psi, 2)}|n`]], 1: [[`a|${f(M.N)} stages:|u`, `c|ψ = ${f(S.psi, 2)}|n`]], 3: [['a|loading:|u', `t|${f(M.hpt.psi, 1)}|n`, 'n|against|u', `c|${f(S.psi, 2)}|n`]] },
+  say: `With ten stages, each would have a loading of ${f(s10.psi, 2)}: above the limit. With ${f(M.N)}, it is ${f(S.psi, 2)}. In the turbine the pressure falls, and that pushes the slow layer along. So its blades can carry about ${f(M.hpt.psi, 1)}. One turbine stage does the work of about ${f(M.times)} compressor stages.`,
+  more: `One turbine stage takes about ${f(K(M.hpt.dh))} kJ out of each kilogram of gas. Share the compressor’s work between ${f(M.N)} stages, and each one does ${f(K(A.HPC_DH), 1)} ÷ ${f(M.N)} = ${f(K(M.dh1), 2)} kJ/kg. The turbine’s work is for each kilogram of gas, and the compressor’s for each kilogram of air. The two totals are not equal: ${f(K(M.hpt.total), 1)} against ${f(K(A.HPC_DH), 1)} kJ/kg. Less gas than air passes along, because some air is taken out to cool the turbine. The powers do balance, apart from a small loss in the bearings.` },
+
+{ ch: 3, pic: P.squeeze, eq: prB,
+  eqAt: { 0: [['t|Tt₁|v']], 1: [['d|ΔT|v', 'e|=|o', LP.fr(['w|work|v'], ['c|cp|v'])]], 2: prB },
+  ask: { q: `The first stage does ${f(M.dh1)} J on each kilogram. Air comes in at ${f(T1.T, 1)} K, with cp = ${f(M.cp, 1)} J/(kg·K). The efficiency is ${f(M.eta, 3)}. What is its pressure ratio?`, num: T1.r, tol: 0.012, unit: '(ratio, no unit)',
+    vals: [['work', Math.round(M.dh1), 'J/kg'], ['Tt₁', T1.T, 'K'], ['cp', M.cp, 'J/(kg·K)'], ['η', M.eta, '']],
+    hints: ['First the temperature rise: work ÷ cp. Then the temperature ratio: 1 + rise ÷ inlet temperature.', `Raise the temperature ratio to the power 3.5 × ${f(M.eta, 3)}. The calculator’s ^ key does it.`],
+    traps: [[Math.pow(1 + dT / T1.T, 3.5), 'You left out the efficiency: the power is 3.5 × η.'], [1 + dT / T1.T, 'That is the temperature ratio. Raise it to the power 3.5 × η.'], [dT, 'That is the temperature rise in kelvin. Divide by the inlet temperature and add 1.'], [M.pr(A.HPC_DH, T1.T), 'That uses the whole compressor’s work. One stage does its share.'], [Math.pow(1 + dT / T1.T, 3.5 / M.eta), 'Multiply 3.5 by the efficiency. Losses give less pressure, not more.']],
+    why: `The rise is ${f(M.dh1)} ÷ ${f(M.cp, 1)} = ${f(dT, 2)} K. The temperature ratio is 1 + ${f(dT, 2)} ÷ ${f(T1.T, 1)} = ${f(1 + dT / T1.T, 4)}. To the power 3.5 × ${f(M.eta, 3)}, it gives ${f(T1.r, 2)}.` },
+  say: `The first stage takes in air at ${f(T1.T, 1)} kelvin. The temperature rise is the work divided by cp. The temperature ratio, to the power 3.5 times the efficiency, gives the pressure ratio. What is it?`,
+  more: 'In unit m1, the efficiency multiplied the temperature rise. Here it multiplies the power 3.5. This one is the polytropic efficiency: the efficiency of a very small step of the squeeze. It is the fair way to compare a compressor of one stage with one of many stages. For a single stage, both ways give nearly the same answer. Tt₁ and Pt₁ are the temperature and pressure going in, Tt₂ and Pt₂ coming out. All four are totals: they include the energy of the flow’s speed.' },
+{ ch: 3, pic: P.ratios,
+  eq: [[`a|${f(T1.r, 2)}|n`, 'x|×|o', 'd|…|o', 'y|×|o', `b|${f(TN.r, 2)}|n`, 'e|≈|o', `r|${f(M.total)}|n`]],
+  eqAt: { 0: [[`a|${f(T1.r, 2)}|n`]], 2: [[`a|${f(T1.r, 2)}|n`, 'n|and|u', `b|${f(TN.r, 2)}|n`]], 4: [[`a|${f(T1.r, 2)}|n`, 'x|×|o', 'd|…|o', 'y|×|o', `b|${f(TN.r, 2)}|n`, 'e|≈|o', `r|${f(M.total)}|n`]] },
+  say: `The first stage’s pressure ratio is ${f(T1.r, 2)}. The last stage does the same work on air at ${f(TN.T, 1)} kelvin. The same rise is a smaller part of that, so its ratio is only ${f(TN.r, 2)}. Each stage gives a little less than the one before. The ratios multiply: all ${f(M.N)} make about ${f(M.total)}.`,
+  more: `The last stage in full: the temperature ratio is 1 + ${f(dT, 2)} ÷ ${f(TN.T, 1)} = ${f(1 + dT / TN.T, 4)}. To the power 3.5 × ${f(M.eta, 3)}, it gives ${f(TN.r, 2)}. You multiply the ratios because each stage starts from the pressure the last one made. ESN 011’s cycle has a pressure ratio of ${f(M.PR, 1)} here. Our simple sum gives ${f(M.total, 1)}, because we keep cp the same in every stage.` },
+{ ch: 3, pic: P.back,
+  eq: bkB,
+  eqAt: { 0: [['p|Pt₂/Pt₁|v', 'e|=|o', `r|${f(E.pr)}|n`]], 1: bkB },
+  say: `Now run the rule backwards, for a small compressor with a pressure ratio of ${f(E.pr)}. The temperature ratio is the pressure ratio, to the power 1 over 3.5 times the efficiency. The efficiency is ${f(E.eta, 1)}. So air that comes in at ${f(E.T)} kelvin leaves at ${f(E.out)}.`,
+  more: `The power is 1 ÷ (3.5 × ${f(E.eta, 1)}) = ${f(E.pow, 4)}. ${f(E.pr)} to that power is ${f(E.ratio, 3)}. Times ${f(E.T)} K, that is ${f(E.out)} K: a rise of ${f(E.rise)} K. Multiply the rise by cp, and you have the work of the whole compressor. One warning. This uses the cp of cool air. In ESN 011’s compressor the air gets much hotter, and hot air needs more energy for each degree. The simple rule would give ${f(M.cold3)} K at its exit. The course engine model gives ${f(M.T3)} K.` },
+{ ch: 3, pic: P.blades,
+  eq: [['h|blade height|v', 'e|=|o', LP.fr(['m|ṁ|v'], ['r|ρ|v', 'c|Cx|v', 'p|2πr|v'])]],
+  eqAt: { 0: [['a|area|v', 'e|=|o', 'p|2πr|v', 'x|×|o', 'h|blade height|v']], 1: [['r|ρ|v', 'e|=|o', LP.fr(['q|P|v'], ['g|RT|v'])]], 2: [['h|blade height|v', 'e|=|o', LP.fr(['m|ṁ|v'], ['r|ρ|v', 'c|Cx|v', 'p|2πr|v'])]] },
+  say: `The air fills a ring: its area is 2πr times the blade height. Towards the back, the squeezed air is denser. The same mass flow then needs less area. So the blades shrink, from ${f(T1.h * 100, 1)} centimetres at the front to ${f(TN.h * 100, 1)} at the back.`,
+  more: `The mass flow is density × area × axial speed, as in unit m1. The first stage in full: ${f(M.W25)} kg/s ÷ (${f(T1.rho, 3)} kg/m³ × ${f(A.PHI * M.U, 1)} m/s × 2π × ${f(A.RM, 2)} m) = ${f(T1.h, 3)} m. At the last stage the density is ${f(TN.rho, 1)} kg/m³, so the same sum gives ${f(TN.h, 3)} m. Density is pressure ÷ (R × temperature). R here is the gas constant of air, ${f(M.Rg, 1)} J/(kg·K), not the reaction. Use the static pressure and temperature: those of the moving air itself. In a real compressor, some of the front vanes can also turn. They keep the flow on the blades when the shaft runs slowly.` },
+{ ch: 3, pic: P.close, card: { kick: 'Next', title: 'Practise, then build the shortest one', body: 'Count stages, check de Haller’s limit and find pressure ratios, temperatures and blade heights, with fresh numbers each time. Then try to build ESN 011’s compressor with fewer stages.', cta: { href: 'index.html#practise', label: 'Start practising ›' } },
+  tone: 'warmly', say: `So the air sets the stage count, not the turbine. Slow it too much, and it turns back. Now practise. Then see whether a higher φ can save a stage.` }
 ];
 
 window.LESSON = {
-  id: 'm3-watch', v: 2, title: 'Why eleven stages to climb one hill', tag: 'm3 · Watch · 4 min to listen',
-  chapters: ['The question', 'Your turn'], steps: B, sources: SRC, back: 'index.html', backLabel: 'Back to the unit', keyHref: 'index.html#key',
-  recap: ['Placeholder: the first thing to remember.', 'Placeholder: the second thing to remember.'],
+  id: 'm3-watch', v: 2, title: 'Why eleven stages to climb one hill', tag: 'm3 · Watch · 4 min to listen, about 10 with the questions',
+  chapters: ['Two drive eleven', 'Uphill air', 'Count the stages', 'Same work, less squeeze'], steps: B, sources: SRC, back: 'index.html', backLabel: 'Back to the unit', keyHref: 'index.html#key',
+  recap: ['A compressor slows the air, so its pressure rises. Slow it too much and the flow breaks away from the blade.', 'De Haller’s rule: W₂/W₁ of at least 0.72. At φ = 0.55 that allows a loading of about 0.37.', 'Stages: n = Δh₀/(ψU²), rounded up. You derived it.', 'Equal work gives a smaller pressure ratio in hotter air, and the ratios multiply.', 'Denser air needs less area, so the blades get shorter towards the back.'],
   next: { label: 'Next', title: 'start practising', href: 'index.html#practise' },
-  calc: { W: M.W, MIN: M.A.MIN, perMin: M.perMin },
-  lit: [0, 1, 2],
-  asserts: [['placeholder: one minute is 60 seconds', M.A.MIN === 60]],
+  calc: { N: M.N, nT: M.hpt.n, x: M.x, U: M.U, r: A.RM, N2: M.N2, phi: A.PHI, psi: A.PSI, dH: A.DH_MIN, dHp: A.DH_MIN * 100, Mx: A.M_MAX, a1, a2, w1: M.w1(A.PHI, A.PSI), w2: M.w2(A.PHI, A.PSI), d: M.deH(A.PHI, A.PSI),
+    LOW: A.LOW, HIGH: A.HIGH, lo, hi, mlo: M.mach(A.LOW, A.PSI), mhi: M.mach(A.HIGH, A.PSI), one: K(M.one), oneJ: +(A.PSI * 373.8 ** 2).toPrecision(3), tot: K(A.HPC_DH), psi11: S.psi, psi10: s10.psi, tpsi: M.hpt.psi, tdh: K(M.hpt.dh), ttot: K(M.hpt.total), times: M.times, dh1: K(M.dh1), dh1J: M.dh1,
+    cp: M.cp, eta: M.eta, T1: T1.T, TN: TN.T, dT, tr1: 1 + dT / T1.T, trN: 1 + dT / TN.T, p1: T1.r, pN: TN.r, total: M.total, PR: M.PR, exT: E.T, exPR: E.pr, exEta: E.eta, exOut: E.out, exPow: E.pow, exRatio: E.ratio, exRise: E.rise, cold3: M.cold3, T3: M.T3,
+    W25: M.W25, rho1: T1.rho, rhoN: TN.rho, Cx: A.PHI * M.U, h1: T1.h, hN: TN.h, h1c: T1.h * 100, hNc: TN.h * 100, R: M.Rg },
+  /* 3.5: γ/(γ − 1); 10: the stage count that fails, and Mach 1 the speed of sound; 60: seconds; 1000: J in a kJ; 2 in 2πr and ½ */
+  lit: [0, 1, 2, 3.5, 10, 60, 100, 1000],
+  asserts: [['eleven stages', M.N === 11 && Math.ceil(+(554.1 / 51.7).toFixed(1)) === 11], ['the loading at the limit is about 0.37', Math.abs(M.psiMax(A.PHI) - A.PSI) < 0.005 && M.psiMax(A.PHI) >= A.PSI], ['ten stages break the limit, eleven keep to it', !s10.okD && S.okD && S.okM],
+    ['one turbine stage does about 6 times the work of a compressor stage', Math.round(M.times) === 6], ['a low φ breaks the limit, a high φ keeps to it but is too fast', lo < A.DH_MIN && hi > A.DH_MIN && M.mach(A.LOW, A.PSI) < A.M_MAX && M.mach(A.HIGH, A.PSI) > A.M_MAX],
+    ['each stage gives a smaller ratio than the one before', M.stages.every((s, i, a) => !i || s.r < a[i - 1].r)], ['the ratios multiply to about 17', Math.round(M.total) === 17 && Math.abs(M.total / M.PR - 1) < 0.006], ['the blades get shorter all the way', M.stages.every((s, i, a) => !i || s.h < a[i - 1].h)],
+    ['the simple rule is about 40 K too hot for ESN 011', M.cold3 - M.T3 > 30 && M.cold3 - M.T3 < 45]],
   referee: []
 };
 })();
