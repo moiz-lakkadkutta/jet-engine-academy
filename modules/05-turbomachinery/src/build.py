@@ -7,7 +7,16 @@ js = [f for f in sorted(os.listdir(D)) if f.endswith('.js')]
 CDN = 'https://cdn.jsdelivr.net/npm/three@0.147.0/'
 css = ''.join(read(f) for f in sorted(os.listdir(D)) if f.endswith('.css'))
 head = read('00-head.html')
+# the course's progress (kit/course, plan P2): inlined so the concept card can read a unit's status. Order matters.
+KIT = ['kit/story/story.js', 'kit/course/concepts.js', 'kit/course/course.js']
+REPO = os.path.join(D, '..', '..', '..')
+kit = ''
+for k in KIT:
+    t = open(os.path.join(REPO, k), encoding='utf-8').read()
+    t = re.sub(r'</script', r'<\\/script', t, flags=re.I).replace('<!--', '<\\!--')   # as tools/build.mjs safeJs
+    kit += '<script>\n' + t + '\n</script>\n'
 if css: head = head.replace('</style>\n</head>', css + '\n</style>\n</head>', 1)
+head = head.replace('</head>', kit + '</head>', 1)
 body = head + read('10-body.html')
 script = '\n'.join(read(f) for f in js)
 assert '</script' not in script.lower()

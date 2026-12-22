@@ -6,7 +6,11 @@
   "sources": [
     "modules/05-turbomachinery/src/**"
   ],
-  "deps": [],
+  "deps": [
+    "kit/story/story.js",
+    "kit/course/concepts.js",
+    "kit/course/course.js"
+  ],
   "cdn": [
     "https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js",
     "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js",
@@ -120,9 +124,9 @@
     }
   ],
   "hash": {
-    "sources": "e30b3e8bbf412738dc57e340ca55d05ed1116976c479f54cf87cdd281f4a20b9",
-    "out": "36884ca8fb9283198e7233e00c825ed75fda421b52b7c0f8a934fa6102dae6eb",
-    "deps": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    "sources": "3fcaa9ce66b3bd711ff6b60876f1a9dfe0b9b8d3b98cb1a05e90d2c25650b038",
+    "out": "2929883d22f7a64c9d350021fb15638ab68a232886031ef54f5f1e78c2c1970a",
+    "deps": "7822f5ef0ce18edae83daa8e11d1f12943bc0d06fe0ad7c07847763c92129381"
   },
   "preflight": {
     "needs": [

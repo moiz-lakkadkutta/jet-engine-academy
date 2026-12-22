@@ -24,7 +24,7 @@
  --shadow-pop:0 0 0 1px rgba(0,0,0,.08),0 16px 48px rgba(0,0,0,.4);
  --sheetW:560px;
  /* light sheet default */
- --sheet:#f7f5f0;--surface:#fff;--tile:#efebe3;--s-ink:#16181d;--s-ink-2:#555b66;--s-ink-3:#6f7580;--s-line:#e4e0d8;--s-accent-text:#b93a00;--s-focus:#16181d;
+ --sheet:#f7f5f0;--surface:#fff;--tile:#efebe3;--s-ink:#16181d;--s-ink-2:#555b66;--s-ink-3:#6f7580;--s-line:#e4e0d8;--s-accent-text:#b93a00;--s-focus:#16181d;--focus:#8a63ff;
  --c-cold:#0b62d6;--c-ok:#12804a;--c-warn:#8a5a00;--c-bad:#c21f17;--c-metal:#555b66;--c-warm:#a35a00;--c-acc:#c84200;
  --stbg:radial-gradient(ellipse 80% 70% at 40% 42%,#2b3340 0,#1a1f27 50%,#12161d 100%);
 }
@@ -575,7 +575,1202 @@ p.tbcn{font:400 14px/20px var(--f-ui);color:var(--s-ink-2);margin:4px 0 0}
 .short .cm{grid-template-columns:auto minmax(80px,1fr) auto minmax(0,max-content);row-gap:0}
 .short #cmi{grid-column:auto}
 
+/* the concept's unit card (kit/DESIGN.md §13, footer row): after a hairline, chip + name + one meta line, button right */
+.ucard{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;margin:20px 0 4px;padding-top:16px;border-top:1px solid var(--s-line);max-width:68ch}
+.ucard-t{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
+.uchip{font:500 14px/18px var(--f-ui);border-radius:999px;padding:3px 10px;color:var(--s-ink);box-shadow:inset 0 0 0 1px var(--s-line)}
+.uchip.s-in-progress{background:var(--tile);box-shadow:none}
+.uchip.s-due{background:var(--s-ink);color:var(--sheet);box-shadow:none}
+.uchip.s-done{box-shadow:inset 0 0 0 1px var(--s-ink)}
+.ucard-n{font:600 16px/24px var(--f-ui);color:var(--s-ink)}
+.ucard-m{font:400 14px/20px var(--f-ui);color:var(--s-ink-2)}
+.ucard-b{flex:none;min-height:44px;padding:0 18px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;
+  background:var(--s-ink);color:var(--sheet);font:600 16px/20px var(--f-ui);text-decoration:none;white-space:nowrap}
+.ucard-b:hover{background:var(--s-ink-2)}
+.ucard-b.sec{background:var(--surface);color:var(--s-ink);box-shadow:inset 0 0 0 1px var(--s-line)}
+.ucard-b:focus-visible{outline:none;box-shadow:0 0 0 3px var(--focus)}   /* the course focus ring (DESIGN.md §1) */
+@media (max-width:419.98px){.ucard{flex-direction:column;align-items:stretch}.ucard-b{width:100%}}
+
 </style>
+<script>
+/* ============================================================================
+   Jet Engine Academy kit · story/story.js  (JetStory)
+   The course's one narrative spine, mirrored word for word from design/story.md (§3 order and §5 copy).
+   Change both together: node kit/story/test.js parses story.md and compares every string, and checks the
+   chapter keys and concepts against knowledge-tree/tree.json.
+
+     <link rel="stylesheet" href="../../kit/story/story.css" data-inline>
+     <script src="../../kit/story/story.js" data-inline><\/script>
+     JetStory.opener(el, 'B')    // chapter opener (or a simulator's "You arrive from" banner)
+     JetStory.closer(el, 'B')    // chapter closer (or a simulator's "Back on the path" link)
+     JetStory.chapter('B')       // the data, to render in a page's own shell
+
+   Keys: 'tree', the tree.json module keys F A T C M B I X H S K O N, and the simulators
+   lab shape life transients workbench experimental workshop.
+   Links are relative to the page's own folder (they work from file:// and from the repository root). A host
+   that serves pages elsewhere sets JetStory.config({ href: (folder, fromKey) => url }).
+   A chapter's traveller line is signed when every concept of its module is in jet-tree-learned; the finale
+   line is signed by the Workshop (jet-story-own-engine). Simulators sign nothing.
+   Browser: window.JetStory.   Node: require('kit/story/story.js') (data and logic; rendering needs a document)
+   ============================================================================ */
+(function (root, factory) {
+  const api = factory(root);
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.JetStory = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (root) {
+  'use strict';
+  const KEYS = Object.freeze({ learned: 'jet-tree-learned', ownEngine: 'jet-story-own-engine' });
+
+  /* ---------------------------------------------------------------- §3: the shape (table row per chapter) */
+  /* n, act, chapter, folder, hook, role, line (traveller), proving (simulator key) */
+  const ORDER = [
+    { key: 'tree', n: '0', act: 'Prologue', chapter: 'Knowledge tree', folder: 'knowledge-tree', hook: 'One Breath', role: 'Visitor', line: '(opens the traveller)', proving: null },
+    { key: 'F', n: '1', act: 'I · Meet the engine', chapter: 'Foundations', folder: 'modules/00-foundations', hook: 'The Engine Asks', role: 'Apprentice', line: '1 · Toolkit issued', proving: null },
+    { key: 'A', n: '2', act: 'I · Meet the engine', chapter: 'Architectures & history', folder: 'modules/01-architectures-and-history', hook: 'One Fire', role: 'Architect', line: '2 · Layout chosen', proving: null },
+    { key: 'T', n: '3', act: 'II · Learn its language', chapter: 'Thermofluids', folder: 'modules/02-thermofluids', hook: 'One Duct', role: 'Flow physicist', line: '3 · Gas laws signed', proving: null },
+    { key: 'C', n: '4', act: 'II · Learn its language', chapter: 'Cycle & performance', folder: 'modules/03-cycle-and-performance', hook: 'Where the fuel goes', role: 'Performance engineer', line: '4 · Cycle frozen', proving: 'lab' },
+    { key: 'M', n: '5', act: 'III · Follow the breath', chapter: 'Turbomachinery', folder: 'modules/05-turbomachinery', hook: 'The living stage', role: 'Blade aerodynamicist', line: '5 · Blades shaped', proving: null },
+    { key: 'B', n: '6', act: 'III · Follow the breath', chapter: 'Combustion', folder: 'modules/06-combustion-fuels-emissions', hook: 'Fire in a hurricane', role: 'Flame keeper', line: '6 · Combustor lit', proving: null },
+    { key: 'I', n: '7', act: 'III · Follow the breath', chapter: 'Inlets, nozzles & acoustics', folder: 'modules/04-inlets-nozzles-acoustics', hook: 'Same push, quieter throw', role: 'Integration engineer', line: '7 · Doorways fitted', proving: 'shape' },
+    { key: 'X', n: '8', act: 'IV · Survive the fire', chapter: 'Materials', folder: 'modules/08-materials-and-manufacturing', hook: 'Zoom in until you can see why', role: 'Metallurgist', line: '8 · Metal chosen', proving: null },
+    { key: 'H', n: '9', act: 'IV · Survive the fire', chapter: 'Heat transfer', folder: 'modules/07-heat-transfer-and-cooling', hook: 'One hot wall', role: 'Thermal engineer', line: '9 · Cooling proven', proving: null },
+    { key: 'S', n: '10', act: 'IV · Survive the fire', chapter: 'Structures', folder: 'modules/09-structures-and-rotordynamics', hook: 'One lever, one rig', role: 'Stress engineer', line: '10 · Rotor cleared to spin', proving: 'life' },
+    { key: 'K', n: '11', act: 'V · Give it a brain', chapter: 'Controls', folder: 'modules/10-controls-sensors-systems', hook: 'Be the FADEC', role: 'The FADEC', line: '11 · Software flown', proving: 'transients' },
+    { key: 'O', n: '12', act: 'VI · Live a life', chapter: 'Testing, certification & MRO', folder: 'modules/11-testing-certification-mro', hook: 'ESN 011\'s life', role: 'Test and fleet engineer', line: '12 · Certified, flown, overhauled', proving: 'workbench' },
+    { key: 'N', n: '13', act: 'VII · What comes next', chapter: 'Future propulsion', folder: 'modules/12-future-propulsion', hook: 'Make the fan bigger', role: 'Futurist', line: '13 · Successor sketched', proving: 'experimental' },
+    { key: 'workshop', n: '★', act: 'Finale · Your engine', chapter: 'Engine Workshop', folder: 'simulator/sandbox', hook: 'Build your own', role: 'Chief engineer', line: '★ · Your engine, ESN 001', proving: null }
+  ];
+
+  /* ---------------------------------------------------------------- §5: the copy, per heading, items in order */
+  const COPY = {
+    tree: { heading: 'Prologue · Knowledge tree · One Breath', items: [
+      ['Closer → Ch 1', 'You just followed one breath of air through ESN 011. Every number you saw on the way has a tool behind it. Let\'s pick those tools up, one question at a time.']] },
+    F: { heading: 'Ch 1 · Foundations · The Engine Asks · Apprentice', items: [
+      ['Last time', 'You followed one breath through ESN 011 on the night test stand.'],
+      ['ESN 011 asks', 'Thirteen questions about me. Can you pick up the tool for each?'],
+      ['You signed', '1 · Toolkit issued.'],
+      ['What you now hold', 'The maths, physics and code every later chapter leans on, each learned because the engine asked for it.'],
+      ['Next → Ch 2', 'You can now measure the engine. But why is it shaped like this at all? Ninety years of engineers asked the same thing. Next, one fire becomes nine engines.']] },
+    A: { heading: 'Ch 2 · Architectures & history · One Fire · Architect', items: [
+      ['Last time', 'You picked up thirteen tools, each because ESN 011 asked a question.'],
+      ['ESN 011 asks', 'Why am I a turbofan, and not a turbojet, a turboprop or a ramjet?'],
+      ['You signed', '2 · Layout chosen: two-spool high-bypass turbofan.'],
+      ['What you now hold', 'Every jet engine family, why each one wins its mission, and the story of how we got here.'],
+      ['Next → Ch 3', 'You know which shape wins. To know why, you need the language the air speaks. Next, we take one glass duct and squeeze it, push it and heat it.']] },
+    T: { heading: 'Ch 3 · Thermofluids · One Duct · Flow physicist', items: [
+      ['Last time', 'You turned one fire into nine engines and chose the turbofan for ESN 011.'],
+      ['ESN 011 asks', 'Every part of me is a duct. What does air do when you squeeze it, push it and heat it?'],
+      ['You signed', '3 · Gas laws signed.'],
+      ['What you now hold', 'Energy, entropy, shocks and choking: the grammar every engine part is written in.'],
+      ['Next → Ch 4', 'One duct is a sentence. Join the ducts and you get the whole engine as one cycle. Next, follow where every kilogram of fuel goes.']] },
+    C: { heading: 'Ch 4 · Cycle & performance · Where the fuel goes · Performance engineer', items: [
+      ['Last time', 'You squeezed, pushed and heated one duct until the air had no secrets.'],
+      ['ESN 011 asks', 'What pressure ratio, bypass ratio and turbine temperature should I be built to?'],
+      ['You signed', '4 · Cycle frozen.'],
+      ['What you now hold', 'ESN 011\'s design point, and the skill to predict thrust and fuel burn for any engine, anywhere in the sky.'],
+      ['Proving ground', 'Before Act III, fly the cycle you just froze in the Engine Lab: change any design number and watch thrust, fuel and every limit answer.'],
+      ['Next → Ch 5', 'The cycle says the compressor must squeeze the air, and by how much. It does not say how. Next, the blades that do it.']] },
+    M: { heading: 'Ch 5 · Turbomachinery · The living stage · Blade aerodynamicist', items: [
+      ['Last time', 'You froze ESN 011\'s cycle: the numbers every part must now deliver.'],
+      ['ESN 011 asks', 'How do my spinning blades squeeze the breath, and pull work back out of it, without stalling?'],
+      ['You signed', '5 · Blades shaped.'],
+      ['What you now hold', 'Velocity triangles, compressor maps and the stall line: you can shape a stage and know where it will fail.'],
+      ['Next → Ch 6', 'Your compressor hands the breath on squeezed and hot. Between the compressor and the turbine there is a fire in a hurricane. Next, keep it lit.']] },
+    B: { heading: 'Ch 6 · Combustion · Fire in a hurricane · Flame keeper', items: [
+      ['Last time', 'You shaped the blades that squeeze the breath and pull its work back out.'],
+      ['ESN 011 asks', 'Can you keep a flame alive, clean and quiet in a wind that should blow it out?'],
+      ['You signed', '6 · Combustor lit.'],
+      ['What you now hold', 'How a flame holds in fast air, what it emits and why it can hum.'],
+      ['Next → Ch 7', 'The breath now leaves the turbine and must go somewhere, fast and, ideally, quietly. Next, the engine\'s doorways: the inlet it breathes through and the nozzle it throws through.']] },
+    I: { heading: 'Ch 7 · Inlets, nozzles & acoustics · Same push, quieter throw · Integration engineer', items: [
+      ['Last time', 'You kept a flame lit inside a hurricane and kept it clean.'],
+      ['ESN 011 asks', 'How do I swallow air cleanly at any speed, throw it out efficiently, and not deafen the airport?'],
+      ['You signed', '7 · Doorways fitted.'],
+      ['What you now hold', 'The whole path of the breath, from inlet lip to nozzle exit, and the noise it leaves behind.'],
+      ['Proving ground', 'Before Act IV, take everything you shaped into the Shape Lab: tilt a fan blade, open the nozzle, move the fire, and watch the whole engine answer.'],
+      ['Next → Ch 8', 'You followed the breath from lip to nozzle. One problem was waiting all along: the gas leaving the combustor is hotter than the turbine\'s metal can stand. Next, what that metal is.']] },
+    X: { heading: 'Ch 8 · Materials & manufacturing · Zoom in until you can see why · Metallurgist', items: [
+      ['Last time', 'You followed the breath out of the nozzle and heard it on the ground.'],
+      ['ESN 011 asks', 'My turbine blades sit in gas hotter than their own melting point. What are they made of?'],
+      ['You signed', '8 · Metal chosen.'],
+      ['What you now hold', 'Why single crystals, ceramic coats and γ′ cubes keep a blade alive, and how such parts are made.'],
+      ['Next → Ch 9', 'The best metal still melts in that gas on its own. It survives because air is always cooling it. Next, how heat moves, and how we fight it.']] },
+    H: { heading: 'Ch 9 · Heat transfer & cooling · One hot wall · Thermal engineer', items: [
+      ['Last time', 'You zoomed down to the atoms that let a blade survive its fire.'],
+      ['ESN 011 asks', 'How do you keep my blades hundreds of degrees cooler than the gas around them?'],
+      ['You signed', '9 · Cooling proven.'],
+      ['What you now hold', 'Conduction to film cooling to the secondary air system: one hot wall, then the whole engine\'s thermal plan.'],
+      ['Next → Ch 10', 'Cool is not enough. Those blades also pull like a locomotive at full speed, for tens of thousands of hours. Next, hold it all together.']] },
+    S: { heading: 'Ch 10 · Structures & rotordynamics · One lever, one rig · Stress engineer', items: [
+      ['Last time', 'You kept ESN 011\'s blades cool inside gas that would melt them.'],
+      ['ESN 011 asks', 'Spinning this fast, for this long, why don\'t I fly apart, shake apart or crack?'],
+      ['You signed', '10 · Rotor cleared to spin.'],
+      ['What you now hold', 'Stress, vibration, fatigue and creep: you can say how long a spinning part will live.'],
+      ['Proving ground', 'Before Act V, put it all together in the Life Lab: design one turbine blade, then fly 25 years of flights in 16 seconds.'],
+      ['Next → Ch 11', 'ESN 011 is designed, made and cleared to spin. Nobody can fly it by hand. Next, you become the computer that does.']] },
+    K: { heading: 'Ch 11 · Controls, sensors & systems · Be the FADEC · The FADEC', items: [
+      ['Last time', 'You cleared ESN 011\'s rotor to spin for tens of thousands of hours.'],
+      ['ESN 011 asks', 'Who keeps me inside every limit, every second of a flight?'],
+      ['You signed', '11 · Software flown.'],
+      ['What you now hold', 'Sensors, control laws and fuel systems: one flight, gate to gate, flown safely.'],
+      ['Proving ground', 'Before Act VI, open the Transients Lab: rewrite the FADEC, then throw starts, slams, surges and bird strikes at it.'],
+      ['Next → Ch 12', 'You have flown one flight. ESN 011 has twenty thousand ahead of it. Next, its whole life: test cell, certification, years on the wing, the shop.']] },
+    O: { heading: 'Ch 12 · Testing, certification & MRO · ESN 011\'s life · Test and fleet engineer', items: [
+      ['Last time', 'You were ESN 011\'s computer for one flight, gate to gate.'],
+      ['ESN 011 asks', 'Prove I\'m safe, then keep me healthy for twenty thousand flights.'],
+      ['You signed', '12 · Certified, flown, overhauled.'],
+      ['What you now hold', 'How an engine is proven, flown, watched and repaired, and what every hour of its life costs.'],
+      ['Proving ground', 'Before Act VII, sit at the Engine Workbench: the engine maker\'s own performance and test deck. Test ESN 011 inside out.'],
+      ['Next → Ch 13', 'ESN 011 will retire one day. Its successor has to burn far less carbon. Next, what comes after.']] },
+    N: { heading: 'Ch 13 · Future propulsion · Make the fan bigger · Futurist', items: [
+      ['Last time', 'You saw ESN 011 through its whole life, from the test cell to the shop.'],
+      ['ESN 011 asks', 'What replaces me?'],
+      ['You signed', '13 · Successor sketched.'],
+      ['What you now hold', 'Bigger fans, open rotors, hybrid-electric, hydrogen and detonation: how to judge which idea can really fly.'],
+      ['Proving ground', 'Before the finale, fly fourteen candidate engines in the Experimental Lab and see which survive the physics.'],
+      ['Next → Finale', 'You have worked every job on ESN 011. The bench is empty now, and it\'s yours. Build your own engine.']] }
+  };
+
+  /* ---------------------------------------------------------------- §5: simulator banners */
+  /* back: the chapter the "Back on the path" link opens (null: no link) */
+  const SIMS = [
+    { key: 'lab', name: 'Engine Lab', folder: 'simulator/lab', arrive: 'You just froze ESN 011\'s cycle. Here it runs as a whole engine.', backText: 'Next: Chapter 5, the blades that squeeze the breath.', back: 'M' },
+    { key: 'shape', name: 'Shape Lab', folder: 'simulator/shape-lab', arrive: 'You just followed the breath from fan to nozzle. Now reshape any part of it.', backText: 'Next: Chapter 8, what the hottest parts are made of.', back: 'X' },
+    { key: 'life', name: 'Life Lab', folder: 'simulator/life', arrive: 'You just chose the metal, the cooling and the structure. Now see how long it all lives.', backText: 'Next: Chapter 11, become the engine\'s computer.', back: 'K' },
+    { key: 'transients', name: 'Transients Lab', folder: 'simulator/transients', arrive: 'You just flew one flight as the FADEC. Now rewrite it and break things.', backText: 'Next: Chapter 12, ESN 011\'s whole life.', back: 'O' },
+    { key: 'workbench', name: 'Engine Workbench', folder: 'simulator/workbench', arrive: 'You just followed ESN 011 through its life. Now test it the way its maker does.', backText: 'Next: Chapter 13, what comes after ESN 011.', back: 'N' },
+    { key: 'experimental', name: 'Experimental Lab', folder: 'simulator/experimental', arrive: 'You just met the candidates for ESN 011\'s successor. Now fly them.', backText: 'Next: the finale, build your own engine.', back: 'workshop' },
+    { key: 'workshop', name: 'Engine Workshop', folder: 'simulator/sandbox', arrive: 'You have worked every job on ESN 011. This bench is yours.', backText: 'Your engine is ESN 001. Sign the last line of the traveller.', back: null }
+  ];
+
+  /* ---------------------------------------------------------------- tree.json concepts per chapter (checked by test.js) */
+  const range = (p, n) => Array.from({ length: n }, (_, i) => p + (i + 1));
+  const CONCEPTS = { F: range('f', 13), A: range('a', 13), T: range('t', 14), C: range('c', 13), M: range('m', 13), B: range('b', 14), I: range('i', 12), X: range('x', 14), H: range('h', 12), S: range('s', 13), K: range('k', 13), O: range('o', 14), N: range('n', 13) };
+
+  const freeze = o => { if (o && typeof o === 'object') { Object.values(o).forEach(freeze); Object.freeze(o); } return o; };
+  [ORDER, COPY, SIMS, CONCEPTS].forEach(freeze);
+  const CHAPTER_KEYS = ORDER.filter(r => CONCEPTS[r.key]).map(r => r.key);   // F A T C M B I X H S K O N
+  const LABEL = { 'Last time': 'last', 'ESN 011 asks': 'asks', 'You signed': 'signed', 'What you now hold': 'hold', 'Proving ground': 'proving' };
+
+  /* ---------------------------------------------------------------- data access */
+  const rowOf = key => ORDER.find(r => r.key === key) || null;
+  const simOf = key => SIMS.find(s => s.key === key) || null;
+  function chapter(key) {
+    const row = rowOf(key), sim = simOf(key);
+    if (!row && !sim) throw new Error('JetStory: unknown key "' + key + '"');
+    const out = { key, row, sim, concepts: CONCEPTS[key] || [], copy: {} };
+    const c = COPY[key];
+    if (c) {
+      out.heading = c.heading;
+      for (const [label, text] of c.items) {
+        if (/^(Next|Closer) → /.test(label)) { out.copy.next = text; out.copy.nextLabel = label; }
+        else out.copy[LABEL[label]] = text;
+      }
+    }
+    const i = CHAPTER_KEYS.indexOf(key);
+    if (i >= 0) {
+      out.number = i + 1; out.of = CHAPTER_KEYS.length;
+      out.prev = i > 0 ? CHAPTER_KEYS[i - 1] : 'tree';
+      out.next = i < CHAPTER_KEYS.length - 1 ? CHAPTER_KEYS[i + 1] : 'workshop';
+    } else if (key === 'tree') out.next = CHAPTER_KEYS[0];
+    if (row && row.proving) out.provingSim = simOf(row.proving);
+    return Object.freeze(out);
+  }
+
+  /* ---------------------------------------------------------------- links */
+  const cfg = { href: null, learned: null, storage: null };
+  function config(o) { Object.assign(cfg, o || {}); return api; }
+  const folderOf = key => (rowOf(key) || simOf(key) || (key === 'hub' ? { folder: 'hub' } : null) || {}).folder;
+  /* relative link from the page of fromKey to the page of toKey */
+  function href(fromKey, toKey) {
+    const to = folderOf(toKey), from = folderOf(fromKey);
+    if (!to) throw new Error('JetStory: no page for "' + toKey + '"');
+    if (cfg.href) return cfg.href(to, fromKey);
+    const up = from ? '../'.repeat(from.split('/').length) : '';
+    return up + to + '/index.html';
+  }
+
+  /* ---------------------------------------------------------------- the traveller */
+  function store() {
+    if (cfg.storage) return cfg.storage;
+    try { return root.localStorage || null; } catch (e) { return null; }
+  }
+  function learnedSet() {
+    if (cfg.learned) return new Set(cfg.learned());
+    if (root.JetProgress && root.JetProgress.learned) return root.JetProgress.learned();
+    try { const a = JSON.parse((store() && store().getItem(KEYS.learned)) || '[]'); return new Set(Array.isArray(a) ? a : []); } catch (e) { return new Set(); }
+  }
+  function signed(key, learned) {
+    if (key === 'workshop') { try { return !!(store() && store().getItem(KEYS.ownEngine)); } catch (e) { return false; } }
+    const c = CONCEPTS[key]; if (!c) return false;
+    const s = learned || learnedSet();
+    return c.every(id => s.has(id));
+  }
+  function traveller(learned) {
+    const s = learned || learnedSet();
+    return CHAPTER_KEYS.map(k => ({ key: k, line: rowOf(k).line, signed: signed(k, s) })).concat([{ key: 'workshop', line: rowOf('workshop').line, signed: signed('workshop') }]);
+  }
+
+  /* ---------------------------------------------------------------- rendering (opener, closer) */
+  function h(tag, cls, text) {
+    const e = root.document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function field(label, text) {
+    const p = h('p', 'jst-field');
+    p.appendChild(h('span', 'jst-label', label + ': '));
+    p.appendChild(h('span', 'jst-text', text));
+    return p;
+  }
+  function link(text, url, primary) { const a = h('a', primary ? 'jst-btn jst-primary' : 'jst-btn', text); a.setAttribute('href', url); return a; }
+  function strip(key) {
+    const t = traveller(), s = h('ol', 'jst-strip');
+    s.setAttribute('aria-label', 'ESN 011 traveller: ' + t.filter(r => r.signed && r.key !== 'workshop').length + ' of 13 lines signed');
+    t.filter(r => r.key !== 'workshop').forEach(r => {
+      const li = h('li', 'jst-seg' + (r.signed ? ' jst-signed' : '') + (r.key === key ? ' jst-here' : ''));
+      li.setAttribute('title', r.line + (r.signed ? ' (signed)' : ''));
+      s.appendChild(li);
+    });
+    return s;
+  }
+  function mount(el, node) { if (!el) return node; el.appendChild(node); return node; }
+
+  function opener(el, key) {
+    const d = chapter(key);
+    if (d.sim && !d.row || key === 'workshop') {
+      const box = h('aside', 'jst jst-banner');
+      box.appendChild(field('You arrive from', d.sim.arrive));
+      return mount(el, box);
+    }
+    if (key === 'tree') return null;
+    const box = h('aside', 'jst jst-opener');
+    box.setAttribute('aria-label', 'Chapter ' + d.number + ' opener');
+    box.appendChild(h('p', 'jst-kicker', 'Chapter ' + d.number + ' of ' + d.of + ' · Act ' + d.row.act));
+    box.appendChild(field('Last time', d.copy.last));
+    box.appendChild(field('ESN 011 asks', d.copy.asks));
+    box.appendChild(field('Your job here', d.row.role));
+    box.appendChild(strip(key));
+    return mount(el, box);
+  }
+
+  function closer(el, key) {
+    const d = chapter(key);
+    if (d.sim && (!d.row || key === 'workshop')) {
+      const box = h('aside', 'jst jst-banner jst-back');
+      if (d.sim.back) box.appendChild(link('Back on the path: ' + d.sim.backText, href(key, d.sim.back), true));
+      else {
+        box.appendChild(h('p', 'jst-text', d.sim.backText));
+        if (key === 'workshop') box.appendChild(h('p', 'jst-status', signed('workshop') ? 'Signed: ' + d.row.line : 'Not signed yet: ' + d.row.line));
+      }
+      return mount(el, box);
+    }
+    const box = h('aside', 'jst jst-closer');
+    if (key === 'tree') {
+      box.appendChild(h('p', 'jst-text', d.copy.next));
+      box.appendChild(link('Next: Chapter 1, ' + chapter('F').row.chapter, href(key, 'F'), true));
+      return mount(el, box);
+    }
+    const on = signed(key);
+    box.appendChild(field('You signed line ' + d.number, d.copy.signed));
+    if (!on) box.appendChild(h('p', 'jst-status', 'This line is signed when every concept of this chapter is learned.'));
+    box.appendChild(field('What you now hold', d.copy.hold));
+    const nextRow = rowOf(d.next), nextName = d.next === 'workshop' ? 'the finale' : 'Chapter ' + (d.number + 1) + ', ' + nextRow.chapter;
+    if (d.provingSim) {
+      const card = h('div', 'jst-proving');
+      card.appendChild(field('Proving ground', d.copy.proving));
+      card.appendChild(link('Open the ' + d.provingSim.name, href(key, d.provingSim.key), true));
+      card.appendChild(link('Skip to next chapter', href(key, d.next), false));
+      box.appendChild(card);
+    }
+    box.appendChild(field('Next', d.copy.next));
+    box.appendChild(link('Next: ' + nextName, href(key, d.next), !d.provingSim));
+    box.appendChild(strip(key));
+    return mount(el, box);
+  }
+
+  const api = Object.freeze({
+    KEYS, ORDER, COPY, SIMS, CONCEPTS, CHAPTER_KEYS,
+    chapter, opener, closer, href, signed, traveller, config
+  });
+  return api;
+});
+
+</script>
+<script>
+/* Jet Engine Academy kit · course/concepts.js  (JetConcepts)
+   GENERATED by node tools/course.mjs from knowledge-tree/tree.json. Do not edit: change tree.json and regenerate.
+   tools/test.mjs fails when this file is out of step with tree.json.
+   MODULES: tree modules in tree order, each { key, concepts: [[id, name], ...] } in tree order.
+   Browser: window.JetConcepts. Node: require('kit/course/concepts.js'). */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.JetConcepts = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+  const MODULES = [
+    { key: "F", concepts: [
+      ["f1","Algebra, trigonometry & units"],
+      ["f2","Calculus"],
+      ["f3","Vectors & linear algebra"],
+      ["f4","Ordinary differential equations"],
+      ["f5","Newtonian mechanics & statics"],
+      ["f6","Dynamics & vibration basics"],
+      ["f7","Probability & statistics"],
+      ["f8","Numerical methods"],
+      ["f9","Scientific programming in Python"],
+      ["f10","Engineering drawing & CAD"],
+      ["f11","Tensor calculus & continuum mechanics"],
+      ["f12","PDEs & spectral methods"],
+      ["f13","Optimisation methods"]
+    ] },
+    { key: "A", concepts: [
+      ["a1","Newton's third law & thrust"],
+      ["a2","Anatomy of a gas turbine"],
+      ["a3","Engine station numbering"],
+      ["a4","Turbojet"],
+      ["a5","Turbofan & bypass ratio"],
+      ["a6","Turboprop & turboshaft"],
+      ["a7","Ramjets, scramjets & pulse jets"],
+      ["a8","APUs & industrial derivatives"],
+      ["a9","History: Whittle to the high-bypass era"],
+      ["a10","Engine families compared"],
+      ["a11","Multi-spool & geared architectures"],
+      ["a12","Military engines & afterburning"],
+      ["a13","Cutaway & teardown study"]
+    ] },
+    { key: "T", concepts: [
+      ["t1","First law & thermodynamic properties"],
+      ["t2","Second law & entropy"],
+      ["t3","Ideal gas & gas properties"],
+      ["t4","Fluid statics & Bernoulli"],
+      ["t5","Control-volume conservation laws"],
+      ["t6","Viscous flow & boundary layers"],
+      ["t7","Turbulence & its modelling"],
+      ["t8","Compressible flow & isentropic relations"],
+      ["t9","Shocks & expansion waves"],
+      ["t10","Fanno & Rayleigh flow"],
+      ["t11","Airfoil & cascade aerodynamics"],
+      ["t12","CFD fundamentals"],
+      ["t13","Exergy & loss accounting"],
+      ["t14","High-fidelity CFD: LES & DNS"]
+    ] },
+    { key: "C", concepts: [
+      ["c1","The thrust equation"],
+      ["c2","Ideal Brayton cycle"],
+      ["c3","Thermal, propulsive & overall efficiency"],
+      ["c4","Specific thrust & TSFC"],
+      ["c5","Component losses & polytropic efficiency"],
+      ["c6","Parametric on-design cycle analysis"],
+      ["c7","Off-design & component matching"],
+      ["c8","Ratings & performance maps"],
+      ["c9","Mission analysis & engine sizing"],
+      ["c10","Transient performance"],
+      ["c11","Deterioration & gas path analysis"],
+      ["c12","Cycle tools: GasTurb, NPSS, pyCycle"],
+      ["c13","Adaptive cycles & cycle optimisation"]
+    ] },
+    { key: "I", concepts: [
+      ["i1","Subsonic inlets & lip design"],
+      ["i2","Supersonic inlets"],
+      ["i3","Inlet distortion & fan coupling"],
+      ["i4","Nozzles: convergent & C-D"],
+      ["i5","Mixers, afterburners & vectoring"],
+      ["i6","Thrust reversers"],
+      ["i7","Nacelle & pylon integration"],
+      ["i8","Acoustics basics"],
+      ["i9","Jet noise & Lighthill's analogy"],
+      ["i10","Fan noise & acoustic liners"],
+      ["i11","Noise certification"],
+      ["i12","Boundary-layer ingestion & PAI"]
+    ] },
+    { key: "M", concepts: [
+      ["m1","Euler equation & velocity triangles"],
+      ["m2","Flow coefficient, loading & reaction"],
+      ["m3","Axial compressors & fans"],
+      ["m4","Compressor maps, stall & surge"],
+      ["m5","Centrifugal compressors"],
+      ["m6","Axial turbines"],
+      ["m7","Loss mechanisms"],
+      ["m8","3D blade design"],
+      ["m9","Meanline & throughflow design"],
+      ["m10","Turbomachinery CFD"],
+      ["m11","Stall inception & stability control"],
+      ["m12","Flutter & forced response"],
+      ["m13","Unsteady rotor-stator interaction"]
+    ] },
+    { key: "B", concepts: [
+      ["b1","Combustion chemistry basics"],
+      ["b2","Flame temperature & equilibrium"],
+      ["b3","Combustor architecture"],
+      ["b4","Chemical kinetics"],
+      ["b5","Premixed & diffusion flames"],
+      ["b6","Atomisation & sprays"],
+      ["b7","Ignition, relight & lean blowout"],
+      ["b8","Emissions: NOx, CO, UHC & soot"],
+      ["b9","Low-emission combustors"],
+      ["b10","Thermoacoustic instabilities"],
+      ["b11","Turbulent combustion modelling"],
+      ["b12","Jet fuels & specifications"],
+      ["b13","Sustainable aviation fuels"],
+      ["b14","Contrails & non-CO2 effects"]
+    ] },
+    { key: "H", concepts: [
+      ["h1","Conduction, convection & radiation"],
+      ["h2","Convective correlations"],
+      ["h3","Internal blade cooling"],
+      ["h4","Film cooling"],
+      ["h5","Thermal barrier coatings"],
+      ["h6","Secondary air system"],
+      ["h7","Combustor liner cooling"],
+      ["h8","Conjugate heat transfer"],
+      ["h9","Thermal management"],
+      ["h10","Rotating-cavity heat transfer"],
+      ["h11","Experimental heat transfer"],
+      ["h12","Blade cooling design model"]
+    ] },
+    { key: "X", concepts: [
+      ["x1","Materials science basics"],
+      ["x2","Mechanical properties"],
+      ["x3","Nickel superalloys"],
+      ["x4","Single-crystal & DS casting"],
+      ["x5","Coatings"],
+      ["x6","Titanium alloys"],
+      ["x7","Ceramic matrix composites"],
+      ["x8","Polymer composite fan blades & cases"],
+      ["x9","Powder-metallurgy discs"],
+      ["x10","Forging, casting & machining"],
+      ["x11","Additive manufacturing"],
+      ["x12","Non-destructive testing"],
+      ["x13","Oxidation, corrosion & degradation"],
+      ["x14","Alloy design & ICME"]
+    ] },
+    { key: "S", concepts: [
+      ["s1","Centrifugal stress in blades & discs"],
+      ["s2","Finite element analysis"],
+      ["s3","Fatigue: LCF & HCF"],
+      ["s4","Creep & lifing"],
+      ["s5","Blade vibration & Campbell diagrams"],
+      ["s6","Rotordynamics"],
+      ["s7","Bearings, seals & dampers"],
+      ["s8","Lubrication & oil system"],
+      ["s9","Gearboxes"],
+      ["s10","Containment, bird strike & FOD"],
+      ["s11","Fracture mechanics & damage tolerance"],
+      ["s12","Probabilistic design & lifing"],
+      ["s13","Mistuning & nonlinear dynamics"]
+    ] },
+    { key: "K", concepts: [
+      ["k1","Control theory"],
+      ["k2","Engine control laws & limiters"],
+      ["k3","FADEC architecture"],
+      ["k4","Fuel system"],
+      ["k5","Variable geometry & actuators"],
+      ["k6","Engine sensors"],
+      ["k7","Vibration & oil debris monitoring"],
+      ["k8","Starting, ignition & accessories"],
+      ["k9","Bleed & electrical power extraction"],
+      ["k10","Model-based & robust control"],
+      ["k11","Certified software & hardware"],
+      ["k12","Anti-ice & environmental systems"],
+      ["k13","Instrumentation lab"]
+    ] },
+    { key: "O", concepts: [
+      ["o1","Test cells & correlation"],
+      ["o2","Certification basis"],
+      ["o3","Certification tests"],
+      ["o4","Reliability & safety analysis"],
+      ["o5","Maintenance philosophy"],
+      ["o6","Borescope inspection"],
+      ["o7","Shop visits & overhaul"],
+      ["o8","Engine health monitoring"],
+      ["o9","Gas path diagnostics"],
+      ["o10","Prognostics & machine learning"],
+      ["o11","Digital twins"],
+      ["o12","Engine economics"],
+      ["o13","Operations & EGT margin"],
+      ["o14","Capstone: run a model turbojet"]
+    ] },
+    { key: "N", concepts: [
+      ["n1","Climate targets & roadmaps"],
+      ["n2","Geared & ultra-high-bypass fans"],
+      ["n3","Open rotor & open fan"],
+      ["n4","Hybrid-electric propulsion"],
+      ["n5","Electric machines & power electronics"],
+      ["n6","Hydrogen combustion"],
+      ["n7","Cryogenic hydrogen systems"],
+      ["n8","Fuel cells"],
+      ["n9","Pressure-gain & detonation combustion"],
+      ["n10","Hypersonic & combined cycles"],
+      ["n11","Intercooled & recuperated cycles"],
+      ["n12","Distributed propulsion"],
+      ["n13","MDO & uncertainty quantification"]
+    ] }
+  ];
+  const freeze = o => { if (o && typeof o === 'object') { Object.values(o).forEach(freeze); Object.freeze(o); } return o; };
+  return freeze({ MODULES });
+});
+
+</script>
+<script>
+/* ============================================================================
+   Jet Engine Academy kit · course/course.js  (JetCourse)
+   The course as one connected thing: the page registry (repo path, GitHub Pages URL, claude.ai preview), the
+   story order with previous / next and each page's related simulator, concept deep links, and the learner's
+   progress as it travels between pages.
+
+   Needs kit/story/story.js (JetStory: titles, acts, order) and kit/course/concepts.js (JetConcepts, generated
+   from knowledge-tree/tree.json) loaded first. Inline all three with data-inline.
+
+   Hosting (day-one probe, 2026-12-12): claude.ai artifacts share neither storage nor fragments, so the course
+   lives on GitHub Pages (BASE below, serving main from the repository root). Every page shares one origin there,
+   so localStorage (jet-tree-learned) is the primary progress store. Links still carry #jp=…&deck=… so a shared
+   link brings its progress and engine along; they merge as a union and progress never shrinks. A copy/paste
+   progress code (the same text as the #jp= value) covers every other case.
+
+   Links are relative (they work from file://, from the repository root and under /jet-engine-academy/ on Pages).
+   On a host that is not the course (a claude.ai preview) they become absolute Pages URLs.
+
+   #jp= format, version 1:  v1.F1fff.T3.E1
+     v1          version (a newer one is refused with a message; nothing changes)
+     <K><hex>    one tree module key K (JetConcepts) with a bitmask of its concepts in tree order (bit 0 = first)
+     E1          the finale line (jet-story-own-engine) is signed
+   Parsing is data only, at most 8 KB, keys whitelisted against JetConcepts, merged into null-prototype objects,
+   and __proto__ / constructor / prototype are refused. A crafted link can only add learned concepts.
+
+   Browser: window.JetCourse (the page's own instance). Node: require('kit/course/course.js') gives the same
+   API; JetCourse.create({ storage, location }) makes an isolated instance for tests.
+   ============================================================================ */
+(function (root, factory) {
+  const deps = typeof module === 'object' && module.exports
+    ? { story: require('../story/story.js'), concepts: require('./concepts.js') }
+    : { story: root.JetStory, concepts: root.JetConcepts };
+  const api = factory(root, deps.story, deps.concepts);
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.JetCourse = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (root, Story, Concepts) {
+  'use strict';
+  if (!Story || !Concepts) throw new Error('JetCourse needs kit/story/story.js and kit/course/concepts.js loaded first');
+
+  const BASE = 'https://moiz-lakkadkutta.github.io/jet-engine-academy/';
+  const KEYS = Object.freeze({
+    learned: 'jet-tree-learned',            // JSON array of concept ids (the tree's key, shared by every page)
+    ownEngine: Story.KEYS.ownEngine,        // the finale line (JetStory)
+    deck: 'jet-deck',                       // the engine deck text (#deck= value), owned by kit/sim/deck.js
+    deckPrev: 'jet-deck-prev',              // the stored deck a link's deck replaced ("previous engine")
+    acts: 'jet-course-acts',                // { "<act>": "YYYY-MM-DD" }: when the hub first saw each act complete
+    done: 'jet-course-done',                // { "modules/NN-x/units/<id>.html": { at: "YYYY-MM-DD", from: "<page id>" } }: unit Dos done in a simulator
+    skills: 'jet-course-skills',            // the lesson progress: { v: 1, skills: { "<skill id>": { unit, stage, streak, mastered, box, due, … } }, done: { "<key>": true } }
+    migrated: 'jet-course-migrated',        // the migration marker: { v: 1, sig: "<fingerprint of the jet-lessons-practice text taken>", at: "YYYY-MM-DD" }
+    practice: 'jet-lessons-practice',       // the prototype store (docs/lessons/player/practice.js): read only, never deleted here
+    quarantine: 'jet-course-quarantine'     // { v: 1, items: [{ key, at: "YYYY-MM-DD", text }] }: a corrupt store's text, kept before a save replaced it
+  });
+  const PROBE = 'jet-course-probe';         // written and removed at once: does this storage take writes?
+  const UNIT_RE = /^modules\/[0-9]{2}-[a-z0-9-]+\/units\/[a-z0-9-]+\.html$/;
+  const LIMIT = 8192;                       // bytes of #jp= text (and of a pasted code) parsed at most
+  const FORBIDDEN = new Set(['__proto__', 'constructor', 'prototype']);
+  const VERSION = 1;
+
+  /* ---------------------------------------------------------------- concepts (whitelist) */
+  const MODULE = Object.create(null);       // key -> [ids]
+  const CONCEPT = Object.create(null);      // id -> { id, name, module, index }
+  Concepts.MODULES.forEach(m => {
+    MODULE[m.key] = m.concepts.map(c => c[0]);
+    m.concepts.forEach((c, i) => { CONCEPT[c[0]] = Object.freeze({ id: c[0], name: c[1], module: m.key, index: i }); });
+  });
+  const MODULE_KEYS = Concepts.MODULES.map(m => m.key);
+
+  /* ---------------------------------------------------------------- the page registry */
+  /* claude.ai previews (single pages; links between them do not carry state, see the probe outcome) */
+  const ARTIFACT = {
+    tree: 'P9h7Hf1opV8CstprMRf4AP', F: 'LnrYqU4kcfEJWEC736LpXL', A: 'HQbGKeiNe8YxcFdDAuYFJh', T: 'S96onssiNqAKM4zzNomJji',
+    C: '3DEc4zrjNwAyy2EdhU9vhh', I: 'L2EhbeD19cd4kZ1iHWvebz', M: '3bS54Y3SN3CEfMmav8VSZi', B: 'EnyKccegvZKeFHBHefBduP',
+    H: '2wWE2GesKGEQQtqcrdF7yJ', X: 'HsWv83utqVzMenfGYkkaTB', S: 'EXkSXLgs5eRm79wFm6qi3j', K: '3iN5itgege2BHZd3eG6B69',
+    O: 'Jr7P1iMm8wqWZkEAu7TKjE', N: 'JnizTdShimCq28zgeK7ZJY', lab: 'W5BTaRt48NCyfRzYyWWVa2', shape: 'CRAX3AUW5pi9XymrNzBWsz',
+    life: 'Vo2K8vSdUZakAUh9uCm36D', transients: 'M8A6vaAE8xt5dX3oub9CbT', workbench: '63kc4KNd7HxPdoHPzxYweQ',
+    experimental: 'JSm527uQH8SGxWvXxRUqK6', workshop: '9NdhoF1ntnjjb75QGbBSXo'
+  };
+  /* Pages in the new course: they carry the course bar (kit/ui/coursebar.js). The hub links only these (owner
+     decision d9a); the rest show as "not yet in the new course". The conductor adds an id when a page's lane
+     ships the bar; kit/course/test.js checks that every page named here inlines kit/ui/coursebar.js. */
+  const MIGRATED = new Set(['hub', 'tree', 'C', 'lab', 'K', 'workbench']);
+  /* owner gate g1a: the Engine Lab (Act II's proving ground) is the Workbench's guided view, opened by #act=2.
+     Its id and folder stay 'lab' / simulator/lab (the story's names); only the file it opens changes. */
+  const ROUTE = { lab: { path: 'simulator/workbench/index.html', hash: Object.freeze({ act: '2' }) } };
+
+  const SHORT = { tree: 'Knowledge tree' };
+  const PAGES = [];
+  const add = p => { PAGES.push(Object.freeze(p)); };
+  add({ id: 'hub', kind: 'hub', title: 'Jet Engine Academy', short: 'Course hub', folder: '', path: 'index.html', act: null, module: null });
+  Story.ORDER.forEach(r => {
+    const kind = r.key === 'tree' ? 'tree' : r.key === 'workshop' ? 'sim' : 'module';
+    add({ id: r.key, kind, title: r.chapter, short: SHORT[r.key] || r.chapter, folder: r.folder, path: r.folder + '/index.html',
+      act: r.act, module: MODULE[r.key] ? r.key : null });
+    if (r.proving) {
+      const s = Story.SIMS.find(x => x.key === r.proving);
+      add({ id: s.key, kind: 'sim', title: s.name, short: s.name, folder: s.folder, path: ROUTE[s.key] ? ROUTE[s.key].path : s.folder + '/index.html', hash: ROUTE[s.key] ? ROUTE[s.key].hash : null, act: r.act, module: null, proving: true });
+    }
+  });
+  const BY_ID = Object.create(null);
+  PAGES.forEach(p => { BY_ID[p.id] = p; });
+  /* previous / next run through the story: hub, prologue, chapters with their proving grounds, finale */
+  const SEQUENCE = Object.freeze(PAGES.map(p => p.id));
+
+  const page = id => BY_ID[id] || null;
+  const info = id => {
+    const p = page(id); if (!p) return null;
+    return Object.freeze(Object.assign({}, p, { url: BASE + p.path, artifact: ARTIFACT[id] ? 'https://claude.ai/artifact/' + ARTIFACT[id] : null, migrated: MIGRATED.has(id) }));
+  };
+  const prev = id => { const i = SEQUENCE.indexOf(id); return i > 0 ? SEQUENCE[i - 1] : null; };
+  const next = id => { const i = SEQUENCE.indexOf(id); return i >= 0 && i < SEQUENCE.length - 1 ? SEQUENCE[i + 1] : null; };
+  /* the simulator a page leads to: its own proving ground, else its act's; a simulator has none */
+  function related(id) {
+    const p = page(id); if (!p || p.kind === 'hub' || p.kind === 'sim') return null;
+    const row = Story.ORDER.find(r => r.key === id);
+    if (row && row.proving) return row.proving;
+    const inAct = Story.ORDER.filter(r => r.act === p.act && r.proving);
+    return inAct.length ? inAct[inAct.length - 1].proving : null;
+  }
+
+  /* the acts, for the hub: each act's chapters and its proving ground, in story order */
+  function acts() {
+    const out = [];
+    Story.ORDER.forEach(r => {
+      let a = out.find(x => x.name === r.act);
+      if (!a) { a = { name: r.act, pages: [] }; out.push(a); }
+      a.pages.push(r.key);
+      if (r.proving) a.pages.push(r.proving);
+    });
+    return out;
+  }
+
+  /* ---------------------------------------------------------------- the progress code (#jp=) */
+  function encode(learned, ownEngine) {
+    const s = learned instanceof Set ? learned : new Set(learned || []);
+    const parts = ['v' + VERSION];
+    MODULE_KEYS.forEach(k => {
+      let mask = 0;
+      MODULE[k].forEach((id, i) => { if (s.has(id)) mask |= 1 << i; });
+      if (mask) parts.push(k + mask.toString(16));
+    });
+    if (ownEngine) parts.push('E1');
+    return parts.length > 1 ? parts.join('.') : '';
+  }
+
+  /* text -> { ok, ids, ownEngine } or { ok: false, error } (one line naming the problem) */
+  function parse(text) {
+    const bad = error => ({ ok: false, error });
+    if (typeof text !== 'string') return bad('The progress code is not text.');
+    if (text.length > LIMIT) return bad('The progress code is too long (over 8 KB).');
+    const t = text.trim();
+    if (!t) return bad('The progress code is empty.');
+    if (!/^[A-Za-z0-9._]+$/.test(t)) return bad('The progress code has characters a code never has.');
+    const tok = t.split('.');
+    const v = /^v(\d{1,4})$/.exec(tok[0]);
+    if (!v) return bad('This is not a progress code (it should start with v1).');
+    if (+v[1] > VERSION) return bad('This progress code was made with a newer version of the course.');
+    if (+v[1] < 1) return bad('This progress code is from an old version the course no longer reads.');
+    const seen = Object.create(null);
+    const ids = []; let ownEngine = false;
+    for (const s of tok.slice(1)) {
+      const word = /^[A-Za-z_]+/.exec(s);
+      if (word && FORBIDDEN.has(word[0])) return bad('The progress code contains a forbidden name (' + word[0] + ').');
+      const m = /^([A-Z])([0-9a-f]{1,4})$/.exec(s);
+      if (!m) return bad('The progress code has a part it cannot read: "' + s.slice(0, 12) + '".');
+      const key = m[1], mask = parseInt(m[2], 16);
+      if (seen[key]) return bad('The progress code names chapter ' + key + ' twice.');
+      seen[key] = true;
+      if (key === 'E') { if (mask !== 1) return bad('The progress code has a bad finale mark.'); ownEngine = true; continue; }
+      if (!MODULE[key]) return bad('The progress code names a chapter the course does not have (' + key + ').');
+      const list = MODULE[key];
+      if (mask >> list.length) return bad('The progress code names a concept chapter ' + key + ' does not have.');
+      list.forEach((id, i) => { if (mask & (1 << i)) ids.push(id); });
+    }
+    /* whitelist, again, by id: every id must be a concept in concepts.js */
+    for (const id of ids) if (!CONCEPT[id]) return bad('The progress code names an unknown concept.');
+    return { ok: true, ids, ownEngine };
+  }
+
+  /* "#a=1&b=2" -> { params (null prototype), rejected: [keys] }. Data only; forbidden keys are refused. */
+  function parseFragment(hash) {
+    const params = Object.create(null), rejected = [];
+    let h = typeof hash === 'string' ? hash : '';
+    if (h[0] === '#') h = h.slice(1);
+    if (h.length > 2 * LIMIT + 64) return { params, rejected: ['(fragment over 16 KB)'] };
+    for (const part of h.split('&')) {
+      if (!part) continue;
+      const i = part.indexOf('=');
+      let k = i < 0 ? part : part.slice(0, i), v = i < 0 ? '' : part.slice(i + 1);
+      try { k = decodeURIComponent(k); v = decodeURIComponent(v); } catch (e) { rejected.push(k); continue; }
+      if (FORBIDDEN.has(k) || !/^[A-Za-z][A-Za-z0-9_-]{0,31}$/.test(k)) { rejected.push(k); continue; }
+      if (!(k in params)) params[k] = v;
+    }
+    return { params, rejected };
+  }
+
+  /* THE temporary rule (deck return contract, plan K2), written the same in kit/sim/deck.js, kit/course/course.js and
+     kit/sim/return.js (a test checks the three agree): a fragment is temporary when any '&' part's key, the text before
+     its first '=' (or the whole part when it has none), percent-decodes to exactly 'return'. A key that does not decode
+     is skipped; the value is never looked at, and there is no size cap, so a part that can name return always counts. */
+  function temporary(hash) {
+    const s = String(hash == null ? '' : hash).replace(/^#/, '');
+    for (const part of s.split('&')) {
+      if (!part) continue;
+      const i = part.indexOf('=');
+      let k = i < 0 ? part : part.slice(0, i);
+      try { k = decodeURIComponent(k); } catch (e) { continue; }
+      if (k === 'return') return true;
+    }
+    return false;
+  }
+
+  /* a pasted code may be the bare value, "jp=…", "#jp=…" or a whole course link */
+  function readCode(text) {
+    if (typeof text !== 'string') return parse(text);
+    if (text.length > LIMIT * 2) return parse(text);
+    const t = text.trim(), at = t.indexOf('#');
+    if (at >= 0 || /^jp=/.test(t)) {
+      const { params } = parseFragment(at >= 0 ? t.slice(at) : t);
+      if (params.jp == null) return { ok: false, error: 'This link has no progress code in it.' };
+      return parse(params.jp);
+    }
+    return parse(t);
+  }
+
+  const DECK_RE = /^[A-Za-z0-9_.~-]{1,8192}$/;
+
+  /* ---------------------------------------------------------------- lesson units (the deep path for one concept) */
+  /* A unit's id is its concept's id (m1 teaches concept m1). Its skills are "<unit>.<name>" (frozen, docs/lessons/
+     skill-ids.json; kit/course/test.js checks this table against it). skills: the ones that master the unit; deep:
+     optional depth, counted for review only; gate: practice "done" keys the unit also needs (m1's design task).
+     page: the unit's page from the repository root. Until P2 builds modules/NN/units/<unit>.html, it is the
+     authored page; P2 switches each entry to its built page when that page ships. */
+  const UNITS = Object.freeze({
+    /* f1 v2 (#50) masters on its 4 ids; the 4 prototype ids (docs/lessons/foundations/skills.js) stay frozen and may sit in
+       a learner's stored progress, so f1 keeps them as deep: still owned, still counted to review, never needed for done. */
+    f1: Object.freeze({ id: 'f1', title: 'Every number carries its unit', minutes: 30, skills: Object.freeze(['f1.angle', 'f1.factor', 'f1.solve', 'f1.spin']),
+      deep: Object.freeze(['f1.tip', 'f1.rel', 'f1.units', 'f1.rpm']), gate: Object.freeze([]),
+      page: 'modules/00-foundations/lessons/f1/index.html' }),
+    m1: Object.freeze({ id: 'm1', title: 'One equation runs every fan', minutes: 50, skills: Object.freeze(['m1.euler', 'm1.tri', 'm1.derive', 'm1.pr', 'm1.dh', 'm1.cont']),
+      deep: Object.freeze(['m1.stage', 'm1.derive2', 'm1.turb', 'm1.inv', 'm1.exam']), gate: Object.freeze(['m1.design']),
+      page: 'modules/05-turbomachinery/lessons/m1/index.html' }),
+    /* c1 (#53) and t1 (#51): title is each unit's signed h1; minutes the top of the "About 25 to 35 min" its page states */
+    c1: Object.freeze({ id: 'c1', title: 'What you throw, minus what you swallow', minutes: 35, skills: Object.freeze(['c1.net', 'c1.ram', 'c1.two', 'c1.pres', 'c1.derive']),
+      deep: Object.freeze([]), gate: Object.freeze([]),
+      page: 'modules/03-cycle-and-performance/lessons/c1/index.html' }),
+    t1: Object.freeze({ id: 't1', title: 'Where did the heat come from?', minutes: 35, skills: Object.freeze(['t1.work', 't1.dT', 't1.power', 't1.sfee', 't1.derive']),
+      deep: Object.freeze([]), gate: Object.freeze([]),
+      page: 'modules/02-thermofluids/lessons/t1/index.html' })
+  });
+  /* renamed skill ids, old -> new (docs/lessons/skill-migrations.json; the test checks they agree) */
+  const SKILL_RENAMES = Object.freeze(Object.assign(Object.create(null), {}));
+  /* where "N to review" leads: the spaced-review page, every due skill mixed (DESIGN.md §13: a unit's #review is
+     its warm-up check, not spaced review). The one place to change when the review page moves. */
+  const REVIEW_PAGE = 'docs/lessons/review/index.html';
+  const SKILL_RE = /^[a-z][a-z0-9]{0,7}\.[a-z][a-zA-Z0-9-]{0,31}$/;
+  const DONE_RE = /^[a-z][a-z0-9.-]{0,40}$/;
+  const SKILL_UNIT = Object.create(null);
+  Object.keys(UNITS).forEach(u => { const x = UNITS[u]; x.skills.concat(x.deep).forEach(s => { SKILL_UNIT[s] = u; }); });
+  const unitOfSkill = id => SKILL_UNIT[id] || null;
+  /* a stored skill record: an object whose numbers are finite and whose flags are flags. Anything else is corrupt. */
+  const NUM = ['stage', 'streak', 'box', 'due', 'right', 'tries'];
+  function goodRecord(r) {
+    if (!r || typeof r !== 'object' || Array.isArray(r)) return false;
+    for (const k of NUM) if (k in r && !(typeof r[k] === 'number' && Number.isFinite(r[k]))) return false;
+    if ('mastered' in r && typeof r.mastered !== 'boolean') return false;
+    for (const k of Object.keys(r)) if (FORBIDDEN.has(k)) return false;
+    return true;
+  }
+  /* FNV-1a over the text, with its length: the marker's fingerprint of what was migrated */
+  function fingerprint(s) {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+    return (h >>> 0).toString(16).padStart(8, '0') + '-' + s.length.toString(36);
+  }
+
+  /* ---------------------------------------------------------------- an instance: storage, merge, links */
+  function create(opts) {
+    const o = opts || {};
+    const mem = Object.create(null);
+    let readOK = true, writeOK = null;   // the last read and the last write; writeOK null: no write tried yet
+    const ls = () => (o.storage !== undefined ? o.storage : (() => { try { return root.localStorage; } catch (e) { return null; } })());
+    /* page-local storage, wrapped: an in-memory copy keeps the page working when storage is blocked */
+    const store = {
+      get(k) {
+        try { const s = ls(); if (!s) throw new Error('no storage'); const v = s.getItem(k); readOK = true; if (v !== null) return v; } catch (e) { readOK = false; }
+        return k in mem ? mem[k] : null;
+      },
+      set(k, v) {
+        mem[k] = String(v);
+        try { const s = ls(); if (!s) throw new Error('no storage'); s.setItem(k, String(v)); writeOK = true; } catch (e) { writeOK = false; }
+        return writeOK;
+      },
+      /* ok: reads and writes both work now (a write that later works makes it true again). Before any write, one
+         probe write (removed at once) finds storage that reads but never writes (Safari private mode). */
+      get ok() {
+        if (writeOK === null) {
+          try { const s = ls(); if (!s) throw new Error('no storage'); s.setItem(PROBE, '1'); s.removeItem(PROBE); writeOK = true; } catch (e) { writeOK = false; }
+        }
+        return readOK && writeOK;
+      },
+      /* readable: what is stored can be read (a failed write, such as a full quota, does not change it) */
+      get readable() { try { const s = ls(); if (!s) throw new Error('no storage'); s.getItem(KEYS.learned); return true; } catch (e) { return false; } }
+    };
+    const loc = () => o.location || root.location || { hash: '', protocol: 'file:', hostname: '' };
+
+    function learnedList() {
+      try { const a = JSON.parse(store.get(KEYS.learned) || '[]'); return Array.isArray(a) ? a.filter(x => typeof x === 'string') : []; } catch (e) { return []; }
+    }
+    const learned = () => new Set(learnedList());
+    const ownEngine = () => !!store.get(KEYS.ownEngine);
+
+    /* union into jet-tree-learned; never removes. Returns the number of concepts added. */
+    function merge(p) {
+      if (!p || !p.ok) return { added: 0, ownEngine: false };
+      const list = learnedList(), have = new Set(list);
+      const add = p.ids.filter(id => CONCEPT[id] && !have.has(id));
+      if (add.length) store.set(KEYS.learned, JSON.stringify(list.concat(add)));
+      let eng = false;
+      if (p.ownEngine && !ownEngine()) { store.set(KEYS.ownEngine, '1'); eng = true; }
+      return { added: add.length, ownEngine: eng };
+    }
+    function applyCode(text) {
+      const p = readCode(text);
+      if (!p.ok) return { ok: false, added: 0, error: p.error };
+      const r = merge(p);
+      return { ok: true, added: r.added, ownEngine: r.ownEngine };
+    }
+    const code = () => encode(learned(), ownEngine());
+
+    /* the engine deck travels as opaque text; kit/sim/deck.js decodes and checks it. A link's deck wins over the
+       stored one, which is kept as the previous engine. */
+    function takeDeck(text) {
+      if (typeof text !== 'string' || !DECK_RE.test(text)) return { taken: false, reason: text ? 'damaged' : 'none' };
+      const cur = store.get(KEYS.deck);
+      if (cur === text) return { taken: false, reason: 'same' };
+      if (cur) store.set(KEYS.deckPrev, cur);
+      store.set(KEYS.deck, text);
+      return { taken: true };
+    }
+    const deck = () => { const d = store.get(KEYS.deck); return d && DECK_RE.test(d) ? d : null; };
+
+    /* what arrived in this page's own fragment: merged once, at load */
+    let arrival = { added: 0, ownEngine: false, error: null, deck: null, concept: null, rejected: [] };
+    function arrive(hash) {
+      const { params, rejected } = parseFragment(hash != null ? hash : loc().hash);
+      const r = { added: 0, ownEngine: false, error: null, deck: null, concept: null, rejected };
+      if (params.jp != null) {
+        const p = parse(params.jp);
+        if (p.ok) Object.assign(r, merge(p)); else r.error = p.error;
+      }
+      /* return= marks a temporary deck (a unit's Do, kit/sim/return.js): it is never stored */
+      if (params.deck != null) r.deck = temporary(hash != null ? hash : loc().hash) ? { taken: false, reason: 'temporary' } : takeDeck(params.deck);
+      if (params.c != null && CONCEPT[params.c]) r.concept = params.c;
+      arrival = r;
+      return r;
+    }
+
+    /* "relative" (file://, the repository root, GitHub Pages) or "hosted" (a preview host: absolute Pages URLs) */
+    function mode() {
+      if (o.mode) return o.mode;
+      const l = loc();
+      return /(^|\.)(claude\.ai|claudeusercontent\.com)$/.test(l.hostname || '') ? 'hosted' : 'relative';
+    }
+    /* the travelling fragment: #jp=…&deck=… (empty parts left out), plus any extra parts first */
+    function fragment(extra) {
+      const parts = [];
+      if (extra) for (const k of Object.keys(extra)) if (extra[k] != null) parts.push(k + '=' + encodeURIComponent(extra[k]));
+      const jp = code(); if (jp) parts.push('jp=' + jp);
+      const d = deck(); if (d) parts.push('deck=' + d);
+      return parts.length ? '#' + parts.join('&') : '';
+    }
+    /* link from page fromId to page toId, carrying progress and engine */
+    function href(fromId, toId, extra) {
+      const to = page(toId), from = page(fromId);
+      if (!to) throw new Error('JetCourse: no page "' + toId + '"');
+      const base = mode() === 'hosted' ? BASE + to.path
+        : '../'.repeat(from && from.folder ? from.folder.split('/').length : 0) + to.path;
+      return base + fragment(to.hash ? Object.assign({}, to.hash, extra) : extra);
+    }
+    /* where a concept is taught: its chapter page, opened at the concept (#c=<id>) */
+    function conceptURL(id, fromId) {
+      const c = CONCEPT[id]; if (!c) return null;
+      return href(fromId, c.module, { c: id });
+    }
+
+    /* the next thing to learn: first chapter in story order with an unlearned concept */
+    function continueAt(set) {
+      const s = set || learned();
+      for (const k of Story.CHAPTER_KEYS) {
+        const id = MODULE[k].find(x => !s.has(x));
+        if (id) return { chapter: k, concept: CONCEPT[id] };
+      }
+      return null;
+    }
+    function chapterProgress(k, set) {
+      const s = set || learned(), list = MODULE[k] || [];
+      return { learned: list.filter(id => s.has(id)).length, of: list.length };
+    }
+
+    /* act completion dates, recorded the first time they are seen complete */
+    function actDates() {
+      const out = Object.create(null);
+      try {
+        const raw = store.get(KEYS.acts);
+        if (raw && raw.length <= LIMIT) {
+          const o2 = JSON.parse(raw);
+          if (o2 && typeof o2 === 'object' && !Array.isArray(o2)) {
+            for (const k of Object.keys(o2)) if (!FORBIDDEN.has(k) && typeof o2[k] === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(o2[k])) out[k] = o2[k];
+          }
+        }
+      } catch (e) {}
+      return out;
+    }
+    function markAct(name, date) {
+      if (FORBIDDEN.has(name)) return;
+      const d = actDates();
+      if (d[name]) return d[name];
+      d[name] = date; store.set(KEYS.acts, JSON.stringify(d));
+      return date;
+    }
+
+    /* unit Dos completed in a simulator (the deck return contract, plan K2). unit: the validated return's
+       'modules/NN-name/units/<id>.html' (JetReturn). complete() records the first completion date and fires
+       "jet:complete" on window ({ detail: { unit, from, at } }); a unit page reads completed(unit) on return. */
+    function completions() {
+      const out = Object.create(null);
+      try {
+        const raw = store.get(KEYS.done);
+        if (raw && raw.length <= LIMIT) {
+          const o2 = JSON.parse(raw);
+          if (o2 && typeof o2 === 'object' && !Array.isArray(o2)) {
+            for (const k of Object.keys(o2)) {
+              const v = o2[k];
+              if (UNIT_RE.test(k) && v && typeof v === 'object' && typeof v.at === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(v.at))
+                out[k] = Object.freeze({ at: v.at, from: typeof v.from === 'string' && BY_ID[v.from] ? v.from : null });
+            }
+          }
+        }
+      } catch (e) {}
+      return out;
+    }
+    const completed = unit => completions()[unit] || null;
+    function complete(unit, from, date) {
+      if (typeof unit !== 'string' || !UNIT_RE.test(unit)) return null;
+      const d = completions(), at = date || new Date().toISOString().slice(0, 10);
+      const rec = d[unit] || Object.freeze({ at, from: typeof from === 'string' && BY_ID[from] ? from : null });
+      if (!d[unit]) { d[unit] = rec; store.set(KEYS.done, JSON.stringify(d)); }
+      if (root && typeof root.dispatchEvent === 'function' && typeof root.CustomEvent === 'function')
+        root.dispatchEvent(new root.CustomEvent('jet:complete', { detail: { unit, from: rec.from, at: rec.at } }));
+      return rec;
+    }
+
+    /* ---------------------------------------------------------------- lesson progress (plan P2: progress joins kit/course)
+       jet-course-skills holds every skill record with its unit id. The prototype store, jet-lessons-practice, is
+       migrated into it: on every read the old text's fingerprint is compared with the marker (jet-course-migrated),
+       so a text already taken is never taken twice (idempotent), and a text the prototype player wrote since is
+       merged again (practice.js still writes it until it writes through skills.save; change request in plan P2).
+       Merge rule, per skill: the record with more answers (tries) wins. On a tie the new store's record stays, unless
+       an earlier migration's marker shows the old text changed since (the prototype player wrote it later): then
+       the old record wins.
+       Progress never shrinks. Done flags merge as a union. The old key is never deleted or changed here. The marker
+       is written only after the new store has been written and read back equal (the write is confirmed).
+       Corrupt data (text that is not JSON, a store that is not an object, a record with bad fields) is skipped and
+       kept where it is, with one coded console line per code per page: COURSE_PRACTICE_CORRUPT. A skill id no unit
+       owns is carried over with unit null (kept, never counted): COURSE_SKILL_UNKNOWN. */
+    const now = () => (typeof o.now === 'function' ? o.now() : Date.now());
+    const logged = new Set();
+    function log(code, text) {
+      if (logged.has(code)) return;
+      logged.add(code);
+      const c = o.console !== undefined ? o.console : root.console;
+      if (c && typeof c.warn === 'function') c.warn('[JetCourse] ' + code + ': ' + text);
+    }
+    const blank = () => ({ v: 1, skills: Object.create(null), done: Object.create(null) });
+    /* text -> { ok, state, bad: [skill ids skipped] } ; data only, null-prototype objects */
+    function readState(raw, renames) {
+      if (raw == null) return { ok: true, state: blank(), bad: [], junk: Object.create(null), empty: true };
+      let j;
+      try { j = JSON.parse(raw); } catch (e) { return { ok: false }; }
+      if (!j || typeof j !== 'object' || Array.isArray(j)) return { ok: false };
+      const st = blank(), bad = [], junk = Object.create(null);   // junk: the damaged records as they were, to keep
+      const sk = j.skills == null ? {} : j.skills;
+      if (typeof sk !== 'object' || Array.isArray(sk)) return { ok: false };
+      for (const k of Object.keys(sk)) {
+        const id = (renames && renames[k]) || k;
+        if (FORBIDDEN.has(k) || !SKILL_RE.test(id) || !goodRecord(sk[k])) { bad.push(k); if (!FORBIDDEN.has(k)) junk[k] = sk[k]; continue; }
+        const rec = Object.assign({}, sk[k]);
+        rec.unit = unitOfSkill(id);
+        st.skills[id] = rec;
+      }
+      const dn = j.done == null ? {} : j.done;
+      if (typeof dn === 'object' && !Array.isArray(dn)) for (const k of Object.keys(dn)) if (dn[k] === true && DONE_RE.test(k)) st.done[k] = true;
+      return { ok: true, state: st, bad, junk };
+    }
+    /* the text to store: the good records, plus each damaged record (junk) kept as it was where no good one replaced it */
+    const plain = (st, junk) => {
+      const skills = {};
+      if (junk) for (const k of Object.keys(junk)) {
+        if (!st.skills[k]) skills[k] = junk[k];
+        else quarantine(KEYS.skills + '#' + k, JSON.stringify(junk[k]), 'the damaged record ' + k + ' in ' + KEYS.skills + ' was replaced by a good one');
+      }
+      return { v: 1, skills: Object.assign(skills, st.skills), done: Object.assign({}, st.done) };
+    };
+    /* the new store, read; its damaged records are logged (once) and kept by every write (plain(state, junk)) */
+    function readSkills() {
+      const raw = store.get(KEYS.skills), r = readState(raw);
+      r.raw = raw;
+      if (r.ok && r.bad.length) log('COURSE_PRACTICE_CORRUPT', r.bad.length + ' skill record(s) in ' + KEYS.skills + ' are damaged (' + r.bad.slice(0, 3).join(', ') + '); skipped and kept there.');
+      return r;
+    }
+    /* a corrupt store's text, copied to the quarantine key before a save replaces it (never lost; once per text) */
+    function quarantine(key, text, why) {
+      let q;
+      const qraw = store.get(KEYS.quarantine);
+      try { q = JSON.parse(qraw || 'null'); } catch (e) { q = null; }
+      if (!q || typeof q !== 'object' || !Array.isArray(q.items)) q = { v: 1, items: qraw == null ? [] : [{ key: KEYS.quarantine, at: '', text: qraw }] };
+      if (!q.items.some(x => x && x.key === key && x.text === text)) q.items.push({ key, at: new Date(now()).toISOString().slice(0, 10), text });
+      store.set(KEYS.quarantine, JSON.stringify(q));
+      log('COURSE_SKILLS_QUARANTINED', (why || key + ' was not a progress store') + '; its text was copied to ' + KEYS.quarantine + ' before it was replaced.');
+    }
+    function readMarker() {
+      try { const m = JSON.parse(store.get(KEYS.migrated) || 'null'); return m && typeof m === 'object' && typeof m.sig === 'string' ? m : null; } catch (e) { return null; }
+    }
+    /* -> { status: 'empty' | 'already' | 'migrated' | 'corrupt' | 'unconfirmed', taken, kept: [ids], unknown: [ids] } */
+    function migrate() {
+      const raw = store.get(KEYS.practice);
+      if (raw == null) return { status: 'empty', taken: 0, kept: [], unknown: [] };
+      const sig = fingerprint(raw), mk = readMarker();
+      if (mk && mk.sig === sig) return { status: 'already', taken: 0, kept: [], unknown: [] };
+      const old = readState(raw, SKILL_RENAMES);
+      if (!old.ok) { log('COURSE_PRACTICE_CORRUPT', KEYS.practice + ' is not a progress store; skipped and kept as it is.'); return { status: 'corrupt', taken: 0, kept: [], unknown: [] }; }
+      if (old.bad.length) log('COURSE_PRACTICE_CORRUPT', old.bad.length + ' skill record(s) in ' + KEYS.practice + ' are damaged (' + old.bad.slice(0, 3).join(', ') + '); skipped and kept there.');
+      const cur = readSkills();
+      if (!cur.ok) { log('COURSE_PRACTICE_CORRUPT', KEYS.skills + ' is not a progress store; nothing was migrated and it was kept as it is.'); return { status: 'corrupt', taken: 0, kept: old.bad, unknown: [] }; }
+      /* after an earlier migration (a marker), a changed old text was written since: on a tie, its record wins */
+      const st = cur.state, unknown = [], laterOld = !!mk;
+      let taken = 0;
+      for (const id of Object.keys(old.state.skills)) {
+        const r = old.state.skills[id], have = st.skills[id];
+        if (r.unit === null) unknown.push(id);
+        const a = r.tries || 0, b = have ? have.tries || 0 : -1;
+        if (!have || a > b || (a === b && laterOld && JSON.stringify(r) !== JSON.stringify(have))) { st.skills[id] = r; taken++; }
+      }
+      for (const k of Object.keys(old.state.done)) if (!st.done[k]) { st.done[k] = true; taken++; }
+      if (unknown.length) log('COURSE_SKILL_UNKNOWN', 'no unit owns ' + unknown.slice(0, 3).join(', ') + (unknown.length > 3 ? ' and ' + (unknown.length - 3) + ' more' : '') + '; carried over with unit null, not counted.');
+      const text = JSON.stringify(plain(st, cur.junk));
+      store.set(KEYS.skills, text);
+      let confirmed = false;
+      try { const s = ls(); confirmed = !!s && store.ok && s.getItem(KEYS.skills) === text; } catch (e) { confirmed = false; }
+      if (!confirmed) return { status: 'unconfirmed', taken, kept: old.bad, unknown };
+      store.set(KEYS.migrated, JSON.stringify({ v: 1, sig, at: new Date(now()).toISOString().slice(0, 10) }));
+      return { status: 'migrated', taken, kept: old.bad, unknown };
+    }
+    /* the player's view: practice.js's own shape ({ skills, done }), with unit ids on the records */
+    function skillsLoad() {
+      migrate();
+      const r = readSkills();
+      return r.ok ? plain(r.state) : plain(blank());
+    }
+    /* the player saves its whole state through here (change request: practice.js save()).
+       A save merges into what is stored now, so it never overwrites progress another tab wrote since this page
+       loaded: per skill, the record with more answers (tries) wins, and on a tie the one saved here (an edit with no
+       new answer). A skill only the store has stays. Done flags are a union. A damaged record given here is not
+       saved; the stored one stays. Damaged records already stored are kept as they were. A store that is not a
+       progress store at all is copied to the quarantine key first, then replaced.
+       opts.replace: the player's own reset; the given state replaces the stored one (damaged records still kept). */
+    function skillsSave(state, opts) {
+      const r = readState(JSON.stringify(state && typeof state === 'object' ? state : {}));
+      if (!r.ok) return false;
+      if (r.bad.length) log('COURSE_PRACTICE_CORRUPT', r.bad.length + ' skill record(s) given to skills.save are damaged; not saved.');
+      const prev = readSkills();
+      if (!prev.ok) quarantine(KEYS.skills, prev.raw);
+      const was = prev.ok ? prev.state : blank(), junk = prev.ok ? prev.junk : null;
+      let out;
+      if (opts && opts.replace) out = r.state;
+      else {
+        out = was;
+        for (const id of Object.keys(r.state.skills)) {
+          const mine = r.state.skills[id], have = was.skills[id];
+          if (!have || (mine.tries || 0) >= (have.tries || 0)) out.skills[id] = mine;
+        }
+        for (const k of Object.keys(r.state.done)) out.done[k] = true;
+      }
+      const wrote = store.set(KEYS.skills, JSON.stringify(plain(out, junk)));
+      /* false when stored progress can be read but this write failed (a full quota, Safari private mode): the page
+         keeps it in memory but it will not outlast the page. With storage off altogether, memory is the store: true. */
+      return wrote || !store.readable;
+    }
+    const skillState = () => { const r = readState(store.get(KEYS.skills)); return r.ok ? r.state : blank(); };
+
+    /* one unit: { unit, title, concept, minutes, state: 'not-started' | 'in-progress' | 'done', mastered, of, due, nextDue } (null for an unknown unit).
+       done: every one of its skills mastered and every gate passed. due: its skills (deep ones too) mastered and due now. */
+    function unitStatus(id, st0) {
+      const u = UNITS[id]; if (!u) return null;
+      const st = st0 || (migrate(), skillState()), t = now();
+      const all = u.skills.concat(u.deep);
+      const rec = s => st.skills[s] || null;
+      const mastered = u.skills.filter(s => rec(s) && rec(s).mastered === true).length;
+      const due = all.filter(s => rec(s) && rec(s).mastered === true && (rec(s).due || 0) <= t).length;
+      const later = all.map(rec).filter(r => r && r.mastered === true && (r.due || 0) > t).map(r => r.due).sort((a, b) => a - b);
+      const started = all.some(rec) || Object.keys(st.done).some(k => k.indexOf(id + '.') === 0);
+      const gates = u.gate.every(k => st.done[k] === true);
+      const state = mastered === u.skills.length && gates ? 'done' : started ? 'in-progress' : 'not-started';
+      const c = CONCEPT[id];
+      return Object.freeze({ unit: id, title: u.title, concept: c ? c.name : id, minutes: u.minutes, state, mastered, of: u.skills.length, due, nextDue: later.length ? later[0] : null });
+    }
+    /* every unit with something due, in course order, plus the total: what the hub's "N to review" counts */
+    function reviewQueue() {
+      migrate();
+      const st = skillState();
+      const units = Object.keys(UNITS).map(id => unitStatus(id, st));
+      const due = units.filter(x => x.due > 0);
+      /* ever mastered: mastered now, or faded in review (mastered false, box 0 or more; never mastered is box -1) */
+      const any = Object.keys(st.skills).some(s => { const r = st.skills[s]; return r.unit && (r.mastered === true || (typeof r.box === 'number' && r.box >= 0)); });
+      return { total: due.reduce((n, x) => n + x.due, 0), units: due, anyMastered: any };
+    }
+    /* link from page fromId to a unit's page (hash: '#review' and the like), carrying progress */
+    function unitHref(id, fromId, hash) {
+      const u = UNITS[id]; if (!u) return null;
+      const from = page(fromId);
+      const base = mode() === 'hosted' ? BASE + u.page : '../'.repeat(from && from.folder ? from.folder.split('/').length : 0) + u.page;
+      const f = fragment();
+      return base + (hash || '') + (f ? (hash ? '&' + f.slice(1) : f) : '');
+    }
+
+    /* link from page fromId to the spaced-review page, carrying progress */
+    function reviewHref(fromId) {
+      const from = page(fromId);
+      const base = mode() === 'hosted' ? BASE + REVIEW_PAGE : '../'.repeat(from && from.folder ? from.folder.split('/').length : 0) + REVIEW_PAGE;
+      return base + fragment();
+    }
+
+    return {
+      store, learned, ownEngine, merge, completions, completed, complete, applyCode, code, takeDeck, deck, arrive,
+      get arrival() { return arrival; },
+      mode, fragment, href, conceptURL, continueAt, chapterProgress, actDates, markAct,
+      migrate, unitStatus, reviewQueue, unitHref, reviewHref, skills: Object.freeze({ load: skillsLoad, save: skillsSave })
+    };
+  }
+
+  const shared = {
+    BASE, KEYS, LIMIT, VERSION, SEQUENCE, PAGES,
+    page: info, prev, next, related, acts, migrated: id => MIGRATED.has(id),
+    concept: id => CONCEPT[id] || null, moduleConcepts: k => (MODULE[k] || []).slice(), MODULE_KEYS,
+    encode, parse, parseFragment, readCode, create, temporary,
+    UNITS, SKILL_RENAMES, REVIEW_PAGE, unitOfSkill, fingerprint, units: () => Object.keys(UNITS)
+  };
+  /* the page's own instance; in a browser it merges the page's fragment at load (coursebar.js calls arrive()) */
+  const inst = create();
+  const api = {};
+  for (const src of [shared, inst]) for (const k of Object.keys(src)) if (k !== 'arrival') api[k] = src[k];
+  Object.defineProperty(api, 'arrival', { get: () => inst.arrival, enumerable: true });
+  return Object.freeze(api);
+});
+
+</script>
 </head>
 <body>
 <div id="app" class="wide home">
@@ -1925,7 +3120,7 @@ function renderRail(drawId){const r=$('#rail');r.innerHTML='';
 function railKeys(e){const bs=$$('#rail .rc'),i=bs.indexOf(document.activeElement);if(i<0)return;if(e.key==='ArrowRight'){bs[Math.min(bs.length-1,i+1)].focus();e.preventDefault()}if(e.key==='ArrowLeft'){bs[Math.max(0,i-1)].focus();e.preventDefault()}}
 /* ---------- router ---------- */
 function go(r){if(!ROUTES.includes(r))r='home';if(location.hash!=='#'+r)location.hash=r;else route()}
-function route(){let r=(location.hash||'').slice(1);if(!ROUTES.includes(r))r='home';STATE.route=r;if(r!=='home')ST.set('last',r);
+function route(){let r=(location.hash||'').slice(1);{const m=/(?:^|&)c=(m\d+)(?:&|$)/.exec(r);if(m&&ROUTES.includes(m[1]))r=m[1]}   /* #c=<concept>: the course's concept link (a unit's Back, DESIGN.md §13) */if(!ROUTES.includes(r))r='home';STATE.route=r;if(r!=='home')ST.set('last',r);
   const app=$('#app');app.classList.toggle('home',r==='home');
   if((r==='lab'||r==='analogies')&&LAYOUT==='wide'&&!STATE.focus)setFocus(true,true);else if(STATE.autoFocus&&r!=='lab'&&r!=='analogies')setFocus(false);
   renderSheet();renderRail();
@@ -1953,10 +3148,31 @@ function renderConcept(c,sin,detached){const i=CI(c.id),prof=STATE.prof;
     if(k===5&&(prof==='new'||(prof==='student'&&i>=10))){const d=h('details',{class:'dis'},h('summary',{},'Go deeper: research-level notes'),h('div',{class:'db prose'}));d.lastChild.append(...body.childNodes);body=h('div',{class:'prose'},d)}
     if(above&&!isTry){sec.classList.add('folded');const bt=h('button',{class:'collapsed',type:'button','aria-expanded':'false',html:`<span class="cn">${PARTS[k]}</span><span class="cl">${LEVELS[lv]}</span><b>Show</b>`});bt.onclick=()=>{sec.classList.remove('folded');bt.replaceWith(head,body);mountWidgets(body)};sec.append(bt)}
     else sec.append(head,body);
+    if(k===5){const uc=unitCard(c);if(uc)sec.append(uc)}
     sin.append(sec)});
   const qs=h('section',{class:'part',id:'p6','data-part':6});qs.dataset.sc=c.parts[0][1];qs.append(h('div',{class:'ph',html:`${lvChip(Math.min(...c.quiz.map(q=>q[0])))}<h2>Check yourself</h2>`}));renderQuiz(c,qs);sin.append(qs);
   const lr=h('div',{class:'learn'});sin.append(lr);renderLearn(c,lr);
   const nav=h('div',{class:'pnav'});if(i>0)nav.append(h('button',{class:'btn-o',onclick:()=>go(C[i-1].id)},'‹ '+C[i-1].short));nav.append(h('span'));if(i<12)nav.append(h('button',{class:'btn-o',onclick:()=>go(C[i+1].id)},C[i+1].short+' ›'));else nav.append(h('a',{class:'btn-o',href:'../../knowledge-tree/index.html'},'Back to the knowledge tree'));sin.append(nav);}
+/* ---------- the concept's unit (kit/DESIGN.md §13, "Module concept card", footer row) ----------
+   At the Go-deeper beat. The step text stays the summary; the unit is the deep path. Status from kit/course
+   (JetCourse.unitStatus). A concept without a unit gets nothing: no chip, no button, no dead link. With storage off,
+   the chip and the meta line are hidden (not wrong) and the §13 notice shows instead. */
+function unitCard(c){const J=window.JetCourse;if(!J||!J.UNITS||!J.UNITS[c.id])return null;
+  const s=J.unitStatus(c.id),off=!J.store.ok,u=J.UNITS[c.id],sk=n=>n+' skill'+(n===1?'':'s');
+  const days=t=>{const d=Math.max(1,Math.round((t-Date.now())/864e5));return d===1?'tomorrow':'in '+d+' days'};
+  const st=s.due?'due':s.state;
+  const CHIP={'not-started':['○','Not started'],'in-progress':['◐','In progress'],due:['↻','Review due · '+sk(s.due)],done:['✓','Mastered']}[st];
+  const BTN={'not-started':'Start unit','in-progress':'Continue unit',due:'Review unit',done:'Review unit'}[st];
+  const META={'not-started':'About '+u.minutes+' min · your progress saves','in-progress':s.mastered+' of '+s.of+' skills mastered · your progress saves',
+    due:sk(s.due)+' to review today',done:s.nextDue?'Next review: '+days(s.nextDue):'Every skill mastered'}[st];
+  const box=h('div',{class:'ucard','role':'group','aria-label':'Unit '+c.id+': '+u.title});
+  const txt=h('div',{class:'ucard-t'});
+  if(!off)txt.append(h('span',{class:'uchip s-'+st},h('span',{'aria-hidden':'true'},CHIP[0]+' '),CHIP[1]));
+  txt.append(h('span',{class:'ucard-n'},'Unit '+c.id+' · '+u.title));
+  txt.append(h('span',{class:'ucard-m'},off?'Your progress can\u2019t be saved in this browser, so it lasts until you close this page.':META));
+  const a=h('a',{class:'ucard-b'+(st==='done'?' sec':''),href:J.unitHref(c.id,'M'),'data-unit':c.id,'aria-label':BTN+': unit '+c.id+', '+u.title},BTN+' ›');
+  if(J.mode()==='hosted'){a.target='_blank';a.rel='noopener';a.textContent=BTN+' ↗';a.setAttribute('aria-label',a.getAttribute('aria-label')+', opens in a new tab')}
+  box.append(txt,a);return box}
 function quizPassed(c){const a=STATE.quiz[c.id]||[];if(a.length<c.quiz.length)return false;let ok=0;c.quiz.forEach((q,i)=>{const t=a[i]||[];if(t.includes(q.slice(2).findIndex(o=>o[1])))ok++});
   const first=c.quiz.filter((q,i)=>(a[i]||[])[0]===q.slice(2).findIndex(o=>o[1])).length;return ok===c.quiz.length&&first>=c.quiz.length-1}
 function renderQuiz(c,host){const saved=STATE.quiz[c.id]||[];const cards=[];const score=h('p',{class:'qscore','aria-live':'polite'});

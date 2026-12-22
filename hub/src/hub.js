@@ -62,6 +62,35 @@
     slot.insertBefore(node, slot.firstChild);
   }
 
+  /* ---------------------------------------------------------------- 1b. "N to review", beside the primary action (plan P2)
+     Spaced review of the lesson skills (kit/course reviewQueue). Hidden until a skill has been mastered (a skill that faded
+     in review still counts), and hidden when storage cannot be read (hidden rather than wrong, DESIGN.md §13). At 0: "All caught up". */
+  function review() {
+    const slot = $('primary');
+    const old = $('review'); if (old) old.remove();
+    const q = C.reviewQueue();
+    if (!C.store.readable || !q.anyMastered) return;   // a failed write alone (quota) does not hide what reads show
+    let node;
+    if (q.total) {
+      node = h('button', 'btn-review', null, { id: 'review', type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false' });
+      node.appendChild(h('span', 'review-n', String(q.total)));
+      node.appendChild(D.createTextNode(' to review'));
+      node.addEventListener('click', e => window.JetReviewSheet && window.JetReviewSheet.open(e.currentTarget, 'hub', $('acts-h')));
+    } else {
+      node = h('p', 'caught-up', null, { id: 'review', role: 'status' });
+      node.appendChild(h('span', 'tick', '✓', { 'aria-hidden': 'true' }));
+      node.appendChild(D.createTextNode(' All caught up'));
+    }
+    slot.insertBefore(node, slot.querySelector('.why'));   // after "Continue" and its chapter line
+  }
+
+  /* ---------------------------------------------------------------- storage off: the §13 notice, once per page view */
+  let storeNoteShut = false;
+  function storeNote() {
+    const n = $('store-note');
+    n.hidden = C.store.ok || storeNoteShut;
+  }
+
   /* ---------------------------------------------------------------- 2. the acts */
   function acts(learned) {
     const list = $('acts'); list.textContent = '';
@@ -151,13 +180,35 @@
     n.hidden = !parts.length;
   }
 
+  /* a redraw (another tab's change, the storage event) must not lose focus: remember the focused control by its id,
+     or by its place among the focusable controls of the nearest container with an id, and focus its new copy */
+  const FOCUSABLE = 'a[href],button,input,select,textarea,[tabindex]';
+  function focusKey() {
+    const a = D.activeElement;
+    if (!a || a === D.body || a === D.documentElement) return null;
+    if (a.id) return { el: a, id: a.id };
+    const box = a.parentElement && a.parentElement.closest('[id]');
+    return box ? { el: a, box: box.id, i: [...box.querySelectorAll(FOCUSABLE)].indexOf(a) } : null;
+  }
+  function refocus(k) {
+    if (!k || D.contains(k.el)) return;   // focus was not on a redrawn control
+    let n = k.id ? $(k.id) : null;
+    if (!n && k.box && $(k.box)) n = $(k.box).querySelectorAll(FOCUSABLE)[k.i] || null;
+    if (n && n.matches && !n.matches(FOCUSABLE)) n.tabIndex = -1;   // "All caught up" took the button's place
+    (n || $('acts-h')).focus();
+  }
   function render() {
-    const learned = C.learned();
+    const learned = C.learned(), k = focusKey();
     D.documentElement.classList.toggle('first-visit', learned.size === 0);
-    primary(learned); finale(learned); acts(learned); traveller(learned);
+    primary(learned); review(); finale(learned); acts(learned); traveller(learned); storeNote();
+    refocus(k);
+    if (window.JetReviewSheet) window.JetReviewSheet.refresh($('review'));
   }
   note(); render();
   window.addEventListener('jet:progress', render);
-  window.addEventListener('storage', e => { if (!e.key || e.key === C.KEYS.learned || e.key === C.KEYS.ownEngine) render(); });
+  /* another tab changed progress: concepts, the finale line, or the lesson skills (either store) */
+  const WATCH = [C.KEYS.learned, C.KEYS.ownEngine, C.KEYS.skills, C.KEYS.practice, C.KEYS.migrated];
+  window.addEventListener('storage', e => { if (!e.key || WATCH.includes(e.key)) render(); });
+  $('store-note-x').addEventListener('click', () => { storeNoteShut = true; storeNote(); $('acts-h').focus(); });
   $('code-link').addEventListener('click', e => window.JetCourseBar && window.JetCourseBar.openProgressCode(e.currentTarget));
 })();

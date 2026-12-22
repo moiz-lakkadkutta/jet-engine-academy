@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- built by tools/build.mjs from hub/src/index.html; inlined: kit/ui/theme.js, kit/story/story.js, kit/course/concepts.js, kit/course/course.js, kit/ui/coursebar.js, hub/src/hub.js, kit/ui/tokens.css, kit/ui/coursebar.css, hub/src/hub.css. Edit the sources, not this file. -->
+<!-- built by tools/build.mjs from hub/src/index.html; inlined: kit/ui/theme.js, kit/story/story.js, kit/course/concepts.js, kit/course/course.js, kit/ui/coursebar.js, kit/course/review-sheet.js, hub/src/hub.js, kit/ui/tokens.css, kit/ui/coursebar.css, hub/src/hub.css, kit/course/review-sheet.css. Edit the sources, not this file. -->
 <html lang="en" data-course-page="hub">
 <head>
 <script>(function(){var d=document.documentElement,m=/(?:^#|[&,;])theme[=-](light|dark)\b/.exec(location.hash),t=m&&m[1];if(!t)try{t=localStorage.getItem('jet-theme')}catch(e){}if(t==='light'||t==='dark')d.classList.add('theme-'+t)})();</script>
@@ -201,6 +201,21 @@ a.row-title{text-decoration:underline;text-underline-offset:3px;min-height:var(-
 .news{margin:0 0 var(--sp-6)}
 .news p:not(.sub){margin:0 0 var(--sp-3)}
 .hit{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+
+/* "N to review" beside the primary action (plan P2): a quiet outline pill on the stage, the count in mono. Never the
+   accent and never a second primary. "All caught up" is plain text with a tick. */
+.btn-review{display:inline-flex;align-items:center;gap:var(--sp-1);min-height:var(--ctl-h);padding:0 var(--sp-4);border-radius:var(--r-pill);border:0;
+  background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line);font:500 var(--fs-body)/1.2 var(--f-ui);cursor:pointer}
+.btn-review:hover{background:var(--ctl)}
+.review-n{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.caught-up{margin:0;color:var(--ink-2);font-size:var(--fs-min);display:inline-flex;align-items:center;min-height:var(--ctl-h)}
+/* storage off (DESIGN.md §13): one line at the top of the sheet, dismissible */
+.store-note{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);margin:0 0 var(--sp-5);
+  padding:var(--sp-1) var(--sp-3);border-radius:var(--r-s);border:var(--s-border);background:var(--tile);color:var(--s-ink);font-size:var(--fs-min)}
+.store-note > span{flex:1 1 0}
+.store-note .textbtn{flex:none}
+@media (max-width:599.98px){.primary-slot .where{flex-basis:100%}}
+.store-note[hidden]{display:none}
 </style>
 <script data-src="kit/ui/theme.js">
 /* ============================================================================
@@ -831,8 +846,13 @@ a.row-title{text-decoration:underline;text-underline-offset:3px;min-height:var(-
     deck: 'jet-deck',                       // the engine deck text (#deck= value), owned by kit/sim/deck.js
     deckPrev: 'jet-deck-prev',              // the stored deck a link's deck replaced ("previous engine")
     acts: 'jet-course-acts',                // { "<act>": "YYYY-MM-DD" }: when the hub first saw each act complete
-    done: 'jet-course-done'                 // { "modules/NN-x/units/<id>.html": { at: "YYYY-MM-DD", from: "<page id>" } }: unit Dos done in a simulator
+    done: 'jet-course-done',                // { "modules/NN-x/units/<id>.html": { at: "YYYY-MM-DD", from: "<page id>" } }: unit Dos done in a simulator
+    skills: 'jet-course-skills',            // the lesson progress: { v: 1, skills: { "<skill id>": { unit, stage, streak, mastered, box, due, … } }, done: { "<key>": true } }
+    migrated: 'jet-course-migrated',        // the migration marker: { v: 1, sig: "<fingerprint of the jet-lessons-practice text taken>", at: "YYYY-MM-DD" }
+    practice: 'jet-lessons-practice',       // the prototype store (docs/lessons/player/practice.js): read only, never deleted here
+    quarantine: 'jet-course-quarantine'     // { v: 1, items: [{ key, at: "YYYY-MM-DD", text }] }: a corrupt store's text, kept before a save replaced it
   });
+  const PROBE = 'jet-course-probe';         // written and removed at once: does this storage take writes?
   const UNIT_RE = /^modules\/[0-9]{2}-[a-z0-9-]+\/units\/[a-z0-9-]+\.html$/;
   const LIMIT = 8192;                       // bytes of #jp= text (and of a pasted code) parsed at most
   const FORBIDDEN = new Set(['__proto__', 'constructor', 'prototype']);
@@ -1006,23 +1026,82 @@ a.row-title{text-decoration:underline;text-underline-offset:3px;min-height:var(-
 
   const DECK_RE = /^[A-Za-z0-9_.~-]{1,8192}$/;
 
+  /* ---------------------------------------------------------------- lesson units (the deep path for one concept) */
+  /* A unit's id is its concept's id (m1 teaches concept m1). Its skills are "<unit>.<name>" (frozen, docs/lessons/
+     skill-ids.json; kit/course/test.js checks this table against it). skills: the ones that master the unit; deep:
+     optional depth, counted for review only; gate: practice "done" keys the unit also needs (m1's design task).
+     page: the unit's page from the repository root. Until P2 builds modules/NN/units/<unit>.html, it is the
+     authored page; P2 switches each entry to its built page when that page ships. */
+  const UNITS = Object.freeze({
+    /* f1 v2 (#50) masters on its 4 ids; the 4 prototype ids (docs/lessons/foundations/skills.js) stay frozen and may sit in
+       a learner's stored progress, so f1 keeps them as deep: still owned, still counted to review, never needed for done. */
+    f1: Object.freeze({ id: 'f1', title: 'Every number carries its unit', minutes: 30, skills: Object.freeze(['f1.angle', 'f1.factor', 'f1.solve', 'f1.spin']),
+      deep: Object.freeze(['f1.tip', 'f1.rel', 'f1.units', 'f1.rpm']), gate: Object.freeze([]),
+      page: 'modules/00-foundations/lessons/f1/index.html' }),
+    m1: Object.freeze({ id: 'm1', title: 'One equation runs every fan', minutes: 50, skills: Object.freeze(['m1.euler', 'm1.tri', 'm1.derive', 'm1.pr', 'm1.dh', 'm1.cont']),
+      deep: Object.freeze(['m1.stage', 'm1.derive2', 'm1.turb', 'm1.inv', 'm1.exam']), gate: Object.freeze(['m1.design']),
+      page: 'modules/05-turbomachinery/lessons/m1/index.html' }),
+    /* c1 (#53) and t1 (#51): title is each unit's signed h1; minutes the top of the "About 25 to 35 min" its page states */
+    c1: Object.freeze({ id: 'c1', title: 'What you throw, minus what you swallow', minutes: 35, skills: Object.freeze(['c1.net', 'c1.ram', 'c1.two', 'c1.pres', 'c1.derive']),
+      deep: Object.freeze([]), gate: Object.freeze([]),
+      page: 'modules/03-cycle-and-performance/lessons/c1/index.html' }),
+    t1: Object.freeze({ id: 't1', title: 'Where did the heat come from?', minutes: 35, skills: Object.freeze(['t1.work', 't1.dT', 't1.power', 't1.sfee', 't1.derive']),
+      deep: Object.freeze([]), gate: Object.freeze([]),
+      page: 'modules/02-thermofluids/lessons/t1/index.html' })
+  });
+  /* renamed skill ids, old -> new (docs/lessons/skill-migrations.json; the test checks they agree) */
+  const SKILL_RENAMES = Object.freeze(Object.assign(Object.create(null), {}));
+  /* where "N to review" leads: the spaced-review page, every due skill mixed (DESIGN.md §13: a unit's #review is
+     its warm-up check, not spaced review). The one place to change when the review page moves. */
+  const REVIEW_PAGE = 'docs/lessons/review/index.html';
+  const SKILL_RE = /^[a-z][a-z0-9]{0,7}\.[a-z][a-zA-Z0-9-]{0,31}$/;
+  const DONE_RE = /^[a-z][a-z0-9.-]{0,40}$/;
+  const SKILL_UNIT = Object.create(null);
+  Object.keys(UNITS).forEach(u => { const x = UNITS[u]; x.skills.concat(x.deep).forEach(s => { SKILL_UNIT[s] = u; }); });
+  const unitOfSkill = id => SKILL_UNIT[id] || null;
+  /* a stored skill record: an object whose numbers are finite and whose flags are flags. Anything else is corrupt. */
+  const NUM = ['stage', 'streak', 'box', 'due', 'right', 'tries'];
+  function goodRecord(r) {
+    if (!r || typeof r !== 'object' || Array.isArray(r)) return false;
+    for (const k of NUM) if (k in r && !(typeof r[k] === 'number' && Number.isFinite(r[k]))) return false;
+    if ('mastered' in r && typeof r.mastered !== 'boolean') return false;
+    for (const k of Object.keys(r)) if (FORBIDDEN.has(k)) return false;
+    return true;
+  }
+  /* FNV-1a over the text, with its length: the marker's fingerprint of what was migrated */
+  function fingerprint(s) {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+    return (h >>> 0).toString(16).padStart(8, '0') + '-' + s.length.toString(36);
+  }
+
   /* ---------------------------------------------------------------- an instance: storage, merge, links */
   function create(opts) {
     const o = opts || {};
     const mem = Object.create(null);
-    let storageOK = true;
+    let readOK = true, writeOK = null;   // the last read and the last write; writeOK null: no write tried yet
     const ls = () => (o.storage !== undefined ? o.storage : (() => { try { return root.localStorage; } catch (e) { return null; } })());
     /* page-local storage, wrapped: an in-memory copy keeps the page working when storage is blocked */
     const store = {
       get(k) {
-        try { const s = ls(); if (!s) throw new Error('no storage'); const v = s.getItem(k); if (v !== null) return v; } catch (e) { storageOK = false; }
+        try { const s = ls(); if (!s) throw new Error('no storage'); const v = s.getItem(k); readOK = true; if (v !== null) return v; } catch (e) { readOK = false; }
         return k in mem ? mem[k] : null;
       },
       set(k, v) {
         mem[k] = String(v);
-        try { const s = ls(); if (!s) throw new Error('no storage'); s.setItem(k, String(v)); } catch (e) { storageOK = false; }
+        try { const s = ls(); if (!s) throw new Error('no storage'); s.setItem(k, String(v)); writeOK = true; } catch (e) { writeOK = false; }
+        return writeOK;
       },
-      get ok() { return storageOK; }
+      /* ok: reads and writes both work now (a write that later works makes it true again). Before any write, one
+         probe write (removed at once) finds storage that reads but never writes (Safari private mode). */
+      get ok() {
+        if (writeOK === null) {
+          try { const s = ls(); if (!s) throw new Error('no storage'); s.setItem(PROBE, '1'); s.removeItem(PROBE); writeOK = true; } catch (e) { writeOK = false; }
+        }
+        return readOK && writeOK;
+      },
+      /* readable: what is stored can be read (a failed write, such as a full quota, does not change it) */
+      get readable() { try { const s = ls(); if (!s) throw new Error('no storage'); s.getItem(KEYS.learned); return true; } catch (e) { return false; } }
     };
     const loc = () => o.location || root.location || { hash: '', protocol: 'file:', hostname: '' };
 
@@ -1173,10 +1252,191 @@ a.row-title{text-decoration:underline;text-underline-offset:3px;min-height:var(-
       return rec;
     }
 
+    /* ---------------------------------------------------------------- lesson progress (plan P2: progress joins kit/course)
+       jet-course-skills holds every skill record with its unit id. The prototype store, jet-lessons-practice, is
+       migrated into it: on every read the old text's fingerprint is compared with the marker (jet-course-migrated),
+       so a text already taken is never taken twice (idempotent), and a text the prototype player wrote since is
+       merged again (practice.js still writes it until it writes through skills.save; change request in plan P2).
+       Merge rule, per skill: the record with more answers (tries) wins. On a tie the new store's record stays, unless
+       an earlier migration's marker shows the old text changed since (the prototype player wrote it later): then
+       the old record wins.
+       Progress never shrinks. Done flags merge as a union. The old key is never deleted or changed here. The marker
+       is written only after the new store has been written and read back equal (the write is confirmed).
+       Corrupt data (text that is not JSON, a store that is not an object, a record with bad fields) is skipped and
+       kept where it is, with one coded console line per code per page: COURSE_PRACTICE_CORRUPT. A skill id no unit
+       owns is carried over with unit null (kept, never counted): COURSE_SKILL_UNKNOWN. */
+    const now = () => (typeof o.now === 'function' ? o.now() : Date.now());
+    const logged = new Set();
+    function log(code, text) {
+      if (logged.has(code)) return;
+      logged.add(code);
+      const c = o.console !== undefined ? o.console : root.console;
+      if (c && typeof c.warn === 'function') c.warn('[JetCourse] ' + code + ': ' + text);
+    }
+    const blank = () => ({ v: 1, skills: Object.create(null), done: Object.create(null) });
+    /* text -> { ok, state, bad: [skill ids skipped] } ; data only, null-prototype objects */
+    function readState(raw, renames) {
+      if (raw == null) return { ok: true, state: blank(), bad: [], junk: Object.create(null), empty: true };
+      let j;
+      try { j = JSON.parse(raw); } catch (e) { return { ok: false }; }
+      if (!j || typeof j !== 'object' || Array.isArray(j)) return { ok: false };
+      const st = blank(), bad = [], junk = Object.create(null);   // junk: the damaged records as they were, to keep
+      const sk = j.skills == null ? {} : j.skills;
+      if (typeof sk !== 'object' || Array.isArray(sk)) return { ok: false };
+      for (const k of Object.keys(sk)) {
+        const id = (renames && renames[k]) || k;
+        if (FORBIDDEN.has(k) || !SKILL_RE.test(id) || !goodRecord(sk[k])) { bad.push(k); if (!FORBIDDEN.has(k)) junk[k] = sk[k]; continue; }
+        const rec = Object.assign({}, sk[k]);
+        rec.unit = unitOfSkill(id);
+        st.skills[id] = rec;
+      }
+      const dn = j.done == null ? {} : j.done;
+      if (typeof dn === 'object' && !Array.isArray(dn)) for (const k of Object.keys(dn)) if (dn[k] === true && DONE_RE.test(k)) st.done[k] = true;
+      return { ok: true, state: st, bad, junk };
+    }
+    /* the text to store: the good records, plus each damaged record (junk) kept as it was where no good one replaced it */
+    const plain = (st, junk) => {
+      const skills = {};
+      if (junk) for (const k of Object.keys(junk)) {
+        if (!st.skills[k]) skills[k] = junk[k];
+        else quarantine(KEYS.skills + '#' + k, JSON.stringify(junk[k]), 'the damaged record ' + k + ' in ' + KEYS.skills + ' was replaced by a good one');
+      }
+      return { v: 1, skills: Object.assign(skills, st.skills), done: Object.assign({}, st.done) };
+    };
+    /* the new store, read; its damaged records are logged (once) and kept by every write (plain(state, junk)) */
+    function readSkills() {
+      const raw = store.get(KEYS.skills), r = readState(raw);
+      r.raw = raw;
+      if (r.ok && r.bad.length) log('COURSE_PRACTICE_CORRUPT', r.bad.length + ' skill record(s) in ' + KEYS.skills + ' are damaged (' + r.bad.slice(0, 3).join(', ') + '); skipped and kept there.');
+      return r;
+    }
+    /* a corrupt store's text, copied to the quarantine key before a save replaces it (never lost; once per text) */
+    function quarantine(key, text, why) {
+      let q;
+      const qraw = store.get(KEYS.quarantine);
+      try { q = JSON.parse(qraw || 'null'); } catch (e) { q = null; }
+      if (!q || typeof q !== 'object' || !Array.isArray(q.items)) q = { v: 1, items: qraw == null ? [] : [{ key: KEYS.quarantine, at: '', text: qraw }] };
+      if (!q.items.some(x => x && x.key === key && x.text === text)) q.items.push({ key, at: new Date(now()).toISOString().slice(0, 10), text });
+      store.set(KEYS.quarantine, JSON.stringify(q));
+      log('COURSE_SKILLS_QUARANTINED', (why || key + ' was not a progress store') + '; its text was copied to ' + KEYS.quarantine + ' before it was replaced.');
+    }
+    function readMarker() {
+      try { const m = JSON.parse(store.get(KEYS.migrated) || 'null'); return m && typeof m === 'object' && typeof m.sig === 'string' ? m : null; } catch (e) { return null; }
+    }
+    /* -> { status: 'empty' | 'already' | 'migrated' | 'corrupt' | 'unconfirmed', taken, kept: [ids], unknown: [ids] } */
+    function migrate() {
+      const raw = store.get(KEYS.practice);
+      if (raw == null) return { status: 'empty', taken: 0, kept: [], unknown: [] };
+      const sig = fingerprint(raw), mk = readMarker();
+      if (mk && mk.sig === sig) return { status: 'already', taken: 0, kept: [], unknown: [] };
+      const old = readState(raw, SKILL_RENAMES);
+      if (!old.ok) { log('COURSE_PRACTICE_CORRUPT', KEYS.practice + ' is not a progress store; skipped and kept as it is.'); return { status: 'corrupt', taken: 0, kept: [], unknown: [] }; }
+      if (old.bad.length) log('COURSE_PRACTICE_CORRUPT', old.bad.length + ' skill record(s) in ' + KEYS.practice + ' are damaged (' + old.bad.slice(0, 3).join(', ') + '); skipped and kept there.');
+      const cur = readSkills();
+      if (!cur.ok) { log('COURSE_PRACTICE_CORRUPT', KEYS.skills + ' is not a progress store; nothing was migrated and it was kept as it is.'); return { status: 'corrupt', taken: 0, kept: old.bad, unknown: [] }; }
+      /* after an earlier migration (a marker), a changed old text was written since: on a tie, its record wins */
+      const st = cur.state, unknown = [], laterOld = !!mk;
+      let taken = 0;
+      for (const id of Object.keys(old.state.skills)) {
+        const r = old.state.skills[id], have = st.skills[id];
+        if (r.unit === null) unknown.push(id);
+        const a = r.tries || 0, b = have ? have.tries || 0 : -1;
+        if (!have || a > b || (a === b && laterOld && JSON.stringify(r) !== JSON.stringify(have))) { st.skills[id] = r; taken++; }
+      }
+      for (const k of Object.keys(old.state.done)) if (!st.done[k]) { st.done[k] = true; taken++; }
+      if (unknown.length) log('COURSE_SKILL_UNKNOWN', 'no unit owns ' + unknown.slice(0, 3).join(', ') + (unknown.length > 3 ? ' and ' + (unknown.length - 3) + ' more' : '') + '; carried over with unit null, not counted.');
+      const text = JSON.stringify(plain(st, cur.junk));
+      store.set(KEYS.skills, text);
+      let confirmed = false;
+      try { const s = ls(); confirmed = !!s && store.ok && s.getItem(KEYS.skills) === text; } catch (e) { confirmed = false; }
+      if (!confirmed) return { status: 'unconfirmed', taken, kept: old.bad, unknown };
+      store.set(KEYS.migrated, JSON.stringify({ v: 1, sig, at: new Date(now()).toISOString().slice(0, 10) }));
+      return { status: 'migrated', taken, kept: old.bad, unknown };
+    }
+    /* the player's view: practice.js's own shape ({ skills, done }), with unit ids on the records */
+    function skillsLoad() {
+      migrate();
+      const r = readSkills();
+      return r.ok ? plain(r.state) : plain(blank());
+    }
+    /* the player saves its whole state through here (change request: practice.js save()).
+       A save merges into what is stored now, so it never overwrites progress another tab wrote since this page
+       loaded: per skill, the record with more answers (tries) wins, and on a tie the one saved here (an edit with no
+       new answer). A skill only the store has stays. Done flags are a union. A damaged record given here is not
+       saved; the stored one stays. Damaged records already stored are kept as they were. A store that is not a
+       progress store at all is copied to the quarantine key first, then replaced.
+       opts.replace: the player's own reset; the given state replaces the stored one (damaged records still kept). */
+    function skillsSave(state, opts) {
+      const r = readState(JSON.stringify(state && typeof state === 'object' ? state : {}));
+      if (!r.ok) return false;
+      if (r.bad.length) log('COURSE_PRACTICE_CORRUPT', r.bad.length + ' skill record(s) given to skills.save are damaged; not saved.');
+      const prev = readSkills();
+      if (!prev.ok) quarantine(KEYS.skills, prev.raw);
+      const was = prev.ok ? prev.state : blank(), junk = prev.ok ? prev.junk : null;
+      let out;
+      if (opts && opts.replace) out = r.state;
+      else {
+        out = was;
+        for (const id of Object.keys(r.state.skills)) {
+          const mine = r.state.skills[id], have = was.skills[id];
+          if (!have || (mine.tries || 0) >= (have.tries || 0)) out.skills[id] = mine;
+        }
+        for (const k of Object.keys(r.state.done)) out.done[k] = true;
+      }
+      const wrote = store.set(KEYS.skills, JSON.stringify(plain(out, junk)));
+      /* false when stored progress can be read but this write failed (a full quota, Safari private mode): the page
+         keeps it in memory but it will not outlast the page. With storage off altogether, memory is the store: true. */
+      return wrote || !store.readable;
+    }
+    const skillState = () => { const r = readState(store.get(KEYS.skills)); return r.ok ? r.state : blank(); };
+
+    /* one unit: { unit, title, concept, minutes, state: 'not-started' | 'in-progress' | 'done', mastered, of, due, nextDue } (null for an unknown unit).
+       done: every one of its skills mastered and every gate passed. due: its skills (deep ones too) mastered and due now. */
+    function unitStatus(id, st0) {
+      const u = UNITS[id]; if (!u) return null;
+      const st = st0 || (migrate(), skillState()), t = now();
+      const all = u.skills.concat(u.deep);
+      const rec = s => st.skills[s] || null;
+      const mastered = u.skills.filter(s => rec(s) && rec(s).mastered === true).length;
+      const due = all.filter(s => rec(s) && rec(s).mastered === true && (rec(s).due || 0) <= t).length;
+      const later = all.map(rec).filter(r => r && r.mastered === true && (r.due || 0) > t).map(r => r.due).sort((a, b) => a - b);
+      const started = all.some(rec) || Object.keys(st.done).some(k => k.indexOf(id + '.') === 0);
+      const gates = u.gate.every(k => st.done[k] === true);
+      const state = mastered === u.skills.length && gates ? 'done' : started ? 'in-progress' : 'not-started';
+      const c = CONCEPT[id];
+      return Object.freeze({ unit: id, title: u.title, concept: c ? c.name : id, minutes: u.minutes, state, mastered, of: u.skills.length, due, nextDue: later.length ? later[0] : null });
+    }
+    /* every unit with something due, in course order, plus the total: what the hub's "N to review" counts */
+    function reviewQueue() {
+      migrate();
+      const st = skillState();
+      const units = Object.keys(UNITS).map(id => unitStatus(id, st));
+      const due = units.filter(x => x.due > 0);
+      /* ever mastered: mastered now, or faded in review (mastered false, box 0 or more; never mastered is box -1) */
+      const any = Object.keys(st.skills).some(s => { const r = st.skills[s]; return r.unit && (r.mastered === true || (typeof r.box === 'number' && r.box >= 0)); });
+      return { total: due.reduce((n, x) => n + x.due, 0), units: due, anyMastered: any };
+    }
+    /* link from page fromId to a unit's page (hash: '#review' and the like), carrying progress */
+    function unitHref(id, fromId, hash) {
+      const u = UNITS[id]; if (!u) return null;
+      const from = page(fromId);
+      const base = mode() === 'hosted' ? BASE + u.page : '../'.repeat(from && from.folder ? from.folder.split('/').length : 0) + u.page;
+      const f = fragment();
+      return base + (hash || '') + (f ? (hash ? '&' + f.slice(1) : f) : '');
+    }
+
+    /* link from page fromId to the spaced-review page, carrying progress */
+    function reviewHref(fromId) {
+      const from = page(fromId);
+      const base = mode() === 'hosted' ? BASE + REVIEW_PAGE : '../'.repeat(from && from.folder ? from.folder.split('/').length : 0) + REVIEW_PAGE;
+      return base + fragment();
+    }
+
     return {
       store, learned, ownEngine, merge, completions, completed, complete, applyCode, code, takeDeck, deck, arrive,
       get arrival() { return arrival; },
-      mode, fragment, href, conceptURL, continueAt, chapterProgress, actDates, markAct
+      mode, fragment, href, conceptURL, continueAt, chapterProgress, actDates, markAct,
+      migrate, unitStatus, reviewQueue, unitHref, reviewHref, skills: Object.freeze({ load: skillsLoad, save: skillsSave })
     };
   }
 
@@ -1184,7 +1444,8 @@ a.row-title{text-decoration:underline;text-underline-offset:3px;min-height:var(-
     BASE, KEYS, LIMIT, VERSION, SEQUENCE, PAGES,
     page: info, prev, next, related, acts, migrated: id => MIGRATED.has(id),
     concept: id => CONCEPT[id] || null, moduleConcepts: k => (MODULE[k] || []).slice(), MODULE_KEYS,
-    encode, parse, parseFragment, readCode, create, temporary
+    encode, parse, parseFragment, readCode, create, temporary,
+    UNITS, SKILL_RENAMES, REVIEW_PAGE, unitOfSkill, fingerprint, units: () => Object.keys(UNITS)
   };
   /* the page's own instance; in a browser it merges the page's fragment at load (coursebar.js calls arrive()) */
   const inst = create();
@@ -1430,6 +1691,130 @@ a.row-title{text-decoration:underline;text-underline-offset:3px;min-height:var(-
   });
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
+<style data-src="kit/course/review-sheet.css">
+/* Jet Engine Academy kit · course/review-sheet.css: the review sheet (kit/course/review-sheet.js), on the course
+   bar's dialog (kit/ui/coursebar.css) and kit/ui/tokens.css only. Rows are 56 px (DESIGN.md §13 part rows):
+   kicker, title, and the count due; then one primary, "Start review ›". No accent: nothing here is selected. */
+.jrs h2:focus{outline:none}
+.jrs h2:focus-visible{box-shadow:var(--focus-ring)}
+.jrs-list{list-style:none;margin:var(--sp-3) 0 0;padding:0;border:var(--s-border);border-radius:var(--r-m);overflow:hidden;background:var(--surface)}
+.jrs-row + .jrs-row{border-top:var(--s-border)}
+.jrs-row{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);min-height:56px;padding:var(--sp-2) var(--sp-4)}
+.jrs-text{display:flex;flex-direction:column;min-width:0}
+.jrs-kicker{font-family:var(--f-mono);font-size:var(--fs-min);letter-spacing:.04em;color:var(--s-ink-3)}   /* "UNIT" is written in capitals; the id keeps its case */
+.jrs-title{font-weight:600}
+.jrs-due{flex:none;font-size:var(--fs-min);color:var(--s-ink-2);font-variant-numeric:tabular-nums}
+.jcb-btn.jrs-go{margin-top:var(--sp-4);text-decoration:none;display:inline-flex;align-items:center}
+.jrs-go + .jcb-btn{margin-left:var(--sp-2)}
+.jrs-scrim{background:rgba(12,15,20,.72)}   /* the course bar's scrim (.55) barely separates a dialog from the dark page */
+</style>
+<script data-src="kit/course/review-sheet.js">
+/* ============================================================================
+   Jet Engine Academy kit · course/review-sheet.js  (JetReviewSheet)
+   The review sheet (plan P2): the units with skills due for spaced review, and one action, "Start review", to the
+   spaced-review page (JetCourse.REVIEW_PAGE; DESIGN.md §13: a unit's #review is its warm-up check, not this).
+   Opened from the hub's "N to review". A dialog in the course bar's style (kit/ui/coursebar.css: .jcb-scrim,
+   .jcb-dialog, .jcb-btn) plus kit/course/review-sheet.css. One sheet open at a time (DESIGN.md §13): opening it
+   closes the progress-code dialog. Escape or Close returns focus to the opener.
+   Needs JetCourse. Inline after kit/course/course.js:
+     <script src="../../kit/course/review-sheet.js" data-inline><\/script>
+   API: JetReviewSheet.open(opener, fromPageId, fallback), .close(), .refresh(newOpener), .isOpen()
+   fallback: the element focus goes to on close when the opener is gone (the hub passes its #acts-h heading).
+   ============================================================================ */
+(function (root) {
+  'use strict';
+  const D = root.document, C = root.JetCourse;
+  if (!D || !C) return;
+  const h = (tag, attrs, text) => {
+    const e = D.createElement(tag);
+    if (attrs) for (const k of Object.keys(attrs)) if (attrs[k] != null) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  };
+  const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+  let back = null, opener = null, fallback = null, from = 'hub', inerted = [];
+  /* aria-expanded only on a control that opens the sheet (aria-haspopup); never on "All caught up", which is text */
+  const expand = (el, v) => { if (el && el.getAttribute && el.getAttribute('aria-haspopup') === 'dialog') el.setAttribute('aria-expanded', v); };
+
+  function fill(dlg) {
+    dlg.textContent = '';
+    const q = C.reviewQueue();
+    dlg.appendChild(h('h2', { id: 'jrs-h', tabindex: '-1' }, q.total ? plural(q.total, 'skill') + ' to review' : 'All caught up'));
+    dlg.appendChild(h('p', null, q.total
+      ? 'Skills you mastered come back after 1, 3, 10, 30 and 60 days. The review mixes them, on fresh numbers.'
+      : 'Nothing is due. Skills you mastered come back after 1, 3, 10, 30 and 60 days.'));
+    if (q.total) {
+      const ul = h('ul', { class: 'jrs-list', 'aria-label': 'Due, by unit' });
+      q.units.forEach(u => {
+        const li = h('li', { class: 'jrs-row' });
+        const txt = h('span', { class: 'jrs-text' });
+        txt.appendChild(h('span', { class: 'jrs-kicker' }, 'UNIT ' + u.unit));
+        txt.appendChild(h('span', { class: 'jrs-title' }, u.title));
+        li.appendChild(txt);
+        li.appendChild(h('span', { class: 'jrs-due' }, plural(u.due, 'skill') + ' due'));
+        ul.appendChild(li);
+      });
+      dlg.appendChild(ul);
+      /* one action: the spaced-review page, every due skill mixed (JetCourse.REVIEW_PAGE) */
+      const go = h('a', { class: 'jcb-btn jcb-primary jrs-go', href: C.reviewHref(from), id: 'jrs-start' }, 'Start review ›');
+      if (C.mode() === 'hosted') { go.target = '_blank'; go.rel = 'noopener'; go.textContent = 'Start review ↗'; go.setAttribute('aria-label', 'Start review, opens in a new tab'); }
+      dlg.appendChild(go);
+    }
+    const close = h('button', { class: 'jcb-btn', type: 'button', id: 'jrs-close' }, 'Close');
+    close.addEventListener('click', () => api.close());
+    dlg.appendChild(close);
+  }
+
+  const api = {
+    open(o, fromId, fb) {
+      if (root.JetCourseBar && typeof root.JetCourseBar.closeProgressCode === 'function') root.JetCourseBar.closeProgressCode();
+      if (back) api.close();
+      opener = o || D.activeElement; from = fromId || 'hub'; fallback = fb || null;
+      back = h('div', { class: 'jcb-scrim jrs-scrim' });
+      const dlg = h('div', { class: 'jcb-dialog jrs', role: 'dialog', 'aria-modal': 'true', 'aria-labelledby': 'jrs-h', id: 'jrs' });
+      fill(dlg);
+      back.appendChild(dlg);
+      back.addEventListener('click', e => { if (e.target === back) api.close(); });
+      back.addEventListener('keydown', e => {
+        if (e.key === 'Escape') { e.preventDefault(); api.close(); return; }
+        if (e.key !== 'Tab') return;
+        const f = [...dlg.querySelectorAll('a[href],button')];
+        if (!f.length) return;
+        const first = f[0], last = f[f.length - 1];
+        if (e.shiftKey && (D.activeElement === first || D.activeElement === dlg.querySelector('h2'))) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && D.activeElement === last) { e.preventDefault(); first.focus(); }
+      });
+      /* the page behind is inert while the sheet is open, so a screen reader stays in it */
+      inerted = [...D.body.children].filter(e => e !== back && !e.inert);
+      inerted.forEach(e => { e.inert = true; });
+      D.body.appendChild(back);
+      expand(opener, 'true');
+      dlg.querySelector('h2').focus();
+    },
+    close() {
+      if (!back) return;
+      back.remove(); back = null;
+      inerted.forEach(e => { e.inert = false; }); inerted = [];
+      expand(opener, 'false');
+      if (opener && opener.focus && D.contains(opener)) {
+        if (!opener.matches('a[href],button,input,select,textarea,[tabindex]')) opener.tabIndex = -1;   // the page redrew it as text ("All caught up")
+        opener.focus();
+      } else if (fallback && D.contains(fallback)) fallback.focus();   // the opener is gone (the page hid it): its fallback
+    },
+    /* the count changed in another tab: redraw what is open, keeping focus on the same control (Start review,
+       Close or the heading; the heading when that control is gone). newOpener: the page redrew its opener too. */
+    refresh(newOpener) {
+      if (!back) return;
+      if (newOpener && opener && !D.contains(opener)) { opener = newOpener; expand(opener, 'true'); }
+      const dlg = back.querySelector('.jrs'), a = D.activeElement, had = dlg.contains(a), id = had && a.id;
+      fill(dlg);
+      if (had) (id && D.getElementById(id) || dlg.querySelector('h2')).focus();
+    },
+    isOpen: () => !!back
+  };
+  root.JetReviewSheet = Object.freeze(api);
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
 </head>
 <body>
 <main id="hub">
@@ -1444,9 +1829,10 @@ a.row-title{text-decoration:underline;text-underline-offset:3px;min-height:var(-
   </section>
   <div class="sheet">
     <div class="wrap">
+      <p id="store-note" class="store-note" role="status" hidden><span>Your progress can't be saved in this browser, so it lasts until you close this page.</span><button type="button" id="store-note-x" class="textbtn" aria-label="Dismiss this notice">Dismiss</button></p>
       <section id="finale" class="finale" hidden aria-labelledby="finale-h"></section>
       <section aria-labelledby="acts-h">
-        <h2 id="acts-h" class="h2">The acts</h2>
+        <h2 id="acts-h" class="h2" tabindex="-1">The acts</h2>
         <ol id="acts" class="acts"></ol>
       </section>
       <section aria-labelledby="trav-h" class="trav">
@@ -1532,6 +1918,35 @@ a.row-title{text-decoration:underline;text-underline-offset:3px;min-height:var(-
       return;
     }
     slot.insertBefore(node, slot.firstChild);
+  }
+
+  /* ---------------------------------------------------------------- 1b. "N to review", beside the primary action (plan P2)
+     Spaced review of the lesson skills (kit/course reviewQueue). Hidden until a skill has been mastered (a skill that faded
+     in review still counts), and hidden when storage cannot be read (hidden rather than wrong, DESIGN.md §13). At 0: "All caught up". */
+  function review() {
+    const slot = $('primary');
+    const old = $('review'); if (old) old.remove();
+    const q = C.reviewQueue();
+    if (!C.store.readable || !q.anyMastered) return;   // a failed write alone (quota) does not hide what reads show
+    let node;
+    if (q.total) {
+      node = h('button', 'btn-review', null, { id: 'review', type: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false' });
+      node.appendChild(h('span', 'review-n', String(q.total)));
+      node.appendChild(D.createTextNode(' to review'));
+      node.addEventListener('click', e => window.JetReviewSheet && window.JetReviewSheet.open(e.currentTarget, 'hub', $('acts-h')));
+    } else {
+      node = h('p', 'caught-up', null, { id: 'review', role: 'status' });
+      node.appendChild(h('span', 'tick', '✓', { 'aria-hidden': 'true' }));
+      node.appendChild(D.createTextNode(' All caught up'));
+    }
+    slot.insertBefore(node, slot.querySelector('.why'));   // after "Continue" and its chapter line
+  }
+
+  /* ---------------------------------------------------------------- storage off: the §13 notice, once per page view */
+  let storeNoteShut = false;
+  function storeNote() {
+    const n = $('store-note');
+    n.hidden = C.store.ok || storeNoteShut;
   }
 
   /* ---------------------------------------------------------------- 2. the acts */
@@ -1623,14 +2038,36 @@ a.row-title{text-decoration:underline;text-underline-offset:3px;min-height:var(-
     n.hidden = !parts.length;
   }
 
+  /* a redraw (another tab's change, the storage event) must not lose focus: remember the focused control by its id,
+     or by its place among the focusable controls of the nearest container with an id, and focus its new copy */
+  const FOCUSABLE = 'a[href],button,input,select,textarea,[tabindex]';
+  function focusKey() {
+    const a = D.activeElement;
+    if (!a || a === D.body || a === D.documentElement) return null;
+    if (a.id) return { el: a, id: a.id };
+    const box = a.parentElement && a.parentElement.closest('[id]');
+    return box ? { el: a, box: box.id, i: [...box.querySelectorAll(FOCUSABLE)].indexOf(a) } : null;
+  }
+  function refocus(k) {
+    if (!k || D.contains(k.el)) return;   // focus was not on a redrawn control
+    let n = k.id ? $(k.id) : null;
+    if (!n && k.box && $(k.box)) n = $(k.box).querySelectorAll(FOCUSABLE)[k.i] || null;
+    if (n && n.matches && !n.matches(FOCUSABLE)) n.tabIndex = -1;   // "All caught up" took the button's place
+    (n || $('acts-h')).focus();
+  }
   function render() {
-    const learned = C.learned();
+    const learned = C.learned(), k = focusKey();
     D.documentElement.classList.toggle('first-visit', learned.size === 0);
-    primary(learned); finale(learned); acts(learned); traveller(learned);
+    primary(learned); review(); finale(learned); acts(learned); traveller(learned); storeNote();
+    refocus(k);
+    if (window.JetReviewSheet) window.JetReviewSheet.refresh($('review'));
   }
   note(); render();
   window.addEventListener('jet:progress', render);
-  window.addEventListener('storage', e => { if (!e.key || e.key === C.KEYS.learned || e.key === C.KEYS.ownEngine) render(); });
+  /* another tab changed progress: concepts, the finale line, or the lesson skills (either store) */
+  const WATCH = [C.KEYS.learned, C.KEYS.ownEngine, C.KEYS.skills, C.KEYS.practice, C.KEYS.migrated];
+  window.addEventListener('storage', e => { if (!e.key || WATCH.includes(e.key)) render(); });
+  $('store-note-x').addEventListener('click', () => { storeNoteShut = true; storeNote(); $('acts-h').focus(); });
   $('code-link').addEventListener('click', e => window.JetCourseBar && window.JetCourseBar.openProgressCode(e.currentTarget));
 })();
 </script>

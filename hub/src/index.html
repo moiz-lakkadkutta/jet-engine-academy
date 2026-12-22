@@ -18,6 +18,8 @@
 <script src="../../kit/course/concepts.js" data-inline></script>
 <script src="../../kit/course/course.js" data-inline></script>
 <script src="../../kit/ui/coursebar.js" data-inline></script>
+<link rel="stylesheet" href="../../kit/course/review-sheet.css" data-inline>
+<script src="../../kit/course/review-sheet.js" data-inline></script>
 </head>
 <body>
 <main id="hub">
@@ -32,9 +34,10 @@
   </section>
   <div class="sheet">
     <div class="wrap">
+      <p id="store-note" class="store-note" role="status" hidden><span>Your progress can't be saved in this browser, so it lasts until you close this page.</span><button type="button" id="store-note-x" class="textbtn" aria-label="Dismiss this notice">Dismiss</button></p>
       <section id="finale" class="finale" hidden aria-labelledby="finale-h"></section>
       <section aria-labelledby="acts-h">
-        <h2 id="acts-h" class="h2">The acts</h2>
+        <h2 id="acts-h" class="h2" tabindex="-1">The acts</h2>
         <ol id="acts" class="acts"></ol>
       </section>
       <section aria-labelledby="trav-h" class="trav">
