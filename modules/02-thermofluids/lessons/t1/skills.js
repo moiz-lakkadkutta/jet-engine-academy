@@ -1,5 +1,5 @@
 /* Jet Engine Academy · unit t1 skills (plan v2 §3): the first law for a flowing gas.
-   Loaded after the runtime, docs/lessons/player/skills-runtime.js, which documents the problem format and the rules.
+   Loaded after the runtime, kit/lesson/skills-runtime.js, which documents the problem format and the rules.
    Skill ids are frozen once learners have progress on them: a renamed id needs an entry in the migration map.
    Every problem is steady flow: one kilogram through a machine, w = cp ΔT (no heat through the casing) unless the problem
    says otherwise. Air uses the course's cold-air cp (JetRef const.cp_cold); other gases give their own cp. */

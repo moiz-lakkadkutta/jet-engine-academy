@@ -52,8 +52,8 @@ try {
   restore(M1 + 'lesson.js');
 
   // 3. a symlink in a unit folder (here to the runtime) and in the voice cache
-  symlinkSync(root + 'docs/lessons/player/practice.js', root + M1 + 'extra.js');
-  r = check(); t(r.code === 1 && has(r, 'SYMLINK') && r.out.includes('docs/lessons/player/practice.js'), '3. a symlink in a unit folder fails SYMLINK, naming its target');
+  symlinkSync(root + 'kit/lesson/practice.js', root + M1 + 'extra.js');
+  r = check(); t(r.code === 1 && has(r, 'SYMLINK') && r.out.includes('kit/lesson/practice.js'), '3. a symlink in a unit folder fails SYMLINK, naming its target');
   rmSync(root + M1 + 'extra.js');
   symlinkSync(root + M1.replace(/\/$/, ''), root + 'modules/05-turbomachinery/lessons/m7');   // a unit folder that is itself a link
   r = check(); t(r.code === 1 && has(r, 'SYMLINK') && /symlinked unit folder/.test(r.out) && r.out.includes('lessons/m7'), '3. a symlinked unit folder fails SYMLINK (not skipped)');
@@ -133,7 +133,7 @@ try {
   restore(M1 + 'skills.js');
 
   // 7. a variant that never comes up: a clash redraw that always puts its variant back (c1.two served one engine type only)
-  const RT = 'docs/lessons/player/skills-runtime.js';
+  const RT = 'kit/lesson/skills-runtime.js';
   edit(RT, s => s.replace('if (v && n < 149 && !(o && o.first))', 'if (v)'));
   r = check(); t(r.code === 1 && has(r, 'SKILL_VARIANT_UNSEEN') && /c1\.two/.test(r.out), '7. a variant that never comes up fails SKILL_VARIANT_UNSEEN, naming the skill');
   restore(RT);
@@ -150,7 +150,7 @@ try {
   git('checkout', '-qb', 'lane');
   writeFileSync(g + M1 + 'lesson.js', '2\n');
   writeFileSync(g + M1 + 'check-allow.json', '{"SKILL_FIELDS":{"m1.x":"my own waiver"}}\n');
-  symlinkSync('../../../../docs/lessons/player/practice.js', g + M1 + 'practice.js');
+  symlinkSync('../../../../kit/lesson/practice.js', g + M1 + 'practice.js');
   mkdirSync(g + 'docs/lessons/voice/cache', { recursive: true }); symlinkSync('/etc/passwd', g + 'docs/lessons/voice/cache/' + 'b'.repeat(24) + '.json');
   git('-c', 'user.email=t@t', '-c', 'user.name=t', 'add', '-A');
   git('update-index', '--add', '--cacheinfo', `160000,${'a'.repeat(40)},${M1}vendor`);   // a submodule entry (gitlink)

@@ -426,7 +426,7 @@ Tier 1 of the QA harness (`tools/qa/`) runs headless Chrome with SwiftShader, a 
 
 ## 13. Unit page and player
 
-A **unit** is the deep path for one concept. Examples are m1 "One equation runs every fan" and the f-units in module 00. Each unit is one self-contained page, `modules/NN/units/<unit>.html` (built by P2), and it has four parts: **Review → Watch → Practise → Do**. This section is the contract for the unit page, its player, and the module concept card that links to it. The reference is m1 as it is on origin/main (`docs/lessons/turbo/m1/`, player in `docs/lessons/player/`). Where m1 differs from this section, this section wins, and the unit's lane (or P2, for the player) brings m1 into line.
+A **unit** is the deep path for one concept. Examples are m1 "One equation runs every fan" and the f-units in module 00. Each unit is one self-contained page, `modules/NN/units/<unit>.html` (built by P2), and it has four parts: **Review → Watch → Practise → Do**. This section is the contract for the unit page, its player, and the module concept card that links to it. The reference is m1 as it is on origin/main (`docs/lessons/turbo/m1/`, player in `kit/lesson/`). Where m1 differs from this section, this section wins, and the unit's lane (or P2, for the player) brings m1 into line.
 
 **Mockups (owner-approved):** the unit page is **Stage** (`design/units/unit-b.html`) and the concept card is **Footer row** (`design/units/card-a.html`). `design/units/index.html` shows the pair live at 390 and 1280 px, in light and dark, with every state below one click away. Screenshots are in `design/units/shots/`. The variants the owner did not pick are kept in `design/units/rejected/` for the record. They are not a reference.
 

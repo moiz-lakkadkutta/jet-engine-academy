@@ -1,5 +1,5 @@
 /* Jet Engine Academy · unit c1 skills (plan v2 §3): the thrust equation. Loaded after the runtime
-   (docs/lessons/player/skills-runtime.js, which documents the problem format and the rules). Skill ids are frozen.
+   (kit/lesson/skills-runtime.js, which documents the problem format and the rules). Skill ids are frozen.
    gen(r, o): o.first gives the Watch-like machine (a turbofan or turbojet at cruise), used for worked and guided items.
    Forces: N for small machines (a hose, a drone), kN for engines; every factor carries its unit (rule 4). */
 (function () {

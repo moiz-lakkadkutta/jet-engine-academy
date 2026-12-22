@@ -2,7 +2,7 @@
    Step 1 asks a number in kN (a typed unit is read; 9.50 has 3 significant figures). Step 2 asks a formula that is not
    m1's P/ṁ (the P/ṁ note must not show; Vo for V₀ is named). Step 3 is a choice question (the arrow keys on an unanswered
    question say why they wait). Step 4 asks a number whose rounded form is a close note (focus goes to the note). Step 5's
-   picture sets its own text styles, which must win over player.css. Not a course lesson: check.mjs skips docs/lessons/player/. */
+   picture sets its own text styles, which must win over player.css. Not a course lesson: check.mjs skips kit/lesson/. */
 (function () {
 'use strict';
 const OWN = `<svg viewBox="0 0 300 120" role="img" aria-label="fixture own styles"><style>text{font-size:22px}.mine{font-family:monospace;font-size:31px;fill:rgb(1,2,3)}</style>
