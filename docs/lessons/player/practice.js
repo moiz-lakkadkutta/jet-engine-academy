@@ -3,7 +3,8 @@
    JetPractice.review(el, opts)        every mastered skill that is due, mixed; spaced 1, 3, 10, 30, 60 days
    JetPractice.check(el, ids, opts)    one item each, alone (prerequisite check); reports misses
    JetPractice.design(el, cfg)         a goal-set task on a live model: predict, then test, then answer
-   State: localStorage 'jet-lessons-practice'. For testing, #days=N in the URL moves the clock N days on.
+   State: JetCourse.skills (kit/course/course.js, 'jet-course-skills'), the store the hub and every unit share; it takes over
+   an old 'jet-lessons-practice' once. Only a page without JetCourse still uses the old key. For testing, #days=N in the URL moves the clock N days on.
 
    Stages. Numbers: 0 worked (all but the last step done), 1 guided (the step labels are the plan; each step's
    working is behind "Show how", which counts as a hint), 2 on your own (one answer; a problem marked multi
@@ -19,12 +20,13 @@ const METHOD = { solve: 'Method: write what you know as an equation, then do the
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const sig = (v, n = 4) => { if (!Number.isFinite(v)) return '–'; if (v === 0) return '0'; const d = Math.max(0, Math.min(6, n - 1 - Math.floor(Math.log10(Math.abs(v))))); return (v < 0 ? '−' : '') + Math.abs(v).toLocaleString('en-GB', { maximumFractionDigits: d }); };
 const now = () => Date.now() + (+(location.hash.match(/days=(-?\d+)/) || [])[1] || 0) * DAY;
-const load = () => { try { return Object.assign({ skills: {}, done: {} }, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return { skills: {}, done: {} }; } };
-const save = s => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* private mode: progress lasts for this page only */ } };
+const store = () => (window.JetCourse && window.JetCourse.skills) || null;
+const load = () => { if (store()) return store().load(); try { return Object.assign({ skills: {}, done: {} }, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return { skills: {}, done: {} }; } };
+const save = (s, opts) => { if (store()) { store().save(s, opts); return; } try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* private mode: progress lasts for this page only */ } };
 let ST = load();
 const sk = id => ST.skills[id] || (ST.skills[id] = { stage: 0, streak: 0, mastered: false, box: -1, due: 0, right: 0, tries: 0 });
 const listeners = new Set();
-const changed = () => { save(ST); listeners.forEach(f => f()); };
+const changed = opts => { save(ST, opts); listeners.forEach(f => f()); };
 function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 /* the types of problem a skill must show before mastery: every one it has, known from the start, so the count never grows */
 const ALLK = {};
@@ -387,6 +389,8 @@ function ladder(el, ids, opts = {}) {
 /* the next spaced review among the mastered skills (of ids, if given), or null: { days, n, text: 'tomorrow, 2 skills' } (K3:
    a unit page shows its "Next review" line only when this gives a date) */
 const nextReview = ids => { const ds = Object.entries(ST.skills).filter(([id, s]) => SK[id] && (!ids || ids.includes(id)) && s.mastered && s.due).map(([, s]) => Math.max(1, Math.round((s.due - now()) / DAY))); if (!ds.length) return null; const d = Math.min(...ds), n = ds.filter(x => x === d).length; return { days: d, n, text: `${d === 1 ? 'tomorrow' : 'in ' + d + ' days'}, ${n} skill${n > 1 ? 's' : ''}` }; };
+/* due now, whatever unit it belongs to: the hub's "N to review". dueList: the ones this page can ask */
+const dueAll = () => Object.keys(ST.skills).filter(id => (SK[id] || (window.JetCourse && window.JetCourse.unitOfSkill(id))) && ST.skills[id].mastered && (ST.skills[id].due || 0) <= now());
 const dueList = () => Object.keys(ST.skills).filter(id => SK[id] && ST.skills[id].mastered && ST.skills[id].due <= now());
 function review(el, opts = {}) {
   const q = shuffle(dueList()).slice(0, opts.max || 8); let k = 0;
@@ -498,8 +502,8 @@ function design(el, c) {
 
 window.JetPractice = {
   ladder, review, check, design,
-  state: () => ST, skill: sk, due: dueList, nextReview, types: id => { const s = sk(id), all = kindsAll(id, s).length; return { all, done: all - stillToDo(id, s).length }; }, on: f => listeners.add(f),
+  state: () => ST, skill: sk, due: dueAll, nextReview, types: id => { const s = sk(id), all = kindsAll(id, s).length; return { all, done: all - stillToDo(id, s).length }; }, on: f => listeners.add(f),
   mark: k => { ST.done[k] = true; changed(); },
-  reset: () => { ST = { skills: {}, done: {} }; changed(); }
+  reset: () => { ST = { skills: {}, done: {} }; changed({ replace: true }); }   // replace: a save merges, and a merge would bring everything back
 };
 })();

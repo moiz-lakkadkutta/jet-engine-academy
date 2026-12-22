@@ -56,6 +56,7 @@
     <li><span><span class="ep">f6–f13</span><span class="t">Vibration, statistics, numerical methods, Python, drawings, optimisation</span><span class="soon">soon</span></span></li>
   </ol>
 </div>
-<script>try { const s = JSON.parse(localStorage.getItem('jet-lessons-practice') || '{}').skills || {}, n = Object.values(s).filter(k => k.mastered && k.due <= Date.now()).length; document.getElementById('due').textContent = n ? n + ' due' : ''; } catch (e) {}</script>
+<script src="../../kit/story/story.js"></script><script src="../../kit/course/concepts.js"></script><script src="../../kit/course/course.js"></script>
+<script>{ const n = JetCourse.reviewQueue().total; document.getElementById('due').textContent = n ? n + ' due' : ''; }</script>
 </body>
 </html>

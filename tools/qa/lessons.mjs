@@ -8,6 +8,8 @@
      4. <unit>/test/unit-page.mjs              the unit page in Chromium (browser; required for units under modules/)
      5. docs/lessons/player/test/stage-page.mjs the built unit page, modules/NN/units/<unit>.html (kit/DESIGN.md §13), for
                                                each unit with an entry in tools/pages.json "units" (browser)
+     6. docs/lessons/player/test/progress.mjs  stored progress for each built unit: the unit pages, the review page and the
+                                               hub share one store (JetCourse.skills) (browser)
    then lists the steps that are still manual. Browser jobs retry once; a second failure prints the log path and the
    artefact folder (QA_ARTIFACTS: a test may write its trace and screenshots there). The viewport reaches the browser
    tests as QA_VIEWPORT (390 → 390×844, 1280 → 1280×800): the unit page runs at that size, and cues.mjs opens every page at
@@ -75,6 +77,7 @@ export async function run(ARG = {}) {
   if (GJ.IN_GATE) job('golden journey', 'tools/qa/golden-journey.mjs', { browser: true });
   const built = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/pages.json'), 'utf8')).units || [];
   for (const d of units) if (built.some(u => u.unit === name(d))) job(`${name(d)} built unit page (Stage)`, 'docs/lessons/player/test/stage-page.mjs', { browser: true, args: [name(d)] });
+  for (const d of units) if (built.some(u => u.unit === name(d))) job(`${name(d)} stored progress`, 'docs/lessons/player/test/progress.mjs', { browser: true, args: [name(d)] });
   console.log('\nstill manual for ' + units.map(name).join(', ') + ' (not counted above):');
   MANUAL.forEach((m, i) => console.log(`  ${i + 1}. ${m}`));
   console.log(`\nlessons: ${pass} passed, ${fail} failed`);

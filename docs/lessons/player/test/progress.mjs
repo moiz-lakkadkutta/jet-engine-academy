@@ -1,0 +1,89 @@
+/* Stored progress on the lesson pages (plan P2, hook 2): practice.js reads and writes through JetCourse.skills, so a unit's
+   built page, its authored page, the review page and the hub all share one store.
+     node docs/lessons/player/test/progress.mjs <unit>        QA_VIEWPORT 390 | 1280 (default 1280)
+   Checks: a learner with only the old jet-lessons-practice; another unit's skill (t1.dT) due; the hub's "N to review" equal
+   to the number on the unit page, the authored page and the lessons list; reset; two tabs; storage off.
+   Last line: "progress <unit> @<vp>: N passed, M failed". */
+import fs from 'node:fs'; import path from 'node:path'; import http from 'node:http';
+import { createRequire } from 'node:module'; import { fileURLToPath, pathToFileURL } from 'node:url';
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../..'), require = createRequire(import.meta.url);
+const J = require(path.join(ROOT, 'kit/course/course.js')), F = require(path.join(ROOT, 'kit/course/fixtures/progress.js'));
+const { chromium } = await import(pathToFileURL(path.join(ROOT, 'tools/qa/node_modules/playwright/index.mjs')).href);
+const id = process.argv[2], W = process.env.QA_VIEWPORT === '390' ? 390 : 1280, tag = `${id} @${W}`;
+const U = (JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/pages.json'), 'utf8')).units || []).find(u => u.unit === id);
+if (!U) { console.error(`QA_NO_UNIT: no built unit "${id}" in tools/pages.json "units"`); process.exit(2); }
+const BUILT = U.out, AUTHORED = J.UNITS[id].page.replace(/units\/.*$/, `lessons/${id}/index.html`), OWN = J.UNITS[id].skills[0];
+let pass = 0, fail = 0;
+const ok = (c, m, got) => { if (c) { pass++; console.log(`ok    ${tag} ${m}`); } else { fail++; console.log(`FAIL  ${tag} ${m}${got === undefined ? '' : '  · got ' + JSON.stringify(got)}`); } };
+const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.webm': 'audio/webm', '.woff2': 'font/woff2' };
+const srv = http.createServer((q, r) => { const f = path.join(ROOT, path.normalize(decodeURIComponent(new URL(q.url, 'http://x').pathname)));
+  if (!f.startsWith(ROOT + path.sep) || !fs.existsSync(f) || !fs.statSync(f).isFile()) { r.writeHead(404); return r.end(); }
+  r.writeHead(200, { 'content-type': TYPES[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-store' }); fs.createReadStream(f).pipe(r); });
+await new Promise(r => srv.listen(0, '127.0.0.1', r));
+const at = p => `http://127.0.0.1:${srv.address().port}/${p}`, K = J.KEYS, NOW = Date.now();
+const b = await chromium.launch(), errs = [];
+const context = async (storage, init) => { const c = await b.newContext({ viewport: { width: W, height: W === 390 ? 844 : 800 } });
+  await c.route(/^https?:\/\/(?!127\.0\.0\.1)/, r => r.abort());   // the authored pages' web fonts: not needed here
+  if (init) await c.addInitScript(init);
+  const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message));
+  if (storage) { await p.goto(at('LICENSE-none')); await p.evaluate(s => { for (const k in s) localStorage.setItem(k, s[k]); }, storage); }
+  return { c, p }; };
+const go = async (p, u) => { await p.goto('about:blank'); await p.goto(at(u)); await p.waitForTimeout(250); };
+const stored = p => p.evaluate(k => { const r = localStorage.getItem(k); return r ? JSON.parse(r) : null; }, K.skills);
+const num = async (p, sel) => { const l = p.locator(sel).first(); if (!(await l.count()) || !(await l.isVisible())) return null; const m = /^(\d+) (to review|due)/.exec((await l.innerText()).replace(/\s+/g, ' ').trim()); return m ? +m[1] : null; };
+try {
+  /* 1. a learner with only the old store: m1.euler and f1.tip due; this unit's first skill and t1.dT added, both due */
+  const old = F.prototypeStore(NOW), due = { stage: 2, streak: 3, mastered: true, box: 0, due: NOW - F.DAY, right: 4, tries: 4 };
+  old.skills[OWN] = Object.assign({}, old.skills[OWN] || due, { due: NOW - F.DAY }); old.skills['t1.dT'] = due;
+  const N = Object.values(old.skills).filter(s => s.mastered && s.due <= NOW).length, text = JSON.stringify(old);
+  let { c, p } = await context({ [K.practice]: text });
+  await go(p, BUILT);
+  ok(await p.evaluate(i => JetPractice.skill(i).mastered === true, OWN), `old progress: ${OWN} is still mastered on the built page`);
+  let st = await stored(p);
+  ok(st && st.skills[OWN] && st.skills[OWN].unit === id && st.skills['t1.dT'] && st.skills['t1.dT'].unit === 't1', 'old progress: carried into jet-course-skills, t1.dT included', st && Object.keys(st.skills));
+
+  /* 2. one number everywhere */
+  const n = { unit: await num(p, '.u-due') };
+  await go(p, 'index.html'); n.hub = await num(p, '#review');
+  await go(p, AUTHORED); n.authored = await num(p, '#due');
+  await go(p, 'docs/lessons/index.html'); n.list = await num(p, '#due');
+  await go(p, J.REVIEW_PAGE); n.review = await p.evaluate(() => { const m = /Review 1 of (\d+)/.exec(document.body.innerText); return m ? +m[1] : null; });
+  ok(n.hub === N, `the hub counts every due skill (${N})`, n);
+  ok(n.unit === n.hub, 'the built unit page shows the hub\'s number', n);
+  ok(n.authored === n.hub && n.list === n.hub && n.review === n.hub, 'the authored page, the lessons list and the review page show it too', n);
+
+  /* 3. an answer on the built page: saved in the new store, seen by the hub and the authored page; the old text is untouched */
+  await go(p, BUILT);
+  await p.evaluate(i => { const s = JetPractice.skill(i); s.tries++; s.right++; s.box = 1; s.due = Date.now() + 3 * 864e5; JetPractice.mark('m1.check'); }, OWN);
+  st = await stored(p);
+  ok(st && st.skills[OWN] && st.skills[OWN].box === 1 && st.skills[OWN].tries === old.skills[OWN].tries + 1, 'an answer is saved in jet-course-skills', st && st.skills[OWN]);
+  ok(await p.evaluate(k => localStorage.getItem(k), K.practice) === text, 'the old store is never written again');
+  await go(p, 'index.html'); ok(await num(p, '#review') === N - 1, 'the hub\'s number goes down by one', await num(p, '#review'));
+  await go(p, AUTHORED); ok(await p.evaluate(i => JetPractice.skill(i).box, OWN) === 1, 'the authored page has the answer');
+
+  /* 4. two tabs: this one saves an old copy; the other tab's later answer stays */
+  await go(p, BUILT);
+  const q = await c.newPage(); await go(q, BUILT);
+  await q.evaluate(() => { const s = JetPractice.skill('t1.dT'); s.tries += 5; s.due = Date.now() + 9 * 864e5; JetPractice.mark('m1.check'); });
+  await p.evaluate(() => JetPractice.mark('m1.check'));
+  st = await stored(p); ok(st && st.skills['t1.dT'].tries === 9, 'two tabs: the later answer is kept', st && st.skills['t1.dT']); await q.close();
+
+  /* 5. reset: everything goes, and the old store does not bring it back */
+  await p.evaluate(() => JetPractice.reset());
+  st = await stored(p); ok(st && !Object.keys(st.skills).length && !Object.keys(st.done).length, 'reset empties the store', st && { skills: Object.keys(st.skills), done: Object.keys(st.done) });
+  await go(p, BUILT); ok(await p.evaluate(() => !Object.values(JetPractice.state().skills).some(s => s.mastered || s.tries) && !Object.keys(JetPractice.state().done).length), 'reset holds after a reload');
+  await go(p, 'index.html'); ok(await num(p, '#review') === null && await p.locator('#primary').isVisible(), 'after a reset the hub has nothing to review', await num(p, '#review'));
+  await c.close();
+
+  /* 6. storage off: progress lasts for the page, with the notice */
+  ({ c, p } = await context(null, () => { Object.defineProperty(window, 'localStorage', { configurable: true, get() { throw new DOMException('blocked', 'SecurityError'); } }); }));
+  await go(p, BUILT);
+  await p.evaluate(i => { Object.assign(JetPractice.skill(i), { stage: 2, streak: 3, mastered: true, box: 0, due: Date.now() - 1, tries: 3 }); JetPractice.mark('m1.check'); }, OWN);
+  ok(await p.evaluate(i => JetPractice.skill(i).mastered && JetPractice.state().done['m1.check'] === true && JetPractice.due().includes(i), OWN), 'storage off: progress works until the page closes');
+  ok(/can’t be saved in this browser/.test(await p.evaluate(() => [...document.querySelectorAll('.notice')].map(x => x.textContent).join(' '))), 'storage off: the notice shows');
+  await c.close();
+  ok(!errs.length, 'no page errors', errs.slice(0, 3));
+} catch (e) { fail++; console.log(`FAIL  ${tag} stopped: ${e.message.split('\n')[0]}`); }
+finally { await b.close(); srv.close(); }
+console.log(`progress ${tag}: ${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

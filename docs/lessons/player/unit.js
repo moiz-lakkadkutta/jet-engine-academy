@@ -442,7 +442,7 @@ function renderHome() {
       <div class="acts"><a class="btn primary" href="${esc(backHref)}" data-course>Back to ${esc(U.module.short)}</a>${SEC.deep ? '<a class="btn" href="#deep">Exam depth (optional)</a>' : ''}</div></div>`;
   } else {
     /* faded (§13): "Review <n> skills" is the primary; n counts the faded skills and any that are due */
-    const fadeN = s.faded ? new Set([...(U.skills || []).filter(id => P.skill(id).last === 'faded'), ...P.due()]).size : 0;
+    const fadeN = s.faded ? new Set([...(U.skills || []).filter(id => P.skill(id).last === 'faded'), ...P.due().filter(id => window.JetSkills[id])]).size : 0;   // only skills this page can practise
     const pr = fadeN ? { href: '#practise', label: `Review ${fadeN} skill${fadeN > 1 ? 's' : ''}` } : primaryFor(s);
     top = `<p class="u-eyebrow">Unit ${esc(U.id)} · ${esc(U.module.short)}</p><h1 class="u-h1 serif" id="u-h">${esc(U.title)}</h1>
       ${s.faded ? '<p class="u-faded"><strong>Unit mastered earlier; some skills have faded.</strong></p>' : ''}

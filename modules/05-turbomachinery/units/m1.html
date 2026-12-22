@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- built by tools/build-units.mjs from modules/05-turbomachinery/lessons/m1/ (index.html, watch.html, voice.js); inlined: kit/ui/tokens.css, docs/lessons/player/player.css, kit/reference/reference.js, docs/lessons/player/player.js, docs/lessons/player/skills-runtime.js, docs/lessons/foundations/skills.js, modules/05-turbomachinery/lessons/m1/skills.js, docs/lessons/player/practice.js, modules/05-turbomachinery/lessons/m1/calc.js, kit/ui/temp.js, kit/lesson/pics.js, modules/05-turbomachinery/lessons/m1/pics/common.js, modules/05-turbomachinery/lessons/m1/pics/cascade.js, modules/05-turbomachinery/lessons/m1/pics/fan.js, modules/05-turbomachinery/lessons/m1/pics/hook.js, modules/05-turbomachinery/lessons/m1/pics/side.js, modules/05-turbomachinery/lessons/m1/lesson.js, kit/ui/theme.js, kit/story/story.js, kit/course/concepts.js, kit/course/course.js, docs/lessons/player/unit.css, kit/fonts/inter-tight.woff2, kit/fonts/instrument-serif.woff2, kit/fonts/jetbrains-mono.woff2, kit/fonts/fonts.json. Edit the sources, not this file. -->
+<!-- built by tools/build-units.mjs from modules/05-turbomachinery/lessons/m1/ (index.html, watch.html, voice.js); inlined: kit/ui/tokens.css, docs/lessons/player/player.css, kit/story/story.js, kit/course/concepts.js, kit/course/course.js, kit/reference/reference.js, docs/lessons/player/player.js, docs/lessons/player/skills-runtime.js, docs/lessons/foundations/skills.js, modules/05-turbomachinery/lessons/m1/skills.js, docs/lessons/player/practice.js, modules/05-turbomachinery/lessons/m1/calc.js, kit/ui/temp.js, kit/lesson/pics.js, modules/05-turbomachinery/lessons/m1/pics/common.js, modules/05-turbomachinery/lessons/m1/pics/cascade.js, modules/05-turbomachinery/lessons/m1/pics/fan.js, modules/05-turbomachinery/lessons/m1/pics/hook.js, modules/05-turbomachinery/lessons/m1/pics/side.js, modules/05-turbomachinery/lessons/m1/lesson.js, kit/ui/theme.js, docs/lessons/player/unit.css, kit/fonts/inter-tight.woff2, kit/fonts/instrument-serif.woff2, kit/fonts/jetbrains-mono.woff2, kit/fonts/fonts.json. Edit the sources, not this file. -->
 <html lang="en">
 <head>
 <script>(function(){var d=document.documentElement,m=/(?:^#|[&,;])theme[=-](light|dark)\b/.exec(location.hash),t=m&&m[1];if(!t)try{t=localStorage.getItem('jet-theme')}catch(e){}if(t==='light'||t==='dark')d.classList.add('theme-'+t)})();</script>
@@ -75,6 +75,539 @@ window.JET_UNIT = {"id":"m1","title":"One equation runs every fan","path":"modul
   if (typeof module === 'object' && module.exports) module.exports = root.JetTheme;
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
+
+
+
+<style data-src="kit/ui/tokens.css">
+/* Jet Engine Academy kit · ui/tokens.css
+   The One Breath design tokens every page shares: stage colours, ink, accent, the light/dark
+   sheet palette, type families, motion timings. Light/dark follows the OS and can be forced
+   with html.theme-light / html.theme-dark (see kit/ui/theme.js).
+   Change a colour here and every page picks it up at its next build.
+   The rules for using these tokens are in kit/DESIGN.md.
+   Accent #ff4f00 (--accent) means "selected" and nothing else (owner decision d8a): a pressed
+   pill, the chosen option, the current step. Primary buttons, links, warnings and temperatures
+   use other tokens. Temperature colours come only from --temp-* / --s-temp-* (kit/ui/temp.js). */
+:root{
+  --stage:#0c0f14;--stage-glow:#262d38;--stage-raise:#171b22;
+  --ink:#f4f1ea;--ink-2:#f4f1eab8;--ink-3:#f4f1ea80;--line:#f4f1ea29;
+  --accent:#ff4f00;--accent-hover:#ff6a26;--accent-text:#ff7a3d;--on-accent:#1a0b03;
+  --sheet:#f7f5f0;--surface:#fff;--tile:#efebe3;--s-ink:#16181d;--s-ink-2:#555b66;--s-ink-3:#6f7580;--s-line:#e4e0d8;--s-accent-text:#b93a00;--s-focus:#16181d;
+  --ctl:#171b2299;
+  --f-ui:"Inter Tight",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --f-serif:"Instrument Serif",Georgia,"Times New Roman",serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
+  --ease-out:cubic-bezier(.16,1,.3,1);--ease-io:cubic-bezier(.65,0,.35,1);
+  --t-fast:150ms;--t-med:250ms;--t-sheet:420ms;
+  --shadow-pop:0 0 0 1px rgba(0,0,0,.08),0 16px 48px rgba(0,0,0,.4);
+}
+@media (prefers-color-scheme:dark){:root{--sheet:#14171c;--surface:#1c2027;--tile:#242932;--s-ink:#f4f1ea;--s-ink-2:#a9aeb8;--s-ink-3:#8a909b;--s-line:#2b3038;--s-accent-text:#ff7a3d;--s-focus:#f4f1ea}}
+html.theme-light{--sheet:#f7f5f0;--surface:#fff;--tile:#efebe3;--s-ink:#16181d;--s-ink-2:#555b66;--s-ink-3:#6f7580;--s-line:#e4e0d8;--s-accent-text:#b93a00;--s-focus:#16181d;color-scheme:light}
+html.theme-dark{--sheet:#14171c;--surface:#1c2027;--tile:#242932;--s-ink:#f4f1ea;--s-ink-2:#a9aeb8;--s-ink-3:#8a909b;--s-line:#2b3038;--s-accent-text:#ff7a3d;--s-focus:#f4f1ea;color-scheme:dark}
+/* ---- Design system additions (kit/DESIGN.md) ---- */
+:root{
+  /* spacing and radii */
+  --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;
+  --r-s:8px;--r-m:12px;--r-l:20px;--r-pill:999px;
+  /* type: 14 is the floor for every piece of text, SVG labels included */
+  --fs-min:14px;--fs-body:16px;--fs-h3:20px;--fs-display:28px;
+  /* controls and chrome */
+  --ctl-h:44px;--bar-h:52px;--sheet-peek:120px;--side-min:320px;--side-max:380px;--bp-phone:600px;
+  /* z-layers: stage < hint < sheet < course bar < all-variables panel < dialogs */
+  --z-stage:0;--z-hint:10;--z-sheet:20;--z-bar:30;--z-panel:40;--z-dialog:50;
+  /* the one focus ring: >= 3:1 on the dark stage, every dark sheet and every light surface */
+  --focus:#8a63ff;--focus-ring:0 0 0 3px var(--focus);
+  /* sheets and the course bar: their surface plus a 1 px border */
+  --s-border:1px solid var(--s-line);
+  /* JetTemp fills (generated by JetTemp.cssVars(); kit/ui/test/temp.test.js keeps them in step) */
+  --temp-0:#2f6fd0;--temp-1:#3f9cff;--temp-2:#8fd0ff;--temp-3:#ffd9a0;--temp-4:#ff7a2e;--temp-5:#ffc457;--temp-6:#fff1d6;
+  /* JetTemp text on sheets, AA on every sheet colour; light values here, dark values below */
+  --s-temp-0:#2c67c2;--s-temp-1:#0066d2;--s-temp-2:#006bb9;--s-temp-3:#985b00;--s-temp-4:#b74300;--s-temp-5:#925e00;--s-temp-6:#905f00;
+}
+@media (min-width:600px){:root{--fs-display:36px}}
+@media (prefers-color-scheme:dark){:root{--s-temp-0:#6192db;--s-temp-1:#3f9cff;--s-temp-2:#8fd0ff;--s-temp-3:#ffd9a0;--s-temp-4:#ff7a2e;--s-temp-5:#ffc457;--s-temp-6:#fff1d6}}
+html.theme-light{--s-temp-0:#2c67c2;--s-temp-1:#0066d2;--s-temp-2:#006bb9;--s-temp-3:#985b00;--s-temp-4:#b74300;--s-temp-5:#925e00;--s-temp-6:#905f00}
+html.theme-dark{--s-temp-0:#6192db;--s-temp-1:#3f9cff;--s-temp-2:#8fd0ff;--s-temp-3:#ffd9a0;--s-temp-4:#ff7a2e;--s-temp-5:#ffc457;--s-temp-6:#fff1d6}
+/* Quantity colours (kit/DESIGN.md, "Quantity colours"): one colour per flow quantity, the same in a picture and on
+   the equation board. U and ω share --q-blade (U = ωr); Vθ --q-swirl; Cx --q-axial; W --q-rel. The absolute velocity V is
+   ink. Okabe-Ito hues, so they stay apart in the common colour-vision deficiencies. --q-* sit on the always-dark stage;
+   --s-q-* on sheets (AA text on every sheet colour; light values here, dark below). kit/ui/test/quantity.test.js checks them.
+   Never for temperatures (--temp-*), and never instead of a label: every quantity keeps its symbol. */
+:root{--q-blade:#56b4e9;--q-swirl:#e47fbd;--q-axial:#2bc49a;--q-rel:#f0e442;--s-q-blade:#0068a8;--s-q-swirl:#a8407f;--s-q-axial:#00704f;--s-q-rel:#716400;}
+@media (prefers-color-scheme:dark){:root{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-q-rel:#f0e442;}}
+html.theme-light{--s-q-blade:#0068a8;--s-q-swirl:#a8407f;--s-q-axial:#00704f;--s-q-rel:#716400;}
+html.theme-dark{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-q-rel:#f0e442;}
+</style>
+<style data-src="docs/lessons/player/player.css">
+*{box-sizing:border-box}
+  [hidden]{display:none!important}   /* K3: hidden always wins over a display rule, so a hidden line ("Next review: .") never shows */
+  html{height:100%}
+  body{margin:0;background:var(--stage);color:var(--ink);font-family:var(--f-ui);font-size:var(--fs-body);display:grid;grid-template-rows:auto auto 1fr auto auto;min-height:100%}
+  button,input{font:inherit}
+  button:focus-visible,input:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+
+  header{display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-3) var(--sp-4);border-bottom:1px solid var(--line)}
+  header h1{font-family:var(--f-serif);font-weight:400;font-size:var(--fs-h3);margin:0;flex:1}
+  header .tag{font-size:var(--fs-min);color:var(--ink-3)}
+
+  nav.chapters{display:flex;gap:var(--sp-2);padding:var(--sp-3) var(--sp-4);overflow-x:auto;min-height:60px;align-items:center}
+  nav.chapters button{flex:0 0 auto;min-height:36px;padding:0 var(--sp-3);border-radius:var(--r-pill);border:1px solid var(--line);background:transparent;color:var(--ink-2);font-size:var(--fs-min);cursor:pointer}
+  nav.chapters button[aria-current="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+
+  main{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-5);padding:var(--sp-5) var(--sp-4);min-height:340px}
+  .board{position:relative;width:100%;max-width:920px;min-height:150px;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,var(--stage-glow) 0%,transparent 70%)}
+  #eq{display:flex;align-items:center;justify-content:center;flex-wrap:nowrap;gap:.28em;font-family:var(--f-serif);font-size:clamp(28px,6.5vw,60px);line-height:1.1;white-space:nowrap}
+  #ghosts{position:absolute;inset:0;pointer-events:none;font-family:var(--f-serif);font-size:clamp(28px,6.5vw,60px);line-height:1.1}
+  #ghosts .tk{position:absolute;margin:0}
+  .side{display:inline-flex;align-items:center;gap:.22em}
+  .frac{display:inline-flex;flex-direction:column;align-items:center}
+  .frac>.num,.frac>.den{display:inline-flex;align-items:center;gap:.18em;padding:0 .15em}
+  .frac>.num{border-bottom:2px solid var(--ink);padding-bottom:.08em}
+  .frac>.den{padding-top:.08em}
+  .tk{display:inline-block;position:relative;transition:color var(--t-med)}
+  .tk.v{font-style:italic}
+  .tk.o{color:var(--ink-2)}
+  .tk.u{font-family:var(--f-mono);font-size:.5em;color:var(--ink-2)}
+  .tk.n{font-family:var(--f-mono);font-size:.62em}
+  .tk.hl{text-shadow:0 0 .35em color-mix(in srgb,currentColor 60%,transparent)}   /* "now": an underline and a glow in the token's own colour */
+  .tk.hl::after{content:"";position:absolute;left:0;right:0;bottom:-.12em;height:2px;background:currentColor}
+  .tk.st{color:var(--ink-3)}
+  .tk.st::before{content:"";position:absolute;left:-8%;right:-8%;top:50%;height:3px;background:var(--ink-2);transform:rotate(-18deg);animation:strike .45s var(--ease-out) both}
+  @keyframes strike{from{transform:rotate(-18deg) scaleX(0)}to{transform:rotate(-18deg) scaleX(1)}}
+
+  .scale{width:min(420px,90%);height:auto;transition:opacity var(--t-med)}
+  .scale[hidden]{display:none}
+  .scale .pan{transition:transform .7s var(--ease-io)}
+  .scale .beam{transition:transform .7s var(--ease-io);transform-origin:200px 50px}
+  .scale text{fill:var(--ink);font-family:var(--f-serif);font-size:22px;font-style:italic}
+
+  .ask{width:100%;max-width:640px;background:var(--sheet);color:var(--s-ink);border-radius:var(--r-l);padding:var(--sp-5);box-shadow:var(--shadow-pop)}
+  .ask[hidden]{display:none}
+  .ask h2{font-size:var(--fs-h3);font-weight:600;margin:0 0 var(--sp-4)}
+  .ask .choices{display:grid;gap:var(--sp-2)}
+  .ask .choices button{min-height:var(--ctl-h);text-align:left;padding:var(--sp-2) var(--sp-4);border-radius:var(--r-m);border:var(--s-border);background:var(--surface);color:var(--s-ink);cursor:pointer;font-family:var(--f-serif);font-size:20px}
+  .ask .choices button[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+  .ask .num-row{display:flex;gap:var(--sp-2);align-items:center}
+  .ask input{min-height:var(--ctl-h);width:9em;padding:0 var(--sp-3);border-radius:var(--r-m);border:1.5px solid var(--s-ink-3);background:var(--surface);color:var(--s-ink)}
+  .ask .fb{margin:var(--sp-4) 0 0;color:var(--s-ink-2);line-height:1.5}
+  .ask .fb strong{color:var(--s-ink)}
+  .ask .go{margin-top:var(--sp-4)}
+  .ask.wide{max-width:920px}
+  .ask .fb.bad strong{color:var(--s-accent-text)}
+  .ask .row2{display:flex;gap:var(--sp-2);flex-wrap:wrap;margin-top:var(--sp-4)}
+  .ask .tool{min-height:40px;padding:0 var(--sp-3);border-radius:var(--r-pill);border:var(--s-border);background:var(--surface);color:var(--s-ink);cursor:pointer;font-size:var(--fs-min)}
+  .ask .tool[aria-expanded="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+  .ask .panels{display:grid;gap:var(--sp-3);margin-top:var(--sp-3)}
+  @media (min-width:760px){.ask .panels.two{grid-template-columns:1fr 1fr}}
+  .ask .panel{background:var(--tile);border-radius:var(--r-m);padding:var(--sp-3)}
+  .ask .panel h3{margin:0 0 var(--sp-2);font-size:var(--fs-min);font-weight:600;color:var(--s-ink-2)}
+  .ask .hints{margin:var(--sp-3) 0 0;padding-left:1.2em;color:var(--s-ink-2);line-height:1.5}
+  .pad canvas{display:block;width:100%;height:200px;background:var(--surface);border-radius:var(--r-s);border:var(--s-border);touch-action:none;cursor:crosshair}
+  .pad textarea{width:100%;min-height:64px;margin-top:var(--sp-2);border-radius:var(--r-s);border:var(--s-border);background:var(--surface);color:var(--s-ink);font-family:var(--f-mono);font-size:var(--fs-min);padding:var(--sp-2);resize:vertical}
+  .pad .pbar,.calc .chips{display:flex;gap:var(--sp-2);margin-top:var(--sp-2);flex-wrap:wrap}
+  .ask .mini{min-height:36px;padding:0 var(--sp-3);border-radius:var(--r-pill);border:var(--s-border);background:var(--surface);color:var(--s-ink);cursor:pointer;font-size:var(--fs-min)}
+  .calc input{width:100%;min-height:var(--ctl-h);font-family:var(--f-mono);font-size:18px;text-align:right}
+  .calc .out{font-family:var(--f-mono);text-align:right;min-height:1.6em;margin:var(--sp-1) 0 var(--sp-2);color:var(--s-ink-2)}
+  .calc .out strong{color:var(--s-ink);font-size:20px}
+  .calc .keys{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+  .calc .keys button{min-height:40px;border-radius:var(--r-s);border:var(--s-border);background:var(--surface);color:var(--s-ink);cursor:pointer;font-family:var(--f-mono);font-size:15px}
+  .calc .keys button.eqk{background:var(--s-ink);color:var(--sheet);border-color:var(--s-ink)}
+  .calc .chips button{font-family:var(--f-mono)}
+
+  .caption{padding:0 var(--sp-4) var(--sp-3);display:flex;justify-content:center}
+  .caption p{max-width:820px;margin:0;font-size:clamp(17px,2.2vw,21px);line-height:1.5;color:var(--ink-3);text-align:center;min-height:3em}
+  .caption .s.on{color:var(--ink)}
+
+  .controls{display:flex;flex-direction:column;gap:var(--sp-3);padding:var(--sp-3) var(--sp-4) var(--sp-4);border-top:1px solid var(--line);background:var(--stage-raise);position:sticky;bottom:0;z-index:var(--z-bar)}
+  .track{display:flex;gap:3px;height:10px;cursor:pointer}
+  .track button{flex:1;border:0;padding:0;border-radius:2px;background:var(--line);cursor:pointer;min-width:4px}
+  .track button.done{background:var(--ink-3)}
+  .track button.now{background:var(--accent)}
+  .row{display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap}
+  .btn{min-height:var(--ctl-h);min-width:var(--ctl-h);padding:0 var(--sp-4);border-radius:var(--r-pill);border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
+  .btn.primary{background:var(--ink);color:var(--stage);border-color:var(--ink);font-weight:600;min-width:7em}
+  .btn:disabled{opacity:.4;cursor:default}
+  .ask .btn{border-color:var(--s-line);color:var(--s-ink)}
+  .ask .btn.primary{background:var(--s-ink);color:var(--sheet);border-color:var(--s-ink)}
+  .spacer{flex:1}
+  .row label{display:flex;align-items:center;gap:var(--sp-2);font-size:var(--fs-min);color:var(--ink-2)}
+  select{min-height:36px;border-radius:var(--r-s);background:var(--stage);color:var(--ink);border:1px solid var(--line);padding:0 var(--sp-2)}
+  .count{font-size:var(--fs-min);color:var(--ink-3);font-family:var(--f-mono)}
+  @media (max-width:600px){header .tag{display:none}
+    .controls{gap:var(--sp-2);padding:var(--sp-2) var(--sp-3) var(--sp-3)}
+    .row{gap:6px}.row .btn{padding:0 var(--sp-3)}.btn.primary{min-width:5.5em}
+    .row label:has(#auto),.count{display:none}}
+  @media (pointer:coarse){.mini,.ask .tool,.item .tool{min-height:44px}.calc .keys button{min-height:44px}}
+  .ask h2:focus{outline:none}
+  .skip{position:absolute;left:var(--sp-3);top:-60px;z-index:var(--z-bar);background:var(--ink);color:var(--stage);padding:var(--sp-2) var(--sp-3);border-radius:var(--r-m)}
+  .skip:focus{top:var(--sp-3)}
+  main:focus{outline:none}
+  .track{height:24px;align-items:center}
+  .track button{height:24px;background:linear-gradient(var(--line),var(--line)) center/100% 10px no-repeat}
+  .track button.done{background:linear-gradient(var(--ink-3),var(--ink-3)) center/100% 10px no-repeat}
+  .track button.now{background:linear-gradient(var(--accent),var(--accent)) center/100% 10px no-repeat}
+  .tool[aria-expanded="true"]:focus-visible{box-shadow:var(--focus-ring)}
+  .end .transcript{margin:var(--sp-4) 0;color:var(--ink-2);line-height:1.55}
+  .end .transcript summary{cursor:pointer;color:var(--ink)}
+  .end .transcript h3{font-size:var(--fs-body);margin:var(--sp-4) 0 var(--sp-2);color:var(--ink)}
+  .end .transcript .q{padding-left:var(--sp-3);border-left:2px solid var(--line)}
+  @media (prefers-reduced-motion:reduce){.scale .pan,.scale .beam{transition:none}.tk.st::before{animation:none}}
+
+  /* real-event card, picture slot, sources, end screen */
+  .card{width:100%;max-width:640px;background:var(--stage-raise);border:1px solid var(--line);border-radius:var(--r-l);padding:var(--sp-5);box-shadow:var(--shadow-pop)}
+  .card[hidden]{display:none}
+  .card .kick{font-size:var(--fs-min);color:var(--accent-text);letter-spacing:.04em;text-transform:uppercase;margin:0 0 var(--sp-2)}
+  .card h2{font-family:var(--f-serif);font-weight:400;font-size:clamp(24px,4vw,34px);margin:0 0 var(--sp-3);line-height:1.15}
+  .card p{margin:0;color:var(--ink-2);line-height:1.55}
+  .card .src{margin-top:var(--sp-3);font-size:var(--fs-min);color:var(--ink-3)}
+  .card .big{font-family:var(--f-mono);font-size:clamp(28px,6vw,48px);color:var(--ink);margin:var(--sp-3) 0}
+  .pic{width:min(520px,92%);display:flex;justify-content:center}
+  /* m1's fan stage (steps 2-13) on a laptop screen: as wide as the room's height allows, so the box keeps its size when
+     step 7's tip unrolls into step 8's row (turbo/m1/pics/cascade.js, FRAME) */
+  @media (min-width:1100px) and (max-height:899px){.pic:has(> svg[data-stage="fan"]){width:min(900px,92%)}}
+  .pic[hidden]{display:none}
+  .pic svg{width:100%;height:auto}
+  /* picture text defaults, at the lowest weight (K3): a unit's own <style> in its svg (text, .lbl, .mono) always wins */
+  :where(.pic svg) text{fill:var(--ink);font-family:var(--f-ui);font-size:15px}
+  :where(.pic svg) .serif{font-family:var(--f-serif);font-style:italic;font-size:20px}
+  :where(.pic svg) .acc{fill:var(--accent-text)}
+  :where(.pic svg) .dim{fill:var(--ink-3)}
+  .board:empty,.board.off{display:none}
+  .end{width:100%;max-width:720px}
+  .end h2{font-family:var(--f-serif);font-weight:400;font-size:var(--fs-display);margin:0 0 var(--sp-3)}
+  .end ol{color:var(--ink-2);line-height:1.6}
+  .end .srcs{font-size:var(--fs-min);color:var(--ink-3);line-height:1.5}
+  .end a.btn{display:inline-flex;align-items:center;text-decoration:none}
+  .ask .choices.lines button{font-family:var(--f-mono);font-size:16px}
+  header a{color:var(--ink-3);font-size:var(--fs-min);text-decoration:none}
+  header a:hover{color:var(--ink)}
+  /* v2 */
+  .caption.quiet{display:none}
+  .ask .keyhint{margin:var(--sp-2) 0 0;font-size:var(--fs-min);color:var(--s-ink-2)}
+  .ask .kick{margin:0 0 var(--sp-2);font-size:var(--fs-min);text-transform:uppercase;letter-spacing:.08em;color:var(--s-ink-2)}
+  .ask .formula input{width:min(26em,100%);font-family:var(--f-mono)}
+  .ask .vars{margin:var(--sp-2) 0 0;font-size:var(--fs-min);color:var(--s-ink-2)}
+  .ask .choices button:disabled{opacity:.45;cursor:default}
+  .btn.pulse{box-shadow:0 0 0 3px var(--accent)}
+  main{padding-bottom:var(--sp-6)}
+  /* practice engine (practice.js) */
+  .item{width:100%;max-width:820px;background:var(--sheet);color:var(--s-ink);border-radius:var(--r-l);padding:var(--sp-5);box-shadow:var(--shadow-pop)}
+  .item .meta{display:flex;flex-wrap:wrap;gap:var(--sp-3);align-items:center;margin:0 0 var(--sp-3);font-size:var(--fs-min);color:var(--s-ink-2)}
+  .item .stage{margin-left:auto;padding:2px 10px;border-radius:var(--r-pill);border:var(--s-border)}
+  .item .stage.s2{border-color:var(--accent);color:var(--s-accent-text)}
+  .item .streak{letter-spacing:.2em;color:var(--s-accent-text)}
+  .item .ctx{font-size:clamp(17px,2vw,19px);line-height:1.55;margin:0 0 var(--sp-3)}
+  .item .givens{display:flex;flex-wrap:wrap;gap:var(--sp-2);list-style:none;padding:0;margin:0 0 var(--sp-4)}
+  .item .givens li{background:var(--tile);border-radius:var(--r-m);padding:4px 10px;font-size:var(--fs-min);font-family:var(--f-mono)}
+  .item .chain{margin:0 0 var(--sp-3);padding-left:1.4em;display:grid;gap:var(--sp-2)}
+  .item .chain li{line-height:1.5}
+  .item .chain .lab{font-weight:600;margin-right:.6em}
+  .item .chain .sh{font-family:var(--f-mono);font-size:.92em;color:var(--s-ink-2);margin-right:.6em}
+  .item .chain .val{font-family:var(--f-mono);font-weight:600}
+  .item .chain .blank form{margin-top:4px}
+  .item .num-row{display:flex;flex-wrap:wrap;gap:var(--sp-2);align-items:center}
+  .item .num-row label{font-weight:600}
+  .item input{min-height:var(--ctl-h);width:9em;padding:0 var(--sp-3);border-radius:var(--r-m);border:1.5px solid var(--s-ink-3);background:var(--surface);color:var(--s-ink)}
+  .item .formula input{width:min(24em,100%);font-family:var(--f-mono)}
+  .item .vars{margin:var(--sp-2) 0 0;font-size:var(--fs-min);color:var(--s-ink-2)}
+  .item .row2{display:flex;gap:var(--sp-2);flex-wrap:wrap;margin-top:var(--sp-4)}
+  .item .tool{min-height:40px;padding:0 var(--sp-3);border-radius:var(--r-pill);border:var(--s-border);background:var(--surface);color:var(--s-ink);cursor:pointer;font-size:var(--fs-min)}
+  .item .tool[aria-expanded="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+  .item .panels{display:grid;gap:var(--sp-3);margin-top:var(--sp-3)}
+  @media (min-width:760px){.item .panels.two{grid-template-columns:1fr 1fr}}
+  .item .panel{background:var(--tile);border-radius:var(--r-m);padding:var(--sp-3)}
+  .item .panel[hidden]{display:none}
+  .item .fb{margin:var(--sp-4) 0 0;line-height:1.5;color:var(--s-ink-2)}
+  .item .fb.bad strong{color:var(--s-accent-text)}
+  .item .solution{margin-top:var(--sp-4);padding-top:var(--sp-3);border-top:var(--s-border)}
+  .item .sense{color:var(--s-ink-2);line-height:1.5}
+  .item .go{margin-top:var(--sp-4)}
+  .item .hints{margin:var(--sp-3) 0 0;line-height:1.5}
+  .item.design .dz{display:grid;gap:var(--sp-4);align-items:center;margin-bottom:var(--sp-4)}
+  @media (min-width:760px){.item.design .dz{grid-template-columns:3fr 2fr}}
+  .item.design .dpic svg{width:100%;height:auto}
+  .item.design .rd{display:flex;gap:var(--sp-2);align-items:baseline;padding:6px 10px;border-radius:var(--r-m);background:var(--tile);margin-bottom:6px;font-size:var(--fs-min)}
+  .item.design .rd span{flex:1}
+  .item.design .rd.ok{box-shadow:inset 4px 0 0 var(--accent)}
+  .item.design .rd.no{box-shadow:inset 4px 0 0 var(--s-ink-3)}
+  .item.design .slider{display:flex;gap:var(--sp-3);align-items:center;margin-bottom:var(--sp-4);font-weight:600}
+  .item.design .slider input{flex:1;width:auto;min-height:44px;border:0;padding:0;background:none}
+  .item.design .slider output{min-width:6.5em;font-family:var(--f-mono)}
+  @media (max-width:600px){.item.design .slider{flex-wrap:wrap}.item.design .slider input{order:5;flex-basis:100%}}
+  .item.design .sum{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+  .item .worked{background:var(--tile);border-radius:var(--r-m);padding:var(--sp-3) var(--sp-4);margin:0 0 var(--sp-3);line-height:1.5}
+  .item .worked p{margin:0 0 var(--sp-2)}.item .worked .how{color:var(--s-ink-2);font-size:var(--fs-min);margin:0}
+  .item .kick{margin:0 0 var(--sp-2);font-size:var(--fs-min);text-transform:uppercase;letter-spacing:.08em;color:var(--s-ink-2)}
+  .item .prec{margin:var(--sp-2) 0 0;font-size:var(--fs-min);color:var(--s-ink-3)}
+  .item .fb .note{display:block;margin-top:var(--sp-2);color:var(--s-ink)}
+  .item .go{margin-top:var(--sp-3)}
+  a.btn{text-decoration:none;display:inline-flex;align-items:center}
+  .item .btn.primary,.ask .btn.primary{background:var(--s-ink);border-color:var(--s-ink);color:var(--sheet)}
+  .item{--tri-1:var(--s-ink);--tri-2:var(--s-ink-2);--tri-3:var(--s-ink-3);--tri-l:var(--s-line);--tri-a:var(--s-accent-text)}
+  .calc .keys button.eqk{grid-column:span 4}
+  .symkeys{display:flex;flex-wrap:wrap;gap:6px;margin-top:var(--sp-2)}
+  .symkeys .mini{min-width:40px;min-height:36px;font-size:17px}
+
+  /* round-2 panel fixes */
+  .controls .caption{padding:0}
+  .controls .caption p{min-height:0;font-size:clamp(14px,1.8vw,18px);line-height:1.4}
+  .controls .caption.quiet{display:none}
+  .keys-hint{font-size:var(--fs-min);color:var(--ink-3)}
+  @media (max-width:900px){.keys-hint{display:none}}
+  @media (max-height:560px){.controls{gap:4px;padding:4px var(--sp-3) 6px}.controls .caption p{max-height:none;font-size:14px;line-height:1.35}.count,.keys-hint{display:none}.track{height:16px}.track button{height:16px}}
+  header .linkish,header .keylink{background:none;border:0;padding:0;font:inherit;font-size:var(--fs-min);color:var(--ink-2);text-decoration:underline;cursor:pointer;margin-right:var(--sp-3)}
+  header .keylink[hidden]{display:none}
+  .tk .sb{font-size:.58em;vertical-align:-.28em;font-family:var(--f-ui);font-style:normal;margin-left:.04em}
+  .end .transcript .more{color:var(--ink-3)}
+  a:focus-visible,summary:focus-visible,.linkish:focus-visible{outline:none;box-shadow:var(--focus-ring);border-radius:4px}
+  .ask .tool[aria-expanded="true"]:focus-visible,.item .tool[aria-expanded="true"]:focus-visible{box-shadow:var(--focus-ring),inset 0 0 0 1px var(--accent)}
+  .ask .tool,.item .tool{border-color:var(--s-ink-3)}
+  .item .prec{color:var(--s-ink-2)}
+  .item .calc input{width:100%}
+  .item a{color:var(--s-ink);text-decoration:underline}
+  .item.design .slider .mini{min-height:44px;min-width:44px}
+  .item .chain .how{background:none;border:0;padding:0;font:inherit;font-size:var(--fs-min);color:var(--s-ink-2);text-decoration:underline;cursor:pointer}
+  .item .judge{margin-top:var(--sp-3)}
+  .item .judge .choices{display:flex;gap:var(--sp-2);flex-wrap:wrap;margin-top:var(--sp-2)}
+  .item .judge button{min-height:44px;padding:0 var(--sp-4);border-radius:var(--r-m);border:1.5px solid var(--s-ink-3);background:var(--surface);color:var(--s-ink);cursor:pointer}
+  .item .skillnav{display:flex;flex-wrap:wrap;gap:6px;margin-top:var(--sp-3);font-size:var(--fs-min)}
+  .item .skillnav button{min-height:36px;padding:0 var(--sp-3);border-radius:var(--r-pill);border:1px solid var(--s-ink-3);background:transparent;color:var(--s-ink);cursor:pointer}
+  .item .skillnav button[aria-current="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+  .item .worked ol{margin:0 0 var(--sp-2);padding-left:1.3em}
+  .item .start{font-family:var(--f-mono);font-size:var(--fs-min);color:var(--s-ink-2);margin:var(--sp-2) 0}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+  .item .note{display:block;margin-top:4px}
+
+  /* round-3 panel fixes */
+  .pic svg{max-height:var(--picroom,var(--room,70vh));width:auto;max-width:100%}
+  .board #eq{max-height:var(--room,70vh)}
+  .choices button.off,.judge button.off{opacity:.45;cursor:default}
+  header .linkish,header .keylink,header .back{display:inline-flex;align-items:center;min-height:44px}
+  .item .skillnav button{min-height:44px;min-width:44px}
+  .item .chain .how{min-height:44px;padding:0 6px}
+  .panel .pbar .mini{min-height:44px;min-width:64px}
+  .panel textarea:focus-visible{outline:none;box-shadow:var(--focus-ring)}
+  .symkeys .mini{min-width:44px;min-height:44px}
+  .item .pic{margin:var(--sp-3) 0;max-width:420px}
+  .item .pic svg{width:100%;height:auto}
+  .item .intro{border-left:3px solid var(--accent);padding:var(--sp-2) var(--sp-3);margin:0 0 var(--sp-3);background:color-mix(in srgb,var(--accent) 6%,transparent)}
+  .item .marknote{font-size:var(--fs-min);color:var(--s-ink-2)}
+  .item.design .whyq{color:var(--s-ink)}
+  .item.design .slider{position:sticky;top:0;z-index:1;background:var(--surface);padding:var(--sp-2) 0}
+  .item.design .live{font-family:var(--f-mono);font-size:var(--fs-min);margin-left:var(--sp-2)}
+  .item .pic,.item .dpic{--tri-1:var(--s-ink);--tri-2:var(--s-ink-2);--tri-3:var(--s-ink-3);--tri-l:var(--s-line);--tri-a:var(--s-accent-text);--ink:var(--s-ink);--ink-2:var(--s-ink-2);--ink-3:var(--s-ink-3);--line:var(--s-line)}
+  /* batch 5: targets at least 44 px everywhere, wrong choices faded by colour only (the focus ring stays whole) */
+  nav.chapters button,.ask .tool,.item .tool,.calc .keys button,.mini,.calc .chips button{min-height:44px}
+  header a{display:inline-flex;align-items:center;min-height:44px;padding:0 var(--sp-1)}
+  .track{height:24px}
+  .track button{height:24px}
+  .choices button.off,.judge button.off,.ask .choices button.off{opacity:1;color:var(--s-ink-2);text-decoration:line-through;border-style:dashed}
+  .ask .choices button:focus-visible,.ask .choices button[aria-pressed="true"]:focus-visible{box-shadow:var(--focus-ring)}
+  .btn:disabled{opacity:.62}
+  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  .item .stepfb{margin:var(--sp-1) 0 0;color:var(--s-ink);font-size:var(--fs-min)}
+  .item .stepfb::before{content:'↑ ';color:var(--accent-text,var(--accent))}
+  .item .chain li > .fb{margin-top:var(--sp-2)}
+  /* short, wide screens (a laptop at 200 % zoom): the board and the picture side by side, so the picture is never under the bar */
+  /* very short screens (200 % zoom): the bar scrolls with the page instead of covering half of it */
+  @media (max-height:520px){.controls{position:static}}
+  @media (max-height:520px) and (min-width:560px){
+    main{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--sp-3);padding-top:var(--sp-3)}
+    main > *{flex:1 1 100%}
+    main > .board{flex:1 1 38%;min-height:0;max-width:none}
+    main > .pic:not([hidden]){flex:1 1 52%}
+    .board #eq{transform-origin:center;max-height:var(--room)}
+  }
+  /* batch 6: short-wide Watch keeps the board and picture side by side; ± is a full target; design rows clear the sticky slider */
+  @media (max-height:520px) and (min-width:560px){main > .board,main > .pic:not([hidden]){min-width:0}main > .pic svg{max-width:100%;height:auto}}
+  .mini.pm{min-width:44px;min-height:44px}
+  .item.design .final,.item.design .whyq,.item.design .fb{scroll-margin-top:140px}
+  .item .skillnav button{text-align:left}
+  .item.design .dpic{width:100%;max-width:460px;justify-self:center}.item.design .dpic svg,.item .pic svg{width:100%;height:auto;display:block}
+  @media (max-height:520px) and (min-width:560px){main > .pic svg{max-height:min(var(--picroom,100dvh),calc(100dvh - 110px));width:auto;max-width:100%;margin:0 auto;display:block}}
+  /* batch 7: narrow and short windows */
+  @media (max-width:700px){header{flex-wrap:wrap}header h1{flex:1 1 100%}}
+  .item.design .slider{flex-wrap:wrap;min-width:0}.item.design .slider input[type=range]{min-width:0;flex:1 1 160px}.item.design .slider .live{flex:1 1 100%}
+  .item.design{min-width:0;overflow-wrap:anywhere}.item.design .dz,.item.design .dread{min-width:0}
+  @media (max-height:520px){.item.design .slider{position:static}}
+  .item.design input{scroll-margin-top:150px}
+  .controls label:has(input[type=checkbox]){min-height:44px;display:inline-flex;align-items:center;gap:6px}.controls input[type=checkbox]{width:20px;height:20px}
+  @media (max-height:520px) and (min-width:560px){main > .board{overflow-x:auto}}
+
+/* batch 9: design verdict readable; design picture fits a short window */
+.design .live{font-size:1rem;font-weight:600}
+@media (max-height:520px){.dpic svg{max-height:62vh;width:auto;max-width:100%}}
+
+/* batch 10: on a phone the speed row does not stick over the answer box; a chosen verdict looks chosen */
+@media (max-width:600px){.item.design .slider{position:static}}
+.choices button.chosen,.choices button[aria-pressed="true"]{border:2px solid var(--s-accent-text);font-weight:700}
+.choices button.chosen::before,.choices button[aria-pressed="true"]::before{content:"● "}
+
+/* batch 11: room between the why-options on a phone */
+.whyq .choices.judge{display:grid;gap:var(--sp-2)}
+.item .meta .todo{font-size:var(--fs-min);color:var(--s-ink-2)}
+
+/* batch 13: a locked step box looks locked; on a phone the answer row keeps box, unit and Check together; the current skill is filled, not a second ring */
+.item .chain input:disabled{background:var(--tile);border-style:dashed;border-color:var(--line);cursor:not-allowed}
+@media (max-width:30em){.item .num-row.final label{flex-basis:100%}}
+.item .skillnav button[aria-current="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);box-shadow:none}
+.item .meta .todo[hidden]{display:none}
+
+/* batch 14: the current skill keeps a visible focus ring; the locked box's dashed edge uses the card's own ink; the dots are labelled */
+.item .skillnav button[aria-current="true"]:focus-visible{outline:none;box-shadow:0 0 0 2px var(--surface),0 0 0 5px var(--focus)}
+.item .chain input:disabled{border:1.5px dashed var(--s-ink-3)}
+.item .meta .streaklab{font-size:var(--fs-min);color:var(--s-ink-2)}
+/* batch 15: one focus ring for every skill button; the locked box's note readable */
+.item .skillnav button:focus-visible{outline:none;box-shadow:0 0 0 2px var(--surface),0 0 0 5px var(--focus)}
+.item .chain input:disabled::placeholder{color:var(--s-ink-2);opacity:1}
+/* batch 18: anything focused from code (the last hint) shows the same ring */
+.item [tabindex="-1"]:focus{outline:none;box-shadow:var(--focus-ring);border-radius:4px}
+.item .solution .solh{padding:.2em .4em}
+/* batch 19: the hint ring clear of its number; the worked solution titled like before, now a heading */
+.item .hints li[tabindex="-1"]{padding:.25em .4em;margin:.4em 0 .4em .4em;border-radius:4px}
+.item .hints li[tabindex="-1"]:focus{outline:none;box-shadow:var(--focus-ring)}   /* the same ring as every control, inside its own margin */
+.item .solution .solh{font-size:inherit;font-weight:700;margin:0 0 .5em}
+
+/* voice-synced pictures (player.js cuePic): a part waits, hidden, for its sentence */
+.pic [data-at]:not(.at){opacity:0}
+@media (prefers-reduced-motion: reduce){.pic svg *{animation:none!important}}
+
+/* voice-synced pictures, lane A2 (player.js swell, hiBoard, dockAsk): the still highlight under reduced motion (the swell
+   itself is a Web Animation), and a question docked beside the picture on a desktop, so the picture and the board stay
+   on screen with it. Phone and tablet keep the stack (dockAsk scrolls the question up to just above the bar); the picture
+   keeps its size there, so its text stays at least 14 px (R7). */
+.pic svg .lp-hi{filter:drop-shadow(0 0 1.5px var(--accent)) drop-shadow(0 0 1.5px var(--accent))}
+.tk.lp-hi{text-decoration:underline 3px currentColor;text-underline-offset:.16em;text-decoration-skip-ink:none}
+@media (min-width:1024px) and (min-height:521px){
+  :is(main.asks:not(:has(> .ask.wide:not([hidden]))),main:has(> .ask:not([hidden]):not(.wide))){display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,440px);grid-template-rows:repeat(4,auto) 1fr;column-gap:var(--sp-5);row-gap:0;align-items:start;align-content:start;justify-items:center}
+  :is(main.asks:not(:has(> .ask.wide:not([hidden]))),main:has(> .ask:not([hidden]):not(.wide))) > :not(.ask){grid-column:1;margin-bottom:var(--sp-4)}
+  :is(main.asks:not(:has(> .ask.wide:not([hidden]))),main:has(> .ask:not([hidden]):not(.wide))) > .ask{grid-column:2;grid-row:1 / 6;justify-self:stretch;max-width:none}
+  :is(main.asks:not(:has(> .ask.wide:not([hidden]))),main:has(> .ask:not([hidden]):not(.wide))) > .end{grid-column:1 / -1}
+}
+
+/* lane pplay: the docked question card (dockAsk) holds still beside the picture and scrolls inside itself, so answer
+   feedback, hints and Continue come into view in the card and the picture and the board never leave the screen */
+@media (min-width:1024px) and (min-height:521px){
+  main > .ask:not([hidden]):not(.wide){position:sticky;top:calc(8px + var(--sp-5));max-height:calc(var(--room,70vh) + 12px - max(var(--asktop,0px),8px + var(--sp-5)));overflow-y:auto;overscroll-behavior:contain}
+}
+
+/* gate 3, lane F1 (player.js qOf, fitRoom, flip, scrollCap): board quantities in their picture colours; a stage that holds
+   still between steps; a long caption that scrolls to the sentence being spoken instead of growing over the picture */
+.tk[data-q="blade"]:not(.st){color:var(--q-blade)}
+.tk[data-q="swirl"]:not(.st){color:var(--q-swirl)}
+.tk[data-q="axial"]:not(.st){color:var(--q-axial)}
+.tk[data-q="rel"]:not(.st){color:var(--q-rel)}
+/* the stage starts at the top (never centred, so the board does not move with the picture's height) and is always tall
+   enough for the page to scroll it to the top of the screen (player.js go_), whatever the step holds */
+#lesson-main{justify-content:flex-start}
+.board{min-height:calc(2.5 * clamp(28px,6.5vw,60px))}   /* the tallest board (a fraction), kept for every board: 150 px at a desktop, 70 px on a phone */
+@media (min-height:521px){#lesson-main{min-height:calc(100dvh - var(--bar,0px) - 8px)}}
+/* the caption shows three lines (four on a phone), the room kept even for a short line, and scrolls to the sentence
+   being spoken (player.js scrollCap); a six-sentence step no longer pushes the bar up over the picture */
+.controls .caption p{--capl:3;height:calc(var(--capl) * 1lh);max-height:none;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
+@media (max-width:600px){.controls .caption p{--capl:4}}
+
+/* gate 3 round 3, lane R1 (player.js renderEq, moOf, fitDone, capEdge): a fixed stage, an answered question that leaves
+   the picture in view on a phone, a caption window that shows it scrolls.
+   A desktop lesson with questions and morphing pictures keeps the question column on EVERY step (main.asks, above; other
+   lessons dock it only while a question shows), so the board and the picture
+   sit in the same place and at the same size whether or not a card is docked beside them. A step without a board keeps the
+   board's slot (an empty board, never display:none) when its picture is on a stage (data-stage: it morphs from or into a
+   step with a board), so the picture never moves up or down with it; a lone picture and the end screen drop it. */
+.board.off{display:flex;visibility:hidden}
+main:not(:has(> .pic:not([hidden]) > svg[data-stage])) > .board.off{display:none}   /* a picture on no stage never morphs: it takes the room */
+main:has(> .end:not([hidden])) > .board{display:none}
+/* a phone, once the question is answered: the card below the whole picture scrolls inside itself (player.js fitDone), the
+   feedback's first line and Continue in it, so what the feedback says to watch stays on screen */
+.ask.dstack{max-height:var(--doneroom,60vh);overflow-y:auto;overscroll-behavior:contain}
+/* the caption window fades at an edge where more text is hidden (player.js capEdge), so a clipped line reads as scrollable */
+.controls .caption p{--mt:0px;--mb:0px;-webkit-mask-image:linear-gradient(to bottom,transparent 0,black var(--mt),black calc(100% - var(--mb)),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,black var(--mt),black calc(100% - var(--mb)),transparent 100%)}
+.controls .caption p.up{--mt:.75lh}
+.controls .caption p.down{--mb:.75lh}
+/* a phone keeps one stage for every step, so a question's heading must fit under the picture without moving it: the stage
+   packs tighter there (less air above the board, between the parts and inside the card's top) */
+@media (max-width:600px) and (min-height:521px){
+  #lesson-main.asks{gap:var(--sp-3);padding-top:var(--sp-2)}
+  #lesson-main.asks > .ask{padding-top:var(--sp-4)}
+}
+
+/* round 4, lane S1 (player.js fitRoom, stageY): a stage lesson on a desktop keeps the picture alone, and large, on the left
+   on every step; the board sits in the right-hand column with the question card under it, so nothing moves when a question
+   comes or goes, and the right-hand column is never an empty 40 %. The page stays at its top (stageY): title and chapters
+   in view, and the picture has the room it has there, whatever the scroll (fitRoom). The board's type is sized for the
+   column (a long equation still shrinks to fit, renderEq). */
+@media (min-width:1024px) and (min-height:521px){
+  main.asks:not(:has(> .ask.wide:not([hidden]))){grid-template-columns:minmax(0,1fr) minmax(340px,31%);grid-template-rows:auto minmax(0,1fr)}
+  main.asks:not(:has(> .ask.wide:not([hidden]))) > .board{grid-column:2;grid-row:1;width:100%;max-width:none;min-height:calc(2.5 * clamp(26px,2.8vw,44px))}
+  main.asks:not(:has(> .ask.wide:not([hidden]))) > .board :is(#eq,#ghosts){font-size:clamp(26px,2.8vw,44px)}
+  main.asks:not(:has(> .ask.wide:not([hidden]))) > .ask{grid-column:2;grid-row:2}
+  main.asks:not(:has(> .ask.wide:not([hidden]))) > :is(.pic,.card,.scale){grid-column:1;grid-row:1 / 3;width:100%;align-self:start}
+  /* a step with a card AND a picture (m1 step 14: the end card over P.end): the card takes the right-hand column, where the
+     board would be, so the two never overlap */
+  main.asks:not(:has(> .ask.wide:not([hidden]))):has(> .pic:not([hidden])) > .card:not([hidden]){grid-column:2;grid-row:1 / 3}
+  main.asks:not(:has(> .ask.wide:not([hidden]))):has(> .pic:not([hidden])):has(> .card:not([hidden])) > .board{display:none}
+}
+/* the keyboard hint: in the bar on a wide, tall screen; in the header (which scrolls away, costing the bar nothing) on a
+   short one, a laptop at 200 % zoom, where the bar has no room for it */
+header .hkeys{display:none;font-size:var(--fs-min);color:var(--ink-3)}
+@media (max-height:560px) and (min-width:480px){header .hkeys{display:inline}}
+/* "Watch it in the picture": only a short screen needs it (player.js replay), where the answered picture is off the screen */
+.ask .replay{display:none;margin:var(--sp-4) 0 0 var(--sp-2)}
+@media (max-height:520px){.ask .replay:not([hidden]){display:inline-flex}}
+/* a card's link (the last step's "Start practising") stands clear of the words above it */
+.card p:has(> a.btn){margin-top:var(--sp-5)}
+/* a phone: the picture takes the whole width of the stage */
+@media (max-width:600px){main > .pic{width:100%}}
+/* reduced motion: a picture's own transitions are off too, so a part never crossfades over the one it replaces */
+@media (prefers-reduced-motion:reduce){.pic svg *{transition:none!important}}
+/* captions held on while the voice is off: the box reads ticked, not greyed into "off" */
+.controls input#cc:disabled{opacity:1;accent-color:var(--ink-2)}
+/* ṁ on the board: the serif m with a dot centred over it (Instrument Serif has no ṁ; a fallback face puts the dot off the m) */
+.mdot{position:relative;display:inline-block}
+.mdot::after{content:"˙";position:absolute;left:.06em;right:0;top:-.12em;text-align:center;line-height:1}
+</style>
+<style data-src="modules/05-turbomachinery/lessons/m1/index.html">
+  body{display:block}
+  .wrap{max-width:880px;margin:0 auto;padding:var(--sp-5) var(--sp-4) var(--sp-6)}
+  .top{display:flex;align-items:baseline;gap:var(--sp-3);flex-wrap:wrap}
+  .top h1{font-family:var(--f-serif);font-weight:400;font-size:var(--fs-display);margin:0;flex:1}
+  .top a{color:var(--ink-2);display:inline-flex;align-items:center;min-height:44px}
+  .uid{font-family:var(--f-mono);font-size:.8em;letter-spacing:.02em}
+  .lede{color:var(--ink-2);line-height:1.55;margin:var(--sp-3) 0 var(--sp-4)}
+  .due{display:block;padding:var(--sp-3) var(--sp-4);border-radius:var(--r-m);border:1px solid var(--accent);color:var(--ink);text-decoration:none;margin-bottom:var(--sp-4)}
+  .due[hidden]{display:none}
+  ol.parts{list-style:none;padding:0;margin:0 0 var(--sp-5);display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2)}
+  ol.parts a{display:block;padding:var(--sp-2) var(--sp-3);border-radius:var(--r-m);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:var(--fs-min);line-height:1.35}
+  ol.parts a b{display:block;font-size:var(--fs-body)}
+  ol.parts a.ok{border-color:var(--accent);background:var(--stage-raise)}
+  ol.parts a.ok b::after{content:" ✓";color:var(--accent-text)}
+  @media (max-width:600px){ol.parts{grid-template-columns:1fr 1fr}}
+  section.part{margin:var(--sp-6) 0;scroll-margin-top:var(--sp-4)}
+  section.part h2{font-size:var(--fs-h3);font-weight:600;margin:0 0 var(--sp-1)}
+  section.part .why{color:var(--ink-2);margin:0 0 var(--sp-3);font-size:var(--fs-body);line-height:1.5}
+  .mount{display:flex;justify-content:center}
+  .gate{color:var(--ink-2);line-height:1.55;border-top:1px solid var(--line);padding-top:var(--sp-4)}
+  .gate:focus{outline:none;box-shadow:var(--focus-ring);border-radius:6px;padding-left:var(--sp-3);padding-right:var(--sp-3)}   /* reached by a link: focus shows */
+  .gate .gh{font-size:var(--fs-h3);font-weight:600;margin:0 0 var(--sp-2);color:var(--ink)}   /* the same rank as the other sections */
+  .gate .skills{display:grid;gap:6px;margin:var(--sp-3) 0;padding:0;list-style:none}
+  .gate .skills li{display:flex;gap:var(--sp-3);font-size:var(--fs-body)}
+  @media (max-width:700px){.gate .skills li{flex-direction:column;gap:2px}.gate .skills li .st{color:var(--ink-3)}}
+  .gate .skills li span:first-child{flex:1}
+  .opt{font-size:var(--fs-min);font-weight:400;color:var(--ink-3);border:1px solid var(--line);border-radius:var(--r-pill);padding:0 var(--sp-2);margin-left:var(--sp-2)}
+  .key{margin:var(--sp-5) 0;color:var(--ink-2);line-height:1.5}
+  .key summary{cursor:pointer;color:var(--ink);font-weight:600}
+  .key dl{display:grid;grid-template-columns:9em 1fr;gap:var(--sp-2) var(--sp-3);margin:var(--sp-3) 0 0;font-size:var(--fs-min)}
+  .key dt{color:var(--ink);font-weight:600}.key dd{margin:0}
+  @media (max-width:600px){.key dl{grid-template-columns:1fr}.key dd{margin-bottom:var(--sp-2)}}
+  .key ol{margin:var(--sp-3) 0;padding-left:1.4em;font-size:var(--fs-body)}.key ol li{margin-bottom:var(--sp-2)}
+  .key h3{font-size:var(--fs-body);color:var(--ink);margin:var(--sp-4) 0 var(--sp-2)}
+  .key .tw{overflow-x:auto}
+  .key table{border-collapse:collapse;font-size:var(--fs-min);min-width:100%}
+  .key th,.key td{text-align:left;padding:var(--sp-1) var(--sp-3) var(--sp-1) 0;border-bottom:1px solid var(--line);vertical-align:top}
+  .key th{color:var(--ink);font-weight:600}
+  .gate .res{margin:var(--sp-3) 0}
+  .mini-link{min-height:44px;background:none;border:none;color:var(--ink-3);text-decoration:underline;cursor:pointer;font:inherit;font-size:var(--fs-min)}
+</style>
 <script data-src="kit/story/story.js">
 /* ============================================================================
    Jet Engine Academy kit · story/story.js  (JetStory)
@@ -642,8 +1175,13 @@ window.JET_UNIT = {"id":"m1","title":"One equation runs every fan","path":"modul
     deck: 'jet-deck',                       // the engine deck text (#deck= value), owned by kit/sim/deck.js
     deckPrev: 'jet-deck-prev',              // the stored deck a link's deck replaced ("previous engine")
     acts: 'jet-course-acts',                // { "<act>": "YYYY-MM-DD" }: when the hub first saw each act complete
-    done: 'jet-course-done'                 // { "modules/NN-x/units/<id>.html": { at: "YYYY-MM-DD", from: "<page id>" } }: unit Dos done in a simulator
+    done: 'jet-course-done',                // { "modules/NN-x/units/<id>.html": { at: "YYYY-MM-DD", from: "<page id>" } }: unit Dos done in a simulator
+    skills: 'jet-course-skills',            // the lesson progress: { v: 1, skills: { "<skill id>": { unit, stage, streak, mastered, box, due, … } }, done: { "<key>": true } }
+    migrated: 'jet-course-migrated',        // the migration marker: { v: 1, sig: "<fingerprint of the jet-lessons-practice text taken>", at: "YYYY-MM-DD" }
+    practice: 'jet-lessons-practice',       // the prototype store (docs/lessons/player/practice.js): read only, never deleted here
+    quarantine: 'jet-course-quarantine'     // { v: 1, items: [{ key, at: "YYYY-MM-DD", text }] }: a corrupt store's text, kept before a save replaced it
   });
+  const PROBE = 'jet-course-probe';         // written and removed at once: does this storage take writes?
   const UNIT_RE = /^modules\/[0-9]{2}-[a-z0-9-]+\/units\/[a-z0-9-]+\.html$/;
   const LIMIT = 8192;                       // bytes of #jp= text (and of a pasted code) parsed at most
   const FORBIDDEN = new Set(['__proto__', 'constructor', 'prototype']);
@@ -817,23 +1355,82 @@ window.JET_UNIT = {"id":"m1","title":"One equation runs every fan","path":"modul
 
   const DECK_RE = /^[A-Za-z0-9_.~-]{1,8192}$/;
 
+  /* ---------------------------------------------------------------- lesson units (the deep path for one concept) */
+  /* A unit's id is its concept's id (m1 teaches concept m1). Its skills are "<unit>.<name>" (frozen, docs/lessons/
+     skill-ids.json; kit/course/test.js checks this table against it). skills: the ones that master the unit; deep:
+     optional depth, counted for review only; gate: practice "done" keys the unit also needs (m1's design task).
+     page: the unit's page from the repository root. Until P2 builds modules/NN/units/<unit>.html, it is the
+     authored page; P2 switches each entry to its built page when that page ships. */
+  const UNITS = Object.freeze({
+    /* f1 v2 (#50) masters on its 4 ids; the 4 prototype ids (docs/lessons/foundations/skills.js) stay frozen and may sit in
+       a learner's stored progress, so f1 keeps them as deep: still owned, still counted to review, never needed for done. */
+    f1: Object.freeze({ id: 'f1', title: 'Every number carries its unit', minutes: 30, skills: Object.freeze(['f1.angle', 'f1.factor', 'f1.solve', 'f1.spin']),
+      deep: Object.freeze(['f1.tip', 'f1.rel', 'f1.units', 'f1.rpm']), gate: Object.freeze([]),
+      page: 'modules/00-foundations/lessons/f1/index.html' }),
+    m1: Object.freeze({ id: 'm1', title: 'One equation runs every fan', minutes: 40, skills: Object.freeze(['m1.euler', 'm1.tri', 'm1.derive', 'm1.pr', 'm1.dh', 'm1.cont']),
+      deep: Object.freeze(['m1.stage', 'm1.derive2', 'm1.turb', 'm1.inv', 'm1.exam']), gate: Object.freeze(['m1.design']),
+      page: 'modules/05-turbomachinery/lessons/m1/index.html' }),
+    /* c1 (#53) and t1 (#51): title is each unit's signed h1; minutes the top of the "About 25 to 35 min" its page states */
+    c1: Object.freeze({ id: 'c1', title: 'What you throw, minus what you swallow', minutes: 35, skills: Object.freeze(['c1.net', 'c1.ram', 'c1.two', 'c1.pres', 'c1.derive']),
+      deep: Object.freeze([]), gate: Object.freeze([]),
+      page: 'modules/03-cycle-and-performance/lessons/c1/index.html' }),
+    t1: Object.freeze({ id: 't1', title: 'Where did the heat come from?', minutes: 35, skills: Object.freeze(['t1.work', 't1.dT', 't1.power', 't1.sfee', 't1.derive']),
+      deep: Object.freeze([]), gate: Object.freeze([]),
+      page: 'modules/02-thermofluids/lessons/t1/index.html' })
+  });
+  /* renamed skill ids, old -> new (docs/lessons/skill-migrations.json; the test checks they agree) */
+  const SKILL_RENAMES = Object.freeze(Object.assign(Object.create(null), {}));
+  /* where "N to review" leads: the spaced-review page, every due skill mixed (DESIGN.md §13: a unit's #review is
+     its warm-up check, not spaced review). The one place to change when the review page moves. */
+  const REVIEW_PAGE = 'docs/lessons/review/index.html';
+  const SKILL_RE = /^[a-z][a-z0-9]{0,7}\.[a-z][a-zA-Z0-9-]{0,31}$/;
+  const DONE_RE = /^[a-z][a-z0-9.-]{0,40}$/;
+  const SKILL_UNIT = Object.create(null);
+  Object.keys(UNITS).forEach(u => { const x = UNITS[u]; x.skills.concat(x.deep).forEach(s => { SKILL_UNIT[s] = u; }); });
+  const unitOfSkill = id => SKILL_UNIT[id] || null;
+  /* a stored skill record: an object whose numbers are finite and whose flags are flags. Anything else is corrupt. */
+  const NUM = ['stage', 'streak', 'box', 'due', 'right', 'tries'];
+  function goodRecord(r) {
+    if (!r || typeof r !== 'object' || Array.isArray(r)) return false;
+    for (const k of NUM) if (k in r && !(typeof r[k] === 'number' && Number.isFinite(r[k]))) return false;
+    if ('mastered' in r && typeof r.mastered !== 'boolean') return false;
+    for (const k of Object.keys(r)) if (FORBIDDEN.has(k)) return false;
+    return true;
+  }
+  /* FNV-1a over the text, with its length: the marker's fingerprint of what was migrated */
+  function fingerprint(s) {
+    let h = 0x811c9dc5;
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 0x01000193); }
+    return (h >>> 0).toString(16).padStart(8, '0') + '-' + s.length.toString(36);
+  }
+
   /* ---------------------------------------------------------------- an instance: storage, merge, links */
   function create(opts) {
     const o = opts || {};
     const mem = Object.create(null);
-    let storageOK = true;
+    let readOK = true, writeOK = null;   // the last read and the last write; writeOK null: no write tried yet
     const ls = () => (o.storage !== undefined ? o.storage : (() => { try { return root.localStorage; } catch (e) { return null; } })());
     /* page-local storage, wrapped: an in-memory copy keeps the page working when storage is blocked */
     const store = {
       get(k) {
-        try { const s = ls(); if (!s) throw new Error('no storage'); const v = s.getItem(k); if (v !== null) return v; } catch (e) { storageOK = false; }
+        try { const s = ls(); if (!s) throw new Error('no storage'); const v = s.getItem(k); readOK = true; if (v !== null) return v; } catch (e) { readOK = false; }
         return k in mem ? mem[k] : null;
       },
       set(k, v) {
         mem[k] = String(v);
-        try { const s = ls(); if (!s) throw new Error('no storage'); s.setItem(k, String(v)); } catch (e) { storageOK = false; }
+        try { const s = ls(); if (!s) throw new Error('no storage'); s.setItem(k, String(v)); writeOK = true; } catch (e) { writeOK = false; }
+        return writeOK;
       },
-      get ok() { return storageOK; }
+      /* ok: reads and writes both work now (a write that later works makes it true again). Before any write, one
+         probe write (removed at once) finds storage that reads but never writes (Safari private mode). */
+      get ok() {
+        if (writeOK === null) {
+          try { const s = ls(); if (!s) throw new Error('no storage'); s.setItem(PROBE, '1'); s.removeItem(PROBE); writeOK = true; } catch (e) { writeOK = false; }
+        }
+        return readOK && writeOK;
+      },
+      /* readable: what is stored can be read (a failed write, such as a full quota, does not change it) */
+      get readable() { try { const s = ls(); if (!s) throw new Error('no storage'); s.getItem(KEYS.learned); return true; } catch (e) { return false; } }
     };
     const loc = () => o.location || root.location || { hash: '', protocol: 'file:', hostname: '' };
 
@@ -984,10 +1581,191 @@ window.JET_UNIT = {"id":"m1","title":"One equation runs every fan","path":"modul
       return rec;
     }
 
+    /* ---------------------------------------------------------------- lesson progress (plan P2: progress joins kit/course)
+       jet-course-skills holds every skill record with its unit id. The prototype store, jet-lessons-practice, is
+       migrated into it: on every read the old text's fingerprint is compared with the marker (jet-course-migrated),
+       so a text already taken is never taken twice (idempotent), and a text the prototype player wrote since is
+       merged again (practice.js still writes it until it writes through skills.save; change request in plan P2).
+       Merge rule, per skill: the record with more answers (tries) wins. On a tie the new store's record stays, unless
+       an earlier migration's marker shows the old text changed since (the prototype player wrote it later): then
+       the old record wins.
+       Progress never shrinks. Done flags merge as a union. The old key is never deleted or changed here. The marker
+       is written only after the new store has been written and read back equal (the write is confirmed).
+       Corrupt data (text that is not JSON, a store that is not an object, a record with bad fields) is skipped and
+       kept where it is, with one coded console line per code per page: COURSE_PRACTICE_CORRUPT. A skill id no unit
+       owns is carried over with unit null (kept, never counted): COURSE_SKILL_UNKNOWN. */
+    const now = () => (typeof o.now === 'function' ? o.now() : Date.now());
+    const logged = new Set();
+    function log(code, text) {
+      if (logged.has(code)) return;
+      logged.add(code);
+      const c = o.console !== undefined ? o.console : root.console;
+      if (c && typeof c.warn === 'function') c.warn('[JetCourse] ' + code + ': ' + text);
+    }
+    const blank = () => ({ v: 1, skills: Object.create(null), done: Object.create(null) });
+    /* text -> { ok, state, bad: [skill ids skipped] } ; data only, null-prototype objects */
+    function readState(raw, renames) {
+      if (raw == null) return { ok: true, state: blank(), bad: [], junk: Object.create(null), empty: true };
+      let j;
+      try { j = JSON.parse(raw); } catch (e) { return { ok: false }; }
+      if (!j || typeof j !== 'object' || Array.isArray(j)) return { ok: false };
+      const st = blank(), bad = [], junk = Object.create(null);   // junk: the damaged records as they were, to keep
+      const sk = j.skills == null ? {} : j.skills;
+      if (typeof sk !== 'object' || Array.isArray(sk)) return { ok: false };
+      for (const k of Object.keys(sk)) {
+        const id = (renames && renames[k]) || k;
+        if (FORBIDDEN.has(k) || !SKILL_RE.test(id) || !goodRecord(sk[k])) { bad.push(k); if (!FORBIDDEN.has(k)) junk[k] = sk[k]; continue; }
+        const rec = Object.assign({}, sk[k]);
+        rec.unit = unitOfSkill(id);
+        st.skills[id] = rec;
+      }
+      const dn = j.done == null ? {} : j.done;
+      if (typeof dn === 'object' && !Array.isArray(dn)) for (const k of Object.keys(dn)) if (dn[k] === true && DONE_RE.test(k)) st.done[k] = true;
+      return { ok: true, state: st, bad, junk };
+    }
+    /* the text to store: the good records, plus each damaged record (junk) kept as it was where no good one replaced it */
+    const plain = (st, junk) => {
+      const skills = {};
+      if (junk) for (const k of Object.keys(junk)) {
+        if (!st.skills[k]) skills[k] = junk[k];
+        else quarantine(KEYS.skills + '#' + k, JSON.stringify(junk[k]), 'the damaged record ' + k + ' in ' + KEYS.skills + ' was replaced by a good one');
+      }
+      return { v: 1, skills: Object.assign(skills, st.skills), done: Object.assign({}, st.done) };
+    };
+    /* the new store, read; its damaged records are logged (once) and kept by every write (plain(state, junk)) */
+    function readSkills() {
+      const raw = store.get(KEYS.skills), r = readState(raw);
+      r.raw = raw;
+      if (r.ok && r.bad.length) log('COURSE_PRACTICE_CORRUPT', r.bad.length + ' skill record(s) in ' + KEYS.skills + ' are damaged (' + r.bad.slice(0, 3).join(', ') + '); skipped and kept there.');
+      return r;
+    }
+    /* a corrupt store's text, copied to the quarantine key before a save replaces it (never lost; once per text) */
+    function quarantine(key, text, why) {
+      let q;
+      const qraw = store.get(KEYS.quarantine);
+      try { q = JSON.parse(qraw || 'null'); } catch (e) { q = null; }
+      if (!q || typeof q !== 'object' || !Array.isArray(q.items)) q = { v: 1, items: qraw == null ? [] : [{ key: KEYS.quarantine, at: '', text: qraw }] };
+      if (!q.items.some(x => x && x.key === key && x.text === text)) q.items.push({ key, at: new Date(now()).toISOString().slice(0, 10), text });
+      store.set(KEYS.quarantine, JSON.stringify(q));
+      log('COURSE_SKILLS_QUARANTINED', (why || key + ' was not a progress store') + '; its text was copied to ' + KEYS.quarantine + ' before it was replaced.');
+    }
+    function readMarker() {
+      try { const m = JSON.parse(store.get(KEYS.migrated) || 'null'); return m && typeof m === 'object' && typeof m.sig === 'string' ? m : null; } catch (e) { return null; }
+    }
+    /* -> { status: 'empty' | 'already' | 'migrated' | 'corrupt' | 'unconfirmed', taken, kept: [ids], unknown: [ids] } */
+    function migrate() {
+      const raw = store.get(KEYS.practice);
+      if (raw == null) return { status: 'empty', taken: 0, kept: [], unknown: [] };
+      const sig = fingerprint(raw), mk = readMarker();
+      if (mk && mk.sig === sig) return { status: 'already', taken: 0, kept: [], unknown: [] };
+      const old = readState(raw, SKILL_RENAMES);
+      if (!old.ok) { log('COURSE_PRACTICE_CORRUPT', KEYS.practice + ' is not a progress store; skipped and kept as it is.'); return { status: 'corrupt', taken: 0, kept: [], unknown: [] }; }
+      if (old.bad.length) log('COURSE_PRACTICE_CORRUPT', old.bad.length + ' skill record(s) in ' + KEYS.practice + ' are damaged (' + old.bad.slice(0, 3).join(', ') + '); skipped and kept there.');
+      const cur = readSkills();
+      if (!cur.ok) { log('COURSE_PRACTICE_CORRUPT', KEYS.skills + ' is not a progress store; nothing was migrated and it was kept as it is.'); return { status: 'corrupt', taken: 0, kept: old.bad, unknown: [] }; }
+      /* after an earlier migration (a marker), a changed old text was written since: on a tie, its record wins */
+      const st = cur.state, unknown = [], laterOld = !!mk;
+      let taken = 0;
+      for (const id of Object.keys(old.state.skills)) {
+        const r = old.state.skills[id], have = st.skills[id];
+        if (r.unit === null) unknown.push(id);
+        const a = r.tries || 0, b = have ? have.tries || 0 : -1;
+        if (!have || a > b || (a === b && laterOld && JSON.stringify(r) !== JSON.stringify(have))) { st.skills[id] = r; taken++; }
+      }
+      for (const k of Object.keys(old.state.done)) if (!st.done[k]) { st.done[k] = true; taken++; }
+      if (unknown.length) log('COURSE_SKILL_UNKNOWN', 'no unit owns ' + unknown.slice(0, 3).join(', ') + (unknown.length > 3 ? ' and ' + (unknown.length - 3) + ' more' : '') + '; carried over with unit null, not counted.');
+      const text = JSON.stringify(plain(st, cur.junk));
+      store.set(KEYS.skills, text);
+      let confirmed = false;
+      try { const s = ls(); confirmed = !!s && store.ok && s.getItem(KEYS.skills) === text; } catch (e) { confirmed = false; }
+      if (!confirmed) return { status: 'unconfirmed', taken, kept: old.bad, unknown };
+      store.set(KEYS.migrated, JSON.stringify({ v: 1, sig, at: new Date(now()).toISOString().slice(0, 10) }));
+      return { status: 'migrated', taken, kept: old.bad, unknown };
+    }
+    /* the player's view: practice.js's own shape ({ skills, done }), with unit ids on the records */
+    function skillsLoad() {
+      migrate();
+      const r = readSkills();
+      return r.ok ? plain(r.state) : plain(blank());
+    }
+    /* the player saves its whole state through here (change request: practice.js save()).
+       A save merges into what is stored now, so it never overwrites progress another tab wrote since this page
+       loaded: per skill, the record with more answers (tries) wins, and on a tie the one saved here (an edit with no
+       new answer). A skill only the store has stays. Done flags are a union. A damaged record given here is not
+       saved; the stored one stays. Damaged records already stored are kept as they were. A store that is not a
+       progress store at all is copied to the quarantine key first, then replaced.
+       opts.replace: the player's own reset; the given state replaces the stored one (damaged records still kept). */
+    function skillsSave(state, opts) {
+      const r = readState(JSON.stringify(state && typeof state === 'object' ? state : {}));
+      if (!r.ok) return false;
+      if (r.bad.length) log('COURSE_PRACTICE_CORRUPT', r.bad.length + ' skill record(s) given to skills.save are damaged; not saved.');
+      const prev = readSkills();
+      if (!prev.ok) quarantine(KEYS.skills, prev.raw);
+      const was = prev.ok ? prev.state : blank(), junk = prev.ok ? prev.junk : null;
+      let out;
+      if (opts && opts.replace) out = r.state;
+      else {
+        out = was;
+        for (const id of Object.keys(r.state.skills)) {
+          const mine = r.state.skills[id], have = was.skills[id];
+          if (!have || (mine.tries || 0) >= (have.tries || 0)) out.skills[id] = mine;
+        }
+        for (const k of Object.keys(r.state.done)) out.done[k] = true;
+      }
+      const wrote = store.set(KEYS.skills, JSON.stringify(plain(out, junk)));
+      /* false when stored progress can be read but this write failed (a full quota, Safari private mode): the page
+         keeps it in memory but it will not outlast the page. With storage off altogether, memory is the store: true. */
+      return wrote || !store.readable;
+    }
+    const skillState = () => { const r = readState(store.get(KEYS.skills)); return r.ok ? r.state : blank(); };
+
+    /* one unit: { unit, title, concept, minutes, state: 'not-started' | 'in-progress' | 'done', mastered, of, due, nextDue } (null for an unknown unit).
+       done: every one of its skills mastered and every gate passed. due: its skills (deep ones too) mastered and due now. */
+    function unitStatus(id, st0) {
+      const u = UNITS[id]; if (!u) return null;
+      const st = st0 || (migrate(), skillState()), t = now();
+      const all = u.skills.concat(u.deep);
+      const rec = s => st.skills[s] || null;
+      const mastered = u.skills.filter(s => rec(s) && rec(s).mastered === true).length;
+      const due = all.filter(s => rec(s) && rec(s).mastered === true && (rec(s).due || 0) <= t).length;
+      const later = all.map(rec).filter(r => r && r.mastered === true && (r.due || 0) > t).map(r => r.due).sort((a, b) => a - b);
+      const started = all.some(rec) || Object.keys(st.done).some(k => k.indexOf(id + '.') === 0);
+      const gates = u.gate.every(k => st.done[k] === true);
+      const state = mastered === u.skills.length && gates ? 'done' : started ? 'in-progress' : 'not-started';
+      const c = CONCEPT[id];
+      return Object.freeze({ unit: id, title: u.title, concept: c ? c.name : id, minutes: u.minutes, state, mastered, of: u.skills.length, due, nextDue: later.length ? later[0] : null });
+    }
+    /* every unit with something due, in course order, plus the total: what the hub's "N to review" counts */
+    function reviewQueue() {
+      migrate();
+      const st = skillState();
+      const units = Object.keys(UNITS).map(id => unitStatus(id, st));
+      const due = units.filter(x => x.due > 0);
+      /* ever mastered: mastered now, or faded in review (mastered false, box 0 or more; never mastered is box -1) */
+      const any = Object.keys(st.skills).some(s => { const r = st.skills[s]; return r.unit && (r.mastered === true || (typeof r.box === 'number' && r.box >= 0)); });
+      return { total: due.reduce((n, x) => n + x.due, 0), units: due, anyMastered: any };
+    }
+    /* link from page fromId to a unit's page (hash: '#review' and the like), carrying progress */
+    function unitHref(id, fromId, hash) {
+      const u = UNITS[id]; if (!u) return null;
+      const from = page(fromId);
+      const base = mode() === 'hosted' ? BASE + u.page : '../'.repeat(from && from.folder ? from.folder.split('/').length : 0) + u.page;
+      const f = fragment();
+      return base + (hash || '') + (f ? (hash ? '&' + f.slice(1) : f) : '');
+    }
+
+    /* link from page fromId to the spaced-review page, carrying progress */
+    function reviewHref(fromId) {
+      const from = page(fromId);
+      const base = mode() === 'hosted' ? BASE + REVIEW_PAGE : '../'.repeat(from && from.folder ? from.folder.split('/').length : 0) + REVIEW_PAGE;
+      return base + fragment();
+    }
+
     return {
       store, learned, ownEngine, merge, completions, completed, complete, applyCode, code, takeDeck, deck, arrive,
       get arrival() { return arrival; },
-      mode, fragment, href, conceptURL, continueAt, chapterProgress, actDates, markAct
+      mode, fragment, href, conceptURL, continueAt, chapterProgress, actDates, markAct,
+      migrate, unitStatus, reviewQueue, unitHref, reviewHref, skills: Object.freeze({ load: skillsLoad, save: skillsSave })
     };
   }
 
@@ -995,7 +1773,8 @@ window.JET_UNIT = {"id":"m1","title":"One equation runs every fan","path":"modul
     BASE, KEYS, LIMIT, VERSION, SEQUENCE, PAGES,
     page: info, prev, next, related, acts, migrated: id => MIGRATED.has(id),
     concept: id => CONCEPT[id] || null, moduleConcepts: k => (MODULE[k] || []).slice(), MODULE_KEYS,
-    encode, parse, parseFragment, readCode, create, temporary
+    encode, parse, parseFragment, readCode, create, temporary,
+    UNITS, SKILL_RENAMES, REVIEW_PAGE, unitOfSkill, fingerprint, units: () => Object.keys(UNITS)
   };
   /* the page's own instance; in a browser it merges the page's fragment at load (coursebar.js calls arrive()) */
   const inst = create();
@@ -1005,536 +1784,6 @@ window.JET_UNIT = {"id":"m1","title":"One equation runs every fan","path":"modul
   return Object.freeze(api);
 });
 </script>
-<style data-src="kit/ui/tokens.css">
-/* Jet Engine Academy kit · ui/tokens.css
-   The One Breath design tokens every page shares: stage colours, ink, accent, the light/dark
-   sheet palette, type families, motion timings. Light/dark follows the OS and can be forced
-   with html.theme-light / html.theme-dark (see kit/ui/theme.js).
-   Change a colour here and every page picks it up at its next build.
-   The rules for using these tokens are in kit/DESIGN.md.
-   Accent #ff4f00 (--accent) means "selected" and nothing else (owner decision d8a): a pressed
-   pill, the chosen option, the current step. Primary buttons, links, warnings and temperatures
-   use other tokens. Temperature colours come only from --temp-* / --s-temp-* (kit/ui/temp.js). */
-:root{
-  --stage:#0c0f14;--stage-glow:#262d38;--stage-raise:#171b22;
-  --ink:#f4f1ea;--ink-2:#f4f1eab8;--ink-3:#f4f1ea80;--line:#f4f1ea29;
-  --accent:#ff4f00;--accent-hover:#ff6a26;--accent-text:#ff7a3d;--on-accent:#1a0b03;
-  --sheet:#f7f5f0;--surface:#fff;--tile:#efebe3;--s-ink:#16181d;--s-ink-2:#555b66;--s-ink-3:#6f7580;--s-line:#e4e0d8;--s-accent-text:#b93a00;--s-focus:#16181d;
-  --ctl:#171b2299;
-  --f-ui:"Inter Tight",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --f-serif:"Instrument Serif",Georgia,"Times New Roman",serif;
-  --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
-  --ease-out:cubic-bezier(.16,1,.3,1);--ease-io:cubic-bezier(.65,0,.35,1);
-  --t-fast:150ms;--t-med:250ms;--t-sheet:420ms;
-  --shadow-pop:0 0 0 1px rgba(0,0,0,.08),0 16px 48px rgba(0,0,0,.4);
-}
-@media (prefers-color-scheme:dark){:root{--sheet:#14171c;--surface:#1c2027;--tile:#242932;--s-ink:#f4f1ea;--s-ink-2:#a9aeb8;--s-ink-3:#8a909b;--s-line:#2b3038;--s-accent-text:#ff7a3d;--s-focus:#f4f1ea}}
-html.theme-light{--sheet:#f7f5f0;--surface:#fff;--tile:#efebe3;--s-ink:#16181d;--s-ink-2:#555b66;--s-ink-3:#6f7580;--s-line:#e4e0d8;--s-accent-text:#b93a00;--s-focus:#16181d;color-scheme:light}
-html.theme-dark{--sheet:#14171c;--surface:#1c2027;--tile:#242932;--s-ink:#f4f1ea;--s-ink-2:#a9aeb8;--s-ink-3:#8a909b;--s-line:#2b3038;--s-accent-text:#ff7a3d;--s-focus:#f4f1ea;color-scheme:dark}
-/* ---- Design system additions (kit/DESIGN.md) ---- */
-:root{
-  /* spacing and radii */
-  --sp-1:4px;--sp-2:8px;--sp-3:12px;--sp-4:16px;--sp-5:24px;--sp-6:32px;
-  --r-s:8px;--r-m:12px;--r-l:20px;--r-pill:999px;
-  /* type: 14 is the floor for every piece of text, SVG labels included */
-  --fs-min:14px;--fs-body:16px;--fs-h3:20px;--fs-display:28px;
-  /* controls and chrome */
-  --ctl-h:44px;--bar-h:52px;--sheet-peek:120px;--side-min:320px;--side-max:380px;--bp-phone:600px;
-  /* z-layers: stage < hint < sheet < course bar < all-variables panel < dialogs */
-  --z-stage:0;--z-hint:10;--z-sheet:20;--z-bar:30;--z-panel:40;--z-dialog:50;
-  /* the one focus ring: >= 3:1 on the dark stage, every dark sheet and every light surface */
-  --focus:#8a63ff;--focus-ring:0 0 0 3px var(--focus);
-  /* sheets and the course bar: their surface plus a 1 px border */
-  --s-border:1px solid var(--s-line);
-  /* JetTemp fills (generated by JetTemp.cssVars(); kit/ui/test/temp.test.js keeps them in step) */
-  --temp-0:#2f6fd0;--temp-1:#3f9cff;--temp-2:#8fd0ff;--temp-3:#ffd9a0;--temp-4:#ff7a2e;--temp-5:#ffc457;--temp-6:#fff1d6;
-  /* JetTemp text on sheets, AA on every sheet colour; light values here, dark values below */
-  --s-temp-0:#2c67c2;--s-temp-1:#0066d2;--s-temp-2:#006bb9;--s-temp-3:#985b00;--s-temp-4:#b74300;--s-temp-5:#925e00;--s-temp-6:#905f00;
-}
-@media (min-width:600px){:root{--fs-display:36px}}
-@media (prefers-color-scheme:dark){:root{--s-temp-0:#6192db;--s-temp-1:#3f9cff;--s-temp-2:#8fd0ff;--s-temp-3:#ffd9a0;--s-temp-4:#ff7a2e;--s-temp-5:#ffc457;--s-temp-6:#fff1d6}}
-html.theme-light{--s-temp-0:#2c67c2;--s-temp-1:#0066d2;--s-temp-2:#006bb9;--s-temp-3:#985b00;--s-temp-4:#b74300;--s-temp-5:#925e00;--s-temp-6:#905f00}
-html.theme-dark{--s-temp-0:#6192db;--s-temp-1:#3f9cff;--s-temp-2:#8fd0ff;--s-temp-3:#ffd9a0;--s-temp-4:#ff7a2e;--s-temp-5:#ffc457;--s-temp-6:#fff1d6}
-/* Quantity colours (kit/DESIGN.md, "Quantity colours"): one colour per flow quantity, the same in a picture and on
-   the equation board. U and ω share --q-blade (U = ωr); Vθ --q-swirl; Cx --q-axial; W --q-rel. The absolute velocity V is
-   ink. Okabe-Ito hues, so they stay apart in the common colour-vision deficiencies. --q-* sit on the always-dark stage;
-   --s-q-* on sheets (AA text on every sheet colour; light values here, dark below). kit/ui/test/quantity.test.js checks them.
-   Never for temperatures (--temp-*), and never instead of a label: every quantity keeps its symbol. */
-:root{--q-blade:#56b4e9;--q-swirl:#e47fbd;--q-axial:#2bc49a;--q-rel:#f0e442;--s-q-blade:#0068a8;--s-q-swirl:#a8407f;--s-q-axial:#00704f;--s-q-rel:#716400;}
-@media (prefers-color-scheme:dark){:root{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-q-rel:#f0e442;}}
-html.theme-light{--s-q-blade:#0068a8;--s-q-swirl:#a8407f;--s-q-axial:#00704f;--s-q-rel:#716400;}
-html.theme-dark{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-q-rel:#f0e442;}
-</style>
-<style data-src="docs/lessons/player/player.css">
-*{box-sizing:border-box}
-  [hidden]{display:none!important}   /* K3: hidden always wins over a display rule, so a hidden line ("Next review: .") never shows */
-  html{height:100%}
-  body{margin:0;background:var(--stage);color:var(--ink);font-family:var(--f-ui);font-size:var(--fs-body);display:grid;grid-template-rows:auto auto 1fr auto auto;min-height:100%}
-  button,input{font:inherit}
-  button:focus-visible,input:focus-visible{outline:none;box-shadow:var(--focus-ring)}
-
-  header{display:flex;align-items:center;gap:var(--sp-3);padding:var(--sp-3) var(--sp-4);border-bottom:1px solid var(--line)}
-  header h1{font-family:var(--f-serif);font-weight:400;font-size:var(--fs-h3);margin:0;flex:1}
-  header .tag{font-size:var(--fs-min);color:var(--ink-3)}
-
-  nav.chapters{display:flex;gap:var(--sp-2);padding:var(--sp-3) var(--sp-4);overflow-x:auto;min-height:60px;align-items:center}
-  nav.chapters button{flex:0 0 auto;min-height:36px;padding:0 var(--sp-3);border-radius:var(--r-pill);border:1px solid var(--line);background:transparent;color:var(--ink-2);font-size:var(--fs-min);cursor:pointer}
-  nav.chapters button[aria-current="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
-
-  main{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-5);padding:var(--sp-5) var(--sp-4);min-height:340px}
-  .board{position:relative;width:100%;max-width:920px;min-height:150px;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,var(--stage-glow) 0%,transparent 70%)}
-  #eq{display:flex;align-items:center;justify-content:center;flex-wrap:nowrap;gap:.28em;font-family:var(--f-serif);font-size:clamp(28px,6.5vw,60px);line-height:1.1;white-space:nowrap}
-  #ghosts{position:absolute;inset:0;pointer-events:none;font-family:var(--f-serif);font-size:clamp(28px,6.5vw,60px);line-height:1.1}
-  #ghosts .tk{position:absolute;margin:0}
-  .side{display:inline-flex;align-items:center;gap:.22em}
-  .frac{display:inline-flex;flex-direction:column;align-items:center}
-  .frac>.num,.frac>.den{display:inline-flex;align-items:center;gap:.18em;padding:0 .15em}
-  .frac>.num{border-bottom:2px solid var(--ink);padding-bottom:.08em}
-  .frac>.den{padding-top:.08em}
-  .tk{display:inline-block;position:relative;transition:color var(--t-med)}
-  .tk.v{font-style:italic}
-  .tk.o{color:var(--ink-2)}
-  .tk.u{font-family:var(--f-mono);font-size:.5em;color:var(--ink-2)}
-  .tk.n{font-family:var(--f-mono);font-size:.62em}
-  .tk.hl{text-shadow:0 0 .35em color-mix(in srgb,currentColor 60%,transparent)}   /* "now": an underline and a glow in the token's own colour */
-  .tk.hl::after{content:"";position:absolute;left:0;right:0;bottom:-.12em;height:2px;background:currentColor}
-  .tk.st{color:var(--ink-3)}
-  .tk.st::before{content:"";position:absolute;left:-8%;right:-8%;top:50%;height:3px;background:var(--ink-2);transform:rotate(-18deg);animation:strike .45s var(--ease-out) both}
-  @keyframes strike{from{transform:rotate(-18deg) scaleX(0)}to{transform:rotate(-18deg) scaleX(1)}}
-
-  .scale{width:min(420px,90%);height:auto;transition:opacity var(--t-med)}
-  .scale[hidden]{display:none}
-  .scale .pan{transition:transform .7s var(--ease-io)}
-  .scale .beam{transition:transform .7s var(--ease-io);transform-origin:200px 50px}
-  .scale text{fill:var(--ink);font-family:var(--f-serif);font-size:22px;font-style:italic}
-
-  .ask{width:100%;max-width:640px;background:var(--sheet);color:var(--s-ink);border-radius:var(--r-l);padding:var(--sp-5);box-shadow:var(--shadow-pop)}
-  .ask[hidden]{display:none}
-  .ask h2{font-size:var(--fs-h3);font-weight:600;margin:0 0 var(--sp-4)}
-  .ask .choices{display:grid;gap:var(--sp-2)}
-  .ask .choices button{min-height:var(--ctl-h);text-align:left;padding:var(--sp-2) var(--sp-4);border-radius:var(--r-m);border:var(--s-border);background:var(--surface);color:var(--s-ink);cursor:pointer;font-family:var(--f-serif);font-size:20px}
-  .ask .choices button[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
-  .ask .num-row{display:flex;gap:var(--sp-2);align-items:center}
-  .ask input{min-height:var(--ctl-h);width:9em;padding:0 var(--sp-3);border-radius:var(--r-m);border:1.5px solid var(--s-ink-3);background:var(--surface);color:var(--s-ink)}
-  .ask .fb{margin:var(--sp-4) 0 0;color:var(--s-ink-2);line-height:1.5}
-  .ask .fb strong{color:var(--s-ink)}
-  .ask .go{margin-top:var(--sp-4)}
-  .ask.wide{max-width:920px}
-  .ask .fb.bad strong{color:var(--s-accent-text)}
-  .ask .row2{display:flex;gap:var(--sp-2);flex-wrap:wrap;margin-top:var(--sp-4)}
-  .ask .tool{min-height:40px;padding:0 var(--sp-3);border-radius:var(--r-pill);border:var(--s-border);background:var(--surface);color:var(--s-ink);cursor:pointer;font-size:var(--fs-min)}
-  .ask .tool[aria-expanded="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
-  .ask .panels{display:grid;gap:var(--sp-3);margin-top:var(--sp-3)}
-  @media (min-width:760px){.ask .panels.two{grid-template-columns:1fr 1fr}}
-  .ask .panel{background:var(--tile);border-radius:var(--r-m);padding:var(--sp-3)}
-  .ask .panel h3{margin:0 0 var(--sp-2);font-size:var(--fs-min);font-weight:600;color:var(--s-ink-2)}
-  .ask .hints{margin:var(--sp-3) 0 0;padding-left:1.2em;color:var(--s-ink-2);line-height:1.5}
-  .pad canvas{display:block;width:100%;height:200px;background:var(--surface);border-radius:var(--r-s);border:var(--s-border);touch-action:none;cursor:crosshair}
-  .pad textarea{width:100%;min-height:64px;margin-top:var(--sp-2);border-radius:var(--r-s);border:var(--s-border);background:var(--surface);color:var(--s-ink);font-family:var(--f-mono);font-size:var(--fs-min);padding:var(--sp-2);resize:vertical}
-  .pad .pbar,.calc .chips{display:flex;gap:var(--sp-2);margin-top:var(--sp-2);flex-wrap:wrap}
-  .ask .mini{min-height:36px;padding:0 var(--sp-3);border-radius:var(--r-pill);border:var(--s-border);background:var(--surface);color:var(--s-ink);cursor:pointer;font-size:var(--fs-min)}
-  .calc input{width:100%;min-height:var(--ctl-h);font-family:var(--f-mono);font-size:18px;text-align:right}
-  .calc .out{font-family:var(--f-mono);text-align:right;min-height:1.6em;margin:var(--sp-1) 0 var(--sp-2);color:var(--s-ink-2)}
-  .calc .out strong{color:var(--s-ink);font-size:20px}
-  .calc .keys{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
-  .calc .keys button{min-height:40px;border-radius:var(--r-s);border:var(--s-border);background:var(--surface);color:var(--s-ink);cursor:pointer;font-family:var(--f-mono);font-size:15px}
-  .calc .keys button.eqk{background:var(--s-ink);color:var(--sheet);border-color:var(--s-ink)}
-  .calc .chips button{font-family:var(--f-mono)}
-
-  .caption{padding:0 var(--sp-4) var(--sp-3);display:flex;justify-content:center}
-  .caption p{max-width:820px;margin:0;font-size:clamp(17px,2.2vw,21px);line-height:1.5;color:var(--ink-3);text-align:center;min-height:3em}
-  .caption .s.on{color:var(--ink)}
-
-  .controls{display:flex;flex-direction:column;gap:var(--sp-3);padding:var(--sp-3) var(--sp-4) var(--sp-4);border-top:1px solid var(--line);background:var(--stage-raise);position:sticky;bottom:0;z-index:var(--z-bar)}
-  .track{display:flex;gap:3px;height:10px;cursor:pointer}
-  .track button{flex:1;border:0;padding:0;border-radius:2px;background:var(--line);cursor:pointer;min-width:4px}
-  .track button.done{background:var(--ink-3)}
-  .track button.now{background:var(--accent)}
-  .row{display:flex;align-items:center;gap:var(--sp-2);flex-wrap:wrap}
-  .btn{min-height:var(--ctl-h);min-width:var(--ctl-h);padding:0 var(--sp-4);border-radius:var(--r-pill);border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
-  .btn.primary{background:var(--ink);color:var(--stage);border-color:var(--ink);font-weight:600;min-width:7em}
-  .btn:disabled{opacity:.4;cursor:default}
-  .ask .btn{border-color:var(--s-line);color:var(--s-ink)}
-  .ask .btn.primary{background:var(--s-ink);color:var(--sheet);border-color:var(--s-ink)}
-  .spacer{flex:1}
-  .row label{display:flex;align-items:center;gap:var(--sp-2);font-size:var(--fs-min);color:var(--ink-2)}
-  select{min-height:36px;border-radius:var(--r-s);background:var(--stage);color:var(--ink);border:1px solid var(--line);padding:0 var(--sp-2)}
-  .count{font-size:var(--fs-min);color:var(--ink-3);font-family:var(--f-mono)}
-  @media (max-width:600px){header .tag{display:none}
-    .controls{gap:var(--sp-2);padding:var(--sp-2) var(--sp-3) var(--sp-3)}
-    .row{gap:6px}.row .btn{padding:0 var(--sp-3)}.btn.primary{min-width:5.5em}
-    .row label:has(#auto),.count{display:none}}
-  @media (pointer:coarse){.mini,.ask .tool,.item .tool{min-height:44px}.calc .keys button{min-height:44px}}
-  .ask h2:focus{outline:none}
-  .skip{position:absolute;left:var(--sp-3);top:-60px;z-index:var(--z-bar);background:var(--ink);color:var(--stage);padding:var(--sp-2) var(--sp-3);border-radius:var(--r-m)}
-  .skip:focus{top:var(--sp-3)}
-  main:focus{outline:none}
-  .track{height:24px;align-items:center}
-  .track button{height:24px;background:linear-gradient(var(--line),var(--line)) center/100% 10px no-repeat}
-  .track button.done{background:linear-gradient(var(--ink-3),var(--ink-3)) center/100% 10px no-repeat}
-  .track button.now{background:linear-gradient(var(--accent),var(--accent)) center/100% 10px no-repeat}
-  .tool[aria-expanded="true"]:focus-visible{box-shadow:var(--focus-ring)}
-  .end .transcript{margin:var(--sp-4) 0;color:var(--ink-2);line-height:1.55}
-  .end .transcript summary{cursor:pointer;color:var(--ink)}
-  .end .transcript h3{font-size:var(--fs-body);margin:var(--sp-4) 0 var(--sp-2);color:var(--ink)}
-  .end .transcript .q{padding-left:var(--sp-3);border-left:2px solid var(--line)}
-  @media (prefers-reduced-motion:reduce){.scale .pan,.scale .beam{transition:none}.tk.st::before{animation:none}}
-
-  /* real-event card, picture slot, sources, end screen */
-  .card{width:100%;max-width:640px;background:var(--stage-raise);border:1px solid var(--line);border-radius:var(--r-l);padding:var(--sp-5);box-shadow:var(--shadow-pop)}
-  .card[hidden]{display:none}
-  .card .kick{font-size:var(--fs-min);color:var(--accent-text);letter-spacing:.04em;text-transform:uppercase;margin:0 0 var(--sp-2)}
-  .card h2{font-family:var(--f-serif);font-weight:400;font-size:clamp(24px,4vw,34px);margin:0 0 var(--sp-3);line-height:1.15}
-  .card p{margin:0;color:var(--ink-2);line-height:1.55}
-  .card .src{margin-top:var(--sp-3);font-size:var(--fs-min);color:var(--ink-3)}
-  .card .big{font-family:var(--f-mono);font-size:clamp(28px,6vw,48px);color:var(--ink);margin:var(--sp-3) 0}
-  .pic{width:min(520px,92%);display:flex;justify-content:center}
-  /* m1's fan stage (steps 2-13) on a laptop screen: as wide as the room's height allows, so the box keeps its size when
-     step 7's tip unrolls into step 8's row (turbo/m1/pics/cascade.js, FRAME) */
-  @media (min-width:1100px) and (max-height:899px){.pic:has(> svg[data-stage="fan"]){width:min(900px,92%)}}
-  .pic[hidden]{display:none}
-  .pic svg{width:100%;height:auto}
-  /* picture text defaults, at the lowest weight (K3): a unit's own <style> in its svg (text, .lbl, .mono) always wins */
-  :where(.pic svg) text{fill:var(--ink);font-family:var(--f-ui);font-size:15px}
-  :where(.pic svg) .serif{font-family:var(--f-serif);font-style:italic;font-size:20px}
-  :where(.pic svg) .acc{fill:var(--accent-text)}
-  :where(.pic svg) .dim{fill:var(--ink-3)}
-  .board:empty,.board.off{display:none}
-  .end{width:100%;max-width:720px}
-  .end h2{font-family:var(--f-serif);font-weight:400;font-size:var(--fs-display);margin:0 0 var(--sp-3)}
-  .end ol{color:var(--ink-2);line-height:1.6}
-  .end .srcs{font-size:var(--fs-min);color:var(--ink-3);line-height:1.5}
-  .end a.btn{display:inline-flex;align-items:center;text-decoration:none}
-  .ask .choices.lines button{font-family:var(--f-mono);font-size:16px}
-  header a{color:var(--ink-3);font-size:var(--fs-min);text-decoration:none}
-  header a:hover{color:var(--ink)}
-  /* v2 */
-  .caption.quiet{display:none}
-  .ask .keyhint{margin:var(--sp-2) 0 0;font-size:var(--fs-min);color:var(--s-ink-2)}
-  .ask .kick{margin:0 0 var(--sp-2);font-size:var(--fs-min);text-transform:uppercase;letter-spacing:.08em;color:var(--s-ink-2)}
-  .ask .formula input{width:min(26em,100%);font-family:var(--f-mono)}
-  .ask .vars{margin:var(--sp-2) 0 0;font-size:var(--fs-min);color:var(--s-ink-2)}
-  .ask .choices button:disabled{opacity:.45;cursor:default}
-  .btn.pulse{box-shadow:0 0 0 3px var(--accent)}
-  main{padding-bottom:var(--sp-6)}
-  /* practice engine (practice.js) */
-  .item{width:100%;max-width:820px;background:var(--sheet);color:var(--s-ink);border-radius:var(--r-l);padding:var(--sp-5);box-shadow:var(--shadow-pop)}
-  .item .meta{display:flex;flex-wrap:wrap;gap:var(--sp-3);align-items:center;margin:0 0 var(--sp-3);font-size:var(--fs-min);color:var(--s-ink-2)}
-  .item .stage{margin-left:auto;padding:2px 10px;border-radius:var(--r-pill);border:var(--s-border)}
-  .item .stage.s2{border-color:var(--accent);color:var(--s-accent-text)}
-  .item .streak{letter-spacing:.2em;color:var(--s-accent-text)}
-  .item .ctx{font-size:clamp(17px,2vw,19px);line-height:1.55;margin:0 0 var(--sp-3)}
-  .item .givens{display:flex;flex-wrap:wrap;gap:var(--sp-2);list-style:none;padding:0;margin:0 0 var(--sp-4)}
-  .item .givens li{background:var(--tile);border-radius:var(--r-m);padding:4px 10px;font-size:var(--fs-min);font-family:var(--f-mono)}
-  .item .chain{margin:0 0 var(--sp-3);padding-left:1.4em;display:grid;gap:var(--sp-2)}
-  .item .chain li{line-height:1.5}
-  .item .chain .lab{font-weight:600;margin-right:.6em}
-  .item .chain .sh{font-family:var(--f-mono);font-size:.92em;color:var(--s-ink-2);margin-right:.6em}
-  .item .chain .val{font-family:var(--f-mono);font-weight:600}
-  .item .chain .blank form{margin-top:4px}
-  .item .num-row{display:flex;flex-wrap:wrap;gap:var(--sp-2);align-items:center}
-  .item .num-row label{font-weight:600}
-  .item input{min-height:var(--ctl-h);width:9em;padding:0 var(--sp-3);border-radius:var(--r-m);border:1.5px solid var(--s-ink-3);background:var(--surface);color:var(--s-ink)}
-  .item .formula input{width:min(24em,100%);font-family:var(--f-mono)}
-  .item .vars{margin:var(--sp-2) 0 0;font-size:var(--fs-min);color:var(--s-ink-2)}
-  .item .row2{display:flex;gap:var(--sp-2);flex-wrap:wrap;margin-top:var(--sp-4)}
-  .item .tool{min-height:40px;padding:0 var(--sp-3);border-radius:var(--r-pill);border:var(--s-border);background:var(--surface);color:var(--s-ink);cursor:pointer;font-size:var(--fs-min)}
-  .item .tool[aria-expanded="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
-  .item .panels{display:grid;gap:var(--sp-3);margin-top:var(--sp-3)}
-  @media (min-width:760px){.item .panels.two{grid-template-columns:1fr 1fr}}
-  .item .panel{background:var(--tile);border-radius:var(--r-m);padding:var(--sp-3)}
-  .item .panel[hidden]{display:none}
-  .item .fb{margin:var(--sp-4) 0 0;line-height:1.5;color:var(--s-ink-2)}
-  .item .fb.bad strong{color:var(--s-accent-text)}
-  .item .solution{margin-top:var(--sp-4);padding-top:var(--sp-3);border-top:var(--s-border)}
-  .item .sense{color:var(--s-ink-2);line-height:1.5}
-  .item .go{margin-top:var(--sp-4)}
-  .item .hints{margin:var(--sp-3) 0 0;line-height:1.5}
-  .item.design .dz{display:grid;gap:var(--sp-4);align-items:center;margin-bottom:var(--sp-4)}
-  @media (min-width:760px){.item.design .dz{grid-template-columns:3fr 2fr}}
-  .item.design .dpic svg{width:100%;height:auto}
-  .item.design .rd{display:flex;gap:var(--sp-2);align-items:baseline;padding:6px 10px;border-radius:var(--r-m);background:var(--tile);margin-bottom:6px;font-size:var(--fs-min)}
-  .item.design .rd span{flex:1}
-  .item.design .rd.ok{box-shadow:inset 4px 0 0 var(--accent)}
-  .item.design .rd.no{box-shadow:inset 4px 0 0 var(--s-ink-3)}
-  .item.design .slider{display:flex;gap:var(--sp-3);align-items:center;margin-bottom:var(--sp-4);font-weight:600}
-  .item.design .slider input{flex:1;width:auto;min-height:44px;border:0;padding:0;background:none}
-  .item.design .slider output{min-width:6.5em;font-family:var(--f-mono)}
-  @media (max-width:600px){.item.design .slider{flex-wrap:wrap}.item.design .slider input{order:5;flex-basis:100%}}
-  .item.design .sum{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-  .item .worked{background:var(--tile);border-radius:var(--r-m);padding:var(--sp-3) var(--sp-4);margin:0 0 var(--sp-3);line-height:1.5}
-  .item .worked p{margin:0 0 var(--sp-2)}.item .worked .how{color:var(--s-ink-2);font-size:var(--fs-min);margin:0}
-  .item .kick{margin:0 0 var(--sp-2);font-size:var(--fs-min);text-transform:uppercase;letter-spacing:.08em;color:var(--s-ink-2)}
-  .item .prec{margin:var(--sp-2) 0 0;font-size:var(--fs-min);color:var(--s-ink-3)}
-  .item .fb .note{display:block;margin-top:var(--sp-2);color:var(--s-ink)}
-  .item .go{margin-top:var(--sp-3)}
-  a.btn{text-decoration:none;display:inline-flex;align-items:center}
-  .item .btn.primary,.ask .btn.primary{background:var(--s-ink);border-color:var(--s-ink);color:var(--sheet)}
-  .item{--tri-1:var(--s-ink);--tri-2:var(--s-ink-2);--tri-3:var(--s-ink-3);--tri-l:var(--s-line);--tri-a:var(--s-accent-text)}
-  .calc .keys button.eqk{grid-column:span 4}
-  .symkeys{display:flex;flex-wrap:wrap;gap:6px;margin-top:var(--sp-2)}
-  .symkeys .mini{min-width:40px;min-height:36px;font-size:17px}
-
-  /* round-2 panel fixes */
-  .controls .caption{padding:0}
-  .controls .caption p{min-height:0;font-size:clamp(14px,1.8vw,18px);line-height:1.4}
-  .controls .caption.quiet{display:none}
-  .keys-hint{font-size:var(--fs-min);color:var(--ink-3)}
-  @media (max-width:900px){.keys-hint{display:none}}
-  @media (max-height:560px){.controls{gap:4px;padding:4px var(--sp-3) 6px}.controls .caption p{max-height:none;font-size:14px;line-height:1.35}.count,.keys-hint{display:none}.track{height:16px}.track button{height:16px}}
-  header .linkish,header .keylink{background:none;border:0;padding:0;font:inherit;font-size:var(--fs-min);color:var(--ink-2);text-decoration:underline;cursor:pointer;margin-right:var(--sp-3)}
-  header .keylink[hidden]{display:none}
-  .tk .sb{font-size:.58em;vertical-align:-.28em;font-family:var(--f-ui);font-style:normal;margin-left:.04em}
-  .end .transcript .more{color:var(--ink-3)}
-  a:focus-visible,summary:focus-visible,.linkish:focus-visible{outline:none;box-shadow:var(--focus-ring);border-radius:4px}
-  .ask .tool[aria-expanded="true"]:focus-visible,.item .tool[aria-expanded="true"]:focus-visible{box-shadow:var(--focus-ring),inset 0 0 0 1px var(--accent)}
-  .ask .tool,.item .tool{border-color:var(--s-ink-3)}
-  .item .prec{color:var(--s-ink-2)}
-  .item .calc input{width:100%}
-  .item a{color:var(--s-ink);text-decoration:underline}
-  .item.design .slider .mini{min-height:44px;min-width:44px}
-  .item .chain .how{background:none;border:0;padding:0;font:inherit;font-size:var(--fs-min);color:var(--s-ink-2);text-decoration:underline;cursor:pointer}
-  .item .judge{margin-top:var(--sp-3)}
-  .item .judge .choices{display:flex;gap:var(--sp-2);flex-wrap:wrap;margin-top:var(--sp-2)}
-  .item .judge button{min-height:44px;padding:0 var(--sp-4);border-radius:var(--r-m);border:1.5px solid var(--s-ink-3);background:var(--surface);color:var(--s-ink);cursor:pointer}
-  .item .skillnav{display:flex;flex-wrap:wrap;gap:6px;margin-top:var(--sp-3);font-size:var(--fs-min)}
-  .item .skillnav button{min-height:36px;padding:0 var(--sp-3);border-radius:var(--r-pill);border:1px solid var(--s-ink-3);background:transparent;color:var(--s-ink);cursor:pointer}
-  .item .skillnav button[aria-current="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
-  .item .worked ol{margin:0 0 var(--sp-2);padding-left:1.3em}
-  .item .start{font-family:var(--f-mono);font-size:var(--fs-min);color:var(--s-ink-2);margin:var(--sp-2) 0}
-  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
-  .item .note{display:block;margin-top:4px}
-
-  /* round-3 panel fixes */
-  .pic svg{max-height:var(--picroom,var(--room,70vh));width:auto;max-width:100%}
-  .board #eq{max-height:var(--room,70vh)}
-  .choices button.off,.judge button.off{opacity:.45;cursor:default}
-  header .linkish,header .keylink,header .back{display:inline-flex;align-items:center;min-height:44px}
-  .item .skillnav button{min-height:44px;min-width:44px}
-  .item .chain .how{min-height:44px;padding:0 6px}
-  .panel .pbar .mini{min-height:44px;min-width:64px}
-  .panel textarea:focus-visible{outline:none;box-shadow:var(--focus-ring)}
-  .symkeys .mini{min-width:44px;min-height:44px}
-  .item .pic{margin:var(--sp-3) 0;max-width:420px}
-  .item .pic svg{width:100%;height:auto}
-  .item .intro{border-left:3px solid var(--accent);padding:var(--sp-2) var(--sp-3);margin:0 0 var(--sp-3);background:color-mix(in srgb,var(--accent) 6%,transparent)}
-  .item .marknote{font-size:var(--fs-min);color:var(--s-ink-2)}
-  .item.design .whyq{color:var(--s-ink)}
-  .item.design .slider{position:sticky;top:0;z-index:1;background:var(--surface);padding:var(--sp-2) 0}
-  .item.design .live{font-family:var(--f-mono);font-size:var(--fs-min);margin-left:var(--sp-2)}
-  .item .pic,.item .dpic{--tri-1:var(--s-ink);--tri-2:var(--s-ink-2);--tri-3:var(--s-ink-3);--tri-l:var(--s-line);--tri-a:var(--s-accent-text);--ink:var(--s-ink);--ink-2:var(--s-ink-2);--ink-3:var(--s-ink-3);--line:var(--s-line)}
-  /* batch 5: targets at least 44 px everywhere, wrong choices faded by colour only (the focus ring stays whole) */
-  nav.chapters button,.ask .tool,.item .tool,.calc .keys button,.mini,.calc .chips button{min-height:44px}
-  header a{display:inline-flex;align-items:center;min-height:44px;padding:0 var(--sp-1)}
-  .track{height:24px}
-  .track button{height:24px}
-  .choices button.off,.judge button.off,.ask .choices button.off{opacity:1;color:var(--s-ink-2);text-decoration:line-through;border-style:dashed}
-  .ask .choices button:focus-visible,.ask .choices button[aria-pressed="true"]:focus-visible{box-shadow:var(--focus-ring)}
-  .btn:disabled{opacity:.62}
-  .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
-  .item .stepfb{margin:var(--sp-1) 0 0;color:var(--s-ink);font-size:var(--fs-min)}
-  .item .stepfb::before{content:'↑ ';color:var(--accent-text,var(--accent))}
-  .item .chain li > .fb{margin-top:var(--sp-2)}
-  /* short, wide screens (a laptop at 200 % zoom): the board and the picture side by side, so the picture is never under the bar */
-  /* very short screens (200 % zoom): the bar scrolls with the page instead of covering half of it */
-  @media (max-height:520px){.controls{position:static}}
-  @media (max-height:520px) and (min-width:560px){
-    main{flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:center;gap:var(--sp-3);padding-top:var(--sp-3)}
-    main > *{flex:1 1 100%}
-    main > .board{flex:1 1 38%;min-height:0;max-width:none}
-    main > .pic:not([hidden]){flex:1 1 52%}
-    .board #eq{transform-origin:center;max-height:var(--room)}
-  }
-  /* batch 6: short-wide Watch keeps the board and picture side by side; ± is a full target; design rows clear the sticky slider */
-  @media (max-height:520px) and (min-width:560px){main > .board,main > .pic:not([hidden]){min-width:0}main > .pic svg{max-width:100%;height:auto}}
-  .mini.pm{min-width:44px;min-height:44px}
-  .item.design .final,.item.design .whyq,.item.design .fb{scroll-margin-top:140px}
-  .item .skillnav button{text-align:left}
-  .item.design .dpic{width:100%;max-width:460px;justify-self:center}.item.design .dpic svg,.item .pic svg{width:100%;height:auto;display:block}
-  @media (max-height:520px) and (min-width:560px){main > .pic svg{max-height:min(var(--picroom,100dvh),calc(100dvh - 110px));width:auto;max-width:100%;margin:0 auto;display:block}}
-  /* batch 7: narrow and short windows */
-  @media (max-width:700px){header{flex-wrap:wrap}header h1{flex:1 1 100%}}
-  .item.design .slider{flex-wrap:wrap;min-width:0}.item.design .slider input[type=range]{min-width:0;flex:1 1 160px}.item.design .slider .live{flex:1 1 100%}
-  .item.design{min-width:0;overflow-wrap:anywhere}.item.design .dz,.item.design .dread{min-width:0}
-  @media (max-height:520px){.item.design .slider{position:static}}
-  .item.design input{scroll-margin-top:150px}
-  .controls label:has(input[type=checkbox]){min-height:44px;display:inline-flex;align-items:center;gap:6px}.controls input[type=checkbox]{width:20px;height:20px}
-  @media (max-height:520px) and (min-width:560px){main > .board{overflow-x:auto}}
-
-/* batch 9: design verdict readable; design picture fits a short window */
-.design .live{font-size:1rem;font-weight:600}
-@media (max-height:520px){.dpic svg{max-height:62vh;width:auto;max-width:100%}}
-
-/* batch 10: on a phone the speed row does not stick over the answer box; a chosen verdict looks chosen */
-@media (max-width:600px){.item.design .slider{position:static}}
-.choices button.chosen,.choices button[aria-pressed="true"]{border:2px solid var(--s-accent-text);font-weight:700}
-.choices button.chosen::before,.choices button[aria-pressed="true"]::before{content:"● "}
-
-/* batch 11: room between the why-options on a phone */
-.whyq .choices.judge{display:grid;gap:var(--sp-2)}
-.item .meta .todo{font-size:var(--fs-min);color:var(--s-ink-2)}
-
-/* batch 13: a locked step box looks locked; on a phone the answer row keeps box, unit and Check together; the current skill is filled, not a second ring */
-.item .chain input:disabled{background:var(--tile);border-style:dashed;border-color:var(--line);cursor:not-allowed}
-@media (max-width:30em){.item .num-row.final label{flex-basis:100%}}
-.item .skillnav button[aria-current="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent);box-shadow:none}
-.item .meta .todo[hidden]{display:none}
-
-/* batch 14: the current skill keeps a visible focus ring; the locked box's dashed edge uses the card's own ink; the dots are labelled */
-.item .skillnav button[aria-current="true"]:focus-visible{outline:none;box-shadow:0 0 0 2px var(--surface),0 0 0 5px var(--focus)}
-.item .chain input:disabled{border:1.5px dashed var(--s-ink-3)}
-.item .meta .streaklab{font-size:var(--fs-min);color:var(--s-ink-2)}
-/* batch 15: one focus ring for every skill button; the locked box's note readable */
-.item .skillnav button:focus-visible{outline:none;box-shadow:0 0 0 2px var(--surface),0 0 0 5px var(--focus)}
-.item .chain input:disabled::placeholder{color:var(--s-ink-2);opacity:1}
-/* batch 18: anything focused from code (the last hint) shows the same ring */
-.item [tabindex="-1"]:focus{outline:none;box-shadow:var(--focus-ring);border-radius:4px}
-.item .solution .solh{padding:.2em .4em}
-/* batch 19: the hint ring clear of its number; the worked solution titled like before, now a heading */
-.item .hints li[tabindex="-1"]{padding:.25em .4em;margin:.4em 0 .4em .4em;border-radius:4px}
-.item .hints li[tabindex="-1"]:focus{outline:none;box-shadow:var(--focus-ring)}   /* the same ring as every control, inside its own margin */
-.item .solution .solh{font-size:inherit;font-weight:700;margin:0 0 .5em}
-
-/* voice-synced pictures (player.js cuePic): a part waits, hidden, for its sentence */
-.pic [data-at]:not(.at){opacity:0}
-@media (prefers-reduced-motion: reduce){.pic svg *{animation:none!important}}
-
-/* voice-synced pictures, lane A2 (player.js swell, hiBoard, dockAsk): the still highlight under reduced motion (the swell
-   itself is a Web Animation), and a question docked beside the picture on a desktop, so the picture and the board stay
-   on screen with it. Phone and tablet keep the stack (dockAsk scrolls the question up to just above the bar); the picture
-   keeps its size there, so its text stays at least 14 px (R7). */
-.pic svg .lp-hi{filter:drop-shadow(0 0 1.5px var(--accent)) drop-shadow(0 0 1.5px var(--accent))}
-.tk.lp-hi{text-decoration:underline 3px currentColor;text-underline-offset:.16em;text-decoration-skip-ink:none}
-@media (min-width:1024px) and (min-height:521px){
-  :is(main.asks:not(:has(> .ask.wide:not([hidden]))),main:has(> .ask:not([hidden]):not(.wide))){display:grid;grid-template-columns:minmax(0,1fr) minmax(360px,440px);grid-template-rows:repeat(4,auto) 1fr;column-gap:var(--sp-5);row-gap:0;align-items:start;align-content:start;justify-items:center}
-  :is(main.asks:not(:has(> .ask.wide:not([hidden]))),main:has(> .ask:not([hidden]):not(.wide))) > :not(.ask){grid-column:1;margin-bottom:var(--sp-4)}
-  :is(main.asks:not(:has(> .ask.wide:not([hidden]))),main:has(> .ask:not([hidden]):not(.wide))) > .ask{grid-column:2;grid-row:1 / 6;justify-self:stretch;max-width:none}
-  :is(main.asks:not(:has(> .ask.wide:not([hidden]))),main:has(> .ask:not([hidden]):not(.wide))) > .end{grid-column:1 / -1}
-}
-
-/* lane pplay: the docked question card (dockAsk) holds still beside the picture and scrolls inside itself, so answer
-   feedback, hints and Continue come into view in the card and the picture and the board never leave the screen */
-@media (min-width:1024px) and (min-height:521px){
-  main > .ask:not([hidden]):not(.wide){position:sticky;top:calc(8px + var(--sp-5));max-height:calc(var(--room,70vh) + 12px - max(var(--asktop,0px),8px + var(--sp-5)));overflow-y:auto;overscroll-behavior:contain}
-}
-
-/* gate 3, lane F1 (player.js qOf, fitRoom, flip, scrollCap): board quantities in their picture colours; a stage that holds
-   still between steps; a long caption that scrolls to the sentence being spoken instead of growing over the picture */
-.tk[data-q="blade"]:not(.st){color:var(--q-blade)}
-.tk[data-q="swirl"]:not(.st){color:var(--q-swirl)}
-.tk[data-q="axial"]:not(.st){color:var(--q-axial)}
-.tk[data-q="rel"]:not(.st){color:var(--q-rel)}
-/* the stage starts at the top (never centred, so the board does not move with the picture's height) and is always tall
-   enough for the page to scroll it to the top of the screen (player.js go_), whatever the step holds */
-#lesson-main{justify-content:flex-start}
-.board{min-height:calc(2.5 * clamp(28px,6.5vw,60px))}   /* the tallest board (a fraction), kept for every board: 150 px at a desktop, 70 px on a phone */
-@media (min-height:521px){#lesson-main{min-height:calc(100dvh - var(--bar,0px) - 8px)}}
-/* the caption shows three lines (four on a phone), the room kept even for a short line, and scrolls to the sentence
-   being spoken (player.js scrollCap); a six-sentence step no longer pushes the bar up over the picture */
-.controls .caption p{--capl:3;height:calc(var(--capl) * 1lh);max-height:none;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent}
-@media (max-width:600px){.controls .caption p{--capl:4}}
-
-/* gate 3 round 3, lane R1 (player.js renderEq, moOf, fitDone, capEdge): a fixed stage, an answered question that leaves
-   the picture in view on a phone, a caption window that shows it scrolls.
-   A desktop lesson with questions and morphing pictures keeps the question column on EVERY step (main.asks, above; other
-   lessons dock it only while a question shows), so the board and the picture
-   sit in the same place and at the same size whether or not a card is docked beside them. A step without a board keeps the
-   board's slot (an empty board, never display:none) when its picture is on a stage (data-stage: it morphs from or into a
-   step with a board), so the picture never moves up or down with it; a lone picture and the end screen drop it. */
-.board.off{display:flex;visibility:hidden}
-main:not(:has(> .pic:not([hidden]) > svg[data-stage])) > .board.off{display:none}   /* a picture on no stage never morphs: it takes the room */
-main:has(> .end:not([hidden])) > .board{display:none}
-/* a phone, once the question is answered: the card below the whole picture scrolls inside itself (player.js fitDone), the
-   feedback's first line and Continue in it, so what the feedback says to watch stays on screen */
-.ask.dstack{max-height:var(--doneroom,60vh);overflow-y:auto;overscroll-behavior:contain}
-/* the caption window fades at an edge where more text is hidden (player.js capEdge), so a clipped line reads as scrollable */
-.controls .caption p{--mt:0px;--mb:0px;-webkit-mask-image:linear-gradient(to bottom,transparent 0,black var(--mt),black calc(100% - var(--mb)),transparent 100%);mask-image:linear-gradient(to bottom,transparent 0,black var(--mt),black calc(100% - var(--mb)),transparent 100%)}
-.controls .caption p.up{--mt:.75lh}
-.controls .caption p.down{--mb:.75lh}
-/* a phone keeps one stage for every step, so a question's heading must fit under the picture without moving it: the stage
-   packs tighter there (less air above the board, between the parts and inside the card's top) */
-@media (max-width:600px) and (min-height:521px){
-  #lesson-main.asks{gap:var(--sp-3);padding-top:var(--sp-2)}
-  #lesson-main.asks > .ask{padding-top:var(--sp-4)}
-}
-
-/* round 4, lane S1 (player.js fitRoom, stageY): a stage lesson on a desktop keeps the picture alone, and large, on the left
-   on every step; the board sits in the right-hand column with the question card under it, so nothing moves when a question
-   comes or goes, and the right-hand column is never an empty 40 %. The page stays at its top (stageY): title and chapters
-   in view, and the picture has the room it has there, whatever the scroll (fitRoom). The board's type is sized for the
-   column (a long equation still shrinks to fit, renderEq). */
-@media (min-width:1024px) and (min-height:521px){
-  main.asks:not(:has(> .ask.wide:not([hidden]))){grid-template-columns:minmax(0,1fr) minmax(340px,31%);grid-template-rows:auto minmax(0,1fr)}
-  main.asks:not(:has(> .ask.wide:not([hidden]))) > .board{grid-column:2;grid-row:1;width:100%;max-width:none;min-height:calc(2.5 * clamp(26px,2.8vw,44px))}
-  main.asks:not(:has(> .ask.wide:not([hidden]))) > .board :is(#eq,#ghosts){font-size:clamp(26px,2.8vw,44px)}
-  main.asks:not(:has(> .ask.wide:not([hidden]))) > .ask{grid-column:2;grid-row:2}
-  main.asks:not(:has(> .ask.wide:not([hidden]))) > :is(.pic,.card,.scale){grid-column:1;grid-row:1 / 3;width:100%;align-self:start}
-  /* a step with a card AND a picture (m1 step 14: the end card over P.end): the card takes the right-hand column, where the
-     board would be, so the two never overlap */
-  main.asks:not(:has(> .ask.wide:not([hidden]))):has(> .pic:not([hidden])) > .card:not([hidden]){grid-column:2;grid-row:1 / 3}
-  main.asks:not(:has(> .ask.wide:not([hidden]))):has(> .pic:not([hidden])):has(> .card:not([hidden])) > .board{display:none}
-}
-/* the keyboard hint: in the bar on a wide, tall screen; in the header (which scrolls away, costing the bar nothing) on a
-   short one, a laptop at 200 % zoom, where the bar has no room for it */
-header .hkeys{display:none;font-size:var(--fs-min);color:var(--ink-3)}
-@media (max-height:560px) and (min-width:480px){header .hkeys{display:inline}}
-/* "Watch it in the picture": only a short screen needs it (player.js replay), where the answered picture is off the screen */
-.ask .replay{display:none;margin:var(--sp-4) 0 0 var(--sp-2)}
-@media (max-height:520px){.ask .replay:not([hidden]){display:inline-flex}}
-/* a card's link (the last step's "Start practising") stands clear of the words above it */
-.card p:has(> a.btn){margin-top:var(--sp-5)}
-/* a phone: the picture takes the whole width of the stage */
-@media (max-width:600px){main > .pic{width:100%}}
-/* reduced motion: a picture's own transitions are off too, so a part never crossfades over the one it replaces */
-@media (prefers-reduced-motion:reduce){.pic svg *{transition:none!important}}
-/* captions held on while the voice is off: the box reads ticked, not greyed into "off" */
-.controls input#cc:disabled{opacity:1;accent-color:var(--ink-2)}
-/* ṁ on the board: the serif m with a dot centred over it (Instrument Serif has no ṁ; a fallback face puts the dot off the m) */
-.mdot{position:relative;display:inline-block}
-.mdot::after{content:"˙";position:absolute;left:.06em;right:0;top:-.12em;text-align:center;line-height:1}
-</style>
-<style data-src="modules/05-turbomachinery/lessons/m1/index.html">
-  body{display:block}
-  .wrap{max-width:880px;margin:0 auto;padding:var(--sp-5) var(--sp-4) var(--sp-6)}
-  .top{display:flex;align-items:baseline;gap:var(--sp-3);flex-wrap:wrap}
-  .top h1{font-family:var(--f-serif);font-weight:400;font-size:var(--fs-display);margin:0;flex:1}
-  .top a{color:var(--ink-2);display:inline-flex;align-items:center;min-height:44px}
-  .uid{font-family:var(--f-mono);font-size:.8em;letter-spacing:.02em}
-  .lede{color:var(--ink-2);line-height:1.55;margin:var(--sp-3) 0 var(--sp-4)}
-  .due{display:block;padding:var(--sp-3) var(--sp-4);border-radius:var(--r-m);border:1px solid var(--accent);color:var(--ink);text-decoration:none;margin-bottom:var(--sp-4)}
-  .due[hidden]{display:none}
-  ol.parts{list-style:none;padding:0;margin:0 0 var(--sp-5);display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2)}
-  ol.parts a{display:block;padding:var(--sp-2) var(--sp-3);border-radius:var(--r-m);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:var(--fs-min);line-height:1.35}
-  ol.parts a b{display:block;font-size:var(--fs-body)}
-  ol.parts a.ok{border-color:var(--accent);background:var(--stage-raise)}
-  ol.parts a.ok b::after{content:" ✓";color:var(--accent-text)}
-  @media (max-width:600px){ol.parts{grid-template-columns:1fr 1fr}}
-  section.part{margin:var(--sp-6) 0;scroll-margin-top:var(--sp-4)}
-  section.part h2{font-size:var(--fs-h3);font-weight:600;margin:0 0 var(--sp-1)}
-  section.part .why{color:var(--ink-2);margin:0 0 var(--sp-3);font-size:var(--fs-body);line-height:1.5}
-  .mount{display:flex;justify-content:center}
-  .gate{color:var(--ink-2);line-height:1.55;border-top:1px solid var(--line);padding-top:var(--sp-4)}
-  .gate:focus{outline:none;box-shadow:var(--focus-ring);border-radius:6px;padding-left:var(--sp-3);padding-right:var(--sp-3)}   /* reached by a link: focus shows */
-  .gate .gh{font-size:var(--fs-h3);font-weight:600;margin:0 0 var(--sp-2);color:var(--ink)}   /* the same rank as the other sections */
-  .gate .skills{display:grid;gap:6px;margin:var(--sp-3) 0;padding:0;list-style:none}
-  .gate .skills li{display:flex;gap:var(--sp-3);font-size:var(--fs-body)}
-  @media (max-width:700px){.gate .skills li{flex-direction:column;gap:2px}.gate .skills li .st{color:var(--ink-3)}}
-  .gate .skills li span:first-child{flex:1}
-  .opt{font-size:var(--fs-min);font-weight:400;color:var(--ink-3);border:1px solid var(--line);border-radius:var(--r-pill);padding:0 var(--sp-2);margin-left:var(--sp-2)}
-  .key{margin:var(--sp-5) 0;color:var(--ink-2);line-height:1.5}
-  .key summary{cursor:pointer;color:var(--ink);font-weight:600}
-  .key dl{display:grid;grid-template-columns:9em 1fr;gap:var(--sp-2) var(--sp-3);margin:var(--sp-3) 0 0;font-size:var(--fs-min)}
-  .key dt{color:var(--ink);font-weight:600}.key dd{margin:0}
-  @media (max-width:600px){.key dl{grid-template-columns:1fr}.key dd{margin-bottom:var(--sp-2)}}
-  .key ol{margin:var(--sp-3) 0;padding-left:1.4em;font-size:var(--fs-body)}.key ol li{margin-bottom:var(--sp-2)}
-  .key h3{font-size:var(--fs-body);color:var(--ink);margin:var(--sp-4) 0 var(--sp-2)}
-  .key .tw{overflow-x:auto}
-  .key table{border-collapse:collapse;font-size:var(--fs-min);min-width:100%}
-  .key th,.key td{text-align:left;padding:var(--sp-1) var(--sp-3) var(--sp-1) 0;border-bottom:1px solid var(--line);vertical-align:top}
-  .key th{color:var(--ink);font-weight:600}
-  .gate .res{margin:var(--sp-3) 0}
-  .mini-link{min-height:44px;background:none;border:none;color:var(--ink-3);text-decoration:underline;cursor:pointer;font:inherit;font-size:var(--fs-min)}
-</style>
 <script data-src="kit/reference/reference.js">
 /* ============================================================================
    Jet Engine Academy kit · reference/reference.js  (JetRef)
@@ -3611,7 +3860,10 @@ const clash = p => {
   if (p.multi && p.steps && p.steps.some(st => st.key && st.traps && twins(st.traps, st.v))) return true;
   return !!(p.multi && p.steps && p.steps.some(st => st.traps && st.traps.some(([t]) => near(t, st.v, stepTolOf(st)) || near(+t.toPrecision(3), st.v, stepTolOf(st)))));   // a slip typed to 3 figures, as the page asks, must not land inside either   // every step: a slip inside a step's tolerance would be marked right
 };
-const wrap = k => { const g = k.gen; k.gen = (r, o) => { let p, forms = 1; for (let n = 0; n < 150; n++) { LASTV = null; LASTN = 1; p = g(r, o); const v = LASTV; forms = LASTN; if (!clash(p)) { LASTV = v; break; } if (v) { const [key, i] = v.split(':'); (bags[key] || (bags[key] = [])).push(+i); } }
+/* a clashing draw puts its variant back, to be drawn again with new numbers; the 150th is served as it is, so its variant is
+   used up like any other (put back, it would come up on every later problem and the other variants never would). A worked or first guided item (o.first) takes variant 0 without drawing
+   from the bag, so it puts nothing back */
+const wrap = k => { const g = k.gen; k.gen = (r, o) => { let p, forms = 1; for (let n = 0; n < 150; n++) { LASTV = null; LASTN = 1; p = g(r, o); const v = LASTV; forms = LASTN; if (!clash(p)) { LASTV = v; break; } if (v && n < 149 && !(o && o.first)) { const [key, i] = v.split(':'); (bags[key] || (bags[key] = [])).push(+i); } }
   p.variant = LASTV || 'one'; p.nForms = forms; p.kind = k.oneMethod ? 'one' : p.m ? 'm:' + p.m : p.variant;   /* kind: a different method, not only a different machine name */
   if (p.ans !== undefined) { p.tol = Math.max(p.tol, sf3(p.ans) * 1.001); if (p.traps) p.traps = p.traps.filter(([t]) => Math.abs(t - p.ans) > p.tol); } return p; }; };
 /* a skill's back link is a unit address from the site root (docs/lessons/foundations/f1-1/index.html); on a page,
@@ -4350,7 +4602,8 @@ K.add(S);
    JetPractice.review(el, opts)        every mastered skill that is due, mixed; spaced 1, 3, 10, 30, 60 days
    JetPractice.check(el, ids, opts)    one item each, alone (prerequisite check); reports misses
    JetPractice.design(el, cfg)         a goal-set task on a live model: predict, then test, then answer
-   State: localStorage 'jet-lessons-practice'. For testing, #days=N in the URL moves the clock N days on.
+   State: JetCourse.skills (kit/course/course.js, 'jet-course-skills'), the store the hub and every unit share; it takes over
+   an old 'jet-lessons-practice' once. Only a page without JetCourse still uses the old key. For testing, #days=N in the URL moves the clock N days on.
 
    Stages. Numbers: 0 worked (all but the last step done), 1 guided (the step labels are the plan; each step's
    working is behind "Show how", which counts as a hint), 2 on your own (one answer; a problem marked multi
@@ -4366,12 +4619,13 @@ const METHOD = { solve: 'Method: write what you know as an equation, then do the
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const sig = (v, n = 4) => { if (!Number.isFinite(v)) return '–'; if (v === 0) return '0'; const d = Math.max(0, Math.min(6, n - 1 - Math.floor(Math.log10(Math.abs(v))))); return (v < 0 ? '−' : '') + Math.abs(v).toLocaleString('en-GB', { maximumFractionDigits: d }); };
 const now = () => Date.now() + (+(location.hash.match(/days=(-?\d+)/) || [])[1] || 0) * DAY;
-const load = () => { try { return Object.assign({ skills: {}, done: {} }, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return { skills: {}, done: {} }; } };
-const save = s => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* private mode: progress lasts for this page only */ } };
+const store = () => (window.JetCourse && window.JetCourse.skills) || null;
+const load = () => { if (store()) return store().load(); try { return Object.assign({ skills: {}, done: {} }, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return { skills: {}, done: {} }; } };
+const save = (s, opts) => { if (store()) { store().save(s, opts); return; } try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* private mode: progress lasts for this page only */ } };
 let ST = load();
 const sk = id => ST.skills[id] || (ST.skills[id] = { stage: 0, streak: 0, mastered: false, box: -1, due: 0, right: 0, tries: 0 });
 const listeners = new Set();
-const changed = () => { save(ST); listeners.forEach(f => f()); };
+const changed = opts => { save(ST, opts); listeners.forEach(f => f()); };
 function mulberry(a) { return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 /* the types of problem a skill must show before mastery: every one it has, known from the start, so the count never grows */
 const ALLK = {};
@@ -4734,6 +4988,8 @@ function ladder(el, ids, opts = {}) {
 /* the next spaced review among the mastered skills (of ids, if given), or null: { days, n, text: 'tomorrow, 2 skills' } (K3:
    a unit page shows its "Next review" line only when this gives a date) */
 const nextReview = ids => { const ds = Object.entries(ST.skills).filter(([id, s]) => SK[id] && (!ids || ids.includes(id)) && s.mastered && s.due).map(([, s]) => Math.max(1, Math.round((s.due - now()) / DAY))); if (!ds.length) return null; const d = Math.min(...ds), n = ds.filter(x => x === d).length; return { days: d, n, text: `${d === 1 ? 'tomorrow' : 'in ' + d + ' days'}, ${n} skill${n > 1 ? 's' : ''}` }; };
+/* due now, whatever unit it belongs to: the hub's "N to review". dueList: the ones this page can ask */
+const dueAll = () => Object.keys(ST.skills).filter(id => (SK[id] || (window.JetCourse && window.JetCourse.unitOfSkill(id))) && ST.skills[id].mastered && (ST.skills[id].due || 0) <= now());
 const dueList = () => Object.keys(ST.skills).filter(id => SK[id] && ST.skills[id].mastered && ST.skills[id].due <= now());
 function review(el, opts = {}) {
   const q = shuffle(dueList()).slice(0, opts.max || 8); let k = 0;
@@ -4845,9 +5101,9 @@ function design(el, c) {
 
 window.JetPractice = {
   ladder, review, check, design,
-  state: () => ST, skill: sk, due: dueList, nextReview, types: id => { const s = sk(id), all = kindsAll(id, s).length; return { all, done: all - stillToDo(id, s).length }; }, on: f => listeners.add(f),
+  state: () => ST, skill: sk, due: dueAll, nextReview, types: id => { const s = sk(id), all = kindsAll(id, s).length; return { all, done: all - stillToDo(id, s).length }; }, on: f => listeners.add(f),
   mark: k => { ST.done[k] = true; changed(); },
-  reset: () => { ST = { skills: {}, done: {} }; changed(); }
+  reset: () => { ST = { skills: {}, done: {} }; changed({ replace: true }); }   // replace: a save merges, and a merge would bring everything back
 };
 })();
 </script>
@@ -7483,7 +7739,7 @@ function renderHome() {
       <div class="acts"><a class="btn primary" href="${esc(backHref)}" data-course>Back to ${esc(U.module.short)}</a>${SEC.deep ? '<a class="btn" href="#deep">Exam depth (optional)</a>' : ''}</div></div>`;
   } else {
     /* faded (§13): "Review <n> skills" is the primary; n counts the faded skills and any that are due */
-    const fadeN = s.faded ? new Set([...(U.skills || []).filter(id => P.skill(id).last === 'faded'), ...P.due()]).size : 0;
+    const fadeN = s.faded ? new Set([...(U.skills || []).filter(id => P.skill(id).last === 'faded'), ...P.due().filter(id => window.JetSkills[id])]).size : 0;   // only skills this page can practise
     const pr = fadeN ? { href: '#practise', label: `Review ${fadeN} skill${fadeN > 1 ? 's' : ''}` } : primaryFor(s);
     top = `<p class="u-eyebrow">Unit ${esc(U.id)} · ${esc(U.module.short)}</p><h1 class="u-h1 serif" id="u-h">${esc(U.title)}</h1>
       ${s.faded ? '<p class="u-faded"><strong>Unit mastered earlier; some skills have faded.</strong></p>' : ''}
