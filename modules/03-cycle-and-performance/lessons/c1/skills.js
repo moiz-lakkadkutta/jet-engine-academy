@@ -25,7 +25,7 @@ S['c1.net'] = {
         steps: [{ label: 'Gross thrust ṁVj', show: `${sig(m)} kg/s × ${sig(Vj)} m/s ÷ 1,000 N/kN`, v: kN(Fg), unit: 'kN', traps: [[Fg, 'That is in newtons. Divide by 1,000 for kN.']] },
                 { label: 'Ram drag ṁV₀', show: `${sig(m)} kg/s × ${sig(V0)} m/s ÷ 1,000 N/kN`, v: kN(Fr), unit: 'kN', traps: [[Fr, 'That is in newtons. Divide by 1,000 for kN.'], [kN(Fg), 'That is ṁVj, the gross thrust. Ram drag uses the speed the flow arrives at, V₀.']] },
                 { label: 'Net thrust', show: `${sig(kN(Fg))} kN − ${sig(kN(Fr))} kN`, v: kN(F), unit: 'kN', traps: [[kN(Fg + Fr), 'Ram drag pulls back: subtract it.']] }],
-        ask: 'Net thrust F', ans: kN(F), unit: 'kN', tol: rel(kN(F), 0.006),
+        ask: 'Net thrust F', ans: kN(F), unit: 'kN', tol: rel(kN(F), tj ? 0.006 : 0.008),   // jet-ski: room for both forces rounded to 3 figures
         traps: [[kN(Fg), `That is the gross thrust. The ${tj ? 'air' : 'water'} comes in already moving at ${sig(V0)} m/s: subtract the ram drag ṁV₀.`], [F, 'That is in newtons. Divide by 1,000 for kN.'], [kN(Fg + Fr), 'Ram drag pulls back: subtract ṁV₀, do not add it.'], [kN(m * (Vj - V0) ** 2 / 2), 'That is power (½ṁΔV², in kW), not force. Force is ṁ × (Vj − V₀).']],
         hints: ['F = ṁ(Vj − V₀): momentum out each second minus momentum in.', 'kg/s × m/s = N. Divide by 1,000 for kN.'],
         sense: tj ? `The jet is ${sig(Vj - V0)} m/s faster than the air arrived. Each kg/s of air gives ${sig(Vj - V0)} N of thrust.` : `Water is about 800 times denser than air, so even a slow water jet throws a lot of mass each second.` };
@@ -91,7 +91,7 @@ S['c1.ram'] = {
         givens: [['gross thrust', kN(Fg), 'kN'], ['mass flow ṁ₀', m, 'kg/s'], ['flight speed V₀', V0, 'm/s']],
         steps: [{ label: 'Ram drag ṁ₀V₀', show: `${sig(m)} kg/s × ${sig(V0)} m/s ÷ 1,000 N/kN`, v: kN(Fr), unit: 'kN', traps: [[Fr, 'That is in newtons. Divide by 1,000 for kN.']] },
                 { label: 'Net = gross − ram drag', show: `${sig(kN(Fg))} − ${sig(kN(Fr))} kN`, v: kN(F), unit: 'kN' }],
-        ask: 'Net thrust', ans: kN(F), unit: 'kN', tol: rel(kN(F), 0.006),
+        ask: 'Net thrust', ans: kN(F), unit: 'kN', tol: rel(kN(F), 0.012),   // a small difference of two large forces: room for a ram drag rounded to 3 figures
         traps: [[kN(Fg + Fr), 'Ram drag pulls back: subtract it.'], [kN(Fg) - Fr, 'Units: the ram drag came out in N. Divide it by 1,000 before subtracting kN.'], [kN(Fr), 'That is the ram drag alone. Net = gross − ram drag.']],
         hints: ['Ram drag = ṁ₀V₀: the momentum the air brings in.', 'Net = gross − ram drag, both in kN.'],
         sense: `At cruise the ram drag (${sig(kN(Fr))} kN) cancels ${sig(100 * Fr / Fg, 2)} % of the gross thrust: net is ${sig(100 * F / Fg, 2)} % of gross.` };
@@ -150,7 +150,7 @@ S['c1.two'] = {
               { label: 'Core jet flow ṁ₉ = core air × (1 + f)', show: `${sig(Wc)} × (1 + ${sig(far)})`, v: W9, unit: 'kg/s' },
               { label: 'Gross thrust ṁ₁₉V₁₉ + ṁ₉V₉', show: `(${sig(Wb)} × ${sig(Vb)} + ${sig(W9)} × ${sig(Vc)}) ÷ 1,000`, v: kN(Gb + Gc), unit: 'kN' },
               { label: 'Net thrust = gross − ṁ₀V₀', show: `${sig(kN(Gb + Gc))} − ${sig(W)} × ${sig(V0)} ÷ 1,000`, v: kN(F), unit: 'kN', traps: [[kN(Gb + Gc - (W + Wf) * V0), 'The fuel is carried on board: it brings no ram drag. Use the air alone, ṁ₀V₀.']] }],
-      ask: 'Net thrust F', ans: kN(F), unit: 'kN', tol: rel(kN(F), 0.006),
+      ask: 'Net thrust F', ans: kN(F), unit: 'kN', tol: Math.max(rel(kN(F), 0.003), 0.5005 * 10 ** (Math.floor(Math.log10(kN(F))) - 2)),   // fuel in the ram drag is 0.2 to 0.9 % off: a wider tolerance marks it right. The 3-figure floor is the runtime's own, stated here so that its slip check sees it
       traps: [[kN(Gb + Gc), 'That is the gross thrust: subtract the ram drag ṁ₀V₀.'], [kN(Gb + Wc * Vc - Fr), 'You left out the fuel: the core jet carries the core air plus its fuel.'], [kN(Gb - Wb * V0), 'You left out the core jet.'], [kN(Gb + Gc - (W + Wf) * V0), 'The fuel is carried on board: it brings no ram drag. Use the air alone, ṁ₀V₀.'], [kN(Gb + Gc - Wb * V0), 'The core air arrived at V₀ too: the ram drag is all the air, ṁ₀V₀, not just the bypass air.'], [kN(W * B / (1 + B) * Vc + W / (1 + B) * (1 + far) * Vb - Fr), 'The speeds are swapped: the bypass air leaves at V₁₉, the core at V₉.']],
       hints: ['Split the air: core = ṁ₀ ÷ (1 + bypass ratio), bypass = the rest. Fuel adds f × core air to the core jet.', 'F = ṁ₁₉V₁₉ + ṁ₉V₉ − ṁ₀V₀, then ÷ 1,000 for kN.'],
       sense: `The bypass jet gives ${sig(100 * Gb / (Gb + Gc), 2)} % of the gross thrust.${k === 'military' ? ' At low bypass ratio the core jet matters much more.' : ' At high bypass ratio most of the push comes from the fan’s air.'}` };
@@ -244,6 +244,9 @@ S['c1.derive'] = {
     ], o);
   }
 };
+
+/* where rounding on the way costs marks, the problem says so before the first answer (owner's wording, 2026-12-22) */
+for (const id of ['c1.two']) { const gen = S[id].gen; S[id].gen = (r, o) => { const p = gen(r, o); p.ctx += ' Keep at least 4 figures until the end.'; return p; }; }
 
 K.add(S);
 })();

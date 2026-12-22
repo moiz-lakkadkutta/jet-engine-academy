@@ -49,6 +49,14 @@ Practise numbers differ from the signed table only because the draws are wider; 
 | W4 | Watch step 13 picture (pics/scale.js) | `→ 626 °C` | `626 °C` |
 | W5 | Watch steps 4, 9 and 11, thermometers | no value text, no scale ticks | end ticks: `0 °C` and `100 °C` (steps 4 and 9), `0 °C` and `700 °C` (step 11), from calc thLo, thWarm, thHi |
 
+### Addition of 2026-12-22 (after the freeze)
+
+**Approved by the owner 2026-12-22**, relayed by team-lead.
+
+| Where | Old | New |
+|---|---|---|
+| Practise, every problem of t1.work, t1.dT, t1.power and t1.sfee: the last sentence of the question | (none) | "Keep at least 4 figures until the end." |
+
 ## The copy (at the freeze)
 
 Generated from the unit's sources (lesson.js, skills.js, pics, index.html). Practise rows show one sample problem per type; numbers change each draw. … marks a computed value.
