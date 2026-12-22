@@ -4966,7 +4966,10 @@ function item(el, id, stage, done, meta, opts = {}) {
     el.querySelectorAll('.chain input').forEach(x => { if (x !== inp) x.setAttribute('aria-describedby', qid); });
     wireSteps(); wireRow($('.chain'));
     if (a0 === fb) fb.focus({ preventScroll: true }); else { inp.focus({ preventScroll: true }); inp.select(); }
-    showFb(fb, inp.closest('form'));
+    /* the message at the foot of what is on screen, so the steps that came back show above it, from the first where they fit */
+    const sc = fb.closest('.u-scroll'); if (!sc) return showFb(fb, inp.closest('form'));
+    const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), up = S.top + (seg ? seg.offsetHeight : 0) + 12 - $('.chain').getBoundingClientRect().top, foot = fb.getBoundingClientRect().bottom - (Math.min(S.bottom, innerHeight) - 16);
+    sc.scrollTop += foot > 0 ? foot : Math.max(foot, Math.min(0, -up));
   };
   const wireSteps = () => {
   const stepTol = (s, i) => i === n - 1 ? P.tol : s.tol ? s.tol : s.tol4 ? 6e-4 : s.unit === '°' ? 0.2 : Math.max(Math.abs(s.v) * 0.01, 1e-9);   // angles to 0.2°, as final answers
