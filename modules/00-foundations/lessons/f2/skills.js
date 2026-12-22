@@ -334,7 +334,7 @@ S['f2.derive'] = {
         traps: [['k*N^2', 'The power 3 comes down in front.'], ['3*k*N^3', 'The power goes down by one: N³ becomes 3N².'], ['3*k*N', 'The new power is 2: 3N².'], ['2*k*N^2', 'The power that comes down is 3.'], ['3*N^2', 'The k stays in front.']],
         hints: ['The slope of t³ is 3t², so the slope of N³ is 3N².'], hints1: ['k stays in front: k × 3N².'],
         work: ['P = kN³', 'Slope of N³: 3N²', 'dP/dN = 3kN²'], show: 'dP/dN = 3kN²' },
-      { m: 'sub', ctx: 'A round duct of radius r has area A = πr². Write dA/dr, the extra area for each extra bit of radius. Here r plays the part that t had.', ask: 'dA/dr =', expr: '2*pi*r', vars: { pi: [PI, PI], r: [0.1, 2] },
+      { m: 'sub', ctx: 'A round duct of radius r has area A = πr². Write dA/dr, the extra area for each extra bit of radius. Here r plays the part that t had.', ask: 'dA/dr =', expr: '2*pi*r', vars: { r: [0.1, 2] },
         traps: [['pi*r', 'The power 2 comes down in front: 2πr.'], ['2*pi*r^2', 'The power goes down by one: r² becomes 2r.'], ['pi*r^2', 'That is the area itself. Take its slope.'], ['2*r', 'The π stays in front.'], ['2*pi', 'The slope of r² is 2r: an r is left.']],
         hints: ['π is a number in front: it stays. The slope of r² is 2r.'], hints1: ['π stays in front: π × 2r.'],
         work: ['A = πr²', 'Slope of r²: 2r', 'dA/dr = 2πr'], show: 'dA/dr = 2πr' },

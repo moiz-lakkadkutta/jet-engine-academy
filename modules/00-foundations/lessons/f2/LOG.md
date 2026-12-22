@@ -1,24 +1,10 @@
 # f2 · build log
 
-Built 2026-12-22 on `unit/f2`. This is the state after the pass that closed the teaching gap, with `origin/lane/p2a` merged at `65daa5c`.
+Built 2026-12-22 on `unit/f2`. This is the state after the pass that closed the teaching gap, with `origin/lane/p2a` merged at `5815e72` and the local branch player/judging at `6291c2d`.
 
 ## Checks on the final state
 
-| Check | Result |
-|---|---|
-| Shared Stage check (`stage-page.mjs`) | 123 passed at 390, 119 at 1280, 0 failed |
-| `docs/lessons/check.mjs` | 0 failures |
-| `test/skills.mjs` (3,000 draws a skill) | 196,356 passed, 0 failed |
-| `test/routes.mjs` (20,000 draws a skill) | 4,362,500 right answers and 1,088,100 wrong ones typed, 52,433 boxes given 3 figures, 0 judged wrongly |
-| `test/referee.mjs` | all match |
-| `test/unit-page.mjs` at 390 and 1280 | 27 passed, 0 failed each |
-| `test/keyboard.mjs` at 390 and 1280 | source pages 51 passed each, `--built` 49 each (it has three start buttons fewer), 0 failed |
-| `test/cues.mjs` | 125 passed, 0 failed |
-| `test/keys.mjs` (built page, both widths) | 211 passed, 0 failed |
-| `test/stage.mjs` (built page, captions on) at 390 and 1280 | 99 passed, 0 failed each |
-| `tools/qa/qa.mjs lessons --unit f2` at 390 and 1280 | 4 passed, 0 failed each (golden journey 33 passed, 0 failed, 2 pending each) |
-| `tools/lane-diff.mjs --base origin/lane/p2a --unit f2` | 25 passed, 1 failed: the expected line, `docs/lessons/review/index.html` |
-| `tools/test.mjs` | 43 checks ok, 0 failed |
+@@TABLE@@
 
 Each test takes its own free port, so they can run side by side. `QA_VIEWPORT=390` or `1280` runs `stage.mjs` at one width.
 
@@ -93,8 +79,8 @@ The opening picture loops on the unit home by itself: cloud streaks, a gentle ri
 - **f2-KCR-2** `docs/lessons/check.mjs`: fail when a unit page's PRE or SKILLS names a skill that its scripts don't load.
 - **f2-KCR-3** `tools/pages.json`: register the f2 unit page (conductor).
 - **f2-KCR-4** `player.js`: a board that can change once the step's question is answered.
-- **f2-KCR-5** `skills-runtime.js`: `clash()` skips a trap that equals the answer exactly, and `wrap()` then drops it, so the slip is marked right. Accepted for a later player batch.
-- **f2-KCR-6** `player.js`, `LP.formulaHelp`: build the keys from the question's variables, with + and − (same as c2-KCR-2). `formula.js` in this folder goes when that lands.
+- **f2-KCR-5** `skills-runtime.js`: `clash()` skips a trap that equals the answer exactly, and `wrap()` then drops it, so the slip is marked right. **Answered** in `6291c2d` (player/judging): the shared runtime redraws. f2 keeps its own check, which is stricter (twice the tolerance).
+- **f2-KCR-6** `player.js`, `LP.formulaHelp`: build the keys from the question's variables, with + and − (same as c2-KCR-2). **Answered** in `6291c2d`: the shared player builds the keys, and f2's `formula.js` is gone. `test/keys.mjs` now tests the shared keys. There is no ³ key; `^` and a typed 3 works.
 
 ## Open doubts
 

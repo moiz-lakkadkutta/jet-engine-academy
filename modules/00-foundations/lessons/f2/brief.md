@@ -87,4 +87,4 @@ Core P1, P2, P4, P5, P6, plus:
 - **The average again:** `f2.slope` has a fifth type that prints the average so far, which the learner doesn't need.
 - **Printed working adds up,** and every range in a sense check covers its machines' draws. `test/skills.mjs` checks both.
 - **One rounding rule:** tolerance 1.5 %, and 2 % where two large numbers are subtracted. 3-figure values along the way pass.
-- **`formula.js`:** symbol keys made from the question's own letters, until the shared player builds them.
+- **Formula keys** come from the shared player, made from the question's own letters.

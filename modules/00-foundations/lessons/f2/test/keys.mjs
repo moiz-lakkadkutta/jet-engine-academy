@@ -1,19 +1,19 @@
-// f2's formula keys, on the BUILT page (tools/build-units.mjs, built in memory) at 390 and 1280: the Watch's formula questions
+// the shared player's formula keys on f2's questions, on the BUILT page (tools/build-units.mjs, built in memory) at 390 and 1280: the Watch's formula questions
 // and every f2.derive formula can be entered with the symbol keys and digits only, and are judged right; the keys show every
-// letter of the problem, π only where it is needed, stand at least 44 px high, have a spoken name and are reached by Tab.
+// letter of the problem and every sign it needs (a cube is ^ and a typed 3), stand at least 44 px high, have a spoken name and are reached by Tab.
 //   node modules/00-foundations/lessons/f2/test/keys.mjs
 import { chromium, serve, UNIT } from './serve.mjs';
 import { buildUnit } from '../../../../../tools/build-units.mjs';
 let n = 0, fails = 0; const ok = (c, m) => { n++; if (!c) { fails++; console.log('FAIL ' + m); } };
 const PAGE = 'modules/00-foundations/units/f2.html', built = buildUnit(UNIT.replace(/\/$/, '')), html = built.html || built;
-ok(/data-src="[^"]*lessons\/f2\/formula\.js"/.test(html), 'the build carries formula.js into the page');
+ok(!/lessons\/f2\/formula\.js/.test(html), 'f2 has no key code of its own: the keys are the shared player\'s');
 const srv = await serve(), BASE = `http://127.0.0.1:${srv.address().port}/`, b = await chromium.launch(), KEY = { '-': '−', '*': '×', '/': '÷', pi: 'π' };
-const parts = expr => expr.replace(/\s+/g, '').match(/\^2|\^3|pi|[A-Za-z]|\d|./g).map(k => k === '^2' ? '²' : k === '^3' ? '³' : KEY[k] || k);
+const parts = expr => expr.replace(/\s+/g, '').match(/\^2|pi|[A-Za-z]|\d|./g).map(k => k === '^2' ? '²' : KEY[k] || k);
 /* press the keys (Enter on every third, a click on the rest); a digit is typed */
 const enter = async (page, root, expr) => { let i = 0; for (const k of parts(expr)) { if (/\d/.test(k)) { await page.keyboard.type(k); continue; } const key = page.locator(`${root} .symkeys button`).filter({ hasText: new RegExp(`^${k.replace(/[+^()]/g, '\\$&')}$`) }); if (await key.count() !== 1) return `no key ${k}`; if (i++ % 3 === 2) { await key.focus(); await page.keyboard.press('Enter'); } else await key.click(); } return ''; };
 const look = (page, root) => page.evaluate(root => [...document.querySelectorAll(root + ' .symkeys button')].map(k => { const r = k.getBoundingClientRect(); return { k: k.textContent, name: k.getAttribute('aria-label'), h: r.height, w: r.width, in: r.left >= 0 && r.right <= innerWidth, tab: k.tabIndex }; }), root);
-const judge = (keys, vars, where) => { ok(keys.every(k => k.h >= 44 && k.w >= 44 && k.in), `${where}: every key is 44 px or more and on the screen ${JSON.stringify(keys.filter(k => k.h < 44 || k.w < 44 || !k.in))}`); ok(keys.every(k => k.name && k.name !== k.k && k.tab === 0), `${where}: every key has a spoken name and is in the Tab order`);
-  ok(vars.every(v => keys.some(k => k.k === (v === 'pi' ? 'π' : v))) && keys.length === vars.length + 9, `${where}: the keys are the problem's letters (${vars}) and the signs: ${keys.map(k => k.k).join(' ')}`); };
+const judge = (keys, vars, where) => { ok(keys.every(k => k.h >= 44 && k.w >= 44 && k.in), `${where}: every key is 44 px or more and on the screen ${JSON.stringify(keys.filter(k => k.h < 44 || k.w < 44 || !k.in))}`); ok(keys.every(k => k.name && (/^[A-Za-z]$/.test(k.k) || k.name !== k.k) && k.tab === 0), `${where}: every key has a spoken name (a letter is its own) and is in the Tab order`);
+  ok(vars.every(v => keys.some(k => k.k === v)) && [...'π+−×÷()^²'].every(s => keys.some(k => k.k === s)) && keys.filter(k => /^[A-Za-z]/.test(k.k)).length === vars.length, `${where}: the letter keys are the problem's letters (${vars}), all of them and no others, and the signs are there: ${keys.map(k => k.k).join(' ')}`); };
 for (const [width, height] of [[390, 844], [1280, 800]]) {
   const ctx = await b.newContext({ viewport: { width, height } }); await ctx.route(u => !u.href.startsWith(BASE), r => r.abort()); await ctx.route(u => u.href.startsWith(BASE + PAGE), r => r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: html }));
   const page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message));
