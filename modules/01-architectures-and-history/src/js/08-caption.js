@@ -80,7 +80,13 @@ function capLesson() {
 }
 /* fit the caption without a scroll box: collapse the story first, then compact the numbers, then the title.
    The Try-it card is never hidden. On a phone the sheet may grow (up to 66% of the height) to keep it whole. */
+/* fit as if the storage-off notice were not there, so it never costs the lesson a line; then give it its room */
 function fitCaption() {
+  const nt = $('#cap>.stoff'); if (nt) nt.hidden = true;
+  fitCap();
+  if (nt) { nt.hidden = false; computeLayout(); positionCtx(); }
+}
+function fitCap() {
   const cap = $('#cap'), cb = $('#capbody'); if (!cap || !cb) return;
   const lv = ['f1', 'f2', 'f3', 'f4', 'f5'];
   cap.classList.remove(...lv);
@@ -94,10 +100,10 @@ function fitCaption() {
     for (let k = 0; k < 2 && over(); k++) { cap.classList.add(lv[k]); clampTest(); }
     if (over()) cap.classList.add('f3');
     let tries = 0;
-    while (over() && tries < 8) { tries++; APP.sheetGrow = Math.min(.7 * LAY.H, LAY.sheetH + (cb.scrollHeight - cb.clientHeight) + 6) - LAY.sheetBase; computeLayout(); if (LAY.sheetH >= .7 * LAY.H - 1) break; }
+    while (over() && tries < 8) { tries++; APP.sheetGrow = Math.min(LAY.sheetMax, LAY.sheetH + (cb.scrollHeight - cb.clientHeight) + 6) - LAY.sheetBase; computeLayout(); if (LAY.sheetH >= LAY.sheetMax - 1) break; }
     if (over()) {   /* f5 hides the story: shrink the sheet back to the smallest height that still holds the rest */
       cap.classList.add('f5'); APP.sheetGrow = 0; computeLayout(); tries = 0;
-      while (over() && tries < 8) { tries++; APP.sheetGrow = Math.min(.7 * LAY.H, LAY.sheetH + (cb.scrollHeight - cb.clientHeight) + 6) - LAY.sheetBase; computeLayout(); if (LAY.sheetH >= .7 * LAY.H - 1) break; }
+      while (over() && tries < 8) { tries++; APP.sheetGrow = Math.min(LAY.sheetMax, LAY.sheetH + (cb.scrollHeight - cb.clientHeight) + 6) - LAY.sheetBase; computeLayout(); if (LAY.sheetH >= LAY.sheetMax - 1) break; }
     }
     clampTest(); void cap.offsetHeight; cap.classList.remove('fitting');
     if (APP.sheetGrowLast !== APP.sheetGrow) { APP.sheetGrowLast = APP.sheetGrow; computeSafe(); }
@@ -126,9 +132,27 @@ function renderCaption() {
   bindWidgets();
   ctxPill();
   fitCaption();
+  fitDots();
   computeSafe();
   chromeLevel();
 }
+/* 44 px step dots sit inline between Book and Next. When that cuts the Next label short they move to a row of their own,
+   as long as the caption overflows no further and keeps its story (the last fit level hides it); otherwise they stay inline on a tighter pitch */
+const capOver = () => { const cb = $('#capbody'), cap = $('#cap'); return cb ? Math.max(0, cb.scrollHeight - cb.clientHeight, cap.scrollHeight - cap.clientHeight) : 0; };
+function fitDots() {
+  const nr = $('.navrow.hasdots'), cap = $('#cap'), cb = $('#capbody');
+  if (!nr || !cap || !cb || LAY.cls === 'phone' || nr.querySelector('.dots.many')) return;
+  const sp = nr.querySelector('.nextb span'); if (!sp || sp.scrollWidth <= sp.clientWidth + 1) return;
+  const was = capOver(), hid = cap.classList.contains('f5');
+  const worse = () => { fitCaption(); return capOver() > was + 1 || (!hid && cap.classList.contains('f5')); };
+  nr.classList.add('dotrow');
+  if (worse()) { tightDots(nr); return; }
+  /* the Try-it card can grow and the window can shrink after this: give the row back before the card covers the dots */
+  if (!W_.ResizeObserver) return;
+  const ro = new ResizeObserver(() => { if (!nr.isConnected) ro.disconnect(); else if (capOver() > was + 1 && worse()) { ro.disconnect(); tightDots(nr); } });
+  ro.observe(cap); ro.observe(cb); const tr = $('.try', cb); if (tr) ro.observe(tr);
+}
+function tightDots(nr) { nr.classList.remove('dotrow'); nr.classList.add('tight'); fitCaption(); }
 function splitPane() {
   const cb = $('#capbody'); if (!cb) return;
   const h = D_.createElement('div'), a = D_.createElement('div'), b = D_.createElement('div'); h.className = 'c0'; a.className = 'c1'; b.className = 'c2';
@@ -174,6 +198,7 @@ function positionCtx() {
   let x = clamp(rail.left - app.left + hx, 90, LAY.W - 90);
   if (S.rail === 'time') x = LAY.cls === 'phone' ? (c.offsetWidth || 110) / 2 + 12 : LAY.W - (c.offsetWidth || 130) / 2 - 16;   /* round 2: a fixed home, clear of the handle's label */
   let y = rail.top - app.top - 44 - 4;
+  if (LAY.cls === 'phone' && $('#cap>.stoff')) y = LAY.H - LAY.sheetH - 30;   /* the notice sits between the sheet's edge and the rail: stay above the sheet */
   /* never over the peak label: step to its side, or above it */
   const pb = RAIL.pkBox, cw = c.offsetWidth || 160;
   if (pb && LAY.cls !== 'phone' && !$('#app').classList.contains('no-chart')) {
@@ -181,7 +206,10 @@ function positionCtx() {
     if (x + cw / 2 > L && x - cw / 2 < R) { const toL = L - cw / 2, toR = R + cw / 2; if (Math.abs(toL - x) <= Math.abs(toR - x) && toL > cw / 2 + 8) x = toL; else if (toR < LAY.W - cw / 2 - 8) x = toR; else y -= 30; }
   }
   if (S.rail === 'time' && LAY.cls === 'pane') { x = (c.offsetWidth || 130) / 2 + 24; y = LAY.safe.y + 54; }   /* pane: the caption fills the space above the rail */
-  c.style.left = f3(x) + 'px'; c.style.top = f3(y - (LAY.cls === 'phone' ? 24 : 8)) + 'px';
+  /* centred by hand on whole pixels: a translate(-50%) of a fractional width put the label on a sub-pixel phase that
+     changed from run to run; a ResizeObserver re-centres it when its width changes (a web font arriving, new pill text) */
+  c.style.left = Math.round(x - c.getBoundingClientRect().width / 2) + 'px'; c.style.top = Math.round(y - (LAY.cls === 'phone' ? 24 : 8)) + 'px';
+  if (!APP.ctxRO && W_.ResizeObserver) { APP.ctxRO = new ResizeObserver(() => positionCtx()); APP.ctxRO.observe(c); }
 }
 function bindWidgets() {
   const on = (sel, f) => { const el = $(sel); if (el) el.addEventListener('input', f); };

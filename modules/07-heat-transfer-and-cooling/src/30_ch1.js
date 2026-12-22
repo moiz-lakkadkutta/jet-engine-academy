@@ -292,7 +292,7 @@ function FeatureChooser() {
   const cards = h('div', { style: 'display:flex;flex-wrap:wrap;gap:6px;margin:8px 0' });
   const cv = h('canvas', { cls: 'wcv dark', role: 'img', 'aria-label': 'Flow pattern of the chosen feature' });
   const bars = h('div', { cls: 'bars' }); const note = h('p', { cls: 'small', style: 'margin:6px 0 0' });
-  F.forEach((f, i) => cards.appendChild(h('button', { type: 'button', cls: 'chip', style: 'height:40px;color:var(--s-ink);border-color:var(--s-line)', 'aria-pressed': String(i === sel), text: f[0], onclick: () => { sel = i; $$('.chip', cards).forEach((b, j) => b.setAttribute('aria-pressed', String(j === i))); paint(); emit('highlight', [['smooth'], ['ribs'], ['ribs'], ['pins'], ['jets']][i]); } })));
+  F.forEach((f, i) => cards.appendChild(h('button', { type: 'button', cls: 'chip', style: 'color:var(--s-ink);border-color:var(--s-line)', 'aria-pressed': String(i === sel), text: f[0], onclick: () => { sel = i; $$('.chip', cards).forEach((b, j) => b.setAttribute('aria-pressed', String(j === i))); paint(); emit('highlight', [['smooth'], ['ribs'], ['ribs'], ['pins'], ['jets']][i]); } })));
   const paint = () => {
     const f = F[sel];
     bars.innerHTML = `<div class="bar"><div class="bl"><span>Heat transfer ×</span><span class="mono">${f[0].startsWith('Pin') ? 'about 2–3' : f[0].startsWith('Imp') ? 'about 3–5 locally' : 'about ' + fmt(f[1], 1)}</span></div><div class="bt"><i style="width:${f[1] / 5 * 100}%"></i></div></div>

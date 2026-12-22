@@ -140,7 +140,7 @@ function HeatFlight() {
   const box = h('div'); const st = { ph: 0, valve: [0, 0, 0, 0, 0], geared: false, elec: 0, mission: 0 };
   const NS = 'http://www.w3.org/2000/svg';
   const svg = D_.createElementNS(NS, 'svg'); svg.setAttribute('viewBox', '0 0 340 272'); svg.style.cssText = 'width:100%;height:auto;display:block;border-radius:10px;background:var(--tile)'; svg.setAttribute('role', 'img');
-  const lamps = h('div', { style: 'display:flex;gap:6px;margin:8px 0;flex-wrap:wrap' });
+  const lamps = h('div', { style: 'display:flex;gap:0 6px;margin:0;flex-wrap:wrap' });
   const why = h('p', { cls: 'small', 'aria-live': 'polite', style: 'min-height:20px' });
   const res = i => { const [n, mf, Q, Tf, Ta, gf] = PHASES[i]; const load = (Q + (st.geared ? 110 * gf : 0) + st.elec * 0.05) * 1000; return PHYS.flightPhase(mf, load, Tf, Ta, 1200 * st.valve[i] / 100); };
   const lim = r => { const out = []; if (r.Toil > 440) out.push('oil too hot: it degrades and cokes'); if (r.Tfo > 420) out.push('fuel above 420 K: it starts to form varnish'); if (r.Tfo < 275) out.push('fuel below 275 K: ice risk'); if (r.Tret < 270) out.push('oil returning far too cold: thick oil'); return out; };

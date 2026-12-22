@@ -104,6 +104,12 @@ function boot() {
   if (SW.seed === 'done') PATH.forEach(id => { if (!PROG.learnedRaw.includes(id)) PROG.learnedRaw.push(id); });
   if (DEBUG) $('#app').classList.add('debug');
   $('#cap').innerHTML = '<div class="grab" aria-hidden="true"><i></i></div><div class="capin" id="capin"></div>';
+  if (!storageOK) {   /* storage off: everything still works for this visit; say so once, in the top bar, or at the top of the sheet on narrow screens (computeLayout places it) */
+    const n = D_.createElement('div'); n.className = 'stoff'; n.setAttribute('role', 'status');
+    n.innerHTML = `<span>Your progress can't be saved in this browser, so it lasts until you close this page.</span><button type="button" class="stoffX" aria-label="Dismiss">${ico('close')}</button>`;
+    $('#cap').insertBefore(n, $('#capin'));
+    $('.stoffX', n).addEventListener('click', () => { $('#cap').classList.add('fitting'); n.remove(); computeLayout(); $('#capin').dataset.k = ''; renderCaption(); $('#cap').classList.remove('fitting'); const f = $('#primary') || $('#capin button'); if (f) f.focus(); });
+  }
   computeLayout();
   paintIcons(); buildTicks();
   $('#treeLink').href = treeLink();
@@ -114,7 +120,7 @@ function boot() {
   applySwitches(Object.assign({}, SW), false);
   syncLever(); syncButtons(); renderCaption(); ctxPill();
   $('#app').classList.remove('booting');
-  requestAnimationFrame(loop);
+  APP.loopOn = true; requestAnimationFrame(loop);
   const haveThree = W_.THREE && W_.THREE.WebGLRenderer && !W_.__archCdnFail;
   if (SW.nogl || !haveThree) { if (!haveThree && !SW.nogl) errlog.push('three.js not available'); fallback2D(SW.nogl ? 'nogl' : 'no three'); }
   else init3D().catch(e => { errlog.push('init3D: ' + (e && e.message)); try { console.error(e); } catch (_) {} fallback2D('init error'); });
@@ -125,7 +131,7 @@ function safeBoot() {
     errlog.push('boot: ' + (e && e.message)); try { console.error(e); } catch (_) {}
     try { $('#app').classList.remove('intro', 'booting'); renderCaption(); } catch (_) {}
     try { if (APP.mode === 'boot') fallback2D('boot error'); } catch (_) {}
-    try { requestAnimationFrame(loop); } catch (_) {}
+    try { if (!APP.loopOn) { APP.loopOn = true; requestAnimationFrame(loop); } } catch (_) {}   /* boot may throw after it queued the loop: never queue it twice */
   }
 }
 if (D_.readyState === 'loading') D_.addEventListener('DOMContentLoaded', safeBoot); else safeBoot();

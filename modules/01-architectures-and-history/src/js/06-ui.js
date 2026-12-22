@@ -43,14 +43,16 @@ function computeLayout() {
   const rail = $('#rail'), cap = $('#cap');
   if (LAY.cls === 'phone') { if (rail.parentNode !== cap) cap.insertBefore(rail, $('#capin')); }
   else if (rail.parentNode !== a) a.insertBefore(rail, $('#ctx'));
+  const nt = $('.stoff'); if (nt) { const top = W >= 820, host = top ? $('#top') : cap; if (nt.parentNode !== host) { if (top) host.insertBefore(nt, $('.top-r', host)); else $('.grab', cap).after(nt); } }
   const compact = LAY.cls === 'phone' && S.stage === 'lesson' && S.lesson != null && S.lesson < 13;
   rail.classList.toggle('compact', compact); const rc = LAY.railCompact !== compact; LAY.railCompact = compact;
   if (rc && $('#nodes') && $('#nodes').children.length) renderRailNodes();
   if (LAY.cls === 'phone') {
     const lsn = S.stage === 'lesson' || S.stage === 'intro';
-    LAY.sheetBase = Math.round(lsn ? Math.min(.52 * H, 440) : Math.min(.44 * H, 372));
+    const nh = nt && nt.offsetHeight ? nt.offsetHeight + 8 : 0;   /* the storage-off notice: the sheet grows for it while the stage keeps 204 px for pins and the controls button; past that the lesson scrolls */
+    LAY.sheetBase = Math.round(lsn ? Math.min(.52 * H, 440) : Math.min(.44 * H, 372)) + nh; LAY.sheetMax = Math.max(.7 * H, Math.min(.7 * H + nh, H - 204));
     LAY.sheetH = Math.round(LAY.sheetBase + (APP.sheetGrow || 0) + (APP.sheetMode === 'tall' ? .32 * H : APP.sheetMode === 'peek' ? -1e3 : 0));
-    LAY.sheetH = clamp(LAY.sheetH, 132, (APP.sheetMode === 'tall' ? .84 : .7) * H); a.style.setProperty('--sheetH', LAY.sheetH + 'px');
+    LAY.sheetH = clamp(LAY.sheetH, 132, APP.sheetMode === 'tall' ? .84 * H : LAY.sheetMax); a.style.setProperty('--sheetH', LAY.sheetH + 'px');
   }
   a.style.setProperty('--railH', (LAY.cls === 'phone' ? (compact ? 56 : 76) : 96) + 'px');
   computeSafe();
