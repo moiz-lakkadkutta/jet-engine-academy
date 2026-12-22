@@ -5,7 +5,7 @@
    1  a question's answer is not on the board or in the picture before it is given; afterwards no "?" is left and it shows;
    2  no label is hidden by the page for want of room, is under 14 px, or prints over another label or on the drawing;
    3  in the Do the verdict stands beside the slider, and the picture shows the flight the feedback is about;
-   4  the labels keep one size while a picture changes into the next, and from step to step;
+   4  the labels keep one size while a picture changes into the next, and from step to step (the end card apart);
    5  the opening picture's loop runs without a seam, and stands still and whole under reduced motion. */
 import { mkdirSync } from 'node:fs';
 import { chromium, serve, UNIT } from './serve.mjs';
@@ -46,7 +46,8 @@ for (const [width, height] of [[390, 844], [1280, 800]].filter(([w]) => !process
     const q = await check(s, 'before'); ok(!a[2].test(`${q.board} ${q.pic} ${q.alt}`), `1: step ${s} at ${width}: the answer shows before it is given: ${q.board} / ${q.pic}`);
     if (typeof a[0] === 'string') { await page.fill('.u-lesson .ask input', a[0]); await page.keyboard.press('Enter'); } else await page.locator('.u-lesson .ask .choices button').nth(a[0]).click();
     const d = await check(s, 'after'); ok(!/\?/.test(d.board + d.pic) && !/=\s*$/.test(d.board), `1: step ${s} at ${width}: a "?" is left: ${d.board} / ${d.pic}`); ok(a[1].test(d.pic), `1: step ${s} at ${width}: the answer is not in the picture: ${d.pic}`); }
-  { const v = sizes.map(x => x[1]); ok(Math.max(...v) / Math.min(...v) <= 1.15, `4: label size differs between steps at ${width}: ${sizes.map(([s, p]) => `${s}: ${p.toFixed(1)}`).join(', ')}`); }
+  { const v = sizes.filter(([s]) => s < 15).map(x => x[1]);   /* step 15 is the end card: a cut, not a morph, and a small picture that must stay readable beside its card */
+    ok(Math.max(...v) / Math.min(...v) <= 1.15, `4: label size differs between steps at ${width}: ${sizes.map(([s, p]) => `${s}: ${p.toFixed(1)}`).join(', ')}`); }
   /* 2, while the line is spoken: labels come and go with it. A fault counts when it is still there a second later */
   for (const s of [1, 3, 5, 6, 7, 8, 12, 13]) { await page.evaluate(i => __lesson.go(i), s - 1); await page.waitForTimeout(500); await page.click('#play'); let last = [], pics = new Set(), k = 0;
     for (let i = 0; i < 45; i++) { await page.waitForTimeout(900); const r = await read(page); r.out.filter(m => last.includes(m)).forEach(m => ok(false, `2: step ${s} at ${width}, playing: ${m}`)); last = r.out; if (!pics.has(r.pic)) { pics.add(r.pic); await snap(`p${String(s).padStart(2, '0')}-${++k}`); }

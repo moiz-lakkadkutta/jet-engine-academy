@@ -33,9 +33,9 @@ P.guess = svg(W, 300, `The tank gauge at half after four hours: ${KG(F.b4)} burn
   + G(`${now(T(330, 264, 'at take-off: ?', 'n b', 'middle'))}${done(T(330, 264, 'take-off: over 3 ×', 'n b', 'middle'))}`, 2), { css: DIALCSS });
 
 /* the end · the loop. 0: slope, tank → flow. 1: area, flow → tank. */
-const e1 = { ...TANK(70, 150, 62, F.share4, ''), bare: true }, e2 = { ...FLOW(260, 150, 62, F.Wto, ''), bare: true };   // no numerals: the end card is about the two arrows
-P.end = svg(330, 300, `The two gauges joined by two arrows. The slope of the tank's curve gives the flow, ${f(F.Wto, 3)} kg/s at take-off. The area under the flow's curve gives the fuel burned: half the tank.`,
-  `${dial(e1)}${dial(e2)}${T(70, 194, 'tank', 'k', 'middle')}${T(260, 194, 'flow', 'k', 'middle')}`
-  + G(`<path d="M92 76C126 36 204 36 236 74" class="tg" marker-end="url(#f2ah)"/>${T(165, 76, 'slope', 'n b', 'middle')}`, 0, 0)
-  + G(`<path d="M238 224C204 264 126 264 94 226" class="tg" marker-end="url(#f2ah)"/>${T(165, 238, 'area', 'n b', 'middle')}`, 1), { css: DIALCSS });
+const e1 = { ...TANK(66, 106, 56, F.share4, ''), bare: true }, e2 = { ...FLOW(264, 106, 56, F.Wto, ''), bare: true };   // no numerals: the end card is about the two arrows
+P.end = svg(330, 212, `The two gauges joined by two arrows. The slope of the tank's curve gives the flow, ${f(F.Wto, 3)} kg/s at take-off. The area under the flow's curve gives the fuel burned: half the tank.`,
+  `${dial(e1)}${dial(e2)}${T(66, 146, 'tank', 'k', 'middle')}${T(264, 146, 'flow', 'k', 'middle')}`
+  + G(`<path d="M86 42C124 14 206 14 242 40" class="tg" marker-end="url(#f2ah)"/>${T(165, 46, 'slope', 'n b', 'middle')}`, 0, 0)
+  + G(`<path d="M244 170C206 198 124 198 88 172" class="tg" marker-end="url(#f2ah)"/>${T(165, 180, 'area', 'n b', 'middle')}`, 1), { css: DIALCSS });
 })();
