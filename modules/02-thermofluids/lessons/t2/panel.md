@@ -126,7 +126,7 @@ Written by `node tools/panel.mjs --unit t2` (docs/lessons/testing/personas.md, "
 
 ### Status of round 1’s findings
 
-44 fixed · 14 kit change requests (shared code or another unit) · 7 not on the built page · 1 kept. The testers saw the authored page. Shared-page findings were checked again on the built page, at the tester’s own screen size. The wording still needs the owner’s sign-off.
+44 fixed · 13 kit change requests (shared code or another unit) · 8 not on the built page · 1 kept. The testers saw the authored page. Shared-page findings were checked again on the built page, at the tester’s own screen size. The wording still needs the owner’s sign-off.
 
 | # | Status | What was done, or why not |
 |---|---|---|
@@ -135,9 +135,9 @@ Written by `node tools/panel.mjs --unit t2` (docs/lessons/testing/personas.md, "
 | 3 | fixed | Entropy made and Δs are separate in the notation, textbook table, steps 11 to 13, t2.ds, t2.perfect, t2.lost and t2.derive. "Perfect" now means no losses and no heat crossing. |
 | 4 | fixed | Neutral labels: "Temperature term", "Pressure term", "Both together". The learner now works out the signs. The exam stage itself: kit. |
 | 5 | fixed | Text only. Reversible, adiabatic and isentropic are named in step 12 and in the symbols; Clausius and Kelvin–Planck are in the symbols; isentropic efficiency is named as a later unit. No T-s diagram: the round rule is "fix, don’t add", and the two bars already carry the idea. |
-| 6 | fixed | Step 3 now says aloud why a second quantity is needed and what entropy measures, before the division in step 4. |
-| 7 | fixed | Step 10: the two bars and the words "warming − squeezing" come first. The formula appears only after cp, ln and R are said in plain words. |
-| 8 | kit | Built page, 1280×800: step 4 shows whole. Step 9 hides 1 of 4 lines, step 10 hides 2 of 5; an arrow shows there is more. |
+| 6 | fixed | Step 3 says aloud why a second quantity is needed and what entropy measures, before the division in step 4. |
+| 7 | fixed | Step 10: the two bars and the words "warming − squeezing" come first. The formula comes in as cp, ln and R are said in plain words; more on them is in "Explain again". |
+| 8 | kit | Still there. Built page, 1280×800: step 4 shows whole; steps 9 and 10 hide 1 of 4 lines, with an arrow. |
 | 9 | fixed | Same fix as #6. |
 | 10 | kit | Progress circles and counts. |
 | 11 | fixed | Our own keys (formula.js), a workaround until the shared keypad lands: only this question’s symbols and signs, with ln( where the formula has a gas in it. Kit change request stays open. |
@@ -160,10 +160,10 @@ Written by `node tools/panel.mjs --unit t2` (docs/lessons/testing/personas.md, "
 | 28 | fixed | Step 13 "Explain again": the extra warmth holds more than is lost, and part of it can still do work, because it sits above the outside temperature. |
 | 29 | fixed | Pressure term: as #25. The square root is said to come from calculus, where the slope of the work is zero. |
 | 30 | not on the built page | 390×844: every answer and box is in view when a question opens, with nothing over it. At step 7 the tools row is just below; the sheet scrolls. |
-| 31 | kit | Still there at 390×844: 3 lines show of 8 (step 4), 10 (step 9) and 12 (step 10). An arrow shows there is more, and the box follows the voice. |
+| 31 | kit | Still there at 390×844: 3 lines show of 7 (step 4), 8 (step 9) and 11 (step 10). An arrow shows there is more, and the box follows the voice. |
 | 32 | fixed | Our own keys (formula.js), a workaround until the shared keypad lands: only this question’s symbols and signs, with ln( where the formula has a gas in it. Kit change request stays open. |
 | 33 | fixed | Both openings cut to the one or two rules needed. |
-| 34 | fixed | Step 4 says kelvin is degrees Celsius plus 273, and the picture shows 80 °C and 20 °C. |
+| 34 | fixed | The step 4 picture shows 80 °C and 20 °C beside 353 K and 293 K; "Explain again" says kelvin is degrees Celsius plus 273. |
 | 35 | fixed | Same fix as #1. |
 | 36 | fixed | The box says "out ÷ in", so −1.31 is right. The turned ratio has its own message. |
 | 37 | not on the built page | 1280×800: all three answers and the hint are in view. |
@@ -189,7 +189,7 @@ Written by `node tools/panel.mjs --unit t2` (docs/lessons/testing/personas.md, "
 | 57 | fixed | Our own keys (formula.js), a workaround until the shared keypad lands: only this question’s symbols and signs, with ln( where the formula has a gas in it. Kit change request stays open. |
 | 58 | fixed | Same fix as #47. |
 | 59 | fixed | Our own keys (formula.js), a workaround until the shared keypad lands: only this question’s symbols and signs, with ln( where the formula has a gas in it. Kit change request stays open. |
-| 60 | kit | 1366×768: step 4 shows whole. Steps 9 and 10 each hide 1 of 4 lines, with an arrow. |
+| 60 | not on the built page | 1366×768: steps 4 and 9 show whole. Step 10 hides 1 of 4 lines, with an arrow (same kit request as #8). |
 | 61 | fixed | Same fix as #41. |
 | 62 | not on the built page | 390×844: chapters are a list, and all four names are whole. |
 | 63 | fixed | Called a shortcut that takes calculus. |

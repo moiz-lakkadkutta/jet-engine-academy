@@ -9,6 +9,7 @@
 | Referee’s ten findings, moving opening picture, merge of lane/p2a | not recorded | 15:26 | Sources read before citing: EnBW (46 %), the Çengel contents list; two unsupported claims removed. New test/hand.mjs and test/loop.mjs. |
 | Panel round 1: fixes, rounding rule, generator redraws | not recorded | not recorded | 66 findings, statuses in panel.md. New test/routes.mjs: every correct route in every box, and the generator’s raw output. |
 | Formula keys, 3-figure rule, shared findings checked on the built page | not recorded | not recorded | formula.js is a workaround: delete it when the shared keypad lands. New test/keys.mjs. |
+| Script cut from 599 to 545 spoken words | not recorded | not recorded | The lead estimates the recorded voice at about 138 words a minute, so just under 4 minutes. Not measured for this unit. |
 
 Referee L5 (ΔT ÷ mean temperature accepted in place of ln in many t2.ds problems) stays as it is, as the lead ruled: it is a close approximation, not a wrong idea, and the first step’s 0.2 % tolerance checks the logarithm itself.
 
