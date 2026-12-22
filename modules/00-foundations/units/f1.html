@@ -2932,8 +2932,9 @@ LP.num = (t, expect) => { const c = LP.nums(t); if (!c.length) return NaN; if (e
 LP.isCut = (v, ans) => { if (!v || !ans) return false; for (let k = 1; k <= 6; k++) { const p = 10 ** (Math.floor(Math.log10(Math.abs(ans))) - k + 1); if (Math.abs(v - Math.round(ans / p) * p) < 1e-9 * Math.max(1, Math.abs(ans))) return false; }   /* a correct rounding at any precision is never "cut off" */ for (let k = 2; k <= 3; k++) { const p = 10 ** (Math.floor(Math.log10(Math.abs(ans))) - k + 1); if (Math.abs(v - Math.trunc(ans / p) * p) < 1e-9 * Math.max(1, Math.abs(ans)) && Math.abs(v - Math.round(ans / p) * p) > 1e-9) return true; } return false; };
 LP.isRounding = (v, ans) => { if (!v || !ans) return false; for (let k = 1; k <= 3; k++) { const p = 10 ** (Math.floor(Math.log10(Math.abs(ans))) - k + 1), e = 1e-9 * Math.max(1, Math.abs(ans)); if (Math.abs(v - Math.round(ans / p) * p) < e && (k > 1 || Math.abs(v - ans) <= 0.05 * Math.abs(ans))) return true; } return false; };
 /* the answer rounded correctly to the figures typed: how many (1 to 3), or 0 when it is not (173 as 100, 37.17 as 37.1). A half
-   may go either way (−0.135 as −0.14 or −0.13). Zeros at the end of a whole number hold the place: 190 for 188.2 has 2 */
-LP.roundedTo = (raw, v, ans) => { const n = LP.sigFigs(raw); if (!v || !ans || n > 3) return 0; const p = 10 ** (Math.floor(Math.log10(Math.abs(v)) + 1e-9) - n + 1), e = 1e-9 * Math.max(Math.abs(ans), p); return Math.abs(v / p - Math.round(v / p)) < 1e-6 && Math.abs(v - ans) <= p / 2 + e ? n : 0; };
+   may go either way (−0.135 as −0.14 or −0.13). Zeros at the end of a whole number hold the place: 190 for 188.2 has 2.
+   The place is the answer's, not the typed number's: 1000 is no rounding of 594. One that carries up has a figure more: 10.0 for 9.96 */
+LP.roundedTo = (raw, v, ans) => { const n = LP.sigFigs(raw); if (!v || !ans || n > 3) return 0; const dec = x => Math.floor(Math.log10(Math.abs(x)) + 1e-9), up = n > 1 && dec(v) > dec(ans) ? 1 : 0, p = 10 ** (dec(ans) - n + 1 + up), e = 1e-9 * Math.max(Math.abs(ans), p); return Math.abs(v / p - Math.round(v / p)) < 1e-6 && Math.abs(v - ans) <= p / 2 + e ? n : 0; };
 /* the free reminder for fewer than 3 figures, which the practice page promises: the note for a correct rounding with 1 or 2
    figures, else null. It comes before any named slip, in every box; a unit's own box (its Do) can ask for it too */
 LP.fewFigures = (raw, v, ans) => { const n = LP.roundedTo(raw, v, ans); if (!n || n > 2 || Math.abs(v - ans) <= 1e-9 * Math.abs(ans)) return null;   /* 0.24 for 0.3 × 0.8 is exact */
@@ -4512,7 +4513,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     if (t) return { msg: t[1], trap: true };
     if (LP.isRounding(vv, ans)) return rounded();
     if (chain && P.steps && P.steps.length && P.steps[0].v !== ans && Math.abs(vv - ans) <= Math.abs(ans) * 0.01) return { msg: 'Close, but not a rounding of the answer. If you used rounded values from the boxes above, use their full values (the calculator keeps them; Ans is the last result); otherwise check this step.', close: true };
-    { const s = LP.nearestTrap(vv, (traps || []).filter(LP.isSoft), tol); if (s) return { msg: s[1], trap: true }; }   /* a soft message only takes the place of the two plain misses below */
+    { const s = LP.nearestTrap(vv, (traps || []).filter(LP.isSoft), tol); if (s) return { msg: s[1] }; }   /* a soft message only takes the place of the two plain misses below, and changes nothing else: a slip nearer than the answer was named above, and one farther away is not named without it either. It is no slip (trap), so later boxes do not "follow from" it */
     if (Math.abs(vv - ans) <= Math.abs(ans) * 0.03) return { msg: chain && P.steps && P.steps.length && P.steps[0].v !== ans ? 'Near, but not a rounding of the answer: look for a small mistake in this step.' : 'Near, but not a rounding of the answer: look for a small mistake in the calculation.' };
     return { msg: chain && !keyOnly ? 'Check this step’s calculation.' : 'Check your working.' };   /* the unit is printed beside the box */
   };

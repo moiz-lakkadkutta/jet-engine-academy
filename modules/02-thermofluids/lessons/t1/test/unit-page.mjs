@@ -8,6 +8,7 @@ const BASE = pathToFileURL(ROOT).href + '/';
 const VP = { 390: { width: 390, height: 844 }, 1280: { width: 1280, height: 800 } }[process.env.QA_VIEWPORT || '1280'];
 const shot = async (pg, tag) => { if (!fails || !process.env.QA_ARTIFACTS) return; const f = `${process.env.QA_ARTIFACTS}/t1-unit-page-${tag}.png`; await pg.screenshot({ path: f, fullPage: true }).catch(() => {}); console.log('screenshot: ' + f); };
 let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
+{ const { spawnSync } = await import('node:child_process'), t = spawnSync(process.execPath, [new URL('skills.mjs', import.meta.url).pathname], { encoding: 'utf8' }); if (t.status) console.log(t.stdout + t.stderr); ok(t.status === 0, 'marking is fair (test/skills.mjs): ' + t.stdout.trim().split('\n').pop()); }
 const b = await chromium.launch();
 try {
   const { page: pg, ctx, errors } = await open(b, BASE, UNIT + 'index.html', VP);
@@ -60,6 +61,8 @@ try {
   const v1 = +await pg.inputValue('#dsl');
   ok(v1 === Math.round(T.w / 1000) + 50, `design task: Page Up moves 10 kJ/kg (${v1})`);
   while (+await pg.inputValue('#dsl') < T.wBest) await pg.keyboard.press('ArrowRight');
+  { const [say, rows] = await pg.evaluate(() => [document.querySelector('#dsl').getAttribute('aria-valuetext'), document.querySelector('.dread').innerText]), hot = say.match(/hot day ([\d.,]+) °C/)[1];
+    ok(hot === '699.9' && rows.includes(hot), `design task: at the answer the slider's words give the hot day as the read-out does, 699.9 °C (${hot})`); }
   ok((await pg.innerText('#do .dread')).includes('✓ under') && !(await pg.innerText('#do .dread')).includes('✗'), `design task: at ${T.wBest} kJ/kg both days pass`);
   await pg.keyboard.press('ArrowRight');
   ok((await pg.innerText('#do .dread')).includes('✗ over'), `design task: at ${T.wBest + 1} kJ/kg the hot day fails`);
