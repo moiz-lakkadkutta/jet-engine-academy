@@ -179,8 +179,9 @@ const ownIds = t => { t = String(t || ''); const ids = new Set([...t.matchAll(/\
     .replace(/(<style[^>]*>)([^<]*)/g, (m, a, css) => a + css.replace(/#([A-Za-z_][\w-]*)/g, (h, i) => '#' + own(i))
       /* a rule that names an id holds for this copy alone: a picture's <style> reaches the whole page, and the Watch's own copy of it, hidden, would point this one at a gradient that is not drawn */
       .replace(/([^{};]+)(\{[^{}]*url\(["']?#fig-[^{}]*\})/g, (r, sel, d) => sel.split(',').map(x => '.u-fig ' + x.trim()).join(',') + d)); };
+let figKey = '';   // the size the picture was last framed at (see the resize below)
 function showFigure(svgText, label) {
-  fig.hidden = false; ws.hidden = true;
+  fig.hidden = false; ws.hidden = true; figKey = '';
   if (fig.dataset.src !== svgText) {
     fig.innerHTML = ownIds(svgText); fig.dataset.src = svgText || '';
     const svg = $('svg', fig);
@@ -224,7 +225,7 @@ if (D.fonts) D.fonts.ready.then(() => { const svg = $('svg', fig); if (svg && !f
 matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', figLoops);
 /* a resize may change the column's width and, with it, how a picture arranges itself (m1's opening picture): framed again when either
    does. The Watch's picture is the player's (player.js, DOCK) */
-let figT = 0, figKey = '';
+let figT = 0;
 addEventListener('resize', () => { cancelAnimationFrame(figT); figT = requestAnimationFrame(() => { const svg = $('svg', fig); if (!svg || fig.hidden || !fig.dataset.src || !fig.clientWidth) return;
   const b = svg.getBBox(), k = [svg.clientWidth, b.width, b.height].map(Math.round).join(); if (k !== figKey) { figKey = k; settle(svg); } }); });
 function settle(svg) {
@@ -372,7 +373,7 @@ function declutter(svg, zoom) {
   const rc = e => e.getBoundingClientRect(); for (let i = 1; i < groups.length; i++) { const p = groups[i - 1], g = groups[i]; if (g.t.length > 1 || p.t.length > 1 && !p.row) continue; const a = rc(p.t[p.t.length - 1]), b = rc(g.t[0]), gap = b.left - a.right, back = rc(p.t[0]).left - b.right;
     if (at(p.t[p.t.length - 1], 'y') === at(g.t[0], 'y') && Math.abs(a.bottom - b.bottom) < .25 * a.height && (gap > -1 && gap < .6 * a.height || back > -1 && back < .6 * a.height)) { p.t.push(g.t[0]); p.row = true; p.dy = 0; groups.splice(i--, 1); } }
   const move = (g, dx, dy) => g.t.forEach((t, i) => { const y = dy + (g.dy > .1 ? (i - (g.t.length - 1) / 2) * g.dy : 0); if (Math.abs(dx) < .05 && Math.abs(y) < .05) return; t.style.transform = `translate(${dx.toFixed(1)}px,${y.toFixed(1)}px)`; t.dataset.uy = '1'; });
-  groups.forEach(g => { g.fly = g.t.some(t => $('.fly', t.parentNode)); g.fix = g.fly || g.t.some(t => t.hasAttribute('transform') || getComputedStyle(t).transform !== 'none'); if (!g.fix) move(g, 0, 0); });   // a label's lines spread from their middle
+  groups.forEach(g => { g.fly = g.t.some(t => $('.fly', t.parentNode)); g.fix = g.fly || g.t.some(t => t.dataset.on || t.dataset.by || t.hasAttribute('transform') || getComputedStyle(t).transform !== 'none'); if (!g.fix) move(g, 0, 0); });   // a label's lines spread from their middle; one tagged with its object (data-on, data-by) stays where it is drawn
   const box = e => { const r = e.getBoundingClientRect(), p = r.height * .1; return { l: r.left, r: r.right, t: r.top + p, b: r.bottom - p }; };
   const kept = $$('foreignObject > div', svg).filter(d => !d.closest('[data-at]:not(.at)')).map(d => { const r = d.getBoundingClientRect(), f = parseFloat(getComputedStyle(d).fontSize) * (r.width / (d.offsetWidth || 1)), w = Math.min(r.width, f * .62 * 7.2); return { l: r.right - w, r: r.right, t: r.top + r.height * .1, b: r.bottom - r.height * .1 }; });
   const pts = inkPoints(svg), R0 = svg.getBoundingClientRect(), F = getComputedStyle(svg).overflow === 'visible' ? svg.parentElement.getBoundingClientRect() : R0;
