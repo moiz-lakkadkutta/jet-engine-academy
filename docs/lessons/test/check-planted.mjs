@@ -22,6 +22,9 @@ const setAllow = a => writeFileSync(root + M1 + 'check-allow.json', JSON.stringi
 try {
   for (const f of files) { mkdirSync(path.dirname(root + f), { recursive: true }); cpSync(REPO + f, root + f); }
   let r = check(); t(r.code === 0, 'the clean copy passes: ' + r.out.trim().split('\n').pop());
+  // hermetic: the clean copy's own problem count (it grows as units land), not a number typed here
+  const PROBLEMS = (r.out.match(/\b(\d+) practice problems\b/) || [])[1];
+  t(!!PROBLEMS && +PROBLEMS > 0, 'the clean copy reports its practice problems: ' + PROBLEMS);
 
   // 1. a correctness code cannot be waived: NaN in m1.euler's context, with a waiver for it
   edit(M1 + 'skills.js', s => s.replace('A fan like ESN 011’s: tip diameter', 'A fan like ESN 011’s, NaN: tip diameter'));
@@ -104,7 +107,7 @@ try {
   r = check(); t(r.code === 1 && has(r, 'SKILL_TYPE_ALL_EASY') && has(r, 'ALLOW_BAD'), '6. SKILL_TYPE_ALL_EASY cannot be waived');
   restore(M1 + 'skills.js', M1 + 'check-allow.json');
   edit(M1 + 'skills.js', s => s.replace(/(\n\s*K\.add\(S\);)/, "\n{ const g0 = S['m1.dh'].gen; let n = 0; S['m1.dh'].gen = (r, o) => { const p = g0(r, o); if (n++ % 2) p.easy = true; return p; }; }$1"));
-  r = check(); t(!has(r, 'SKILL_TYPE_ALL_EASY') && r.out.includes('4500 practice problems'), '6. easy problems are fine while every type keeps one that is not easy (every other m1.dh problem easy)');
+  r = check(); t(!has(r, 'SKILL_TYPE_ALL_EASY') && r.out.includes(` ${PROBLEMS} practice problems`), '6. easy problems are fine while every type keeps one that is not easy (every other m1.dh problem easy)');
   restore(M1 + 'skills.js');
   // the check counts types as the runtime does (practice.js mustKinds): problems made with { solo: true }, never kind 'one'
   edit(M1 + 'skills.js', s => s.replace(/(\n\s*K\.add\(S\);)/, "\n{ const g0 = S['m1.dh'].gen; S['m1.dh'].gen = (r, o) => { const p = g0(r, o); if (o && o.solo) p.easy = true; return p; }; }$1"));
