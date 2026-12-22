@@ -3,8 +3,8 @@
    screen, before and after the answer, at 390 and 1280:   node modules/02-thermofluids/lessons/t2/test/labels.mjs */
 import { chromium, serve, open, UNIT } from './serve.mjs';
 const { srv, BASE } = await serve(), b = await chromium.launch(); let fails = 0, n = 0;
-const ANSWERS = { 7: '1 - Tc/Th', 8: '3.87', 11: '11.7' };
-for (const [width, height] of [[390, 844], [1280, 800]]) for (let s = 1; s <= 14; s++) {
+const ANSWERS = { 7: '1 - Tc/Th', 8: '3.87', 12: '11.7' };
+for (const [width, height] of [[390, 844], [1280, 800]]) for (let s = 1; s <= 15; s++) {
   const { page, ctx } = await open(b, BASE, UNIT + `watch.html?mute#step=${s}`, { width, height, reduce: true });
   await page.waitForFunction(() => window.__lesson); await page.waitForTimeout(900);
   const look = async when => { n++; const bad = await page.evaluate(() => { const svg = document.querySelector('.pic svg'), out = [], R = svg.getBoundingClientRect(), k = R.width / svg.viewBox.baseVal.width;

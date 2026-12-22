@@ -10,6 +10,7 @@
 | Panel round 1: fixes, rounding rule, generator redraws | not recorded | not recorded | 66 findings, statuses in panel.md. New test/routes.mjs: every correct route in every box, and the generator’s raw output. |
 | Formula keys, 3-figure rule, shared findings checked on the built page | not recorded | not recorded | formula.js is a workaround: delete it when the shared keypad lands. New test/keys.mjs. |
 | Script cut from 599 to 545 spoken words | not recorded | not recorded | The lead estimates the recorded voice at about 138 words a minute, so just under 4 minutes. Not measured for this unit. |
+| Panel round 2: step 10 split in two, model first in the Do, chained lost-work test, 2-figure answers | not recorded | not recorded | 77 findings, statuses in panel.md. 545 spoken words at most. The size of the constant-cp error (up to 2 % at 15 times the pressure) was worked out with a cp that varies with temperature (Çengel’s table A-2 polynomial, from memory, not checked against the book). |
 
 Referee L5 (ΔT ÷ mean temperature accepted in place of ln in many t2.ds problems) stays as it is, as the lead ruled: it is a close approximation, not a wrong idea, and the first step’s 0.2 % tolerance checks the logarithm itself.
 
@@ -21,17 +22,18 @@ Practice time (60 to 90 min) and the first sitting (about 15 min) are estimates.
 
 | Method | Used in | Taught on screen in |
 |---|---|---|
-| Δs = cp ln(T₂/T₁) − R ln(p₂/p₁) | t2.ds: both compressors, turbine | Watch steps 10 and 11 |
-| Constant temperature: only R ln(p₁/p₂) | t2.ds valve, t2.lost valve, t2.derive | t2.ds intro; the t2.derive problem states the start |
+| Δs = cp ln(T₂/T₁) − R ln(p₂/p₁) | t2.ds: both compressors, turbine | Watch step 11, with a worked line, then step 12 |
+| Constant temperature: only R ln(p₁/p₂) | t2.ds valve, t2.lost valve | t2.ds intro |
 | Constant pressure: only cp ln(T₂/T₁) | t2.ds cooler, t2.lost mixing, t2.derive | t2.ds and t2.lost intros |
-| T₂ = T₁ × (p₂/p₁)^(R/cp) | t2.perfect (all), t2.derive | Watch step 12, on the board and in the answer; the recap |
+| T₂ = T₁ × (p₂/p₁)^(R/cp) | t2.perfect (all), t2.derive | Watch step 13, on the board and in the answer; the recap |
 | The same, for a gas that expands | t2.perfect turbine, nozzle | t2.perfect intro |
 | Entropy made = Q/Tc − Q/Th | t2.heat (all), t2.lost exchanger, t2.derive | Watch step 4 |
 | Most work 1 − Tc/Th; least heat Tc/Th | t2.ceiling (all), t2.derive | Watch steps 7 and 8 |
 | Is a claim above the ceiling? | t2.ceiling claim | Watch steps 7 and 9 |
-| Lost work = T₀ × entropy made | t2.lost (all), t2.derive | Watch step 13 |
+| Lost work = T₀ × entropy made | t2.lost (all), t2.derive | Watch step 14 |
+| Measured fan or compressor: Δs, then T₀ × Δs × mass flow | t2.lost test | Δs: Watch steps 11 and 12, t2.ds. The product: Watch step 14 |
 | Mixing: gain of the cold kilogram − loss of the hot one | t2.lost mixing, t2.derive | t2.lost intro (the adding-up is Watch step 4); the t2.derive problem states both terms |
-| Log rules: ln 1, turning over, power, undoing | t2.derive | Power and undoing: t2.derive intro, the power rule also in Watch step 12. ln 1 = 0: t2.ds intro. Turning over: never needed (both forms are accepted); shown in the hint |
+| Log rules: ln 1, turning over, power, undoing | t2.derive | Power and undoing: t2.derive intro, the power rule also in Watch step 13. ln 1 = 0: t2.ds intro. Turning over: never needed (both forms are accepted); shown in the hint |
 | Heat caught = cp × (T exhaust − Tb) | Do | The Do's own brief; unit t1 |
 | Share of that heat kept, 1 − T₀/Tb | Do | Watch step 7 |
 

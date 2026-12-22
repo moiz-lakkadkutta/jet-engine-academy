@@ -16,7 +16,7 @@ try {
   const lede = await pg.textContent('#lede');
   ok(lede.includes(`${T.fuel} MW`) && lede.includes(`${T.rest} MW`), 'the hook in the lede is bound to calc (fuel power and the rest)');
   ok(await pg.locator('#outcomes').count() === 1 && !(await pg.locator('#outcomes').getAttribute('open')), 'outcomes block present and closed');
-  ok(await pg.locator('#outcomes ol > li').count() === 7, '7 learning outcomes');
+  ok(await pg.locator('#outcomes ol').first().locator('> li').count() === 7, '7 learning outcomes');
   ok(await pg.locator('#outcomes table').count() === 2, 'textbook chapters and notation tables');
   ok(await pg.locator('#gate .skills li').count() === 7, '6 skills and the design task in the progress list');
   ok(await pg.locator('#gate .res').count() === 0, 'no results line before any answer');
@@ -40,14 +40,18 @@ try {
   await type(200); ok((await txt('#dfbp')).includes('°C') && !(await foc('dheat')), 'design task: a prediction that reads as °C is refused with a reason');
   await pg.fill('#dpred', ''); await type(810); ok((await txt('#dfbp')).includes('no heat flows'), 'design task: a boiler hotter than the exhaust is refused with a reason');
   await pg.fill('#dpred', ''); await type(600);
-  ok(await foc('dheat') && await pg.isHidden('#do .model'), 'design task: prediction saved, focus on the first hand step, model closed');
+  ok(await foc('dsl') && await pg.isVisible('#do .model') && await pg.isVisible('#dheat'), 'design task: prediction saved, the model is open with the focus on its slider, the hand steps are there');
+  ok(await pg.inputValue('#dsl') === '600', 'design task: the model starts at the prediction');
+  { const seen = await pg.evaluate(() => { const m = document.querySelector('#do .model'); return m.innerText + ' ' + [...m.querySelectorAll('svg')].map(s => s.getAttribute('aria-label')).join(' ') + ' ' + document.querySelector('#dsl').getAttribute('aria-valuetext'); }); ok(![T.c, T.w].some(v => seen.includes(v.toFixed(1)) || seen.includes(Math.round(v) + ' kilojoules')), 'design task: the model keeps the numbers of the hand check to itself'); }
+  await pg.focus('#dheat');
   await type(Math.round(T.c * 1000)); ok((await txt('#dheatfb')).includes('J/kg'), 'design task: J for kJ is named');
   await type((1.148 * 600).toFixed(1)); ok((await txt('#dheatfb')).includes('fall in temperature'), 'design task: the boiler’s own temperature is named');
-  await type(T.c.toFixed(1)); ok(await foc('dwork') && await pg.isHidden('#do .model'), 'design task: heat right, focus on the work, model still closed');
+  await type(T.c.toFixed(1)); ok(await foc('dwork'), 'design task: heat right, focus on the work');
   await type((T.c - T.w).toFixed(1)); ok((await txt('#dworkfb')).includes('must leave'), 'design task: the waste heat is named');
   await type((T.c * (1 - 288.15 / 800)).toFixed(1)); ok((await txt('#dworkfb')).includes('boiler’s temperature'), 'design task: the exhaust’s temperature as the hot side is named');
-  await type(T.w.toFixed(1)); ok(await foc('dsl') && await pg.isVisible('#do .model'), 'design task: work right by hand, model open, focus on the slider');
-  ok(await pg.inputValue('#dsl') === '600', 'design task: the model starts at the prediction');
+  await type(T.w.toFixed(1)); ok(await foc('dworkfb') && !(await pg.evaluate(() => JetPractice.state().done['t2.design'])), 'design task: work right by hand, focus on what to do next, not passed yet');
+  ok((await txt('#do .live')).includes('119.3 kJ/kg'), 'design task: the model now shows the numbers the learner found');
+  await pg.focus('#dsl');
   await pg.keyboard.press('PageDown'); ok(await pg.inputValue('#dsl') === '500', 'design task: Page Down moves 100 K');
   let last = 0, best = 0; for (let t = 500; t >= 430; t -= 10) { const w = +(await txt('#do .live')).match(/^([\d.]+) kJ/)[1]; if (w > last) { last = w; best = t; } await pg.keyboard.press('ArrowLeft'); }
   ok(best === T.best && String(last) === T.wBest, `design task: the readout peaks once, at ${best} K with ${last} kJ/kg`);
@@ -57,10 +61,17 @@ try {
   ok(await pg.evaluate(() => document.activeElement.closest('.whyq') !== null), 'design task: focus moves to the explain question');
   await pg.keyboard.press('Tab'); await pg.keyboard.press('Tab'); await pg.keyboard.press('Enter'); await pg.waitForTimeout(150);
   ok(await pg.evaluate(() => JetPractice.state().done['t2.design'] === true), 'design task passed and recorded');
-  ok(await pg.evaluate(() => !!document.activeElement.closest('.endcard')), 'design task: focus moves to the way on');
+  ok(await pg.evaluate(() => document.activeElement.matches('.fbw') && !!document.querySelector('#do .endcard')), 'design task: focus goes to the start of the explanation, and the way on is there');
+  ok(await pg.locator('#do details.calcd:not([open])').count() === 1, 'design task: the optional derivation is there, closed');
   ok((await txt('#parts')).includes('passed'), 'the parts list shows Do passed');
   ok(!errors.length, 'no page errors' + (errors.length ? ': ' + errors.join('; ') : ''));
   await shot(pg, 'index'); await ctx.close();
+
+  /* the other order, as a learner who does not want the numbers goes: predict, model, answer, explain; not passed until the two hand steps are right */
+  { const { page: q, ctx: c } = await open(b, BASE, UNIT + 'index.html', VP); const done = () => q.evaluate(() => !!JetPractice.state().done['t2.design']);
+    await q.click('#do .mount button'); await q.fill('#dpred', '700'); await q.keyboard.press('Enter'); ok(await q.isVisible('#do .dpic svg'), 'design task, story first: the picture is there straight after the prediction');
+    await q.fill('#dans', '480'); await q.keyboard.press('Enter'); await q.click('.whyq [data-k="2"]'); ok(!(await done()) && /two calculations below/.test(await q.innerText('.whyq')), 'design task, story first: the explanation comes, the pass does not, and the page says what is left');
+    const v = await q.evaluate(() => [T2.caught(700), T2.won(700)].map(x => x.toPrecision(4))); await q.fill('#dheat', v[0]); await q.keyboard.press('Enter'); await q.fill('#dwork', v[1]); await q.keyboard.press('Enter'); ok(await done() && await q.isVisible('#do .endcard'), 'design task, story first: the two hand steps then pass it'); await c.close(); }
 
   /* the key opens from #key */
   { const { page, ctx: c } = await open(b, BASE, UNIT + 'index.html#key', VP); ok(await page.evaluate(() => document.getElementById('key').open), '#key opens the key'); await c.close(); }
@@ -69,13 +80,13 @@ try {
   const { page: w, ctx: c2, errors: e2 } = await open(b, BASE, UNIT + 'watch.html?mute#step=2', VP);
   await w.waitForFunction(() => window.__lesson);
   const at = () => w.$eval('#count', e => +e.textContent.split('/')[0]);
-  const ANSWERS = { 2: 2, 5: 0, 7: '1 - Tc/Th', 8: '3.87', 11: '11.7', 12: 0 };
+  const ANSWERS = { 2: 2, 5: 0, 7: '1 - Tc/Th', 8: '3.87', 12: '11.7', 13: 0 };
   let n = 0;
-  for (let i = 0; i < 40 && await at() < 14; i++) { const s = await at(), a = ANSWERS[s];
+  for (let i = 0; i < 40 && await at() < 15; i++) { const s = await at(), a = ANSWERS[s];
     if (a !== undefined && !(await w.isVisible('.ask .go'))) { if (typeof a === 'string') { await w.focus('.ask input'); await w.keyboard.type(a); } else { await w.focus('.ask button'); for (let k = 0; k < a; k++) await w.keyboard.press('Tab'); } await w.keyboard.press('Enter'); await w.waitForTimeout(200); if (await w.isVisible('.ask .go')) n++; else { ok(false, `Watch step ${s}: answer not accepted`); break; } await w.focus('.ask .go'); await w.keyboard.press('Enter'); }
     else { await w.focus('#next'); await w.keyboard.press('Enter'); }
     await w.waitForTimeout(250); }
-  ok(await at() === 14 && n === 6, `Watch: all 6 questions answered by keyboard, last step reached (${n} answered, step ${await at()})`);
+  ok(await at() === 15 && n === 6, `Watch: all 6 questions answered by keyboard, last step reached (${n} answered, step ${await at()})`);
   ok(!e2.length, 'Watch: no page errors' + (e2.length ? ': ' + e2.join('; ') : ''));
   await shot(w, 'watch'); await c2.close();
 } catch (e) { fails++; console.log('FAIL (the test threw) ' + String(e.message).split('\n')[0]); }

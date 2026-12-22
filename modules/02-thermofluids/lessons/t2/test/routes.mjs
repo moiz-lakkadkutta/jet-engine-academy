@@ -8,6 +8,7 @@
    (c) t2.derive: every other correct way to write each formula is accepted, and no named mistake is the right formula;
    (d) every multi-step skill says "Keep 4 figures" before the first answer;
    (e) the design task's hand boxes accept the same rounding;
+   (g) the right answer rounded to 2 figures is a free reminder in every practice box, by practice.js's own judge;
    (f) the right answer rounded to 3 figures passes in every box: answers, steps, the Do and the Watch's number questions. */
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -38,10 +39,10 @@ const ROUTES = {
   't2.ds': [two, two, (g, q) => { const [a, b, , R] = g; return { s: [[q(ln(b / a)), q(ln(q(b / a)))]], a: { '−R ln(p₂/p₁)': -R * q(ln(b / a)), 'ratio first': R * q(ln(q(a / b))), 'inverse ratio first': -R * q(ln(q(b / a))) } }; },
     (g, q) => { const [a, b, cp] = g; return { s: [[q(ln(b / a)), q(ln(q(b / a)))]], a: { 'cp ln': -cp * q(ln(b / a)), 'ratio first': cp * q(ln(q(a / b))), inverse: -cp * q(ln(q(b / a))) } }; }, two],
   't2.perfect': [up, turbo, dn, dn, real], 't2.heat': [heat, heat, heat, heat], 't2.ceiling': [work, work, pct, least, pct],
-  't2.lost': [(g, q) => { const [m, s, T] = g, w = q(T * s / 1e3); return { s: [[w]], a: { 'per kg': m * w, 'flow first': q(m * s) * T / 1e3 } }; },
-    (g, q) => { const [m, a, b, T, R] = g, s = [q(R * q(ln(a / b))), q(R * q(ln(q(a / b))))]; return { s: [s, s.map(x => q(T * x / 1e3))], a: { steps: m * q(T * s[0] / 1e3), 'ratio first': m * q(T * s[1] / 1e3), 'flow first': T * q(m * s[1]) / 1e3 } }; },
+  't2.lost': [(g, q) => { const [m, a, b, T, R] = g, s = [q(R * q(ln(a / b))), q(R * q(ln(q(a / b))))]; return { s: [s, s.map(x => q(T * x / 1e3))], a: { steps: m * q(T * s[0] / 1e3), 'ratio first': m * q(T * s[1] / 1e3), 'flow first': T * q(m * s[1]) / 1e3 } }; },
     (g, q) => { const [Q, h, l, T] = g, A = q(Q * 1e3 / h), B = q(Q * 1e3 / l); return { s: [[A], [B], [q(B - A)]], a: { 'W/K': T * q(B - A) / 1e3, 'kW/K': T * (q(Q / l) - q(Q / h)), 'two ceilings': q(Q * q(1 - q(T / h))) - q(Q * q(1 - q(T / l))) } }; },
-    (g, q) => { const [m, a, b, x, T, cp] = g, u = q(cp * q(ln(x / b))), d = q(cp * q(ln(a / x))); return { s: [[u, q(cp * q(ln(q(x / b))))], [d, q(cp * q(ln(q(a / x))))], [u - d]], a: { steps: m * T * q(u - d) / 1e3, 'one ln': m * T * q(cp * ln(q(x * x / (a * b)))) / 1e3, streams: T * (q(m * u) - q(m * d)) / 1e3 } }; }] };
+    (g, q) => { const [m, a, b, x, T, cp] = g, u = q(cp * q(ln(x / b))), d = q(cp * q(ln(a / x))); return { s: [[u, q(cp * q(ln(q(x / b))))], [d, q(cp * q(ln(q(a / x))))], [u - d]], a: { steps: m * T * q(u - d) / 1e3, 'one ln': m * T * q(cp * ln(q(x * x / (a * b)))) / 1e3, streams: T * (q(m * u) - q(m * d)) / 1e3 } }; },
+    (g, q) => { const [m, a, b, r, T, cp, R] = g, B = q(R * q(ln(r))), x = [q(cp * q(ln(b / a))) - B, q(cp * q(ln(q(b / a)))) - B], d = x.map(q); return { s: [x], a: { 'per kg': m * q(T * d[0] / 1e3), 'ratio first': m * q(T * d[1] / 1e3), 'flow first': q(m * d[0]) * T / 1e3 } }; }] };
 const F = n => x => x === 0 ? 0 : +x.toPrecision(n), MODES = [['full precision', x => x, 273.15, 12], ['4 figures', F(4), 273.15, 4], ['full precision, +273', x => x, 273, 12], ['4 figures, +273', F(4), 273, 4], ['3 figures', F(3), 273.15, 4], ['3 figures, typed to 3', F(3), 273.15, 3]];
 const stepTol = s => s.tol ? s.tol : s.tol4 ? 6e-4 : s.unit === '°' ? 0.2 : Math.max(Math.abs(s.v) * 0.01, 1e-9), KEEP4 = /^You rounded too early along the way\. Keep 4 figures/;
 const N = 3000, tally = {};
@@ -68,7 +69,7 @@ for (const [id, list] of Object.entries(ROUTES)) {
     p.steps.forEach(s => (s.traps || []).forEach(([t, m]) => { if (near(t, s.v, stepTol(s))) bad(`${id} raw, box "${s.label}": "${m}" fits`); })); }
 }
 /* (c) other correct ways to write the nine formulas */
-const FORMS = { 'Qh*(1 - Tc/Th)': ['Qh - Qh*Tc/Th', 'Qh*(Th - Tc)/Th', '(1 - Tc/Th)*Qh'], 'T1*(p2/p1)^(R/cp)': ['T1*(p1/p2)^(-R/cp)', 'T1/(p1/p2)^(R/cp)', 'T1*exp(R/cp*ln(p2/p1))'], 'Q/Tc - Q/Th': ['Q*(1/Tc - 1/Th)', 'Q*(Th - Tc)/(Th*Tc)'], 'R*ln(p1/p2)': ['-R*ln(p2/p1)', 'R*(ln(p1) - ln(p2))'],
+const FORMS = { 'Qh*(1 - Tc/Th)': ['Qh - Qh*Tc/Th', 'Qh*(Th - Tc)/Th', '(1 - Tc/Th)*Qh'], 'T1*(p2/p1)^(R/cp)': ['T1*(p1/p2)^(-R/cp)', 'T1/(p1/p2)^(R/cp)', 'T1*exp(R/cp*ln(p2/p1))'], 'Q/Tc - Q/Th': ['Q*(1/Tc - 1/Th)', 'Q*(Th - Tc)/(Th*Tc)'], 'T2*(p1/p2)^(R/cp)': ['T2/(p2/p1)^(R/cp)', 'T2*(p2/p1)^(-R/cp)'],
   'Tc/(1 - W/Qh)': ['Tc*Qh/(Qh - W)', 'Qh*Tc/(Qh - W)'], 'T0*(cp*ln(T2/T1) - R*ln(p2/p1))': ['T0*cp*ln(T2/T1) - T0*R*ln(p2/p1)', 'T0*(cp*ln(T2/T1) + R*ln(p1/p2))'], 'p1*(T2/T1)^(cp/R)': ['p1/(T1/T2)^(cp/R)', 'p1*(T1/T2)^(-cp/R)'], 'Qh*Tc/Th': ['Tc*Qh/Th', 'Qh*(Tc/Th)', 'Tc*(Qh/Th)'], 'cp*ln(Tm/T1) - cp*ln(T2/Tm)': ['cp*(ln(Tm/T1) - ln(T2/Tm))', 'cp*ln(Tm/T1) + cp*ln(Tm/T2)', 'cp*ln(Tm*Tm/(T1*T2))', 'cp*ln(Tm^2/(T1*T2))'] };
 const seen = new Set(); let noExp = 0;
 for (let n = 0; n < 200; n++) { const p = c.RAW['t2.derive'](rnd(n * 31 + 1), {}); if (seen.has(p.expr)) continue; seen.add(p.expr);
@@ -82,6 +83,18 @@ for (const f of ['modules/02-thermofluids/lessons/t2/calc.js']) vm.runInContext(
   for (const k of ['heat', 'work']) { checks++; if (Math.abs(F(3)(H[k].v) - H[k].v) > H[k].tol) bad(`design task: the right ${k} to 3 figures is refused`); }
   for (const [mode, q] of [['full precision', x => x], ['4 figures', F(4)], ['3 figures', F(3)]]) { const H1 = q(T.cph * (TX - h) / 1000), sh = q(TO / h);
     for (const w of [H1 * q(1 - sh), H1 - q(H1 * sh), H1 * q((h - TO) / h)]) { checks++; const x = q(w), miss = Math.abs(x - H.work.v) > H.work.tol; if (miss && (mode[0] !== '3' || Math.abs(x - H.work.v) > 0.03 * H.work.v || Object.values(H.work.wrong).some(y => Math.abs(x - y) <= H.work.tol))) bad(`design task · ${mode}: a correct work is refused, or not told to keep 4 figures`); } checks++; if (Math.abs(H1 - H.heat.v) > H.heat.tol) bad(`design task · ${mode}: a correct heat is refused`); } } }
+/* (g) the answer rounded to 2 figures costs nothing, in any box, judged by the page's own code (practice.js, judgeNum, cut out of
+   the file as it stands): the reply is "right" or a free reminder. The two Review skills belong to other units: counted, not failed */
+{ const pj = readFileSync(ROOT + 'docs/lessons/player/practice.js', 'utf8'), cut = (a, b) => { const i = pj.indexOf(a), j = pj.indexOf(b, i); if (i < 0 || j < 0) throw new Error(`practice.js: "${a}" not found`); return pj.slice(i, j); };
+  const judge = vm.runInContext(`(function (P, chain, keyOnly) { ${cut('const USES', '\nconst COMMON')} ${cut('const COMMON', '\n/*')} ${cut('const CLOSE =', '\n')} ${cut('const FEW =', '\n')} ${cut('const judgeNum = ', '\n  const miss = ')} return judgeNum; })`, c);
+  for (const f of ['modules/02-thermofluids/lessons/t1/skills.js', 'docs/lessons/foundations/skills.js']) vm.runInContext(readFileSync(ROOT + f, 'utf8'), c);
+  const typed = v => { const x = +v.toPrecision(2); return Math.abs(x) >= 1e-6 ? String(x) : x.toFixed(9); }, other = {};
+  for (const id of [...Object.keys(ROUTES), 't1.dT', 'f1.units']) for (let n = 0; n < N; n++) { const p = c.JetSkills[id].gen(rnd(n * 6151 + 5), {}), multi = (p.steps || []).length > 1, J = judge(p, multi, false);
+    const boxes = [...p.steps.map((s, i) => i === p.steps.length - 1 ? [`${s.label} (answer)`, p.ans, p.tol, p.traps, p.unit, true] : [s.label, s.v, stepTol(s), s.traps || [], s.unit, false])];
+    for (const [name, v, tol, traps, unit, final] of boxes) { const r = J(typed(v), v, tol, traps, unit, final); checks++; if (!r || r.close) continue;
+      const m = `${p.variant} · box "${name}": the answer to 2 figures is a miss: ${r.msg}`; if (ROUTES[id]) bad(m); else { other[id] = other[id] || { n: 0, of: 0, e: '' }; other[id].e = other[id].e || `${typed(v)} for ${v.toPrecision(4)} ${unit}: ${r.msg}`; other[id].n++; } }
+    if (!ROUTES[id]) { other[id] = other[id] || { n: 0, of: 0, e: '' }; other[id].of += boxes.length; } }
+  for (const [id, o] of Object.entries(other)) console.log(`note ${id} (another unit): ${o.n} of ${o.of} boxes count a right 2-figure answer as a miss${o.n ? `, for example ${o.e}` : ''}`); }
 /* (f) the Watch, against the tolerances written in lesson.js */
 { c.T2P = new Proxy({}, { get: () => '' }); vm.runInContext(readFileSync(new URL('../lesson.js', import.meta.url), 'utf8'), c); let seenQ = 0; c.LESSON.steps.forEach((s, i) => { if (!s.ask || s.ask.num === undefined) return; seenQ++; checks++; if (Math.abs(F(3)(s.ask.num) - s.ask.num) > s.ask.tol) bad(`Watch step ${i + 1}: the right answer to 3 figures is refused`); if (!/3 figures|answer to 3/.test(s.ask.q)) bad(`Watch step ${i + 1}: the question does not say 3 figures`); }); if (seenQ !== 2) bad(`Watch: ${seenQ} number questions found, 2 expected`); }
 for (const [k, o] of Object.entries(tally)) if (o.miss) console.log(`     ${k.padEnd(36)} ${(100 * o.miss / o.n).toFixed(1).padStart(5)} % get the "Keep 4 figures" reply`);

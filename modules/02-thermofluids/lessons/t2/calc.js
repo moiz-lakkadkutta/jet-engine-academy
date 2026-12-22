@@ -49,7 +49,9 @@ const handBoiler = v => { const c = caught(v), w = won(v), TX = A_.TEXH, TO = A_
 const clash = v => { const h = handBoiler(v); return [h.heat, h.work].some(q => Object.values(q.wrong).some(x => Math.abs(x - q.v) <= 1.5 * q.tol || Math.abs(+x.toPrecision(3) - q.v) <= q.tol)); };
 const LOW = A_.TOUT + 10, HIGH = A_.TEXH - 10;                    // K: a prediction must lie between these
 const handAt = v => { for (let d = 0; d <= 200; d += 20) for (const x of d ? [v + d, v - d] : [v]) if (x > LOW && x < HIGH && !clash(x)) return x; return v; };
-window.T2 = { A: A_, HI: 340, K0, cp, R, cph, Tc, TcC: Tc - K0, V, fuel, thrust, rest, Th, ceil, ceilPc: 100 * ceil, Sin, least, most, other, sharePc: 100 * thrust / fuel,
+/* the worked line of Watch step 11: round numbers for an example gas (not ESN 011): 10 % hotter, 1.3 times the pressure */
+const EX = { cp: 1000, R: 287, tr: 1.1, pr: 1.3 }; EX.a = EX.cp * Math.log(EX.tr); EX.b = EX.R * Math.log(EX.pr); EX.v = EX.a - EX.b;
+window.T2 = { A: A_, EX, HI: 340, K0, cp, R, cph, Tc, TcC: Tc - K0, V, fuel, thrust, rest, Th, ceil, ceilPc: 100 * ceil, Sin, least, most, other, sharePc: 100 * thrust / fuel,
   sTea, sRoom, sMade, T1, T2, T2p, extra: T2 - T2p, rise: T2 - T1, FPR, sWarm, sSqueeze, ds, mb, lostKg, lost, fanMW, extraMW: mb * cp * (T2 - T2p) / 1e6, lostPc: 100 * lost / fanMW,
   caught, share, won, Topt, STEP, Tbest, wBest: won(Tbest), all, wMany, handBoiler, clash, handAt, LOW, HIGH };
 })();

@@ -196,3 +196,230 @@ Written by `node tools/panel.mjs --unit t2` (docs/lessons/testing/personas.md, "
 | 64 | fixed | Same fix as #7: ln is said to be a calculator key. |
 | 65 | fixed | Our own keys (formula.js), a workaround until the shared keypad lands: only this question’s symbols and signs, with ln( where the formula has a gas in it. Kit change request stays open. |
 | 66 | fixed | The player’s own Calculator, with this step’s numbers, now stands under both hand boxes. |
+
+## Round 2 · attempt 1 · FAIL
+
+- Date: 2026-12-22 · model: opus · prompt hash: `21e01e9824be` · cost this run: $21.33
+- Panel: P1 P2 P4 P5 P6 P3 P13, and the learning gate (novice: P1, cold)
+- Page: built, modules/02-thermofluids/units/t2.html (5409256259ae)
+- Counts toward the 3-round cap: yes
+
+### Findings (one row per finding, most severe first)
+
+| # | Severity | Persona | Step | What | Fix |
+|---|---|---|---|---|---|
+| 1 | High | P1 | Watch steps 10 and 11 (fan entropy, exit question) | One 88-word step introduces Δs, ln, cp, R and the subscripts, the caption box cuts off before ln, cp and R are explained, and step 11 asks for the full two-term calculation with no worked example first (w10.png, w11.png) | Split step 10 into bars in words, then symbols with one short worked line, and keep the meanings of ln, cp and R visible on the step 11 card |
+| 2 | High | P1 | Practise skill 1, progress display | After 8 problems, all right in the end, Clean on your own still showed three empty circles, and mastery took 11 problems, so it felt like no progress | Show one progress bar that moves after every finished problem, and say how many problems are left at least |
+| 3 | High | P2 | Practise skills 1 and 4, Review Q1, Do heat step | Page promises fewer figures get "a free reminder, not a miss", but correctly rounded -0.23, -0.32 and 0.85 were marked "Not yet" and cost the clean answer, 57 for 57.4 was "Not yet", and 45 for 44.9 was told "You used cp = 1"; -1.1, 96, 33 and 1.2 did get the free reminder | Test for a correctly rounded 2-figure answer before any trap or ROUND message, in every box including guided steps, Review and Do |
+| 4 | High | P2 | Practise and Review on a phone | Panel opens at half height under the unrelated 17 MW picture; at iPhone 13 size one line of the question shows above the answer box (k02.png), and at a simulated keyboard-open height none does (k01.png) | Open Review and Practise with the panel at full height on phones, or raise it when an answer box gets focus |
+| 5 | High | P5 | Practise, every new problem at 200% zoom | Focus lands in a pinned answer box that covers the question: one line is visible at 640x400 (q3.png) and none at 640x360 (p360.png), while half the screen shows the unrelated 26.5 MW picture | On short viewports unpin the answer box, hide or shrink the picture, and scroll to the start of the question |
+| 6 | High | P5 | Practise, guided steps at 200% zoom | The pinned box loses its step name, so the learner sees only an empty box and J/(kg·K) and cannot tell which of three steps it wants (p7.png, g3.png) | Keep the visible step name inside the pinned bar beside the box |
+| 7 | High | P5 | Do, boiler temperature slider buttons | The -100, -10, +10 and +100 buttons show no focus indicator because unit.css line 395 sets box-shadow none over the focus ring (d9-mini-focus.png) | Add a focus-visible rule for .slider .mini that restores the focus ring |
+| 8 | High | P6 | Practise, multi-step types at the "Exam: every step, on your own" stage | The stage still shows the labelled plan (Temperature term, Pressure term, Both together) with a Check and Show how on each, and a correct final answer of 98.6 did not finish the problem until both terms were filled in, so clean credit never tests choosing the method | Show only the final-answer box at this stage, accept a correct final answer as complete, and bring back the labelled steps after a miss |
+| 9 | High | P6 | Practise, Exam stage at 1366x768 | Three sticky answer boxes stack at the bottom of the panel; boxes 2 and 3 have no visible labels and two Check buttons are covered (p6-own2.png) | Make only the focused step sticky, or none, and keep each label attached to its box |
+| 10 | High | P3 | Practise, "Exam: every step, on your own" (seen in Entropy change of a gas) | At 1366x768 the three answer rows stick to the bottom of the panel and overlap, hiding the labels "Pressure term" and "Both together" and leaving one visible Check that belongs to the last step; a value put in the wrong box was marked "Not yet" and the problem lost its clean credit (p08.png, p08b.png) | Make only the active step's row sticky, or none when all steps are open, and keep each label attached to its box |
+| 11 | High | P3 | Whole unit, no Exam depth part | Practice is mostly one-formula problems with all data given, and "Exam" mode still prints the method as named steps; there is no T-s diagram, no isentropic efficiency and no chained multi-part problem, so it does not resemble a turbomachinery exam | Add an optional Exam depth part with a T-s diagram and two or three multi-part problems without printed steps, ending in isentropic efficiency and lost work |
+| 12 | High | P13 | Watch chapter 4, steps 10 and 11 | One step introduces warming, squeezing, friction, ln, cp and R under the full entropy formula, then the next screen asks for a four-figure subtraction; a viewer with school maths is lost and nothing says skipping is fine | Split step 10: first the warming and squeezing bars with no symbols, then the formula; label the calculation as optional for viewers who only want the story |
+| 13 | High | P13 | Do, before the model | The slider and area picture stay hidden until two hand calculations are right, with no visible skip or show-me option, so a no-maths learner may never reach the best visual in the unit | Open the model straight after the prediction, or add a show-me route, and keep the hand calculation as the condition for passing |
+| 14 | Medium | P1 | Watch step 10, Explain again, slower | The slower version is longer (162 words against 88) and harder, adding up cp ΔT ÷ T and R T Δp ÷ p, so asking for help increases the overload | Make it a simpler retelling with small numbers, and move the derivation to a separate Why this formula link |
+| 15 | Medium | P1 | Unit page, Practise row | The row says 6 skills · 15 min, but the Practise intro says 15 min is one skill and all six take 60 to 90 min, and that part is folded behind More | Write 6 skills · about 15 min each on the row |
+| 16 | Medium | P1 | Practise, worked example and Exam: every step stages | Answer bars stick to the bottom without their labels, one covers step 2's box in the exam stage, and the first worked example shows a nameless box while its steps are hidden below (32.png, 20-prac.png) | Make only the active step's bar sticky and put the step name inside it |
+| 17 | Medium | P1 | Practise, end of skill 1 | The intro says one skill is a good first sitting, but the mastered message offers only Next problem, so there is no satisfying place to stop (34-mastered.png) | Add an end card with Done for today, come back tomorrow, next to Start skill 2 |
+| 18 | Medium | P1 | Practise, guided stage, Show how | The guided intro invites you to use Show how if you need it, with no warning by the link that it costs the clean answer, and I then had to repeat the guided problem | Label it Show how (counts as a hint) |
+| 19 | Medium | P1 | Practise skill 1, turbine sign feedback | The message Out over in: 2 ÷ 1 reads as the sum two divided by one, not as outlet over inlet | Write T₂ ÷ T₁ = 1,027 ÷ 1,285, below 1, so its ln is negative |
+| 20 | Medium | P1 | Review, result | The intro promises a link to the lesson if you miss one, but after my first-try miss the topic was plain text with no link (06-review-end.png) | Link the topic name to its lesson whenever the first try was wrong |
+| 21 | Medium | P2 | Practise skill 1 | 13 problems without mastery, first dot on problem 10, against a promised "about 15 min"; one slip on a new type brings the whole type back guided | Let a clean guided type count towards the dots or let learners who are right skip guided rounds, and give an honest problem count and time |
+| 22 | Medium | P2 | Practise skill 1, "Exam: every step" problems | Correct final answer 33.1 typed first is accepted and prints both term values, then the learner must still type those values into boxes 1 and 2 with no message saying so (p15.png) | Accept a right final answer as finishing the problem, or say the steps are still needed and hide their values |
+| 23 | Medium | P2 | Watch explanation steps with Voice off | Caption box shows 3 lines of 7 or 8 or more, so a silent phone learner who taps next misses most of the explanation (w03.png, w04.png) | With Voice off, show the full step text in the panel under the controls |
+| 24 | Medium | P4 | Watch steps 10-11, symbols list, Practise skills 1, 2 and 5 | The entropy formula is given for "a gas" and never says ideal gas; constant cp appears only in Explain again; the valve problem says "No heat or work crosses, so its temperature stays", which is true only for an ideal gas with negligible velocity change | State "ideal gas, constant cp" beside the formula, in the symbols list and in the skill 1 intro, and add "treat the air as an ideal gas" to the valve and pipeline problems |
+| 25 | Medium | P4 | Watch step 9, power bar | The 13 MW block is labelled "wake, hot exhaust, entropy", which lists entropy as an amount of energy in MW | Relabel it "wake, hot exhaust, losses" or "work lost to entropy made" |
+| 26 | Medium | P4 | Practise, numeric skills | The intro says "Keep 4 figures in every step" while the answer box says "keep full precision until the last step", two conflicting rules in a small difference of large numbers | Use one rule in both places, for example "keep at least 4 figures in every step" |
+| 27 | Medium | P5 | Watch step 5, wrong choice | Focus jumps to the first remaining choice, hidden under the header, and it is the correct answer, so a second Enter picks it unseen (w5b.png) | Move focus to the feedback text, as the Do question already does, and keep it in view |
+| 28 | Medium | P5 | Watch steps 7 and 8, wrong typed answer | Focus stays in the answer box but the page scrolls it off screen or under the header, so the learner cannot see where they are typing (w7b.png, w8b.png) | Scroll so that both the box and the feedback are visible, or give the box priority |
+| 29 | Medium | P5 | Practise, heading structure | The only heading is 3 · Practise; skill name, question, worked example and Your turn are plain text, so heading navigation cannot reach the problem | Make the skill name and each question an h3, as Watch and Do already do |
+| 30 | Medium | P5 | Watch captions at 200% zoom | The caption box shows three lines, for example 72 px of 384 px at step 10, so a muted learner must scroll on most steps (w10.png) | Let captions grow into the picture column, or point zoomed readers to the Transcript at the start |
+| 31 | Medium | P5 | Review, result screen | The intro promises a link to the lesson if you miss one, but the missed topic Temperature rise from the work is plain text with no link (07-review-end.png) | Add the missing back link for the t1 skill |
+| 32 | Medium | P5 | All parts, focus style in Windows high contrast | Focus uses outline none plus box-shadow and the player and unit CSS has no forced-colors rule, so the ring should vanish in high contrast mode; read from the CSS, not tested live | Use a transparent outline with the shadow, or add a forced-colors outline |
+| 33 | Medium | P6 | Practise, t2.ds turbine, valve and cooler boxes | The ± button appears only beside boxes that can take a negative value, so its presence gives away the sign that these problems test | Show ± on every signed number box, or on none on a laptop |
+| 34 | Medium | P6 | Watch step 2, guess | Choosing "The energy gets used up inside the engine" gets only a restatement of the second law; the rebuttal written in lesson.js is never shown for guesses | Show the chosen option's whyNot text before the general explanation |
+| 35 | Medium | P6 | Practise, t2.derive first problem | The example headed "the same method" solves for Th by dividing, but Your turn needs k ln x = ln(x^k) and undoing an ln, which no worked line shows | Pair each problem with an example that uses the same algebra move, with an ln example before an ln problem |
+| 36 | Medium | P6 | Watch steps 10 and 11 | ln, cp, R and the full entropy formula arrive in one long scrolling caption, then the learner must do the whole two-term calculation with no worked numbers first | Split step 10 in two and work one term with numbers before asking for the fan |
+| 37 | Medium | P6 | Review | It checks temperature rise and unit conversion but not logarithms or powers, which most of the entropy work depends on | Add one short check on ln of a ratio, including a ratio below 1, and on a fractional power |
+| 38 | Medium | P6 | Do, after the prediction | The natural midpoint guess of 544 K gets "a wrong method can give the right number by chance. So check a boiler at 564 K", which is confusing, and the page then works out the learner's own 544 K result for them | Keep the learner's own temperature and check the heat and the share separately, or explain the change in plain words |
+| 39 | Medium | P6 | Watch step 12, after two wrong choices | The feedback says "Not quite" and gives 326.6 K and 330.4 K but never names "A little cooler" as the answer, and the wrong choice stays highlighted | Start with "The answer is: a little cooler" and highlight that option |
+| 40 | Medium | P3 | Watch step 10, entropy of a gas | The derivation of cp ln(T2/T1) - R ln(p2/p1) is only prose in a three-line caption box behind "Explain again, slower", and the reversible-path condition dS = dQ_rev/T is never written | Add a clearly labelled "Where this comes from" panel with the derivation set out line by line and the reversible condition stated |
+| 41 | Medium | P3 | Do, explanation after the answer | The optimum is handed over as "takes calculus" and Tb = sqrt(800 x 288.15), with no derivation shown or asked for, although it is the most exam-like step in the task | Add an optional step to derive Tb from dW/dTb = 0, with a worked solution |
+| 42 | Medium | P3 | Practise, progression and home page time | Every new problem type is guided first with no way to test out, so seven problems came before the first that could count; the home page says "6 skills · 15 min" but Practise says 60 to 90 min | Offer "try it on my own first" for each type, and show the real total time on the home page |
+| 43 | Medium | P3 | Practise, Entropy change of a gas, guided step "Pressure term" | Entering -274.3, meaning -R ln(p2/p1), was marked a miss and forced a repeat of the problem type, because the label does not say which sign is wanted | Label the step "R ln(p2/p1), without the minus sign", or accept the signed term with a free reminder |
+| 44 | Medium | P13 | Do, after the last correct answer | Focus jumps to the Back to Practise button and scrolls the roughly 650 px explanation off the screen, so only its last paragraph is seen (d5.png) | Keep the view at the start of the explanation and do not move focus to the end card |
+| 45 | Medium | P13 | Watch step 3, tea film | The narration says to play the film backwards but the picture is six small still frames, so the key idea is told and not shown | Animate one larger cup cooling, then run the same animation in reverse |
+| 46 | Medium | P13 | Watch step 2, guess | Choosing "The energy gets used up inside the engine" gets only the general second-law answer; the specific reply already written in the lesson data is not shown | Show the matching whyNot text after a wrong guess, before the general explanation |
+| 47 | Medium | P13 | Watch captions on a phone, muted | Only three caption lines show; step 10 has 264 px of text in a 72 px window, so reading competes with watching the picture | Split long narration into shorter caption lines timed with the picture, or let the caption box grow |
+| 48 | Medium | novice | Unit page, Practise card | Card says "6 skills · 15 min" but Practise itself says all six take about 60 to 90 min, and that line is folded behind More | Say "15 min per skill, 6 skills" on the card |
+| 49 | Medium | novice | Watch step 10 | Densest step: the caption is cut off at "ln, a calculator key that", hiding the meanings of ln, cp and R, and step 11 then asks for the full two-term calculation with no worked example | Split the step in two and show one small worked ln example before the question |
+| 50 | Medium | novice | Practise, skill 1 | After seven problems, five right first try, the main progress circles still showed zero of three because guided answers do not count | Make types-done the main visible progress until own-work problems start, or fill a circle partly for guided clean answers |
+| 51 | Medium | novice | Review, question 1 | The Not yet message is partly covered by a pinned answer box that shows only °C with no step name, so two boxes compete and the first action is unclear | Pin only the current step's box, label it, and scroll feedback into view |
+| 52 | Low | P1 | Practise, picture area | The cruise fuel picture stays on most of the screen for valve, cooler and turbine problems, while the work is squeezed into the narrow side panel | Show a simple picture of the current machine with its in and out values |
+| 53 | Low | P1 | Watch step 11, calculator | At 1280×800 the calculator opens below the visible area, so only its input line shows and the ln key is hidden (w11calc.png) | Scroll the whole calculator into view when it opens |
+| 54 | Low | P1 | Watch step 2, guess feedback | Choosing The energy gets used up gets a general answer that never says that energy is not used up | Add one sentence that answers the chosen guess directly |
+| 55 | Low | P2 | Practise skill 6 | A missing closing bracket in a lower-case formula gets "Type temperatures with a capital T", but the same lower-case formula is accepted once the bracket is added | Check brackets first and say "A bracket is not closed" |
+| 56 | Low | P2 | Do task on a phone | If the panel is already at full height from Practise, the area picture that explains the trade-off is hidden behind it and nothing mentions it | Drop the panel to half height when the live model opens, or put the picture inside the panel |
+| 57 | Low | P2 | Practise skill 1, sign slip in a guided step | Feedback "Out over in: 2 ÷ 1" reads as the numbers 2 and 1 | Write "T₂ ÷ T₁" or "p₂ ÷ p₁" |
+| 58 | Low | P2 | Review end | Intro promises a link to the lesson if you miss one, but "Temperature rise from the work" is plain text, and one missed question is called "The others" | Make it a link to t1 and fix the singular |
+| 59 | Low | P4 | Watch step 10, warming and squeezing bars | The entropy-made block is drawn at about 37 % of the squeezing bar, while the fan's real figure is about 9 %, and the screen does not say it is enlarged | Add "not to scale" or "extra enlarged" to the picture |
+| 60 | Low | P4 | Watch step 12, thermometers | The scale starts at 288 K with no ticks or label, and the blue side bars are unlabelled, so the relative heights mislead | Mark the inlet temperature at the base of the scale and label or remove the side bars |
+| 61 | Low | P4 | Watch step 11, fan question | T₁, T₂ and the pressure ratio are total values, but the question does not say so; it is only in Explain again and the symbols list | Add "(total values)" to the question |
+| 62 | Low | P4 | Practise skill 4, steam power station | The peak steam temperature is used as the hot side with no caveat, although most heat enters cooler water and steam; the jet version of the problem does carry this caveat | Add "most of the heat goes in at lower temperatures, so the true limit is lower" to the steam sense check |
+| 63 | Low | P4 | Watch step 10, narration | "cp is the heat that warms one kilogram by one degree" leaves out constant pressure, the condition that separates cp from cv | Say "at constant pressure" in the narration |
+| 64 | Low | P5 | Calculator in Watch at 200% zoom | The keypad spills past its card to the right and the divide and delete keys are squeezed to thin slivers (calc3.png) | Let the key grid shrink evenly or reflow to fewer columns |
+| 65 | Low | P5 | Practise skill 6, symbol keys | Fifteen symbol keys sit in the Tab order before Hint, and the unknown-symbol message lists the allowed operators without ln although the task uses it | Make the keypad one Tab stop with arrow keys, and add ln to the message |
+| 66 | Low | P5 | Do, slider buttons and ending | -100 and +100 wrap onto two lines, and after the last answer focus jumps to Back to Practise with the start of the long explanation scrolled out of view (d9-mini-focus.png, d11.png) | Stop the labels wrapping, and move focus to the start of the explanation |
+| 67 | Low | P5 | Unit page, parts list | Watch says 4 min and Practise says 15 min, but the parts themselves say about 12 min and 60 to 90 min | Show the full time in the list, for example 12 min with questions and 15 min per skill |
+| 68 | Low | P6 | Unit page, parts list | The card says Practise is 15 min and Watch is 4 min, while the text says all six skills take 60 to 90 min and Watch takes about 12 min with its questions | Show "15 min per skill" and "about 12 min" on the cards |
+| 69 | Low | P6 | Practise, repeat of a missed type | A pipeline problem with new numbers says "You had missed this problem before" and does not count because "a fresh one will", although the numbers were fresh | Say "you missed this type before" and explain why this one does not count |
+| 70 | Low | P6 | Practise, stage picture | The fuel and thrust picture fills most of the screen during compressor, valve, cooler and turbine problems and helps with none of them | Show a simple sketch of the current machine with its in and out values |
+| 71 | Low | P3 | Practise, Exit temperature of a perfect machine | Cold-air cp is used at a pressure ratio of 12.1 with no comment, although Watch warns that constant cp fails across a whole compressor | State "assume constant cp" in the problem and add one line on the size of the error |
+| 72 | Low | P3 | Practise, laptop layout | The 17 MW picture fills about 70 % of the screen during practice and has nothing to do with the problem, which sits in a narrow column | Show a sketch or T-s diagram of the current machine, or widen the problem column |
+| 73 | Low | P13 | Practise on a phone | The unrelated 17 MW picture fills the area above the half-height sheet on every problem, leaving little room for the question | Open Practise with the sheet at full height, or show a picture of the machine in the problem |
+| 74 | Low | novice | Practise, skill mastered message | Only Next problem is offered, which leads straight into skill 2, although the page advises one skill per sitting | Add a "Good place to stop, see you tomorrow" choice beside Next problem |
+| 75 | Low | novice | Review, question 1 | The first task of the unit is a three-step problem labelled Exam, which is a discouraging start for a rusty beginner | Start with the easier unit conversion question |
+| 76 | Low | novice | Practise and start of Do | The large left picture stays the 26.5 MW jet engine during valve and cooler problems and the power station task, so most of the screen does not help | Show a simple picture of the machine in the question |
+| 77 | Low | novice | Watch step 7 | The answer box placeholder "e.g. 1 - …" gives away the start of the formula the learner is meant to find | Use a neutral placeholder |
+
+### Learning gate (novice: P1, no prior context, Watch to Do)
+
+- Status: complete · exit task completed: **yes**
+- First-try results:
+  - Review 1, temperature rise from the work \| wrong \| 0.522 J/kg, forgot that MW means a million watts
+  - Review 2, unit conversion \| right \| 280.8 km/h
+  - Watch 2, guess why not all \| wrong \| today's engines are just not good enough yet
+  - Watch 5, has the cooler broken the law \| right \| no, the water gains more
+  - Watch 7, share that becomes work \| wrong \| Tc/Th
+  - Watch 8, least heat that must leave \| wrong \| 22.6 MW, gave the work instead of the waste heat
+  - Watch 11, fan entropy rise (exit question) \| right \| 11.7 J/(kg·K), using the page calculator
+  - Watch 12, perfect fan's air \| right \| a little cooler
+  - Skill 1, air compressor, worked example \| right \| 92.5
+  - Skill 1, air compressor, guided \| right \| 368.6, 285.1, 83.5
+  - Skill 1, valve, guided \| wrong \| +0.5555, ratio upside down
+  - Skill 1, gas compressor, guided \| right \| 76.1
+  - Skill 1, cooler, guided \| right \| falls by 253.9
+  - Skill 1, turbine, guided \| wrong \| -752.8, added the two terms
+  - Skill 1, valve again, guided \| right \| 416.9
+  - Skill 1, gas compressor, on my own \| right \| 96.5
+  - Skill 1, turbine again, guided \| right \| 57.7
+  - Skill 1, cooler, on my own \| right \| 251.4, typed with a minus sign and accepted
+  - Skill 1, valve, on my own \| right \| 303.1, skill mastered
+  - Skill 2, perfect compressor, worked example \| right \| 613 K
+  - Skill 6, source temperature formula \| wrong \| Tc*(1-W/Qh)
+  - Skill 4, jet engine, worked example \| right \| 48.2 MW
+  - Skill 4, jet engine, guided \| right \| 0.8429 then 50.2 MW
+  - Skill 4, truck exhaust, guided \| wrong \| 0.0411, used °C instead of kelvin
+  - Skill 4, steam power station, guided \| right \| 0.641 then 1,147 MW
+  - Skill 3, house heat loss, worked example \| right \| 1.31 W/K
+  - Do, prediction of best boiler temperature \| wrong \| 700 K, thought hotter was better
+  - Do, heat per kilogram \| wrong \| 114800, gave J instead of kJ
+  - Do, work per kilogram \| right \| 67.5 kJ/kg
+  - Do, best boiler temperature after the model \| right \| 480 K
+  - Do, why hotter is not better \| right \| a hotter boiler catches less heat
+- Stuck points:
+  - Review 1 \| Entered megawatts as watts; the Not yet message named the slip, and I used Show how for the next step
+  - Watch 7 \| Gave the share that leaves; the feedback said to take it from 1, and I opened both hints before fixing it
+  - Skill 1, turbine \| Lost track of the double minus; the message "You added the two terms" fixed it
+  - Skill 6, source temperature formula \| Could not rearrange to get Th; the feedback and the one hint got me to Tc/(1-W/Qh)
+
+### Scores (1–10) and cost
+
+| Persona | Clarity | Depth | Engagement | Come back | Trust | Status | Attempts | Cost | Prompt hash |
+|---|---|---|---|---|---|---|---|---|---|
+| P1 | 6 | 8 | 6 | 6 | 8 | complete | 1 | $2.68 | `768b78abb063` |
+| P2 | 7 | 8 | 6 | 5 | 7 | complete | 1 | $3.37 | `a2989a05c9e1` |
+| P4 | 8 | 8 | 7 | 7 | 8 | complete | 1 | $2.04 | `9c2a1641c5aa` |
+| P5 | 7 | 8 | 7 | 6 | 8 | complete | 1 | $2.98 | `ca515c82bc91` |
+| P6 | 7 | 8 | 7 | 7 | 8 | complete | 1 | $3.24 | `da948838c191` |
+| P3 | 8 | 6 | 7 | 7 | 8 | complete | 1 | $2.84 | `fff466680bb2` |
+| P13 | 6 | 8 | 6 | 5 | 9 | complete | 1 | $1.55 | `47c4f1fc6fa6` |
+| novice | 7 | 9 | 7 | 7 | 9 | complete | 1 | $2.62 | `a58ace197945` |
+
+### Status of round 2’s findings
+
+32 fixed · 43 kit change requests (shared code or another unit) · 2 kept. The wording still needs the owner’s sign-off.
+
+| # | Status | Note |
+|---|---|---|
+| 1 | fixed | Step 10 is now two steps: the bars in words, then the formula with one worked line in round numbers (95 − 75 = 20). The step 12 card says what ln, cp and R are. |
+| 2 | kit | Progress display, practice.js. |
+| 3 | fixed | In our boxes: our own rounding message took the 2-figure answer. It now steps aside, and a draw where another named mistake would take it is drawn again. The Do gives the reminder first too. 0 misses in every t2 box over 15,000 problems, by the page’s own judge (test/routes.mjs). Left for unit t1: the Review skill t1.dT marks 1,445 of 6,600 boxes as a miss. |
+| 4 | kit | Sheet height for Review and Practise, unit.js. |
+| 5 | kit | Pinned answer row, unit.css. |
+| 6 | kit | Step name in the pinned row, unit.css. |
+| 7 | kit | unit.css line 395 removes the focus ring from .slider .mini. |
+| 8 | kit | The exam stage prints the steps, practice.js. Our new lost-work test uses neutral names ("For one kilogram", "For the whole flow"). |
+| 9 | kit | As #5 and #6. |
+| 10 | kit | As #5 and #6. |
+| 11 | fixed | The simplest lost-work problem is now a chained fan or compressor test: three measurements, then Δs, then the lost power. The unit page says T-s diagrams come in c2 and isentropic efficiency in c5, as the plan has it. No new skill and no T-s diagram, as the lead decided. The printed exam steps are #8. |
+| 12 | fixed | As #1. The step 12 card says it can be skipped. |
+| 13 | fixed | The model opens straight after the prediction. The two hand calculations sit under it and are still needed to pass. The page says to skip the numbers if you want only the story. |
+| 14 | fixed | "Explain again" is shorter than the step and has no symbols (step 10) or only the worked line (step 11). |
+| 15 | fixed | The unit home says "6 skills · 60 to 90 min". It can print only one time, so "15 min per skill" is on the authored page. Kit change request: a "per skill" time on the home. |
+| 16 | kit | As #5 and #6. |
+| 17 | kit | Message after a mastered skill, practice.js. |
+| 18 | kit | Label of Show how, practice.js. |
+| 19 | fixed | Says T₂ ÷ T₁ or p₂ ÷ p₁. |
+| 20 | kit | The end of Review has no link, practice.js. While the answer is wrong, the link is there. |
+| 21 | kit | Progress rules, practice.js. The page gives 60 to 90 min for all six. |
+| 22 | kit | practice.js. |
+| 23 | kit | Caption box. |
+| 24 | fixed | "Ideal gas, constant cp" is in three skill intros, the symbols list, the recap and the valve and pipeline problems. |
+| 25 | fixed | The bar says "losses". |
+| 26 | kit | Our text now says "4 figures or more", which no longer contradicts it. The other text is shared. |
+| 27 | kit | Focus after a wrong choice, player.js. |
+| 28 | kit | Scroll after a wrong answer, player.js. |
+| 29 | kit | No heading for the question, practice.js. |
+| 30 | kit | Caption box. |
+| 31 | kit | As #20. |
+| 32 | kit | Focus style, player.css and unit.css. |
+| 33 | kit | practice.js shows ± only where the answer is negative. |
+| 34 | kit | The player does not show the reply to a guess. Our general answer now starts with "Energy is never used up". |
+| 35 | fixed | The worked example now uses the same algebra as the problem: the three problems that undo an ln are one family. The valve formula gave way to a perfect turbine for this. |
+| 36 | fixed | As #1. |
+| 37 | kept | No built skill covers logs or powers, so Review has nothing to draw from. |
+| 38 | fixed | Says plainly why the check moves to another boiler, and no longer works out the learner’s own. |
+| 39 | kit | Feedback after two wrong choices, player.js. |
+| 40 | fixed | Set out line by line on the unit page, under Learning outcomes, with the reversible condition. |
+| 41 | fixed | A short closed derivation of Tb after the explanation. |
+| 42 | kit | Trying a new type alone first, practice.js. The time on the home is fixed (#15). |
+| 43 | fixed | The box is called "Pressure term, before its minus sign". |
+| 44 | fixed | It was ours. The focus now goes to the first line of the explanation. |
+| 45 | kept | A new moving picture, not a small change. |
+| 46 | kit | As #34. |
+| 47 | kit | Caption box. Step 10 is split, so its caption is shorter. |
+| 48 | fixed | As #15. |
+| 49 | fixed | As #1. |
+| 50 | kit | As #2. |
+| 51 | kit | As #5 and #6. |
+| 52 | kit | Practise shows the unit’s own picture. A skill can bring one (skill.stage), but that means new pictures: the lead decides. |
+| 53 | kit | Calculator position, player.js. |
+| 54 | kit | As #34. |
+| 55 | fixed | It was ours: the capital-T note came before the bracket check. Now the bracket is named first. |
+| 56 | kit | Sheet height when the model opens, unit.js. |
+| 57 | fixed | As #19. |
+| 58 | kit | As #20. "The others" is shared text. |
+| 59 | fixed | The picture says "not to scale". |
+| 60 | fixed | The base of each scale says "in: 288 K". |
+| 61 | fixed | The question says "total values". |
+| 62 | fixed | Added to the steam problem’s sense check. |
+| 63 | fixed | Says "at constant pressure". |
+| 64 | kit | Calculator grid. |
+| 65 | kit | One Tab stop belongs in the shared keypad. The message that leaves out ln is in practice.js. |
+| 66 | fixed | It was ours: the focus as in #44, and the button labels no longer wrap. |
+| 67 | fixed | As #15. Watch says 12 min. |
+| 68 | fixed | As #15. |
+| 69 | kit | practice.js. |
+| 70 | kit | As #52. |
+| 71 | fixed | The problem says "assume constant cp", and the sense check gives the error: up to 2 %. |
+| 72 | kit | As #52. |
+| 73 | kit | As #4 and #52. |
+| 74 | kit | As #17. |
+| 75 | fixed | It was ours: the unit conversion now comes first. |
+| 76 | kit | As #52. |
+| 77 | fixed | The placeholder is gone. |
