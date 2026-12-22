@@ -411,6 +411,7 @@ html.theme-dark{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-
   .item .stepfb{margin:var(--sp-1) 0 0;color:var(--s-ink);font-size:var(--fs-min)}
   .item .stepfb::before{content:'↑ ';color:var(--accent-text,var(--accent))}
   .item .chain li > .fb{margin-top:var(--sp-2)}
+  .item .chain .stepsback{margin:var(--sp-2) 0 0;color:var(--s-ink)}
 
 
   @media (max-height:520px){.controls{position:static}}
@@ -4443,7 +4444,12 @@ function item(el, id, stage, done, meta, opts = {}) {
   const $ = s => el.querySelector(s), fb = $('.fb'), go = $('.go');
   if (formula) LP.bindSymkeys(el, $('form.final input'));
 
+
+
+  const BACK = 'The steps are back: check each one to find the mistake.';
+  const noBack = () => { const p = $('.stepsback'); if (p) { p.remove(); const v = el.querySelector('.vh'); if (v.textContent === BACK) v.textContent = ''; } };
   const say = (html, bad, keep) => {
+    noBack();
     const a0 = document.activeElement, a = a0 && el.contains(a0) ? (a0.matches('input') ? a0 : a0.closest('form')?.querySelector('input')) : null, box = a ? a.closest('.chain li, form.final') : null;
     if (a) { if (bad) a.setAttribute('aria-invalid', 'true'); else a.removeAttribute('aria-invalid'); }
     const jb = a0 && el.contains(a0) ? a0.closest('.judge') : null;
@@ -4584,19 +4590,20 @@ function item(el, id, stage, done, meta, opts = {}) {
 
       const vs = LP.nums(raw), was = st.nears || []; m.close = true; m.near = vs.some(v => was.includes(v)) ? 'same' : 'new'; st.nears = [...was, ...vs]; }
     miss(m, raw, lone ? n - 1 : 'f');
-    if (lone && (st.wrong || (st.closes || 0) >= 2)) stepsBack();
+    if (lone && (st.wrong || (st.closes || 0) >= 2)) stepsBack(!!st.wrong || !!m.near);
   };
 
-  const stepsBack = () => {
+  const stepsBack = find => {
     const form = $('form.final'), inp = form.querySelector('input'), a0 = document.activeElement, val = inp.value;
     form.insertAdjacentHTML('beforebegin', `<ol class="chain">${rows}</ol>`); chain = true; $('.item').classList.add('many');
     const li = $('.chain').lastElementChild, box = li.querySelector('input'); inp.setAttribute('aria-label', box.getAttribute('aria-label')); box.replaceWith(inp); form.remove(); li.append(fb); inp.value = val;
+    if (find) { fb.insertAdjacentHTML('afterend', `<p class="stepsback">${BACK}</p>`); el.querySelector('.vh').textContent = BACK; }
     el.querySelectorAll('.chain input').forEach(x => { if (x !== inp) x.setAttribute('aria-describedby', qid); });
     wireSteps(); wireRow($('.chain'));
     if (a0 === fb) fb.focus({ preventScroll: true }); else { inp.focus({ preventScroll: true }); inp.select(); }
 
     const sc = fb.closest('.u-scroll'); if (!sc) return showFb(fb, inp.closest('form'));
-    const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), up = S.top + (seg ? seg.offsetHeight : 0) + 12 - $('.chain').getBoundingClientRect().top, foot = fb.getBoundingClientRect().bottom - (Math.min(S.bottom, innerHeight) - 16);
+    const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), up = S.top + (seg ? seg.offsetHeight : 0) + 12 - $('.chain').getBoundingClientRect().top, foot = ($('.stepsback') || fb).getBoundingClientRect().bottom - (Math.min(S.bottom, innerHeight) - 16);
     sc.scrollTop += foot > 0 ? foot : Math.max(foot, Math.min(0, -up));
   };
   const wireSteps = () => {
@@ -4631,7 +4638,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     if (keyOnly) return $('.markall').click();
     const li = f.closest('li'), i = +li.dataset.i;
     if (checkStep(f)) return;
-    fb.hidden = true; fb.innerHTML = ''; el.querySelector('.vh').textContent = `${P.steps[i].label}: right.`;
+    noBack(); fb.hidden = true; fb.innerHTML = ''; el.querySelector('.vh').textContent = `${P.steps[i].label}: right.`;
     if (lone && i === n - 1) el.querySelectorAll('.chain li.blank').forEach(close);
     if (!el.querySelector('.chain li.blank')) return verdictThen();
     if (multi) { el.querySelector('.chain li.blank input')?.focus(); return; }

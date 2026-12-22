@@ -151,7 +151,12 @@ function item(el, id, stage, done, meta, opts = {}) {
   const $ = s => el.querySelector(s), fb = $('.fb'), go = $('.go');
   if (formula) LP.bindSymkeys(el, $('form.final input'));
   // feedback goes beside the box it is about, so the message and the focused box are on one screen (200 % zoom)
+  /* why the steps are there (the owner's words). On a line of its own under the feedback, and said once through the quiet
+     live region: inside the feedback it would be read again with the box, which that describes. The next message takes it away */
+  const BACK = 'The steps are back: check each one to find the mistake.';
+  const noBack = () => { const p = $('.stepsback'); if (p) { p.remove(); const v = el.querySelector('.vh'); if (v.textContent === BACK) v.textContent = ''; } };
   const say = (html, bad, keep) => {
+    noBack();
     const a0 = document.activeElement, a = a0 && el.contains(a0) ? (a0.matches('input') ? a0 : a0.closest('form')?.querySelector('input')) : null, box = a ? a.closest('.chain li, form.final') : null;   // Check pressed on a phone: the box of that form
     if (a) { if (bad) a.setAttribute('aria-invalid', 'true'); else a.removeAttribute('aria-invalid'); }   /* a real miss marks the box invalid; a free note clears it */
     const jb = a0 && el.contains(a0) ? a0.closest('.judge') : null;   // a verdict button: the message goes under the verdicts
@@ -292,19 +297,20 @@ function item(el, id, stage, done, meta, opts = {}) {
       /* once: a second one with another value counts, though its text is the same, so the answer cannot be walked to; the same value again does not */
       const vs = LP.nums(raw), was = st.nears || []; m.close = true; m.near = vs.some(v => was.includes(v)) ? 'same' : 'new'; st.nears = [...was, ...vs]; }
     miss(m, raw, lone ? n - 1 : 'f');
-    if (lone && (st.wrong || (st.closes || 0) >= 2)) stepsBack();   // a miss, or notes that can no longer end clean
+    if (lone && (st.wrong || (st.closes || 0) >= 2)) stepsBack(!!st.wrong || !!m.near);   // a miss, or notes that can no longer end clean
   };
   /* the steps, by name, each with its box. The answer box moves into the last one as it is (an open calculator writes into it), with its message and the focus */
-  const stepsBack = () => {
+  const stepsBack = find => {
     const form = $('form.final'), inp = form.querySelector('input'), a0 = document.activeElement, val = inp.value;
     form.insertAdjacentHTML('beforebegin', `<ol class="chain">${rows}</ol>`); chain = true; $('.item').classList.add('many');
     const li = $('.chain').lastElementChild, box = li.querySelector('input'); inp.setAttribute('aria-label', box.getAttribute('aria-label')); box.replaceWith(inp); form.remove(); li.append(fb); inp.value = val;
+    if (find) { fb.insertAdjacentHTML('afterend', `<p class="stepsback">${BACK}</p>`); el.querySelector('.vh').textContent = BACK; }   // find: there is a mistake to find. Not after a note on rounding: the steps are right, and only the writing is not
     el.querySelectorAll('.chain input').forEach(x => { if (x !== inp) x.setAttribute('aria-describedby', qid); });
     wireSteps(); wireRow($('.chain'));
     if (a0 === fb) fb.focus({ preventScroll: true }); else { inp.focus({ preventScroll: true }); inp.select(); }
     /* the message at the foot of what is on screen, so the steps that came back show above it, from the first where they fit */
     const sc = fb.closest('.u-scroll'); if (!sc) return showFb(fb, inp.closest('form'));
-    const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), up = S.top + (seg ? seg.offsetHeight : 0) + 12 - $('.chain').getBoundingClientRect().top, foot = fb.getBoundingClientRect().bottom - (Math.min(S.bottom, innerHeight) - 16);
+    const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), up = S.top + (seg ? seg.offsetHeight : 0) + 12 - $('.chain').getBoundingClientRect().top, foot = ($('.stepsback') || fb).getBoundingClientRect().bottom - (Math.min(S.bottom, innerHeight) - 16);
     sc.scrollTop += foot > 0 ? foot : Math.max(foot, Math.min(0, -up));
   };
   const wireSteps = () => {
@@ -339,7 +345,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     if (keyOnly) return $('.markall').click();
     const li = f.closest('li'), i = +li.dataset.i;
     if (checkStep(f)) return;
-    fb.hidden = true; fb.innerHTML = ''; el.querySelector('.vh').textContent = `${P.steps[i].label}: right.`;   // said once, quietly, for screen readers
+    noBack(); fb.hidden = true; fb.innerHTML = ''; el.querySelector('.vh').textContent = `${P.steps[i].label}: right.`;   // said once, quietly, for screen readers
     if (lone && i === n - 1) el.querySelectorAll('.chain li.blank').forEach(close);   // the answer is right: the problem is finished, and the steps left open show their working
     if (!el.querySelector('.chain li.blank')) return verdictThen();
     if (multi) { el.querySelector('.chain li.blank input')?.focus(); return; }

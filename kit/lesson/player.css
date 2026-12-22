@@ -270,6 +270,7 @@
   .item .stepfb{margin:var(--sp-1) 0 0;color:var(--s-ink);font-size:var(--fs-min)}
   .item .stepfb::before{content:'↑ ';color:var(--accent-text,var(--accent))}
   .item .chain li > .fb{margin-top:var(--sp-2)}
+  .item .chain .stepsback{margin:var(--sp-2) 0 0;color:var(--s-ink)}
   /* short, wide screens (a laptop at 200 % zoom): the board and the picture side by side, so the picture is never under the bar */
   /* very short screens (200 % zoom): the bar scrolls with the page instead of covering half of it */
   @media (max-height:520px){.controls{position:static}}
