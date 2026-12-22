@@ -68,6 +68,15 @@ const resting = (pg, fault = false) => pg.evaluate(fault => {
   els.forEach((e, j) => { const r = pose(e), bad = Object.keys(slack).filter(k => r[k].some((v, i) => { const L = loop.map(f => f[j][k][i]).filter(x => x !== undefined); return !L.length || v < Math.min(...L) - slack[k] || v > Math.max(...L) + slack[k]; })); if (bad.length) off.push(`${e.tagName}.${e.getAttribute('class') || ''}: ${bad.map(k => `${k} ${r[k].map(v => Math.round(v * 10) / 10)}`).join('; ')}`); });
   return { parts: els.length, off }; }, fault);
 
+/* lines without a stroke: a <line>, a <polyline>, or an unfilled path, circle or ellipse that is on the picture but draws nothing, because
+   the style it relied on is gone (m1's closing picture lost its leader line so). An empty <rect> is a picture's frame. Returns how many
+   lines there are and the bare ones. fault: true plants one first */
+const bareLines = (pg, fault = false) => pg.evaluate(fault => {
+  const svg = [...document.querySelectorAll('#u-stage svg')].find(e => e.getClientRects().length); if (!svg) return { lines: 0, bare: [] };
+  if (fault) { const l = document.createElementNS(svg.namespaceURI, 'line'); for (const [k, v] of Object.entries({ x1: 10, y1: 10, x2: 60, y2: 40, class: 'planted' })) l.setAttribute(k, v); svg.append(l); }
+  const L = [...svg.querySelectorAll('line, polyline, path, circle, ellipse')].filter(e => !e.closest('defs, clipPath, mask, marker, pattern, symbol') && e.getClientRects().length && (/^(line|polyline)$/.test(e.tagName) || getComputedStyle(e).fill === 'none'));
+  return { lines: L.length, bare: L.filter(e => { const c = getComputedStyle(e); return c.stroke === 'none' || !parseFloat(c.strokeWidth); }).map(e => `${e.tagName}.${e.getAttribute('class') || ''}`) }; }, fault);
+
 for (const u of units) {
   const id = u.unit, tag = `${id} @${W}:`;
   /* ---- home ---- */
@@ -501,6 +510,11 @@ for (const u of units) {
   for (const [where, hash, fault] of [['home', '', false], ['Watch step 1', '#watch', false], ['home', '', true]]) { const q = await open(u, hash), r = await resting(q.pg, fault);
     if (fault) ok(r.off.length === 1 && /^circle.*place.*fill/.test(r.off[0]), `${tag} the resting check catches a part that only its animation places and colours (${JSON.stringify(r)})`);
     else ok(r.parts > 0 && !r.off.length, `${tag} ${where}: with its loops off, every moving part rests on its own loop, in its own colour (${r.parts} parts; ${r.off.length} off: ${r.off.slice(0, 4).join(' | ')})`); await q.ctx.close(); }
+  /* every line in every Watch picture is drawn: it has a stroke */
+  { const q = await open(u, '#watch', { rm: true }), n = await q.pg.evaluate(() => LESSON.steps.length), bare = []; let lines = 0;
+    for (let i = 0; i < n; i++) { await q.pg.evaluate(i => __lesson.go(i), i); await q.pg.waitForTimeout(150); const r = await bareLines(q.pg); lines += r.lines; if (r.bare.length) bare.push(`step ${i + 1}: ${r.bare.slice(0, 4).join(', ')}`); }
+    ok(lines > 0 && !bare.length, `${tag} Watch: every line of every picture has a stroke (${lines} lines in ${n} steps; bare: ${bare.join('; ') || 'none'})`);
+    const f = await bareLines(q.pg, true); ok(f.bare.includes('line.planted'), `${tag} the line check catches a planted line without a stroke (${JSON.stringify(f.bare)})`); await q.ctx.close(); }
   /* into the Watch: the same picture carries on from where it was, frame by frame */
   const cut = await pg.evaluate(() => new Promise(res => { const out = [], read = () => { const s = [...document.querySelectorAll('#u-stage svg')].find(e => e.getClientRects().length), r = s.getBoundingClientRect(), v = s.viewBox.baseVal, inf = s.getAnimations({ subtree: true }).find(a => a.animationName && a.effect.getTiming().iterations === Infinity);
       let o = 1; for (let p = s; p; p = p.parentElement) o *= +getComputedStyle(p).opacity; out.push({ x: r.left + r.width / 2, y: r.top + r.height / 2, k: Math.min(r.width / v.width, r.height / v.height), t: inf ? inf.currentTime : null, o, at: performance.now(), w: !!s.closest('#u-ws'), b: s.getAnimations({ subtree: true }).filter(a => a.animationName && Number.isFinite(a.effect.getComputedTiming().endTime) && a.playState === 'running').length }); };
