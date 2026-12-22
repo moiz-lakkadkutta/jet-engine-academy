@@ -169,11 +169,13 @@ S['f3.mat'] = {
   })
 };
 
+/* the second number stays under 0.7 of the first: a support with a factor near zero would hardly move at all that way */
+const under = (a, max, q) => Math.min(max, +(Math.floor(0.7 * a / q) * q).toFixed(2));
 /* ---------- 5 · directions that are not turned ---------- */
 S['f3.eig'] = {
   title: 'Directions that are not turned, and their factors', unit: 'f3', back: BACK,
   gen: drawn('f3.eig', ['same', 'minus', 'given', 'load'], (k, r, o) => {
-    const m = an(r, o, [{ w: 'A bearing support', a: [3, 9], b: [0.5, 2.8], in: 'push', out: 'movement', u: 'µm/kN' }, { w: 'A pair of coupled blades', a: [0.2, 0.9], b: [0.03, 0.14], in: 'push on the two tips', out: 'movement of the two tips', u: 'µm/N' }, { w: 'A stretched panel', a: [1.1, 1.6], b: [0.12, 0.5], in: 'arrow drawn on the panel', out: 'arrow after the stretch', u: '(ratio, no unit)' }]), q = m.a[1] < 2 ? 0.01 : 0.1, a = span(r, ...m.a, q), b = span(r, ...m.b, q), u = m.u, un = /ratio/.test(u) ? '' : ' ' + u, unit = un ? `, in ${u}` : '';
+    const m = an(r, o, [{ w: 'A bearing support', a: [3, 9], b: [0.5, 2.8], in: 'push', out: 'movement', u: 'µm/kN' }, { w: 'A pair of coupled blades', a: [0.2, 0.9], b: [0.03, 0.14], in: 'push on the two tips', out: 'movement of the two tips', u: 'µm/N' }, { w: 'A stretched panel', a: [1.1, 1.6], b: [0.12, 0.5], in: 'arrow drawn on the panel', out: 'arrow after the stretch', u: '(ratio, no unit)' }]), q = m.a[1] < 2 ? 0.01 : 0.1, a = span(r, ...m.a, q), b = span(r, m.b[0], under(a, m.b[1], q), q), u = m.u, un = /ratio/.test(u) ? '' : ' ' + u, unit = un ? `, in ${u}` : '';
     if (k === 'same' || k === 'minus') { const p = k === 'same', v = p ? a + b : a - b, y = p ? '1' : '−1';
       return { ctx: `${m.w} has the matrix ${tab(a, b, b, a)}${unit}. The ${m.in} is [1, ${y}]. It comes out in the same direction. What is its factor?`, givens: [['first number, top row', a, u], ['second number, top row', b, u]],
         steps: [{ label: 'Factor', show: p ? `${g(a)}${un} × 1 + ${g(b)}${un} × 1` : `${g(a)}${un} × 1 − ${g(b)}${un} × 1`, v, unit: u }], ask: 'Factor', ans: v, unit: u, tol: rel(v, TOL),
@@ -187,7 +189,7 @@ S['f3.eig'] = {
         traps: [...(i > 1 ? [[x, 'That is the movement across. Divide it by the push across.']] : []), [A + B, 'That works only for a push of [1, 1]. Put this push through the top row.'], [A, 'Use the second number in the row too.'], [lo, 'That is the factor of the other direction, at right angles to this one.']],
         hints: ['Put the push through the top row to find the movement across.', 'Factor = movement across ÷ push across. The second row gives the same factor.'], sense: 'Check it with the second row: movement down ÷ push down gives the same factor.' };
     }
-    const c = span(r, 3, 9, 0.1), e = span(r, 0.5, 2.8, 0.1), F = span(r, 2, 20, 0.5), f = c + e, v = f * F;
+    const c = span(r, 3, 9, 0.1), e = span(r, 0.5, under(c, 2.8, 0.1), 0.1), F = span(r, 2, 20, 0.5), f = c + e, v = f * F;
     return { ctx: `${pick(r, ['A bearing support', 'A pump mount', 'A gearbox support'])} has the matrix ${tab(c, e, e, c)}, in µm for each kN. It is pushed with ${g(F)} kN at 45°, half-way between straight across and straight down. How far does it move that way?`, givens: [['first number, top row', c, 'µm/kN'], ['second number, top row', e, 'µm/kN'], ['push', F, 'kN']],
       steps: [{ label: 'Factor for this direction', show: `${g(c)} µm/kN × 1 + ${g(e)} µm/kN × 1`, v: f, unit: 'µm/kN', traps: [[c - e, 'That is the factor for [1, −1]. This push has equal parts across and down.']] }, { label: 'Movement', show: s => `${s(f)} µm/kN × ${g(F)} kN`, work: s => s(f) * F, v, unit: 'µm' }], ask: 'Movement', ans: v, unit: 'µm', tol: rel(v, TOL), rough: q => [q(f) * F, q(c * F) + q(e * F)],
       traps: [[(c - e) * F, 'That is the other direction, [1, −1]. This push has equal parts across and down.'], [c * F, 'Use the second number in the row too.'], [f, 'That is the movement for each kilonewton. Multiply by the push.'], [Math.SQRT2 * v, 'The size of the push is the number given. Do not use it as the part across and the part down.']],
