@@ -4,7 +4,21 @@ Built 2026-12-22 on `unit/f2`. This is the state after the pass that closed the 
 
 ## Checks on the final state
 
-@@TABLE@@
+| Check | Result |
+|---|---|
+| Shared Stage check (`stage-page.mjs`) | 123 passed at 390, 119 at 1280, 0 failed |
+| `docs/lessons/check.mjs` | 0 failures |
+| `test/skills.mjs` (3,000 draws a skill) | 196,356 passed, 0 failed |
+| `test/routes.mjs` (20,000 draws a skill) | 4,362,500 right answers and 1,088,100 wrong ones typed, 52,433 boxes given 3 figures, 0 judged wrongly |
+| `test/referee.mjs` | all match |
+| `test/unit-page.mjs` at 390 and 1280 | 27 passed, 0 failed each |
+| `test/keyboard.mjs` at 390 and 1280 | source pages 51 passed each, `--built` 49 each (it has three start buttons fewer), 0 failed |
+| `test/cues.mjs` | 125 passed, 0 failed |
+| `test/keys.mjs` (built page, both widths) | 211 passed, 0 failed |
+| `test/stage.mjs` (built page, captions on) at 390 and 1280 | 99 passed, 0 failed each |
+| `tools/qa/qa.mjs lessons --unit f2` at 390 and 1280 | 4 passed, 0 failed each (golden journey 33 passed, 0 failed, 2 pending each) |
+| `tools/lane-diff.mjs --base origin/lane/p2a --unit f2` | 25 passed, 1 failed: the expected line, `docs/lessons/review/index.html` |
+| `tools/test.mjs` | 43 checks ok, 0 failed |
 
 Each test takes its own free port, so they can run side by side. `QA_VIEWPORT=390` or `1280` runs `stage.mjs` at one width.
 
