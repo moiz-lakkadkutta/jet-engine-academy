@@ -432,3 +432,16 @@ Written by `node tools/panel.mjs --unit c2` (docs/lessons/testing/personas.md, "
 | P3 | 8 | 7 | 8 | 8 | 9 | complete | 1 | $2.87 | `a92772542622` |
 | P8 | 9 | 8 | 8 | 8 | 8 | complete | 1 | $2.30 | `071678e66ae9` |
 | novice | 7 | 9 | 7 | 7 | 9 | complete | 1 | $3.03 | `09a3c6d94a75` |
+
+### What was done about round 3 (no tester has seen these changes)
+
+The unit failed its third and last round. These fixes were made afterwards. A further round needs the owner's OK.
+
+- **Rows 1, 4 (High) and 23:** the dw/dT₃ problem is out of the skill and its mastery count. It is optional reading in "Going further", with the working shown. The peak formula now starts from what the Watch teaches (T₃ × T₉ = T₂ × T₄, and T₃ = T₉).
+- **Row 3 (High), in part:** some efficiency problems now carry a flame temperature nobody needs, with a trap for using it, and some ask what happens when only the flame gets hotter. Asking for the guess before the derivation waits for c2-KCR-9.
+- **Row 2 (High):** the shared player's: a finished problem type is taken back after a right answer with hints. Sent to the conductor.
+- **Rows 15 and 16 (accuracy), checked with a separate cycle calculation:** both testers' points hold. With 90 to 92 % polytropic efficiencies in real air, the most work is at a pressure ratio of about 23 to 26, not 36, and at 40 the loop gives up 2 to 3 % of it. The "peak near 36" claim is gone. The design task's explanation now uses the perfect cold-air loop only; the real-air figures are in "Going further", labelled as perfect parts.
+- **Also fixed:** rows 5 and 31 (the exponent (γ − 1)/γ is in the Watch and in the problem text), 6 and 45 (air's exponent used on helium), 8 and 34 (the 2 × 8 and 4 × 4 example is spoken and on the board), 12 (exponent cut to 0.29), 21 (both readings are in the feedback), 29 (take-off and cruise pressure ratios), 42, 43, 48, 53, 55, 56.
+- **The shared player's or template's Mediums:** rows 7, 9, 10, 11, 14, 17, 18, 19, 20, 22, 26, 32, 33.
+- **Not done, because no tester would see the new content:** rows 25 (a question on the work peak), 27 (back-work ratio as a number), 28 (deriving T₃/T₂ = r^k). Row 30 (fan power) belongs to unit c3.
+- **Declined:** row 24 (ask for the exact ratio in one box first): the prediction is that unaided box, and a learner who predicts 24.7 skips the two guided steps. Row 13 (a shorter route to mastery): the number of clean answers is a course rule.

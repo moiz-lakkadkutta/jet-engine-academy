@@ -33,7 +33,6 @@ const T3pk = Math.sqrt(T2 * T4), rPk = Math.pow(T3pk / T2, 1 / k), PK = loop(rPk
 /* the design task: the lowest whole pressure ratio that turns at least GOAL of the heat into work */
 const T3goal = T2 / (1 - A_.GOAL), rGoal = Math.pow(T3goal / T2, 1 / k), ANS = Math.ceil(rGoal);
 let rReal = 2; while (realAir(rReal).eta < A_.GOAL) rReal++;                        // the lowest whole ratio for the target, real air
-let rPkReal = 20; while (realAir(rPkReal + 1).w > realAir(rPkReal).w) rPkReal++;   // the most work, real air
-window.C2 = { A: A_, realAir, rReal, rPkReal, etaReal: 100 * realAir(OPR).eta, T41: R('esn011.takeoff.T41'), BPR: R('esn011.takeoff.BPR'), core: R('esn011.takeoff.W2') / (1 + R('esn011.takeoff.BPR')), OPR, T4, Wf, LHV, cp, g, k, K0, T2, T3real, Q, loop, L, H, T3pk, rPk, PK, T3goal, rGoal, ANS,
+window.C2 = { A: A_, realAir, rReal, etaReal: 100 * realAir(OPR).eta, T41: R('esn011.takeoff.T41'), BPR: R('esn011.takeoff.BPR'), OPRcr: R('esn011.cruise.OPR'), ram: Math.pow(1 + (g - 1) / 2 * R('esn011.cruise.M') ** 2, 1 / k), core: R('esn011.takeoff.W2') / (1 + R('esn011.takeoff.BPR')), OPR, T4, Wf, LHV, cp, g, k, K0, T2, T3real, Q, loop, L, H, T3pk, rPk, PK, T3goal, rGoal, ANS,
   Qwork: Q * L.eta, Qlost: Q * (1 - L.eta), etaPct: 100 * L.eta, lostPct: 100 * (1 - L.eta), workGiven: 100 * (1 - L.w / PK.w) };
 })();

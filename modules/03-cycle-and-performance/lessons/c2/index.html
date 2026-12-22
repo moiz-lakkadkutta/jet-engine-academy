@@ -130,6 +130,8 @@
       <li>Where r to the power k comes from: in a perfect squeeze no heat goes in, so cp dT = v dP. Put v = RT/P in and integrate from P₂ to P₃.</li>
       <li>Divide the work by cpT₂ and it depends on two numbers only: r and T₄/T₂. Textbooks draw one curve for each T₄/T₂. A hotter flame moves the peak to a higher pressure ratio, r = (T₄/T₂)<sup>1/(2k)</sup>:<div class="fam" id="fam"></div></li>
       <li>Some small gas turbines use a recuperator: the hot exhaust warms the squeezed air before the fire. Then η is no longer 1 − 1/r<sup>k</sup>, and a gentle squeeze can be the better one. This unit’s loops have no heat recovery.</li>
+      <li>Real air takes more heat to warm when it is hot. With perfect parts and real air, ESN 011’s loop turns about <span id="etareal"></span> % of its heat into work, not 65 %, and the design task’s 60 % needs a pressure ratio of about <span id="rreal"></span>, not 25. Real losses change both again: unit c5.</li>
+      <li>With calculus (optional): put T₉ = T₂T₄/T₃ into the work, w = cp(T₄ + T₂ − T₃ − T₂T₄/T₃). Only T₃ changes. The slope of −T₃ is −1, and the slope of −T₂T₄/T₃ is +T₂T₄/T₃². So dw/dT₃ = cp(T₂T₄/T₃² − 1). It is zero when T₃² = T₂T₄: the peak.</li>
       <li>Where the work goes: at take-off <span id="coreflow"></span> Most of the core’s work turns the fan that moves that air. This unit’s efficiency is the core’s share of heat into work, not the whole engine’s: unit c3 follows the work to the thrust.</li>
       <li>Real losses: unit c5. The whole engine, with its bypass air: unit c6.</li>
     </ul>
@@ -137,7 +139,7 @@
     <h3>Sources</h3>
     <ul>
       <li>ESN 011’s numbers come from the course reference engine, JetRef. ESN 011’s numbers on this page and in the lesson are computed from it, never typed in.</li>
-      <li>The perfect loop is this unit’s own calculation: no losses, no cooling air, and air with cp = 1.0045 kJ/(kg·K) and γ = 1.4 all the way round. The engine stands still at take-off, so the air goes in at the outside temperature; in flight the intake squeezes it first. Real engines lose some in every part, and hot gas has a higher cp: units c5 and c6.</li>
+      <li>The perfect loop is this unit’s own calculation: no losses, no cooling air, the fuel’s own mass ignored, and air with cp = 1.0045 kJ/(kg·K) and γ = 1.4 all the way round. The engine stands still at take-off, so the air goes in at the outside temperature; in flight the intake squeezes it first. Real engines lose some in every part, and hot gas has a higher cp: units c5 and c6.</li>
       <li>The textbooks in the table above.</li>
     </ul>
   </details>
@@ -199,7 +201,7 @@
   let armed = false; const confirmReset = () => { if (armed) return true; armed = true; const b = $('#reset'), t = b.textContent; b.setAttribute('aria-live', 'polite'); b.textContent = 'Click again to wipe all progress'; b.addEventListener('blur', () => { armed = false; b.textContent = t; }, { once: true }); return false; };   // leaving the button disarms it
   P.on(status); status();
 
-  $('#fam').innerHTML = C2P.family(); $('#coreflow').textContent = `${f(M.core)} kg of air goes through ESN 011’s core each second, and ${f(M.BPR)} times as much goes round it.`;
+  $('#fam').innerHTML = C2P.family(); $('#etareal').textContent = f(M.etaReal); $('#rreal').textContent = f(M.rReal); $('#coreflow').textContent = `${f(M.core)} kg of air goes through ESN 011’s core each second, and ${f(M.BPR)} times as much goes round it.`;
   const startBtn = (sel, label, fn) => { const m = $(sel + ' .mount'); if (!m) return; m.innerHTML = `<button class="btn primary">${label}</button>`; m.firstChild.onclick = () => fn(m); };
   const st0 = P.state().done;
   if (PRE.length) startBtn('#check', st0['c2.check'] ? 'Check done ✓ · take it again' : 'Start the check', m => P.check(m, PRE, { key: 'c2.check' }));
@@ -216,7 +218,7 @@
   const pct = r => 100 * M.loop(r).eta, exact = v => Math.abs(v - M.rGoal) < 0.06, met = v => exact(v) || v >= M.rGoal && v <= ANS;   // no whole ratio that misses rounds up to the target (24: 59.7 %)
   const endHTML = () => { const n = SKILLS.filter(id => P.skill(id).mastered).length, all = n === SKILLS.length; return `<p role="status"><strong>Design task passed ✓</strong> ${all ? 'Every skill is mastered too: the unit is mastered.' : `Still to master in Practise: ${SKILLS.length - n} of ${SKILLS.length} skills.`}</p><p><a class="btn primary" href="${all ? '#gate' : '#practise'}">${all ? 'See your progress ›' : 'Back to Practise ›'}</a></p>`; };
   startBtn('#do', st0['c2.design'] ? 'Design task passed ✓ · open it again' : 'Open the design task', m => C2Do(m, {
-    brief: `ESN 011’s core takes air in at ${f(M.T2, 2)} K at take-off. Squeezing harder needs more compressor stages, so its designers want the gentlest squeeze that does the job. The job: a perfect loop that turns at least ${goal} % of its heat into work. The exponent for air is ${ex}.</p><p class="ctx"><strong>What is the lowest whole-number pressure ratio that does it?</strong></p><p class="ctx">Predict first. You can work it out from η = 1 − 1/r<sup>${ex}</sup>.`,
+    brief: `Air enters ESN 011 at ${f(M.T2, 2)} K at take-off. Squeezing harder needs more compressor stages, so its designers want the gentlest squeeze that does the job. The job: a perfect loop that turns at least ${goal} % of its heat into work. The exponent for air is ${ex}.</p><p class="ctx"><strong>What is the lowest whole-number pressure ratio that does it?</strong></p><p class="ctx">Predict first. You can work it out from η = 1 − 1/r<sup>${ex}</sup>.`,
     unit: '', vals: [['T₂', M.T2, 'K'], ['target η', M.A.GOAL, '']], predict: { label: 'Your prediction of the pressure ratio', check: (v, raw) => v <= 1 ? `“${raw}” is no squeeze at all: a pressure ratio is more than 1. For example, 10 means ten times the pressure.` : v > M.A.R_HI ? `The model stops at a pressure ratio of ${M.A.R_HI}, and the job needs less than that. Predict a smaller number.` : '' },
     hand: v => { const T3 = M.T2 * Math.pow(v, M.k), e = 1 - M.T2 / T3, hit = met(v);
       const l = [{ head: 'Check it by hand', work: `${f(v, v % 1 ? 1 : 0)}^${ex} = ${f(T3 / M.T2, 3)}, and ${f(M.T2, 2)} K × ${f(T3 / M.T2, 3)} = ${f(T3, 1)} K.`, label: `At your pressure ratio of ${f(v, v % 1 ? 1 : 0)}, how hot is the air after the squeeze? T₃ =`, unit: 'K', ans: T3, tol: Math.max(1, T3 * 0.004), help: `T₃ = T₂ × r^${ex}: the power first, then × ${f(M.T2, 2)} K.`,
@@ -240,8 +242,8 @@
     predNote: p => { const o = Math.round((p - ANS) * 10) / 10; return `At ${ANS} the loop turns ${f(pct(ANS), 1)} % into work; at ${ANS - 1} only ${f(pct(ANS - 1), 1)} %. ${met(p) ? 'Your prediction was right.' : `Your prediction, ${f(p, p % 1 ? 1 : 0)}, was ${f(Math.abs(o), o % 1 ? 1 : 0)} too ${o > 0 ? 'high' : 'low'}.`}`; },
     explain: { q: `ESN 011 was built to ${f(M.OPR)}, not ${ANS}. What does the harder squeeze buy, and what does it cost?`, ans: 1,
       choices: ['More work from each kilogram, but a smaller share of the heat', 'A bigger share of the heat, but less work from each kilogram', 'A bigger share of the heat, and more work from each kilogram'],
-      whyNot: [`Look at the two readings at ${ANS} and at ${f(M.OPR)}. Which one goes up?`, '', `Move the slider from ${ANS} to ${f(M.OPR)} and read the work from each kilogram.`],
-      why: `Going from ${ANS} to ${f(M.OPR)} lifts the share from ${f(pct(ANS), 1)} % to ${f(pct(M.OPR), 1)} %. The air reaches the flame at ${f(M.L.T3)} K instead of ${f(M.loop(ANS).T3)} K, and each kilogram makes ${f(M.L.w)} kJ instead of ${f(M.loop(ANS).w)} kJ. An airliner cruises for thousands of hours, and there the bigger share wins. The next limit is the metal: in the real engine the last compressor discs live in air at about ${f(Math.round(M.T3real / 10) * 10)} K. And ${ANS} is the cold-air answer. Hot air takes more heat to warm, so in real air even perfect parts would need about ${f(M.rReal)} to reach ${goal} %. Real parts lose some work too: units c5 and c6 take that on.` },
+      whyNot: [`The share: ${f(pct(ANS), 1)} % at ${ANS}, ${f(pct(M.OPR), 1)} % at ${f(M.OPR)}. Which way does it go?`, '', `The work from each kilogram: ${f(M.loop(ANS).w)} kJ/kg at ${ANS}, ${f(M.L.w)} kJ/kg at ${f(M.OPR)}. Which way does it go?`],
+      why: `In this perfect loop, going from ${ANS} to ${f(M.OPR)} lifts the share from ${f(pct(ANS), 1)} % to ${f(pct(M.OPR), 1)} %, and each kilogram makes ${f(M.L.w)} kJ instead of ${f(M.loop(ANS).w)} kJ. Fuel is burned for thousands of hours, so the bigger share wins. ${f(M.OPR)} is the take-off value. At cruise the engine squeezes about ${f(M.OPRcr)} times, after the intake has squeezed about ${f(M.ram, 1)} times, so the share is still about two thirds. The next limit is heat: in the real engine the last compressor discs live in air at about ${f(Math.round(M.T3real / 10) * 10)} K. Real parts also lose some work: unit c5.` },
     end: endHTML, done: () => P.mark('c2.design')
   }));
   if (location.hash === '#practise') $('#practise .mount button').click();

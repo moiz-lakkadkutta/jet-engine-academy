@@ -9,6 +9,9 @@ const K = window.JetSkillsRT;
 const { cp, gam, sig, cycle, span, rel } = K;
 const S = {};
 const pv = (key, a, o) => { if (o && o.first) { K.LASTV = key + ':0'; K.LASTN = a.length; return a[0]; } return cycle(key, a); };
+/* two slips the panel made: the air exponent used on helium, and an exponent cut to 2 figures (0.29). Left out where the slip lands inside the tolerance: there it is right enough */
+const slipK = (g, ans, tol, fn) => { const o = [], add = (k, m) => { const v = fn(k); if (Math.abs(v - ans) > 1.7 * Math.max(tol, 0.5 * 10 ** (Math.floor(Math.log10(Math.abs(ans))) - 2))) o.push([v, m]); };
+  if (g.gas === 'helium') add(AIR.k, `${AIR.k} is the exponent for air. Helium has its own: 0.4, from (γ − 1)/γ.`); else add(0.29, `Keep all the figures of the exponent: ${AIR.k}, not 0.29.`); return o; };
 const r4 = v => Math.round(v * 1e4) / 1e4, r0 = Math.round;
 const AIR = { k: r4((gam - 1) / gam), cp: cp / 1000, gas: 'air' }, HE = { k: 0.4, cp: 5.193, gas: 'helium' };
 /* a step or answer on air's cp: 0.2 %, never tighter than 3 significant figures; taking cp as exactly 1 kJ/(kg·K) is 0.45 % off, outside this (t1's rule) */
@@ -29,7 +32,7 @@ S['c2.squeeze'] = {
                 { label: 'Expanding cools: T₉ = T₄ ÷ ratio', show: `${sig(T4)} K ÷ ${sig(tau)}`, v: T9, unit: 'K', traps: [[T4 * tau, 'Expansion cools the gas: divide, do not multiply.']] }],
         ask: 'Temperature after the expansion T₉', ans: T9, unit: 'K', tol: rel(T9, 0.006),
         traps: [[tau, 'That is how many times cooler the gas gets. Divide T₄ by it.'], [T4 * tau, 'That is hotter than it started. Expanding gas cools: divide by the ratio.'], [T4 / pr, `The pressure falls ${sig(pr)} times, but the temperature falls much less: raise r to the power ${AIR.k} first.`], [T4 - T9, 'That is the fall in temperature. The question asks for the temperature after it.'], [T9 - 273.15, 'That is in °C. The question asks for kelvin.']],
-        hints: ['The same rule as the squeeze, the other way round.', 'T₉ = T₄ ÷ r^exponent.'],
+        slips: k => T4 / Math.pow(pr, k), hints: ['The same rule as the squeeze, the other way round.', 'T₉ = T₄ ÷ r^exponent.'],
         sense: `The gas cools by ${sig(T4 - T9, 3)} K but is still at ${sig(T9 - 273.15, 3)} °C: that heat is what the exhaust carries away.` };
     }
     if (m === 'ratio' || m === 'heratio') {
@@ -41,7 +44,7 @@ S['c2.squeeze'] = {
                 { label: 'Undo the power: r = ratio^(1 ÷ exponent)', show: `${sig(tau)}^(1 ÷ ${g.k})`, v: ans, unit: '', tol: rel(ans, 0.012), traps: [[Math.pow(tau, g.k), 'That raises to the exponent again. To undo a power, raise to 1 ÷ the exponent.']] }],
         ask: 'Pressure ratio r', ans, unit: '(ratio)', tol: rel(ans, 0.012),
         traps: [[tau, 'That is the temperature ratio. The pressure ratio is larger: undo the power.'], [Math.pow(tau, g.k), 'To undo a power, raise to 1 ÷ the exponent, not to the exponent.'], [tau / g.k, 'The exponent is a power: undo it with another power, not a division.'], [T3 - T2, 'That is the rise in kelvin. Start from the ratio T₃ ÷ T₂.']],
-        hints: ['Start from T₃ ÷ T₂ = r^exponent.', `Raise both sides to 1 ÷ ${g.k}. Keep 4 figures in T₃ ÷ T₂.`],
+        slips: k => Math.pow(tau, 1 / k), g, hints: ['Start from T₃ ÷ T₂ = r^exponent.', `Raise both sides to 1 ÷ ${g.k}. Keep 4 figures in T₃ ÷ T₂.`],
         sense: `Check it forwards: ${sig(ans)}^${g.k} × ${sig(T2)} K = ${sig(T3)} K.` };
     }
     const he = m === 'hestage', g = he ? HE : AIR;
@@ -50,13 +53,13 @@ S['c2.squeeze'] = {
     const tau = Math.pow(pr, g.k), T3 = T2 * tau;
     const gm = m === 'shop' ? 1.4 : he ? 1.667 : 0;   // these two give γ, as exam papers do: the learner works out the exponent
     const ctx = { core: `An airliner’s compressors take air in at ${sig(T2)} K and squeeze it to ${sig(pr)} times the pressure.`, turbo: `A car’s turbocharger takes air in at ${sig(T2)} K and squeezes it to ${sig(pr)} times the pressure.`, shop: `A workshop air compressor takes air in at ${sig(T2)} K and squeezes it to ${sig(pr)} times the pressure in one go.`, hestage: `A helium compressor in a closed-loop power plant takes gas in at ${sig(T2)} K and squeezes it to ${sig(pr)} times the pressure.` }[m];
-    return { m: 'up', ctx: `${ctx} ${gm ? `For this gas γ = ${gm}.` : `Take the exponent as ${g.k}.`} With no losses, how hot is the gas after the squeeze?`,
+    return { m: 'up', ctx: `${ctx} ${gm ? `For ${he ? 'helium' : 'air'} γ = ${gm}, and the exponent is (γ − 1)/γ.` : `Take the exponent as ${g.k}.`} With no losses, how hot is the gas after the squeeze?`,
       givens: [['T₂ before', T2, 'K'], ['pressure ratio r', pr, ''], gm ? ['γ', gm, ''] : ['exponent', g.k, '']],
       steps: [...(gm ? [{ label: 'Exponent, (γ − 1)/γ', show: `(${gm} − 1) ÷ ${gm}`, v: g.k, unit: '', tol: 0.0011, traps: [[gm - 1, 'Divide by γ as well.'], [1 / gm, 'γ − 1 goes on top, not 1.']] }] : []), { label: 'Temperature ratio r^exponent', show: `${sig(pr)}^${g.k}`, v: tau, unit: '', traps: [[pr * g.k, `${g.k} is a power, not a multiplier.`]] },
               { label: 'T₃ = T₂ × ratio', show: `${sig(T2)} K × ${sig(tau)}`, v: T3, unit: 'K' }],
       ask: 'Temperature after the squeeze T₃', ans: T3, unit: 'K', tol: rel(T3, 0.006),
       traps: [[tau, 'That is how many times hotter the gas gets. Multiply T₂ by it.'], ...(gm ? [[T2 * Math.pow(pr, gm), 'The exponent is (γ − 1)/γ, not γ.'], [T2 * Math.pow(pr, 1 / gm), 'The exponent is (γ − 1)/γ, not 1/γ.'], [T2 * Math.pow(pr, gm - 1), 'Divide γ − 1 by γ to get the exponent.']] : []), [T2 * pr, `The pressure rises ${sig(pr)} times, but the temperature rises much less: raise r to the power ${g.k} first.`], [T2 * pr * g.k, `${g.k} is a power, not a multiplier.`], [T3 - T2, 'That is only the rise. Give the temperature after the squeeze.'], [T3 - 273.15, 'That is in °C. The question asks for kelvin.'], [(T2 - 273.15) * tau, 'Use kelvin: a temperature ratio only works from absolute zero.'], [T2 / tau, 'Squeezing heats the gas: multiply by the ratio.']],
-      hints: [gm ? 'T₃ = T₂ × r^exponent, and the exponent is (γ − 1)/γ.' : 'T₃ = T₂ × r^exponent.', 'Work out the power first, then multiply by T₂.'],
+      slips: k => T2 * Math.pow(pr, k), g, hints: [gm ? 'T₃ = T₂ × r^exponent, and the exponent is (γ − 1)/γ.' : 'T₃ = T₂ × r^exponent.', 'Work out the power first, then multiply by T₂.'],
       sense: `The squeeze alone adds ${sig(T3 - T2, 3)} K, with no fuel burned. A real compressor, with losses, delivers it a little hotter.` };
   }
 };
@@ -129,22 +132,25 @@ S['c2.eff'] = {
     const who = { core: 'A modern airliner engine’s core', power: 'A power station’s gas turbine', heli: 'A helicopter’s turbine engine', first: 'One of the first jet engines, from the 1940s,', he: 'A closed-loop helium turbine, with no heat recovery,', micro: 'A small generator’s gas turbine, with no heat recovery,' }[key];
     const tau = Math.pow(pr, k), e = 100 * (1 - 1 / tau);
     const sT = { label: 'Temperature ratio r^exponent', show: `${sig(pr)}^${k}`, v: tau, unit: '', tol: Math.max(tau * 0.005, 0.0051), traps: [[pr * k, `${k} is a power, not a multiplier.`]] };
-    if (m === 'share') return { m: 'share', ctx: `${who} works at a pressure ratio of ${sig(pr)}. The exponent for ${g.gas} is ${k}. If every part were perfect, what percentage of its heat would become work?`,
-      givens: [['pressure ratio r', pr, ''], ['exponent', k, '']],
+    /* the belief the Watch meets, that a hotter flame gives a bigger share: some of these give a flame temperature nobody needs, some ask what changing only T₄ does */
+    const T2 = key === 'core' ? span(r, 270, 300, 1) : 0, T4 = key === 'core' ? span(r, 1500, 1850, 10) : 0, ask = key === 'first' || key === 'he', turn = ask ? Math.floor(r() * 3) : 0, say3 = ['It rises', 'It stays the same', 'It falls'];
+    if (m === 'share') return { m: 'share', ctx: `${who} works at a pressure ratio of ${sig(pr)}. ${T4 ? `Air goes in at ${sig(T2)} K and the flame takes it to ${sig(T4)} K. ` : ''}The exponent for ${g.gas} is ${k}. If every part were perfect, what percentage of its heat would become work?`,
+      givens: [['pressure ratio r', pr, ''], ...(T4 ? [['T₂ in', T2, 'K'], ['T₄ at its hottest', T4, 'K']] : []), ['exponent', k, '']],
+      ...(ask ? { judge: { q: `Now only the ${key === 'he' ? 'heater' : 'flame'} is made 100 K hotter. What happens to this efficiency?`, choices: say3.map((_, i) => say3[(i + turn) % 3]), ans: (4 - turn) % 3, hint: 'Look at the formula you used: is T₄ in it? More heat goes in, and more is thrown away, in the same proportion.' } } : {}),
       steps: [sT, { label: 'Share thrown away, 1 ÷ ratio', show: `1 ÷ ${sig(tau)}`, v: 1 / tau, unit: '' }, { label: 'η = 1 − that share', show: `(1 − ${sig(1 / tau)}) × 100`, v: e, unit: '%' }],
       ask: 'Efficiency η', ans: e, unit: '%', tol: rel(e, 0.007),
-      traps: [[100 / tau, 'That is the share thrown away. Take it from 100 %.'], [e / 100, 'That is the fraction. Multiply by 100 for a percentage.'], [100 * (1 - 1 / pr), `Raise the pressure ratio to the power ${k} before you divide.`], [100 * (1 - 1 / (pr * k)), `${k} is a power, not a multiplier.`]],
-      hints: ['η = 1 − 1/r^exponent.', 'Work out the power, take 1 over it, take that from 1, then × 100.'],
+      traps: [...(T4 ? [[100 * (1 - T2 / T4), 'That uses the flame temperature, and it is Carnot’s limit. In this loop T₄ cancels: only the pressure ratio sets the share.']] : []), [100 / tau, 'That is the share thrown away. Take it from 100 %.'], [e / 100, 'That is the fraction. Multiply by 100 for a percentage.'], [100 * (1 - 1 / pr), `Raise the pressure ratio to the power ${k} before you divide.`], [100 * (1 - 1 / (pr * k)), `${k} is a power, not a multiplier.`]],
+      slips: k => 100 * (1 - Math.pow(pr, -k)), g, hints: ['η = 1 − 1/r^exponent.', 'Work out the power, take 1 over it, take that from 1, then × 100.'],
       sense: key === 'first' ? 'Even perfect parts would stay under 35 %, and real parts did much worse: the first jets were thirsty.' : key === 'he' ? 'Helium heats up more for the same squeeze, so a small pressure ratio already gives a useful share.' : 'This is the perfect limit. A real engine gets less, because its compressors and turbines lose some.' };
     const Q = key === 'power' ? span(r, 300, 900, 10) : key === 'core' ? span(r, 70, 130, 1) : key === 'heli' ? span(r, 3, 12, 0.1) : span(r, 0.6, 3, 0.05);
     if (m === 'target') { const W = +(Q * e / 100).toPrecision(3), n = W / Q, th = 1 / (1 - n), ans = Math.pow(th, 1 / k);
       return { m: 'target', ctx: `${who} burns fuel that gives ${sig(Q)} MW of heat and should make ${sig(W)} MW of work. If every part were perfect, what pressure ratio would that need? The exponent is ${k}.`,
         givens: [['heat in', Q, 'MW'], ['work', W, 'MW'], ['exponent', k, '']],
-        steps: [{ label: 'Efficiency η = work ÷ heat in', show: `${sig(W)} ÷ ${sig(Q)}`, v: n, unit: '', tol: 0.0026, traps: [[Q / W, 'Inverted: work goes on top.']] }, { label: 'Temperature ratio, 1 ÷ (1 − η)', show: `1 ÷ (1 − ${sig(n)})`, v: th, unit: '', tol: Math.max(th * 0.004, 0.0051), traps: [[1 / n, 'Use the share thrown away, 1 − η, not η itself.']] },
+        steps: [{ label: 'Efficiency η = work ÷ heat in', show: `${sig(W)} ÷ ${sig(Q)}`, v: n, unit: '', tol: 0.0026, traps: [[Q / W, 'Inverted: work goes on top.'], [100 * n, 'That is the percentage. Here, type it as a fraction: divide by 100.']] }, { label: 'Temperature ratio, 1 ÷ (1 − η)', show: `1 ÷ (1 − ${sig(n)})`, v: th, unit: '', tol: Math.max(th * 0.004, 0.0051), traps: [[1 / n, 'Use the share thrown away, 1 − η, not η itself.']] },
           { label: 'Undo the power: r = ratio^(1 ÷ exponent)', show: `${sig(th)}^(1 ÷ ${k})`, v: ans, unit: '', tol: rel(ans, 0.02), traps: [[Math.pow(th, k), 'To undo a power, raise to 1 ÷ the exponent.']] }],
         ask: 'Pressure ratio r', ans, unit: '(ratio)', tol: rel(ans, 0.02),
         traps: [[th, 'That is the temperature ratio. Undo the power to get the pressure ratio.'], [Math.pow(th, k), 'To undo a power, raise to 1 ÷ the exponent, not to the exponent.'], [Math.pow(1 / n, 1 / k), 'Use the share thrown away, 1 − η, not η itself.'], [th / k, 'The exponent is a power: undo it with another power, not a division.']],
-        hints: ['First the efficiency: work ÷ heat in. Then use η = 1 − 1/r^exponent.', 'r^exponent = 1 ÷ (1 − η). Then raise both sides to 1 ÷ the exponent. Keep 4 figures on the way.'],
+        slips: k => Math.pow(th, 1 / k), g, hints: ['First the efficiency: work ÷ heat in. Then use η = 1 − 1/r^exponent.', 'r^exponent = 1 ÷ (1 − η). Then raise both sides to 1 ÷ the exponent. Keep 4 figures on the way.'],
         sense: `Check it forwards: (1 − 1 ÷ ${sig(ans)}^${k}) × ${sig(Q)} MW = ${sig(W)} MW.` }; }
     const lost = Q / tau;
     return { m: 'waste', ctx: `${who} burns fuel that gives ${sig(Q)} MW of heat, at a pressure ratio of ${sig(pr)}. If every part were perfect, how much heat would still leave in the exhaust, in MW? The exponent is ${k}.`,
@@ -152,7 +158,7 @@ S['c2.eff'] = {
       steps: [sT, { label: 'Share thrown away, 1 ÷ ratio', show: `1 ÷ ${sig(tau)}`, v: 1 / tau, unit: '' }, { label: 'Heat thrown away', show: `${sig(Q)} MW × ${sig(1 / tau)}`, v: lost, unit: 'MW' }],
       ask: 'Heat in the exhaust', ans: lost, unit: 'MW', tol: rel(lost, 0.007),
       traps: [[Q - lost, 'That is the work. The question asks for the heat that leaves in the exhaust.'], [Q / pr, `Raise the pressure ratio to the power ${k} before you divide.`], [Q * tau, 'That is more than went in. The exhaust gets the heat in divided by the ratio.'], [100 / tau, 'That is a percentage of the heat in. Take that share of the MW given.']],
-      hints: ['The share thrown away is 1/r^exponent.', 'Multiply that share by the heat in.'],
+      slips: k => Q * Math.pow(pr, -k), g, hints: ['The share thrown away is 1/r^exponent.', 'Multiply that share by the heat in.'],
       sense: `The other ${sig(Q - lost, 3)} MW is work. ${{ power: 'Many power stations use the hot exhaust again, to boil water for a steam turbine.', heli: 'In a helicopter most of it goes to the shaft that turns the rotor.', micro: 'Small generators often use the hot exhaust to heat the building.' }[key]}` };
   }
 };
@@ -170,13 +176,13 @@ S['c2.peak'] = {
       ask: 'Temperature after the squeeze T₃', ans: T3, unit: 'K', tol: rel(T3, 0.005),
       traps: [[(T2 + T4) / 2, 'That is the average. At the peak T₃ = √(T₂T₄), which is lower.'], [T2 * T4, 'Take the square root of the product.'], [T3 - 273.15, 'That is in °C. The question asks for kelvin.'], [T4 / T2, 'That is a ratio. Multiply the two temperatures and take the square root.'], [Math.sqrt(T4 / T2) , 'That is how many times hotter the gas gets. Multiply it by T₂.']],
       hints: ['At the peak, the squeezed gas and the exhaust are equally hot.', 'T₃ = √(T₂ × T₄), in kelvin.'],
-      judge: { q: 'Why is the work most there?', choices: ['The exhaust is as cold as it can be', 'T₃ + T₉ is as small as it can be', 'The gas is squeezed as hard as it can be'], ans: 1, hint: 'The work is cp × (T₄ + T₂ − T₃ − T₉). T₂ and T₄ are fixed. Squeezing harder cools the exhaust but heats T₃.' },
+      judge: { q: 'Why is the work most there?', ...(() => { const c = ['The exhaust is as cold as it can be', 'T₃ + T₉ is as small as it can be', 'The gas is squeezed as hard as it can be'], n = Math.floor(r() * 3); return { choices: c.map((_, i) => c[(i + n) % 3]), ans: (4 - n) % 3 }; })(), hint: 'The work is cp × (T₄ + T₂ − T₃ − T₉). T₂ and T₄ are fixed. Squeezing harder cools the exhaust but heats T₃.' },
       sense: `Then the exhaust leaves at T₄ ÷ (T₃ ÷ T₂) = ${sig(T4 / tau, 4)} K too: equally hot, as it should be.` };
     if (m === 'ratio') return { m: 'ratio', ctx: `${base} What pressure ratio gives the most work from each kilogram? The exponent is ${g.k}.`, givens: [['T₂ in', T2, 'K'], ['T₄ at its hottest', T4, 'K'], ['exponent', g.k, '']],
       steps: [s1, { label: 'Temperature ratio T₃ ÷ T₂', show: `${sig(T3)} ÷ ${sig(T2)}`, v: tau, unit: '', tol: Math.max(tau * 0.003, 0.0051) }, { label: 'Undo the power: r = ratio^(1 ÷ exponent)', show: `${sig(tau)}^(1 ÷ ${g.k})`, v: pr, unit: '', tol: rel(pr, 0.015), traps: [[Math.pow(tau, g.k), 'To undo a power, raise to 1 ÷ the exponent.']] }],
       ask: 'Pressure ratio r', ans: pr, unit: '(ratio)', tol: rel(pr, 0.015),
       traps: [[tau, 'That is the temperature ratio. Undo the power to get the pressure ratio.'], [Math.pow(T4 / T2, 1 / g.k), 'That squeezes the air all the way to the flame temperature, with no room left to burn fuel. Use T₃ = √(T₂T₄).'], [Math.pow(tau, g.k), 'To undo a power, raise to 1 ÷ the exponent, not to the exponent.'], [T4 / T2, 'That is T₄ ÷ T₂. Start from T₃ = √(T₂T₄).']],
-      hints: ['First find T₃ = √(T₂T₄).', 'Then r = (T₃ ÷ T₂)^(1 ÷ exponent).'],
+      slips: k => Math.pow(tau, 1 / k), g, hints: ['First find T₃ = √(T₂T₄).', 'Then r = (T₃ ÷ T₂)^(1 ÷ exponent).'],
       sense: key === 'core' ? 'The curve is flat near its top, so airliner designers go well past this ratio: they lose little work and save fuel.' : 'The curve is flat near its top, so a designer can move some way from this ratio and lose little work.' };
     return { m: 'most', ctx: `${base} Squeezed for the most work, how much work does each kilogram make? Take cp = ${sig(g.cp, 5)} kJ/(kg·K).`, givens: [['T₂ in', T2, 'K'], ['T₄ at its hottest', T4, 'K'], ['cp', g.cp, 'kJ/(kg·K)']],
       steps: [s1, { label: 'Heat in, cp(T₄ − T₃)', show: `${sig(g.cp, 5)} × (${sig(T4)} − ${sig(T3)})`, v: g.cp * (T4 - T3), unit: 'kJ/kg', tol: Math.max(tc(g.cp * (T4 - T3)), g.cp * 0.6), traps: [[g.cp * (T4 - T2), 'The squeeze already heated the gas to T₃: the fire only heats it from there.']] },
@@ -220,18 +226,15 @@ S['c2.derive'] = {
       { m: 'power', ctx: 'A perfect loop has η = 1 − 1/r^k, where k is the exponent. Write the pressure ratio r that gives an efficiency η. Use n for η.', ask: 'r =', expr: '(1/(1 - n))^(1/k)', vars: { n: [0.3, 0.45], k: [0.25, 0.4] },
         traps: [['(1/(1 - n))^k', 'To undo a power k, raise to 1/k.'], ['(1/n)^(1/k)', 'Get 1/r^k alone first: it is 1 − η, not η.'], ['1/(1 - n)', 'That is r^k. Undo the power as well.'], ['(1 - n)^(1/k)', 'That is 1/r. Turn it over.']], hints: ['First 1/r^k = 1 − η, so r^k = 1/(1 − η).'],
         work: ['η = 1 − 1/r^k', 'So 1/r^k = 1 − η, and r^k = 1/(1 − η)', 'r = (1/(1 − η))^(1/k)'], show: 'r = (1/(1 − η))^(1/k): you use this in the design task.' },
-      { m: 'alg', ctx: 'A fire gives Q megawatts of heat, and a share η of it becomes work. Write the megawatts thrown away. Use n for η.', ask: 'Heat thrown away =', expr: 'Q*(1 - n)', easy: true, vars: { Q: [1, 900], n: [0.3, 0.45] },
+      { m: 'alg', ctx: 'A fire gives Q megawatts of heat, and a share η of it becomes work. Write the megawatts thrown away. Use n for η.', ask: 'Heat thrown away =', expr: 'Q*(1 - n)', vars: { Q: [1, 900], n: [0.3, 0.45] },
         traps: [['Q*n', 'That is the work. The rest is thrown away.'], ['Q - n', 'η is a share of Q: take away ηQ, not η.'], ['Q/(1 - n)', 'That is more than Q. The share thrown away is 1 − η of it.']], hints: ['The share thrown away is 1 − η.'],
         work: ['Work: ηQ', 'The rest: Q − ηQ', '= Q(1 − η)'], show: 'Q(1 − η)' },
       { m: 'alg', ctx: 'A perfect loop turns the share 1 − T₂/T₃ of its heat into work. The heat in is cp(T₄ − T₃). Write the work per kilogram using only cp, T₂, T₃ and T₄. Type cp as c.', ask: 'w =', expr: 'c*(T4 - T3)*(1 - T2/T3)', vars: { c: [0.9, 5.3], T2: vT.T2, T3: vT.T3, T4: vT.T4 },
         traps: [['c*(T4 - T3)*T2/T3', 'That is the heat thrown away. The work is the share 1 − T₂/T₃.'], ['c*(T4 - T3)', 'That is the heat in. Multiply by the share that becomes work.'], ['c*(T4 - T3)/(1 - T2/T3)', 'Work is a share of the heat: multiply by it, do not divide.']], hints: ['Work = heat in × efficiency.'],
         work: ['Heat in: cp(T₄ − T₃)', 'Share that becomes work: 1 − T₂/T₃', 'w = cp(T₄ − T₃)(1 − T₂/T₃)'], show: 'w = cp(T₄ − T₃)(1 − T₂/T₃)' },
-      { m: 'alg', ctx: 'With T₉ = T₂T₄/T₃ put in, the work is w = cp(T₄ + T₂ − T₃ − T₂T₄/T₃). The squeeze changes only T₃. Write the slope of w with T₃. Type cp as c.', ask: 'dw/dT₃ =', expr: 'c*(T2*T4/T3^2 - 1)', vars: { c: [0.9, 5.3], T2: vT.T2, T3: vT.T3, T4: vT.T4 },
-        traps: [['c*(-T2*T4/T3^2 - 1)', 'Check the sign: the slope of 1/T₃ is −1/T₃², and it already has a minus in front.'], ['c*(T2*T4/T3 - 1)', 'The slope of 1/T₃ is −1/T₃²: the power goes up by one.'], ['T2*T4/T3^2 - 1', 'You left out cp.'], ['c*T2*T4/T3^2', 'The −T₃ term has a slope too: −1.']], hints: ['Go term by term. T₂ and T₄ do not change, so their slope is zero.', 'The slope of −T₃ is −1. The slope of 1/T₃ is −1/T₃².'],
-        work: ['T₄ and T₂ are fixed: slope 0', '−T₃ has slope −1', '−T₂T₄/T₃ has slope +T₂T₄/T₃²', 'dw/dT₃ = cp(T₂T₄/T₃² − 1)'], show: 'cp(T₂T₄/T₃² − 1): above zero below the peak, below zero past it.' },
-      { m: 'power', ctx: 'Squeeze a little harder and T₃ rises. In a perfect loop the slope of the work with T₃ is cp(T₂T₄/T₃² − 1). At the most work the slope is zero. Write T₃ at the peak.', ask: 'T₃ =', expr: '(T2*T4)^(1/2)', vars: { T2: vT.T2, T4: vT.T4 },
-        traps: [['T2*T4', 'That is T₃². Take the square root.'], ['(T4/T2)^(1/2)', 'That is T₃/T₂ at the peak. Multiply it by T₂.'], ['(T2 + T4)/2', 'That is the average. Set T₂T₄/T₃² equal to 1 and solve.']], hints: ['The slope is zero when T₂T₄/T₃² = 1.'],
-        work: ['Slope zero: T₂T₄/T₃² − 1 = 0', 'So T₃² = T₂T₄', 'T₃ = √(T₂T₄)'], show: 'T₃ = √(T₂T₄): then T₉ = T₂T₄/T₃ equals T₃, so the squeezed air and the exhaust are equally hot.' },
+      { m: 'power', ctx: 'At the most work, the squeezed air and the exhaust are equally hot: T₉ = T₃. In a perfect loop T₃ × T₉ = T₂ × T₄. Write T₃ at the peak.', ask: 'T₃ =', expr: '(T2*T4)^(1/2)', vars: { T2: vT.T2, T4: vT.T4 },
+        traps: [['T2*T4', 'That is T₃². Take the square root.'], ['(T4/T2)^(1/2)', 'That is T₃/T₂ at the peak. Multiply it by T₂.'], ['(T2 + T4)/2', 'That is the average. Put T₃ in place of T₉: T₃ × T₃ = T₂ × T₄.']], hints: ['Put T₃ in place of T₉.'],
+        work: ['T₃ × T₉ = T₂ × T₄, and T₉ = T₃', 'So T₃² = T₂T₄', 'T₃ = √(T₂T₄)'], show: 'T₃ = √(T₂T₄): the squeezed air and the exhaust are equally hot.' },
       { m: 'power', ctx: 'At the most work per kilogram, T₃² = T₂T₄, and T₃ = T₂ × r^k. Write the pressure ratio r at the peak using T₂, T₄ and k.', ask: 'r =', expr: '(T4/T2)^(1/(2*k))', vars: { T2: vT.T2, T4: vT.T4, k: [0.25, 0.4] },
         traps: [['(T4/T2)^(1/k)', 'That squeezes the air all the way to T₄. The peak is at the square root of T₄/T₂: halve the power.'], ['(T4/T2)^(2/k)', 'A square root halves the power: 1/(2k).'], ['(T4/T2)^(k/2)', 'To undo the power k, use 1/k: the power is 1/(2k).']], hints: ['T₃/T₂ = √(T₄/T₂) = (T₄/T₂)^(1/2). Then undo the power k.'],
         work: ['T₃² = T₂T₄, so (T₃/T₂)² = T₄/T₂', 'T₃/T₂ = r^k, so r^(2k) = T₄/T₂', 'r = (T₄/T₂)^(1/(2k))'], show: 'r = (T₄/T₂)^(1/(2k))' },
@@ -250,5 +253,7 @@ S['c2.derive'] = {
   }
 };
 
+/* `slips` (above) becomes two more traps, on the final answer */
+Object.values(S).forEach(s => { const g0 = s.gen; s.gen = (r, o) => { const p = g0(r, o); if (p.slips) { p.traps = [...p.traps, ...slipK(p.g || AIR, p.ans, p.tol, p.slips)]; delete p.slips; delete p.g; } return p; }; });
 K.add(S);
 })();
