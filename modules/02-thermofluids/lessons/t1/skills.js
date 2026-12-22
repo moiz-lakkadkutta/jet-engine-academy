@@ -125,7 +125,7 @@ S['t1.power'] = {
     const dT = Tout - Tin, Pw = m * cp * dT, div = unitP === 'MW' ? 1e6 : 1e3, ans = Pw / div, u = inC ? '°C' : 'K';
     return { ctx, givens: [['mass flow ṁ', m, 'kg/s'], ['in', Tin, u], ['out', Tout, u], ['cp', cp, 'J/(kg·K)']],
       steps: [{ label: 'Rise', show: `ΔT = ${sig(Tout)} − ${sig(Tin)}`, v: dT, unit: 'K' }, { label: 'Power', show: `P = ṁ × cp × ΔT = ${sig(m)} × ${sig(cp, 5)} × ${sig(dT)} ÷ ${unitP === 'MW' ? '10⁶ W/MW' : '1,000 W/kW'}`, v: ans, unit: unitP, tol: tc(ans) }],
-      ask: 'Power P', ans, unit: unitP, tol: rel(ans, 0.002),
+      ask: 'Power P', ans, unit: unitP, tol: tc(ans),
       traps: [[m * dT / (div / 1000), CP1], [ans * 1000, unitP === 'MW' ? 'That is in kW. Divide by 1,000 for MW.' : 'That is in W. Divide by 1,000 for kW.'], ...(unitP === 'MW' ? [[ans * 1e6, 'That is in W. Divide by 10⁶ for MW.']] : []), [m * cp * (Tout + (inC ? K0 : 0)) / div, 'That used the exit temperature alone. Power goes with the rise, out minus in.'], [m * CV * dT / div, 'That used cv. Flowing air takes cp.'], [cp * dT / div, 'That is the work for one kilogram. Multiply by the mass flow.']],
       hints: ['Power = mass flow × work per kilogram = ṁ × cp × ΔT.', `kg/s × J/(kg·K) × K = W. Then convert to ${unitP}.`], sense };
   }

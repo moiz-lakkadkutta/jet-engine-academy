@@ -30,6 +30,14 @@ says(['t1.work', 't1.dT', 't1.power', 't1.sfee']);
   const s = pct(ps, p => { const [T, w] = G(p); return [T - w, T - w / 1.0045].some(x => right(p, x) || right(p, r(x, 3))); }); ok(s === 0, `t1.sfee:3: cp = 1 or cold air’s cp is accepted in ${s} %, want 0`); }
 { /* the nozzle speed stays tight: cp = 1 gives √(2000 ΔT), only 0.22 % off, so any wider tolerance accepts it */
   const ps = draws('t1.sfee:0', 1000), s = pct(ps, p => right(p, Math.sqrt(2000 * G(p)[1]))); ok(ps.length === 1000 && s === 0, `t1.sfee:0: the cp = 1 slip is accepted in ${s} %, want 0`); }
+{ /* shaft power: cp = 1, 0.45 % off, is never marked right, however it is typed; the hair dryer's taught routes are, in full and
+     kept to 4 figures. A clashing problem is drawn again, far fewer times than the runtime's limit of 150 (a draw takes 2 or 3 numbers) */
+  for (const v of ['t1.power:0', 't1.power:1', 't1.power:3']) for (const [mode, o] of [['on your own', { solo: true }], ['guided', {}]]) { const ps = []; let most = 0;
+    for (let i = 1; ps.length < 1000 && i < 30000; i++) { let calls = 0; const q = rng(i * 7919), p = ctx.JetSkills['t1.power'].gen(() => (calls++, q()), o); if (p.variant === v) { ps.push(p); most = Math.max(most, calls / 2); } }
+    const marked = (p, x) => [3, 4, 9].map(n => right(p, r(x, n))), div = p => p.unit === 'MW' ? 1e6 : 1e3;
+    const s = pct(ps, p => { const [m, a, b] = G(p); return marked(p, m * (b - a) * 1000 / div(p)).some(Boolean); }); ok(ps.length === 1000 && s === 0, `${v}, ${mode}: cp = 1 is marked right in ${s} %, want 0`);
+    if (v === 't1.power:1') { const n = pct(ps, p => { const [m, a, b, c] = G(p), d = b - a; return [15, 4].some(k => [m * r(c * d, k), r(m * c, k) * d, r(m * d, k) * c].some(x => marked(p, x / div(p)).includes(false))); }); ok(n === 0, `${v}, ${mode}: a taught route, in full or kept to 4 figures, is refused in ${n} %, want 0`); }
+    ok(most <= 75, `${v}, ${mode}: at most ${most} draws for one problem, want at most 75 (the limit is 150)`); } }
 { /* "3-figure values along the way" may only take the place of a plain miss. Each value is judged with and without the message, by the
      page's own code (practice.js), alone and box by box: the rounded values themselves, every named slip in full and rounded (also
      where it fits the rounding too), the right answer cut short, and every 3-figure value within 3 % */
