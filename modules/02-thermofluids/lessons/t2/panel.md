@@ -140,9 +140,9 @@ Written by `node tools/panel.mjs --unit t2` (docs/lessons/testing/personas.md, "
 | 8 | kit | Still there. Built page, 1280×800: step 4 shows whole; steps 9 and 10 hide 1 of 4 lines, with an arrow. |
 | 9 | fixed | Same fix as #6. |
 | 10 | kit | Progress circles and counts. |
-| 11 | fixed | The shared keypad now does this (our own keys, formula.js, are removed): only this question’s symbols and signs, with ln( where the formula has a gas in it. Kit change request stays open. |
+| 11 | fixed | The shared keypad now does this (our own keys, formula.js, are removed): this question’s symbols, ln where the question names it, and the usual signs with π, ² and √. |
 | 12 | kit | Check summary. |
-| 13 | fixed | The shared keypad now does this (our own keys, formula.js, are removed): only this question’s symbols and signs, with ln( where the formula has a gas in it. Kit change request stays open. |
+| 13 | fixed | The shared keypad now does this (our own keys, formula.js, are removed): this question’s symbols, ln where the question names it, and the usual signs with π, ² and √. |
 | 14 | not on the built page | 390×844: the controls sit in the sheet and cover nothing. Long captions: see #31. |
 | 15 | fixed | First sitting suggested, as #2. The ladder itself is shared code. |
 | 16 | kit | The t1 skill: for unit t1. |
@@ -150,7 +150,7 @@ Written by `node tools/panel.mjs --unit t2` (docs/lessons/testing/personas.md, "
 | 18 | fixed | Step 9 and its "Explain again": about a seventh of the heat must leave, and only the temperatures change that share. Better design saves fuel. |
 | 19 | fixed | Total values are named in step 11 "Explain again" and in the symbols. |
 | 20 | kit | Still there in Practise: no heading for the skill or question. In the Do it was ours, now fixed: each step is a heading. |
-| 21 | fixed | The shared keypad now does this (our own keys, formula.js, are removed): only this question’s symbols and signs, with ln( where the formula has a gas in it. Kit change request stays open. 8 to 15 keys now, each needed. |
+| 21 | fixed | The shared keypad now does this (our own keys, formula.js, are removed): this question’s symbols, ln where the question names it, and the usual signs with π, ² and √. 8 to 15 keys now, each needed. |
 | 22 | kit | Count after a worked solution. |
 | 23 | fixed | The reason is no longer given before it is asked for, also not in the "too hot" replies. New, closer wrong choices. |
 | 24 | fixed | Renamed "Rearrange the second-law formulas". The skill id stays. |
@@ -161,7 +161,7 @@ Written by `node tools/panel.mjs --unit t2` (docs/lessons/testing/personas.md, "
 | 29 | fixed | Pressure term: as #25. The square root is said to come from calculus, where the slope of the work is zero. |
 | 30 | not on the built page | 390×844: every answer and box is in view when a question opens, with nothing over it. At step 7 the tools row is just below; the sheet scrolls. |
 | 31 | kit | Still there at 390×844: 3 lines show of 7 (step 4), 8 (step 9) and 11 (step 10). An arrow shows there is more, and the box follows the voice. |
-| 32 | fixed | The shared keypad now does this (our own keys, formula.js, are removed): only this question’s symbols and signs, with ln( where the formula has a gas in it. Kit change request stays open. |
+| 32 | fixed | The shared keypad now does this (our own keys, formula.js, are removed): this question’s symbols, ln where the question names it, and the usual signs with π, ² and √. |
 | 33 | fixed | Both openings cut to the one or two rules needed. |
 | 34 | fixed | The step 4 picture shows 80 °C and 20 °C beside 353 K and 293 K; "Explain again" says kelvin is degrees Celsius plus 273. |
 | 35 | fixed | Same fix as #1. |
@@ -178,7 +178,7 @@ Written by `node tools/panel.mjs --unit t2` (docs/lessons/testing/personas.md, "
 | 46 | not on the built page | 1440×900: steps 4 and 9 show whole. Step 10, longer since this round, hides 1 of 4 lines. |
 | 47 | fixed | Combustion is explained as the largest loss, in step 13 "Explain again". |
 | 48 | fixed | Both terms show the same number of decimals. |
-| 49 | fixed | The shared keypad now does this (our own keys, formula.js, are removed): only this question’s symbols and signs, with ln( where the formula has a gas in it. Kit change request stays open. |
+| 49 | fixed | The shared keypad now does this (our own keys, formula.js, are removed): this question’s symbols, ln where the question names it, and the usual signs with π, ² and √. |
 | 50 | kit | The note is announced now (role=status). At 1280×800 its second line still touches the first answer’s focus ring. |
 | 51 | kit | Names of answer boxes. |
 | 52 | not on the built page | Before it is spoken, the caption is drawn at full opacity in light grey, 16 to 18 px. |
@@ -186,15 +186,15 @@ Written by `node tools/panel.mjs --unit t2` (docs/lessons/testing/personas.md, "
 | 54 | not on the built page | 640×400 (200 % zoom): the slider has its own row, with the four buttons together below it and the temperature above. |
 | 55 | fixed | Step 4 "Explain again" says why we divide, and that it holds at a steady temperature. |
 | 56 | fixed | The intro says the Watch showed it after the perfect-fan question. |
-| 57 | fixed | The shared keypad now does this (our own keys, formula.js, are removed): only this question’s symbols and signs, with ln( where the formula has a gas in it. Kit change request stays open. |
+| 57 | fixed | The shared keypad now does this (our own keys, formula.js, are removed): this question’s symbols, ln where the question names it, and the usual signs with π, ² and √. |
 | 58 | fixed | Same fix as #47. |
-| 59 | fixed | The shared keypad now does this (our own keys, formula.js, are removed): only this question’s symbols and signs, with ln( where the formula has a gas in it. Kit change request stays open. |
+| 59 | fixed | The shared keypad now does this (our own keys, formula.js, are removed): this question’s symbols, ln where the question names it, and the usual signs with π, ² and √. |
 | 60 | not on the built page | 1366×768: steps 4 and 9 show whole. Step 10 hides 1 of 4 lines, with an arrow (same kit request as #8). |
 | 61 | fixed | Same fix as #41. |
 | 62 | not on the built page | 390×844: chapters are a list, and all four names are whole. |
 | 63 | fixed | Called a shortcut that takes calculus. |
 | 64 | fixed | Same fix as #7: ln is said to be a calculator key. |
-| 65 | fixed | The shared keypad now does this (our own keys, formula.js, are removed): only this question’s symbols and signs, with ln( where the formula has a gas in it. Kit change request stays open. |
+| 65 | fixed | The shared keypad now does this (our own keys, formula.js, are removed): this question’s symbols, ln where the question names it, and the usual signs with π, ² and √. |
 | 66 | fixed | The player’s own Calculator, with this step’s numbers, now stands under both hand boxes. |
 
 ## Round 2 · attempt 1 · FAIL
@@ -342,12 +342,12 @@ Written by `node tools/panel.mjs --unit t2` (docs/lessons/testing/personas.md, "
 
 ### Status of round 2’s findings
 
-32 fixed · 43 kit change requests (shared code or another unit) · 2 kept. The wording still needs the owner’s sign-off.
+32 fixed · 7 gone with the new player · 35 kit change requests (shared code or another unit) · 1 waiting for the owner · 2 kept. The wording still needs the owner’s sign-off.
 
 | # | Status | Note |
 |---|---|---|
 | 1 | fixed | Step 10 is now two steps: the bars in words, then the formula with one worked line in round numbers (95 − 75 = 20). The step 12 card says what ln, cp and R are. |
-| 2 | gone | Checked with right answers at 390×844, 1366×768 and 640×400 (200 % zoom): “Problems finished” and “Types of problem done” move after every problem. It still does not say how many are left at least. |
+| 2 | gone | Checked with right answers at 390×844, 1366×768 and 640×400 (200 % zoom): “Problems finished” and “Types of problem done” moved after each of the two problems solved. It still does not say how many are left at least. |
 | 3 | fixed | In our boxes, as before, now by the player’s own reminder (LP.fewFigures) and its soft rounding message. The Review skill t1.dT: 0 of 6,600 boxes count a right 2-figure answer as a miss (it was 1,494). test/routes.mjs, part (g). |
 | 4 | gone | Review and Practise open at full height on a phone; the question is readable, also with the keyboard open (390×460). |
 | 5 | gone | At 640×400 and 640×360 no answer row is pinned over the question, and the picture steps back. |
