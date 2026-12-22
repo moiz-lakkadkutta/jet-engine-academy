@@ -526,6 +526,14 @@ function debugBlock() {
 function loop(t) { try { step(t); } catch (e) { if (APP.loopErr < 3) { APP.loopErr++; errlog.push('loop: ' + e.message); try { console.error(e); } catch (_) {} } } requestAnimationFrame(loop); }
 
 /* ---------- input: rail, lever, keys, sheet grab ---------- */
+/* station pins and chart markers can sit closer than 44 px, so their targets overlap: a tap goes to the one nearest the finger (a keyboard click has no position and stays put) */
+function nearestOf(el, e) {
+  const sel = el.matches('.pin') ? '.pin' : el.matches('.chart g[data-act]') ? '.chart g[data-act]' : '';
+  if (!sel || (!e.clientX && !e.clientY)) return el;
+  let best = el, bd = 1e9;
+  $$(sel).forEach(n => { const r = (n.querySelector('.hitc') || n).getBoundingClientRect(), d = Math.hypot(r.left + r.width / 2 - e.clientX, r.top + r.height / 2 - e.clientY); if (d < bd - .01) { bd = d; best = n; } });
+  return best;
+}
 function nearestIdx(xs, x) { let b = 0; xs.forEach((v, i) => { if (Math.abs(v - x) < Math.abs(xs[b] - x)) b = i; }); return b; }
 function railX(e) { const r = $('#rail').getBoundingClientRect(); return e.clientX - r.left; }
 function bindRail() {
@@ -625,10 +633,10 @@ function bindKeys() {
 function bindClicks() {
   D_.addEventListener('click', e => {
     const pin = e.target.closest('.pin');
-    if (pin) { const id = pin.dataset.pin; S.selPin = S.selPin === id ? null : id; if (S.stage === 'lesson' && PATH[S.lesson] === 'a3') a3Pin(id.split('·')[0]); FR.roKey = ''; return; }
+    if (pin) { const id = nearestOf(pin, e).dataset.pin; S.selPin = S.selPin === id ? null : id; if (S.stage === 'lesson' && PATH[S.lesson] === 'a3') a3Pin(id.split('·')[0]); FR.roKey = ''; return; }
     const r = e.target.closest('[data-q]'); if (r && S.search) { $('#q').value = r.dataset.q; renderSearch(r.dataset.q); return; }
     const sr = e.target.closest('#qres .opt'); if (sr) { chooseResult(SR.list[+sr.dataset.i]); return; }
-    const el = e.target.closest('[data-act]');
+    let el = e.target.closest('[data-act]'); if (el) el = nearestOf(el, e);
     if (el && el.tagName !== 'SELECT') { if (el.getAttribute('aria-disabled') === 'true') return; e.preventDefault(); safe('act ' + el.dataset.act, () => act(el.dataset.act, el.dataset.v, el)); return; }
     if (APP.peek && e.target.closest('#sheet')) { unpeek(); return; }
     if (!e.target.closest('#morePop, .morebtn') && $('#morePop').classList.contains('open')) $('#morePop').classList.remove('open');
