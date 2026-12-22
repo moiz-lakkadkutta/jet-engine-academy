@@ -204,22 +204,7 @@
 - **Named mistake:** Out over in: p₂ ÷ p₁. A ratio below 1 has a negative ln. The minus sign of the formula comes in the last step.
 - **Sense check:** About 25 to 85 J/(kg·K) in a good turbine. No heat crosses, so all of it is entropy made. A perfect turbine would make none.
 
-**2.** A factory’s air compressor takes in air at 295 K and delivers it at 456 K, with 3.1 times the pressure. No heat crosses its casing. What is Δs, the change in each kilogram’s entropy? For air, cp = 1,004.5 J/(kg·K) and R = 287.05 J/(kg·K).
-
-- **Asks for:** Δs
-- **Steps:** Temperature term / Pressure term, before its minus sign / Both together, Δs
-- **Hint:** Δs = cp ln(T₂/T₁) − R ln(p₂/p₁), with temperatures in kelvin.
-- **Hint:** The answer is a small difference of two large numbers, so keep 4 figures in both terms.
-- **Named mistake:** You added the two terms. Δs is the temperature term minus the pressure term.
-- **Named mistake:** You left out the pressure term.
-- **Named mistake:** That used log (base 10). Entropy needs ln, the natural logarithm.
-- **Named mistake:** You rounded too early along the way. Keep 4 figures in every step, then round the answer.
-- **Named mistake:** Out over in: T₂ ÷ T₁. A ratio below 1 has a negative ln.
-- **Named mistake:** Pressure goes with R, not cp.
-- **Named mistake:** Out over in: p₂ ÷ p₁. A ratio below 1 has a negative ln. The minus sign of the formula comes in the last step.
-- **Sense check:** About 45 to 160 J/(kg·K) in a lossy air compressor. No heat crosses, so all of it is entropy made. A perfect one would make none.
-
-**3.** Compressed air passes a half-closed valve. Its pressure falls from 680 kPa to 330 kPa. No heat or work crosses, and the air is an ideal gas, so its temperature stays at 305 K. (Ignore the small change of speed.) What is Δs, the change in each kilogram’s entropy? For air, cp = 1,004.5 J/(kg·K) and R = 287.05 J/(kg·K).
+**2.** Compressed air passes a half-closed valve. Its pressure falls from 800 kPa to 290 kPa. No heat or work crosses, and the air is an ideal gas, so its temperature stays at 286 K. (Ignore the small change of speed.) What is Δs, the change in each kilogram’s entropy? For air, cp = 1,004.5 J/(kg·K) and R = 287.05 J/(kg·K).
 
 - **Asks for:** Δs
 - **Steps:** Logarithm, out ÷ in / Δs
@@ -229,26 +214,26 @@
 - **Named mistake:** Pressure goes with R, not cp.
 - **Named mistake:** Take the natural logarithm of the pressure ratio first.
 - **Named mistake:** Use the logarithm of the pressure ratio, not the share of pressure lost.
-- **Named mistake:** Out over in: p₂ ÷ p₁. A ratio below 1 has a negative ln.
 - **Named mistake:** You rounded too early along the way. Keep 4 figures in every step, then round the answer.
+- **Named mistake:** Out over in: p₂ ÷ p₁. A ratio below 1 has a negative ln.
 - **Sense check:** No energy was lost, yet the entropy rose: a rise of roughly 125 to 440 J/(kg·K). Letting pressure fall through a valve always makes entropy.
 
-**4.** Hot air from a compressor flows through a water cooler. It cools from 403 K to 311 K, and its pressure barely changes: ignore that change. By how much does each kilogram’s entropy fall? cp = 1,004.5 J/(kg·K).
+**3.** A factory’s air compressor takes in air at 297 K and delivers it at 422 K, with 2.7 times the pressure. No heat crosses its casing. What is Δs, the change in each kilogram’s entropy? For air, cp = 1,004.5 J/(kg·K) and R = 287.05 J/(kg·K).
 
-- **Asks for:** Entropy fall
-- **Steps:** Logarithm, out ÷ in / Size of the change
-- **Hint:** The pressure hardly changes, so p₂/p₁ = 1 and ln 1 = 0. Only cp ln(T₂/T₁) is left.
-- **Hint:** The air cools, so T₂/T₁ is below 1 and its ln is negative: Δs is a fall. Give its size.
+- **Asks for:** Δs
+- **Steps:** Temperature term / Pressure term, before its minus sign / Both together, Δs
+- **Hint:** Δs = cp ln(T₂/T₁) − R ln(p₂/p₁), with temperatures in kelvin.
+- **Hint:** The answer is a small difference of two large numbers, so keep 4 figures in both terms.
+- **Named mistake:** You added the two terms. Δs is the temperature term minus the pressure term.
+- **Named mistake:** You left out the pressure term.
 - **Named mistake:** That used log (base 10). Entropy needs ln, the natural logarithm.
-- **Named mistake:** That is the heat given up, in J/kg. For entropy, take cp × ln of the temperature ratio.
-- **Named mistake:** The temperature changes on the way: dividing by the inlet temperature alone is too small. Use the logarithm.
-- **Named mistake:** The temperature changes on the way: dividing by the outlet temperature alone is too big. Use the logarithm.
-- **Named mistake:** Temperature goes with cp, not R.
 - **Named mistake:** Out over in: T₂ ÷ T₁. A ratio below 1 has a negative ln.
+- **Named mistake:** Pressure goes with R, not cp.
+- **Named mistake:** Out over in: p₂ ÷ p₁. A ratio below 1 has a negative ln. The minus sign of the formula comes in the last step.
 - **Named mistake:** You rounded too early along the way. Keep 4 figures in every step, then round the answer.
-- **Sense check:** The air’s entropy falls by about 160 to 460 J/(kg·K). Heat has left it, so this is not entropy made. That breaks no law: the water takes the same heat at a lower temperature, so it gains more than the air loses.
+- **Sense check:** About 45 to 160 J/(kg·K) in a lossy air compressor. No heat crosses, so all of it is entropy made. A perfect one would make none.
 
-**5.** A pipeline compressor takes in natural gas (treat it as an ideal gas) at 295 K and delivers it at 341 K, with 1.65 times the pressure. For this gas, cp = 2,190 J/(kg·K) and R = 480 J/(kg·K). No heat crosses the casing. What is Δs, the change in each kilogram’s entropy?
+**4.** A pipeline compressor takes in natural gas (treat it as an ideal gas) at 287 K and delivers it at 342 K, with 1.80 times the pressure. For this gas, cp = 2,190 J/(kg·K) and R = 480 J/(kg·K). No heat crosses the casing. What is Δs, the change in each kilogram’s entropy?
 
 - **Asks for:** Δs
 - **Steps:** Temperature term / Pressure term, before its minus sign / Both together, Δs
@@ -264,11 +249,26 @@
 - **Named mistake:** Out over in: p₂ ÷ p₁. A ratio below 1 has a negative ln. The minus sign of the formula comes in the last step.
 - **Sense check:** About 35 to 170 J/(kg·K) in a lossy pipeline compressor. No heat crosses, so all of it is entropy made. A perfect one would make none.
 
+**5.** Hot air from a compressor flows through a water cooler. It cools from 443 K to 306 K, and its pressure barely changes: ignore that change. By how much does each kilogram’s entropy fall? cp = 1,004.5 J/(kg·K).
+
+- **Asks for:** Entropy fall
+- **Steps:** Logarithm, out ÷ in / Size of the change
+- **Hint:** The pressure hardly changes, so p₂/p₁ = 1 and ln 1 = 0. Only cp ln(T₂/T₁) is left.
+- **Hint:** The air cools, so T₂/T₁ is below 1 and its ln is negative: Δs is a fall. Give its size.
+- **Named mistake:** That used log (base 10). Entropy needs ln, the natural logarithm.
+- **Named mistake:** That is the heat given up, in J/kg. For entropy, take cp × ln of the temperature ratio.
+- **Named mistake:** The temperature changes on the way: dividing by the inlet temperature alone is too small. Use the logarithm.
+- **Named mistake:** The temperature changes on the way: dividing by the outlet temperature alone is too big. Use the logarithm.
+- **Named mistake:** Temperature goes with cp, not R.
+- **Named mistake:** Out over in: T₂ ÷ T₁. A ratio below 1 has a negative ln.
+- **Named mistake:** You rounded too early along the way. Keep 4 figures in every step, then round the answer.
+- **Sense check:** The air’s entropy falls by about 160 to 460 J/(kg·K). Heat has left it, so this is not entropy made. That breaks no law: the water takes the same heat at a lower temperature, so it gains more than the air loses.
+
 ### Exit temperature of a perfect machine (t2.perfect)
 
 - **Above the worked example:** A perfect machine has no losses and no heat crosses its casing, so its entropy does not change: cp ln(T₂/T₁) = R ln(p₂/p₁). Solved for T₂, as the Watch did after the perfect-fan question: T₂ = T₁ × (p₂/p₁)^(R/cp). If the gas expands, p₂/p₁ is below 1 and the gas cools. Treat every gas here as an ideal gas with constant cp. Keep 4 figures or more in every step, and round only the answer.
 
-**1.** A compressor takes in air at 299 K and raises its pressure 4.1 times. The air leaves at 492 K. A perfect compressor, with no losses and no heat crossing its casing, gives the same pressure. How many degrees hotter is the real compressor’s air? For air, cp = 1,004.5 J/(kg·K) and R = 287.05 J/(kg·K).
+**1.** A compressor takes in air at 295 K and raises its pressure 3.6 times. The air leaves at 469 K. A perfect compressor, with no losses and no heat crossing its casing, gives the same pressure. How many degrees hotter is the real compressor’s air? For air, cp = 1,004.5 J/(kg·K) and R = 287.05 J/(kg·K).
 
 - **Asks for:** Extra temperature
 - **Steps:** Temperature ratio, perfect / Exit temperature, perfect / Extra degrees
@@ -281,7 +281,34 @@
 - **Named mistake:** That power used cv. For a flowing gas it is R ÷ cp.
 - **Sense check:** The extra is about 15 to 95 K. That warmth is the sign of entropy made inside.
 
-**2.** Hot gas enters a turbine at 1,405 K. Its pressure falls to 1/4.3 of the inlet value. For this gas, cp = 1,148 J/(kg·K) and R = 287.05 J/(kg·K). At what temperature would the gas leave a perfect turbine, with no losses and no heat crossing its casing?
+**2.** An aircraft engine’s compressor takes in air at 289 K and raises its pressure 9.1 times. Assume constant cp. At what temperature would the air leave if the compressor were perfect, with no losses and no heat crossing its casing? For air, cp = 1,004.5 J/(kg·K) and R = 287.05 J/(kg·K).
+
+- **Asks for:** Exit temperature
+- **Steps:** Temperature ratio, out ÷ in / Exit temperature
+- **Hint:** T₂ = T₁ × (p₂/p₁)^(R/cp).
+- **Hint:** R/cp is close to 2/7. Raise the pressure ratio to that power first.
+- **Named mistake:** The temperature does not rise as much as the pressure: use the power R ÷ cp.
+- **Named mistake:** Squeezing warms the air: multiply by the ratio.
+- **Named mistake:** That is the rise. The question asks for the temperature at the exit.
+- **Named mistake:** That power used cv. For a flowing gas it is R ÷ cp.
+- **Named mistake:** That is in °C. The question asks for kelvin.
+- **Named mistake:** You rounded too early along the way. Keep 4 figures in every step, then round the answer.
+- **Sense check:** The air leaves at about 340 to 660 K, warmer even with no losses. A real compressor’s air leaves hotter still. In truth cp grows as air warms. That makes the exact value up to about 1.5 % lower at these pressure ratios.
+
+**3.** A car’s turbocharger takes in air at 14 °C and 99 kPa and delivers it at 175 kPa. At what temperature, in °C, would the air leave a perfect compressor, with no losses and no heat crossing its casing? For air, cp = 1,004.5 J/(kg·K) and R = 287.05 J/(kg·K).
+
+- **Asks for:** Exit temperature
+- **Steps:** Inlet in kelvin / Temperature ratio, out ÷ in / Exit temperature
+- **Hint:** T₂ = T₁ × (p₂/p₁)^(R/cp), with T₁ in kelvin.
+- **Hint:** The ratio works only with kelvin: convert, multiply, convert back.
+- **Named mistake:** That used °C. Entropy needs temperatures in kelvin: add 273.15 first.
+- **Named mistake:** That is in kelvin. The question asks for °C.
+- **Named mistake:** That is the rise. Add it to the inlet temperature.
+- **Named mistake:** That power used cv. For a flowing gas it is R ÷ cp.
+- **Named mistake:** You rounded too early along the way. Keep 4 figures in every step, then round the answer.
+- **Sense check:** A perfect turbocharger’s air leaves at about 50 to 135 °C. A real one’s is hotter.
+
+**4.** Hot gas enters a turbine at 1,480 K. Its pressure falls to 1/2.6 of the inlet value. For this gas, cp = 1,148 J/(kg·K) and R = 287.05 J/(kg·K). At what temperature would the gas leave a perfect turbine, with no losses and no heat crossing its casing?
 
 - **Asks for:** Exit temperature
 - **Steps:** Temperature ratio, out ÷ in / Exit temperature
@@ -295,34 +322,7 @@
 - **Named mistake:** You rounded too early along the way. Keep 4 figures in every step, then round the answer.
 - **Sense check:** The gas leaves at roughly 800 to 1,290 K. A real turbine’s gas leaves hotter than this: it takes out less work.
 
-**3.** A car’s turbocharger takes in air at 15 °C and 98 kPa and delivers it at 200 kPa. At what temperature, in °C, would the air leave a perfect compressor, with no losses and no heat crossing its casing? For air, cp = 1,004.5 J/(kg·K) and R = 287.05 J/(kg·K).
-
-- **Asks for:** Exit temperature
-- **Steps:** Inlet in kelvin / Temperature ratio, out ÷ in / Exit temperature
-- **Hint:** T₂ = T₁ × (p₂/p₁)^(R/cp), with T₁ in kelvin.
-- **Hint:** The ratio works only with kelvin: convert, multiply, convert back.
-- **Named mistake:** That used °C. Entropy needs temperatures in kelvin: add 273.15 first.
-- **Named mistake:** That is in kelvin. The question asks for °C.
-- **Named mistake:** That is the rise. Add it to the inlet temperature.
-- **Named mistake:** That power used cv. For a flowing gas it is R ÷ cp.
-- **Named mistake:** You rounded too early along the way. Keep 4 figures in every step, then round the answer.
-- **Sense check:** A perfect turbocharger’s air leaves at about 50 to 135 °C. A real one’s is hotter.
-
-**4.** An aircraft engine’s compressor takes in air at 301 K and raises its pressure 6.4 times. Assume constant cp. At what temperature would the air leave if the compressor were perfect, with no losses and no heat crossing its casing? For air, cp = 1,004.5 J/(kg·K) and R = 287.05 J/(kg·K).
-
-- **Asks for:** Exit temperature
-- **Steps:** Temperature ratio, out ÷ in / Exit temperature
-- **Hint:** T₂ = T₁ × (p₂/p₁)^(R/cp).
-- **Hint:** R/cp is close to 2/7. Raise the pressure ratio to that power first.
-- **Named mistake:** The temperature does not rise as much as the pressure: use the power R ÷ cp.
-- **Named mistake:** Squeezing warms the air: multiply by the ratio.
-- **Named mistake:** That is the rise. The question asks for the temperature at the exit.
-- **Named mistake:** That power used cv. For a flowing gas it is R ÷ cp.
-- **Named mistake:** That is in °C. The question asks for kelvin.
-- **Named mistake:** You rounded too early along the way. Keep 4 figures in every step, then round the answer.
-- **Sense check:** The air leaves at about 340 to 660 K, warmer even with no losses. A real compressor’s air leaves hotter still. In truth cp grows as air warms. That makes the exact value up to 2 % lower at these pressure ratios.
-
-**5.** Air enters a fan nozzle slowly, at 319 K, with 1.40 times the pressure outside. It speeds up until its pressure equals the outside pressure. The nozzle is perfect: no losses, and no heat crosses its walls. What is the air’s temperature then? For air, cp = 1,004.5 J/(kg·K) and R = 287.05 J/(kg·K).
+**5.** Air enters a fan nozzle slowly, at 339 K, with 1.58 times the pressure outside. It speeds up until its pressure equals the outside pressure. The nozzle is perfect: no losses, and no heat crosses its walls. What is the air’s temperature then? For air, cp = 1,004.5 J/(kg·K) and R = 287.05 J/(kg·K).
 
 - **Asks for:** Exit temperature
 - **Steps:** Temperature ratio, out ÷ in / Exit temperature
@@ -340,7 +340,7 @@
 
 - **Above the worked example:** Heat Q crossing at temperature T carries entropy Q ÷ T, in kelvin. The hot side loses it, the cold side gains it, and the entropy made is the gain minus the loss: the Watch did this for the cup of tea. Keep 4 figures or more in every step, and round only the answer.
 
-**1.** An engine’s oil cooler passes 58 kW of heat from oil at about 398 K into fuel at about 292 K. Treat both temperatures as steady. How much entropy does this make every second, in W/K?
+**1.** An engine’s oil cooler passes 79 kW of heat from oil at about 412 K into fuel at about 308 K. Treat both temperatures as steady. How much entropy does this make every second, in W/K?
 
 - **Asks for:** Entropy made
 - **Steps:** At the hot side / At the cold side / Entropy made
@@ -354,7 +354,7 @@
 - **Named mistake:** You rounded too early along the way. Keep 4 figures in every step, then round the answer.
 - **Sense check:** About 13 to 130 W/K. The fuel gets the heat, so little energy is wasted, but entropy is still made.
 
-**2.** On a winter night a house loses 2,050 W of heat through its walls. Inside it is 294 K; outside it is 258 K. How much entropy does this heat flow make every second?
+**2.** A turbine’s casing sits at 755 K and leaks 8,600 W of heat into the air around it, at 315 K. How much entropy does the leak make every second?
 
 - **Asks for:** Entropy made
 - **Steps:** At the hot side / At the cold side / Entropy made
@@ -365,9 +365,9 @@
 - **Named mistake:** Divide the heat by each temperature on its own, then subtract. Do not divide by the difference.
 - **Named mistake:** Check the two divisions: heat over the cold temperature, minus heat over the hot one.
 - **Named mistake:** You rounded too early along the way. Keep 4 figures in every step, then round the answer.
-- **Sense check:** About 0.35 to 2.2 W/K. The energy is all still there, outside, but it can no longer warm the house.
+- **Sense check:** About 3 to 22 W/K. A leak from very hot metal makes far more entropy per watt than one from a warm house.
 
-**3.** A bare steam pipe at 148 °C loses 9.5 kW of heat to a boiler room at 15 °C. How much entropy does this make every second, in W/K?
+**3.** A bare steam pipe at 181 °C loses 5.7 kW of heat to a boiler room at 15 °C. How much entropy does this make every second, in W/K?
 
 - **Asks for:** Entropy made
 - **Steps:** At the hot side / At the cold side / Entropy made
@@ -382,7 +382,7 @@
 - **Named mistake:** You rounded too early along the way. Keep 4 figures in every step, then round the answer.
 - **Sense check:** About 2.4 to 18 W/K. Wrapping the pipe cuts the heat flow, and the entropy with it.
 
-**4.** A turbine’s casing sits at 815 K and leaks 7,900 W of heat into the air around it, at 301 K. How much entropy does the leak make every second?
+**4.** On a winter night a house loses 1,600 W of heat through its walls. Inside it is 292 K; outside it is 269 K. How much entropy does this heat flow make every second?
 
 - **Asks for:** Entropy made
 - **Steps:** At the hot side / At the cold side / Entropy made
@@ -393,26 +393,13 @@
 - **Named mistake:** Divide the heat by each temperature on its own, then subtract. Do not divide by the difference.
 - **Named mistake:** Check the two divisions: heat over the cold temperature, minus heat over the hot one.
 - **Named mistake:** You rounded too early along the way. Keep 4 figures in every step, then round the answer.
-- **Sense check:** About 3 to 22 W/K. A leak from very hot metal makes far more entropy per watt than one from a warm house.
+- **Sense check:** About 0.35 to 2.2 W/K. The energy is all still there, outside, but it can no longer warm the house.
 
 ### The heat-engine ceiling (t2.ceiling)
 
 - **Above the worked example:** From the Watch: no engine can turn more than the share 1 − Tc/Th of its heat into work, and at least the share Tc/Th must leave as heat. Temperatures in kelvin. Keep 4 figures or more in every step, and round only the answer.
 
-**1.** A truck’s exhaust supplies 145 kW of heat at 350 °C to a small second engine, which gives its waste heat to the air at 32 °C. What is the least heat the second engine must throw away?
-
-- **Asks for:** Least heat out
-- **Steps:** Share that must leave, between 0 and 1 / Least heat out
-- **Hint:** The entropy that comes in with the heat must leave with the waste heat: Qh/Th = Qc/Tc at best.
-- **Hint:** So the least heat that must leave is the share Tc/Th, and the most work is the share 1 − Tc/Th. Use kelvin.
-- **Named mistake:** That used °C. Entropy needs temperatures in kelvin: add 273.15 first.
-- **Named mistake:** That is the most work. The question asks for the heat that must leave.
-- **Named mistake:** Turn the ratio over: the share that must leave is cold ÷ hot, less than 1.
-- **Named mistake:** That is a percentage. This box asks for the share as a plain number: divide by 100.
-- **Named mistake:** You rounded too early along the way. Keep 4 figures in every step, then round the answer.
-- **Sense check:** Between a third and a half of the heat must go, about 36 to 150 kW, even from a perfect engine.
-
-**2.** An inventor claims an engine that takes 31 kW of heat from a source at 460 K, gives its waste heat to air at 305 K, and delivers 12.3 kW of work. What is the ceiling for any heat engine between these temperatures, in percent of the heat?
+**1.** An inventor claims an engine that takes 49 kW of heat from a source at 745 K, gives its waste heat to air at 298 K, and delivers 22.6 kW of work. What is the ceiling for any heat engine between these temperatures, in percent of the heat?
 
 - **Asks for:** Ceiling
 - **Steps:** Share claimed, in % / Ceiling, in %
@@ -427,7 +414,20 @@
 - **If wrong:** Compare the share claimed (work ÷ heat) with the ceiling you found.
 - **Sense check:** About 26 to 69 %. The energy books can balance and the claim can still be impossible: check both laws.
 
-**3.** A geothermal power plant takes heat from hot water at 189 °C and gives its waste heat to air at 10 °C. At best, what percentage of the heat could become work?
+**2.** A truck’s exhaust supplies 196 kW of heat at 375 °C to a small second engine, which gives its waste heat to the air at 12 °C. What is the least heat the second engine must throw away?
+
+- **Asks for:** Least heat out
+- **Steps:** Share that must leave, between 0 and 1 / Least heat out
+- **Hint:** The entropy that comes in with the heat must leave with the waste heat: Qh/Th = Qc/Tc at best.
+- **Hint:** So the least heat that must leave is the share Tc/Th, and the most work is the share 1 − Tc/Th. Use kelvin.
+- **Named mistake:** That used °C. Entropy needs temperatures in kelvin: add 273.15 first.
+- **Named mistake:** That is the most work. The question asks for the heat that must leave.
+- **Named mistake:** Turn the ratio over: the share that must leave is cold ÷ hot, less than 1.
+- **Named mistake:** That is a percentage. This box asks for the share as a plain number: divide by 100.
+- **Named mistake:** You rounded too early along the way. Keep 4 figures in every step, then round the answer.
+- **Sense check:** Between a third and a half of the heat must go, about 36 to 150 kW, even from a perfect engine.
+
+**3.** A geothermal power plant takes heat from hot water at 135 °C and gives its waste heat to air at 17 °C. At best, what percentage of the heat could become work?
 
 - **Asks for:** Largest share that can become work
 - **Steps:** Share that must leave, in % / Largest share that can become work, in %
@@ -439,7 +439,7 @@
 - **Named mistake:** This box asks for a percentage: × 100.
 - **Sense check:** About 23 to 43 %. A real plant wins less, because every part of it makes entropy.
 
-**4.** A jet engine burns fuel worth 48 MW. The mixed gas enters its turbine at 1,625 K: take that as the hot side. The air outside is at 275 K. What is the most work the second law allows from that heat?
+**4.** A jet engine burns fuel worth 30.5 MW. The mixed gas enters its turbine at 1,685 K: take that as the hot side. The air outside is at 220 K. What is the most work the second law allows from that heat?
 
 - **Asks for:** Most work
 - **Steps:** Ceiling, between 0 and 1 / Most work
@@ -451,7 +451,7 @@
 - **Named mistake:** That is a percentage. This box asks for the share as a plain number: divide by 100.
 - **Sense check:** The ceiling is about 79 to 87 % of the heat. Real engines stay far below: most of their heat goes into cooler gas, and every part makes entropy.
 
-**5.** A steam power station takes in 920 MW of heat, with steam at 605 °C, and gives its waste heat to a river at 26 °C. What is the most work it could deliver?
+**5.** A steam power station takes in 2,290 MW of heat, with steam at 515 °C, and gives its waste heat to a river at 19 °C. What is the most work it could deliver?
 
 - **Asks for:** Most work
 - **Steps:** Ceiling, between 0 and 1 / Most work
@@ -468,7 +468,20 @@
 
 - **Above the worked example:** Lost work = outside temperature × entropy made, from the Watch. So find the entropy made first: everything gained, minus everything lost. Heat carries Q ÷ T, and a gas follows Δs = cp ln(T₂/T₁) − R ln(p₂/p₁). In a mixture, follow one kilogram of each stream. Treat every gas here as an ideal gas with constant cp. Keep 4 figures or more in every step, and round only the answer.
 
-**1.** Two equal streams of air, 4 kg/s each, mix in a duct at the same pressure. No heat crosses the duct. One is at 990 K, the other at 390 K, so the mix is at 690 K. The air outside is at 283 K, and cp = 1,004.5 J/(kg·K). How much power that could have been work does the mixing lose?
+**1.** A heat exchanger passes 320 kW from exhaust gas at about 660 K to water at about 415 K. Treat both as steady. The air outside is at 301 K. All the heat arrives, but how much power that could have been work is lost?
+
+- **Asks for:** Lost power
+- **Steps:** Entropy at the hot side / Entropy at the cold side / Entropy made / Lost power
+- **Hint:** Entropy made = Q ÷ (cold side) − Q ÷ (hot side), with Q in watts.
+- **Hint:** Lost work = outside temperature × entropy made, T₀ × S.
+- **Named mistake:** That is in watts. Divide by 1,000 for kW.
+- **Named mistake:** That used the water’s temperature as the outside. Multiply the entropy made by the outside temperature T₀.
+- **Named mistake:** That is only the cold side’s gain. Subtract what the hot side loses.
+- **Named mistake:** The hot side loses entropy: subtract, do not add.
+- **Named mistake:** You rounded too early along the way. Keep 4 figures in every step, then round the answer.
+- **Sense check:** About 10 to 60 % of the heat flow. No energy is missing: the heat has only moved somewhere cooler, where it can do less.
+
+**2.** Two equal streams of air, 10.5 kg/s each, mix in a duct at the same pressure. No heat crosses the duct. One is at 720 K, the other at 440 K, so the mix is at 580 K. The air outside is at 289 K, and cp = 1,004.5 J/(kg·K). How much power that could have been work does the mixing lose?
 
 - **Asks for:** Lost power
 - **Steps:** One cold kilogram, size of its change / One hot kilogram, size of its change / Both together, per pair of kilograms / Lost power
@@ -483,20 +496,7 @@
 - **Named mistake:** You rounded too early along the way. Keep 4 figures in every step, then round the answer.
 - **Sense check:** The energy adds up exactly, yet about 7 to 47 kJ of possible work goes for each pair of kilograms. Mixing cannot be undone for free.
 
-**2.** A heat exchanger passes 710 kW from exhaust gas at about 525 K to water at about 395 K. Treat both as steady. The air outside is at 280 K. All the heat arrives, but how much power that could have been work is lost?
-
-- **Asks for:** Lost power
-- **Steps:** Entropy at the hot side / Entropy at the cold side / Entropy made / Lost power
-- **Hint:** Entropy made = Q ÷ (cold side) − Q ÷ (hot side), with Q in watts.
-- **Hint:** Lost work = outside temperature × entropy made, T₀ × S.
-- **Named mistake:** That is in watts. Divide by 1,000 for kW.
-- **Named mistake:** That used the water’s temperature as the outside. Multiply the entropy made by the outside temperature T₀.
-- **Named mistake:** That is only the cold side’s gain. Subtract what the hot side loses.
-- **Named mistake:** The hot side loses entropy: subtract, do not add.
-- **Named mistake:** You rounded too early along the way. Keep 4 figures in every step, then round the answer.
-- **Sense check:** About 10 to 60 % of the heat flow. No energy is missing: the heat has only moved somewhere cooler, where it can do less.
-
-**3.** A factory lets 5.8 kg/s of compressed air fall from 910 kPa to 260 kPa through a valve. No heat crosses, and the air is an ideal gas, so its temperature does not change. Outside it is 300 K. For air, R = 287.05 J/(kg·K). How much power could have been taken from this air, and is lost?
+**3.** A factory lets 3.5 kg/s of compressed air fall from 620 kPa to 240 kPa through a valve. No heat crosses, and the air is an ideal gas, so its temperature does not change. Outside it is 288 K. For air, R = 287.05 J/(kg·K). How much power could have been taken from this air, and is lost?
 
 - **Asks for:** Lost power
 - **Steps:** Entropy made, per kilogram / Lost work, per kilogram / Lost power
@@ -509,7 +509,7 @@
 - **Named mistake:** You rounded too early along the way. Keep 4 figures in every step, then round the answer.
 - **Sense check:** About 48 to 122 kJ for each kilogram. A small turbine in place of the valve could win part of it.
 
-**4.** A compressor passes 3.5 kg of air every second. No heat crosses its casing, so the rise in the air’s entropy is all entropy made: Δs = 80 J/(kg·K) for each kilogram. The air outside is at 299 K. How much power is lost for good?
+**4.** A compressor passes 41 kg of air every second. No heat crosses its casing, so the rise in the air’s entropy is all entropy made: Δs = 65.5 J/(kg·K) for each kilogram. The air outside is at 299 K. How much power is lost for good?
 
 - **Asks for:** Lost power
 - **Steps:** Per kilogram / Lost power
@@ -548,18 +548,7 @@
 - **Named mistake:** That is the work. The question asks for the heat that leaves.
 - **Worked:** Qh/Th = Qc/Tc / Multiply both sides by Tc / Qc = Qh × Tc/Th
 
-**3.** No heat crosses a compressor’s casing, so the entropy made in each kilogram is its Δs = cp ln(T2/T1) − R ln(p2/p1). The work lost per kilogram is the outside temperature T0 times the entropy made. Write the lost work per kilogram using T0, cp, R, T1, T2, p1 and p2.
-
-- **Asks for:** Lost work =
-- **First hint:** Write T0 × ( … ), then fill the bracket with Δs.
-- **Hint:** Lost work = T0 × Δs. Put Δs in brackets.
-- **Named mistake:** Brackets: T0 multiplies both terms.
-- **Named mistake:** Squeezing takes entropy away: subtract that term.
-- **Named mistake:** That is Δs. Multiply it by T0.
-- **Named mistake:** Use the outside temperature T0, not the exit temperature.
-- **Worked:** Lost work = T0 × Δs / Δs = cp ln(T2/T1) − R ln(p2/p1) / Put it in, in brackets: T0(cp ln(T2/T1) − R ln(p2/p1))
-
-**4.** A perfect compressor has no losses and no heat crosses it, so cp ln(T2/T1) = R ln(p2/p1). It may heat the gas from T1 to T2 and no further. Write the pressure p2 it reaches, using p1, T1, T2, cp and R.
+**3.** A perfect compressor has no losses and no heat crosses it, so cp ln(T2/T1) = R ln(p2/p1). It may heat the gas from T1 to T2 and no further. Write the pressure p2 it reaches, using p1, T1, T2, cp and R.
 
 - **Asks for:** p₂ =
 - **First hint:** Divide both sides by R: (cp/R) ln(T2/T1) = ln(p2/p1).
@@ -569,7 +558,7 @@
 - **Named mistake:** The gas is squeezed, so p2 is above p1: use T2/T1.
 - **Worked:** cp ln(T2/T1) = R ln(p2/p1) / Divide by R: ln(p2/p1) = (cp/R) ln(T2/T1) / Undo the ln and multiply by p1: p₂ = p1 × (T2/T1)^(cp/R)
 
-**5.** A perfect engine delivers W = Qh(1 − Tc/Th). An engineer needs work W from heat Qh and the outside air is at Tc. Write the source temperature Th it needs, using W, Qh and Tc.
+**4.** A perfect engine delivers W = Qh(1 − Tc/Th). An engineer needs work W from heat Qh and the outside air is at Tc. Write the source temperature Th it needs, using W, Qh and Tc.
 
 - **Asks for:** Th =
 - **First hint:** Divide both sides by Qh: W/Qh = 1 − Tc/Th.
@@ -579,6 +568,17 @@
 - **Named mistake:** First find Tc/Th = 1 − W/Qh, then solve for Th.
 - **Named mistake:** Work over heat, W/Qh, is the share.
 - **Worked:** W = Qh(1 − Tc/Th) / Divide by Qh and rearrange: Tc/Th = 1 − W/Qh / Solve for Th: Th = Tc/(1 − W/Qh)
+
+**5.** No heat crosses a compressor’s casing, so the entropy made in each kilogram is its Δs = cp ln(T2/T1) − R ln(p2/p1). The work lost per kilogram is the outside temperature T0 times the entropy made. Write the lost work per kilogram using T0, cp, R, T1, T2, p1 and p2.
+
+- **Asks for:** Lost work =
+- **First hint:** Write T0 × ( … ), then fill the bracket with Δs.
+- **Hint:** Lost work = T0 × Δs. Put Δs in brackets.
+- **Named mistake:** Brackets: T0 multiplies both terms.
+- **Named mistake:** Squeezing takes entropy away: subtract that term.
+- **Named mistake:** That is Δs. Multiply it by T0.
+- **Named mistake:** Use the outside temperature T0, not the exit temperature.
+- **Worked:** Lost work = T0 × Δs / Δs = cp ln(T2/T1) − R ln(p2/p1) / Put it in, in brackets: T0(cp ln(T2/T1) − R ln(p2/p1))
 
 **6.** Hot gas expands through a perfect turbine. It has no losses and no heat crosses it, so cp ln(T2/T1) = R ln(p2/p1). The gas must leave at T2. Write the inlet temperature T1 it needs, using T2, p1, p2, R and cp.
 
@@ -590,16 +590,16 @@
 - **Named mistake:** The pressure ratio needs the power R/cp.
 - **Worked:** cp ln(T2/T1) = R ln(p2/p1) / Divide by cp: ln(T2/T1) = (R/cp) ln(p2/p1) = ln((p2/p1)^(R/cp)) / Undo the ln: T2/T1 = (p2/p1)^(R/cp) / Solve for T1; turning the pressure ratio over takes it to the top: T₁ = T2 × (p1/p2)^(R/cp)
 
-**7.** A gas is squeezed with no losses, and no heat crosses, so its entropy does not change: cp ln(T2/T1) = R ln(p2/p1). Write the exit temperature T2 using T1, p1, p2, R and cp. Use ^ for a power.
+**7.** A perfect heat engine takes in heat Qh at temperature Th and gives out heat Qc at temperature Tc. Energy: W = Qh − Qc. Entropy in equals entropy out: Qh/Th = Qc/Tc. Write the work W using Qh, Th and Tc.
 
-- **Asks for:** T₂ =
-- **First hint:** Divide both sides by cp: ln(T2/T1) = (R/cp) ln(p2/p1).
-- **Hint:** Divide by cp. Then use k ln x = ln(x^k), so that both sides are a single ln.
-- **Named mistake:** Turn the power over: it is R/cp, less than 1.
-- **Named mistake:** The pressure ratio needs the power R/cp.
-- **Named mistake:** Squeezing warms the gas: p2/p1, above 1.
-- **Named mistake:** Undo the ln: k ln x is the same as ln(x^k).
-- **Worked:** cp ln(T2/T1) = R ln(p2/p1) / Divide by cp: ln(T2/T1) = (R/cp) ln(p2/p1) = ln((p2/p1)^(R/cp)) / Undo the ln and multiply by T1: T₂ = T1 × (p2/p1)^(R/cp)
+- **Asks for:** W =
+- **First hint:** Multiply the entropy line by Tc: that gives Qc.
+- **Hint:** Find Qc from the entropy line, then put it into the energy line.
+- **Named mistake:** That is the heat that must leave, Qc. Subtract it from Qh.
+- **Named mistake:** Turn the ratio over: the cold temperature goes on top.
+- **Named mistake:** Divide the difference by Th.
+- **Named mistake:** Divide by the hot temperature, not the cold one.
+- **Worked:** W = Qh − Qc and Qh/Th = Qc/Tc / From the entropy line: Qc = Qh × Tc/Th / Put it in: W = Qh − Qh × Tc/Th = Qh(1 − Tc/Th)
 
 **8.** Heat Q flows through a wall from Th to Tc. The hot side loses entropy Q/Th; the cold side gains Q/Tc. Write the entropy made, S, using Q, Th and Tc.
 
@@ -612,16 +612,16 @@
 - **Named mistake:** Subtract what the hot side loses.
 - **Worked:** Gain of the cold side: Q/Tc / Loss of the hot side: Q/Th / Made = gain − loss: S = Q/Tc − Q/Th
 
-**9.** A perfect heat engine takes in heat Qh at temperature Th and gives out heat Qc at temperature Tc. Energy: W = Qh − Qc. Entropy in equals entropy out: Qh/Th = Qc/Tc. Write the work W using Qh, Th and Tc.
+**9.** A gas is squeezed with no losses, and no heat crosses, so its entropy does not change: cp ln(T2/T1) = R ln(p2/p1). Write the exit temperature T2 using T1, p1, p2, R and cp. Use ^ for a power.
 
-- **Asks for:** W =
-- **First hint:** Multiply the entropy line by Tc: that gives Qc.
-- **Hint:** Find Qc from the entropy line, then put it into the energy line.
-- **Named mistake:** That is the heat that must leave, Qc. Subtract it from Qh.
-- **Named mistake:** Turn the ratio over: the cold temperature goes on top.
-- **Named mistake:** Divide the difference by Th.
-- **Named mistake:** Divide by the hot temperature, not the cold one.
-- **Worked:** W = Qh − Qc and Qh/Th = Qc/Tc / From the entropy line: Qc = Qh × Tc/Th / Put it in: W = Qh − Qh × Tc/Th = Qh(1 − Tc/Th)
+- **Asks for:** T₂ =
+- **First hint:** Divide both sides by cp: ln(T2/T1) = (R/cp) ln(p2/p1).
+- **Hint:** Divide by cp. Then use k ln x = ln(x^k), so that both sides are a single ln.
+- **Named mistake:** Turn the power over: it is R/cp, less than 1.
+- **Named mistake:** The pressure ratio needs the power R/cp.
+- **Named mistake:** Squeezing warms the gas: p2/p1, above 1.
+- **Named mistake:** Undo the ln: k ln x is the same as ln(x^k).
+- **Worked:** cp ln(T2/T1) = R ln(p2/p1) / Divide by cp: ln(T2/T1) = (R/cp) ln(p2/p1) = ln((p2/p1)^(R/cp)) / Undo the ln and multiply by T1: T₂ = T1 × (p2/p1)^(R/cp)
 
 ## Exam depth, optional (new, for the owner)
 
@@ -638,31 +638,7 @@
 
 - **Above the worked example:** Isentropic efficiency compares a real machine with a perfect one between the same two pressures. For a compressor or a fan it is the perfect rise ÷ the real rise, (T₂s − T₁) ÷ (T₂ − T₁). For a turbine it turns over: the real fall ÷ the perfect fall, (T₁ − T₂) ÷ (T₁ − T₂s). T₂s is the perfect exit temperature. Keep 4 figures or more in every step, and round only the answer.
 
-**1.** An aircraft’s fan is tested in flight. It passes 270 kg of air every second. The air enters at 256 K and leaves at 301.9 K, with 1.59 times the pressure. The air outside is at −54 °C. Find how good the machine is, and how much power is lost for good. Ideal gas, constant cp, total values, no heat crosses the casing. For air, cp = 1,004.5 J/(kg·K) and R = 287.05 J/(kg·K).
-
-- **Asks for:** Lost power
-- **Steps:** Perfect exit temperature T₂s / Isentropic efficiency / Entropy made, per kilogram / Lost power
-- **Hint:** T₂s = T₁ × (p₂/p₁)^(R/cp). Then compare the rises: perfect ÷ real.
-- **Hint:** No heat crosses, so all of Δs is entropy made: cp ln(T₂/T₁) − R ln(p₂/p₁). Lost work = T₀ × that, with T₀ in kelvin.
-- **Named mistake:** T₀ must be in kelvin: add 273.15.
-- **Named mistake:** That used the temperature going in. Lost work uses the outside temperature T₀.
-- **Named mistake:** That is the extra work beside a perfect machine. Part of it is still useful heat. The lost work is T₀ × the entropy made.
-- **Named mistake:** That is all the work of the machine. The lost work is T₀ × the entropy made.
-- **Named mistake:** Multiply by the outside temperature as well.
-- **Named mistake:** That is for one kilogram. Multiply by the mass flow.
-- **Named mistake:** You rounded too early along the way. Keep 4 figures in every step, then round the answer.
-- **Named mistake:** Raise the pressure ratio to the power R/cp first.
-- **Named mistake:** That is colder than the air going in. Here the pressure rises, so p₂ ÷ p₁ is above 1.
-- **Named mistake:** That is the turbine’s rule, with the two rises swapped. For a compressor or a fan: the perfect rise ÷ the real rise.
-- **Named mistake:** That compares the two exit temperatures. Compare the two rises, each measured from T₁.
-- **Named mistake:** That divides by the exit temperature. Divide by the real rise, T₂ − T₁.
-- **Named mistake:** That is the share. Multiply by 100 for %.
-- **Named mistake:** The pressure term has the wrong sign. Δs = cp ln(T₂/T₁) − R ln(p₂/p₁), both out over in.
-- **Named mistake:** You left out the pressure term.
-- **Named mistake:** That used log (base 10). Entropy needs ln, the natural logarithm.
-- **Sense check:** The real machine leaves the air hotter than the perfect one, so entropy was made. About 700 to 6,700 kW is lost. In truth cp changes with temperature. That would change the efficiency by less than 1 point, and the entropy made by up to 6 %.
-
-**2.** Hot gas enters a turbine on test at 1,195 K and leaves at 1004.7 K. The pressure going in is 2.40 times the pressure coming out. The air outside is at 14 °C. Find how good the machine is, and how much work is lost for good. Ideal gas, constant cp, total values, no heat crosses the casing. For this hot gas, cp = 1,148 J/(kg·K) and R = 287.05 J/(kg·K).
+**1.** Hot gas enters a low-pressure turbine on test at 940 K and leaves at 799.2 K. The pressure going in is 2.15 times the pressure coming out. The air outside is at 17 °C. Find how good the machine is, and how much work is lost for good. Ideal gas, constant cp, total values, no heat crosses the casing. For this hot gas, cp = 1,148 J/(kg·K) and R = 287.05 J/(kg·K).
 
 - **Asks for:** Lost work, per kilogram
 - **Steps:** Perfect exit temperature T₂s / Isentropic efficiency / Entropy made, per kilogram / Lost work, per kilogram
@@ -684,9 +660,9 @@
 - **Named mistake:** The pressure term has the wrong sign. Δs = cp ln(T₂/T₁) − R ln(p₂/p₁), both out over in.
 - **Named mistake:** You left out the pressure term.
 - **Named mistake:** That used log (base 10). Entropy needs ln, the natural logarithm.
-- **Sense check:** The real machine leaves the gas hotter than the perfect one, so entropy was made. About 5 to 18 kJ/kg is lost: little, because the outside air is so much colder than the gas. In truth cp changes with temperature. That would change the efficiency by up to 1.5 points, and the entropy made by up to 13 %.
+- **Sense check:** The real machine leaves the gas hotter than the perfect one, so entropy was made. About 5 to 18 kJ/kg is lost: little, because the outside air is so much colder than the gas. In truth cp changes with temperature. That would change the efficiency by up to 1.5 points, and the entropy made by up to 15 %.
 
-**3.** The second compressor of a factory’s air supply is tested. Air enters at 337 K and leaves at 404.2 K, with 1.75 times the pressure. The air outside is at 22 °C. Find how good the machine is, and how much work is lost for good. Ideal gas, constant cp, total values, no heat crosses the casing. For air, cp = 1,004.5 J/(kg·K) and R = 287.05 J/(kg·K).
+**2.** The second compressor of a factory’s air supply is tested. Air enters at 327 K and leaves at 429.5 K, with 2.15 times the pressure. The air outside is at 10 °C. Find how good the machine is, and how much work is lost for good. Ideal gas, constant cp, total values, no heat crosses the casing. For air, cp = 1,004.5 J/(kg·K) and R = 287.05 J/(kg·K).
 
 - **Asks for:** Lost work, per kilogram
 - **Steps:** Perfect exit temperature T₂s / Isentropic efficiency / Entropy made, per kilogram / Lost work, per kilogram
@@ -707,7 +683,31 @@
 - **Named mistake:** The pressure term has the wrong sign. Δs = cp ln(T₂/T₁) − R ln(p₂/p₁), both out over in.
 - **Named mistake:** You left out the pressure term.
 - **Named mistake:** That used log (base 10). Entropy needs ln, the natural logarithm.
-- **Sense check:** The real machine leaves the air hotter than the perfect one, so entropy was made. About 5 to 22 kJ/kg is lost. In truth cp grows with temperature. That would change the efficiency by up to 1.5 points, and the entropy made by up to 13 %.
+- **Sense check:** The real machine leaves the air hotter than the perfect one, so entropy was made. About 5 to 22 kJ/kg is lost. In truth cp grows with temperature. That would change the efficiency by up to 1 point, and the entropy made by up to 8 %.
+
+**3.** An aircraft’s fan is tested in flight. It passes 420 kg of air every second. The air enters at 250 K and leaves at 310.3 K, with 1.79 times the pressure. The air outside is at −49 °C. Find how good the machine is, and how much power is lost for good. Ideal gas, constant cp, total values, no heat crosses the casing. For air, cp = 1,004.5 J/(kg·K) and R = 287.05 J/(kg·K).
+
+- **Asks for:** Lost power
+- **Steps:** Perfect exit temperature T₂s / Isentropic efficiency / Entropy made, per kilogram / Lost power
+- **Hint:** T₂s = T₁ × (p₂/p₁)^(R/cp). Then compare the rises: perfect ÷ real.
+- **Hint:** No heat crosses, so all of Δs is entropy made: cp ln(T₂/T₁) − R ln(p₂/p₁). Lost work = T₀ × that, with T₀ in kelvin.
+- **Named mistake:** T₀ must be in kelvin: add 273.15.
+- **Named mistake:** That used the temperature going in. Lost work uses the outside temperature T₀.
+- **Named mistake:** That is the extra work beside a perfect machine. Part of it is still useful heat. The lost work is T₀ × the entropy made.
+- **Named mistake:** That is all the work of the machine. The lost work is T₀ × the entropy made.
+- **Named mistake:** Multiply by the outside temperature as well.
+- **Named mistake:** That is for one kilogram. Multiply by the mass flow.
+- **Named mistake:** Raise the pressure ratio to the power R/cp first.
+- **Named mistake:** That is colder than the air going in. Here the pressure rises, so p₂ ÷ p₁ is above 1.
+- **Named mistake:** That is the turbine’s rule, with the two rises swapped. For a compressor or a fan: the perfect rise ÷ the real rise.
+- **Named mistake:** That compares the two exit temperatures. Compare the two rises, each measured from T₁.
+- **Named mistake:** That divides by the exit temperature. Divide by the real rise, T₂ − T₁.
+- **Named mistake:** That is the share. Multiply by 100 for %.
+- **Named mistake:** You rounded too early along the way. Keep 4 figures in every step, then round the answer.
+- **Named mistake:** The pressure term has the wrong sign. Δs = cp ln(T₂/T₁) − R ln(p₂/p₁), both out over in.
+- **Named mistake:** You left out the pressure term.
+- **Named mistake:** That used log (base 10). Entropy needs ln, the natural logarithm.
+- **Sense check:** The real machine leaves the air hotter than the perfect one, so entropy was made. About 700 to 7,200 kW is lost. In truth cp changes with temperature. That would change the efficiency by up to 0.3 points, and the entropy made by up to 2 %.
 
 ## Unit page
 

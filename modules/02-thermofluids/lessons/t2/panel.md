@@ -416,7 +416,7 @@ Written by `node tools/panel.mjs --unit t2` (docs/lessons/testing/personas.md, "
 | 68 | fixed | As #15. |
 | 69 | kit | practice.js. |
 | 70 | kit | As #52. |
-| 71 | fixed | The problem says "assume constant cp", and the sense check gives the error: up to 2 %. |
+| 71 | fixed | The problem says "assume constant cp", and the sense check gives the error: up to about 1.5 %. |
 | 72 | kit | As #52. |
 | 73 | kit | As #4 and #52. |
 | 74 | kit | As #17. |
