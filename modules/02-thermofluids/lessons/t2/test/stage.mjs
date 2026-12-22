@@ -17,7 +17,7 @@ let fails = 0, n = 0; const ok = (c, m) => { n++; if (!c) { fails++; console.log
 const PAGE = 'modules/02-thermofluids/units/t2.html', built = buildUnit(process.env.T2_DIR || UNIT.replace(/\/$/, '')), html = built.html || built;
 const { srv, BASE } = await serve(), b = await chromium.launch();
 /* step: [what to type or which choice, what must show once answered, what must not show before] */
-const ASK = { 2: [2, /never all work/, /never all/], 5: [0, /water/, /\bwater’s entropy rises|\bwater\b(?!’s\?)/], 7: ['1 - Tc/Th', /1 − Tc\/Th/, /1 − ?Tc/], 8: ['3.87', /3\.87 MW/, /3\.87|3\.9/], 11: ['11.7', /11\.7 J/, /11\.7/], 12: [0, /326\.6 K/, /326|3\.8/] };
+const ASK = { 2: [2, /never all work/, /never all/], 5: [0, /water/, /\bwater’s entropy rises|\bwater\b(?!’s\?)/], 7: ['1 - Tc/Th', /1 − Tc\/Th/, /1 − ?Tc/], 8: ['3.87', /3\.87 MW/, /3\.87|3\.9/], 11: ['11.7', /11\.7 J/, /11\.7/], 12: [0, /326\.6 K/, /326|3\.8|R\/cp/] };
 const onStage = p => p.evaluate(() => { const vis = e => { for (let q = e; q && q !== document.body; q = q.parentElement) { const c = getComputedStyle(q); if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity < .9) return false; } return e.getClientRects().length > 0; };
   const svg = document.querySelector('.pic:not([hidden]) svg'), eq = document.querySelector('#eq');
   const board = [...eq.querySelectorAll('.tk')].filter(vis).map(t => t.textContent + (a => a === 'none' || a === 'normal' ? '' : a.replace(/^"|"$/g, ''))(getComputedStyle(t, '::after').content)).join(' ');
@@ -44,7 +44,7 @@ for (const [width, height] of [[390, 844], [1280, 800]].filter(([w]) => !process
     if (a) { const q = await onStage(page); ok(!a[2].test(s === 5 ? q.pic.replace('cold water', '') : `${q.board} ${q.pic} ${q.alt}`), `1: step ${s} at ${width}: the answer shows before it is given: ${q.board} / ${q.pic} / ${q.alt}`);
       const go = async () => { if (typeof a[0] === 'string') { await page.fill('.u-lesson .ask input', a[0]); await page.keyboard.press('Enter'); } else await page.locator('.u-lesson .ask .choices button').nth(a[0]).click(); await page.waitForTimeout(700); };
       await go(); const d = await onStage(page); ok(!/\?|=\s*$/.test(`${d.board}\n${d.pic}`.replace(/\n/g, ' | ')) && !/=\s*$/.test(d.board), `1: step ${s} at ${width}: a question mark or an empty "=" stays: ${d.board} / ${d.pic}`);
-      ok(a[1].test(d.pic) && (s < 7 || s === 12 || a[1].test(d.board)), `1: step ${s} at ${width}: the answer is not on the board and in the picture: ${d.board} / ${d.pic}`); ok(!d.late, `1: step ${s} at ${width}: ${d.late} parts missing after an early answer`);
+      ok(a[1].test(d.pic) && (s < 7 || (s === 12 ? /^T2=T1×\(p2\/p1\)R\/cp$/ : a[1]).test(s === 12 ? d.board.replace(/\\00a0|\s/g, '') : d.board)), `1: step ${s} at ${width}: the answer is not on the board and in the picture: ${d.board} / ${d.pic}`); ok(!d.late, `1: step ${s} at ${width}: ${d.late} parts missing after an early answer`);
       await whole(s, 'answered'); await page.locator('.u-lesson .ask .go').click(); }
     else { await whole(s, 'whole'); if (s < 14) { await page.click('#next'); await page.waitForTimeout(250); if (await at() === s) await page.click('#next'); } }
     await page.waitForTimeout(350); }

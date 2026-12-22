@@ -10,4 +10,26 @@
 
 Referee L5 (ΔT ÷ mean temperature accepted in place of ln in many t2.ds problems) stays as it is, as the lead ruled: it is a close approximation, not a wrong idea, and the first step’s 0.2 % tolerance checks the logarithm itself.
 
+## Where each practised method is taught (16:05 rule: never test what Watch hasn't taught)
+
+"Intro" is the text above the skill's worked example, the first thing a learner meets in that skill.
+
+| Method | Used in | Taught on screen in |
+|---|---|---|
+| Δs = cp ln(T₂/T₁) − R ln(p₂/p₁) | t2.ds: both compressors, turbine | Watch steps 10 and 11 |
+| Constant temperature: only R ln(p₁/p₂) | t2.ds valve, t2.lost valve, t2.derive | t2.ds intro; the t2.derive problem states the start |
+| Constant pressure: only cp ln(T₂/T₁) | t2.ds cooler, t2.lost mixing, t2.derive | t2.ds and t2.lost intros |
+| T₂ = T₁ × (p₂/p₁)^(R/cp) | t2.perfect (all), t2.derive | Watch step 12, on the board and in the answer; the recap |
+| The same, for a gas that expands | t2.perfect turbine, nozzle | t2.perfect intro |
+| Entropy made = Q/Tc − Q/Th | t2.heat (all), t2.lost exchanger, t2.derive | Watch step 4 |
+| Most work 1 − Tc/Th; least heat Tc/Th | t2.ceiling (all), t2.derive | Watch steps 7 and 8 |
+| Is a claim above the ceiling? | t2.ceiling claim | Watch steps 7 and 9 |
+| Lost work = T₀ × entropy made | t2.lost (all), t2.derive | Watch step 13 |
+| Mixing: gain of the cold kilogram − loss of the hot one | t2.lost mixing, t2.derive | t2.lost intro (the adding-up is Watch step 4); the t2.derive problem states both terms |
+| Log rules: ln 1, turning over, power, undoing | t2.derive | t2.derive intro; the power rule also in Watch step 12 |
+| Heat caught = cp × (T exhaust − Tb) | Do | The Do's own brief; unit t1 |
+| Share of that heat kept, 1 − T₀/Tb | Do | Watch step 7 |
+
+Simplified: the nozzle problem asked for a "static temperature", a word this unit never teaches; it now asks for the temperature.
+
 The gate results are in the report to the lead, not here.

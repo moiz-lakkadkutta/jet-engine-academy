@@ -45,7 +45,7 @@ P.least = svg(460, 208, `A perfect engine at ESN 011’s cruise temperatures: ${
 /* THE BILLS. The fuel power as one bar, to scale. 0: the part that must go. 2: the thrust. 3: the rest of the bill.
    4: what it is made of (three parts, in words: the lesson puts no numbers on the split). */
 const s = 456 / T.fuel, wT = T.thrust * s, wO = T.other * s, wL = T.least * s, y = 92, h = 66;
-P.bills = svg(460, 250, `The fuel’s ${f(T.fuel, 1)} megawatts as one bar: ${f(T.thrust, 1)} for thrust; about ${f(T.other)} more, in the wake, in exhaust that is still hot, and in entropy the engine makes; ${f(T.least, 1)} that must go, even from a perfect engine at these temperatures.`, `
+P.bills = svg(460, 250, `ESN 011 at cruise. The fuel’s ${f(T.fuel, 1)} megawatts as one bar: ${f(T.thrust, 1)} for thrust; about ${f(T.other)} more, in the wake, in exhaust that is still hot, and in entropy the engine makes; ${f(T.least, 1)} that must go, even from a perfect engine at these temperatures.`, `
   <rect x="2" y="${y}" width="456" height="${h}" class="ln2"/>
   ${at(0, `${rect(2 + wT + wO, y, wL, h, 'ink2')}<path d="M${(2 + wT + wO + wL / 2).toFixed(1)} ${y + h}v20" class="ln2"/>${tx(458, 206, `must go: ${f(T.least, 1)} MW`, 'b', 'end')}`)}
   ${at(2, `${rect(2, y, wT, h, 'ink')}${tx(2, 50, 'thrust', 'k')}${tx(2, 78, `${f(T.thrust, 1)} MW`)}`)}
