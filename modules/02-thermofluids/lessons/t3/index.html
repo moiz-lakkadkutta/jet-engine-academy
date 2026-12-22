@@ -267,7 +267,7 @@
     const draw = () => { const x = +rng.value, ask = secret(x), m = model(x, ask), v1 = Math.round(1000 * T.rho(x)) - Math.round(1000 * T.rho(pred));
       const vs = ask || secret(pred) ? '' : `${v1 > 0 ? '✓ denser than' : v1 < 0 ? '✗ less dense than' : 'the same as'} your prediction`;
       out.textContent = rw(x); q('.live').textContent = ask ? 'density covered' : `${f(T.rho(x), 3)} kg/m³${vs ? ': ' + vs : ''}`; rng.setAttribute('aria-valuetext', `${rw(x)}: ${m.summary}${vs ? ` That is ${vs.replace(/^. (?=denser|less)/, '')}.` : ''}`);
-      q('.dpic').innerHTML = m.svg; q('.dread').innerHTML = m.rows.map(([k, v, u]) => `<div class="rd"><span>${k}</span><strong>${v}</strong> ${u}</div>`).join('');
+      q('.dpic').innerHTML = m.svg; q('.dread').innerHTML = m.rows.map(([k, v, u]) => `<div class="rd${/^Density/.test(k) && vs ? (/^✓/.test(vs) ? ' ok' : /^✗/.test(vs) ? ' no' : '') : ''}"><span>${k}</span><strong>${v}</strong> ${u}</div>`).join('');
       clearTimeout(sumT); sumT = setTimeout(() => { if (document.activeElement !== rng) q('.sum').textContent = `With ${rw(x)}, ${m.summary}`; }, 600); };
     const reveal = () => { q('.peek').hidden = true; q('form.final').hidden = false; draw(); };
     rng.oninput = () => draw(); q('.dpic').model = { at: x => model(x).svg, min: 0, max: HI };   // a unit page frames its stage for the whole range (kit/lesson/unit.js)

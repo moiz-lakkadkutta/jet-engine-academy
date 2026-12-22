@@ -39,6 +39,12 @@ Listening time is an estimate: 528 spoken words at about 138 words a minute is j
 | Mean cp = average of the two ends | t3.meancp | Watch steps 14 and 15 |
 | How many times as dense: divide two densities | Do | Watch step 10 |
 
+## Found by the shared Stage check, fixed in the unit
+
+- Every problem was marked `multi`, so the last stage still showed every step. Now only the chained brakes problem does, as in t1.
+- The Do's hand steps now follow the shared pattern: a miss gets the boxed ✗ message, two misses offer "Show me this step".
+- The density row in the Do carries the shared pass/fail mark, against the learner's own prediction.
+
 ## Kit change requests
 
 1. JetRef has no booster-exit (station 25) entries. The Do's 378 K and 233 kPa are typed in calc.js as assumptions and refereed against the model.
