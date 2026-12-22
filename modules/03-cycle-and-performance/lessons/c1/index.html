@@ -216,7 +216,7 @@
     predictHigh: `Why slower still works: with ${f(C.W2, 1)} kg/s, each 1 m/s added above V₀ gives ${f(C.W2, 1)} N.`,
     answer: C.Vfirst,
     slider: { label: 'Jet speed', min: 240, max: 600, step: 1, value: Math.round(C.A.V19), unit: 'm/s' },
-    model: V => { const F = C.W2 * (V - C.V0) / 1000, ok = C.enough(F), w = 0.5 * C.W2 * (V - C.V0) ** 2; return { svg: C1P.doSvg(V),
+    model: (V, blank) => { const F = C.W2 * (V - C.V0) / 1000, ok = C.enough(F), w = 0.5 * C.W2 * (V - C.V0) ** 2; return { svg: C1P.doSvg(V, blank),
       short: `net ${f(F, 1)} kN: ${ok ? '✓ enough' : '✗ not enough'}`,
       summary: `net thrust ${f(F, 1)} kN, ${ok ? 'enough' : 'not enough'} (needed ${f(need, 1)} kN); speed added ${f(V - C.V0, 1)} m/s; kinetic power left in the wake ${MW(w)} MW.`, rows: [
       row('Speed added Vj − V₀', f(V - C.V0, 1), 'm/s'), row('Net thrust ṁ(Vj − V₀)', f(F, 1), ok ? 'kN ✓' : 'kN ✗', ok), row(ok ? 'Enough: needed' : 'Not enough: needed', f(need, 1), 'kN'),

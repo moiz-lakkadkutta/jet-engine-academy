@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Judging fixture (Practise)</title>
+<link rel="stylesheet" href="../../../../kit/ui/tokens.css">
+<link rel="stylesheet" href="../../player.css">
+</head>
+<body>
+<main><div id="p"></div></main>
+<script src="../../../../kit/reference/reference.js"></script>
+<script src="../../player.js"></script>
+<script src="../../skills-runtime.js"></script>
+<script>
+/* For player/test/cues.mjs, section (j). play(P, stage, more) shows the problem P (the fields a skill's gen returns) through the
+   real practice ladder: stage 0 worked, 1 guided, 2 on your own. P may be a function (called for each draw). check(P) is the
+   one-item check, as in Review. kind: 'formula' for a formula problem */
+let NOW = null; const draw = r => { const p = typeof NOW === 'function' ? NOW(r) : JSON.parse(JSON.stringify(NOW)); return Object.assign({ ctx: 'A problem.', givens: [], hints: ['A hint.'], sense: 'Fine.', show: 'So.' }, p); };
+JetSkillsRT.add({ 'j.num': { title: 'A number', unit: 'j', gen: draw }, 'j.form': { title: 'A formula', unit: 'j', kind: 'formula', gen: draw } });
+</script>
+<script src="../../practice.js"></script>
+<script>
+const box = document.getElementById('p'), idOf = P => (typeof P === 'function' ? P(Math.random) : P).expr ? 'j.form' : 'j.num';
+window.play = (P, stage = 2, more = {}) => { NOW = P; const id = idOf(P); JetPractice.reset(); Object.assign(JetPractice.skill(id), { stage, guided: stage }, more); box.innerHTML = ''; JetPractice.ladder(box, [id]); };
+window.check = P => { NOW = P; JetPractice.reset(); box.innerHTML = ''; JetPractice.check(box, [idOf(P)]); };
+</script>
+</body>
+</html>
