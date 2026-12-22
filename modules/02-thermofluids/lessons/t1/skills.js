@@ -108,7 +108,7 @@ S['t1.power'] = {
       return { ctx: `A test-cell air heater delivers ${sig(P)} kW to a steady flow of air and warms it by ${sig(dT)} K. No work is done on the air. What mass flow of air is it heating? ${cpTxt}.`,
         givens: [['heat input', P, 'kW'], ['rise ΔT', dT, 'K'], ['cp', cp, 'J/(kg·K)']],
         steps: [{ label: 'Per kg', show: `cp × ΔT = ${sig(cp, 5)} × ${sig(dT)}`, v: cp * dT, unit: 'J/kg', tol: tc(cp * dT), traps: [[1000 * dT, CP1]] }, { label: 'Mass flow', show: `ṁ = ${sig(P)} × 1,000 W ÷ ${sig(cp * dT)} J/kg`, v: m, unit: 'kg/s', tol: tc(m) }],
-        ask: 'Mass flow ṁ', ans: m, unit: 'kg/s', tol: rel(m, 0.002),
+        ask: 'Mass flow ṁ', ans: m, unit: 'kg/s', tol: tc(m),
         traps: [[P / dT, CP1], [P / (cp * dT), 'The heat input was in kW: × 1,000 for watts.'], [P * 1000 * cp * dT, 'Divide the power by cp × ΔT, do not multiply.'], [P * 1000 / (CV * dT), 'That used cv. Flowing air takes cp.']],
         hints: ['Heat in = ṁ × cp × ΔT, the same first law as for work.', 'ṁ = P ÷ (cp × ΔT), with P in watts.'], sense: 'Each kilogram per second warmed by 100 K takes about 100 kW.' };
     }
