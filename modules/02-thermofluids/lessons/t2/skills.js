@@ -1,5 +1,5 @@
 /* Jet Engine Academy · unit t2 skills (plan v2 §3): the second law and entropy.
-   Loaded after the runtime, docs/lessons/player/skills-runtime.js, which documents the problem format and the rules.
+   Loaded after the runtime, kit/lesson/skills-runtime.js, which documents the problem format and the rules.
    Skill ids are frozen once learners have progress on them: a renamed id needs an entry in the migration map.
    Air uses the course's cold-air cp and R (JetRef); combustion gas its hot cp; other gases give their own cp and R.
    Entropy changes are small differences of large numbers, so the steps ask for a tighter answer (0.2 %) than the result.

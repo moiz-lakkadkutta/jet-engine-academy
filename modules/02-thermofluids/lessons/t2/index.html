@@ -271,7 +271,7 @@
       q('.dpic').innerHTML = m.svg; q('.dread').innerHTML = m.rows.map(([k, v, u]) => `<div class="rd"><span>${k}</span><strong>${v}</strong> ${u}</div>`).join('');
       clearTimeout(sumT); sumT = setTimeout(() => { if (document.activeElement !== rng) q('.sum').textContent = `At ${f(x)} K, ${m.summary}`; }, 600); };
     rng.addEventListener('keydown', e => { if (e.key !== 'PageUp' && e.key !== 'PageDown') return; e.preventDefault(); rng.value = clamp(+rng.value + (e.key === 'PageUp' ? 100 : -100)); draw(); });
-    rng.oninput = () => draw(); q('.dpic').model = { at: x => model(x).svg, min: LO, max: HI };   // a unit page frames its stage for the whole range (docs/lessons/player/unit.js)
+    rng.oninput = () => draw(); q('.dpic').model = { at: x => model(x).svg, min: LO, max: HI };   // a unit page frames its stage for the whole range (kit/lesson/unit.js)
     el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { rng.value = clamp(+rng.value + STEP * +b.dataset.d); draw(); });
     const calc = document.createElement('div'), calcSt = {}; calc.innerHTML = '<div class="row2"><button type="button" class="tool" data-t="calc" aria-expanded="false">Calculator</button></div><div class="panels"><div class="panel calc" hidden></div></div>';
     LP.escClose(el);

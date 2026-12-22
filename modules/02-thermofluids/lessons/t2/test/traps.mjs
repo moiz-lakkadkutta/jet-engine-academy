@@ -13,7 +13,7 @@ import { ROOT } from '../../../../../kit/lesson/paths.mjs';
 const JetRef = createRequire(import.meta.url)(ROOT + 'kit/reference/reference.js');
 const ctx = { JetRef, console, document: { readyState: 'loading', addEventListener() {} }, queueMicrotask() {} }; ctx.window = ctx; vm.createContext(ctx);
 vm.runInContext('{ let a = 7; Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }', ctx);
-for (const f of [ROOT + 'docs/lessons/player/player.js', ROOT + 'docs/lessons/player/skills-runtime.js', new URL('../skills.js', import.meta.url).pathname]) vm.runInContext(readFileSync(f, 'utf8'), ctx, { filename: f });
+for (const f of [ROOT + 'kit/lesson/player.js', ROOT + 'kit/lesson/skills-runtime.js', new URL('../skills.js', import.meta.url).pathname]) vm.runInContext(readFileSync(f, 'utf8'), ctx, { filename: f });
 const rnd = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };   // the runtime's own generator (mulberry32)
 const N = 4000, K0 = 273.15, R = JetRef.get('const.R'), CP = JetRef.get('const.cp_cold');
 let fails = 0; const bad = m => { fails++; console.log('FAIL ' + m); };

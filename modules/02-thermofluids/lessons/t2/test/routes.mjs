@@ -18,7 +18,7 @@ const JetRef = createRequire(import.meta.url)(ROOT + 'kit/reference/reference.js
 const c = { JetRef, console, document: { readyState: 'loading', addEventListener() {} }, queueMicrotask() {} }; c.window = c; vm.createContext(c);
 const seedSrc = '{ let a = 11; Math.random = () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }';
 vm.runInContext(seedSrc, c);
-for (const f of ['docs/lessons/player/player.js', 'docs/lessons/player/skills-runtime.js']) vm.runInContext(readFileSync(ROOT + f, 'utf8'), c);
+for (const f of ['kit/lesson/player.js', 'kit/lesson/skills-runtime.js']) vm.runInContext(readFileSync(ROOT + f, 'utf8'), c);
 const src = readFileSync(new URL('../skills.js', import.meta.url), 'utf8'); if (src.split('K.add(S);').length !== 2) throw new Error('skills.js: K.add(S) not found once');
 vm.runInContext(src.replace('K.add(S);', 'window.RAW = Object.fromEntries(Object.entries(S).map(([id, k]) => [id, k.gen])); K.add(S);'), c);
 const rnd = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
@@ -85,7 +85,7 @@ for (const f of ['modules/02-thermofluids/lessons/t2/calc.js']) vm.runInContext(
     for (const w of [H1 * q(1 - sh), H1 - q(H1 * sh), H1 * q((h - TO) / h)]) { checks++; const x = q(w), miss = Math.abs(x - H.work.v) > H.work.tol; if (miss && (mode[0] !== '3' || Math.abs(x - H.work.v) > 0.03 * H.work.v || Object.values(H.work.wrong).some(y => Math.abs(x - y) <= H.work.tol))) bad(`design task · ${mode}: a correct work is refused, or not told to keep 4 figures`); } checks++; if (Math.abs(H1 - H.heat.v) > H.heat.tol) bad(`design task · ${mode}: a correct heat is refused`); } } }
 /* (g) the answer rounded to 2 figures costs nothing, in any box, judged by the page's own code (practice.js, judgeNum, cut out of
    the file as it stands): the reply is "right" or a free reminder. The two Review skills belong to other units: counted, not failed */
-{ const pj = readFileSync(ROOT + 'docs/lessons/player/practice.js', 'utf8'), cut = (a, b) => { const i = pj.indexOf(a), j = pj.indexOf(b, i); if (i < 0 || j < 0) throw new Error(`practice.js: "${a}" not found`); return pj.slice(i, j); };
+{ const pj = readFileSync(ROOT + 'kit/lesson/practice.js', 'utf8'), cut = (a, b) => { const i = pj.indexOf(a), j = pj.indexOf(b, i); if (i < 0 || j < 0) throw new Error(`practice.js: "${a}" not found`); return pj.slice(i, j); };
   const judge = vm.runInContext(`(function (P, chain, keyOnly) { ${cut('const USES', '\nconst COMMON')} ${cut('const COMMON', '\n/*')} ${cut('const CLOSE =', '\n')} ${cut('const FEW =', '\n')} ${cut('const judgeNum = ', '\n  const miss = ')} return judgeNum; })`, c);
   for (const f of ['modules/02-thermofluids/lessons/t1/skills.js', 'docs/lessons/foundations/skills.js']) vm.runInContext(readFileSync(ROOT + f, 'utf8'), c);
   const typed = v => { const x = +v.toPrecision(2); return Math.abs(x) >= 1e-6 ? String(x) : x.toFixed(9); }, other = {};
