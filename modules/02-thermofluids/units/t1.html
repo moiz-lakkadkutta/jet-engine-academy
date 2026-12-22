@@ -568,6 +568,10 @@ header .hkeys{display:none;font-size:var(--fs-min);color:var(--ink-3)}
 /* ṁ on the board: the serif m with a dot centred over it (Instrument Serif has no ṁ; a fallback face puts the dot off the m) */
 .mdot{position:relative;display:inline-block}
 .mdot::after{content:"˙";position:absolute;left:.06em;right:0;top:-.12em;text-align:center;line-height:1}
+/* the answer in a picture (class q1) is not rendered before the question is answered, so a screen reader cannot read it out
+   either; opacity alone would leave it in the accessibility tree. Every unit gets this, whatever its own reveal does */
+.pic svg .q1{visibility:hidden}
+.pic:has(~ :is(.ask,#u-mirror) .go:not([hidden])) svg .q1{visibility:visible}
 </style>
 <style data-src="modules/02-thermofluids/lessons/t1/index.html">
   body{display:block}
@@ -3780,11 +3784,12 @@ function start() {
        this brings it into view and plays it again from the start (a fresh copy: its answer animations run again) */
     replay.onclick = () => { lastPic = null; lastAt = -1; renderPic(b); renderCaption(b.say); picAlt();
       requestAnimationFrame(() => requestAnimationFrame(() => picEl.scrollIntoView({ block: 'start', behavior: 'auto' }))); };   // after the focus reveal of the button itself
+    if (ROOT && a.expr) askEl.querySelector('form').after(fb);   // under the box it is about, as in Practise: below the key pad it would land off a phone's screen
     fb.id = 'askfb' + i; if (numIn) numIn.setAttribute('aria-describedby', 'askq askfb' + i);   // the feedback is read with the box
     if (a.expr) LP.bindSymkeys(askEl, numIn);
     const show = () => (st.done && fitDone()) || reveal(go.hidden ? fb : go, fb);   // answered on a phone: the picture back in view (fitDone)
     const voiced = t => { if ($('#voice').checked && !$('#voice').disabled && synth) speak(t, () => {}); };   // with the voice off the feedback box says it once, not the caption too
-    const finish = (ok, lead, info) => { st.done = true; askEl.querySelector('.keyhint')?.remove(); replay.hidden = false; picAlt(); if (b.eqDone && eqShown !== b.eqDone) renderEq(b, b.eqDone); syncPlay(); if (numIn) st.typed = numIn.value; fb.hidden = false; go.hidden = false; fb.classList.toggle('bad', !ok); fb.classList.toggle('ok', !!ok && !info); fb.classList.toggle('info', !!info); st.info = !!info; fb.classList.remove('note'); fb.innerHTML = `<strong>${lead}</strong> ${a.why}`; st.fb = fb.innerHTML; st.ok = ok; voiced(lead + ' ' + a.why); askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-disabled', 'true')); go.focus({ preventScroll: true }); show(); };
+    const finish = (ok, lead, info) => { st.done = true; if (fb.nextElementSibling !== go) go.before(fb); askEl.querySelector('.keyhint')?.remove(); replay.hidden = false; picAlt(); if (b.eqDone && eqShown !== b.eqDone) renderEq(b, b.eqDone); syncPlay(); if (numIn) st.typed = numIn.value; fb.hidden = false; go.hidden = false; fb.classList.toggle('bad', !ok); fb.classList.toggle('ok', !!ok && !info); fb.classList.toggle('info', !!info); st.info = !!info; fb.classList.remove('note'); fb.innerHTML = `<strong>${lead}</strong> ${a.why}`; st.fb = fb.innerHTML; st.ok = ok; voiced(lead + ' ' + a.why); askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-disabled', 'true')); go.focus({ preventScroll: true }); show(); };
     const lowest = () => { const r2 = askEl.querySelector('.row2'); return r2 && r2.getBoundingClientRect().bottom > fb.getBoundingClientRect().bottom ? r2 : fb; };
     const nudge = msg => { fb.hidden = false; fb.classList.remove('note'); fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> ${msg}`; voiced('Not yet. ' + msg.replace(/<[^>]+>/g, '')); reveal(ROOT ? fb : lowest(), (ROOT && askEl.querySelector('form')) || fb); };   // on a unit page the answer box stays in view above its feedback
     const soft = msg => { fb.hidden = false; fb.classList.remove('bad'); fb.classList.add('note'); fb.innerHTML = msg; voiced(msg.replace(/<[^>]+>/g, '')); if (ROOT && !st.done && askEl.querySelector('form')) reveal(fb, askEl.querySelector('form')); else show(); };
@@ -4543,11 +4548,13 @@ const pickKind = (S, id, want, o) => { const z = ST.skills[id] || {}, rec = [...
   return best || ok2 || ok3 || any; };   /* never a recent one while another is left */
 const LASTK = {};   /* the type of the problem just answered, per skill */
 const remember = (id, v, forms) => { const n = Math.max(1, Math.min(6, (forms || 4) - 1)), a = recent[id] || (recent[id] = []); a.push(v); while (a.length > n) a.shift(); const z = ST.skills[id]; if (z) { z.recent = [...(z.recent || []), v].slice(-n); } };
-/* the feedback and its answer box, both on screen: the box never leaves the window for the feedback's sake. On a unit page the
-   sheet scrolls, and its parts control covers the top of it */
+/* the feedback and its answer box, both on screen: the message whole when it fits under the box, else its first lines. On a unit
+   page the sheet scrolls, its parts control covers the top of it, and the buttons that stick to its foot cover the bottom. The
+   answer row sticks there too until it is reached, so it is measured where it belongs */
 const showFb = (fb, box) => requestAnimationFrame(() => { const sc = fb.closest('.u-scroll'); if (!sc || !box) { fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
-  const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), lo = S.top + (seg ? seg.offsetHeight : 0) + 12, r = fb.getBoundingClientRect(), b = box.getBoundingClientRect();
-  let dy = Math.max(0, r.bottom - (S.bottom - 16)); if (b.top - dy < lo) dy = b.top - lo; if (Math.abs(dy) > 1) sc.scrollBy({ top: dy, behavior: 'auto' }); });
+  const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), lo = S.top + (seg ? seg.offsetHeight : 0) + 12, r = fb.getBoundingClientRect(), it = fb.closest('.item'), at = box.querySelector('input:not(:disabled)') ? box : fb, p0 = at.style.position;
+  at.style.position = 'static'; const b = at.getBoundingClientRect(); at.style.position = p0; const foot = [...(it ? it.querySelectorAll(':scope > :is(.go, .skipdo)') : [])].filter(e => e.offsetParent).reduce((h, e) => h + e.offsetHeight + 12, 0);
+  let dy = Math.max(0, r.bottom - (S.bottom - 16 - foot)); if (b.top - dy < lo) dy = b.top - lo; if (Math.abs(dy) > 1) sc.scrollBy({ top: dy, behavior: 'auto' }); });
 const focusIn = x => { if (!x) return; x.focus({ preventScroll: true }); requestAnimationFrame(() => x.scrollIntoView({ block: 'center', behavior: 'auto' })); };
 
 /* one problem, rendered at a stage; calls done({ ok, clean, stage }) once and shows the sentence it returns */
@@ -5482,10 +5489,10 @@ P.full = P.svg(380, 276, 'The full energy books for one kilogram in steady flow:
    2: the air leaves much faster. The exit thermometer (colder) shows only once the question is answered. */
 P.nozzle = P.svg(380, 260, 'A nozzle: slow, warm air comes in; there is no shaft and no heater; the air leaves much faster. Is it warmer or colder?', `
   <g data-at="0"><path d="M50 50L300 95L300 165L50 210Z" class="ln" style="fill:var(--stage-raise,var(--tile))"/><line x1="4" y1="130" x2="44" y2="130" class="ln" marker-end="url(#t1ah)"/>
-    ${P.thermo(110, 175, 90, 340, { max: T.thWarm, ends: true })}<text x="50" y="250" class="lg">slow, warm</text></g>
+    ${P.thermo(74, 175, 90, 340, { max: T.thWarm, ends: true })}<text x="50" y="250" class="lg">slow, warm</text></g>
   <g data-at="1"><text x="110" y="34" class="k lg">no shaft · no heater</text></g>
   <g data-at="2"><line x1="304" y1="130" x2="376" y2="130" class="a spd" style="stroke-width:5" marker-end="url(#t1ah)"/><text x="250" y="250" class="lg">fast</text></g>
-  <g class="ans q1">${P.thermo(255, 160, 50, 305, { max: T.thWarm, ends: true })}<text x="300" y="250" class="lg">, colder</text></g>`,
+  <g class="ans q1">${P.thermo(188, 160, 50, 305, { max: T.thWarm, ends: true })}<text x="300" y="250" class="lg">, colder</text></g>`,
   { done: 'A nozzle: slow, warm air comes in; with no shaft and no heater, the air leaves much faster and colder. The enthalpy it gives up becomes speed.',
     css: `.spd{animation:t1spd .9s linear 6 both}@keyframes t1spd{from{transform:translateX(-6px)}to{transform:translateX(6px)}}.ans{display:none}main:has(.ask .go:not([hidden])) .ans{display:inline}` });
 })();
@@ -6272,11 +6279,16 @@ body:has(#u-resume:not([hidden])) .u-lesson .row #play{background:var(--surface)
 /* a failing row in the design task weighs at least as much as a passing one: the miss's 2 px border */
 .u-page .item.design .rd.no{box-shadow:inset 0 0 0 2px var(--s-ink);font-weight:600}
 /* "Skill mastered": the next skill is the primary, the design task the way round it */
-.u-page .item > .skipdo{display:flex;width:100%;margin-top:var(--sp-5)}
+/* both stick to the sheet's foot, one above the other, so both are in view */
+.u-page .item > .skipdo{display:flex;width:100%;margin-top:var(--sp-3);position:sticky;bottom:calc(var(--sp-3) - var(--sp-6));z-index:1}
+.u-page .item:has(> .skipdo) > .go:not([hidden]){bottom:calc(var(--sp-3) - var(--sp-6) + var(--ctl-h) + var(--sp-3));box-shadow:0 0 0 var(--sp-3) var(--sheet),0 calc(var(--ctl-h) + var(--sp-3)) 0 var(--sp-3) var(--sheet)}
 /* back on an answered question on a phone: Continue comes after the explanation, never over the choices or the text */
 @media (max-width:599.98px){.u-page .ask.back > .go:not([hidden]){position:static}}
 /* one filled button at a time: once Continue shows, Check steps back */
 .u-page .ask:has(> .go:not([hidden])) form.num-row .btn.primary{background:var(--tile);color:var(--s-ink-2);border-color:var(--s-line)}
+
+/* the calculator is a tool: its "=" is quiet beside the one filled button */
+.u-page .calc .keys button.eqk{background:var(--tile);color:var(--s-ink);border-color:var(--s-ink)}
 </style>
 </head>
 <body>
@@ -6690,10 +6702,17 @@ if (!storageOK) notice('sheet', 'storage', 'Your progress can’t be saved in th
 /* ---------- the stage: what it shows on each route ---------- */
 const fig = $('#u-fig'), ws = $('#u-ws'), cap = $('#u-stagecap');
 const hookSVG = L && L.steps && L.steps.find(b => b.pic) ? L.steps.find(b => b.pic).pic : '';
+/* the stage's copy of a picture has ids of its own. Two copies are in the page at once (the home's or a part's here, the Watch's
+   in #u-ws, a live model's in the sheet), and url(#id) takes the first in the page even when that one is hidden: a hidden
+   arrowhead, gradient or clip draws nothing. Written into the text, so attributes, links, ARIA and the picture's <style> agree */
+const ownIds = t => { t = String(t || ''); const ids = new Set([...t.matchAll(/\sid="([^"]+)"/g)].map(m => m[1])), own = i => (ids.has(i) ? 'fig-' + i : i); if (!ids.size) return t;
+  return t.replace(/(\sid=")([^"]+)/g, (m, a, i) => a + own(i)).replace(/(url\((?:&quot;|["'])?#)([^)"'&]+)/g, (m, a, i) => a + own(i)).replace(/(href="#)([^"]+)/g, (m, a, i) => a + own(i))
+    .replace(/(\saria-(?:labelledby|describedby|controls)=")([^"]*)/g, (m, a, l) => a + l.split(/\s+/).map(own).join(' '))
+    .replace(/(<style[^>]*>)([^<]*)/g, (m, a, css) => a + css.replace(/#([A-Za-z_][\w-]*)/g, (h, i) => '#' + own(i))); };
 function showFigure(svgText, label) {
   fig.hidden = false; ws.hidden = true;
   if (fig.dataset.src !== svgText) {
-    fig.innerHTML = svgText || ''; fig.dataset.src = svgText || '';
+    fig.innerHTML = ownIds(svgText); fig.dataset.src = svgText || '';
     const svg = $('svg', fig);
     if (svg) $$('[data-at]', svg).forEach(e => e.classList.add('at'));
   }
@@ -6766,7 +6785,7 @@ function modelFrame(el) {
   const M = el.model; if (!M) return null; const key = fig.clientWidth + 'x' + fig.clientHeight; if (M.key === key) return M.vb;
   let vb = null; const N = 6;
   for (let pass = 0; pass < 2; pass++) { let u = null;
-    for (let i = 0; i <= N; i++) { fig.innerHTML = M.at(M.min + (M.max - M.min) * i / N); const svg = $('svg', fig); if (!svg) return null; onStage(svg); dressTri(svg); if (vb) svg.setAttribute('viewBox', vb); floorText(); const b = svg.getBBox();
+    for (let i = 0; i <= N; i++) { fig.innerHTML = ownIds(M.at(M.min + (M.max - M.min) * i / N)); const svg = $('svg', fig); if (!svg) return null; onStage(svg); dressTri(svg); if (vb) svg.setAttribute('viewBox', vb); floorText(); const b = svg.getBBox();
       u = u ? [Math.min(u[0], b.x), Math.min(u[1], b.y), Math.max(u[2], b.x + b.width), Math.max(u[3], b.y + b.height)] : [b.x, b.y, b.x + b.width, b.y + b.height]; }
     vb = [u[0] - 8, u[1] - 8, u[2] - u[0] + 16, u[3] - u[1] + 16].map(v => v.toFixed(1)).join(' '); }
   M.key = key; M.vb = vb; return vb;
@@ -6783,7 +6802,7 @@ function mirror(k) {
     const el = $$('.dpic, .item .pic', part).find(e => $('svg', e) && (!e.closest('[hidden]') || (k === 'do' && e.matches('.dpic'))));
     body.classList.toggle('u-model', !!el && k === 'do');
     if (el !== mirrorFrom) { if (mirrorFrom) mirrorFrom.classList.remove('u-mirrored'); mirrorFrom = el || null; if (el) el.classList.add('u-mirrored'); }
-    if (el) { fig.hidden = false; ws.hidden = true; fig.dataset.src = ''; fig.classList.toggle('dpic', k === 'do'); const vb = k === 'do' && fig.clientWidth ? modelFrame(el) : null; fig.innerHTML = el.innerHTML; $$('[id]', fig).filter(e => !e.closest('defs')).forEach(e => e.removeAttribute('id')); const svg = $('svg', fig);   // a copy brings no second #track (the player's bar) into the page if (svg && svg.hasAttribute('width')) { svg.removeAttribute('width'); svg.removeAttribute('height'); }
+    if (el) { fig.hidden = false; ws.hidden = true; fig.dataset.src = ''; fig.classList.toggle('dpic', k === 'do'); const vb = k === 'do' && fig.clientWidth ? modelFrame(el) : null; fig.innerHTML = ownIds(el.innerHTML); $$('[id]', fig).filter(e => !e.closest('defs')).forEach(e => e.removeAttribute('id')); const svg = $('svg', fig);   /* a copy brings no second #track (the player's bar) into the page */ if (svg && svg.hasAttribute('width')) { svg.removeAttribute('width'); svg.removeAttribute('height'); }
       if (svg) onStage(svg);
       dressTri(svg); if (svg && vb) svg.setAttribute('viewBox', vb); floorText();   // at once: the labels never show a frame at another size or place
       cap.textContent = k === 'do' ? (($('.sum', part) || {}).textContent || (svg && svg.getAttribute('aria-label')) || 'The live model.') : (svg && svg.getAttribute('aria-label')) || ''; }

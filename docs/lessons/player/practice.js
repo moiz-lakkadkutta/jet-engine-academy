@@ -75,11 +75,13 @@ const pickKind = (S, id, want, o) => { const z = ST.skills[id] || {}, rec = [...
   return best || ok2 || ok3 || any; };   /* never a recent one while another is left */
 const LASTK = {};   /* the type of the problem just answered, per skill */
 const remember = (id, v, forms) => { const n = Math.max(1, Math.min(6, (forms || 4) - 1)), a = recent[id] || (recent[id] = []); a.push(v); while (a.length > n) a.shift(); const z = ST.skills[id]; if (z) { z.recent = [...(z.recent || []), v].slice(-n); } };
-/* the feedback and its answer box, both on screen: the box never leaves the window for the feedback's sake. On a unit page the
-   sheet scrolls, and its parts control covers the top of it */
+/* the feedback and its answer box, both on screen: the message whole when it fits under the box, else its first lines. On a unit
+   page the sheet scrolls, its parts control covers the top of it, and the buttons that stick to its foot cover the bottom. The
+   answer row sticks there too until it is reached, so it is measured where it belongs */
 const showFb = (fb, box) => requestAnimationFrame(() => { const sc = fb.closest('.u-scroll'); if (!sc || !box) { fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
-  const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), lo = S.top + (seg ? seg.offsetHeight : 0) + 12, r = fb.getBoundingClientRect(), b = box.getBoundingClientRect();
-  let dy = Math.max(0, r.bottom - (S.bottom - 16)); if (b.top - dy < lo) dy = b.top - lo; if (Math.abs(dy) > 1) sc.scrollBy({ top: dy, behavior: 'auto' }); });
+  const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), lo = S.top + (seg ? seg.offsetHeight : 0) + 12, r = fb.getBoundingClientRect(), it = fb.closest('.item'), at = box.querySelector('input:not(:disabled)') ? box : fb, p0 = at.style.position;
+  at.style.position = 'static'; const b = at.getBoundingClientRect(); at.style.position = p0; const foot = [...(it ? it.querySelectorAll(':scope > :is(.go, .skipdo)') : [])].filter(e => e.offsetParent).reduce((h, e) => h + e.offsetHeight + 12, 0);
+  let dy = Math.max(0, r.bottom - (S.bottom - 16 - foot)); if (b.top - dy < lo) dy = b.top - lo; if (Math.abs(dy) > 1) sc.scrollBy({ top: dy, behavior: 'auto' }); });
 const focusIn = x => { if (!x) return; x.focus({ preventScroll: true }); requestAnimationFrame(() => x.scrollIntoView({ block: 'center', behavior: 'auto' })); };
 
 /* one problem, rendered at a stage; calls done({ ok, clean, stage }) once and shows the sentence it returns */
