@@ -30,6 +30,7 @@
   .item.design .rd.ok,.item.design .rd.no{box-shadow:none}   /* the rows say ✓ under / ✗ over in words */
   @media (max-width:600px){.item.design .slider{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2)}.item.design .slider>*{order:1}.item.design .slider label{grid-column:1/-1;order:0}.item.design .slider input[type=range]{grid-column:1/-1;order:5}.item.design .slider .live,.item.design .slider output{grid-column:1/-1;order:6}}
   .item.design .mini{min-width:48px;min-height:44px;border-radius:var(--r-pill);border:var(--s-border);background:var(--surface);color:var(--s-ink);font:600 var(--fs-min) var(--f-ui)}
+  .item.design .fm{white-space:nowrap}.item.design .fm sub{font-size:.86em;line-height:0;vertical-align:-.28em}
   .item.design input[type=range]{accent-color:var(--s-ink)}
   @media (min-width:900px){.item.design .slider{position:static;background:transparent}}
   @media (max-width:600px){ol.parts{grid-template-columns:1fr 1fr}}
@@ -212,7 +213,7 @@
      learner's own prediction (the sense check, graded) → the model opens at that prediction → answer → explain. */
   const STEP = 10, LO = 330, HI = 780, ANS = T.Tbest, TX = T.A.TEXH, TO = T.A.TOUT, K0 = T.K0;
   const model = t => ({ svg: PIC.doModel(t), summary: `the boiler catches ${f(T.caught(t))} kJ/kg, and ${f(100 * T.share(t), 1)} % of it can be work: ${f(T.won(t), 1)} kJ/kg.`,
-    rows: [['Heat caught', f(T.caught(t), 1), 'kJ/kg'], ['Share kept, 1 − T₀/Tb', f(100 * T.share(t), 1), '%'], ['Work won back', f(T.won(t), 1), 'kJ/kg']] });
+    rows: [['Heat caught', f(T.caught(t), 1), 'kJ/kg'], ['Share kept, 1 − <span class="fm">T<sub>0</sub> ÷ T<sub>b</sub></span>', f(100 * T.share(t), 1), '%'], ['Work won back', f(T.won(t), 1), 'kJ/kg']] });
   const brief = `A power station on the ground runs a gas turbine. Its exhaust leaves at <strong>${f(TX)} K</strong>, and the air outside is at <strong>${f(TO, 2)} K</strong>. (Both are assumptions for this task.) The station wants a second engine that runs on this exhaust.</p><p class="ctx">The exhaust flows past a boiler and gives it heat. The boiler sits at one steady temperature, Tb, and the exhaust can cool only as far as Tb. So each kilogram of exhaust gives <strong>cp(${f(TX)} − Tb)</strong> of heat, with cp = ${f(T.cph)} J/(kg·K) for hot gas. A perfect engine then turns that heat into as much work as the second law allows, giving its waste heat to the outside air.</p><p class="ctx"><strong>Which boiler temperature Tb wins back the most work?</strong></p><p class="ctx">Predict first. Then check your prediction by hand, and test it on the live model, which moves in ${STEP} K steps.`;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const read = raw => { const r = LP.nums(raw); return r.length ? r[0] : NaN; };
