@@ -1061,7 +1061,8 @@ function start() {
     const b = B[idx];
     const moved = focusAsk, roomy = !!L.room && !same && L.room(byItself);   // a unit page's stage takes this step's size before its picture is drawn; true: it changed, so the picture appears in its new place
     renderCard(b); renderEq(b); renderScale(b); if (L.capRoom) { cap.innerHTML = sentences(b.say).map(s => `<span class="s">${s}</span>`).join(' '); L.capRoom(b, eqGrows(b)); }   /* a unit page's caption box takes its room for the whole step here, before the picture is drawn into what is left */
-    renderPic(b); renderAsk(b, idx); picAlt();
+    renderPic(b); if (L.capRoom) L.capRoom(b, eqGrows(b), true);   /* again with the new picture in: a lesson may give the board its height by the picture shown */
+    renderAsk(b, idx); picAlt();
     try { const h = ROOT ? stepHash(idx + 1) : `#step=${idx + 1}`; if (h && location.hash !== h) history.replaceState(history.state, '', location.pathname + location.search + h); } catch (e) { /* a page that cannot rewrite its address */ }   // the address follows the step: a reload comes back here
     focusAsk = true;
     if (idx === B.length - 1) markEnd();

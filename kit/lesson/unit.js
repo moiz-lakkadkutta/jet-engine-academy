@@ -718,7 +718,7 @@ D.addEventListener('jet:lesson-mount', () => { const c = $('#cap'), plate = c &&
   capBtn = D.createElement('button'); capBtn.type = 'button'; capBtn.className = 'u-capall'; capBtn.hidden = true; capBtn.setAttribute('aria-label', 'Show all the text'); capBtn.setAttribute('aria-expanded', 'false'); capBtn.setAttribute('aria-controls', 'cap'); plate.append(capBtn);
   const turn = v => { capOpen = v; capFit(); c.scrollTop = 0; const on = capSaid && $('.s.on', c); if (on) c.scrollTop = Math.max(0, on.offsetTop - c.offsetTop); };
   capBtn.onclick = () => turn(!capOpen); plate.addEventListener('keydown', e => { if (e.key === 'Escape' && capOpen) { e.stopPropagation(); capBtn.focus({ preventScroll: true }); turn(false); } });
-  L.capRoom = (b, board) => { capOpen = false; capBoard = board; const k = capNow(); if (k !== capKey) capRoom(undefined, !!(b.pic || b.picNarrow), b); }; L.capFit = said => capFit(said);
+  L.capRoom = (b, board, drawn) => { capOpen = false; capBoard = board; const was = capSlot; if (drawn || capNow() !== capKey) capRoom(undefined, !!(b.pic || b.picNarrow), b); capFit(false); if (drawn && capSlot !== was) requestAnimationFrame(refit); }; L.capFit = said => capFit(said);
   addEventListener('resize', () => requestAnimationFrame(() => { if (current === 'watch') capFit(); })); if (D.fonts) D.fonts.ready.then(() => { capKey = ''; capFit(); }); });
 
 /* progress changes: the parts, the home and the course events */
