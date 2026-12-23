@@ -884,7 +884,7 @@ function start() {
       if (st.tries >= 2) askEl.querySelector('[data-t=sol]').hidden = false;
     };
     else askEl.querySelector('form').onsubmit = e => {
-      e.preventDefault();
+      e.preventDefault(); if (st.noted && !fb.hidden && st.noted[0] === numIn.value.trim() && st.noted[1] === fb.innerHTML) return;   /* Enter again on the same value: the note stands */
       const raw = LP.joinGroups(numIn.value), rd = LP.read(raw, a.num, a.tol, x => LP.nearestTrap(a.absOK ? Math.abs(x) : x, a.traps, a.tol));
       if (rd.ask) return soft(rd.ask + ' This one is not marked wrong.');
       const v = a.absOK ? Math.abs(rd.v) : rd.v, tail = LP.typedUnit(raw), numPart = tail && LP.unitDims(tail) ? raw.slice(0, raw.lastIndexOf(tail)) : raw;   /* the number without a readable unit: J/(kg·K) is not a calculation */
@@ -894,7 +894,7 @@ function start() {
       if (uc && uc.ask) return soft(uc.ask + ' Not counted as wrong.');
       if (uc && uc.wrong) { numIn.setAttribute('aria-invalid', 'true'); const uk = 'U:' + tail.replace(/\s+/g, ''); if (st.lastKey === uk) return nudge(`<strong>Same unit as before.</strong> ${uc.wrong} Not counted again: change it, then check.`); st.lastKey = uk; st.lastV = null; st.tries++; nudge(uc.wrong + ' Try again.'); if (st.tries >= 2) askEl.querySelector('[data-t=sol]').hidden = false; return; }
       const sfN = LP.sigFigs(raw);   /* figures typed: 9.50 has 3 */
-      const close = () => { numIn.removeAttribute('aria-invalid'); soft('<strong>Close: that is the answer rounded.</strong> Give at least 3 significant figures, and keep full precision until the last step. This one is not marked wrong.'); fb.tabIndex = -1; fb.focus({ preventScroll: true }); };   /* focus goes to the note, so a screen reader reads it and a second Enter does not type on */
+      const close = () => { numIn.removeAttribute('aria-invalid'); soft('<strong>Close: that is the answer rounded.</strong> Give at least 3 significant figures, and keep full precision until the last step. This one is not marked wrong.'); numIn.focus({ preventScroll: true }); numIn.select(); st.noted = [numIn.value.trim(), fb.innerHTML]; };   /* the focus stays in the box: the note is a live region, and the corrected value is typed over the old one */
       if (sfN < 3 && Math.abs(v - a.num) > 1e-9 * Math.abs(a.num) && (LP.isRounding(v, a.num) || LP.fewFigures(raw, v, a.num))) return close();
       if (Math.abs(v - a.num) <= a.tol) { numIn.removeAttribute('aria-invalid'); return finish(true, 'Right.'); }
       const trap = LP.nearestTrap(v, a.traps, a.tol);
