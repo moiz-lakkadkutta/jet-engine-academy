@@ -80,6 +80,12 @@ Open, for the PR:
 6. The lessons gate runs `pinned.mjs` only for registered units and says nothing when it leaves it out. It should print a NOTE. For f3 it was
    run in a throwaway copy with f3 registered.
 
+7. `progress.mjs` types two wrong answers into the final box on the review page. When a unit's first skill has several steps, the first
+   miss brings the steps back and hides that box, so the check stops after 30 s. f3.add is such a skill: 9 of 14 draws. A learner is not
+   stuck: a second miss in a step, then the solution, then Next. It will fail the lessons gate once f3 is registered.
+8. `exam-stage.mjs` can pick a "near" value that is a true rounding, such as 220 for 221.55. The player rightly answers that differently, so
+   the check fails in rare draws: 1 of 4,250 sampled. It should leave such values out.
+
 f3's skeleton is from before `new-unit.mjs` wrote the review page's link back to Practise, so the link was missing. It is there now.
 
 Settled on main 8b2daea: the pinned answer row over long questions, "Right." before a second question, the clipping of nested svgs.
@@ -91,22 +97,24 @@ Settled on main 32d15f9: `method` and `methodMiss` (f3.derive gives one pair for
 - Exam depth has no row on the unit's home page (f3 has no exam depth).
 - `stage-page.mjs`: how it drives hand steps, the value 13 typed as "always wrong", and "the same picture is still", which sometimes fails.
 
-## Final checks (on b02b878; only this log changed after it)
+## Final checks (on 9e9f316, with main 8b2daea; only this log changed after it)
 
 | Check | Result |
 |---|---|
 | check.mjs | 0 failures |
-| lessons gate, 390 and 1280 | 4 of 4 each; at 1280 the golden journey passed on its automatic retry |
-| Stage check (stage-page) | 125 at 390, 121 at 1280, 0 failed |
-| exam stage | 402 passed |
-| layout | 206 passed |
-| stage.mjs, cues.mjs, keys.mjs | 150, 100, 198 passed |
-| unit page, keyboard, 390 and 1280 | 106 and 47 passed, each width |
-| routes.mjs | 1,202,555 right and 808,375 wrong answers, 0 judged wrongly |
-| referee.mjs, copy-check.mjs | 20 of 20; 427 texts, 0 missing |
-| psuite, tools/test.mjs | 47 jobs, 0 failed; 43 of 43 |
-| lane-diff | 24 passed, 1 failed: the review page's list, which new-unit.mjs edits |
-| Next player version (44e9e9b), trial | slips 35, layout 217, exam stage 740, 0 failed |
+| lessons gate, 390 and 1280, f3 not registered | 4 of 4 each |
+| lessons gate, 390 and 1280, copy with f3 registered | 9 passed, 1 failed each: progress.mjs (request 7) |
+| progress.mjs, registered copy with the hub rebuilt | 10 passed, 1 failed (request 7); c1 passes 30 of 30 |
+| Stage check (stage-page) | 131 at 390, 126 at 1280, 0 failed |
+| exam stage | 739 passed, 1 failed (request 8); 740 of 740 in two more runs |
+| layout, slips, pinned | 221, 35, 168 passed |
+| stage.mjs, cues.mjs, keys.mjs, phones.mjs | 150, 100, 198, 24 passed |
+| unit page, keyboard, 390 and 1280 | 124 and 52 passed, each width |
+| routes.mjs | 1,202,559 right and 808,305 wrong answers, 0 judged wrongly |
+| referee.mjs, copy-check.mjs | all match; 427 texts, 0 missing |
+| psuite | 49 jobs, 1 failed: new-unit.mjs self-test (request 5) |
+| tools/test.mjs | 1 failed: the same self-test, 44 of 45; registered copy 45 of 45 |
+| lane-diff | 25 passed, 1 failed: the review page, which new-unit.mjs edits |
 
 ## Doubts
 
