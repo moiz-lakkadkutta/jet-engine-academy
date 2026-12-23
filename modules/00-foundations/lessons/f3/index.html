@@ -52,7 +52,7 @@
   .gate .res{margin:var(--sp-3) 0}
   .mini-link{min-height:44px;background:none;border:none;color:var(--ink-3);text-decoration:underline;cursor:pointer;font:inherit;font-size:var(--fs-min)}
   @media (max-width:600px){.item.design .slider{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2)}.item.design .slider>*{order:1}.item.design .slider label{grid-column:1/-1;order:0}.item.design .slider input[type=range]{grid-column:1/-1;order:5}.item.design .slider output{grid-column:1/-1;order:6}.item.design .slider .live{grid-column:1/-1;order:7}}
-  .item.design .hv{list-style:none;margin:var(--sp-3) 0;padding:0}.item.design .hv>li{margin-bottom:var(--sp-4)}.item.design .hv label{flex-basis:100%}
+  .item.design .hv{margin:var(--sp-3) 0 var(--sp-4)}.item.design .hv label{flex-basis:100%}
   .facts{padding-left:1.3em;margin:var(--sp-2) 0;line-height:1.55}.facts li{margin-bottom:var(--sp-1)}
 </style>
 <script src="../../../../kit/story/story.js"></script><script src="../../../../kit/course/concepts.js"></script><script src="../../../../kit/course/course.js"></script>
@@ -277,25 +277,27 @@
       q('.panels').classList.toggle('two', !q('.pad').hidden && !q('.calc').hidden); });
     /* the hand-worked values, one at a time; the model opens after the last */
     const byHand = () => { const h = q('.hand'); h.hidden = false;
-      h.innerHTML = `<p class="ctx"><strong>Now work it out by hand.</strong> Test two pushes, written [across, down]: [${br(H.a)}] kN, and [${br(H.b)}] kN, which is at right angles to it. −2 down means 2 up. Then the model opens.</p><ol class="hv"></ol>`;
+      h.innerHTML = `<p class="ctx"><strong>Now work it out by hand.</strong> Test two pushes, written [across, down]: [${br(H.a)}] kN, and [${br(H.b)}] kN, which is at right angles to it. −2 down means 2 up. Then the model opens.</p>`;
       next(0); };
     const next = i => { if (i === HAND.length) { q('.dpic.before').remove(); q('.model').hidden = false; draw(); q('.fbp').innerHTML += ' Your hand-worked angle is below. Turn the push on the model to check it.'; if (!q('.calc').hidden) calc(); rng.focus(); return; }
-      const s = HAND[i], li = document.createElement('li'); let miss = 0, hint = 0, last = null; q('.hv').append(li);
-      li.innerHTML = `<form class="num-row"><label for="dh${i}">${s.lab}</label> <input id="dh${i}" inputmode="${s.v < 0 ? 'text' : 'decimal'}" autocomplete="off" aria-describedby="dhf${i}"> <span>${s.unit}</span> <button class="btn primary" type="submit">Check</button></form><div class="row2"><button type="button" class="tool" data-h>Hint 1 of ${s.hints.length}</button><button type="button" class="tool" data-s hidden>Show how</button></div><ol class="hints" hidden aria-live="polite"></ol><p class="fb" id="dhf${i}" role="status" hidden></p>`;
-      const g = x => li.querySelector(x), inp = g('input'), say = (t, bad) => { const b = g('.fb'); b.hidden = false; b.classList.toggle('bad', bad); b.classList.toggle('good', !bad); b.innerHTML = t; b.scrollIntoView({ block: 'nearest' }); };
-      const free = t => { say(t + ' Not counted as wrong.', true); inp.focus(); };
-      const close = shown => { li.classList.add('done'); inp.value = f(s.v, s.dp || 0); inp.removeAttribute('aria-invalid'); g('form').querySelectorAll('input, button').forEach(x => { x.disabled = true; }); g('form .btn').hidden = true; g('.row2').remove(); g('.hints').remove(); say(`<strong>${shown ? 'This is how:' : '✓ Right:'}</strong> ${s.how}`, false); next(i + 1); };
+      const s = HAND[i], li = document.createElement('div'); let miss = 0, hint = 0, last = null; li.className = 'hv'; q('.hand').append(li);
+      li.innerHTML = `<form class="num-row"><label for="dh${i}">${s.lab}</label> <input id="dh${i}" inputmode="${s.v < 0 ? 'text' : 'decimal'}" autocomplete="off" aria-describedby="dhf${i}"> <span>${s.unit}</span> <button class="btn primary" type="submit">Check</button></form><div class="row2"><button type="button" class="tool" data-h>Hint 1 of ${s.hints.length}</button><button type="button" class="tool show" hidden>Show me this step</button></div><ol class="hints" hidden aria-live="polite"></ol><p class="fb fbs" id="dhf${i}" role="status" hidden></p>`;
+      const g = x => li.querySelector(x), inp = g('input'), say = (t, k = '') => { const b = g('.fb'); b.hidden = false; b.className = `fb fbs ${k}`; b.innerHTML = t;   // the mark (✗, ✓ or ≈) comes from the class (kit/lesson/unit.css)
+        b.scrollIntoView({ block: 'nearest' }); };
+      const free = t => { say(t + ' Not counted as wrong.'); inp.focus(); };
+      const close = () => { li.classList.add('done'); inp.value = f(s.v, s.dp || 0); inp.removeAttribute('aria-invalid'); g('form').querySelectorAll('input, button').forEach(x => { x.disabled = true; }); g('form .btn').hidden = true; g('.row2').remove(); g('.hints').remove(); say(`<strong>Right:</strong> ${s.how}`, 'ok'); next(i + 1); };
       g('[data-h]').onclick = e => { const o = g('.hints'); hint++; o.hidden = false; o.innerHTML = s.hints.slice(0, hint).map(x => `<li>${x}</li>`).join(''); e.target.textContent = hint >= s.hints.length ? 'No more hints' : `Hint ${hint + 1} of ${s.hints.length}`; if (hint >= s.hints.length) { e.target.disabled = true; inp.focus(); } };
-      g('[data-s]').onclick = () => close(true);
+      g('.show').onclick = () => { say(`<strong>This is how:</strong> ${s.how} Type the result to go on.`); inp.value = ''; inp.removeAttribute('aria-invalid'); inp.focus(); };
+      inp.oninput = () => inp.removeAttribute('aria-invalid');
       g('form').onsubmit = e => { e.preventDefault(); const raw = inp.value, slip = x => LP.nearestTrap(x, s.traps, s.tol), rd = LP.read(raw, s.v, s.tol, slip), tail = LP.typedUnit(raw);
         if (rd.ask) return free(rd.ask);
         if (/\d\s*[*×x\/÷+^]\s*[\d(]|√|sqrt|[()]/.test(tail && LP.unitDims(tail) ? raw.slice(0, raw.lastIndexOf(tail)) : raw)) return free('Type the number, not the calculation: the calculator can work it out.');
         if (!Number.isFinite(rd.v)) return free('Type a number first.');
         const uc = LP.unitCheck(raw, s.unit); if (uc && uc.ask) return free(uc.ask);
-        if (!(uc && uc.wrong)) { if (Math.abs(rd.v - s.v) <= s.tol) return close(false); const few = s.dp && LP.fewFigures(raw, rd.v, s.v); if (few) return free(few); }
+        if (!(uc && uc.wrong)) { if (Math.abs(rd.v - s.v) <= s.tol) return close(); const few = s.dp && LP.fewFigures(raw, rd.v, s.v); if (few) return free(few); }
         inp.setAttribute('aria-invalid', 'true'); const t = slip(rd.v), why = uc && uc.wrong ? uc.wrong : t ? t[1] : 'Check your working on the scratch pad.';
-        if (last === raw.trim()) { say('<strong>Same value as before.</strong> ' + why + ' Not counted again: change it, then check.', true); inp.focus(); return; }
-        last = raw.trim(); miss++; if (miss >= 2) g('[data-s]').hidden = false; say(`<strong>✗ Not yet.</strong> ${why}`, true); inp.focus(); };
+        if (last === raw.trim()) { g('.show').hidden = false; say('<strong>Same value as before.</strong> ' + why + ' Not counted again: change it, then check.', 'bad'); inp.focus(); return; }
+        last = raw.trim(); miss++; if (miss >= 2) g('.show').hidden = false; say(`<strong>Not yet.</strong> ${why}`, 'bad'); inp.focus(); };
       if (!q('.calc').hidden) calc(); inp.focus(); li.scrollIntoView({ block: 'nearest' }); };
     rng.oninput = draw; live.model = { at: PIC.sweep, min: 0, max: MAX };   // a unit page frames its stage for the whole range (kit/lesson/unit.js)
     el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { rng.value = Math.min(MAX, Math.max(0, +rng.value + +b.dataset.d)); draw(); });

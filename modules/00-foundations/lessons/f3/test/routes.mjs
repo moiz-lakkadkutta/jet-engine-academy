@@ -22,7 +22,7 @@ const ROUTES = {
 };
 const Q = { full: x => x, '4 figures': r3(4), '3 figures': r3(3) }, TY = [x => x, r3(3)], num = t => +(/\d+(?:\.\d+)?/.exec(String(t).replace(/(\d),(?=\d{3})/g, '$1')) || [NaN])[0];
 /* a printed working line as arithmetic */
-const line = s => { const e = s.replace(/(\d),(?=\d{3})/g, '$1').replace(/µm\/kN|µm\/N|\b(?:kN|kW|m\/s|kt|mm)\b|µm|\bN\b/g, '').replace(/(sin|cos) (\d+(?:\.\d+)?)°/g, (_, f, d) => `(Math.${f}(${d}*Math.PI/180))`).replace(/tan⁻¹\(([\d.]+)\)/g, '(Math.atan($1)*180/Math.PI)').replace(/√\(/g, 'Math.sqrt(').replace(/²/g, '**2').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-'); try { return Function(`return ${e}`)(); } catch { return NaN; } };
+const line = s => { const e = s.replace(/(\d),(?=\d{3})/g, '$1').replace(/µm\/kN|µm\/N|\b(?:kN|kW|m\/s|kt|mm)\b|µm|\bN\b/g, '').replace(/(sin|cos)\((\d+(?:\.\d+)?)°\)/g, (_, f, d) => `(Math.${f}(${d}*Math.PI/180))`).replace(/tan⁻¹\(([\d.]+)\)/g, '(Math.atan($1)*180/Math.PI)').replace(/√\(/g, 'Math.sqrt(').replace(/²/g, '**2').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-'); try { return Function(`return ${e}`)(); } catch { return NaN; } };
 /* the numbers fit the machine they are given for: [what, true when it is so] */
 const deg = (y, x) => Math.atan2(y, x) / R, REAL = (key, w, v) => { const has = s => w.startsWith(s), near = (x, lo, hi) => x >= lo && x <= hi;
   if (key === 'f3.dot:0') { const [a, b, c, d] = v, p = deg(d, c); return [`the path is ${p.toFixed(1)}° below level`, has('A truck') ? near(p, 4.5, 15.5) : has('The weight') ? near(p, 1.9, 5.1) && b > 5 * a : has('A winch') && near(p, 14, 31)]; }

@@ -36,7 +36,7 @@ S['f3.add'] = {
     if (k === 'climb' && ((o && o.first) || r() < 0.5)) {
       const m = an(r, o, [{ w: 'An airliner engine in the climb', lo: 90, hi: 280, q: 1 }, { w: 'A business-jet engine in the climb', lo: 12, hi: 32, q: 0.1 }, { w: 'A fighter engine in a steep climb', lo: 60, hi: 125, q: 1, a: [40, 65] }]), T = span(r, m.lo, m.hi, m.q), a = span(r, ...(m.a || [10, 24]), 1), v = T * sin(a);
       return { ctx: `${m.w} pushes with ${g(T)} kN. The push points ${a}° above straight across. How much of the push points up?`, givens: [['push', T, 'kN'], ['angle from straight across', a, '°']],
-        steps: [{ label: 'Part up', show: `${g(T)} kN × sin ${a}°`, v, unit: 'kN' }], ask: 'Part up', ans: v, unit: 'kN', tol: rel(v, TOL), rough: q => [T * q(sin(a))],
+        steps: [{ label: 'Part up', show: `${g(T)} kN × sin(${a}°)`, v, unit: 'kN' }], ask: 'Part up', ans: v, unit: 'kN', tol: rel(v, TOL), rough: q => [T * q(sin(a))],
         traps: [[T * cos(a), 'That is the part across. The part up is the side opposite the angle: use the sine.'], [T, 'That is the whole push. Only part of it points up.'], [Math.abs(T * Math.sin(a)), 'Your calculator is in radians. Set it to degrees.']],
         hints: ['Draw the push as the long side of a right triangle.', 'The part opposite the angle is size × sine.'], sense: 'A part is always smaller than the whole arrow. The steeper the push, the more of it points up.' };
     }
@@ -44,7 +44,7 @@ S['f3.add'] = {
       const m = an(r, o, [{ w: 'Two tugs pull a ship', lo: 200, hi: 600, q: 5 }, { w: 'Two trucks pull an aircraft out of soft ground', lo: 20, hi: 80, q: 1 }, { w: 'Two winches pull an engine stand', lo: 2, hi: 9, q: 0.1 }]), A = span(r, m.lo, m.hi, m.q), B = span(r, m.lo, m.hi, m.q), a = span(r, 20, 50, 1), b = span(r, 20, 50, 1), x = A * cos(a), y = B * cos(b), v = x + y;
       return { ctx: `${m.w}, one on each side. The left rope pulls with ${g(A)} kN at ${a}° from straight ahead. The right rope pulls with ${g(B)} kN at ${b}° from straight ahead. How much do they pull straight ahead together?`,
         givens: [['left rope', A, 'kN'], ['its angle', a, '°'], ['right rope', B, 'kN'], ['its angle', b, '°']],
-        steps: [{ label: 'Left rope, ahead', show: `${g(A)} kN × cos ${a}°`, v: x, unit: 'kN', traps: [[A * sin(a), 'That is the part to the side. Ahead is next to the angle: use the cosine.']] }, { label: 'Right rope, ahead', show: `${g(B)} kN × cos ${b}°`, v: y, unit: 'kN', traps: [[B * sin(b), 'That is the part to the side. Ahead is next to the angle: use the cosine.']] },
+        steps: [{ label: 'Left rope, ahead', show: `${g(A)} kN × cos(${a}°)`, v: x, unit: 'kN', traps: [[A * sin(a), 'That is the part to the side. Ahead is next to the angle: use the cosine.']] }, { label: 'Right rope, ahead', show: `${g(B)} kN × cos(${b}°)`, v: y, unit: 'kN', traps: [[B * sin(b), 'That is the part to the side. Ahead is next to the angle: use the cosine.']] },
           { label: 'Together', show: q => `${q(x)} kN + ${q(y)} kN`, work: q => q(x) + q(y), v, unit: 'kN' }],
         ask: 'Pull straight ahead', ans: v, unit: 'kN', tol: rel(v, TOL), rough: q => [q(x) + q(y), q(A * q(cos(a))) + q(B * q(cos(b)))],
         traps: [[A + B, 'The sizes add only when both ropes point the same way. Add the parts ahead.'], [A * sin(a) + B * sin(b), 'Those are the parts to the side. The part next to the angle uses the cosine.'], [x, 'That is the left rope alone. Add the right one.'], [y, 'That is the right rope alone. Add the left one.']],
@@ -61,7 +61,7 @@ S['f3.add'] = {
     }
     const m = an(r, o, [{ w: 'An airliner lands', w0: [10, 40], max: 30 }, { w: 'A light aircraft lands', w0: [6, 25], max: 15 }, { w: 'A cargo aircraft lands', w0: [10, 40], max: 25 }]), w = span(r, ...m.w0, 1), a = span(r, 15, Math.min(70, Math.floor(Math.asin(Math.min(1, m.max / w)) * 180 / PI)), 1), v = w * sin(a);   // max: the wind across that the aircraft can land in
     return { ctx: `${m.w}. The wind blows at ${w} kt, at ${a}° to the runway. How much of the wind blows straight across the runway?`, givens: [['wind', w, 'kt'], ['angle to the runway', a, '°']],
-      steps: [{ label: 'Wind across', show: `${w} kt × sin ${a}°`, v, unit: 'kt' }], ask: 'Wind across the runway', ans: v, unit: 'kt', tol: rel(v, TOL), rough: q => [w * q(sin(a))],
+      steps: [{ label: 'Wind across', show: `${w} kt × sin(${a}°)`, v, unit: 'kt' }], ask: 'Wind across the runway', ans: v, unit: 'kt', tol: rel(v, TOL), rough: q => [w * q(sin(a))],
       traps: [[w * cos(a), 'That is the part along the runway. The part across it is opposite the angle: use the sine.'], [w, 'That is the whole wind. Only part of it blows across.'], [Math.abs(w * Math.sin(a)), 'Your calculator is in radians. Set it to degrees.']],
       hints: ['The angle is measured from the runway. Which side of the triangle is opposite it?', 'Part across = size × sine.'], sense: 'If the wind blew along the runway, the part across would be zero. At a right angle, it would be the whole wind.' };
   })
@@ -111,7 +111,7 @@ S['f3.dot'] = {
     if (k === 'angle') {
       const m = an(r, o, [{ w: 'A tug pulls a ship', f: [150, 500], v: [1, 4], q: 5 }, { w: 'A truck pulls an aircraft along a taxiway', f: [15, 60], v: [1, 3], q: 1 }, { w: 'A winch on the ground pulls a glider into the air', f: [2, 6], v: [20, 30], q: 0.1 }]), F = span(r, ...m.f, m.q), u = span(r, ...m.v, 0.1), a = span(r, 20, 60, 1), v = F * u * cos(a);
       return { ctx: `${m.w} with ${g(F)} kN. The rope points ${a}° away from the motion, and the speed is ${g(u)} m/s. What power does the pull give?`, givens: [['pull', F, 'kN'], ['speed', u, 'm/s'], ['angle between them', a, '°']],
-        steps: [{ label: 'Pull along the motion', show: `${g(F)} kN × cos ${a}°`, v: F * cos(a), unit: 'kN' }, { label: 'Power', show: q => `${q(F * cos(a))} kN × ${g(u)} m/s`, work: q => q(F * cos(a)) * u, v, unit: 'kW' }], ask: 'Power', ans: v, unit: 'kW', tol: rel(v, TOL), rough: q => [q(F * u) * q(cos(a)), q(F * cos(a)) * u, q(F * q(cos(a))) * u],
+        steps: [{ label: 'Pull along the motion', show: `${g(F)} kN × cos(${a}°)`, v: F * cos(a), unit: 'kN' }, { label: 'Power', show: q => `${q(F * cos(a))} kN × ${g(u)} m/s`, work: q => q(F * cos(a)) * u, v, unit: 'kW' }], ask: 'Power', ans: v, unit: 'kW', tol: rel(v, TOL), rough: q => [q(F * u) * q(cos(a)), q(F * cos(a)) * u, q(F * q(cos(a))) * u],
         traps: [[F * cos(a), 'That is how much of the pull lies along the motion, in kN. Multiply it by the speed to get the power.'], [F * u, 'Only the part of the pull along the motion gives power. Multiply by the cosine too.'], [F * u * sin(a), 'The sine gives the part at right angles to the motion, which gives no power.'], [Math.abs(F * u * Math.cos(a)), 'Your calculator is in radians. Set it to degrees.']],
         hints: ['First find how much of the pull lies along the motion: size × cosine.', 'Then multiply by the speed: that is force dot velocity. kN × m/s = kW.'], sense: 'A pull straight along the motion would give the most power. At a right angle it would give none.' };
     }
@@ -124,7 +124,7 @@ S['f3.dot'] = {
     }
     const m = an(r, o, [{ w: 'An airliner glides down', q: 1, f: [400, 900], a: [84, 87] }, { w: 'A glider flies down a steady path', q: 0.1, f: [3, 7], a: [87, 88.5] }, { w: 'A business jet glides down', q: 1, f: [60, 160], a: [84, 87] }]), W = span(r, ...m.f, m.q), a = span(r, ...m.a, 0.5), v = W * cos(a);
     return { ctx: `${m.w}. Its weight is ${g(W)} kN, and the angle between the weight and the flight path is ${a}°. How much of the weight pulls along the path?`, givens: [['weight', W, 'kN'], ['angle between them', a, '°']],
-      steps: [{ label: 'Weight along the path', show: `${g(W)} kN × cos ${a}°`, v, unit: 'kN' }], ask: 'Weight along the path', ans: v, unit: 'kN', tol: rel(v, TOL), rough: q => [W * q(cos(a))],
+      steps: [{ label: 'Weight along the path', show: `${g(W)} kN × cos(${a}°)`, v, unit: 'kN' }], ask: 'Weight along the path', ans: v, unit: 'kN', tol: rel(v, TOL), rough: q => [W * q(cos(a))],
       traps: [[W * sin(a), 'That is the part at right angles to the path. The part along it uses the cosine of the angle between.'], [W, 'That is the whole weight. Only a part lies along the path.'], [Math.abs(W * Math.cos(a)), 'Your calculator is in radians. Set it to degrees.']],
       hints: ['The part of the weight along the path is its size × the cosine of the angle between.', 'The angle is already the one between the two arrows.'], sense: 'The path is nearly level and the weight points straight down, so only a small part lies along the path.' };
   })

@@ -64,3 +64,4 @@ the unit needs another title. Working title: "Push it down, it moves to the side
 2. The formula reader takes a typed `x` as × and shows `w` as ω, so neither can be a letter in a problem.
 3. The unit template loads f1's old skills file and names `f1.units`, which does not exist.
 4. `exam-stage.mjs` passes with 0 checks when no problem has `multi`, and it cannot find test values for tolerances above about 0.67 %.
+5. `stage-page.mjs` reads "137 kN × sin 18°" as 137 × 18. It should work out sin and cos. f3 now writes sin(18°), which the check skips as "no plain sum".
