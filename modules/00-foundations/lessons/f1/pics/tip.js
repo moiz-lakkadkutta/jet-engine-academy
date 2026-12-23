@@ -51,7 +51,7 @@ const tri = o => {
     + G(`<g data-q="blade"><line x1="${c}" y1="${u}" x2="${c}" y2="${oy}" marker-end="url(#f1ah)"/>${T(c + 10, u + 40, `U ${f(F.U, 1)} m/s`)}${T(c + 10, u + 62, '↓ blade moves', 'sm')}</g>`, at.U, hi.U)
     + G(`<g data-q="axial"><line x1="${ox}" y1="${oy}" x2="${c}" y2="${oy}" marker-end="url(#f1ah)"/>${T(ox + 4, oy + 44, `Cx ${f(F.Cx, 1)} m/s`)}</g>`, at.Cx, hi.Cx)
     + G(`<g data-q="rel"><line x1="${ox}" y1="${oy}" x2="${c}" y2="${u}" marker-end="url(#f1ah)"/>${T(ox - 64, u + 60, 'W₁')}${T(ox - 64, u + 84, `${f(F.W1, 1)} m/s`, 'sm')}</g><path d="M${ox + ar} ${oy}A${ar} ${ar} 0 0 0 ${(ox + ar * Math.cos(a)).toFixed(1)} ${(oy - ar * Math.sin(a)).toFixed(1)}" class="ln" style="stroke:var(--tri-1,var(--ink));stroke-width:2.5"/>${o.tan != null ? `<g class="unrev">${T(ox + 46, oy - 58, 'β = ?', 'a')}</g><g class="rev">${T(ox + 46, oy - 58, 'β', 'a')}</g>` : T(ox + 46, oy - 58, 'β = ?', 'a')}`, at.W, hi.W)
-    + (o.names ? G(`${T(c + 10, u + 100, 'opposite β', 'k sm')}${T(ox + 92, oy + 22, 'adjacent', 'k sm')}`, o.names) : '')
+    + (o.names ? G(`${T(c + 10, u + 92, 'opposite β', 'k sm')}${T(ox + 92, oy + 22, 'adjacent', 'k sm')}`, o.names) : '')
     + (o.m1 != null ? G(`${T(290, 150, 'full velocity triangles,', 'k sm')}${T(290, 172, 'in and out of the blade:', 'k sm')}${T(290, 194, 'unit m1', 'n')}`, o.m1) : '')
     + (o.tan != null ? G(`<g class="rev q1">${T(316, 118, `β = ${f(F.b1, 1)}°`, 'a')}</g>${T(300, 146, 'tan β = U ÷ Cx', 'n')}<g class="rev">${T(300, 172, `= ${f(F.ratio, 3)}`, 'n')}</g>${T(300, 196, 'm/s ÷ m/s:', 'k sm')}${T(300, 218, 'no unit', 'k sm')}`, o.tan) : ''));
 };
