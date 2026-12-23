@@ -3,13 +3,14 @@
    and may refuse a value on the wrong side of a limit; a wrong choice keeps the focus; the work so far is kept when the page is
    left; and the learner writes an explanation before choosing one (c4-KCR-2: this belongs in the kit, one copy
    for every unit). Everything the unit says comes in cfg:
-     heading, brief, unit, predict {label, check(v, raw) → message or ''}, hand(pred) → [{head, label, unit, ans, tol, traps, right, refuse(v) → message or ''} or a verdict {q, choices, ans, whyNot, right}],
+     heading, brief, unit, predict {label, check(v, raw) → message or ''}, hand(pred) → [{head, label, unit, ans, tol, traps, right (words, or a function of the value typed), given [[name, value]], ok(v) in place of tol, refuse(v) → message or ''} or a verdict {q, choices, ans, whyNot, right}],
      slider {label, min, max, step, value, unit}, model(x, known) → {svg, short, summary, rows} (known: how many hand steps are done, so the picture never shows a number before the learner has found it), ask, answer, wrong(v), predNote(pred),
-     explain {write, q, choices, ans, whyNot, why}, end() → html, done() */
+     explain {write, need, list, q, choices, ans, whyNot, why}, end() → html, done() */
 (function () {
 'use strict';
 const LP = window.LP, f = LP.f;
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const rightOf = (s, v) => typeof s.right === 'function' ? s.right(v) : s.right;
 const read = raw => { const r = LP.nums(raw); return r.length ? r[0] : NaN; };
 const KEY = 'c4-do', kept = () => { try { return JSON.parse(sessionStorage.getItem(KEY)) || null; } catch (e) { return null; } }, keep = o => { try { o ? sessionStorage.setItem(KEY, JSON.stringify(o)) : sessionStorage.removeItem(KEY); } catch (e) { /* private window: nothing is kept */ } };
 const figs = raw => ((String(raw).replace(/,/g, '').match(/\d+(\.\d+)?/) || [''])[0].replace('.', '').replace(/^0+/, '')).length;
@@ -60,15 +61,17 @@ window.C4Do = function (el, c) {
     if (list[i].choices) return pick(list, i);
     const s = list[i], fm = document.createElement('form'), p = document.createElement('p'), id = 'dhand' + i; fm.className = 'num-row hand-row'; let miss = 0;
     const h = document.createElement('h3'); h.className = 'dh'; h.textContent = s.head; p.className = 'fbs'; p.id = id + 'f'; p.setAttribute('aria-live', 'polite');
+    const gv = document.createElement('ul'); gv.className = 'givens'; gv.innerHTML = (s.given || []).map(([k, v]) => `<li>${k} = <strong>${v}</strong></li>`).join('');
+    const okv = v => s.ok ? s.ok(v) : Math.abs(v - s.ans) <= s.tol;
     fm.innerHTML = `<label for="${id}">${s.label}</label> <input id="${id}" inputmode="decimal" autocomplete="off" aria-describedby="${id}f">${s.unit ? ` <span>${s.unit}</span>` : ''} <button class="btn primary" type="submit">Check</button> <button type="button" class="mini hint">Hint</button>`;
     fm.querySelector('.hint').onclick = () => { say(p, '', `<strong>Hint:</strong> ${s.help}`); fm.querySelector('input').focus(); };
-    q('.hand').append(h, fm, p); if (!box('calc').hidden) LP.calcPanel(box('calc'), st, { vals: c.vals || [] }, fm.querySelector('input')); const inp = fm.querySelector('input');
+    q('.hand').append(h, ...(s.given ? [gv] : []), fm, p); if (!box('calc').hidden) LP.calcPanel(box('calc'), st, { vals: c.vals || [] }, fm.querySelector('input')); const inp = fm.querySelector('input');
     fm.onsubmit = e => { e.preventDefault(); const raw = inp.value, v = read(raw);
       if (!Number.isFinite(v)) { say(p, '', 'Type a number first.'); return; }
       const uc = s.unit && LP.unitCheck ? LP.unitCheck(raw, s.unit) : null; if (uc) { say(p, uc.ask ? '' : 'bad', uc.ask ? uc.ask + ' Not counted as wrong.' : `<strong>Not yet.</strong> ${uc.wrong}`); return; }
       const no = s.refuse && s.refuse(v); if (no) { miss++; say(p, 'bad', `<strong>Not yet.</strong> ${no}${miss > 1 ? ' <button type="button" class="mini show">Show me this step</button>' : ''}`); inp.select(); worked(); return; }
-      if (Math.abs(v - s.ans) <= s.tol && figs(raw) < 3) { say(p, '', 'Close. Give 3 figures, so that the next step stays exact. Not counted as wrong.'); inp.select(); return; }
-      if (Math.abs(v - s.ans) <= s.tol) { keep({ pred, n: i + 1 }); lock(fm); say(p, 'ok', `<strong>Right.</strong> ${s.right}`); hands(list, i + 1); return; }
+      if (okv(v) && figs(raw) < 3) { say(p, '', 'Close. Give 3 figures, so that the next step stays exact. Not counted as wrong.'); inp.select(); return; }
+      if (okv(v)) { keep({ pred, n: i + 1 }); lock(fm); say(p, 'ok', `<strong>Right.</strong> ${rightOf(s, v)}`); hands(list, i + 1); return; }
       const tr = s.traps.filter(([t]) => Math.abs(v - t) <= Math.max(s.tol, Math.abs(t) * 0.006)).sort((a, b) => Math.abs(v - a[0]) - Math.abs(v - b[0]))[0];
       miss++; say(p, 'bad', `<strong>Not yet.</strong> ${tr ? tr[1] : s.help}${miss > 1 ? ' <button type="button" class="mini show">Show me this step</button>' : ''}`); inp.select(); p.scrollIntoView({ block: 'nearest', behavior: 'auto' });
       worked(); };
@@ -90,17 +93,17 @@ window.C4Do = function (el, c) {
     w.querySelectorAll('button').forEach(b => { b.onclick = () => { if (b.getAttribute('aria-disabled') === 'true') return;
       if (+b.dataset.k !== x.ans) { b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); fw.className = 'fbw fb bad'; fw.innerHTML = `<strong>Not that one.</strong> ${x.whyNot[+b.dataset.k]}`; return; }
       w.querySelectorAll('button').forEach(z => { z.setAttribute('aria-disabled', 'true'); z.setAttribute('aria-pressed', String(z === b)); if (z !== b) z.tabIndex = -1; }); b.classList.add('chosen');
-      fw.className = 'fbw fb ok'; fw.innerHTML = `<strong>Yes.</strong> ${x.why}${own.trim() ? `<br><strong>You wrote:</strong> ${esc(own.trim())}<br>Does it say what changed, and why?` : ''}`; c.done();
+      fw.className = 'fbw fb ok'; fw.innerHTML = `<strong>Yes.</strong> ${x.why}${own.trim() ? `<br><strong>You wrote:</strong> ${esc(own.trim())}<br><strong>Check it against this list:</strong> ${x.list}` : ''}`; c.done();
       const d = document.createElement('div'); d.className = 'endcard'; d.innerHTML = c.end(); w.after(d); const a = d.querySelector('a'); if (a) setTimeout(() => { fw.scrollIntoView({ block: 'start', behavior: 'auto' }); a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest', behavior: 'auto' }); }, 50); }; });
     const b0 = w.querySelector('button'); b0.focus({ preventScroll: true }); b0.scrollIntoView({ block: 'nearest', behavior: 'auto' }); };
     if (!x.write) { choose(); return; }
-    w.innerHTML = `<div class="pad"><label class="dh" for="dwrite">${x.write}</label><textarea id="dwrite" rows="3"></textarea></div><p><button type="button" class="btn primary">Continue</button></p>`;
-    w.querySelector('button').onclick = choose; w.querySelector('textarea').focus({ preventScroll: true }); w.scrollIntoView({ block: 'nearest', behavior: 'auto' }); };
+    w.innerHTML = `<div class="pad"><label class="dh" for="dwrite">${x.write}</label><textarea id="dwrite" rows="3"></textarea></div><p class="fbs" id="dwritef" aria-live="polite"></p><p><button type="button" class="btn primary">Continue</button></p>`; w.querySelector('textarea').setAttribute('aria-describedby', 'dwritef');
+    w.querySelector('button').onclick = () => { const t = w.querySelector('textarea'); if ((t.value.match(/[\p{L}\d]+/gu) || []).length >= 3) return choose(); say(w.querySelector('#dwritef'), '', x.need); t.focus(); }; w.querySelector('textarea').focus({ preventScroll: true }); w.scrollIntoView({ block: 'nearest', behavior: 'auto' }); };
   /* back after leaving the page: the prediction and the steps already done are there, and the next step is open */
   const k0 = kept(), list0 = k0 && Number.isFinite(k0.pred) && !c.predict.check(k0.pred, '') ? c.hand(k0.pred) : null;
   if (list0) { pred = k0.pred; q('#dpred').value = String(pred); lock(q('form.predict')); q('.fbp').innerHTML = `<p><strong>Your saved prediction: ${f(pred, pred % 1 ? 1 : 0)}${c.unit ? ' ' + c.unit : ''}.</strong> <button type="button" class="mini again">Start again</button></p>`;
     q('.again').onclick = () => { keep(null); window.C4Do(el, c); };
-    const n = Math.min(k0.n || 0, list0.length); list0.slice(0, n).forEach(s => { const h = document.createElement('h3'), p = document.createElement('p'); h.className = 'dh'; h.textContent = s.head || s.q; say(p, 'ok', s.right); q('.hand').append(h, p); }); hands(list0, n); return; }
+    const n = Math.min(k0.n || 0, list0.length); list0.slice(0, n).forEach(s => { const h = document.createElement('h3'), p = document.createElement('p'); h.className = 'dh'; h.textContent = s.head || s.q; say(p, 'ok', rightOf(s)); q('.hand').append(h, p); }); hands(list0, n); return; }
   q('#dpred').focus();
 };
 window.C4Do.forget = () => keep(null);

@@ -46,9 +46,9 @@ P.wind = svg(480, 258, `Two engines have just passed. Behind ESN 011, as one jet
 const x = s => 62 + 388 * s / 600, y = c => 194 - 152 * c / 30, dot = o => `<circle cx="${x(o.x).toFixed(1)}" cy="${y(o.c).toFixed(1)}" r="7" class="pt"/>`;
 const axes = `<path class="ax" d="M62 42V194H458"/>${[10, 20, 30].map(v => `<path class="ax" d="M56 ${y(v).toFixed(1)}h6"/>${txt(50, y(v) + 8, f(v), 'k', 'end')}`).join('')}${[200, 400, 600].map(v => `<path class="ax" d="M${x(v).toFixed(1)} 194v6"/>${txt(x(v), 224, f(v), 'k', 'middle')}`).join('')}${txt(66, 22, 'TSFC, g/(kN·s)', 'k')}${txt(458, 254, 'specific thrust, m/s', 'k', 'end')}`;
 const line = `<path class="ln" d="M${x(0)} ${y(C.one(1e-6).c).toFixed(1)}L${x(600)} ${y(C.one(600).c).toFixed(1)}"/>`;
-L.trade = `TSFC against specific thrust at ESN 011’s flight speed. The line climbs from ${f(C.one(1e-6).c, 1)} to ${f(C.one(600).c, 1)}. Low on the left: a big fan that needs less fuel. High on the right: a small engine that needs more.`;
+L.trade = `TSFC against specific thrust for one jet at ESN 011’s flight speed, ${f(C.V0)} metres per second, with the thermal efficiency held at ${f(100 * C.A.ETA_TH)} percent. The line climbs from ${f(C.one(1e-6).c, 1)} to ${f(C.one(600).c, 1)}. Low on the left: a big fan that needs less fuel. High on the right: a small engine that needs more.`;
 P.trade = svg(480, 260, L.trade,
-  `${axes}${cue(3, line)}${cue(4, `${dot(H)}${txt(x(H.x) + 14, y(H.c) + 40, 'big fan, less fuel', 'b')}`)}${cue(5, `${dot(X)}${txt(x(X.x) - 14, y(X.c) - 10, 'small, more fuel', 'b', 'end')}`)}`, { stage: 'trade' });
+  `${axes}${cue(3, line)}${txt(74, 184, `${f(C.V0)} m/s, thermal efficiency ${f(100 * C.A.ETA_TH)} %`, 'k')}${cue(4, `${dot(H)}${txt(x(H.x) + 14, y(H.c) + 32, 'big fan, less fuel', 'b')}`)}${cue(5, `${dot(X)}${txt(x(X.x) - 14, y(X.c) - 10, 'small, more fuel', 'b', 'end')}`)}`, { stage: 'trade' });
 D.prop = `ESN 011’s propulsive efficiency in the simple model is ${f(100 * H.p, 1)} percent, which puts its TSFC at ${f(H.c, 1)} on this line.`;
 L.prop = `The same line with ESN 011 marked at a specific thrust of ${f(C.fs, 1)}. Its propulsive efficiency is the question.`;
 P.prop = svg(480, 260, L.prop,

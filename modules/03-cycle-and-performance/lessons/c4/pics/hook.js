@@ -9,6 +9,8 @@
 'use strict';
 const C = window.C4, P = window.C4P, { cue, txt, svg, f, INK, STAGE } = P;
 const mix = k => `color-mix(in srgb,${INK} ${k}%,${STAGE})`, stop = (o, k) => `<stop offset="${o}" style="stop-color:${mix(k)}"/>`;
+/* a label beside the fuel bar: data-by names the bar, so the player leaves the label where it is (layout.mjs L10) */
+const by = (...a) => txt(...a).replace('<text ', '<text data-by="fuel bar" ');
 const CX = 240, BX = 20, BW = 440, BY = 268, BH = 26;
 /* the right wing: distance u from the centre line; the left wing is its mirror */
 const yc = u => 140 - (u - 40) * .24, hh = u => 21 - (u - 40) * .085;
@@ -31,9 +33,9 @@ svg.c4.c4 .lev{transform:translateY(${(FALL * .4).toFixed(1)}px)}svg.c4.c4 .left
 const LABEL = `An airliner from the front, with its wing tanks cut open. Over ${f(C.A.HOURS)} hours at cruise its two engines burn about ${f(C.t)} tonnes, and the level in the tanks falls. A bar below shows the same fuel running out.`,
   DONE = `The same aircraft and bar. One percent of the fuel, ${f(C.save)} kilograms, is marked as a thin slice at the end of the bar.`;
 P.hook = svg(480, 330, LABEL,
-  `<g class="c4hk">${cue(0, plane)}
-  ${cue(1, `${txt(BX, BY - 12, `${f(C.t)} tonnes of fuel`, 'b')}<rect x="${BX}" y="${BY}" width="${BW}" height="${BH}" class="soft"/><rect x="${BX}" y="${BY}" width="${BW}" height="${BH}" class="solid left"/><rect x="${BX}" y="${BY}" width="${BW}" height="${BH}" class="ln2"/><g class="hr">${txt(BX, BY + 52, '0 h', 'k')}${txt(BX + BW, BY + 52, `${f(C.A.HOURS)} h`, 'k', 'end')}</g>`)}
-  ${cue(2, `<g class="q0">${txt(BX + BW, BY - 12, '1 % less = ?', 'b', 'end')}</g><g class="q1"><rect x="${(BX + BW * .99).toFixed(1)}" y="${BY - 5}" width="${(BW / 100).toFixed(1)}" height="${BH + 10}" class="solid"/>${txt(BX + BW, BY - 12, `1 % = ${f(C.save)} kg`, 'b', 'end')}</g>`)}</g>`,
+  `<g class="c4hk">${cue(0, `<g data-obj="aircraft">${plane}</g>`)}
+  ${cue(1, `${by(BX, BY - 12, `${f(C.t)} tonnes of fuel`, 'b')}<rect data-obj="fuel bar" x="${BX}" y="${BY}" width="${BW}" height="${BH}" class="soft"/><rect x="${BX}" y="${BY}" width="${BW}" height="${BH}" class="solid left"/><rect x="${BX}" y="${BY}" width="${BW}" height="${BH}" class="ln2"/><g class="hr">${by(BX, BY + 52, '0 h', 'k')}${by(BX + BW, BY + 52, `${f(C.A.HOURS)} h`, 'k', 'end')}</g>`)}
+  ${cue(2, `<g class="q0">${by(BX + BW, BY - 12, '1 % less = ?', 'b', 'end')}</g><g class="q1"><rect x="${(BX + BW * .99).toFixed(1)}" y="${BY - 5}" width="${(BW / 100).toFixed(1)}" height="${BH + 10}" class="solid"/>${by(BX + BW, BY - 12, `1 % = ${f(C.save)} kg`, 'b', 'end')}</g>`)}</g>`,
   { defs, css, done: DONE });
 /* the Watch on a short phone (common.js `short`): the aircraft on the left, the words beside it, the bar below */
 const BR = `x="0" y="74" width="280" height="12"`;

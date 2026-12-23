@@ -28,10 +28,12 @@ const sec = A_.HOURS * A_.SH, trip = c => c * F * A_.ENGINES * sec / 1e6;     //
 /* the efficiencies: overall = thrust power ÷ fuel power. m/s ÷ MJ/kg comes out in g/(kN·s) */
 const fuelMW = Wf * LHV, thrustMW = F * V0 / 1000, etaO = thrustMW / fuelMW;
 /* the simple model at a specific thrust x */
-const one = x => { const p = 2 / (2 + x / V0), o = A_.ETA_TH * p, c = V0 / (o * LHV), w = 1000 * F / x; return { x, p, o, c, w, t: trip(c), d: D * Math.sqrt(w / W2) }; };
+const one = (x, V = V0) => { const p = 2 / (2 + x / V), o = A_.ETA_TH * p, c = V / (o * LHV), w = 1000 * F / x; return { x, p, o, c, w, t: trip(c), d: D * Math.sqrt(w / W2) }; };
 const HERE = one(fs), FAST = one(A_.FS_FAST);
-/* the design task: the highest whole specific thrust whose flight stays within LIMIT */
-const cLim = A_.LIMIT * 1e6 / (A_.ENGINES * F * sec), pLim = V0 / (A_.ETA_TH * LHV * cLim), xLim = V0 * (2 / pLim - 2), ANS = Math.floor(xLim);
+/* the design task: the highest whole specific thrust whose flight stays within LIMIT. It is worked from the values its brief prints
+   (VT: the flight speed to one decimal; F and LHV print in full), so a check the learner makes by hand agrees with the page */
+const VT = +V0.toFixed(1), task = x => one(x, VT), cLim = A_.LIMIT * 1e6 / (A_.ENGINES * F * sec), pLim = VT / (A_.ETA_TH * LHV * cLim), xLim = VT * (2 / pLim - 2), ANS = Math.floor(xLim);
+const taskReal = x => task(x).t * tsfc / HERE.c;   // the same flight with ESN 011's real gap over the simple model (two jets, not one)
 window.C4 = { A: A_, V9: A_.V9, V19: A_.V19, M0, ALT, F, Wf, W2, D, LHV, FTO, WfTO, W2TO, V0, LB, tsfc, tsfcTO, fs, fsTO: 1000 * FTO / W2TO, tsfcLb: tsfc * LB, tsfcTOLb: tsfcTO * LB, sec, trip, t: trip(tsfc), tph: trip(tsfc) / A_.HOURS, save: 10 * trip(tsfc),
-  fuelMW, thrustMW, etaO, one, HERE, FAST, cLim, pLim, xLim, ANS };
+  fuelMW, thrustMW, etaO, one, HERE, FAST, VT, task, taskReal, cLim, pLim, xLim, ANS };
 })();

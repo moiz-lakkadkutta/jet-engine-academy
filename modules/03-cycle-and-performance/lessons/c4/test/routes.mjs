@@ -1,6 +1,6 @@
 // The rounding rule, tried in every variant of the number skills, exam depth too (unit-page.mjs calls this in the page, so the lessons gate does too).
-// A learner sees only the printed givens. Every taught route is worked with its in-between values in full, to 4 figures and to 3, and
-// typed in full and to 3 figures: all of it must be right. Every trap must be refused, in full and typed to 3 figures. The routes are written
+// A learner sees only the printed givens. Every taught route is worked with its in-between values in full, to 5, 4 and 3 figures, and
+// typed in full and to 5, 4 and 3 figures: all of it must be right. Every trap must be refused, in full and typed to 3 figures. The routes are written
 // here again, not read from skills.js. A highest TSFC (trip.limit) is a limit: every value up to it that a route gives is right, and every value
 // above it, such as the limit rounded up to 3 figures, must be refused by the message that a limit is rounded down.
 export const routes = n => {
@@ -32,7 +32,7 @@ export const routes = n => {
     p.givens.forEach(([l, v]) => { const k = K.find(([re]) => re.test(l)); if (k) q[k[1]] = sf(v, /lbf|lb\/h/.test(p.givens.find(g => g[0] === l)[2]) && k[1] !== 'LB' ? 6 : 4); else note(`${nm}: unread given`, l); }); q.lbf = p.givens.some(g => /lbf/.test(g[2]) && !/^1 g/.test(g[0]));
     const top = ty === 'trip.limit' ? 1e6 * q.T / (q.n * q.F * q.h * 3600) : Infinity; if (p.ans + p.tol > top + 1e-6) note(`${nm}: a value above the limit is marked right`, `${p.ans + p.tol} for a limit of ${top}`);
     const said = (v, traps, a = p.ans, tol = p.tol) => { const t = LP.nearestTrap(v, traps, tol); return t && Math.abs(v - t[0]) < Math.abs(v - a) ? t[1] : ''; };   // as the page does: a slip is named only when it lies nearer than the answer
-    for (const f of [0, 4, 3]) for (const [w, v] of Object.entries(R_[ty](f ? y => sf(y, f) : y => y, q))) for (const t of [v, sf(v, 3)]) { c.routes++; if (f === 3) c.three++; if (t > top + 1e-6) { c.over++; if (!/rounded down/.test(said(t, p.traps))) note(`${nm}: over the limit, not told to round down`, `${t} for ${top}, got "${said(t, p.traps)}"`); if (f === 3 || t !== v) continue; }
+    for (const f of [0, 5, 4, 3]) for (const [w, v] of Object.entries(R_[ty](f ? y => sf(y, f) : y => y, q))) for (const t of [v, sf(v, 5), sf(v, 4), sf(v, 3)]) { c.routes++; if (f === 3) c.three++; if (t > top + 1e-6) { c.over++; if (!/rounded down/.test(said(t, p.traps))) note(`${nm}: over the limit, not told to round down`, `${t} for ${top}, got "${said(t, p.traps)}"`); if (f === 3 || t !== v) continue; }
       if (Math.abs(t - p.ans) <= p.tol) continue; note(`${nm}: ${w}, ${f || 'all'} figures`, `${t} for ${p.ans}, got "${said(t, p.traps)}"`); }
     p.steps.forEach((e, k) => { if (Math.abs(sf(e.v, 3) - e.v) > (e.tol || Math.abs(e.v) * 0.01)) note(`${nm}: box ${k + 1}, right to 3 figures`, `${sf(e.v, 3)} for ${e.v}`); });
     const st = p.steps; if (G[ty]) for (const f of [4, 3]) G[ty](q, st.map(e => sf(e.v, f))).forEach((v, k) => { c.steps++; const e = st[k], tol = e.tol || Math.abs(e.v) * 0.01; if (Math.abs(v - e.v) > tol) if (f === 3 && k > 0 && Math.abs(v - e.v) <= Math.abs(e.v) * 0.01 && !said(v, e.traps, e.v, tol)) c.close++; else note(`${nm}: box ${k + 1}, ${f} figures before it`, `${v} for ${e.v}`); });

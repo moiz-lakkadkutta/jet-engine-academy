@@ -12,7 +12,7 @@ const { sig, cycle, span, rel } = K;
 const S = {};
 let PIN = null;   // a redraw keeps its variant: only the numbers change
 const pv = (key, a, o) => { if (PIN !== null) { K.LASTV = key + ':' + PIN; K.LASTN = a.length; return a[PIN]; } if (o && o.first) { K.LASTV = key + ':0'; K.LASTN = a.length; return a[0]; } return cycle(key, a); };
-const p4 = v => +v.toPrecision(4), p3 = v => +v.toPrecision(3), s3 = v => v === 0 ? 0 : 0.5 * 10 ** (Math.floor(Math.log10(Math.abs(v))) - 2);
+const p5 = v => +v.toPrecision(5), p4 = v => +v.toPrecision(4), p3 = v => +v.toPrecision(3), s3 = v => v === 0 ? 0 : 0.5 * 10 ** (Math.floor(Math.log10(Math.abs(v))) - 2);
 const TU = 'g/(kN·s)', LU = 'lb/(lbf·h)', LB = 0.0353, FU = 'N·s/kg';   // LB as the Watch gives it, to 3 figures (0.035304)
 
 /* the machines. V: flight speed m/s (0: standing still), Fs: N for each kg/s, W: air kg/s, th: thermal efficiency */
@@ -20,7 +20,7 @@ const M = {
   long: { name: 'A long-haul airliner’s turbofan', at: 'at cruise', V: [236, 250], Fs: [90, 140], W: [300, 450], th: [0.42, 0.45] },
   single: { name: 'A short-haul airliner’s turbofan', at: 'at cruise', V: [228, 238], Fs: [130, 170], W: [150, 180], th: [0.40, 0.43] },
   biz: { name: 'A business jet’s turbofan', at: 'at cruise', V: [225, 245], Fs: [180, 240], W: [20, 32], th: [0.38, 0.41] },
-  old: { name: 'A 1950s airliner’s turbojet', at: 'at cruise', V: [235, 245], Fs: [480, 620], W: [35, 50], th: [0.38, 0.41] },
+  old: { name: 'A 1950s airliner’s turbojet', at: 'at cruise', V: [235, 245], Fs: [460, 520], W: [30, 42], th: [0.43, 0.45] },   // TSFC 23.8 to 27.4 g/(kN·s). Published for the Pratt & Whitney JT3C-7: 0.909 lb/(lbf·h) = 25.7, at Mach 0.85 and 35,000 ft (Wikipedia, “Pratt & Whitney J57”, citing Flight)
   fighter: { name: 'A fighter’s turbofan, with its afterburner off,', at: 'standing still at sea level', V: [0, 0], Fs: [600, 720], W: [75, 115], th: [0.36, 0.42] },
   stand: { name: 'An old fighter’s turbojet, with its afterburner off,', at: 'on a test stand at sea level', V: [0, 0], Fs: [600, 700], W: [70, 90], th: [0.30, 0.34] },
   sst: { name: 'A supersonic airliner’s turbojet', at: 'at twice the speed of sound', V: [585, 595], Fs: [420, 500], W: [85, 110], th: [0.54, 0.57] }
@@ -31,18 +31,23 @@ const who = e => `${e.name} ${e.at}`;
 /* a true line about where this machine's TSFC sits */
 const place = { long: 'Modern airliner engines at cruise read about 14 to 19.', single: 'Modern airliner engines at cruise read about 14 to 19.', biz: 'Small engines with less bypass air read higher than large airliner engines at cruise.', old: 'A turbojet sends all its air through the core and gives it much more speed, so it needs much more fuel than a modern turbofan at the same speed.', fighter: 'Standing still, a large airliner engine reads about 8. A fighter’s engine uses less air and adds much more speed to it.', stand: 'Standing still, a large airliner engine reads about 8. An old turbojet uses little air and adds much more speed to it.', sst: 'It flies more than twice as fast as other airliners, and TSFC grows with flight speed.' };
 
+/* a second question comes with its choices in a new order each time; the unit question is a different one for each machine */
+const mixed = (r, j) => { const o = j.choices.map((_, i) => i); for (let i = o.length - 1; i > 0; i--) { const k = Math.floor(r() * (i + 1)); [o[i], o[k]] = [o[k], o[i]]; } return { ...j, choices: o.map(i => j.choices[i]), ans: o.indexOf(j.ans) }; };
+const uq = (fuel, force, right, a, b, words) => ({ q: `Now give the fuel flow in ${fuel} and the thrust in ${force}. Which unit does fuel ÷ thrust have then?`, choices: [right, a, b], ans: 0, hint: `Fuel goes on top: ${words}. What is counted “for each” goes below the line.` });
+const UQ = { fighter: uq('kg/h', 'newtons', 'kg/(N·h)', 'kg·h/N', 'N·h/kg', 'kilograms for each newton, in each hour'), sst: uq('lb/h', 'lbf', 'lb/(lbf·h)', 'lb·h/lbf', 'lbf·h/lb', 'pounds of fuel for each lbf, in each hour'), old: uq('g/s', 'newtons', 'g/(N·s)', 'g·s/N', 'N·s/g', 'grams for each newton, in each second') };
+
 /* ---------- c4.tsfc ---------- */
 S['c4.tsfc'] = {
   title: 'TSFC from fuel flow and thrust', unit: 'c4',
   gen(r, o) {
     const v = pv('c4.tsfc', ['tsfc:long', 'flow:old', 'unit:biz', 'tsfc:single', 'tsfc:fighter', 'flow:biz', 'back:stand', 'tsfc:sst', 'flow:single', 'unit:fighter', 'tsfc:old', 'back:single'], o), [m, key] = v.split(':'), e = draw(r, key);
     if (m === 'flow') { const g = e.C * e.F, ans = g * 3.6;
-      return { m: 'flow', ctx: `${who(e)} makes ${sig(e.F)} kN of net thrust. Its TSFC there is ${sig(e.C)} ${TU}. How many kilograms of fuel does it burn in one hour?`,
+      return { m: 'flow', ctx: `${who(e)} makes ${sig(e.F)} kN of net thrust. Its TSFC there is ${sig(e.C)} ${TU}. What is its fuel flow, in kg/h?`,
         givens: [['net thrust F', e.F, 'kN'], ['TSFC', e.C, TU]],
         steps: [{ label: 'Fuel each second = TSFC × thrust', show: `${sig(e.C)} ${TU} × ${sig(e.F)} kN`, v: g, unit: 'g/s', traps: [[e.F / e.C, 'Multiply: so many grams for each kilonewton, times the kilonewtons.'], [g / 1000, 'That is in kg/s. This box asks for g/s.']] },
-          { label: 'In an hour, in kilograms', show: `${sig(g)} g/s × 3,600 s ÷ 1,000`, v: ans, unit: 'kg/h', via: c => [c(g) * 3.6, c(g / 1000) * 3600], traps: [[g * 3600, 'That is in grams. Divide by 1,000.'], [g * 0.06, 'That is for one minute. An hour has 3,600 seconds.']] }],
-        ask: 'Fuel in one hour', ans, unit: 'kg/h', tol: rel(ans, 0.006), via: c => [c(g) * 3.6, c(g / 1000) * 3600],
-        traps: [[g, 'That is grams each second. Now turn it into kilograms in an hour.'], [g / 1000, 'That is kilograms each second. An hour has 3,600 of them.'], [g * 3600, 'That is in grams. Divide by 1,000.'], [g * 0.06, 'That is for one minute. An hour has 3,600 seconds.'], [e.C * 3.6, 'That is for one kilonewton. Multiply by the thrust.'], [e.F / e.C * 3.6, 'Multiply TSFC by the thrust, do not divide.']],
+          { label: 'Fuel flow in kg/h', show: `${sig(g)} g/s × 3,600 s ÷ 1,000`, v: ans, unit: 'kg/h', via: c => [c(g) * 3.6, c(g / 1000) * 3600], traps: [[g * 3600, 'That is in grams. Divide by 1,000.'], [g * 0.06, 'That is for one minute. An hour has 3,600 seconds.']] }],
+        ask: 'Fuel flow', ans, unit: 'kg/h', tol: rel(ans, 0.006), via: c => [c(g) * 3.6, c(g / 1000) * 3600],
+        traps: [[g, 'That is grams each second. Now turn it into kg/h.'], [g / 1000, 'That is kilograms each second. An hour has 3,600 of them.'], [g * 3600, 'That is in grams. Divide by 1,000.'], [g * 0.06, 'That is for one minute. An hour has 3,600 seconds.'], [e.C * 3.6, 'That is for one kilonewton. Multiply by the thrust.'], [e.F / e.C * 3.6, 'Multiply TSFC by the thrust, do not divide.']],
         hints: ['Fuel each second = TSFC × net thrust, in grams.', 'Then × 3,600 seconds and ÷ 1,000 for kilograms.'],
         sense: `That is ${sig(g / 1000, 3)} kg every second.` }; }
     if (m === 'unit') { const c = 1000 * e.wf / e.F, ans = c * LB;
@@ -65,12 +70,12 @@ S['c4.tsfc'] = {
         sense: place[key] }; }
     /* the change into grams is its own box only in the worked example and the problem after it; later it is part of the calculation, with its own message */
     const c = 1000 * e.wf / e.F, last = { label: 'TSFC = fuel each second ÷ net thrust', show: `${sig(1000 * e.wf)} g/s ÷ ${sig(e.F)} kN`, v: c, unit: TU, via: k => [1000 * k(e.wf / e.F), k(1000 * e.wf) / e.F], traps: [[e.F / e.wf / 1000, 'Inverted: put the fuel on top.']] };
-    const steps = o && o.first ? [{ label: 'Fuel in grams each second', show: `${sig(e.wf)} kg/s × 1,000`, v: 1000 * e.wf, unit: 'g/s' }, last] : [last];
+    const steps = o && o.first ? [{ label: 'Fuel in grams each second', show: `${sig(e.wf)} kg/s × 1,000`, v: 1000 * e.wf, unit: 'g/s', traps: [[e.wf, 'That is still in kg/s. 1 kg is 1,000 g: × 1,000.']] }, last] : [last];
     const flying = key === 'long' || key === 'single', same = flying && r() < 0.5, c2 = p3(same ? c * (r() < 0.5 ? span(r, 0.9, 0.96, 0.01) : span(r, 1.04, 1.1, 0.01)) : span(r, 0.6, 0.8, 0.02) * c), low = c2 < c, V2 = Math.round(e.V * 0.6 / 5) * 5;
     /* the worked example and the problem after it end at the number, so the first right answer says “Right” at once; the second question comes later */
     const judge = o && o.first ? undefined : same ? { q: `A second engine reads ${sig(c2)} at the same height and flight speed. Which one needs less fuel for the same thrust?`, choices: ['This one', 'The second one', 'You cannot compare them'], ans: low ? 1 : 0, hint: 'Same height, same speed: the comparison is fair. Lower means less fuel.' }
       : flying ? { q: `Lower and slower, at ${sig(V2)} m/s after take-off, this same engine reads ${sig(c2)}. A maker of another engine quotes ${sig(p3(c2 * 1.05))} for cruise. Which engine needs less fuel?`, choices: ['This one: it has the lowest reading of the three', 'The other one: compare the two cruise readings', 'You cannot tell: no two of the readings match'], ans: 1, hint: 'Compare two engines only at the same height and flight speed. Which two readings are like that?' }
-      : { q: 'Now give the fuel flow in kg/h and the thrust in newtons. Which unit does fuel ÷ thrust have then?', choices: ['kg·h/N', 'kg/(N·h)', 'N·h/kg'], ans: 1, hint: 'Fuel goes on top: kilograms for each newton, in each hour. What is counted “for each” goes below the line.' };
+      : mixed(r, UQ[key] || UQ.fighter);
     return { m: 'tsfc', ctx: `${who(e)} takes in ${sig(e.W)} kg/s of air, burns ${sig(e.wf)} kg/s of fuel and makes ${sig(e.F)} kN of net thrust. What is its TSFC, in ${TU}?`,
       givens: [['fuel flow', e.wf, 'kg/s'], ['net thrust F', e.F, 'kN'], ['air flow ṁ', e.W, 'kg/s']], steps, ask: 'TSFC', ans: c, unit: TU, tol: rel(c, 0.006), via: k => [1000 * k(e.wf / e.F), k(1000 * e.wf) / e.F],
       traps: [[c / 1000, 'That is kilograms for each kilonewton. The question asks for grams: × 1,000.'], [e.F / e.wf, 'Inverted: that is thrust for each kg/s of fuel.'], [e.F / e.wf / 1000, 'Inverted: put the fuel on top and the thrust below.'], [1000 * e.wf / e.W, 'That divides by the air. TSFC divides by the thrust.'], [c * LB, `That is in ${LU}. The question asks for grams.`], [e.wf * e.F, 'Divide the fuel by the thrust, do not multiply.']],
@@ -85,7 +90,7 @@ S['c4.specific'] = {
   gen(r, o) {
     const v = pv('c4.specific', ['fs:long', 'air:fighter', 'jet:old', 'fs:stand', 'air:long', 'jet:sst', 'fs:biz', 'air:single', 'jet:long', 'air:old', 'fs:fighter', 'fs:sst'], o), [m, key] = v.split(':'), e = draw(r, key), fs = 1000 * e.F / e.W;
     if (m === 'air') { const x = e.Fs0, ans = 1000 * e.F / x, low = r() < 0.5, x2 = p3(x * (low ? span(r, 0.6, 0.8, 0.05) : span(r, 1.25, 1.5, 0.05)));
-      return { m: 'air', ctx: `${who(e)} has a specific thrust of ${sig(x)} ${FU} and burns ${sig(e.wf)} kg/s of fuel. It must make ${sig(e.F)} kN of net thrust. How much air must it take in each second?`,
+      return { m: 'air', ctx: `${who(e)} has a specific thrust of ${sig(x)} ${FU} and burns ${sig(e.wf)} kg/s of fuel. It must make ${sig(e.F)} kN of net thrust. What air flow does it need, in kg/s?`,
         givens: [['net thrust F', e.F, 'kN'], ['specific thrust', x, FU], ['fuel flow', e.wf, 'kg/s']],
         steps: [{ label: 'Air flow = thrust in newtons ÷ specific thrust', show: `${sig(1000 * e.F, 5)} N ÷ ${sig(x)} ${FU}`, v: ans, unit: 'kg/s', via: c => [1000 * c(e.F / x)], traps: [[x / (1000 * e.F), 'Inverted: put the thrust on top.'], [ans / 1000, 'Use newtons, not kilonewtons.']] }],
         ask: 'Air flow ṁ', ans, unit: 'kg/s', tol: rel(ans, 0.006), via: c => [1000 * c(e.F / x)],
@@ -102,11 +107,11 @@ S['c4.specific'] = {
         hints: ['For one jet, specific thrust is jet speed minus flight speed.', 'So jet speed = flight speed + net thrust ÷ air flow.'], sense: `The air leaves ${sig(ans / e.V, 3)} times as fast as it came in.` }; }
     return { m: 'fs', ctx: `${who(e)} takes in ${sig(e.W)} kg/s of air, burns ${sig(e.wf)} kg/s of fuel and makes ${sig(e.F)} kN of net thrust. What is its specific thrust, in ${FU}?`,
       givens: [['net thrust F', e.F, 'kN'], ['air flow ṁ', e.W, 'kg/s'], ['fuel flow', e.wf, 'kg/s']],
-      steps: [...(o && o.first ? [{ label: 'Thrust in newtons', show: `${sig(e.F)} kN × 1,000`, v: 1000 * e.F, unit: 'N' }] : []), { label: 'Specific thrust = net thrust ÷ air flow', show: `${sig(1000 * e.F, 5)} N ÷ ${sig(e.W)} kg/s`, v: fs, unit: FU, via: c => [1000 * c(e.F / e.W)], traps: [[e.W / e.F, 'Inverted: put the thrust on top.']] }],
+      steps: [...(o && o.first ? [{ label: 'Thrust in newtons', show: `${sig(e.F)} kN × 1,000`, v: 1000 * e.F, unit: 'N', traps: [[e.F, 'That is still in kN. 1 kN is 1,000 N: × 1,000.']] }] : []), { label: 'Specific thrust = net thrust ÷ air flow', show: `${sig(1000 * e.F, 5)} N ÷ ${sig(e.W)} kg/s`, v: fs, unit: FU, via: c => [1000 * c(e.F / e.W)], traps: [[e.W / e.F, 'Inverted: put the thrust on top.']] }],
       ask: 'Specific thrust', ans: fs, unit: FU, tol: rel(fs, 0.006), via: c => [1000 * c(e.F / e.W)],
       traps: [[fs / 1000, 'That is in kilonewtons. The question asks for newtons: × 1,000.'], [e.W / e.F, 'Inverted: put the thrust on top and the air flow below.'], [e.W / e.F / 1000, 'Inverted: put the thrust on top and the air flow below.'], [1000 * e.F / e.wf, 'That divides by the fuel. Specific thrust divides by the air.'], [e.F * e.W, 'Divide the thrust by the air flow, do not multiply.']],
       hints: ['Specific thrust = net thrust ÷ air flow.', 'Use newtons: 1 kN = 1,000 N. The fuel flow is not needed.'],
-      ...(e.V || (o && o.first) ? {} : { judge: { q: 'One newton is 1 kg·m/s². Which unit is the same as N·s/kg?', choices: ['m/s²', 'kg/s', 'm/s'], ans: 2, hint: 'Put kg·m/s² in place of N. Then the kilograms cancel, and one of the seconds.' } }), sense: kind[key] };
+      ...(e.V || (o && o.first) ? {} : { judge: mixed(r, { q: 'One newton is 1 kg·m/s². Which unit is the same as N·s/kg?', choices: ['m/s²', 'kg/s', 'm/s'], ans: 2, hint: 'Put kg·m/s² in place of N. Then the kilograms cancel, and one of the seconds.' }) }), sense: kind[key] };
   }
 };
 
@@ -120,11 +125,11 @@ const PL = {
 const NUM = { 2: 'two', 4: 'four' };
 /* A highest TSFC is a limit: it is rounded down, and no value above it is right. The answer is the limit cut to 3 figures, and what is
    accepted reaches from there up to the limit itself and no further. The runtime always accepts half a unit of the third figure, so the
-   draw keeps limits a little over half a unit up (where ordinary rounding goes over), and every taught route, to 3 or 4 figures, stays under. */
+   draw keeps limits a little over half a unit up (where ordinary rounding goes over), and every taught route, to 3, 4 or 5 figures, stays under. */
 const unit3 = v => 10 ** (Math.floor(Math.log10(v)) - 2);
 const lim = (T, n, F, sec) => { const top = T * 1e6 / (n * F * sec), u = unit3(top), ans = +(Math.floor(top / u) * u).toFixed(6), part = (top - ans) / u; if (part < 0.51 || part > 0.64 || p4(top) > top) return null;
   const by = c => [c(T * 1e6 / (n * sec)) / F, c(T * 1e6 / sec) / c(n * F), c(c(T * 1e6 / sec) / n) / F, 1e6 * T / c(n * F * sec), 1000 * c(1000 * T / (n * sec)) / F], w = [...by(p4), ...by(p3)].flatMap(v => [v, p4(v)]);
-  return by(p4).flatMap(v => [v, p4(v)]).every(v => v <= top + 1e-9 && v >= 2 * ans - top) && w.every(v => v <= top + 1e-9 || v > ans + u * 0.75) ? { top, ans, tol: top - ans + 1e-9 } : null; };
+  return [...by(p4).flatMap(v => [v, p4(v)]), ...by(p5)].every(v => v <= top + 1e-9 && v >= 2 * ans - top) && w.every(v => v <= top + 1e-9 || v > ans + u * 0.75) ? { top, ans, tol: top - ans + 9e-7 } : null; };
 S['c4.trip'] = {
   title: 'Fuel for a flight', unit: 'c4',
   gen(r, o) {
@@ -137,7 +142,7 @@ S['c4.trip'] = {
     if (m === 'save') { const pc = span(r, 1, 9, 0.5), ans = 10 * t * pc;
       return { m: 'save', ctx: `${plane} and cruises for ${sig(h)} hours. ${each}, at a TSFC of ${sig(C)} ${TU}. New engines have a TSFC ${sig(pc)} % lower. How many kilograms of fuel does each flight save? ${note}`,
         givens: [['engines', n, ''], ['net thrust, each', F, 'kN'], ['TSFC', C, TU], ['time', h, 'h'], ['TSFC lower by', pc, '%']],
-        steps: [s1, { label: 'Fuel for the flight now', show: `${sig(kgs)} kg/s × ${sig(sec, 6)} s`, v: 1000 * t, unit: 'kg', via: c => [c(kgs) * sec] }, { label: `${sig(pc)} % of it`, show: `${sig(1000 * t)} kg × ${sig(pc)} ÷ 100`, v: ans, unit: 'kg', via: c => [c(1000 * t) * pc / 100] }],
+        steps: [s1, { label: 'Fuel for the flight now', show: `${sig(kgs)} kg/s × ${sig(sec, 6)} s`, v: 1000 * t, unit: 'kg', via: c => [c(kgs) * sec], traps: [[kgs * h, 'The fuel flow is for each second: turn the hours into seconds, × 3,600.'], [kgs * h * 60, 'That uses minutes. An hour has 3,600 seconds.']] }, { label: `${sig(pc)} % of it`, show: `${sig(1000 * t)} kg × ${sig(pc)} ÷ 100`, v: ans, unit: 'kg', via: c => [c(1000 * t) * pc / 100] }],
         ask: 'Fuel saved on each flight', ans, unit: 'kg', tol: rel(ans, 0.008), via: c => [c(c(kgs) * sec) * pc / 100, c(C * pc / 100) * n * F * sec / 1000],
         traps: [[1000 * t, 'That is all the fuel for the flight. The question asks how much is saved.'], [ans / n, `That is for one engine. The aircraft has ${NUM[n]}.`], [1000 * t - ans, 'That is what the new engines burn. The question asks for the saving.'], [ans * 100, 'Percent means out of 100: divide by 100.'], [ans / 1000, 'That is in tonnes. The question asks for kilograms.'], [ans / 60, 'Turn hours into seconds: × 3,600.'], [ans / 3600, 'TSFC counts seconds: turn hours into seconds, × 3,600.']],
         hints: ['First all the fuel for the flight: TSFC × thrust × engines × seconds.', `The same thrust with ${sig(pc)} % less fuel for each kilonewton: save ${sig(pc)} % of it.`], sense: `The whole flight burns ${sig(t, 3)} tonnes now. In real life the saving is a little more: the aircraft does not have to carry that fuel.` }; }
@@ -148,12 +153,12 @@ S['c4.trip'] = {
           { label: 'TSFC = fuel each second ÷ net thrust, rounded down', show: `${sig(T * 1e6 / (n * sec))} g/s ÷ ${sig(F)} kN is ${sig(top)}. Rounded down:`, v: ans, unit: TU, tol }],
         ask: 'Highest TSFC', ans, unit: TU, tol,
         traps: [[ans + unit3(ans), over], [top * n, `That treats the aircraft as if it had one engine. It has ${NUM[n]}: divide by ${n}.`], [top * 3600, 'TSFC counts seconds: turn hours into seconds, × 3,600.'], [top * 60, 'That uses minutes. An hour has 3,600 seconds.'], [top / 1000, 'That is in kilograms. The question asks for grams: × 1,000.'], [top * F, 'That is the fuel each second for one engine, in grams. Divide it by the thrust.']],
-        hints: ['Turn it round: TSFC = fuel ÷ (thrust × engines × seconds). 1 tonne is 1,000,000 g.', 'Your result is a limit, so round it down: rounded up, the flight burns too much.'], sense: `Exactly, it is ${sig(top)}. An airline can turn its fuel limit into a number the engine maker must meet.` }; }
+        hints: ['Rearrange the formula: TSFC = fuel ÷ (thrust × engines × seconds). 1 tonne is 1,000,000 g.', 'Your result is a limit, so round it down: rounded up, the flight burns too much.'], sense: `Exactly, it is ${sig(top)}. An airline can turn its fuel limit into a number the engine maker must meet.` }; }
     return { m: 'trip', ctx: `${plane} and cruises for ${sig(h)} hours. ${each}, at a TSFC of ${sig(C)} ${TU}. How many tonnes of fuel does it burn at cruise? ${note}`,
       givens: [['engines', n, ''], ['net thrust, each', F, 'kN'], ['TSFC', C, TU], ['time', h, 'h']],
-      steps: [s1, { label: 'Fuel for the flight, in tonnes', show: `${sig(kgs)} kg/s × ${sig(h)} × 3,600 s ÷ 1,000`, v: t, unit: 't', via: c => [c(kgs) * sec / 1000] }],
+      steps: [s1, { label: 'Fuel for the flight, in tonnes', show: `${sig(kgs)} kg/s × ${sig(h)} × 3,600 s ÷ 1,000`, v: t, unit: 't', via: c => [c(kgs) * sec / 1000], traps: [[kgs * h, 'Turn the hours into seconds too: × 3,600. Then ÷ 1,000 for tonnes.']] }],
       ask: 'Fuel at cruise', ans: t, unit: 't', tol: rel(t, 0.006), via: c => [c(kgs) * sec / 1000, n * c(C * F) * sec / 1e6, n * c(c(C * F) * sec) / 1e6, n * c(c(C * F) * 3.6) * h / 1000, c(c(kgs) * 3600) * h / 1000, c(c(C * F) * n / 1000) * sec / 1000],
-      traps: [[t / n, `That is one engine. The aircraft has ${NUM[n]}.`], [t / 3600, 'TSFC counts seconds: turn hours into seconds, × 3,600.'], [t / 60, 'That uses minutes. An hour has 3,600 seconds.'], [t * 1000, 'That is in kilograms. The question asks for tonnes: ÷ 1,000.'], [kgs, 'That is the fuel each second. Multiply by the seconds of cruise.']],
+      traps: [[t / n, `That is one engine. The aircraft has ${NUM[n]}.`], [t / 3600, 'TSFC counts seconds: turn hours into seconds, × 3,600.'], [t / 60, 'That uses minutes. An hour has 3,600 seconds.'], [t * 1000, 'That is in kilograms. The question asks for tonnes: ÷ 1,000.'], [kgs * h, 'Turn the hours into seconds too: × 3,600. Then ÷ 1,000 for tonnes.'], [kgs, 'That is the fuel each second. Multiply by the seconds of cruise.']],
       hints: ['Fuel = TSFC × thrust × engines × seconds.', 'That gives grams. 1 tonne is 1,000,000 g.'], sense: `That is ${sig(kgs, 3)} kg every second from ${n === 2 ? 'both' : 'all four'} engines.` };
   }
 };
@@ -192,7 +197,7 @@ S['c4.link'] = {
 
 /* ---------- c4.derive: rearrange and derive ---------- */
 S['c4.derive'] = {
-  title: 'Rearrange and derive (formulas)', unit: 'c4', kind: 'formula',
+  title: 'Rearrange and derive (formulas)', unit: 'c4', kind: 'formula', formulaHint: src => /η|\beta\b/i.test(src) ? 'Type n for η.' : null,
   gen(r, o) {
     const n = [0.25, 0.45], p = [0.55, 0.95], k = [0.35, 0.55], V0 = [100, 600], H = [40, 50], Fs = [80, 700], F = [5, 300], TSFC = [8, 35], mf = [1, 9], m = [20, 900], key = t => ` <br>${t}`;
     /* m is the method: solve (one plain rearrangement), sub (put one definition into another), eff (from the efficiencies). The names are
@@ -214,7 +219,7 @@ S['c4.derive'] = {
         work: ['M = 2 × TSFC × F × t', 'Divide by 2 × F × t', 'TSFC = M/(2 × F × t)'], show: 'TSFC = M/(2 × F × t): you use this in the design task.' },
       { m: 'sub', ctx: `How much fuel does an engine burn for each kilogram of air? Fuel flow is TSFC × F, and F = Fs × m. Write fuel flow ÷ air flow.${key(`Fs: specific thrust. ${KT}. ${KM}.`)}`, ask: 'Fuel ÷ air =', expr: 'TSFC*Fs', vars: { TSFC, Fs },
         traps: [['TSFC/Fs', 'Put F = Fs × m in: fuel flow = TSFC × Fs × m.'], ['Fs/TSFC', 'Fuel flow is TSFC × F: TSFC multiplies.'], ['TSFC', 'That is fuel for each unit of thrust. Multiply by the thrust each kilogram gives.']], hints: ['Fuel flow = TSFC × Fs × m. Now divide by m.'],
-        work: ['Fuel flow = TSFC × F', 'F = Fs × m, so fuel flow = TSFC × Fs × m', 'Divide by m: TSFC × Fs'], show: 'TSFC × Fs: books call this the fuel–air ratio f, here counted on all the engine’s air. Turned round, it is SFC = f/Fs.' },
+        work: ['Fuel flow = TSFC × F', 'F = Fs × m, so fuel flow = TSFC × Fs × m', 'Divide by m: TSFC × Fs'], show: 'TSFC × Fs: books call this the fuel–air ratio f, here counted on all the engine’s air. Rearranged, it is SFC = f/Fs.' },
       { m: 'sub', ctx: `Write the fuel flow of an engine from its TSFC, its specific thrust Fs and its air flow m.${key(`Fs is net thrust ÷ air flow. TSFC is fuel flow ÷ net thrust.`)}`, ask: 'Fuel flow =', expr: 'TSFC*Fs*m', vars: { TSFC, Fs, m },
         traps: [['TSFC*Fs/m', 'Net thrust is Fs × m: the air flow multiplies.'], ['Fs*m', 'That is the net thrust. Multiply it by TSFC.'], ['TSFC*m', 'That leaves out the thrust each kilogram gives: multiply by Fs.'], ['Fs*m/TSFC', 'TSFC is fuel for each unit of thrust: multiply by it.']], hints: ['First the net thrust: Fs × m. Then the fuel for it.'],
         work: ['Net thrust F = Fs × m', 'Fuel flow = TSFC × F', '= TSFC × Fs × m'], show: 'TSFC × Fs × m' },
@@ -228,17 +233,22 @@ S['c4.derive'] = {
         traps: [['n*F*V0/H', 'A better engine burns less: n goes below the line.'], ['F*V0/H', 'That is a perfect engine. Divide by n too.'], ['F*V0/n*H', 'Brackets: divide by both n and H.'], ['n*H/(F*V0)', 'Inverted: more thrust needs more fuel.'], ['F*V0/n', 'That is the power in the fuel. Divide it by H to get kilograms.']], hints: ['n × mf × H = F × V₀.'],
         work: ['n = F × V₀ ÷ (mf × H)', 'Multiply by mf × H: n × mf × H = F × V₀', 'mf = F × V₀/(n × H)'], show: 'mf = F × V₀/(n × H)' },
       { m: 'eff', ctx: `For one jet, the propulsive efficiency is p = 2/(2 + Fs/V₀). Write the specific thrust Fs using p and V₀.${key(KV + '.')}`, ask: 'Fs =', expr: 'V0*(2/p - 2)', vars: { V0, p },
-        traps: [['V0*(2/p + 2)', 'Move the 2 across: Fs/V₀ = 2/p − 2.'], ['2/p - 2', 'That is Fs/V₀. Multiply it by V₀.'], ['(2/p - 2)/V0', 'Multiply by V₀, do not divide.'], ['V0*(1/p - 1)', 'Keep both twos: Fs/V₀ = 2/p − 2.'], ['V0*2/p - 2', 'Brackets: multiply the whole of 2/p − 2 by V₀.']], hints: ['Turn both sides over: 1/p = (2 + Fs/V₀)/2.', 'So 2/p = 2 + Fs/V₀.'],
+        traps: [['V0*(2/p + 2)', 'Move the 2 across: Fs/V₀ = 2/p − 2.'], ['2/p - 2', 'That is Fs/V₀. Multiply it by V₀.'], ['(2/p - 2)/V0', 'Multiply by V₀, do not divide.'], ['V0*(1/p - 1)', 'Keep both twos: Fs/V₀ = 2/p − 2.'], ['V0*2/p - 2', 'Brackets: multiply the whole of 2/p − 2 by V₀.']], hints: ['Take 1 ÷ each side first: 1/p = (2 + Fs/V₀)/2.', 'Then 2/p = 2 + Fs/V₀. Take away 2, and multiply by V₀.'],
         work: ['p = 2/(2 + Fs/V₀)', 'So 2 + Fs/V₀ = 2/p, and Fs/V₀ = 2/p − 2', 'Fs = V₀(2/p − 2)'], show: 'Fs = V₀(2/p − 2): you use this in the design task.' },
       { m: 'eff', ctx: `TSFC is V₀ divided by k × p × H. A fuel limit sets the TSFC. Write the propulsive efficiency p the engine needs.${key(`k: thermal efficiency. ${KV}. ${KH}.`)}`, ask: 'p =', expr: 'V0/(TSFC*k*H)', vars: { V0, TSFC, k, H },
         traps: [['V0*k/(TSFC*H)', 'A better thermal efficiency needs less from the fan: k goes below the line.'], ['TSFC*k*H/V0', 'Inverted: that is more than 1.'], ['V0/(TSFC*H)', 'That is the overall efficiency. Divide it by k.'], ['V0/TSFC*k*H', 'Brackets: TSFC, k and H all go below the line.']], hints: ['TSFC × k × p × H = V₀.'],
         work: ['TSFC = V₀/(k × p × H)', 'Multiply by p: TSFC × p = V₀/(k × H)', 'Divide by TSFC: p = V₀/(TSFC × k × H)'], show: 'p = V₀/(TSFC × k × H)' },
       { m: 'eff', ctx: `TSFC is V₀/(k × p × H). For one jet the propulsive efficiency is p = 2V₀/(2V₀ + Fs). Put p in and simplify: write the TSFC with V₀, Fs, k and H.${key(`k: thermal efficiency. Fs: specific thrust. ${KV}. ${KH}.`)}`, ask: 'TSFC =', expr: '(V0 + Fs/2)/(k*H)', vars: { V0, Fs, k, H },
-        traps: [['V0/(k*H)', 'That leaves out p: some of the moving air’s energy is left behind as wind.'], ['(V0 + Fs)/(k*H)', 'Half of Fs: (2V₀ + Fs)/2 is V₀ + Fs/2.'], ['(2*V0 + Fs)/(k*H)', 'The 2 of 2V₀ stays below the line: divide by 2.'], ['V0*(2*V0 + Fs)/(k*H)', 'V₀ cancels, and a 2 stays below the line.'], ['(V0 + Fs/2)*k/H', 'A better core burns less: k goes below the line.']], hints: ['1/p = (2V₀ + Fs)/(2V₀).', 'V₀ × (2V₀ + Fs)/(2V₀): V₀ cancels.'],
+        traps: [['V0/(k*H)', 'That leaves out p: some of the moving air’s energy is left behind as wind.'], ['(V0 + Fs)/(k*H)', 'Half of Fs: (2V₀ + Fs)/2 is V₀ + Fs/2.'], ['(2*V0 + Fs)/(k*H)', 'The 2 of 2V₀ stays below the line: divide by 2.'], ['V0*(2*V0 + Fs)/(k*H)', 'V₀ cancels, and a 2 stays below the line.'], ['(V0 + Fs/2)*k/H', 'A better core burns less: k goes below the line.']], hints: ['Dividing by a fraction is multiplying by its inverse. So first write 1/p: swap the top and the bottom of p.', 'TSFC = V₀/(k × H) × (2V₀ + Fs)/(2V₀). V₀ is above and below the line: cancel it.'],
         work: ['TSFC = V₀/(k × H) × 1/p, and 1/p = (2V₀ + Fs)/(2V₀)', 'V₀ cancels: TSFC = (2V₀ + Fs)/(2 × k × H)', 'TSFC = (V₀ + Fs/2)/(k × H)'], show: 'TSFC = (V₀ + Fs/2)/(k × H): this is the straight line of the trade.' }
     ];
-    if (o && o.first === false && !o.solo && !o.proof) { const i = Math.floor(Math.random() * 3); K.LASTV = 'c4.derive:' + i; K.LASTN = items.length; return items[i]; }
-    return pv('c4.derive', items, o);
+    /* the order: plain rearrangements for the first two problems (Your turn, then guided), then one short substitution or efficiency
+       formula at a time; the two hard ones (HARD) wait until the learner has met a problem of both those types. Every type can still
+       come up at any time, so the runtime's count of types does not change. A page with no record yet (a test) draws from all */
+    const z = window.JetPractice && window.JetPractice.skill ? window.JetPractice.skill('c4.derive') : null, seen = (z && z.seen) || [], met = t => seen.includes('m:' + t), HARD = [9, 11];
+    if (o && o.first === false && !o.solo && (!o.proof || (z && z.stage === 1 && !met('sub') && !met('eff')))) { let i = Math.floor(Math.random() * 3); if (o.proof && z.w0 === 'c4.derive:' + i) i = (i + 1) % 3; K.LASTV = 'c4.derive:' + i; K.LASTN = items.length; return items[i]; }
+    let it = pv('c4.derive', items, o); if (z && z.stage && !z.mastered && !(met('sub') && met('eff'))) for (let k = 0; k < 40 && HARD.includes(items.indexOf(it)); k++) it = pv('c4.derive', items, o);
+    return it;
   }
 };
 
@@ -248,7 +258,7 @@ S['c4.derive'] = {
    pressure and an area that belong together, and the fuel follows from the energy the gas is given at a plausible thermal efficiency.
    The printed values are rounded once, and every answer is worked out from the printed values. */
 const EX = {
-  old: { name: 'A 1950s airliner’s turbojet', V: [232, 242], W: [32, 44], Tj: [830, 940], np: [3.6, 4.4], th: [0.38, 0.41], D: [75, 95], h: [3, 7] },
+  old: { name: 'A 1950s airliner’s turbojet', V: [232, 242], W: [32, 44], Tj: [800, 890], np: [3.6, 4.4], th: [0.43, 0.45], D: [75, 95], h: [3, 7] },
   biz: { name: 'An early business jet’s turbojet', V: [215, 235], W: [6.5, 10], Tj: [820, 920], np: [3.2, 3.9], th: [0.35, 0.38], D: [6.5, 9], h: [1.5, 3.5] },
   mix: { name: 'A 1960s airliner’s turbofan with one mixed jet', V: [230, 240], W: [55, 70], Tj: [560, 640], np: [2.9, 3.4], th: [0.4, 0.43], D: [42, 62], h: [1.5, 4] }
 };
@@ -265,7 +275,7 @@ S['c4.exam'] = {
     const fsBy = k => { const press = [k(1000 * k(pj - p0) * A)]; return press.flatMap(q => [k(k(k(1 + k(f)) * Vj) - V + k(q / W)), k(k(k(k(W + wf) * Vj) - k(W * V) + q) / W)]); }, cBy = k => fsBy(k).map(x => 1e6 * k(f) / x), tBy = k => cBy(k).flatMap(x => [k(x) * D * h * 3600 / 1e6, k(k(x) * D / 1000) * h * 3.6]);
     const fsOf = { p: mom, f: Vj - V + pr }, last = x => 1e6 * f / x;
     return { m: 'exam', multi: true,
-      ctx: `Exam style. ${d.name} flies at ${sig(V)} m/s. Each second it takes in ${sig(W)} kg of air and burns ${sig(wf)} kg of fuel. The jet leaves at ${sig(Vj)} m/s through an area of ${sig(A)} m². The jet’s pressure is ${sig(pj)} kPa and the outside pressure is ${sig(p0)} kPa. Count the fuel’s mass and the pressure term. The aircraft needs ${sig(D)} kN of net thrust in all, for ${sig(h)} hours. Find the fuel–air ratio, the specific thrust, the TSFC and the fuel for the cruise.`,
+      ctx: `Exam style. ${d.name} flies at ${sig(V)} m/s. Each second it takes in ${sig(W)} kg of air and burns ${sig(wf)} kg of fuel. The convergent nozzle is choked: the jet leaves at ${sig(Vj)} m/s, through an area of ${sig(A)} m². The jet’s pressure there is ${sig(pj)} kPa and the outside pressure is ${sig(p0)} kPa. Count the fuel’s mass and the pressure term. The aircraft needs ${sig(D)} kN of net thrust in all, for ${sig(h)} hours. Find the fuel–air ratio, the specific thrust, the TSFC and the fuel for the cruise.`,
       givens: [['flight speed V₀', V, 'm/s'], ['air flow ṁ', W, 'kg/s'], ['fuel flow', wf, 'kg/s'], ['jet speed Vj', Vj, 'm/s'], ['nozzle area A', A, 'm²'], ['jet pressure pj', pj, 'kPa'], ['outside pressure p₀', p0, 'kPa'], ['net thrust, all engines', D, 'kN'], ['time', h, 'h']],
       steps: [
         { label: 'Fuel–air ratio f', key: true, show: `${sig(wf)} ÷ ${sig(W)}`, v: f, unit: '', tol: rel(f, 0.006), traps: [[W / wf, 'Inverted: fuel ÷ air.'], [100 * f, 'That is in percent. Give the ratio itself.']] },
@@ -310,20 +320,20 @@ S['c4.range'] = {
       steps: [s1, { label: 'ln(m₁ ÷ m₂) = range ÷ (that × L/D)', show: `${sig(R_)} ÷ (${sig(K_)} × ${sig(LD)})`, v: q, unit: '', tol: rel(q, 0.006), via: k => [R_ / k(k(K_) * LD), R_ / (k(K_) * LD)], traps: [[1 / q, 'Inverted: the range goes on top.'], [q * LD, 'Divide by the lift-to-drag ratio too.']] },
         { label: 'Fuel = m₁ − m₂', show: `${sig(m1)} − ${sig(m1)} ÷ e^${sig(q)}`, v: ans, unit: 't', via: k => [m1 - k(m1 / k(Math.exp(k(q)))), m1 * (1 - k(Math.exp(-k(q))))] }],
       ask: 'Fuel for the cruise', ans, unit: 't', tol: rel(ans, 0.01), via: k => { const a = [k(R_ / (k(K_) * LD)), k(R_ / k(k(K_) * LD))]; return a.flatMap(y => [m1 - k(m1 / k(Math.exp(y))), m1 * (1 - k(Math.exp(-y)))]); },
-      traps: [[m1 - ans, 'That is the mass at the end, m₂. The fuel is m₁ − m₂.'], [m1 * q, 'That keeps the thrust constant. The aircraft gets lighter: m₂ = m₁ ÷ e^(…).'], [m1 * (1 - 10 ** -q), 'That turns ln round with 10^(…). Use e^(…).'], [m1 * (Math.exp(q) - 1), 'm₁ is the mass at the start, so divide by e^(…): m₂ = m₁ ÷ e^(…).']],
-      hints: ['Turn the equation round: ln(m₁ ÷ m₂) = range ÷ (V₀ ÷ (g × TSFC) × L/D). Put TSFC in kg/(N·s) and the range in the same unit.', 'Then m₂ = m₁ ÷ e^(that number), and the fuel is m₁ − m₂.'],
+      traps: [[m1 - ans, 'That is the mass at the end, m₂. The fuel is m₁ − m₂.'], [m1 * q, 'That keeps the thrust constant. The aircraft gets lighter: m₂ = m₁ ÷ e^(…).'], [m1 * (1 - 10 ** -q), 'That uses 10^(…) to undo ln. Use e^(…).'], [m1 * (Math.exp(q) - 1), 'm₁ is the mass at the start, so divide by e^(…): m₂ = m₁ ÷ e^(…).']],
+      hints: ['Rearrange the equation: ln(m₁ ÷ m₂) = range ÷ (V₀ ÷ (g × TSFC) × L/D). Put TSFC in kg/(N·s) and the range in the same unit.', 'Then m₂ = m₁ ÷ e^(that number), and the fuel is m₁ − m₂.'],
       sense: `That is ${sig(100 * ans / m1, 2)} % of the mass at the start.` };
   }
 };
 
-/* Rounding along the way (the course's one rule): full, 4-figure and 3-figure in-between values are all accepted, by every taught route, and
+/* Rounding along the way (the course's one rule): full, 5-figure, 4-figure and 3-figure in-between values are all accepted, by every taught route, and
    so is the result typed to 3 figures. `via: c => [...]` lists the answer by every taught route, with c rounding each in-between value.
    A few draws would need so wide a tolerance that a named mistake comes within 1.5 times of it (where the runtime throws the problem away):
    such a problem is drawn again, so no 3-figure working is ever a miss here and c4 needs no message about it. */
 const figs = n => v => v ? +v.toPrecision(n) : 0;
 const least = o => Math.max(o.tol || Math.abs(o.ans ?? o.v) * 0.01, s3(o.ans ?? o.v) * 1.001);
-const fit = (o, ans) => { const typed = vs => vs.flatMap(v => [v, figs(4)(v), figs(3)(v), figs(3)(figs(4)(v))]);
-  o.tol = Math.max(least(o), ...[v => v, figs(4), figs(3)].flatMap(c => typed(o.via(c))).map(v => Math.abs(v - ans) * 1.0001)); delete o.via;
+const fit = (o, ans) => { const typed = vs => vs.flatMap(v => [v, figs(5)(v), figs(4)(v), figs(3)(v), figs(3)(figs(4)(v))]);
+  o.tol = Math.max(least(o), ...[v => v, figs(5), figs(4), figs(3)].flatMap(c => typed(o.via(c))).map(v => Math.abs(v - ans) * 1.0001)); delete o.via;
   o.tight = (o.traps || []).some(([x]) => Math.abs(x - ans) <= 1.51 * o.tol || Math.abs(figs(3)(x) - ans) <= 1.21 * o.tol); };
 /* no draw where a wrong method gives the right answer: the runtime drops such a trap without a word, so the problem is drawn again here, for the
    answer and for every guided box (the last box also reads the answer's own traps). `raw` is this output, before the runtime touches it (the tests count on it) */

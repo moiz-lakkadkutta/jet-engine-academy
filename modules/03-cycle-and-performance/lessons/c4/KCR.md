@@ -23,3 +23,20 @@ The requests in c2's `KCR.md` (formula box, captions, practice, unit page) apply
 19. **c4-KCR-19 · the learner gives the unit (#22).** A problem should be able to hide its unit and ask for it. Today a hidden unit makes the page answer that there is none. c4 asks for units in two choice questions instead.
 20. **c4-KCR-20 · captions (#14, #46; repeats c2-KCR-5 and m2-KCR-18).** Captions are cut to two or three lines, and at 200 % zoom the fixed Continue bar covers the answer box. In 1b58a89 the mark for more text is larger and the answer box is not pinned in a short window; the caption itself is still cut to its lines.
 21. **c4-KCR-21 · limits (#11).** The runtime always accepts half a unit of the third figure on both sides, so a value above a highest value can be marked right. A problem should be able to say that its answer is a highest or a lowest value. c4 draws its limit problems so that this cannot happen.
+
+From panel round 2 (2026-12-22). “#” is the finding's number in `panel.md`, round 2.
+
+22. **SHARED, FIX COMING (branch player/answers) · c4-KCR-22 · “2 595” with a space (#4, High).** `kit/lesson/practice.js` lines 208 and 211 count the figures of the first group only, so “2 595” is refused as 1 figure. c4 does not work round it.
+23. **SHARED, FIX COMING (branch player/answers) · c4-KCR-23 · no “Right” before the second question (#6, #11, #20, #69).** `verdictThen` hides the feedback box after a right number. c4's second questions stay as they are. Their choices now come in a new order each time (#7, #70).
+24. **c4-KCR-24 · exam depth on the unit home (#3, High; #24).** The home draws a row for each of its four parts only. c4 adds an optional fifth row from its own page script (`deepRow` in `index.html`, class `c4-deep`, because `stage-page.mjs` counts `.u-prow` against the four parts). `kit/lesson/unit.js` should draw it for every unit that has a part `deep`; then c4's row can go.
+25. **c4-KCR-25 · how many problems are left (#1, High; #12, #37).** Show “about N left” beside the three circles, and what a corrected answer has earned. c4 now says 7 to 10 problems, or more after a few mistakes.
+26. **WITHDRAWN · c4-KCR-26 (#29).** The rule is approved: a clean guided answer finishes a type of problem. c4's page now says so.
+27. **c4-KCR-27 · the skill's own method text (#36).** The line above a guided formula is general. With the coming `method` and `methodMiss`, c4 will send its own text for the types `sub` and `eff`.
+28. **c4-KCR-28 · calculator buttons (#22).** The buttons of the givens show 0.087 for 0.08729 and 0.035 for 0.0353. Show the digits of the problem.
+29. **c4-KCR-29 · scroll and focus under the sticky bars (#19, #54, #60).** The question's first line opens under the tabs, the Continue button covers the end of a long reply, and the answer bar covers the worked first line on a 768 px high screen. Use scroll margins for both bars, and focus the worked example's heading on the first visit.
+30. **c4-KCR-30 · symbol keys on a phone (#47).** They start below the bottom of an 844 px screen. Put one row right under the box.
+31. **c4-KCR-31 · Escape and the transcript (#53).** After Tab leaves the panel, Escape no longer closes it.
+32. **c4-KCR-32 · “Not that verdict.” (#57).** It does not fit a question about units. “Not that one.” fits every question.
+33. **c4-KCR-33 · c1's net thrust problem (#40).** A learner who leaves the thrust in kN gets only “Check your working”. The problem is c1's (`c1.net`): it needs a mistake message for kN taken as N, and a hint that names it.
+
+Seen again in round 2, already open: η typed (KCR-13; c4 now answers it with “Type n for η”, #35, #50), ṁ in the chips (KCR-7: #46, #52, #56, #61, #64, #71 and part of #63), captions (KCR-20: #14, #55), pause for moving pictures (KCR-12: #21), Review's last question (KCR-10: #42), a stop point after one skill (KCR-9: #44), the learner gives the unit (KCR-19: #58).
