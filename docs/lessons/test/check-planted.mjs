@@ -58,6 +58,12 @@ try {
     r = check(); t(r.code === 1 && has(r, 'ALLOW_BAD') && r.out.includes(`value "${code}"`), `1. ${code} cannot be waived`);
   }
   restore(M1 + 'skills.js', M1 + 'check-allow.json');
+  edit(M1 + 'skills.js', s => s + "\n{ const k = window.JetSkills['m1.dh'], g = k.gen; k.gen = (r, o) => ({ ...g(r, o), whole: true }); }\n");
+  r = check(); t(r.code === 1 && r.out.split('\n').some(l => l.startsWith('FAIL [SKILL_FIELDS]') && /whole: true/.test(l)), '1. whole: true on an answer that is not whole fails SKILL_FIELDS');
+  for (const [at, why] of [['p.steps[0]', /not a whole number/], ['p.steps[p.steps.length - 1]', /put it on the problem/]]) { restore(M1 + 'skills.js');
+    edit(M1 + 'skills.js', s => s + `\n{ const k = window.JetSkills['m1.dh'], g = k.gen; k.gen = (r, o) => { const p = g(r, o); if (p.steps.length > 1) { p.steps[0].v = 4.68; ${at}.whole = true; } return p; }; }\n`);
+    r = check(); t(r.code === 1 && r.out.split('\n').some(l => l.startsWith('FAIL [SKILL_STEP_FIELDS]') && why.test(l)), `1. whole: true on ${at === 'p.steps[0]' ? 'a step that is not whole' : 'the last step alone'} fails SKILL_STEP_FIELDS`); }
+  restore(M1 + 'skills.js');
 
   // 2. a board that still asks "?" after the answer, and an answered board that asks
   if (mine()) {

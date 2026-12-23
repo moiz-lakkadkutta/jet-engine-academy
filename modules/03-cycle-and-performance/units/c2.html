@@ -3944,6 +3944,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 
 
 
+
 (function () {
 'use strict';
 const LP = window.LP;
@@ -3965,21 +3966,23 @@ const S = window.JetSkills = {};
 
 const sf3 = v => v === 0 ? 0 : 0.5 * 10 ** (Math.floor(Math.log10(Math.abs(v))) - 2);
 
-const stepTolOf = s => s.tol ? s.tol : s.tol4 ? 6e-4 : s.unit === '°' ? 0.2 : Math.max(Math.abs(s.v) * 0.01, 1e-9);
+const stepTolOf = s => s.whole ? 0.01 : s.tol ? s.tol : s.tol4 ? 6e-4 : s.unit === '°' ? 0.2 : Math.max(Math.abs(s.v) * 0.01, 1e-9);
 const clash = p => {
   const hard = ts => ts.filter(t => !LP.isSoft(t));
   const near = (t, v, tol) => Math.abs(t - v) <= 1.2 * tol;
-  if (p.ans !== undefined && p.traps && hard(p.traps).some(([t]) => near(t, p.ans, 1.25 * Math.max(p.tol, sf3(p.ans))) || near(+t.toPrecision(3), p.ans, p.tol))) return true;
+  const W = p.whole, same = (t, v) => Math.abs(t - v) < 1e-9;
+  if (W && p.traps && hard(p.traps).some(([t]) => same(t, p.ans))) return true;
+  if (!W && p.ans !== undefined && p.traps && hard(p.traps).some(([t]) => near(t, p.ans, 1.25 * Math.max(p.tol, sf3(p.ans))) || near(+t.toPrecision(3), p.ans, p.tol))) return true;
   const twins = (traps, v) => traps.some(([a, ma], i) => traps.some(([b, mb], j) => j > i && ma !== mb && Math.abs(a - b) < 2 * sf3(v) && Math.abs(a - v) > sf3(v)));
   if (p.multi && p.steps && p.steps.some(st => st.key && st.traps && twins(hard(st.traps), st.v))) return true;
-  return !!(p.steps && p.steps.some((st, i) => { const tol = i === p.steps.length - 1 && p.tol ? p.tol : stepTolOf(st); return st.traps && hard(st.traps).some(([t]) => near(t, st.v, tol) || near(+t.toPrecision(3), st.v, tol)); }));
+  return !!(p.steps && p.steps.some((st, i) => { if (st.whole || W && i === p.steps.length - 1) return !!st.traps && hard(st.traps).some(([t]) => same(t, st.v)); const tol = i === p.steps.length - 1 && p.tol ? p.tol : stepTolOf(st); return st.traps && hard(st.traps).some(([t]) => near(t, st.v, tol) || near(+t.toPrecision(3), st.v, tol)); }));
 };
 
 
 
-const wrap = k => { const g = k.gen; k.gen = (r, o) => { let p, forms = 1; for (let n = 0; n < 150; n++) { LASTV = null; LASTN = 1; p = g(r, o); const v = LASTV; forms = LASTN; if (!clash(p)) { LASTV = v; break; } if (v && n < 149 && !(o && o.first)) { const [key, i] = v.split(':'); (bags[key] || (bags[key] = [])).push(+i); } }
+const wrap = k => { const g = k.gen; k.gen = (r, o) => { let p, forms = 1; for (let n = 0; n < 150; n++) { LASTV = null; LASTN = 1; p = g(r, o); if (p.whole) p.tol = 0.01; const v = LASTV; forms = LASTN; if (!clash(p)) { LASTV = v; break; } if (v && n < 149 && !(o && o.first)) { const [key, i] = v.split(':'); (bags[key] || (bags[key] = [])).push(+i); } }
   p.variant = LASTV || 'one'; p.nForms = forms; p.kind = k.oneMethod ? 'one' : p.m ? 'm:' + p.m : p.variant;
-  if (p.ans !== undefined) { p.tol = Math.max(p.tol, sf3(p.ans) * 1.001); if (p.traps) p.traps = p.traps.filter(([t]) => Math.abs(t - p.ans) > p.tol); } return p; }; };
+  if (p.ans !== undefined) { if (!p.whole) p.tol = Math.max(p.tol, sf3(p.ans) * 1.001); if (p.traps) p.traps = p.traps.filter(([t]) => Math.abs(t - p.ans) > p.tol); } return p; }; };
 
 
 
@@ -4722,6 +4725,13 @@ const recent = {};
 const sigk = (v, n = 4) => { if (!Number.isFinite(v)) return '–'; if (v === 0) return '0'; if (Math.abs(v) >= 10 && Math.abs(v - Math.round(v)) < 1e-9) return (v < 0 ? '−' : '') + Math.abs(Math.round(v)).toLocaleString('en-GB');  const d = Math.max(0, Math.min(6, n - 1 - Math.floor(Math.log10(Math.abs(v))))); return (v < 0 ? '−' : '') + Math.abs(v).toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d }); };
 const vu = s => ((s.tol4 || (s.unit === '' && Math.abs(s.v) < 3 && Math.abs(s.v - 1) < 0.5)) ? s.v.toFixed(4) : sigk(s.v)) + (s.unit === '°' ? '°' : s.unit ? ' ' + s.unit : '');
 
+
+
+
+
+
+const WHOLE = { line: 'Give the final answer as a whole number; keep full precision until the last step.', note: 'The answer must be a whole number.' };
+
 const pm = (on, lab, dis) => on ? `<button type="button" class="mini pm" aria-label="Change the sign of ${lab}"${dis ? ' disabled' : ''}>±</button>` : '';
 
 const fresh = (S, id, o, avoid = []) => { const z = ST.skills[id] || {}, rec = [...(z.recent || []), ...(recent[id] || [])], own = o && (o.solo || o.review || o.proof), wk = own ? [z.w0, z.wx] : [], mv = own ? z.missV || [] : [], skipEasy = own;
@@ -4783,10 +4793,11 @@ function item(el, id, stage, done, meta, opts = {}) {
   const hideHow = chain && stage >= 1;
   const st = { strokes: [], text: '', calc: '', hints: 0, wrong: 0, sol: false };
   const vals = (P.givens || []).map(([k, v, u, f]) => [k, v, u, f]);
+  const isWhole = i => !!(P.steps[i].whole || P.whole && i === n - 1), val = s => isWhole(P.steps.indexOf(s)) ? sigk(Math.round(s.v), 1) + (s.unit ? ' ' + s.unit : '') : vu(s);
   const lab = s => `${esc(s.label)}${s.unit ? ' in ' + esc(s.unit) : ''}`;
   const live = i => multi || i === filled;
   const stepRow = (s, i) => keyOnly && !s.key ? '' : i < filled
-    ? `<li class="done"><span class="lab">${s.label}<span class="vh">:</span></span><span class="sh">${s.show}</span><span class="val">= ${vu(s)}</span></li>`
+    ? `<li class="done"><span class="lab">${s.label}<span class="vh">:</span></span><span class="sh">${s.show}</span><span class="val">= ${val(s)}</span></li>`
     : `<li class="blank" data-i="${i}"><span class="lab">${s.label}<span class="vh">:</span></span><span class="sh">${!hideHow && i === filled ? s.show : hideHow ? `${keyOnly ? '' : `<button type="button" class="how" data-how="${i}" aria-label="Show how: ${esc(s.label)}" ${live(i) ? '' : 'disabled'}>Show how</button>`}` : ''}</span><form class="num-row"><input inputmode="decimal" aria-label="${lab(s)}${live(i) ? '' : `, opens after step ${i}`}" ${live(i) ? '' : `disabled placeholder="after step ${i}"`}>${pm(s.v < 0, esc(s.label), !live(i))} <span>${s.unit}</span> ${keyOnly ? '' : `<button class="btn primary" type="submit" aria-label="Check ${esc(s.label)}" ${live(i) ? '' : 'disabled'}>Check</button>`}</form></li>`;
 
   const rows = chain ? P.steps.map(stepRow).join('') : '', lone = multi && !keyOnly && n > 1; if (lone) chain = false;
@@ -4811,7 +4822,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     ${chain ? `<ol class="chain">${rows}</ol>${keyOnly ? '<button class="btn primary markall" type="button">Mark my answers</button><p class="marknote">Work on paper or the scratch pad. All boxes are marked together; you can correct any that are wrong.</p>' : ''}`
       : formula ? `${start}<form class="num-row formula final"><label>${P.ask}</label> <input spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="Your formula for ${esc(P.ask.replace(/\s*=\s*$/, ''))}"> <button class="btn primary" type="submit">Check</button></form>${LP.formulaHelp(P.vars, `${P.ctx} ${P.ask}`)}`
       : `<form class="num-row final"><label>${P.ask} =</label> <input inputmode="decimal" aria-label="${esc(P.ask)}${P.unit && !P.unit.startsWith('(') ? ' in ' + esc(P.unit) : ''}">${pm(P.ans < 0 || P.absOK, esc(P.ask))} <span>${P.unit}</span> <button class="btn primary" type="submit">Check</button></form>`}
-    ${formula ? '' : '<p class="prec">Give 3 significant figures; keep full precision until the last step. If you give fewer, you get a free reminder, not a miss.</p>'}
+    ${formula ? '' : `<p class="prec">${P.whole ? WHOLE.line : 'Give 3 significant figures; keep full precision until the last step. If you give fewer, you get a free reminder, not a miss.'}</p>`}
     <div class="judge" hidden></div>
     <p class="fb" hidden></p>
     <button class="btn primary go" hidden>Next problem</button>
@@ -4846,7 +4857,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     const lastW = (P.work || []).slice(-1)[0] || '', s1 = String(P.show).split(/(?<=\.)\s/)[0], showRest = lastW.includes(s1.replace(/\.$/, '')) ? String(P.show).slice(s1.length).trim() : P.show;
     if (chain && !keyOnly && !st.sol && !el.querySelector('.chain li.blank')) { box.innerHTML = `<p class="sense"><strong>Sense check.</strong> ${P.sense}</p>`; return; }
     box.innerHTML = formula ? `<h4 class="solh" tabindex="-1">Worked solution</h4><ol>${(P.work || []).map(w => `<li>${w}</li>`).join('')}</ol>${showRest ? `<p>${showRest}</p>` : ''}`
-      : `<h4 class="solh" tabindex="-1">Worked solution</h4><ol class="chain">${P.steps.map(s => `<li class="done"><span class="lab">${s.label}<span class="vh">:</span></span><span class="sh">${s.show}</span><span class="val">= ${vu(s)}</span></li>`).join('')}</ol><p class="sense"><strong>Sense check.</strong> ${P.sense}</p>`;
+      : `<h4 class="solh" tabindex="-1">Worked solution</h4><ol class="chain">${P.steps.map(s => `<li class="done"><span class="lab">${s.label}<span class="vh">:</span></span><span class="sh">${s.show}</span><span class="val">= ${val(s)}</span></li>`).join('')}</ol><p class="sense"><strong>Sense check.</strong> ${P.sense}</p>`;
   };
   let over = false;
   const end = ok => {
@@ -4870,7 +4881,7 @@ function item(el, id, stage, done, meta, opts = {}) {
 
   const FEW = (raw, n) => `Close: ${String(raw).trim()} gives only ${n} significant figure${n === 1 ? '' : 's'}. Give at least 3, rounded from your working, and keep full precision until the last step.`;
 
-  const judgeNum = (raw, ans, tol, traps, unit, final, ctxStr) => {
+  const judgeNum = (raw, ans, tol, traps, unit, final, ctxStr, whole = final && P.whole) => {
     if (!String(raw).trim()) return { msg: 'Type a number first.', empty: true };
     raw = LP.joinGroups(raw).replace(/^\s*\(\s*([-−]?[\d.,]+)\s*\)/, '$1');
     if (/\d\s*[*×x\/÷+^]\s*[\d(]/.test(raw) || /√|sqrt|\d\s*[²³]|\(\s*[\d.]/i.test(raw)) return { msg: 'Type the number, not the calculation: work it out with the calculator, then “Use as answer”. Not counted as wrong.', empty: true };
@@ -4886,6 +4897,11 @@ function item(el, id, stage, done, meta, opts = {}) {
     const rd = LP.read(raw, ans, tol, x => slip((final && P.absOK) ? Math.abs(x) : x));
     if (rd.ask) return { msg: rd.ask, close: true };
     const vv = (final && P.absOK) ? Math.abs(rd.v) : rd.v;
+    if (whole) { const w = Number.isInteger(vv), a = Math.round(ans); if (vv === a) return null;
+      const pool = l => l.filter(t => w ? Math.abs(vv - t[0]) < 0.5 : !Number.isInteger(t[0])), t = LP.nearestTrap(vv, pool(own), tol) || LP.nearestTrap(vv, pool(gen), tol);
+      if (t) return { msg: t[1], trap: true };
+      if (!w) return { msg: WHOLE.note, close: true, free: true, whole: true };
+      const s = LP.nearestTrap(vv, (traps || []).filter(LP.isSoft), tol); return { msg: s ? s[1] : chain && !keyOnly ? 'Check this step’s calculation.' : 'Check your working.' }; }
     const digs = LP.typedDigits(raw).replace(/[.,]/g, '').replace(/^0+/, ''), sfTyped = digs.length;
 
     const cutAt = n => { const p = 10 ** (Math.floor(Math.log10(Math.abs(ans))) - n + 1), tr = Math.trunc(ans / p) * p, rd = Math.round(ans / p) * p; return Math.abs(vv - tr) < 1e-9 * Math.max(1, Math.abs(ans)) && Math.abs(tr - rd) > 1e-12; };
@@ -4916,8 +4932,8 @@ function item(el, id, stage, done, meta, opts = {}) {
     if (Math.abs(vv - ans) <= Math.abs(ans) * 0.03) return { msg: chain && P.steps && P.steps.length && P.steps[0].v !== ans ? 'Near, but not a rounding of the answer: look for a small mistake in this step.' : 'Near, but not a rounding of the answer: look for a small mistake in the calculation.' };
     return { msg: chain && !keyOnly ? 'Check this step’s calculation.' : 'Check your working.' };
   };
-  const miss = (m, val, box = 'f') => { if (val != null) val = LP.joinGroups(val); if (!m.close && !m.empty && val != null) { const num = parseFloat(String(val).replace(/[,\s]/g, '')), key = box + '|' + (m.trap || m.unit ? 'T:' + m.msg : isFinite(num) ? 'N:' + num : String(val).trim()), lw = st.lastWrong || '', ln = lw.startsWith(box + '|N:') ? +lw.slice(String(box).length + 3) : NaN, near = !m.trap && !m.unit && isFinite(num) && isFinite(ln) && Math.abs(num - ln) <= 0.005 * Math.abs(ln); if (st.lastWrong === key || near) return say(`<strong>${m.trap || m.unit ? 'Same mistake as before' : 'Same value as before'}.</strong> ${m.msg} Not counted again: change it, then check.`, true); st.lastWrong = key; } if (val != null) m.val = parseFloat(String(val).replace(/[,\s]/g, '')); return miss0(m); };
-  const miss0 = m => m.empty ? say(m.msg, false, true) : m.close ? (m.free ? st.few = true : (st.closes = (st.closes || 0) + ((m.near ? m.near === 'same' : m.msg === st.lastClose || (m.val != null && m.val === st.lastCloseV)) ? 0 : 1), st.lastClose = m.msg, st.lastCloseV = m.val), say(`${m.msg} ${st.closes === 2 && !m.free && !learnOnly ? `This is the second close note, so this answer will not count as clean. Type ${m.cut ? 'the rounded value' : 'a corrected value'} to go on.` : `Not counted as wrong: ${m.cut ? 'type the rounded value' : 'type a corrected value'} to go on.`}`, false, true), noted()) : wrong(m.msg);
+  const miss = (m, val, box = 'f') => { if (val != null) val = LP.joinGroups(val); if (!m.close && !m.empty && val != null) { const num = parseFloat(String(val).replace(/[,\s]/g, '')), key = box + '|' + (m.trap || m.unit ? 'T:' + m.msg : isFinite(num) ? 'N:' + num : String(val).trim()), lw = st.lastWrong || '', ln = lw.startsWith(box + '|N:') ? +lw.slice(String(box).length + 3) : NaN, near = !m.trap && !m.unit && !(box === 'f' ? P.whole : isWhole(box)) && isFinite(num) && isFinite(ln) && Math.abs(num - ln) <= 0.005 * Math.abs(ln); if (st.lastWrong === key || near) return say(`<strong>${m.trap || m.unit ? 'Same mistake as before' : 'Same value as before'}.</strong> ${m.msg} Not counted again: change it, then check.`, true); st.lastWrong = key; } if (val != null) m.val = parseFloat(String(val).replace(/[,\s]/g, '')); return miss0(m); };
+  const miss0 = m => m.empty ? say(m.msg, false, true) : m.close ? (m.free ? st.few = st.few || !m.whole : (st.closes = (st.closes || 0) + ((m.near ? m.near === 'same' : m.msg === st.lastClose || (m.val != null && m.val === st.lastCloseV)) ? 0 : 1), st.lastClose = m.msg, st.lastCloseV = m.val), say(`${m.msg} ${st.closes === 2 && !m.free && !learnOnly ? `This is the second close note, so this answer will not count as clean. Type ${m.cut ? 'the rounded value' : 'a corrected value'} to go on.` : `Not counted as wrong: ${m.cut ? 'type the rounded value' : 'type a corrected value'} to go on.`}`, false, true), noted()) : wrong(m.msg);
 
 
   const typedNow = () => [...el.querySelectorAll('.chain li.blank input, form.final input')].map(x => x.value.trim()).join('|');
@@ -4933,7 +4949,7 @@ function item(el, id, stage, done, meta, opts = {}) {
 
 
     const j = $('.judge'), form = $('form.final'), L = P.steps[n - 1]; j.hidden = false; $('.prec').hidden = true; el.querySelector('.vh').textContent = ''; let left = J.length;
-    if (form) form.outerHTML = `<div class="chain one"><div class="done"><span class="lab">${P.ask}<span class="vh">:</span></span> <span class="val">= ${vu(L)}</span></div></div>`;
+    if (form) form.outerHTML = `<div class="chain one"><div class="done"><span class="lab">${P.ask}<span class="vh">:</span></span> <span class="val">= ${val(L)}</span></div></div>`;
     j.innerHTML = '<p class="fb ok"><strong id="jqr">Right.</strong></p>' + J.map((q, n) => `<div class="jq" data-n="${n}"><p id="jq${n}"><strong>${q.q}</strong></p><div class="choices" role="group" aria-labelledby="${n ? '' : 'jqr '}jq${n}">${q.choices.map((c, k) => `<button type="button" data-j="${k}">${c}</button>`).join('')}</div></div>`).join('');
     j.querySelectorAll('.jq').forEach(box => box.querySelectorAll('button').forEach(b => b.onclick = () => {
       const q = J[+box.dataset.n];
@@ -4983,7 +4999,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     const inp = $('form.final input'), raw = inp.value, seen = new Set((P.traps || []).map(t => t[1])), m = judgeNum(raw, P.ans, P.tol, lone ? [...(P.traps || []), ...(P.steps[n - 1].traps || []).filter(t => !seen.has(t[1]))] : P.traps, P.unit, true);
     if (!m) return verdictThen();
 
-    if (lone && !m.empty && !m.close && !m.trap && !m.unit && LP.nums(raw).some(v => Math.abs((P.absOK ? Math.abs(v) : v) - P.ans) <= Math.abs(P.ans) * 0.01)) {
+    if (lone && !P.whole && !m.empty && !m.close && !m.trap && !m.unit && LP.nums(raw).some(v => Math.abs((P.absOK ? Math.abs(v) : v) - P.ans) <= Math.abs(P.ans) * 0.01)) {
 
       const vs = LP.nums(raw), was = st.nears || []; m.close = true; m.near = vs.some(v => was.includes(v)) ? 'same' : 'new'; st.nears = [...was, ...vs]; }
     miss(m, raw, lone ? n - 1 : 'f');
@@ -5004,21 +5020,21 @@ function item(el, id, stage, done, meta, opts = {}) {
     sc.scrollTop += foot > 0 ? foot : Math.max(foot, Math.min(0, -up));
   };
   const wireSteps = () => {
-  const stepTol = (s, i) => i === n - 1 ? P.tol : s.tol ? s.tol : s.tol4 ? 6e-4 : s.unit === '°' ? 0.2 : Math.max(Math.abs(s.v) * 0.01, 1e-9);
+  const stepTol = (s, i) => i === n - 1 ? P.tol : s.whole ? 0.01 : s.tol ? s.tol : s.tol4 ? 6e-4 : s.unit === '°' ? 0.2 : Math.max(Math.abs(s.v) * 0.01, 1e-9);
   const checkStep = (f, quiet) => {
     const li = f.closest('li'), i = +li.dataset.i, s = P.steps[i], inp = f.querySelector('input');
     const last = i === n - 1;
     const upNamed = multi ? new Set() : new Set(P.steps.slice(0, i).flatMap(x => (x.traps || []).filter(t => !LP.isSoft(t)).map(t => t[1])));
     const tl = stepTol(s, i), own = (s.traps || []).filter(t => !upNamed.has(t[1]) || !P.steps.some(x => x.key)), more = last ? P.traps || [] : [];
     const gone = more.filter(t => upNamed.has(t[1])).map(t => t[0]);
-    const m = judgeNum(inp.value, s.v, tl, [...own, ...more.filter(t => !upNamed.has(t[1]) && !gone.some(g => Math.abs(g - t[0]) <= tl))], s.unit ?? P.unit, last, multi ? undefined : `${s.label} ${s.show}`);
-    if (m && !m.empty && !m.close && !last && !keyOnly && judgeNum(inp.value, P.ans, P.tol, [], P.unit, true) === null) { inp.removeAttribute('aria-invalid'); const fin = { msg: 'That is the right answer to the last step. Type this step’s own result here. Not counted as wrong.', empty: true }; miss(fin, inp.value, i); return fin; }
+    const m = judgeNum(inp.value, s.v, tl, [...own, ...more.filter(t => !upNamed.has(t[1]) && !gone.some(g => Math.abs(g - t[0]) <= tl))], s.unit ?? P.unit, last, multi ? undefined : `${s.label} ${s.show}`, isWhole(i));
+    if (m && !m.empty && (!m.close || m.whole || P.whole) && !last && !keyOnly && judgeNum(inp.value, P.ans, P.tol, [], P.unit, true) === null) { inp.removeAttribute('aria-invalid'); const fin = { msg: 'That is the right answer to the last step. Type this step’s own result here. Not counted as wrong.', empty: true }; miss(fin, inp.value, i); return fin; }
     if (m) { if (!quiet) miss(m, inp.value, i); if (!m.close && !m.empty) inp.setAttribute('aria-invalid', 'true'); else inp.removeAttribute('aria-invalid'); return m; }
     inp.removeAttribute('aria-invalid');
     close(li);
     return null;
   };
-  const close = li => { const s = P.steps[+li.dataset.i]; li.classList.replace('blank', 'done'); li.querySelector('.sh').innerHTML = s.show; li.querySelector('form').outerHTML = `<span class="val">= ${vu(s)}</span>`; };
+  const close = li => { const s = P.steps[+li.dataset.i]; li.classList.replace('blank', 'done'); li.querySelector('.sh').innerHTML = s.show; li.querySelector('form').outerHTML = `<span class="val">= ${val(s)}</span>`; };
   if (keyOnly) $('.markall').onclick = () => {
     if (same()) { if (!document.activeElement.matches('.chain li.blank input')) focusIn($('.chain li.blank input')); return; }
     const forms = [...el.querySelectorAll('.chain li.blank form')], res = forms.map(f => [f.closest('li').querySelector('.lab').textContent.replace(/:$/, ''), checkStep(f, true)]);
@@ -5028,7 +5044,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     if (first >= 0) { const named = new Set(); bad.forEach(([, m]) => { if (!m.trap) return; if (named.has(m.msg)) m.msg = 'This follows from the mistake above: correct that box first, then calculate this one again.'; else named.add(m.msg); }); bad.forEach(([, m], j) => { if (j > first && !m.trap && !m.close && !m.unit) m.msg = 'This may follow from the mistake above: correct that box first, then calculate this one again.'; }); }
     forms.forEach((f, j) => { const m = res[j][1]; if (m && !m.empty) { const n = document.createElement('p'); n.className = 'stepfb'; n.id = 'sf' + j + Math.random().toString(36).slice(2, 6); n.textContent = m.msg.replace(/<[^>]+>/g, ''); f.after(n); f.querySelector('input').setAttribute('aria-describedby', n.id); } });
     if (empty.length && !bad.length) { el.querySelector('.chain li.blank input').focus({ preventScroll: true });    return say(`Fill in every box first: ${empty.map(([l]) => l).join(', ')}.`, false, true); }
-    if (bad.length) { if (bad.every(([, m]) => m.close)) { const free = bad.every(([, m]) => m.free); if (free) st.few = true; else st.closes = (st.closes || 0) + 1; say(`<strong>Close.</strong> The note under ${bad.length === 1 ? 'that box' : 'each of those ' + bad.length + ' boxes'} says what to fix. ${st.closes === 2 && !free ? `This is the second close note, so this answer will not count as clean. Correct ${bad.length === 1 ? 'it' : 'them'} and mark again.` : `Not counted as wrong: correct ${bad.length === 1 ? 'it' : 'them'} and mark again.`}`, false); noted(); } else { const sig = forms.map((f, j) => { const m = res[j][1], t = LP.joinGroups(f.querySelector('input').value), v = parseFloat(t.replace(/[,\s]/g, '')); return !m || m.empty || m.close ? '' : m.trap ? 'T' + j + m.msg : 'N' + j + (isFinite(v) ? v.toPrecision(3) : t); }).join('|'); const again = st.lastMark === sig; st.lastMark = sig; if (!again) st.wrong++; bad.sort((a, b) => (a[1].close ? 1 : 0) - (b[1].close ? 1 : 0)); say(`<strong>${again ? 'Same answers as before.' : 'Not yet.'}</strong>${again ? ' Not counted again: change a box, then mark again.' : ''}<br>${bad.map(([l, m]) => `<strong>${l}:</strong> ${m.msg}`).join('<br>')}<br>${bad.length === 1 ? 'Correct that box and mark again.' : 'Correct those boxes and mark again.'}${st.wrong >= 2 ? ' A worked solution is available below.' : ''}`, true); if (st.wrong >= 2) $('[data-t=sol]').hidden = false; } focusIn(el.querySelector('.chain li.blank input')); return; }
+    if (bad.length) { if (bad.every(([, m]) => m.close)) { const free = bad.every(([, m]) => m.free); if (free) st.few = st.few || !bad.every(([, m]) => m.whole); else st.closes = (st.closes || 0) + 1; say(`${bad.every(([, m]) => m.whole) ? '' : '<strong>Close.</strong> '}The note under ${bad.length === 1 ? 'that box' : 'each of those ' + bad.length + ' boxes'} says what to fix. ${st.closes === 2 && !free ? `This is the second close note, so this answer will not count as clean. Correct ${bad.length === 1 ? 'it' : 'them'} and mark again.` : `Not counted as wrong: correct ${bad.length === 1 ? 'it' : 'them'} and mark again.`}`, false); noted(); } else { const sig = forms.map((f, j) => { const m = res[j][1], t = LP.joinGroups(f.querySelector('input').value), v = parseFloat(t.replace(/[,\s]/g, '')); return !m || m.empty || m.close ? '' : m.trap ? 'T' + j + m.msg : 'N' + j + (isFinite(v) ? v.toPrecision(3) : t); }).join('|'); const again = st.lastMark === sig; st.lastMark = sig; if (!again) st.wrong++; bad.sort((a, b) => (a[1].close ? 1 : 0) - (b[1].close ? 1 : 0)); say(`<strong>${again ? 'Same answers as before.' : 'Not yet.'}</strong>${again ? ' Not counted again: change a box, then mark again.' : ''}<br>${bad.map(([l, m]) => `<strong>${l}:</strong> ${m.msg}`).join('<br>')}<br>${bad.length === 1 ? 'Correct that box and mark again.' : 'Correct those boxes and mark again.'}${st.wrong >= 2 ? ' A worked solution is available below.' : ''}`, true); if (st.wrong >= 2) $('[data-t=sol]').hidden = false; } focusIn(el.querySelector('.chain li.blank input')); return; }
     if (!el.querySelector('.chain li.blank')) verdictThen();
   };
   el.querySelectorAll('.chain .blank form').forEach(f => f.onsubmit = e => {
@@ -5074,6 +5090,7 @@ function item(el, id, stage, done, meta, opts = {}) {
   el.scrollIntoView({ block: 'start', behavior: 'auto' });
   el.dataset.started = '1';
   el.querySelectorAll('.chain input, form.final input').forEach(x => x.setAttribute('aria-describedby', qid));
+  document.dispatchEvent(new CustomEvent('jet:item'));
   if (toQuestion(el)) return go;
   const ai = activeInput(); if (ai) { ai.focus({ preventScroll: true }); lastBox = null;    if (!settle(el) && !openTop(el, ai) && ai.getBoundingClientRect().bottom > innerHeight - 8) ai.scrollIntoView({ block: 'end', behavior: 'auto' }); }
   return go;
@@ -5185,16 +5202,16 @@ function review(el, opts = {}) {
 }
 
 function check(el, ids, opts = {}) {
-  let k = 0; const missed = [];
+  let k = 0; const missed = [], mark = () => { ST.done[opts.key || 'check'] = true; changed(); };
   const run = () => {
     if (k >= ids.length) {
-      ST.done[opts.key || 'check'] = true; changed();
+      if (!ids.length) mark();
       el.innerHTML = `<div class="item doneall"><p class="ctx" tabindex="-1">${missed.length ? `<strong>Right on the first try: ${ids.length - missed.length} of ${ids.length}.</strong> The others needed a hint, another try or a worked solution. To refresh them, look back at: ${missed.map(id => SK[id].back ? `<a href="${SK[id].back}">${SK[id].title}</a>` : SK[id].title).join(', ')}.` : `<strong>All ${ids.length} right on the first try.</strong> You have what this unit builds on.`}</p>${opts.next ? `<p><a class="btn primary" href="${opts.next.href}">${opts.next.label}</a></p>` : ''}</div>`;
       el.querySelector('.ctx').focus();
       opts.onDone?.(missed); return;
     }
     const id = ids[k];
-    const go = item(el, id, 2, r => { if (!r.ok || !r.clean) missed.push(id); }, `<span>Check ${k + 1} of ${ids.length} · <strong role="heading" aria-level="3">${SK[id].title}</strong></span>`);
+    const go = item(el, id, 2, r => { if (!r.ok || !r.clean) missed.push(id); if (k === ids.length - 1) mark();  }, `<span>Check ${k + 1} of ${ids.length} · <strong role="heading" aria-level="3">${SK[id].title}</strong></span>`);
     go.onclick = () => { k++; run(); };
   };
   run();
@@ -7502,9 +7519,10 @@ function modelFrame(el) {
   M.key = key; M.vb = vb; return vb;
 }
 
-let mirrorFrom = null, mirrorObs = null;
+let mirrorFrom = null, mirrorObs = null, mirrorNow = null;
+D.addEventListener('jet:item', () => { if (mirrorNow) mirrorNow(); });
 function mirror(k) {
-  if (mirrorObs) { mirrorObs.disconnect(); mirrorObs = null; }
+  if (mirrorObs) { mirrorObs.disconnect(); mirrorObs = mirrorNow = null; }
   if (mirrorFrom) mirrorFrom.classList.remove('u-mirrored'); mirrorFrom = null; body.classList.remove('u-model');
   const part = holder[k]; if (!part || k === 'watch') return false;
   const sync = () => {
@@ -7524,7 +7542,7 @@ function mirror(k) {
   };
   mirrorObs = new MutationObserver(() => requestAnimationFrame(sync));
   mirrorObs.observe(part, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden'] });
-  sync(); return true;
+  mirrorNow = sync; sync(); return true;
 }
 
 
@@ -7939,7 +7957,7 @@ function peekBar() {
 }
 new MutationObserver(() => { if (snap === 'peek') peekBar(); }).observe($('#u-host'), { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'disabled'] });
 const SNAPS = ['peek', 'half', 'full'];
-let snap = 'half', cycleUp = true, openSnap = false, ownPic = false;
+let snap = 'half', cycleUp = true, openSnap = false, ownPic = false, raised = false;
 
 
 
@@ -7950,7 +7968,7 @@ const sayHandle = () => $('#u-handle').setAttribute('aria-label', `Sheet ${snap 
 const root = D.documentElement;
 const stageH = h => root.style.setProperty('--u-stage-h', Math.min(h, snapPx('half')) + 'px');
 function setSnap(v, glide) {
-  const cur = innerHeight - sheet.getBoundingClientRect().top, h1 = snapPx(v), move = glide && phone() && !RM() && Math.abs(h1 - cur) > 1 && sheet.animate;
+  const cur = innerHeight - sheet.getBoundingClientRect().top, h1 = snapPx(raised ? 'full' : v), move = glide && phone() && !RM() && Math.abs(h1 - cur) > 1 && sheet.animate;
   if (snapAnim) { snapAnim.onfinish = null; snapAnim.cancel(); snapAnim = null; }
   snap = v; if (v === 'peek') peekBar();
   sayHandle();
@@ -7989,13 +8007,13 @@ if (L) L.room = byItself => { const had = brief; settleBrief(); if (!had && !bri
   if (drag || kb() || snap === 'peek' || snap === 'full' && byItself) { if (leanClass()) refit(); if (!drag && !kb()) stageH(snapPx(snap)); return was !== isLean(); }
   if (snap !== 'half' || Math.abs(snapPx('half') - parseFloat(root.style.getPropertyValue('--u-sheet-h'))) > 1 || snapAnim) setSnap('half', true); return was !== isLean(); };
 const snapPx = v => v === 'peek' ? 120 : v === 'half' ? Math.round(isLean() ? leanPx() : small() ? vh() - barH() - PICH() : vh() * 0.5) : Math.round(vh() - barH());
-$('#u-handle').onclick = () => { openSnap = false; const i = SNAPS.indexOf(snap); let n; if (cycleUp) { n = i + 1; if (n >= SNAPS.length) { n = 1; cycleUp = false; } } else { n = i - 1; if (n < 0) { n = 1; cycleUp = true; } } if (snap === 'full' && !cycleUp) n = 1; setSnap(SNAPS[n], true); if (SNAPS[n] === 'full') cycleUp = false; if (SNAPS[n] === 'peek') cycleUp = true; };
+$('#u-handle').onclick = () => { openSnap = raised = false; const i = SNAPS.indexOf(snap); let n; if (cycleUp) { n = i + 1; if (n >= SNAPS.length) { n = 1; cycleUp = false; } } else { n = i - 1; if (n < 0) { n = 1; cycleUp = true; } } if (snap === 'full' && !cycleUp) n = 1; setSnap(SNAPS[n], true); if (SNAPS[n] === 'full') cycleUp = false; if (SNAPS[n] === 'peek') cycleUp = true; };
 $('#u-handle').addEventListener('pointerdown', e => e.preventDefault());
 
 { const hd = $('#u-handle'); let y0 = 0, h0 = 0, t0 = 0, moved = false;
   hd.addEventListener('click', e => { if (moved && e.detail) e.stopImmediatePropagation(); moved = false; }, true);
   hd.addEventListener('pointerdown', e => { moved = false; if (!phone()) return; setSnap(snap); y0 = e.clientY; h0 = sheet.getBoundingClientRect().height; t0 = performance.now(); hd.setPointerCapture(e.pointerId); sheet.classList.add('u-drag'); });
-  hd.addEventListener('pointermove', e => { if (!hd.hasPointerCapture(e.pointerId)) return; const dy = e.clientY - y0; if (Math.abs(dy) > 4) moved = true; const h = Math.max(120, Math.min(vh() - barH(), h0 - dy)); if (moved && sheet.dataset.snap === 'peek' && h > 150) sheet.dataset.snap = 'half'; root.style.setProperty('--u-sheet-h', h + 'px'); stageH(h); });
+  hd.addEventListener('pointermove', e => { if (!hd.hasPointerCapture(e.pointerId)) return; const dy = e.clientY - y0; if (Math.abs(dy) > 4) { moved = true; raised = false; } const h = Math.max(120, Math.min(vh() - barH(), h0 - dy)); if (moved && sheet.dataset.snap === 'peek' && h > 150) sheet.dataset.snap = 'half'; root.style.setProperty('--u-sheet-h', h + 'px'); stageH(h); });
   const end = e => { if (!hd.hasPointerCapture(e.pointerId)) return; hd.releasePointerCapture(e.pointerId); sheet.classList.remove('u-drag'); if (!moved) { if (Math.abs(snapPx(snap) - sheet.offsetHeight) > 1) setSnap(snap, true); return; } openSnap = false;
     const h = sheet.getBoundingClientRect().height, v = (e.clientY - y0) / Math.max(1, performance.now() - t0);
     const pick = v > 0.8 ? 'peek' : v < -0.8 ? 'full' : SNAPS.map(k => [k, Math.abs(snapPx(k) - h)]).sort((a, b) => a[1] - b[1])[0][0];
@@ -8022,17 +8040,32 @@ function fitPicture() {
 if (D.fonts) D.fonts.ready.then(() => fitSheet());
 function fitSheet() { body.classList.toggle('u-nopic', work() && !ownPic); fitPicture(); sayHandle(); if (!phone() || !openSnap || !work() || kb()) return; const v = ownPic && !tight && vh() >= 600 ? 'half' : 'full'; if (v !== snap || snapPx(v) !== Math.round(sheet.offsetHeight)) setSnap(v); }
 
+
+const boxNow = () => { const i = D.activeElement; return i && i.matches('input:not([type=range]):not([type=checkbox]):not([type=radio]):not(:disabled)') && sheet.contains(i) ? i : null; };
+function inView() {
+  const i = boxNow(); if (!i) return; const f = i.closest('form') || i, li = i.closest('li.blank'), it = i.closest('.item'), q = it ? $(':scope > .ctx', it) : $('#askq', i.closest('.ask') || sheet), keys = f.matches('.formula') && $(':scope > .symkeys', f.parentElement), y = e => e.getBoundingClientRect();
+  const S = y(scroller), lo = S.top + (seg.hidden ? 0 : seg.offsetHeight) + 8, hi = S.bottom - 12, tops = [q, li || f, i].filter(Boolean).map(e => y(e).top), ends = [keys, li, f].filter(Boolean).map(e => y(e).bottom);
+  for (const b of ends) for (const t of tops) if (b - t <= hi - lo) { const dy = b > hi ? b - hi : t < lo ? t - lo : 0; if (dy) scroller.scrollBy({ top: dy, behavior: 'auto' }); return; }
+}
+
+
+const typing = () => { const on = phone() && !kb() && vh() <= 520 && !!boxNow(); if (on === raised) return; raised = on; setSnap(snap);
+  const fb = !on && $$('.ask .fb', sheet).find(e => e.offsetParent), S = scroller.getBoundingClientRect(), lo = S.top + (seg.hidden ? 0 : seg.offsetHeight) + 8;
+  if (fb && fb.getBoundingClientRect().bottom > S.bottom - 12) scroller.scrollBy({ top: fb.getBoundingClientRect().top - lo, behavior: 'auto' }); };
+const onType = e => { if (vh() <= 520 && e.target === boxNow()) { typing(); inView(); } };
+sheet.addEventListener('click', onType); sheet.addEventListener('input', onType);
+['focusout', 'submit'].forEach(t => sheet.addEventListener(t, () => setTimeout(() => { if (raised && !boxNow()) typing(); }, 300)));
+
 let hadKb = false;
 function onRoom() {
   root.classList.toggle('u-short', vh() <= 520); const k = kb();
   sheet.style.bottom = k ? Math.max(0, innerHeight - vv.height - vv.offsetTop) + 'px' : '';
   if (k) { root.style.setProperty('--u-sheet-h', snapPx('full') + 'px'); sheet.style.borderRadius = '0';
-    const i = D.activeElement, row = i && i.matches('input') && sheet.contains(i) && (i.closest('li.blank') || i.closest('form') || i); if (row) { const S = scroller.getBoundingClientRect(), b = row.getBoundingClientRect(), it = i.closest('.item'), q = it && $(':scope > .ctx', it), lo = S.top + (seg.hidden ? 0 : seg.offsetHeight) + 8, over = b.bottom - S.bottom + 12;
-      const dy = q ? Math.max(over, q.getBoundingClientRect().top - lo) : over; if (over > 0 || (q && q.getBoundingClientRect().top < lo && b.bottom - (q.getBoundingClientRect().top - lo) < S.bottom)) scroller.scrollBy({ top: dy, behavior: 'auto' }); } }
+    inView(); }
   else { sheet.style.borderRadius = ''; if (hadKb) setSnap(snap); }
   hadKb = k; }
 if (vv) { vv.addEventListener('resize', onRoom); vv.addEventListener('scroll', () => { if (hadKb || kb()) onRoom(); }); }
-addEventListener('resize', () => { if (innerWidth !== briefW || performance.now() - turned < 1000) settleBrief(); onRoom(); setSnap(snap); fitSheet(); });
+addEventListener('resize', () => { if (innerWidth !== briefW || performance.now() - turned < 1000) settleBrief(); onRoom(); setSnap(snap); fitSheet(); typing(); if (vh() <= 520) inView(); });
 onRoom(); setSnap('half'); fitSheet();
 
 

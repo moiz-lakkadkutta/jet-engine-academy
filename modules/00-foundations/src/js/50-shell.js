@@ -92,7 +92,7 @@ function go(route, beat, o = {}) {
   if (o.focus !== false && o.kbd) { const h = $('#pbody'); h && h.focus({ preventScroll: true }); }
 }
 function setHash(r) { const h = '#' + r; if (location.hash === h) return; try { history.replaceState(null, '', h); } catch (e) { try { location.hash = h; } catch (_) {} } }
-function routeFromHash() { let h = ''; try { h = (location.hash || '').slice(1); } catch (e) {} return ROUTES.includes(h) ? h : 'home'; }
+function routeFromHash() { let h = ''; try { h = (location.hash || '').slice(1); } catch (e) {} const m = /(?:^|&)c=(f\d+)(?:&|$)/.exec(h); if (m) h = m[1];   /* #c=<concept>: the course's concept link (a unit's Back, DESIGN.md §13) */ return ROUTES.includes(h) ? h : 'home'; }
 const next = () => { if (S.route.startsWith('f')) { if (PG.i < PG.pages.length - 1) { showPage(PG.i + 1, 1); return; } if (S.beat < 6) go(S.route, S.beat + 1); else { const i = ORDER.indexOf(S.route); go(ORDER[i + 1] || 'capstone', 0); } } else if (S.route === 'home') go(nextUp() === 'capstone' ? 'capstone' : nextUp()); };
 const prev = () => { if (S.route.startsWith('f')) { if (PG.i > 0) { showPage(PG.i - 1, -1); return; } if (S.beat > 0) go(S.route, S.beat - 1, { page: 'last' }); else { const i = ORDER.indexOf(S.route); if (i > 0) { const p = ORDER[i - 1]; go(p, FS.beat[p] != null ? FS.beat[p] : 6); } } } };
 
@@ -289,6 +289,7 @@ function renderBeat() {
     wrap.appendChild(f);
   }
   if (beat === 2) wrap.appendChild(sourcesBlock(id));
+  if (beat === 5) { const uc = W_.JetUnitCard.card(id, 'F'); if (uc) wrap.appendChild(uc); }   /* the concept's unit, under the step text: kit/course/unit-card.js */
   if (beat === 5) { const tc = el('div', ''); tc.appendChild(el('p', 'eyebrow', 'Your tool card')); tc.lastChild.style.margin = '0 0 10px'; tc.appendChild(toolCardEl(id)); wrap.appendChild(tc); }
   if (beat === 6) wrap.appendChild(unlocksBlock(id));
   body.appendChild(wrap); bindPops(wrap);
