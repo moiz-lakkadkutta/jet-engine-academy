@@ -134,6 +134,14 @@ Listening time is an estimate: 528 spoken words at about 138 words a minute is j
 - layout.mjs L11 failed: on short phones the answer boxes of steps 7, 8, 9, 13 and 15 were out of view. The story line now moves below the answer box (t2's pattern, pics/common.js), and the given numbers of steps 9 and 15 are chips. Step 15 asks for "3 figures" inside the empty box. New wording for the wording review: the questions of steps 9 and 15.
 - Still open at 360x640, step 15, while the question is open: the curve touches the "0" of "cp axis does not start at 0". Look again when shared update 8 gives the picture more room.
 
+### Fixes from the three reviews (23 Dec, night)
+
+- Fourth referee check (a77127ed): 0 High, 0 Medium, 1 Low, nothing to change. The heat loss in the enthalpy problem is larger than in a real engine, so that it counts.
+- Design (7, 7, 7, 8, 8; not scored again): the Do's picture shows the density under the right-hand box once it is open, and both temperatures with one decimal. Formulas in the pictures have one lettering and "/", like the board. There is room above the Do's readings. "on the ground" is clear of the bag.
+- Wording: 17 of 18 rows changed. Step 10 no longer speaks about the engine's own share, so its fourth bar is gone too; "Explain again" has it in full. Step 4 is shorter: that nothing hits in empty space moved to "Explain again".
+- Waiting for shared update 8: "Keep full precision, or at least 4 figures, until the last step." leaves the questions once the line under the answer box says it (skills.js KEEP, the Do's first hand step, test/routes.mjs (d)). Then look at step 15 at 360x640 again (shared row 92).
+- test/do.mjs: the pass message has new words; the rule √T ÷ p is now looked for under "Read more".
+
 ## Kit change requests
 
 1. JetRef has no booster-exit (station 25) entries. The Do's 378 K and 233 kPa are typed in calc.js as assumptions and refereed against the model.

@@ -40,7 +40,7 @@ P.sealed = svg('sealed', 460, 208, `The same sealed bag twice, with the same air
     ${bag(276, yb, 160, h2)}<path d="M276 ${yb}C${276 + 160 * .22} ${yb - h1 * .66} ${276 + 160 * .78} ${yb - h1 * .66} 436 ${yb}C${276 + 160 * .78} ${yb + h1 * .66} ${276 + 160 * .22} ${yb + h1 * .66} 276 ${yb}Z" class="dash"/>${inBag(276, yb, 160, h2)}${push(356, yb, h2, Lb)}${tx(356, 168, `${f(T.pcab)} kPa`, 'b', 'middle')}${tx(356, 205, 'high up', 'k', 'middle')}`)}`);
 
 /* RHO. The mass in one cubic metre. */
-P.rho = svg('rho', 460, 208, 'A box of gas with volume V, holding a mass m. Density is the mass in each cubic metre.', at(0, `${cube(60, 50, 120)}${gas(60, 50, 120, 120, 20)}${tx(120, 202, 'volume V', 'k', 'middle')}${tx(236, 84, 'mass m inside')}${tx(236, 122, 'ρ = m ÷ V', 'mid')}`));
+P.rho = svg('rho', 460, 208, 'A box of gas with volume V, holding a mass m. Density is the mass in each cubic metre.', at(0, `${cube(60, 50, 120)}${gas(60, 50, 120, 120, 20)}${tx(120, 202, 'volume V', 'k', 'middle')}${tx(236, 84, 'mass m inside')}${tx(236, 122, 'ρ = m/V', 'mid')}`));
 
 /* TWO. One cubic metre on the runway and one at cruise. The dots in the second come with the answer. */
 P.two = svg('two', 460, 250, `Two boxes of one cubic metre. On the runway at ${f(T.A.TSL)} kelvin the box is full of molecules. At cruise the air is at ${f(T.Tc)} kelvin. Are there more or fewer?`, at(0, `${cube(24, 46, 132)}${gas(24, 46, 132, 132, FULL)}${cube(272, 46, 132)}
@@ -52,13 +52,13 @@ P.cruise = svg('cruise', 460, 208, `One cubic metre of air at cruise, at ${f(T.p
   <g class="q">${tx(218, 156, 'ρ = ?', 'mid')}</g><g class="q1">${tx(218, 156, `ρ = ${f(T.rhoC, 3)} kg/m³`, 'mid')}</g>`), { css: ANS, done: `One cubic metre of air at cruise holds ${f(T.rhoC, 3)} kilograms.` });
 
 /* EFFECTS. The two cubic metres again, then density as a share of the runway's: each effect alone, then both. One scale. */
-const k1 = 141, x1 = 270, row = (i, label, v, cls, w = '') => `${tx(4, 126 + 38 * i, label, w)}${rect(x1, 110 + 38 * i, v * k1, 18, cls)}`, pair = (x, n, t) => `${cube(x, 20, 62, 14)}${gas(x, 20, 62, 62, n, 3.5)}${tx(x + 88, 60, t, 'k')}`;
-P.effects = svg('effects', 460, 250, `Two boxes of one cubic metre: the one at cruise holds about a third as many molecules as the one on the runway. Below, bars for density, as a share of the runway’s, which a dashed line marks. The cold alone would make it ${f(T.cold, 2)}. The pressure alone would make it ${f(T.pr, 3)}. Together: ${f(T.left, 2)}. The engine gets ${f(T.share, 2)}.`, `
-  ${at(0, `${pair(4, FULL, 'runway')}${pair(248, THIN, 'cruise')}`)}${at(2, `<path d="M${x1 + k1} 100V250" class="dash"/>${row(0, `cold × ${f(T.cold, 2)}`, T.cold, 'cold')}`)}${at(3, row(1, `pressure × ${f(T.pr, 3)}`, T.pr, 'ink'))}${at(4, row(2, `both: ${f(T.left, 2)}`, T.left, 'ink', 'b'))}${at(5, row(3, `engine: ${f(T.share, 2)}`, T.share, 'ink2', 'k'))}`);
+const k1 = 141, x1 = 270, row = (i, label, v, cls, w = '') => `${tx(4, 128 + 44 * i, label, w)}${rect(x1, 112 + 44 * i, v * k1, 18, cls)}`, pair = (x, n, t) => `${cube(x, 20, 62, 14)}${gas(x, 20, 62, 62, n, 3.5)}${tx(x + 88, 60, t, 'k')}`;
+P.effects = svg('effects', 460, 250, `Two boxes of one cubic metre: the one at cruise holds about a third as many molecules as the one on the runway. Below, bars for density, as a share of the runway’s, which a dashed line marks. The cold alone would make it ${f(T.cold, 2)}. The pressure alone would make it ${f(T.pr, 3)}. Together: ${f(T.left, 2)}.`, `
+  ${at(0, `${pair(4, FULL, 'runway')}${pair(248, THIN, 'cruise')}`)}${at(2, `<path d="M${x1 + k1} 100V232" class="dash"/>${row(0, `cold × ${f(T.cold, 2)}`, T.cold, 'cold')}`)}${at(3, row(1, `pressure × ${f(T.pr, 3)}`, T.pr, 'ink'))}${at(4, row(2, `both: ${f(T.left, 2)}`, T.left, 'ink', 'b'))}`);
 
 /* END. Back to the bag and the two cubic metres, with the lines to keep below. */
 const small = (x, n) => `${cube(x, 18, 62, 14)}${gas(x, 18, 62, 62, n, 3.5)}`;
 P.end = svg('end', 460, 190, 'The swollen bag, and two boxes of one cubic metre. The one on the runway is full of molecules. The one at cruise holds about a third as many. Below: mass is pressure times volume over R T. Density is pressure over R T. cp minus cv is R.', `
   ${at(0, `${bag(8, 48, 130, 54)}${inBag(8, 48, 130, 54)}${tx(73, 104, 'your bag', 'k', 'middle')}${small(204, FULL)}${tx(242, 104, 'runway', 'k', 'middle')}${small(352, THIN)}${tx(390, 104, 'cruise', 'k', 'middle')}`)}
-  ${at(1, `${tx(2, 144, 'm = pV ÷ (RT)', 'mid')}${tx(262, 144, 'ρ = p ÷ (RT)', 'mid')}`)}${at(2, tx(2, 182, 'cp − cv = R', 'mid'))}`);
+  ${at(1, `${tx(2, 144, 'm = pV/(RT)', 'mid')}${tx(262, 144, 'ρ = p/(RT)', 'mid')}`)}${at(2, tx(2, 182, 'cp − cv = R', 'mid'))}`);
 })();

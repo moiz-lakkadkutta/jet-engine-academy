@@ -8,7 +8,7 @@
 'use strict';
 const J = window.JetPics, P = window.T3P = window.T3P || {};
 const ST = [['text', 'font:22px var(--f-ui);paint-order:stroke;stroke:var(--stage,var(--surface));stroke-width:5px;stroke-linejoin:round;fill:var(--tri-1,var(--ink))'],
-  ['text.k', 'fill:var(--tri-2,var(--ink-2))'], ['text.b', 'font-weight:600'], ['text.sm', 'font-size:21px'], ['text.mid', 'font:600 25px var(--f-mono,var(--f-ui))'], ['text.big', 'font:600 36px var(--f-mono,var(--f-ui))'],
+  ['text.k', 'fill:var(--tri-2,var(--ink-2))'], ['text.b', 'font-weight:600'], ['text.sm', 'font-size:21px'], ['text.mid', 'font:600 25px var(--f-ui)'], ['text.big', 'font:600 36px var(--f-mono,var(--f-ui))'],
   ['.ln', 'stroke:var(--tri-1,var(--ink));stroke-width:3;fill:none'], ['.ln2', 'stroke:var(--tri-2,var(--ink-2));stroke-width:2;fill:none'], ['.a', 'stroke:var(--tri-1,var(--ink));stroke-width:5;fill:none'],
   ['.dash', 'stroke:var(--tri-2,var(--ink-2));stroke-width:2;fill:none;stroke-dasharray:6 5'], ['.box', 'fill:var(--stage-raise,var(--tile));stroke:var(--tri-2,var(--ink-2));stroke-width:2'],
   ['.ink', 'fill:var(--tri-1,var(--ink))'], ['.ink2', 'fill:var(--tri-2,var(--ink-2))'], ['.hot', 'fill:var(--temp-3)'], ['.cold', 'fill:var(--temp-1)'], ['.dot', 'fill:var(--tri-1,var(--ink));stroke:var(--stage,var(--surface));stroke-width:2'],

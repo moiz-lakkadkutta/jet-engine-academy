@@ -33,7 +33,7 @@ P.bag = `<svg class="t3 t3b" viewBox="0 0 460 250" role="img" aria-label="A seal
 @keyframes t3-lo{0%,7%{opacity:1}11%,89%{opacity:0}93%,100%{opacity:1}}@keyframes t3-up{0%,30%{opacity:0}36%,64%{opacity:1}70%,100%{opacity:0}}
 html.rm .t3b *{animation:none!important}html.rm .t3b .lo{opacity:0}html.rm .t3b .land{transform:translateY(96px)}html.rm .t3b .crease{opacity:.12}
 /* the picture's own column can be 284 px wide (Review on a desktop): larger words there, chosen by that width, not the window's */
-:is(.pic,.u-fig,#u-fig):has(svg.t3b){container:t3-bag/inline-size}@container t3-bag (max-width:345px){.t3b text{font-size:25px}}
+:is(.pic,.u-fig,#u-fig):has(svg.t3b){container:t3-bag/inline-size}@container t3-bag (max-width:345px){.t3b text{font-size:23px}}
 @media(prefers-reduced-motion:reduce){.t3b *{animation:none!important}.t3b .lo{opacity:0}.t3b .land{transform:translateY(96px)}.t3b .crease{opacity:.12}}</style>
 <g clip-path="url(#t3-bag-room)"><rect class="backdrop" width="460" height="250" fill="url(#t3-bag-wall)"/><path d="M0 172H460" stroke="#1c2027" stroke-width="2" opacity=".6"/><path d="M0 174H460" stroke="#6b727e" stroke-width="1" opacity=".5"/>
 <rect x="315" y="15" width="120" height="152" rx="54" fill="url(#t3-bag-frame)" data-obj="window"/><rect x="324" y="24" width="102" height="134" rx="45" fill="#2b313b"/>
@@ -48,5 +48,5 @@ html.rm .t3b *{animation:none!important}html.rm .t3b .lo{opacity:0}html.rm .t3b 
 <path d="M96 124c24-18 50-23 82-23s40 3 56 11c-34-4-88-4-138 12z" fill="#fff" opacity=".6"/><path d="M80 186c30 16 60 19 96 19s70-4 98-20c-40 9-150 11-194 1z" fill="#1c2027" opacity=".28"/>
 <g class="crease" fill="none" stroke="#4d5562" stroke-width="2"><path d="M74 146q26 4 42-10M74 160q30 0 50 8M75 174q24-4 40 8M278 146q-24 5-42-8M278 160q-28 1-46 9M277 174q-22-3-38 8M150 97q10 12 34 6"/></g>
 <rect x="112" y="138" width="128" height="42" rx="8" fill="#f4f1ea" opacity=".88"/><g fill="none" stroke="#2b313b" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M13 3Q10 0 6.5 0Q0 0 0 11T6.5 22Q10 22 13 19" transform="translate(128 148)"/><path d="M0 22V0H6Q12 0 12 6T6 12H0M6 12L12 22" transform="translate(148 148)"/><path d="M6 0V22" transform="translate(161 148)"/><path d="M12 3Q10 0 6 0Q0 0 0 5.5T6 11T12 16.5T6 22Q2 22 0 19" transform="translate(174 148)"/><path d="M0 22V0H6Q12 0 12 6T6 12H0" transform="translate(193 148)"/><path d="M12 3Q10 0 6 0Q0 0 0 5.5T6 11T12 16.5T6 22Q2 22 0 19" transform="translate(212 148)"/></g></g>
-<text data-at="2" x="24" y="38" data-by="bag"><tspan x="24">sealed: </tspan><tspan x="24" dy="1.1em">no air gets in</tspan></text><text class="lo" x="375" y="196" text-anchor="middle" data-by="window">on the ground</text><text class="up" x="375" y="196" text-anchor="middle" data-by="window">high up</text></g></svg>`;
+<text data-at="2" x="24" y="38" data-by="bag"><tspan x="24">sealed: </tspan><tspan x="24" dy="1.1em">no air gets in</tspan></text><text class="lo" x="453" y="196" text-anchor="end" data-by="window">on the ground</text><text class="up" x="375" y="196" text-anchor="middle" data-by="window">high up</text></g></svg>`;
 })();

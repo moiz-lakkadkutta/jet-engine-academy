@@ -57,6 +57,7 @@
   @media (max-width:700px){.gate .skills li{flex-direction:column;gap:2px}.gate .skills li .st{color:var(--ink-3)}}
   .gate .skills li span:first-child{flex:1}
   .opt{font-size:var(--fs-min);font-weight:400;color:var(--ink-3);border:1px solid var(--line);border-radius:var(--r-pill);padding:0 var(--sp-2);margin-left:var(--sp-2)}
+  .item.design .dz{margin-top:var(--sp-4)}
   .key{margin:var(--sp-5) 0;color:var(--ink-2);line-height:1.5}
   .key summary{cursor:pointer;color:var(--ink);font-weight:600}
   .key dl{display:grid;grid-template-columns:9em 1fr;gap:var(--sp-2) var(--sp-3);margin:var(--sp-3) 0 0;font-size:var(--fs-min)}
@@ -156,7 +157,7 @@
 
     <h3>Sources</h3>
     <ul>
-      <li>ESN 011’s numbers come from the course reference engine, JetRef (take-off and cruise: air taken in, fan speed; cruise altitude and Mach number; take-off compressor exit temperature). They are computed from it, never typed in.</li>
+      <li>ESN 011’s numbers come from the course reference engine, JetRef (take-off and cruise: air taken in, fan speed; cruise altitude and Mach number; take-off compressor exit temperature).</li>
       <li>Outside air: the International Standard Atmosphere. The density at cruise agrees with the course engine model.</li>
       <li>cp of hot air and of burnt gas: the course engine model. The average of the two end values is within 1 % of the exact mean over the ranges used here.</li>
       <li>Real air against the gas law: <i>Perry’s Chemical Engineers’ Handbook</i>, 6th ed., p. 3-162, as given in Wikipedia, “Compressibility factor”. Nitrogen, helium, methane and carbon dioxide: NIST Chemistry WebBook. The enthalpy table in exam depth: the course engine model. Both read 22 December 2026.</li>
@@ -168,7 +169,7 @@
     <dl>
       <dt>Pressure, p</dt><dd>push per square metre, Pa. 1 kPa = 1,000 Pa; 1 bar = 100 kPa; 1 MPa = 1,000 kPa. In the gas law it is always counted from empty space (absolute pressure).</dd>
       <dt>Gauge reading</dt><dd>pressure above the outside air. Add the outside pressure, about 101.3 kPa at sea level, before you use the gas law.</dd>
-      <dt>Volume, V</dt><dd>the space the gas fills, m³. 1,000 litres (L) = 1 m³.</dd>
+      <dt>Volume, V</dt><dd>the space the gas fills, m³. 1,000 litres (L) = 1 m³. In exam depth V is also a speed, m/s.</dd>
       <dt>Temperature, T</dt><dd>always in kelvin (K) in these formulas. K = °C + 273.15.</dd>
       <dt>Mass, m</dt><dd>kilograms of gas. It stays the same in a sealed space. After a number, m is also the metre.</dd>
       <dt>Gas constant, R</dt><dd>one number for each gas, J/(kg·K). Air 287.05, nitrogen 296.8, helium 2,077. From the molar mass M in kg/kmol: R = Ru ÷ M, with Ru = 8,314 J/(kmol·K). For air this gives 286.99, 0.02 % below the course’s 287.05.</dd>
@@ -180,6 +181,8 @@
       <dt>γ (gamma)</dt><dd>cp ÷ cv, no unit. About 1.4 for cold air. Type it as g.</dd>
       <dt>Mean cp</dt><dd>the average of cp at the cold end and at the hot end.</dd>
       <dt>Total temperature, Tt</dt><dd>T + V² ÷ (2cp), K, with V the speed in m/s: the temperature with the energy of motion counted in. Used in exam depth.</dd>
+      <dt>Enthalpy, h</dt><dd>the energy inside one kilogram of gas plus its push, pv, kJ/kg. Used in exam depth.</dd>
+      <dt>Area, A</dt><dd>the cross-section the gas flows through, m². Used in exam depth.</dd>
       <dt>ΔT (delta T)</dt><dd>change in temperature, K. A change is the same number in °C.</dd>
       <dt>ṁ (m dot)</dt><dd>mass flow, kg/s.</dd>
       <dt>w</dt><dd>work for each kilogram, kJ/kg.</dd>
@@ -197,7 +200,7 @@
   const PRE = ['f1.units', 't1.work'], SKILLS = ['t3.mass', 't3.state', 't3.rho', 't3.gamma', 't3.meancp', 't3.derive'];
   const DEEP = ['t3.exam'];
   const $ = s => document.querySelector(s);
-  $('#lede').innerHTML = `At take-off the jet engine ESN 011 takes in ${f(T.Wto)} kg of air every second. At cruise it gets only ${f(T.Wcr)} kg, with the same fan. The gas law tells you where the rest went, and how many kilograms are in any space. Then you find what it costs to heat them. Work through the four parts in order. For engineering students there is also an optional <a href="#deep">exam depth part</a>.`;
+  $('#lede').innerHTML = `At take-off the jet engine ESN 011 takes in ${f(T.Wto)} kg of air every second. At cruise it gets only ${f(T.Wcr)} kg, with the same fan. The gas law tells you where the rest went, and how many kilograms are in any space. Then you find what it costs to heat that air. Work through the four parts in order. For engineering students there is also an optional <a href="#deep">exam depth part</a>.`;
   $('#deepcp').textContent = `Take ESN 011’s core compressors, from ${f(T.A.TSL, 2)} to ${f(T.T3, 1)} K. The average of the two end values gives ${f(T.w)} kJ/kg, a little too high. cp at the middle temperature gives ${f(T.wMid)}, a little too low. Tables of h have the climb built in: ${f(T.A.WX)}, the exact answer. Use tables if your exam gives them.`;
   $('#srcex').textContent = `${f(T.A.TIN)} K and ${f(T.A.PIN)} kPa`;
 
@@ -221,7 +224,7 @@
     const all = m === SKILLS.length && st.done['t3.design'];
     if (all && !st.done['t3.mastered']) P.mark('t3.mastered');
     const faded = st.done['t3.mastered'] && !all && SKILLS.some(id => P.skill(id).last === 'faded');
-    $('#gate').innerHTML = `<h2 class="gh" id="gh">Your progress</h2><p><strong>${all ? 'Unit mastered.' : faded ? 'Unit mastered earlier; some skills have faded.' : 'To master this unit'}</strong> ${all ? 'Every skill now comes back for review after 1, 3, 10, 30 and 60 days.' : faded ? 'Review found them rusty. A few problems with help on each bring them back.' : 'get each skill right three times on your own (right on the first try, no help), with every type of problem in it done clean once, and pass the design task.'}</p>
+    $('#gate').innerHTML = `<h2 class="gh" id="gh">Your progress</h2><p><strong>${all ? 'Unit mastered.' : faded ? 'Unit mastered earlier; some skills have faded.' : 'To master this unit'}</strong> ${all ? 'Every skill now comes back for review after 1, 3, 10, 30 and 60 days.' : faded ? 'In review you did not get them right on your own. A few problems with help on each bring them back.' : 'get each skill right three times on your own (right on the first try, no help), with every type of problem in it done clean once, and pass the design task.'}</p>
       <ul class="skills">${SKILLS.map(id => { const s = P.skill(id); return `<li><span>${SK[id].title}<span class="vh">: </span></span><span class="st">${s.mastered ? 'mastered ✓' : ['worked example', SK[id].kind === 'formula' ? 'first step shown' : 'guided', 'on your own'][Math.min(s.stage, 2)] + ` · <span role="img" aria-label="${s.streak} of 3 clean answers on your own">${'●'.repeat(s.streak)}${'○'.repeat(3 - s.streak)}</span>${(t => s.mastered ? '' : t.all > 1 ? ` · ${t.done} of ${t.all} types` : ' · one type')(P.types(id))}`}${s.counted ? ` · ${s.clean || 0} of ${s.counted} clean` : ''}</span></li>`; }).join('')}<li><span>Design task</span><span>${st.done['t3.design'] ? 'passed ✓' : 'not yet'}</span></li></ul>
       ${results()}
       <button class="mini-link" id="reset">Reset my progress for all units</button>`;
@@ -250,11 +253,11 @@
   const rw = n => `${f(n)} row${n === 1 ? '' : 's'}`;
   const model = (n, ask) => ({ svg: PIC.doModel(n, ask), summary: `the air leaves at ${f(T.gaugeT(n), 1)} K and ${f(T.coolP(n))} kPa. ${ask ? 'Its density is covered.' : `Its density is ${f(T.rho(n), 3)} kg/m³.`}`,
     rows: [['Temperature out', f(T.gaugeT(n), 1), 'K'], ['Pressure out', f(T.coolP(n)), 'kPa'], ['Density out', ask ? 'covered' : f(T.rho(n), 3), ask ? '' : 'kg/m³']] });
-  const brief = `<h3>How many rows of cold tubes give the densest air?</h3><p class="ctx">A power station runs a ground version of ESN 011. An air cooler sits between its booster and its high-pressure compressor. Your goal is one thing only: the densest air, so the most kilograms in each cubic metre. The numbers are round ones, chosen for this task.</p><ul class="facts"><li>The air reaches the cooler at <strong>${f(TIN)} K</strong> and <strong>${f(PIN)} kPa</strong>. The outside air that cools the tubes is at <strong>${f(TO, 2)} K</strong>.</li><li>Each row of tubes takes away <strong>half</strong> of the heat still left above the outside air’s temperature.</li><li>Each row also costs <strong>${f(T.A.DP)} kPa</strong>, because the air must squeeze between the tubes.</li></ul>`;
+  const brief = `<h3>How many rows of cold tubes give the densest air?</h3><p class="ctx">A power station runs a ground version of ESN 011. An air cooler sits between its booster and its high-pressure compressor. Your goal is one thing only: the densest air, so the most kilograms in each cubic metre. The air’s temperature and pressure are ESN 011’s, rounded. What each row does is chosen for this task.</p><ul class="facts"><li>The air reaches the cooler at <strong>${f(TIN)} K</strong> and <strong>${f(PIN)} kPa</strong>. The outside air that cools the tubes is at <strong>${f(TO, 2)} K</strong>.</li><li>Each row of tubes takes away <strong>half</strong> of the heat still left above the outside air’s temperature.</li><li>Each row also costs <strong>${f(T.A.DP)} kPa</strong>, because the air must squeeze between the tubes.</li></ul>`;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const read = raw => { const r = LP.nums(raw); return r.length ? r[0] : NaN; };
   let doEnd = null;
-  const inletLine = `${rw(T.best)} give the densest air, your goal. For the compressor’s inlet, ${rw(T.inlet)} would be best: for the same kilograms each second, at a set Mach number, its area goes with √T ÷ p.`;
+  const inletLine = `${rw(T.best)} give the densest air, your goal. If you wanted the smallest compressor inlet, ${rw(T.inlet)} would be best.`;
   const endHTML = () => { const ms = SKILLS.filter(id => P.skill(id).mastered).length, nr = nextReview(); return `<p role="status"><strong>Design task passed ✓</strong> ${inletLine} ${ms === SKILLS.length ? `All ${SKILLS.length} skills are mastered too: the unit is mastered.` : `Still to master in Practise: ${SKILLS.length - ms} of ${SKILLS.length} skills.`}${nr ? ` Next review: ${nr}.` : ''}</p><p><a class="btn primary" href="${ms === SKILLS.length ? '#gate' : '#practise'}">${ms === SKILLS.length ? 'See your progress ›' : 'Back to Practise ›'}</a> <a class="btn" href="#deep">Exam depth (optional) ›</a></p>`; };
   P.on(() => { const ec = $('#do .endcard'); if (ec && doEnd && !ec.contains(document.activeElement)) ec.innerHTML = doEnd(); });
   const design = el => {
@@ -343,7 +346,7 @@
           const fw = w.querySelector('.fbw'); fw.tabIndex = -1;
           if (+b.dataset.k !== ex.ans) { b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); b.tabIndex = -1; fw.innerHTML = `<strong>Not that one.</strong> ${ex.whyNot[+b.dataset.k]} Try again.`; const nb = [...w.querySelectorAll('button')].find(x => x.getAttribute('aria-disabled') !== 'true'); nb.focus({ preventScroll: true }); fw.scrollIntoView({ block: 'nearest' }); return; }
           w.querySelectorAll('button').forEach(x => { x.setAttribute('aria-disabled', 'true'); x.setAttribute('aria-pressed', String(x === b)); if (x !== b) x.tabIndex = -1; }); b.classList.add('chosen');
-          fw.innerHTML = `<strong>Yes.</strong> The first row takes away ${f(T.coolT(0) - T.coolT(1))} degrees, the fourth only ${f(T.coolT(3) - T.coolT(4), 1)}, and each costs ${f(T.A.DP)} kPa. Colder air is denser, unless its pressure falls by more (by a larger share).<details class="calcd"><summary>Read more</summary><p>It is the same fight as at cruise, where the fall in pressure won.</p><p>The top is flat. With 2, 3 or 4 rows the density is the same to within 1 %. So an engineer might well choose 2 rows, and save the weight and the cost of the third.</p><p>One simplification: here each row costs the same pressure. In a real cooler the loss also depends on how fast the air flows between the tubes.</p></details>`;
+          fw.innerHTML = `<strong>Yes.</strong> The first row takes away ${f(T.coolT(0) - T.coolT(1))} degrees, the fourth only ${f(T.coolT(3) - T.coolT(4), 1)}, and each costs ${f(T.A.DP)} kPa. Colder air is denser, unless its pressure falls by more (by a larger share).<details class="calcd"><summary>Read more</summary><p>It is the same fight as at cruise, where the fall in pressure won.</p><p>The top is flat. With 2, 3 or 4 rows the density is the same to within 1 %. So an engineer might well choose 2 rows, and save the weight and the cost of the third. ${rw(T.inlet)} also need the smallest compressor inlet: at a set Mach number and mass flow, its area is proportional to √T ÷ p.</p><p>One simplification: here each row costs the same pressure. In a real cooler the loss also depends on how fast the air flows between the tubes.</p></details>`;
           whyDone = true; if (handsDone) { pass(); return; } { const p = document.createElement('p'); p.className = 'ctx'; p.innerHTML = '<strong>You found the best cooler.</strong> To pass the task, also do the two calculations above.'; fw.before(p); }
           fw.focus({ preventScroll: true }); fw.scrollIntoView({ block: 'start' });
         });
