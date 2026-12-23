@@ -196,13 +196,13 @@ async function resized(u) {
     const gone = o.labels.filter(t => !g.labels.includes(t)), way = `${w}x${h} to ${x}x${y}`; if (gone.length) turn.push(`${way}: missing ${gone.join(', ')}`); if (g.small.length) turn.push(`${way}: under 14 px ${g.small.join(', ')}`); if (g.cut.length) turn.push(`${way}: cut off ${g.cut.join(', ')}`); if (g.vb.some((v, i) => Math.abs(v - o.vb[i]) > 6)) turn.push(`${way}: frame ${g.vb}, opened that way ${o.vb}`); }
   ok(!turn.length, `${u.unit} L9: a phone turned with Watch open keeps its picture whole (${turn.join('; ') || 'both ways'})`);
   /* the rules for the picture itself stop at the picture: an svg planted inside it keeps its own size and cuts what leaves it; the picture does not */
-  { const bad = []; for (const [w, h] of [[390, 844], [1280, 800]]) { const pg = await at('#watch', w, h);
+  { const bad = []; for (const [w, h] of [[390, 844], [844, 390], [932, 430], [1280, 800]]) { const pg = await at('#watch', w, h);
       const out = await pg.evaluate(() => { const s = [...document.querySelectorAll('.u-watchstage .pic > svg')].find(e => e.getClientRects().length), N = 'http://www.w3.org/2000/svg', mk = (p, n, a) => { const e = document.createElementNS(N, n); for (const k in a) e.setAttribute(k, a[k]); p.append(e); return e; };
         const [x, y, W, H] = s.getAttribute('viewBox').split(' ').map(Number), q = W / 8, n = mk(s, 'svg', { x: x + W / 2 - q, y: y + H / 2 - q / 2, width: q, height: q, viewBox: '0 0 10 10' }), r = mk(n, 'rect', { x: 0, y: 0, width: 20, height: 10, 'pointer-events': 'all' });
         const c = getComputedStyle(n), b = r.getBoundingClientRect(), hit = f => document.elementFromPoint(b.left + b.width * f, b.top + b.height / 2) === r, bad = [];
         if (!hit(.25)) bad.push('the planted svg is not on top'); if (hit(.75)) bad.push('what leaves the planted svg is not cut'); if ([c.width, c.height, c.maxWidth, c.maxHeight].some(v => /%/.test(v))) bad.push(`the planted svg gets the picture's size (${c.width} x ${c.height})`);
         if (getComputedStyle(s).overflow !== 'visible') bad.push('the picture cuts its labels'); n.remove(); return bad; }); if (out.length) bad.push(`${w}x${h}: ${out.join(', ')}`); await pg.close(); }
-    ok(!bad.length, `${u.unit} L9: an svg inside a Watch picture keeps its size and its clipping (${bad.join('; ') || '2 sizes'})`); }
+    ok(!bad.length, `${u.unit} L9: an svg inside a Watch picture keeps its size and its clipping (${bad.join('; ') || '4 sizes'})`); }
   /* a phone with the browser's bars shown: the picture is small, its words are not. No two of its labels lie on each other, wherever it is shown */
   { const on = [], sizes = [[360, 640], [375, 667], [390, 664], [390, 750], [430, 740]]; let seen = 0; for (const [w, h] of sizes) for (const r of ['', '#review', '#practise', '#watch']) { const pg = await at(r, w, h); await pg.waitForTimeout(600);
       const out = await pg.evaluate(() => { const s = [...document.querySelectorAll('#u-stage svg')].find(e => e.getClientRects().length && !e.parentElement.closest('svg')); if (!s) return null;
