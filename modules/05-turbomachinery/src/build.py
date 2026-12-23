@@ -5,10 +5,10 @@ D = os.path.dirname(os.path.abspath(__file__))
 read = lambda f: open(os.path.join(D, f), encoding='utf-8').read()
 js = [f for f in sorted(os.listdir(D)) if f.endswith('.js')]
 CDN = 'https://cdn.jsdelivr.net/npm/three@0.147.0/'
-css = ''.join(read(f) for f in sorted(os.listdir(D)) if f.endswith('.css'))
+css = ''.join(read(f) for f in sorted(os.listdir(D)) if f.endswith('.css')) + open(os.path.join(D, '..', '..', '..', 'kit/course/unit-card.css'), encoding='utf-8').read()
 head = read('00-head.html')
 # the course's progress (kit/course, plan P2): inlined so the concept card can read a unit's status. Order matters.
-KIT = ['kit/story/story.js', 'kit/course/concepts.js', 'kit/course/course.js']
+KIT = ['kit/story/story.js', 'kit/course/concepts.js', 'kit/course/course.js', 'kit/course/unit-card.js']
 REPO = os.path.join(D, '..', '..', '..')
 kit = ''
 for k in KIT:
