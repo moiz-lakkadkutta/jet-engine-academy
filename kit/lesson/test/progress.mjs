@@ -11,7 +11,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../.
 const J = require(path.join(ROOT, 'kit/course/course.js')), F = require(path.join(ROOT, 'kit/course/fixtures/progress.js'));
 const { chromium } = await import(pathToFileURL(path.join(ROOT, 'tools/qa/node_modules/playwright/index.mjs')).href);
 const id = process.argv[2], W = process.env.QA_VIEWPORT === '390' ? 390 : 1280, tag = `${id} @${W}`;
-const U = (JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/pages.json'), 'utf8')).units || []).find(u => u.unit === id);
+const U = (await import('./units.mjs')).pick(process.argv.slice(2)).find(u => u.unit === id);
 if (!U) { console.error(`QA_NO_UNIT: no built unit "${id}" in tools/pages.json "units"`); process.exit(2); }
 const BUILT = U.out, AUTHORED = J.UNITS[id].page.replace(/units\/.*$/, `lessons/${id}/index.html`), OWN = J.UNITS[id].skills[0];
 let pass = 0, fail = 0;
