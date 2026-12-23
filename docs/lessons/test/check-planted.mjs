@@ -279,6 +279,19 @@ try {
     r = check(); t(!lost().length, `9. a script of the lesson that the page loads is a reader (${lost().length})`);
     rmSync(root + M1 + 'planted.js'); restore(M1 + 'lesson.js', M1 + 'skills.js', M1 + 'index.html');
   }
+  // a selector or a class in a script names a style, not a field: player.js has '.caption', practice.js has '.start'
+  if (mine()) {
+    edit(M1 + 'lesson.js', s => s + "\nwindow.LESSON.steps[2].caption = 'The blade turns the air here.';\n"); edit(PLAYER, s => s + "\nwindow.planted = el => [el.querySelector('.caption'), el.querySelector(':scope > .planted9'), '.planted9{color:red}'];\n");
+    edit(M1 + 'skills.js', s => s.replace(/(\n\s*K\.add\(S\);)/, "\n{ const g0 = S['m1.dh'].gen; S['m1.dh'].gen = (r, o) => Object.assign(g0(r, o), { planted9: 'Start with the speed you know.' }); }$1"));
+    r = check(); t(r.code === 1 && lost().length === 2 && names('the step: nothing reads "caption"', 'a problem: nothing reads "planted9"'), `9. a selector or a class of that name in a script is no reader (${lost().length})`);
+    restore(PLAYER, M1 + 'lesson.js', M1 + 'skills.js');
+  }
+  // a skill's own stage() draws the problem's picture: what it reads is seen, but only for that skill
+  if (mine()) {
+    edit(M1 + 'skills.js', s => s.replace(/(\n\s*K\.add\(S\);)/, "\nfor (const id of ['m1.dh', 'm1.euler']) { const g0 = S[id].gen; S[id].gen = (r, o) => Object.assign(g0(r, o), { sketch9: 'The picture shows one blade.' }); }\nS['m1.dh'].stage = Q => '<svg><text>' + Q.sketch9 + '</text></svg>';$1"));
+    r = check(); t(r.code === 1 && lost().length === 1 && /m1\.euler .*nothing reads "sketch9"/.test(lost()[0]), `9. a sentence that the skill's own stage() draws passes, and only there (${lost().length})`);
+    restore(M1 + 'skills.js');
+  }
 
   // 2 and 3: lane-diff in a real git repo: a lane's own waiver, and symlinks, fail
   if (mine()) {

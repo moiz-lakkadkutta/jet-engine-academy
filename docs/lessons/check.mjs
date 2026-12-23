@@ -452,7 +452,7 @@ for (const [dir, al] of Object.entries(ALLOW)) {
     for (let i = 1; i <= 300; i++) { const q = k.gen(rng(i * 7919), { solo: true }); if (q && q.kind && q.kind !== 'one') hard.set(q.kind, hard.get(q.kind) || !q.easy); if (q) solo.push(q); }
     for (const [kind, ok] of hard) if (!ok) fail('SKILL_TYPE_ALL_EASY', w, `type "${kind}" has only easy problems, so it can never be done and the skill can never be mastered`, kind, '300 seeds');
     /* m1's panel failure classes, for skills that live with a unit page (the v1 f1 skills wait for the f1 re-cut) */
-    if (existsSync(root + dir + 'index.html')) for (const [, where, field, said] of lostText(problemParts(k, [...sample, ...solo]), readBy(dir))) fail('LOST_TEXT', w, `${where}: nothing reads "${field}"`, said, 'the runtime, index.html, watch.html');
+    if (existsSync(root + dir + 'index.html')) for (const [, where, field, said] of lostText(problemParts(k, [...sample, ...solo]), new Set([...readBy(dir), ...readFields([String(k.stage || '')])])))   /* a skill's own stage() draws the problem's picture */ fail('LOST_TEXT', w, `${where}: nothing reads "${field}"`, said, 'the runtime, index.html, watch.html');
     if (existsSync(root + dir + 'index.html')) for (const [code, what, value, tried] of skillClasses(id, k, sample, ctx, { keyText: keyOf(src(dir + 'index.html')) })) fail(code, w, what, value, tried);
   }
 }
