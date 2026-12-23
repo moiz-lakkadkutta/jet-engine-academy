@@ -90,6 +90,7 @@ export async function run(ARG = {}) {
   for (const d of units) if (built.some(u => u.unit === name(d))) job(`${name(d)} letters with a mark above`, 'kit/lesson/test/glyphs.mjs', { browser: true, args: [name(d)] });
   for (const d of units) if (built.some(u => u.unit === name(d))) job(`${name(d)} question clear of the pinned answer row`, 'kit/lesson/test/pinned.mjs', { browser: true, args: [name(d)] });
   for (const d of units) if (built.some(u => u.unit === name(d))) job(`${name(d)} a missed skill leads to its lesson`, 'kit/lesson/test/links.mjs', { browser: true, args: [name(d)] });
+  for (const d of units) if (built.some(u => u.unit === name(d))) job(`${name(d)} the ways in and out`, 'kit/lesson/test/doors.mjs', { browser: true, args: [name(d)] });
   for (const d of units) if (built.some(u => u.unit === name(d))) job(`${name(d)} contrast of the small text`, 'kit/lesson/test/contrast.mjs', { browser: true, args: [name(d)] });
   console.log('\nstill manual for ' + units.map(name).join(', ') + ' (not counted above):');
   MANUAL.forEach((m, i) => console.log(`  ${i + 1}. ${m}`));
