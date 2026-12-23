@@ -308,7 +308,7 @@
         if (!Number.isFinite(rd.v)) return free('Type a number first.');
         const uc = LP.unitCheck(raw, s.unit); if (uc && uc.ask) return free(uc.ask);
         if (!(uc && uc.wrong)) { if (Math.abs(rd.v - s.v) <= s.tol) return close(); const few = s.dp && !s.search && LP.fewFigures(raw, rd.v, s.v); if (few) return free(few); }
-        if (s.search) { if (last !== raw.trim()) { last = raw.trim(); miss++; const [x, y] = H.k(rd.v), o = g('.tries'); if (rd.v > 0) { const l = document.createElement('li'); l.textContent = `s = ${half(rd.v)}: ${two(x)} across, ${two(y)} down`; o.append(l); o.hidden = false; } } if (miss >= 2) g('.show').hidden = false; say(`<strong>Not equal yet.</strong> ${s.reply(rd.v)}`); inp.focus(); inp.select(); return; }
+        if (s.search) { if (last !== raw.trim()) { last = raw.trim(); miss++; const [x, y] = H.k(rd.v), o = g('.tries'); if (rd.v > 0) { const l = document.createElement('li'); l.textContent = `s = ${half(rd.v)}: ${two(x)} across, ${two(y)} down`; o.append(l); o.hidden = false; } } else miss = Math.max(miss, 2); if (miss >= 2) g('.show').hidden = false; say(`<strong>Not equal yet.</strong> ${s.reply(rd.v)}`); inp.focus(); inp.select(); return; }
         inp.setAttribute('aria-invalid', 'true'); const t = slip(rd.v), why = uc && uc.wrong ? uc.wrong : t ? t[1] : `Check your working on the scratch pad. ${s.hints[0]}`;
         if (last === raw.trim()) { g('.show').hidden = false; say('<strong>Same value as before.</strong> ' + why + ' Not counted again: change it, then check.', 'bad'); inp.focus(); inp.select(); return; }
         last = raw.trim(); miss++; if (miss >= 2) g('.show').hidden = false; say(`<strong>Not yet.</strong> ${why}`, 'bad'); inp.focus(); inp.select(); };

@@ -55,7 +55,7 @@ the unit needs another title. Working title: "Push it down, it moves to the side
 - **The Do: 5 hand steps in place of 8.** Step 3 is the learner's own search. A try is answered with its two factors and is not called a mistake.
 - **Pictures:** each number problem has its own picture (`F3P.problem`, through `skill.stage`), with given numbers only. Matrices stand in brackets inside the question.
 - **The sensor claim** is limited to this slow, simplified test. The source (Semenov and Nikhamkin, Springer, 2016) was read as an abstract only.
-- **The rig** moves once and then holds, in place of a 7 s loop.
+- **The rig keeps its loop.** Moving once and then holding was tried for finding 27. The Stage check refused it: every opening picture must loop (kit/DESIGN.md §13).
 
 ## Changes after f2's first tester round
 
