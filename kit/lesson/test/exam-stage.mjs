@@ -24,18 +24,22 @@ if (!units.length) { console.log(`FAIL no built unit named ${want.join(', ')}`);
 const SHOTS = process.env.SHOTS || '';
 let fails = 0, passes = 0; const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL ' + m); } };
 const b = await chromium.launch();
+const KINDS = {}, kinds = u => KINDS[u.unit] = KINDS[u.unit] || count(u);   /* counted once a unit */
 
 /* one figure of the answer, when that is a rounding near it but not right: what check 4 types. In the page and here */
 const ONE = (ans, tol) => { const t = +ans.toPrecision(1), d = Math.abs(t - ans); return d > tol && d < .02 * Math.abs(ans) ? String(t) : ''; };
 /* values within 1 % of the answer, outside the tolerance, that no named slip claims: what check 4b types, two or more of them */
 const NEAR = P => { const T = [...(P.traps || []), ...(P.steps[P.steps.length - 1].traps || [])].filter(t => !(t[2] && t[2].soft)).map(t => t[0]); return [.9902, .993, .9958, 1.0042, 1.0071, 1.0097].map(f => +(P.ans * f).toPrecision(6)).filter(v => Math.abs(v - P.ans) > 1.05 * P.tol && !T.some(t => Math.abs(v - t) <= Math.abs(v - P.ans))).map(String); };
+/* of those, the ones no soft message of the unit's own (player.js, LP.isSoft) answers either: they get the player's near note. In the page only */
+const PLAIN = P => { const T = [...(P.traps || []), ...(P.steps[P.steps.length - 1].traps || [])].filter(t => window.LP.isSoft(t)); return NEAR(P).filter(v => !window.LP.nearestTrap(+v, T, P.tol)); };
 /* the page at one skill, on its own, serving only the wanted type of problem, and only problems the check can use (need: 'one' an answer
    with such a rounding, 'near' two such near values, 'both' these two together, 'trap' a named mistake far from it). A check that a draw could skip would hide a fault.
    A type that gives it in fewer than 1 problem of 20 (an answer right to within 1 % has no near values) FAILS, unless the unit names it in
    <unit folder>/test/exam-stage-allow.json, as { "<check>": { "<type>": "<reason>" } }. A name that is not needed any more fails too.
-   kinds() counts over one fixed series, the same in every run. 'both' needs a name of its own only where 'one' and 'near' need none */
+   kinds() counts over one fixed series, the same in every run: 1500 problems of a skill, and as many again (10 times at most) while a
+   type's share is still too near the 1 in 20 to tell (3 standard errors: 18 of 375 was 4.8 %, where 20,000 draws give 7.8 %). 'both' needs a name of its own only where 'one' and 'near' need none */
 const HAS = { one: p => !!ONE(p.ans, p.tol), near: p => NEAR(p).length >= 2, both: p => !!ONE(p.ans, p.tol) && NEAR(p).length >= 2, trap: p => (p.traps || []).some(t => !(t[2] && t[2].soft) && Math.abs(t[0] - p.ans) > .05 * Math.abs(p.ans)) };
-const LIB = `const ONE = ${ONE}, NEAR = ${NEAR}, HAS = { ${Object.entries(HAS).map(([k, f]) => `${k}: ${f}`).join(', ')} }; HAS`;
+const LIB = `const ONE = ${ONE}, NEAR = ${NEAR}, PLAIN = ${PLAIN}, HAS = { ${Object.entries({ ...HAS, plain: p => PLAIN(p).length >= 2 }).map(([k, f]) => `${k}: ${f}`).join(', ')} }; HAS`;   // plain: 'near' without the unit's soft messages, wanted by check 8 and never asked of a unit
 async function open(u, id, kind, w, old, need = [], stage = 2, h = w < 600 ? 844 : 800) {
   const ctx = await b.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce', hasTouch: w < 600 }), pg = await ctx.newPage(), errs = [];
   pg.on('pageerror', e => errs.push(e.message)); await ctx.route(/^(https?|wss?):/, r => r.abort());
@@ -61,8 +65,8 @@ const typed = v => String(+(+v).toPrecision(7));
    to look for: the sentence fits. A second note on how the answer is written (cut off) has no mistake in the steps to find: no sentence */
 const BACK = 'The steps are back: check each one to find the mistake.';
 async function sentence(u, k, w, h, theme, first) {
-  const tag = `${u.unit} ${w}x${h} ${k.kind}:`, P = '.u-part:not([hidden]) ', plain = t => t.replace(/<[^>]+>/g, '').trim(), can = h => !k.can || k.can.includes(h);   // can: what this type's problems give, where kinds() says so
-  let dark = false; const at = async () => { let x; for (let i = 0; i < 3; i++) { x = await open(u, k.id, k.kind, w, false, k.multi ? ['near', 'trap'].filter(can) : []); if (i === 2 || await x.pg.evaluate(() => !!localStorage.getItem('jet-course-skills'))) break; await x.ctx.close(); }   // under load the browser can reload before it has kept the progress open() wrote
+  const tag = `${u.unit} ${w}x${h} ${k.kind}:`, P = '.u-part:not([hidden]) ', plain = t => t.replace(/<[^>]+>/g, '').trim(), can = h => !k.can || k.can.includes(h), plainly = can('near') && k.has.plain > 0;   // can: what this type's problems give, where kinds() says so
+  let dark = false; const at = async () => { let x; for (let i = 0; i < 3; i++) { x = await open(u, k.id, k.kind, w, false, k.multi ? [plainly ? 'plain' : 'near', 'trap'].filter(h => h === 'plain' || can(h)) : []); if (i === 2 || await x.pg.evaluate(() => !!localStorage.getItem('jet-course-skills'))) break; await x.ctx.close(); }   // under load the browser can reload before it has kept the progress open() wrote
     const pg = x.pg; await pg.setViewportSize({ width: w, height: h }); if (theme === 'dark') { await pg.evaluate(() => window.JetTheme.set('dark')); await pg.waitForTimeout(150); const L = await pg.evaluate(() => { const c = getComputedStyle(document.querySelector('.u-sheet')).backgroundColor.match(/[\d.]+/g).slice(0, 3).map(Number); return Math.max(...c); }); if (!dark) ok(L < 110, `${tag} the sheet is dark (${L})`); dark = true; }
     /* what a screen reader is told: each time the sentence comes into a live region */
     await pg.evaluate(t => { window.__said = 0; const R = '[aria-live]:not([aria-live=off]),[role=status],[role=alert]', it = [...document.querySelectorAll('.item')].find(e => e.offsetParent), had = new Map(); const look = () => it.querySelectorAll(R).forEach(r => { const n = r.textContent.split(t).length - 1; if (n > (had.get(r) || 0)) window.__said += n - (had.get(r) || 0); had.set(r, n); }); look(); new MutationObserver(look).observe(it, { subtree: true, childList: true, characterData: true }); }, BACK);
@@ -86,8 +90,8 @@ async function sentence(u, k, w, h, theme, first) {
   await o.x.ctx.close();
   if (!can('near')) return;
   /* a second near value also brings the steps back, and is no miss */
-  o = await at(); const v = await o.pg.evaluate(near => eval(near)(window.__practice.P), String(NEAR)); s = await o.send(v[0]); if (s.boxes === 1) s = await o.send(v[1]);
-  ok(s.boxes === s.n && !s.bad && /look for a small mistake/.test(s.fb) && s.seen === 1 && s.exact && s.said === 1 && !s.twice && s.below && s.clear && s.boxClear, `${tag} a second near value brings the steps back, with the sentence once under its note (${s.boxes} of ${s.n} boxes; ${why(s)}; on screen ${s.clear}, the answer box ${s.boxClear}; "${s.fb.slice(0, 90)}")`);
+  o = await at(); const [v, soft] = await o.pg.evaluate(([lib, near]) => { const P = window.__practice.P, T = [...(P.traps || []), ...P.steps[P.steps.length - 1].traps || []].filter(t => window.LP.isSoft(t)); eval(`${lib}; window.__vals = ${near}(P)`); return [window.__vals, T.map(t => t[1])]; }, [LIB.replace(/; HAS$/, ''), plainly ? 'PLAIN' : 'NEAR']); s = await o.send(v[0]); if (s.boxes === 1) s = await o.send(v[1]);
+  ok(s.boxes === s.n && !s.bad && (/look for a small mistake/.test(s.fb) || !plainly && soft.some(m => s.fb.includes(plain(m)))) && s.seen === 1 && s.exact && s.said === 1 && !s.twice && s.below && s.clear && s.boxClear, `${tag} a second near value brings the steps back, with the sentence once under its note (${s.boxes} of ${s.n} boxes; ${why(s)}; on screen ${s.clear}, the answer box ${s.boxClear}; "${s.fb.slice(0, 90)}")`);
   if (SHOTS && first) await o.pg.screenshot({ path: `${SHOTS}/${u.unit}-${w}x${h}-${theme}-near.png` });
   await o.x.ctx.close();
   if (theme === 'dark') return;   // the rest does not depend on the theme
@@ -132,10 +136,12 @@ async function second(u, k, w, h, theme, stage, miss, shot) {
     J.forEach((k, i) => { for (const [w, h] of [[320, 640], [390, 844], [1280, 800]]) for (const t of i ? ['light'] : ['light', 'dark']) for (const st of [2, 1]) todo.push([u, k, w, h, t, st, w === 390, !!SHOTS && (!i || w === 320) && st === 2]); }); }
   await Promise.all(Array.from({ length: 3 }, async () => { while (todo.length) { const j = todo.shift(); try { await second(...j); } catch (e) { ok(false, `${j[0].unit} ${j[2]} ${j[1].kind}, the second question: ${String(e.message).split('\n')[0]}`); } } })); }
 
-async function kinds(u) {
-  const ctx = await b.newContext(), pg = await ctx.newPage(); await ctx.route(/^(https?|wss?):/, r => r.abort()); await pg.goto('file://' + ROOT + u.out);
+/* the page draws problems while it loads, and what it drew sets the order of the next ones: that series is fixed too */
+async function count(u) {
+  const ctx = await b.newContext(), pg = await ctx.newPage(); await ctx.addInitScript(() => { let z = 1; Math.random = () => (z = z * 16807 % 2147483647) / 2147483647; }); await ctx.route(/^(https?|wss?):/, r => r.abort()); await pg.goto('file://' + ROOT + u.out);
   const r = await pg.evaluate(lib => { const HAS = eval(lib); let z = 20261222; const rnd = () => { z = (z + 0x6D2B79F5) | 0; let t = Math.imul(z ^ (z >>> 15), 1 | z); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };  Math.random = rnd;   // one fixed series, also for the order of the types, so that every run finds the same
-    const own = Object.keys(window.JetSkills).filter(i => window.JetSkills[i].unit === window.JET_UNIT.id && window.JetSkills[i].kind !== 'formula'), out = {}; for (const id of own) for (let k = 0; k < 1500; k++) { const p = window.JetSkills[id].gen(rnd, { solo: true }); if (!p.steps) continue; const was = out[`${id}|${p.kind}`]; out[`${id}|${p.kind}`] = { id, kind: p.kind, seen: (was ? was.seen : 0) + 1, has: Object.fromEntries(Object.keys(HAS).map(h => [h, (was ? was.has[h] : 0) + HAS[h](p)])), multi: !!p.multi && p.steps.length > 1, judge: !!(was && was.judge) || !!p.judge, keys: p.steps.filter(s => s.key).length, n: p.steps.length }; } return Object.values(out).map(k => ({ ...k, can: Object.keys(HAS).filter(h => k.has[h] >= .05 * k.seen) })); }, LIB);
+    const own = Object.keys(window.JetSkills).filter(i => window.JetSkills[i].unit === window.JET_UNIT.id && window.JetSkills[i].kind !== 'formula'), out = {}, unsure = id => Object.values(out).some(k => k.id === id && k.multi && !k.keys && Object.entries(k.has).some(([h, n]) => h !== 'plain' && Math.abs(n / k.seen - .05) < 3 * Math.sqrt(.05 * .95 / k.seen)));
+    for (const id of own) for (let k = 0; k < 15000 && (k % 1500 || !k || unsure(id)); k++) { const p = window.JetSkills[id].gen(rnd, { solo: true }); if (!p.steps) continue; const was = out[`${id}|${p.kind}`]; out[`${id}|${p.kind}`] = { id, kind: p.kind, seen: (was ? was.seen : 0) + 1, has: Object.fromEntries(Object.keys(HAS).map(h => [h, (was ? was.has[h] : 0) + HAS[h](p)])), multi: !!p.multi && p.steps.length > 1, judge: !!(was && was.judge) || !!p.judge, keys: p.steps.filter(s => s.key).length, n: p.steps.length }; } return Object.values(out).map(k => ({ ...k, can: Object.keys(HAS).filter(h => h !== 'plain' && k.has[h] >= .05 * k.seen) })); }, LIB);
   await ctx.close(); return r;
 }
 
