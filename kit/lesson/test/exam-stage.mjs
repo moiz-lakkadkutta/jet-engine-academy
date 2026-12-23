@@ -11,6 +11,8 @@
      6  a problem with several results (steps marked key) keeps all its boxes, and still prints no other step
      7  progress saved in the middle of such a skill, also by the page before this change, still loads
      8  when the steps come back because there is a mistake to find, the page says so, in the owner's words, once for the eye and once for a screen reader
+     9  a problem that asks for a verdict after its number: the right number closes its box like a right step and says "Right." above
+        the second question, all of it on screen (the number too, where the window has room); a screen reader hears it once, with the question; guided and on your own
    Every type of problem of every skill of the built units, drawn until each multi-step type has been seen.
      node kit/lesson/test/exam-stage.mjs [unit…]      SHOTS=<folder> saves pictures at 390 and 1280 */
 import { existsSync, readFileSync } from 'node:fs';
@@ -34,15 +36,15 @@ const NEAR = P => { const T = [...(P.traps || []), ...(P.steps[P.steps.length - 
    kinds() counts over one fixed series, the same in every run. 'both' needs a name of its own only where 'one' and 'near' need none */
 const HAS = { one: p => !!ONE(p.ans, p.tol), near: p => NEAR(p).length >= 2, both: p => !!ONE(p.ans, p.tol) && NEAR(p).length >= 2, trap: p => (p.traps || []).some(t => !(t[2] && t[2].soft) && Math.abs(t[0] - p.ans) > .05 * Math.abs(p.ans)) };
 const LIB = `const ONE = ${ONE}, NEAR = ${NEAR}, HAS = { ${Object.entries(HAS).map(([k, f]) => `${k}: ${f}`).join(', ')} }; HAS`;
-async function open(u, id, kind, w, old, need = []) {
-  const ctx = await b.newContext({ viewport: { width: w, height: w < 600 ? 844 : 800 }, reducedMotion: 'reduce', hasTouch: w < 600 }), pg = await ctx.newPage(), errs = [];
+async function open(u, id, kind, w, old, need = [], stage = 2, h = w < 600 ? 844 : 800) {
+  const ctx = await b.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce', hasTouch: w < 600 }), pg = await ctx.newPage(), errs = [];
   pg.on('pageerror', e => errs.push(e.message)); await ctx.route(/^(https?|wss?):/, r => r.abort());
   await pg.goto('file://' + ROOT + u.out + '#theme=light');
-  await pg.evaluate(([id, kind, old]) => { const all = Object.keys(window.JetSkills), done = { stage: 2, streak: 3, right: 3, tries: 3, mastered: true, box: 3, due: Date.now() + 9e9, seen: [] };
-    const mine = old ? { stage: 2, streak: 1, mastered: false, box: -1, due: 0, right: 4, tries: 6, guided: 2, counted: 5, clean: 2, seen: [kind], owed: [kind], cleanK: [], missV: [], recent: [] } : { stage: 2, streak: 1, mastered: false, box: -1, due: 0, right: 1, tries: 1, guided: 1, seen: [kind], cleanK: [] };
-    localStorage.clear(); localStorage.setItem('jet-course-skills', JSON.stringify({ v: 1, skills: Object.fromEntries(all.map(i => [i, i === id ? mine : done])), done: {} })); }, [id, kind, old]);
+  await pg.evaluate(([id, kind, old, stage]) => { const all = Object.keys(window.JetSkills), done = { stage: 2, streak: 3, right: 3, tries: 3, mastered: true, box: 3, due: Date.now() + 9e9, seen: [] };
+    const mine = old ? { stage: 2, streak: 1, mastered: false, box: -1, due: 0, right: 4, tries: 6, guided: 2, counted: 5, clean: 2, seen: [kind], owed: [kind], cleanK: [], missV: [], recent: [] } : { stage, streak: 1, mastered: false, box: -1, due: 0, right: 1, tries: 1, guided: 1, seen: [kind], cleanK: [] };
+    localStorage.clear(); localStorage.setItem('jet-course-skills', JSON.stringify({ v: 1, skills: Object.fromEntries(all.map(i => [i, i === id ? mine : done])), done: {} })); }, [id, kind, old, stage]);
   await pg.goto('about:blank'); await pg.goto('file://' + ROOT + u.out + '#theme=light'); await pg.waitForTimeout(150);
-  await pg.evaluate(([id, kind, need, lib]) => { const S = window.JetSkills[id], g = S.gen, HAS = eval(lib), fit = p => p.kind === kind && need.every(k => HAS[k](p)); const pool = []; let at = 0;   /* the player asks for up to 400 problems to choose one: 12 that fit are drawn once and served in turn */
+  await pg.evaluate(([id, kind, need, lib]) => { const S = window.JetSkills[id], g = S.gen, HAS = eval(lib), fit = p => p.kind === kind && need.every(k => k === 'judge' ? !!p.judge : HAS[k](p)); const pool = []; let at = 0;   /* the player asks for up to 400 problems to choose one: 12 that fit are drawn once and served in turn */
     S.gen = (...a) => { if (pool.length === 12) return { ...pool[at++ % 12] }; let p; for (let k = 0; k < 5000; k++) { p = g.apply(S, a); if (fit(p)) { pool.push(p); return { ...p }; } } return p; }; location.hash = S.depth ? '#deep' : '#practise'; }, [id, kind, need, LIB]);
   await pg.waitForTimeout(300); const start = pg.locator('.u-part:not([hidden]) .mount > button'); if (await start.count() && await start.first().isVisible()) { await start.first().click(); await pg.waitForTimeout(200); } const nav = pg.locator(`button[data-s="${id}"]`); if (await nav.count()) { await nav.first().evaluate(e => e.click()); await pg.waitForTimeout(150); }
   return { ctx, pg, errs };
@@ -100,10 +102,40 @@ async function sentence(u, k, w, h, theme, first) {
     if (single) todo.push([u, single, 390, 844, 'light', false]); }
   await Promise.all(Array.from({ length: 3 }, async () => { while (todo.length) { const j = todo.shift(); try { await sentence(...j); } catch (e) { ok(false, `${j[0].unit} ${j[2]} ${j[1].kind}, the sentence: ${String(e.message).split('\n')[0]}`); } } })); }
 
+/* 9: the second question. miss: a wrong verdict first */
+async function second(u, k, w, h, theme, stage, miss, shot) {
+  const x = await open(u, k.id, k.kind, w, false, ['judge'], stage, h), pg = x.pg, P = '.u-part:not([hidden]) ', tag = `${u.unit} ${w}x${h} ${theme} ${k.kind}, ${stage < 2 ? 'guided' : 'on your own'}:`;
+  if (theme === 'dark') { await pg.evaluate(() => window.JetTheme.set('dark')); await pg.waitForTimeout(100); }
+  await pg.evaluate(() => { window.__right = 0; const it = [...document.querySelectorAll('.item')].find(e => e.offsetParent), had = new Map(), N = t => (t.match(/\bright\b/gi) || []).length, look = () => it.querySelectorAll('[aria-live]:not([aria-live=off]),[role=status]').forEach(r => { const n = r.hidden ? 0 : N(r.textContent); if (n > (had.get(r) || 0)) window.__right += n; had.set(r, n); }); look(); new MutationObserver(look).observe(it, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden'] }); });
+  const box = P + '.item form.num-row input:visible:not([disabled])', Q = await pg.evaluate(() => { const p = window.__practice.P; return { kind: p.kind, ans: p.ans, keyed: p.steps.some(s => s.key), steps: p.steps.map(s => s.v), judge: [].concat(p.judge).map(q => [q.ans, q.q.replace(/<[^>]+>/g, ''), q.choices.length]) }; });
+  ok(Q.kind === k.kind, `${tag} the page shows this type (${Q.kind})`);
+  for (let i = 0; i < 40 && await pg.locator(box).count(); i++) {   // every open box: the exam's are filled, then marked together
+    const at = await pg.locator(box).evaluateAll(es => es.map(e => { const li = e.closest('li[data-i]'); return li ? +li.dataset.i : -1; })), v = j => typed(j < 0 ? Q.ans : Q.steps[j]);
+    if (at.length > 1) { for (const [n, j] of at.entries()) await pg.locator(box).nth(n).fill(v(j)); } else await pg.locator(box).first().fill(v(at[0]));
+    await pg.evaluate(() => { window.__right = 0; }); await pg.locator(box).first().press('Enter'); await pg.waitForTimeout(120); if (await pg.locator(P + '.jq').count()) break; }
+  const see = () => pg.evaluate(() => { const it = [...document.querySelectorAll('.item')].find(e => e.offsetParent), j = it.querySelector('.judge'), S = document.querySelector('#u-scroll').getBoundingClientRect(), g = document.querySelector('#u-seg').offsetHeight, vis = e => !!e && !!e.offsetParent, inn = e => { if (!vis(e)) return false; const r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + Math.min(r.width / 2, 40), r.top + r.height / 2); return r.top >= S.top + g - 1 && r.bottom <= Math.min(S.bottom, innerHeight) + 1 && !!t && (e.contains(t) || t.contains(e)); };
+    const said = [...it.querySelectorAll('.fb')].filter(e => vis(e) && e.textContent.trim() === 'Right.'), done = [...it.querySelectorAll('.done > .val')].filter(vis).pop(), q = j && j.querySelector('.jq'), a = document.activeElement;
+    return { said: said.length, ok: said.every(e => e.classList.contains('ok')), above: !!said[0] && !!q && !!done && said[0].getBoundingClientRect().bottom <= q.getBoundingClientRect().top + 1 && done.getBoundingClientRect().bottom <= said[0].getBoundingClientRect().top + 1, saidIn: inn(said[0]), doneIn: inn(done), room: !!done && !!q && q.getBoundingClientRect().bottom - done.getBoundingClientRect().top <= Math.min(S.bottom, innerHeight) - S.top - g - 20, qIn: !!q && inn(q.querySelector('p')), choicesIn: !!q && [...q.querySelectorAll('button')].every(inn), done: done ? done.textContent : '', open: [...it.querySelectorAll('form.num-row')].filter(e => vis(e) && !e.closest('.panel')).length, focus: !!q && q.contains(a) && a.matches('button'), live: window.__right, fb: [...it.querySelectorAll('.fb')].filter(vis).map(e => e.textContent.trim()).join(' | '), over: vis(it.querySelector('.go')) }; });
+  const name = async () => ((await pg.locator(P + '.jq').first().ariaSnapshot()).match(/group "([^"]*)"/) || [])[1] || '';
+  let s = await see(), n = await name();
+  ok(!s.open && /^= \S/.test(s.done), `${tag} the number's box is closed and its value stands there, as after a right step (${s.open} open, "${s.done}")`);
+  ok(s.said === 1 && s.ok && s.above, `${tag} "Right." shows once in the right-answer style, between the number and the question (${s.said}, style ${s.ok}, in order ${s.above})`);
+  ok(s.saidIn && (s.doneIn || !s.room) && s.qIn && s.choicesIn, `${tag} the number, "Right.", the question and its answers are on screen (${s.doneIn}${s.room ? '' : ', no room for the number'}, ${s.saidIn}, ${s.qIn}, ${s.choicesIn})`);
+  ok(s.focus && s.live === 0 && n.startsWith('Right. ') && (n.match(/Right/g) || []).length === 1 && n.length > 12, `${tag} a screen reader hears "Right." once, then the question (focus ${s.focus}, also announced ${s.live} times, the group is "${n.slice(0, 60)}")`);
+  if (shot) await pg.screenshot({ path: `${SHOTS}/${u.unit}-${w}x${h}-${theme}-${k.kind.replace(/\W/g, '-')}-second.png` });
+  if (miss) { const wrong = [...Array(Q.judge[0][2]).keys()].find(c => c !== Q.judge[0][0]); await pg.locator(`${P}.jq[data-n="0"] button[data-j="${wrong}"]`).click(); await pg.waitForTimeout(60); s = await see(); n = await name(); ok(/^Not that verdict\./.test(s.fb) && !s.said && !/^Right/.test(n) && !s.open && !!s.done, `${tag} after a wrong verdict only its message shows, and the number stays right ("${s.fb.slice(0, 60)}", "${n.slice(0, 40)}", "${s.done}")`); }
+  for (const [i, [c]] of Q.judge.entries()) await pg.locator(`${P}.jq[data-n="${i}"] button[data-j="${c}"]`).click(); await pg.waitForTimeout(60); s = await see();
+  ok(s.over && !s.said && (miss || stage < 2 || new RegExp(`^Right, ${Q.judge.length > 1 ? 'numbers and verdicts' : 'number and verdict'}\\.`).test(s.fb)), `${tag} the last line after the verdict is as it was ("${s.fb.slice(0, 60)}")`);
+  ok(!x.errs.length, `${tag} no page errors (${x.errs.slice(0, 2).join(' | ')})`); await x.ctx.close();
+}
+{ const todo = []; for (const u of units) { const J = (await kinds(u)).filter(k => k.judge);
+    J.forEach((k, i) => { for (const [w, h] of [[320, 640], [390, 844], [1280, 800]]) for (const t of i ? ['light'] : ['light', 'dark']) for (const st of [2, 1]) todo.push([u, k, w, h, t, st, w === 390, !!SHOTS && (!i || w === 320) && st === 2]); }); }
+  await Promise.all(Array.from({ length: 3 }, async () => { while (todo.length) { const j = todo.shift(); try { await second(...j); } catch (e) { ok(false, `${j[0].unit} ${j[2]} ${j[1].kind}, the second question: ${String(e.message).split('\n')[0]}`); } } })); }
+
 async function kinds(u) {
   const ctx = await b.newContext(), pg = await ctx.newPage(); await ctx.route(/^(https?|wss?):/, r => r.abort()); await pg.goto('file://' + ROOT + u.out);
   const r = await pg.evaluate(lib => { const HAS = eval(lib); let z = 20261222; const rnd = () => { z = (z + 0x6D2B79F5) | 0; let t = Math.imul(z ^ (z >>> 15), 1 | z); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };  Math.random = rnd;   // one fixed series, also for the order of the types, so that every run finds the same
-    const own = Object.keys(window.JetSkills).filter(i => window.JetSkills[i].unit === window.JET_UNIT.id && window.JetSkills[i].kind !== 'formula'), out = {}; for (const id of own) for (let k = 0; k < 1500; k++) { const p = window.JetSkills[id].gen(rnd, { solo: true }); if (!p.steps) continue; const was = out[`${id}|${p.kind}`]; out[`${id}|${p.kind}`] = { id, kind: p.kind, seen: (was ? was.seen : 0) + 1, has: Object.fromEntries(Object.keys(HAS).map(h => [h, (was ? was.has[h] : 0) + HAS[h](p)])), multi: !!p.multi && p.steps.length > 1, keys: p.steps.filter(s => s.key).length, n: p.steps.length }; } return Object.values(out).map(k => ({ ...k, can: Object.keys(HAS).filter(h => k.has[h] >= .05 * k.seen) })); }, LIB);
+    const own = Object.keys(window.JetSkills).filter(i => window.JetSkills[i].unit === window.JET_UNIT.id && window.JetSkills[i].kind !== 'formula'), out = {}; for (const id of own) for (let k = 0; k < 1500; k++) { const p = window.JetSkills[id].gen(rnd, { solo: true }); if (!p.steps) continue; const was = out[`${id}|${p.kind}`]; out[`${id}|${p.kind}`] = { id, kind: p.kind, seen: (was ? was.seen : 0) + 1, has: Object.fromEntries(Object.keys(HAS).map(h => [h, (was ? was.has[h] : 0) + HAS[h](p)])), multi: !!p.multi && p.steps.length > 1, judge: !!(was && was.judge) || !!p.judge, keys: p.steps.filter(s => s.key).length, n: p.steps.length }; } return Object.values(out).map(k => ({ ...k, can: Object.keys(HAS).filter(h => k.has[h] >= .05 * k.seen) })); }, LIB);
   await ctx.close(); return r;
 }
 

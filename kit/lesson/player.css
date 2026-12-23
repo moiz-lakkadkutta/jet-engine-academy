@@ -164,6 +164,7 @@
   .item .givens{display:flex;flex-wrap:wrap;gap:var(--sp-2);list-style:none;padding:0;margin:0 0 var(--sp-4)}
   .item .givens li{background:var(--tile);border-radius:var(--r-m);padding:4px 10px;font-size:var(--fs-min);font-family:var(--f-mono)}
   .item .chain{margin:0 0 var(--sp-3);padding-left:1.4em;display:grid;gap:var(--sp-2)}
+  .item .chain.one{padding-left:0}   /* a right answer, closed like a step, in no list */
   .item .chain li{line-height:1.5}
   .item .chain .lab{font-weight:600;margin-right:.6em}
   .item .chain .sh{font-family:var(--f-mono);font-size:.92em;color:var(--s-ink-2);margin-right:.6em}
