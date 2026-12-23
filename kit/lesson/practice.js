@@ -523,7 +523,7 @@ function check(el, ids, opts = {}) {
   const run = () => {
     if (k >= ids.length) {
       ST.done[opts.key || 'check'] = true; changed();
-      el.innerHTML = `<div class="item doneall"><p class="ctx" tabindex="-1">${missed.length ? `<strong>Right on the first try: ${ids.length - missed.length} of ${ids.length}.</strong> The others needed another try or a worked solution. To refresh them, look back at: ${missed.map(id => SK[id].back ? `<a href="${SK[id].back}">${SK[id].title}</a>` : SK[id].title).join(', ')}.` : `<strong>All ${ids.length} right on the first try.</strong> You have what this unit builds on.`}</p>${opts.next ? `<p><a class="btn primary" href="${opts.next.href}">${opts.next.label}</a></p>` : ''}</div>`;
+      el.innerHTML = `<div class="item doneall"><p class="ctx" tabindex="-1">${missed.length ? `<strong>Right on the first try: ${ids.length - missed.length} of ${ids.length}.</strong> The others needed a hint, another try or a worked solution. To refresh them, look back at: ${missed.map(id => SK[id].back ? `<a href="${SK[id].back}">${SK[id].title}</a>` : SK[id].title).join(', ')}.` : `<strong>All ${ids.length} right on the first try.</strong> You have what this unit builds on.`}</p>${opts.next ? `<p><a class="btn primary" href="${opts.next.href}">${opts.next.label}</a></p>` : ''}</div>`;
       el.querySelector('.ctx').focus();
       opts.onDone?.(missed); return;
     }
