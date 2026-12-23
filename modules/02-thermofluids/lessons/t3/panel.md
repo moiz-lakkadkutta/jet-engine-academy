@@ -326,7 +326,7 @@ Written by `node tools/panel.mjs --unit t3` (docs/lessons/testing/personas.md, "
 | 3 | fixed | “Next: what does it cost to heat this air?” |
 | 4 | fixed | Step 12 opens with what gamma tells you. The rearranging is two spoken steps, with its lines on the picture. |
 | 5 | shared | The link comes with the next shared update. |
-| 6 | fixed | A step line (1 Predict, 2 Check one by hand, 3 Find the best). When the densities open, the slider and the answer box stand together. Tested in do.mjs. |
+| 6 | fixed | A step line (1 Predict, 2 Check one by hand, 3 Find the best). When the densities open, the slider and the answer box stand together, under the line that says what to do. On a phone the sheet is half high, so the box needs one short scroll. Tested in do.mjs. |
 | 7 | approved rule | See 1. |
 | 8 | shared | Kit request 9. |
 | 9 | fixed | The brief names one goal, the densest air. The pass message says that 2 rows would suit the inlet best, by √T ÷ p. |
