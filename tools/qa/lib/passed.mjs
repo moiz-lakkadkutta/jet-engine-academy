@@ -12,8 +12,9 @@ export const PRELOAD = fileURLToPath(new URL('./reads.mjs', import.meta.url));
 /* the state of one path now: a file's content, a folder's listing, or that it is missing. A content is read again whenever the file's size, time or
    identity differs, so a change during a long gate run is seen. The browser program ("prog") is known by its size and time: it is too big to read */
 const read = new Map();
-function state(kind, p) { const now = sig(kind, p); if (!now.startsWith('file:')) return now; if (kind === 'prog') return now.replace(/^file:\d+:/, 'prog:').replace(/:[^:]*$/, ''); const old = read.get(p); if (old?.now === now) return old.v;
-  let v; try { v = 'file:' + sha(fs.readFileSync(p)); } catch (e) { return 'missing:' + e.code; } if (sig(kind, p) === now) read.set(p, { now, v }); return v; }
+function state(kind, p) { const now = sig(kind, p); if (!now.startsWith('file:')) return now; if (kind === 'prog') return now.replace(/^file:\d+:/, 'prog:')
+    .replace(/:[^:]*:[^:]*$/, ''); const old = read.get(p); if (old?.now === now) return old.v;
+  let v; try { v = `file:${sha(fs.readFileSync(p))}:${now.split(':').pop()}`; } catch (e) { return 'missing:' + e.code; } if (sig(kind, p) === now) read.set(p, { now, v }); return v; }
 const rel = p => p.startsWith(ROOT) ? './' + p.slice(ROOT.length) : p + '' === ROOT.replace(/\/$/, '') ? './' : p, abs = p => p.startsWith('./') ? path.join(ROOT, p.slice(2)) : p;
 const real = p => { try { return fs.realpathSync(p); } catch { return p; } }, TMP = [os.tmpdir(), real(os.tmpdir())].map(p => p.replace(/\/$/, '') + '/');
 /* what the test's own source says: every local file it imports */
@@ -31,10 +32,12 @@ async function id(run) { return sha(JSON.stringify([run.file, run.args, run.sees
 const at = k => path.join(store(), k + '.json'), load = k => { try { const j = JSON.parse(fs.readFileSync(at(k), 'utf8')); return Array.isArray(j) ? j : []; } catch { return []; } };
 export async function find(run) { if (whyNot(run.file)) return null; for (const r of load(await id(run))) if (r.inputs.length && r.inputs.every(([kind, p, v]) => state(kind, abs(p)) === v)) return r; return null; }
 /* after a pass: `notes` is the folder reads.mjs wrote to. Returns null when recorded, else the reason why not */
-export async function record(run, notes, started, last) { const no = whyNot(run.file); if (no) return no; const lines = fs.readdirSync(notes).flatMap(f => fs.readFileSync(path.join(notes, f), 'utf8').split('\n')).filter(Boolean).map(l => l.split('\t'));
-  if (!lines.some(l => l[0] === 'on')) return 'its reads were not noted'; const KNOWN = ['on', 'file', 'look', 'list', 'prog', 'browser', 'serves', 'asks'], bad = lines.find(l => !KNOWN.includes(l[0])); if (bad) return bad[1] || bad[0];
+export async function record(run, notes, started, last) { const no = whyNot(run.file); if (no) return no; const files = fs.readdirSync(notes).map(f => fs.readFileSync(path.join(notes, f), 'utf8')), lines = files.flatMap(t => t.split('\n')).filter(Boolean).map(l => l.split('\t'));
+  if (!lines.some(l => l[0] === 'on')) return 'its reads were not noted'; const KNOWN = ['on', 'file', 'look', 'list', 'prog', 'real', 'browser', 'closed', 'serves', 'asks'], bad = lines.find(l => !KNOWN.includes(l[0])); if (bad) return bad[1] || bad[0];
+  /* the servers a browser asked are written down when its program ends: one that was killed never did */
+  if (files.some(t => /^browser\t/m.test(t) && !/^closed\t/m.test(t))) return 'a program with a browser was killed before it wrote down what it asked';
   const own = new Set(lines.filter(l => l[0] === 'serves').map(l => l[1])), far = lines.find(l => l[0] === 'asks' && !own.has(l[1])); if (far) return `talks to a server it did not start (${far[1]})`;
-  const inputs = []; for (const l of new Set(lines.filter(l => ['file', 'look', 'list', 'prog'].includes(l[0])).map(l => l.join('\t')))) { const [kind, p, then] = l.split('\t'); if (p.startsWith('/dev/')) continue;
+  const inputs = []; for (const l of new Set(lines.filter(l => ['file', 'look', 'list', 'prog', 'real'].includes(l[0])).map(l => l.join('\t')))) { const [kind, p, then] = l.split('\t'); if (p.startsWith('/dev/')) continue;
     /* the test's own temp files are no input (reads.mjs reports the ones that were there before); one that is missing is */
     if (TMP.some(t => (p + '/').startsWith(t)) && !p.startsWith(ROOT) && !(then.startsWith('missing') && sig(kind, p) === then)) continue;
     try { const st = fs.statSync(p); if (st.isFile() && (st.mtimeMs >= started || st.ctimeMs >= started)) return `${rel(p)} changed while it ran`; } catch { /* missing: compared below */ }

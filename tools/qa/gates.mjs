@@ -76,7 +76,7 @@ async function main(argv) {
   await Promise.all(Array.from({ length: jobs }, async () => { while (todo.length) { const r = todo.shift(); let x, tries = 0, why = null;
     const old = A.reuse && !r.missing && !(r.browser && missing) ? await passed.find(r) : null;
     if (old) { results.push({ test: show(r), covers: r.covers, ok: true, reused: old.when, inputs: old.inputs.length, seconds: 0, last: old.last }); console.log(`same     0s ${show(r).padEnd(70)} NOT RUN: passed ${old.when.slice(0, 16).replace('T', ' ')} UTC with the same ${old.inputs.length} inputs · ${old.last}`); continue; }
-    const notes = A.reuse && !passed.whyNot(r.file || '') ? fs.mkdtempSync(path.join(os.tmpdir(), 'qa-reads-')) : null, started = Date.now();
+    const notes = A.reuse && !passed.whyNot(r.file || '') ? fs.mkdtempSync(path.join(os.tmpdir(), 'qa-reads-')) : null, started = Date.now(); if (A.reuse && !notes) why = passed.whyNot(r.file || '');
     if (r.missing) x = { code: 1, out: `QA_NO_UNIT_TEST: ${r.missing} is missing`, s: 0 }; else if (r.browser && missing) x = { code: 3, out: 'QA_NO_BROWSER: not run', s: 0 };
     else { let first = ''; do { if (x) first = `first try, exit ${x.code}:\n${x.out}\nsecond try:\n`; x = await once(r, notes); tries++; } while (x.code !== 0 && r.browser && tries < 2); x.out = first + x.out; }   // the log keeps both tries
     if (notes) { why = x.code === 0 && tries === 1 ? await passed.record(r, notes, started, last(x.out)) : null; fs.rmSync(notes, { recursive: true, force: true }); }
