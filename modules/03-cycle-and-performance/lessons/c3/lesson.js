@@ -10,8 +10,8 @@ const SRC = [`ESN 011 numbers: JetRef (kit/reference/), cruise: air flow, bypass
   'Saravanamuttoo et al., Gas Turbine Theory, ch. 3 (aircraft propulsion cycles); Cumpsty and Heyes, Jet Propulsion, ch. 3; Hill and Peterson, Mechanics and Thermodynamics of Propulsion, ch. 5; Walsh and Fletcher, Gas Turbine Performance'];
 
 /* a phone's stage is short: under 840 px high every picture has its own low drawing (pics/short.js). On a taller phone the larger
-   picture has room for its words, except the one-jet and the giant-fan pictures (steps 7 to 9 and 12), which always use the low one */
-const phone = k => ['one', 'limit'].includes(k) || typeof matchMedia !== 'function' || matchMedia('(max-height: 839px)').matches ? P[k + 'S'] : P[k];
+   picture has room for its words (P.phone holds both, and the window's height shows one, also after a turn), except the one-jet and the giant-fan pictures (steps 7 to 9 and 12), which always use the low one */
+const phone = k => ['one', 'limit'].includes(k) ? P[k + 'S'] : P.phone(k);
 const B = [
 { ch: 0, pic: P.hook, get picNarrow() { return phone('hook'); }, tone: ['warmly', null, null, 'curious'],
   eq: [['p|power|v', 'e|=|o', 'n|fuel flow × H|v']],

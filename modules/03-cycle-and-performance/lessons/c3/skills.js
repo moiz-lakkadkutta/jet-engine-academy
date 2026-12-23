@@ -205,7 +205,7 @@ S['c3.size'] = {
 const inBox = p => { const N = { n: p.n, W: 'the fuel flow', m: 'the mass flow ṁ', k: 'Vj/V₀' }, a = Object.keys(N).filter(x => x in p.vars).map(x => `${x} for ${N[x]}`); return a.length ? ` <span class="fkey">In the box, type ${K.LP.andList(a)}.</span>` : ''; };
 S['c3.derive'] = {
   title: 'Rearrange and derive (formulas)', unit: 'c3', kind: 'formula',
-  methodMiss: 'Check it line by line on the scratch pad. Then test it: put easy numbers into your formula and into the first line. The two must agree.',   // player/answers and later
+  methodMiss: 'Check it line by line on the scratch pad. Then test it: put easy numbers into your formula and into the first line. The two must agree.',
   gen(r, o) {
     /* nn: a thermal or an overall efficiency, np: a propulsive one */
     const V = { V0: [200, 260], Vj: [300, 650] }, nn = [0.3, 0.45], np = [0.55, 0.9], G = { F: [10, 70], m: [40, 450], H: [40, 50], W: [0.2, 1.4], n: nn };

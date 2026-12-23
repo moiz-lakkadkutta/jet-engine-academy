@@ -30,7 +30,7 @@ Decisions beyond the brief:
 - Step 3's slower explanation works out the effective speed from the nozzle's numbers. These are c1's declared values; the referee checks that both routes agree to 0.1 %.
 - The live fan starts at the size found by hand. The last box holds it already, because the shared stage test needs a last box there.
 - The “6 to 10 problems” for each skill was measured on the real ladder: 6 to 8 with no mistakes, mostly 6 to 11 with one answer in five missed at first.
-- No slip of c3 needs `{ diff: true }`: `slips.mjs` (branch player/answers) passes with no mark, and every slip whose tolerance is wide against it is a unit or percent slip, not a small difference.
+- No slip of c3 needs `{ diff: true }`: `slips.mjs` passes with no mark, and every slip whose tolerance is wide against it is a unit or percent slip, not a small difference.
 
 Panel round 1, findings marked shared (the ratings in `panel.md` stay as they are; not worked round in c3):
 
@@ -38,3 +38,4 @@ Panel round 1, findings marked shared (the ratings in `panel.md` stay as they ar
 - Shared, in KCR.md: #8, #10, #11, #15, #17, #18, #33, #37, #38, #44, #45, #50, #61, #63. #56 is c1's.
 - #3: approved rule.
 - Looked at by hand on 390 × 664, 375 × 667 and 360 × 640: home, Watch and Review, light and dark.
+- After the merge of 32d15f9: a phone that is turned gets the drawing for its new shape (`P.phone`, both drawings in one picture). The opening picture has a line from the fuel label to its pipe. c3.derive has its own line after an unnamed miss.
