@@ -1,6 +1,7 @@
 /* m3 pictures · the design task's live picture (index.html, part 4): the row of stages, the first rotor's two relative speeds
    and a bar for each limit. Blades get shorter as φ rises (the same mass flow needs less area), and the row gets shorter as
-   stages go. The blade heights follow the lesson's eleven stages (calc.js). Also P.tri, the sketch beside a de Haller problem.
+   stages go. The blade heights follow the lesson's eleven stages (calc.js). Also P.tri, the sketch beside a de Haller problem, and P.many,
+   the sketch beside a stage-count problem.
    Loaded by index.html only. */
 (function () {
 'use strict';
@@ -32,4 +33,8 @@ P.doHand = k => { const s = M.task(M.N, A.PHI), y = 52, Y = 272, x = 26, t = pai
 P.tri = t => { const t0 = pair(46, 236, 196, 0.6, 0.4);
   return svg(460, 280, `A sketch of the two relative speeds, in blade speeds. Along the shaft both have φ, here ${f(t.phi, 2)}. The other sides are different, and you find them from ψ. The drawing is not to scale.`,
     `${t0.h}${txt(64, t0.a + 34, 'W₁', 'b', { q: 'rel' })}${txt(t0.X + 14, (t0.b + 236) / 2 + 8, 'W₂', 'b', { q: 'rel' })}${txt((46 + t0.X) / 2, 270, `φ = ${f(t.phi, 2)}`, 'b', { q: 'axial', anchor: 'middle' })}${txt(236, t0.a + 20, 'W₁ goes in', 'k')}${txt(236, t0.a + 52, 'W₂ comes out', 'k')}${txt(236, 236, 'not to scale', 'k')}`, { root: ROOT, id: 'tri' }); };
+/* beside a stage-count problem, the same for every problem and after the answer: the total work as a height, two equal steps, and no count.
+   The step is named, not worked out: on the learner's own problems the relation is only in the hints */
+P.many = () => svg(460, 280, 'A sketch of the total work Δh₀ as a height, climbed in equal steps. Each step is the work of one stage. Two steps are drawn. How many are needed is the unknown, n. The drawing is not to scale.',
+  `<path d="M96 30V236M88 30h16M88 236h16" class="ln2"/>${txt(80, 142, 'Δh₀', 'b', end)}<path d="M120 30H440" class="dash"/><path d="M120 236H440" class="ln2"/><path d="M130 236V196H200V156H270V236Z" class="soft"/><path d="M200 196V236" class="ln2"/><path d="M290 156V196M282 156h16M282 196h16" class="ln"/>${txt(312, 184, 'one stage', '')}${txt(312, 100, 'n = ?', 'big')}${txt(120, 270, 'not to scale', 'k')}`, { root: ROOT, id: 'many' });
 })();

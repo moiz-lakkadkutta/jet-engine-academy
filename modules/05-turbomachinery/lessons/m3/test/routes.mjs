@@ -117,6 +117,6 @@ for (const f of ['kit/ui/temp.js', 'kit/lesson/pics.js', ...['common', 'hook', '
 /* the learner's own problems print no relation: it is in the hints; the worked and the guided ones print it */
 { const REL = /ψ × U²|√\(φ|\^\(|ṁ\/\(|3\.5 ?[η×]/, wrong = []; let own = 0, led = 0, pics = 0;
   for (const id of IDS) for (let i = 0; i < 200; i++) { const p = SK[id].gen(rng(i * 31 + 5), { solo: true }); own++; if (REL.test(p.ctx)) wrong.push(`printed: ${p.ctx}`); const g = SK[id].gen(rng(i * 31 + 5), {}); led++; if (!REL.test(g.ctx)) wrong.push(`not printed in a guided problem: ${g.ctx}`);
-    if (p.tri) { pics++; const said = ctx.M3P.tri(p.tri).replace(/<style>[\s\S]*?<\/style>/g, '').replace(/<[^>]*aria-label="([^"]*)"[^>]*>/g, '$1').replace(/<[^>]+>/g, ' '); if ([...said.matchAll(/\d\.\d+/g)].some(m => +m[0] !== p.tri.phi)) wrong.push(`${p.variant}: the sketch gives a number away`); } }
-  ok(!wrong.length && pics === 200, `${own} own problems print no relation, ${led} guided ones print it, ${pics} sketches give no answer away${list(wrong.slice(0, 6))}`); }
+    if (p.tri) { pics++; const said = SK[id].pic(p).replace(/<style>[\s\S]*?<\/style>/g, '').replace(/<[^>]*aria-label="([^"]*)"[^>]*>/g, '$1').replace(/<[^>]+>/g, ' '); if ([...said.matchAll(/\d\.\d+/g)].some(m => +m[0] !== p.tri.phi)) wrong.push(`${p.variant}: the sketch gives a number away`); } }
+  ok(!wrong.length && pics === 400, `${own} own problems print no relation, ${led} guided ones print it, ${pics} sketches give no answer away${list(wrong.slice(0, 6))}`); }
 console.log(fails ? `m3 routes: ${fails} failed` : 'm3 routes: all passed'); process.exit(fails ? 1 : 0);

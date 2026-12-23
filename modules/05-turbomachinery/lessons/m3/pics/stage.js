@@ -4,12 +4,13 @@
 'use strict';
 const M = window.M3, P = window.M3P, { txt, arr, cue, svg, f, r1, q1, q0, pair, row, mid, end } = P, A = M.A, K = v => v / 1000, ink = '';
 /* HILL. The passage between two blades, straightened. 0: it widens. 1: the arrows get shorter, the pressure under it rises.
-   3: the slow layer on the blade. 4: it stops and turns back: one shape that lifts (its d moves; a browser that cannot do that swaps
+   2: that pressure pushes back. 3: the slow layer on the blade. 4: it stops and turns back: one shape that lifts (its d moves; a browser that cannot do that swaps
    two shapes). 5: the flow breaks away. */
 { const y0 = 190, held = `M20 ${y0}V184C150 182 260 179 360 177S530 171 620 168V${y0}Z`, up = `M20 ${y0}V184C190 181 290 178 360 146S530 96 620 90V${y0}Z`, TURNS = 'svg:has([data-at="4"].at)';
   P.hill = svg(640, 300, 'The passage between two compressor blades, drawn straight. It gets wider, so the air slows down and its pressure rises. A thin layer of slow air lies along the blade. When the pressure rises too steeply, that layer stops and turns back, and the flow breaks away from the blade.',
     `${cue(0, `<path d="M20 84L620 24V10H20Z" class="soft"/><rect x="20" y="${y0}" width="600" height="14" class="soft"/>`)}
      ${cue(1, `${arr(30, 126, 170, 121, { q: 'rel' })}${arr(250, 110, 344, 102, { q: 'rel' })}${arr(430, 82, 492, 76, { q: 'rel' })}${txt(36, 110, 'fast', '', { q: 'rel' })}${txt(536, 72, 'slow', '', { q: 'rel' })}<path d="M20 288L620 228V292H20Z" class="soft"/>${txt(28, 250, 'pressure rises', ink)}`)}
+     ${cue(2, arr(604, 272, 480, 272))}
      ${cue(3, `<path d="${held}" class="slow held"/>`)}
      ${cue(4, `<path d="${up}" class="slow swap"/><g class="lift">${arr(590, 176, 462, 180)}</g>`)}
      ${cue(5, `<g class="lift">${txt(436, 158, 'breaks away', 'b')}</g>`)}`,
@@ -41,13 +42,13 @@ P.stair = svg(460, 300, 'A staircase with n equal steps. The whole height is the
   P.count = svg(460, 320, `The compressor’s total work, ${f(K(A.HPC_DH), 1)} kJ for each kilogram, as a height. Two steps of ${f(h, 1)} kJ are drawn. How many are needed is the unknown.`,
     `${cue(0, `<path d="M60 ${y}H440M${x} ${r1(y - H)}H440" class="ln2"/><path d="M84 ${r1(y - H)}V${y}" class="ln2"/>${txt(x, y - H - 12, `${f(K(A.HPC_DH), 1)} kJ/kg`, 'b')}`)}
      ${cue(1, q0(`${stairs(x, y, w, 2, h)}${txt(x + 60, y - 14, `${f(h, 1)} each`)}${txt(300, 160, 'n = ?', 'big', mid)}`))}${q1(`${stairs(x, y, w, M.N, h)}${txt(x + 14, y - 172, `${f(M.N)} steps`, 'b')}`)}`, { cls: 'fr ans', done: `${f(M.N)} steps of ${f(h, 1)} kJ reach the total of ${f(K(A.HPC_DH), 1)} kJ. Ten do not.` }); }
-/* WHY. Both machines to one scale of work: eleven small steps, two large ones. 0, 1: ten and eleven stages. 2: the turbine, and its falling
+/* WHY. Both machines to one scale of work: eleven small steps, two large ones. 0: ten steps, too high. 1: eleven lower ones. 2: the turbine, and its falling
    pressure. 3: its loading. 4: one of its steps drives five and a half of the compressor's. */
 { const y = 236, q = 0.29, w = 24, x = 20, xt = 350, wt = 66, tot = K(M.hpt.total) * q, h = K(M.hpt.dh) * q, each = M.N / M.hpt.n, s10 = M.stage(10, A.PHI), brace = (a, b) => `<path d="M${a + 2} ${y + 8}v8H${b - 2}v-8" class="ln"/>`;
   P.why = svg(640, 288, `Work for each kilogram, to one scale. The compressor climbs in ${f(M.N)} small steps of ${f(K(M.dh1))} kJ. The turbine comes down in ${f(M.hpt.n)} large steps of ${f(K(M.hpt.dh))} kJ, while its pressure falls. With ten stages the compressor’s loading would be ${f(s10.psi, 2)}, above the limit; with eleven it is ${f(M.S.psi, 2)}. The turbine’s is ${f(M.hpt.psi, 2)}. One turbine step is marked against ${f(each, 1)} compressor steps.`,
-    `${cue(0, `<path d="M14 ${y}H292" class="ln2"/>${txt(x, 28, `10: ψ = ${f(s10.psi, 2)} ✗`)}`)}${cue(1, `${txt(x, 62, `${f(M.N)}: ψ = ${f(M.S.psi, 2)} ✓`, 'b')}${stairs(x, y, w, M.N, K(M.dh1), q)}`)}
+    `${cue(0, `<path d="M14 ${y}H292" class="ln2"/>${txt(x, 28, `10: ψ = ${f(s10.psi, 2)} ✗`)}<g class="ten">${stairs(x, y, w * M.N / 10, 10, K(M.dh1) * M.N / 10, q)}</g>`)}${cue(1, `${txt(x, 62, `${f(M.N)}: ψ = ${f(M.S.psi, 2)} ✓`, 'b')}${stairs(x, y, w, M.N, K(M.dh1), q)}`)}${cue(0, txt(x + M.N * w - 6, y - 12, 'compressor', 'b', end))}
      ${cue(2, `<path d="M340 ${y}H628" class="ln2"/>${txt(xt, 40, 'turbine', 'b')}<path d="M${xt} ${y}V${r1(y - tot)}h${wt}v${r1(h)}h${wt}V${y}Z" class="soft"/>${txt(628, 90, 'pressure falls', '', end)}<path d="M500 104L628 146V150H500Z" class="soft"/>`)}
-     ${cue(3, txt(506, 204, `ψ = ${f(M.hpt.psi, 2)}`, 'b'))}${cue(4, `${brace(x, x + each * w)}${txt(x + each * w / 2, y + 44, '5½ stages', 'b', mid)}${brace(xt, xt + wt)}${txt(xt + wt / 2, y + 44, '1 stage', 'b', mid)}`)}`); }
+     ${cue(3, txt(506, 204, `ψ = ${f(M.hpt.psi, 2)}`, 'b'))}${cue(4, `${brace(x, x + each * w)}${txt(x + each * w / 2, y + 44, '5½ stages', 'b', mid)}${brace(xt, xt + wt)}${txt(xt + wt / 2, y + 44, '1 stage', 'b', mid)}`)}`, { css: 'svg:has([data-at="1"].at) .ten{display:none}' }); }
 /* SQUEEZE and RATIOS. A bar of air has the colour of its own temperature; the outline marks the rise. */
 const hot = T => window.JetTemp ? window.JetTemp.css(T) : `var(--temp-${T < 450 ? 1 : T < 750 ? 2 : 3})`;
 const air = (x, y, w, T, d, s) => `<rect x="${x}" y="${r1(y - (T + d) * s)}" width="${w}" height="${r1((T + d) * s)}" fill="${hot(T + d)}"/>${d ? `<rect x="${x}" y="${r1(y - (T + d) * s)}" width="${w}" height="${r1(d * s)}" class="rise"/>` : ''}`, RISE = '.rise{fill:var(--stage,var(--surface));fill-opacity:.35;stroke:var(--tri-1,var(--ink));stroke-width:2.5}';
@@ -64,16 +65,16 @@ const air = (x, y, w, T, d, s) => `<rect x="${x}" y="${r1(y - (T + d) * s)}" wid
      ${cue(1, `${warm(164, M.last, 'last')}${txt(x(10) + 20, yb + 28, 'last', 'k', end)}`)}${cue(2, `${B(10)}${txt(x(10) + 22, yb - (M.last.r - 1) * k - 10, f(M.last.r, 2), 'b', end)}`)}${cue(3, `${M.stages.slice(1, 10).map((_, i) => B(i + 1)).join('')}${txt(626, 40, `multiplied: about ${f(M.total)}`, 'b', end)}`)}`, { css: RISE }); }
 /* BACK. The invented compressor. 0: pressure ratio known. 5: the exit temperature. */
 { const E = M.ex, s = 0.26, y = 226, col = (x, T) => `${air(x, y, 72, T, 0, s)}${txt(x + 36, y - T * s - 14, `${f(T)} K`, 'b', mid)}`;
-  P.back = svg(460, 266, `A small compressor. Air comes in at ${f(E.T)} K, the pressure ratio is ${f(E.pr)}, and the air leaves at ${f(E.out)} K.`,
-    `<path d="M20 ${y}H440" class="ln2"/>${cue(0, `${col(50, E.T)}${txt(86, y + 32, 'in', 'k', mid)}${arr(150, 150, 306, 150)}${txt(228, 122, `pressure × ${f(E.pr)}`, '', mid)}`)}${cue(5, `${col(330, E.out)}${txt(366, y + 32, 'out', 'k', mid)}`)}`, { cls: 'fr' }); }
+  P.back = svg(460, 266, `A small compressor. Air comes in at ${f(E.T)} K, the pressure ratio is ${f(E.pr)}, the temperature ratio is ${f(E.ratio, 2)}, and the air leaves at ${f(E.out)} K.`,
+    `<path d="M20 ${y}H440" class="ln2"/>${cue(0, `${col(50, E.T)}${txt(86, y + 32, 'in', 'k', mid)}${arr(150, 144, 306, 144)}${txt(228, 116, `pressure × ${f(E.pr)}`, '', mid)}`)}${cue(4, `${txt(228, 177, 'temperature', '', mid)}${txt(228, 212, `× ${f(E.ratio, 2)}`, 'b', mid)}`)}${cue(5, `${col(330, E.out)}${txt(366, y + 32, 'out', 'k', mid)}`)}`, { cls: 'fr' }); }
 /* BLADES. Left: the ring the air fills, from the front (radius and blade height to one scale). Right: the blades from the side, all heights
    to one scale, larger than the ring's; lengths along the shaft are drawn. Each gap holds the same number of dots: the same mass flow in
    less and less room. 0: the ring and the rows. 1: denser. 3: the heights. */
 { const s = 1060, y = 106, X = 232, pw = 35.6, bw = 14, h = i => M.stages[i].h * s, px = i => X + i * pw, wall = k => 'M' + M.stages.map((o, i) => `${r1(px(i) + bw / 2)} ${r1(y + k * h(i) / 2)}`).join('L');
   const dots = M.stages.slice(1).map((o, i) => { const hh = (h(i) + h(i + 1)) / 2; return [0, 1, 2].map(j => `<circle cx="${r1(px(i) + bw + (pw - bw) / 2)}" cy="${r1(y + (j - 1) * hh * .33)}" r="3.4" class="pt"/>`).join(''); }).join('');
   const cx = 100, q = 200, rr = A.RM * q, hq = M.first.h * q, disc = r => `M${cx - r} ${y}a${r} ${r} 0 1 0 ${2 * r} 0a${r} ${r} 0 1 0 ${-2 * r} 0Z`;
-  P.blades = svg(640, 252, `On the left, the ring the air fills, seen from the front, with its mean radius r and the blade height h. On the right, the ${f(M.N)} rows of moving blades from the side, with their heights to one scale, larger than the ring’s. Between the rows, the same number of dots fits into less and less room: the air gets denser from front to back. The first blade is ${f(M.first.h * 100, 1)} cm high and the last ${f(M.last.h * 100, 1)} cm.`,
-    `${cue(0, `<path d="${disc(r1(rr + hq / 2))}${disc(r1(rr - hq / 2))}" fill-rule="evenodd" class="soft"/><path d="M${cx} ${y}H${r1(cx - rr)}" class="ln"/><circle cx="${cx}" cy="${y}" r="4" class="solid"/>${txt(cx - 20, y - 10, 'r', 'b', mid)}<path d="M${cx} ${r1(y + rr - hq / 2)}V${r1(y + rr + hq / 2)}" class="ln"/>${txt(cx, y + rr + hq / 2 + 28, 'h', 'b', mid)}
+  P.blades = svg(640, 252, `On the left, the ring the air fills, seen from the front, with its mean radius r and the blade height. On the right, the ${f(M.N)} rows of moving blades from the side, with their heights to one scale, larger than the ring’s. Between the rows, the same number of dots fits into less and less room: the air gets denser from front to back. The first blade is ${f(M.first.h * 100, 1)} cm high and the last ${f(M.last.h * 100, 1)} cm.`,
+    `${cue(0, `<path d="${disc(r1(rr + hq / 2))}${disc(r1(rr - hq / 2))}" fill-rule="evenodd" class="soft"/><path d="M${cx} ${y}H${r1(cx - rr)}" class="ln"/><circle cx="${cx}" cy="${y}" r="4" class="solid"/>${txt(cx - 20, y - 10, 'r', 'b', mid)}<path d="M${cx} ${r1(y + rr - hq / 2)}V${r1(y + rr + hq / 2)}" class="ln"/>${txt(cx, y + rr + hq / 2 + 30, 'blade height', 'b', mid)}
      <path d="${wall(-1)}" class="ln2"/><path d="${wall(1)}" class="ln2"/>${M.stages.map((o, i) => `<rect x="${r1(px(i))}" y="${r1(y - h(i) / 2)}" width="${bw}" height="${r1(h(i))}" class="soft"/>`).join('')}`)}${cue(1, dots)}
      ${cue(3, `${txt(X, y + h(0) / 2 + 32, `${f(M.first.h * 100, 1)} cm`, 'b')}${txt(628, y + 52, `${f(M.last.h * 100, 1)} cm`, 'b', end)}`)}${txt(X, 244, 'front', 'k')}${txt(628, 244, 'back', 'k', end)}`, { cls: 'fr' }); }
 /* CLOSE. The staircase again, with larger letters: the player draws it small, under the card. 0: eleven steps reach the work. 2: the new work is higher. */

@@ -15,3 +15,4 @@
 - The Mach number at the blade tips, about 1.1, is an estimate: `tipMach` in `calc.js` assumes that swirl × radius is the same at every radius.
 - The phone gives a Watch picture 358 px by 141 to 187 px, so the pictures of steps 3, 4, 5, 9, 11 and 13 are wide (about 2.2 to 1).
 - Step 9 shows the turbine's loading as 1.47, while the voice says "about 1.5": 1.5 is also the rounded answer of the next question.
+- Design round 2: `m3.count` has its own sketch (`P.many`), because the opening picture's "11 stages" was the answer in 12.9 % of its problems. The sketch says "one stage", not ψU²: on the learner's own problems the relation is only in the hints. In `m3.height`, 11 mm is the answer in 0.9 % of problems; it is a length beside a stage count, so the opening picture stays there. No other skill's answer equals a number in its picture.

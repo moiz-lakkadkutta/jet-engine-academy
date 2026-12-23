@@ -42,7 +42,7 @@ const speedStep = (rad, N, U) => ({ label: 'Blade speed U', show: `2π × ${sig(
 
 /* ---------- m3.count: n = Δh₀/(ψU²), rounded up ---------- */
 S['m3.count'] = {
-  title: 'Number of stages from the total work', unit: 'm3', back: BACK,
+  title: 'Number of stages from the total work', unit: 'm3', back: BACK, pic: () => window.M3P && window.M3P.many ? window.M3P.many() : '',
   gen: problems('m3.count', ['hpc', 'booster', 'igt', 'belief', 'chain'], (k, r, solo) => {
     const D = { hpc: () => ({ U: span(r, 330, 410, 1), p: span(r, 0.30, 0.39, 0.01), n: span(r, 8, 13, 1) }), booster: () => ({ U: span(r, 150, 210, 1), p: span(r, 0.30, 0.42, 0.01), n: span(r, 3, 5, 1) }),
       igt: () => ({ U: span(r, 230, 300, 1), p: span(r, 0.28, 0.38, 0.01), n: span(r, 13, 18, 1) }), belief: () => ({ U: span(r, 330, 410, 1), p: span(r, 0.30, 0.39, 0.01), n: span(r, 8, 13, 1) }),
@@ -52,7 +52,7 @@ S['m3.count'] = {
     const who = { hpc: 'A high-pressure compressor', booster: 'A booster (the small compressor behind the fan)', igt: 'The compressor of a power station’s gas turbine', belief: 'A high-pressure compressor', chain: 'A high-pressure compressor' }[k];
     const speed = N ? `Its blades have a mean radius of ${sig(D.rad)} m and turn at ${sig(N)} rpm.` : `Its blades move at ${sig(U)} m/s at mid-height.`;
     const up = v => Math.ceil(v - 1e-9);
-    return { m: N ? 'chain' : 'given', ctx: `${who} must do ${sig(tot)} kJ of work on each kilogram of air. ${speed} ${MW ? `The turbine that drives it gives ${sig(MW)} MW. ` : ''}No stage may have a loading above ${psi.toFixed(2)}, and all stages do equal work. How many stages does it need?${tell(solo, 'One stage does ψ × U².')}`,
+    return { m: N ? 'chain' : 'given', tri: {} /* practice.js draws a skill's picture only for a problem with this field */, ctx: `${who} must do ${sig(tot)} kJ of work on each kilogram of air. ${speed} ${MW ? `The turbine that drives it gives ${sig(MW)} MW. ` : ''}No stage may have a loading above ${psi.toFixed(2)}, and all stages do equal work. How many stages does it need?${tell(solo, 'One stage does ψ × U².')}`,
       givens: [['total work Δh₀', tot, 'kJ/kg'], ...(N ? [['mean radius r', D.rad, 'm'], ['shaft speed N', N, 'rpm']] : [['blade speed U', U, 'm/s']]), ['highest loading ψ', psi, '', psi.toFixed(2)], ...(MW ? [['turbine power', MW, 'MW']] : [])],
       steps: [...(N ? [speedStep(D.rad, N, U)] : []),
         { label: 'Work of one stage', show: `${psi.toFixed(2)} × (${sig(U)} m/s)² ÷ 1,000 J/kJ`, v: one, unit: 'kJ/kg', tol: rel(one, N ? 0.018 : 0.01), traps: [[one * 1000, 'That is in J/kg. Divide by 1,000 for kJ/kg.'], [psi * U, 'Square the blade speed.'], [one / 2, 'This course uses U², not ½U².']] },

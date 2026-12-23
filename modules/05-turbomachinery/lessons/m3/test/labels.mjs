@@ -46,6 +46,7 @@ for (const [k, v] of await p.evaluate(() => M3.hand.filter(h => h.v).map(h => [h
 for (const n of [10, 11, 12, 13, 14]) for (const v of [40, 46, 54, 58, 64, 70]) { await p.evaluate(([n, v]) => { document.querySelector(`#do .stg button[data-n="${n}"]`).click(); const s = document.querySelector('#dsl'); s.value = v; s.dispatchEvent(new Event('input', { bubbles: true })); }, [n, v]); await p.waitForTimeout(60); await seen(`Do ${n} stages φ ${v}`, root); }
 /* the practice sketch, in the Do's place */
 for (const phi of [0.42, 0.55, 0.75]) { await p.evaluate(([root, t]) => { document.querySelector(root).outerHTML = window.M3P.tri(t); }, [root, { phi }]); await p.waitForTimeout(300); await seen(`sketch, φ ${phi}`, root); }
+await p.evaluate(root => { document.querySelector(root).outerHTML = window.M3P.many(); }, root); await p.waitForTimeout(300); await seen('stage-count sketch', root);
 /* a fresh load of each question: no label that waits for the answer is in Chrome's accessibility tree */
 { await p.goto(U + '#watch'); await p.reload(); await p.waitForFunction(() => window.__lesson); const cdp = await p.context().newCDPSession(p); let hid = 0;
   for (let i = 0; i < B.length; i++) { if (!B[i]) continue; await p.evaluate(i => window.__lesson.go(i), i); await p.waitForTimeout(600); const q = await p.evaluate(() => [...document.querySelectorAll('.pic svg .q1 text')].map(t => t.textContent)); hid += q.length;
