@@ -490,6 +490,8 @@ function voiceLoaded() {
 /* the resume card: on arriving at #watch with a saved place that is not step 1 and not the end (§13); offered on every
    arrival until the learner answers it or moves a step */
 let resumeDone = false; const stepLinked = +(/(?:^#|[&,;])step=(\d+)/.exec(location.hash) || [])[1] > 1;   // as the page opened: the player writes &step= once it starts
+/* while the card lies over the stage, nothing under it takes the focus, whichever way it comes or goes */
+new MutationObserver(() => { const card = $('#u-resume'); [...stage.children].forEach(e => { if (e !== card) e.inert = !card.hidden; }); }).observe($('#u-resume'), { attributes: true, attributeFilter: ['hidden'] });
 function hideResume() { resumeDone = true; const card = $('#u-resume'); if (card.hidden) return; const had = card.contains(D.activeElement); card.hidden = true; if (had) $('#next').focus({ preventScroll: true }); }
 function maybeResume() {
   if (resumeDone || !window.__lesson || !storageOK) return;
