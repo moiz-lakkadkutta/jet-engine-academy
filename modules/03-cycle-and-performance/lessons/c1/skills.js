@@ -116,7 +116,7 @@ S['c1.ram'] = {
         steps: [{ label: 'Ram drag ṁ₀V₀', show: `${sig(m)} kg/s × ${sig(V0)} m/s ÷ 1,000 N/kN`, v: kN(Fr), unit: 'kN' },
                 { label: 'Gross = net + ram drag', show: `${sig(Fn)} + ${sig(kN(Fr))} kN`, v: G, unit: 'kN' }],
         ask: 'Gross thrust', ans: G, unit: 'kN', tol: rel(G, 0.006),
-        traps: [[Fn - kN(Fr), 'Gross is bigger than net: add the ram drag back.'], [Fn + Fr, 'Units: the ram drag is in N. Divide by 1,000 before adding.']],
+        traps: [[Fn - kN(Fr), 'Gross is bigger than net: add the ram drag back.', { diff: true }], [Fn + Fr, 'Units: the ram drag is in N. Divide by 1,000 before adding.']],
         hints: ['Net = gross − ram drag, so gross = net + ram drag.', 'Ram drag = ṁ₀V₀, ÷ 1,000 for kN.'],
         sense: `The gross thrust is ${sig(G / Fn, 2)} times the net thrust the aircraft gets.` };
     }
@@ -252,7 +252,7 @@ K.add(S);
 /* 3-figure values along the way that miss the tolerance: say so (c2 does the same). Wording approved by the owner 2026-12-22. One route per line, from the
    problem's givens; f keeps 3 figures. The message is soft: practice.js gives it only in place of a plain miss, so a right answer,
    a free note and a named slip always come first. */
-const KEEP3 = 'That is what 3-figure values along the way give. Keep at least 4 figures until the last step.', f = v => v ? +v.toPrecision(3) : 0;
+const KEEP3 = 'That is what 3-figure values along the way can give. Keep at least 4 figures until the last step.', f = v => v ? +v.toPrecision(3) : 0;
 const soft = (vs, ans, tol) => [...new Set(vs.flatMap(v => [v, f(v)]).map(v => +v.toPrecision(5)))].filter(v => Math.abs(v - ans) > tol && Math.abs(f(v) - ans) > tol).map(v => [v, KEEP3, { soft: true }]);
 const WAYS = {
   'c1.two': ([W, B, far, V0, Vb, Vc]) => { const c = f(W / (1 + B)), b = f(W - c), j = f(c * (1 + far)), wf = f(far * c), D = f(kN(W * V0));

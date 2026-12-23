@@ -124,6 +124,16 @@ ok(JP.counter({ x: 0, y: 0, w: 1, h: 1, value: 40.46, text: '40.5', prefix: 'hk'
 ok(!JP.counter({ x: 0, y: 0, w: 1, h: 1, value: 1234.5, text: '1,234.5' }).includes('foreignObject'), 'counter: a value the count cannot spell (a separator) falls back to a still text');
 ok(JP.counter({ x: 0, y: 0, w: 1, h: 1, value: 3.07, decimals: 2, text: '3.07' }).includes('--jpcto:307') && JP.counterCss({ decimals: 2 }).includes('decimal-leading-zero'), 'counter: two decimals keep the leading zero');
 
+/* the engine cut open from the side (c1's and m1's opening pictures) */
+{ const E = JP.engineCut({ p: 'zz', spin: '.3s', tint: 'var(--q-blade)' }), all = E.defs + E.wall + E.core + E.front, ids = [...all.matchAll(/ id="([^"]+)"/g)].map(m => m[1]), used = [...all.matchAll(/(?:url\(#|href="#)([^)"]+)/g)].map(m => m[1]);
+  let threw = false; try { JP.engineCut({}); } catch (e) { threw = true; }
+  ok(threw, 'engineCut: refuses to draw without an id prefix');
+  ok(!/NaN|undefined|Infinity/.test(all + E.css), 'engineCut: every number is a number');
+  ok(ids.length > 5 && new Set(ids).size === ids.length && ids.every(i => i.startsWith('zz')), `engineCut: ids are unique and carry the prefix (${ids.length})`);
+  ok(used.length > 5 && used.every(i => ids.includes(i)), 'engineCut: every gradient and blade it points at is in defs');
+  ok((E.front.match(/class="zzb"/g) || []).length === 11 && (E.core.match(/class="zzlp"/g) || []).length === 3, 'engineCut: 11 blades on the near side, 3 low-pressure turbine rotor rows');
+  ok(E.css.includes('.3s') && E.front.includes('var(--q-blade)') && !JP.engineCut({ p: 'zz' }).front.includes('--q-blade'), 'engineCut: spin and tint are the caller\'s'); }
+
 /* the source: no colour literal (every colour is a token or JetTemp's), no ESN 011 number */
 const code = SRC.replace(/\/\*[\s\S]*?\*\//g, '').replace(/\/\/.*$/gm, '');
 const hex = SRC.match(/#[0-9a-fA-F]{3}(?:[0-9a-fA-F]{3})?(?:[0-9a-fA-F]{2})?(?![\w$-])/g);

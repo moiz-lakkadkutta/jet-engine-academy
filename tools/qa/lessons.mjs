@@ -10,6 +10,8 @@
                                                each unit with an entry in tools/pages.json "units" (browser)
      6. kit/lesson/test/progress.mjs    stored progress for each built unit: the unit pages, the review page and the
                                                hub share one store (JetCourse.skills) (browser)
+     7. kit/lesson/test/glyphs.mjs      a letter with a mark above it (ṁ) on each built unit page: the mark stands over
+                                               its letter, and the font list names the text face second (browser)
    then lists the steps that are still manual. Browser jobs retry once; a second failure prints the log path and the
    artefact folder (QA_ARTIFACTS: a test may write its trace and screenshots there). The viewport reaches the browser
    tests as QA_VIEWPORT (390 → 390×844, 1280 → 1280×800): the unit page runs at that size, and cues.mjs opens every page at
@@ -80,6 +82,7 @@ export async function run(ARG = {}) {
   for (const d of units) if (built.some(u => u.unit === name(d))) job(`${name(d)} several steps to one answer, on your own`, 'kit/lesson/test/exam-stage.mjs', { browser: true, args: [name(d)] });
   for (const d of units) if (built.some(u => u.unit === name(d))) job(`${name(d)} layout in small windows`, 'kit/lesson/test/layout.mjs', { browser: true, args: [name(d)] });
   for (const d of units) if (built.some(u => u.unit === name(d))) job(`${name(d)} stored progress`, 'kit/lesson/test/progress.mjs', { browser: true, args: [name(d)] });
+  for (const d of units) if (built.some(u => u.unit === name(d))) job(`${name(d)} letters with a mark above`, 'kit/lesson/test/glyphs.mjs', { browser: true, args: [name(d)] });
   console.log('\nstill manual for ' + units.map(name).join(', ') + ' (not counted above):');
   MANUAL.forEach((m, i) => console.log(`  ${i + 1}. ${m}`));
   console.log(`\nlessons: ${pass} passed, ${fail} failed`);
