@@ -97,7 +97,7 @@ const showFb = (fb, box) => requestAnimationFrame(() => { const sc = fb.closest(
   let dy = Math.max(0, r.bottom - (S.bottom - 16 - foot)); if (b.top - dy < lo) dy = b.top - lo; if (Math.abs(dy) > 1) sc.scrollBy({ top: dy, behavior: 'auto' }); });
 /* a short window (a phone with its keyboard open, 200 % zoom; unit.js sets u-short): a new problem opens at its question, which
    takes the focus too, so the focus is never on a box out of view. The box is the next Tab, or a tap */
-const toQuestion = el => { const q = document.documentElement.classList.contains('u-short') && el.querySelector('.item > .ctx'), sc = q && q.closest('.u-scroll'); if (!sc) return false;
+const toQuestion = (el, always) => { const q = (always || document.documentElement.classList.contains('u-short')) && el.querySelector('.item > .ctx'), sc = q && q.closest('.u-scroll'); if (!sc) return false;
   const seg = sc.querySelector('.u-seg:not([hidden])'); q.tabIndex = -1; q.focus({ preventScroll: true });
   sc.scrollTop += q.getBoundingClientRect().top - sc.getBoundingClientRect().top - (seg ? seg.offsetHeight : 0) - 8; return true; };
 /* a problem opens with its question clear of the answer row pinned at the sheet's foot: the page moves down only as far as the
@@ -111,6 +111,11 @@ const settle = el => { const it = el.matches('.item') ? el : el.querySelector('.
     sc.scrollTop = Math.min(cap, k === ends.length - 1 ? Math.max(base, need) : Math.max(0, need)); };
   place(); if (sc.settled) sc.settled(); const ro = new ResizeObserver(() => { if (it.isConnected && it.offsetParent) place(); else stop(); }), EV = ['wheel', 'touchstart', 'pointerdown', 'keydown', 'input', 'resize'], stop = () => { ro.disconnect(); EV.forEach(e => removeEventListener(e, stop, true)); window.visualViewport?.removeEventListener('resize', stop); sc.settled = null; }; sc.settled = stop;
   ro.observe(sc); EV.forEach(e => addEventListener(e, stop, { capture: true, passive: true })); window.visualViewport?.addEventListener('resize', stop); return true; };   /* a keyboard that opens: unit.js keeps the box above it */
+/* no answer row is pinned (several boxes open at once): the page moves to its first box only as far as the question's first line stays
+   on screen. Where they do not fit together it opens at the question, which takes the focus: never on a box out of view */
+const openTop = (el, box) => { const q = el.querySelector('.item > .ctx'), sc = q && q.closest('.u-scroll'); if (!sc) return false;
+  const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), most = q.getBoundingClientRect().top - S.top - (seg ? seg.offsetHeight : 0) - 8, least = box.getBoundingClientRect().bottom - Math.min(S.bottom, innerHeight) + 8;
+  if (least > most) return toQuestion(el, true); sc.scrollTop += Math.min(most, Math.max(least, 0)); return true; };
 /* the question from its first line, when it and the box being answered fit the sheet together */
 const seeAll = (el, box) => { const q = el.querySelector('.item > .ctx'), sc = q && q.closest('.u-scroll'); if (!sc) return; const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), lo = S.top + (seg ? seg.offsetHeight : 0) + 8, up = q.getBoundingClientRect().top - lo;
   if (up < 0 && (!box || box.getBoundingClientRect().bottom - up < S.bottom - 8)) sc.scrollTop += up; };
@@ -350,7 +355,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     if (find) { fb.insertAdjacentHTML('afterend', `<p class="stepsback">${BACK}</p>`); el.querySelector('.vh').textContent = BACK; }   // find: there is a mistake to find. Not after a note on rounding: the steps are right, and only the writing is not
     el.querySelectorAll('.chain input').forEach(x => { if (x !== inp) x.setAttribute('aria-describedby', qid); });
     wireSteps(); wireRow($('.chain'));
-    inp.focus({ preventScroll: true }); inp.select(); if (kept) noted();   /* the new boxes are empty: the close note still stands for what is typed */
+    inp.focus({ preventScroll: true }); inp.select(); if (kept) { noted(); st.notedAt = inp; }   /* the new boxes are empty: the close note still stands for what is typed */
     /* the message at the foot of what is on screen, so the steps that came back show above it, from the first where they fit */
     const sc = fb.closest('.u-scroll'); if (!sc) return showFb(fb, inp.closest('form'));
     const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), up = S.top + (seg ? seg.offsetHeight : 0) + 12 - $('.chain').getBoundingClientRect().top, foot = ($('.stepsback') || fb).getBoundingClientRect().bottom - (Math.min(S.bottom, innerHeight) - 16);
@@ -380,16 +385,16 @@ function item(el, id, stage, done, meta, opts = {}) {
     const first = bad.findIndex(([, m]) => m.trap);   // one mistake early in the chain moves later boxes: say it once, and point back to it
     if (first >= 0) { const named = new Set(); bad.forEach(([, m]) => { if (!m.trap) return; if (named.has(m.msg)) m.msg = 'This follows from the mistake above: correct that box first, then calculate this one again.'; else named.add(m.msg); }); bad.forEach(([, m], j) => { if (j > first && !m.trap && !m.close && !m.unit) m.msg = 'This may follow from the mistake above: correct that box first, then calculate this one again.'; }); }   /* a box after a named slip, with no slip of its own: most likely carried on */   // only a box whose value is that same mistake carried on
     forms.forEach((f, j) => { const m = res[j][1]; if (m && !m.empty) { const n = document.createElement('p'); n.className = 'stepfb'; n.id = 'sf' + j + Math.random().toString(36).slice(2, 6); n.textContent = m.msg.replace(/<[^>]+>/g, ''); f.after(n); f.querySelector('input').setAttribute('aria-describedby', n.id); } });   // each message also sits under its own box
-    if (empty.length && !bad.length) return say(`Fill in every box first: ${empty.map(([l]) => l).join(', ')}.`, false, true);
+    if (empty.length && !bad.length) { el.querySelector('.chain li.blank input').focus({ preventScroll: true });   /* the message goes under the first empty box */ return say(`Fill in every box first: ${empty.map(([l]) => l).join(', ')}.`, false, true); }
     if (bad.length) { if (bad.every(([, m]) => m.close)) { const free = bad.every(([, m]) => m.free); if (free) st.few = st.few || !bad.every(([, m]) => m.whole); else st.closes = (st.closes || 0) + 1; say(`${bad.every(([, m]) => m.whole) ? '' : '<strong>Close.</strong> '}The note under ${bad.length === 1 ? 'that box' : 'each of those ' + bad.length + ' boxes'} says what to fix. ${st.closes === 2 && !free ? `This is the second close note, so this answer will not count as clean. Correct ${bad.length === 1 ? 'it' : 'them'} and mark again.` : `Not counted as wrong: correct ${bad.length === 1 ? 'it' : 'them'} and mark again.`}`, false); noted(); } else { const sig = forms.map((f, j) => { const m = res[j][1], t = LP.joinGroups(f.querySelector('input').value), v = parseFloat(t.replace(/[,\s]/g, '')); return !m || m.empty || m.close ? '' : m.trap ? 'T' + j + m.msg : 'N' + j + (isFinite(v) ? v.toPrecision(3) : t); }).join('|'); const again = st.lastMark === sig; st.lastMark = sig; if (!again) st.wrong++; bad.sort((a, b) => (a[1].close ? 1 : 0) - (b[1].close ? 1 : 0)); say(`<strong>${again ? 'Same answers as before.' : 'Not yet.'}</strong>${again ? ' Not counted again: change a box, then mark again.' : ''}<br>${bad.map(([l, m]) => `<strong>${l}:</strong> ${m.msg}`).join('<br>')}<br>${bad.length === 1 ? 'Correct that box and mark again.' : 'Correct those boxes and mark again.'}${st.wrong >= 2 ? ' A worked solution is available below.' : ''}`, true); if (st.wrong >= 2) $('[data-t=sol]').hidden = false; } focusIn(el.querySelector('.chain li.blank input')); return; }
     if (!el.querySelector('.chain li.blank')) verdictThen();
   };
   el.querySelectorAll('.chain .blank form').forEach(f => f.onsubmit = e => {
     e.preventDefault();
     if (keyOnly) return $('.markall').click();
-    if (same()) return;
+    const at = f.querySelector('input'); if (st.notedAt === at && same()) return;
     const li = f.closest('li'), i = +li.dataset.i;
-    if (checkStep(f)) return;
+    if (checkStep(f)) { st.notedAt = at; return; }
     noBack(); fb.hidden = true; fb.innerHTML = ''; el.querySelector('.vh').textContent = `${P.steps[i].label}: right.`;   // said once, quietly, for screen readers
     if (lone && i === n - 1) el.querySelectorAll('.chain li.blank').forEach(close);   // the answer is right: the problem is finished, and the steps left open show their working
     if (!el.querySelector('.chain li.blank')) return verdictThen();
@@ -408,6 +413,10 @@ function item(el, id, stage, done, meta, opts = {}) {
   };
   wireRow(el);
   const activeInput = () => el.querySelector('.blank input:not(:disabled), form.final input');
+  /* where "Use as answer" goes: the open box the learner was in last, or else the first empty one */
+  let lastBox = null; const BOX = '.blank input, form.final input', inBox = e => { if (e.target.matches(BOX)) lastBox = e.target; };
+  ['focusin', 'input'].forEach(t => $('.item').addEventListener(t, inBox));
+  const useBox = () => { const open = [...el.querySelectorAll(BOX)].filter(x => !x.disabled && x.offsetParent); return open.includes(lastBox) ? lastBox : open.find(x => !x.value.trim()) || open[0]; };
   const padEl = $('.pad'), calcEl = $('.calc'), hintsEl = $('.hints');
   LP.escClose(el);
   el.querySelectorAll('.tool').forEach(t => t.onclick = () => {
@@ -416,7 +425,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     if (k === 'sol') { st.sol = true; say(`<strong>Worked solution below.</strong>${opts.review ? ' Read it, then practise this skill again from the link at the end of the review.' : ''}`, true); end(false); const h = $('.solh'); if (h) { h.focus({ preventScroll: true }); h.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } return; }   /* focus goes to the solution it announced */
     const p = k === 'pad' ? padEl : calcEl, open = p.hidden;
     p.hidden = !open; t.setAttribute('aria-expanded', String(open));
-    if (open) { k === 'pad' ? LP.padPanel(p, st) : LP.calcPanel(p, st, { vals }, activeInput(), activeInput); const x = p.querySelector(k === 'calc' ? 'input' : 'textarea'); if (getComputedStyle(p).position === 'fixed') { x.focus({ preventScroll: true }); seeAll(el, activeInput()); } else focusIn(x); }   /* a calculator that stands on the stage (unit.css) leaves the sheet to the question */
+    if (open) { k === 'pad' ? LP.padPanel(p, st) : LP.calcPanel(p, st, { vals }, null, useBox); const x = p.querySelector(k === 'calc' ? 'input' : 'textarea'); if (getComputedStyle(p).position === 'fixed') { x.focus({ preventScroll: true }); seeAll(el, activeInput()); } else focusIn(x); }   /* a calculator that stands on the stage (unit.css) leaves the sheet to the question */
     $('.panels').classList.toggle('two', !padEl.hidden && !calcEl.hidden);
   });
   // a new item: its top comes into view and focus goes to the first answer box
@@ -424,7 +433,7 @@ function item(el, id, stage, done, meta, opts = {}) {
   el.dataset.started = '1';
   el.querySelectorAll('.chain input, form.final input').forEach(x => x.setAttribute('aria-describedby', qid));   // each box is read with its question
   if (toQuestion(el)) return go;
-  const ai = activeInput(); if (ai) { ai.focus({ preventScroll: true }); if (!settle(el) && ai.getBoundingClientRect().bottom > innerHeight - 8) ai.scrollIntoView({ block: 'end', behavior: 'auto' }); }   // the focused box is on screen
+  const ai = activeInput(); if (ai) { ai.focus({ preventScroll: true }); lastBox = null;   /* the page's own focus, not the learner's choice */ if (!settle(el) && !openTop(el, ai) && ai.getBoundingClientRect().bottom > innerHeight - 8) ai.scrollIntoView({ block: 'end', behavior: 'auto' }); }   // the focused box is on screen
   return go;
 }
 

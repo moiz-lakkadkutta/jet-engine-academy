@@ -11,11 +11,34 @@ import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const reg = JSON.parse(readFileSync(ROOT + 'tools/pages.json', 'utf8'));
 const want = process.argv.slice(2);
-const units = (reg.units || []).filter(u => !want.length || want.includes(u.unit));
+const units = (await import('./units.mjs')).pick(want);
 const W = process.env.QA_VIEWPORT || '1280', VP = { 390: { width: 390, height: 844 }, 1280: { width: 1280, height: 800 } }[W];
 let fails = 0, passes = 0; const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL ' + m); } };
 const PARTS = { review: 'Review', watch: 'Watch', practise: 'Practise', do: 'Do' };
 const b = await chromium.launch();
+
+/* four wrong values for the answer box on screen (i: the step it is in, or none for the final box), from the problem's own right answer. Each is
+   a plain miss: at least 5 % and three tolerances away from every right value of the problem and every named slip, and from the slips that any
+   problem can have (a power of ten, 60, 2π, twice, the sign). A fixed list can hold the right answer: 13 stages. A formula box takes any number as wrong */
+const WRONG = (P, i) => { const S = P.steps || [], s = S[i], v = s ? s.v : P.ans; if (typeof v !== 'number') return ['13', '700000', '0.001', '88'];
+  const last = !s || +i === S.length - 1, tol = last ? P.tol || 0 : s.tol || .01 * Math.abs(v), named = [...S.map(x => x.v), P.ans, ...[...(P.traps || []), ...S.flatMap(x => x.traps || [])].map(t => t[0]), ...[1, 1000, 60, 2 * Math.PI, 2, 10].flatMap(k => [v * k, v / k])].filter(Number.isFinite), out = [];
+  const off = (x, n, t) => Math.abs(Math.abs(x) - Math.abs(n)) > Math.max(3 * t, .05 * Math.abs(n), .05 * Math.abs(x)), far = x => named.every(n => off(x, n, tol)) && (typeof P.ans !== 'number' || off(x, P.ans, P.tol || 0)), base = v || Math.max(1, 10 * tol);
+  /* 3 figures or more: 100 would get the free note about figures */
+  for (let k = 0; k < 400 && out.length < 4; k++) { const x = +(base * (k % 2 ? 1.37 + .173 * k : .73 / (1 + .09 * k))).toPrecision(4), t = String(x); if (!/e/.test(t) && t.replace(/\D/g, '').replace(/^0+|0+$/g, '').length > 2 && far(x) && out.every(o => Math.abs(x - o) > .05 * Math.abs(o))) out.push(t); }
+  return out; };
+
+/* a unit whose readout is marked data-verdict="prediction" gives up the check that the readout flips at the answer. In its place its own test/unit-page.mjs
+   (the lessons gate runs it) must hold four checks, named so: ok(…, 'data-verdict refused: …'), accepted, readout more, readout less. Returns what is missing */
+const MARKED = u => { const f = u.out.replace(/units\/([^/]+)\.html$/, 'lessons/$1/test/unit-page.mjs'), src = existsSync(ROOT + f) ? readFileSync(ROOT + f, 'utf8').split('\n').filter(l => !/^\s*(\/\/|\*|\/\*)/.test(l)).join('\n') : '';
+  return ['refused', 'accepted', 'readout more', 'readout less'].filter(n => !new RegExp(`\\bok\\(.*['"\`]data-verdict ${n}: `).test(src)).map(n => `do: the readout is marked data-verdict="prediction", so ${f} needs a check named "data-verdict ${n}: ..."`); };
+
+/* is the picture still? Null when it is, else what moved. For 3.5 s, every animation's clock, SMIL's, and the drawing itself (its markup) must not
+   change at all, and two screenshots 1.6 s apart must be exactly equal. They are taken 1.9 s after the first look: Chrome draws paused dots
+   again once, 1.0 to 1.3 s after the pause (m3-KCR-8), and nothing has moved then */
+const STILL = async pg => { const shot = async () => (await pg.locator('#u-fig').screenshot()).toString('base64');
+  const look = () => pg.evaluate(() => { const f = document.querySelector('#u-fig'); return { clocks: JSON.stringify([f.getAnimations({ subtree: true }).map(a => [a.playState, a.currentTime]), [...f.querySelectorAll('svg')].map(s => s.getCurrentTime() * !s.animationsPaused() * !!s.querySelector('animate,animateTransform,animateMotion,set'))]), drawing: f.outerHTML }; });
+  const l0 = await look(); await pg.waitForTimeout(1900); const c = await shot(); await pg.waitForTimeout(1600); const again = c !== await shot(), l1 = await look();
+  return l0.clocks !== l1.clocks ? 'an animation clock runs' : l0.drawing !== l1.drawing ? 'the drawing changes' : again ? 'the pixels go on changing' : null; };
 
 async function open(u, hash = '', opts = {}) {
   const ctx = await b.newContext({ viewport: VP, reducedMotion: opts.rm ? 'reduce' : 'no-preference', hasTouch: !!opts.touch });
@@ -94,7 +117,7 @@ for (const u of units) {
   /* hand steps between Do's prediction and its live model (.hand: numbers and verdicts, one after another). Each number is missed twice,
      then the step's own "Show me this step" gives the result to type; a verdict is tried choice by choice. Returns [steps done, model open?] */
   const HAND = '#do .hand form:has(input:not(:disabled)):visible', VERDICT = '#do .hand .choices button:not([aria-disabled="true"]):visible';
-  const hands = async () => { let n = 0; const open = () => pg.locator('#do form.final input').last().isVisible();
+  const hands = async () => { let n = 0; const open = async () => await pg.locator('#do form.final input').last().isVisible() && !await pg.locator(HAND).count() && !await pg.locator(VERDICT).count();   // a unit may show its final box from the start (t2), so the box alone does not end the hand steps
     for (; n < 12 && !await open(); n++) { const f = pg.locator(HAND).first();
       if (await f.count()) { const inp = f.locator('input'); for (let k = 0; k < 2; k++) { await inp.fill('0.0123'); await inp.press('Enter'); await pg.waitForTimeout(80); } const b = pg.locator('#do .hand .show:visible'); if (!await b.count()) return [n, false, 'no "Show me this step" after two misses']; await b.first().click();
         const v = await pg.evaluate(() => { const t = [...document.querySelectorAll('#do .hand .fbs')].filter(e => e.offsetParent && e.textContent.trim()).pop().textContent.replace(/Type the result.*$/, ''), m = t.replace(/(\d),(?=\d{3})/g, '$1').match(/\d+(\.\d+)?/g); return m && m.pop(); }); if (!v) return [n, false, 'the worked step ends in no number'];
@@ -135,7 +158,9 @@ for (const u of units) {
   ({ ctx, pg, errs } = await open(u, '#practise', { rm: true })); await pg.waitForTimeout(300);
   { const h = '.u-part[data-part="practise"] ', inp = pg.locator(h + '.item form:has(input:not(:disabled)) input').first(), away = [];
     const at = () => pg.evaluate(() => { const S = document.querySelector('#u-scroll').getBoundingClientRect(), top = S.top + document.querySelector('#u-seg').offsetHeight, vis = e => e.offsetParent, it = document.querySelector('.u-part[data-part="practise"] .item'), i = it.querySelector('form input:not(:disabled)'), f = [...it.querySelectorAll('.fb')].find(vis); return { i: i && i.getBoundingClientRect().top - top, ib: i && S.bottom - i.getBoundingClientRect().bottom, f: f && f.getBoundingClientRect().top - top }; });
-    for (const v of ['13', '700000', '0.001', '88']) { if (await pg.locator(h + '[data-t=sol]').isVisible()) break; await inp.fill(v); await inp.press('Enter'); await pg.waitForTimeout(450); const r = await at(); if (!(r.i >= -1 && r.ib >= -1)) away.push(JSON.stringify(r)); const m = await msgSeen(h + '.item form input:not(:disabled)', h + '.item .fb'); if (!m[0]) away.push(`"${v}": the message is not in view (${m[1]})`); }
+    const wrong = await inp.evaluate((e, f) => { const li = e.closest('li'); return eval(f)(window.__practice.P, li && li.dataset.i); }, String(WRONG)); let missed = 0;
+    for (const v of wrong) { if (await pg.locator(h + '[data-t=sol]').isVisible()) break; await inp.fill(v); await inp.press('Enter'); await pg.waitForTimeout(450); missed++; const r = await at(); if (!(r.i >= -1 && r.ib >= -1)) away.push(JSON.stringify(r)); const m = await msgSeen(h + '.item form input:not(:disabled)', h + '.item .fb'); if (!m[0]) away.push(`"${v}": the message is not in view (${m[1]})`); }
+    ok(missed === 2 && await pg.locator(h + '[data-t=sol]').isVisible(), `${tag} D3: two wrong answers bring the worked solution (${missed} of ${wrong} typed)`);
     ok(!away.length, `${tag} D6: a miss keeps the answer box and its message on screen, below the tabs (${away})`);
     for (const t of ['pad', 'calc']) { const e = pg.locator(`${h}[data-t=${t}]`); if (await e.count() && await e.first().isVisible()) await e.first().click(); }
     await pg.click(h + '[data-t=sol]'); await pg.waitForTimeout(400);
@@ -503,8 +528,8 @@ for (const u of units) {
     const mid = fps[fps.length >> 1], slow = fps.filter(x => x > 34).length; ok(mid <= 18, `${tag} home: about 60 frames a second (median ${mid.toFixed(1)} ms, ${slow} of ${fps.length} frames over 34 ms)`);
     /* another part, a hidden tab: paused; back: on again */
     const still = parts.includes('review') ? 'review' : 'practise'; if (still !== 'review') skip('the picture still on Review', 'the unit has no Review part, so #review opens its home, where the picture moves; checked on Practise instead');
-    await pg.evaluate(h => { location.hash = h; }, still); await pg.waitForTimeout(400); const at = await pg.evaluate(() => document.body.dataset.route), r1 = await film(), rv = await pics(400);
-    ok(at === still && r1.run === 0 && !rv, `${tag} ${still === 'review' ? 'Review' : 'Practise'}: the same picture is still (${JSON.stringify(r1)})`);
+    await pg.evaluate(h => { location.hash = h; }, still); await pg.waitForTimeout(400); const at = await pg.evaluate(() => document.body.dataset.route), r1 = await film(), moved = await STILL(pg);
+    ok(at === still && r1.run === 0 && !moved, `${tag} ${still === 'review' ? 'Review' : 'Practise'}: the same picture is still (${moved || 'nothing moved'}; ${JSON.stringify(r1)})`);
     await pg.evaluate(() => { location.hash = ''; }); await pg.waitForTimeout(300); const h3 = await film(); ok(h3.run === h3.loops, `${tag} back on the home, it moves again (${JSON.stringify(h3)})`);
     const hide = v => pg.evaluate(v => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => v }); document.dispatchEvent(new Event('visibilitychange')); }, v);
     await hide('hidden'); const v1 = await film(); await hide('visible'); const v2 = await film(); ok(v1.run === 0 && v2.run === v2.loops, `${tag} a hidden tab pauses the picture, and it goes on when the tab is back (${v1.run}, ${v2.run})`); }
@@ -560,7 +585,13 @@ for (const u of units) {
       const flips = () => pg.evaluate(() => { const g = document.querySelector('#do input[type=range]'), out = [], s = +g.step || 1, seen = () => [...document.querySelectorAll('#do .dread .rd')].map(e => (e.classList.contains('ok') ? 'y' : e.classList.contains('no') ? 'n' : '')).join(''); let was = null; for (let v = +g.min; v <= +g.max; v += s) { g.value = v; g.dispatchEvent(new Event('input', { bubbles: true })); const n = seen(); if (was !== null && n !== was) out.push(v - s, v); was = n; } return out; });
       const passed = () => pg.locator(`${host} .whyq button, ${host} .endcard a`).first().isVisible();
       const alt = await pg.locator('#do .stg button').count(), flip = [];   // the model's other choice, when the answer has two boxes: each in turn
-      for (let k = 1; k <= Math.max(1, alt) && !await passed(); k++) { if (alt) { await pg.locator('#do .stg button').nth(k - 1).click(); fillAll.other = k; } const F = await flips(); flip.push(...F); for (const v of F) { if (await passed()) break; await send('form.final', v); } } fillAll.other = 0;
+      for (let k = 1; k <= Math.max(1, alt) && !await passed(); k++) { if (alt) { await pg.locator('#do .stg button').nth(k - 1).click(); fillAll.other = k; } const F = await flips(); flip.push(...F); for (const v of F) { if (await passed()) break; await send('form.final', v); }
+        /* .dread data-verdict="prediction": the readout compares with the learner's own prediction, so it need not flip at the answer. Only there is every slider step tried, and the mark has a price:
+           no right or wrong of the readout's own, no pass on the very first step, and the unit's own test holds the verdict (MARKED) */
+        const marked = await pg.locator('#do .dread[data-verdict="prediction"]').count() > 0;
+        if (marked && k === 1) for (const m of MARKED(u)) dead.push(m);
+        if (marked && (F.length || await pg.locator('#do .dread .rd.ok, #do .dread .rd.no').count())) dead.push('do: data-verdict="prediction" is only for a readout without its own right or wrong (.rd.ok, .rd.no)');
+        else if (!await passed() && await pg.locator('#do .dread[data-verdict="prediction"]').count()) { let n = 0; for (let v = lo; v <= hi + 1e-9 && !await passed(); v += step, n++) await send('form.final', +v.toFixed(6)); console.log(`NOTE ${tag} Do: the readout compares with the prediction (data-verdict), so every slider step was tried: ${await passed() ? 'passed' : 'none passed'} after ${n}`); if (n === 1 && await passed()) dead.push(`do: the first slider step, ${lo}, passes: the marking may accept anything`); } } fillAll.other = 0;
       if (!await passed()) { dead.push(`do: the task did not pass (tried ${flip})`); await ctx.close(); continue; }
       for (let k = 0; k < 8 && !await pg.locator(`${host} .endcard a`).count(); k++) { const q = pg.locator(`${host} .whyq button:not([aria-disabled="true"]):visible`); if (await q.count()) await q.first().click(); await pg.waitForTimeout(200); } }
     const ends = await pg.locator(`${host} .doneall a.btn, ${host} .endcard a`).evaluateAll(A => A.filter(a => a.offsetParent).map(a => [a.textContent.trim(), a.getAttribute('href')]));

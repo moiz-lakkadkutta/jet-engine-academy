@@ -13,17 +13,20 @@
      8  when the steps come back because there is a mistake to find, the page says so, in the owner's words, once for the eye and once for a screen reader
      9  a problem that asks for a verdict after its number: the right number closes its box like a right step and says "Right." above
         the second question (gone with the next message, the worked solution's too; the calculator then offers no "Use as answer"), all of it on screen (the number too, where the window has room); a screen reader hears it once, with the question; guided and on your own
+     10 with the steps back and two boxes filled, a close note in one does not silence the other: right, wrong or empty, it is marked
    Every type of problem of every skill of the built units, drawn until each multi-step type has been seen.
      node kit/lesson/test/exam-stage.mjs [unit…]      SHOTS=<folder> saves pictures at 390 and 1280 */
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const { chromium } = await import(ROOT + 'tools/qa/node_modules/playwright/index.mjs');
-const want = process.argv.slice(2), units = JSON.parse(readFileSync(ROOT + 'tools/pages.json', 'utf8')).units.filter(u => !want.length || want.includes(u.unit));
+const want = process.argv.slice(2), units = (await import('./units.mjs')).pick(want);
 if (!units.length) { console.log(`FAIL no built unit named ${want.join(', ')}`); process.exit(1); }
 const SHOTS = process.env.SHOTS || '';
 let fails = 0, passes = 0; const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL ' + m); } };
 const b = await chromium.launch();
+/* kinds() counts in a browser of its own, without Chrome's Maglev compiler: that changes the last digits of some draws from some moment on, so a share near the limit was not the same in every run. The player is tested in Chrome as it is */
+const counter = await chromium.launch({ args: ['--js-flags=--no-maglev'] });
 const KINDS = {}, kinds = u => KINDS[u.unit] = KINDS[u.unit] || count(u);   /* counted once a unit */
 
 /* one figure of the answer, when that is a rounding near it but not right: what check 4 types. In the page and here */
@@ -106,6 +109,21 @@ async function sentence(u, k, w, h, theme, first) {
     if (single) todo.push([u, single, 390, 844, 'light', false]); }
   await Promise.all(Array.from({ length: 3 }, async () => { while (todo.length) { const j = todo.shift(); try { await sentence(...j); } catch (e) { ok(false, `${j[0].unit} ${j[2]} ${j[1].kind}, the sentence: ${String(e.message).split('\n')[0]}`); } } })); }
 
+/* 10: the steps are back and two of their boxes are filled: after a close note in one, Enter in the other marks it */
+async function other(u, k) {
+  const tag = `${u.unit} 1280 ${k.kind}:`; let pair = null;
+  for (const what of ['right', 'wrong', 'empty']) { let x, pg; const P = '.u-part:not([hidden]) .item ', li = i => `${P}.chain li[data-i="${i}"]`;
+    for (let t = 0; t < 12; t++) { x = await open(u, k.id, k.kind, 1280, false); pg = x.pg;   /* until a problem has a step whose 2-figure rounding is outside its tolerance: inside it, it is right */
+      pair = await pg.evaluate(() => { const T = window.__practice.P.steps, V = T.map(s => s.v), i = V.findIndex((v, i) => i < V.length - 1 && Math.abs(+v.toPrecision(2) - v) > 1.05 * (T[i].tol || (T[i].tol4 ? 6e-4 : T[i].unit === '°' ? .2 : .01 * Math.abs(v))) && Math.abs(v) < 1e5 && window.LP.isRounding(+v.toPrecision(2), v)), j = V.findIndex((v, j) => j !== i && j < V.length - 1); return i < 0 ? null : { i, j: j < 0 ? V.length - 1 : j, V }; }); if (pair) break; await x.ctx.close(); }
+    if (!pair) { console.log(`  not tested: ${tag} no step has a 2-figure rounding`); return; }
+    const { i, j, V } = pair, see = () => pg.evaluate(([a, b]) => { const it = [...document.querySelectorAll('.item')].find(e => e.offsetParent), f = it.querySelector('.fb'), l = f.closest('li'), n = it.querySelector(`.chain li[data-i="${b}"]`); return { fb: f.hidden ? '' : f.textContent.trim(), at: l ? +l.dataset.i : -1, done: n.classList.contains('done') }; }, [i, j]);
+    await pg.locator(`${P}form.final input`).fill(typed(V[V.length - 1] * 1.61 + 7)); await pg.locator(`${P}form.final input`).press('Enter'); await pg.waitForTimeout(80);
+    await pg.locator(`${li(j)} input`).fill(what === 'right' ? typed(V[j]) : what === 'wrong' ? typed(V[j] * 1.77 + 13) : ''); const near = pg.locator(`${li(i)} input`); await near.fill(String(+V[i].toPrecision(2))); await near.press('Enter'); await pg.waitForTimeout(60); const a = await see();
+    await pg.locator(`${li(j)} input`).press('Enter'); await pg.waitForTimeout(60); const f = await see();
+    ok(/^Close/.test(a.fb) && a.at === i && (what === 'right' ? f.done : !f.done && f.at === j && (what === 'wrong' ? /^Not yet/ : /^Type a number first/).test(f.fb)), `${tag} a close note in one step box, then Enter in another that is ${what}: it is marked (${V[i]} as ${+V[i].toPrecision(2)}: "${a.fb.slice(0, 30)}" at ${a.at}, then "${f.fb.slice(0, 40)}" at ${f.at}, done ${f.done})`); await x.ctx.close(); } }
+{ const todo = []; for (const u of units) for (const k of (await kinds(u)).filter(k => k.multi && !k.keys)) todo.push([u, k]);
+  await Promise.all(Array.from({ length: 3 }, async () => { while (todo.length) { const j = todo.shift(); await other(...j).catch(e => ok(false, `${j[0].unit} ${j[1].kind}, another step box: ${String(e.message).split('\n')[0]}`)); } })); }
+
 /* 9: the second question. miss: a wrong verdict first */
 async function second(u, k, w, h, theme, stage, miss, shot) {
   const x = await open(u, k.id, k.kind, w, false, ['judge'], stage, h), pg = x.pg, P = '.u-part:not([hidden]) ', tag = `${u.unit} ${w}x${h} ${theme} ${k.kind}, ${stage < 2 ? 'guided' : 'on your own'}:`;
@@ -158,7 +176,7 @@ async function follows(u, k) {
 
 /* the page draws problems while it loads, and what it drew sets the order of the next ones: that series is fixed too */
 async function count(u) {
-  const ctx = await b.newContext(), pg = await ctx.newPage(); await ctx.addInitScript(() => { let z = 1; Math.random = () => (z = z * 16807 % 2147483647) / 2147483647; }); await ctx.route(/^(https?|wss?):/, r => r.abort()); await pg.goto('file://' + ROOT + u.out);
+  const ctx = await counter.newContext(), pg = await ctx.newPage(); await ctx.addInitScript(() => { let z = 1; Math.random = () => (z = z * 16807 % 2147483647) / 2147483647; }); await ctx.route(/^(https?|wss?):/, r => r.abort()); await pg.goto('file://' + ROOT + u.out);
   const r = await pg.evaluate(lib => { const HAS = eval(lib); let z = 20261222; const rnd = () => { z = (z + 0x6D2B79F5) | 0; let t = Math.imul(z ^ (z >>> 15), 1 | z); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };  Math.random = rnd;   // one fixed series, also for the order of the types, so that every run finds the same
     const own = Object.keys(window.JetSkills).filter(i => window.JetSkills[i].unit === window.JET_UNIT.id && window.JetSkills[i].kind !== 'formula'), out = {}, unsure = id => Object.values(out).some(k => k.id === id && k.multi && !k.keys && Object.entries(k.has).some(([h, n]) => h !== 'plain' && Math.abs(n / k.seen - .05) < 3 * Math.sqrt(.05 * .95 / k.seen)));
     for (const id of own) for (let k = 0; k < 15000 && (k % 1500 || !k || unsure(id)); k++) { const p = window.JetSkills[id].gen(rnd, { solo: true }); if (!p.steps) continue; const was = out[`${id}|${p.kind}`]; out[`${id}|${p.kind}`] = { id, kind: p.kind, seen: (was ? was.seen : 0) + 1, has: Object.fromEntries(Object.keys(HAS).map(h => [h, (was ? was.has[h] : 0) + HAS[h](p)])), multi: !!p.multi && p.steps.length > 1, judge: !!(was && was.judge) || !!p.judge, keys: p.steps.filter(s => s.key).length, n: p.steps.length }; } return Object.values(out).map(k => ({ ...k, can: Object.keys(HAS).filter(h => h !== 'plain' && k.has[h] >= .05 * k.seen) })); }, LIB);
@@ -220,6 +238,13 @@ async function near(u, k, w) {
   await run('one near value, typed again', v => [v[0], v[0], v[0] + (v[0].includes('.') ? '0' : '.0')], (s, at, mid, v) => ok(at.join() === '1,1,1' && s.over && s.clean === 1 && s.streak === 2, `${tag} the same near value again costs nothing (${v.join(', ')} for ${s.ans}: ${at.join(', ')} boxes; then over ${s.over}, clean ${s.clean}, streak ${s.streak})`));
 }
 
+/* 8, one fixed case, the same in every run: the player's note answers the first near value and the unit's own soft message the second. The steps still come back */
+{ const pg = await b.newPage(); try { await pg.route(/^(https?|wss?):/, r => r.abort()); await pg.goto('file://' + ROOT + 'kit/lesson/test/fixture/j-practice.html');
+    await pg.evaluate(() => window.play({ multi: true, steps: [['First', 85.2], ['Second', 12.7], ['Last', 57.4321]].map(([label, v]) => ({ label, show: 'x', v, unit: 'K' })), ask: 'T', ans: 57.4321, unit: 'K', tol: .05, traps: [[57, 'Keep at least 4 figures until the last step.', { soft: true }]] }, 2));
+    const at = []; for (const v of ['57.815', '57.213']) { await pg.locator('.item form.num-row input:visible').last().fill(v); await pg.locator('.item form.num-row input:visible').last().press('Enter'); await pg.waitForTimeout(60); at.push(await pg.evaluate(t => ({ boxes: [...document.querySelectorAll('.item form.num-row input')].filter(e => e.offsetParent && !e.closest('.panel')).length, fb: document.querySelector('.item .fb').textContent, bad: document.querySelector('.item .fb').classList.contains('bad'), back: [...document.querySelectorAll('.item .stepsback')].filter(e => e.offsetParent && e.textContent === t).length }), BACK)); }
+    const [p, q] = at; ok(p.boxes === 1 && !p.bad && !p.back && /look for a small mistake/.test(p.fb), `a fixed problem: the first near value gets the player's note and brings no steps back (${JSON.stringify(p)})`);
+    ok(q.boxes === 3 && !q.bad && q.back === 1 && /^Keep at least 4 figures until the last step\./.test(q.fb) && /second close note/.test(q.fb), `a fixed problem: the unit's soft message answers the second near value, and the steps come back with the sentence (${JSON.stringify(q)})`); } catch (e) { ok(false, `a fixed problem with a soft message: ${String(e.message).split('\n')[0]}`); } await pg.close(); }
+
 /* the types a unit exempts from a check, against what its problems give; the exemptions that stand are printed */
 const FEWEST = { one: 'a 1-figure rounding near the answer', near: 'two values within 1 % of the answer that are not right', both: 'such a rounding and such values together', trap: 'a named mistake far from the answer' };
 function allowed(u, K) {
@@ -236,6 +261,6 @@ const jobs = [], list = [];
 for (const u of units) { const K = (await kinds(u)).filter(k => k.multi); list.push(`${u.unit}: ${K.length ? K.map(k => `${k.id} ${k.kind} (${k.keys ? k.keys + ' results' : k.n + ' steps'})`).join(', ') : 'none'}`); for (const x of allowed(u, K)) list.push(`  exempt: ${x}`); let f1 = true, f2 = true; for (const k of K) { const first = k.keys ? f2 : f1; if (k.keys) f2 = false; else f1 = false; for (const w of [390, 1280]) { const add = f => jobs.push(() => f().catch(e => ok(false, `${u.unit} ${w} ${k.kind}: ${String(e.message).split('\n').slice(0, 4).join(' ')}`))); add(() => one(u, k, w, first)); if (!k.keys && k.can.includes('near')) add(() => near(u, k, w)); } } }
 console.log('problems with several steps, on your own\n  ' + list.join('\n  '));
 await Promise.all(Array.from({ length: 3 }, async () => { while (jobs.length) { await jobs.shift()(); } }));
-await b.close();
+await b.close(); await counter.close();
 console.log(`exam stage: ${units.length} unit(s): ${passes} passed, ${fails} failed`);
 process.exit(fails ? 1 : 0);
