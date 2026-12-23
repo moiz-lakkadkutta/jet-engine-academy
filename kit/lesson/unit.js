@@ -391,10 +391,13 @@ function declutter(svg, zoom) {
   const near8 = (b, y) => kept.some(k => k.y !== y && Math.min(b.r, k.r) - Math.max(b.l, k.l) > -8 && Math.min(b.b, k.b) - Math.max(b.t, k.t) > .4 * (b.b - b.t));   // two labels on one line, under 8 px apart, read as one (words drawn on one baseline are meant to)
   const mid = (b, dx, dy) => [(Math.min(...b.map(q => q.l)) + Math.max(...b.map(q => q.r))) / 2 + dx, (b[0].t + b[b.length - 1].b) / 2 + dy], far = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
   const live = !!svg.closest('.u-fig');   // a live model keeps every label
-  groups.forEach(g => { g.b = g.t.map(box); g.w = Math.max(...g.b.map(b => b.r - b.l)); g.must = g.t.some(t => MUST.test(t.textContent)); g.at = mid(g.b, 0, 0); });
+  const out = g => g.t[0].classList.contains('u-off');
+  /* a place that would name the wrong thing: nearer another label's own place than its own (hard), or past another label with a figure in the same column (a list of bars keeps its order) */
+  const wrong = (g, c, hard) => { const own = far(c, g.at); return groups.some(o => o !== g && (hard && far(c, o.at) < own || g.must && o.must && o.in && !out(o) && o.x0 === g.x0 && Math.abs(o.at[1] - g.at[1]) > 2 && (mid(o.b, 0, 0)[1] - c[1]) * (o.at[1] - g.at[1]) <= 0)); };
+  groups.forEach(g => { g.b = g.t.map(box); g.w = Math.max(...g.b.map(b => b.r - b.l)); g.must = g.t.some(t => MUST.test(t.textContent)); g.at = mid(g.b, 0, 0); g.x0 = at(g.t[0], 'x') + at(g.t[0], 'text-anchor') + (g.tr ? g.t[0].getAttribute('transform') : ''); });
   /* If the usual order leaves a label of MUST no place, all are placed again: first the ones of MUST that can't move, then the others of MUST, on the
      drawing and farther away if need be, then the words with what is left */
-  const kept0 = kept.length, out = g => g.t[0].classList.contains('u-off'), first = g => (g.must ? (g.fix ? 2 : 1) : 0);
+  const kept0 = kept.length, first = g => (g.must ? (g.fix ? 2 : 1) : 0);
   const place = hard => groups.sort((a, b) => (hard ? first(b) - first(a) || (b.up || 0) - (a.up || 0) : 0) || (b.fs0 > 30) - (a.fs0 > 30) || a.w - b.w).forEach(g => {
     const m = g.t[0].getCTM(), k = m ? Math.hypot(m.a, m.b) : 0, h = g.b[0].b - g.b[0].t, bad = g.b.some(b => over(b) || cut(b)), nr = (hard && g.must ? 4.6 : 2.4) * h, near = pts.filter(p => p[0] > Math.min(...g.b.map(b => b.l)) - nr && p[0] < Math.max(...g.b.map(b => b.r)) + nr && p[1] > g.b[0].t - nr && p[1] < g.b[g.b.length - 1].b + nr);
     const ink = (dx, dy) => near.reduce((n, p) => n + (g.b.some(b => p[0] > b.l + dx && p[0] < b.r + dx && p[1] > b.t + dy && p[1] < b.b + dy) ? p[2] : 0), 0);
@@ -403,15 +406,15 @@ function declutter(svg, zoom) {
       const reach = !bad ? 1.3 : hard && g.must ? 4.4 : live || g.w < 4 * h ? 2.2 : 1.35; let best = bad ? null : { s: i0 * 2 + (tight ? 16 : 0), dx: 0, dy: 0 };
       for (let y = -reach; y <= reach + .01; y += .22) for (let x = -reach; x <= reach + .01; x += .22) { const dx = x * h, dy = y * h, d = Math.hypot(dx, dy * 1.15), s0 = d * .4; if (best && s0 >= best.s) continue;
         if (g.b.some(b => { const c = { l: b.l + dx, r: b.r + dx, t: b.t + dy, b: b.b + dy }; return over(c) || cut(c); })) continue;
-        if (hard && bad) { const c = mid(g.b, dx, dy), own = far(c, g.at); if (groups.some(o => o !== g && far(c, o.at) < own)) continue; }   // never nearer another label's place than its own: it would name the wrong thing
+        if (wrong(g, mid(g.b, dx, dy), hard)) continue;
         const s = s0 + ink(dx, dy) * 2 + (g.b.some(b => near8({ l: b.l + dx, r: b.r + dx, t: b.t + dy, b: b.b + dy }, y0)) ? 16 : 0); if (!best || s < best.s) best = { s, dx, dy }; }
       if (best && bad && !live && !(hard && g.must) && best.s - 16 * g.b.some(b => near8({ l: b.l + best.dx, r: b.r + best.dx, t: b.t + best.dy, b: b.b + best.dy }, y0)) > h * 2.4) best = null;   // only on top of the drawing: it steps out instead
       if (best && (best.dx || best.dy)) { move(g, best.dx / k, best.dy / k); g.b = g.t.map(box); }
     }
-    if (!live && !g.fly && g.b.some(over)) g.t.forEach(t => { t.classList.add('u-off'); const p = t.previousElementSibling; if (p && p.matches('line.ld, line.lead')) p.classList.add('u-off'); });
+    g.in = true; if (!live && !g.fly && g.b.some(over)) g.t.forEach(t => { t.classList.add('u-off'); const p = t.previousElementSibling; if (p && p.matches('line.ld, line.lead')) p.classList.add('u-off'); });
     else kept.push(...g.b.map((b, i) => ({ ...b, y: at(g.t[i], 'y') }))); });
   const lost = () => groups.filter(g => g.must && out(g)).length, again = hard => { kept.length = kept0; $$('.u-off', svg).forEach(e => e.classList.remove('u-off'));
-    groups.forEach(g => { if (g.tr) g.t.forEach(t => { t.style.translate = ''; }); if (!g.fix) { g.t.forEach(t => { t.style.transform = ''; }); move(g, 0, 0); } g.b = g.t.map(box); }); place(hard); return lost(); };
+    groups.forEach(g => { if (g.tr) g.t.forEach(t => { t.style.translate = ''; }); if (!g.fix) { g.t.forEach(t => { t.style.transform = ''; }); move(g, 0, 0); } g.b = g.t.map(box); g.in = false; }); place(hard); return lost(); };
   place(false); if (live || !lost()) return;
   /* one left out goes earlier the next time; the try that loses the fewest stays */
   const tries = () => { groups.forEach(g => { g.up = 0; }); let n = again(true), best = n, up = groups.map(g => [g, 0]);

@@ -1,6 +1,7 @@
 /* A built unit page in small windows (its own sizes: a phone, a low laptop window, 200 % zoom).
      node kit/lesson/test/small.mjs [unit ...]
-   1  every Watch step: no figure, symbol or axis title of the picture is hidden (unit.js MUST); the picture's words may step out for them
+   1  every Watch step: no figure, symbol or axis title of the picture is hidden (unit.js MUST), and two in one column keep their order (at 360x640 only the
+      order: a picture 63 px high has no room for all of them); the picture's words may step out for them
    2  Do on a phone: the task's first lines are not under the prediction box
    3  Watch: a reply too long for the sheet has the focus and nothing over it, and Enter does not go on; Tab goes to Continue. One that fits: Continue has it
    4  the first visit to a formula skill in a low window opens at its worked example, the next at its question
@@ -11,14 +12,16 @@
 import { chromium } from '../../../tools/qa/node_modules/playwright/index.mjs'; import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url)), units = (await import('./units.mjs')).pick(process.argv.slice(2));
 let pass = 0, fail = 0; const ok = (c, m, i = '') => { if (c) pass++; else { fail++; console.log(`FAIL ${m}${i !== '' ? ': ' + JSON.stringify(i) : ''}`); } };
-const b = await chromium.launch(), SMALL = [[640, 400], [390, 664], [390, 844], [1280, 800]];
+const b = await chromium.launch(), SMALL = [[360, 640], [640, 400], [390, 664], [390, 844], [1280, 800]];
 const MUST = '[\\d₀-₉↑↓←→?]|^\\s*\\S{1,2}\\s*$';
 for (const { unit: id, out } of units) {
   const open = async (w, h, hash, init) => { const c = await b.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce' }), pg = await c.newPage(); if (init) await pg.addInitScript(init); await pg.goto('file://' + ROOT + out + hash); await pg.waitForFunction(() => window.JetUnit && document.fonts.status === 'loaded'); await pg.waitForTimeout(400); return { c, pg }; };
   const begin = async pg => { const s = pg.locator('.u-part:not([hidden]) .mount > button'); if (await s.count() && await s.first().isVisible()) { await s.first().click(); await pg.waitForTimeout(250); } };
   await Promise.all(SMALL.map(async ([w, h]) => { const { c, pg } = await open(w, h, '#watch'); await pg.waitForFunction(() => window.__lesson); const n = await pg.evaluate(() => __lesson.L.steps.length), bad = [];
-    for (let i = 0; i < n; i++) { await pg.evaluate(i => __lesson.go(i), i); await pg.waitForTimeout(350); const r = await pg.evaluate(M => [...document.querySelectorAll('.u-watchstage .pic svg text.u-off')].map(t => t.textContent.trim()).filter(t => new RegExp(M).test(t)), MUST); if (r.length) bad.push(`step ${i + 1}: ${r.join(' | ')}`); }
-    ok(!bad.length, `${id} ${w}x${h}: every figure, symbol and axis title of the pictures is there`, bad); await c.close(); }));
+    for (let i = 0; i < n; i++) { await pg.evaluate(i => __lesson.go(i), i); await pg.waitForTimeout(350); const r = await pg.evaluate(M => [...document.querySelectorAll('.u-watchstage .pic svg text.u-off')].map(t => t.textContent.trim()).filter(t => new RegExp(M).test(t)), MUST); if (r.length && h !== 640) bad.push(`step ${i + 1}: ${r.join(' | ')}`);
+      /* a list keeps its order: two figures drawn in one column stand as they are drawn, or one is named beside the other's bar */
+      const sw = await pg.evaluate(M => { const m = new RegExp(M), T = [...document.querySelectorAll('.u-watchstage .pic svg text')].filter(t => m.test(t.textContent) && t.getClientRects().length && getComputedStyle(t).visibility !== 'hidden' && !t.closest('[data-at]:not(.at),defs') && !t.hasAttribute('transform')), y = t => t.getBoundingClientRect().top, bad = []; T.forEach((a, i) => T.slice(i + 1).forEach(b => { if (a.parentNode === b.parentNode && a.getAttribute('x') === b.getAttribute('x') && a.getAttribute('text-anchor') === b.getAttribute('text-anchor') && (+a.getAttribute('y') - b.getAttribute('y')) * (y(a) - y(b)) < 0) bad.push(a.textContent.trim() + ' / ' + b.textContent.trim()); })); return bad; }, MUST); if (sw.length) bad.push(`step ${i + 1} swapped: ${sw.join(' | ')}`); }
+    ok(!bad.length, `${id} ${w}x${h}: ${h === 640 ? 'the figures of the pictures keep their order' : 'every figure, symbol and axis title of the pictures is there, in its order'}`, bad); await c.close(); }));
   for (const [w, h] of [[360, 640], [390, 844]]) { const { c, pg } = await open(w, h, '#do'), r = await pg.evaluate(() => { const f = document.querySelector('#do form.predict'), p = document.querySelector('#do .item.design > .ctx'); if (!f || !p) return null; const g = document.createRange(); g.selectNodeContents(p); const S = document.querySelector('#u-scroll').getBoundingClientRect(), top = f.getBoundingClientRect().top, L = [...g.getClientRects()].filter(q => q.width > 4 && q.height > 6 && q.top < S.bottom); return { n: L.length, under: L.filter(q => q.bottom > top + 1).length, pinned: getComputedStyle(f).position }; });
     if (r) ok(r.n > 0 && !r.under && r.pinned !== 'sticky', `${id} ${w}x${h}: the Do task is not under its prediction box`, r); await c.close(); }
   let long = 0;
