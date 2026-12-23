@@ -14,7 +14,7 @@ const ROOT = fileURLToPath(new URL('../../../', import.meta.url)), want = proces
 const units = (await import('./units.mjs')).pick(want);
 if (!units.length) { console.log(`FAIL no built unit named ${want.join(', ')}`); process.exit(1); }
 const SIZES = [[1366, 768], [1280, 800], [1024, 768], [390, 844]];
-let fails = 0, passes = 0; const tight = [], ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL ' + m); } };
+let fails = 0, passes = 0, marked = 0, closed = 0; const tight = [], ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL ' + m); } };
 const b = await chromium.launch();
 
 /* the skill serves only its longest problem, and for a formula the longest worked example that can stand above it */
@@ -45,7 +45,12 @@ async function open(pg, id, t, w, h) {
   if (w < 600) { await pg.evaluate(() => window.__kb(300)); await pg.waitForTimeout(150); await pg.keyboard.type('1'); await pg.waitForTimeout(60); x = await pg.evaluate(SEE); ok(x.onBox && x.actSeen, `${t} with the keyboard up, the box typed in is on screen above it (${x.onBox}, ${x.actSeen})`); await pg.keyboard.press('Backspace'); await pg.evaluate(() => window.__kb(0)); await pg.waitForTimeout(150); }
   if (!s.mark) return; const mark = pg.locator('.u-part:not([hidden]) .item .markall'), boxes = pg.locator('.u-part:not([hidden]) .item .chain li.blank input');
   await mark.click(); await pg.waitForTimeout(80); x = await pg.evaluate(SEE); ok(x.onBox && x.actSeen && x.note, `${t} marked empty, the first empty box has the focus and is on screen with the message (${x.onBox}, ${x.actSeen}, ${x.note})`);
-  for (let i = 0, n = await boxes.count(); i < n; i++) await boxes.nth(i).fill('98765'); await mark.click(); await pg.waitForTimeout(80); x = await pg.evaluate(SEE); ok(x.onBox && x.actSeen && x.note, `${t} marked wrong, the first wrong box has the focus and is on screen with its message (${x.onBox}, ${x.actSeen}, ${x.note})`); }
+  for (let i = 0, n = await boxes.count(); i < n; i++) await boxes.nth(i).fill('98765'); await mark.click(); await pg.waitForTimeout(80); x = await pg.evaluate(SEE); ok(x.onBox && x.actSeen && x.note, `${t} marked wrong, the first wrong box has the focus and is on screen with its message (${x.onBox}, ${x.actSeen}, ${x.note})`);
+  /* every box right to 2 figures only, marked, then marked again unchanged: nothing new is said, and the box with the focus is on screen */
+  marked++; const two = await pg.evaluate(() => [...document.querySelectorAll('.u-part:not([hidden]) .item .chain li.blank')].map(l => String(+(+window.__practice.P.steps[+l.dataset.i].v).toPrecision(2))));
+  for (let i = 0; i < two.length; i++) await boxes.nth(i).fill(two[i]); await mark.click(); await pg.waitForTimeout(80); if (!await pg.evaluate(() => /^Close/.test([...document.querySelectorAll('.u-part:not([hidden]) .item .fb')].find(e => e.offsetParent)?.textContent.trim() || ''))) return; closed++;
+  await mark.click(); await pg.waitForTimeout(80); x = await pg.evaluate(SEE); ok(x.onBox && x.actSeen, `${t} close, then marked again unchanged: the first open box has the focus and is on screen (${x.onBox}, ${x.actSeen})`);
+  await boxes.last().press('Enter'); await pg.waitForTimeout(80); x = await pg.evaluate(SEE); const stay = await boxes.last().evaluate(e => e === document.activeElement); ok(stay && x.actSeen, `${t} close, then Enter again in the last box: the focus stays there, on screen (${stay}, ${x.actSeen})`); }
 
 async function run(u, w, h) {
   const phone = w < 600, ctx = await b.newContext({ viewport: { width: w, height: h }, reducedMotion: process.env.MOTION || 'reduce', hasTouch: phone }), pg = await ctx.newPage(), url = 'file://' + ROOT + u.out; await ctx.route(/^(https?|wss?):/, r => r.abort());
@@ -68,5 +73,6 @@ async function run(u, w, h) {
 }
 const jobs = units.flatMap(u => SIZES.map(z => [u, ...z]));
 await Promise.all(Array.from({ length: 8 }, async () => { while (jobs.length) { const j = jobs.shift(); try { await run(...j); } catch (e) { ok(false, `${j[0].unit} ${j[1]}x${j[2]}: ${String(e.message).split('\n')[0]}`); } } }));
+if (marked) ok(closed > 0, `at least one problem marked all together gave a close note to mark again (${closed} of ${marked})`);
 await b.close(); if (tight.length) console.log(`does not fit whole, first line on screen:\n  ${tight.join('\n  ')}`);
 console.log(`pinned: ${passes} passed, ${fails} failed`); process.exit(fails ? 1 : 0);
