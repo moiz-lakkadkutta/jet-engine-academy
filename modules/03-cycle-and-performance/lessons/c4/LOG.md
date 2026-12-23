@@ -139,3 +139,9 @@ Design:
 
 ## Merged main ab2b08e (PR #85), 2026-12-23
 - The player reads `unfinished` now. “Put p in and simplify” with V₀ not cancelled gets the free note, and the worked solution is offered from the third note on. `test/unit-page.mjs` checks both on the page.
+
+## Open changes closed, 2026-12-23
+- Each of the 71 findings of round 2 read again against the code: every one marked fixed above is fixed. Left open on purpose, as said above: 8, 30, 38, 43 (not changed), 31, 33 (new problems), and the shared ones in `KCR.md`.
+- The unit page test on e25c5e3 (it had never run there): all passed at 390 and 1280, the `unfinished` checks through the page among them.
+- “Rearrange and derive” no longer shows the opening picture with “1 % less = ?”. Each formula has the figure of its quantities on the stage, one of the four that the number problems use (`stage` in `skills.js`). No new words. Exam depth still shows the opening picture: KCR-38, shared.
+- `test/labels.mjs` checks the figure of all 12 formulas at 13 sizes. It opens 6 sizes at once now, with the same views and waits.

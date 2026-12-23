@@ -204,6 +204,9 @@ const WAY = {
 };
 S['c4.derive'] = {
   title: 'Rearrange and derive (formulas)', unit: 'c4', kind: 'formula', formulaHint: src => /η|\beta\b/i.test(src) ? 'Type n for η.' : null,
+  /* the unit page's stage shows the figure of the quantities the formula is about, symbols only (the same four as in the number problems), in the
+     order of `items`: never the opening picture with its question about 1 % less fuel */
+  stage: P => { const F = window.C4P && window.C4P.sym, i = +String(P.variant).split(':').pop(); return F ? F[['tsfc', 'specific', 'link', 'trip', 'specific', 'specific', 'trip', 'specific', 'link', 'specific', 'link', 'specific'][i]] || '' : ''; },
   gen(r, o) {
     const n = [0.25, 0.45], p = [0.55, 0.95], k = [0.35, 0.55], V0 = [100, 600], H = [40, 50], Fs = [80, 700], F = [5, 300], TSFC = [8, 35], mf = [1, 9], m = [20, 900], key = t => ` <br>${t}`;
     /* m is the method: solve (one plain rearrangement), sub (put one definition into another), eff (from the efficiencies). The names are
