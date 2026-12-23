@@ -113,7 +113,11 @@ LP.calcEval = calcEval;
    live region of its own, which stands in the page, empty, from the moment the question is drawn. The message box itself is not live; when it has the focus it is read for that */
 LP.liveNote = (fb, region) => new MutationObserver(() => { region.textContent = fb.hidden || document.activeElement === fb ? '' : fb.innerText.trim(); }).observe(fb, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden'] });
 /* a drawing's viewBox cropped to what is drawn (plus a margin): the same picture, larger labels */
-LP.crop = svg => { if (!svg || !svg.getBBox) return; try { const b = svg.getBBox(); if (b.width > 40 && b.height > 40) svg.setAttribute('viewBox', `${(b.x - 12).toFixed(1)} ${(b.y - 12).toFixed(1)} ${(b.width + 24).toFixed(1)} ${(b.height + 24).toFixed(1)}`); } catch (e) { /* not rendered */ } };
+/* the drawing's box, always measured at one size: a browser rounds a text's height at the size it is shown, so the same picture measured in a
+   higher or a lower stage comes out up to 1 % different, and a step would depend on the way that led to it */
+LP.box = svg => { const S = svg.style, had = svg.getAttribute('style'), v = svg.getAttribute('viewBox'); for (const [k, x] of [['width', '1000px'], ['height', '1000px'], ['max-width', 'none'], ['max-height', 'none'], ['min-width', '0'], ['min-height', '0'], ['flex', 'none']]) S.setProperty(k, x, 'important');
+  svg.setAttribute('viewBox', '0 0 500 500'); try { return svg.getBBox(); } finally { if (v === null) svg.removeAttribute('viewBox'); else svg.setAttribute('viewBox', v); if (had === null) svg.removeAttribute('style'); else svg.setAttribute('style', had); } };
+LP.crop = svg => { if (!svg || !svg.getBBox) return; try { const b = LP.box(svg); if (b.width > 40 && b.height > 40) svg.setAttribute('viewBox', `${(b.x - 12).toFixed(1)} ${(b.y - 12).toFixed(1)} ${(b.width + 24).toFixed(1)} ${(b.height + 24).toFixed(1)}`); } catch (e) { /* not rendered */ } };
 /* a typed number: 1,234.5 and 1 234,5 and 110,6 all read the way the learner meant; units after the number are ignored */
 /* "≈ 31", "about 31", "approx. 31": the number after the word (K3) */
 LP.approx = t => String(t).trim().replace(/^(?:[≈~∼]|about|approx(?:\.|imately)?|roughly|around)\s*/i, '').trim();
