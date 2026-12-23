@@ -119,9 +119,6 @@ const settle = el => { const it = el.matches('.item') ? el : el.querySelector('.
 const openTop = (el, box) => { const q = el.querySelector('.item > .ctx'), sc = q && q.closest('.u-scroll'); if (!sc) return false;
   const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), most = q.getBoundingClientRect().top - S.top - (seg ? seg.offsetHeight : 0) - 8, least = box.getBoundingClientRect().bottom - Math.min(S.bottom, innerHeight) + 8;
   if (least > most) return toQuestion(el, true); sc.scrollTop += Math.min(most, Math.max(least, 0)); return true; };
-/* the question from its first line, when it and the box being answered fit the sheet together */
-const seeAll = (el, box) => { const q = el.querySelector('.item > .ctx'), sc = q && q.closest('.u-scroll'); if (!sc) return; const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), lo = S.top + (seg ? seg.offsetHeight : 0) + 8, up = q.getBoundingClientRect().top - lo;
-  if (up < 0 && (!box || box.getBoundingClientRect().bottom - up < S.bottom - 8)) sc.scrollTop += up; };
 const focusIn = x => { if (!x) return; x.focus({ preventScroll: true }); requestAnimationFrame(() => x.scrollIntoView({ block: 'center', behavior: 'auto' })); };
 
 /* one problem, rendered at a stage; calls done({ ok, clean, stage }) once and shows the sentence it returns */
@@ -434,7 +431,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     if (k === 'sol') { st.sol = true; say(`<strong>Worked solution below.</strong>${opts.review ? ' Read it, then practise this skill again from the link at the end of the review.' : ''}`, true); end(false); const h = $('.solh'); if (h) { h.focus({ preventScroll: true }); h.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } return; }   /* focus goes to the solution it announced */
     const p = k === 'pad' ? padEl : calcEl, open = p.hidden;
     p.hidden = !open; t.setAttribute('aria-expanded', String(open));
-    if (open) { k === 'pad' ? LP.padPanel(p, st) : LP.calcPanel(p, st, { vals }, null, useBox); const x = p.querySelector(k === 'calc' ? 'input' : 'textarea'); if (getComputedStyle(p).position === 'fixed') { x.focus({ preventScroll: true }); seeAll(el, activeInput()); } else focusIn(x); }   /* a calculator that stands on the stage (unit.css) leaves the sheet to the question */
+    if (open) { k === 'pad' ? LP.padPanel(p, st) : LP.calcPanel(p, st, { vals }, null, useBox); const x = p.querySelector(k === 'calc' ? 'input' : 'textarea'); if (getComputedStyle(p).position === 'fixed') { x.focus({ preventScroll: true }); LP.seeAll(el.querySelector('.item > .ctx'), activeInput()); } else focusIn(x); }   /* a calculator that stands on the stage (unit.css) leaves the sheet to the question */
     $('.panels').classList.toggle('two', !padEl.hidden && !calcEl.hidden);
   });
   // a new item, or one the learner comes back to: its top comes into view and focus goes to the first answer box

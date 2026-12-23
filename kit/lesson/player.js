@@ -335,6 +335,9 @@ LP.escClose = root => root.addEventListener('keydown', e => {
   const p = e.target.closest('.panel'); if (!p || p.hidden) return;
   const b = root.querySelector(`.tool[data-t="${p.classList.contains('pad') ? 'pad' : 'calc'}"]`); if (b) { b.click(); b.focus(); }
 });
+/* a calculator that stands on the stage leaves the sheet to the question: shown from its first line, when it and the box being answered fit there together */
+LP.seeAll = (q, box) => { const sc = q && q.closest('.u-scroll'); if (!sc) return; const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), lo = S.top + (seg ? seg.offsetHeight : 0) + 8, up = q.getBoundingClientRect().top - lo;
+  if (up < 0 && (!box || box.getBoundingClientRect().bottom - up < S.bottom - 8)) sc.scrollTop += up; };
 LP.calcPanel = calcPanel;
 function padPanel(el, st) {
   el.innerHTML = `<h3>Scratch pad</h3><canvas aria-label="Scratch pad: draw your working"></canvas><textarea aria-label="Type your working" placeholder="Or type your working here">${esc(st.text || '')}</textarea><div class="pbar"><button class="mini" data-a="undo" aria-label="Undo last stroke">Undo</button><button class="mini" data-a="clear" aria-label="Clear the scratch pad">Clear</button></div>`;
@@ -986,6 +989,7 @@ function start() {
       if (open) (k === 'pad' ? padPanel(el, st) : calcPanel(el, st, a, numIn));
       layout();
       if (open && k === 'calc') el.querySelector('input').focus({ preventScroll: true });
+      if (open && getComputedStyle(el).position === 'fixed') LP.seeAll(askEl.querySelector('h2'), askEl.querySelector('form input'));
       if (open) requestAnimationFrame(() => {   // keep the whole panel above the sticky control bar
         const bar = document.querySelector('.controls').offsetHeight + 16, fits = el.offsetHeight < innerHeight - bar - 16;
         const r = (fits ? el : el.querySelector('input, canvas')).getBoundingClientRect();
