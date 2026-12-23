@@ -357,16 +357,16 @@ S['f2.derive'] = {
    practice.js draws skill.pic(P) inside the problem whenever P.tri is set, and a unit page shows it on its stage. It is drawn here, not in pics/,
    because the shared review page loads only this file. Everything to read is on a crossing of the grid; the numbers themselves are only
    in the description for a reader who can't see the graph. */
-const GW = 440, GH = 350, OX = 92, OY = 272, SX = 52, SY = 38;
+const GW = 440, GH = 368, OX = 92, OY = 272, SX = 52, SY = 38;
 const CSS = 'svg.f2g{display:block;width:100%;height:auto}svg.f2g text{font:18px var(--f-ui);stroke:none;fill:var(--tri-1,var(--ink))}svg.f2g .g{stroke:var(--tri-2,var(--ink-2));stroke-width:1;opacity:.45}svg.f2g .a{stroke:var(--tri-1,var(--ink));stroke-width:2;fill:none}svg.f2g .c{stroke:var(--tri-1,var(--ink));stroke-width:4;fill:none;stroke-linejoin:round;stroke-linecap:round}svg.f2g .t{stroke:var(--tri-1,var(--ink));stroke-width:2.5;stroke-dasharray:9 5;fill:none}svg.f2g .o{fill:none;stroke:var(--tri-1,var(--ink));stroke-width:3}svg.f2g .d{fill:var(--tri-1,var(--ink));stroke:none}'
-  + ':is(.pic,.u-fig):has(>svg.f2g){container:f2-g/inline-size}@container f2-g (max-width:480px){svg.f2g text{font-size:22.4px}}';
+  + ':is(.pic,.u-fig):has(>svg.f2g){container:f2-g/inline-size}@container f2-g (max-width:480px){svg.f2g text{font-size:24px}}';
 const graph = P => { const g = P.graph; if (!g) return ''; const X = i => +(OX + i * SX).toFixed(1), Y = j => +(OY - j * SY).toFixed(1), ln = (a, b, c, d, k) => `<line x1="${a}" y1="${b}" x2="${c}" y2="${d}" class="${k}"/>`, t = (x, y, s, a) => `<text x="${x}" y="${y}"${a ? ` text-anchor="${a}"` : ''}>${s}</text>`, n = v => sig(rnd(v, 0.01), 5);
-  const net = [0, 1, 2, 3, 4, 5, 6].map(i => ln(X(i), Y(0), X(i), Y(6), i ? 'g' : 'a') + ln(X(0), Y(i), X(6), Y(i), i ? 'g' : 'a') + (i % 2 ? '' : t(X(i), OY + 33, n(i * g.x), 'middle')) + (i && i % 2 ? '' : t(OX - 20, Y(i) + 7, n(i * g.y), 'end'))).join('');
+  const net = [0, 1, 2, 3, 4, 5, 6].map(i => ln(X(i), Y(0), X(i), Y(6), i ? 'g' : 'a') + ln(X(0), Y(i), X(6), Y(i), i ? 'g' : 'a') + (i % 2 ? '' : t(X(i), OY + 46, n(i * g.x), 'middle')) + (i && i % 2 ? '' : t(OX - 20, Y(i) + 7, n(i * g.y), 'end'))).join('');
   let body = '';
   if (g.kind === 'area') body = `<path d="M${X(0)} ${Y(g.j1)}H${X(g.i1)}L${X(g.i2)} ${Y(g.j2)}" class="c"/>${[[0, g.j1], [g.i1, g.j1], [g.i2, g.j2]].map(([i, j]) => `<circle cx="${X(i)}" cy="${Y(j)}" r="6" class="d"/>`).join('')}`;
   else { const k = (g.j2 - g.j1) / (g.i2 - g.i1), line = i => g.b + k * i, at = Array.from({ length: 61 }, (_, i) => i / 10).map(i => [i, line(i) - g.b * ((i - g.i0) / g.i0) ** 2]).filter(q => q[1] <= 6.3 && q[1] >= -0.001), lo = Math.max(0, -g.b / k), hi = Math.min(6, (6.2 - g.b) / k);
     body = `<path d="M${at.map(([i, j]) => `${X(i)} ${Y(j)}`).join('L')}" class="c"/>${ln(X(lo), Y(line(lo)), X(hi), Y(line(hi)), 't')}<circle cx="${X(g.i0)}" cy="${Y(line(g.i0))}" r="6" class="d"/>${[[g.i1, g.j1], [g.i2, g.j2]].map(([i, j]) => `<circle cx="${X(i)}" cy="${Y(j)}" r="8" class="o"/>`).join('')}`; }
-  return `<svg class="f2g" viewBox="0 0 ${GW} ${GH}" role="img" aria-label="${g.says}"><style>${CSS}</style>${net}${body}${t(6, 26, `${g.name}, ${g.unit}`)}${t(X(6), OY + 70, 'time, s', 'end')}</svg>`; };
+  return `<svg class="f2g" viewBox="0 0 ${GW} ${GH}" role="img" aria-label="${g.says}"><style>${CSS}</style>${net}${body}${t(6, 26, `${g.name}, ${g.unit}`)}${t(X(6), OY + 90, 'time, s', 'end')}</svg>`; };
 S['f2.slope'].pic = S['f2.area'].pic = graph;
 
 K.add(S);
