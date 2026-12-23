@@ -38,6 +38,7 @@ export function classify(rows, unit) {
     if (VOICE.test(p)) { out.push(st === 'A' ? ['ok', st, p, 'new voice clip (add-only cache)'] : ['LANE_VOICE_CACHE', st, p, 'the voice cache is add-only: never change or delete a clip, add a new one']); continue; }
     if (/^(?:modules\/[^/]+\/)?units\//.test(p) || /\/units\//.test(p)) { out.push(['LANE_UNITS_OUTPUT', st, p, 'units/ is the P2 build output: never edit it, the conductor rebuilds it']); continue; }
     if (UNIT_DIR.test(p)) { out.push(['LANE_OTHER_UNIT', st, p, `another unit's folder: only ${own || '(your unit)'} is yours`]); continue; }
+    if (p === 'docs/lessons/review/index.html') { out.push(['LANE_REVIEW_PAGE', st, p, 'the Review page is written from each lesson\'s own review.json at the merge (tools/build-review.mjs): take main\'s version (git checkout origin/main -- ' + p + ') and keep your entry in your folder']); continue; }
     out.push(['LANE_OUTSIDE', st, p, 'outside the lane: ask the conductor with a kit change request (CREW.md), shared files are the conductor\'s']);
   }
   return { own, out };
@@ -56,6 +57,8 @@ if (SELF_TEST) {
   t('units/ output refused', codes([`A ${U}a.js`, 'M modules/05-turbomachinery/units/t1.html']).includes('LANE_UNITS_OUTPUT'));
   t('shared runtime refused', codes([`A ${U}a.js`, 'M kit/lesson/player.js']).includes('LANE_OUTSIDE'));
   t('frozen skill ids refused', codes([`A ${U}a.js`, 'M docs/lessons/skill-ids.json']).includes('LANE_OUTSIDE'));
+  t('the lesson\'s own review entry allowed', codes([`A ${U}review.json`]).every(c => c === 'ok'));
+  t('the Review page refused', codes([`A ${U}review.json`, 'M docs/lessons/review/index.html']).join() === 'ok,LANE_REVIEW_PAGE');
   t('kit refused', codes([`A ${U}a.js`, 'M kit/lesson/paths.js']).includes('LANE_OUTSIDE'));
   t('two unit folders refused', codes([`A ${U}a.js`, 'A modules/03-x/lessons/c1/a.js']).includes('LANE_TWO_UNITS'));
   t('--unit picks the own folder, the other is refused', codes([`A ${U}a.js`, 'A modules/03-x/lessons/c1/a.js'], 't1').includes('LANE_OTHER_UNIT'));

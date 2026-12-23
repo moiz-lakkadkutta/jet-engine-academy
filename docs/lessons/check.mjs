@@ -17,6 +17,7 @@ import { readFileSync, readdirSync, existsSync, statSync, writeFileSync, realpat
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
 import { ROOT as root, LESSON_RUNTIME, PATHS_TAG, RUNTIME_SCRIPTS, PICS_SCRIPTS, moduleUnits, legacyUnits, skillFiles, unitScripts } from '../../kit/lesson/paths.mjs';
+import { REVIEW_PAGE, ENTRY, entryOf, reviewPage } from '../../tools/build-review.mjs';
 import { lessonClasses, skillClasses, unitClasses, keyOf, M1C } from './check-m1c.mjs';
 import { readFields, pageCode, lostText, lessonParts, problemParts } from './check-text.mjs';
 const require = createRequire(import.meta.url);
@@ -27,7 +28,7 @@ const playerSrc = src(RUNTIME_SCRIPTS[0]);
 /* the fields a unit's pages read: the runtime, and the scripts of the pages themselves */
 const RUNTIME_CODE = ['player.js', 'skills-runtime.js', 'practice.js', 'unit.js'].map(f => src(LESSON_RUNTIME + f)), READ = {};
 const readBy = dir => READ[dir] ||= readFields([...RUNTIME_CODE, ...['index.html', 'watch.html'].filter(f => existsSync(root + dir + f)).flatMap(f => pageCode(src(dir + f), s => existsSync(root + dir + s) ? src(dir + s) : null))]);
-const IDS_FILE = 'docs/lessons/skill-ids.json', MIGRATIONS_FILE = 'docs/lessons/skill-migrations.json', REVIEW_PAGE = 'docs/lessons/review/index.html';
+const IDS_FILE = 'docs/lessons/skill-ids.json', MIGRATIONS_FILE = 'docs/lessons/skill-migrations.json';
 let fails = 0, waived = new Set(), lessons = 0, steps = 0, asks = 0, bound = 0, refs = 0, problems = 0, links = 0;
 const v1 = [];
 
@@ -97,7 +98,9 @@ const FIX = {
   RUNTIME_VIA_UNIT: 'load runtime files with JetLessonPaths.loadRuntime(...) (never loadUnit or href: that gets round the resolver)',
   RUNTIME_OVERRIDE: 'no runtime override in page or runtime JS: only the QA dev server may serve another runtime',
   UNIT_NOT_SCANNED: 'a unit folder needs lesson.js and index.html, and must load; anything else belongs outside modules/NN/lessons/',
-  REVIEW_SKILLS_MISSING: `the review page (${REVIEW_PAGE}) loads every skills file with JetLessonPaths.loadUnit (conductor)`,
+  REVIEW_SKILLS_MISSING: `the review page (${REVIEW_PAGE}) loads the skills file of every published lesson: node tools/build-review.mjs`,
+  REVIEW_ENTRY: `every lesson has a ${ENTRY} that names its files for the review page: { "load": ["skills.js"] } (tools/build-review.mjs)`,
+  REVIEW_STALE: 'the review page\'s two lists are written from the lessons\' entries, never by hand: node tools/build-review.mjs',
   ALLOW_BAD: 'check-allow.json maps a known code to the unit\'s own skill ids or "step N" keys, each with a reason',
   ALLOW_STALE: 'the waiver matches no failure any more: delete it from check-allow.json (the defect it covered is fixed)',
   SYMLINK: 'no symlinks in a unit folder or the voice cache: commit the real file (a link can point anywhere, the runtime included)',
@@ -109,7 +112,7 @@ const FIX = {
 const ALLOW = {}, usedWaivers = new Set();
 /* platform codes: never waived, whatever a check-allow.json says */
 /* correctness codes too: a wrong answer, a broken value or a trap on the answer is never a design choice */
-const NO_WAIVE = ['ALLOW_BAD', 'ALLOW_STALE', 'SYMLINK', 'DOT_FOLDER', 'SKILL_BROKEN_VALUE', 'SKILL_TYPE_ALL_EASY', 'SKILL_VARIANT_UNSEEN', 'CHECK_NOT_REPEATABLE', 'RUNTIME_READER', 'SKILL_VERIFY', 'SKILL_LAST_STEP', 'SKILL_TRAP_COLLIDES', 'SKILL_FIELDS', 'SKILL_STEP_FIELDS', 'SKILL_NO_HINTS', 'SKILL_FORMULA', 'BROKEN_VALUE', 'ASK_TRAP_COLLIDES', 'UNIT_NOT_SCANNED', 'DUP_SKILL_ID', 'SKILL_ID_REMOVED', 'REVIEW_SKILLS_MISSING', 'RUNTIME_OVERRIDE', 'RUNTIME_VIA_UNIT', 'RUNTIME_DIRECT', 'PATHS_MISSING', 'LINK_UNRESOLVED', 'LESSON_LOAD', 'SKILLS_LOAD'];
+const NO_WAIVE = ['REVIEW_ENTRY', 'REVIEW_STALE', 'ALLOW_BAD', 'ALLOW_STALE', 'SYMLINK', 'DOT_FOLDER', 'SKILL_BROKEN_VALUE', 'SKILL_TYPE_ALL_EASY', 'SKILL_VARIANT_UNSEEN', 'CHECK_NOT_REPEATABLE', 'RUNTIME_READER', 'SKILL_VERIFY', 'SKILL_LAST_STEP', 'SKILL_TRAP_COLLIDES', 'SKILL_FIELDS', 'SKILL_STEP_FIELDS', 'SKILL_NO_HINTS', 'SKILL_FORMULA', 'BROKEN_VALUE', 'ASK_TRAP_COLLIDES', 'UNIT_NOT_SCANNED', 'DUP_SKILL_ID', 'SKILL_ID_REMOVED', 'REVIEW_SKILLS_MISSING', 'RUNTIME_OVERRIDE', 'RUNTIME_VIA_UNIT', 'RUNTIME_DIRECT', 'PATHS_MISSING', 'LINK_UNRESOLVED', 'LESSON_LOAD', 'SKILLS_LOAD'];
 function fail(code, w, what, value, tried) {
   if (!FIX[code]) throw new Error('check.mjs: unknown code ' + code);
   const reason = !NO_WAIVE.includes(code) && w.dir && w.id && typeof ALLOW[w.dir]?.[code]?.[w.id] === 'string' && ALLOW[w.dir][code][w.id];
@@ -338,10 +341,19 @@ let freeze = null;
   }
 }
 
-/* the review page mixes every unit's mastered skills, so it loads every skills file */
+/* the review page mixes the mastered skills of every published lesson (tools/pages.json "units") and of the older skills files, so it
+   loads each of those files. Its lists are written from each lesson's own entry, and every lesson has one, published or not */
 {
   const text = src(REVIEW_PAGE), loaded = new Set([...text.matchAll(/JetLessonPaths\.loadUnit\(([^)]*)\)/g)].flatMap(m => [...m[1].matchAll(/'([^']+)'/g)].map(a => a[1])));
-  for (const f of SKILL_FILES) if (!loaded.has(f)) fail('REVIEW_SKILLS_MISSING', { dir: dirOf(f), unit: unitName(dirOf(f)), file: REVIEW_PAGE, line: lineOf(text, text.indexOf('JetLessonPaths.loadUnit')) }, 'skills file not loaded by the review page', f, 'loadUnit addresses in ' + REVIEW_PAGE);
+  const published = new Set(readJSON('tools/pages.json').units.map(u => u.src + '/')), waiting = [];
+  for (const f of SKILL_FILES) {
+    if (MODULE_UNITS.includes(dirOf(f)) && !published.has(dirOf(f))) { waiting.push(unitName(dirOf(f))); continue; }
+    if (!loaded.has(f)) fail('REVIEW_SKILLS_MISSING', { dir: dirOf(f), unit: unitName(dirOf(f)), file: REVIEW_PAGE, line: lineOf(text, text.indexOf('JetLessonPaths.loadUnit')) }, 'skills file not loaded by the review page', f, 'loadUnit addresses in ' + REVIEW_PAGE);
+  }
+  for (const dir of MODULE_UNITS) for (const b of entryOf(dir).bad) fail('REVIEW_ENTRY', { dir, unit: unitName(dir), file: dir + ENTRY }, 'the lesson\'s entry for the review page', b, dir + ENTRY);
+  const r = reviewPage(); for (const b of r.bad.filter(b => b.startsWith(REVIEW_PAGE))) fail('REVIEW_STALE', { unit: 'review', file: REVIEW_PAGE }, 'its lists cannot be written', b, REVIEW_PAGE);
+  if (r.stale && !r.bad.length) fail('REVIEW_STALE', { unit: 'review', file: REVIEW_PAGE }, 'not what the lessons\' entries give: one is missing, doubled or wrong', REVIEW_PAGE, 'node tools/build-review.mjs --check');
+  if (waiting.length) console.log(`note: not on the review page until published (tools/pages.json): ${waiting.join(', ')}`);
 }
 
 /* waivers name a known code and the unit's own skill ids or steps, each with a reason */

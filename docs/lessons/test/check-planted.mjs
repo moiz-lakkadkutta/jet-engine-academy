@@ -34,7 +34,9 @@ try {
      The smaller copy must pass clean, or nothing below would prove anything. */
   const KEEP = ['m1', 'c1'], M = 'modules/', dropped = readdirSync(root + M).filter(m => existsSync(root + M + m + '/lessons')).flatMap(m => readdirSync(root + M + m + '/lessons').filter(u => !KEEP.includes(u)).map(u => `${M}${m}/lessons/${u}`));
   for (const d of dropped) rmSync(root + d, { recursive: true });
-  edit('docs/lessons/review/index.html', s => dropped.reduce((t, d) => t.replaceAll(d + '/', M1), s));   // the review page names every unit
+  edit('tools/pages.json', s => { const j = JSON.parse(s); j.units = j.units.filter(u => !dropped.includes(u.src)); return JSON.stringify(j, null, 2); });   // and leave the course and the review page
+  const review = (...a) => { const r = spawnSync(process.execPath, [root + 'tools/build-review.mjs', ...a], { cwd: root, encoding: 'utf8' }); return { code: r.status, out: r.stdout + r.stderr }; };
+  if (review().code !== 0) throw new Error('check-planted: the review page of the smaller copy cannot be written: ' + review().out);
   const IDF = 'docs/lessons/skill-ids.json', FULL_IDS = JSON.parse(readFileSync(root + IDF, 'utf8')), gone = new Set(dropped.map(d => d.split('/').pop() + '.'));
   r = check(); const removed = [...r.out.matchAll(/^FAIL \[SKILL_ID_REMOVED\] skills (\S+)/gm)].map(m => m[1]);
   const SMALL_IDS = JSON.stringify({ ...FULL_IDS, ids: FULL_IDS.ids.filter(i => !removed.includes(i)) }, null, 2) + '\n'; writeFileSync(root + IDF, SMALL_IDS);
@@ -169,27 +171,62 @@ try {
   r = check(); t(r.code === 1 && has(r, 'SKILL_VARIANT_UNSEEN') && /after the worked and first guided items/.test(r.out) && /c1\.two/.test(r.out), '7. variants held back after the worked and first guided items fail SKILL_VARIANT_UNSEEN');
   restore(RT);
 
-  // 8. lost text: a sentence in a field that no page script reads (f2 once wrote its method lines before the practice page knew them)
+  // 8. each lesson's entry for the review page, and the page's lists written from them: missing, doubled or wrong always fails,
+  //    here and in the build's own check, which never writes the page from an entry that is wrong
+  const RP = 'docs/lessons/review/index.html', EN = M1 + 'review.json', page8 = readFileSync(root + RP, 'utf8'), en8 = readFileSync(root + EN, 'utf8'), REG = 'tools/pages.json', reg8 = readFileSync(root + REG, 'utf8');
+  const shape8 = (what, says, e) => { writeFileSync(root + EN, typeof e === 'string' ? e : JSON.stringify(e)); const b = review('--check'), w = review(), same = readFileSync(root + RP, 'utf8') === page8; writeFileSync(root + EN, en8); t(b.code === 1 && says.test(b.out) && w.code === 1 && same, `8. ${what} fails the build and its check, and the page stays as it was`); };
+  const case8 = (what, code, says, plant, also) => {
+    plant(); const r = check(), b = review('--check'), planted = readFileSync(root + RP, 'utf8'), w = code === 'REVIEW_ENTRY' ? review() : null;
+    t(r.code === 1 && has(r, code) && (!also || has(r, also)) && says.test(r.out) && b.code === 1 && says.test(b.out) && (!w || (w.code === 1 && readFileSync(root + RP, 'utf8') === planted)), `8. ${what} fails ${code}${also ? ' and ' + also : ''} and the build's check`);
+    writeFileSync(root + EN, en8); writeFileSync(root + RP, page8); writeFileSync(root + REG, reg8);
+  };
+  const entry8 = e => () => writeFileSync(root + EN, typeof e === 'string' ? e : JSON.stringify(e)), line8 = (from, to) => () => edit(RP, s => { if (s.split(from).length !== 2) throw new Error('check-planted: not once on the review page: ' + from); return s.replace(from, () => to); });
+  case8('a lesson with no entry', 'REVIEW_ENTRY', /m1\/review\.json.*there is none/, () => rmSync(root + EN));
+  /* the shape of an entry is read by one function for the build and for check.mjs: each fault on the build (0.1 s), then all of them in one check.mjs run */
+  shape8('an entry that is not JSON', /not JSON/, '{ load: skills }');
+  shape8('an entry with no skills file', /does not start with/, { load: ['calc.js'] });
+  shape8('an entry with a file twice', /is named twice/, { load: ['skills.js'], then: ['calc.js', 'calc.js'] });
+  shape8('an entry with a file that is not there', /is not there/, { load: ['skills.js', 'nope.js'] });
+  shape8("an entry with another lesson's file", /is not the name of a script/, { load: ['skills.js', '../../../03-cycle-and-performance/lessons/c1/skills.js'] });
+  shape8('an entry with a misspelt key', /is not a key/, { load: ['skills.js'], than: ['calc.js'] });
+  entry8({ load: ['calc.js', 'calc.js', 'nope.js', '../c1/skills.js'] })(); r = check(); t(['does not start with', 'is named twice', 'is not there', 'is not the name of a script'].every(x => r.out.split('\n').some(l => l.startsWith('FAIL [REVIEW_ENTRY] m1') && l.includes(x))), '8. check.mjs names each of these faults (REVIEW_ENTRY)'); writeFileSync(root + EN, en8);
+  case8('an entry changed, the page not written again', 'REVIEW_STALE', /is not what|not what the lessons/, entry8({ load: ['skills.js'] }));
+  case8("a lesson's skills gone from the page", 'REVIEW_STALE', /is not what|not what the lessons/, line8(`'${M1}skills.js'`, `'${M1}calc.js'`), 'REVIEW_SKILLS_MISSING');
+  case8("a lesson's skills twice on the page", 'REVIEW_STALE', /is not what|not what the lessons/, line8(`'${M1}skills.js'`, `'${M1}skills.js',\n  '${M1}skills.js'`));
+  case8("a link to another lesson's page", 'REVIEW_STALE', /is not what|not what the lessons/, line8("m1: JetLessonPaths.href('modules/05-turbomachinery/units/m1.html", "m1: JetLessonPaths.href('modules/03-cycle-and-performance/units/c1.html"));
+  case8("the page's marker line gone", 'REVIEW_STALE', /must hold, once each/, line8('<!-- /links -->', ''));
+  case8('a lesson registered, the page not written again', 'REVIEW_STALE', /is not what|not what the lessons/, () => { edit(RP, s => s.replace(/  '[^']*\/c1\/skills\.js',\n/, '').replace(/  c1: [^\n]*\n/, '')); });
+  { // a lesson that is not published: its branch leaves the page alone, but its entry is checked all the same
+    edit(REG, s => { const j = JSON.parse(s); j.units = j.units.filter(u => u.unit !== 'm1'); return JSON.stringify(j, null, 2); }); review();
+    const r = check(), out = !readFileSync(root + RP, 'utf8').includes('/m1/skills.js'); rmSync(root + EN); const r2 = check(), b2 = review('--check'); writeFileSync(root + EN, en8); writeFileSync(root + RP, page8); writeFileSync(root + REG, reg8);
+    t(r.code === 0 && out && /^note: not on the review page until published .*: m1$/m.test(r.out), '8. a lesson not published yet is not on the review page, and check.mjs says so');
+    t(r2.code === 1 && has(r2, 'REVIEW_ENTRY') && b2.code === 1, '8. a lesson not published yet with no entry fails REVIEW_ENTRY');
+  }
+  setAllow({ ...allow(), REVIEW_ENTRY: { 'm1.euler': 'planted: trying to waive a missing entry' } }); rmSync(root + EN);
+  r = check(); t(r.code === 1 && has(r, 'REVIEW_ENTRY') && has(r, 'ALLOW_BAD'), '8. REVIEW_ENTRY cannot be waived');
+  restore(M1 + 'check-allow.json', EN); r = check(); t(r.code === 0 && review('--check').code === 0, '8. put back, all is clean: ' + r.out.trim().split('\n').pop());
+
+  // 9. lost text: a sentence in a field that no page script reads (f2 once wrote its method lines before the practice page knew them)
   const lost = () => r.out.split('\n').filter(l => l.startsWith('FAIL [LOST_TEXT]')), PLAYER = 'kit/lesson/player.js';
   edit(M1 + 'skills.js', s => s.replace(/(\n\s*K\.add\(S\);)/, "\n{ const g0 = S['m1.dh'].gen; S['m1.dh'].gen = (r, o) => Object.assign(g0(r, o), { methodAside: 'Take the two speeds one at a time.' }); }$1"));
-  r = check(); t(r.code === 1 && lost().length === 1 && /m1\.dh .*a problem: nothing reads "methodAside"/.test(lost()[0]), '8. a sentence in a field of a problem that nothing reads fails LOST_TEXT once, naming the skill and the field');
+  r = check(); t(r.code === 1 && lost().length === 1 && /m1\.dh .*a problem: nothing reads "methodAside"/.test(lost()[0]), '9. a sentence in a field of a problem that nothing reads fails LOST_TEXT once, naming the skill and the field');
   restore(M1 + 'skills.js');
   edit(M1 + 'lesson.js', s => s + "\nwindow.LESSON.steps[2].aside = 'Look at the tip of the blade first.'; window.LESSON.steps.find(s => s.ask).ask.nudge = ['Start with the speed you know.'];\n");
-  r = check(); t(r.code === 1 && lost().length === 2 && /m1 step 3 .*"aside"/.test(lost()[0] + lost()[1]) && /its question: nothing reads "nudge"/.test(lost()[0] + lost()[1]), '8. the same for a step and for a list in its question');
+  r = check(); t(r.code === 1 && lost().length === 2 && /m1 step 3 .*"aside"/.test(lost()[0] + lost()[1]) && /its question: nothing reads "nudge"/.test(lost()[0] + lost()[1]), '9. the same for a step and for a list in its question');
   edit(PLAYER, s => s + "\n/* a step's b.aside and ask.nudge */ // a.nudge\nwindow.planted = b => { b.aside = 1; b.nudge = 2; };\n");
-  r = check(); t(lost().length === 2, '8. naming the field in a comment, or writing it, is not reading it');
+  r = check(); t(lost().length === 2, '9. naming the field in a comment, or writing it, is not reading it');
   restore(PLAYER); edit(PLAYER, s => s + "\nwindow.planted = ({ nudge }, b) => b?.aside + nudge;\n");
-  r = check(); t(!lost().length, '8. once a page script reads the fields, nothing fails');
+  r = check(); t(!lost().length, '9. once a page script reads the fields, nothing fails');
   restore(PLAYER, M1 + 'lesson.js');
   // deeper texts, a style of the same name, and a field that only the lesson's own files touch
   const names = (...w) => w.every(x => lost().some(l => l.includes(x)));
   edit(M1 + 'lesson.js', s => s + "\nObject.assign(window.LESSON.steps[2], { card: { ...window.LESSON.steps[2].card, footnote: 'Only true at the tip of the blade.' }, lede: 'Here the blade meets the air.', rows9: [{ remark: 'The second row is the stator.' }] });\n");
   edit(M1 + 'skills.js', s => s.replace(/(\n\s*K\.add\(S\);)/, "\n{ const g0 = S['m1.dh'].gen; S['m1.dh'].gen = (r, o) => { const q = Object.assign(g0(r, o), { judge9: { because: 'The speed is too high for air.' }, underPic: 'The picture shows one blade.' }); return q.underPic ? q : null; }; }$1"));
   edit(M1 + 'index.html', s => s.replace('</head>', '<style>.lede{color:inherit}</style></head>'));
-  r = check(); t(r.code === 1 && lost().length === 5 && names('the step, card: nothing reads "footnote"', 'the step, rows9: nothing reads "remark"', 'a problem, judge9: nothing reads "because"'), `8. a sentence inside an object or a list of objects fails too (${lost().length})`);
-  t(names('the step: nothing reads "lede"'), '8. a style .lede{} is no reader of the field lede'); t(names('a problem: nothing reads "underPic"'), '8. skills.js reading its own field shows it to nobody');
+  r = check(); t(r.code === 1 && lost().length === 5 && names('the step, card: nothing reads "footnote"', 'the step, rows9: nothing reads "remark"', 'a problem, judge9: nothing reads "because"'), `9. a sentence inside an object or a list of objects fails too (${lost().length})`);
+  t(names('the step: nothing reads "lede"'), '9. a style .lede{} is no reader of the field lede'); t(names('a problem: nothing reads "underPic"'), '9. skills.js reading its own field shows it to nobody');
   writeFileSync(root + M1 + 'planted.js', 'window.planted = (Q, s) => Q.underPic + Q.judge9.because + s.lede + s.card.footnote + s.rows9[0].remark;'); edit(M1 + 'index.html', s => s.replace('</head>', '<script src="planted.js"></script></head>'));
-  r = check(); t(!lost().length, `8. a script of the lesson that the page loads is a reader (${lost().length})`);
+  r = check(); t(!lost().length, `9. a script of the lesson that the page loads is a reader (${lost().length})`);
   rmSync(root + M1 + 'planted.js'); restore(M1 + 'lesson.js', M1 + 'skills.js', M1 + 'index.html');
 
   // 2 and 3: lane-diff in a real git repo: a lane's own waiver, and symlinks, fail
