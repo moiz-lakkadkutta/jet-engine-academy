@@ -254,7 +254,7 @@ S['m2.size'] = {
         givens: [['total work', tot, 'kJ/kg'], ['blade speed U', U, 'm/s'], ['highest loading ψ', psi, '']],
         steps: [{ label: 'Most work one stage may do, ψU²', show: `${sig(psi)} × (${sig(U)} m/s)² ÷ 1,000 J/kJ`, v: one, unit: 'kJ/kg', tol: rel(one, 0.015), traps: [[one * 1000, 'That is in J/kg. Divide by 1,000 for kJ/kg.'], [psi * U / 1000, 'Square the blade speed.'], [psi * U, 'Square the blade speed, then divide by 1,000.']] },
           { label: 'Stages before rounding', show: `${sig(tot)} kJ/kg ÷ ${sig(one)} kJ/kg`, v: x, unit: 'stages', tol: rel(x, 0.015), traps: [[1 / x, 'Inverted: total work on top.']] }, { label: 'Whole stages', show: `round ${sig(x, 3)} up`, v: ans, unit: 'stages', tol: 0.01, traps: [[ans - 1, 'Round up: with fewer stages, each one would be loaded above the limit.']] }],
-        ask: 'Fewest stages', ans, unit: 'stages', tol: 0.01,
+        ask: 'Fewest stages', ans, unit: 'stages', whole: true, tol: 0.01,
         traps: [[ans - 1, 'Round up: with one stage fewer, each would be loaded above the limit.'], [x, 'You cannot build part of a stage. Round up to a whole number.'], [ans + 1, 'That works, but one stage fewer also stays within the limit.']],
         hints: ['Find the most work one stage may do: rearrange ψ = Δh₀/U².', 'Divide the total work by the work of one stage, in the same units.', 'Round up to a whole stage: rounding down puts every stage above the limit.'],
         sense: lpt ? 'Low-pressure turbines have about 3 to 8 stages.' : 'High-pressure compressors have about 6 to 14 stages: each one may do only a little.' };
