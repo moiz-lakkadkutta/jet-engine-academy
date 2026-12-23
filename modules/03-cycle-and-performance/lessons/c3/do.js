@@ -76,7 +76,7 @@ window.C3Do = function (el, c) {
       const no = s.refuse && s.refuse(v), tr = no ? [v, no] : s.traps.filter(([t]) => Math.abs(v - t) <= Math.max(s.tol, Math.abs(t) * 0.006)).sort((a, b) => Math.abs(v - a[0]) - Math.abs(v - b[0]))[0];
       miss++; reply('bad', `<strong>Not yet.</strong> ${tr ? tr[1] : s.help}${miss > 1 ? ' <button type="button" class="mini show">Show me this step</button>' : ''}`); inp.select();
       const b = p.querySelector('.show'); if (b) b.onclick = () => { inp.focus({ preventScroll: true }); inp.select(); reply('', `<strong>Worked:</strong> ${s.work} Type the result in the box to go on.`); }; };
-    inp.focus({ preventScroll: true }); prev ? into(prev, fm) : fm.scrollIntoView({ block: 'nearest', behavior: 'auto' }); };
+    inp.focus({ preventScroll: true }); prev ? into(prev, q('.tools')) : fm.scrollIntoView({ block: 'nearest', behavior: 'auto' }); };
   q('form.predict').onsubmit = e => { e.preventDefault(); const raw = q('#dpred').value, v = read(raw);
     if (!Number.isFinite(v)) { note('Type a number first: your best estimate is fine.'); return; }
     const m = c.predict.check(v, esc(raw.trim())); if (m) { note(m); return; }
