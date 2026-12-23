@@ -1,34 +1,10 @@
-/* c1 pictures · ESN 011 at cruise from the side. Step pictures: P.hook (gross, ram drag, net as arrows added tip to tail),
-   P.streams (the inlet and the two jets, speeds to one scale), P.pres (the bypass exit plane, the pressure term) and
+/* c1 pictures · ESN 011 at cruise from the side. The opening is pics/hook.js. Step pictures: P.streams (the inlet and the two jets, speeds to one scale), P.pres (the bypass exit plane, the pressure term) and
    P.sum (the four terms added up). Every number comes from calc.js (window.C1). The cue indices name the sentences of the
    step that first shows the picture (lesson.js); check.mjs checks each one is a sentence that step says. */
 (function () {
 'use strict';
 const C = window.C1, P = window.C1P, { cue, arr, txt, engine, G, VS, f } = P;
 const kN = v => f(v / 1000, 1);
-/* forces to arrow lengths: one scale in a picture (px per kN) */
-const FS = 2.2;
-const XR = 440;                 // the forces start at the right and the thrust points left (forward)
-
-/* the hook: what the nozzles push (gross), what the pylon feels (net), and the gap (ram drag) */
-{
-  const yG = 266, yR = 296, yN = 336, xG = XR - C.Fg / 1000 * FS, xN = XR - C.Fn / 1000 * FS;
-  const inlet = [112, 150, 188].map(y => arr(10, y, 10 + C.V0 * VS, y, 'air')).join('');
-  const jets = arr(G.BYX + 4, 112, G.BYX + 4 + C.A.V19 * VS, 112, 'air') + arr(G.BYX + 4, 188, G.BYX + 4 + C.A.V19 * VS, 188, 'air') + arr(G.COREX + 26, G.AX, G.COREX + 26 + C.A.V9 * VS, G.AX, 'air');
-  /* the air itself: dots that run in at V₀ and out at V₁₉ (bypass) and V₉ (core), each covering its own arrow's length in a
-     second, so the ones leaving are faster than the ones coming in. They pass between the arrows and behind the core; the
-     arrows and numbers hold still. Each dot also has a resting place on its lane (reduced motion). */
-  const lane = (name, y0, y1, xIn, xOut, vOut, xEnd) => { const X0 = -4, dt = .02, pts = [], v = x => VS * (x <= xIn ? C.V0 : x >= xOut ? vOut : C.V0 + (vOut - C.V0) * (x - xIn) / (xOut - xIn));
-    let t = 0, x = X0; while (x < xEnd) { pts.push([t, x]); x += v(x) * dt; t += dt; } const D = t, at = u => { const q = pts[Math.min(pts.length - 1, Math.max(0, Math.round(u * D / dt)))][1]; return `translate(${q.toFixed(1)}px,${(y0 + (y1 - y0) * Math.min(1, Math.max(0, (q - 60) / 70))).toFixed(1)}px)`; };
-    const K = 24, n = Math.round(D); return `<style>@keyframes c1${name}{${Array.from({ length: K + 1 }, (_, i) => `${(100 * i / K).toFixed(1)}%{transform:${at(i / K)};opacity:${i === 0 || i === K ? 0 : .85}}`).join('')}}</style>${Array.from({ length: n }, (_, i) => `<circle r="3.5" class="dot" style="transform:${at((i + .5) / n)};animation-name:c1${name};animation-duration:${D.toFixed(2)}s;animation-delay:${(-D * (i + .5) / n).toFixed(2)}s"/>`).join('')}`; };
-  const flow = `<style>svg.c1.c1 .dot{fill:var(--q-axial,var(--ink-2));stroke:none;opacity:.85;animation:c1a 6s linear infinite}@media (prefers-reduced-motion:reduce){svg.c1.c1 .dot{animation:none!important}}</style><g class="flow">${lane('a', 97, 98, 226, 266, C.A.V19, 410)}${lane('b', 203, 202, 226, 266, C.A.V19, 410)}${lane('c', 131, 136, 150, 318, C.A.V9, 470)}${lane('d', 169, 164, 150, 318, C.A.V9, 470)}</g>`;
-  P.hook = P.svg(`ESN 011 at cruise, flying left at Mach ${f(C.M0, 1)}. Air comes in at ${f(C.V0, 1)} m/s; the bypass jets leave at ${f(C.A.V19, 1)} m/s and the core jet at ${f(C.A.V9, 1)} m/s. Below, three forces added tip to tail: the nozzles push forward with ${kN(C.Fg)} kN (gross thrust), something pulls back ${kN(C.ram)} kN, and the pylon feels ${kN(C.Fn)} kN forward (net thrust).`,
-    `${flow}${cue(0, null, `${arr(150, 30, 70, 30, 'dir')}${txt(160, 38, `flying at Mach ${f(C.M0, 1)}`, 'k')}${inlet}${txt(10, 76, 'air in', 'air sm')}`)}
-    ${engine()}
-    ${cue(1, null, `${jets}${txt(G.BYX + 6, 80, 'jets out', 'air sm')}${arr(XR, yG, xG, yG, 'fwd')}${txt(xG, yG - 16, `jets give (gross): ${kN(C.Fg)} kN`, 'fwd')}`)}
-    ${cue(3, 3, `${arr(xG, yR, xN, yR, 'drag')}${txt(xG + 4, yR + 26, `${kN(C.ram)} kN back: why?`, 'drag')}`)}
-    ${cue(2, null, `${arr(XR, yN, xN, yN, 'net')}${txt(XR + 30, yN + 30, `pylon feels: ${kN(C.Fn)} kN`, 'net', 'end')}`)}`, { frame: true });
-}
 
 /* ESN 011's streams at cruise: what comes in, what the two nozzles throw out */
 {
