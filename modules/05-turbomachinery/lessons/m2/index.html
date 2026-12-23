@@ -94,9 +94,9 @@
   <ol class="parts" id="parts"></ol>
 
   <section class="part" id="check"><h2>1 · Check what you already know</h2><p class="why">3 questions, on your own: work from Euler’s equation and the exit triangle (unit m1), and the speed of a blade tip (unit f1). About 5 min. If you miss one, you get a link to the lesson that teaches it.</p><div class="mount"></div></section>
-  <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">About 10 min with the questions, 4 of them listening. You derive the loading yourself, then judge one stage of ESN 011’s turbine with it.</p><div class="mount"><a class="btn primary" href="watch.html">▶ Watch: Three numbers judge any stage</a></div></section>
+  <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">About 12 min with the questions, 4 of them listening. You derive the loading yourself, then judge one stage of ESN 011’s turbine with it.</p><div class="mount"><a class="btn primary" href="watch.html">▶ Watch: Three numbers judge any stage</a></div></section>
   <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">Six skills. Each starts as a worked example, then guided (the formula skill: with the first step shown), then on your own; three clean answers on your own master it, with every type of problem in the skill done clean once (a right answer on a later try, or with a hint, does not add to the count). Fresh numbers and different machines every time: fans, compressors, turbines, pumps and turbochargers. About 35 to 50 min in total: your progress saves, so stop whenever you like.</p><div class="mount"></div></section>
-  <section class="part" id="do"><h2>4 · Do: place the turbine on the chart</h2><p class="why">Choose the stages and the radius of ESN 011’s high-pressure turbine. Predict them, work out six numbers by hand, then test your design on the chart. About 15 min.</p><div class="mount"></div></section>
+  <section class="part" id="do"><h2>4 · Do: place the turbine on the chart</h2><p class="why">Choose the stages and the radius of ESN 011’s high-pressure turbine. Predict them, work out seven numbers by hand, then test your design on the chart. About 15 min.</p><div class="mount"></div></section>
 
   <section class="part" id="deep"><h2>5 · Going further: exam depth <span class="opt">optional</span></h2><p class="why">For engineering students: where the reaction formula comes from, both stages on an h-s diagram, and how the chart’s efficiency is worked out. About 8 min to read. Two optional skills follow: about 10 min for a first problem in each. Nothing here counts towards mastery.</p><div class="deep"></div>
     <div class="deep"><h3>4. What comes later</h3><p>How much loading can a compressor blade take before the flow breaks away from it? You practise the two usual limits, the de Haller number and the diffusion factor, in the <a data-unit-href="modules/05-turbomachinery/lessons/m1/index.html#deep">exam depth of unit m1</a>. Unit m3 is about compressors with many stages. Unit m6 goes further into turbines.</p>
@@ -199,7 +199,7 @@
   };
   const status = () => {
     const st = P.state(), m = SKILLS.filter(id => P.skill(id).mastered).length;
-    const parts = [['check', 'Check', st.done['m2.check'], st.done['m2.check'] ? 'done' : '3 questions, 5 min'], ['watch', 'Watch', st.done['m2.watch'], st.done['m2.watch'] ? 'watched' : 'about 10 min'], ['practise', 'Practise', m === SKILLS.length, `${m} of ${SKILLS.length} mastered`], ['do', 'Do', st.done['m2.design'], st.done['m2.design'] ? 'passed' : 'design task, 12 min']];
+    const parts = [['check', 'Check', st.done['m2.check'], st.done['m2.check'] ? 'done' : '3 questions, 5 min'], ['watch', 'Watch', st.done['m2.watch'], st.done['m2.watch'] ? 'watched' : 'about 12 min'], ['practise', 'Practise', m === SKILLS.length, `${m} of ${SKILLS.length} mastered`], ['do', 'Do', st.done['m2.design'], st.done['m2.design'] ? 'passed' : 'design task, 12 min']];
     const nextId = (parts.find(p => !p[2]) || [])[0];
     /* one primary action: only the part that is up next keeps a filled button (DESIGN §4, §13) */
     document.querySelectorAll('section.part .mount > .btn').forEach(b => b.classList.toggle('primary', b.closest('section.part').id === nextId));
@@ -271,7 +271,7 @@
       rows: [['Loading ψ', f(s.psi, 2), ''], ['Flow coefficient φ', f(s.phi, 2), ''], ['Reaction R', R, okR ? '✓ positive' : '✗ negative', okR], [`Efficiency, at least ${f(LIM.ETA_MIN * 100)} %`, pc(s.eta), s.okE ? '% ✓' : '% ✗ too low', s.okE], [`Blade speed U, at most ${f(LIM.U_MAX)}`, f(s.U, 1), s.okU ? 'm/s ✓' : 'm/s ✗ too fast', s.okU]] }; };
   /* short, so that on a phone the first button is on the screen when the task opens; the rest is under the form */
   const brief = `Take <strong>${f(LIM.HPT_DH / 1000, 1)} kJ</strong> from each kilogram of gas at <strong>${f(M.N2)} rpm</strong>. Limits: efficiency at least <strong>${f(LIM.ETA_MIN * 100)} %</strong> (loading up to about ${LIMPSI}), blade speed at most <strong>${f(LIM.U_MAX)} m/s</strong>. Find the fewest stages, then the smallest radius.`;
-  const more = `Predict first: an estimate is fine. Next you work out six numbers by hand, then you test the design on the chart. The stages share the work equally, and the gas leaves each stage without swirl. Both limits are assumptions for this task.`;
+  const more = `Predict first: an estimate is fine. Next you work out seven numbers by hand, then you test the design on the chart. The stages share the work equally, and the gas leaves each stage without swirl. Both limits are assumptions for this task.`;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const read = raw => { const r = LP.nums(raw); return r.length ? r[0] : NaN; };
   /* a stage count and a radius as typed: whole stages 1 to 9; a radius in metres or centimetres is named, not guessed */
@@ -327,7 +327,7 @@
       q('.fbp').innerHTML = `<p><strong>Prediction saved: ${f(a)} ${a > 1 ? 'stages' : 'stage'}, ${f(r)} mm.</strong> Now work the design out by hand. Keep at least 4 figures.</p>`;
       q('.tools').hidden = false; hands(0); };
     /* the scratch pad and the calculator, for the hand work and the last answer */
-    const pad = { strokes: [], text: '', calc: '' }, box = k => q('.panel.' + k), vals = [['work, both stages', LIM.HPT_DH, 'J/kg'], ['axial speed Cx', LIM.HPT_CX, 'm/s'], ['shaft speed N', M.N2, 'rpm']];
+    const pad = { strokes: [], text: '', calc: '' }, box = k => q('.panel.' + k), vals = [['work, whole turbine', LIM.HPT_DH, 'J/kg'], ['axial speed Cx', LIM.HPT_CX, 'm/s'], ['shaft speed N', M.N2, 'rpm']];
     const boxNow = () => [...el.querySelectorAll('.hand input:not(:disabled), #dar:not(:disabled)')].find(x => x.offsetParent), calc = () => LP.calcPanel(box('calc'), pad, { vals }, boxNow());
     LP.escClose(el);
     el.querySelectorAll('.tool').forEach(t => { t.onclick = () => { const k = t.dataset.t, p = box(k), on = p.hidden; p.hidden = !on; t.setAttribute('aria-expanded', String(on));
@@ -337,13 +337,14 @@
       q('.stg button[aria-pressed="true"]').focus({ preventScroll: true }); bring(q('.hand > :last-child .fbs'), q('.slider'), true); };
     const typed = [], hands = i => { if (i >= M.hand.length) return open();
       const h = M.hand[i], id = `dh-${h.k}`, w = document.createElement('div'); let miss = 0;
-      w.innerHTML = `<h3 class="dh">${i + 1}. ${h.head}</h3><form class="num-row"><label for="${id}">${h.label} =</label> <input id="${id}" inputmode="decimal" autocomplete="off" aria-describedby="${id}f">${h.unit ? ` <span>${h.unit}</span>` : ''} <button class="btn primary" type="submit">Check</button></form><p class="fbs" id="${id}f" aria-live="polite"></p>`;
+      w.innerHTML = `<h3 class="dh">${i + 1}. ${h.head}</h3><form class="num-row"><label for="${id}">${h.label} =</label> <input id="${id}" inputmode="${h.count ? 'numeric' : 'decimal'}" autocomplete="off" aria-describedby="${id}f">${h.unit ? ` <span>${h.unit}</span>` : ''} <button class="btn primary" type="submit">Check</button></form><p class="fbs" id="${id}f" aria-live="polite"></p>`;
       const before = q('.hand > :last-child .fbs') || q('.fbp'); q('.hand').append(w); const fm = w.querySelector('form'), inp = w.querySelector('input'), p = w.querySelector('.fbs'), say = (k, t) => { p.className = `fbs fb ${k}`; p.innerHTML = t; bring(fm, p); };
       inp.oninput = () => inp.removeAttribute('aria-invalid');
-      fm.onsubmit = e => { e.preventDefault(); inp.removeAttribute('aria-invalid'); const raw = inp.value.trim(), v = LP.nums(raw)[0], uc = LP.unitCheck(raw, h.unit), few = v === undefined ? null : LP.fewFigures(raw, h.unit === '°' ? Math.abs(v) : v, h.v);
+      fm.onsubmit = e => { e.preventDefault(); inp.removeAttribute('aria-invalid'); const raw = h.count ? inp.value.trim().replace(/\s*stages?\.?$/i, '') : inp.value.trim(), v = LP.nums(raw)[0], uc = LP.unitCheck(raw, h.unit), few = v === undefined || h.count ? null : LP.fewFigures(raw, h.unit === '°' ? Math.abs(v) : v, h.v);
         if (v === undefined) return say('', 'Type a number first.');
         if (uc && uc.ask) return say('', `${uc.ask} Not counted as wrong.`);
         if (few && !uc) return say('', few);   // a free reminder, not a miss
+        const near = !uc && M.soft(h, raw); if (near) { say('', `${near} Not counted as wrong.`); inp.focus({ preventScroll: true }); inp.select(); return; }   // on the right way: a reminder, not a miss
         const t = uc ? uc.wrong : M.judge(h, raw);
         if (!t) { fm.querySelectorAll('input, button').forEach(x => { x.disabled = true; }); inp.removeAttribute('aria-invalid'); say('ok', `<strong>Right.</strong> ${h.right}`); typed[i] = raw; if (!(saved() || {}).passed) saved({ pred, hand: typed }); return hands(i + 1); }
         miss++; say('bad', `<strong>Not yet.</strong> ${t}${miss > 1 ? ' <button type="button" class="mini show">Show me this step</button>' : ''}`); inp.setAttribute('aria-invalid', 'true'); inp.focus({ preventScroll: true }); inp.select();

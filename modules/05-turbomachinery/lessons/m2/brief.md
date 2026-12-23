@@ -12,7 +12,7 @@ Unit id `m2` · module `05-turbomachinery` · exit level **L3**. Topic bank row 
 
 One turbine stage in ESN 011 takes about 300 kJ out of every kilogram of gas. The fan tip puts about 42 kJ in. That is about 7 times the work per kilogram. Is the turbine blade only moving faster, or is it working harder? The calculation answers it: divide the work by U². Blade speed explains a factor of about 1.4; the other factor of about 5 is loading. The third number, reaction, shows why a turbine blade survives it: the pressure falls through both rows, so the flow stays attached.
 
-## Watch (≤ 4 min to listen, about 10 with the questions)
+## Watch (≤ 4 min to listen, about 12 with the questions)
 
 | Ch | Steps | What happens |
 |---|---|---|

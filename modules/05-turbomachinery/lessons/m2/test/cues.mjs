@@ -67,7 +67,7 @@ try {
     await ctx.close(); }
 
   /* (p) keyboard: Tab from the question reaches the answer (the guess, the formula and a number step) */
-  for (const [n, w] of [[2, 390], [4, 390], [5, 1280], [4, 1280], [10, 390]]) {
+  for (const [n, w] of [[2, 390], [4, 390], [5, 1280], [4, 1280], [8, 390], [11, 390], [13, 390]]) {
     const { page, ctx } = await open(browser, BASE, W.replace('?mute', `?mute#step=${n - 1}`), { width: w, height: w < 1024 ? 844 : 800 }); await page.waitForFunction(() => window.__lesson);
     await page.click('#next'); await page.waitForTimeout(1200); await page.focus('#askq');
     const seq = [];

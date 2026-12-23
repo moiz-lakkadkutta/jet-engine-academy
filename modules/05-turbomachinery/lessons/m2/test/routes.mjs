@@ -8,7 +8,7 @@
 //   5. a temperature the learner does not need is in every "swirl" problem of m2.psi, whose reply names it.
 //   6. m2.derive: other correct ways to write each formula are accepted, every trap formula is refused.
 //   7. the Watch's number questions and the Do: no mistake gives the accepted answer.
-//   8. the Do's six numbers worked by hand: every route from the printed inputs is accepted, every slip gets its reply; the
+//   8. the Do's seven numbers worked by hand: every route from the printed inputs is accepted, every slip gets its reply; the
 //      loading printed in the brief gives the radius that passes.
 //   The seeds are fixed: every run gives the same result.
 //   node modules/05-turbomachinery/lessons/m2/test/routes.mjs [draws per skill, default 3000]
@@ -119,24 +119,25 @@ for (const f of ['kit/ui/temp.js', 'kit/lesson/pics.js', ...['common', 'chart', 
 { const asks = (ctx.LESSON.steps || []).map((b, i) => [i + 1, b.ask]).filter(([, a]) => a && (a.num !== undefined || a.expr)), w = []; let t = 0;
   for (const [i, a] of asks) if (a.expr) { for (const x of [a.expr, ...(OTHER[a.expr] || [])]) if (!same(x, a)) w.push(`step ${i}: refused ${x}`); for (const [x] of a.traps) { t++; if (same(x, a)) w.push(`step ${i}: accepted ${x}`); } }
     else { for (const [x, m] of a.traps) { t++; if (Math.abs(x - a.num) <= 1.5 * a.tol) w.push(`step ${i}: ${m}`); }
-      const v = Object.fromEntries(a.vals.map(([k, x]) => [k, x])), c = x => sf(x, 3), r3 = v.U ? [c(v['Δh₀'] / c(v.U * v.U)), c(c(v['Δh₀'] / v.U) / v.U)] : [c((1 - c(v['ψ'] / 2)) * 100), c(100 - c(v['ψ'] * 50))];
-      for (const x of [...r3, c(a.num)]) if (Math.abs(x - a.num) > a.tol) w.push(`step ${i}: ${x} refused for ${a.num} ± ${a.tol}`); }
-  ok(asks.length === 3 && !w.length, `Watch: ${asks.length} typed questions, ${t} mistakes refused, 3-figure working accepted${list(w)}`); }
+      const v = Object.fromEntries(a.vals.map(([k, x]) => [k, x])), c = x => sf(x, 3), r3 = 'rotor' in v ? [c(v.rotor / c(v.rotor + v.vanes))] : 'R' in v ? [at(c(c(1 - v.R + v['ψ'] / 2) / v['φ'])), at(c(v['ψ'] / v['φ']))].map(c) : v.U ? [c(v['Δh₀'] / c(v.U * v.U)), c(c(v['Δh₀'] / v.U) / v.U)] : [c((1 - c(v['ψ'] / 2)) * 100), c(100 - c(v['ψ'] * 50))];
+      for (const x of [...r3, c(a.num)]) if (!(Math.abs(x - a.num) <= a.tol)) w.push(`step ${i}: ${x} refused for ${a.num} ± ${a.tol}`); }
+  ok(asks.length === 5 && !w.length, `Watch: ${asks.length} typed questions, ${t} mistakes refused, 3-figure working accepted${list(w)}`); }
 { const all = [1, 2, 3].flatMap(n => Array.from({ length: M2.HI - M2.LO + 1 }, (_, k) => M2.stage(n, (M2.LO + k) / 1000))), least = pass => { const z = all.filter(pass).sort((a, b) => a.n - b.n || a.r - b.r)[0]; return z && `${z.n} × ${Math.round(z.r * 1000)} mm`; };
   /* known, reported to the lead: the smallest radius is set by the efficiency, so leaving out the speed limit ends at the same
      setting. The learner reads each setting's verdict on both limits from the model, so nothing is marked right unseen */
   const KNOWN = 'the efficiency goal alone', best = `${M2.bestN} × ${M2.bestR} mm`, slips = { 'the efficiency goal alone': least(s => s.okE), 'the blade speed limit alone': least(s => s.okU), 'the largest radius': `${M2.bestN} × ${M2.maxR} mm`, 'one stage more': `${M2.bestN + 1} × ${M2.first(M2.bestN + 1)} mm` };
   ok(least(s => s.ok) === best && Object.entries(slips).every(([k, x]) => k === KNOWN || x !== best), `Do: only ${best} is accepted; ${Object.entries(slips).map(([k, x]) => `${k} gives ${x}`).join(', ')}`); }
-/* the Do's six numbers worked by hand: from the printed inputs only, by every taught route, with full, 4- and 3-figure working */
+/* the Do's seven numbers worked by hand: from the printed inputs only, by every taught route, with full, 4- and 3-figure working */
 { const n = M2.bestN, N2 = sf(M2.N2, 6), w = +(M2.A.HPT_DH / 1000).toFixed(1), Cx = +M2.A.HPT_CX.toFixed(1), L = +M2.psiLim.toFixed(2), lim = M2.A.U_MAX, wrong = []; let tries = 0, tr = 0;
   const H = Object.fromEntries(M2.hand.map(h => [h.k, h])), say = (k, x, how) => { for (const y of [x, sf(x, 3)]) { tries++; const m = M2.judge(H[k], String(y).replace('-', '−')); if (m) wrong.push(`${k} ${how}: ${y} refused (${m})`); } };
   for (const [name, c] of [['full', full], ['4 figures', v => sf(v, 4)], ['3 figures', v => sf(v, 3)]]) for (const [way, U0] of [['U² first', c(Math.sqrt(c(c(w / n) * 1000 / L)))], ['one root', c(Math.sqrt(w / n * 1000 / L))]]) {
     const phi = c(Cx / U0), R = 1 - c(L / 2), how = `${name}, ${way}`;
-    say('one', c(w) * 1000 / c(lim * lim), how); say('U', U0, how); say('phi', phi, how); say('R', R, how); say('b1', at(c(c(L / 2) - c(R)) / phi), how); say('b2', at((c(L / 2) + c(R)) / phi), how); say('b1', -at((L - 1) / phi), `${how}, with a minus sign`); say('b1', at(c((L * U0 - U0) / Cx)), `${how}, from the swirl`); say('b2', at(c(U0 / Cx)), `${how}, from U/Cx`); }
+    say('one', c(w) * 1000 / c(lim * lim), how); say('n', Math.ceil(c(c(w) * 1000 / c(lim * lim)) / L), how); { tries++; const x = c(c(w) * 1000 / c(lim * lim)) / L; for (const y of [x, sf(x, 3), sf(x, 2)]) if (!M2.soft(H.n, String(y))) wrong.push(`n ${how}: ${y} is not named as a step on the way`); } say('U', U0, how); say('phi', phi, how); say('R', R, how); say('b1', at(c(c(L / 2) - c(R)) / phi), how); say('b2', at((c(L / 2) + c(R)) / phi), how); say('b1', -at((L - 1) / phi), `${how}, with a minus sign`); say('b1', at(c((L * U0 - U0) / Cx)), `${how}, from the swirl`); say('b2', at(c(U0 / Cx)), `${how}, from U/Cx`); }
   for (const h of M2.hand) for (const [t, m] of h.traps) for (const x of [t, sf(t, 3), sf(t, 4)]) { tr++; if (M2.judge(h, String(x)) !== m) wrong.push(`${h.k}: ${x} should say "${m}"`); if (Math.abs(x - h.v) <= 1.5 * h.tol) wrong.push(`${h.k}: slip ${x} lies at the answer`); }
   ok(!wrong.length, `Do by hand: ${M2.hand.length} numbers, ${tries} worked values accepted, ${tr} slips each get their own reply${list(wrong.slice(0, 12))}`);
   /* the blade speed found by hand, as U = ωr, leads to the radius that passes; and the first number rules one stage out */
   const rad = (U, c) => Math.ceil(+(U / c(2 * PI * N2 / 60) * 1000).toFixed(1)), got = [H.U.v, sf(H.U.v, 4)].map(U => rad(U, U === H.U.v ? full : v => sf(v, 4))), g3 = rad(sf(H.U.v, 3), v => sf(v, 3)); ok(got.every(x => x === M2.bestR), `Do: the blade speed worked by hand, with the 4 figures the task asks for, gives ${got.join(', ')} mm (3 figures: ${g3} mm); ${M2.bestR} mm passes`);
+  { const all = [1, 2, 3, 4, 5, 6, 7, 8, 9].map(k => M2.judge(H.n, String(k))), few = [1.2, 1.9, 2.5, 0, 7.7].filter(x => !M2.judge(H.n, String(x)) || M2.soft(H.n, String(x))); ok(all.every((m, i) => (i + 1 === n) === !m) && all.slice(n).every(m => /fewer stages/.test(m)) && !few.length && H.one.v / n <= L && H.one.v / (n - 1) > L, `Do: of 1 to 9 stages only ${n} is accepted, more stages are told that fewer are enough; ${sf(H.one.v / n, 4)} each at the speed limit is within ${L}, ${sf(H.one.v / (n - 1), 4)} is not`); }
   ok(H.one.v > L && !M2.stage(1, lim / M2.om).okE && Math.abs(M2.stage(1, lim / M2.om).psi - H.one.v) < 1e-9, `Do: one stage at ${lim} m/s has a loading of ${sf(H.one.v, 4)}, over ${L}, and fails the efficiency goal`); }
 /* the learner's own problems print no relation: it is in the hints; the worked and the guided ones print it */
 { const REL = /tan β|ψ\/2|[φψR] = [^0-9]|Cx\/U|Δh₀\/U|ωr/, wrong = []; let own = 0, led = 0, pics = 0;
@@ -151,7 +152,13 @@ for (const f of ['kit/ui/temp.js', 'kit/lesson/pics.js', ...['common', 'chart', 
   ok(n > 300 && found >= 0.98 * n && !wrong.includes('not marked'), `exam: the sign slip in R, worked with 3 figures, is found in ${found} of ${n} problems${found >= 0.98 * n ? '' : list(wrong.slice(0, 4))}`); }
 /* the Do's reply to one stage: without swirl at the exit its reaction is negative; the same work with swirl against the rotation makes it positive */
 { const s = M2.top1, R = v2 => 1 - (s.psi + 2 * v2) / 2, need = s.R; ok(s.R < 0 && Math.abs(R(0) - s.R) < 1e-9 && R(need - 0.05) > 0, `Do: one stage at ${M2.maxR} mm has R = ${s.R.toFixed(2)}; swirl out of more than ${(-need).toFixed(2)} U against the rotation makes it positive`); }
-/* step 8's second bar: the part of the rotor's work that only changes the flow's speed is the average swirl over U, 1 − R */
+/* the Watch gives neither the answers of its new questions before they are asked nor the Do's stage count */
+{ const wrong = []; ctx.LESSON.steps.forEach((b, i) => { const seen = [b.say, b.more, (b.pic || '').replace(/data-label-done="[^"]*"/g, '').replace(/<g aria-hidden="true"[\s\S]*?<\/g>/g, ''), JSON.stringify(b.eq), JSON.stringify(b.eqAt)].join(' ');
+    if ([8, 13].includes(i + 1) && seen.includes(sf(b.ask.num, 3).toString())) wrong.push(`step ${i + 1} shows ${sf(b.ask.num, 3)}`);
+    const m = seen.match(/\b(two|2|both|three|3)( turbine)? stages\b|two-stage/i); if (m) wrong.push(`step ${i + 1}: ${m[0]}`); });
+  const m = ctx.LESSON.sources.join(' ').match(/\b(two|2|both)( turbine)? stages\b/i); if (m) wrong.push(`sources: ${m[0]}`);
+  ok(!wrong.length, `the Watch keeps the answers of steps 8 and 13, and the Do's stage count, to itself${list(wrong)}`); }
+/* step 9's second bar: the part of the rotor's work that only changes the flow's speed is the average swirl over U, 1 − R */
 { const wrong = []; for (const [n, U, a, b, R] of [['fan tip', M2.fan.U, 0, M2.fan.psi * M2.fan.U, M2.fan.R], ['turbine', M2.hpt.U, M2.hpt.psi * M2.hpt.U, 0, M2.hpt.R], ['the bar as drawn, R = 0.6', 100, 10, 70, 0.6], ['impulse, R = 0', 100, 60, 140, 0]]) { const share = (b * b - a * a) / 2 / (U * (b - a)); if (Math.abs(share - (1 - R)) > 1e-3) wrong.push(`${n}: ${share}, not ${1 - R}`); }
-  ok(!wrong.length, `step 8: speed's share of the rotor's work is 1 − R for four stages${list(wrong)}`); }
+  ok(!wrong.length, `step 9: speed's share of the rotor's work is 1 − R for four stages${list(wrong)}`); }
 console.log(fails ? `m2 routes: ${fails} failed` : 'm2 routes: all passed'); process.exit(fails ? 1 : 0);

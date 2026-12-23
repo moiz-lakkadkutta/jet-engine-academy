@@ -51,20 +51,24 @@ const LO = 370, HI = 480;            // mm, the slider
 const first = n => { for (let m = LO; m <= HI; m++) if (stage(n, m / 1000).ok) return m; return null; };
 const last = n => { for (let m = HI; m >= LO; m--) if (stage(n, m / 1000).ok) return m; return null; };
 const bestN = [1, 2, 3].find(n => first(n) !== null), bestR = first(bestN), maxR = last(bestN);
-/* the Do's hand work, before the live model opens: six numbers, one after another, each with the value a named slip gives. One
-   stage at the speed limit is loaded too hard, so two share the work; the loading limit then gives their blade speed, and that
+/* the Do's hand work, before the live model opens: seven numbers, one after another, each with the value a named slip gives. The
+   loading of one stage at the speed limit, then the stage count, which the learner decides: nothing before it may give it away
+   (test/unit-page.mjs). The loading limit then gives the blade speed of those stages, and that
    the flow coefficient, the reaction and the two rotor angles. The radius is never printed: the learner finds it from U = ωr.
    Each `work` line ends in the step's own result. Tolerances take working with 3 figures (test/routes.mjs). Angles are sizes: a
    minus sign is not a mistake. */
 const best = stage(bestN, bestR / 1000), psiLim = +best.psi.toFixed(2), hand = (() => {
-  const f = LP.f, tot = A_.HPT_DH, dh = tot / bestN, lim = A_.U_MAX, c = A_.HPT_CX, one = tot / (lim * lim), U = Math.sqrt(dh / psiLim), phi = c / U, R = 1 - psiLim / 2;
+  const f = LP.f, tot = A_.HPT_DH, dh = tot / bestN, lim = A_.U_MAX, c = A_.HPT_CX, one = tot / (lim * lim), part = one / psiLim, U = Math.sqrt(dh / psiLim), phi = c / U, R = 1 - psiLim / 2;
   const s1 = psiLim / 2 - R, s2 = psiLim / 2 + R, b1 = atan(s1 / phi), b2 = atan(s2 / phi), a1 = atan(psiLim / phi), rad = v => v / DEG, L = f(psiLim, 2), F = v => f(+v.toPrecision(4), 4 - String(Math.trunc(Math.abs(v))).replace(/^0$/, '').length);
   const RADS = 'That is the angle in radians. Set the calculator to degrees.', AX = 'Angles are from the axial direction: the axial part, φ, goes below.', KJ = 'Use J/kg, not kJ/kg: multiply by 1,000.';
   return [
     { k: 'one', head: `One stage does all the work, with its blades at the limit of ${f(lim)} m/s. How hard is it loaded?`, label: 'Loading ψ', v: one, unit: '', tol: one * 0.012, hint: 'ψ = Δh₀/U², with the work in J/kg.',
       traps: [[one / 1000, KJ], [tot / lim, 'Square the blade speed before you divide.'], [1 / one, 'Inverted: the work goes on top.'], [2 * one, 'This course divides by U², not by ½U².'], [one / 2, 'Here one stage does all the work. Do not divide it.']],
-      right: `That is over ${L}, so one stage cannot reach ${f(A_.ETA_MIN * 100)} %. A slower blade would raise the loading further. The speed limit rules out one stage.`, work: `ψ = Δh₀/U² = ${f(tot)} ÷ ${f(lim)}² = ${F(one)}.` },
-    { k: 'U', head: `Let ${bestN === 2 ? 'two' : bestN} stages share the work equally. Which blade speed gives each a loading of ${L}?`, label: 'Blade speed U', v: U, unit: 'm/s', tol: U * 0.006, hint: 'Take the work of one stage, in J/kg. Rearrange ψ = Δh₀/U² for U.',
+      right: 'With one stage, no blade within the speed limit can have a lower loading: a slower blade would raise it.', work: `ψ = Δh₀/U² = ${f(tot)} ÷ ${f(lim)}² = ${F(one)}.` },
+    { k: 'n', count: true, head: `A stage may have a loading of at most ${L}. What is the smallest number of stages that can do this work?`, label: 'Number of stages', v: bestN, unit: '', soft: [part, `Right idea: ${F(one)} ÷ ${L} = ${f(part, 2)}. But you cannot build a part of a stage, so round up.`], tol: 0.04, hint: `Compare the loading of one stage, ${F(one)}, with the limit, ${L}. How many times too high is it?`,
+      traps: [[1, `One stage has a loading of ${F(one)}, even with the fastest blade allowed. The limit is ${L}.`], [bestN + 1, `That works, but fewer stages are enough. With ${bestN}, each has a loading of ${F(one / bestN)} at the speed limit, and up to ${L} is allowed.`], [1 / part, `Inverted: divide the loading of one stage by the limit, ${L}.`], [one, `That is the loading of one stage. How many stages bring it down to ${L} or less?`]],
+      right: `One stage would have a loading of ${F(one)}, over ${L}. With ${bestN}, each does half of the work: at the speed limit, that is a loading of ${F(one / bestN)}. So there is room to make the blades slower.`, work: `${F(one)} ÷ ${L} = ${f(part, 2)}, rounded up to a whole stage: ${bestN}.` },
+    { k: 'U', head: `Your ${bestN === 2 ? 'two' : bestN} stages share the work equally. Which blade speed gives each a loading of ${L}?`, label: 'Blade speed U', v: U, unit: 'm/s', tol: U * 0.006, hint: 'Take the work of one stage, in J/kg. Rearrange ψ = Δh₀/U² for U.',
       traps: [[Math.sqrt(tot / psiLim), `That is for one stage with all of the work. Divide the work by ${bestN} first.`], [dh / psiLim, 'That is U². Take the square root.'], [Math.sqrt(dh / 1000 / psiLim), KJ], [Math.sqrt(dh * psiLim), 'Divide the work by the loading, then take the square root.']],
       right: 'A slower blade would be loaded too hard. Keep this number: at the end, you turn it into a radius.', work: `U = √(Δh₀/ψ) = √(${f(dh)} ÷ ${L}) = ${F(U)}.` },
     { k: 'phi', head: `The axial speed is ${f(c, 1)} m/s. What is the flow coefficient at that blade speed?`, label: 'Flow coefficient φ', v: phi, unit: '', tol: phi * 0.012, hint: 'φ = Cx/U, with the blade speed you just found.',
@@ -77,8 +81,10 @@ const best = stage(bestN, bestR / 1000), psiLim = +best.psi.toFixed(2), hand = (
       traps: [[b1, 'That is the angle before the rotor. After it, the blade sees ψ/2 + R.'], [90 - b2, AX], [rad(b2), RADS]], right: `The gas crosses the axis, so the rotor turns it by the sum of the two angles: ${f(b1 + b2)}°.`, work: `tan β₂ = (ψ/2 + R)/φ = (${f(psiLim / 2, 3)} + ${f(R, 3)}) ÷ ${F(phi)}, so β₂ = ${F(b2)}.` }]; })();
 /* one typed value against one of them: '' when right, else what to change */
 const judge = (h, raw) => { const c = LP.nums(raw); if (!c.length) return 'Type a number first.'; const x = h.unit === '°' ? Math.abs(c[0]) : c[0];
-  if (Math.abs(x - h.v) <= h.tol) return ''; const t = LP.nearestTrap(x, h.traps, h.tol); return t ? t[1] : h.hint; };
+  if (Math.abs(x - h.v) <= (h.count ? 1e-9 : h.tol)) return ''; if (h.count && x > h.v && Number.isInteger(x)) return h.traps[1][1]; const t = LP.nearestTrap(x, h.traps, h.tol); return t ? t[1] : h.hint; };
+/* a step on the right way to a count, not a miss: its reply, or '' */
+const soft = (h, raw) => { const x = LP.nums(raw)[0]; return h.soft && Math.abs(x - h.soft[0]) <= h.tol ? h.soft[1] : ''; };
 const top1 = stage(1, maxR / 1000);  // one stage at the fastest blade allowed
-window.M2 = { A: A_, fan, hpt, om, N2, eta, loss, stage, LO, HI, bestN, bestR, maxR, best, psiLim, hand, judge, first, top1,
+window.M2 = { A: A_, fan, hpt, om, N2, eta, loss, stage, LO, HI, bestN, bestR, maxR, best, psiLim, hand, judge, soft, first, top1,
   ratio: hpt.dh / fan.dh, ratU2: (hpt.U / fan.U) ** 2, ratPsi: hpt.psi / fan.psi, top1R0: eta(top1.phi, top1.psi, 0) };
 })();
