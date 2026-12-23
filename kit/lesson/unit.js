@@ -597,7 +597,7 @@ function clampText(el, lines) {
 }
 const stageKey = () => (ws.hidden ? fig.dataset.src || fig.innerHTML.length + '' : 'watch');
 function apply(fromNav) {
-  const r = route(), s = status(), key0 = stageKey(); leanClass(r);
+  const r = route(), s = status(), key0 = stageKey(); if (r === 'watch' && r !== current) settleBrief(); leanClass(r);
   /* from the hook picture to the Watch on the step that shows the same one: it carries on (its loops at the same moment, no
      build from 0, gliding to its new size), so nothing jumps */
   const carryOn = r === 'watch' && !fig.hidden && fig.dataset.src === hookSVG && window.__lesson && !__lesson.ended() && (L.steps[__lesson.idx()] || {}).pic === hookSVG && $('svg', fig);
@@ -735,18 +735,24 @@ const vv = window.visualViewport;
 const kb = () => !!vv && phone() && Math.abs(vv.scale - 1) < .05 && innerHeight - vv.height > 120;
 const vh = () => (kb() ? vv.height + Math.min(vv.offsetTop, barH()) : innerHeight);
 const barH = () => $('#u-bar').getBoundingClientRect().height || 52;
-/* Watch on a small upright phone (under 760 px high: a phone with its browser's bars shown): the part starts with the row of Back, Play and
+/* Watch on a small upright phone (under 820 px high: a phone with its browser's bars shown): the part starts with the row of Back, Play and
    Next, and on a step that asks nothing half height ends just under it, so the picture gets the room (progress, heading and words follow
    below, one pull up); .u-lean says so to the pictures. A step with a question or a card takes half the window as ever */
-const shortQ = matchMedia('(max-width:599.98px) and (max-height:759.98px) and (max-aspect-ratio:4/3)');
-const isLean = (r = current || route()) => { const p = window.__lesson, b = L && L.steps[p ? p.idx() : 0]; return shortQ.matches && r === 'watch' && !!b && !(p && p.ended()) && !b.ask && !b.card; };
+const shortQ = matchMedia('(max-width:599.98px) and (max-height:819.98px) and (max-aspect-ratio:4/3)');   // the one place that says how high: the styles follow .u-brief
+/* decided when Watch opens, at each step and when the phone is turned, never in the middle of a step: a browser's bar that slides away changes
+   the window's height alone. Nor while the learner types: a keyboard that takes the window's foot makes a tall phone look short */
+let brief = false, briefW = 0, turned = -1e4, typed = -1e4;
+const settleBrief = () => { const a = D.activeElement, now = performance.now(); if (innerWidth !== briefW) turned = now; else if (kb() || a && a.matches('input') && sheet.contains(a) || now - typed < 800) return; briefW = innerWidth; brief = shortQ.matches; root.classList.toggle('u-brief', brief); };
+sheet.addEventListener('focusout', e => { if (e.target.matches('input')) typed = performance.now(); });
+settleBrief();
+const isLean = (r = current || route()) => { const p = window.__lesson, b = L && L.steps[p ? p.idx() : 0]; return brief && r === 'watch' && !!b && !(p && p.ended()) && !b.ask && !b.card; };
 const leanClass = r => { const v = isLean(r), was = root.classList.contains('u-lean'); root.classList.toggle('u-lean', v); return v !== was; };
 const leanPx = () => { const row = $('.u-lesson .controls .row', SEC.watch); return Math.min(vh() * .5, scroller.offsetTop + (seg.offsetHeight || 53) + (row && row.offsetHeight || 44) + 24); };
 const refit = () => { const v = $('.pic > svg', ws); if (!v || ws.hidden) return; bare(v); if (window.LP && LP.crop) atRest(v, () => LP.crop(v)); floorText(); };
 /* a new step, before the player draws it: the sheet takes the step's height first, so the picture is framed and labelled once, for the room it
    gets. A sheet the learner has raised or lowered stays as it is until they change the step themselves (at peek they go on at peek), and
    nothing moves under a finger on the handle or an open keyboard: it settles when they let go */
-if (L) L.room = byItself => { if (!shortQ.matches || current !== 'watch') return false; const was = root.classList.contains('u-lean'), drag = sheet.classList.contains('u-drag');
+if (L) L.room = byItself => { const had = brief; settleBrief(); if (!had && !brief || current !== 'watch') return false; const was = root.classList.contains('u-lean'), drag = sheet.classList.contains('u-drag');
   if (drag || kb() || snap === 'peek' || snap === 'full' && byItself) { if (leanClass()) refit(); if (!drag && !kb()) stageH(snapPx(snap)); return was !== isLean(); }
   if (snap !== 'half' || Math.abs(snapPx('half') - parseFloat(root.style.getPropertyValue('--u-sheet-h'))) > 1 || snapAnim) setSnap('half', true); return was !== isLean(); };   // true: the picture's room has changed
 const snapPx = v => v === 'peek' ? 120 : v === 'half' ? Math.round(isLean() ? leanPx() : small() ? vh() - barH() - PICH() : vh() * 0.5) : Math.round(vh() - barH());
@@ -793,7 +799,7 @@ function onRoom() {
   else { sheet.style.borderRadius = ''; if (hadKb) setSnap(snap); }
   hadKb = k; }
 if (vv) { vv.addEventListener('resize', onRoom); vv.addEventListener('scroll', () => { if (hadKb || kb()) onRoom(); }); }
-addEventListener('resize', () => { onRoom(); setSnap(snap); fitSheet(); });
+addEventListener('resize', () => { if (innerWidth !== briefW || performance.now() - turned < 1000) settleBrief(); onRoom(); setSnap(snap); fitSheet(); });   // a turn may come as two resizes
 onRoom(); setSnap('half'); fitSheet();
 
 /* ---------- the unit-id contract ---------- */
