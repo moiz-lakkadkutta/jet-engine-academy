@@ -114,6 +114,13 @@ Listening time is an estimate: 528 spoken words at about 138 words a minute is j
 - Referee 3 (a471018): 0 High, 1 Medium, 6 Low, all fixed. The second story of the cold tyre stays at one height; the power station’s turbine is its first stages; one cold cp has its own message; in the enthalpy problem, two slips together no longer cancel (3,000 draws, none accepted).
 - Steps 6 and 11 are redrawn for 360x640: fewer rows of text, no label on an arrow or a heat mark. The dashed line of step 6 is named in "Explain again" and in the picture's description.
 
+### Open when this session ended (23 Dec, 10:00)
+
+- Not run on the last version: test/routes.mjs (7 to 12 min; run it first), ids, do, labels, loop, home, cues, and every shared test. No full gate since round 2.
+- Then: the referee's short recheck, merge main ab2b08e, mark rows 5 and 48 as solved on main after a look, the gate once. Keep "one" for t3.state:1.
+- shared-seq.sh does not yet run links.mjs, contrast.mjs and unfinished.mjs (new in ab2b08e).
+- Traps: after a submit in the Do, the unit page's shell scrolls to the box's own message (unit.js), so a message elsewhere must be scrolled to in a setTimeout. The Do's end card pushes the explanation down: stage.mjs wants its top at least 60 px above the window's foot at 390. A single R for burnt gas needs temperatures in steps of 1 K, or check.mjs reports repeated problems. In the enthalpy problem, a wider tolerance leaves fewer exit temperatures (35 temperature pairs now).
+
 ## Kit change requests
 
 1. JetRef has no booster-exit (station 25) entries. The Do's 378 K and 233 kPa are typed in calc.js as assumptions and refereed against the model.
