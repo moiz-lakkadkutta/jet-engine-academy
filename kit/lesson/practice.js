@@ -543,16 +543,16 @@ function review(el, opts = {}) {
 }
 
 function check(el, ids, opts = {}) {
-  let k = 0; const missed = [];
+  let k = 0; const missed = [], mark = () => { ST.done[opts.key || 'check'] = true; changed(); };
   const run = () => {
     if (k >= ids.length) {
-      ST.done[opts.key || 'check'] = true; changed();
+      if (!ids.length) mark();
       el.innerHTML = `<div class="item doneall"><p class="ctx" tabindex="-1">${missed.length ? `<strong>Right on the first try: ${ids.length - missed.length} of ${ids.length}.</strong> The others were right on a later try. To refresh them, look back at: ${missed.map(id => SK[id].back ? `<a href="${SK[id].back}">${SK[id].title}</a>` : SK[id].title).join(', ')}.` : `<strong>All ${ids.length} right on the first try.</strong> You have what this unit builds on.`}</p>${opts.next ? `<p><a class="btn primary" href="${opts.next.href}">${opts.next.label}</a></p>` : ''}</div>`;
       el.querySelector('.ctx').focus();
       opts.onDone?.(missed); return;
     }
     const id = ids[k];
-    const go = item(el, id, 2, r => { if (!r.ok || !r.clean) missed.push(id); }, `<span>Check ${k + 1} of ${ids.length} · <strong>${SK[id].title}</strong></span>`);
+    const go = item(el, id, 2, r => { if (!r.ok || !r.clean) missed.push(id); if (k === ids.length - 1) mark(); /* done with the last answer: a learner who leaves here has done it */ }, `<span>Check ${k + 1} of ${ids.length} · <strong>${SK[id].title}</strong></span>`);
     go.onclick = () => { k++; run(); };
   };
   run();
