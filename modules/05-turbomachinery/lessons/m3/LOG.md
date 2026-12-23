@@ -9,3 +9,5 @@
 - Opening picture: in a column up to 360 px wide a container query moves the labels farther from the casing. Before that, the player moved "turbine" 9 px above "compressor".
 - Every picture has its own arrowhead id (`m3ah-1`, `m3ah-2` …, `m3ah-do`), set in `pics/common.js`.
 - No m3 problem asks for several results, so no step is marked `key: true`.
+- After m2's design review: in the Do, every reply is whole on the screen at 390 and 1280 px, the slider is on the screen when the model opens at 1280 × 800, and the closing explanation is read before the way back to Practise. The Do has the calculator and the scratch pad.
+- GEnx-1B: "The 10-stage high pressure compressor", EASA type-certificate data sheet IM.E.102, issue 12, 25 February 2026.

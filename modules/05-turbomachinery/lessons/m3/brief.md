@@ -39,7 +39,7 @@ Every number from calc.js (JetRef + declared assumptions). Spoken sentences ≤ 
 A later version of the engine needs 10 % more work from its high-pressure compressor: 610 kJ/kg, not 554.1. The growth is invented for this task and the page says so. Shaft speed, mean radius and inlet air stay the same. The learner:
 
 1. predicts the fewest stages (the tempting answer is 11);
-2. works the lesson's own design by hand with the new work, before the model opens: one stage's work (55.45 kJ/kg), ψ (0.3968), W₂/W₁ (0.7056), and whether it keeps to de Haller's limit (it does not). After two misses a step can be shown. No hand step prints the final answer;
+2. works the lesson's own design by hand with the new work, before the model opens: one stage's work (55.45 kJ/kg), ψ (0.3968), W₁/U (0.8890), W₂/U (0.6273), W₂/W₁ (0.7056), and whether it keeps to de Haller's limit (it does not). After two misses a step can be shown. No hand step prints the final answer;
 3. gets the live model, with two controls (the number of stages and φ), and finds the fewest stages, then the lowest φ that keeps to both limits, in steps of 0.01;
 4. says why a higher φ cannot make eleven stages enough.
 

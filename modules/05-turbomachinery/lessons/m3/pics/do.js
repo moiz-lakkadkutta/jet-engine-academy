@@ -24,10 +24,10 @@ P.doModel = (n, p, shown = true) => {
 };
 /* while the learner works the hand steps: the lesson's design with the new work. A number appears once it has been found (k steps done) */
 P.doHand = k => { const s = M.task(M.N, A.PHI), y = 52, Y = 272, x = 26, t = pair(x, Y, 196, A.PHI, s.psi), dh = A.NEW_DH / M.N / 1000;
-  const L = [['Δh₀', `${f(dh, 2)} kJ/kg`], ['ψ', f(s.psi, 3)], ['W₂/W₁', P.ratio(s)]];
+  const L = [['Δh₀', `${f(dh, 2)} kJ/kg`], ['ψ', f(s.psi, 3)], ['W₁/U', f(s.w1, 3)], ['W₂/U', f(s.w2, 3)], ['W₂/W₁', P.ratio(s)]];
   return svg(460, 316, `The lesson’s ${f(M.N)} stages, and the first rotor’s two relative speeds at φ = ${f(A.PHI, 2)}. ${k ? `Found so far: ${L.slice(0, k).map(l => l.join(' = ')).join('; ')}.` : 'The numbers you find appear here.'}`,
     `${Array.from({ length: M.N }, (_, i) => { const h = height(i, M.N, A.PHI) * 440; return `<rect x="${r1(16 + i * 33)}" y="${r1(y - h / 2)}" width="15" height="${r1(h)}" class="soft"/>`; }).join('')}<path d="M10 ${y}H450" class="dash"/>${t.h}${txt(x + 6, t.a + 22, 'W₁', 'b', { q: 'rel' })}${txt(t.X + 12, (t.b + Y) / 2, 'W₂', 'b', { q: 'rel' })}${txt((x + t.X) / 2, Y + 32, `φ ${f(A.PHI, 2)}`, 'b', { q: 'axial', anchor: 'middle' })}
-     ${L.map(([a, b], i) => txt(236, 164 + i * 46, `${a} = ${i < k ? b : '?'}`, i < k ? 'b' : 'k')).join('')}`, { root: ROOT, id: 'hand' }); };
+     ${L.map(([a, b], i) => txt(236, 150 + i * 35, `${a} = ${i < k ? b : '?'}`, i < k ? 'b' : 'k')).join('')}`, { root: ROOT, id: 'hand' }); };
 /* beside a de Haller problem: which side is which, in one fixed shape whatever the numbers are */
 P.tri = t => { const t0 = pair(46, 236, 196, 0.6, 0.4);
   return svg(460, 280, `A sketch of the two relative speeds, in blade speeds. Along the shaft both have φ, here ${f(t.phi, 2)}. The other sides are different, and you find them from ψ. The drawing is not to scale.`,

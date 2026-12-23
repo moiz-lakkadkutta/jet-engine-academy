@@ -103,9 +103,9 @@ for (const f of ['kit/ui/temp.js', 'kit/lesson/pics.js', ...['common', 'hook', '
   ok(asks.length === 4 && !w.length, `Watch: ${asks.length} typed questions, ${t} mistakes refused with their own reply, 3-figure working accepted${list(w)}`); }
 /* the Do's hand steps, from the printed inputs only; then the design itself worked by hand, on both sides of the answer */
 { const wrong = [], n = 11, w = 610, f = 0.55, H = Object.fromEntries(M3.hand.filter(h => h.v).map(h => [h.k, h])), us = c => [c(2 * PI * 10500 / 60) * 0.34, c(2 * PI * 0.34) * 10500 / 60, 2 * PI * 0.34 * 10500 / 60].map(c); let tries = 0, tr = 0;
-  const ratio = (c, U, N, q) => { const s = c(c(w / N) * 1000 / c(U * U)); return [c(w / N), s, c(hy(q, c((1 - s) / 2))) / c(hy(q, c((1 + s) / 2)))]; };
-  for (const [name, c] of [['full', full], ['4 figures', v => sf(v, 4)], ['3 figures', v => sf(v, 3)]]) for (const U of us(c)) { const [J, s, d] = ratio(c, U, n, f);
-    for (const [k, x] of [['dh', J], ['psi', s], ['d', d]]) for (const y of [x, sf(x, 4), sf(x, 3)]) { tries++; const m = M3.judge(H[k], String(y)); if (m) wrong.push(`${k}, ${name}: ${y} refused (${m.msg})`); } }
+  const ratio = (c, U, N, q) => { const s = c(c(w / N) * 1000 / c(U * U)); const a = hy(q, c((1 + s) / 2)), b = hy(q, c((1 - s) / 2)); return [c(w / N), s, c(b) / c(a), a, b]; };
+  for (const [name, c] of [['full', full], ['4 figures', v => sf(v, 4)], ['3 figures', v => sf(v, 3)]]) for (const U of us(c)) { const [J, s, d, a, b] = ratio(c, U, n, f);
+    for (const [k, x] of [['dh', J], ['psi', s], ['w1', a], ['w2', b], ['d', d]]) for (const y of [x, sf(x, 4), sf(x, 3)]) { tries++; const m = M3.judge(H[k], String(y)); if (m) wrong.push(`${k}, ${name}: ${y} refused (${m.msg})`); } }
   for (const h of Object.values(H)) for (const [t, m] of h.traps) for (const x of [t, sf(t, 3), sf(t, 4)]) { tr++; const g = M3.judge(h, String(x)); if (g.msg !== m || g.note) wrong.push(`${h.k}: ${x} should say "${m}", says "${g.msg}"`); if (Math.abs(x - h.v) <= 1.2 * h.tol) wrong.push(`${h.k}: mistake ${x} lies at the answer`); }
   ok(!wrong.length, `Do by hand: ${tries} worked values accepted, ${tr} mistakes each get their own reply${list(wrong.slice(0, 12))}`);
   const say = (k, x) => M3.judge(H[k], x); ok(say('dh', '55').note && say('psi', '0.4').note && say('d', '0.71').note && !say('d', '0.0123').note, 'Do by hand: too few figures is a free reminder, a plain wrong value is a miss');

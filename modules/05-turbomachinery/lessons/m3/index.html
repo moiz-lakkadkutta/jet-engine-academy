@@ -36,7 +36,7 @@
   .item.design .stg{display:flex;gap:var(--sp-2);align-items:center;flex-wrap:wrap;margin:0 0 var(--sp-3)}.item.design .stg .lab{font-weight:600;margin-right:var(--sp-2)}.u-page .item.design .stg .lab{flex-basis:100%}
   .item.design .stg button{min-width:64px}.item.design .stg button[aria-pressed=true]{background:var(--s-ink);border-color:var(--s-ink);color:var(--surface)}
   .item.design form.two{display:grid;grid-template-columns:auto auto minmax(max-content,1fr);gap:var(--sp-2) var(--sp-3);align-items:center;margin:var(--sp-3) 0}.item.design form.two input{width:6em}.item.design form.two .btn{grid-column:1/-1;justify-self:start}
-  .item.design .hand h3{margin:var(--sp-4) 0 var(--sp-2);font:600 var(--fs-body,1rem)/1.4 var(--f-ui)}.item.design .hand .choices{display:grid;gap:8px;margin-block:8px}.item.design .hand .fbs:empty{display:none}.item.design .mini.show{display:block;margin-top:var(--sp-2);padding-inline:var(--sp-3)}
+  .item.design .hand h3{margin:var(--sp-4) 0 var(--sp-2);font:600 var(--fs-body,1rem)/1.4 var(--f-ui)}.item.design .hand .choices{display:grid;gap:8px;margin-block:8px}.item.design .hand .fbs:empty{display:none}.item.design .tools{margin:var(--sp-3) 0 0}.item.design .model{margin-top:var(--sp-3)}.item.design .mini.show{display:block;margin-top:var(--sp-2);padding-inline:var(--sp-3)}
   .item.design input[type=range]{accent-color:var(--s-ink)}
   .item.design .slider{position:static;background:transparent}
   @media (max-width:600px){.item.design .stg .lab{flex-basis:100%}.item.design form.two{gap:var(--sp-2)}}
@@ -246,6 +246,7 @@
       <form class="predict two"><label for="dpn">My prediction =</label> <input id="dpn" inputmode="numeric" aria-describedby="dfbp"> <span>stages</span><button class="btn primary" type="submit">Save my prediction</button></form>
       <p class="ctx more">${more}</p>
       <div class="fbp" id="dfbp" aria-live="polite"></div>
+      <div class="tools" hidden><button type="button" class="tool" data-t="pad" aria-expanded="false">✎ Scratch pad</button> <button type="button" class="tool" data-t="calc" aria-expanded="false">Calculator</button></div><div class="panels"><div class="panel pad" hidden></div><div class="panel calc" hidden></div></div>
       <div class="hand"></div>
       <div class="model" hidden>
         <div class="stg" role="group" aria-labelledby="dstl"><span class="lab" id="dstl">Number of stages</span>${Array.from({ length: M.NMAX - M.NMIN + 1 }, (_, i) => M.NMIN + i).map(n => `<button type="button" data-n="${n}" aria-pressed="false">${n}</button>`).join('')}</div>
@@ -274,9 +275,15 @@
     q('form.predict').onsubmit = e => { e.preventDefault(); const a = read(q('#dpn').value), msg = badN(a);
       if (msg) { q('.fbp').innerHTML = msg; q('#dpn').focus({ preventScroll: true }); requestAnimationFrame(() => q('.fbp').scrollIntoView({ block: 'nearest', behavior: 'auto' })); return; }
       pred = a; if (!(saved() || {}).pred) saved({ pred, hand: 0 }); q('form.predict').querySelectorAll('input, button').forEach(x => { x.disabled = true; });
-      q('.fbp').innerHTML = `<p><strong>Prediction saved: ${f(a)} stage${a > 1 ? 's' : ''}.</strong></p>`; hands(); };
+      q('.fbp').innerHTML = `<p><strong>Prediction saved: ${f(a)} stage${a > 1 ? 's' : ''}.</strong></p>`; q('.tools').hidden = false; hands(); };
+    /* the scratch pad and the calculator, as in Practise */
+    const pad = { strokes: [], text: '', calc: '' }, panel = k => q('.panel.' + k), vals = [['new total work', A.NEW_DH, 'J/kg'], ['shaft speed N', M.N2, 'rpm'], ['mean radius r', A.RM, 'm'], ['φ', A.PHI, '']];
+    const boxNow = () => [...el.querySelectorAll('.hand input:not(:disabled), #dap:not(:disabled)')].find(x => x.offsetParent), calc = () => { if (!panel('calc').hidden) LP.calcPanel(panel('calc'), pad, { vals }, boxNow()); };
+    LP.escClose(el);
+    el.querySelectorAll('.tool').forEach(t => { t.onclick = () => { const k = t.dataset.t, p = panel(k), on = p.hidden; p.hidden = !on; t.setAttribute('aria-expanded', String(on));
+      if (on) { if (k === 'pad') LP.padPanel(p, pad); else calc(); p.querySelector(k === 'calc' ? 'input' : 'textarea').focus(); p.scrollIntoView({ block: 'nearest', behavior: 'auto' }); } }; });
     /* the hand steps, one after another: the lesson's own design with the new work. The model opens after the last, so nobody passes by moving the slider alone */
-    const H = M.hand, keep = o => saved({ ...(saved() || { pred }), ...o }), near = e => requestAnimationFrame(() => e.scrollIntoView({ block: 'nearest', behavior: 'auto' }));
+    const H = M.hand, keep = o => saved({ ...(saved() || { pred }), ...o }), near = e => requestAnimationFrame(() => e.scrollIntoView({ block: 'nearest', behavior: 'auto' })), top = e => requestAnimationFrame(() => e.scrollIntoView({ block: 'start', behavior: 'auto' }));   // top: a whole reply first, then what comes after it
     const say = (p, k, h) => { p.className = 'fbs fb' + (k ? ' ' + k : ''); p.innerHTML = h; };
     const hands = () => { const o = saved() || {}, k = Math.min(o.hand || 0, H.length); q('.hand').innerHTML = `<p class="ctx"><strong>First, check the lesson’s design by hand.</strong> It has ${f(M.N)} equal stages, φ = ${f(A.PHI, 2)} and a reaction of one half. The total work is now ${f(A.NEW_DH / 1000)} kJ/kg. The shaft turns at ${f(M.N2)} rpm, and the mean radius is ${f(A.RM, 2)} m. Keep at least 4 figures until the last step.</p>`;
       for (let i = 0; i < k; i++) step(i, true); if (k < H.length) step(k); else open(); };
@@ -302,9 +309,9 @@
         if (m.note) { say(p, '', `${m.msg} Not counted as wrong.`); inp.focus({ preventScroll: true }); return near(p); }
         miss++; say(p, 'bad', `<strong>Not yet.</strong> ${m.msg}${miss > 1 ? ' <button type="button" class="mini show">Show me this step</button>' : ''}`); bad(); near(p);
         const b = p.querySelector('.show'); if (b) b.onclick = () => { say(p, '', `<strong>Worked:</strong> ${s.work} Type the result in the box to go on.`); inp.focus({ preventScroll: true }); inp.select(); near(p); }; };
-      setTimeout(() => inp.focus({ preventScroll: true }), 0); near(p.previousElementSibling); };
+      calc(); setTimeout(() => inp.focus({ preventScroll: true }), 0); near(fm); };
     /* the model opens on the design just checked by hand */
-    const open = () => { q('.model').hidden = false; n = M.N; rng.value = Math.round(A.PHI * 100); draw(); const b = q(`.stg button[data-n="${n}"]`); setTimeout(() => b.focus({ preventScroll: true }), 0); requestAnimationFrame(() => q('.stg').scrollIntoView({ block: 'start', behavior: 'auto' })); };
+    const open = () => { q('.model').hidden = false; n = M.N; rng.value = Math.round(A.PHI * 100); draw(); calc(); const b = q(`.stg button[data-n="${n}"]`); setTimeout(() => b.focus({ preventScroll: true }), 0); top(q('#dh-ok-f')); };
     q('form.final').onsubmit = e => { e.preventDefault(); const box = q('#dap'), rr = box.value, v = phiOf(rr), msg = badP(rr, v), p = Math.round(v * 100), a = n;
       fb.hidden = false; fb.classList.remove('good', 'ok', 'bad');
       /* the unit page's shell marks a form's boxes in a timer set before this one */
@@ -329,12 +336,11 @@
         if (+b.dataset.k !== ex.ans) { b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); b.tabIndex = -1; const fw = w.querySelector('.fbw'); fw.innerHTML = `<strong>Not that one.</strong> ${ex.whyNot[+b.dataset.k]}`; fw.tabIndex = -1; fw.focus(); return; }
         w.querySelectorAll('button').forEach(x => { x.setAttribute('aria-disabled', 'true'); x.setAttribute('aria-pressed', String(x === b)); if (x !== b) x.tabIndex = -1; }); b.classList.add('chosen');
         const pt = M.needs(BN - 1), less = M.task(BN - 1, pt / 100);
-        w.querySelector('.fbw').innerHTML = `<strong>Yes.</strong> Eleven stages need φ = ${p2(pt)} to keep the air on the blades. Then the first blades meet air at Mach ${PIC.mach(less)}, over our limit of ${f(A.M_MAX, 2)}. So one limit asks for more φ, the other for less, and twelve is the first count that leaves room between them.<br><br>Real engines can do better. The GEnx-1B’s high-pressure compressor has ten stages. Thin blades, shaped for air faster than sound, let the front stages run past our Mach limit. A faster blade also does more work at the same loading. Our limits are for a simple first design, at one radius only.`;
+        w.querySelector('.fbw').innerHTML = `<strong>Yes.</strong> Eleven stages need φ = ${p2(pt)} to keep the air on the blades. Then the first blades meet air at Mach ${PIC.mach(less)}, over our limit of ${f(A.M_MAX, 2)}. So one limit asks for more φ, the other for less, and twelve is the first count that leaves room between them.<br><br>Real engines can do better. The GEnx-1B’s high-pressure compressor has ten stages (EASA data sheet IM.E.102). Thin blades, shaped for air faster than sound, let the front stages run past our Mach limit. A faster blade also does more work at the same loading. Our limits are for a simple first design, at one radius only.`;
         P.mark('m3.design'); saved(null);
-        const e2 = document.createElement('div'); e2.className = 'endcard'; e2.innerHTML = doEnd(); w.after(e2); const a2 = e2.querySelector('a'); if (a2) setTimeout(() => a2.focus(), 50);
+        const e2 = document.createElement('div'); e2.className = 'endcard'; e2.innerHTML = doEnd(); w.after(e2); const a2 = e2.querySelector('a'); if (a2) setTimeout(() => { a2.focus({ preventScroll: true }); w.querySelector('.fbw').scrollIntoView({ block: 'start', behavior: 'auto' }); }, 50);   // the explanation is read first; the way on comes after it
       });
-      w.querySelector('button').focus();
-      requestAnimationFrame(() => w.scrollIntoView({ block: 'nearest', behavior: 'auto' }));
+      w.querySelector('button').focus({ preventScroll: true }); top(fb);
     };
     /* back after a break: the saved prediction, the hand steps already done, then the design that passed */
     const old = saved();
