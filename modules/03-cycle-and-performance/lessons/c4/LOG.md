@@ -82,14 +82,14 @@ Merged main 2068ef4 (the exam stage, smaller pages):
 - 1 (High) fixed in part: “about 7 to 10 problems, or more after a few mistakes”, in Practise and on the end card; the live count is KCR-25. 12, 68 as 1.
 - 2 (High) fixed: the question asks for the fuel flow in kg/h. The air flow problem and the design task's first step asked “how much air … each second” with kg/s: they ask for the air flow now. No other problem asks for an amount in a time with a different unit.
 - 3 (High) fixed: a fifth, optional row on the unit home from the start (KCR-24 asks the player to draw it), a link on the design task's end card and one in “Part 5” of the outcomes. 24 as 3.
-- 4 (High) KCR-22, shared, fix coming.
+- 4 (High) fixed by main 32d15f9 (KCR-22).
 - 5 (High) fixed: the design task is worked from the values its brief prints (237.2 m/s, 40.05 kN, 43.1 MJ/kg, 44 %). Its lowest propulsive efficiency is 84.865 %, so 84.87 passes. Checks, replies, worked steps, the live model and the picture use the same values. `test/unit-page.mjs` types every route to 3, 4 and 5 figures in all four steps. `test/routes.mjs` does the same for Practise; it found that 5-figure working of a trip limit could end a hair over the limit, and such numbers are not drawn any more.
 - 6, 11, 20, 69 KCR-23, shared, fix coming.
 - 7, 70 fixed: three different unit questions, one for each machine, and the choices in a new order each time.
 - 8 not changed: hint 1 and hint 2 already give the two moves one at a time, and a new step would be new content.
 - 9, 15, 39 fixed: “Explain again” of step 11 says where the formula comes from. 32 fixed in part: the same text, and 2/(1 + Vj/V₀) in the notation table; the extra formula problem is new content. The link to c3's step waits until c3 is on the base branch: a link to a missing unit fails `check.mjs`. The text names unit c3.
 - 10, 23 fixed: each hand step shows its givens.
-- 13, 25 fixed: the first two formula problems are plain rearrangements. Two hard ones (Fs from p; p put into TSFC) wait until a substitution and an efficiency formula have been met. 36 fixed in part: that order, and a first hint that adds something; the general method line is KCR-27.
+- 13, 25 fixed: the first two formula problems are plain rearrangements. Two hard ones (Fs from p; p put into TSFC) wait until a substitution and an efficiency formula have been met. 36 fixed in part: that order, and a first hint that adds something. The method line is c4's own since main 32d15f9 (KCR-27).
 - 14, 55 KCR-20.
 - 16 fixed: the reply gives the real engine's figure, about 34.4 t, over the limit; the end card says “in the simple model”.
 - 17 fixed: the chart carries its flight speed and thermal efficiency, and the narration says both are fixed.
@@ -105,13 +105,18 @@ Merged main 2068ef4 (the exam stage, smaller pages):
 - 37 KCR-25. 38, 43 not changed: the American unit is two sentences and has no question of its own; a new step would move every later step and picture in the last round. The cut caption is KCR-20.
 - 40 KCR-33 (c1's problem). 41 fixed: 32.2 has its message in the step's own box, in both trip problems. 42 KCR-10. 44 KCR-9.
 - 45, 62 fixed: both limit questions say which way to round.
-- 46, 52, 56, 61, 64, 71 KCR-7. 47 KCR-30. 48 fixed: “The energy left in that wind is wasted.” 49 fixed: “about 615 g”. 51 fixed: “The convergent nozzle is choked”.
+- 46, 52, 56, 61, 64, 71 fixed by main 32d15f9 (KCR-7). 47 KCR-30. 48 fixed: “The energy left in that wind is wasted.” 49 fixed: “about 615 g”. 51 fixed: “The convergent nozzle is choked”.
 - 53 KCR-31. 57 KCR-32. 58 KCR-19.
 - 59 fixed: the factor of 1,000 has its message in the first box of TSFC and of specific thrust.
-- 63 not changed: a nozzle picture is new content; the ṁ is KCR-7.
+- 63 not changed: a nozzle picture is new content; the ṁ is fixed by main 32d15f9 (KCR-7).
 - 65 fixed: “The propulsive efficiency you need”, and the other headings are plain too. 66 fixed: “Rearrange the formula”, “Take 1 ÷ each side”. 67 fixed: “pounds of fuel, for each pound of thrust, in one hour”.
 
 The brief's two extras:
 - Opening picture tags: the aircraft and the fuel bar are `data-obj`, its labels are `data-by` the bar.
 - `{ diff: true }`: no slip of c4 needs it. Worked with 3-figure values, its slips that subtract miss their own value by at most 4.7 % (e^q − 1 in the range problem), and the coming window is 18 % or more.
 - `test/copy.mjs` now also lists every reply of the design task, the labels of the Watch pictures and the note on η: `copy.md` did not have them before, so the owner could not see them there.
+
+## Merged main 32d15f9 (PR #82), 2026-12-23
+- The unit page test passed only on a retry now and then. The cause is c4's own and not shared. Run 16 times on its own on the merge commit, it failed 3 times, each time on a right answer marked wrong in Practise: 26 for 26.163 in `c4.link` (twice) and 1.2434 for 1.2326 in the exam problem. A value along the way such as 1,125 ends in an exact 5, so to 3 figures it is 1,120 or 1,130, and the tolerance was worked out with one of them only. The draws are shuffled, so the case came up in some runs only. `fit` in `skills.js` now works every route with both. Before: 4 of 20 runs of `routes` found it; after: 0 of 60 (720,000 problems).
+- Watch steps 8, 11 and 12 on short phones: more room between the lines, and between the words and the chart's axis. The chart's upright scale is a little larger there and its marks are 10 and 20.
+- The opening picture on a short or turned phone is the tall picture with a smaller aircraft, its labels tagged. On a tall phone each step's picture holds the short drawing too, for when the phone is turned.

@@ -196,6 +196,10 @@ S['c4.link'] = {
 };
 
 /* ---------- c4.derive: rearrange and derive ---------- */
+const WAY = {
+  sub: { method: 'Method: the formula has a quantity that your answer must not have. Replace it with its own formula, then simplify.', methodMiss: 'Check it line by line on the scratch pad. Write the first formula, put the second one into it, then simplify.' },
+  eff: { method: 'Method: start from the formula with the efficiency in it. Do the same thing to both sides until the quantity asked for stands alone.', methodMiss: 'Check it line by line on the scratch pad. Write the formula with the efficiency in it, then do one thing to both sides at a time.' }
+};
 S['c4.derive'] = {
   title: 'Rearrange and derive (formulas)', unit: 'c4', kind: 'formula', formulaHint: src => /η|\beta\b/i.test(src) ? 'Type n for η.' : null,
   gen(r, o) {
@@ -242,6 +246,8 @@ S['c4.derive'] = {
         traps: [['V0/(k*H)', 'That leaves out p: some of the moving air’s energy is left behind as wind.'], ['(V0 + Fs)/(k*H)', 'Half of Fs: (2V₀ + Fs)/2 is V₀ + Fs/2.'], ['(2*V0 + Fs)/(k*H)', 'The 2 of 2V₀ stays below the line: divide by 2.'], ['V0*(2*V0 + Fs)/(k*H)', 'V₀ cancels, and a 2 stays below the line.'], ['(V0 + Fs/2)*k/H', 'A better core burns less: k goes below the line.']], hints: ['Dividing by a fraction is multiplying by its inverse. So first write 1/p: swap the top and the bottom of p.', 'TSFC = V₀/(k × H) × (2V₀ + Fs)/(2V₀). V₀ is above and below the line: cancel it.'],
         work: ['TSFC = V₀/(k × H) × 1/p, and 1/p = (2V₀ + Fs)/(2V₀)', 'V₀ cancels: TSFC = (2V₀ + Fs)/(2 × k × H)', 'TSFC = (V₀ + Fs/2)/(k × H)'], show: 'TSFC = (V₀ + Fs/2)/(k × H): this is the straight line of the trade.' }
     ];
+    /* the skill's own line for a method the runtime's general lines do not fit. The last efficiency formula is a substitution too */
+    items.forEach((it, i) => Object.assign(it, i === 11 ? WAY.sub : WAY[it.m]));
     /* the order: plain rearrangements for the first two problems (Your turn, then guided), then one short substitution or efficiency
        formula at a time; the two hard ones (HARD) wait until the learner has met a problem of both those types. Every type can still
        come up at any time, so the runtime's count of types does not change. A page with no record yet (a test) draws from all */
@@ -331,9 +337,12 @@ S['c4.range'] = {
    A few draws would need so wide a tolerance that a named mistake comes within 1.5 times of it (where the runtime throws the problem away):
    such a problem is drawn again, so no 3-figure working is ever a miss here and c4 needs no message about it. */
 const figs = n => v => v ? +v.toPrecision(n) : 0;
+/* a value that ends in an exact 5, such as 1,125 to 3 figures, may be rounded up or down (and the computer's last digit can send it either way):
+   both count as right, so each route is worked with both */
+const ways = [v => v, ...[5, 4, 3].flatMap(n => [figs(n), v => figs(n)(v * (1 - 1e-12)), v => figs(n)(v * (1 + 1e-12))])];
 const least = o => Math.max(o.tol || Math.abs(o.ans ?? o.v) * 0.01, s3(o.ans ?? o.v) * 1.001);
-const fit = (o, ans) => { const typed = vs => vs.flatMap(v => [v, figs(5)(v), figs(4)(v), figs(3)(v), figs(3)(figs(4)(v))]);
-  o.tol = Math.max(least(o), ...[v => v, figs(5), figs(4), figs(3)].flatMap(c => typed(o.via(c))).map(v => Math.abs(v - ans) * 1.0001)); delete o.via;
+const fit = (o, ans) => { const typed = vs => vs.flatMap(v => [...ways.map(c => c(v)), figs(3)(figs(4)(v))]);
+  o.tol = Math.max(least(o), ...ways.flatMap(c => typed(o.via(c))).map(v => Math.abs(v - ans) * 1.0001)); delete o.via;
   o.tight = (o.traps || []).some(([x]) => Math.abs(x - ans) <= 1.51 * o.tol || Math.abs(figs(3)(x) - ans) <= 1.21 * o.tol); };
 /* no draw where a wrong method gives the right answer: the runtime drops such a trap without a word, so the problem is drawn again here, for the
    answer and for every guided box (the last box also reads the answer's own traps). `raw` is this output, before the runtime touches it (the tests count on it) */

@@ -90,10 +90,10 @@ P.swapShort = P.short(108, L.swap,
   `${lowFan(22, 42, H)}${lowFan(162, 42, X)}${txt(0, 12, 'ESN 011', 'b')}${txt(150, 12, 'fighter-class', 'b')}
   ${cue(0, `<rect x="0" y="69" width="${(H.c * 4.9).toFixed(1)}" height="10" class="solid"/>${txt(52, 48, f(H.c, 1), 'big')}<rect x="150" y="69" width="${(X.c * 4.9).toFixed(1)}" height="10" class="solid"/>${txt(182, 48, f(X.c, 1), 'big')}${txt(0, 95, 'model TSFC, g/(kN·s)', 'k')}`)}
   <g class="q1">${txt(150, 95, 'small and light', 'b')}</g>`, { stage: 'fans', done: D.swap });
-{ const x = s => 22 + s * .19, y = c => 50 - c, dot = o => `<circle cx="${x(o.x).toFixed(1)}" cy="${y(o.c).toFixed(1)}" r="4" class="pt"/>`,
-  axes = `<path class="ax" d="M22 17V50H140"/>${[10, 30].map(v => `<path class="ax" d="M19 ${y(v)}h3"/>${txt(17, y(v) + 5, f(v), 'k', 'end')}`).join('')}${[200, 400, 600].map(v => `<path class="ax" d="M${x(v)} 50v3"/>${txt(x(v), 66, f(v), 'k', 'middle')}`).join('')}${txt(0, 11, 'TSFC, g/(kN·s)', 'k')}${txt(280, 66, 'specific thrust, m/s', 'k', 'end')}`,
+{ const x = s => 22 + s * .19, y = c => 52 - 1.2 * c, dot = o => `<circle cx="${x(o.x).toFixed(1)}" cy="${y(o.c).toFixed(1)}" r="4" class="pt"/>`,
+  axes = `<path class="ax" d="M22 17V52H140"/>${[10, 20].map(v => `<path class="ax" d="M19 ${y(v)}h3"/>${txt(17, y(v) + 5, f(v), 'k', 'end')}`).join('')}${[200, 400, 600].map(v => `<path class="ax" d="M${x(v)} 52v2.5"/>${txt(x(v), 66, f(v), 'k', 'middle')}`).join('')}${txt(0, 11, 'TSFC, g/(kN·s)', 'k')}${txt(280, 66, 'specific thrust, m/s', 'k', 'end')}`,
   line = `<path class="ln" d="M${x(0)} ${y(C.one(1e-6).c).toFixed(1)}L${x(600)} ${y(C.one(600).c).toFixed(1)}"/>`;
-P.tradeShort = P.short(68, L.trade, `${axes}${cue(3, line)}${cue(4, `${dot(H)}${txt(52, 47, 'big fan, less fuel', 'b')}`)}${cue(5, `${dot(X)}${txt(152, 28, 'small, more fuel', 'b')}`)}`, { stage: 'trade' });
-P.propShort = P.short(68, L.prop, `${axes}${line}<path class="dash" d="M${x(H.x).toFixed(1)} 50V${(y(H.c) + 4).toFixed(1)}"/>${dot(H)}${cue(0, txt(48, 47, `ESN 011: ${f(C.fs, 1)}`, 'b'))}
-  <g class="q0">${txt(158, 30, 'propulsive = ?', 'b')}</g><g class="q1">${txt(158, 30, `propulsive: ${f(100 * H.p, 1)} %`, 'b')}${txt(158, 47, `TSFC ${f(H.c, 1)}`)}</g>`, { stage: 'trade', done: D.prop }); }
+P.tradeShort = P.short(68, L.trade, `${axes}${cue(3, line)}${cue(4, `${dot(H)}${txt(58, 46, 'big fan, less fuel', 'b')}`)}${cue(5, `${dot(X)}${txt(152, 27, 'small, more fuel', 'b')}`)}`, { stage: 'trade' });
+P.propShort = P.short(68, L.prop, `${axes}${line}<path class="dash" d="M${x(H.x).toFixed(1)} 52V${(y(H.c) + 4).toFixed(1)}"/>${dot(H)}${cue(0, txt(48, 46, `ESN 011: ${f(C.fs, 1)}`, 'b'))}
+  <g class="q0">${txt(158, 28, 'propulsive = ?', 'b')}</g><g class="q1">${txt(158, 28, `propulsive: ${f(100 * H.p, 1)} %`, 'b')}${txt(158, 46, `TSFC ${f(H.c, 1)}`)}</g>`, { stage: 'trade', done: D.prop }); }
 })();

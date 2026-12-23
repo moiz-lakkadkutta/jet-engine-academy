@@ -69,11 +69,11 @@ P.unitsShort = P.short(69, L.units,
 P.bothShort = P.short(107, L.both,
   `${cue(0, row(0, 'at cruise', `air: ${f(C.V0)} m/s`, [10, 22, 34].map(y => `<path class="air fast" d="M88 ${y}H119"/>`).join(''), C.tsfc))}<path class="ax" d="M0 46H280"/>
   ${cue(1, row(50, 'at take-off', 'air: 0 m/s', '<path class="ax" d="M124 94H186"/><path class="ln2" d="M144 89v5M164 89v5"/>', C.tsfcTO))}${txt(280, 104, 'TSFC, g/(kN·s)', 'k', 'end')}`); }
-{ const w = 280 * C.etaO;
+{ const w = 280 * C.etaO, by = (o, ...a) => txt(...a).replace('<text ', `<text data-by="${o}" `);   // data-by: four lines in 69 px leave no room for the player to move one
 P.linkShort = P.short(69, L.link,
-  `${cue(0, `${txt(0, 11, 'power in the fuel', 'b')}${txt(280, 11, 'fuel flow × H', 'k', 'end')}<rect x="0" y="16" width="280" height="7" class="soft"/><rect x="0" y="16" width="280" height="7" class="ln2"/>`)}
-  ${cue(1, `<rect x="0" y="16" width="${w.toFixed(1)}" height="7" class="solid"/>${txt(w + 8, 37, 'the share η')}`)}
-  ${cue(2, `<rect x="0" y="28" width="${w.toFixed(1)}" height="7" class="solid"/>${txt(0, 50, 'power of the push', 'b')}${txt(280, 50, 'thrust × flight speed', 'k', 'end')}`)}
-  ${cue(3, `<g class="q0">${txt(0, 67, 'fuel ÷ thrust = ?', 'b')}</g><g class="q1">${txt(0, 67, `TSFC = V₀ ÷ (η × H) = ${f(C.tsfc, 2)}`, 'b')}</g>`)}`,
+  `${cue(0, `${txt(0, 11, 'power in the fuel', 'b')}${txt(280, 11, 'fuel flow × H', 'k', 'end')}<rect data-obj="fuel power" x="0" y="15" width="280" height="4" class="soft"/><rect x="0" y="15" width="280" height="4" class="ln2"/>`)}
+  ${cue(1, `<rect x="0" y="15" width="${w.toFixed(1)}" height="4" class="solid"/>${by('fuel power', w + 8, 31, 'the share η')}`)}
+  ${cue(2, `<rect data-obj="push power" x="0" y="23" width="${w.toFixed(1)}" height="5" class="solid"/>${by('push power', 0, 46, 'power of the push', 'b')}${by('push power', 280, 46, 'thrust × flight speed', 'k', 'end')}`)}
+  ${cue(3, `<g class="q0">${txt(0, 64.5, 'fuel ÷ thrust = ?', 'b')}</g><g class="q1">${txt(0, 64.5, `TSFC = V₀ ÷ (η × H) = ${f(C.tsfc, 2)}`, 'b')}</g>`)}`,
   { done: D.link }); }
 })();

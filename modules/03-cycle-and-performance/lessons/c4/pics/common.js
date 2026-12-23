@@ -50,9 +50,15 @@ const fan = (x, y, r, n = 18) => `<g transform="translate(${x} ${(+y).toFixed(1)
 const drop = (x, y, h = 24) => `<path d="M${x} ${y}c${h * .1} ${h * .3} ${h * .38} ${h * .42} ${h * .38} ${h * .64}a${h * .38} ${h * .36} 0 0 1 ${-h * .76} 0c0 ${-h * .22} ${h * .28} ${-h * .34} ${h * .38} ${-h * .64}Z" class="solid"/>`;
 /* a short phone (375 x 667, or any phone whose browser bars are shown) leaves the Watch a picture 280 px wide and only 66 px high beside a
    board, 106 without one: four or six lines of 14 px. `short` draws for that, 1 unit = 1 px there (scaled by 4, so that the player's fixed
-   margin round a picture takes only 3 px). `phone` gives a taller phone the other drawing; it is asked at every step (lesson.js) */
+   margin round a picture takes only 3 px). `phone` picks for the screen; it is asked at every step (lesson.js) */
 const SHORT = 'svg.c4.c4 .sh text{font-size:14px;stroke-width:3px}svg.c4.c4 .sh text.big{font-size:17px}svg.c4.c4 .sh .ln{stroke-width:1.7}svg.c4.c4 .sh :is(.ln2,.dash,.ax){stroke-width:1.2}svg.c4.c4 .sh .dash{stroke-dasharray:3 3}svg.c4.c4 .sh .thr{stroke-width:3.5}svg.c4.c4 .sh .body{stroke-width:1.3}svg.c4.c4 .sh .core{stroke-width:1.1}svg.c4.c4 .sh .pt{stroke-width:1.8}svg.c4.c4 .sh .air{stroke-width:1.5;stroke-dasharray:5 10}';
 const short = (h, label, body, o = {}) => svg(1120, 4 * h, label, `<g class="sh" transform="scale(4)">${body}</g>`, { ...o, css: SHORT + (o.css || '') });
-const phone = (tall, low) => (typeof innerHeight === 'number' && innerHeight >= 800 ? tall : low);
+/* a tall phone gets the tall drawing, and carries the short one in the same picture for when it is turned on its side: the window's shape
+   decides (the player frames the picture again on that turn), so a turn never needs a new step */
+const TURNED = '(min-width:600px) and (max-height:439.98px)', twins = new Map();
+const split = s => { const m = /^(<svg[^>]*>)<defs>(.*?)<\/defs><style>(.*?)<\/style>(.*)<\/svg>$/s.exec(s); return { head: m[1], defs: m[2], css: m[3], body: m[4] }; };
+const twin = (tall, low) => { const k = tall + low; if (!twins.has(k)) { const a = split(tall), b = split(low);
+  twins.set(k, `${a.head}<defs>${a.defs}${b.defs}</defs><style>${a.css}${b.css.replace(STYLE, '')}svg.c4.c4 .c4-side{display:none}@media ${TURNED}{svg.c4.c4 .c4-up{display:none}svg.c4.c4 .c4-side{display:inline}}</style><g class="c4-up">${a.body}</g><g class="c4-side">${b.body}</g></svg>`); } return twins.get(k); };
+const phone = (tall, low) => (typeof innerHeight !== 'number' ? tall : Math.max(innerWidth, innerHeight) >= 800 ? twin(tall, low) : low);
 Object.assign(P, { short, phone, INK, INK2, STAGE, STYLE, cue, txt, svg, arr, thrust, bar, side, fan, drop, f });
 })();

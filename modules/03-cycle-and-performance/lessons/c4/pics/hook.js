@@ -37,11 +37,11 @@ P.hook = svg(480, 336, LABEL,
   ${cue(1, `${by(BX, BY - 12, `${f(C.t)} tonnes of fuel`, 'b')}<rect data-obj="fuel bar" x="${BX}" y="${BY}" width="${BW}" height="${BH}" class="soft"/><rect x="${BX}" y="${BY}" width="${BW}" height="${BH}" class="solid left"/><rect x="${BX}" y="${BY}" width="${BW}" height="${BH}" class="ln2"/><g class="hr">${by(BX, BY + 52, '0 h', 'k')}${by(BX + BW, BY + 52, `${f(C.A.HOURS)} h`, 'k', 'end')}</g>`)}
   ${cue(2, `<g class="q0">${by(BX + BW, BY - 12, '1 % less = ?', 'b', 'end')}</g><g class="q1"><rect x="${(BX + BW * .99).toFixed(1)}" y="${BY - 5}" width="${(BW / 100).toFixed(1)}" height="${BH + 10}" class="solid"/>${by(BX + BW, BY - 12, `1 % = ${f(C.save)} kg`, 'b', 'end')}</g>`)}</g>`,
   { defs, css, done: DONE });
-/* the Watch on a short phone (common.js `short`): the aircraft on the left, the words beside it, the bar below */
-const BR = `x="0" y="74" width="280" height="12"`;
-P.hookShort = P.short(104, LABEL,
-  `${cue(0, `<g transform="translate(-2 -2) scale(.31)">${plane}</g>`)}
-  ${cue(1, `${txt(162, 34, `${f(C.t)} tonnes of fuel`, 'b')}<rect ${BR} class="soft"/><rect ${BR} class="solid left" style="transform-origin:280px 0"/><rect ${BR} class="ln2"/>${txt(0, 101, '0 h', 'k')}${txt(280, 101, `${f(C.A.HOURS)} h`, 'k', 'end')}`)}
-  ${cue(2, `<g class="q0">${txt(162, 56, '1 % less = ?', 'b')}</g><g class="q1"><rect x="277.2" y="71" width="2.8" height="18" class="solid"/>${txt(162, 56, `1 % = ${f(C.save)} kg`, 'b')}</g>`)}`,
+/* the Watch on a short phone or a turned one (common.js `short`): the same picture with a smaller aircraft */
+const BR = `x="0" y="77" width="280" height="10"`;
+P.hookShort = P.short(105, LABEL,
+  `${cue(0, `<g transform="translate(80 -2) scale(.25)" data-obj="aircraft">${plane}</g>`)}
+  ${cue(1, `${by(0, 72, `${f(C.t)} tonnes of fuel`, 'b')}<rect data-obj="fuel bar" ${BR} class="soft"/><rect ${BR} class="solid left" style="transform-origin:280px 0"/><rect ${BR} class="ln2"/>${by(0, 102, '0 h', 'k')}${by(280, 102, `${f(C.A.HOURS)} h`, 'k', 'end')}`)}
+  ${cue(2, `<g class="q0">${by(280, 72, '1 % less = ?', 'b', 'end')}</g><g class="q1"><rect x="277.2" y="75" width="2.8" height="14" class="solid"/>${by(280, 72, `1 % = ${f(C.save)} kg`, 'b', 'end')}</g>`)}`,
   { defs, css, done: DONE });
 })();

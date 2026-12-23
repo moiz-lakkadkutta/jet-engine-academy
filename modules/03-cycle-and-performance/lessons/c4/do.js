@@ -13,7 +13,7 @@ const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const rightOf = (s, v) => typeof s.right === 'function' ? s.right(v) : s.right;
 const read = raw => { const r = LP.nums(raw); return r.length ? r[0] : NaN; };
 const KEY = 'c4-do', kept = () => { try { return JSON.parse(sessionStorage.getItem(KEY)) || null; } catch (e) { return null; } }, keep = o => { try { o ? sessionStorage.setItem(KEY, JSON.stringify(o)) : sessionStorage.removeItem(KEY); } catch (e) { /* private window: nothing is kept */ } };
-const figs = raw => ((String(raw).replace(/,/g, '').match(/\d+(\.\d+)?/) || [''])[0].replace('.', '').replace(/^0+/, '')).length;
+const figs = raw => ((LP.joinGroups(raw).replace(/,/g, '').match(/\d+(\.\d+)?/) || [''])[0].replace('.', '').replace(/^0+/, '')).length;
 window.C4Do = function (el, c) {
   const u = c.unit ? ` <span>${c.unit}</span>` : '';
   el.innerHTML = `<div class="item design">
