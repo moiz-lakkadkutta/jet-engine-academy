@@ -22,8 +22,8 @@ const drop = (c, P, i, n, rx, ry) => { const q = (i + .5) / n, u = q * 4, a = Ma
 const scene = o => { const { k, x, y, S, end, ay, tip, tail, spread } = o, hF = T.fuel * S, hT = T.thrust * S, hR = T.rest * S, X = v => n1(x + v * k), xf = x + 158 * k, yn = y - 97 * k, yb = y - 27 * k, xo = x + 236 * k, L = end - xo, b = hT * 1.05, wr = 9 * k;
   const engine = `translate(${x} ${y}) scale(${k})`, w = hF / 2;
   const fuel = `M${n1(xf - w)} 0V${n1(yn)}L${n1(xf - wr)} ${n1(yb)}H${n1(xf + wr)}L${n1(xf + w)} ${n1(yn)}V0Z`, at5 = q => [0, .36, .72, 1].map(t => [xf + q * hF, yn * t + (9 * k + 3) * (1 - t)]);
-  const edge = s => [`${n1(xo + L * .4)} ${n1(y + s * hR / 2)}`, `${n1(xo + L * .5)} ${n1(y + s * (hR / 2 + spread))}`, `${end} ${n1(y + s * (hR / 2 + spread))}`];
-  const rest = `M${n1(xo)} ${n1(y - hR / 2)}C${edge(-1).join(' ')}V${n1(y + hR / 2 + spread)}C${edge(1).reverse().slice(1).join(' ')} ${n1(xo)} ${n1(y + hR / 2)}Z`;
+  const edge = s => [`${n1(xo + (L - 70) * .45)} ${n1(y + s * hR / 2)}`, `${n1(xo + (L - 70) * .5)} ${n1(y + s * (hR / 2 + spread))}`, `${end - 70} ${n1(y + s * (hR / 2 + spread))}`];   // full width 70 before the end, where the part that runs off the stage fades in
+  const rest = `M${n1(xo)} ${n1(y - hR / 2)}C${edge(-1).join(' ')}H${end}V${n1(y + hR / 2 + spread)}H${end - 70}C${edge(1).reverse().slice(1).join(' ')} ${n1(xo)} ${n1(y + hR / 2)}Z`;
   const wide = t => hR / 2 + spread * t * t * (3 - 2 * t), far = (q, t) => [xo + L * t, y + q * wide(t)], T5 = [0, .25, .5, .75, 1];
   const curl = (q, i) => { const a = far(q, .28), z = far(q * .95, .86), t = [.12, .5, .85, .3, .68][i], m = a.map((v, d) => v + (z[d] - v) * t); return `<g class="cu" style="--a:translate(${n1(a[0])}px,${n1(a[1])}px) scale(${n1(k * .5)});--z:translate(${n1(z[0])}px,${n1(z[1])}px) scale(${n1(k * 1.6)});--s:translate(${n1(m[0])}px,${n1(m[1])}px) scale(${n1(k * (.6 + .9 * t))});--o:${n1(.9 - .6 * t)};animation-delay:${n1(-1.3 * i)}s"><path d="M-14 4Q-6 9 2 5T8-5T-1-9T-5-2T1 1"/></g>`; };
   return {
