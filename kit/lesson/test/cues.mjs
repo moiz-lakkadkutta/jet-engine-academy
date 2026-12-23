@@ -739,7 +739,7 @@ async function closeNote(page, inp, box, tag, right) {
   // 6. a close note leaves the focus in the box (owner's list, 2026-12-23): read by the live region, the corrected value typed over the old one, and the same value again does nothing
   { const n = await page.evaluate(() => { const e = document.querySelector('.ask .notes'), b = document.querySelector('.ask .fb'); return e && { t: e.textContent, seen: e.getClientRects().length, abs: getComputedStyle(e).position, box: b.getClientRects().length }; }); ok('k3 6: Watch, the region for messages is there from the start, empty and without room, and no empty message box shows', !!n && !n.t && n.seen > 0 && n.abs === 'absolute' && n.box === 0, JSON.stringify(n)); }
   await page.fill('#numIn', '52'); for (let k = 0; k < 2; k++) { await page.click('.ask form button[type=submit]'); await page.waitForTimeout(60); } ok('k3 6: Watch, Check again on the same close value puts the focus in the box', await page.evaluate(() => document.activeElement.id === 'numIn'));
-  await page.fill('#numIn', '51.9'); await page.fill('#numIn', '52.0');
+  await submit('99');   // another message, so that 52 is new again
   await page.fill('#numIn', '52'); await closeNote(page, '#numIn', '.ask .fb', 'k3 6: Watch', '51.68');
   // 4. a unit's own picture styles win over player.css (text, and a class)
   await page.evaluate(() => window.__lesson.go(4)); await page.waitForTimeout(200);
