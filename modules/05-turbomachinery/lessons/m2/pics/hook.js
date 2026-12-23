@@ -72,9 +72,9 @@ const tri = (x, y, u, m, o = {}) => { const bx = x + m.phi * u, ty = y - u;
     `${base}${rule}${cue(0, `${box(xF, wF, hF, 'soft')}${txt(xF + wF / 2, yb - hF - 12, `ψ ${f(F.psi, 2)}`, '', { anchor: 'middle' })}`)}
      ${cue(1, `${q0(`<path d="M${xT} ${yb}V74M${(xT + wT).toFixed(1)} ${yb}V74" class="dash"/>${txt(xT + wT / 2, 160, 'ψ = ?', 'b', { anchor: 'middle' })}`)}${q1(`${box(xT, wT, hT, 'soft')}${txt(xT + wT / 2, yb - hT - 16, `ψ ${f(H.psi, 2)}`, 'b', { anchor: 'middle' })}`).replace('class="', 'class="still ')}`)}`,
     { done: `Two rectangles, each as wide as U squared and as high as the loading. The fan tip’s loading is ${f(F.psi, 2)}, the turbine stage’s ${f(H.psi, 2)}.`, cls: 'ans' });
-  P.split = svg(460, 334, `The same two rectangles. The turbine stage’s is ${f(M.ratU2, 1)} times as wide, because its blade is faster, and ${f(M.ratPsi)} times as high, because it is loaded harder. Together: ${f(M.ratio)} times the work.`,
+  P.split = svg(460, 334, `The same two rectangles. The turbine stage’s is ${f(M.ratU2, 1)} times as wide, because its width is U² and its blade is ${f(H.U / F.U, 2)} times as fast, and ${f(M.ratPsi)} times as high, because it is loaded harder. Together: ${f(M.ratio)} times the work.`,
     `${base}${box(xF, wF, hF, 'soft')}${txt(xF + wF / 2, yb - hF - 12, `ψ ${f(F.psi, 2)}`, '', { anchor: 'middle' })}${box(xT, wT, hT, 'soft')}<rect x="${xT}" y="${(yb - hF).toFixed(1)}" width="${wF.toFixed(1)}" height="${hF.toFixed(1)}" class="solid" opacity=".55"/>
-     ${cue(0, `<path d="M${xT} ${(yb - hT - 12).toFixed(1)}h${wT.toFixed(1)}m0 -7v14M${xT} ${(yb - hT - 19).toFixed(1)}v14" class="ln"/>${txt(xT + wT / 2, yb - hT - 32, `faster: ${f(M.ratU2, 1)} ×`, '', { anchor: 'middle' })}`)}
-     ${cue(1, `<path d="M${(xT + wT + 14).toFixed(1)} ${yb}V${(yb - hT).toFixed(1)}m-7 0h14M${(xT + wT + 7).toFixed(1)} ${yb}h14" class="ln"/>${txt(xT + wT + 26, yb - hT / 2 - 6, 'harder:', '')}${txt(xT + wT + 26, yb - hT / 2 + 24, `${f(M.ratPsi)} ×`, 'big')}`)}`, { cls: 'row' });
+     ${cue(1, `<path d="M${xT} ${(yb - hT - 12).toFixed(1)}h${wT.toFixed(1)}m0 -7v14M${xT} ${(yb - hT - 19).toFixed(1)}v14" class="ln"/>${txt(xT + wT / 2, yb - hT - 32, `U²: ${f(M.ratU2, 1)} ×`, '', { anchor: 'middle' })}`)}
+     ${cue(2, `<path d="M${(xT + wT + 14).toFixed(1)} ${yb}V${(yb - hT).toFixed(1)}m-7 0h14M${(xT + wT + 7).toFixed(1)} ${yb}h14" class="ln"/>${txt(xT + wT + 26, yb - hT / 2 - 6, 'height ψ:', '')}${txt(xT + wT + 26, yb - hT / 2 + 24, `${f(M.ratPsi)} ×`, 'big')}`)}`, { cls: 'row' });
 }
 })();

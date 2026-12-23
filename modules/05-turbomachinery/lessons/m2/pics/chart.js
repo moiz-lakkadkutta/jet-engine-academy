@@ -25,7 +25,7 @@ const lines = () => `<path d="${area90}" class="ok90"/>${LEVELS.map(e => `<path 
   <path d="${curve(0.90)}" class="ln"/>${txt(X(0.98), onLine(0.90, 0.9) - 9, `${f(90)} %`, 'b sm')}`;
 const CSS = 'svg.m2.m2 .ok90{fill:var(--tri-2,var(--ink-2));fill-opacity:.16;stroke:none}svg.m2.m2 .lev{stroke-width:1.5}svg.m2.m2 .pt{fill:var(--tri-1,var(--ink));stroke:var(--stage,var(--surface));stroke-width:3}svg.m2.m2 .pt.no{fill:var(--stage,var(--surface));stroke:var(--tri-1,var(--ink));stroke-width:4}';
 const trail = (n, r0, r1) => { const p = []; for (let i = 0; i <= 20; i++) { const s = M.stage(n, r0 + (r1 - r0) * i / 20); p.push([X(s.phi), Y(s.psi)]); } return path(p); };
-Object.assign(P, { chart: { X, Y, X0, X1, Y0, Y1, frame, lines, CSS, trail, W: 460, H: 378 } });
+Object.assign(P, { chart: { X, Y, F0, F1, S0, S1, X0, X1, Y0, Y1, frame, lines, CSS, trail, W: 460, H: 378 } });
 
 const h = M.hpt, px = X(h.phi), py = Y(h.psi);
 /* SMITH. 0: the two axes, an address (out to φ 1.2: low-pressure turbines sit near 1). 1: (Smith's measurements, said only). 2: the lines of equal efficiency. 3: said only.

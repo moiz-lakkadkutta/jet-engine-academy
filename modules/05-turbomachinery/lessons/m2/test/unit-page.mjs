@@ -27,16 +27,16 @@ ok(await pg.locator('#outcomes ol > li').count() === 7 && await pg.locator('#out
 ok(/\d/.test(await pg.textContent('#lede')) && !/undefined|NaN/.test(await pg.textContent('#lede')), 'the hook line carries computed numbers');
 ok(!/Placeholder/i.test(await pg.innerHTML('main')), 'no Placeholder left on the page');
 // the worked example, right: an answer, not in the clean share
-{ const t = await pg.innerText('#practise .mount'), D = num(t, /is ([\d.,]+) m across/), N = num(t, /turns at ([\d.,]+) rpm/), Cx = num(t, /axial speed of ([\d.,]+) m\/s/);
+{ const t = await pg.innerText('#practise .mount'), D = num(t, /is ([\d.,]+) m in diameter/), N = num(t, /turns at ([\d.,]+) rpm/), Cx = num(t, /axial speed of ([\d.,]+) m\/s/);
   await pg.locator('#practise .mount input').last().fill((Cx / (Math.PI * D * N / 60)).toPrecision(4)); await pg.locator('#practise button:has-text("Check")').last().click();
   const z = await pg.evaluate(() => JetPractice.skill('m2.phi'));
   ok(z.tries === 1 && z.right === 1 && !z.counted, `worked example: 1 answer, right, not in the clean share ${JSON.stringify(z)}`);
   ok(/^Your results: 1 answer, 1 right in the end\.$/.test((await pg.innerText('#gate .res')).trim()), 'the results line shows after it'); }
 
 // the check asks m1's and f1's questions, and a miss links to the lesson
-ok(await pg.evaluate(() => ['m1.euler', 'm1.tri', 'f1.tip'].every(id => JetSkills[id] && JetSkills[id].back)), 'the check’s three skills are loaded, each with a link back to its lesson');
+ok(await pg.evaluate(() => ['f1.tip', 'm1.tri', 'm1.euler'].every(id => JetSkills[id] && JetSkills[id].back)), 'the check’s three skills are loaded, each with a link back to its lesson');
 await pg.click('#check .mount button');
-ok((await pg.innerText('#check .mount')).includes('Check 1 of 3'), 'the check starts');
+ok(/Check 1 of 3/.test(await pg.innerText('#check .mount')) && await pg.evaluate(() => window.__practice.id === 'f1.tip'), 'the check starts, with the blade tip’s speed (the easiest first)');
 
 // a slip that comes out negative gets its named message, signed as the calculator shows it
 { const r = await pg.evaluate(() => { let a = 7; const rng = () => (a = (a * 16807) % 2147483647) / 2147483647, bad = []; let n = 0;
@@ -64,12 +64,15 @@ ok(H.length === 7 && await pg.evaluate(() => document.activeElement.id === 'dh-o
       const leak = await pg.evaluate(async () => { const re = /\b(two|2)\b[^.;:]{0,12}\bstages?\b|\bboth\b[^.;:]{0,10}\bstages\b|two-stage|\b(three|3) stages\b/gi, L = document.querySelector('#do'), t = [L.textContent, ...[...L.querySelectorAll('*')].flatMap(e => [...e.attributes].map(a => a.value))].join(' ; '); return [...t.matchAll(re)].map(m => m[0]); });
       ok(!leak.length, `before the learner answers, the Do does not give the stage count ${leak.join('; ')}`);
       const s = await put(h, r4(h.soft[0])); ok(s.includes('round up') && s.includes('Not counted as wrong') && await pg.evaluate(() => document.querySelector('#dh-n').getAttribute('aria-invalid') !== 'true'), 'the count before rounding is a reminder, not a miss'); ok((await put(h, '5 stages')).includes('fewer stages'), '“5 stages” is read as 5'); }
+    if (h.k === 'R') for (const v of ['15.5', '15.5 %', '15.5%', '16']) { const s = await put(h, v); ok(/percent/.test(s) && s.includes('Not counted as wrong') && await pg.evaluate(() => document.querySelector('#dh-R').getAttribute('aria-invalid') !== 'true'), `R typed as ${v}: named as percent, not a miss`); }
+    { const c = await pg.evaluate(() => { const s = document.querySelector('#do .dpic svg'); return { hollow: s.querySelectorAll('.pt.no').length, full: s.querySelectorAll('.pt:not(.no)').length, t: s.textContent + s.getAttribute('aria-label') }; }), want = [[/your prediction/], [/one stage: ψ 2\.60/], [/one stage: ψ 2\.60/], [/your stages: ψ 1\.69/], [/full dot: your design/], [/full dot: your design/], [/full dot: your design/]][i];
+      ok(c.hollow === 1 && c.full === (i > 3 ? 1 : 0) && want.every(r => r.test(c.t)) && (i > 2 || !/1\.69/.test(c.t)) && (i > 3 || !/0\.57/.test(c.t)), `before number ${i + 1} the chart shows the prediction and only what is found: ${c.t.slice(-90)}`); }
     for (const [t, m] of h.traps) if (!(await put(h, r4(t))).includes(m)) miss.push(`${h.k} ${r4(t)}: ${await pg.innerText(`#dh-${h.k}f`)}`);
     marks.push(await pg.evaluate(k => document.activeElement.id === `dh-${k}` && document.querySelector(`#dh-${k}`).getAttribute('aria-invalid') === 'true', h.k));
     if (!h.count) { const o = await put(h, +h.v.toPrecision(h.v < 1 ? 1 : 2)); few.push(/gives only [12] significant figure|rounded to [12] significant/.test(o) && await pg.evaluate(k => document.querySelector(`#dh-${k}`).getAttribute('aria-invalid') !== 'true', h.k)); }
     await put(h, 7.77); await pg.click(`#dh-${h.k}f .show`); const w = await pg.innerText(`#dh-${h.k}f`), last = +w.replace(/Type the result.*$/s, '').replace(/(\d),(?=\d{3})/g, '$1').match(/\d+(\.\d+)?/g).pop(); if (Math.abs(last - h.v) > Math.abs(h.v) * 6e-4) work.push(`${h.k}: ${last}, not ${h.v}`);
     said += await pg.innerText('#do .hand');
-    if (i === 3) { await pg.reload(); await pg.click('#do .mount button'); await pg.waitForTimeout(150); ok(await pg.locator('#do .hand form').count() === 4 && await pg.inputValue('#dpr') === '430' && await pg.locator('#dh-U').isDisabled() && await pg.evaluate(() => document.activeElement.id === 'dh-phi'), 'after a reload half-way, the prediction and the numbers already found are back, and the next one is open'); }
+    if (i === 3) { await pg.reload(); ok((await pg.innerText('#parts')).includes('in progress'), 'a Do left half-way is shown as in progress'); await pg.click('#do .mount button'); await pg.waitForTimeout(150); ok(await pg.locator('#do .hand form').count() === 4 && await pg.inputValue('#dpr') === '430' && await pg.locator('#dh-U').isDisabled() && await pg.evaluate(() => document.activeElement.id === 'dh-phi'), 'after a reload half-way, the prediction and the numbers already found are back, and the next one is open'); }
     const right = await put(h, h.v.toPrecision(3)); ok(/Right\./.test(right) && await pg.locator(`#dh-${h.k}`).isDisabled(), `number ${i + 1}: the right value to 3 figures is accepted`); }
   ok(!miss.length, `hand work: every named slip gets its own reply ${miss.join('; ')}`); ok(marks.every(Boolean), 'a miss marks its box and keeps the focus there'); ok(few.every(Boolean), 'too few figures: a free reminder, not marked wrong'); ok(!work.length, `after two misses "Show me this step" ends in the right number ${work.join('; ')}`);
   ok(!said.includes(String(await pg.evaluate(() => M2.bestR))), 'the hand work never prints the final radius'); }
@@ -105,9 +108,19 @@ ok(await pg.locator('#do .whyq').isVisible(), 'the closing question opens after 
 await pg.reload(); await pg.click('#do .mount button'); await pg.waitForTimeout(150);
 ok(await pg.inputValue('#dar') === String(bestR) && await pg.locator('#do .whyq').isVisible(), 'after a reload the design that passed is back, with the closing question');
 await pg.click('#do .whyq button[data-k="0"]'); ok((await pg.innerText('#do .fbw')).includes('Not that one'), 'explain: a wrong reason is named');
+ok(await pg.evaluate(() => document.activeElement.matches('#do .whyq button[data-k="1"]')), 'after a wrong reason the focus is on the next choice left, and the reply is in a live region');
+ok((await pg.innerText('#parts')).includes('one question left'), 'the parts list says that one question of the Do is left');
+{ const c = await pg.evaluate(() => [...document.querySelectorAll('#do .whyq button')].map(b => b.textContent.length)); ok(Math.max(...c) - Math.min(...c) <= 8, `the three reasons are of like length (${c})`); }
 await pg.click('#do .whyq button[data-k="1"]'); ok(await pg.evaluate(() => JetPractice.state().done['m2.design'] === true), 'the design task is recorded as passed');
+ok(/One warning: your reaction, 0\.155, is low/.test(await pg.evaluate(() => { const e = document.querySelector('#do .fbw').cloneNode(true); e.querySelectorAll('details').forEach(d => d.remove()); return e.textContent; })), 'the warning about the low reaction stands in the visible reply');
 ok((await pg.innerText('#parts')).includes('passed'), 'the parts list shows Do passed');
 ok(await pg.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'the page is no wider than the screen');
+
+// a prediction outside the controls is said, not silently moved; off the chart is said too
+for (const [n, mm, re, off] of [[2, 500, /2 stages at 500 mm, is outside these controls: they go from 370 to 480 mm/, false], [2, 350, /350 mm, is outside/, false], [4, 400, /up to 3 stages\./, false], [7, 400, /up to 3 stages\./, true], [2, 400, /starts at your prediction/, false]]) {
+  await pg.evaluate(() => { localStorage.setItem('jet-m2-do', JSON.stringify({})); const s = JSON.parse(localStorage.getItem('jet-m2-do')); return s; }); await pg.evaluate(([n, mm]) => localStorage.setItem('jet-m2-do', JSON.stringify({ pred: { n, r: mm }, hand: M2.hand.map(h => h.v.toPrecision(4)) })), [n, mm]); await pg.reload(); await pg.click('#do .mount button'); await pg.waitForTimeout(150);
+  ok(re.test(await pg.innerText('#do .model .from')), `prediction ${n} × ${mm} mm: ${await pg.innerText('#do .model .from')}`);
+  const c = await pg.evaluate(([n, r]) => M2P.doWork({ pred: { n, r } }), [n, mm]); ok(c.includes('off the chart') === off, `prediction ${n} × ${mm} mm is ${off ? 'off' : 'on'} the chart`); }
 
 // the key opens from #key
 await pg.goto(page + '#key');
