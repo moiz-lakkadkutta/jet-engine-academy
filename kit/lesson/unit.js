@@ -62,12 +62,12 @@ function nextReview() {
 }
 /* how far a skill is: its types done and its clean answers on your own, of all it needs. Mastered: a full disc with a tick */
 const ringOf = id => { const s = P.skill(id), t = P.types(id), all = t.all > 1 ? t.all : 0, p = s.mastered ? 1 : ((all ? t.done : 0) + s.streak) / (all + 3); return `<i class="pring${s.mastered ? ' full' : ''}" style="--p:${p.toFixed(3)}" aria-hidden="true">${s.mastered ? '✓' : ''}</i>`; };
-const typesLine = () => { const t = (U.skills || []).map(id => P.types(id)).filter(t => t.all > 1), all = t.reduce((a, x) => a + x.all, 0); return all ? ` · ${t.reduce((a, x) => a + x.done, 0)} of ${all} types done` : ''; };
+const typesLine = () => { const t = (U.skills || []).map(id => P.types(id)).filter(t => t.all > 1), all = t.reduce((a, x) => a + x.all, 0); return all ? ` · ${t.reduce((a, x) => a + x.done, 0)} of ${all} problem types done`.replace(/(\S) (?=\S)/g, (m, a) => a === '·' ? m : a + '\u00a0') : ''; };
 function partLine(k, s) {
   const t = minutes(k), dot = t ? ' · ' + t : '';
   if (k === 'review') return s.done.review ? 'Done' : `${(U.pre || []).length} question${(U.pre || []).length === 1 ? '' : 's'}${preFrom ? ' from ' + preFrom : ''}${dot}`;
   if (k === 'watch') return s.done.watch ? 'Watched' : `${L && L.chapters ? L.chapters.length + ' chapters' : 'The narrated lesson'}${dot}`;
-  if (k === 'practise') return s.mastered || s.started && s.done.watch ? `${s.mastered} of ${s.of} skills mastered${s.mastered < s.of ? typesLine() : ''}` : `${s.of} skills${dot}`;
+  if (k === 'practise') return s.mastered || s.started ? `${s.mastered} of ${s.of} skills mastered${s.mastered < s.of ? typesLine() : ''}` : `${s.of} skills${dot}`;
   if (k === 'do') return s.done.do ? 'Passed' : doTitle() + dot;
   return '';
 }
@@ -558,7 +558,7 @@ function renderHome() {
       <a class="btn primary wide" id="u-primary" href="${esc(pr.href)}">${esc(pr.label)}</a>`;
   }
   const rows = PARTS.map((k, i) => { const done = s.done[k], nxt = !s.all && k === (s.started ? s.next : PARTS[0]);
-    return `<li><a class="u-prow" href="#${k}"${nxt ? ' aria-current="step"' : ''}><span class="n" aria-hidden="true">${done ? '✓' : i + 1}</span><span class="t"><span class="nm">${NAMES[k]}${done ? '<span class="vh">, done</span>' : ''}${nxt ? ' <span class="nx">Up next</span>' : ''}${k === 'practise' && !done && s.started ? `<span class="prings">${(U.skills || []).map(ringOf).join('')}</span>` : ''}</span><span class="sl">${esc(partLine(k, s))}</span></span><span class="cv" aria-hidden="true">›</span></a></li>`; }).join('');
+    return `<li><a class="u-prow" href="#${k}"${nxt ? ' aria-current="step"' : ''}><span class="n" aria-hidden="true">${done ? '✓' : i + 1}</span><span class="t"><span class="nm">${NAMES[k]}${done ? '<span class="vh">, done</span>' : ''}${nxt ? ' <span class="nx">Up next</span>' : ''}</span><span class="sl">${esc(partLine(k, s))}</span>${k === 'practise' && !done && s.started ? `<span class="prings">${(U.skills || []).map(ringOf).join('')}</span>` : ''}</span><span class="cv" aria-hidden="true">›</span></a></li>`; }).join('');
   const dueRow = due && !due.hidden && storageOK && !(s.all && !dueN) && !s.faded ? `<p class="u-due"><a href="${esc(due.getAttribute('href'))}">${due.innerHTML}</a></p>` : '';
   home.innerHTML = `${top}${dueRow}<h2 class="vh">Parts of the unit</h2><ol class="u-plist">${rows}</ol><div class="u-dis" id="u-dis"></div>`;
   /* the closed disclosures: the authored page's own (outcomes, textbook map and notation; symbols), and its progress */
