@@ -61,6 +61,7 @@ const tri = (x, y, u, m, o = {}) => { const bx = x + m.phi * u, ty = y - u;
     { done: 'A row of rotor blades moving at the blade speed U. The loading is the change in swirl divided by the blade speed: ψ = (Vθ₂ − Vθ₁)/U.', cls: 'fr ans' });
 }
 
+/* The answer's bar comes in without the swell: caught while it is larger, it makes the shell move the label under it for good. */
 /* AREA. Work = U² × ψ, so each machine is a rectangle: U² wide, ψ high, and its area is the work per kilogram, all to
    scale. P.area asks for the turbine's height; P.split measures the two sides: wider, and taller. */
 {
@@ -69,7 +70,7 @@ const tri = (x, y, u, m, o = {}) => { const bx = x + m.phi * u, ty = y - u;
   const base = `<path d="M30 ${yb}H440" class="ln2"/>${txt(xF + wF / 2, yb + 28, 'fan tip', '', { anchor: 'middle' })}${txt(xT + wT / 2, yb + 28, 'turbine stage', '', { anchor: 'middle' })}`, rule = txt(230, yb + 70, 'width U², height ψ, area = work', 'k', { anchor: 'middle' });
   P.area = svg(460, 374, `Two rectangles, each as wide as U squared and as high as the loading ψ, so the area is the work per kilogram. The fan tip’s is ${f(F.psi, 2)} high. The turbine stage’s height is the unknown.`,
     `${base}${rule}${cue(0, `${box(xF, wF, hF, 'soft')}${txt(xF + wF / 2, yb - hF - 12, `ψ ${f(F.psi, 2)}`, '', { anchor: 'middle' })}`)}
-     ${cue(1, `${q0(`<path d="M${xT} ${yb}V74M${(xT + wT).toFixed(1)} ${yb}V74" class="dash"/>${txt(xT + wT / 2, 160, 'ψ = ?', 'b', { anchor: 'middle' })}`)}${q1(`${box(xT, wT, hT, 'soft')}${txt(xT + wT / 2, yb - hT - 16, `ψ ${f(H.psi, 2)}`, 'b', { anchor: 'middle' })}`)}`)}`,
+     ${cue(1, `${q0(`<path d="M${xT} ${yb}V74M${(xT + wT).toFixed(1)} ${yb}V74" class="dash"/>${txt(xT + wT / 2, 160, 'ψ = ?', 'b', { anchor: 'middle' })}`)}${q1(`${box(xT, wT, hT, 'soft')}${txt(xT + wT / 2, yb - hT - 16, `ψ ${f(H.psi, 2)}`, 'b', { anchor: 'middle' })}`).replace('class="', 'class="still ')}`)}`,
     { done: `Two rectangles, each as wide as U squared and as high as the loading. The fan tip’s loading is ${f(F.psi, 2)}, the turbine stage’s ${f(H.psi, 2)}.`, cls: 'ans' });
   P.split = svg(460, 334, `The same two rectangles. The turbine stage’s is ${f(M.ratU2, 1)} times as wide, because its blade is faster, and ${f(M.ratPsi)} times as high, because it is loaded harder. Together: ${f(M.ratio)} times the work.`,
     `${base}${box(xF, wF, hF, 'soft')}${txt(xF + wF / 2, yb - hF - 12, `ψ ${f(F.psi, 2)}`, '', { anchor: 'middle' })}${box(xT, wT, hT, 'soft')}<rect x="${xT}" y="${(yb - hF).toFixed(1)}" width="${wF.toFixed(1)}" height="${hF.toFixed(1)}" class="solid" opacity=".55"/>
