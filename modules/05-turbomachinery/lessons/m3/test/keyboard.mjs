@@ -54,7 +54,7 @@ try {
   await page.keyboard.press('Shift+Tab'); ok(await tabTo(page, () => document.activeElement.matches('#do .whyq button[data-k="2"]'), null, 60), 'the right reason is reachable by keys');
   await page.keyboard.press('Enter'); await page.waitForTimeout(300);
   ok(await page.evaluate(() => JetPractice.state().done['m3.design'] === true), 'design task passed by keys');
-  ok(await on(page, '#do .endcard a'), 'focus moves to the way on');
+  ok(await on(page, '#do .fbw'), 'focus moves to the explanation'); await page.keyboard.press('Tab'); ok(await on(page, '#do .endcard a'), 'the next Tab reaches the way on');
   ok(!errors.length, 'no page errors ' + errors.join('; '));
 } finally { await browser.close(); srv.close(); }
 console.log(fails ? `m3 keyboard (${W}${BUILT ? ', built' : ''}): ${fails} of ${n} failed` : `m3 keyboard (${W}${BUILT ? ', built' : ''}): all ${n} passed`); process.exit(fails ? 1 : 0);

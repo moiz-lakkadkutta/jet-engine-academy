@@ -33,8 +33,8 @@
   /* the verdict stays in sight while the learner drags: under "Mean radius / 410 mm", above the slider (t1 and the shared page have it below the steppers) */
   .item.design .slider.top,.u-page .item.design .slider.top{display:grid;grid-template-columns:auto auto 1fr auto auto;gap:var(--sp-2);align-items:center;grid-template-areas:"lab lab out out out" "live live live live live" "rng rng rng rng rng" "m10 m1 . p1 p10"}
   .slider.top>label{grid-area:lab}.slider.top>output{grid-area:out;justify-self:end;text-align:right}.slider.top>.live{grid-area:live}.slider.top>input{grid-area:rng;width:100%}.slider.top>[data-d="-5"]{grid-area:m10}.slider.top>[data-d="-1"]{grid-area:m1}.slider.top>[data-d="1"]{grid-area:p1}.slider.top>[data-d="5"]{grid-area:p10}
-  .item.design .stg{display:flex;gap:var(--sp-2);align-items:center;flex-wrap:wrap;margin:0 0 var(--sp-3)}.item.design .stg .lab{font-weight:600;margin-right:var(--sp-2)}.u-page .item.design .stg .lab{flex-basis:100%}
-  .item.design .stg button{min-width:64px}.item.design .stg button[aria-pressed=true]{background:var(--s-ink);border-color:var(--s-ink);color:var(--surface)}
+  .item.design .stg{display:flex;gap:var(--sp-2);align-items:center;flex-wrap:wrap;margin:0 0 var(--sp-3)}.item.design .stg .lab{font-weight:600;margin-right:var(--sp-2);flex-basis:100%}
+  .item.design .stg button{min-width:0;flex:1 1 0}.item.design .concl{margin:0 0 var(--sp-3)}.item.design .fbw:empty{display:none}.item.design .fbw:focus{outline:none;box-shadow:var(--focus-ring)}.item.design .fbw p{margin:0}.item.design .fbw p+p{margin-top:var(--sp-3)}.item.design .stg button[aria-pressed=true]{background:var(--s-ink);border-color:var(--s-ink);color:var(--surface)}
   .item.design form.two{display:grid;grid-template-columns:auto auto minmax(max-content,1fr);gap:var(--sp-2) var(--sp-3);align-items:center;margin:var(--sp-3) 0}.item.design form.two input{width:6em}.item.design form.two .btn{grid-column:1/-1;justify-self:start}
   .item.design .hand h3{margin:var(--sp-4) 0 var(--sp-2);font:600 var(--fs-body,1rem)/1.4 var(--f-ui)}.item.design .hand .choices{display:grid;gap:8px;margin-block:8px}.item.design .hand .fbs:empty{display:none}.item.design .tools{margin:var(--sp-3) 0 0}.item.design .model{margin-top:var(--sp-3)}.item.design .mini.show{display:block;margin-top:var(--sp-2);padding-inline:var(--sp-3)}
   .item.design input[type=range]{accent-color:var(--s-ink)}
@@ -131,11 +131,11 @@
 
     <h3>Sources</h3>
     <ul>
-      <li>ESN 011’s shaft speed, mass flow, compressor pressure ratio, exit temperature and pressure, and compressor efficiency come from the course reference engine, JetRef. The compressor’s work, its inlet temperature and each stage’s inlet temperature come from the course engine model at take-off. Every result on this page is computed, never typed in.</li>
+      <li>ESN 011’s shaft speed, mass flow, compressor pressure ratio, exit temperature and pressure, and compressor efficiency come from the course’s reference engine. The compressor’s work, its inlet temperature and each stage’s inlet temperature come from the course engine model at take-off.</li>
       <li id="srcd"></li>
-      <li>The Mach number is for the air the first moving blades see at the mean radius. That is the coldest air in the compressor, so the speed of sound is lowest there. The tips of the blades see faster air.</li>
+      <li>The Mach number is for the air the first moving blades see at the mean radius. That is the coldest air in the compressor, so the speed of sound is lowest there. The tips of the blades see faster air: about Mach 1.1 in this design, by our estimate.</li>
       <li>One value of cp, that of cool air, is used for each stage. The inlet temperature of each stage already includes the higher cp of hot air.</li>
-      <li>The GEnx-1B’s ten-stage high-pressure compressor: EASA type-certificate data sheet IM.E.102.</li>
+      <li>The GEnx-1B’s ten-stage high-pressure compressor: type-certificate data sheets IM.E.102 (EASA) and UK.TC.E.00121 (UK CAA).</li>
     </ul>
   </details>
   <details class="key" id="key"><summary>Symbols and words used in this unit</summary>
@@ -148,10 +148,12 @@
       <dt>R</dt><dd>reaction: the rotor’s share of the stage’s change in static enthalpy. In this unit it is one half. In the density formula, R is the gas constant of air instead, in J/(kg·K); a formula question calls it Rg.</dd>
       <dt>W₁, W₂</dt><dd>the air’s speed as the moving blade sees it, going into the rotor and coming out, m/s.</dd>
       <dt>Cx</dt><dd>axial speed: the part of the air’s speed along the shaft, m/s.</dd>
+      <dt>Swirl</dt><dd>the part of the air’s speed that goes round, the way the blades move. Relative swirl is the same part as the moving blade sees it.</dd>
       <dt>De Haller’s rule</dt><dd>keep W₂/W₁ at 0.72 or more, or the flow is likely to break away from the blade.</dd>
       <dt>Break away</dt><dd>the flow leaves the blade’s surface. Books call it separation. When it spreads through a compressor, that is stall.</dd>
       <dt>Mach number</dt><dd>speed divided by the speed of sound. Here W₁ is the speed.</dd>
       <dt>Tt₁, Tt₂; Pt₁, Pt₂</dt><dd>total temperature (K) and total pressure, going in and coming out. In a formula question, T₁ stands for Tt₁.</dd>
+      <dt>Total, static</dt><dd>static pressure and temperature are those of the moving air itself. Totals include the energy of its speed.</dd>
       <dt>ΔT</dt><dd>rise in total temperature, K: the work divided by cp.</dd>
       <dt>PR</dt><dd>pressure ratio: Pt₂/Pt₁.</dd>
       <dt>cp</dt><dd>the energy that warms 1 kg of air by 1 K, J/(kg·K).</dd>
@@ -173,8 +175,8 @@
   /* m1's skills carry no back link yet: the check promises one, so this page gives them m1's address */
   PRE.forEach(id => { if (SK[id] && !SK[id].back) SK[id].back = window.JetLessonPaths.href('modules/05-turbomachinery/lessons/m1/index.html'); });
   const $ = s => document.querySelector(s);
-  $('#lede').textContent = `ESN 011’s high-pressure compressor puts ${f(A.HPC_DH / 1000, 1)} kJ into each kilogram of air. Two turbine stages drive it, on the same shaft. Yet the compressor this lesson designs needs ${f(M.N)} stages. The air sets that number, and you can work it out. Do the four parts in order.`;
-  $('#srcd').textContent = `This lesson’s own design, not facts about ESN 011: ${f(M.N)} stages, a mean radius of ${f(A.RM, 2)} m in every stage, a flow coefficient of ${f(A.PHI, 2)}, a reaction of one half, equal work in every stage and a Mach number limit of ${f(A.M_MAX, 1)}. The course does not fix how many stages ESN 011 has.`;
+  $('#lede').textContent = `ESN 011’s high-pressure compressor puts ${f(A.HPC_DH / 1000, 1)} kJ into each kilogram of air. Two turbine stages drive it, on the same shaft. Yet the compressor this lesson designs needs ${f(M.N)} stages. What sets that number? You can work it out. Do the four parts in order.`;
+  $('#srcd').textContent = `This lesson’s own design, not facts about ESN 011: ${f(M.N)} stages, a mean radius of ${f(A.RM, 2)} m in every stage, a flow coefficient of ${f(A.PHI, 2)}, a reaction of one half, equal work in every stage and a Mach number limit of ${f(A.M_MAX, 2)}. The turbine’s mean radius of ${f(A.HPT_R, 2)} m is unit m2’s. The course does not fix how many stages ESN 011 has.`;
 
   // when mastered skills next come back, in words: "tomorrow, 3 skills"
   const nextReview = () => { const ds = Object.values(P.state().skills).filter(s => s.mastered && s.due).map(s => Math.max(1, Math.round((s.due - Date.now()) / 864e5))); if (!ds.length) return ''; const d = Math.min(...ds), n = ds.filter(x => x === d).length; return `${d === 1 ? 'tomorrow' : 'in ' + d + ' days'}, ${n} skill${n > 1 ? 's' : ''}`; };
@@ -226,8 +228,8 @@
       summary: `loading ${f(s.psi, 3)}; speed ratio ${PIC.ratio(s)}, ${s.okD ? 'within the limit' : 'too low'}; Mach number ${PIC.mach(s)}, ${s.okM ? 'within the limit' : 'too high'}.`,
       rows: [['Loading ψ', f(s.psi, 3), ''], [`W₂/W₁, at least ${f(A.DH_MIN, 2)}`, PIC.ratio(s), s.okD ? '✓' : '✗ too low', s.okD], [`Mach number, at most ${f(A.M_MAX, 2)}`, PIC.mach(s), s.okM ? '✓' : '✗ too high', s.okM]] }; };
   /* short, so that on a phone the first button is on the screen when the task opens; the rest is under the form */
-  const brief = `A later version of this engine asks more of the compressor: <strong>${f(A.NEW_DH / 1000)} kJ/kg</strong>, not ${f(A.HPC_DH / 1000, 1)}. That is 10 % more. W₂/W₁ must be at least <strong>${f(A.DH_MIN, 2)}</strong>, and the Mach number at most <strong>${f(A.M_MAX, 2)}</strong>. You may choose any φ. What is the fewest stages?`;
-  const more = `We invented the 10 % for this task. It is not a fact about ESN 011. The shaft speed, the mean radius and the air at the inlet stay as in the lesson. We assume equal work in every stage and a reaction of one half. The Mach number is for the first moving blades, at the mean radius. Both limits are assumptions for this task. Fewer stages make the engine shorter and lighter.`;
+  const brief = `A later version of this engine asks more of the compressor: <strong>${f(A.NEW_DH / 1000)} kJ/kg</strong>, not ${f(A.HPC_DH / 1000, 1)}. That is about 10 % more. W₂/W₁ must be at least <strong>${f(A.DH_MIN, 2)}</strong>, and the Mach number at most <strong>${f(A.M_MAX, 2)}</strong>. You may choose any φ from ${p2(LO)} to ${p2(HI)}. What is the fewest stages?`;
+  const more = `We invented the 10 % for this task. It is not a fact about ESN 011. The shaft speed, the mean radius and the air at the inlet stay as in the lesson. We assume equal work in every stage and a reaction of one half. The Mach number is for the first moving blades, at the mean radius. Vanes in front of them already turn the air the way the blades move, which lowers the speed the blades see. De Haller’s limit is a rule of thumb from tests. The Mach limit is our choice. Fewer stages make the engine shorter and lighter.`;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const read = raw => { const r = LP.nums(raw); return r.length ? r[0] : NaN; };
   const badN = v => !Number.isFinite(v) ? 'Type the number of stages first.' : v < 1 || v > 99 || v !== Math.round(v) ? 'The number of stages is a whole number, for example 14.' : '';
@@ -249,6 +251,7 @@
       <div class="tools" hidden><button type="button" class="tool" data-t="pad" aria-expanded="false">✎ Scratch pad</button> <button type="button" class="tool" data-t="calc" aria-expanded="false">Calculator</button></div><div class="panels"><div class="panel pad" hidden></div><div class="panel calc" hidden></div></div>
       <div class="hand"></div>
       <div class="model" hidden>
+        <p class="concl"><strong>Below ${f(A.DH_MIN, 2)}: the flow is likely to break away.</strong> So change the stages, φ or both.</p>
         <div class="stg" role="group" aria-labelledby="dstl"><span class="lab" id="dstl">Number of stages</span>${Array.from({ length: M.NMAX - M.NMIN + 1 }, (_, i) => M.NMIN + i).map(n => `<button type="button" data-n="${n}" aria-pressed="false">${n}</button>`).join('')}</div>
         <div class="slider top"><label for="dsl">Flow coefficient φ</label> <button type="button" class="mini" data-d="-5" aria-label="0.05 lower">−.05</button><button type="button" class="mini" data-d="-1" aria-label="0.01 lower">−.01</button><input id="dsl" type="range" min="${LO}" max="${HI}" step="1" value="${Math.round(A.PHI * 100)}"><button type="button" class="mini" data-d="1" aria-label="0.01 higher">+.01</button><button type="button" class="mini" data-d="5" aria-label="0.05 higher">+.05</button> <output for="dsl"></output><span class="live" aria-hidden="true"></span></div>
         <div class="dz"><div class="dpic"></div><div class="dread"></div></div>
@@ -311,7 +314,7 @@
         const b = p.querySelector('.show'); if (b) b.onclick = () => { say(p, '', `<strong>Worked:</strong> ${s.work} Type the result in the box to go on.`); inp.focus({ preventScroll: true }); inp.select(); near(p); }; };
       calc(); setTimeout(() => inp.focus({ preventScroll: true }), 0); near(fm); };
     /* the model opens on the design just checked by hand */
-    const open = () => { q('.model').hidden = false; n = M.N; rng.value = Math.round(A.PHI * 100); draw(); calc(); const b = q(`.stg button[data-n="${n}"]`); setTimeout(() => b.focus({ preventScroll: true }), 0); top(q('#dh-ok-f')); };
+    const open = () => { q('.model').hidden = false; n = M.N; rng.value = Math.round(A.PHI * 100); draw(); calc(); const b = q(`.stg button[data-n="${n}"]`); setTimeout(() => b.focus({ preventScroll: true }), 0); top(q('.concl')); };
     q('form.final').onsubmit = e => { e.preventDefault(); const box = q('#dap'), rr = box.value, v = phiOf(rr), msg = badP(rr, v), p = Math.round(v * 100), a = n;
       fb.hidden = false; fb.classList.remove('good', 'ok', 'bad');
       /* the unit page's shell marks a form's boxes in a timer set before this one */
@@ -323,22 +326,23 @@
       if (!s.okM) return no(`<strong>Not yet.</strong> ${as}At φ = ${p2(p)} the Mach number is ${PIC.mach(s)}, over the limit of ${f(A.M_MAX, 2)}. The air meets the blade too fast. Which way must φ go?`);
       if (a > BN) return no(`<strong>Not yet.</strong> ${as}That keeps to both limits. But each extra stage makes the engine longer and heavier. Can you do it with fewer?`);
       if (p > M.best) return no(`<strong>Not yet.</strong> ${as}That keeps to both limits, with the fewest stages. But a lower φ also works. Find the lowest one.`);
-      fb.classList.add('good', 'ok'); fb.innerHTML = `<strong>Right: ${f(BN)} stages, with φ = ${p2(p)}.</strong> ${pred === BN ? 'Your prediction was right.' : pred < BN ? `You predicted ${f(pred)}. A higher φ does help each stage, but the Mach number stops it first.` : `You predicted ${f(pred)}. More stages lower the loading, but this is the shortest design that works.`} W₂/W₁ is ${PIC.ratio(s)} and the Mach number is ${PIC.mach(s)}.`;
+      fb.classList.add('good', 'ok'); fb.innerHTML = `<strong>Right: ${f(BN)} stages, with φ = ${p2(p)}.</strong> ${pred === BN ? 'Your prediction was right.' : pred < BN ? `You predicted ${f(pred)}. With the new work, ${pred === BN - 1 ? 'eleven' : f(pred)} stage${pred > 1 ? 's' : ''} cannot keep to both limits.` : `You predicted ${f(pred)}. More stages lower the loading, but this is the shortest design that works.`} W₂/W₁ is ${PIC.ratio(s)} and the Mach number is ${PIC.mach(s)}.`;
       box.removeAttribute('aria-invalid'); q('form.final').querySelectorAll('input, button').forEach(x => { x.disabled = true; }); keep({ passed: p }); why(); };
     const why = () => {
       const w = q('.whyq'); w.hidden = false;
       const ex = { q: 'A higher φ lets each stage do more. So why can’t a higher φ make eleven stages enough?', ans: 2,
         choices: ['At a high φ, the air slows by a larger share', 'Eleven stages need more power from the turbine than twelve', 'The air would meet the first blades too fast'],
         whyNot: ['The other way round: faster air loses a smaller share of its speed. What else grows when the air goes faster?', 'The total work is the same with eleven stages or twelve, so the turbine gives the same power. Look at the second limit.', ''] };
-      w.innerHTML = `<p id="whyq"><strong>${ex.q}</strong></p><div class="choices judge" role="group" aria-labelledby="whyq">${ex.choices.map((t, k) => `<button type="button" data-k="${k}">${t}</button>`).join('')}</div><p class="fbw" aria-live="polite"></p>`;
+      w.innerHTML = `<p id="whyq"><strong>${ex.q}</strong></p><div class="choices judge" role="group" aria-labelledby="whyq">${ex.choices.map((t, k) => `<button type="button" data-k="${k}">${t}</button>`).join('')}</div><div class="fbw" tabindex="-1"></div>`;   // not live: the focus goes to it, so a screen reader says it once
+      const tellW = (k, h) => { const e = w.querySelector('.fbw'); e.className = 'fbw fbs fb ' + k; e.innerHTML = h; e.focus({ preventScroll: true }); return e; };
       w.querySelectorAll('button').forEach(b => b.onclick = () => {
         if (b.getAttribute('aria-disabled') === 'true') return;
-        if (+b.dataset.k !== ex.ans) { b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); b.tabIndex = -1; const fw = w.querySelector('.fbw'); fw.innerHTML = `<strong>Not that one.</strong> ${ex.whyNot[+b.dataset.k]}`; fw.tabIndex = -1; fw.focus(); return; }
+        if (+b.dataset.k !== ex.ans) { b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); b.tabIndex = -1; near(tellW('bad', `<p><strong>Not that one.</strong> ${ex.whyNot[+b.dataset.k]}</p>`)); return; }
         w.querySelectorAll('button').forEach(x => { x.setAttribute('aria-disabled', 'true'); x.setAttribute('aria-pressed', String(x === b)); if (x !== b) x.tabIndex = -1; }); b.classList.add('chosen');
         const pt = M.needs(BN - 1), less = M.task(BN - 1, pt / 100);
-        w.querySelector('.fbw').innerHTML = `<strong>Yes.</strong> Eleven stages need φ = ${p2(pt)} to keep the air on the blades. Then the first blades meet air at Mach ${PIC.mach(less)}, over our limit of ${f(A.M_MAX, 2)}. So one limit asks for more φ, the other for less, and twelve is the first count that leaves room between them.<br><br>Real engines can do better. The GEnx-1B’s high-pressure compressor has ten stages (EASA data sheet IM.E.102). Thin blades, shaped for air faster than sound, let the front stages run past our Mach limit. A faster blade also does more work at the same loading. Our limits are for a simple first design, at one radius only.`;
+        const fw = tellW('ok', `<p><strong>Yes.</strong> Eleven stages need φ = ${p2(pt)} to keep the air on the blades. Then the first blades meet air at Mach ${PIC.mach(less)}, over our limit of ${f(A.M_MAX, 2)}. So one limit asks for more φ, the other for less, and twelve is the first count that leaves room between them. It is close: with a Mach limit of ${f(M.CLOSE, 2)}, eleven would pass.</p><p>Our Mach limit is for the middle of the blade. At the tips of this design, the air arrives at about Mach ${f(M.tipMach(BN, M.best / 100, A.NEW_DH), 1)}. That is an estimate. So even these blades need care.</p><p>Real engines can do better. The GEnx-1B’s high-pressure compressor has ten stages (EASA data sheet IM.E.102). Thin blades, shaped for air faster than sound, let the front stages run past our Mach limit. A faster blade also does more work at the same loading.</p>`);
         P.mark('m3.design'); saved(null);
-        const e2 = document.createElement('div'); e2.className = 'endcard'; e2.innerHTML = doEnd(); w.after(e2); const a2 = e2.querySelector('a'); if (a2) setTimeout(() => { a2.focus({ preventScroll: true }); w.querySelector('.fbw').scrollIntoView({ block: 'start', behavior: 'auto' }); }, 50);   // the explanation is read first; the way on comes after it
+        const e2 = document.createElement('div'); e2.className = 'endcard'; e2.innerHTML = doEnd(); w.after(e2); top(fw);   // the explanation has the focus and is read first; the way on is the next Tab
       });
       w.querySelector('button').focus({ preventScroll: true }); top(fb);
     };

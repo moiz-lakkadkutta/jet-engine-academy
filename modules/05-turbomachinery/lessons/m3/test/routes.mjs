@@ -41,7 +41,7 @@ const ROUTES = {
     return { ans: end, steps: [...(N ? [U0] : []), one, x, end] }; },
   'm3.stage'(p, c) { const T = given(p, /inlet/), T2 = given(p, /exit/), e = given(p, /efficiency/), w = given(p, /work/), n = given(p, /stages/) || 1, d4 = r4(c);
     const one = c(w / n), rise = T2 ? { d: T2 - T } : { 'work ÷ cp': one * 1000 / CP, 'whole rise ÷ stages': c(w * 1000 / CP) / n }, t = {}, end = {}; for (const [k, d] of Object.entries(rise)) { t[k] = 1 + c(d) / T; t[k + ', exit ÷ inlet'] = c === full ? (T + d) / T : +(T + c(d)).toFixed(1) / T; }
-    if (T2) t['T₂ ÷ T₁'] = T2 / T; for (const [k, q] of Object.entries(t)) { end[k] = d4(q) ** (EX * e); end[k + ', power rounded'] = d4(q) ** c(EX * e); end[k + ', ln'] = Math.exp(c(EX * e) * Math.log(d4(q))); }
+    if (T2) t['T₂ ÷ T₁'] = T2 / T; for (const [k, q] of Object.entries(t)) { end[k] = d4(q) ** (EX * e); end[k + ', power rounded'] = d4(q) ** c(EX * e); end[k + ', ln'] = Math.exp(c(EX * e) * Math.log(d4(q))); if (c(1.23456) === 1.235) end[k + ', ratio to 4 figures'] = sf(q, 4) ** (EX * e); }   // 1.058, as the page's "4 figures" allows
     return { ans: end, steps: [...(n > 1 ? [{ one: w / n }] : []), rise, t, end] }; },
   'm3.limit'(p, c) { const f = given(p, /flow coeff/), w = given(p, /total work/), n = given(p, /stages/), U = given(p, /blade speed/), S = w ? { 'share first': c(w / n) * 1000 / c(U * U), 'total first': c(w * 1000 / c(U * U)) / n } : { given: p.givens.find(([l]) => /loading/.test(l))[1] }, a = {}, b = {}, end = {};
     for (const [k, s0] of Object.entries(S)) { const s = c(s0), A = hy(f, c((1 + s) / 2)), B = hy(f, c((1 - s) / 2)); a[k] = A; b[k] = B; end[k] = c(B) / c(A); end[k + ', squares first'] = Math.sqrt(c(c(B * B) / c(A * A))); if (U) end[k + ', in m/s'] = c(hy(c(f * U), c(U * c((1 - s) / 2)))) / c(hy(c(f * U), c(U * c((1 + s) / 2)))); }
@@ -55,12 +55,13 @@ const ROUTES = {
 function speeds(p, c) { const n = given(p, /^shaft speed/), r = given(p, /radius/); return { '2πrN/60': c(2 * PI * r) * n / 60, 'ω first, then ωr': c(n * 2 * PI / 60) * r, 'turns a second, then once round': c(n / 60) * c(2 * PI * r) }; }
 
 const hard = traps => (traps || []).filter(t => !LP.isSoft(t));   // the soft reminder names no mistake
-const IDS = Object.keys(raw).filter(id => SK[id].kind !== 'formula'), miss = {}, count = {}, variants = {}, bad = { exact: [], near: [], shown: [], three: [], keep: [], reply: [], temp: [], hidden: [] }; let boxes = 0, draws = 0;
+const IDS = Object.keys(raw).filter(id => SK[id].kind !== 'formula'), miss = {}, count = {}, variants = {}, bad = { real: [], exact: [], near: [], shown: [], three: [], keep: [], reply: [], temp: [], hidden: [] }; let boxes = 0, draws = 0;
 const put = (list, x) => { if (list.length < 5) list.push(x); else list.more = (list.more || 0) + 1; };
 for (const id of IDS) for (let i = 1; i <= N; i++) {
   const own = i % 2 ? { solo: true } : {}, q = raw[id](rng(i * 7919 + 13), own); draws++;   // half as the learner's own problem
   { const T = Math.max(q.tol, half3(q.ans) * 1.001), z = q.steps.length - 1, see = (traps, v, tol, w) => hard(traps).forEach(([t, m]) => { const d = Math.abs(t - v); if (d <= 1e-9 * Math.max(1e-9, Math.abs(v))) put(bad.exact, `${id} ${w}: ${m} | ${q.ctx}`); else if (d <= tol) put(bad.near, `${id} ${w}: ${m} | ${q.ctx}`); });
     see(q.traps, q.ans, T, 'answer'); q.steps.forEach((s, j) => see(s.traps, s.v, j === z ? T : tolOf(q, j), `box ${j + 1}`)); }
+  { const w = q.givens.find(([l]) => /^total work/.test(l)), igt = /power station/.test(q.ctx); if (w && (id === 'm3.count' || id === 'm3.limit') && w[1] > (igt ? 500 : 650)) put(bad.real, `${id}: ${q.ctx}`); }
   const p = SK[id].gen(rng(i * 104729 + 7), own), V = p.variant, last = p.steps.length - 1; (variants[id] ||= new Set()).add(V);
   p.givens.forEach(([l, v]) => { if (Math.abs(sf(v, 5) - v) > 1e-9 * Math.max(1, Math.abs(v))) put(bad.hidden, `${V}: ${l} = ${v}`); });
   hard(p.traps).forEach(([t, m]) => { if (Math.abs(t - p.ans) <= p.tol) put(bad.shown, `${V}: ${m}`); for (const k of [3, 4]) { const h = LP.nearestTrap(sf(t, k), hard(p.traps), p.tol); if (!h || h[1] !== m) put(bad.reply, `${V}: "${m}" typed as ${sf(t, k)} gets "${h && h[1]}"`); } });
@@ -80,6 +81,7 @@ ok(!bad.three.length, `the right value to 3 figures (4 decimals where the label 
 ok(!bad.exact.length, `raw output: no mistake equals the right value${list(bad.exact)}`); ok(!bad.near.length, `raw output: no mistake lies inside a tolerance${list(bad.near)}`); ok(!bad.shown.length, `finished problems: no mistake is accepted${list(bad.shown)}`);
 ok(!bad.reply.length, `each mistake gets its own reply${list(bad.reply)}`); ok(!bad.hidden.length, `the printed numbers hide no digits${list(bad.hidden)}`);
 ok(!bad.keep.length, `every problem of two or more steps asks for 4 figures, and no other${list(bad.keep)}`); ok(!bad.temp.length, `m3.count: the belief problem, and only it, gives a turbine power that is not needed, and says so${list(bad.temp)}`);
+ok(!bad.real.length, `no whole compressor does more work than a real one: 650 kJ/kg, 500 in a power station${list(bad.real)}`);
 const WANT = { 'm3.count': 5, 'm3.stage': 5, 'm3.limit': 5, 'm3.poly': 5, 'm3.height': 5 }; ok(IDS.every(id => variants[id].size === WANT[id]), `every variant comes round: ${IDS.map(id => `${id} ${variants[id].size}`).join(', ')}`);
 
 /* other correct ways to write each formula, as learners write them */

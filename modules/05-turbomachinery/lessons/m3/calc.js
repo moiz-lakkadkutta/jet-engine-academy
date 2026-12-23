@@ -34,6 +34,8 @@ const w1 = (phi, psi) => Math.hypot(phi, (1 + psi) / 2), w2 = (phi, psi) => Math
 const psiMax = phi => { const k = A_.DH_MIN ** 2, c = (1 + k) / (1 - k); return c - Math.sqrt(c * c - 1 - 4 * phi * phi); };
 /* the first rotor's relative Mach number: the air's own speed V₁ has the axial part φU and the swirl (1 − ψ)U/2 that the inlet guide vanes give */
 const mach = (phi, psi, T = A_.T25) => { const V1 = U * w2(phi, psi), Ts = T - V1 * V1 / (2 * cp); return w1(phi, psi) * U / Math.sqrt(g * Rg * Ts); };
+/* an estimate of the Mach number at the first rotor's tips: swirl × radius is the same at every radius (free vortex), the axial speed too */
+const tipMach = (n, phi, dh = A_.HPC_DH) => { const psi = dh / (n * U2), h = stages[0].h * A_.PHI / phi, rt = A_.RM + h / 2, ct = (1 - psi) / 2 * U * A_.RM / rt, cx = phi * U, ut = U * rt / A_.RM, V2 = cx * cx + ct * ct; return Math.hypot(cx, ut - ct) / Math.sqrt(g * Rg * (A_.T25 - V2 / (2 * cp))); };
 /* pressure ratio of a stage from its work and inlet temperature, with polytropic efficiency e */
 const pr = (dh, T, e = eta) => Math.pow(1 + dh / (cp * T), EX * e);
 const stage = (n, phi, dh = A_.HPC_DH) => { const psi = dh / (n * U2), d = deH(phi, psi), M = mach(phi, psi);
@@ -52,29 +54,31 @@ const LO = 40, HI = 70, NMIN = 10, NMAX = 14, passes = n => { const o = []; for 
 let bestN = NMIN; while (!passes(bestN).length) bestN++;
 const win = passes(bestN), best = win[0], needs = n => { for (let p = LO; p <= HI; p++) if (task(n, p / 100).okD) return p; return null; };   // the lowest φ that keeps the flow attached
 /* the Do's hand steps, before its model opens: the lesson's own design (N stages, φ 0.55) with the new work. Each number with its named mistakes */
-const hand = (() => { const phi = A_.PHI, s = task(N, phi), dh = A_.NEW_DH / N, rpm = A_.RM * N2, old = S, F = LP.f;
+const hand = (() => { const phi = A_.PHI, s = task(N, phi), dh = A_.NEW_DH / N, rpm = A_.RM * N2, old = S, F = LP.f, s1 = task(N + 1, phi), OWN = `Use the lesson’s design here: ${N} stages.`, OWN2 = `Use the lesson’s design here: ${N} stages, with the new work.`;   // s1: the slip of taking one stage more
   return [
     { k: 'dh', head: 'The work of one stage', label: 'Δh₀ of one stage =', unit: 'kJ/kg', v: dh / 1000, tol: dh / 1000 * 0.006, hint: 'The stages share the total work equally. Divide it by the number of stages.',
       work: `${F(A_.NEW_DH / 1000)} kJ/kg ÷ ${N} = ${F(dh / 1000, 2)} kJ/kg.`, right: `Each stage does ${F(dh / 1000, 2)} kJ/kg. In the lesson it was ${F(dh1 / 1000, 2)}.`,
-      traps: [[dh1 / 1000, 'That uses the old work. The new total is in the task.'], [N / (A_.NEW_DH / 1000), 'Inverted: the work goes on top.'], [A_.NEW_DH / 1000, 'That is the whole compressor. Divide it by the number of stages.'], [dh, 'That is in J/kg. Give kJ/kg.']] },
+      traps: [[dh1 / 1000, 'That uses the old work. The new total is in the task.'], [s1.psi * U2 / 1000, OWN], [N / (A_.NEW_DH / 1000), 'Inverted: the work goes on top.'], [A_.NEW_DH / 1000, 'That is the whole compressor. Divide it by the number of stages.'], [dh, 'That is in J/kg. Give kJ/kg.']] },
     { k: 'psi', head: 'Its loading', label: 'ψ =', unit: '', v: s.psi, tol: s.psi * 0.009, hint: 'ψ is the work of one stage, in J/kg, divided by U². U = 2πrN/60, with r in metres.',
-      work: `U = 2π × ${F(A_.RM, 2)} m × ${F(N2)} ÷ 60 = ${F(U, 1)} m/s. Then ${F(dh)} ÷ ${F(U, 1)}² = ${F(s.psi, 4)}.`, right: `The loading is ${F(s.psi, 3)}. The lesson’s limit at φ = ${F(phi, 2)} was ${F(A_.PSI, 2)}.`,
-      traps: [[s.psi * N, 'That uses the work of the whole compressor. Use one stage.'], [s.psi / 1000, 'Use J/kg, not kJ/kg: multiply by 1,000.'], [dh / U, 'Square the blade speed before you divide.'], [dh / (rpm * rpm), 'The shaft speed is in rev/min. Multiply by 2π and divide by 60 first.'], [4 * s.psi, 'One turn is 2π × the radius. You used π.'], [old.psi, 'That is the loading with the old work.'], [U, 'That is the blade speed U. Now divide the work, in J/kg, by U².']] },
+      work: `U = 2π × ${F(A_.RM, 2)} m × ${F(N2)} ÷ 60 = ${F(U, 2)} m/s. Then ${F(dh)} ÷ ${F(U, 2)}² = ${F(s.psi, 4)}.`, right: `The loading is ${F(s.psi, 3)}. The lesson’s limit at φ = ${F(phi, 2)} was ${F(A_.PSI, 2)}.`,
+      traps: [[s.psi * N, 'That uses the work of the whole compressor. Use one stage.'], [s.psi / 1000, 'Use J/kg, not kJ/kg: multiply by 1,000.'], [dh / U, 'Square the blade speed before you divide.'], [dh / (rpm * rpm), 'The shaft speed is in rev/min. Multiply by 2π and divide by 60 first.'], [4 * s.psi, 'One turn is 2π × the radius. You used π.'], [old.psi, 'That is the loading with the old work.'], [s1.psi, OWN], [U, 'That is the blade speed U. Now divide the work, in J/kg, by U².']] },
     { k: 'w1', head: 'The air speed into the blade', label: 'W₁/U =', unit: '', v: s.w1, tol: 0.005, hint: 'Along the shaft it is φ. The other side is half of 1 + ψ. Use Pythagoras.',
       work: `√(${F(phi, 2)}² + ${F((1 + s.psi) / 2, 4)}²) = ${F(s.w1, 4)}.`, right: `W₁ is ${F(s.w1, 3)} of the blade speed.`,
-      traps: [[s.w1 ** 2, 'That is the square. Take the square root.'], [Math.hypot(phi, 1 + s.psi), 'Take half of 1 + ψ.'], [(1 + s.psi) / 2, 'That is one side only. Add φ with Pythagoras.'], [phi + (1 + s.psi) / 2, 'The two sides are at a right angle. Square them, add, then take the square root.'], [s.w2, 'That is W₂, coming out. Going in, the side is half of 1 + ψ.'], [old.w1, 'That uses the old loading.']] },
+      traps: [[s.w1 ** 2, 'That is the square. Take the square root.'], [Math.hypot(phi, 1 + s.psi), 'Take half of 1 + ψ.'], [(1 + s.psi) / 2, 'That is one side only. Add φ with Pythagoras.'], [phi + (1 + s.psi) / 2, 'The two sides are at a right angle. Square them, add, then take the square root.'], [s.w2, 'That is W₂, coming out. Going in, the side is half of 1 + ψ.'], [old.w1, OWN2], [s1.w1, OWN2]] },
     { k: 'w2', head: 'The air speed out of the blade', label: 'W₂/U =', unit: '', v: s.w2, tol: 0.004, hint: 'Along the shaft it is still φ. The other side is now half of 1 − ψ. Use Pythagoras.',
       work: `√(${F(phi, 2)}² + ${F((1 - s.psi) / 2, 4)}²) = ${F(s.w2, 4)}.`, right: `W₂ is ${F(s.w2, 3)} of the blade speed: the air has slowed down.`,
-      traps: [[s.w2 ** 2, 'That is the square. Take the square root.'], [Math.hypot(phi, 1 - s.psi), 'Take half of 1 − ψ.'], [(1 - s.psi) / 2, 'That is one side only. Add φ with Pythagoras.'], [phi + (1 - s.psi) / 2, 'The two sides are at a right angle. Square them, add, then take the square root.'], [s.w1, 'That is W₁, going in. Coming out, the side is half of 1 − ψ.'], [old.w2, 'That uses the old loading.']] },
+      traps: [[s.w2 ** 2, 'That is the square. Take the square root.'], [Math.hypot(phi, 1 - s.psi), 'Take half of 1 − ψ.'], [(1 - s.psi) / 2, 'That is one side only. Add φ with Pythagoras.'], [phi + (1 - s.psi) / 2, 'The two sides are at a right angle. Square them, add, then take the square root.'], [s.w1, 'That is W₁, going in. Coming out, the side is half of 1 − ψ.'], [old.w2, OWN2], [s1.w2, OWN2]] },
     { k: 'd', head: 'Its speed ratio', label: 'W₂/W₁ =', unit: '', v: s.d, tol: 0.0025, hint: 'Divide W₂/U by W₁/U. The blade speed cancels.',
       work: `${F(s.w2, 4)} ÷ ${F(s.w1, 4)} = ${F(s.d, 4)}.`, right: `W₂ is ${F(s.d * 100, 1)} % of W₁.`,
-      traps: [[1 / s.d, 'Inverted: the speed coming out goes on top.'], [s.d ** 2, 'That is the ratio of the squares. Use the speeds themselves.'], [s.w1 - s.w2, 'Divide the two speeds. Do not subtract them.'], [old.d, 'That is the ratio with the old work.']] },
+      traps: [[1 / s.d, 'Inverted: the speed coming out goes on top.'], [s.d ** 2, 'That is the ratio of the squares. Use the speeds themselves.'], [s.w1 - s.w2, 'Divide the two speeds. Do not subtract them.'], [old.d, OWN2], [s1.d, OWN2]] },
     { k: 'ok', q: `Does this design keep to de Haller’s rule, W₂/W₁ of at least ${F(A_.DH_MIN, 2)}?`, choices: ['Yes', 'No'], ans: s.okD ? 0 : 1, whyNot: [`Compare your ratio with ${F(A_.DH_MIN, 2)}. A smaller ratio means the air slows down more.`, ''],
-      right: `The ratio is below ${F(A_.DH_MIN, 2)}, so the flow is likely to break away. This design cannot do the new work. Change the stages, φ or both.` }]; })();
+      right: `The ratio is below ${F(A_.DH_MIN, 2)}, so the flow is likely to break away. This design cannot do the new work.` }]; })();
 /* a typed hand value: '' when right, else { msg, note } (note: a free reminder, not a miss) */
 const judge = (h, raw) => { const c = LP.nums(raw); if (!c.length) return { msg: 'Type a number first.', note: true }; const v = c[0], few = LP.fewFigures && LP.fewFigures(raw, v, h.v); if (few) return { msg: few, note: true };
   if (Math.abs(v - h.v) <= h.tol) return ''; const t = LP.nearestTrap(v, h.traps, h.tol); return t && Math.abs(v - t[0]) < Math.abs(v - h.v) ? { msg: t[1] } : { msg: h.hint }; };
 const hpt = { dh: A_.HPT_DH / A_.HPT_N, total: A_.HPT_DH, n: A_.HPT_N, r: A_.HPT_R, U: 2 * PI * A_.HPT_R * N2 / 60 }; hpt.psi = hpt.dh / hpt.U ** 2;
-window.M3 = { A: A_, cp, g, Rg, EX, eta, N2, PR, P3, P25, T3, W25, U, U2, one, x, N, S, dh1, stages, first, last, total, ex, cold3, hpt, times: hpt.dh / dh1,
+/* how close eleven stages come: the lowest φ that keeps their flow attached passes with this Mach limit */
+const CLOSE = 0.91; if (!(task(N, needs(N) / 100).M <= CLOSE)) throw Error('m3 calc: eleven stages do not pass at the closer limit');
+window.M3 = { A: A_, CLOSE, cp, g, Rg, EX, eta, N2, PR, P3, P25, T3, W25, U, U2, one, x, N, S, dh1, stages, first, last, total, ex, cold3, hpt, tipMach,
   w1, w2, deH, psiMax, mach, pr, rise, stage, task, LO, HI, NMIN, NMAX, bestN, win, best, needs, passes, hand, judge };
 })();
