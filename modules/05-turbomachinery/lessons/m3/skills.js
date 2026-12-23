@@ -9,7 +9,7 @@
 const K = window.JetSkillsRT;
 const { PI, cp, gam, sig, sigz, cycle, span, rel, LP } = K;
 const RATIO = '(ratio, no unit)', EX = gam / (gam - 1), RG = LP.ref('const.R');   // 3.5, and the gas constant of air
-const S = {}, BACK = 'modules/05-turbomachinery/lessons/m3/index.html', MIN = 0.72;   // de Haller's limit
+const S = {}, MIN = 0.72;   // de Haller's limit
 const pv = (key, a, o) => { if (o && o.first) { K.LASTV = key + ':0'; K.LASTN = a.length; return a[0]; } return cycle(key, a); };
 const rnd = (v, s = 1) => Math.round(v / s) * s, fix = (v, d) => +v.toFixed(d), g5 = v => sig(v, 5);
 const rpmFor = (U, r, s = 10) => rnd(U * 60 / (2 * PI * r), s);
@@ -42,7 +42,7 @@ const speedStep = (rad, N, U) => ({ label: 'Blade speed U', show: `2π × ${sig(
 
 /* ---------- m3.count: n = Δh₀/(ψU²), rounded up ---------- */
 S['m3.count'] = {
-  title: 'Number of stages from the total work', unit: 'm3', back: BACK, pic: () => window.M3P && window.M3P.many ? window.M3P.many() : '',
+  title: 'Number of stages from the total work', unit: 'm3', pic: () => window.M3P && window.M3P.many ? window.M3P.many() : '',
   gen: problems('m3.count', ['hpc', 'booster', 'igt', 'belief', 'chain'], (k, r, solo) => {
     const D = { hpc: () => ({ U: span(r, 330, 410, 1), p: span(r, 0.30, 0.39, 0.01), n: span(r, 8, 13, 1) }), booster: () => ({ U: span(r, 150, 210, 1), p: span(r, 0.30, 0.42, 0.01), n: span(r, 3, 5, 1) }),
       igt: () => ({ U: span(r, 230, 300, 1), p: span(r, 0.28, 0.38, 0.01), n: span(r, 13, 18, 1) }), belief: () => ({ U: span(r, 330, 410, 1), p: span(r, 0.30, 0.39, 0.01), n: span(r, 8, 13, 1) }),
@@ -67,7 +67,7 @@ S['m3.count'] = {
 
 /* ---------- m3.stage: Pt₂/Pt₁ = (1 + ΔT/Tt₁)^(3.5η) ---------- */
 S['m3.stage'] = {
-  title: 'Stage pressure ratio from its work', unit: 'm3', back: BACK,
+  title: 'Stage pressure ratio from its work', unit: 'm3',
   gen: problems('m3.stage', ['first', 'last', 'fan', 'rig', 'share'], (k, r, solo) => {
     const rig = k === 'rig', share = k === 'share', T = { first: () => span(r, 330, 400, 1), last: () => span(r, 740, 880, 1), fan: () => span(r, 245, 305, 1), rig: () => span(r, 286, 302, 1), share: () => span(r, 330, 400, 1) }[k]();
     const e = fix(span(r, 0.86, 0.93, 0.01), 2), n = share ? span(r, 8, 12, 1) : 1, dT0 = rig ? span(r, 14, 40, 1) : 0, tot = rig ? 0 : share ? rnd(n * span(r, 36, 56, 0.5)) : fix({ first: () => span(r, 36, 58, 0.5), last: () => span(r, 38, 58, 0.5), fan: () => span(r, 26, 50, 0.5) }[k](), 1);
@@ -93,7 +93,7 @@ S['m3.stage'] = {
 
 /* ---------- m3.limit: W₂/W₁ from φ and ψ, reaction one half ---------- */
 S['m3.limit'] = {
-  title: 'Speed ratio W₂/W₁ from φ and ψ', unit: 'm3', back: BACK, pic: P => window.M3P && window.M3P.tri ? window.M3P.tri(P.tri) : '',
+  title: 'Speed ratio W₂/W₁ from φ and ψ', unit: 'm3', pic: P => window.M3P && window.M3P.tri ? window.M3P.tri(P.tri) : '',
   gen: problems('m3.limit', ['hpc', 'booster', 'igt', 'chain', 'chainIgt'], (k, r, solo) => {
     const chain = k.startsWith('chain'), igt = k === 'igt' || k === 'chainIgt', phi = fix(k === 'booster' ? span(r, 0.5, 0.75, 0.01) : span(r, 0.42, 0.68, 0.01), 2);
     let psi = fix(span(r, 0.26, 0.48, 0.005), 3), U = 0, n = 0, tot = 0;
@@ -116,7 +116,7 @@ S['m3.limit'] = {
 
 /* ---------- m3.poly: Tt₂/Tt₁ = (Pt₂/Pt₁)^(1/(3.5η)) ---------- */
 S['m3.poly'] = {
-  title: 'Temperature rise from the pressure ratio', unit: 'm3', back: BACK,
+  title: 'Temperature rise from the pressure ratio', unit: 'm3',
   gen: problems('m3.poly', ['small', 'booster', 'igt', 'exit', 'work'], (k, r, solo) => {
     const boost = k === 'booster', D = { small: () => [span(r, 5, 11, 0.5), span(r, 290, 360, 1)], booster: () => [span(r, 1.5, 2.6, 0.05), span(r, 300, 340, 1)], igt: () => [span(r, 11, 18, 0.5), span(r, 270, 308, 1)], exit: () => [span(r, 6, 14, 0.5), span(r, 290, 380, 1)], work: () => [span(r, 4, 12, 0.5), span(r, 280, 340, 1)] }[k]();
     const p = fix(D[0], 2), T = D[1], e = fix(span(r, 0.86, 0.92, 0.01), 2), es = e.toFixed(2), x = 1 / (EX * e), t = Math.pow(p, x), dT = T * (t - 1), m = k === 'exit' ? 'exit' : k === 'work' ? 'work' : 'rise';
@@ -141,7 +141,7 @@ S['m3.poly'] = {
 
 /* ---------- m3.height: h = ṁ/(ρ Cx 2πr) ---------- */
 S['m3.height'] = {
-  title: 'Blade height from continuity', unit: 'm3', back: BACK,
+  title: 'Blade height from continuity', unit: 'm3',
   gen: problems('m3.height', ['front', 'rear', 'small', 'gasFront', 'gasRear'], (k, r, solo) => {
     const gas = k.startsWith('gas'), rear = /rear/i.test(k), small = k === 'small', mm = rear || small;
     const rad = fix(small ? span(r, 0.09, 0.15, 0.01) : span(r, 0.28, 0.4, 0.01), 2), Cx = small ? span(r, 140, 190, 1) : span(r, 170, 225, 1), W = small ? fix(span(r, 4, 12, 0.1), 1) : span(r, 60, 140, 1);
@@ -165,7 +165,7 @@ const v = { dh: [300000, 700000], n: [3, 16], U: [200, 420], psi: [0.25, 0.45], 
 const vs = (...a) => Object.fromEntries(a.map(k => [k, v[k]]));
 const TY = ' Type eta for η.', TM = ' Type m for ṁ and rho for ρ.';
 S['m3.derive'] = {
-  title: 'Derive and rearrange stage relations', unit: 'm3', kind: 'formula', back: BACK,
+  title: 'Derive and rearrange stage relations', unit: 'm3', kind: 'formula',
   gen(r, o) {
     return pv('m3.derive', [
       { m: 'count', easy: true, ctx: 'A compressor has n equal stages. Each has the loading ψ at the blade speed U. Write the total work Δh₀ using n, ψ and U.', ask: 'Δh₀ =', expr: 'n*psi*U^2', vars: vs('n', 'psi', 'U'),

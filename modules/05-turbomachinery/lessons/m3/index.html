@@ -172,8 +172,6 @@
 (function () {
   const P = window.JetPractice, SK = window.JetSkills, M = window.M3, PIC = window.M3P, LP = window.LP, f = LP.f, A = M.A;
   const PRE = ['m1.dh', 'm1.pr', 'm1.cont'], SKILLS = ['m3.count', 'm3.stage', 'm3.limit', 'm3.poly', 'm3.height', 'm3.derive'];
-  /* m1's skills carry no back link yet: the check promises one, so this page gives them m1's address */
-  PRE.forEach(id => { if (SK[id] && !SK[id].back) SK[id].back = window.JetLessonPaths.href('modules/05-turbomachinery/units/m1.html'); });
   const $ = s => document.querySelector(s);
   $('#lede').textContent = `ESN 011’s high-pressure compressor puts ${f(A.HPC_DH / 1000, 1)} kJ into each kilogram of air. Two turbine stages drive it, on the same shaft. Yet the compressor this lesson designs needs ${f(M.N)} stages. What sets that number? You can work it out. Do the four parts in order.`;
   $('#srcd').textContent = `This lesson’s own design, not facts about ESN 011: ${f(M.N)} stages, a mean radius of ${f(A.RM, 2)} m in every stage, a flow coefficient of ${f(A.PHI, 2)}, a reaction of one half, equal work in every stage and a Mach number limit of ${f(A.M_MAX, 2)}. The turbine’s mean radius of ${f(A.HPT_R, 2)} m is unit m2’s. The course does not fix how many stages ESN 011 has.`;
