@@ -5653,7 +5653,7 @@ const DH = (() => {
   const marks = [0, 1, 2, 3, 4].map(i => `<line x1="336" y1="${230 - 34 * (i + 1)}" x2="350" y2="${230 - 34 * (i + 1)}" class="ln2 mk m${i}"/>`).join('');
   return `<g data-at="0"><text x="70" y="262" class="a sm">work per kg</text><text x="310" y="262" class="sm">temperature</text>${P.thermo(320, 230, 190, T.T3, { fid: 'tfill' })}</g>
   <g data-at="1"><text x="150" y="40" class="mid">cp ≈ 1 kJ/(kg·K)</text></g>
-  <g data-at="2">${blocks}${marks}<text x="180" y="130" class="sm">1 kJ/kg</text><line x1="182" y1="140" x2="300" y2="140" class="ln2" marker-end="url(#t1ah)"/><text x="230" y="130" class="sm">≈ 1 K</text></g>`;
+  <g data-at="2">${blocks}${marks}<line x1="182" y1="140" x2="300" y2="140" class="ln2" marker-end="url(#t1ah)"/><text x="241" y="130" class="sm" style="text-anchor:middle">1 kJ/kg ≈ 1 K</text></g>`;
 })();
 P.dh = P.svg(460, 300, 'Work per kilogram as a stack of blocks beside a thermometer: each kilojoule per kilogram of work raises the air’s temperature by about one kelvin, because cp is about 1 kJ/(kg·K).', DH,
   { css: `.tfill{transform-box:fill-box;transform-origin:50% 100%}[data-at="0"].at .tfill{transform:scaleY(.08)}svg:has([data-at="2"].at) .tfill{animation:t1rise 4s steps(5,end) both}
@@ -7017,6 +7017,9 @@ const homeLive = () => route() === 'home' && !RM() && D.visibilityState !== 'hid
 const loopsOf = svg => (svg && svg.getAnimations ? svg.getAnimations({ subtree: true }) : []).filter(a => a.animationName && a.effect && a.effect.getTiming().iterations === Infinity);
 
 function atRest(svg, f) { const A = loopsOf(svg).filter(a => a.currentTime !== null).map(a => [a, a.currentTime]); A.forEach(([a]) => { a.currentTime = 0; }); try { f(); } finally { A.forEach(([a, t]) => { a.currentTime = t; }); } }
+
+function atEnd(svg, f) { const A = (svg.getAnimations ? svg.getAnimations({ subtree: true }) : []).flatMap(a => { const e = a.effect && a.effect.getComputedTiming().endTime; return a.playState !== 'finished' && a.playbackRate > 0 && a.currentTime !== null && Number.isFinite(e) ? [[a, a.currentTime, e]] : []; });
+  A.forEach(([a, , e]) => { a.currentTime = e; }); try { f(); } finally { A.forEach(([a, t]) => { a.currentTime = t; }); } }
 function runLoops(svg) { const on = homeLive(); loopsOf(svg).forEach(a => { if (on) a.play(); else a.pause(); });
   if (svg.pauseAnimations) try { if (on && $('[repeatCount="indefinite"]', svg)) svg.unpauseAnimations(); else svg.pauseAnimations(); } catch (e) {} }
 const figLoops = () => { const svg = $('svg', fig); if (svg && !fig.hidden && fig.dataset.src) runLoops(svg); };
@@ -7222,7 +7225,7 @@ function floorText() {
       if (t.dataset.fs0 === undefined) { t.style.removeProperty('font-size'); t.dataset.fs0 = parseFloat(getComputedStyle(t).fontSize) || 0; }
       const m = t.getCTM(), k = m ? Math.hypot(m.a, m.b) * zoom : 0, fs0 = +t.dataset.fs0; if (!k || !fs0) return;
       const want = FLOOR / k; if (want > fs0 + .05) t.style.setProperty('font-size', want.toFixed(2) + 'px', 'important'); else t.style.removeProperty('font-size'); });
-    atRest(svg, () => declutter(svg, zoom)); });
+    atRest(svg, () => atEnd(svg, () => declutter(svg, zoom))); });
 }
 floorReady = true;
 let floorT = 0, floorL = 0; const floorSoon = () => { cancelAnimationFrame(floorT); floorT = requestAnimationFrame(() => requestAnimationFrame(floorText)); clearTimeout(floorL); floorL = setTimeout(floorText, 900); };

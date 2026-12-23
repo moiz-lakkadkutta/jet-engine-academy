@@ -15,6 +15,8 @@
      L10 a label stays with the thing it names in a narrow side column and a low window (data-obj, data-on, data-by): Review, Practise, Watch
      L11 Watch on a small upright phone (under 820 px high): on a step that asks nothing the sheet ends under Back, Play and Next and the
          picture has the room; a question keeps its half; the sheet moves only when the learner changes step, never against them
+     L12 with movement on, a Watch step's labels come out the same opened afresh, by Next and by Back: the same ones shown, at the
+         same size, none on another once everything has come in
      SHOTS=<folder> saves a picture of every state. */
 import { chromium } from '../../../tools/qa/node_modules/playwright/index.mjs';
 import { readFileSync, mkdirSync } from 'node:fs';
@@ -316,10 +318,29 @@ async function shortWatch(u) {
       for (const r of ['#practise', '#review', '']) { await pg.evaluate(r => { location.hash = r; }, r); await pg.waitForTimeout(500); await pg.evaluate(() => { location.hash = '#watch'; }); await pg.waitForTimeout(1300); like(await look(pg), `from ${r || 'the home'}`); } await done(pg); }
     ok(!bad.length, `${tag} turned and turned back, or opened from another part, Watch is as it opens (${bad.join('; ') || 'both steps, four ways'})`); }
 }
-const W = 3, more = units.flatMap(u => [() => shortWatch(u), () => resized(u), () => belongs(u), () => focus(u), () => focus(u, true), () => calculator(u), () => strip(u), ...[[390, 844], [1024, 768], [1280, 800], [1366, 768], [932, 430], [932, 370]].map(([w, h]) => () => labels(u, w, h)), () => steps(u, 390, 844), () => steps(u, 640, 400), () => steps(u, 1280, 800)]);
-if (process.env.ONLY === 'L11') { jobs.length = 0; more.length = 0; more.push(...units.map(u => () => shortWatch(u))); }   // ONLY=L11: this check alone
+/* L12. The labels of every Watch step by three ways: a page opened at the step's own address, Next, and Back (the last step from the end). Read when the fit
+   is over (0.9 s) and what comes in late has come in */
+async function routes(u, w, h) {
+  const tag = `${u.unit} ${w}x${h} L12:`, open = async (step = '') => { const ctx = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true }); await ctx.route(/^(https?|wss?):/, r => r.abort()); const pg = await ctx.newPage(); await pg.goto('file://' + ROOT + u.out + '#watch' + step); await pg.waitForTimeout(700); return pg; };
+  const at = async (pg, i, there) => { if (!there) await pg.evaluate(i => __lesson.go(i), i); await pg.waitForTimeout(1300); return pg.evaluate(async () => { const svg = [...document.querySelectorAll('.u-watchstage .pic > svg')].find(e => e.getClientRects().length); if (!svg) return null;
+    svg.getAnimations({ subtree: true }).forEach(a => { if (Number.isFinite(a.effect.getComputedTiming().endTime)) a.finish(); }); await new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r)));
+    const T = [...svg.querySelectorAll('text')].filter(e => e.getClientRects().length && e.textContent.trim() && e.checkVisibility({ visibilityProperty: true, opacityProperty: true })).map(e => { const m = e.getScreenCTM(); return { t: e.textContent.trim(), px: parseFloat(getComputedStyle(e).fontSize) * Math.hypot(m.a, m.b), r: e.getBoundingClientRect() }; });
+    return { t: T.map(({ t, px }) => [t, px]), on: T.flatMap(({ t: a, r: x }, i) => T.slice(i + 1).flatMap(({ t: c, r: y }) => Math.min(x.bottom, y.bottom) - Math.max(x.top, y.top) > 6 && Math.min(x.right, y.right) - Math.max(x.left, y.left) > 2 ? [`"${a}" on "${c}"`] : [])) }; }); };
+  const pg = await open(), N = await pg.evaluate(() => __lesson.L.steps.length), next = [], back = [], own = [], bad = [], on = [];
+  for (let i = 0; i < N; i++) next.push(await at(pg, i)); await at(pg, N); for (let i = N - 1; i >= 0; i--) back[i] = await at(pg, i); await pg.context().close();
+  for (let i = 0; i < N; i++) { const p = await open(`&step=${i + 1}`); own.push(await at(p, i, true)); await p.context().close(); }
+  own.forEach((o, i) => { for (const [how, g] of [['Next', next[i]], ['Back', back[i]]]) { if (!o || !g) { if (o !== g) bad.push(`step ${i + 1} ${how}: a picture by one way only`); continue; }
+    const names = x => x.t.map(([t]) => t), less = names(o).filter(t => !names(g).includes(t)), more = names(g).filter(t => !names(o).includes(t)), size = less.length || more.length || o.t.length !== g.t.length ? [] : g.t.filter(([, px], k) => Math.abs(px - o.t[k][1]) > .3).map(([t, px]) => `${t} ${px.toFixed(1)} px for ${o.t[names(g).indexOf(t)][1].toFixed(1)}`);
+    if (less.length || more.length || size.length || o.t.length !== g.t.length) bad.push(`step ${i + 1} ${how}: ${[less.length && 'without ' + less.join(', '), more.length && 'with ' + more.join(', '), size.slice(0, 3).join(', ')].filter(Boolean).join('; ')}`); }
+    for (const [how, g] of [['afresh', o], ['Next', next[i]], ['Back', back[i]]]) if (g && g.on.length) on.push(`step ${i + 1} ${how}: ${g.on.join(', ')}`); });
+  ok(!bad.length, `${tag} the same labels at the same size opened afresh, by Next and by Back (${bad.join(' / ') || N + ' steps'})`);
+  ok(!on.length, `${tag} no label on another once everything has come in (${on.join(' / ') || N + ' steps, three ways'})`);
+}
+const W = 3, more = units.flatMap(u => [() => shortWatch(u), () => routes(u, 390, 664), () => routes(u, 390, 760), () => resized(u), () => belongs(u), () => focus(u), () => focus(u, true), () => calculator(u), () => strip(u), ...[[390, 844], [1024, 768], [1280, 800], [1366, 768], [932, 430], [932, 370]].map(([w, h]) => () => labels(u, w, h)), () => steps(u, 390, 844), () => steps(u, 640, 400), () => steps(u, 1280, 800)]);
+const ONLY = { L11: u => [() => shortWatch(u)], L12: u => [() => routes(u, 390, 664), () => routes(u, 390, 760)] }[process.env.ONLY];   // ONLY=L11 or L12: that check alone
+if (ONLY) { jobs.length = 0; more.length = 0; more.push(...units.flatMap(ONLY)); }
 await Promise.all(Array.from({ length: W }, async () => { while (jobs.length) await run(jobs.shift()); }));
-if (process.env.ONLY !== 'L11') for (const u of units) more.push(() => keyboard(u));
+if (!ONLY) for (const u of units) more.push(() => keyboard(u));
 await Promise.all(Array.from({ length: W }, async () => { while (more.length) await more.shift()(); }));
 await b.close();
 console.log(`layout: ${units.length} unit(s): ${passes} passed, ${fails} failed`); process.exitCode = fails ? 1 : 0;

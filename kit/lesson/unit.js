@@ -216,6 +216,9 @@ const homeLive = () => route() === 'home' && !RM() && D.visibilityState !== 'hid
 const loopsOf = svg => (svg && svg.getAnimations ? svg.getAnimations({ subtree: true }) : []).filter(a => a.animationName && a.effect && a.effect.getTiming().iterations === Infinity);
 /* measured with its loops at their start: moving air never shifts a label or the frame */
 function atRest(svg, f) { const A = loopsOf(svg).filter(a => a.currentTime !== null).map(a => [a, a.currentTime]); A.forEach(([a]) => { a.currentTime = 0; }); try { f(); } finally { A.forEach(([a, t]) => { a.currentTime = t; }); } }
+/* and as it is once everything has come in: a label that still waits for its fade takes its room too, or a later one would print over it */
+function atEnd(svg, f) { const A = (svg.getAnimations ? svg.getAnimations({ subtree: true }) : []).flatMap(a => { const e = a.effect && a.effect.getComputedTiming().endTime; return a.playState !== 'finished' && a.playbackRate > 0 && a.currentTime !== null && Number.isFinite(e) ? [[a, a.currentTime, e]] : []; });
+  A.forEach(([a, , e]) => { a.currentTime = e; }); try { f(); } finally { A.forEach(([a, t]) => { a.currentTime = t; }); } }
 function runLoops(svg) { const on = homeLive(); loopsOf(svg).forEach(a => { if (on) a.play(); else a.pause(); });
   if (svg.pauseAnimations) try { if (on && $('[repeatCount="indefinite"]', svg)) svg.unpauseAnimations(); else svg.pauseAnimations(); } catch (e) {} }
 const figLoops = () => { const svg = $('svg', fig); if (svg && !fig.hidden && fig.dataset.src) runLoops(svg); };
@@ -421,7 +424,7 @@ function floorText() {
       if (t.dataset.fs0 === undefined) { t.style.removeProperty('font-size'); t.dataset.fs0 = parseFloat(getComputedStyle(t).fontSize) || 0; }
       const m = t.getCTM(), k = m ? Math.hypot(m.a, m.b) * zoom : 0, fs0 = +t.dataset.fs0; if (!k || !fs0) return;
       const want = FLOOR / k; if (want > fs0 + .05) t.style.setProperty('font-size', want.toFixed(2) + 'px', 'important'); else t.style.removeProperty('font-size'); });
-    atRest(svg, () => declutter(svg, zoom)); });   // important: a unit's picture may set its labels' size !important (m1 cascade.js)
+    atRest(svg, () => atEnd(svg, () => declutter(svg, zoom))); });   // important: a unit's picture may set its labels' size !important (m1 cascade.js)
 }
 floorReady = true;
 let floorT = 0, floorL = 0; const floorSoon = () => { cancelAnimationFrame(floorT); floorT = requestAnimationFrame(() => requestAnimationFrame(floorText)); clearTimeout(floorL); floorL = setTimeout(floorText, 900); };   // and once more when the fades are over

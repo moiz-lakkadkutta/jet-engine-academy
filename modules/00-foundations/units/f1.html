@@ -5235,7 +5235,7 @@ const tri = o => {
     + G(`<g data-q="blade"><line x1="${c}" y1="${u}" x2="${c}" y2="${oy}" marker-end="url(#f1ah)"/>${T(c + 10, u + 40, `U ${f(F.U, 1)} m/s`)}${T(c + 10, u + 62, '↓ blade moves', 'sm')}</g>`, at.U, hi.U)
     + G(`<g data-q="axial"><line x1="${ox}" y1="${oy}" x2="${c}" y2="${oy}" marker-end="url(#f1ah)"/>${T(ox + 4, oy + 44, `Cx ${f(F.Cx, 1)} m/s`)}</g>`, at.Cx, hi.Cx)
     + G(`<g data-q="rel"><line x1="${ox}" y1="${oy}" x2="${c}" y2="${u}" marker-end="url(#f1ah)"/>${T(ox - 64, u + 60, 'W₁')}${T(ox - 64, u + 84, `${f(F.W1, 1)} m/s`, 'sm')}</g><path d="M${ox + ar} ${oy}A${ar} ${ar} 0 0 0 ${(ox + ar * Math.cos(a)).toFixed(1)} ${(oy - ar * Math.sin(a)).toFixed(1)}" class="ln" style="stroke:var(--tri-1,var(--ink));stroke-width:2.5"/>${o.tan != null ? `<g class="unrev">${T(ox + 46, oy - 58, 'β = ?', 'a')}</g><g class="rev">${T(ox + 46, oy - 58, 'β', 'a')}</g>` : T(ox + 46, oy - 58, 'β = ?', 'a')}`, at.W, hi.W)
-    + (o.names ? G(`${T(c + 10, u + 100, 'opposite β', 'k sm')}${T(ox + 92, oy + 22, 'adjacent', 'k sm')}`, o.names) : '')
+    + (o.names ? G(`${T(c + 10, u + 92, 'opposite β', 'k sm')}${T(ox + 92, oy + 22, 'adjacent', 'k sm')}`, o.names) : '')
     + (o.m1 != null ? G(`${T(290, 150, 'full velocity triangles,', 'k sm')}${T(290, 172, 'in and out of the blade:', 'k sm')}${T(290, 194, 'unit m1', 'n')}`, o.m1) : '')
     + (o.tan != null ? G(`<g class="rev q1">${T(316, 118, `β = ${f(F.b1, 1)}°`, 'a')}</g>${T(300, 146, 'tan β = U ÷ Cx', 'n')}<g class="rev">${T(300, 172, `= ${f(F.ratio, 3)}`, 'n')}</g>${T(300, 196, 'm/s ÷ m/s:', 'k sm')}${T(300, 218, 'no unit', 'k sm')}`, o.tan) : ''));
 };
@@ -6406,6 +6406,9 @@ const homeLive = () => route() === 'home' && !RM() && D.visibilityState !== 'hid
 const loopsOf = svg => (svg && svg.getAnimations ? svg.getAnimations({ subtree: true }) : []).filter(a => a.animationName && a.effect && a.effect.getTiming().iterations === Infinity);
 
 function atRest(svg, f) { const A = loopsOf(svg).filter(a => a.currentTime !== null).map(a => [a, a.currentTime]); A.forEach(([a]) => { a.currentTime = 0; }); try { f(); } finally { A.forEach(([a, t]) => { a.currentTime = t; }); } }
+
+function atEnd(svg, f) { const A = (svg.getAnimations ? svg.getAnimations({ subtree: true }) : []).flatMap(a => { const e = a.effect && a.effect.getComputedTiming().endTime; return a.playState !== 'finished' && a.playbackRate > 0 && a.currentTime !== null && Number.isFinite(e) ? [[a, a.currentTime, e]] : []; });
+  A.forEach(([a, , e]) => { a.currentTime = e; }); try { f(); } finally { A.forEach(([a, t]) => { a.currentTime = t; }); } }
 function runLoops(svg) { const on = homeLive(); loopsOf(svg).forEach(a => { if (on) a.play(); else a.pause(); });
   if (svg.pauseAnimations) try { if (on && $('[repeatCount="indefinite"]', svg)) svg.unpauseAnimations(); else svg.pauseAnimations(); } catch (e) {} }
 const figLoops = () => { const svg = $('svg', fig); if (svg && !fig.hidden && fig.dataset.src) runLoops(svg); };
@@ -6611,7 +6614,7 @@ function floorText() {
       if (t.dataset.fs0 === undefined) { t.style.removeProperty('font-size'); t.dataset.fs0 = parseFloat(getComputedStyle(t).fontSize) || 0; }
       const m = t.getCTM(), k = m ? Math.hypot(m.a, m.b) * zoom : 0, fs0 = +t.dataset.fs0; if (!k || !fs0) return;
       const want = FLOOR / k; if (want > fs0 + .05) t.style.setProperty('font-size', want.toFixed(2) + 'px', 'important'); else t.style.removeProperty('font-size'); });
-    atRest(svg, () => declutter(svg, zoom)); });
+    atRest(svg, () => atEnd(svg, () => declutter(svg, zoom))); });
 }
 floorReady = true;
 let floorT = 0, floorL = 0; const floorSoon = () => { cancelAnimationFrame(floorT); floorT = requestAnimationFrame(() => requestAnimationFrame(floorText)); clearTimeout(floorL); floorL = setTimeout(floorText, 900); };

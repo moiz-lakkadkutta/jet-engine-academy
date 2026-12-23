@@ -84,7 +84,7 @@ const END = (() => {
   .hook .end .needle{stroke:var(--tri-1,var(--ink));stroke-width:2.5;stroke-linecap:round}.hook .end .hub2{fill:var(--tri-1,var(--ink))}.hook .end .lp{fill:none;stroke:var(--tri-1,var(--ink));stroke-width:2;stroke-dasharray:4 3}.hook .nx text{fill:var(--tri-1,var(--ink))}
   .hook .at .e1,.hook .at .e2,.hook .at .e3,.hook .nx.at{animation:hkin .6s ease-out backwards}.hook .at .e1{animation-delay:.4s}.hook .at .e2{animation-delay:1.3s}.hook .at .e3{animation-delay:2.2s}@keyframes hkin{from{opacity:0}}
   .hook:has(.nx.at) .hklp{animation:hklp 1.2s ease-in-out 2}@keyframes hklp{50%{fill-opacity:.3}}
-  svg g.hook text{font-size:22.5px}
+  svg g.hook.fin text{font-size:22.5px!important}svg g.hook.fin text.mw{font-size:30px!important}   /* its own sizes: the opening's styles, still in the page after the end, name .hook too */
   @media (prefers-reduced-motion:reduce){.hook .end *,.hook .end,.hook .hklp{animation:none!important}}`;
   return { W, H, eng, body, css };
 })();
@@ -150,5 +150,5 @@ const END = (() => {
 }
 P.end = `<svg viewBox="0 0 ${END.W} ${END.H}" role="img" aria-label="ESN 011 cut open from the side again, the bypass air swirling behind the fan, which puts ${f(MW, 1)} megawatts into it. Under it, what the one equation set: the swirl, V theta 2 of ${f(M.T.Vt, 1)} metres per second, turning the same way as the fan; the angles, the tip's relative flow turned from beta 1, ${f(M.T.b1, 1)} degrees, to beta 2, ${f(M.T.b2, 1)} degrees; and the limit, a gauge with W2 over W1 at ${f(M.T.DH, 2)}, above the rule of thumb of about ${f(M.A.DH_MIN, 2)}. Then the way on: a slower fan needs a gearbox, or more low-pressure turbine stages to drive it; the LP turbine is marked."><defs>${SDEFS}</defs><style>${SCSS}
   svg g.hook text{font:21px var(--f-ui);fill:var(--tri-2,var(--ink-2));paint-order:stroke;stroke:var(--stage);stroke-width:5px;stroke-linejoin:round}${END.css}</style>
-  <g class="hook"><rect width="${END.W}" height="${END.H}" fill="none"/><g transform="${END.eng}">${scene(TX, AX, K)}</g>${END.body}</g></svg>`;
+  <g class="hook fin"><rect width="${END.W}" height="${END.H}" fill="none"/><g transform="${END.eng}">${scene(TX, AX, K)}</g>${END.body}</g></svg>`;
 })();
