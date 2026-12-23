@@ -443,6 +443,7 @@ function start() {
   const BGO = 200, BMO = 750;   // the board's beats: old terms out, then the kept terms slide
   const eqHTML = ([l, r]) => r ? `<span class="side">${l.map(item).join('')}</span>${tok('eq|=|o')}<span class="side">${r.map(item).join('')}</span>` : `<span class="side">${l.map(item).join('')}</span>`;
   const eqSize = (q, box) => { q.style.fontSize = ''; const w = box.clientWidth - 16, sw = q.scrollWidth; if (sw > w && w > 0) q.style.fontSize = (parseFloat(getComputedStyle(q).fontSize) * w / sw).toFixed(1) + 'px'; };   // a long equation shrinks to fit its board, never cut
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { if (eqEl.firstChild && !boardEl.classList.contains('off')) eqSize(eqEl, boardEl); });   // sized before its font was there, it stayed too small
   /* how much higher than now the board gets while this step's line is said (eqAt), measured on a hidden copy: the caption box leaves room for it */
   const eqGrows = b => { if (!b.eqAt) return 0; const now = boardEl.offsetHeight, c = boardEl.cloneNode(true), q = c.querySelector('#eq'); c.classList.remove('off'); c.style.cssText = `position:absolute;visibility:hidden;width:${boardEl.parentNode.clientWidth}px`; boardEl.after(c); let h = 0;
     for (const e of new Set([eqEnd(b), ...Object.values(b.eqAt)])) if (e) { q.innerHTML = eqHTML(e); eqSize(q, c); h = Math.max(h, c.offsetHeight + (now ? 0 : 12)); } c.remove(); return Math.max(0, h - now); };

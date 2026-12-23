@@ -8,7 +8,7 @@
         the focus on the button; a second press, Escape, Play and a new step each close it
      4  the picture's place is the same to the pixel at rest, while a line is said and after Pause (but for a board above it that changes with
         the voice); a playing line keeps its 2 or 3 lines
-     5  the same step has the same box by Next, by Back and opened at its address
+     5  the same step has the same box by Next, by Back, opened at its address, and reached while the lesson plays, where its board may still grow
    Last line: "caption: N passed, M failed". */
 import { chromium } from '../../../tools/qa/node_modules/playwright/index.mjs'; import { mkdirSync } from 'node:fs'; import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url)), SHOTS = process.env.SHOTS; if (SHOTS) mkdirSync(SHOTS, { recursive: true });
@@ -49,6 +49,7 @@ async function run([u, w, h, floor, voice]) {
     else ok(false, `${s}: Play stayed on the step`); }
   const other = async (how, i) => { await frame(pg); const q = await pg.evaluate(LOOK), f = first[i]; ok(q.rows === f.rows && same(q.plate, f.plate) && (!f.pic || same(q.pic, f.pic)), `${at} step ${i + 1}: by ${how} the box is the same (${say(f)}, then ${say(q)})`); };
   for (let i = N - 2; i >= 0; i--) { await pg.evaluate(() => document.querySelector('#prev').click()); await other('Back', i); }
+  for (const i of await pg.evaluate(() => __lesson.L.steps.flatMap((x, i) => (x.eqAt && i ? [i] : [])))) { await pg.evaluate(i => { __lesson.go(i - 1); document.querySelector('#play').click(); __lesson.go(i); __lesson.pause(); }, i); await other('playing on', i); }
   for (const i of [...new Set([0, N >> 1, N - 1])]) { await open(`#watch&step=${i + 1}`); await other('its address', i); }
   await ctx.close(); }
 const jobs = units.flatMap(u => SIZES.flatMap(z => [false, true].map(v => [u, ...z, v])));
