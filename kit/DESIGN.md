@@ -534,7 +534,7 @@ The ladder and its counting are m1's (`practice.js`). This section fixes how eac
 | Second miss (in Watch the first: nothing is graded there) | "Not yet." plus "A worked solution is available below." | as above, with the worked solution opening below in a 3 px `--s-ink-3` left rule | "Try a fresh one" |
 | Close (rounding) | "Close: check your rounding." "Not counted as wrong." | ≈, a dashed `--s-ink-3` border | the field stays editable |
 | Format note (brackets, units, a V2 read as Vθ₂) | names the fix, then "Not counted as wrong." | a dashed border, as for Close | the field stays editable |
-| A highest or lowest value (`limit`) | "Give 3 significant figures, rounded down, …" under the box. Rounded the other way: "Close: 2600 is rounded up, and that goes past the limit. Round a highest value down." Any other value past the limit isn't right | the answer is printed rounded the way that keeps the limit | the field stays editable |
+| A highest or lowest value (`limit`) | "Give 3 significant figures, rounded down, …" under the box. Rounded the other way: "Close: 2600 is rounded up, and that goes past the limit. Round a highest value down." Any other value just past the limit gets a free note too | the answer is printed rounded the way that keeps the limit | the field stays editable |
 | 2 right figures | Practise: a free note. Watch: "Right. To 3 figures it is 93.7." | as Close; as Right | Watch goes on |
 | Skill mastered | "Skill mastered." plus when it comes back for review | ✓, `--tile` | "Next skill: <name>" as the primary, plus "Skip to the design task" as a secondary |
 

@@ -1,7 +1,7 @@
 /* Six rules the owner set on 23 December 2026, in the page as a learner meets them.
      node kit/lesson/test/rules.mjs      QA_VIEWPORT=390|1280
    1. `limit: 'max'` or `'min'` (practice.js, LIMIT): a highest value is rounded down and a lowest one up. The line under the box says so, the
-      answer is printed that way, a value rounded the other way is a free note, and any other value past the limit is not right
+      answer is printed that way, a value rounded the other way is a free note, and any other value past the limit but close to it is a free note too, never right
    2. Watch offers the worked solution after one miss and says so; Practise after two
    3. another skill's button keeps the open problem: its boxes, misses, hints and scratch pad are there when the learner comes back
    4. "20.089" for 20,089 is a free note, in Watch and in Practise; a slip with a name keeps it
@@ -33,7 +33,7 @@ try {
     for (const v of ['2600', '2598', '2598.0']) { const r = await go(MAX, v); ok(free(r) && /rounded up, and that goes past the limit\. Round a highest value down\./.test(r.t), `highest, ${name}: ${v} is a free note that says which way`, r.t); }
     for (const v of ['2,810', '2805', '2804.7', '2804.69']) { const r = await go(MIN, v); ok(right(r), `lowest, ${name}: ${v} is right`, r.t); }
     for (const v of ['2800', '2804', '2804.6']) { const r = await go(MIN, v); ok(free(r) && /rounded down, and that is not enough\. Round a lowest value up\./.test(r.t), `lowest, ${name}: ${v} is a free note`, r.t); }
-    { const a = await go(MAX, '2607.3'), b = await go(MIN, '2793.3'); ok(!a.over && /above the highest value allowed/.test(a.t) && a.bad === (stage === 2), `highest, ${name}: another value past the limit is not right`, a.t); ok(!b.over && /below the lowest value allowed/.test(b.t) && b.bad === (stage === 2), `lowest, ${name}: another value past the limit is not right`, b.t); }
+    { const a = await go(MAX, '2607.3'), b = await go(MIN, '2793.3'); ok(!a.over && /above the highest value allowed/.test(a.t) && !a.bad, `highest, ${name}: another value past the limit is a free note, not right`, a.t); ok(!b.over && /below the lowest value allowed/.test(b.t) && !b.bad, `lowest, ${name}: another value past the limit is a free note, not right`, b.t); }
     { const r = await go(MAX, '1299'); ok(r.bad && /Half of it/.test(r.t), `highest, ${name}: a slip keeps its name`, r.t); }
     for (const v of ['2500', '3000']) { const r = await go(MAX, v); ok(free(r) && /only|rounded to [12] significant figures?\. Give at least 3, rounded down/.test(r.t), `highest, ${name}: ${v} has too few figures`, r.t); }
     { await go(MAX, '2600'); await say('2598', q); const r = await say('2590', q); ok(right(r) && !/does not count/.test(r.t), `highest, ${name}: two such notes cost nothing`, r.t); ok(/= 2,597 rpm/.test(r.all) && !/2,598/.test(r.all), `highest, ${name}: the answer is printed rounded down`, r.all.slice(0, 400)); }
@@ -92,7 +92,7 @@ try {
   /* 7 */
   for (const u of units) { const c = { JetRef: require(path.join(ROOT, 'kit/reference/reference.js')), console, document: { readyState: 'loading', addEventListener() {} }, queueMicrotask() {} }; c.window = c; vm.createContext(c);
     for (const f of [...RUNTIME_SCRIPTS, ...['calc.js', 'skills.js'].map(f => `${u.src}/${f}`).filter(f => fs.existsSync(path.join(ROOT, f)))]) vm.runInContext(fs.readFileSync(path.join(ROOT, f), 'utf8'), c, { filename: f });
-    const no = new Set(); let n = 0; for (const [id, S] of Object.entries(c.JetSkills)) if (S.unit === u.unit && S.kind !== 'formula') for (let i = 0; i < 120; i++) { const p = S.gen(Math.random, { solo: true }); if (p.whole || p.ans === undefined || !/^(Highest|Lowest|Largest|Smallest|Fewest|Most|Least|Maximum|Minimum)\b/.test(p.ask)) continue; if (/could|can become/.test(p.ask)) continue; n++; if (!p.limit && !/keep within the limit/.test(p.ctx)) no.add(`${id} "${p.ask}"`); }
+    const no = new Set(); let n = 0; for (const [id, S] of Object.entries(c.JetSkills)) if (S.unit === u.unit && S.kind !== 'formula') for (let i = 0; i < 120; i++) { const p = S.gen(Math.random, { solo: true }); if (p.whole || p.ans === undefined || !/^(Highest|Lowest|Largest|Smallest|Fewest|Most|Least|Maximum|Minimum)\b/.test(p.ask)) continue; n++; if (!p.limit && !/keep within the limit/.test(p.ctx)) no.add(`${id} "${p.ask}"`); }
     ok(!no.size, `${u.unit}: every highest or lowest value asked for has its limit`, [...no].join('; ')); if (n) console.log(`     ${u.unit}: ${n} such problems drawn`); }
   ok(!errs.length, 'no error on the page', errs.join(' · '));
 } catch (e) { ok(false, 'the test ran to its end', String(e.stack).split('\n').slice(0, 3).join(' ')); }

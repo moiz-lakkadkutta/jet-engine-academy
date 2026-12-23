@@ -4,7 +4,7 @@
    (a) the Watch's formula question and the formula skill show the question's own symbols, ln where the question has it, and the signs, each key named, none
        wider than the card; the whole answer can be typed with Tab and Enter on the keys;
    (b) small letters are read as the question's symbols, in a right formula and in a named mistake;
-   (c) the Watch and the design task take every right answer given to 3 figures; 2 figures get a free reminder. */
+   (c) the Watch and the design task take every right answer given to 3 figures; to 2 figures the Watch takes it and shows 3, the design task gives a free reminder. */
 import { chromium, serve, UNIT } from './serve.mjs';
 import { buildUnit } from '../../../../../tools/build-units.mjs';
 let fails = 0, n = 0; const ok = (c, m) => { n++; if (!c) { fails++; console.log('FAIL ' + m); } };
@@ -28,7 +28,8 @@ try { for (const width of [390, 1280].filter(w => !process.env.QA_VIEWPORT || +p
   await p.fill(W + ' input', 'th/tc'); await p.keyboard.press('Enter'); ok(/share cannot be more than 1/.test(await p.innerText(W + ' .fb')), `${where}: small letters in a wrong formula: ${await p.innerText(W + ' .fb')}`);
   await p.fill(W + ' input', '1'); await press(W, ['−', 'Tc', '÷', 'Th']); ok(await p.inputValue(W + ' input') === '1−Tc÷Th', `${where}: typed with the keys: ${await p.inputValue(W + ' input')}`); await p.keyboard.press('Enter'); await p.waitForTimeout(250); ok(/^\W*Right/.test(await p.innerText(W + ' .fb')), `${where}: the formula typed with the keys is right`);
   /* its number questions, to 3 and to 2 figures */
-  for (const [s, three, two] of [[8, '3.87', '3.9'], [12, '11.7', '12']]) { await p.locator(W + ' .go').click(); await p.waitForTimeout(400); await go(s); await p.fill(W + ' input', two); await p.keyboard.press('Enter'); await p.waitForTimeout(150); ok(!await p.locator(W + ' .go').isVisible(), `${where}: step ${s} takes ${two}`); if (s === 8) ok(/not marked wrong/.test(await p.innerText(W + ' .fb')), `${where}: step 8, ${two} costs something`); await p.fill(W + ' input', three); await p.keyboard.press('Enter'); await p.waitForTimeout(250); ok(/Right/.test(await p.innerText(W + ' .fb')), `${where}: step ${s} refuses ${three}`); }
+  for (const [s, three, two] of [[8, '3.87', '3.9'], [12, '11.7', '12']]) { await p.locator(W + ' .go').click(); await p.waitForTimeout(400); await go(s); await p.fill(W + ' input', two); await p.keyboard.press('Enter'); await p.waitForTimeout(150); ok(await p.locator(W + ' .go').isVisible() && (await p.innerText(W + ' .fb')).includes(`Right. To 3 figures it is ${three}.`), `${where}: step ${s}, ${two} is right and shown as ${three}: ${await p.innerText(W + ' .fb')}`);
+    await p.evaluate(i => window.__lesson.go(i), s - 1); await p.waitForTimeout(400); ok(await at() === s && !await p.locator(W + ' .go').isVisible(), `${where}: step ${s} asks again`); await p.fill(W + ' input', three); await p.keyboard.press('Enter'); await p.waitForTimeout(250); ok(/Right/.test(await p.innerText(W + ' .fb')), `${where}: step ${s} refuses ${three}`); }
   /* the formula skill, and every set of symbols in it */
   if (kind === 'authored') { await p.goto(BASE + UNIT + 'index.html'); await p.waitForTimeout(400); } else { await p.goto(BASE + PAGE + '?mute#practise'); await p.reload(); await p.waitForTimeout(900); }
   await p.evaluate(() => JetPractice.ladder(document.querySelector('#practise .mount'), ['t2.derive'], { next: () => ({ href: '#do', label: 'x' }) })); await p.waitForTimeout(400);

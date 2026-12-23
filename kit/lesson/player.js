@@ -206,6 +206,15 @@ LP.fewFigures = (raw, v, ans) => { const n = LP.roundedTo(raw, v, ans); if (!n |
   const t = LP.joinGroups(raw).trim(), z = /[.,]/.test(LP.approx(t.split(/[=≈]/).pop())) ? '' : (t.match(/0+(?=\D*$)/) || [''])[0], s = n > 1 ? 's' : '';
   return z ? `Close: ${esc(t)} is the answer rounded to ${n} significant figure${s}: the ${z.length > 1 ? 'zeros only hold' : 'zero only holds'} the place. Give at least 3, rounded from your working.` : `Close: ${esc(t)} gives only ${n} significant figure${s}. Give at least 3, rounded from your working, and keep full precision until the last step.${LP.lastZero(ans)}`; };
 /* a highest value ('max') is rounded down and a lowest one ('min') up, so that it keeps its limit: v at n figures. past: the other way */
+/* `limit: 'max'` or `'min'` on a number problem that asks for the highest or lowest value allowed. Rounded the usual way, about half of such
+   answers break the limit they come from. So the line under the box says which way to round, the answer is printed rounded that way, and
+   nothing past the limit is right. A value only rounded the other way gets a free note; any other value past the limit is a miss (a note in a
+   box after other boxes, where rounded values may have been carried on). kit/lesson/test/rules.mjs */
+LP.LIMIT = {
+  max: { line: 'Give 3 significant figures, rounded down, so that the highest value stays within the limit; keep full precision until the last step. If you give fewer, you get a free reminder, not a miss.', round: 'rounded down', other: 'is rounded up, and that goes past the limit. Round a highest value down.', past: 'That is above the highest value allowed.' },
+  min: { line: 'Give 3 significant figures, rounded up, so that the lowest value is still enough; keep full precision until the last step. If you give fewer, you get a free reminder, not a miss.', round: 'rounded up', other: 'is rounded down, and that is not enough. Round a lowest value up.', past: 'That is below the lowest value allowed.' } };
+/* its two notes, with the typed text made safe for the page */
+for (const L of Object.values(LP.LIMIT)) Object.assign(L, { few: (raw, n) => `Close: ${esc(String(raw).trim())} is the answer rounded to ${n} significant figure${n === 1 ? '' : 's'}. Give at least 3, ${L.round}, and keep full precision until the last step.`, no: raw => `Close: ${esc(String(raw).trim())} ${L.other}` });
 LP.limitTo = (v, lim, n, past) => { if (!v || !Number.isFinite(v)) return v; const p = 10 ** (Math.floor(Math.log10(Math.abs(v)) + 1e-12) - n + 1), x = v / p; return +(((lim === 'max') !== !!past ? Math.floor(x + 1e-9) : Math.ceil(x - 1e-9)) * p).toPrecision(12); };
 /* how a typed number is read: a point is always a decimal point ("1.234" is asked about when 1,234 is right), "1,234" is a thousands comma, "33,7" a decimal comma.
    When the usual reading is wrong but another reading is right: if the usual reading is a known slip, ask (no guessing either way);

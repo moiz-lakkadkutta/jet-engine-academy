@@ -64,14 +64,6 @@ const COMMON = (v, unit, ctx) => {
   return out;
 };
 
-/* `limit: 'max'` or `'min'` on a number problem that asks for the highest or lowest value allowed. Rounded the usual way, about half of such
-   answers break the limit they come from. So the line under the box says which way to round, the answer is printed rounded that way, and
-   nothing past the limit is right. A value only rounded the other way gets a free note; any other value past the limit is a miss (a note in a
-   box after other boxes, where rounded values may have been carried on). kit/lesson/test/rules.mjs */
-const LIMIT = {
-  max: { line: 'Give 3 significant figures, rounded down, so that the highest value stays within the limit; keep full precision until the last step. If you give fewer, you get a free reminder, not a miss.', round: 'rounded down', other: 'is rounded up, and that goes past the limit. Round a highest value down.', past: 'That is above the highest value allowed.' },
-  min: { line: 'Give 3 significant figures, rounded up, so that the lowest value is still enough; keep full precision until the last step. If you give fewer, you get a free reminder, not a miss.', round: 'rounded up', other: 'is rounded down, and that is not enough. Round a lowest value up.', past: 'That is below the lowest value allowed.' } };
-
 /* items recently shown for each skill, so the same formula or problem form is never served twice running */
 const recent = {};
 /* a worked value with its unit: ratios near 1 to 4 decimal places (1.1598, not 1.16), degrees without a space */
@@ -175,7 +167,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     ${chain ? `<ol class="chain">${rows}</ol>${keyOnly ? '<button class="btn primary markall" type="button">Mark my answers</button><p class="marknote">Work on paper or the scratch pad. All boxes are marked together; you can correct any that are wrong.</p>' : ''}`
       : formula ? `${start}<form class="num-row formula final"><label>${P.ask}</label> <input spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="Your formula for ${esc(P.ask.replace(/\s*=\s*$/, ''))}"> <button class="btn primary" type="submit">Check</button></form>${LP.formulaHelp(P.vars, `${P.ctx} ${P.ask}`)}`
       : `<form class="num-row final"><label>${P.ask} =</label> <input inputmode="decimal" aria-label="${esc(P.ask)}${P.unit && !P.unit.startsWith('(') ? ' in ' + esc(P.unit) : ''}">${pm(P.ans < 0 || P.absOK, esc(P.ask))} <span>${P.unit}</span> <button class="btn primary" type="submit">Check</button></form>`}
-    ${formula ? '' : `<p class="prec">${P.whole ? WHOLE.line : P.limit ? LIMIT[P.limit].line : 'Give 3 significant figures; keep full precision until the last step. If you give fewer, you get a free reminder, not a miss.'}</p>`}
+    ${formula ? '' : `<p class="prec">${P.whole ? WHOLE.line : P.limit ? LP.LIMIT[P.limit].line : 'Give 3 significant figures; keep full precision until the last step. If you give fewer, you get a free reminder, not a miss.'}</p>`}
     <div class="judge" hidden></div>
     <p class="fb" hidden></p>
     <button class="btn primary go" hidden>Next problem</button>
@@ -263,12 +255,12 @@ function item(el, id, stage, done, meta, opts = {}) {
     const fx3 = () => { const t = ans.toPrecision(3); return /e/.test(t) ? String(+t) : t; };
     /* free: a correct rounding to the figures typed only lacks figures (590 for 593.678, 0.38 for 0.380), so it is never one of the two close notes. One cut off, or with zeros added, is no such rounding */
     const asTyped = () => LP.roundedTo(raw, vv, ans) > 0 || sfTyped > 3 && Math.abs(vv - +ans.toPrecision(Math.min(sfTyped, 15))) <= 1e-9 * Math.abs(ans);
-    if (final && P.limit) { const L = LIMIT[P.limit], at = (k, past) => Math.abs(vv - LP.limitTo(ans, P.limit, k, past)) <= 1e-9 * Math.abs(ans), any = (ks, past) => ks.find(k => at(k, past)), over = P.limit === 'max' ? vv - ans : ans - vv, exact = Math.abs(vv - ans) <= 1e-9 * Math.abs(ans);
+    if (final && P.limit) { const L = LP.LIMIT[P.limit], at = (k, past) => Math.abs(vv - LP.limitTo(ans, P.limit, k, past)) <= 1e-9 * Math.abs(ans), any = (ks, past) => ks.find(k => at(k, past)), over = P.limit === 'max' ? vv - ans : ans - vv, exact = Math.abs(vv - ans) <= 1e-9 * Math.abs(ans);
       const few = sfTyped < 3 && (ok(vv) || at(3)) ? (Math.abs(ans - +ans.toPrecision(Math.max(1, sfTyped))) > 1e-9 * Math.abs(ans) ? sfTyped : 0) : exact || any([3, 4, 5, 6]) || any([3, 4, 5, 6], true) ? 0 : any([2]) || any([2], true) || LP.roundedTo(raw, vv, ans) % 3;   /* 2 for 51.0 or 2900: the zeros add no figure */
-      if (few) return { msg: `Close: ${esc(String(raw).trim())} is the answer rounded to ${few} significant figure${few === 1 ? '' : 's'}. Give at least 3, ${L.round}, and keep full precision until the last step.`, close: true, free: LP.sigFigs(raw) < 3 };
+      if (few) return { msg: L.few(raw, few), close: true, free: LP.sigFigs(raw) < 3 };
       if (over <= 1e-5 * Math.abs(ans) && (ok(vv) || at(3))) return null;   /* the calculator's 6 figures are never past it */
-      if (over > 0 && any([3, 4, 5, 6], true)) return { msg: `Close: ${esc(String(raw).trim())} ${L.other}`, close: true, free: true };
-      if (over > 0 && ok(vv)) return chain && P.steps.length > 1 ? { msg: `${L.past} If you used rounded values from the boxes above, use their full values (the calculator keeps them; Ans is the last result).`, close: true } : { msg: `${L.past} Keep full precision until the last step.` }; }
+      if (over > 0 && any([3, 4, 5, 6], true)) return { msg: L.no(raw), close: true, free: true };
+      if (over > 0 && ok(vv)) return chain && P.steps.length > 1 ? { msg: `${L.past} If you used rounded values from the boxes above, use their full values (the calculator keeps them; Ans is the last result).`, close: true, free: true } : { msg: `${L.past} Keep full precision until the last step.`, close: true, free: true }; }   /* values rounded on the way can end here too, so it costs nothing, and it is never right */
     if (ok(vv) && sfTyped < 3 && Math.abs(ans - +ans.toPrecision(Math.max(1, sfTyped))) > 1e-9 * Math.abs(ans) && Math.abs(ans) >= 1e-9) return { msg: FEW(raw, sfTyped) + LP.lastZero(ans), close: true, free: asTyped() };   /* 0.24 for 0.3 × 0.8 is exact */   // 44 for 43.77, and 28 for 27.996: 3 figures are asked for every time
     // how many figures this box needs: the fewest decimals whose rounding passes
     const needDp = () => { for (let d = 0; d <= 6; d++) if (Math.abs(+ans.toFixed(d) - ans) <= tol) return d; return 6; };
