@@ -1,34 +1,38 @@
 # f2 · build log
 
-Built 2026-12-22 on `unit/f2`; tester round 1 fixed on 2026-12-23, with `origin/main` merged at `a63d9ec`.
+Built 2026-12-22 on `unit/f2`; tester rounds 1 and 2 and the second referee's points fixed on 2026-12-23, with `origin/main` merged at `ab2b08e`.
 
-## Checks on the final state
+## Checks
+
+Counts from the full run on `3a8447b` (main at `8b2daea`). The merge of `ab2b08e` runs them all again, with the three new shared tests; those counts go to the lead with the commit's SHA.
 
 | Check | Result |
 |---|---|
-| Shared Stage check (`stage-page.mjs`), in a registered copy | 126 passed at 390, 122 at 1280, 0 failed |
-| `kit/lesson/test/layout.mjs f2`, in a registered copy | 206 passed, 0 failed |
-| `kit/lesson/test/exam-stage.mjs f2`, in a registered copy | **nothing to check: 0 passed, 0 failed.** It tests problems marked `multi`, and f2 has none: on your own, f2 shows one box |
+| `stage-page.mjs`, in a registered copy | 131 passed at 390, 127 at 1280, 0 failed |
+| `layout.mjs`, in a registered copy | 221 passed, 0 failed |
+| `pinned.mjs`, in a registered copy | 192 passed, 0 failed |
+| `exam-stage.mjs`, in a registered copy | nothing to check: 0 passed, 0 failed. It tests problems marked `multi`, and f2 has none |
 | `docs/lessons/check.mjs` | 0 failures |
-| `test/skills.mjs` (3,000 draws a skill, and 3,000 at the corners) | 444,591 passed, 0 failed |
-| `test/routes.mjs` (20,000 draws a skill) | 4,950,621 right answers and 1,206,815 wrong ones typed, 53,900 boxes given 3 figures, 0 judged wrongly |
-| `test/referee.mjs` (now also works each graph problem from its own drawing) | all match |
-| `test/graph.mjs` (**new**: built page and review page, light and dark, 360 to 1280 px) | 740 passed, 0 failed |
-| `test/ladder.mjs` (**new**) | all passed: 44 or 45 problems, 21 types |
-| `test/unit-page.mjs` at 390 and 1280 | 40 passed, 0 failed each |
-| `test/keyboard.mjs` at 390 and 1280 | source pages 54 passed each, `--built` 52 each, 0 failed |
-| `test/cues.mjs` | 128 passed, 0 failed |
-| `test/keys.mjs` (built page, both widths) | 211 passed, 0 failed |
-| `test/stage.mjs` (built page, captions on) | 116 passed at 390, 124 at 1280, 0 failed |
+| `test/skills.mjs` | 447,243 passed, 0 failed |
+| `test/routes.mjs` (20,000 draws a skill) | 4,950,699 right answers and 1,236,884 wrong ones typed, 53,891 boxes given 3 figures, 0 judged wrongly |
+| `test/referee.mjs` | all match |
+| `test/sums.mjs` (**new**: every printed sum worked again) | 34 sums, 0 wrong |
+| `test/method.mjs` (**new**: the method lines on the built page) | all passed |
+| `test/graph.mjs` | 740 passed, 0 failed |
+| `test/ladder.mjs` | all passed: 45 or 46 problems, 22 types |
+| `test/unit-page.mjs` and `test/keyboard.mjs` (source and built) at 390 and 1280 | all passed |
+| `test/cues.mjs` | 137 passed, 0 failed |
+| `test/keys.mjs` | 211 passed, 0 failed |
+| `test/stage.mjs` | 122 passed at 390, 130 at 1280, 0 failed |
 | `test/copy-complete.mjs` | 20 passed, 0 failed |
 | `tools/qa/qa.mjs lessons --unit f2` at 390 and 1280 | 4 passed, 0 failed each |
-| `tools/lane-diff.mjs --base origin/main --unit f2` | 28 passed, 1 failed: the expected line, `docs/lessons/review/index.html` |
-| `tools/test.mjs` | 43 checks ok, 0 failed |
-| Looked at, 900, 960, 1024 and 1100 px | every Watch step, Review, Practise and the Do: no label under 14 px or cut |
+| `tools/lane-diff.mjs --base origin/main --unit f2` | 31 passed, 1 failed: the expected line, `docs/lessons/review/index.html` |
+| `tools/test.mjs`, in a registered copy | 45 checks ok, 0 failed |
+| `tools/test.mjs`, on the branch | the `new-unit.mjs` self-test fails (44 passed, 1 failed), because f2 is not registered here |
 
 Each test takes its own free port, so they can run side by side. `QA_VIEWPORT=390` or `1280` runs `stage.mjs` at one width.
 
-Watch: 599 spoken words, about 4.0 min at 150 words a minute (counted, not listened to: no voice was made).
+Watch: 18 steps, 597 spoken words, about 4 min at 150 words a minute (counted, not listened to: no voice was made). With the questions, about 15 min.
 
 ## Every skill type against the Watch
 
@@ -139,7 +143,7 @@ New after tester round 2. Each was checked to come from the kit or from f1, not 
 - **f2-KCR-33** f1's `skills.js`, tip speed with N1: the sentence rounds to 3 figures (101 %), the list does not (101.2 %) (#72).
 - **f2-KCR-34** `unit.js`: on a phone the unit's blurb fills the space that the caption needs (#22).
 - **f2-KCR-35** `player.js`, `calcPanel`: a value's button shows at most 3 decimals, so 0.6153 kg/s reads "0.615" although 0.6153 is inserted. Use the value's own text when a unit gives one (f2 already passes it as the fourth item).
-- **f2-KCR-36** `docs/lessons/review/index.html`: at registration, add f2's Practise to the page's links: `f2: JetLessonPaths.href('modules/00-foundations/lessons/f2/index.html#practise')`. `kit/course/test.js` asks for it once f2 is in UNITS. The branch already loads f2's skills there.
+- **f2-KCR-36** (done, agreed by the conductor) `docs/lessons/review/index.html`: f2 adds its own Practise link there, beside its skills file. `kit/course/test.js` asks for it once f2 is in UNITS.
 
 Still open from round 1: f2-KCR-9 (#31), f2-KCR-11 (#13, #22, #44, #48), f2-KCR-13 (#66), f2-KCR-15 (#33). Answered on main `32d15f9`: f2-KCR-1, 5, 6 and 7.
 

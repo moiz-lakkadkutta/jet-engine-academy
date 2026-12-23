@@ -48,10 +48,14 @@ const wrap = k => { const g = k.gen; k.gen = (r, o) => { let p, forms = 1; for (
   p.variant = LASTV || 'one'; p.nForms = forms; p.kind = k.oneMethod ? 'one' : p.m ? 'm:' + p.m : p.variant;   /* kind: a different method, not only a different machine name */
   if (p.ans !== undefined) { p.tol = Math.max(p.tol, sf3(p.ans) * 1.001); if (p.traps) p.traps = p.traps.filter(([t]) => Math.abs(t - p.ans) > p.tol); } return p; }; };
 /* a skill's back link is a unit address from the site root (docs/lessons/foundations/f1-1/index.html); on a page,
-   kit/lesson/paths.js turns it into a URL, so it works from any unit's depth */
+   kit/lesson/paths.js turns it into a URL, so it works from any unit's depth. A skill without one gets its own unit's page:
+   t1.xyz belongs to t1, and JetCourse.UNITS says where t1 is. None for a unit that is not registered there, and none for
+   the unit whose page this is (a built page names itself in JET_UNIT, an authored one by its folder) */
+const HERE = (window.JET_UNIT && window.JET_UNIT.id) || (/\/lessons\/([a-z]\d+)\/[^/]*$/.exec((window.location && window.location.pathname) || '') || [])[1];
+const home = id => { const u = id.split('.')[0], U = (window.JetCourse && window.JetCourse.UNITS) || {}; return u !== HERE && Object.prototype.hasOwnProperty.call(U, u) ? U[u].page : undefined; };
 const add = defs => { for (const [id, k] of Object.entries(defs)) {
   if (Object.prototype.hasOwnProperty.call(S, id)) throw new Error(`JetSkills: skill id "${id}" is registered twice (ids are unique across every skills file)`);
-  if (k.back && window.JetLessonPaths) k.back = window.JetLessonPaths.href(k.back);
+  if (window.JetLessonPaths) { const to = k.back || home(id); if (to) k.back = window.JetLessonPaths.href(to); }
   wrap(k); S[id] = k; } };
 
 window.JetSkillsRT = Object.freeze({

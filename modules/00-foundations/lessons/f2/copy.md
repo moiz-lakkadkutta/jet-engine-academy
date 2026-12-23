@@ -140,6 +140,7 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Watch step 18 | words in the picture | tank · flow · 2.576 kg/s · slope · area |
 | Watch step 18 | end card | Next: Practise, then the last safe turn-back. Fresh numbers on many machines each time. Then a live flight: when must the crew turn round to get home? [Start practising ›] |
 | Unit page | p | Engine ESN 011 leaves with 20,200 kg of fuel, and four hours later its gauge reads half. Here you learn to turn a gauge like that into a flow, and a flow back into a total. |
+| Unit page | p | About 15 min with the questions; 4 min to listen. You find the take-off flow from the tank gauge, then add the flow up until the gauge reads half again. |
 | Unit page | p | Progress is saved; stop after any problem. About 60 to 120 min in all, 10 to 20 min a skill. Six skills. At least 45 problems in all, with fresh numbers and different machines every time. Each skill starts as a worked example, then guided (the formula skill: with the first step shown), then on your own. Three clean answers on your own master it, with every type of problem in the skill done clean once. A right answer on a later try, or with a hint, does not add to the count. |
 | Unit page | p | When must the crew turn round to get home with their reserve? Predict first. Then work it out by hand, in six steps: an area, a slope, and what follows from them. A live model checks your minute. About 20 to 30 min. |
 | Unit page | li | Find the average rate between two readings: fuel flow, rotor acceleration, oil use. Average rate from two readings |
@@ -536,6 +537,7 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Watch step 17 | words in the picture | tank · flow · slope · area |
 | Watch step 17 | end card | Next: Practise, then the last safe turn-back. Fresh numbers on many machines each time. Then a live flight: when must the crew turn round to get home? [Start practising ›] |
 | Unit page | p | ESN 011 leaves with 20,200 kg of fuel, and four hours later its gauge reads half. Here you learn to turn a gauge like that into a flow, and a flow back into a total. |
+| Unit page | p | 4 min to listen, about 13 with the questions. You find the take-off flow from the tank gauge, then add the flow up until the gauge reads half again. |
 | Unit page | p | Six skills. Each starts as a worked example, then guided (the formula skill: with the first step shown), then on your own; three clean answers on your own master it, with every type of problem in the skill done clean once (a right answer on a later try, or with a hint, does not add to the count). Fresh numbers and different machines every time. About 35 to 45 min in total: your progress saves, so stop whenever you like. |
 | Unit page | p | When must the crew turn round to get home with their reserve? Predict first, then fly it on a live model. About 8 min. |
 | Unit page | li | Find the average rate between two readings: fuel flow, climb rate, warming rate, rotor acceleration. Average rate from two readings |
@@ -890,7 +892,7 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Unit page | h2 | 1 · Check what you already know |
 | Unit page | p | Three questions from f1, on your own: unit factors, turning a formula round, and tip speed from rpm. About 4 min. If you miss one, you get a link to the f1 lesson that teaches it. |
 | Unit page | h2 | 2 · Watch |
-| Unit page | p | 4 min to listen, about 15 with the questions. You find the take-off flow from the tank gauge, then add the flow up until the gauge reads half again. |
+| Unit page | p | About 15 min with the questions; 4 min to listen. You find the take-off flow from the tank gauge, then add the flow up until the gauge reads half again. |
 | Unit page | h2 | 3 · Practise |
 | Unit page | p | Progress is saved; stop after any problem. About 60 to 120 min in all, 10 to 20 min a skill. Six skills. At least 45 problems in all, with fresh numbers and different machines every time. Each skill starts as a worked example, then guided (the formula skill: with the first step shown), then on your own. Three clean answers on your own master it, with every type of problem in the skill done clean once. A right answer on a later try, or with a hint, does not add to the count. |
 | Unit page | h2 | 4 · Do: the last safe turn-back |
