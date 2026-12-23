@@ -12,17 +12,17 @@
 
 - **Spoken:** ESN 011 is at cruise, burning fuel worth 26.5 megawatts. Its thrust does 9.5 megawatts of work. The first law says energy is never lost. The other 17 megawatts still exist. Why can’t the engine have them back?
 - **Explain again:** Fuel power is fuel flow times heating value. Thrust power is thrust times flight speed: 9.5 MW, about 36 % of the fuel. The rest warms the air behind the aircraft and stirs it. The widths show power: the real fuel pipe is thin. About a sixth of the 17 MW leaves in the fan’s air. Every joule can be accounted for. This lesson is about why accounting for it is not the same as having it back.
-- **Picture labels:** fuel / 26.5 MW / engine / thrust / 9.5 MW / still exists / never all work / 17 MW
-- **Picture description:** ESN 011 cut open at cruise, with its power drawn as streams. Fuel worth 26.5 megawatts goes into the engine. 9.5 megawatts push the aircraft forward, through the engine’s mount. The other 17 megawatts leave at the back and spread out in the air behind, but still exist.
+- **Picture labels:** fuel / 26.5 MW / engine / thrust power / 9.5 MW / still exists / never all work / 17 MW
+- **Picture description:** ESN 011 cut open at cruise, with its power drawn as streams. Fuel worth 26.5 megawatts goes into the engine. 9.5 megawatts of thrust power push the aircraft forward, through the engine’s mount. The other 17 megawatts leave at the back and spread out in the air behind, but still exist.
 - **Description, answered:** ESN 011’s power at cruise. The other 17 megawatts still exist, but heat can never all become work.
 
 ### Step 2
 
 - **Spoken:** Guess first. Why can’t we have it all?
-- **Picture labels:** fuel / 26.5 MW / engine / thrust / 9.5 MW / still exists / never all work / 17 MW
-- **Picture description:** ESN 011 cut open at cruise, with its power drawn as streams. Fuel worth 26.5 megawatts goes into the engine. 9.5 megawatts push the aircraft forward, through the engine’s mount. The other 17 megawatts leave at the back and spread out in the air behind, but still exist.
+- **Picture labels:** fuel / 26.5 MW / engine / thrust power / 9.5 MW / still exists / never all work / 17 MW
+- **Picture description:** ESN 011 cut open at cruise, with its power drawn as streams. Fuel worth 26.5 megawatts goes into the engine. 9.5 megawatts of thrust power push the aircraft forward, through the engine’s mount. The other 17 megawatts leave at the back and spread out in the air behind, but still exist.
 - **Description, answered:** ESN 011’s power at cruise. The other 17 megawatts still exist, but heat can never all become work.
-- **Question:** The other 17 MW still exist, in the air behind the engine. Why can’t the engine turn all of it into thrust?
+- **Question:** The other 17 MW still exist, in the air behind the engine. Why can’t the engine turn all of it into thrust power?
 - **Choice 1:** It could: today’s engines are just not good enough yet → Better engines do win some of it back. But there is a part no engine can ever win, and you can calculate it.
 - **Choice 2:** The energy gets used up inside the engine → Energy is never used up: that is the first law. All of it can still be found, mostly as warm air.
 - **Choice 3 (right):** Heat can never all be turned into work, by any engine
@@ -99,7 +99,7 @@ No heat engine working between these two temperatures can do better. Engineers c
 - **Named mistake:** That is the share that could be work. Find the share that must leave, then multiply by the heat in.
 - **Named mistake:** That is the share that must leave. Multiply it by the heat in, in MW.
 - **Named mistake:** Turn the ratio over: cold divided by hot, less than 1.
-- **Named mistake:** That is everything that does not become thrust. A perfect engine would still have to lose part of it: use Tc/Th.
+- **Named mistake:** That is everything that does not become thrust power. A perfect engine would still have to lose part of it: use Tc/Th.
 - **Named mistake:** That is in kW. Divide by 1,000 for MW.
 - **After the answer:** 26.5 MW × 218.8 ÷ 1,500 = 3.87 MW. Sense check: in kelvin, the outside temperature is about a seventh of the gas’s, so about a seventh of the heat must leave. In a jet engine it leaves with the exhaust, which then cools in the outside air.
 
@@ -107,8 +107,8 @@ No heat engine working between these two temperatures can do better. Engineers c
 
 - **Spoken:** Even a perfect engine here throws away about a seventh of its heat: 3.9 megawatts. Better design can save fuel, but only hotter gas or colder air changes that share. At cruise, ESN 011 pays 13 megawatts more. It goes in its wake, hot exhaust and losses.
 - **Explain again:** The hot exhaust could still have done some work. An honest note on this ceiling. 1,500 K is the average temperature of the gas entering the turbine, after cooler air has mixed in. The flame itself is hotter. But most of the heat goes into gas cooler than 1,500 K, so the true limit for an engine like ESN 011 is lower. So 3.9 MW is the smallest bill at this turbine temperature. The ceiling is also only about heat and work. What the jet’s motion wastes is a separate bill, with its own lesson later. The ceiling applies only to engines that burn their fuel for heat. Better engineering can shrink the 13 MW, and it can burn less fuel for the same thrust, which shrinks both bills. But of every megawatt burned, about a seventh must still leave. Only a hotter turbine or colder air changes that share.
-- **Picture labels:** must go: 3.9 MW / thrust / 9.5 MW / 13 MW more / wake, hot exhaust, losses
-- **Picture description:** ESN 011 at cruise. The fuel’s 26.5 megawatts as one bar: 9.5 for thrust; about 13 more, in the wake, in exhaust that is still hot, and in losses inside the engine; 3.9 that must go, even from a perfect engine at these temperatures.
+- **Picture labels:** must go: 3.9 MW / thrust power / 9.5 MW / 13 MW more / wake, hot exhaust, losses
+- **Picture description:** ESN 011 at cruise. The fuel’s 26.5 megawatts as one bar: 9.5 for thrust power; about 13 more, in the wake, in exhaust that is still hot, and in losses inside the engine; 3.9 that must go, even from a perfect engine at these temperatures.
 
 ### Step 10
 
@@ -175,7 +175,7 @@ No heat engine working between these two temperatures can do better. Engineers c
 
 ### End screen
 
-- Of the 17 MW that never become thrust at cruise, at least 3.9 MW can never be work. Better engines can win back only part of the other 13 MW.
+- Of the 17 MW that never become thrust power at cruise, at least 3.9 MW can never be work. Better engines can win back only part of the other 13 MW.
 - Second law: the total entropy never falls. One part’s entropy can fall, if another part gains at least as much. Entropy moved = heat ÷ temperature, in kelvin; losses make more.
 - Work carries no entropy, so some heat must leave. The most work is the share 1 − Tc/Th: with 1,500 K at ESN 011’s turbine and cruise air outside, at least 3.9 MW must go.
 - For an ideal gas with constant cp, Δs = cp ln(T₂/T₁) − R ln(p₂/p₁). ESN 011’s fan makes 11.7 J/(kg·K) at take-off. With no losses and no heat crossing, Δs = 0, so T₂ = T₁ × (p₂/p₁)^(R/cp).
