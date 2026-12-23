@@ -6,6 +6,7 @@
    3. two separate numbers are never taken for the answer when fewer than 3 figures stand before the space
    4. every box that reads a typed number joins the groups first: judgeNum, the repeat check, the exam's marking and the lesson's own boxes
    5. a name in front of the number ("T3 = 551200", "approx. 31.04") costs nothing: the reply is the one the number alone gets
+   6. the calculator reads a proper thousands space too; "12 34" keeps its message, and a comma after 4 figures is a decimal comma
    Last line: "typed: N passed, M failed". */
 import { readFileSync, existsSync } from 'node:fs'; import vm from 'node:vm'; import { createRequire } from 'node:module'; import { RUNTIME_SCRIPTS } from '../paths.mjs';
 const ROOT = new URL('../../../', import.meta.url).pathname, require = createRequire(import.meta.url), read = f => readFileSync(ROOT + f, 'utf8');
@@ -41,6 +42,12 @@ for (const u of units) { const ctx = world(u), S = ctx.JetSkills, rnd = vm.runIn
   ok(!named, `${u.unit}: a name in front changes ${named} of ${namedN} replies: ${namedEx}`);
   ok(!two, `${u.unit}: "12 34" is taken for 1234 in ${two} of ${twoN}`);
   console.log(`     ${u.unit}: ${count.problems} problems, ${count.values} values, ${count.replies} replies compared, ${twoN} split numbers`); }
+
+{ const { LP } = world(), calc = t => { try { return LP.calcEval(t); } catch (e) { return e.message; } }, no = /^Remove the space inside the number/;
+  for (const s of Object.values(SP)) for (const [t, v] of [['1_000', 1000], ['2_594,7', 2594.7], ['2_594.7', 2594.7], ['1_000,500', 1000.5], ['1_234_567 / 1_000', 1234.567], ['3 × 2_595', 7785], ['√(10_000)', 100], ['−2_595 + 1_000', -1595]]) { const g = calc(t.replaceAll('_', s)); ok(Math.abs(g - v) < 1e-9, `the calculator reads ${t} as ${v} (${g})`); }
+  for (const t of ['12 34', '1 2345', '12 345 67', '0 595', '1.5 595', '1234 567']) ok(no.test(calc(t)), `the calculator still asks about "${t}" (${calc(t)})`);
+  for (const [t, v] of [['1000,500', 1000.5], ['1,234,567', 1234567], ['0,749', .749], ['1,004.5', 1004.5], ['55,6', 55.6], ['45,701 + 397.4', 46098.4]]) { const g = calc(t); ok(Math.abs(g - v) < 1e-9, `the calculator reads ${t} as ${v} (${g})`); }
+  ok(/could be 1\.234 or 1234/.test(calc('1,234')), 'the calculator still asks about 1,234'); }
 
 { const P = read('kit/lesson/player.js'), num = P.slice(P.indexOf("else askEl.querySelector('form').onsubmit"), P.indexOf('go.onclick = () => { playing = true;')), miss = cut('  const miss =', '  const miss0 ='), mark = cut("  if (keyOnly) $('.markall').onclick", "  el.querySelectorAll('.chain .blank form')");
   ok(/joinGroups\(numIn\.value\)/.test(num) && (num.match(/numIn\.value/g) || []).length === 1, "the lesson's own number boxes join the groups, and read the box once");

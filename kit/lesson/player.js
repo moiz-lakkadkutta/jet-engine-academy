@@ -55,7 +55,7 @@ const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 /* ---------- calculator: recursive-descent parser, never eval; trig in degrees ---------- */
 function calcEval(src, ans, vars, known) {
   // numbers typed in ways that could mean two things are refused, not guessed: a wrong number shown without a word is worse than a question
-  let raw = String(src).replace(/[\u202f\u00a0]/g, ' ');
+  let raw = LP.joinGroups(src).replace(/[\u202f\u00a0]/g, ' ');   // 1 000 is read as the answer boxes read it
   let bad;
   if ((bad = raw.match(/\d\s+\d/))) throw Error('Remove the space inside the number (type 1000, not 1 000)');
   if ((bad = raw.match(/\d*\.\d*\.\d*/))) throw Error(`“${bad[0]}” has two decimal points`);
@@ -68,6 +68,7 @@ function calcEval(src, ans, vars, known) {
     if (/,.*,/.test(m) || pointDec && !commaDec && /^\d{2}/.test(m)) return m.replace(/,/g, '');   // 1,234,567; 45,701 beside 397.4 (but 1,149^3.5 is asked about)
     throw Error(`“${m}” could be ${m.replace(',', '.')} or ${m.replace(',', '')}: type ${m.replace(',', '.')} with a point, or leave out the comma`);
   });
+  raw = raw.replace(/(?<![\d.,])(\d{4,}),(?=\d+(?![\d,.]))/g, '$1.');   // 1000,500 (typed 1 000,500): a comma after four figures or more is a decimal comma, never a thousands one
   if ((bad = raw.match(/\d[\d,]*,\d[\d,]*\.\d|\d\.\d*,\d/))) throw Error(`“${bad[0]}”: use a point for decimals, and no commas`);
   const s = raw.replace(/(?<![\d.,])(\d),(\d+)(?![\d,])/g, '$1.$2').replace(/(sin|cos|tan)\s*(?:⁻¹|\^\s*-\s*1|-1)(?=\s*\()/g, 'a$1').replace(/:/g, '/').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/π/g, ' pi ').replace(/√/g, ' sqrt ').replace(/(?<![\d.])0,(\d+)/g, '0.$1').replace(/(\d),(\d{1,2})(?!\d)/g, '$1.$2').replace(/,/g, '').replace(/(?<![A-Za-z])x(?![A-Za-z])/g, '*');   // 55,6 is a decimal comma; 1,234 a thousands comma; 3 x 4 is times
   // a symbol of the course that this problem does not use is named as typed (Wθ₁), before a shorter name (ω read from W) can swallow part of it
