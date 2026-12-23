@@ -894,7 +894,15 @@ html.theme-dark{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-
        Practise): as few problems as c1 needs. Its page counts the unit as mastered only with the design task done: the gate */
     c2: Object.freeze({ id: 'c2', title: 'Squeeze first, then burn', minutes: 35, skills: Object.freeze(['c2.squeeze', 'c2.books', 'c2.eff', 'c2.peak', 'c2.derive']),
       deep: Object.freeze([]), gate: Object.freeze(['c2.design']),
-      page: 'modules/03-cycle-and-performance/units/c2.html' })
+      page: 'modules/03-cycle-and-performance/units/c2.html' }),
+    /* t2: title is the unit's h1; minutes the top of the "about 60 to 90 min" its page states for all six skills */
+    t2: Object.freeze({ id: 't2', title: 'Why can’t we have it all back?', minutes: 90, skills: Object.freeze(['t2.ds', 't2.perfect', 't2.heat', 't2.ceiling', 't2.lost', 't2.derive']),
+      deep: Object.freeze(['t2.exam']), gate: Object.freeze(['t2.design']),
+      page: 'modules/02-thermofluids/units/t2.html' }),
+    /* m2: title is the unit's h1; minutes the top of the "About 35 to 50 min" its page states */
+    m2: Object.freeze({ id: 'm2', title: 'Three numbers judge any stage', minutes: 50, skills: Object.freeze(['m2.phi', 'm2.psi', 'm2.react', 'm2.angles', 'm2.size', 'm2.derive']),
+      deep: Object.freeze(['m2.eff', 'm2.exam']), gate: Object.freeze(['m2.design']),
+      page: 'modules/05-turbomachinery/units/m2.html' })
   });
   /* renamed skill ids, old -> new (docs/lessons/skill-migrations.json; the test checks they agree) */
   const SKILL_RENAMES = Object.freeze(Object.assign(Object.create(null), {}));
