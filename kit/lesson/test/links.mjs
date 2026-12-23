@@ -23,11 +23,12 @@ const b = await chromium.launch(), page = async (w, h) => { const ctx = await b.
 /* the address as a path in the repo, or null for a place outside it or a file that is not there */
 const inRepo = (href, base) => { if (!href || !href.startsWith(base)) return null; const p = decodeURIComponent(href.slice(base.length)).split(/[?#]/)[0]; return fs.existsSync(ROOT + p) && fs.statSync(ROOT + p).isFile() ? p : null; };
 const unitAt = p => (/\/(?:lessons|units)\/([a-z]\d+)(?:\/|\.html)/.exec('/' + p) || [])[1];
+const AUTHORED = new Set(Object.values(C.UNITS).map(x => x.page.replace(/units\/([^/]+)\.html$/, 'lessons/$1/index.html')));
 const BACKS = ids => { const S = window.JetSkills; return ids.map(i => [i, S[i] ? S[i].back || null : 'not loaded', S[i] ? S[i].title : '']); };
 /* planted skills: an address of its own, an unregistered unit, this unit */
 const PLANT = here => { const g = () => ({ ans: 1, tol: .1, traps: [], steps: [] }), t = {}; t['t1.zzown'] = { title: 'a', gen: g, back: 'docs/lessons/index.html' }; t['q9.zz'] = { title: 'b', gen: g }; if (here) t[here + '.zz'] = { title: 'c', gen: g }; window.JetSkillsRT.add(t); return Object.fromEntries(Object.keys(t).map(k => [k, window.JetSkills[k].back || null])); };
 const planted = (P, base, here, tag) => { ok(inRepo(P['t1.zzown'], base) === 'docs/lessons/index.html', `${tag} a skill's own address stays (${P['t1.zzown']})`); ok(P['q9.zz'] === null, `${tag} no address for a unit that is not registered (${P['q9.zz']})`); if (here) ok(P[here + '.zz'] === null, `${tag} no address to the page the learner is on (${P[here + '.zz']})`); };
-const addresses = (list, base, here, tag) => list.forEach(([id, href]) => { const p = inRepo(href, base); ok(!!p && unitAt(p) !== here, `${tag} ${id} has the address of a page that exists, not this one (${href})`); });
+const addresses = (list, base, here, tag) => list.forEach(([id, href]) => { const p = inRepo(href, base); ok(!!p && unitAt(p) !== here, `${tag} ${id} has the address of a page that exists, not this one (${href})`); ok(!AUTHORED.has(p), `${tag} ${id} leads to the page learners open, not to a unit's authored page (${href})`); });
 
 async function built(u, base, w, h) {
   const tag = `${u.unit} ${base === FILE ? 'as a file' : 'over http'} ${w}x${h}:`, [ctx, pg] = await page(w, h); await pg.goto(base + u.out + '#review'); await pg.waitForTimeout(250);

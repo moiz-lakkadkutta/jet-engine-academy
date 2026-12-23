@@ -4,7 +4,7 @@
    Last line: "units: N passed, M failed". */
 import { spawn } from 'node:child_process'; import { mkdtempSync, mkdirSync, copyFileSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join } from 'node:path'; import { fileURLToPath } from 'node:url';
 const HERE = fileURLToPath(new URL('./', import.meta.url)), ROOT = join(HERE, '../../..');
-const TESTS = ['contrast', 'cues', 'exam-stage', 'glyphs', 'layout', 'links', 'pinned', 'progress', 'slips', 'stage-page', 'typed'];
+const TESTS = ['contrast', 'cues', 'doors', 'exam-stage', 'glyphs', 'layout', 'links', 'pinned', 'progress', 'slips', 'stage-page', 'typed'];
 let passes = 0, fails = 0; const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL ' + m); } };
 /* a test that takes the name runs on for minutes: 20 s is plenty for a refusal, and too short for a pass */
 const run = (file, args) => new Promise(res => { let out = ''; const c = spawn(process.execPath, [file, ...args], { cwd: ROOT, timeout: 20000, killSignal: 'SIGTERM' }); c.stdout.on('data', d => out += d); c.stderr.on('data', d => out += d); c.on('close', code => res({ code, out: out.trim() })); });

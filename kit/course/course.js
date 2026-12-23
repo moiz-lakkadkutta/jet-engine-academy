@@ -228,29 +228,29 @@
   /* A unit's id is its concept's id (m1 teaches concept m1). Its skills are "<unit>.<name>" (frozen, docs/lessons/
      skill-ids.json; kit/course/test.js checks this table against it). skills: the ones that master the unit; deep:
      optional depth, counted for review only; gate: practice "done" keys the unit also needs (m1's design task).
-     page: the unit's page from the repository root. Until P2 builds modules/NN/units/<unit>.html, it is the
-     authored page; P2 switches each entry to its built page when that page ships. */
+     page: the page learners open, from the repository root: the built page, modules/NN/units/<unit>.html. The unit's folder
+     (its authored page and its sources) is "src" in tools/pages.json "units". */
   const UNITS = Object.freeze({
     /* f1 v2 (#50) masters on its 4 ids; the 4 prototype ids (docs/lessons/foundations/skills.js) stay frozen and may sit in
        a learner's stored progress, so f1 keeps them as deep: still owned, still counted to review, never needed for done. */
     f1: Object.freeze({ id: 'f1', title: 'Every number carries its unit', minutes: 30, skills: Object.freeze(['f1.angle', 'f1.factor', 'f1.solve', 'f1.spin']),
       deep: Object.freeze(['f1.tip', 'f1.rel', 'f1.units', 'f1.rpm']), gate: Object.freeze([]),
-      page: 'modules/00-foundations/lessons/f1/index.html' }),
+      page: 'modules/00-foundations/units/f1.html' }),
     m1: Object.freeze({ id: 'm1', title: 'One equation runs every fan', minutes: 40, skills: Object.freeze(['m1.euler', 'm1.tri', 'm1.derive', 'm1.pr', 'm1.dh', 'm1.cont']),
       deep: Object.freeze(['m1.stage', 'm1.derive2', 'm1.turb', 'm1.inv', 'm1.exam']), gate: Object.freeze(['m1.design']),
-      page: 'modules/05-turbomachinery/lessons/m1/index.html' }),
+      page: 'modules/05-turbomachinery/units/m1.html' }),
     /* c1 (#53) and t1 (#51): title is each unit's signed h1; minutes the top of the "About 25 to 35 min" its page states */
     c1: Object.freeze({ id: 'c1', title: 'What you throw, minus what you swallow', minutes: 35, skills: Object.freeze(['c1.net', 'c1.ram', 'c1.two', 'c1.pres', 'c1.derive']),
       deep: Object.freeze([]), gate: Object.freeze([]),
-      page: 'modules/03-cycle-and-performance/lessons/c1/index.html' }),
+      page: 'modules/03-cycle-and-performance/units/c1.html' }),
     t1: Object.freeze({ id: 't1', title: 'Where did the heat come from?', minutes: 35, skills: Object.freeze(['t1.work', 't1.dT', 't1.power', 't1.sfee', 't1.derive']),
       deep: Object.freeze([]), gate: Object.freeze([]),
-      page: 'modules/02-thermofluids/lessons/t1/index.html' }),
+      page: 'modules/02-thermofluids/units/t1.html' }),
     /* c2: title is the unit's h1. Its page states no total, so minutes is an estimate, on c1's and t1's basis (the whole of
        Practise): as few problems as c1 needs. Its page counts the unit as mastered only with the design task done: the gate */
     c2: Object.freeze({ id: 'c2', title: 'Squeeze first, then burn', minutes: 35, skills: Object.freeze(['c2.squeeze', 'c2.books', 'c2.eff', 'c2.peak', 'c2.derive']),
       deep: Object.freeze([]), gate: Object.freeze(['c2.design']),
-      page: 'modules/03-cycle-and-performance/lessons/c2/index.html' })
+      page: 'modules/03-cycle-and-performance/units/c2.html' })
   });
   /* renamed skill ids, old -> new (docs/lessons/skill-migrations.json; the test checks they agree) */
   const SKILL_RENAMES = Object.freeze(Object.assign(Object.create(null), {}));
