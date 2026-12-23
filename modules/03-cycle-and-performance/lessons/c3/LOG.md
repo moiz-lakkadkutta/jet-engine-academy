@@ -31,3 +31,10 @@ Decisions beyond the brief:
 - The live fan starts at the size found by hand. The last box holds it already, because the shared stage test needs a last box there.
 - The “6 to 10 problems” for each skill was measured on the real ladder: 6 to 8 with no mistakes, mostly 6 to 11 with one answer in five missed at first.
 - No slip of c3 needs `{ diff: true }`: `slips.mjs` (branch player/answers) passes with no mark, and every slip whose tolerance is wide against it is a unit or percent slip, not a small difference.
+
+Panel round 1, findings marked shared (the ratings in `panel.md` stay as they are; not worked round in c3):
+
+- Shared, BRIEF.md 03:40: #1, #29, #36 (the pinned answer row hides the end of a question); #5, #6, #13, #14, #16, #35 (no Exam depth row on the home: c3's own row, the same as c4's, goes when the shared row lands); #27 in part (the progress circles stay empty during guided problems).
+- Shared, in KCR.md: #8, #10, #11, #15, #17, #18, #33, #37, #38, #44, #45, #50, #61, #63. #56 is c1's.
+- #3: approved rule.
+- Looked at by hand on 390 × 664, 375 × 667 and 360 × 640: home, Watch and Review, light and dark.
