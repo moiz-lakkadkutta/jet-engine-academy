@@ -28,8 +28,8 @@
   "concepts/t7.js": 39033,
   "concepts/t14.js": 37763,
   "stage3d.js": 67884,
-  "index.html": 1228741,
-  "index.html.gz": 362765
+  "index.html": 928316,
+  "index.html.gz": 301202
  },
  "checks": {
   "syntax": "ok",
@@ -57,11 +57,16 @@
   "expressions": 294,
   "cache": 304
  },
- "minify": "off",
- "total": 1228741,
+ "minify": {
+  "js_in": 1060605,
+  "js_out": 793000,
+  "module_in": 67884,
+  "module_out": 42948,
+  "css_in": 97227,
+  "css_out": 89343
+ },
+ "total": 928316,
  "warnings": [
-  "esbuild not installed (cd tools && npm ci): shipping unminified",
-  "index.html is 354 KB gzipped, over the 320 KB gzip budget (BUILD-NOTES.md)",
-  "index.html is 1199 KB raw, over the 900 KB raw ceiling (BUILD-NOTES.md)"
+  "index.html is 906 KB raw, over the 900 KB raw ceiling (BUILD-NOTES.md)"
  ]
 }
