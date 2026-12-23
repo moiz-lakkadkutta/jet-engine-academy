@@ -11,7 +11,7 @@ const dot = (x, y, r = 6, ex = '') => `<circle cx="${r1(x)}" cy="${r1(y)}" r="${
    0: the line. 1: its slope, kilograms down over seconds along. 2: the real curve is steeper at the start. */
 { const yl = 8600, p = plot({ x0: 62, y0: 206, w: 350, h: 170, xm: F.A.READ, yl, ym: F.A.FUEL }), A = [p.X(0), p.Y(F.A.FUEL)], B = [p.X(F.A.READ), p.Y(F.left(F.A.READ))];
   P.two = svg(W, 246, `Fuel left against time over four hours: from ${f(F.A.FUEL)} kg down to ${f(F.left(F.A.READ))} kg. A straight line joins the two readings; the real curve bends below it, steepest at the start.`,
-    `${p.axes}<path d="M55 194l14-6m-14 12l14-6" class="ax" style="stroke:var(--stage);stroke-width:6"/><path d="M54 192l16-7m-16 13l16-7" class="ax"/>${p.xt(0, '0')}${p.xt(F.A.READ, '4 h', 'end')}${T(4, 20, 'kg left', 'k')}`
+    `${p.axes}<path d="M55 194l14-6m-14 12l14-6" class="ax" style="stroke:var(--stage);stroke-width:6"/><path d="M54 192l16-7m-16 13l16-7" class="ax"/>${T(p.X(0), 233, '0', 'k', 'middle')}${p.xt(F.A.READ, '4 h', 'end')}${T(4, 20, 'kg left', 'k')}`
     + G(`<path d="${p.path(F.left, 0, F.A.READ, 400)}" class="cv"/>`, null, 2)
     + dot(...A) + dot(...B) + T(A[0] + 14, A[1] - 6, f(F.A.FUEL), 'mid') + T(B[0] + 12, B[1] - 52, f(F.left(F.A.READ)), 'mid', 'end')
     + G(L(...A, ...B, 'ch', ' style="stroke-width:3"'), 0, 0)

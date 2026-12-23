@@ -64,7 +64,7 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Watch step 12 | picture description | The climb under the flow line: 1,200 seconds wide, 2.0 kg/s tall at the start and 0.9 kg/s at the end. How much fuel is that area? |
 | Watch step 12 | picture description (answered) | The area under the climb's flow line is 1,740 kg. |
 | Watch step 12 | words in the picture | kg/s · 2 · 22 min · 2.0 · 0.9 · average height · ? kg · 1,740 kg |
-| Watch step 12 | board | climb fuel = area under the line |
+| Watch step 12 | board | fuel = area under the line |
 | Watch step 12 | question | In the climb the flow falls in a straight line from 2.0 to 0.9 kg/s, over 1,200 s. How much fuel is that? |
 | Watch step 12 | answer box | e.g. 900 |
 | Watch step 12 | hint 1 | The top slopes in a straight line, so use the average height: halfway between start and end. |
@@ -107,7 +107,7 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Watch step 15 | picture description | The climb’s flow against time. Time counts from the start of the climb. The area up to 15 minutes is 1,800 − 371 = 1,429 kg. Take away the area up to 5 minutes: how much is left, the fuel burned in between? |
 | Watch step 15 | picture description (answered) | Up to 5 minutes the climb burns 600 − 41 = 559 kg. Between 5 and 15 minutes it burns 1,429 − 559 = 870 kg. |
 | Watch step 15 | words in the picture | kg/s · 5 min · 15 min into the climb · to 15 min · 1,800 − 371 = 1,429 · to 5 min · ? kg · 600 − 41 = 559 · between · 1,429 − 559 = 870 kg |
-| Watch step 15 | board | between = later total − earlier total |
+| Watch step 15 | board | between = later − earlier |
 | Watch step 15 | question | Up to 15 minutes, the climb burns 2.0 × 900 − 0.0004583 × 900² = 1,429 kg. How much does it burn between 5 and 15 minutes? |
 | Watch step 15 | answer box | e.g. 1200 |
 | Watch step 15 | hint 1 | Find the total up to 5 minutes first: the same formula, with t = 300 s. |
@@ -848,7 +848,7 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Watch step 12 | picture description | The climb under the flow line: 1,200 seconds wide, 2.0 kg/s tall at the start and 0.9 kg/s at the end. How much fuel is that area? |
 | Watch step 12 | picture description (answered) | The area under the climb's flow line is 1,740 kg. |
 | Watch step 12 | words in the picture | kg/s · 2 · 22 min · 2.0 · 0.9 · average height · ? kg · 1,740 kg |
-| Watch step 12 | board | climb fuel = area under the line |
+| Watch step 12 | board | fuel = area under the line |
 | Watch step 12 | question | In the climb the flow falls in a straight line from 2.0 to 0.9 kg/s, over 1,200 s. How much fuel is that? |
 | Watch step 12 | answer box | e.g. 900 |
 | Watch step 12 | hint 1 | The top slopes in a straight line, so use the average height: halfway between start and end. |
@@ -892,7 +892,7 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Watch step 15 | picture description | The climb’s flow against time. Time counts from the start of the climb. The area up to 15 minutes is 1,800 − 371 = 1,429 kg. Take away the area up to 5 minutes: how much is left, the fuel burned in between? |
 | Watch step 15 | picture description (answered) | Up to 5 minutes the climb burns 600 − 41 = 559 kg. Between 5 and 15 minutes it burns 1,429 − 559 = 870 kg. |
 | Watch step 15 | words in the picture | kg/s · 5 min · 15 min into the climb · to 15 min · 1,800 − 371 = 1,429 · to 5 min · ? kg · 600 − 41 = 559 · between · 1,429 − 559 = 870 kg |
-| Watch step 15 | board | between = later total − earlier total |
+| Watch step 15 | board | between = later − earlier |
 | Watch step 15 | question | Up to 15 minutes, the climb burns 2.0 × 900 − 0.0004583 × 900² = 1,429 kg. How much does it burn between 5 and 15 minutes? |
 | Watch step 15 | answer box | e.g. 1200 |
 | Watch step 15 | hint 1 | Find the total up to 5 minutes first: the same formula, with t = 300 s. |
