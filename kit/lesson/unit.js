@@ -719,7 +719,8 @@ D.addEventListener('jet:lesson-mount', () => { const c = $('#cap'), plate = c &&
   const turn = v => { capOpen = v; capFit(); c.scrollTop = 0; const on = capSaid && $('.s.on', c); if (on) c.scrollTop = Math.max(0, on.offsetTop - c.offsetTop); };
   capBtn.onclick = () => turn(!capOpen); plate.addEventListener('keydown', e => { if (e.key === 'Escape' && capOpen) { e.stopPropagation(); capBtn.focus({ preventScroll: true }); turn(false); } });
   L.capRoom = (b, board, drawn) => { capOpen = false; capBoard = board; const was = capSlot; if (drawn || capNow() !== capKey) capRoom(undefined, !!(b.pic || b.picNarrow), b); capFit(false); const v = $('.pic > svg', ws);
-    if (drawn && v && (capSlot !== was || v === refitted.v && Math.abs(v.clientHeight - refitted.h) > 1)) refit(); };   // a picture kept from the last step was framed beside that step's text L.capFit = said => capFit(said);
+    if (drawn && v && (capSlot !== was || v === refitted.v && Math.abs(v.clientHeight - refitted.h) > 1)) refit(); };   // a picture kept from the last step was framed beside that step's text
+  L.capFit = said => capFit(said);
   addEventListener('resize', () => requestAnimationFrame(() => { if (current === 'watch') capFit(); })); if (D.fonts) D.fonts.ready.then(() => { capKey = ''; capFit(); }); });
 
 /* progress changes: the parts, the home and the course events */
