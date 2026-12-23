@@ -204,6 +204,8 @@
     refocus(k);
     if (window.JetReviewSheet) window.JetReviewSheet.refresh($('review'));
   }
+  /* the way to the lesson units: the list of every live unit (docs/lessons/index.html, built from JetCourse.UNITS) */
+  { const a = $('units-link'), hosted = C.mode() === 'hosted'; a.href = (hosted ? C.BASE : '') + 'docs/lessons/index.html'; if (hosted) { a.target = '_blank'; a.rel = 'noopener'; } }
   note(); render();
   window.addEventListener('jet:progress', render);
   /* another tab changed progress: concepts, the finale line, or the lesson skills (either store) */

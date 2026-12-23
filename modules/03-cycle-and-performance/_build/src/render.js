@@ -33,8 +33,9 @@ const TREEN = { a1: 'Newton\'s third law & thrust', t2: 'Second law & entropy', 
 
 /* ---------- router ---------- */
 function parseHash() {
-  const h = readSwitches();
+  let h = readSwitches();
   let m;
+  if ((m = h.match(/^c=(c\d+)$/))) h = m[1];   /* #c=<concept>: the course's concept link (a unit's Back, DESIGN.md §13) */
   if (!h || h === 'home') return { view: 'home' };
   if (h === 'handson') return { view: 'home', sec: 'handson' };
   if ((m = h.match(/^lab(?:-(ts|map|mission|detective|tradeoffs|engine))?$/))) return { view: 'lab', tab: m[1] || 'engine' };
@@ -200,6 +201,7 @@ function renderConcept(id, step) {
   const isL = learned.has(id);
   h += `<div class="cendrow"><button type="button" class="learnbtn" id="learnB2" aria-pressed="${isL}"><span class="st${isL ? ' ok' : ''}"><i>${isL ? ico('tick') : ''}</i></span><span>${isL ? 'Learned' : 'Mark as learned'}</span></button>${idx < 12 ? `<a class="btn-os" href="#${MOD_IDS[idx + 1]}${flagsSuffix()}">Next: ${CBY[MOD_IDS[idx + 1]].short}${ico('chev')}</a>` : `<a class="btn-os" href="../../knowledge-tree/index.html#module-C">Finish: back to the tree${ico('chev')}</a>`}</div></div>`;
   $('#shb').innerHTML = h;
+  const uc = W_.JetUnitCard.card(id, 'C'); if (uc) $('#s-deeper').append(uc);   /* the concept's unit, under the step text: kit/course/unit-card.js */
   /* footer */
   const prev = idx > 0 ? MOD_IDS[idx - 1] : null, next = idx < 12 ? MOD_IDS[idx + 1] : null;
   $('#cfootSlot').innerHTML = `<div class="cfoot"><a class="prv" ${prev ? `href="#${prev}${flagsSuffix()}"` : 'aria-disabled="true"'} aria-label="Previous: ${prev ? CBY[prev].name : 'none'}">${ico('chevL')}<span>${prev ? CBY[prev].short : 'Prev'}</span></a>
