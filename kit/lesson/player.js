@@ -581,7 +581,7 @@ function start() {
   function renderCard(b) {
     if (!b.card) { cardEl.hidden = true; cardEl.innerHTML = ''; return; }
     const c = b.card; cardEl.hidden = false;
-    cardEl.innerHTML = `${c.kick ? `<p class="kick">${c.kick}</p>` : ''}${c.title ? `<h2>${c.title}</h2>` : ''}${c.big ? `<div class="big">${c.big}</div>` : ''}${c.body ? `<p>${c.body}</p>` : ''}${c.src ? `<p class="src">Source: ${c.src}</p>` : ''}${c.cta ? `<p><a class="btn primary" href="${c.cta.href}">${c.cta.label}</a></p>` : ''}`;
+    cardEl.innerHTML = `${c.kick ? `<p class="kick">${c.kick}</p>` : ''}${c.title ? `<h2${ROOT ? ' aria-level="3"' : ''}>${c.title}</h2>` : ''}${c.big ? `<div class="big">${c.big}</div>` : ''}${c.body ? `<p>${c.body}</p>` : ''}${c.src ? `<p class="src">Source: ${c.src}</p>` : ''}${c.cta ? `<p><a class="btn primary" href="${c.cta.href}">${c.cta.label}</a></p>` : ''}`;
   }
   const capOn = () => $('#cc').checked || !$('#voice').checked;
   function renderCaption(text, on = -1, tail = false) { cap.parentElement.classList.toggle('quiet', !capOn()); cap.innerHTML = sentences(text).map((s, i) => `<span class="s${i === on ? ' on' : ''}">${s}</span>`).join(' '); scrollCap(tail); capEdge(); hiQ.clear(); cuePic(text, on); cueEq(text, on); hiBoard(); cueLoops(text, on); }
@@ -845,7 +845,7 @@ function start() {
     const tools = worktools || a.hints
       ? `<div class="row2"><button class="tool" data-t="pad" aria-expanded="false"${worktools ? '' : ' hidden'}>✎ Scratch pad</button><button class="tool" data-t="calc" aria-expanded="false"${worktools ? '' : ' hidden'}>Calculator</button>${a.hints ? `<button class="tool" data-t="hint">Hint</button>` : ''}<button class="tool" data-t="sol" hidden>Show worked solution</button></div><ol class="hints" hidden aria-live="polite"></ol><div class="panels"><div class="panel pad" hidden></div><div class="panel calc" hidden></div></div>`
       : '';
-    askEl.innerHTML = `${a.guess ? '<p class="kick">Guess first</p>' : ''}<h2 tabindex="-1" id="askq">${a.q}</h2>${body}<p class="vh notes" aria-live="polite"></p><p class="fb" hidden></p><button class="btn primary go" hidden>▶ Continue</button><button class="btn replay" hidden>↻ Watch it in the picture</button>${tools}`;
+    askEl.innerHTML = `${a.guess ? '<p class="kick">Guess first</p>' : ''}<h2 tabindex="-1" id="askq"${ROOT ? ' aria-level="3"' : ''}>${a.q}</h2>${body}<p class="vh notes" aria-live="polite"></p><p class="fb" hidden></p><button class="btn primary go" hidden>▶ Continue</button><button class="btn replay" hidden>↻ Watch it in the picture</button>${tools}`;
     dockAsk();
     const fb = askEl.querySelector('.fb'), go = askEl.querySelector('.go'), numIn = askEl.querySelector('#numIn'), replay = askEl.querySelector('.replay');
     /* a short screen (player.css shows it under 521 px): the picture is above, off the screen, when the answer lands in it;
@@ -961,9 +961,9 @@ function start() {
     [cardEl, askEl, picEl].forEach(e => { e.hidden = true; }); scaleEl.setAttribute('hidden', ''); boardEl.classList.add('off');
     endEl.hidden = false;
     markEnd();
-    endEl.innerHTML = `<h2>What you can do now</h2><ol>${(L.recap || []).map(r => `<li>${r}</li>`).join('')}</ol>
+    endEl.innerHTML = `<h2${ROOT ? ' aria-level="3"' : ''}>What you can do now</h2><ol>${(L.recap || []).map(r => `<li>${r}</li>`).join('')}</ol>
       ${L.next ? `<p><a class="btn primary" href="${L.next.href}">${L.next.label || 'Next'}: ${L.next.title} ›</a></p>` : ''}
-      <details class="transcript"><summary>Full transcript</summary>${CH.map((c, k) => `<h3>${k + 1} · ${c}</h3>${B.filter(b => b.ch === k).map(b => `<p>${b.say}</p>${b.more ? `<p class="more"><strong>Explained again:</strong> ${b.more}</p>` : ''}${b.ask ? `<p class="q"><strong>Question.</strong> ${b.ask.q}${b.ask.choices ? ' (' + b.ask.choices.join(' / ') + ')' : ''}</p><p class="q"><strong>Answer.</strong> ${b.ask.why}</p>` : ''}`).join('')}`).join('')}</details>
+      <details class="transcript"><summary>Full transcript</summary>${CH.map((c, k) => `<h3${ROOT ? ' aria-level="4"' : ''}>${k + 1} · ${c}</h3>${B.filter(b => b.ch === k).map(b => `<p>${b.say}</p>${b.more ? `<p class="more"><strong>Explained again:</strong> ${b.more}</p>` : ''}${b.ask ? `<p class="q"><strong>Question.</strong> ${b.ask.q}${b.ask.choices ? ' (' + b.ask.choices.join(' / ') + ')' : ''}</p><p class="q"><strong>Answer.</strong> ${b.ask.why}</p>` : ''}`).join('')}`).join('')}</details>
       ${(L.sources || []).length ? `<p class="srcs"><strong>Sources.</strong> ${L.sources.join(' · ')}</p>` : ''}`;
     cap.textContent = L.next ? `Next lesson: ${L.next.title}.` : '';
     const nx = endEl.querySelector('a.btn'); if (nx) { nx.focus({ preventScroll: true }); reveal(nx, endEl.querySelector('h2')); }
