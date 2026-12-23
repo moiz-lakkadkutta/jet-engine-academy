@@ -423,3 +423,233 @@ Written by `node tools/panel.mjs --unit t2` (docs/lessons/testing/personas.md, "
 | 75 | fixed | It was ours: the unit conversion now comes first. |
 | 76 | kit | As #52. |
 | 77 | fixed | The placeholder is gone. |
+
+## Round 3 · attempt 1 · FAIL
+
+- Date: 2026-12-23 · model: opus · prompt hash: `21e01e9824be` · cost this run: $22.64
+- Panel: P1 P2 P4 P5 P6 P3 P13, and the learning gate (novice: P1, cold)
+- Page: built, modules/02-thermofluids/units/t2.html (b825f98fbb18)
+- Counts toward the 3-round cap: yes
+
+### Findings (one row per finding, most severe first)
+
+| # | Severity | Persona | Step | What | Fix |
+|---|---|---|---|---|---|
+| 1 | High | P1 | Watch step 7, the ceiling derivation | After two wrong tries, "Show worked solution" only states W/Qh = 1 − Tc/Th plus commentary; the step Qc/Qh = Tc/Th is missing and sits under a separate "Explain again, slower" link (22-s6sol.png) | Show the solution as three short lines: W/Qh = 1 − Qc/Qh; Qh/Th = Qc/Tc gives Qc/Qh = Tc/Th; substitute |
+| 2 | High | P5 | Practise, all skills, worst in skill 6 | Focus and scroll land on the question, so the skill intro and the whole worked example sit above the visible area with no cue; the only heading in Practise is "3 · Practise" | Add headings for the skill, the worked example and "Your turn", and on a new skill put focus on the skill heading |
+| 3 | High | P6 | Practise, skill t2.ds mastery rule | All 5 types were marked done from guided problems with named steps; I then missed the cooler on my own and was told "This type of problem stays done", and the skill was mastered without a clean solo cooler or any solo factory compressor | Count a type as done only after a clean answer on your own, and reopen a type when its first solo try is missed |
+| 4 | High | P3 | Unit home, Exam depth | The T-s diagram, isentropic efficiency and chained exam problem sit in Exam depth, but the unit home, Practise and Do have no link to it; the only link is on the Unit mastered screen after all six skills, so I had to type #deep | Add Exam depth as a visible optional fifth row on the unit home, open from the start, and link it from the end of the Do |
+| 5 | High | P13 | Watch step 7 (derive the ceiling) | Straight after the entropy-dots picture a no-maths viewer must type a formula for W/Qh; the "Only here for the story? Skip this one" line appears only at step 12, after two maths questions, so this is where I would leave | Offer the story route from step 7 with a visible button that reveals the answer and a one-line picture explanation, then continues |
+| 6 | Medium | P1 | Watch step 12, fan entropy exit question | The question is 11 lines of bold text mixing data, definitions, rounding rules and the ask, with the skip offer last (28-s11.png) | Put the values in chips as Practise does, keep one bold question sentence, and make the skip offer a separate small line |
+| 7 | Medium | P1 | Practise skill 6, Rearrange the formulas | The worked example hides several moves in "Divide by Qh and rearrange" and "Solve for Th", and the first own formula had seven symbols although an easier one exists in the pool (49-derive.png) | Write one algebra move per line and always start with the easy Qc = Qh × Tc/Th form |
+| 8 | Medium | P1 | Practise skill 1, progress and pacing | The clean circles stayed empty for seven finished problems and mastery took ten after one slip, so "15 min or so" looks short for a rusty learner | Show one bar for the whole skill that moves on every finished problem, and give a time range based on the real problem count |
+| 9 | Medium | P1 | Practise, skill mastered screen | The intro advises one skill per sitting, but at mastery the only buttons are "Next skill" and "Skip to the design task" (47-mastered.png) | Add "Good place to stop: progress saved, next time starts at skill 2" with a "Stop for today" button |
+| 10 | Medium | P1 | Do, after finding 480 K | Several dense paragraphs on calculus, the 249.8 kJ/kg limit, multi-pressure boilers and the pinch appear above the two calculations still needed to pass | Keep two sentences, fold the rest under "More", and put the pass step directly below |
+| 11 | Medium | P2 | Practise, skill 4 The heat-engine ceiling, guided step 1 | Typing 84% in the box "Ceiling, between 0 and 1" gives "this answer has no unit: type the number alone"; typing 84 is then marked wrong as a percentage, so following the first message causes a second miss and another guided problem | Accept 84% as 0.84, or reply once with "as a plain number that is 84 ÷ 100" and do not count it as a miss |
+| 12 | Medium | P2 | Practise, all number skills | A perfect run of skill 2 takes 9 problems and the three clean dots stay empty for the first 6, because every new type is guided first; an impatient student sees no progress and quits | Show one progress bar that moves with every clean answer, and let a learner with clean answers try a new type on their own straight away |
+| 13 | Medium | P2 | Watch step 12, the fan question | About ten lines of bold text hold T1, T2, cp, R, the pressure ratio, definitions and rounding rules; after a wrong answer most of the numbers scroll off the phone screen | Put the values in chips as Practise does, cut the question to two short sentences and move the definitions to a hint |
+| 14 | Medium | P2 | Do, after the hand check | With 480 K already marked right, finishing the hand check still says "Is there a better temperature? Find the best one with the model above", while the step really left is the unanswered why question higher up | If the best temperature is already found, say "One step left: answer the why question above" and link or scroll to it |
+| 15 | Medium | P4 | Watch steps 6 and 9 (The ceiling) | The closed-cycle heat-engine model is applied to ESN 011 without saying so: "It must go out with some heat, into the cold air" and "only heat can carry it through". A jet engine is open and its entropy leaves mainly in the exhaust gas; step 9 also draws the 3.9 MW as separate from the "hot exhaust", and chapter 4 has flowing air carrying entropy | Say that a jet is an open engine whose entropy leaves in the exhaust, that the outside air closes the cycle by cooling it, and that 3.9 MW is the least heat in that step; change "only heat" to "only heat, or the gas itself"; add a line in Sources |
+| 16 | Medium | P5 | Watch step 12, the exit question | At 200% zoom focus goes to an answer box at y470 in a 450-high window, so the box and its focus ring are off screen below a long bold question | Shorten the question by moving the cp, R and ln explanations into a values list, and scroll the focused box into view |
+| 17 | Medium | P5 | Watch step 12, after a rounded answer | Typing 12 gives the free "Close" note but moves focus from the box to the note, so typing 11.7 does nothing; after "Not yet" focus stays in the box | Keep focus in the answer box with its text selected for soft notes too |
+| 18 | Medium | P5 | Watch, returning to the page | The "Pick up where you left off?" card is not announced and sits before the focused heading; Resume is six Shift+Tabs back while Tab goes to Play | Move focus to the card when it appears, or place it after the heading and announce it |
+| 19 | Medium | P5 | Unit home and Do page | Neither page has a link to the optional Exam depth part; I reached it only by typing the #deep address found in the source | Add an "Exam depth (optional)" row under the four parts on the unit home |
+| 20 | Medium | P5 | Watch step 5, after a wrong choice | Focus jumps to the first choice, which is half hidden under the sticky parts bar | Add enough scroll margin to clear the bar, or move focus to the feedback |
+| 21 | Medium | P6 | Watch step 10, entropy of a gas | "Squeezing it, on its own, lowers its entropy" is asserted with no reason in the step or in Explain again; the derivation sits in a closed panel on the unit page | Add one sentence of reasoning, such as squeezing at constant temperature pushes heat out and entropy leaves with it, and link to the derivation |
+| 22 | Medium | P6 | Do, finding the best boiler | The slider prints the work at every temperature, so 480 K is found by picking the largest number, and the hand check covers only one boiler, so the learner never calculates the trade-off | Have the learner work out heat, share and work for a second boiler on the other side of the best point and say which factor won before the readout shows it |
+| 23 | Medium | P6 | Practise, skill t2.derive, problem solving for Th | The badge says "Formula · first step shown" but only a general method sentence appears and no first step (d2.png) | Show the real first step, W/Qh = 1 − Tc/Th, or change the badge when the first line is left out |
+| 24 | Medium | P6 | Watch step 5, cooler question after two wrong choices | The feedback says "Not quite" and explains, but never marks the right option and never answers the second wrong choice, "the law only applies to engines" (w5b.png) | Highlight the correct option, start with "The answer is", and show the reply to the option chosen |
+| 25 | Medium | P3 | Watch step 13, skill 2 and notation table | The isentropic relation is only written with the power R/cp; gamma and (gamma-1)/gamma never appear, so it does not match lecture notes or exam formula sheets | Add one line and a notation row saying R/cp = (gamma-1)/gamma, about 0.286 for cold air |
+| 26 | Medium | P3 | Practise, progression | Every new problem type is guided first with no way to test out; with two slips I did 8 worked or guided problems in skill 1 before the first one on my own, and guided answers do not count | Offer Try it on my own first for each type, and count a clean answer |
+| 27 | Medium | P3 | Practise, Entropy change of a gas, cooler | Only the air's entropy fall is calculated; the claim that the water gains more is never worked out, and no problem combines a changing gas stream with heat crossing to a coolant | Add a cooler problem that finds the total entropy made from the gas term plus Q/T of the coolant |
+| 28 | Medium | P3 | Practise, The heat-engine ceiling, truck exhaust | Exhaust is treated as heat at one temperature of 465 °C with no stated assumption, while the Do teaches that exhaust cools as it gives up heat and so has a lower limit | State the constant-temperature assumption in the problem and add a sense-check line pointing to the Do |
+| 29 | Medium | P13 | Watch steps 7, 8 and 12, phone | The page says "Press › again to skip it" but the › button is scrolled out of sight above the question card (y = 447, visible area starts near 508), and step 12 says "Skip this one" with no skip button | Put a Skip button inside the question card, next to Check or in the "Try to answer first" note |
+| 30 | Medium | P13 | Watch step 7, Show worked solution | The worked solution only states W/Qh = 1 − Tc/Th and comments on it; the two lines that produce it are only in the hints and "Explain again, slower" | Show the working: W = Qh − Qc, then Qc/Qh = Tc/Th, so W/Qh = 1 − Tc/Th |
+| 31 | Medium | P13 | Watch steps 11 and 12 | cp, ln, R and Δs all arrive in one narration, followed by a dense calculation; the story payoff (3.2 of 40.5 MW lost) waits until step 14 | Tell story viewers at step 11 that they can jump to the lost-work picture, or tease the 3.2 MW before the formula |
+| 32 | Medium | P13 | Watch step 3 (tea film) | The narration says "play the film backwards" but the picture is six small still frames revealed in turn, so the most memorable idea never moves | Animate one large cup cooling, then run the same animation in reverse with a rewind mark |
+| 33 | Medium | novice | Do, after the last answer | About 20 lines of explanation (calculus, 249.8 kJ/kg limit, several boilers, the pinch) fill the screen and "Design task passed ✓" sits below them, off screen (d07.png) | Show the pass message first with a two-line reason, and fold the rest under "Read more" |
+| 34 | Medium | novice | Practise, skill 1 | Seven problems finished and the dots still read ○○○, because guided answers do not count; the every-type condition is hidden behind "More", and mastery took 10 problems | Give guided types their own visible progress marks and state the expected number of problems at the start |
+| 35 | Medium | novice | Watch, step 12 | The exit question is 11 lines of bold text mixing data, definitions, rounding rules and a skip offer, with the question in the middle (w12calc2.png) | Put the question first in bold, the data as chips as in Practise, and rounding and skip in small text |
+| 36 | Medium | novice | Practise, skill 6, problem 2 | Labelled "first step shown", but only the starting equation and a general method appear, and undoing an ln is a big jump for someone rusty (p51.png) | Show a real first step, such as ln(p2/p1) = (cp/R) ln(T2/T1) |
+| 37 | Low | P1 | Practise skill 1, after a slip | One log-for-ln slip gave the same factory compressor a third time with the same 2.6 pressure ratio, which feels like a repeat | Change the machine or at least the pressure ratio when a type is repeated |
+| 38 | Low | P1 | Watch step 13, perfect fan answer | The reply to a simple cooler-or-hotter choice also introduces "A number in front of ln becomes a power inside it" and a new formula, with no example (31-s12done.png) | Keep the reply to the idea and temperatures, and move the ln rule to skill 2 with a number example |
+| 39 | Low | P1 | Watch step 14, lost work | The fan shows 40.5 MW at take-off after the lesson used 26.5 MW as all the fuel power at cruise, so it looks impossible at first (32-s13.png) | Add a short on-screen note that take-off burns far more fuel than cruise |
+| 40 | Low | P1 | Practise intro | "A good first sitting is one skill: the first" still shows during skill 2 and after all six skills are mastered (50-skill6end.png) | Update or hide the intro once skill 1 is mastered |
+| 41 | Low | P1 | Unit mastered page | "Next review: tomorrow, 6 skills" gives no time, so it sounds like another long session (66-progress.png) | Add the expected minutes for the review |
+| 42 | Low | P2 | Practise, skill 6 Rearrange, second guided problem | The label says "Formula · first step shown" but the T2 problem shows only a general Method line and no first step | Show the first line, or change the label when it is left out |
+| 43 | Low | P2 | Practise, skill 6 Rearrange | Using log instead of ln in the lost-work formula gets only "Check it line by line", although the number skills name this mistake | Add a named message for log in place of ln in formula answers |
+| 44 | Low | P2 | Watch step 8, number question | After a right answer the box stays editable, and pressing Enter on a new number changes "Right" to "Not yet" | Lock the box once the answer is right, as Practise does |
+| 45 | Low | P2 | Do, final explanation | "That is the middle of the two temperatures" follows a sentence about cooler boilers, so it is unclear that it means the learner's prediction | Write "Your prediction, 550 K, is about the middle of the two temperatures" |
+| 46 | Low | P2 | Exam depth | The unit text mentions an optional exam depth part, but no visible link was found on the unit home, Practise or Do; it opened only by typing the #deep address | Add a small optional Exam depth row under the four parts |
+| 47 | Low | P2 | Review, worked solution of the temperature-rise question | The dot of the mass-flow symbol drifts to the right of the m in the code-style font | Use a font that places the dot correctly, or draw the symbol separately |
+| 48 | Low | P4 | Practise skill 4, geothermal problem | The sense check says a real plant wins less "because every part of it makes entropy", but the hot water also cools as it gives up heat, so 1 − Tc/Th at the inlet temperature is out of reach even with perfect parts; the steam problem and the Do task explain this and this one does not | Add: "The water also cools as it gives up its heat, so the true limit is lower" |
+| 49 | Low | P4 | Watch step 14, Explain again | "burning releases the fuel's energy as heat into much cooler gas" gives a doubtful reason for the combustion loss: cooler than what is not stated, and chemical energy has no temperature | Say that burning is an uncontrolled, one-way reaction that turns well-ordered chemical energy into heat at a limited gas temperature |
+| 50 | Low | P4 | Watch step 14, picture | The label "fan: 40.5 MW" reads as the whole fan's power, but it is the bypass stream only; only the narration says so | Label it "fan, bypass air: 40.5 MW" |
+| 51 | Low | P4 | Do, explanation after a prediction of 544 K | "That is the middle of the two temperatures" follows a sentence about cooler boilers, so "That" has nothing to refer to | Write "Your prediction, 544 K, is the middle of the two temperatures" |
+| 52 | Low | P5 | Do, explanation question | After a wrong choice focus goes to the feedback text, but in Watch it goes to a choice, so the keyboard behaviour is not predictable | Use one focus rule after a wrong choice everywhere |
+| 53 | Low | P5 | Do, answer boxes | The accessible names leave out the unit, for example "Best boiler temperature Tb =" without K and the heat box without kJ/kg, although Practise boxes include it | Add the unit to each accessible name, as Practise does |
+| 54 | Low | P5 | Do, hand calculation done after the best point | With 480 K already marked right, the feedback still says "Is there a better temperature? Find the best one with the model above" | Show that prompt only while the best temperature is unanswered |
+| 55 | Low | P5 | Review, check 2 of 2 | The last button says "Next problem" although none is left; I moved on without pressing it and Review stayed "Up next" | Label it "Finish review" and record the result as soon as the last answer is right |
+| 56 | Low | P5 | Do, before the prediction | The picture and its description still show ESN 011's fuel and thrust from the hook, not the exhaust and boiler in the task | Show the exhaust and boiler picture from the start |
+| 57 | Low | P5 | Parts bar and unit home, light theme | The small part numbers measure 4.25 to 1 at 14 px, just under the 4.5 to 1 minimum | Darken the numbers slightly |
+| 58 | Low | P6 | Do, final explanation after a midpoint prediction | "A cooler one gets a poorer share of more heat. That is the middle of the two temperatures." The word "That" has lost its link to my 544 K guess (do3.png) | Write "Your prediction, 544 K, is the middle of the two temperatures" |
+| 59 | Low | P6 | Practise, cooler problem | "By how much does each kilogram's entropy fall?" gives away the sign, which is the misconception this problem could test | Ask for Δs with its sign, as the other types do |
+| 60 | Low | P6 | Practise, stage picture | The fuel and thrust picture stays beside the compressor, valve, cooler and turbine problems and helps with none of them | Show a simple sketch of the current machine with its inlet and outlet |
+| 61 | Low | P3 | Practise and Exam depth, pictures | Practise shows the 17 MW picture for every problem, and Exam depth keeps the compressor T-s diagram for its turbine problem | Show a T-s sketch for the current machine, at least a turbine version in Exam depth |
+| 62 | Low | P3 | Do, explanation after the best temperature | After a prediction of 544 K the text reads A cooler one gets a poorer share of more heat. That is the middle of the two temperatures, so That points at nothing | Start the sentence with Your prediction, 544 K, is the middle of the two temperatures |
+| 63 | Low | P13 | Practise, skill 1 opening | The first screen is a paragraph of formula rules, five symbol chips and a mastery count, with no route for someone here for the story | Add one line pointing story viewers to the Do model |
+| 64 | Low | P13 | Do, before the prediction | The picture is still the 17 MW engine stream while the task asks for a boiler temperature, so a beginner's prediction is a blind guess | Show a simple exhaust, boiler and second engine picture before the prediction |
+| 65 | Low | P13 | Watch, end screen | "What you can do now" is a list of formulas and does not return to the 17 MW question that hooked me | Open the recap with one plain sentence: of the 17 MW, 3.9 can never be work and about 13 is what better engines can fight for |
+| 66 | Low | novice | Practise, skill 2, temperature ratio step | Entering the pressure ratio without its power gets only "Check this step's calculation" | Add specific feedback: that is the pressure ratio, now raise it to the power R/cp |
+| 67 | Low | novice | Do, before the prediction | The picture is still the jet engine stream, so the exhaust, boiler and second engine must be imagined from text (d01.png) | Show a simple exhaust, boiler, engine and outside air sketch before the prediction |
+| 68 | Low | novice | Practise, skill 3, worked example | The page shows 10.741 − 9.831 and 0.91 is refused for having 2 significant figures; it is not counted wrong but feels fussy | Accept 0.91 when the exact result ends in a zero |
+| 69 | Low | novice | Do, hand check | After I had already found 480 K, the reply still said "Is there a better temperature? Find the best one with the model above" | Drop that sentence when the best temperature is already found |
+
+### Learning gate (novice: P1, no prior context, Watch to Do)
+
+- Status: complete · exit task completed: **yes**
+- First-try results:
+  - Review 1, unit conversion \| right \| 12060 lb/h
+  - Review 2, temperature rise \| wrong \| 574 K, forgot to add the inlet temperature
+  - Watch step 2, guess \| wrong \| today's engines are just not good enough yet
+  - Watch step 5, cooler \| right \| the water gains more entropy than the air loses
+  - Watch step 7, ceiling formula \| wrong \| Tc/Th, the share that leaves
+  - Watch step 8, least heat out \| wrong \| 22.6 MW, gave the work instead of the heat
+  - Watch step 12, exit question \| right \| 11.7 J/(kg·K)
+  - Watch step 13, perfect fan \| right \| a little cooler
+  - Skill 1, compressor worked example \| right \| 96.4
+  - Skill 1, compressor guided \| right \| 515.1, 405.0, 110.1
+  - Skill 1, turbine guided \| wrong \| +412 for the pressure term, wrong sign
+  - Skill 1, cooler guided \| right \| -0.3495, then 351
+  - Skill 1, valve guided \| right \| -0.9237, then 265
+  - Skill 1, natural gas guided \| right \| 452.8, 356.1, 96.7
+  - Skill 1, turbine again guided \| right \| -276.7, -324.8, 48.1
+  - Skill 1, cooler on my own \| right \| -244.7, sign accepted
+  - Skill 1, valve on my own \| right \| 391
+  - Skill 1, natural gas on my own \| right \| 87.4, skill mastered
+  - Skill 2, compressor worked example \| right \| 437 K
+  - Skill 2, compressor guided \| wrong \| 12.4, forgot the power
+  - Skill 2, compressor guided again \| right \| 1.556, then 465.3 K
+  - Skill 2, turbocharger guided \| wrong \| 364, left it in kelvin
+  - Skill 3, house worked example \| right \| 0.91, free reminder, then 0.910
+  - Skill 3, house guided \| right \| 9.153, 10.189, 1.04
+  - Skill 4, jet engine worked example \| right \| 23.0 MW
+  - Skill 4, jet engine guided \| right \| 0.832, then 28.7 MW
+  - Skill 4, inventor's claim \| right \| 45.2 %, 38.2 %, cannot be true
+  - Skill 4, geothermal plant \| wrong \| 8.57 %, used °C
+  - Skill 5, compressor worked example \| right \| 246 kW
+  - Skill 6, entropy made formula \| wrong \| Q/Th − Q/Tc, wrong order
+  - Skill 6, perfect compressor pressure \| wrong \| p1(T2/T1)^(R/cp), power upside down
+  - Do, prediction \| wrong \| 800 K, not accepted, then saved 700 K
+  - Do, best boiler temperature \| right \| 480 K, found with the model
+  - Do, heat at 700 K \| wrong \| 114800, in J/kg not kJ/kg
+  - Do, work at 700 K \| right \| 67.5 kJ/kg
+  - Do, why not hotter \| right \| a hotter boiler catches less heat
+- Stuck points:
+  - Watch step 7, ceiling formula \| Rusty algebra, answered Tc/Th; the feedback said to take it from 1, and hint 1 confirmed it
+  - Practise skill 6, problem 2 \| Could not undo the ln correctly and had the power upside down; the feedback said to turn it over to cp/R, and I also opened the only hint
+
+### Scores (1–10) and cost
+
+| Persona | Clarity | Depth | Engagement | Come back | Trust | Status | Attempts | Cost | Prompt hash |
+|---|---|---|---|---|---|---|---|---|---|
+| P1 | 7 | 9 | 7 | 7 | 9 | complete | 1 | $3.05 | `768b78abb063` |
+| P2 | 8 | 9 | 7 | 7 | 9 | complete | 1 | $2.97 | `a2989a05c9e1` |
+| P4 | 9 | 9 | 8 | 8 | 8 | complete | 1 | $2.01 | `9c2a1641c5aa` |
+| P5 | 8 | 9 | 7 | 7 | 9 | complete | 1 | $2.75 | `ca515c82bc91` |
+| P6 | 8 | 8 | 7 | 7 | 7 | complete | 1 | $3.52 | `da948838c191` |
+| P3 | 9 | 7 | 7 | 7 | 9 | complete | 1 | $3.99 | `fff466680bb2` |
+| P13 | 6 | 8 | 6 | 6 | 9 | complete | 1 | $1.54 | `47c4f1fc6fa6` |
+| novice | 8 | 9 | 7 | 7 | 9 | complete | 1 | $2.80 | `a58ace197945` |
+
+### Status of round 3’s findings
+
+49 fixed · 14 kit change requests · 4 approved rule, no change · 2 kept. The wording still needs the owner’s sign-off.
+
+| # | Status | Note |
+|---|---|---|
+| 1 | fixed | The worked solution (and the reply to a right answer) shows the working, one step per line. |
+| 2 | kit | Request 1. |
+| 3 | rule | Approved rule, no change. The tester’s problem ended right after a retry, so “stays done” is correct. |
+| 4 | fixed | The unit’s own text (the home and the Do’s introduction) and the end of the Do link to exam depth. A row on the unit home is shared code: kit request 12. |
+| 5 | fixed | Steps 7, 8 and 12 offer the story route inside the question card: the idea in one sentence, and a link that skips on. No kit change was needed. |
+| 6 | fixed | One short bold question, the data as chips, the rest in small text. What cp, R and ln are is in the first hint and in step 11. |
+| 7 | fixed | One algebra move per line in every worked solution. The easy form comes only while problems are helped: the shared code never picks it on your own. |
+| 8 | kit | Testers’ opinion on the approved rule that guided answers do not count: no change. One bar for the whole skill: request 2. Our own text now says about ten problems. |
+| 9 | kit | Request 3. |
+| 10 | fixed | Two sentences of reason; the rest is folded under “Read more”. |
+| 11 | kit | Request 4. |
+| 12 | rule | Testers’ opinion on the approved rule that guided answers do not count: no change. The bar: request 2. |
+| 13 | fixed | See #6. |
+| 14 | fixed | With 480 K found, the reply says “One step left” and has a button to the question. |
+| 15 | fixed | Step 6 (Explain again), step 8’s answer, the sources and the unit page now say it: a jet engine is open, its entropy leaves with the exhaust, and the outside air cools that. “Only heat can carry it” is gone. Source: Çengel, ch. 9, air-standard assumptions. |
+| 16 | fixed | The question is short now, see #6. How the box is brought into view is shared code: kit request 1. |
+| 17 | kit | Request 5. |
+| 18 | kit | Request 6. |
+| 19 | fixed | See #4. |
+| 20 | kit | Request 1. |
+| 21 | fixed | One reason added to Explain again in step 10: squeeze at a steady temperature, heat flows out, entropy leaves with it. It points to the derivation. |
+| 22 | kept | The slider is a way in for story readers. Passing needs one boiler worked by hand, and its numbers stay hidden until then. A second boiler would lengthen the longest part. |
+| 23 | fixed | The first line is now a real first step, so the label is true. Before, it only repeated the question and the page left it out. |
+| 24 | kit | Request 7. |
+| 25 | fixed | Step 13 (Explain again), the notation table and the key say R/cp = (γ − 1)/γ, about 0.286. |
+| 26 | rule | Testers’ opinion on the approved rule that guided answers do not count: no change. |
+| 27 | kept | Another problem type, and round 3 adds none. Skill 5 already works out entropy made when heat crosses between two streams at steady temperatures. |
+| 28 | fixed | The problem states the steady temperature; its sense check points to the design task. |
+| 29 | fixed | See #5. |
+| 30 | fixed | See #1. |
+| 31 | fixed | Step 12’s link goes straight to the lost-work picture (step 14). Step 11 has no question card, so it has no link. |
+| 32 | fixed | One cup cools; the same animation runs backwards beside it. No new code outside the unit. |
+| 33 | fixed | The pass message comes first and takes the focus. See #10. |
+| 34 | rule | Testers’ opinion on the approved rule that guided answers do not count: no change. Our own text now gives the number of problems for the first skill. |
+| 35 | fixed | See #6. |
+| 36 | fixed | See #23. |
+| 37 | kit | Request 8. Which type comes next is shared; our numbers are drawn fresh, so an equal ratio is chance. |
+| 38 | fixed | The reply keeps to the idea and the temperatures. The ln rule moved to skill 2, with 2 ln 3 = ln 9. |
+| 39 | fixed | Step 14 now says that take-off burns far more fuel than cruise. Still 545 spoken words. |
+| 40 | fixed | Our own text: the sentence goes once the first skill is mastered. |
+| 41 | kit | The end of our Do now gives the minutes. The Unit mastered screen is shared: request 9. |
+| 42 | fixed | See #23. |
+| 43 | fixed | log for ln is named in both formulas that can have it. |
+| 44 | kit | Request 10. |
+| 45 | fixed | “Your prediction, 544 K, is about the middle of the two temperatures.” |
+| 46 | fixed | See #4. |
+| 47 | kit | Request 11. A Review question of t1, in the shared font. |
+| 48 | fixed | Added to the sense check. |
+| 49 | fixed | Now: burning goes only one way, and turns energy that could almost all have been work into heat, which could not. |
+| 50 | fixed | The label says “fan, bypass air”. |
+| 51 | fixed | See #45. |
+| 52 | fixed | Our own code: after a wrong choice the focus goes to the next choice, as in the Watch. |
+| 53 | fixed | All four boxes say their unit in their names. |
+| 54 | fixed | See #14. |
+| 55 | kit | Request 3. |
+| 56 | fixed | The exhaust, the boiler, the second engine and the outside air are drawn before the prediction. |
+| 57 | kit | Request 13. |
+| 58 | fixed | See #45. |
+| 59 | fixed | The problem asks for the size, then “Did the air’s entropy rise or fall?”. A signed answer would have needed a waiver of a shared check. |
+| 60 | fixed | The kit already lets a skill bring its picture. Skills 1 and 2 show the machine with its inlet and outlet; the other skills keep the opening picture. |
+| 61 | fixed | Exam depth shows a turbine sketch for a turbine question. Practise: see #60. |
+| 62 | fixed | See #45. |
+| 63 | fixed | Our own text: Practise’s introduction links story readers to the design task. |
+| 64 | fixed | See #56. |
+| 65 | fixed | The recap opens with the 17 MW: at least 3.9 MW can never be work. |
+| 66 | fixed | Named in every box that asks for the temperature ratio: raise it to the power R ÷ cp. |
+| 67 | fixed | See #56. |
+| 68 | fixed | Numbers whose 3-figure answer ends in a zero after the decimal point are no longer drawn. |
+| 69 | fixed | See #14. |
+
+### Kit change requests from round 3
+
+1. **Focus and headings in Practise and Watch** (#2, #16, #20). At 720×450 (1440×900 at 200 %): no heading for the skill, the worked example or the question; no cue that an introduction sits above. The jump to the question itself is intended on low windows. In the Watch, the first choice can sit half under the parts bar, and step 12’s box was at y 470 in a 450-high window. The conductor has taken this.
+2. **One bar for the whole skill** (#8, #12) that moves with every finished problem. The three dots stay empty for the first 6 or 7 problems.
+3. **Ends of parts** (#9, #55). “Good place to stop, progress saved” when a skill is mastered; “Finish review” in place of “Next problem” on Review’s last question (practice.js:142), and Review recorded as soon as that answer is right.
+4. **84 % typed for a share between 0 and 1** (#11). player.js:173 says to type the number alone; 84 is then a miss.
+5. **A rounded answer in the Watch takes the focus out of the box** (#17). player.js, close() focuses the note.
+6. **“Pick up where you left off?”** (#18). The card is not announced and sits before the focused heading (unit.js:490).
+7. **A second wrong choice** (#24). player.js:859 says only “Not quite.”: it neither marks the right choice nor answers the one chosen.
+8. **The same type after a slip** (#37) can bring the same numbers again: keep the last problem’s numbers and draw others.
+9. **Minutes for the next review** (#41) on the Unit mastered screen.
+10. **A right answer in the Watch can still be changed** (#44): the number form does not check st.done.
+11. **The dot of ṁ** (#47) drifts to the right in the code font.
+12. **An “Exam depth (optional)” row on the unit home** (#4, #19, #46). Four testers found the part only by typing #deep.
+13. **The small part numbers** (#57) measure 4.25 to 1 in the light theme.

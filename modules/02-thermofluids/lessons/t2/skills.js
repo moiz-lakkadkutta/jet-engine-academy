@@ -34,6 +34,7 @@ const fit = (p, R) => {
     let tol = Math.max(last ? p.tol : s.tol, s3(v) * 1.001, ...devs(four[i]));
     const rough = two[i].slice(0, 1).filter(t => Math.abs(t - v) > tol), cap = Math.min((s.most || Infinity) * Math.abs(v), Math.min(Infinity, ...T.map(([t]) => far(t)), ...rough.map(far)) / lim);   // most: a step's own limit (t2.exam). Where 4 figures need more, the draw is bad
     if (tol > cap) p.bad = true;
+    if (/\.\d*0$/.test(rd(v, 3).toPrecision(3))) p.bad = true;   // 0.910: a learner types 0.91 and gets the free 3-figure reminder, which feels fussy. Draw again
     devs(three[i]).sort((a, b) => a - b).forEach(d => { if (d > tol && d <= cap) tol = d; });
     const miss = three[i].filter(x => [x, rd(x, 4), rd(x, 3)].some(y => Math.abs(y - v) > tol));
     if (tol > 0.06 * Math.abs(v)) p.bad = true;   // no box takes an answer 6 % out: draw kinder numbers
@@ -63,6 +64,7 @@ const SENSE = { comp: 'About 5 to 23 kJ/kg is lost. In truth cp grows with tempe
 S['t2.ds'] = {
   title: 'Entropy change of a gas', unit: 't2',
   intro: `Every problem here uses the formula from the Watch, Δs = cp ln(T₂/T₁) − R ln(p₂/p₁): always out over in. If something does not change, its ratio is 1, and ln 1 = 0. ${IDEAL} ${KEEP}`,
+  stage: p => window.T2P && window.T2P.machine ? window.T2P.machine(p.variant) : '',   // the problem's own machine on the stage
   gen(r, o) { const k = pv('t2.ds', ['comp', 'pipeline', 'valve', 'cooler', 'turbine'], o); return clear(() => S['t2.ds'].make(r, k)); },
   make(r, k) {
     const LOGS = 'Logarithm, out ÷ in', FLIP = 'Out over in: T₂ ÷ T₁. A ratio below 1 has a negative ln.', FLIPP = 'Out over in: p₂ ÷ p₁. A ratio below 1 has a negative ln.';
@@ -80,13 +82,14 @@ S['t2.ds'] = {
     }
     if (k === 'cooler') {
       const Ta = span(r, 390, 470, 1), Tb = span(r, 300, 330, 1), L = ln(Tb / Ta), v = -cp * L, d = Ta - Tb;
-      return fit({ ctx: `Hot air from a compressor flows through a water cooler. It cools from ${sig(Ta)} K to ${sig(Tb)} K, and its pressure barely changes: ignore that change. By how much does each kilogram’s entropy fall? cp = ${sig(cp, 5)} ${JK}.`,
+      return fit({ ctx: `Hot air from a compressor flows through a water cooler. It cools from ${sig(Ta)} K to ${sig(Tb)} K, and its pressure barely changes: ignore that change. How large is the change in each kilogram’s entropy? Give its size, then say if it rose or fell. cp = ${sig(cp, 5)} ${JK}.`,
         givens: [['T₁ in', Ta, 'K'], ['T₂ out', Tb, 'K'], ['cp', cp, JK]],
         steps: [{ label: LOGS, show: `ln(T₂ ÷ T₁) = ln(${sig(Tb)} ÷ ${sig(Ta)})`, v: L, unit: '', tol: tc(L), traps: [[Math.log10(Tb / Ta), LOG10], [-L, FLIP]] },
-                { label: 'Size of the change', show: `Δs = cp × ln(T₂ ÷ T₁) − 0 = ${sig(cp, 5)} × ${neg(L)} = −${sig(v)}, so it falls by`, v, unit: JK, tol: rel(v, 0.005) }],
-        ask: 'Entropy fall', ans: v, unit: JK, tol: rel(v, 0.005), absOK: true,
+                { label: 'Size of the change', show: `Δs = cp × ln(T₂ ÷ T₁) − 0 = ${sig(cp, 5)} × ${neg(L)} = −${sig(v)}. Its size:`, v, unit: JK, tol: rel(v, 0.005) }],
+        ask: 'Size of the change', ans: v, unit: JK, tol: rel(v, 0.005), absOK: true,
         traps: [[cp * Math.log10(Ta / Tb), LOG10], [cp * d, 'That is the heat given up, in J/kg. For entropy, take cp × ln of the temperature ratio.'], [cp * d / Ta, 'The temperature changes on the way: dividing by the inlet temperature alone is too small. Use the logarithm.'], [cp * d / Tb, 'The temperature changes on the way: dividing by the outlet temperature alone is too big. Use the logarithm.'], [-RG * L, 'Temperature goes with cp, not R.']],
-        hints: ['The pressure hardly changes, so p₂/p₁ = 1 and ln 1 = 0. Only cp ln(T₂/T₁) is left.', 'The air cools, so T₂/T₁ is below 1 and its ln is negative: Δs is a fall. Give its size.'],
+        judge: { q: 'Did the air’s entropy rise or fall?', choices: ['It rose', 'It fell'], ans: 1, hint: 'Look at the sign of ln(T₂/T₁), and at which way the heat went.' },
+        hints: ['The pressure hardly changes, so p₂/p₁ = 1 and ln 1 = 0. Only cp ln(T₂/T₁) is left.', 'The air cools, so T₂/T₁ is below 1 and its ln is negative. Give the size, without the sign.'],
         sense: 'The air’s entropy falls by about 160 to 460 J/(kg·K). Heat has left it, so this is not entropy made. That breaks no law: the water takes the same heat at a lower temperature, so it gains more than the air loses.' },
         q => [[q(ln(Tb / Ta)), q(ln(q(Tb / Ta)))], [-cp * q(ln(Tb / Ta)), -cp * q(ln(q(Tb / Ta))), cp * q(ln(q(Ta / Tb)))]]);
     }
@@ -117,16 +120,17 @@ S['t2.ds'] = {
 
 S['t2.perfect'] = {
   title: 'Exit temperature of a perfect machine', unit: 't2',
-  intro: `A perfect machine has no losses and no heat crosses its casing, so its entropy does not change: cp ln(T₂/T₁) = R ln(p₂/p₁). Solved for T₂, as the Watch did after the perfect-fan question: T₂ = T₁ × (p₂/p₁)^(R/cp). If the gas expands, p₂/p₁ is below 1 and the gas cools. ${IDEAL} ${KEEP}`,
+  intro: `A perfect machine has no losses and no heat crosses its casing, so its entropy does not change: cp ln(T₂/T₁) = R ln(p₂/p₁). Divide by cp. A number in front of ln becomes a power inside it (2 ln 3 = ln 3² = ln 9), so T₂ = T₁ × (p₂/p₁)^(R/cp). If the gas expands, p₂/p₁ is below 1 and the gas cools. ${IDEAL} ${KEEP}`,
+  stage: p => window.T2P && window.T2P.machine ? window.T2P.machine(p.variant) : '',   // the problem's own machine on the stage
   gen(r, o) { const k = pv('t2.perfect', ['comp', 'turbo', 'turbine', 'nozzle', 'real'], o); return clear(() => S['t2.perfect'].make(r, k)); },
   make(r, k) {
-    const x = RG / cp, CV = 'That power used cv. For a flowing gas it is R ÷ cp.';
+    const x = RG / cp, RAW = 'That is the pressure ratio. Now raise it to the power R ÷ cp.', CV = 'That power used cv. For a flowing gas it is R ÷ cp.';
     if (k === 'turbine' || k === 'nozzle') {
       const noz = k === 'nozzle', c = noz ? cp : CPH, e = RG / c, Ta = noz ? span(r, 310, 350, 1) : span(r, 1200, 1600, 5), pr = noz ? span(r, 1.35, 1.85, 0.01) : span(r, 2.4, 5, 0.1), pT = pr.toFixed(noz ? 2 : 1), q0 = (1 / pr) ** e, T = Ta * q0;
       return fit({ ctx: noz ? `Air enters a fan nozzle slowly, at ${sig(Ta)} K, with ${pT} times the pressure outside. It speeds up until its pressure equals the outside pressure. The nozzle is perfect: no losses, and no heat crosses its walls. What is the air’s temperature then? ${airTxt}.`
           : `Hot gas enters a turbine at ${sig(Ta)} K. Its pressure falls to 1/${pT} of the inlet value. For this gas, cp = ${sig(CPH)} ${JK} and R = ${sig(RG, 5)} ${JK}. At what temperature would the gas leave a perfect turbine, with no losses and no heat crossing its casing?`,
         givens: [['T₁ in', Ta, 'K'], ['p₁ ÷ p₂', pr, '', pT], ['cp', c, JK], ['R', RG, JK]],
-        steps: [{ label: 'Temperature ratio, out ÷ in', show: `T₂ ÷ T₁ = (1 ÷ ${pT})^(R ÷ cp) = (1 ÷ ${pT})^${e.toFixed(4)}`, v: q0, unit: '', tol: tc(q0), traps: [[1 / q0, 'That is in ÷ out. The gas expands and cools, so out ÷ in is below 1.'], ...(noz ? [] : [[(1 / pr) ** x, 'That used cold air’s cp in the power. Use the hot-gas cp given.']])] },
+        steps: [{ label: 'Temperature ratio, out ÷ in', show: `T₂ ÷ T₁ = (1 ÷ ${pT})^(R ÷ cp) = (1 ÷ ${pT})^${e.toFixed(4)}`, v: q0, unit: '', tol: tc(q0), traps: [[1 / pr, RAW], [1 / q0, 'That is in ÷ out. The gas expands and cools, so out ÷ in is below 1.'], ...(noz ? [] : [[(1 / pr) ** x, 'That used cold air’s cp in the power. Use the hot-gas cp given.']])] },
                 { label: 'Exit temperature', show: `${sig(Ta)} K × ${sig(q0)}`, v: T, unit: 'K', tol: rel(T, 0.004) }],
         ask: 'Exit temperature', ans: T, unit: 'K', tol: rel(T, 0.004),
         traps: [[Ta / q0, 'The gas expands, so it cools: the ratio out ÷ in is below 1.'], [Ta / pr, 'The temperature does not fall as much as the pressure: use the power R ÷ cp.'], [Ta - T, 'That is the fall. The question asks for the temperature at the exit.'], noz ? [Ta * (1 / pr) ** (RG / (cp - RG)), CV] : [Ta * (1 / pr) ** x, 'That used cold air’s cp in the power. Use the hot-gas cp given.']],
@@ -138,7 +142,7 @@ S['t2.perfect'] = {
       const Tc = span(r, 12, 35, 1), p1 = span(r, 96, 102, 1), p2 = span(r, 160, 260, 5), q0 = (p2 / p1) ** x, T = (Tc + K0) * q0 - K0;
       return fit({ ctx: `A car’s turbocharger takes in air at ${sig(Tc)} °C and ${sig(p1)} kPa and delivers it at ${sig(p2)} kPa. At what temperature, in °C, would the air leave a perfect compressor, with no losses and no heat crossing its casing? ${airTxt}.`,
         givens: [['in', Tc, '°C'], ['p₁', p1, 'kPa'], ['p₂', p2, 'kPa'], ['cp', cp, JK], ['R', RG, JK]],
-        steps: [{ label: 'Inlet in kelvin', show: `${sig(Tc)} °C + 273.15`, v: Tc + K0, unit: 'K', tol: 0.51, traps: [[Tc, CELS]] }, { label: 'Temperature ratio, out ÷ in', show: `(${sig(p2)} ÷ ${sig(p1)})^(R ÷ cp) = ${sig(p2 / p1)}^${x.toFixed(4)}`, v: q0, unit: '', tol: tc(q0) }, { label: 'Exit temperature', show: `${sig(Tc + K0, 5)} K × ${sig(q0)} − 273.15`, v: T, unit: '°C', tol: 1 }],
+        steps: [{ label: 'Inlet in kelvin', show: `${sig(Tc)} °C + 273.15`, v: Tc + K0, unit: 'K', tol: 0.51, traps: [[Tc, CELS]] }, { label: 'Temperature ratio, out ÷ in', show: `(${sig(p2)} ÷ ${sig(p1)})^(R ÷ cp) = ${sig(p2 / p1)}^${x.toFixed(4)}`, v: q0, unit: '', tol: tc(q0), traps: [[p2 / p1, RAW]] }, { label: 'Exit temperature', show: `${sig(Tc + K0, 5)} K × ${sig(q0)} − 273.15`, v: T, unit: '°C', tol: 1 }],
         ask: 'Exit temperature', ans: T, unit: '°C', tol: 1, multi: true,
         traps: [[Tc * q0, CELS], [T + K0, 'That is in kelvin. The question asks for °C.'], [T - Tc, 'That is the rise. Add it to the inlet temperature.'], [(Tc + K0) * (p2 / p1) ** (RG / (cp - RG)) - K0, CV]],
         hints: ['T₂ = T₁ × (p₂/p₁)^(R/cp), with T₁ in kelvin.', 'The ratio works only with kelvin: convert, multiply, convert back.'], sense: 'A perfect turbocharger’s air leaves at about 50 to 135 °C. A real one’s is hotter.' },
@@ -150,7 +154,7 @@ S['t2.perfect'] = {
       const T2 = round(Ta + (Tp - Ta) / span(r, 0.74, 0.85, 0.01), 1), v = T2 - Tp;
       return fit({ ctx: `A compressor takes in air at ${sig(Ta)} K and raises its pressure ${pT} times. The air leaves at ${sig(T2)} K. A perfect compressor, with no losses and no heat crossing its casing, gives the same pressure. How many degrees hotter is the real compressor’s air? ${airTxt}.`,
         givens: [['T₁ in', Ta, 'K'], ['T₂ out, measured', T2, 'K'], ['p₂ ÷ p₁', pr, '', pT], ['cp', cp, JK], ['R', RG, JK]],
-        steps: [{ label: 'Temperature ratio, perfect', show: `${pT}^(R ÷ cp) = ${pT}^${x.toFixed(4)}`, v: q0, unit: '', tol: 6e-4, traps: [[pr ** (RG / (cp - RG)), CV]] }, { label: 'Exit temperature, perfect', show: `${sig(Ta)} K × ${q0.toFixed(4)}`, v: Tp, unit: 'K', tol: 0.6 }, { label: 'Extra degrees', show: pair(T2, Tp), v, unit: 'K', tol: Math.max(0.7, rel(v, 0.015)) }],
+        steps: [{ label: 'Temperature ratio, perfect', show: `${pT}^(R ÷ cp) = ${pT}^${x.toFixed(4)}`, v: q0, unit: '', tol: 6e-4, traps: [[pr ** (RG / (cp - RG)), CV], [pr, RAW]] }, { label: 'Exit temperature, perfect', show: `${sig(Ta)} K × ${q0.toFixed(4)}`, v: Tp, unit: 'K', tol: 0.6 }, { label: 'Extra degrees', show: pair(T2, Tp), v, unit: 'K', tol: Math.max(0.7, rel(v, 0.015)) }],
         ask: 'Extra temperature', ans: v, unit: 'K', tol: Math.max(0.7, rel(v, 0.015)), multi: true,
         traps: [[Tp, 'That is the perfect exit temperature. Subtract it from the measured one.'], [T2 - Ta, 'That is the whole rise. A perfect compressor heats the air too: compare the two exits.'], [Tp - Ta, 'That is the perfect rise. Compare the two exit temperatures.']],
         hints: ['First find the perfect exit: T₂ = T₁ × (p₂/p₁)^(R/cp).', 'Then subtract it from the measured exit temperature.'], sense: 'The extra is about 15 to 95 K. That warmth is the sign of entropy made inside.' },
@@ -158,7 +162,7 @@ S['t2.perfect'] = {
     }
     return fit({ ctx: `An aircraft engine’s compressor takes in air at ${sig(Ta)} K and raises its pressure ${pT} times. Assume constant cp. At what temperature would the air leave if the compressor were perfect, with no losses and no heat crossing its casing? ${airTxt}.`,
       givens: [['T₁ in', Ta, 'K'], ['p₂ ÷ p₁', pr, '', pT], ['cp', cp, JK], ['R', RG, JK]],
-      steps: [{ label: 'Temperature ratio, out ÷ in', show: `T₂ ÷ T₁ = ${pT}^(R ÷ cp) = ${pT}^${x.toFixed(4)}`, v: q0, unit: '', tol: tc(q0) }, { label: 'Exit temperature', show: `${sig(Ta)} K × ${sig(q0)}`, v: Tp, unit: 'K', tol: rel(Tp, 0.004) }],
+      steps: [{ label: 'Temperature ratio, out ÷ in', show: `T₂ ÷ T₁ = ${pT}^(R ÷ cp) = ${pT}^${x.toFixed(4)}`, v: q0, unit: '', tol: tc(q0), traps: [[pr, RAW]] }, { label: 'Exit temperature', show: `${sig(Ta)} K × ${sig(q0)}`, v: Tp, unit: 'K', tol: rel(Tp, 0.004) }],
       ask: 'Exit temperature', ans: Tp, unit: 'K', tol: rel(Tp, 0.004),
       traps: [[Ta * pr, 'The temperature does not rise as much as the pressure: use the power R ÷ cp.'], [Ta / q0, 'Squeezing warms the air: multiply by the ratio.'], [Tp - Ta, 'That is the rise. The question asks for the temperature at the exit.'], [Ta * pr ** (RG / (cp - RG)), CV], [Tp - K0, 'That is in °C. The question asks for kelvin.']],
       hints: ['T₂ = T₁ × (p₂/p₁)^(R/cp).', 'R/cp is close to 2/7. Raise the pressure ratio to that power first.'], sense: 'The air leaves at about 340 to 660 K, warmer even with no losses. A real compressor’s air leaves hotter still. In truth cp grows as air warms. That makes the exact value up to about 1.5 % lower at these pressure ratios.' },
@@ -210,7 +214,7 @@ S['t2.ceiling'] = {
         givens: [['hot', h, '°C'], ['cold', c, '°C']],
         steps: [{ label: 'Share that must leave, in %', show: `Tc ÷ Th = ${sig(L, 5)} K ÷ ${sig(H, 5)} K, in %`, v: 100 - v, unit: '%', tol: tc(100 - v), traps: [[100 * c / h, CELS], [(100 - v) / 100, P100]] }, { label: 'Largest share that can become work, in %', show: `100 − ${sig(100 - v)}`, v, unit: '%', tol: rel(v, 0.01) }],
         ask: 'Largest share that can become work', ans: v, unit: '%', tol: rel(v, 0.01), traps: [[100 * (1 - c / h), CELS], [100 - v, 'That is the share that must leave. The rest can become work.'], [100 * (h - c) / L, 'Divide the difference by the hot temperature, not the cold one.'], [v / 100, P100]],
-        hints: [H1, H2], sense: 'About 23 to 43 %. A real plant wins less, because every part of it makes entropy.' },
+        hints: [H1, H2], sense: 'About 23 to 43 %. A real plant wins less: every part of it makes entropy. The water also cools as it gives up its heat, so the true limit is lower.' },
         q => { const s = [q(L / H), q(q(L) / q(H))].map(z => 100 * z); return [s, [...s.map(z => 100 - z), 100 * q((h - c) / H), 100 * q((h - c) / q(H))]]; });
     }
     if (k === 'claim') {
@@ -226,11 +230,11 @@ S['t2.ceiling'] = {
     }
     if (k === 'waste') {
       const Q = span(r, 100, 300, 1), h = span(r, 350, 500, 5), c = span(r, 10, 35, 1), th = h + K0, tk = c + K0, s = tk / th, v = Q * s;
-      return fit({ ctx: `A truck’s exhaust supplies ${sig(Q)} kW of heat at ${sig(h)} °C to a small second engine, which gives its waste heat to the air at ${sig(c)} °C. What is the least heat the second engine must throw away?`,
+      return fit({ ctx: `A truck’s exhaust supplies ${sig(Q)} kW of heat at ${sig(h)} °C to a small second engine, which gives its waste heat to the air at ${sig(c)} °C. Treat the exhaust as heat at one steady temperature. What is the least heat the second engine must throw away?`,
         givens: [['heat in', Q, 'kW'], ['hot', h, '°C'], ['cold', c, '°C']],
         steps: [{ label: 'Share that must leave, between 0 and 1', show: `Tc ÷ Th = ${sig(tk, 5)} K ÷ ${sig(th, 5)} K`, v: s, unit: '', tol: tc(s), traps: [[c / h, CELS], [100 * s, PC]] }, { label: 'Least heat out', show: `${sig(Q)} kW × ${sig(s)}`, v, unit: 'kW', tol: rel(v, 0.006) }],
         ask: 'Least heat out', ans: v, unit: 'kW', tol: rel(v, 0.006), traps: [[Q * c / h, CELS], [Q - v, 'That is the most work. The question asks for the heat that must leave.'], [Q * th / tk, 'Turn the ratio over: the share that must leave is cold ÷ hot, less than 1.']],
-        hints: [H1, H2], sense: 'Between a third and a half of the heat must go, about 36 to 150 kW, even from a perfect engine.' },
+        hints: [H1, H2], sense: 'Between a third and a half of the heat must go, about 36 to 150 kW, even from a perfect engine. Real exhaust cools as it gives up its heat, so more must go: the design task shows why.' },
         q => { const z = [q(s), q(q(tk) / q(th))]; return [z, [...z.map(y => Q * y), q(Q / th) * tk, q(Q / q(th)) * q(tk), ...z.map(y => Q - q(Q * q(1 - y)))]]; });
     }
     const steam = k === 'steam', Q = steam ? span(r, 800, 2500, 10) : span(r, 20, 60, 0.5), h = steam ? span(r, 500, 620, 5) : span(r, 1400, 1700, 5), c = steam ? span(r, 15, 38, 1) : span(r, 217, 288, 1), th = steam ? h + K0 : h, tk = steam ? c + K0 : c, share = 1 - tk / th, v = Q * share, u = steam ? '°C' : 'K';
@@ -298,39 +302,39 @@ S['t2.derive'] = {
     return pv('t2.derive', [
       { m: 'solve', ctx: 'A perfect heat engine takes in heat Qh at temperature Th and gives out heat Qc at temperature Tc. Energy: W = Qh − Qc. Entropy in equals entropy out: Qh/Th = Qc/Tc. Write the work W using Qh, Th and Tc.', ask: 'W =', expr: 'Qh*(1 - Tc/Th)', vars: { Qh: [1000, 9000], Th: [500, 1800], Tc: [220, 310] },
         traps: [['Qh*Tc/Th', 'That is the heat that must leave, Qc. Subtract it from Qh.'], ['Qh*(1 - Th/Tc)', 'Turn the ratio over: the cold temperature goes on top.'], ['Qh*(Th - Tc)', 'Divide the difference by Th.'], ['Qh*(Th - Tc)/Tc', 'Divide by the hot temperature, not the cold one.']],
-        hints: ['Find Qc from the entropy line, then put it into the energy line.'], hints1: ['Multiply the entropy line by Tc: that gives Qc.'],
-        work: ['W = Qh − Qc and Qh/Th = Qc/Tc', 'From the entropy line: Qc = Qh × Tc/Th', 'Put it in: W = Qh − Qh × Tc/Th = Qh(1 − Tc/Th)'], show: 'W = Qh(1 − Tc/Th)' },
+        hints: ['Find Qc from the entropy line, then put it into the energy line.'], hints1: ['Put this Qc into the energy line, W = Qh − Qc.'],
+        work: ['Qc = Qh × Tc/Th, from the entropy line', 'Put it into W = Qh − Qc: W = Qh − Qh × Tc/Th', 'Take Qh outside a bracket: W = Qh(1 − Tc/Th)'], show: 'W = Qh(1 − Tc/Th)' },
       { m: 'power', ctx: 'A gas is squeezed with no losses, and no heat crosses, so its entropy does not change: cp ln(T2/T1) = R ln(p2/p1). Write the exit temperature T2 using T1, p1, p2, R and cp. Use ^ for a power.', ask: 'T₂ =', expr: 'T1*(p2/p1)^(R/cp)', vars: { T1: [280, 320], p1: [90, 110], p2: [150, 900], ...CR },
         traps: [['T1*(p2/p1)^(cp/R)', 'Turn the power over: it is R/cp, less than 1.'], ['T1*p2/p1', 'The pressure ratio needs the power R/cp.'], ['T1*(p1/p2)^(R/cp)', 'Squeezing warms the gas: p2/p1, above 1.'], ['T1*R*ln(p2/p1)/cp', 'Undo the ln: k ln x is the same as ln(x^k).']],
-        hints: ['Divide by cp. Then use k ln x = ln(x^k), so that both sides are a single ln.'], hints1: ['Divide both sides by cp: ln(T2/T1) = (R/cp) ln(p2/p1).'],
-        work: ['cp ln(T2/T1) = R ln(p2/p1)', 'Divide by cp: ln(T2/T1) = (R/cp) ln(p2/p1) = ln((p2/p1)^(R/cp))', 'Undo the ln and multiply by T1: T₂ = T1 × (p2/p1)^(R/cp)'], show: 'T₂ = T1(p2/p1)^(R/cp)' },
+        hints: ['Divide by cp. Then use k ln x = ln(x^k), so that both sides are a single ln.'], hints1: ['Use k ln x = ln(x^k), so that both sides are a single ln. Then undo it.'],
+        work: ['ln(T2/T1) = (R/cp) ln(p2/p1), after dividing both sides by cp', 'The number in front becomes a power: ln(T2/T1) = ln((p2/p1)^(R/cp))', 'Two equal ln have equal insides: T2/T1 = (p2/p1)^(R/cp)', 'Multiply both sides by T1: T₂ = T1 × (p2/p1)^(R/cp)'], show: 'T₂ = T1(p2/p1)^(R/cp)' },
       { m: 'solve', ctx: 'Heat Q flows through a wall from Th to Tc. The hot side loses entropy Q/Th; the cold side gains Q/Tc. Write the entropy made, S, using Q, Th and Tc.', ask: 'S =', expr: 'Q/Tc - Q/Th', vars: { Q: [500, 9000], Th: [350, 900], Tc: [250, 320] },
         traps: [['Q/Th - Q/Tc', 'Order: the gain minus the loss. The entropy made is never below zero.'], ['Q/(Th - Tc)', 'Divide by each temperature on its own, then subtract.'], ['Q/Tc + Q/Th', 'The hot side loses entropy: subtract.'], ['Q/Tc', 'Subtract what the hot side loses.']],
-        hints: ['Entropy made = what the cold side gains minus what the hot side loses.'], hints1: ['Write the gain first.'],
+        hints: ['Entropy made = what the cold side gains minus what the hot side loses.'], hints1: ['The entropy made is the gain minus the loss.'],
         work: ['Gain of the cold side: Q/Tc', 'Loss of the hot side: Q/Th', 'Made = gain − loss: S = Q/Tc − Q/Th'], show: 'S = Q/Tc − Q/Th' },
       { m: 'power', ctx: 'Hot gas expands through a perfect turbine. It has no losses and no heat crosses it, so cp ln(T2/T1) = R ln(p2/p1). The gas must leave at T2. Write the inlet temperature T1 it needs, using T2, p1, p2, R and cp.', ask: 'T₁ =', expr: 'T2*(p1/p2)^(R/cp)', vars: { T2: [700, 1000], p1: [500, 900], p2: [100, 400], ...CR },
         traps: [['T2*(p2/p1)^(R/cp)', 'The gas cools as it expands, so T1 is above T2: turn the pressure ratio over.'], ['T2*(p1/p2)^(cp/R)', 'Turn the power over: it is R/cp, less than 1.'], ['T2*p1/p2', 'The pressure ratio needs the power R/cp.']],
-        hints: ['Divide by cp, then use k ln x = ln(x^k), so that both sides are a single ln. Then solve for T1.'], hints1: ['Divide both sides by cp: ln(T2/T1) = (R/cp) ln(p2/p1).'],
-        work: ['cp ln(T2/T1) = R ln(p2/p1)', 'Divide by cp: ln(T2/T1) = (R/cp) ln(p2/p1) = ln((p2/p1)^(R/cp))', 'Undo the ln: T2/T1 = (p2/p1)^(R/cp)', 'Solve for T1; turning the pressure ratio over takes it to the top: T₁ = T2 × (p1/p2)^(R/cp)'], show: 'T₁ = T2(p1/p2)^(R/cp)' },
+        hints: ['Divide by cp, then use k ln x = ln(x^k), so that both sides are a single ln. Then solve for T1.'], hints1: ['Use k ln x = ln(x^k), so that both sides are a single ln. Undo it, then solve for T1.'],
+        work: ['ln(T2/T1) = (R/cp) ln(p2/p1), after dividing both sides by cp', 'The number in front becomes a power: ln(T2/T1) = ln((p2/p1)^(R/cp))', 'Two equal ln have equal insides: T2/T1 = (p2/p1)^(R/cp)', 'Turn both sides over: T1/T2 = (p1/p2)^(R/cp)', 'Multiply both sides by T2: T₁ = T2 × (p1/p2)^(R/cp)'], show: 'T₁ = T2(p1/p2)^(R/cp)' },
       { m: 'solve', ctx: 'A perfect engine delivers W = Qh(1 − Tc/Th). An engineer needs work W from heat Qh and the outside air is at Tc. Write the source temperature Th it needs, using W, Qh and Tc.', ask: 'Th =', expr: 'Tc/(1 - W/Qh)', vars: { W: [100, 450], Qh: [600, 1000], Tc: [220, 310] },
         traps: [['Tc*(1 - W/Qh)', 'Divide by the bracket: the source is hotter than the outside.'], ['Tc/(W/Qh - 1)', 'Order inside the bracket: 1 − W/Qh.'], ['Tc*W/Qh', 'First find Tc/Th = 1 − W/Qh, then solve for Th.'], ['Tc/(1 - Qh/W)', 'Work over heat, W/Qh, is the share.']],
-        hints: ['Divide by Qh, get Tc/Th alone on one side, then turn both sides over.'], hints1: ['Divide both sides by Qh: W/Qh = 1 − Tc/Th.'],
-        work: ['W = Qh(1 − Tc/Th)', 'Divide by Qh and rearrange: Tc/Th = 1 − W/Qh', 'Solve for Th: Th = Tc/(1 − W/Qh)'], show: 'Th = Tc/(1 − W/Qh)' },
+        hints: ['Divide by Qh, get Tc/Th alone on one side, then turn both sides over.'], hints1: ['Get Tc/Th alone on one side, then turn both sides over.'],
+        work: ['W/Qh = 1 − Tc/Th, after dividing both sides by Qh', 'Add Tc/Th to both sides: W/Qh + Tc/Th = 1', 'Subtract W/Qh from both sides: Tc/Th = 1 − W/Qh', 'Turn both sides over: Th/Tc = 1/(1 − W/Qh)', 'Multiply both sides by Tc: Th = Tc/(1 − W/Qh)'], show: 'Th = Tc/(1 − W/Qh)' },
       { m: 'solve', ctx: 'No heat crosses a compressor’s casing, so the entropy made in each kilogram is its Δs = cp ln(T2/T1) − R ln(p2/p1). The work lost per kilogram is the outside temperature T0 times the entropy made. Write the lost work per kilogram using T0, cp, R, T1, T2, p1 and p2.', ask: 'Lost work =', expr: 'T0*(cp*ln(T2/T1) - R*ln(p2/p1))', vars: { T0: [270, 305], ...CR, ...TT, p1: [90, 110], p2: [130, 200] },
-        traps: [['T0*cp*ln(T2/T1) - R*ln(p2/p1)', 'Brackets: T0 multiplies both terms.'], ['T0*(cp*ln(T2/T1) + R*ln(p2/p1))', 'Squeezing takes entropy away: subtract that term.'], ['cp*ln(T2/T1) - R*ln(p2/p1)', 'That is Δs. Multiply it by T0.'], ['T2*(cp*ln(T2/T1) - R*ln(p2/p1))', 'Use the outside temperature T0, not the exit temperature.']],
-        hints: ['Lost work = T0 × Δs. Put Δs in brackets.'], hints1: ['Write T0 × ( … ), then fill the bracket with Δs.'],
+        traps: [['T0*cp*ln(T2/T1) - R*ln(p2/p1)', 'Brackets: T0 multiplies both terms.'], ['T0*(cp*ln(T2/T1) + R*ln(p2/p1))', 'Squeezing takes entropy away: subtract that term.'], ['cp*ln(T2/T1) - R*ln(p2/p1)', 'That is Δs. Multiply it by T0.'], ['T2*(cp*ln(T2/T1) - R*ln(p2/p1))', 'Use the outside temperature T0, not the exit temperature.'], ['T0*(cp*log(T2/T1) - R*log(p2/p1))', LOG10]],
+        hints: ['Lost work = T0 × Δs. Put Δs in brackets.'], hints1: ['Put Δs in brackets, because T0 multiplies both of its terms.'],
         work: ['Lost work = T0 × Δs', 'Δs = cp ln(T2/T1) − R ln(p2/p1)', 'Put it in, in brackets: T0(cp ln(T2/T1) − R ln(p2/p1))'], show: 'Lost work = T0(cp ln(T2/T1) − R ln(p2/p1))' },
       { m: 'power', ctx: 'A perfect compressor has no losses and no heat crosses it, so cp ln(T2/T1) = R ln(p2/p1). It may heat the gas from T1 to T2 and no further. Write the pressure p2 it reaches, using p1, T1, T2, cp and R.', ask: 'p₂ =', expr: 'p1*(T2/T1)^(cp/R)', vars: { p1: [90, 110], ...TT, ...CR },
         traps: [['p1*(T2/T1)^(R/cp)', 'Turn the power over: for pressure it is cp/R.'], ['p1*T2/T1', 'The temperature ratio needs the power cp/R.'], ['p1*(T1/T2)^(cp/R)', 'The gas is squeezed, so p2 is above p1: use T2/T1.']],
-        hints: ['Divide by R this time, then use k ln x = ln(x^k).'], hints1: ['Divide both sides by R: (cp/R) ln(T2/T1) = ln(p2/p1).'],
-        work: ['cp ln(T2/T1) = R ln(p2/p1)', 'Divide by R: ln(p2/p1) = (cp/R) ln(T2/T1)', 'Undo the ln and multiply by p1: p₂ = p1 × (T2/T1)^(cp/R)'], show: 'p₂ = p1(T2/T1)^(cp/R)' },
+        hints: ['Divide by R this time, then use k ln x = ln(x^k).'], hints1: ['Use k ln x = ln(x^k), so that both sides are a single ln. Then undo it.'],
+        work: ['ln(p2/p1) = (cp/R) ln(T2/T1), after dividing both sides by R', 'The number in front becomes a power: ln(p2/p1) = ln((T2/T1)^(cp/R))', 'Two equal ln have equal insides: p2/p1 = (T2/T1)^(cp/R)', 'Multiply both sides by p1: p₂ = p1 × (T2/T1)^(cp/R)'], show: 'p₂ = p1(T2/T1)^(cp/R)' },
       { m: 'solve', easy: true, ctx: 'A perfect engine: the entropy that comes in with the heat leaves with the waste heat, Qh/Th = Qc/Tc. Write the heat that must leave, Qc, using Qh, Th and Tc.', ask: 'Qc =', expr: 'Qh*Tc/Th', vars: { Qh: [1000, 9000], Th: [500, 1800], Tc: [220, 310] },
         traps: [['Qh*Th/Tc', 'Turn the ratio over: less heat leaves than came in.'], ['Qh/(Th*Tc)', 'Multiply both sides by Tc.'], ['Qh*(1 - Tc/Th)', 'That is the work. The question asks for the heat that leaves.']],
-        hints: ['Multiply both sides by Tc.'], hints1: ['Get Qc alone: multiply by what divides it.'],
-        work: ['Qh/Th = Qc/Tc', 'Multiply both sides by Tc', 'Qc = Qh × Tc/Th'], show: 'Qc = Qh Tc/Th' },
+        hints: ['Multiply both sides by Tc.'], hints1: ['On the right, Tc cancels and leaves Qc alone.'],
+        work: ['Multiply both sides by Tc: Tc × Qh/Th = Tc × Qc/Tc', 'On the right, Tc cancels: Qc = Qh × Tc/Th'], show: 'Qc = Qh Tc/Th' },
       { m: 'solve', ctx: 'Equal masses of hot gas (T2) and cold gas (T1) mix at the same pressure and end at Tm. One cold kilogram gains cp ln(Tm/T1); one hot kilogram loses cp ln(T2/Tm). Write the entropy S made by this pair of kilograms, using cp, T1, T2 and Tm.', ask: 'S =', expr: 'cp*ln(Tm/T1) - cp*ln(T2/Tm)', vars: { cp: [900, 1200], T1: [280, 400], Tm: [600, 650], T2: [800, 890] },
-        traps: [['cp*ln(Tm/T1) + cp*ln(T2/Tm)', 'The hot kilogram loses entropy: subtract.'], ['cp*ln(Tm/T1)', 'Subtract what the hot kilogram loses.'], ['cp*ln(T2/T1)', 'Adding the two terms gives this. The hot kilogram loses entropy: subtract.'], ['cp*ln(T2/Tm) - cp*ln(Tm/T1)', 'Order: the gain minus the loss.']],
-        hints: ['Entropy made = the gain minus the loss.'], hints1: ['Write the cold kilogram’s gain first.'],
+        traps: [['cp*ln(Tm/T1) + cp*ln(T2/Tm)', 'The hot kilogram loses entropy: subtract.'], ['cp*ln(Tm/T1)', 'Subtract what the hot kilogram loses.'], ['cp*ln(T2/T1)', 'Adding the two terms gives this. The hot kilogram loses entropy: subtract.'], ['cp*ln(T2/Tm) - cp*ln(Tm/T1)', 'Order: the gain minus the loss.'], ['cp*log(Tm/T1) - cp*log(T2/Tm)', LOG10]],
+        hints: ['Entropy made = the gain minus the loss.'], hints1: ['The entropy made is the gain minus the loss.'],
         work: ['Gain: cp ln(Tm/T1)', 'Loss: cp ln(T2/Tm)', 'Made = gain − loss: S = cp ln(Tm/T1) − cp ln(T2/Tm)'], show: 'S = cp ln(Tm/T1) − cp ln(T2/Tm)' }
     ], o);
   }
@@ -345,7 +349,7 @@ S['t2.exam'] = {
   make(r, k) {
     const tb = k === 'turb', fan = k === 'fan', c = tb ? CPH : cp, t0 = fan ? span(r, -58, -48, 1) : span(r, 6, 25, 1), T0 = t0 + K0, T1 = tb ? span(r, 900, 970, 5) : fan ? Math.round(T0 * (1 + 0.2 * span(r, 0.78, 0.86, 0.01) ** 2)) : span(r, 320, 345, 1),   // the fan flies at Mach 0.78 to 0.86
       m = fan ? span(r, 200, 600, 10) : 1;
-    const pr = tb ? span(r, 1.8, 2.6, 0.05) : fan ? span(r, 1.5, 1.8, 0.01) : span(r, 1.6, 2.4, 0.05), prT = pr.toFixed(2), P = tb ? 1 / pr : pr, ex = RG / c, Ts = T1 * P ** ex, e = tb || fan ? span(r, 0.8, 0.9, 0.01) : span(r, 0.74, 0.87, 0.01);
+    const pr = tb ? span(r, 1.8, 2.6, 0.05) : fan ? span(r, 1.5, 1.8, 0.01) : span(r, 1.6, 2.4, 0.05), prT = pr.toFixed(2), P = tb ? 1 / pr : pr, ex = RG / c, Ts = T1 * P ** ex, e = tb || fan ? span(r, 0.8, 0.9, 0.001) : span(r, 0.74, 0.87, 0.001);
     const T2 = +(tb ? T1 - (T1 - Ts) * e : T1 + (Ts - T1) / e).toFixed(1), eta = 100 * (tb ? (T1 - T2) / (T1 - Ts) : (Ts - T1) / (T2 - T1)), a = c * ln(T2 / T1), b = RG * ln(P), ds = a - b, w = m * T0 * ds / 1000, unit = fan ? 'kW' : 'kJ/kg', last = fan ? 'Lost power' : 'Lost work, per kilogram';
     const gas = tb ? `For this burnt gas, cp = ${sig(CPH, 5)} ${JK} and R = ${sig(RG, 5)} ${JK}` : airTxt;
     const what = tb ? `Burnt gas from a combustor enters a low-pressure turbine on test at ${sig(T1)} K and leaves at ${T2.toFixed(1)} K. The pressure going in is ${prT} times the pressure coming out.` : fan ? `An aircraft’s fan is tested in flight. It passes ${sig(m)} kg of air every second. The air enters at ${sig(T1)} K and leaves at ${T2.toFixed(1)} K, with ${prT} times the pressure.` : `The second compressor of a factory’s air supply is tested. Air enters at ${sig(T1)} K and leaves at ${T2.toFixed(1)} K, with ${prT} times the pressure.`;

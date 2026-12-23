@@ -37,6 +37,8 @@ try {
   const txt = s => pg.innerText(s), foc = id => pg.evaluate(id => document.activeElement.id === id, id), type = async s => { await pg.keyboard.type(String(s)); await pg.keyboard.press('Enter'); };
   await pg.focus('#do .mount button'); await pg.keyboard.press('Enter');
   ok(await foc('dpred'), 'design task: focus lands in the prediction box');
+  ok(await pg.locator('#do .dpic svg').count() === 1 && /boiler/.test(await pg.locator('#do .dpic svg').getAttribute('aria-label')), 'design task: the exhaust, boiler and second engine are drawn before the prediction');
+  ok(await pg.evaluate(() => ['dpred', 'dans'].every(i => /in K/.test(document.querySelector(`label[for=${i}]`).textContent))), 'design task: the boxes say their unit in their names');
   await type(200); ok((await txt('#dfbp')).includes('°C') && !(await foc('dheat')), 'design task: a prediction that reads as °C is refused with a reason');
   await pg.fill('#dpred', ''); await type(810); ok((await txt('#dfbp')).includes('no heat flows'), 'design task: a boiler hotter than the exhaust is refused with a reason');
   await pg.fill('#dpred', ''); await type(600);
@@ -61,8 +63,9 @@ try {
   ok(await pg.evaluate(() => document.activeElement.closest('.whyq') !== null), 'design task: focus moves to the explain question');
   await pg.keyboard.press('Tab'); await pg.keyboard.press('Tab'); await pg.keyboard.press('Enter'); await pg.waitForTimeout(150);
   ok(await pg.evaluate(() => JetPractice.state().done['t2.design'] === true), 'design task passed and recorded');
-  ok(await pg.evaluate(() => document.activeElement.matches('.fbw') && !!document.querySelector('#do .endcard')), 'design task: focus goes to the start of the explanation, and the way on is there');
-  ok(await pg.locator('#do details.calcd:not([open])').count() === 1, 'design task: the optional derivation is there, closed');
+  ok(await pg.evaluate(() => document.activeElement.matches('.endcard [role=status]') && /passed/.test(document.activeElement.textContent) && !!(document.querySelector('#do .endcard').compareDocumentPosition(document.querySelector('#do .fbw')) & 4)), 'design task: the pass message comes first, takes the focus, and stands above the explanation');
+  ok(await pg.locator('#do details.calcd:not([open])').count() === 1 && (await txt('#do .fbw')).split(/[.] /).length <= 3, 'design task: a short reason, and the rest is there, closed');
+  ok(await pg.locator('#do .endcard a[href="#deep"]').count() === 1 && await pg.locator('#lede a[href="#deep"]').count() === 1, 'exam depth is linked from the end of the Do and from the unit’s own text');
   ok((await txt('#parts')).includes('passed'), 'the parts list shows Do passed');
   ok(!errors.length, 'no page errors' + (errors.length ? ': ' + errors.join('; ') : ''));
   await shot(pg, 'index'); await ctx.close();
@@ -73,6 +76,20 @@ try {
     await q.fill('#dans', '480'); await q.keyboard.press('Enter'); await q.click('.whyq [data-k="2"]'); ok(!(await done()) && /two calculations below/.test(await q.innerText('.whyq')), 'design task, story first: the explanation comes, the pass does not, and the page says what is left');
     const v = await q.evaluate(() => [T2.caught(700), T2.won(700)].map(x => x.toPrecision(4))); await q.fill('#dheat', v[0]); await q.keyboard.press('Enter'); await q.fill('#dwork', v[1]); await q.keyboard.press('Enter'); ok(await done() && await q.isVisible('#do .endcard'), 'design task, story first: the two hand steps then pass it'); await c.close(); }
 
+  /* the best boiler found first, then the hand steps, then the question: no "find the best one", and a way to what is left. The reply names the prediction */
+  { const { page: q, ctx: c } = await open(b, BASE, UNIT + 'index.html', VP); const put = async (id, v) => { await q.fill('#' + id, String(v)); await q.press('#' + id, 'Enter'); };
+    await q.click('#do .mount button'); await put('dpred', 544); await put('dans', 480); const v = await q.evaluate(() => { const h = +document.querySelector('.hand .ctx').textContent.match(/at (\d+) K/)[1]; return [T2.caught(h), T2.won(h)].map(x => x.toPrecision(5)); });
+    await put('dheat', v[0]); await put('dwork', v[1]); const t = await q.innerText('#dworkfb'); ok(/One step left/.test(t) && !/better temperature/.test(t), 'design task: with 480 K found, the hand steps say what is left');
+    await q.click('#dworkfb button'); ok(await q.evaluate(() => !!document.activeElement.closest('.whyq')), 'design task: “Go to it” leads to the question'); await q.click('.whyq [data-k="2"]'); await q.click('.whyq summary');
+    ok(/Your prediction, 544 K, is about the middle/.test(await q.innerText('.whyq')), 'design task: the explanation names the prediction it is about'); await c.close(); }
+  /* every type of the first two skills has its own machine, with no value of the problem in it; a wrong choice in the Do moves the focus to the next choice */
+  { const { page: q, ctx: c } = await open(b, BASE, UNIT + 'index.html', VP); const M = await q.evaluate(() => ['t2.ds', 't2.perfect'].flatMap(id => { const K = {}; for (let i = 0; i < 80; i++) { const p = JetSkills[id].gen(Math.random, {}); K[p.variant] = [p.variant, JetSkills[id].stage(p), p.ctx.toLowerCase()]; } return Object.values(K); }));
+    const names = M.map(([v, s, x]) => [v, (s.match(/aria-label="A (?:perfect |pipeline )?([a-z]+)/) || [])[1], x]); ok(names.length === 10 && names.every(([, n, x]) => n && x.includes(n)) && M.every(([, s]) => !/\d{3}/.test(s.replace(/<style[\s\S]*?<\/style>/g, '').replace(/<[^>]*>/g, ''))), 'Practise: all 10 types show the machine their question names, without its numbers: ' + names.map(n => n[1]).join(', '));
+    await q.click('#do .mount button'); await q.fill('#dpred', '600'); await q.press('#dpred', 'Enter'); await q.fill('#dans', '480'); await q.press('#dans', 'Enter'); await q.click('.whyq [data-k="0"]'); ok(await q.evaluate(() => document.activeElement.dataset.k === '1'), 'design task: after a wrong choice the focus is on the next choice, as in the Watch'); await c.close(); }
+  /* exam depth: the sketch is the machine of the question */
+  { const { page: q, ctx: c } = await open(b, BASE, UNIT + 'index.html', VP); const at = async () => [await q.getAttribute('#tspic svg', 'aria-label'), await q.textContent('#deep .mount')]; ok(/for a compressor/.test((await at())[0]), 'exam depth: a compressor sketch at the start');
+    await q.evaluate(() => { document.querySelector('#deep .mount').innerHTML = '<p>Burnt gas from a combustor enters a low-pressure turbine on test at 900 K</p>'; }); await q.waitForTimeout(50); ok(/for a turbine/.test((await at())[0]), 'exam depth: a turbine question brings the turbine sketch'); await c.close(); }
+
   /* the key opens from #key */
   { const { page, ctx: c } = await open(b, BASE, UNIT + 'index.html#key', VP); ok(await page.evaluate(() => document.getElementById('key').open), '#key opens the key'); await c.close(); }
 
@@ -81,6 +98,9 @@ try {
   await w.waitForFunction(() => window.__lesson);
   const at = () => w.$eval('#count', e => +e.textContent.split('/')[0]);
   const ANSWERS = { 2: 2, 5: 0, 7: '1 - Tc/Th', 8: '3.87', 12: '11.7', 13: 0 };
+  /* the story route: a link in the question card itself, at each maths question */
+  for (const [s, to] of [[7, 9], [8, 9], [12, 14]]) { await w.evaluate(n => { location.hash = '#step=' + n; }, s); await w.waitForTimeout(250); await w.click('#askq .qs a'); await w.waitForTimeout(250); ok(await at() === to, `Watch step ${s}: the story link goes to step ${to}`); }
+  await w.evaluate(() => { location.hash = '#step=2'; }); await w.waitForTimeout(250);
   let n = 0;
   for (let i = 0; i < 40 && await at() < 15; i++) { const s = await at(), a = ANSWERS[s];
     if (a !== undefined && !(await w.isVisible('.ask .go'))) { if (typeof a === 'string') { await w.focus('.ask input'); await w.keyboard.type(a); } else { await w.focus('.ask button'); for (let k = 0; k < a; k++) await w.keyboard.press('Tab'); } await w.keyboard.press('Enter'); await w.waitForTimeout(200); if (await w.isVisible('.ask .go')) n++; else { ok(false, `Watch step ${s}: answer not accepted`); break; } await w.focus('.ask .go'); await w.keyboard.press('Enter'); }

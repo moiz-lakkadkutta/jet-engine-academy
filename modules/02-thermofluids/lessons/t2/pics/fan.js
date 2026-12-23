@@ -47,9 +47,9 @@ P.perfect = svg(460, 208, `Two fans with the same pressure ratio, at take-off. B
    air. The rule, outside temperature × entropy made, is on the board. */
 const s = 456 / T.fanMW, wl = T.lost * s;
 P.lost = svg(460, 208, `The fan’s ${f(T.fanMW, 1)} megawatts at take-off as one bar. A slice of ${f(T.lost, 1)} megawatts is lost for good: the outside temperature times the entropy made. The energy is still there, in warmer air.`, `
-  ${at(0, `${rect(2, 70, 456, 66, 'box')}${tx(2, 54, `fan: ${f(T.fanMW, 1)} MW`)}`)}
-  ${at(2, `${rect(458 - wl, 70, wl, 66, 'ink')}${tx(458, 54, `lost: ${f(T.lost, 1)} MW`, 'b', 'end')}`)}
-  ${at(3, `<path d="M${(458 - wl / 2).toFixed(1)} 142v24" class="ln2" marker-end="url(#t2-ah)"/>${tx(458, 196, 'warmer air', '', 'end')}`)}`);
+  ${at(0, `${rect(2, 70, 456, 66, 'box')}${tx(2, 54, `fan, bypass air: ${f(T.fanMW, 1)} MW`)}`)}
+  ${at(3, `${rect(458 - wl, 70, wl, 66, 'ink')}${tx(458, 54, `lost: ${f(T.lost, 1)} MW`, 'b', 'end')}`)}
+  ${at(4, `<path d="M${(458 - wl / 2).toFixed(1)} 142v24" class="ln2" marker-end="url(#t2-ah)"/>${tx(458, 196, 'warmer air', '', 'end')}`)}`);
 
 /* END. The two laws in a line each. It sits under a card on the authored page, so it is short. */
 P.end = svg(460, 186, 'Summary. First law: energy is never lost. Second law: it never all comes back as work. Next: win back work from a hot exhaust.', `

@@ -1,4 +1,4 @@
-/* t2 pictures · the opening: ESN 011's power at cruise as one stream that splits (steps 1 and 2), and the cup of tea filmed
+/* t2 pictures · the opening: ESN 011's power at cruise as one stream that splits (steps 1 and 2), and one cup of tea filmed
    forwards and backwards (step 3). */
 (function () {
 'use strict';
@@ -22,17 +22,15 @@ P.bill = svg(460, 250, `ESN 011’s power at cruise, drawn as a stream. Fuel wor
   .f3{stroke:var(--tri-1,var(--ink));stroke-width:3;stroke-dasharray:30 14;animation:t2flow2 4.4s linear infinite}
   @keyframes t2flow1{to{stroke-dashoffset:-36px}}@keyframes t2flow2{to{stroke-dashoffset:-44px}}html.rm .fl{animation:none}@media (prefers-reduced-motion:reduce){.fl{animation:none}}` + P.ANS, done: `ESN 011’s power at cruise. The other ${f(T.rest)} megawatts still exist, but heat can never all become work.` });
 
-/* FILM. Two film strips of the same cup. 0: a hot cup (steam). 1: the steam thins as the heat leaves. 2: the strip run
-   backwards starts from the cold cup. 3: the heat comes back. 4: the energy adds up in both. 5: only one is real. */
+/* FILM. One cup of tea cools; the same animation runs backwards beside it (animation-direction: reverse), so the two films are the
+   same film. 0: the hot cup. 1: its steam goes and the heat moves out. 2: the film backwards. 4: the energy adds up in both.
+   5: only one is real. Reduced motion: two still cups, the arrows show which way the heat goes. */
 const FILM = (() => {
-  const cup = (x, y, steam, inn) => { const st = Array.from({ length: steam }, (_, i) => `<path d="M${x + 32 + i * 13} ${y + 30}q-6 -6 0 -11t0 -11" class="ln2"/>`).join('');
-    const go = inn === 0 ? '' : inn > 0 ? arrow(x + 86, y + 50, x + 72, y + 50, 'ln2') : arrow(x + 70, y + 50, x + 88, y + 50, 'ln2');
-    return `<rect x="${x}" y="${y}" width="92" height="78" rx="4" class="box"/>${st}<path d="M${x + 22} ${y + 36}h42v18q0 14 -14 14h-14q-14 0 -14 -14z" class="ln"/>${go}`; };
-  const strip = (y, seq, a, dir) => at(a, cup(4, y, seq[0], dir)) + at(a + 1, cup(102, y, seq[1], dir) + cup(200, y, seq[2], 0));
-  return `${at(0, tx(4, 24, 'forwards', 'k'))}${strip(34, [3, 1, 0], 0, -1)}
-    ${at(2, tx(4, 152, 'backwards', 'k'))}${strip(162, [0, 1, 3], 2, 1)}
-    ${at(4, tx(306, 66, 'energy: ✓') + tx(306, 194, 'energy: ✓'))}
-    ${at(5, tx(306, 100, 'real', 'mid') + tx(306, 228, 'never', 'mid'))}`;
+  const cup = (x, back) => { const c = back ? ' tb' : '', out = [[x + 34, 118, x + 10, 118], [x + 156, 118, x + 180, 118]];
+    return `${rect(x, 36, 190, 140, 'box')}<g class="ts${c}">${[0, 1, 2].map(i => `<path d="M${x + 70 + i * 24} 84q-10 -9 0 -17t0 -17" class="ln2"/>`).join('')}</g><path d="M${x + 48} 94h84v34q0 26 -26 26h-32q-26 0 -26 -26z" class="ln"/><path d="M${x + 132} 102q20 0 20 14t-22 14" class="ln"/><g class="th${c}">${out.map(([a, y, b, z]) => back ? arrow(b, z, a, y, 'ln2') : arrow(a, y, b, z, 'ln2')).join('')}</g>`; };
+  return `${at(0, tx(4, 24, 'forwards', 'k') + cup(4))}${at(2, tx(256, 24, '◀◀ backwards', 'k') + cup(256, true))}
+    ${at(4, tx(4, 204, 'energy: ✓') + tx(256, 204, 'energy: ✓'))}${at(5, tx(4, 238, 'real', 'mid') + tx(256, 238, 'never', 'mid'))}`;
 })();
-P.film = svg(460, 250, 'Two film strips of a cup of tea. Forwards: a steaming cup cools as its heat spreads into the room. Backwards: a cold cup heats itself from the room. The energy adds up in both films, but only the first ever happens.', FILM);
+P.film = svg(460, 250, 'Two films of a cup of tea. Forwards: a steaming cup cools as its heat spreads into the room. Backwards: the same film in reverse, so a cold cup heats itself from the room. The energy adds up in both films, but only the first ever happens.', FILM, { css: `.ts{animation:t2cool 6s linear infinite}.th{animation:t2heat 6s linear infinite}.tb{animation-direction:reverse}
+  @keyframes t2cool{0%,12%{opacity:1}70%,100%{opacity:0}}@keyframes t2heat{0%,8%{opacity:0}25%,55%{opacity:1}75%,100%{opacity:0}}html.rm .ts,html.rm .th{animation:none}@media (prefers-reduced-motion:reduce){.ts,.th{animation:none}}` });
 })();
