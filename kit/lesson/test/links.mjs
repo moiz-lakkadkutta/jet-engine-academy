@@ -13,6 +13,7 @@ import { createRequire } from 'node:module'; import { fileURLToPath } from 'node
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url)), C = createRequire(import.meta.url)(ROOT + 'kit/course/course.js'), want = process.argv.slice(2);
 const units = (await import('./units.mjs')).pick(want);
 if (!units.length) { console.log(`FAIL no built unit named ${want.join(', ')}`); process.exit(1); }
+{ const no = units.filter(u => !C.UNITS[u.unit]); if (no.length) { console.log(no.map(u => `FAIL ${u.unit} is not in kit/course/course.js: register it first`).join('\n')); process.exit(1); } }
 let fails = 0, passes = 0; const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL ' + m); } };
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2' };
 const srv = http.createServer((q, r) => { const f = path.join(ROOT, path.normalize(decodeURIComponent(new URL(q.url, 'http://x').pathname)));

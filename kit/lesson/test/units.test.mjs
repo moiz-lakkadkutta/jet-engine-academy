@@ -2,7 +2,7 @@
    Each is run with zz9, a unit that does not exist, and with c1 and zz9: it must name zz9, say that nothing was tested, and exit 1.
    A test in this folder that reads the command line and is not listed here fails too. No browser is needed: the name is refused first.
    Last line: "units: N passed, M failed". */
-import { spawn } from 'node:child_process'; import { mkdtempSync, mkdirSync, copyFileSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join } from 'node:path'; import { fileURLToPath } from 'node:url';
+import { spawn } from 'node:child_process'; import { mkdtempSync, mkdirSync, copyFileSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join } from 'node:path'; import { fileURLToPath } from 'node:url';
 const HERE = fileURLToPath(new URL('./', import.meta.url)), ROOT = join(HERE, '../../..');
 const TESTS = ['contrast', 'cues', 'exam-stage', 'glyphs', 'layout', 'links', 'pinned', 'progress', 'slips', 'stage-page', 'typed'];
 let passes = 0, fails = 0; const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL ' + m); } };
@@ -18,4 +18,9 @@ ok(!others.length, `every test here that reads the command line is in this list 
   const f = join(tmp, 'kit/lesson/test/t.mjs'); writeFileSync(f, "import { pick } from './units.mjs'; const [s, ...n] = process.argv.slice(2); console.log(pick(n, { skills: s === 'skills' }).map(u => u.unit).join());");
   ok(told(await run(f, ['skills', 'a1', 'a2']), 'a2 has no m/a2/skills.js'), 'a unit without skills.js is refused by a test that needs it');
   for (const [a, want] of [[['skills'], 'a1'], [['any'], 'a1,a2'], [['any', 'a2'], 'a2'], [['skills', 'a1'], 'a1']]) { const r = await run(f, a); ok(r.code === 0 && r.out === want, `pick ${a.join(' ')}: ${want} (${r.out})`); } } finally { rmSync(tmp, { recursive: true, force: true }); } }
+/* links.mjs on a unit that is built but not in the course (kit/course/course.js), named and not named */
+{ const tmp = mkdtempSync(join(tmpdir(), 'units-')); try { for (const d of ['tools/qa', 'kit/lesson/test', 'kit/course', 'kit/story']) mkdirSync(join(tmp, d), { recursive: true });
+  for (const f of ['kit/lesson/test/units.mjs', 'kit/lesson/test/links.mjs', 'kit/course/course.js', 'kit/course/concepts.js', 'kit/story/story.js']) copyFileSync(join(ROOT, f), join(tmp, f)); symlinkSync(join(ROOT, 'tools/qa/node_modules'), join(tmp, 'tools/qa/node_modules'));
+  writeFileSync(join(tmp, 'tools/pages.json'), JSON.stringify({ units: [{ unit: 'zz8', src: 'm/zz8', out: 'm/zz8.html' }] }));
+  for (const a of [['zz8'], []]) { const r = await run(join(tmp, 'kit/lesson/test/links.mjs'), a); ok(r.code === 1 && r.out === 'FAIL zz8 is not in kit/course/course.js: register it first', `links.mjs ${a.join(' ') || 'without names'}: a unit that is not in the course is named (${r.out.slice(0, 160)})`); } } finally { rmSync(tmp, { recursive: true, force: true }); } }
 console.log(`units: ${passes} passed, ${fails} failed`); process.exit(fails ? 1 : 0);
