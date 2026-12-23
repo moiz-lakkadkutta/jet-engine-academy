@@ -16,8 +16,7 @@ const r = (v, n) => +v.toPrecision(n), G = p => p.givens.map(g => g[1]);
 const draws = (v, n, o = {}) => { const S = ctx.JetSkills[v.split(':')[0]], out = []; for (let i = 1; out.length < n && i < n * 30; i++) { const p = S.gen(rng(i * 7919), o); if (p.variant === v) out.push(p); } return out; };
 const pct = (ps, f) => +(100 * ps.filter(f).length / ps.length).toFixed(1);
 const right = (p, x) => Math.abs(x - p.ans) <= p.tol;
-const KEEP = 'Keep at least 4 figures until the end.';
-const says = ids => { for (const id of ids) { let n = 0, bad = 0; for (let i = 1; i <= 60; i++) for (const o of [{}, { first: true }]) { const p = ctx.JetSkills[id].gen(rng(i * 104729), o); n++; if (!p.ctx.endsWith(' ' + KEEP) || p.ctx.split(KEEP).length !== 2) bad++; } ok(!bad, `${id}: every problem ends "${KEEP}" (${bad} of ${n} do not)`); } };
+const says = ids => { for (const id of ids) { let n = 0, bad = 0; for (let i = 1; i <= 60; i++) for (const o of [{}, { first: true }]) { const p = ctx.JetSkills[id].gen(rng(i * 104729), o); n++; if (/\b(?:figures|precision)\b/.test(p.ctx)) bad++; } ok(!bad, `${id}: no question says how many figures to keep: the line under the box says it, once (${bad} of ${n} do)`); } };
 says(['m1.pr', 'm1.inv', 'm1.exam']);
 { /* a step box that is marked to 4 decimals says so in its label: 1.05 for 1.0474 is marked a miss there. The last box is
      the answer, marked with the answer's own tolerance, and 3 figures are enough */

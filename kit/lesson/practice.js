@@ -28,6 +28,8 @@ const now = () => Date.now() + (+(location.hash.match(/days=(-?\d+)/) || [])[1] 
 const store = () => (window.JetCourse && window.JetCourse.skills) || null;
 const load = () => { if (store()) return store().load(); try { return Object.assign({ skills: {}, done: {} }, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return { skills: {}, done: {} }; } };
 const save = (s, opts) => { if (store()) { store().save(s, opts); return; } try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { /* private mode: progress lasts for this page only */ } };
+/* the answer just given will still be here tomorrow: said only when it is true (storage blocked or full: the page keeps it in memory alone) */
+const saved = () => !!(window.JetCourse && window.JetCourse.store && window.JetCourse.store.ok);
 let ST = load();
 const sk = id => ST.skills[id] || (ST.skills[id] = { stage: 0, streak: 0, mastered: false, box: -1, due: 0, right: 0, tries: 0 });
 const listeners = new Set();
@@ -49,10 +51,18 @@ const todoMarks = (id, s) => { const t = todoText(id, s); if (!t) return ''; con
 /* how far a skill is, as a ring: its types done and its clean answers on your own, of all it needs. Mastered: a full disc with a tick */
 const ring = id => { const s = sk(id), all = kindsAll(id, s).length, n = all > 1 ? all : 0, p = s.mastered ? 1 : ((n && all - stillToDo(id, s).length) + s.streak) / (n + NEED); return `<i class="pring${s.mastered ? ' full' : ''}" style="--p:${+p.toFixed(3)}" aria-hidden="true">${s.mastered ? '✓' : ''}</i>`; };
 const solvedText = s => `Problems finished: ${s.tries || 0}`;   /* moves after every problem, clean or not: the circles and the types can stand still for a long time */
+/* the fewest problems left before the skill is mastered, all of them answered clean: the worked example and the guided one still to come, each type
+   not met yet (it comes with help first, which does not add to the count), then the clean answers on your own. A formula's worked example is
+   also a problem of a type; a number's is not. After a slip the number goes up: "at least" stays true */
+const left = (id, s) => { if (s.mastered) return 0; const has = k => (s.cleanK || []).includes(k), met = k => (s.seen || []).includes(k) || (s.owed || []).includes(k), all = kindsAll(id, s), first = s.stage < 1 ? 2 : s.stage < 2 ? 1 : 0, back = s.stage === 1 && (s.owed || []).length ? 1 : 0;
+  const unmet = all.filter(k => !has(k) && !met(k)).length - (back ? 0 : SK[id].kind === 'formula' ? first : Math.min(first, 1)), owed = all.filter(k => !has(k) && met(k)).length - back; return first + Math.max(0, unmet) + Math.max(NEED - s.streak, owed); };
+/* said in the problem's header, after the circles; drawn beside them so that it moves with them */
+const showLeft = (el, id) => { const n = left(id, sk(id)), at = el.querySelector('.meta .solved'); let e = el.querySelector('.meta .more'); if (!at) return; if (!e) { e = document.createElement('span'); e.className = 'todo more'; at.after(e); } e.hidden = !n; e.textContent = n ? `At least ${n} more problem${n > 1 ? 's' : ''}` : ''; };
 const stillToDo = (id, s) => [...new Set([...mustKinds(id), ...(s.seen || []), ...(s.owed || [])])].filter(k => k !== 'one' && !(s.cleanK || []).includes(k));
 const seed = () => (Math.random() * 2 ** 31) | 0;
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const STAGE = ['Worked example', 'Guided', 'On your own'];
+const SHOWN = 'its first step or its method shown';   /* a formula problem still to come: which of the two is known only once it is drawn (restate) */
 const dots = n => `<span aria-hidden="true">${'●'.repeat(n)}${'○'.repeat(NEED - n)}</span> ${n} of ${NEED}`;
 
 /* what a step's label and working use: rpm (a /60), a radius or diameter (π, r, D) */
@@ -79,7 +89,7 @@ const vu = s => ((s.tol4 || (s.unit === '' && Math.abs(s.v) < 3 && Math.abs(s.v 
    number that is not whole gets one free note, near the answer or not, so the note gives nothing away. On the problem it is
    for the final answer alone: the steps before it keep their figures, except a step that has `whole: true` itself (a count in the middle of the
    chain), which is printed and judged the same way and leaves the line under the box as it is. The words stand here alone. kit/lesson/test/whole.mjs */
-const WHOLE = { line: 'Give the final answer as a whole number; keep full precision until the last step.', note: 'The answer must be a whole number.' };
+const WHOLE = { line: 'Give the final answer as a whole number; keep full precision, or at least 4 figures, until the last step.', note: 'The answer must be a whole number.' };
 /* phone number pads (iOS) have no minus key: a ± button beside any box whose answer is negative */
 const pm = (on, lab, dis) => on ? `<button type="button" class="mini pm" aria-label="Change the sign of ${lab}"${dis ? ' disabled' : ''}>±</button>` : '';
 /* also the last items of earlier visits, so a review never repeats yesterday's formula */
@@ -103,6 +113,8 @@ const showFb = (fb, box) => requestAnimationFrame(() => { if (box && !box.isConn
 /* a short window (a phone with its keyboard open, 200 % zoom; unit.js sets u-short): a new problem opens at its question, which
    takes the focus too, so the focus is never on a box out of view. The box is the next Tab, or a tap */
 const toQuestion = (el, always) => { const q = (always || document.documentElement.classList.contains('u-short')) && el.querySelector('.item > .ctx'), sc = q && q.closest('.u-scroll'); if (!sc) return false;
+  /* the first visit to a skill: its worked example comes before the question, so the page opens there */
+  const ex = !always && q.closest('.item').matches('.first') && el.querySelector('.item > .worked > .kick'); if (ex) { ex.tabIndex = -1; ex.focus({ preventScroll: true }); hold(q.closest('.item'), sc, () => { const g = sc.querySelector('.u-seg:not([hidden])'); sc.scrollTop += ex.getBoundingClientRect().top - sc.getBoundingClientRect().top - (g ? g.offsetHeight : 0) - 8; }); return true; }
   const seg = sc.querySelector('.u-seg:not([hidden])'), it = q.closest('.item'), name = it.querySelector(':scope > .meta'), top = e => e.getBoundingClientRect().top; q.tabIndex = -1; q.focus({ preventScroll: true });
   /* from the skill's name, when it and the whole question fit; else from the question's first line */
   hold(it, sc, () => { const lo = top(sc) + (seg ? seg.offsetHeight : 0) + 8, from = name && name.offsetParent && q.getBoundingClientRect().bottom - top(name) <= Math.min(sc.getBoundingClientRect().bottom, innerHeight) - 8 - lo ? name : q; sc.scrollTop += top(from) - lo; }); return true; };
@@ -111,22 +123,25 @@ const hold = (it, sc, place) => { place(); if (sc.settled) sc.settled(); const r
   ro.observe(sc); it.querySelectorAll(':scope > .meta').forEach(e => ro.observe(e)); EV.forEach(e => addEventListener(e, stop, { capture: true, passive: true })); window.visualViewport?.addEventListener('resize', stop); };   /* a keyboard that opens: unit.js keeps the box above it */
 /* a problem opens with its question clear of the answer row pinned at the sheet's foot: the page moves down only as far as the
    question, its values and the steps before the box need, and never past the question's first line, so a worked example above gives
-   way to it. A step with no room left stays whole below the edge. A question too long for the room above the row pins nothing (.u-long,
-   unit.css): the problem opens at its first line, which takes the focus, as in a short window. Kept while the sheet settles to its height,
-   until the learner acts */
+   way to it. Where the question and what stands before its box don't fit above the row, nothing is pinned (.u-long,
+   unit.css): the problem opens at its first line, and the box waits after the last step shown. It has the focus where it is on screen, else the question has. Kept while the sheet settles to
+   its height, until the learner acts */
 const settle = el => { const it = el.matches('.item') ? el : el.querySelector('.item'), sc = it && it.closest('.u-scroll'), q = it && it.querySelector(':scope > .ctx'); if (!sc || !q || !q.offsetParent || document.documentElement.classList.contains('u-short')) return false;
   const row = [...it.querySelectorAll(':scope > form.num-row, li.blank')].find(e => e.offsetParent && e.querySelector('input:not(:disabled)') && getComputedStyle(e).position === 'sticky'); if (!row) return false;
   const seg = sc.querySelector('.u-seg:not([hidden])'), base = sc.scrollTop, rowH = row.offsetHeight, place = () => { const S = sc.getBoundingClientRect(), lo = S.top + (seg ? seg.offsetHeight : 0) + 8, hi = Math.min(S.bottom, innerHeight) - rowH - 6, y = v => v - S.top + sc.scrollTop, box = e => e.getBoundingClientRect();
-    const long = box(q).height > hi - lo; it.classList.toggle('u-long', long); if (long) { if (document.activeElement !== q) { q.tabIndex = -1; q.focus({ preventScroll: true }); } sc.scrollTop += box(q).top - lo; return; }
     const parts = [...it.querySelectorAll(':scope > :is(.ctx, .givens, .how, .start), .chain > li.done')].filter(e => e.offsetParent && !(e.compareDocumentPosition(q) & 4)), ends = parts.map(e => y(box(e).bottom) - (hi - S.top)), cap = Math.max(0, y(box(q).top) - (lo - S.top)), must = parts.filter(e => e.matches('.ctx, .givens')).length;
+    const long = box(parts[parts.length - 1]).bottom - box(q).top > hi - lo; it.classList.toggle('u-long', long); if (long) { sc.scrollTop += box(q).top - lo;
+      const to = row.querySelector('input:not(:disabled)'), at = to && box(to).bottom <= Math.min(S.bottom, innerHeight) ? to : q; if (at === q) { q.tabIndex = -1; q.onkeydown = e => { if (e.key !== 'Tab' || e.shiftKey || !to || !to.isConnected || to.disabled) return; e.preventDefault(); to.focus({ preventScroll: true }); row.scrollIntoView({ block: 'nearest' }); }; }   /* one Tab leads to the box, past the step's "Show how" */
+      if (document.activeElement !== at) at.focus({ preventScroll: true }); return; }
     let k = ends.length - 1; while (k >= must && ends[k] > cap) k--; const need = k < 0 ? 0 : ends[k];
     sc.scrollTop = Math.min(cap, k === ends.length - 1 ? Math.max(base, need) : Math.max(0, need)); };
   hold(it, sc, place); return true; };
 /* no answer row is pinned (several boxes open at once): the page moves to its first box only as far as the question's first line stays
    on screen. Where they do not fit together it opens at the question, which takes the focus: never on a box out of view */
 const openTop = (el, box) => { const q = el.querySelector('.item > .ctx'), sc = q && q.closest('.u-scroll'); if (!sc) return false;
-  const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), most = q.getBoundingClientRect().top - S.top - (seg ? seg.offsetHeight : 0) - 8, least = box.getBoundingClientRect().bottom - Math.min(S.bottom, innerHeight) + 8;
-  if (least > most) return toQuestion(el, true); sc.scrollTop += Math.min(most, Math.max(least, 0)); return true; };
+  const seg = sc.querySelector('.u-seg:not([hidden])'), base = sc.scrollTop, ends = () => { const S = sc.getBoundingClientRect(); return [q.getBoundingClientRect().top - S.top - (seg ? seg.offsetHeight : 0) - 8 + sc.scrollTop, box.getBoundingClientRect().bottom - Math.min(S.bottom, innerHeight) + 8 + sc.scrollTop]; }, apart = () => { const [most, least] = ends(); return least > most; };
+  if (apart()) return toQuestion(el, true);
+  hold(q.closest('.item'), sc, () => { if (apart()) { toQuestion(el, true); return; } const [most, least] = ends(); sc.scrollTop = Math.min(most, Math.max(least, base)); }); return true; };
 const focusIn = x => { if (!x) return; x.focus({ preventScroll: true }); requestAnimationFrame(() => x.scrollIntoView({ block: 'center', behavior: 'auto' })); };
 
 /* one problem, rendered at a stage; calls done({ ok, clean, stage }) once and shows the sentence it returns */
@@ -158,13 +173,13 @@ function item(el, id, stage, done, meta, opts = {}) {
   const first = P.start || P.work?.[0];   /* the first line shown: the unit's own (start), else the first line of the worked solution */
   const restate = !!first && P.ctx.includes(first);   /* a first line that only repeats the question is no help: the method line instead */
   const start = formula && stage < 2 && first ? `${stage > 0 && (opts.newKind || restate || (stage === 1 && P.m !== (ST.skills[id] || {}).wm)) ? `<p class="how">${howLine(P, S)}</p>` : ''}${restate ? '' : `<p class="start">Start from: ${first}</p>`}` : '';   /* the method line whenever the method is new to the learner here */
-  const fl = 'first step shown';   /* the label never promises a line that is not there */
+  const fl = restate ? 'method shown' : 'first step shown';   /* the label never promises a line that is not there */
   const nf = x => x.replace(/[^A-Za-z0-9θα-ωΔ₀-₉²³=+\-−×÷/*^()√]/g, '').replace(/and/g, '');   /* formulas only: words, spaces and punctuation out */
   const given = formula && stage < 2 && !restate && first ? first.split(/,?\s+and\s+|;\s*/).map(nf).filter(x => x.includes('=')) : [];
   const HINTS = (formula && stage < 2 && !restate && P.hints1 ? P.hints1 : P.hints || []).map(h => given.length ? h.split(/(?<=\.)\s+/).filter(t => !given.every(g => nf(t).includes(g))).join(' ') : h).filter(h => h.trim());   /* a sentence that only repeats the given first line is dropped; the rest of the hint stays */
   const back = opts.same ? 'Same type again' : 'Back to an earlier type', stageName = opts.repeat ? `${back}: on your own` : opts.owed ? (formula ? `${back}: ${fl}` : `${back}: guided`) : formula && opts.newKind ? `New type of problem: ${fl}` : formula ? ['Formula · worked example first', `Formula · ${fl}`, 'Formula · on your own'][Math.min(stage, 2)] : keyOnly ? 'Exam: the results only, marked together' : opts.newKind ? 'New type of problem: guided first' : STAGE[Math.min(stage, 2)];
   el.closest('.u-scroll')?.tall?.(false);   /* a calculator left open goes with its problem */
-  el.innerHTML = `<div class="item${keyOnly && n > 1 ? ' many' : ''}">
+  el.innerHTML = `<div class="item${keyOnly && n > 1 ? ' many' : ''}${stage === 0 && !(ST.skills[id] || {}).tries ? ' first' : ''}">
     <p class="meta">${meta || ''}<span class="stage s${Math.min(stage, 2)}">${stageName}</span></p>
     ${stage === 0 && S.intro ? `<p class="intro">${S.intro}</p>` : ''}
     ${ex ? `<div class="worked"><p class="kick">Worked example: a different formula, the same method</p><p>${ex.ctx}</p><ol>${(ex.work || [ex.show]).map(w => `<li>${w}</li>`).join('')}</ol><p class="how">${howLine(ex, S)}</p></div><p class="kick">Your turn</p>` : ''}
@@ -174,7 +189,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     ${chain ? `<ol class="chain">${rows}</ol>${keyOnly ? '<button class="btn primary markall" type="button">Mark my answers</button><p class="marknote">Work on paper or the scratch pad. All boxes are marked together; you can correct any that are wrong.</p>' : ''}`
       : formula ? `${start}<form class="num-row formula final"><label>${P.ask}</label> <input spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="Your formula for ${esc(P.ask.replace(/\s*=\s*$/, ''))}"> <button class="btn primary" type="submit">Check</button></form>${LP.formulaHelp(P.vars, `${P.ctx} ${P.ask}`)}`
       : `<form class="num-row final"><label>${P.ask} =</label> <input inputmode="decimal" aria-label="${esc(P.ask)}${P.unit && !P.unit.startsWith('(') ? ' in ' + esc(P.unit) : ''}">${pm(P.ans < 0 || P.absOK, esc(P.ask))} <span>${P.unit}</span> <button class="btn primary" type="submit">Check</button></form>`}
-    ${formula ? '' : `<p class="prec">${P.whole ? WHOLE.line : P.limit ? LP.LIMIT[P.limit].line : 'Give 3 significant figures; keep full precision until the last step. If you give fewer, you get a free reminder, not a miss.'}</p>`}
+    ${formula ? '' : `<p class="prec">${P.whole ? WHOLE.line : P.limit ? LP.LIMIT[P.limit].line : 'Give 3 significant figures; keep full precision, or at least 4 figures, until the last step. If you give fewer, you get a free reminder, not a miss.'}</p>`}
     <div class="judge" hidden></div>
     <p class="fb" hidden></p>
     <button class="btn primary go" hidden>Next problem</button>
@@ -223,6 +238,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     if (st.sol || !$('.solution .solh')) go.before($('.solution'));   /* "Worked solution below.", then the solution, then the one Next: an open scratch pad or calculator comes after them. So does a sense check that stands alone: it is read before Next */
     if (note) fb.insertAdjacentHTML('beforeend', ` <span class="note">${note}</span>`);
     fb.id = fb.id || 'fb' + Math.random().toString(36).slice(2, 8); go.setAttribute('aria-describedby', fb.id);   /* Next is read with the verdict */
+    if (!st.sol && LP.readFirst(fb, [...el.querySelectorAll('.item > :is(.go, .skipdo, .stopnow)')])) return;   /* the reply first: unit.js brings it into view */
     go.focus({ preventScroll: true }); requestAnimationFrame(() => go.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
   };
   const learnOnly = !formula && stage === 0;   /* the worked example: clean does not count here */
@@ -437,7 +453,7 @@ function item(el, id, stage, done, meta, opts = {}) {
   LP.escClose(el);
   el.querySelectorAll('.tool').forEach(t => t.onclick = () => {
     const k = t.dataset.t;
-    if (k === 'hint') { st.hints++; hintsEl.hidden = false; hintsEl.innerHTML = HINTS.slice(0, st.hints).map(h => `<li>${h}</li>`).join(''); t.textContent = st.hints >= HINTS.length ? 'No more hints' : `Hint ${st.hints + 1} of ${HINTS.length}`; if (st.hints >= HINTS.length) { t.disabled = true; const li = hintsEl.lastElementChild; li.tabIndex = -1; li.focus({ preventScroll: true }); }   /* focus never falls to the page */ requestAnimationFrame(() => hintsEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' })); return; }
+    if (k === 'hint') { st.hints++; if (el.closest('.u-scroll') && LP.phone()) ($('.givens') || $('.ctx')).after(hintsEl);   /* on a phone right under the question */ hintsEl.hidden = false; hintsEl.innerHTML = HINTS.slice(0, st.hints).map(h => `<li>${h}</li>`).join(''); t.textContent = st.hints >= HINTS.length ? 'No more hints' : `Hint ${st.hints + 1} of ${HINTS.length}`; if (st.hints >= HINTS.length) { t.disabled = true; const li = hintsEl.lastElementChild; li.tabIndex = -1; li.focus({ preventScroll: true }); }   /* focus never falls to the page */ requestAnimationFrame(() => hintsEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' })); return; }
     if (k === 'sol') { st.sol = true; say(`<strong>Worked solution below.</strong>${opts.review ? ' Read it, then practise this skill again from the link at the end of the review.' : ''}`, true); end(false); const h = $('.solh'); if (h) { h.focus({ preventScroll: true }); h.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } return; }   /* focus goes to the solution it announced */
     const p = k === 'pad' ? padEl : calcEl, open = p.hidden;
     p.hidden = !open; t.setAttribute('aria-expanded', String(open));
@@ -468,7 +484,7 @@ function grade(id, r, inReview) {
   if (!(SK[id].kind !== 'formula' && r.stage === 0 && !inReview)) { s.counted = (s.counted || 0) + 1; if (r.clean) s.clean = (s.clean || 0) + 1; }   // for the unit page's results: clean answers out of those counted. A worked example is not counted (its steps are shown), nor is progress saved before this count began
   const formula = SK[id].kind === 'formula';
   let note = '';
-  const faded = () => `This skill goes back to ${formula ? 'formulas with the first step shown' : 'guided practice'} for a few problems. That is how review works: it finds what has faded.`;
+  const faded = () => `This skill goes back to ${formula ? 'formulas with the first step or the method shown' : 'guided practice'} for a few problems. That is how review works: it finds what has faded.`;
   if (inReview === 'extra' || other) changed();
   if (other && !s.mastered) return faded();
   if (inReview === 'extra') return `Extra practice: this skill stays mastered, and its review date does not change.${r.clean ? ' That was a clean answer.' : ''}`;
@@ -479,11 +495,11 @@ function grade(id, r, inReview) {
     s.due = now() + GAPS[Math.max(0, s.box)] * DAY;
   } else if (r.intro) {
     if (r.clean && !r.owed && r.kind && !r.easy) { s.cleanK = s.cleanK || []; if (!s.cleanK.includes(r.kind)) s.cleanK.push(r.kind); }   // a new type answered clean at its first appearance is done
-    note = r.clean && r.easy ? 'Clean. This was a short problem, so it does not finish this type: you still need one clean answer on a longer problem of this type.' : r.clean ? `Clean, so this type of problem is done. It ${formula ? 'had its first step shown' : 'was guided'}, so it does not add to the count of clean answers on your own.${r.newDone && !stillToDo(id, s).length && !s.mastered ? ` Every type of problem is now done. After ${NEED - s.streak} more clean answer${NEED - s.streak === 1 ? '' : 's'} on your own, the skill is mastered.` : ''}` : `${r.owed ? 'Not yet clean.' : 'That type was new.'} It comes back ${formula ? 'with its first step shown' : 'guided'}: answer it clean (right on the first try, no help) to finish this type.${r.owed ? '' : ' The skill cannot be mastered before that.'}`; }
+    note = r.clean && r.easy ? 'Clean. This was a short problem, so it does not finish this type: you still need one clean answer on a longer problem of this type.' : r.clean ? `Clean, so this type of problem is done. It ${formula ? `had its ${r.shown ? 'method' : 'first step'} shown` : 'was guided'}, so it does not add to the count of clean answers on your own.${r.newDone && !stillToDo(id, s).length && !s.mastered ? ` Every type of problem is now done. After ${NEED - s.streak} more clean answer${NEED - s.streak === 1 ? '' : 's'} on your own, the skill is mastered.` : ''}` : `${r.owed ? 'Not yet clean.' : 'That type was new.'} It comes back ${formula ? `with ${SHOWN}` : 'guided'}: answer it clean (right on the first try, no help) to finish this type.${r.owed ? '' : ' The skill cannot be mastered before that.'}`; }
   else if (r.stage === 0) { if (r.ok) { s.stage = Math.max(1, s.stage); note = formula ? `${r.clean && r.newDone ? 'Clean, so this type of problem is done. ' : r.clean && r.easy ? 'This was a short problem, so it does not finish this type: you still need one clean answer on a longer problem of this type. ' : r.clean ? '' : 'You have met this type of problem; it needs one clean answer later. '}Next one: its first step is shown (the first line, or the method), the rest is yours.` : 'Next one: guided. The step names show the plan; “Show how” shows a step if you need it.'; } }
   else if (r.stage === 1) {
-    if (r.clean) { s.stage = 2; if (!r.owed && r.kind && r.kind !== 'one' && !r.easy) { s.cleanK = s.cleanK || []; if (!s.cleanK.includes(r.kind)) s.cleanK.push(r.kind); } const unmet = kindsAll(id, s).some(k => !(s.seen || []).includes(k)); note = r.owed && r.easy ? 'Clean. This was a short problem, so it does not finish this type: you still need one clean answer on a longer problem of this type.' : r.owed ? `Clean, so this type of problem is done. Next: problems on your own${unmet ? `; when a new type of problem appears, you first do it once ${formula ? 'with its first step shown' : 'guided'}` : ''}.` : kindsAll(id, s).length <= 1 ? 'Clean. From now on you work on your own: three clean answers on your own master the skill.' : `Clean, so this type of problem is done. From now on you work on your own${unmet ? `; when a new type of problem appears, you first do it once ${formula ? 'with its first step shown' : 'guided'}` : ''}. Three clean answers on your own, with every type done clean once, master the skill.`; }
-    else note = r.ok ? `Not clean yet: you ${[r.retries ? 'needed more than one try' : '', r.hints ? 'used a hint' : '', r.sol ? 'opened the worked solution' : '', r.closes >= 2 ? 'had two close notes' : ''].filter(Boolean).join(' and ') || 'did not answer it cleanly'}.${r.undone ? ' ' + 'This type of problem is no longer done: it comes back, so you can solve it cleanly once more.' : ''} One more ${formula ? 'problem with its first step shown' : 'guided problem'}; when you get one right on the first try with no help, you move on to problems on your own.` : 'Another guided problem next.';
+    if (r.clean) { s.stage = 2; if (!r.owed && r.kind && r.kind !== 'one' && !r.easy) { s.cleanK = s.cleanK || []; if (!s.cleanK.includes(r.kind)) s.cleanK.push(r.kind); } const unmet = kindsAll(id, s).some(k => !(s.seen || []).includes(k)); note = r.owed && r.easy ? 'Clean. This was a short problem, so it does not finish this type: you still need one clean answer on a longer problem of this type.' : r.owed ? `Clean, so this type of problem is done. Next: problems on your own${unmet ? `; when a new type of problem appears, you first do it once ${formula ? `with ${SHOWN}` : 'guided'}` : ''}.` : kindsAll(id, s).length <= 1 ? 'Clean. From now on you work on your own: three clean answers on your own master the skill.' : `Clean, so this type of problem is done. From now on you work on your own${unmet ? `; when a new type of problem appears, you first do it once ${formula ? `with ${SHOWN}` : 'guided'}` : ''}. Three clean answers on your own, with every type done clean once, master the skill.`; }
+    else note = r.ok ? `Not clean yet: you ${[r.retries ? 'needed more than one try' : '', r.hints ? 'used a hint' : '', r.sol ? 'opened the worked solution' : '', r.closes >= 2 ? 'had two close notes' : ''].filter(Boolean).join(' and ') || 'did not answer it cleanly'}.${r.undone ? ' ' + 'This type of problem is no longer done: it comes back, so you can solve it cleanly once more.' : ''} One more ${formula ? `problem with ${SHOWN}` : 'guided problem'}; when you get one right on the first try with no help, you move on to problems on your own.` : 'Another guided problem next.';
   }
   else if (r.clean && r.wasMissed) note = `Clean. You had missed this problem before, so this shows the fix, but it does not add to the count: a fresh one will. The count stays at ${dots(s.streak)}.`;
   else if (r.clean && r.easy) note = `This was a short problem, so it does not add to the count. The count stays at ${dots(s.streak)}.`;
@@ -496,7 +512,7 @@ function grade(id, r, inReview) {
     else note = `${dots(s.streak)} clean answers.${r.newDone ? (missing.length ? ' This type of problem is now done.' : ` Every type of problem is now done. After ${NEED - s.streak} more clean answer${NEED - s.streak === 1 ? '' : 's'} on your own, the skill is mastered.`) : ''}`;
   }
   else if (r.ok) note = `The count stays at ${dots(s.streak)}. Only a clean answer (right on the first try, no help) adds one. ${r.kept ? 'This type of problem stays done.' : r.undone ? 'This type of problem is no longer done: it comes back, so you can solve it cleanly once more.' : (kindsAll(id, s).length <= 1 ? '' : 'This type comes back, so you can solve it cleanly once more.')}`;
-  else { s.streak = 0; s.stage = 1; note = `${r.undone ? 'Because you used the worked solution, this type of problem is no longer done. ' : ''}The next one ${formula ? 'has its first step shown' : 'is guided'} again, then back on your own.`; }
+  else { s.streak = 0; s.stage = 1; note = `${r.undone ? 'Because you used the worked solution, this type of problem is no longer done. ' : ''}The next one ${formula ? `has ${SHOWN}` : 'is guided'} again, then back on your own.`; }
   changed();
   return note;
 }
@@ -526,11 +542,12 @@ function ladder(el, ids, opts = {}) {
       if (r.kind && r.kind !== 'one' && extraId !== id && (r.intro || r.stage >= 1 || (formula && r.stage === 0 && r.clean))) {   /* a formula's “Your turn” has its first line given, as a guided one */ const zs = sk(id); zs.seen = zs.seen || []; zs.owed = zs.owed || []; zs.cleanK = zs.cleanK || []; if (!r.intro || r.clean) { if (!zs.seen.includes(r.kind)) zs.seen.push(r.kind); }
         if (r.clean && !r.easy) { r.newDone = !zs.cleanK.includes(r.kind); if (r.newDone) zs.cleanK.push(r.kind); zs.owed = zs.owed.filter(k => k !== r.kind); }
         else if (!r.clean) { zs.missV = [...(zs.missV || []).filter(v => v !== r.variant), r.variant].slice(-6); r.kept = r.ok && zs.cleanK.includes(r.kind); r.undone = !r.kept && zs.cleanK.includes(r.kind); if (!r.kept) { if (!zs.owed.includes(r.kind)) zs.owed.push(r.kind); zs.cleanK = zs.cleanK.filter(k => k !== r.kind); } } }   // one rule for a type: a clean answer, guided or on your own, completes it; any other answer makes it owed; a type already done is only taken back by an answer that was not right in the end
-      const had = sk(id).mastered, note = grade(id, r, extraId === id ? 'extra' : false); const z = sk(id);
+      const had = sk(id).mastered; let note = grade(id, r, extraId === id ? 'extra' : false); const z = sk(id); showLeft(el, id);
       if (z.mastered && !had) { const nx = ids.find(i => !sk(i).mastered && sk(i).last === 'faded') || ids.find(i => !sk(i).mastered), g = el.querySelector('.item > .go');   /* mastered: what comes next, by name (kit/DESIGN.md §13) */
-        if (nx) { g.textContent = `Next skill: ${SK[nx].short || SK[nx].title.replace(/ \(.*\)$/, '')}`; if (!SK[ids[0]].depth && document.getElementById('do')) g.insertAdjacentHTML('afterend', '<a class="btn skipdo" href="#do">Skip to the design task</a>'); } }
+        if (nx) { g.textContent = `Next skill: ${SK[nx].short || SK[nx].title.replace(/ \(.*\)$/, '')}`; if (!SK[ids[0]].depth && document.getElementById('do')) g.insertAdjacentHTML('afterend', '<a class="btn skipdo" href="#do">Skip to the design task</a>'); }
+        if (saved()) { note += ' This is a good place to stop for today: your progress is saved.'; g.insertAdjacentHTML('afterend', '<a class="btn stopnow" href="#">Stop for today</a>'); } }   /* second in the row; leads to the unit's home */
       const sp = el.querySelector('.streak'), td = el.querySelector('.todo'); if (sp) { sp.textContent = '●'.repeat(z.streak) + '○'.repeat(NEED - z.streak); sp.setAttribute('aria-label', `${z.streak} of ${NEED} clean answers on your own`); } if (td) { const t = todoText(id, z); td.innerHTML = todoMarks(id, z); td.hidden = !t; } const sv = el.querySelector('.solved'); if (sv) { sv.textContent = solvedText(z); sv.hidden = false; } return note; }, meta, { P: P0, newKind, owed: !!P0 && (newKind || s.stage === 1) && (s.owed || []).includes(P0.kind), same: !!P0 && LASTK[id] === P0.kind, repeat: !!P0 && !newKind && s.stage >= 2 && (s.owed || []).includes(P0.kind) });
-    now1 = { id, go, at: mark(id) }; addNav(id);
+    now1 = { id, go, at: mark(id) }; addNav(id); showLeft(el, id);
     go.onclick = run;
   };
   // any skill, in any order

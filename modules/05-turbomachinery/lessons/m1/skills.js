@@ -592,9 +592,6 @@ S['m1.exam'] = {
 };
 
 
-/* where rounding on the way costs marks, the problem says so before the first answer (owner's wording, 2026-12-22) */
-for (const id of ['m1.pr', 'm1.inv', 'm1.exam']) { const gen = S[id].gen; S[id].gen = (r, o) => { const p = gen(r, o); p.ctx += ' Keep at least 4 figures until the end.'; return p; }; }
-
 K.add(S);
 /* 3-figure values along the way that miss the tolerance: say so (c2 does the same). Wording approved by the owner 2026-12-22. One route per line, from the
    problem's givens; f keeps 3 figures. The message is soft: practice.js gives it only in place of a plain miss, so a right answer,
