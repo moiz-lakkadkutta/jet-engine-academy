@@ -35,9 +35,12 @@ const SEE = () => { const it = [...document.querySelectorAll('.u-part:not([hidde
   const lost = steps.filter(e => { const r = e.getBoundingClientRect(), g = e.style.position; sc.scrollTop += Math.max(r.bottom - (Math.min(S.bottom, innerHeight) - R.height) + 4, 0); const a = e.getBoundingClientRect(), x = row.getBoundingClientRect(); const bad = a.bottom > x.top + 1 && a.top < x.bottom; sc.scrollTop = t0; return bad; }).map(e => e.textContent.slice(0, 40));
   return { variant: window.__practice.P.variant, row: true, hid: Q.filter(q => q.bottom > edge + 1 || q.top < lo - 1).length, of: Q.length, first: Q[0].top >= lo - 1 && Q[0].bottom <= edge + 1, fits: end - top <= room - 16, need: Math.round(end - top), room: Math.round(room), cut, lost }; };
 
+/* a new problem of the skill. Its button brings an open problem back, so the skill moves on first, as after an answer in another tab */
+const anew = (pg, id) => pg.evaluate(i => { window.JetPractice.skill(i).right++; document.querySelector(`button[data-s="${i}"]`).click(); }, id);
+
 /* several boxes open at once: no row is pinned */
 async function open(pg, id, t, w, h) {
-  await pg.locator(`button[data-s="${id}"]`).first().evaluate(e => e.click()); await pg.waitForTimeout(150); const s = await pg.evaluate(SEE);   /* drawn anew, as Next draws it: the part itself opens at its heading */
+  await anew(pg, id); await pg.waitForTimeout(150); const s = await pg.evaluate(SEE);   /* drawn anew, as Next draws it: the part itself opens at its heading */
   if (SHOTS) await pg.screenshot({ path: `${SHOTS}/open-${t.replace(/\W+/g, '-')}.png` });
   ok(s.first, `${t} no pinned row, and the question's first line is on screen (${s.at} px below the parts control)`);
   ok(s.boxSeen ? s.onBox : s.onQ, `${t} the focus is in the first box where that is on screen, else on the question (box on screen: ${s.boxSeen}; focus in it: ${s.onBox}, on the question: ${s.onQ})`);
@@ -62,8 +65,8 @@ async function run(u, w, h) {
     await pg.goto('about:blank'); await pg.goto(url); const wanted = await pg.evaluate(LONGEST, [id, stage]); await pg.evaluate(d => { location.hash = d ? '#deep' : '#practise'; }, depth); await pg.waitForTimeout(120);
     const start = pg.locator('.u-part:not([hidden]) .mount > button'); if (await start.count() && await start.first().isVisible()) { await start.first().click(); await pg.waitForTimeout(80); }
     for (const intro of stage ? [false] : [false, true]) {
-      if (intro) { const more = pg.locator('.u-part:not([hidden]) .u-more[aria-expanded="false"]'); if (!await more.count() || !await more.first().isVisible()) continue; await more.first().click(); await pg.locator(`button[data-s="${id}"]`).first().evaluate(e => e.click()).catch(() => {}); await pg.waitForTimeout(80); }
-      let s = await pg.evaluate(SEE); for (let k = 0; k < 4 && s.variant !== wanted; k++) { await pg.locator(`button[data-s="${id}"]`).first().evaluate(e => e.click()).catch(() => {}); await pg.waitForTimeout(80); s = await pg.evaluate(SEE); }
+      if (intro) { const more = pg.locator('.u-part:not([hidden]) .u-more[aria-expanded="false"]'); if (!await more.count() || !await more.first().isVisible()) continue; await more.first().click(); await anew(pg, id).catch(() => {}); await pg.waitForTimeout(80); }
+      let s = await pg.evaluate(SEE); for (let k = 0; k < 4 && s.variant !== wanted; k++) { await anew(pg, id).catch(() => {}); await pg.waitForTimeout(80); s = await pg.evaluate(SEE); }
       const t = `${tag}${intro ? ', intro unfolded' : ''}:`; if (s.variant !== wanted) { ok(false, `${t} its longest problem is shown (${s.variant}, not ${wanted})`); continue; } if (!s.row) { if (s.any && !intro) await open(pg, id, t, w, h); continue; }
       const good = s.fits ? !s.hid : s.first; if (!s.fits) tight.push(`${t} ${s.need} px of question for ${s.room} px`);
       ok(good, `${t} ${s.fits ? `the whole question is clear of the pinned row (${s.hid} of ${s.of} lines hidden)` : `the question does not fit (${s.need} px for ${s.room}), so its first line is on screen`}`);
