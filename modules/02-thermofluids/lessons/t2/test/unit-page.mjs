@@ -101,7 +101,7 @@ try {
   const at = () => w.$eval('#count', e => +e.textContent.split('/')[0]);
   const ANSWERS = { 2: 2, 5: 0, 7: '1 - Tc/Th', 8: '3.87', 12: '11.7', 13: 0 };
   /* the story route: a link in the question card itself, at each maths question */
-  for (const [s, to] of [[7, 9], [8, 9], [12, 14]]) { await w.evaluate(n => { location.hash = '#step=' + n; }, s); await w.waitForTimeout(250); await w.click('.u-lesson .ask .qs a'); await w.waitForTimeout(250); ok(await at() === to, `Watch step ${s}: the story link goes to step ${to}`); }
+  for (const [s, to] of [[7, 9], [8, 9], [12, 14]]) { await w.evaluate(n => { location.hash = '#step=' + n; }, s); await w.waitForTimeout(250); await w.click('.ask .qs a'); await w.waitForTimeout(250); ok(await at() === to, `Watch step ${s}: the story link goes to step ${to}`); }
   await w.evaluate(() => { location.hash = '#step=2'; }); await w.waitForTimeout(250);
   let n = 0;
   for (let i = 0; i < 40 && await at() < 15; i++) { const s = await at(), a = ANSWERS[s];
