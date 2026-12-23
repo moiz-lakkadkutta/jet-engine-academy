@@ -220,8 +220,10 @@ T.ok('an oversized fragment is refused whole', Object.keys(J.parseFragment('#jp=
   T.ok('units: the rename map equals docs/lessons/skill-migrations.json', JSON.stringify(Object.assign({}, J.SKILL_RENAMES)) === JSON.stringify(ren));
   /* no unit half registered: each one in UNITS is built (tools/pages.json) and has its skills and its link on the
      review page (its frozen ids: above); each unit that is built or has frozen ids is in UNITS.
-     tools/new-unit.mjs puts a unit's skills and link on the review page with its skeleton, before it is in UNITS */
+     the review page's lists are written from each lesson's review.json and tools/pages.json (tools/build-review.mjs) */
   { const rev = fs.readFileSync(path.join(ROOT, J.REVIEW_PAGE), 'utf8').replace(/<!--[\s\S]*?-->/g, ''), map = (rev.match(/JetPractice\.review\([\s\S]*?units: \{([\s\S]*?)\}/) || [])[1] || '', loads = (rev.match(/loadUnit\([^)]*\)/g) || []).join();
+    const twice = l => l.filter((x, i) => l.indexOf(x) !== i), named = [...loads.matchAll(/'([^']+)'/g)].map(m => m[1]), keys = [...map.matchAll(/(\w+): JetLessonPaths/g)].map(m => m[1]);
+    T.ok('units: the review page loads each file once and links back to each unit once', twice([...named, ...keys]).length === 0, twice([...named, ...keys]));
     const links = Object.fromEntries([...map.matchAll(/(\w+): JetLessonPaths\.href\('([^']+)'\)/g)].map(m => [m[1], m[2]]));
     const built = Object.fromEntries(JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/pages.json'), 'utf8')).units.map(u => [u.unit, u])), dir = u => J.UNITS[u].page.replace(/\/units\/([^/]+)\.html$/, '/lessons/$1');   // the page learners open, and the folder it is built from
     const miss = f => J.units().filter(u => !f(u));
@@ -230,8 +232,8 @@ T.ok('an oversized fragment is refused whole', Object.keys(J.parseFragment('#jp=
     T.ok('units: the review page links back to each unit\'s Practise', miss(u => links[u] === J.UNITS[u].page + '#practise').length === 0, miss(u => links[u] === J.UNITS[u].page + '#practise'));
     const strays = [...new Set([...Object.keys(built), ...ids.map(id => id.split('.')[0])])].filter(u => !J.UNITS[u]);
     T.ok('units: every unit that is built or has frozen ids is in UNITS', strays.length === 0, strays);
-    /* a unit not registered yet has no built page: its link is its authored page until the merge (tools/new-unit.mjs --steps) */
-    const dead = Object.keys(links).filter(u => !new RegExp(J.UNITS[u] ? `/units/${u}\\.html#practise$` : `/lessons/${u}/index\\.html#practise$`).test(links[u]) || !fs.existsSync(path.join(ROOT, links[u].split('#')[0])));
+    /* a unit not registered yet has no built page, so it is not on the review page */
+    const dead = Object.keys(links).filter(u => !J.UNITS[u] || !new RegExp(`/units/${u}\\.html#practise$`).test(links[u]) || !fs.existsSync(path.join(ROOT, links[u].split('#')[0])));
     T.ok('units: every link on the review page opens that unit\'s own page, and it exists', dead.length === 0, dead); }
   T.ok('units: each unit is a concept, with a title, minutes and a page that exists', J.units().every(u => J.concept(u) && J.UNITS[u].title && J.UNITS[u].minutes > 0 && fs.existsSync(path.join(ROOT, J.UNITS[u].page))));
   T.ok('units: m1 needs its design task', J.UNITS.m1.gate.includes('m1.design') && J.UNITS.m1.skills.length === 6);
