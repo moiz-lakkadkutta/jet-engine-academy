@@ -17,6 +17,16 @@ let fails = 0, passes = 0; const ok = (c, m) => { if (c) passes++; else { fails+
 const PARTS = { review: 'Review', watch: 'Watch', practise: 'Practise', do: 'Do' };
 const b = await chromium.launch();
 
+/* four wrong values for the answer box on screen (i: the step it is in, or none for the final box), from the problem's own right answer. Each is
+   a plain miss: at least 5 % and three tolerances away from every right value of the problem and every named slip, and from the slips that any
+   problem can have (a power of ten, 60, 2π, twice, the sign). A fixed list can hold the right answer: 13 stages. A formula box takes any number as wrong */
+const WRONG = (P, i) => { const S = P.steps || [], s = S[i], v = s ? s.v : P.ans; if (typeof v !== 'number') return ['13', '700000', '0.001', '88'];
+  const last = !s || +i === S.length - 1, tol = last ? P.tol || 0 : s.tol || .01 * Math.abs(v), named = [...S.map(x => x.v), P.ans, ...[...(P.traps || []), ...S.flatMap(x => x.traps || [])].map(t => t[0]), ...[1, 1000, 60, 2 * Math.PI, 2, 10].flatMap(k => [v * k, v / k])].filter(Number.isFinite), out = [];
+  const off = (x, n, t) => Math.abs(Math.abs(x) - Math.abs(n)) > Math.max(3 * t, .05 * Math.abs(n), .05 * Math.abs(x)), far = x => named.every(n => off(x, n, tol)) && (typeof P.ans !== 'number' || off(x, P.ans, P.tol || 0)), base = v || Math.max(1, 10 * tol);
+  /* 3 figures or more: 100 would get the free note about figures */
+  for (let k = 0; k < 400 && out.length < 4; k++) { const x = +(base * (k % 2 ? 1.37 + .173 * k : .73 / (1 + .09 * k))).toPrecision(4), t = String(x); if (!/e/.test(t) && t.replace(/\D/g, '').replace(/^0+|0+$/g, '').length > 2 && far(x) && out.every(o => Math.abs(x - o) > .05 * Math.abs(o))) out.push(t); }
+  return out; };
+
 async function open(u, hash = '', opts = {}) {
   const ctx = await b.newContext({ viewport: VP, reducedMotion: opts.rm ? 'reduce' : 'no-preference', hasTouch: !!opts.touch });
   if (opts.init) await ctx.addInitScript(opts.init);
@@ -86,7 +96,9 @@ for (const u of units) {
   ({ ctx, pg, errs } = await open(u, '#practise', { rm: true })); await pg.waitForTimeout(300);
   { const h = '.u-part[data-part="practise"] ', inp = pg.locator(h + '.item form:has(input:not(:disabled)) input').first(), away = [];
     const at = () => pg.evaluate(() => { const S = document.querySelector('#u-scroll').getBoundingClientRect(), top = S.top + document.querySelector('#u-seg').offsetHeight, vis = e => e.offsetParent, it = document.querySelector('.u-part[data-part="practise"] .item'), i = it.querySelector('form input:not(:disabled)'), f = [...it.querySelectorAll('.fb')].find(vis); return { i: i && i.getBoundingClientRect().top - top, ib: i && S.bottom - i.getBoundingClientRect().bottom, f: f && f.getBoundingClientRect().top - top }; });
-    for (const v of ['13', '700000', '0.001', '88']) { if (await pg.locator(h + '[data-t=sol]').isVisible()) break; await inp.fill(v); await inp.press('Enter'); await pg.waitForTimeout(450); const r = await at(); if (!(r.i >= -1 && r.ib >= -1)) away.push(JSON.stringify(r)); const m = await msgSeen(h + '.item form input:not(:disabled)', h + '.item .fb'); if (!m[0]) away.push(`"${v}": the message is not in view (${m[1]})`); }
+    const wrong = await inp.evaluate((e, f) => { const li = e.closest('li'); return eval(f)(window.__practice.P, li && li.dataset.i); }, String(WRONG)); let missed = 0;
+    for (const v of wrong) { if (await pg.locator(h + '[data-t=sol]').isVisible()) break; await inp.fill(v); await inp.press('Enter'); await pg.waitForTimeout(450); missed++; const r = await at(); if (!(r.i >= -1 && r.ib >= -1)) away.push(JSON.stringify(r)); const m = await msgSeen(h + '.item form input:not(:disabled)', h + '.item .fb'); if (!m[0]) away.push(`"${v}": the message is not in view (${m[1]})`); }
+    ok(missed === 2 && await pg.locator(h + '[data-t=sol]').isVisible(), `${tag} D3: two wrong answers bring the worked solution (${missed} of ${wrong} typed)`);
     ok(!away.length, `${tag} D6: a miss keeps the answer box and its message on screen, below the tabs (${away})`);
     for (const t of ['pad', 'calc']) { const e = pg.locator(`${h}[data-t=${t}]`); if (await e.count() && await e.first().isVisible()) await e.first().click(); }
     await pg.click(h + '[data-t=sol]'); await pg.waitForTimeout(400);
