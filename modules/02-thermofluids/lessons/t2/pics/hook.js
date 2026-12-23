@@ -40,13 +40,13 @@ const BCSS = `${cut.css}.fuel{fill:url(#t2-ff)}.f1{fill:var(--tri-1,var(--ink));
 const W = scene({ k: .86, x: 58, y: 200, S: 3, end: 418, ay: 82, tip: 4, tail: 106, lean: 24, spread: 34 });
 const bill = (z, L) => `${z.wall}${at(3, z.rest)}${z.core}${at(1, z.thrust)}${at(0, z.fuel + L.fuel)}${L.engine}${at(1, L.thrust)}${at(3, L.rest)}`;
 const two = (o, x, y, a, b, end = '', q = '') => `${q ? `<g class="q">${by(o, tx(x, y, a, 'k', end))}</g><g class="q1">${by(o, tx(x, y, q, 'b', end))}</g>` : by(o, tx(x, y, a, 'k', end))}${by(o, tx(x, y + 29, b, 'mid', end))}`;
-const words = (F, E, H, R) => ({ fuel: two('fuel', ...F, 'fuel', `${f(T.fuel, 1)} MW`), engine: by('engine', tx(...E, 'engine', 'k', 'middle')), thrust: two('thrust', ...H.slice(0, 2), 'thrust', `${f(T.thrust, 1)} MW`, H[2]), rest: two('rest', ...R, 'still exists', `${f(T.rest)} MW`, '', 'never all work') });
+const words = (F, E, H, R) => ({ fuel: two('fuel', ...F, 'fuel', `${f(T.fuel, 1)} MW`), engine: by('engine', tx(...E, 'engine', 'k', 'middle')), thrust: two('thrust', ...H.slice(0, 2), 'thrust', `${f(T.thrust, 1)} MW`, H[2]), rest: two('rest', ...R.slice(0, 2), 'still exists', `${f(T.rest)} MW`, R[2], 'never all work') });
 P.bill = svg(420, 340, `ESN 011 cut open at cruise, with its power drawn as streams. Fuel worth ${f(T.fuel, 1)} megawatts goes into the engine. ${f(T.thrust, 1)} megawatts push the engine forward, as thrust. The other ${f(T.rest)} megawatts still exist, in the air behind.`,
   bill(W, words([266, 26], [120, 314], [4, 22], [266, 302])), { defs: cut.defs + W.defs, css: BCSS + P.ANS, done: `ESN 011’s power at cruise. The other ${f(T.rest)} megawatts still exist, but heat can never all become work.` });
 
-/* the same on a phone's short, wide stage */
-{ const N = scene({ k: .5, x: 132, y: 108, S: 1.9, end: 346, ay: 40, tip: 100, tail: 160, lean: 15, spread: 22 });
-P.billNarrow = P.flat(P.bill, 500, 168, bill(N, words([264, 22], [52, 140], [90, 34, 'end'], [354, 94]))).replace(W.defs, N.defs).replace(/\bt2e(?=[a-z]{2}\b|b\b)/g, 't2n').replace(/\bt2-(so|ff|mo|wa|li|wm)\b/g, 't2-$1n'); }   // its own ids: a page can hold both
+/* the same on a phone's short, wide stage: the labels stand above the streams, so that the engine gets the width */
+{ const N = scene({ k: .62, x: 135, y: 109, S: 2.35, end: 503, ay: 22, tip: 97, tail: 170, lean: 6, spread: 25 });
+P.billNarrow = P.flat(P.bill, 504, 172, bill(N, words([276, 18], [52, 146], [90, 20, 'end'], [504, 18, 'end']))).replace(W.defs, N.defs).replace(/\bt2e(?=[a-z]{2}\b|b\b)/g, 't2n').replace(/\bt2-(so|ff|mo|wa|li|wm)\b/g, 't2-$1n'); }   // its own ids: a page can hold both
 
 /* FILM. One cup of tea cools; the same animation runs backwards beside it (animation-direction: reverse), so the two films are the
    same film. 0: the hot cup. 1: its steam goes and the heat moves out. 2: the film backwards. 4: the energy adds up in both.
