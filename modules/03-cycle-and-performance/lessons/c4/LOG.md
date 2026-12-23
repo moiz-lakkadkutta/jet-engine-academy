@@ -95,13 +95,13 @@ Merged main 2068ef4 (the exam stage, smaller pages):
 - 17 fixed: the chart carries its flight speed and thermal efficiency, and the narration says both are fixed.
 - 18 fixed: Pratt & Whitney JT3C-7, 0.909 lb/(lbf·h) = 25.7 g/(kN·s) at maximum cruise, Mach 0.85, 35,000 ft (Wikipedia, “Pratt & Whitney J57”, which cites Flight; the magazine itself was not seen). Practise drew 26.7 to 34.1; it draws 23.8 to 27.4 now, and the exam problem's turbojet about 25 to 28. The Breguet problem's 24 to 27 agrees.
 - 19, 54, 60 KCR-29. 21 KCR-12. 22 KCR-28.
-- 26 fixed: at least three words, then the choice, then a list to compare with. The page can't judge the words.
+- 26 fixed in part: an empty box is refused once, with the reason; then the button says “Continue without writing”. After the choice comes the list to compare with, written or not. A box that must be filled cannot pass the shared `stage-page.mjs`, which leaves it empty and expects the end card. The page can't judge the words.
 - 27 fixed: 83 names early rounding, and so does a result moved by it in the last hand step.
 - 28 fixed in part: the exact value is no longer printed before the answer (only in “Show me this step”). Choosing the order of the steps would be new content.
 - 29 no fault of c4: the rule is approved, a clean guided answer finishes a type. The page says so now, in the same words in all four places.
 - 30 not changed: the narration of step 4 gives the same factors, and the step practises the seconds and the change from grams to tonnes. Hiding the row would leave a spoken line without its picture.
 - 31, 33 open: a jet-pipe variant and a Breguet derivation are new problems, and only one round is left. Hold them for after the merge.
-- 34 fixed: “time” on the board. 35, 50 fixed: η is answered with “Type n for η”, not counted as wrong; reading η itself is KCR-13.
+- 34 fixed: “TSFC × F × 2 × time” on the board (with the word “thrust” the page was 12 px wider than a phone; the question now names F). 35, 50 fixed: η is answered with “Type n for η”, not counted as wrong; reading η itself is KCR-13.
 - 37 KCR-25. 38, 43 not changed: the American unit is two sentences and has no question of its own; a new step would move every later step and picture in the last round. The cut caption is KCR-20.
 - 40 KCR-33 (c1's problem). 41 fixed: 32.2 has its message in the step's own box, in both trip problems. 42 KCR-10. 44 KCR-9.
 - 45, 62 fixed: both limit questions say which way to round.

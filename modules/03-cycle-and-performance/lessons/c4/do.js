@@ -5,7 +5,7 @@
    for every unit). Everything the unit says comes in cfg:
      heading, brief, unit, predict {label, check(v, raw) → message or ''}, hand(pred) → [{head, label, unit, ans, tol, traps, right (words, or a function of the value typed), given [[name, value]], ok(v) in place of tol, refuse(v) → message or ''} or a verdict {q, choices, ans, whyNot, right}],
      slider {label, min, max, step, value, unit}, model(x, known) → {svg, short, summary, rows} (known: how many hand steps are done, so the picture never shows a number before the learner has found it), ask, answer, wrong(v), predNote(pred),
-     explain {write, need, list, q, choices, ans, whyNot, why}, end() → html, done() */
+     explain {write, need, skip, listOnly, list, q, choices, ans, whyNot, why}, end() → html, done() */
 (function () {
 'use strict';
 const LP = window.LP, f = LP.f;
@@ -93,12 +93,14 @@ window.C4Do = function (el, c) {
     w.querySelectorAll('button').forEach(b => { b.onclick = () => { if (b.getAttribute('aria-disabled') === 'true') return;
       if (+b.dataset.k !== x.ans) { b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); fw.className = 'fbw fb bad'; fw.innerHTML = `<strong>Not that one.</strong> ${x.whyNot[+b.dataset.k]}`; return; }
       w.querySelectorAll('button').forEach(z => { z.setAttribute('aria-disabled', 'true'); z.setAttribute('aria-pressed', String(z === b)); if (z !== b) z.tabIndex = -1; }); b.classList.add('chosen');
-      fw.className = 'fbw fb ok'; fw.innerHTML = `<strong>Yes.</strong> ${x.why}${own.trim() ? `<br><strong>You wrote:</strong> ${esc(own.trim())}<br><strong>Check it against this list:</strong> ${x.list}` : ''}`; c.done();
+      fw.className = 'fbw fb ok'; fw.innerHTML = `<strong>Yes.</strong> ${x.why}${own.trim() ? `<br><strong>You wrote:</strong> ${esc(own.trim())}<br><strong>Check it against this list:</strong> ${x.list}` : `<br><strong>${x.listOnly}</strong> ${x.list}`}`; c.done();
       const d = document.createElement('div'); d.className = 'endcard'; d.innerHTML = c.end(); w.after(d); const a = d.querySelector('a'); if (a) setTimeout(() => { fw.scrollIntoView({ block: 'start', behavior: 'auto' }); a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest', behavior: 'auto' }); }, 50); }; });
     const b0 = w.querySelector('button'); b0.focus({ preventScroll: true }); b0.scrollIntoView({ block: 'nearest', behavior: 'auto' }); };
     if (!x.write) { choose(); return; }
     w.innerHTML = `<div class="pad"><label class="dh" for="dwrite">${x.write}</label><textarea id="dwrite" rows="3"></textarea></div><p class="fbs" id="dwritef" aria-live="polite"></p><p><button type="button" class="btn primary">Continue</button></p>`; w.querySelector('textarea').setAttribute('aria-describedby', 'dwritef');
-    w.querySelector('button').onclick = () => { const t = w.querySelector('textarea'); if ((t.value.match(/[\p{L}\d]+/gu) || []).length >= 3) return choose(); say(w.querySelector('#dwritef'), '', x.need); t.focus(); }; w.querySelector('textarea').focus({ preventScroll: true }); w.scrollIntoView({ block: 'nearest', behavior: 'auto' }); };
+    /* an empty box is refused once, with the reason; after that the button says that it goes on without writing, so nobody is held here */
+    const t = w.querySelector('textarea'), go = w.querySelector('button'), wrote = () => (t.value.match(/[\p{L}\d]+/gu) || []).length >= 3; let asked = false; t.oninput = () => { go.textContent = asked && !wrote() ? x.skip : 'Continue'; };
+    go.onclick = () => { if (asked || wrote()) return choose(); asked = true; say(w.querySelector('#dwritef'), '', x.need); go.textContent = x.skip; t.focus(); }; w.querySelector('textarea').focus({ preventScroll: true }); w.scrollIntoView({ block: 'nearest', behavior: 'auto' }); };
   /* back after leaving the page: the prediction and the steps already done are there, and the next step is open */
   const k0 = kept(), list0 = k0 && Number.isFinite(k0.pred) && !c.predict.check(k0.pred, '') ? c.hand(k0.pred) : null;
   if (list0) { pred = k0.pred; q('#dpred').value = String(pred); lock(q('form.predict')); q('.fbp').innerHTML = `<p><strong>Your saved prediction: ${f(pred, pred % 1 ? 1 : 0)}${c.unit ? ' ' + c.unit : ''}.</strong> <button type="button" class="mini again">Start again</button></p>`;

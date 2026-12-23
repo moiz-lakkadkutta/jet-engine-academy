@@ -38,5 +38,7 @@ From panel round 2 (2026-12-22). “#” is the finding's number in `panel.md`, 
 31. **c4-KCR-31 · Escape and the transcript (#53).** After Tab leaves the panel, Escape no longer closes it.
 32. **c4-KCR-32 · “Not that verdict.” (#57).** It does not fit a question about units. “Not that one.” fits every question.
 33. **c4-KCR-33 · c1's net thrust problem (#40).** A learner who leaves the thrust in kN gets only “Check your working”. The problem is c1's (`c1.net`): it needs a mistake message for kN taken as N, and a hint that names it.
+34. **c4-KCR-34 · a phone turned with the Watch open (coming check L9, branch lessons/opening-pictures).** With that branch's kit, steps 1 and 2 keep the upright drawing whole after a turn, but not the frame of a page opened sideways. c4 has a second drawing for a low window (`picNarrow`), and the player picks it only when a step opens. The player should pick again on a turn; otherwise c4 must put both layouts in one picture once that kit is on main.
+35. **c4-KCR-35 · an explanation that must be written (#26).** `stage-page.mjs` presses the first button of the design task's last part without typing. If a unit may ask for a sentence, the test should fill the box.
 
 Seen again in round 2, already open: η typed (KCR-13; c4 now answers it with “Type n for η”, #35, #50), ṁ in the chips (KCR-7: #46, #52, #56, #61, #64, #71 and part of #63), captions (KCR-20: #14, #55), pause for moving pictures (KCR-12: #21), Review's last question (KCR-10: #42), a stop point after one skill (KCR-9: #44), the learner gives the unit (KCR-19: #58).
