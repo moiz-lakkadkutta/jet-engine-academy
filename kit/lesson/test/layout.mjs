@@ -10,7 +10,8 @@
      L5  the open calculator leaves the question and its box in view; after a miss the old text is selected
      L6  no picture label is cut at the edge once answered; a caption with more to read says so; no id twice
      L8  no two labels of the stage's picture lie on one another, on the home, in Review, Practise and Do
-     L9  the stage's picture is framed again when the window is resized: the same frame as a page opened at that size
+     L9  the stage's picture is framed again when the window is resized: the same frame as a page opened at that size; and a
+         phone turned with Watch open, both ways, keeps every label and cuts none
      L10 a label stays with the thing it names in a narrow side column and a low window (data-obj, data-on, data-by): Review, Practise, Watch
      SHOTS=<folder> saves a picture of every state. */
 import { chromium } from '../../../tools/qa/node_modules/playwright/index.mjs';
@@ -186,6 +187,13 @@ async function resized(u) {
       const X = x.split(' ').map(Number), Y = y.split(' ').map(Number); if (X.length !== Y.length || X.some((v, i) => Math.abs(v - Y[i]) > 6)) bad.push(`${r || 'home'} at ${w}x${h}: ${x}, opened there ${y}`); }
     await pg.close(); }
   ok(!bad.length, `${u.unit} L9: the picture is framed again when the window is resized (${bad.join('; ') || n + ' sizes'})`);
+  /* a phone turned with Watch open, both ways: the picture shows the same labels as a page opened that way up, in the same frame, and the stage's edge cuts none */
+  const seen = pg => pg.evaluate(() => { const s = [...document.querySelectorAll('#u-stage svg')].find(e => e.getClientRects().length && !e.parentElement.closest('svg')), F = document.querySelector('#u-stage').getBoundingClientRect(), V = s.getBoundingClientRect(), P = getComputedStyle(s).overflow === 'visible' ? F : V;
+    const T = [...s.querySelectorAll('text')].filter(e => e.getClientRects().length && e.textContent.trim() && e.checkVisibility({ visibilityProperty: true, opacityProperty: true })), name = e => e.textContent.trim().replace(/\s+/g, ' ');
+    return { vb: s.getAttribute('viewBox').split(' ').map(Number), labels: T.map(name).sort(), cut: T.filter(e => { const q = e.getBoundingClientRect(), t = q.height * .2; return q.left < Math.max(F.left, P.left) - 1 || q.right > Math.min(F.right, P.right) + 1 || q.top + t < Math.max(F.top, P.top) - 1 || q.bottom - t > Math.min(F.bottom, P.bottom) + 1; }).map(name) }; });
+  const turn = []; for (const [w, h, x, y] of [[430, 932, 932, 430], [932, 430, 430, 932]]) { const pg = await at('#watch', w, h), q = await at('#watch', x, y); await pg.setViewportSize({ width: x, height: y }); await pg.waitForTimeout(1300); const g = await seen(pg), o = await seen(q); await pg.close(); await q.close();
+    const gone = o.labels.filter(t => !g.labels.includes(t)), way = `${w}x${h} to ${x}x${y}`; if (gone.length) turn.push(`${way}: missing ${gone.join(', ')}`); if (g.cut.length) turn.push(`${way}: cut off ${g.cut.join(', ')}`); if (g.vb.some((v, i) => Math.abs(v - o.vb[i]) > 6)) turn.push(`${way}: frame ${g.vb}, opened that way ${o.vb}`); }
+  ok(!turn.length, `${u.unit} L9: a phone turned with Watch open keeps its picture whole (${turn.join('; ') || 'both ways'})`);
 }
 /* L10: labels made larger to stay readable must not leave what they name. A picture tags an object with data-obj="name" and its labels
    with data-on="name" (it stands on the object) or data-by="name" (beside it). On the screen, as painted: an "on" label lies on its

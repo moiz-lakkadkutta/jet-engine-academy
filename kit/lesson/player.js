@@ -975,7 +975,7 @@ function start() {
   /* a picture may arrange itself another way on the docked stage (its own <style> keyed on the dock query: m1 step 1,
      turbo/m1/pics/hook.js); LP.crop fitted the arrangement shown at render, so fit it again when the query flips (a window
      resized, a tablet turned), or the parts now drawn outside the old frame are cut off */
-  matchMedia(DOCK).addEventListener('change', () => LP.crop(picEl.querySelector('svg')));
+  for (const q of [DOCK, '(min-width:600px) and (max-height:439.98px)']) matchMedia(q).addEventListener('change', () => LP.crop(picEl.querySelector('svg')));   // the second: a phone turned on its side, whose Watch draws the opening pictures as a strip
   if (window.ResizeObserver) new ResizeObserver(fitRoom).observe(document.querySelector('.controls'));
   // with the voice off, the caption is what changes on each step: let a screen reader hear it
   const liveCap = () => { cap.setAttribute('aria-live', $('#voice').checked && !$('#voice').disabled ? 'off' : 'polite'); };
