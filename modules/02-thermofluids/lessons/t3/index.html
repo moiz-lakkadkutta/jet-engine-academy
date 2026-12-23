@@ -330,7 +330,7 @@
       else { rng.value = v; draw(); bad(secret(v) ? '<strong>Not yet.</strong> Compare the densities on both sides of this row.' : `<strong>Not yet.</strong> With ${rw(v)} the density is ${f(T.rho(v), 3)} kg/m³. ${v < ANS ? 'One more row still makes it denser.' : 'One row fewer makes it denser.'}`); }
       requestAnimationFrame(() => fb.scrollIntoView({ block: 'nearest', behavior: 'auto' }));
     };
-    q('.dpic').innerHTML = model(1, true).svg;   // a unit page's stage shows a cooler from the start: one row, its density covered
+    q('.dpic').innerHTML = PIC.doModel(1, true, true);   // a unit page's stage shows a cooler from the start: one row, no readings before the prediction
     q('#dpred').focus();
   };
   startBtn('#do', st0['t3.design'] ? 'Design task passed ✓ · open it again' : 'Open the design task', design);

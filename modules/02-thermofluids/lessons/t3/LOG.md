@@ -92,6 +92,8 @@ Listening time is an estimate: 528 spoken words at about 138 words a minute is j
 
 - Fixed: a line for story readers at Watch step 7; every line of the working after steps 7, 9, 13 and 15; the cooler is in the picture before the prediction; in the Do the pass message comes first, then two sentences, the rest under "Read more"; no message asks for the best number of rows once it is right; t3.derive has one move per line, a real first step, and more named slips; the Do's boxes have their unit in their names.
 - Already right: the box of Watch step 7 has the focus and is on screen at 720 × 450. The Do's explanation does not refer to the prediction; the line above it does, by its number.
+- The cooler before the prediction first showed 1 row's temperature and pressure; the shared Stage check (D5) caught it. It now shows no readings.
+- Opening picture: "sealed: no air gets in" stands on two lines, clear of the window on a 360 px phone, and the objects and labels carry data-obj and data-by for the coming layout check.
 - copy.md now lists every reply of the Do. Before, it had only the task text.
 
 ## Kit change requests
