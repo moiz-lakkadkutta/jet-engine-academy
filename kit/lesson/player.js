@@ -311,7 +311,9 @@ function padPanel(el, st) {
   el.querySelector('[data-a=clear]').onclick = () => { st.strokes.length = 0; st.text = ''; ta.value = ''; draw(); };
   requestAnimationFrame(fit);
 }
-function calcPanel(el, st, a, answerIn) {
+/* answerIn: the box "Use as answer" fills; next(): the box to fill once that one is answered. With none open there is no such button */
+function calcPanel(el, st, a, answerIn, next) {
+  const free = x => !!x && x.isConnected && !x.disabled, into = () => free(answerIn) ? answerIn : [next && next()].find(free);
   const K = ['7', '8', '9', '÷', '⌫', '4', '5', '6', '×', 'C', '1', '2', '3', '−', '(', '0', '.', 'Ans', '+', ')', 'sin', 'cos', 'tan', 'π', '√', 'sin⁻¹', 'cos⁻¹', 'tan⁻¹', '^', 'ln', 'log', '='];
   const chips = (a.vals || []).map(([n, v, u]) => `<button class="mini" data-v="${v}" title="Insert ${esc(n)}">${n} = ${LP.f(v, Math.min(3, (String(+(+v).toPrecision(6)).split('.')[1] || '').length))} ${u}</button>`).join('');
   const KN = { '⌫': 'delete last', 'C': 'clear', '√': 'square root', '−': 'minus', '×': 'times', '÷': 'divide by', '^': 'to the power of', 'sin⁻¹': 'inverse sine', 'cos⁻¹': 'inverse cosine', 'tan⁻¹': 'inverse tangent', 'π': 'pi', 'Ans': 'previous answer', '=': 'equals', '(': 'open bracket', ')': 'close bracket', '.': 'decimal point', '+': 'plus' };
@@ -320,8 +322,8 @@ function calcPanel(el, st, a, answerIn) {
   if (touch) inp.setAttribute('inputmode', 'none');   // on a phone the keys are the keyboard: tapping them must not open the system one
   const put = t => { const a0 = inp.selectionStart ?? inp.value.length, b0 = inp.selectionEnd ?? a0; inp.value = inp.value.slice(0, a0) + t + inp.value.slice(b0); inp.setSelectionRange(a0 + t.length, a0 + t.length); st.calc = inp.value; if (!touch) inp.focus(); };
   const run = () => {
-    try { const v = calcEval(inp.value, calcAns, null, (a.vals || []).map(x => +x[1])); if (!Number.isFinite(v)) throw Error(/\/\s*0(?![\d.])|÷\s*0(?![\d.])/.test(inp.value) ? 'Cannot divide by 0' : 'No answer: the result is too large or not a number'); if (Math.abs(v) > 1e15 && /tan/.test(inp.value)) throw Error('tan(90°) has no value'); calcAns = v; out.innerHTML = `= <strong>${fmtCalc(v)}</strong> <button class="mini" data-use>Use as answer</button>`;
-      out.querySelector('[data-use]').onclick = () => { if (answerIn) { answerIn.value = String(+v.toPrecision(6)); answerIn.focus({ preventScroll: true }); answerIn.scrollIntoView({ block: 'center', behavior: 'auto' }); } }; }
+    try { const v = calcEval(inp.value, calcAns, null, (a.vals || []).map(x => +x[1])); if (!Number.isFinite(v)) throw Error(/\/\s*0(?![\d.])|÷\s*0(?![\d.])/.test(inp.value) ? 'Cannot divide by 0' : 'No answer: the result is too large or not a number'); if (Math.abs(v) > 1e15 && /tan/.test(inp.value)) throw Error('tan(90°) has no value'); calcAns = v; out.innerHTML = `= <strong>${fmtCalc(v)}</strong> <button class="mini" data-use${into() ? '' : ' hidden'}>Use as answer</button>`;
+      out.querySelector('[data-use]').onclick = () => { const box = into(); if (box) { box.value = String(+v.toPrecision(6)); box.focus({ preventScroll: true }); box.scrollIntoView({ block: 'center', behavior: 'auto' }); } }; }
     catch (err) { out.textContent = err.message; }
   };
   if (st.calc) try { run(); } catch (e) {}   // reopened: the result is shown again with its expression

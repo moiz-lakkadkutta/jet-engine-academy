@@ -190,7 +190,7 @@ function item(el, id, stage, done, meta, opts = {}) {
   };
   let over = false;
   const end = ok => {
-    if (over) return; over = true; catchUp();
+    if (over) return; over = true; catchUp(); noUse();
     el.querySelectorAll('input, form button, .how, .markall').forEach(x => { x.disabled = true; });
     el.querySelectorAll('.judge button').forEach(x => x.setAttribute('aria-disabled', 'true'));
     solution(); go.hidden = false; ['[data-t=hint]', '[data-t=sol]', '.prec', '.hints'].forEach(q => { const x = $(q); if (x) x.hidden = true; });   /* no hints, no instructions once the problem is over */
@@ -258,7 +258,9 @@ function item(el, id, stage, done, meta, opts = {}) {
   const miss = (m, val, box = 'f') => { if (val != null) val = LP.joinGroups(val); if (!m.close && !m.empty && val != null) { const num = parseFloat(String(val).replace(/[,\s]/g, '')), key = box + '|' + (m.trap || m.unit ? 'T:' + m.msg : isFinite(num) ? 'N:' + num : String(val).trim()), lw = st.lastWrong || '', ln = lw.startsWith(box + '|N:') ? +lw.slice(String(box).length + 3) : NaN, near = !m.trap && !m.unit && isFinite(num) && isFinite(ln) && Math.abs(num - ln) <= 0.005 * Math.abs(ln); if (st.lastWrong === key || near) return say(`<strong>${m.trap || m.unit ? 'Same mistake as before' : 'Same value as before'}.</strong> ${m.msg} Not counted again: change it, then check.`, true); st.lastWrong = key; } if (val != null) m.val = parseFloat(String(val).replace(/[,\s]/g, '')); return miss0(m); };
   const miss0 = m => m.empty ? say(m.msg, false, true) : m.close ? (m.free ? st.few = true : (st.closes = (st.closes || 0) + ((m.near ? m.near === 'same' : m.msg === st.lastClose || (m.val != null && m.val === st.lastCloseV)) ? 0 : 1), st.lastClose = m.msg, st.lastCloseV = m.val), say(`${m.msg} ${st.closes === 2 && !m.free && !learnOnly ? `This is the second close note, so this answer will not count as clean. Type ${m.cut ? 'the rounded value' : 'a corrected value'} to go on.` : `Not counted as wrong: ${m.cut ? 'type the rounded value' : 'type a corrected value'} to go on.`}`, false), fb.tabIndex = -1, fb.focus({ preventScroll: true })) : wrong(m.msg);   /* a close note takes the focus (K3), so a screen reader reads it and a second Enter does not type on */   /* close notes cannot be walked to a clean answer */
   // after the number, a verdict (pass or fail): a wrong verdict costs a retry
+  const noUse = () => { const u = $('.panel.calc [data-use]'); if (u) u.hidden = true; };   /* no box left for the calculator to fill */
   const verdictThen = () => {
+    noUse();
     fb.hidden = true; const mk = el.querySelector('.markall'); if (mk) mk.hidden = true;
     const J = P.judge ? [].concat(P.judge) : [];
     if (!J.length) { say(rightWhy()); return end(true); }
@@ -392,7 +394,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     if (k === 'sol') { st.sol = true; say(`<strong>Worked solution below.</strong>${opts.review ? ' Read it, then practise this skill again from the link at the end of the review.' : ''}`, true); end(false); const h = $('.solh'); if (h) { h.focus({ preventScroll: true }); h.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } return; }   /* focus goes to the solution it announced */
     const p = k === 'pad' ? padEl : calcEl, open = p.hidden;
     p.hidden = !open; t.setAttribute('aria-expanded', String(open));
-    if (open) { k === 'pad' ? LP.padPanel(p, st) : LP.calcPanel(p, st, { vals }, activeInput()); const x = p.querySelector(k === 'calc' ? 'input' : 'textarea'); if (getComputedStyle(p).position === 'fixed') { x.focus({ preventScroll: true }); seeAll(el, activeInput()); } else focusIn(x); }   /* a calculator that stands on the stage (unit.css) leaves the sheet to the question */
+    if (open) { k === 'pad' ? LP.padPanel(p, st) : LP.calcPanel(p, st, { vals }, activeInput(), activeInput); const x = p.querySelector(k === 'calc' ? 'input' : 'textarea'); if (getComputedStyle(p).position === 'fixed') { x.focus({ preventScroll: true }); seeAll(el, activeInput()); } else focusIn(x); }   /* a calculator that stands on the stage (unit.css) leaves the sheet to the question */
     $('.panels').classList.toggle('two', !padEl.hidden && !calcEl.hidden);
   });
   // a new item: its top comes into view and focus goes to the first answer box
