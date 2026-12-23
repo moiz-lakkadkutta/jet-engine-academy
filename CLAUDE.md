@@ -22,7 +22,7 @@ A from-scratch-to-PhD course on jet engines, told as the story of one engine, ES
 
 ## Build and test
 
-- `node tools/test.mjs`: every check (kit physics, the core, page self-tests that run in node, built pages fresh, page registry complete, page hashes current, the core consumers' tests). It must be green before and after every change.
+- `node tools/test.mjs`: every check (kit physics, the core, page self-tests that run in node, built pages fresh, page registry complete, page hashes current, the core consumers' tests). It must be green before and after every change. `--jobs 2` runs it side by side; `--reuse` leaves out the steps whose inputs have not changed since they passed, and lists them.
 - `node tools/build.mjs`: builds the pages migrated to the kit build (entries with `src` in `tools/pages.json`). `--check` fails on any stale page.
 - A legacy page builds with the command in its page.json `build` field (`null` means its `index.html` is the authored file). Its `preflight` field names the tools the build needs and which were missing when it was registered.
 - After changing a page's sources or rebuilding it, record its hashes: `node tools/page-hash.mjs <page folder>`. The test names any page whose sources, published file or deps (core bundle, kit files) changed since then.
