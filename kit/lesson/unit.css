@@ -594,3 +594,18 @@ html:not(.u-short) .u-page .item:not(:has(.markall),.many) > .chain > li.blank:h
 @media (min-width:600px) and (max-width:899.98px){.u-stage{padding:var(--sp-3)}body.u-page:not(.u-nopic){--u-sheet-w:min(var(--side-min),48vw)}}
 /* a label that grew to its smallest readable size may stand past its drawing's edge, on the stage round it; an svg inside the drawing still cuts what leaves it */
 .u-watchstage .pic > svg{overflow:visible}
+
+/* Watch on a small upright phone (unit.js says when: .u-brief): the row of Back, Play and Next first, then the step's question, then the rest */
+@media (max-width:599.98px){
+  .u-brief .u-page section.part#watch:not([hidden]){display:flex;flex-direction:column}
+  .u-brief #watch > .u-lesson{display:contents}
+  .u-brief #watch > .u-lesson > *{margin-top:var(--sp-3)}
+  .u-brief #watch > .u-lesson > .controls{display:contents}
+  .u-brief #watch .controls > .row{order:1;margin-top:var(--sp-1)}
+  .u-brief #watch > .u-lesson > :is(#lesson-main,.card){order:2}
+  .u-brief #watch .controls > .track{order:3}
+  .u-brief #watch > :not(.u-lesson){order:4}
+  .u-brief #watch > .u-lesson > .u-opts{order:5}
+  .u-brief #watch > .u-lesson > header{order:6}
+  .u-brief #watch > .u-lesson > nav.chapters{order:7}
+}

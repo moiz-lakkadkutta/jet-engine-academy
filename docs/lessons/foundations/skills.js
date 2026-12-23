@@ -10,7 +10,7 @@ const LB_PER_KG = 2.2046, N_PER_LBF = 4.4482;   // the factors as shown to the l
 const S = {};
 
 S['f1.tip'] = {
-  title: 'Tip speed from rpm', unit: 'f1', back: 'docs/lessons/foundations/f1-1/index.html',
+  title: 'Tip speed from rpm', unit: 'f1',
   gen(r) {
     const m = pick(r, [
       { what: 'a fan', D: span(r, 1.2, 3.2, 0.02), v: span(r, 300, 480, 1), q: 50 },
@@ -41,7 +41,7 @@ S['f1.tip'] = {
 };
 
 S['f1.rpm'] = {
-  title: 'rpm for a target tip speed', unit: 'f1', back: 'docs/lessons/foundations/f1-1/index.html',
+  title: 'rpm for a target tip speed', unit: 'f1',
   gen(r) {
     const m = pick(r, [
       { what: 'fan', rr: span(r, 0.6, 1.6, 0.01), v: span(r, 300, 470, 5) },
@@ -67,7 +67,7 @@ S['f1.rpm'] = {
 };
 
 S['f1.units'] = {
-  title: 'Chain unit factors', unit: 'f1', back: 'docs/lessons/foundations/f1-2/index.html',
+  title: 'Chain unit factors', unit: 'f1',
   gen(r) {
     const k = pick(r, ['fuel', 'thrust', 'speed']);
     if (k === 'fuel') {

@@ -91,8 +91,12 @@ const showFb = (fb, box) => requestAnimationFrame(() => { const sc = fb.closest(
 /* a short window (a phone with its keyboard open, 200 % zoom; unit.js sets u-short): a new problem opens at its question, which
    takes the focus too, so the focus is never on a box out of view. The box is the next Tab, or a tap */
 const toQuestion = (el, always) => { const q = (always || document.documentElement.classList.contains('u-short')) && el.querySelector('.item > .ctx'), sc = q && q.closest('.u-scroll'); if (!sc) return false;
-  const seg = sc.querySelector('.u-seg:not([hidden])'); q.tabIndex = -1; q.focus({ preventScroll: true });
-  sc.scrollTop += q.getBoundingClientRect().top - sc.getBoundingClientRect().top - (seg ? seg.offsetHeight : 0) - 8; return true; };
+  const seg = sc.querySelector('.u-seg:not([hidden])'), it = q.closest('.item'), name = it.querySelector(':scope > .meta'), top = e => e.getBoundingClientRect().top; q.tabIndex = -1; q.focus({ preventScroll: true });
+  /* from the skill's name, when it and the whole question fit; else from the question's first line */
+  hold(it, sc, () => { const lo = top(sc) + (seg ? seg.offsetHeight : 0) + 8, from = name && name.offsetParent && q.getBoundingClientRect().bottom - top(name) <= Math.min(sc.getBoundingClientRect().bottom, innerHeight) - 8 - lo ? name : q; sc.scrollTop += top(from) - lo; }); return true; };
+/* puts the page in its place, and again while the sheet settles to its height and the line with the skill's name fills, until the learner acts */
+const hold = (it, sc, place) => { place(); if (sc.settled) sc.settled(); const ro = new ResizeObserver(() => { if (it.isConnected && it.offsetParent) place(); else stop(); }), EV = ['wheel', 'touchstart', 'pointerdown', 'keydown', 'input', 'resize'], stop = () => { ro.disconnect(); EV.forEach(e => removeEventListener(e, stop, true)); window.visualViewport?.removeEventListener('resize', stop); sc.settled = null; }; sc.settled = stop;
+  ro.observe(sc); it.querySelectorAll(':scope > .meta').forEach(e => ro.observe(e)); EV.forEach(e => addEventListener(e, stop, { capture: true, passive: true })); window.visualViewport?.addEventListener('resize', stop); };   /* a keyboard that opens: unit.js keeps the box above it */
 /* a problem opens with its question clear of the answer row pinned at the sheet's foot: the page moves down only as far as the
    question, its values and the steps before the box need, and never past the question's first line, so a worked example above gives
    way to it. A step with no room left stays whole below the edge. Kept while the sheet settles to its height, until the learner acts */
@@ -102,8 +106,7 @@ const settle = el => { const it = el.matches('.item') ? el : el.querySelector('.
     const parts = [...it.querySelectorAll(':scope > :is(.ctx, .givens, .how, .start), .chain > li.done')].filter(e => e.offsetParent && !(e.compareDocumentPosition(q) & 4)), ends = parts.map(e => y(box(e).bottom) - (hi - S.top)), cap = Math.max(0, y(box(q).top) - (lo - S.top)), must = parts.filter(e => e.matches('.ctx, .givens')).length;
     let k = ends.length - 1; while (k >= must && ends[k] > cap) k--; const need = k < 0 ? 0 : ends[k];
     sc.scrollTop = Math.min(cap, k === ends.length - 1 ? Math.max(base, need) : Math.max(0, need)); };
-  place(); if (sc.settled) sc.settled(); const ro = new ResizeObserver(() => { if (it.isConnected && it.offsetParent) place(); else stop(); }), EV = ['wheel', 'touchstart', 'pointerdown', 'keydown', 'input', 'resize'], stop = () => { ro.disconnect(); EV.forEach(e => removeEventListener(e, stop, true)); window.visualViewport?.removeEventListener('resize', stop); sc.settled = null; }; sc.settled = stop;
-  ro.observe(sc); EV.forEach(e => addEventListener(e, stop, { capture: true, passive: true })); window.visualViewport?.addEventListener('resize', stop); return true; };   /* a keyboard that opens: unit.js keeps the box above it */
+  hold(it, sc, place); return true; };
 /* no answer row is pinned (several boxes open at once): the page moves to its first box only as far as the question's first line stays
    on screen. Where they do not fit together it opens at the question, which takes the focus: never on a box out of view */
 const openTop = (el, box) => { const q = el.querySelector('.item > .ctx'), sc = q && q.closest('.u-scroll'); if (!sc) return false;
@@ -150,7 +153,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     <p class="meta">${meta || ''}<span class="stage s${Math.min(stage, 2)}">${stageName}</span></p>
     ${stage === 0 && S.intro ? `<p class="intro">${S.intro}</p>` : ''}
     ${ex ? `<div class="worked"><p class="kick">Worked example: a different formula, the same method</p><p>${ex.ctx}</p><ol>${(ex.work || [ex.show]).map(w => `<li>${w}</li>`).join('')}</ol><p class="how">${howLine(ex, S)}</p></div><p class="kick">Your turn</p>` : ''}
-    <p class="ctx" id="q-${id.replace(/\W/g, '')}">${P.ctx}</p><p class="vh" aria-live="polite"></p>
+    <p class="ctx" role="heading" aria-level="3" id="q-${id.replace(/\W/g, '')}">${P.ctx}</p><p class="vh" aria-live="polite"></p><p class="vh notes" aria-live="polite"></p>
     ${vals.length ? `<ul class="givens">${vals.map(([k, v, u, f]) => `<li>${k} = <strong>${f ?? sig(v, 5)}</strong> ${u}</li>`).join('')}</ul>` : ''}
     ${S.pic && P.tri ? `<div class="pic">${S.pic(P)}</div>` : ''}
     ${chain ? `<ol class="chain">${rows}</ol>${keyOnly ? '<button class="btn primary markall" type="button">Mark my answers</button><p class="marknote">Work on paper or the scratch pad. All boxes are marked together; you can correct any that are wrong.</p>' : ''}`
@@ -158,7 +161,7 @@ function item(el, id, stage, done, meta, opts = {}) {
       : `<form class="num-row final"><label>${P.ask} =</label> <input inputmode="decimal" aria-label="${esc(P.ask)}${P.unit && !P.unit.startsWith('(') ? ' in ' + esc(P.unit) : ''}">${pm(P.ans < 0 || P.absOK, esc(P.ask))} <span>${P.unit}</span> <button class="btn primary" type="submit">Check</button></form>`}
     ${formula ? '' : '<p class="prec">Give 3 significant figures; keep full precision until the last step. If you give fewer, you get a free reminder, not a miss.</p>'}
     <div class="judge" hidden></div>
-    <p class="fb" role="status" hidden aria-live="polite"></p>
+    <p class="fb" hidden></p>
     <button class="btn primary go" hidden>Next problem</button>
     <div class="row2"><button class="tool" data-t="pad" aria-expanded="false">✎ Scratch pad</button>${formula ? '' : '<button class="tool" data-t="calc" aria-expanded="false">Calculator</button>'}<button class="tool" data-t="hint"${HINTS.length ? '' : ' hidden'}>Hint 1 of ${HINTS.length}</button><button class="tool" data-t="sol" hidden>Show worked solution</button></div>
     <ol class="hints" hidden aria-live="polite"></ol>
@@ -168,7 +171,7 @@ function item(el, id, stage, done, meta, opts = {}) {
   LP.crop(el.querySelector('.item > .pic svg, .pic svg'));
   /* skill.stage(P): the problem's own picture for a unit page's stage, symbols only, never a value the learner must find */
   { let sp = ''; try { sp = S.stage ? S.stage(P) || '' : ''; } catch (e) { /* a page without the unit's pictures */ } el.querySelector('.item').stagePic = sp; }
-  const $ = s => el.querySelector(s), fb = $('.fb'), go = $('.go');
+  const $ = s => el.querySelector(s), fb = $('.fb'), go = $('.go'); LP.liveNote(fb, $('.notes'));
   if (formula) LP.bindSymkeys(el, $('form.final input'));
   // feedback goes beside the box it is about, so the message and the focused box are on one screen (200 % zoom)
   /* why the steps are there (the owner's words). On a line of its own under the feedback, and said once through the quiet
@@ -239,11 +242,11 @@ function item(el, id, stage, done, meta, opts = {}) {
     const fx3 = () => { const t = ans.toPrecision(3); return /e/.test(t) ? String(+t) : t; };
     /* free: a correct rounding to the figures typed only lacks figures (590 for 593.678, 0.38 for 0.380), so it is never one of the two close notes. One cut off, or with zeros added, is no such rounding */
     const asTyped = () => LP.roundedTo(raw, vv, ans) > 0 || sfTyped > 3 && Math.abs(vv - +ans.toPrecision(Math.min(sfTyped, 15))) <= 1e-9 * Math.abs(ans);
-    if (ok(vv) && sfTyped < 3 && Math.abs(ans - +ans.toPrecision(Math.max(1, sfTyped))) > 1e-9 * Math.abs(ans) && Math.abs(ans) >= 1e-9) return { msg: FEW(raw, sfTyped), close: true, free: asTyped() };   /* 0.24 for 0.3 × 0.8 is exact */   // 44 for 43.77, and 28 for 27.996: 3 figures are asked for every time
+    if (ok(vv) && sfTyped < 3 && Math.abs(ans - +ans.toPrecision(Math.max(1, sfTyped))) > 1e-9 * Math.abs(ans) && Math.abs(ans) >= 1e-9) return { msg: FEW(raw, sfTyped) + LP.lastZero(ans), close: true, free: asTyped() };   /* 0.24 for 0.3 × 0.8 is exact */   // 44 for 43.77, and 28 for 27.996: 3 figures are asked for every time
     // how many figures this box needs: the fewest decimals whose rounding passes
     const needDp = () => { for (let d = 0; d <= 6; d++) if (Math.abs(+ans.toFixed(d) - ans) <= tol) return d; return 6; };
     const rounded = () => { const d = needDp(), r3 = Math.abs(+ans.toPrecision(3) - ans) <= tol;
-      return { msg: r3 ? (sfTyped < 3 ? FEW(raw, sfTyped) : CLOSE) : Math.abs(ans) < 1.6 && Math.abs(ans) >= 1 ? `Close: that is the answer rounded. This ratio near 1 needs ${d} decimal places: small errors in it grow in the next step.` : `Close: that is the answer rounded. This box needs ${d} decimal places.`, close: true, free: asTyped() }; };
+      return { msg: r3 ? (sfTyped < 3 ? FEW(raw, sfTyped) + LP.lastZero(ans) : CLOSE) : Math.abs(ans) < 1.6 && Math.abs(ans) >= 1 ? `Close: that is the answer rounded. This ratio near 1 needs ${d} decimal places: small errors in it grow in the next step.` : `Close: that is the answer rounded. This box needs ${d} decimal places.`, close: true, free: asTyped() }; };
     /* a correct rounding with too few figures is never a slip or a miss, whatever else it is near: 57 for 57.4, 45 for 44.9, −0.23, and 1.05 where the box needs 4 decimals */
     if (!ok(vv)) { const few = LP.fewFigures(raw, vv, ans); if (few) return { msg: few, close: true, free: true }; if (LP.roundedTo(raw, vv, ans) === 3) return rounded(); }
     { const tr0 = slip(vv); if (tr0 && !ok(vv) && Math.abs(vv - tr0[0]) < Math.abs(vv - ans)) return { msg: tr0[1], trap: true }; }   /* 0.7000 for the λ slip 0.69999 is that slip, not a rounding */
@@ -324,7 +327,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     wrong(t ? t[1] : /tan\s*(?:⁻¹|-1|\^\s*-\s*1)|atan|asin|acos/.test(src) && /^tan/.test(P.ask) ? 'The box asks for tan β itself, not the angle: leave out tan⁻¹.' : lineMiss(P, S));
   };
   else if (solo) $('form.final').onsubmit = e => {
-    e.preventDefault(); if (same()) return;
+    e.preventDefault(); if (same()) return $('form.final input').focus({ preventScroll: true });
     const inp = $('form.final input'), raw = inp.value, seen = new Set((P.traps || []).map(t => t[1])), m = judgeNum(raw, P.ans, P.tol, lone ? [...(P.traps || []), ...(P.steps[n - 1].traps || []).filter(t => !seen.has(t[1]))] : P.traps, P.unit, true);
     if (!m) return verdictThen();
     /* within 1 % after several steps: values rounded on the way, a free note as in the last step's own box */
@@ -365,7 +368,7 @@ function item(el, id, stage, done, meta, opts = {}) {
   };
   const close = li => { const s = P.steps[+li.dataset.i]; li.classList.replace('blank', 'done'); li.querySelector('.sh').innerHTML = s.show; li.querySelector('form').outerHTML = `<span class="val">= ${vu(s)}</span>`; };
   if (keyOnly) $('.markall').onclick = () => {
-    if (same()) return;
+    if (same()) { if (!document.activeElement.matches('.chain li.blank input')) focusIn($('.chain li.blank input')); return; }   /* nothing changed: the box in use keeps the focus; from the button it goes to the first open box, on screen */
     const forms = [...el.querySelectorAll('.chain li.blank form')], res = forms.map(f => [f.closest('li').querySelector('.lab').textContent.replace(/:$/, ''), checkStep(f, true)]);
     const bad = res.filter(([, m]) => m && !m.empty), empty = res.filter(([, m]) => m && m.empty);
     el.querySelectorAll('.stepfb').forEach(x => x.remove());
@@ -379,7 +382,7 @@ function item(el, id, stage, done, meta, opts = {}) {
   el.querySelectorAll('.chain .blank form').forEach(f => f.onsubmit = e => {
     e.preventDefault();
     if (keyOnly) return $('.markall').click();
-    const at = f.querySelector('input'); if (st.notedAt === at && same()) return;
+    const at = f.querySelector('input'); if (st.notedAt === at && same()) return at.focus({ preventScroll: true });
     const li = f.closest('li'), i = +li.dataset.i;
     if (checkStep(f)) { st.notedAt = at; return; }
     noBack(); fb.hidden = true; fb.innerHTML = ''; el.querySelector('.vh').textContent = `${P.steps[i].label}: right.`;   // said once, quietly, for screen readers
@@ -474,7 +477,7 @@ function ladder(el, ids, opts = {}) {
     if (!id) { const nx = typeof opts.next === 'function' ? opts.next() : opts.next; el.innerHTML = `<div class="item doneall"><p class="ctx"><strong>All ${ids.length} skills ${opts.name ? 'in ' + opts.name + ' ' : ''}mastered.</strong> Each one comes back for review after 1, 3, 10, 30 and 60 days. To practise one again now, choose it below: it stays mastered.</p>${nx ? `<p>${[].concat(nx).map((x, j) => `<a class="btn${j ? '' : ' primary'}" href="${x.href}">${x.label}</a>`).join(' ')}</p>` : ''}</div>`; addNav(null); el.querySelector('a.btn')?.focus({ preventScroll: true }); opts.onDone?.(); return; }
     cur = id;
     const s = sk(id), k = ids.indexOf(id);
-    const meta = `<span>Skill ${k + 1} of ${ids.length}: <strong>${SK[id].title}</strong></span><span class="streaklab" aria-hidden="true">Clean on your own:</span><span class="streak" role="img" aria-label="${s.streak} of ${NEED} clean answers on your own" title="Clean answers on your own">${'●'.repeat(s.streak)}${'○'.repeat(NEED - s.streak)}</span><span class="todo"${todoText(id, s) ? '' : ' hidden'}>${todoText(id, s)}</span><span class="todo solved"${s.tries ? '' : ' hidden'}>${solvedText(s)}</span>`;   // the per-type rule is visible from the start, with a total that does not grow
+    const meta = `<span>Skill ${k + 1} of ${ids.length}: <strong role="heading" aria-level="3">${SK[id].title}</strong></span><span class="streaklab" aria-hidden="true">Clean on your own:</span><span class="streak" role="img" aria-label="${s.streak} of ${NEED} clean answers on your own" title="Clean answers on your own">${'●'.repeat(s.streak)}${'○'.repeat(NEED - s.streak)}</span><span class="todo"${todoText(id, s) ? '' : ' hidden'}>${todoText(id, s)}</span><span class="todo solved"${s.tries ? '' : ' hidden'}>${solvedText(s)}</span>`;   // the per-type rule is visible from the start, with a total that does not grow
     // each skill's first on-your-own problem on a new machine is shown guided first
     const S = SK[id], formula = S.kind === 'formula';
     let P0 = null, newKind = false;
@@ -534,12 +537,12 @@ function check(el, ids, opts = {}) {
   const run = () => {
     if (k >= ids.length) {
       ST.done[opts.key || 'check'] = true; changed();
-      el.innerHTML = `<div class="item doneall"><p class="ctx" tabindex="-1">${missed.length ? `<strong>Right on the first try: ${ids.length - missed.length} of ${ids.length}.</strong> The others were right on a later try. To refresh them, look back at: ${missed.map(id => SK[id].back ? `<a href="${SK[id].back}">${SK[id].title}</a>` : SK[id].title).join(', ')}.` : `<strong>All ${ids.length} right on the first try.</strong> You have what this unit builds on.`}</p>${opts.next ? `<p><a class="btn primary" href="${opts.next.href}">${opts.next.label}</a></p>` : ''}</div>`;
+      el.innerHTML = `<div class="item doneall"><p class="ctx" tabindex="-1">${missed.length ? `<strong>Right on the first try: ${ids.length - missed.length} of ${ids.length}.</strong> The others needed a hint, another try or a worked solution. To refresh them, look back at: ${missed.map(id => SK[id].back ? `<a href="${SK[id].back}">${SK[id].title}</a>` : SK[id].title).join(', ')}.` : `<strong>All ${ids.length} right on the first try.</strong> You have what this unit builds on.`}</p>${opts.next ? `<p><a class="btn primary" href="${opts.next.href}">${opts.next.label}</a></p>` : ''}</div>`;
       el.querySelector('.ctx').focus();
       opts.onDone?.(missed); return;
     }
     const id = ids[k];
-    const go = item(el, id, 2, r => { if (!r.ok || !r.clean) missed.push(id); }, `<span>Check ${k + 1} of ${ids.length} · <strong>${SK[id].title}</strong></span>`);
+    const go = item(el, id, 2, r => { if (!r.ok || !r.clean) missed.push(id); }, `<span>Check ${k + 1} of ${ids.length} · <strong role="heading" aria-level="3">${SK[id].title}</strong></span>`);
     go.onclick = () => { k++; run(); };
   };
   run();

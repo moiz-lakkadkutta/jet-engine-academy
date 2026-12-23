@@ -10,7 +10,6 @@
 const K = window.JetSkillsRT;
 const { PI, sig, pick, cycle, span, rel } = K;
 const S = {};
-const BACK = 'modules/00-foundations/lessons/f2/index.html';
 const pv = (key, a, o) => { if (o && o.first) { K.LASTV = key + ':0'; K.LASTN = a.length; return a[0]; } return cycle(key, a); };
 const rnd = (v, q) => Math.round(v / q) * q;
 /* A number skill's draw: the variant first, then numbers until the draw is sound. A slip must never be marked right, so no
@@ -32,7 +31,7 @@ const an = (r, o, list) => (o && o.first ? list[0] : pick(r, list));
 
 /* ---------- 1 · average rate from two readings ---------- */
 S['f2.rate'] = {
-  title: 'Average rate from two readings', unit: 'f2', back: BACK,
+  title: 'Average rate from two readings', unit: 'f2',
   gen: drawn('f2.rate', ['fuel', 'spool', 'oil'], (k, r, o) => {
     if (k === 'fuel') {
       const m = an(r, o, [{ what: 'One engine of an airliner in cruise', lo: 0.48, hi: 0.95, q: 1, m0: [9000, 26000] }, { what: 'A turboprop engine in cruise', lo: 0.08, hi: 0.15, q: 0.5, m0: [900, 2400] }, { what: 'A helicopter engine in forward flight', lo: 0.06, hi: 0.14, q: 0.5, m0: [500, 1000] }, { what: 'A business-jet engine in cruise', lo: 0.07, hi: 0.2, q: 0.5, m0: [1200, 3000] }]);
@@ -72,7 +71,7 @@ S['f2.rate'] = {
 
 /* ---------- 2 · slope at an instant ---------- */
 S['f2.slope'] = {
-  title: 'Slope at an instant with the power rule', unit: 'f2', back: BACK,
+  title: 'Slope at an instant with the power rule', unit: 'f2',
   gen: drawn('f2.slope', ['burn', 'now', 'run-up', 'graph'], (k, r, o) => {
     if (k === 'burn') {
       const m = an(r, o, [{ what: 'An airliner engine in the climb', a: [1.8, 3], T: 1200 }, { what: 'A business-jet engine in the climb', a: [0.35, 0.6], T: 1000 }, { what: 'A fighter engine in a fast climb', a: [2, 3.2], T: 240 }]);
@@ -129,7 +128,7 @@ S['f2.slope'] = {
 
 /* ---------- 3 · a rate added up as an area ---------- */
 S['f2.area'] = {
-  title: 'Add up a rate as an area', unit: 'f2', back: BACK,
+  title: 'Add up a rate as an area', unit: 'f2',
   gen: drawn('f2.area', ['slope', 'steps', 'stop', 'graph'], (k, r, o) => {
     if (k === 'slope') {
       const m = an(r, o, [{ what: 'An airliner engine in the climb: its fuel flow', a: [1.8, 3], f: [0.4, 0.6], t: [900, 1500], q: 0.05, qt: 10, of: 'fuel' }, { what: 'A test-bed engine being throttled back: its fuel flow', a: [0.8, 2.8], f: [0.2, 0.6], t: [20, 90], q: 0.05, qt: 1, of: 'fuel' }, { what: 'A turbine’s cooling air as the engine slows down: its flow', a: [4, 12], f: [0.4, 0.7], t: [8, 40], q: 0.1, qt: 1, of: 'air' }, { what: 'A cooling-water pump being shut down slowly: its flow', a: [20, 90], f: [0.2, 0.6], t: [30, 120], q: 1, qt: 1, of: 'water' }]);
@@ -180,7 +179,7 @@ S['f2.area'] = {
 
 /* ---------- 4 · an integral between two times ---------- */
 S['f2.integ'] = {
-  title: 'Integrate a curve between two times', unit: 'f2', back: BACK,
+  title: 'Integrate a curve between two times', unit: 'f2',
   gen: drawn('f2.integ', ['fall', 'ramp', 'square', 'run'], (k, r, o) => {
     /* the two ends: the running total at the later and the earlier time, then the difference */
     const ends = (what, u, terms, showAt, t1, t2, extra = []) => { const sum = (t, q = x => x) => q(terms(t).reduce((a, x) => a + q(x), 0)), F2 = sum(t2), F1 = sum(t1);
@@ -232,7 +231,7 @@ S['f2.integ'] = {
 
 /* ---------- 5 · two rates chained ---------- */
 S['f2.chain'] = {
-  title: 'Chain two rates', unit: 'f2', back: BACK,
+  title: 'Chain two rates', unit: 'f2',
   gen: drawn('f2.chain', ['km', 'air', 'tip', 'grow'], (k, r, o) => {
     if (k === 'km') {
       const m = an(r, o, [{ what: 'An airliner engine in cruise', w: [0.5, 1.1], v: [225, 252], q: 0.001 }, { what: 'A turboprop engine in cruise', w: [0.08, 0.16], v: [125, 170], q: 0.001 }, { what: 'A helicopter engine in forward flight', w: [0.06, 0.14], v: [55, 80], q: 0.001 }, { what: 'A business-jet engine in cruise', w: [0.07, 0.2], v: [200, 245], q: 0.001 }]);
@@ -285,7 +284,7 @@ const DIFF = { m: 'diff', method: 'Method: take the terms one at a time. The pow
 const INT = { m: 'int', method: 'Method: take the terms one at a time. The power goes up by one, and you divide by the new power. Then put in the starting value, if there is one.', methodMiss: 'Check it line by line on the scratch pad: write each term, raise its power by one, and divide by the new power. Then ask: is there a starting value?' };
 const BETWEEN = { m: 'between', method: 'Method: integrate each term. Put in the later time, put in the earlier time, and subtract.', methodMiss: 'Check it line by line on the scratch pad: write the integral up to time t, then the same formula up to time b. Then subtract the second from the first.' };
 S['f2.derive'] = {
-  title: 'Differentiate and integrate letters', unit: 'f2', kind: 'formula', back: BACK,
+  title: 'Differentiate and integrate letters', unit: 'f2', kind: 'formula',
   gen(r, o) {
     const t = [5, 60], tip = 'Type t^2 for t², t^3 for t³.';
     /* the skill's first problem, beside its worked example, has one term (one: true); the player asks for it with solo and proof both false */
