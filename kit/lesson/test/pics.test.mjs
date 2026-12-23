@@ -132,6 +132,16 @@ ok(JP.counter({ x: 0, y: 0, w: 1, h: 1, value: 3.07, decimals: 2, text: '3.07' }
   ok(ids.length > 5 && new Set(ids).size === ids.length && ids.every(i => i.startsWith('zz')), `engineCut: ids are unique and carry the prefix (${ids.length})`);
   ok(used.length > 5 && used.every(i => ids.includes(i)), 'engineCut: every gradient and blade it points at is in defs');
   ok((E.front.match(/class="zzb"/g) || []).length === 11 && (E.core.match(/class="zzlp"/g) || []).length === 3, 'engineCut: 11 blades on the near side, 3 low-pressure turbine rotor rows');
+  /* no blade's height is ever 0: at 0 Chromium drops the fan for a frame (track B, 2026-12-23). Each blade's loop, read from the drawing and
+     its keyframes: a step from + to - counts only when the keyframe before it holds (step-end) */
+  const own = Object.fromEntries([...E.css.matchAll(/\[data-turn="(-?\d+)"\]\)\{animation-name:([\w-]+)\}/g)].map(m => [m[1], m[2]]));
+  const loops = [...E.front.matchAll(/<use [^>]*class="zzb"[^>]*>/g)].map(([u]) => { const v = k => +u.match(new RegExp(`--${k}:(-?[\\d.]+)`))[1], t = (u.match(/data-turn="(-?\d+)"/) || [])[1];
+    if (t === undefined || !own[t]) return [[v('b'), false], [v('d'), false]];
+    const i = E.css.indexOf(`@keyframes ${own[t]}{`), j = E.css.indexOf('}}', i);
+    return [...E.css.slice(i, j + 1).matchAll(/scaleY\((-?[\d.]+)\)([^}]*)\}/g)].map(m => [+m[1], m[2].includes('step-end')]); });
+  const flat = loops.filter(L => L.length < 2 || L.some(([h, held], i) => Math.abs(h) < .01 || (i < L.length - 1 && !held && h * L[i + 1][0] <= 0)));
+  ok(loops.length === 11 && !flat.length, `engineCut: no blade passes through a height of 0 (${flat.length} of ${loops.length} do${flat.length ? ': ' + JSON.stringify(flat) : ''})`);
+  ok(loops.some(L => L[0][0] * L[L.length - 1][0] < 0), 'engineCut: a blade still turns past the axis, so the check above has something to check');
   ok(E.css.includes('.3s') && E.front.includes('var(--q-blade)') && !JP.engineCut({ p: 'zz' }).front.includes('--q-blade'), 'engineCut: spin and tint are the caller\'s'); }
 
 /* the source: no colour literal (every colour is a token or JetTemp's), no ESN 011 number */
