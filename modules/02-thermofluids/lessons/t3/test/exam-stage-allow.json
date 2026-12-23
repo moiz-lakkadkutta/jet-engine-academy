@@ -1,7 +1,6 @@
 {
   "one": {
     "t3.mass:4": "The answers run from 0.10 to 0.20 kg, and 0.1 or 0.2 is hardly ever between 1 and 2 % away.",
-    "t3.state:1": "The answer is right to within 1 %, and few answers have a 1-figure rounding between 1 and 2 % away.",
     "t3.state:3": "The answer is right to within 1.5 °C, 2 to 4 % of it, so a 1-figure rounding within 2 % of it is right already.",
     "t3.state:4": "The answer is right to within 1.5 %, so a 1-figure rounding within 2 % of it is mostly right already.",
     "t3.rho:2": "The answers run from 9.4 to 17 kg/m³, so only 10 can be a 1-figure rounding between 1 and 2 % away, and few answers lie that near it.",
