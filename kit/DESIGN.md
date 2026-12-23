@@ -475,11 +475,11 @@ The course bar is the section 6 bar, with the theme pre-paint snippet (section 2
 
 | State | Label | Goes to |
 |---|---|---|
-| Not started | "Start the unit" | `#review` |
+| Not started | "Start the unit"; in a unit that opens on Review, the line under it reads "Here for the story? Go straight to Watch." | `#review`; the line: `#watch` |
 | In progress | "Continue: <next part>" | the first part not done |
 | Mastered | (the end screen replaces the home; see below) | |
 
-- **Each part row** shows its number, its name and one status line: the time it takes before it is started ("Derive Euler's equation · 4 min"), and its progress after that ("2 of 6 skills mastered", "Watched", "Passed"). A done part shows ✓ and a state in words (never colour alone). The next part is marked "up next" in text, or with `aria-current="step"` and a second cue.
+- **Each part row** shows its number, its name and one status line: the time it takes before it is started ("Derive Euler's equation · 4 min"), and its progress after that ("2 of 6 skills mastered", "Watched", "Passed"). A done part shows ✓ and a state in words (never colour alone). A unit with exam depth has it as the last row, open from the start: "Exam depth", "Optional, for engineering students". It is never "Up next", does not count toward mastery, and shows ✓ and "done" when its skills are mastered. The next part is marked "up next" in text, or with `aria-current="step"` and a second cue.
 - **Layout:** everything on the unit home is on the sheet. The primary action is a full-width button under the hook. The four parts follow as a list of 56 px rows, each with its number (or ✓), name, status line and a chevron.
 
 ### The end screen and "unit mastered"

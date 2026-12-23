@@ -149,6 +149,8 @@ html.rm .pic svg .lp-hi{filter:none}
 .u-h1:focus{outline:none}
 .u-hook{margin:0 0 var(--sp-5);color:var(--s-ink-2);line-height:1.6}
 .u-faded{margin:0 0 var(--sp-3)}
+.u-story{margin:var(--sp-1) 0 0;font-size:var(--fs-min);color:var(--s-ink-2);text-align:center}
+.u-story a{display:inline-flex;align-items:center;min-height:44px;color:var(--s-ink)}
 .u-due{margin:var(--sp-4) 0 0;padding:var(--sp-3) var(--sp-4);border-radius:var(--r-m);background:var(--tile);font-size:var(--fs-min);line-height:1.45}
 .u-due a{color:var(--s-ink)}
 .u-plist{list-style:none;margin:var(--sp-5) 0 0;padding:0;border-top:var(--s-border)}
@@ -372,6 +374,7 @@ body[data-route="do"]:not(.u-model) .u-stagecap{position:absolute;width:1px;heig
 /* the part rows on the unit home: 56 px, and a done part's ✓ in full ink */
 .u-prow{min-height:56px;padding:4px var(--sp-1);line-height:1.35}
 .u-prow .t{gap:2px}
+.u-plist > li:last-child > .u-prow{scroll-margin-bottom:var(--sp-4)}
 .u-prow .n:not(:empty){font-variant-numeric:tabular-nums}
 .u-plist li:has(.vh) .u-prow .n{color:var(--s-ink);font-family:var(--f-ui);font-weight:700;font-size:var(--fs-body)}
 /* the sheet's handle: its focus ring inside its own box, never clipped at full height */

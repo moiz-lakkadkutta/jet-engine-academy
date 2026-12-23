@@ -558,12 +558,15 @@ function renderHome() {
     top = `<p class="u-eyebrow">Unit ${esc(U.id)} · ${esc(U.module.short)}</p><h1 class="u-h1 serif" id="u-h">${esc(U.title)}</h1>
       ${s.faded ? '<p class="u-faded"><strong>Unit mastered earlier; some skills have faded.</strong></p>' : ''}
       <p class="u-hook">${lede ? lede.innerHTML : ''}</p>
-      <a class="btn primary wide" id="u-primary" href="${esc(pr.href)}">${esc(pr.label)}</a>`;
+      <a class="btn primary wide" id="u-primary" href="${esc(pr.href)}">${esc(pr.label)}</a>${!s.started && !s.faded && PARTS[0] === 'review' ? '<p class="u-story">Here for the story? <a href="#watch">Go straight to Watch.</a></p>' : ''}`;   // the unit opens on Review: a way past it
   }
   const rows = PARTS.map((k, i) => { const done = s.done[k], nxt = !s.all && k === (s.started ? s.next : PARTS[0]);
     return `<li><a class="u-prow" href="#${k}"${nxt ? ' aria-current="step"' : ''}><span class="n" aria-hidden="true">${done ? '✓' : i + 1}</span><span class="t"><span class="nm">${NAMES[k]}${done ? '<span class="vh">, done</span>' : ''}${nxt ? ' <span class="nx">Up next</span>' : ''}</span><span class="sl">${esc(partLine(k, s))}</span></span><span class="cv" aria-hidden="true">›</span></a></li>`; }).join('');
+  /* exam depth: the last row, never "Up next" and never part of the unit's mastery */
+  const deepOk = (U.deep || []).length > 0 && U.deep.every(id => P.skill(id).mastered);
+  const deepRow = SEC.deep ? `<li><a class="u-prow" href="#deep"><span class="n" aria-hidden="true">${deepOk ? '✓' : PARTS.length + 1}</span><span class="t"><span class="nm">${NAMES.deep}${deepOk ? '<span class="vh">, done</span>' : ''}</span><span class="sl">Optional, for engineering students</span></span><span class="cv" aria-hidden="true">›</span></a></li>` : '';
   const dueRow = due && !due.hidden && storageOK && !(s.all && !dueN) && !s.faded ? `<p class="u-due"><a href="${esc(due.getAttribute('href'))}">${due.innerHTML}</a></p>` : '';
-  home.innerHTML = `${top}${dueRow}<h2 class="vh">Parts of the unit</h2><ol class="u-plist">${rows}</ol><div class="u-dis" id="u-dis"></div>`;
+  home.innerHTML = `${top}${dueRow}<h2 class="vh">Parts of the unit</h2><ol class="u-plist">${rows}${deepRow}</ol><div class="u-dis" id="u-dis"></div>`;
   /* the closed disclosures: the authored page's own (outcomes, textbook map and notation; symbols), and its progress */
   const dis = $('#u-dis');
   [$('#outcomes'), keyEl].filter(Boolean).forEach(d => { d.classList.add('dis'); dis.appendChild(d); });
