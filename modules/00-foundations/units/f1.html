@@ -1386,22 +1386,22 @@ header .hkeys{display:none;font-size:var(--fs-min);color:var(--ink-3)}
 
     f1: Object.freeze({ id: 'f1', title: 'Every number carries its unit', minutes: 30, skills: Object.freeze(['f1.angle', 'f1.factor', 'f1.solve', 'f1.spin']),
       deep: Object.freeze(['f1.tip', 'f1.rel', 'f1.units', 'f1.rpm']), gate: Object.freeze([]),
-      page: 'modules/00-foundations/lessons/f1/index.html' }),
+      page: 'modules/00-foundations/units/f1.html' }),
     m1: Object.freeze({ id: 'm1', title: 'One equation runs every fan', minutes: 40, skills: Object.freeze(['m1.euler', 'm1.tri', 'm1.derive', 'm1.pr', 'm1.dh', 'm1.cont']),
       deep: Object.freeze(['m1.stage', 'm1.derive2', 'm1.turb', 'm1.inv', 'm1.exam']), gate: Object.freeze(['m1.design']),
-      page: 'modules/05-turbomachinery/lessons/m1/index.html' }),
+      page: 'modules/05-turbomachinery/units/m1.html' }),
 
     c1: Object.freeze({ id: 'c1', title: 'What you throw, minus what you swallow', minutes: 35, skills: Object.freeze(['c1.net', 'c1.ram', 'c1.two', 'c1.pres', 'c1.derive']),
       deep: Object.freeze([]), gate: Object.freeze([]),
-      page: 'modules/03-cycle-and-performance/lessons/c1/index.html' }),
+      page: 'modules/03-cycle-and-performance/units/c1.html' }),
     t1: Object.freeze({ id: 't1', title: 'Where did the heat come from?', minutes: 35, skills: Object.freeze(['t1.work', 't1.dT', 't1.power', 't1.sfee', 't1.derive']),
       deep: Object.freeze([]), gate: Object.freeze([]),
-      page: 'modules/02-thermofluids/lessons/t1/index.html' }),
+      page: 'modules/02-thermofluids/units/t1.html' }),
 
 
     c2: Object.freeze({ id: 'c2', title: 'Squeeze first, then burn', minutes: 35, skills: Object.freeze(['c2.squeeze', 'c2.books', 'c2.eff', 'c2.peak', 'c2.derive']),
       deep: Object.freeze([]), gate: Object.freeze(['c2.design']),
-      page: 'modules/03-cycle-and-performance/lessons/c2/index.html' })
+      page: 'modules/03-cycle-and-performance/units/c2.html' })
   });
 
   const SKILL_RENAMES = Object.freeze(Object.assign(Object.create(null), {}));
@@ -3996,7 +3996,7 @@ const LB_PER_KG = 2.2046, N_PER_LBF = 4.4482;
 const S = {};
 
 S['f1.tip'] = {
-  title: 'Tip speed from rpm', unit: 'f1', back: 'docs/lessons/foundations/f1-1/index.html',
+  title: 'Tip speed from rpm', unit: 'f1',
   gen(r) {
     const m = pick(r, [
       { what: 'a fan', D: span(r, 1.2, 3.2, 0.02), v: span(r, 300, 480, 1), q: 50 },
@@ -4027,7 +4027,7 @@ S['f1.tip'] = {
 };
 
 S['f1.rpm'] = {
-  title: 'rpm for a target tip speed', unit: 'f1', back: 'docs/lessons/foundations/f1-1/index.html',
+  title: 'rpm for a target tip speed', unit: 'f1',
   gen(r) {
     const m = pick(r, [
       { what: 'fan', rr: span(r, 0.6, 1.6, 0.01), v: span(r, 300, 470, 5) },
@@ -4053,7 +4053,7 @@ S['f1.rpm'] = {
 };
 
 S['f1.units'] = {
-  title: 'Chain unit factors', unit: 'f1', back: 'docs/lessons/foundations/f1-2/index.html',
+  title: 'Chain unit factors', unit: 'f1',
   gen(r) {
     const k = pick(r, ['fuel', 'thrust', 'speed']);
     if (k === 'fuel') {
@@ -4112,12 +4112,11 @@ const K = window.JetSkillsRT;
 const { PI, sig, sigz, pick, cycle, span, deg, rel } = K;
 const S = {};
 const LB = 2.2046, NLBF = 4.4482;
-const BACK = 'modules/00-foundations/lessons/f1/index.html';
 const pv = (key, a, o) => { if (o && o.first) { K.LASTV = key + ':0'; K.LASTN = a.length; return a[0]; } return cycle(key, a); };
 const rad = x => x * PI / 180;
 
 S['f1.factor'] = {
-  title: 'Convert with unit factors', unit: 'f1', back: BACK,
+  title: 'Convert with unit factors', unit: 'f1',
   gen(r, o) {
     const k = pv('f1.factor', ['fuel', 'thrust', 'uplift'], o);
     if (k === 'fuel') {
@@ -4161,7 +4160,7 @@ S['f1.factor'] = {
 };
 
 S['f1.solve'] = {
-  title: 'Turn a formula round', unit: 'f1', back: BACK, kind: 'formula',
+  title: 'Turn a formula round', unit: 'f1', kind: 'formula',
   gen(r, o) {
     return pv('f1.solve', [
       { m: 'two', ctx: 'Tip speed: v = πDN/60, with N in rpm. Write the diameter D that gives tip speed v at N rpm.', ask: 'D =', expr: '60*v/(pi*N)', vars: { v: [100, 500], N: [500, 20000] },
@@ -4225,7 +4224,7 @@ S['f1.solve'] = {
 };
 
 S['f1.spin'] = {
-  title: 'Tip speed and rpm, both ways', unit: 'f1', back: BACK,
+  title: 'Tip speed and rpm, both ways', unit: 'f1',
   gen(r, o) {
     const k = pv('f1.spin', ['tip', 'rpm', 'dia'], o);
     const m = o && o.first ? { what: 'an airliner fan', D: [2.0, 3.0, 0.02], v: [340, 420], q: 10 } : pick(r, [
@@ -4279,7 +4278,7 @@ S['f1.spin'] = {
 };
 
 S['f1.angle'] = {
-  title: 'Angles from two sides', unit: 'f1', back: BACK,
+  title: 'Angles from two sides', unit: 'f1',
   gen(r, o) {
     const k = pv('f1.angle', ['atan', 'side', 'hyp'], o);
     if (k === 'atan') {
