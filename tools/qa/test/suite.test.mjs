@@ -1,6 +1,6 @@
 /* The suite runner (tools/qa/lib/suite.mjs) on small steps of its own: what it runs, what it may leave out, steps in parts, slots.
      node tools/qa/test/suite.test.mjs        last line "suite runner: N passed, M failed" */
-import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { spawnSync } from 'node:child_process';
+import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { spawnSync } from 'node:child_process'; import { pathToFileURL } from 'node:url';
 import { ROOT } from '../../../kit/lesson/paths.mjs';
 for (const k of ['SWARM_SLOT_HELD', 'QA_READS', 'NODE_OPTIONS']) delete process.env[k]; process.env.SWARM_SLOT = 'none';
 const tmp = fs.mkdtempSync(path.join(ROOT, 'tools/qa/test/.suite-')), at = f => path.join(tmp, f), put = (f, s) => fs.writeFileSync(at(f), s), rel = f => path.relative(ROOT, at(f)), log = at('log.txt'); process.env.QA_PASSED = at('store');
@@ -20,6 +20,12 @@ try {
   /* failures */
   put('b.mjs', U + "fs.readFileSync(u('./data.txt')); console.log('3 passed, 1 failed');"); const B = ['says 1 failed, exit 0', [rel('b.mjs')], { counted: true }];
   for (const n of [1, 2]) { r = await go([B], R); ok(r.bad === 1 && !r.skipped.length && /^FAIL/m.test(r.out), `"1 failed" with exit 0 fails a counted step, and is never recorded (run ${n})`, r.out); }
+  /* a pass recorded by a milder rule: the old last line is judged by today's rule */
+  put('m.mjs', U + "fs.readFileSync(u('./data.txt')); console.log('5 passed, 2 failed');"); const mild = ['mild', [rel('m.mjs')]], strict = ['mild', [rel('m.mjs')], { counted: true }];
+  await go([mild], R); r = await go([mild], R); ok(r.skipped.length === 1, 'a step without "counted" that exits 0 is recorded and left out', r.out); for (const n of [1, 2]) { r = await go([strict], R); ok(r.bad === 1 && !r.skipped.length && /^FAIL/m.test(r.out), `once it is a counted step, its old "2 failed" is no pass: it runs, and fails (run ${n})`, r.out); }
+  put('n.mjs', U + "fs.readFileSync(u('./data.txt')); console.log('6 passed, 1 failed');"); { const P = await import('../lib/passed.mjs'), it = { file: rel('n.mjs'), args: [], vp: '', sees: false }, notes = fs.mkdtempSync(path.join(os.tmpdir(), 'qa-reads-')); await new Promise(r => setTimeout(r, 30)); const t = Date.now();   // as gates.mjs does it: the exit code alone
+    const g = spawnSync(process.execPath, ['--import', pathToFileURL(P.PRELOAD).href, it.file], { cwd: ROOT, encoding: 'utf8', env: { ...P.clean(process.env), QA_READS: notes } }), why = await P.record(it, notes, t, g.stdout.trim()); fs.rmSync(notes, { recursive: true, force: true });
+    r = await go([['gate', [it.file]]], R); ok(!why && r.skipped.length === 1, 'a pass the gate command recorded counts for the same step here', [why, r.out]); r = await go([['gate', [it.file], { counted: true }]], R); ok(r.bad === 1 && !r.skipped.length, 'but its "1 failed" is no pass for a counted step', r.out); }
   put('c.mjs', "console.log('all good'); console.error('the cause'); process.exit(1);"); for (const n of [1, 2]) { r = await go([['exit 1', [rel('c.mjs')]]], R); ok(r.bad === 1 && !r.skipped.length && /the cause/.test(r.out), `exit 1 fails a step and shows its output (run ${n})`, r.out); }
   /* the guard */
   put('g1.mjs', "console.log('0 passed, 1 failed'); process.exit(1);"); put('g0.mjs', "console.log('1 passed, 0 failed');"); const guard = f => ['record self-test', [rel(f)], { counted: true, alone: true, guard: true }], first = [A[0], A[1], { counted: true, alone: true }];

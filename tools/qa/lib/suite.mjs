@@ -28,7 +28,8 @@ export async function suite(steps, { reuse = false, jobs = 1 } = {}, say = conso
     if (notes) { env.QA_READS = notes; env.NODE_OPTIONS = [process.env.NODE_OPTIONS, `--import ${pathToFileURL(passed.PRELOAD).href}`].filter(Boolean).join(' '); }
     const k = spawn(c, a, { cwd: ROOT, env, stdio: ['ignore', 'pipe', 'pipe'] }); kids.add(k); k.stdout.on('data', d => out += d); k.stderr.on('data', d => err += d); k.on('error', e => { err += e.message; }); k.on('close', code => { kids.delete(k); res({ code, out, err }); }); });
   const tell = (ok, name, last, x) => { say(`${ok ? 'ok  ' : 'FAIL'}  ${name.padEnd(42)} ${last}`); if (!ok) { bad++; process.exitCode = 1; if (x) say((x.out + x.err).trimEnd()); } };
-  const step = async ([name, args, opt = {}]) => { const it = { file: args[0], args: args.slice(1), vp: '', sees: false }, no = passed.whyNot(it.file), old = reuse && !no ? await passed.find(it) : null;
+  const step = async ([name, args, opt = {}]) => { const it = { file: args[0], args: args.slice(1), vp: '', sees: false }, no = passed.whyNot(it.file), was = reuse && !no ? await passed.find(it) : null,
+      old = was && good(0, was.last, opt.counted) ? was : null;   // the record may come from a milder rule (gates.mjs, or this step before it was "counted"): its last line must pass today's
     if (old) { skipped.push([name, old]); say(`same  ${name.padEnd(42)} NOT RUN: passed ${old.when.slice(0, 16).replace('T', ' ')} UTC with the same ${old.inputs.length} inputs · ${old.last}`); return; }
     const notes = reuse && !no ? fs.mkdtempSync(path.join(os.tmpdir(), 'qa-reads-')) : null, started = Date.now(), x = await run(args, notes), last = lastLine(x.out, opt.counted), ok = good(x.code, last, opt.counted);
     const why = !reuse || !ok ? null : notes ? await passed.record(it, notes, started, last) : no; if (notes) fs.rmSync(notes, { recursive: true, force: true });
