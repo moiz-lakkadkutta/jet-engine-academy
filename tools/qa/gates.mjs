@@ -42,6 +42,9 @@ export async function plan(units, vps) {
   return { entries, runs: [...runs.values()] };
 }
 
+/* a test that runs once for both sizes gets no size at all, and fails if it asks for one (lib/joined.mjs) */
+export const JOINED = new URL('./lib/joined.mjs', import.meta.url).href;
+
 /* passed = exit code 0 at the first try */
 export const verdict = (code, tries) => code !== 0 ? 'failed' : tries > 1 ? 'retry' : 'passed';
 
@@ -64,7 +67,8 @@ async function main(argv) {
   const art = fs.mkdtempSync(path.join(os.tmpdir(), 'qa-gates-')), T0 = Date.now(), results = [], kids = new Set();
   const stop = s => { for (const k of kids) k.kill('SIGTERM'); process.exit(s === 'SIGINT' ? 130 : 143); }; process.on('SIGINT', stop); process.on('SIGTERM', stop);
   const once = (r, notes) => new Promise(res => { const cmd = [process.execPath, r.file, ...r.args], [c, ...a] = slot ? [slot, ...cmd] : cmd, t = Date.now(); let out = '';
-    const k = spawn(c, a, { cwd: ROOT, env: { ...(A.reuse ? passed.clean(process.env) : process.env), QA_VIEWPORT: r.vp, QA_ARTIFACTS: art, ...(notes ? { QA_READS: notes, NODE_OPTIONS: `${process.env.NODE_OPTIONS || ''} --import ${pathToFileURL(passed.PRELOAD).href}`.trim() } : {}) } }); kids.add(k);
+    const k = spawn(c, a, { cwd: ROOT, env: { ...(A.reuse ? passed.clean(process.env) : process.env), QA_VIEWPORT: r.vp, QA_ARTIFACTS: art, ...(r.sees === false ? { QA_VIEWPORT: undefined, QA_JOINED: '1' } : {}), ...(notes ? { QA_READS: notes } : {}),
+      ...(notes || r.sees === false ? { NODE_OPTIONS: [process.env.NODE_OPTIONS, r.sees === false && `--import ${JOINED}`, notes && `--import ${pathToFileURL(passed.PRELOAD).href}`].filter(Boolean).join(' ') } : {}) } }); kids.add(k);
     k.stdout.on('data', d => out += d); k.stderr.on('data', d => out += d); k.on('error', e => { out += `\n${e.message}`; });
     k.on('close', code => { kids.delete(k); res({ code, out, s: (Date.now() - t) / 1000 }); }); });
   /* the longest first, so nothing long is left for the end */

@@ -2,8 +2,8 @@
    content, each folder's listing, each path that was missing; also node, the browser program, the system, the test's arguments and its whole
    environment (a test under --reuse gets `clean(process.env)`: what a terminal or an assistant sets for itself is left out, so no test can see it).
    gates.mjs lists every test it skips this way.
-   A test is never recorded when its inputs can't be listed with certainty: it opens pages by file: address (the browser reads those itself), it
-   starts another program, it talks to a server it did not start, it needed a retry, or something it looked at changed while it ran. */
+   THE RULE: a test is recorded only when every way it reads is on the lists in reads.mjs. Anything else (a whole folder at once, vm, a file outside the
+   project, another program, a server it did not start, a page by file: address) means it runs every time. So does a retry, or a change during the run. */
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { fileURLToPath } from 'node:url'; import { sig, sha } from './sig.mjs';
 import { ROOT } from '../../../kit/lesson/paths.mjs';
 const KEEP = 20;
@@ -32,7 +32,7 @@ const at = k => path.join(store(), k + '.json'), load = k => { try { const j = J
 export async function find(run) { if (whyNot(run.file)) return null; for (const r of load(await id(run))) if (r.inputs.length && r.inputs.every(([kind, p, v]) => state(kind, abs(p)) === v)) return r; return null; }
 /* after a pass: `notes` is the folder reads.mjs wrote to. Returns null when recorded, else the reason why not */
 export async function record(run, notes, started, last) { const no = whyNot(run.file); if (no) return no; const lines = fs.readdirSync(notes).flatMap(f => fs.readFileSync(path.join(notes, f), 'utf8').split('\n')).filter(Boolean).map(l => l.split('\t'));
-  if (!lines.some(l => l[0] === 'on')) return 'its reads were not noted'; const bad = lines.find(l => l[0] === 'unknown'); if (bad) return bad[1];
+  if (!lines.some(l => l[0] === 'on')) return 'its reads were not noted'; const KNOWN = ['on', 'file', 'look', 'list', 'prog', 'browser', 'serves', 'asks'], bad = lines.find(l => !KNOWN.includes(l[0])); if (bad) return bad[1] || bad[0];
   const own = new Set(lines.filter(l => l[0] === 'serves').map(l => l[1])), far = lines.find(l => l[0] === 'asks' && !own.has(l[1])); if (far) return `talks to a server it did not start (${far[1]})`;
   const inputs = []; for (const l of new Set(lines.filter(l => ['file', 'look', 'list', 'prog'].includes(l[0])).map(l => l.join('\t')))) { const [kind, p, then] = l.split('\t'); if (p.startsWith('/dev/')) continue;
     /* the test's own temp files are no input (reads.mjs reports the ones that were there before); one that is missing is */

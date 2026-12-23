@@ -1,12 +1,15 @@
 /* tools/qa/gates.mjs: no test is lost and none is joined that could give two answers. No browser.
      node tools/qa/test/gates.test.mjs        last line "gates: N passed, M failed" */
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { spawnSync } from 'node:child_process';
-import { plan, seesViewport, verdict } from '../gates.mjs'; import { run } from '../lessons.mjs'; import { ROOT, moduleUnits, legacyUnits } from '../../../kit/lesson/paths.mjs';
+import { plan, seesViewport, verdict, JOINED } from '../gates.mjs'; import { run } from '../lessons.mjs'; import { ROOT, moduleUnits, legacyUnits } from '../../../kit/lesson/paths.mjs';
 let pass = 0, fail = 0; const ok = (c, m) => { console.log(`${c ? 'ok   ' : 'FAIL '} ${m}`); c ? pass++ : fail++; };
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gates-test-')), put = (f, s) => { fs.writeFileSync(path.join(tmp, f), s); return path.join(tmp, f); };
 try {
   /* what a test can see. false = the same run for both widths; true or null = once for each */
-  put('reads.mjs', "export const w = process.env.QA_VIEWPORT;"); put('mid.mjs', "export * from './reads.mjs';"); put('plain.mjs', 'export const a = 1;'); put('vp.cjs', 'exports.v = process.env.QA_VIEWPORT;');
+  put('reads.mjs', "export const w = process.env.QA_VIEWPORT;"); put('mid.mjs', "export * from './reads.mjs';"); put('plain.mjs', 'export const a = 1;');
+  /* the proof at run time: a joined test gets no size, and fails when it asks for one in a way its source hides */
+  const once = src => spawnSync(process.execPath, [`--import=${JOINED}`, put('j.mjs', src)], { encoding: 'utf8', env: { ...process.env, QA_VIEWPORT: '390', QA_JOINED: '1' } });
+  ok(once("process.env.HOME;").status === 0, 'a joined test that never asks for the size passes'); for (const [s, w] of [["eval('process.env.QA_' + 'VIEWPORT');", 'through eval'], ["eval('process.env.QA_' + 'VIEWPORT'); process.exit(0);", 'through eval, then process.exit(0)'], ["import { env } from 'node:process'; const k = 'QA_VIEW' + 'PORT'; k in env;", 'by a name it puts together']]) { const r = once(s); ok(r.status === 1 && /QA_JOINED_BUT_SEES_SIZE/.test(r.stderr), `a joined test that asks for the size ${w} fails`); } put('vp.cjs', 'exports.v = process.env.QA_VIEWPORT;');
   const joined = f => seesViewport(f) === false;
   for (const [what, src, same] of [
     ['mentions neither', "import fs from 'node:fs'; import { a } from './plain.mjs'; const S = process.env.SHOTS || '';", true],
