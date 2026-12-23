@@ -353,6 +353,8 @@ async function selfTest() {
       put(REVIEW_PAGE, link, link.replace('units/m9.html', 'lessons/m9/index.html'));
       const c6 = course(); t(/FAIL  units: the review page links back to each unit's Practise \(m9\)/.test(c6.text), 'a link to the authored page: kit/course/test.js fails: ' + c6.text.slice(0, 160));
       put(REVIEW_PAGE, link.replace('units/m9.html', 'lessons/m9/index.html'), link);
+      { const f = root + REVIEW_PAGE, was = readFileSync(f, 'utf8'), twice = (a, b) => { put(REVIEW_PAGE, a, b); const c = course(); writeFileSync(f, was); return /FAIL  units: the review page loads each file once and links back to each unit once/.test(c.text); };
+        t(twice(`'${dir}skills.js'`, `'${dir}skills.js', '${dir}skills.js'`) && twice(link, `${link}, ${link}`), 'its skills or its link twice on the review page: kit/course/test.js fails'); }
       const built = root + 'modules/05-turbomachinery/units/m9.html', page9 = readFileSync(built, 'utf8'); rmSync(built);
       const c7 = course(); t(/FAIL  units: every link on the review page opens that unit's own page, and it exists \(m9\)/.test(c7.text), 'registered but not built: kit/course/test.js fails: ' + c7.text.slice(0, 160)); writeFileSync(built, page9);
       const c1 = course(); t(c1.ok, 'the printed registrations made: kit/course/test.js passes: ' + c1.text);
