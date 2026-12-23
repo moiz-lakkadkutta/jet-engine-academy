@@ -8,22 +8,23 @@ const FLOW = (x, y, r, value, cls) => ({ x, y, r, min: 0, max: 3, major: [[0, '0
 
 /* step 1 · the hook. 0: on the runway, the tank full. 1: four hours on, at cruise, the needle has swung to half.
    2: how fast at take-off? the flow gauge has no needle, only a question mark. */
-const t1 = TANK(102, 208, 76, 1, 'tk'), half = ang(t1, F.share4), f1 = { ...FLOW(338, 208, 76), bare: true }, f9 = { ...FLOW(338, 208, 76, F.Wto, ''), bare: true };
+/* on a small phone the page draws the labels larger to keep 14 px: "½" stands well clear of the needle, and the labels under the dials well below them */
+const t1 = { ...TANK(102, 208, 76, 1, 'tk'), major: [[0, '0'], [.5, '½', -37], [1, 'full', -32, 5]] }, half = ang(t1, F.share4), f1 = { ...FLOW(338, 208, 76), bare: true }, f9 = { ...FLOW(338, 208, 76, F.Wto, ''), bare: true };
 /* on the Watch's end screen the page shows this picture again: the learner has found the flow, so the meter has its needle and its number (.e1), not the "?" (.e0) */
 const END = '.u-part[data-part="watch"]:not([hidden]) .end:not([hidden])';
 /* the picture's own loop, with or without a voice: cloud streaks drift back past the aircraft, which rides very gently, and
    fuel runs through the pipe from the tank to the flow meter. Each part repeats exactly (a dash pattern moved by whole
    periods), so there is no seam; stopped, it is a whole picture. The meter has no needle: the loop gives no flow away. */
-const LOOP = [[12, 74, 16, 0], [30, 46, 22, 150], [58, 60, 18, 300], [80, 38, 24, 60]];   // y, length, seconds for one pass, start
+const LOOP = [[12, 74, 16, 0], [30, 46, 22, 150], [58, 60, 18, 300], [71, 38, 24, 60]];   // y, length, seconds for one pass, start
 const streaks = LOOP.map(([y, len, s, o]) => `<path d="M0 ${y}H${W}" class="wisp" style="stroke-dasharray:${len} ${W - len};--o:${o}px;--w:${W}px;animation-duration:${s}s"/>`).join('');
 /* each object and its labels, named for layout.mjs L10: on = the label stands on it, by = beside it */
 const tag = (h, how, o) => h.replace(/<text /g, `<text data-${how}="${o}" `);
-P.hook = svg(W, 318, `An airliner leaves the runway with its tank gauge full, ${KG(F.A.FUEL)}. Four hours later, in cruise, the gauge reads half. A pipe takes the fuel through a flow meter that has no needle: how fast was the engine burning at take-off?`,
+P.hook = svg(W, 326, `An airliner leaves the runway with its tank gauge full, ${KG(F.A.FUEL)}. Four hours later, in cruise, the gauge reads half. A pipe takes the fuel through a flow meter that has no needle: how fast was the engine burning at take-off?`,
   `<g class="t4">${streaks}</g><g class="t0"><path d="M4 106H200" class="ln" style="stroke-width:4"/><path d="M20 106H186" class="gh" style="stroke:var(--stage)"/></g>
   <g class="pl"><g class="ride" data-obj="aircraft">${plane(.98)}</g></g>
   ${G(`<g class="t4">${tag(T(220, 104, '4 hours later', 'n b', 'middle'), 'by', 'aircraft')}</g>`, 1, 1, ' class="s1"')}
-  <g data-obj="tank">${tag(dial(t1), 'on', 'tank')}</g><g class="t0">${tag(T(102, 310, KG(F.A.FUEL), 'mid', 'middle'), 'by', 'tank')}</g>`
-  + G(`<path d="M182 208H258" class="pipe"/><path d="M182 208H258" class="fuel"/><g data-obj="flow">${dial(f1)}<text x="338" y="228" text-anchor="middle" class="qm e0" data-on="flow">?</text></g><g class="e1">${dial(f9)}</g><g class="e0">${tag(T(338, 310, 'flow at take-off', 'k', 'middle'), 'by', 'flow')}</g><g class="e1">${tag(T(338, 310, `${f(F.Wto, 3)} kg/s`, 'n b', 'middle'), 'by', 'flow')}</g>`, 2),
+  <g data-obj="tank">${tag(dial(t1), 'on', 'tank')}</g><g class="t0">${tag(T(102, 316, KG(F.A.FUEL), 'mid', 'middle'), 'by', 'tank')}</g>`
+  + G(`<path d="M182 208H258" class="pipe"/><path d="M182 208H258" class="fuel"/><g data-obj="flow">${dial(f1)}<text x="338" y="228" text-anchor="middle" class="qm e0" data-on="flow">?</text></g><g class="e1">${dial(f9)}</g><g class="e0">${tag(T(338, 316, 'flow at take-off', 'k', 'middle'), 'by', 'flow')}</g><g class="e1">${tag(T(338, 316, `${f(F.Wto, 3)} kg/s`, 'n b', 'middle'), 'by', 'flow')}</g>`, 2),
   { css: `${DIALCSS}svg.f2p .e1{display:none}body:has(${END}) svg.f2p .e1{display:inline}body:has(${END}) svg.f2p .e0{display:none}svg.f2p .pl{transform:translate(92px,82px);transition:transform 2.6s cubic-bezier(.4,0,.2,1)}svg.f2p:has(.s1.at) .pl{transform:translate(220px,46px)}svg.f2p:has(.s1.at) .nd.tk{--a:${r1(half)}deg !important}svg.f2p .t4{opacity:0}svg.f2p:has(.s1.at) .t4{opacity:1;transition:opacity .8s 1.2s}svg.f2p:has(.s1.at) .t0{opacity:0;transition:opacity .4s}svg.f2p text.qm,.pic svg.f2p text.qm{font:600 58px var(--f-mono,monospace)}
 svg.f2p .wisp{fill:none;stroke:var(--tri-2,var(--ink-2));stroke-width:2.5;opacity:.6;stroke-dashoffset:var(--o)}svg.f2p .pipe{fill:none;stroke:var(--tri-2,var(--ink-2));stroke-width:14}svg.f2p .fuel{fill:none;stroke:var(--stage-raise,var(--tile));stroke-width:9;stroke-dasharray:12 7}
 @media (prefers-reduced-motion:no-preference){svg.f2p .wisp{animation:f2wisp 18s linear infinite}svg.f2p .fuel{animation:f2fuel 1.9s linear infinite}svg.f2p .ride{animation:f2ride 8s ease-in-out infinite}}
