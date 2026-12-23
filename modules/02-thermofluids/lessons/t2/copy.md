@@ -13,14 +13,14 @@
 - **Spoken:** ESN 011 is at cruise, burning fuel worth 26.5 megawatts. Its thrust does 9.5 megawatts of work. The first law says energy is never lost. The other 17 megawatts still exist. Why can’t the engine have them back?
 - **Explain again:** Fuel power is fuel flow times heating value. Thrust power is thrust times flight speed: 9.5 MW, about 36 % of the fuel. The rest warms the air behind the aircraft and stirs it. Every joule can be accounted for. This lesson is about why accounting for it is not the same as having it back.
 - **Picture labels:** fuel / 26.5 MW / engine / thrust / 9.5 MW / still exists / never all work / 17 MW
-- **Picture description:** ESN 011 cut open at cruise, with its power drawn as streams. Fuel worth 26.5 megawatts goes into the engine. 9.5 megawatts come out as thrust. The other 17 megawatts still exist, in the air behind.
+- **Picture description:** ESN 011 cut open at cruise, with its power drawn as streams. Fuel worth 26.5 megawatts goes into the engine. 9.5 megawatts push the engine forward, as thrust. The other 17 megawatts still exist, in the air behind.
 - **Description, answered:** ESN 011’s power at cruise. The other 17 megawatts still exist, but heat can never all become work.
 
 ### Step 2
 
 - **Spoken:** Guess first. Why can’t we have it all?
 - **Picture labels:** fuel / 26.5 MW / engine / thrust / 9.5 MW / still exists / never all work / 17 MW
-- **Picture description:** ESN 011 cut open at cruise, with its power drawn as streams. Fuel worth 26.5 megawatts goes into the engine. 9.5 megawatts come out as thrust. The other 17 megawatts still exist, in the air behind.
+- **Picture description:** ESN 011 cut open at cruise, with its power drawn as streams. Fuel worth 26.5 megawatts goes into the engine. 9.5 megawatts push the engine forward, as thrust. The other 17 megawatts still exist, in the air behind.
 - **Description, answered:** ESN 011’s power at cruise. The other 17 megawatts still exist, but heat can never all become work.
 - **Question:** The other 17 MW still exist, in the air behind the engine. Why can’t the engine turn all of it into thrust?
 - **Choice 1:** It could: today’s engines are just not good enough yet → Better engines do win some of it back. But there is a part no engine can ever win, and you can calculate it.
