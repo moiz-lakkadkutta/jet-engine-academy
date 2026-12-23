@@ -11,7 +11,7 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../.
 const J = require(path.join(ROOT, 'kit/course/course.js')), F = require(path.join(ROOT, 'kit/course/fixtures/progress.js'));
 const { chromium } = await import(pathToFileURL(path.join(ROOT, 'tools/qa/node_modules/playwright/index.mjs')).href);
 const id = process.argv[2], W = process.env.QA_VIEWPORT === '390' ? 390 : 1280, tag = `${id} @${W}`;
-const U = (JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/pages.json'), 'utf8')).units || []).find(u => u.unit === id);
+const U = (await import('./units.mjs')).pick(process.argv.slice(2)).find(u => u.unit === id);
 if (!U) { console.error(`QA_NO_UNIT: no built unit "${id}" in tools/pages.json "units"`); process.exit(2); }
 const BUILT = U.out, AUTHORED = J.UNITS[id].page.replace(/units\/.*$/, `lessons/${id}/index.html`), OWN = J.UNITS[id].skills[0];
 let pass = 0, fail = 0;
@@ -71,16 +71,25 @@ try {
 
   /* 4b. one review, answered in two tabs. The second page was opened before the first one answered: whatever it answers, the
      first result stands (both have one new answer, so the number of answers alone cannot tell them apart) */
-  for (const first of ['right', 'wrong']) {
+  /* the draws are fixed (each review page has its own seed), so every run is the same. A skill with problems of several steps is answered again
+     until a first miss has brought its steps back, at most 12 rounds: the answer box has moved into the last step then, and the second miss is typed there, as a learner's would be */
+  let back = 0, SEED = 0; const several = await p.evaluate(i => { const g = JetSkills[i].gen; let z = 7; const rnd = () => (z = z * 16807 % 2147483647) / 2147483647; for (let k = 0; k < 300; k++) { const q = g(rnd, { solo: true }); if (q.multi && q.steps.length > 1 && !q.steps.some(s => s.key)) return true; } return false; }, OWN);
+  await c.addInitScript(() => { const n = +(/[?&]draw=(\d+)/.exec(location.search) || [])[1]; if (n) { let z = n * 7919; Math.random = () => (z = z * 16807 % 2147483647) / 2147483647; } });
+  const review = pg => go(pg, `${J.REVIEW_PAGE}?draw=${++SEED}`);
+  for (let round = 0; round < 12 && (!round || several && !back); round++) for (const first of ['right', 'wrong']) {
     await go(p, BUILT); await p.evaluate(([i, d]) => { const s = JetPractice.skill(i); Object.assign(s, { stage: 2, streak: 3, mastered: true, box: 1, due: Date.now() - d, tries: (s.tries || 0) + 1 }); Object.entries(JetPractice.state().skills).forEach(([k, z]) => { if (k !== i) { z.due = Date.now() + 9 * d; z.tries = (z.tries || 0) + 1; } }); JetPractice.mark('m1.check'); }, [OWN, F.DAY]);
-    const t2 = await c.newPage(); await go(p, J.REVIEW_PAGE); await go(t2, J.REVIEW_PAGE);
+    const t2 = await c.newPage(); await review(p); await review(t2);
     const reply = async (pg, right) => { const P = await pg.evaluate(() => ({ expr: __practice.P.expr, ans: __practice.P.ans, judge: [].concat(__practice.P.judge || []).map(q => q.ans) })), box = pg.locator('.item form.final input'), send = async v => { await box.fill(v); await box.press('Enter'); await pg.waitForTimeout(150); };
       if (right) { await send(String(P.expr ?? P.ans)); for (const [n, k] of P.judge.entries()) await pg.locator(`.jq[data-n="${n}"] button`).nth(k).click(); }
-      else { for (const v of P.expr ? ['1', '2'] : ['987654', '123456']) await send(v); await pg.click('.item [data-t=sol]'); }
+      else { const [v1, v2] = P.expr ? ['1', '2'] : ['987654', '123456']; await send(v1);
+        if (await box.isVisible()) await send(v2);
+        else { const step = pg.locator('.item .chain form.num-row input:visible').last(); await step.fill(v2); await step.press('Enter'); await pg.waitForTimeout(150); back++; }
+        await pg.click('.item [data-t=sol]'); }
       await pg.locator('.item > .go').waitFor({ state: 'visible' }); };
     await reply(p, first === 'right'); const one = (await stored(p)).skills[OWN]; await reply(t2, first !== 'right'); const two = (await stored(p)).skills[OWN];
     ok(one.mastered === (first === 'right') && two.mastered === one.mastered && two.box === one.box && two.due === one.due && two.tries === one.tries + 1, `two tabs: a review answered ${first} in one stands when the other, opened before it, answers too`, { one: [one.mastered, one.box, one.tries], two: [two.mastered, two.box, two.tries] });
     await t2.close(); }
+  if (several) ok(back > 0, `two tabs: ${OWN} has problems of several steps, and a first miss brought them back (${back} times)`);
 
   /* 5a. "Reset my progress for all units" on the page: the second press of the same button never confirms it (Enter twice, a held
      Enter, a double click), and leaving the button puts the question away. Only the separate confirm button resets */

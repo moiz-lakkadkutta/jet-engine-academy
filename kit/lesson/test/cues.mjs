@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from '../../../tools/qa/node_modules/playwright/index.mjs';
+(await import('./units.mjs')).pick(process.argv.slice(2));   // it takes no unit: a name that is not registered is still refused
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png' };
@@ -695,6 +696,20 @@ for (const n of [4, 7]) {
   ok(`z13: m1 step ${n}: past the fan every parcel's height changes (it spirals), the hero's most of all`, all.filter(t => t.dn.length >= 4).every(t => span(t.dn) > 3) && all.some(t => t.h && t.dn.length >= 4 && span(t.dn) > 15), rep);
   await ctx.close(); }
 
+/* a close note on the value in the box `inp`, sent with Enter: the focus stays, the live region is given the note once, Enter again on
+   the same value does nothing, and `right`, typed at once, replaces the old value and is right */
+async function closeNote(page, inp, box, tag, right) {
+  await page.focus(inp); await page.evaluate(q => { const f = document.querySelector(q); window.__put = 0; new MutationObserver(l => { if (l.some(m => m.addedNodes.length)) window.__put++; }).observe(f, { childList: true, subtree: true, characterData: true });
+    /* the live regions that are exposed before the note comes: only a text put into one of these is sure to be read */
+    const root = f.closest('.item, .ask') || document.body; window.__live = [...root.querySelectorAll('[aria-live=polite],[role=status]')].filter(e => e.getClientRects().length && getComputedStyle(e).visibility !== 'hidden'); window.__said = 0; window.__was = window.__live.map(e => e.textContent.trim()).join('');
+    window.__live.forEach(e => new MutationObserver(l => { if (l.some(m => [...m.addedNodes].some(n => /Close/.test(n.textContent)))) window.__said++; }).observe(e, { childList: true, subtree: true, characterData: true })); }, box);
+  await page.keyboard.press('Enter'); await page.waitForTimeout(150);
+  const see = () => page.evaluate(([i, q]) => { const f = document.querySelector(q), x = document.querySelector(i); return { t: f.textContent.trim(), html: f.innerHTML, put: window.__put, live: window.__live.filter(e => e.isConnected && e.textContent.trim().startsWith('Close')).length === 1 && [...document.querySelectorAll('[aria-live=polite],[role=status]')].filter(e => /^Close/.test(e.textContent.trim())).length === 1, said: window.__said, shown: !f.hidden && f.getBoundingClientRect().height > 0, focus: !!x && document.activeElement === x, bad: !!x && x.getAttribute('aria-invalid') === 'true', all: !!x && x.selectionStart === 0 && x.selectionEnd === x.value.length }; }, [inp, box]);
+  const a = await see(); ok(`${tag}, after a close note the focus stays in the box, its value selected and not marked wrong, and a live region that was there before gets the note once`, /^Close/.test(a.t) && a.focus && a.all && !a.bad && a.shown && a.live && a.said === 1 && a.put === 1, JSON.stringify({ ...a, html: '' }));
+  await page.keyboard.press('Enter'); await page.keyboard.press('Enter'); await page.waitForTimeout(80); const c = await see(); ok(`${tag}, Enter again on the same value does nothing`, c.html === a.html && c.put === a.put && c.said === a.said && c.focus, `${c.t} · given ${c.put} times`);
+  if (right) { await page.keyboard.type(right); await page.keyboard.press('Enter'); await page.waitForTimeout(150); const d = await page.evaluate(([i, q]) => { const x = document.querySelector(i), f = document.querySelector(q); return { gone: !x || x.disabled || /^✓?\s*Right/.test(f.textContent.trim()), t: f.textContent.trim() }; }, [inp, box]); ok(`${tag}, the corrected value typed at once replaces it and is right`, d.gone, d.t); }
+}
+
 /* (k3) the shared runtime fixes found by the f1, t1 and c1 panels (lane K3), on fixture/k3-watch.html and k3-practice.html */
 { const { page, ctx, errors } = await open('kit/lesson/test/fixture/k3-watch.html?mute');
   const submit = async v => { await page.fill('#numIn', v); await page.click('.ask form button[type=submit]'); await page.waitForTimeout(150); };
@@ -722,10 +737,13 @@ for (const n of [4, 7]) {
   ok('k3 7: the hint goes once the question is answered', !(await page.$('.ask .keyhint')));
   await page.keyboard.press('ArrowRight'); await page.waitForTimeout(200);
   ok('k3 7: answered, → in the question card goes on', (await step(page)) === 4, String(await step(page)));
-  // 6. a close note takes the focus, so a screen reader reads it and a second Enter types nothing
-  await submit('52');
-  f = await fb();
-  ok('k3 6: Watch, after a close note the focus is on the note', /^Close/.test(f.t.trim()) && await page.evaluate(() => document.activeElement && document.activeElement.matches('.ask .fb')), `${f.t} · focus ${await page.evaluate(() => document.activeElement && document.activeElement.outerHTML.slice(0, 60))}`);
+  // 6. a close note leaves the focus in the box (owner's list, 2026-12-23): read by the live region, the corrected value typed over the old one, and the same value again does nothing
+  { const n = await page.evaluate(() => { const e = document.querySelector('.ask .notes'), b = document.querySelector('.ask .fb'); return e && { t: e.textContent, seen: e.getClientRects().length, abs: getComputedStyle(e).position, box: b.getClientRects().length }; }); ok('k3 6: Watch, the region for messages is there from the start, empty and without room, and no empty message box shows', !!n && !n.t && n.seen > 0 && n.abs === 'absolute' && n.box === 0, JSON.stringify(n)); }
+  await page.fill('#numIn', '52'); for (let k = 0; k < 2; k++) { await page.click('.ask form button[type=submit]'); await page.waitForTimeout(60); } ok('k3 6: Watch, Check again on the same close value puts the focus in the box', await page.evaluate(() => document.activeElement.id === 'numIn'));
+  await submit('99');   // another message, so that 52 is new again
+  { const was = await page.evaluate(() => { const a = LESSON.steps.find(s => s.ask && s.ask.num === 51.64).ask, w = [a.num, a.tol]; a.num = 38.02; a.tol = .01; return w; }); await submit('38'); const z = (await fb()).t; await page.evaluate(([n, t]) => { const a = LESSON.steps.find(s => s.ask && s.ask.num === 38.02).ask; a.num = n; a.tol = t; }, was); await submit('99'); await submit('52'); const n = (await fb()).t; await submit('99');
+    ok('the zero: in the Watch, 38 for 38.0 says to write the last zero, and 52 for 51.7 does not', /^Close.*If the last figure is a zero, write it too\. This one is not marked wrong/.test(z) && /^Close/.test(n) && !/zero/.test(n), `${z} · ${n}`); }
+  await page.fill('#numIn', '52'); await closeNote(page, '#numIn', '.ask .fb', 'k3 6: Watch', '51.68');
   // 4. a unit's own picture styles win over player.css (text, and a class)
   await page.evaluate(() => window.__lesson.go(4)); await page.waitForTimeout(200);
   const ps = await page.evaluate(() => ['.plain', '.mine'].map(s => { const c = getComputedStyle(document.querySelector('.pic svg ' + s)); return [c.fontSize, c.fill, c.fontFamily]; }));
@@ -744,9 +762,7 @@ for (const n of [4, 7]) {
   await submit(page, '9.504 N');
   let f = await fbp(page);
   ok('k3 1: Practise, "9.504 N" for a kN answer is marked wrong, naming both units', f.bad && /That is in N, but the answer is in kN/.test(f.t), f.t);
-  await submit(page, '9.5');
-  f = await fbp(page);
-  ok('k3 6: Practise, after a close note the focus is on the note', /^Close/.test(f.t.trim()) && await page.evaluate(() => document.activeElement && document.activeElement.matches('.item .fb')), f.t);
+  await page.fill('form.final input', '9.5'); await closeNote(page, 'form.final input', '.item .fb', 'k3 6: Practise');
   ok('k3: Practise fixture, no page errors', errors.length === 0, errors.join(' | '));
   await ctx.close();
   ({ page, ctx, errors } = await openP('?design'));
@@ -791,6 +807,45 @@ for (const n of [4, 7]) {
     await play(num(51.68), 2); await say('51'); f = await say('52.0'); ok('j2: 51 (cut off) and then 52.0 (a zero added) for 51.68 still count', /second close note/.test(f.t), f.t); f = await say('50'); ok('j2: a rounding after them is not called the second close note', free(f) && /Not counted as wrong/.test(f.t), f.t); f = await say('51.7'); ok('j2: and that answer is not clean', f.over && /does not count as clean/.test(f.t), f.t);
     const marks = async (a, b) => { await page.fill(`${step(0)} input`, a); await page.fill(`${step(1)} input`, b); await page.click('.item .markall'); await page.waitForTimeout(30); return page.evaluate(() => { const f = document.querySelector('.item .fb'), go = document.querySelector('.item > .go'); return { t: f.hidden ? '' : f.textContent.trim(), bad: f.classList.contains('bad'), over: !go.hidden }; }); };
     await play({ ...num(593.678), multi: true, steps: [{ label: 'First', show: 'x', v: 143.31, unit: 'K', key: true }, { label: 'Last', show: 'y', v: 593.678, unit: 'kJ/kg', key: true }] }, 2); f = await marks('100', '600'); g = await marks('140', '590'); ok('j2: marked together, roundings in every box are free, twice', free(f) && free(g), g.t); f = await marks('143', '594'); ok('j2: and those results are still clean', clean(f), f.t); }
+  /* after a close note the focus stays in the box, wherever the box is, and Enter again on the same value costs nothing; another value still counts */
+  { const again = async () => { const at = await page.evaluate(() => document.querySelector('.item .fb').innerHTML); await page.keyboard.press('Enter'); await page.keyboard.press('Enter'); await page.waitForTimeout(30); return at === await page.evaluate(() => document.querySelector('.item .fb').innerHTML); }, read = () => page.evaluate(() => { const f = document.querySelector('.item .fb'); return { t: f.hidden ? '' : f.textContent.trim(), over: !document.querySelector('.item > .go').hidden }; });
+    const enter = async v => { await page.keyboard.type(v); await page.keyboard.press('Enter'); await page.waitForTimeout(30); return read(); };
+    await play(num(593.678), 1); await page.fill(`${step(0)} input`, '85'); await closeNote(page, `${step(0)} input`, '.item .fb', 'j2: in a step box', '85.2');
+    const two = { ...num(51.68), multi: true, steps: [{ label: 'First', show: 'x', v: 143.31, unit: 'K', key: true }, { label: 'Last', show: 'y', v: 51.68, unit: 'kJ/kg', key: true }] };
+    await play(two, 2); await page.fill(`${step(0)} input`, '143.31'); await page.fill(`${step(1)} input`, '51'); await page.focus(`${step(1)} input`); await page.keyboard.press('Enter'); await page.waitForTimeout(30);
+    let f = await read(), same = await again(); ok('j2: marked together, a close note leaves the focus in its box, and Enter again on the same value changes nothing', /^Close\./.test(f.t) && /Not counted as wrong/.test(f.t) && same && await page.evaluate(q => document.activeElement === document.querySelector(q), `${step(1)} input`), `${f.t} · then ${(await read()).t}`);
+    f = await enter('51.7'); ok('j2: the corrected value, typed at once, is right, and those results are still clean', f.over && !/does not count as clean/.test(f.t), f.t);
+    await play(num(51.68), 2); await page.fill('form.final input', '51'); await page.focus('form.final input'); await page.keyboard.press('Enter'); await page.waitForTimeout(30); same = await again(); f = await enter('52.0'); ok('j2: after Enter twice on 51, another close value is the second close note, as before', same && /second close note/.test(f.t), f.t); }
+  /* 0.38 for 0.380: the note says what is missing, and only there. 380 for 380.3 has its zero already */
+  { const Z = /If the last figure is a zero, write it too\./, one = async (ans, typed, tol) => { await play({ steps: [{ label: 'Last', show: 'y', v: ans, unit: 'K' }], ask: 'T', ans, unit: 'K', tol: tol || Math.abs(ans) * .002, traps: [] }, 2); return say(typed); };
+    for (const [ans, typed, want] of [[.3803, '0.38', true], [2.4989, '2.5', true], [38.02, '38', true], [-.3803, '-0.38', true], [.3837, '0.38', false], [51.64, '52', false], [51.64, '52.0', false]]) { const f = await one(ans, typed); ok(`the zero: ${typed} for ${ans} is a free note ${want ? 'that says to write the last zero' : 'without a word about zeros to write'}`, !f.bad && /^Close/.test(f.t) && Z.test(f.t) === want, f.t); }
+    { const f = await one(380.3, '380'); ok('the zero: 380 for 380.3 is right, its zero is there', f.over && !Z.test(f.t), f.t); }
+    await play({ multi: true, ask: 'T', ans: 51.68, unit: 'K', tol: .1, traps: [], steps: [{ label: 'First', show: 'x', v: .3803, unit: 'K' }, { label: 'Last', show: 'y', v: 51.68, unit: 'K' }] }, 1); const f = await say('0.38', step(0)); ok('the zero: in a step box too', Z.test(f.t), f.t); }
+  /* a question just drawn: its region for messages is there, exposed and empty, and takes no room; a miss is put into it once, and it is empty again with the message gone */
+  { const at = () => page.evaluate(() => { const R = [...document.querySelectorAll('.item [aria-live=polite],.item [role=status]')].filter(e => e.getClientRects().length), n = document.querySelector('.item .notes'), b = document.querySelector('.item .fb'); return { n: R.length, notes: !!n && R.includes(n), t: n ? n.textContent : null, room: n ? n.offsetHeight + (getComputedStyle(n).position === 'absolute' ? 0 : 99) : null, box: b.getClientRects().length, all: R.map(e => e.textContent).join('') }; });
+    await play(num(57.4), 2); let a = await at(); ok('live region: there from the start, empty and without room, no empty message box', a.notes && !a.all && a.room <= 1 && a.box === 0, JSON.stringify(a));
+    await say('99'); a = await at(); ok('live region: a miss is put into it', /^Not yet/.test(a.t || ''), JSON.stringify(a)); await say('57.4'); await page.click('.item > .go'); await page.waitForTimeout(30); a = await at(); ok('live region: the next question starts with an empty one', a.notes && !a.all, JSON.stringify(a)); }
+  /* Check pressed again on the same value: the focus goes back to the box */
+  { await play(num(57.4), 2); await page.fill('form.final input', '57'); const go = '.item form.final button[type=submit]'; await page.click(go); await page.waitForTimeout(30); await page.click(go); await page.waitForTimeout(30); ok('Practise: Check again on the same close value puts the focus in the box', await page.evaluate(() => document.activeElement === document.querySelector('form.final input'))); }
+  /* several step boxes open: a close note in one silences Enter there only. Another box, already filled, is marked when it is sent, with Enter or with its Check */
+  { const three = { ...num(57.4), multi: true, steps: [{ label: 'First', show: 'x', v: 85.2, unit: 'K' }, { label: 'Second', show: 'z', v: 40.37, unit: 'K' }, { label: 'Last', show: 'y', v: 57.4, unit: 'K' }] }, note = () => page.evaluate(() => { const f = document.querySelector('.item .fb'); return { t: f.hidden ? '' : f.textContent.trim(), at: f.closest('li') ? f.closest('li').dataset.i : '', done: document.querySelector('.item .chain li[data-i="1"]').classList.contains('done') }; });
+    for (const [by, send] of [['Enter', async () => { await page.focus(`${step(1)} input`); await page.keyboard.press('Enter'); }], ['Check', () => page.click(`${step(1)} button[type=submit]`)]]) for (const [what, v, good] of [['right', '40.37', f => f.done && !f.t], ['wrong', '77.7', f => !f.done && f.at === '1' && /^Not yet/.test(f.t)], ['empty', '', f => !f.done && f.at === '1' && /^Type a number first/.test(f.t)]]) {
+      await play(three, 2); await say('99'); await page.fill(`${step(1)} input`, v); await page.fill(`${step(0)} input`, '85'); await page.focus(`${step(0)} input`); await page.keyboard.press('Enter'); await page.waitForTimeout(30); const a = await note(); await page.keyboard.press('Enter'); await page.waitForTimeout(30); const b = await note(); await send(); await page.waitForTimeout(30); const f = await note();
+      ok(`j2: a close note in one step box, then ${by} in another that is ${what}: it is marked`, /^Close/.test(a.t) && a.at === '0' && b.t === a.t && good(f), `${a.t.slice(0, 40)} · ${JSON.stringify(f)}`); } }
+  /* several boxes open at once: "Use as answer" fills the one the learner was in last, or the first empty one */
+  { const many = { multi: true, steps: [['One', 11.1], ['Two', 22.2], ['Three', 33.3]].map(([label, v]) => ({ label, show: 'x', v, unit: 'K', key: true })), ask: 'T', ans: 33.3, unit: 'K', tol: .01, traps: [] };
+    const box = '.item .chain li.blank input, .item form.final input', vals = () => page.$$eval(box, l => l.filter(e => e.offsetParent).map(e => e.value).join('|')), n = i => page.locator(box).nth(i);
+    const sum = async t => { await page.fill('.item .panel.calc input', t); await page.click('.item .panel.calc [data-k="="]'); await page.click('.item .panel.calc [data-use]'); }, calc = () => page.click('.item [data-t=calc]');
+    await play(many, 2); const open = await page.$$eval(box, l => l.filter(e => e.offsetParent && !e.disabled).length); ok('use as answer: the planted problem has several open boxes', open >= 2, String(open));
+    await n(0).fill('5'); await n(1).click(); await calc(); await sum('6*7'); let v = await vals(); ok('use as answer: it fills the box the learner was in last', /^5\|42(\||$)/.test(v), v);
+    await n(0).click(); await sum('2*4'); v = await vals(); ok('use as answer: another box chosen while the calculator is open', /^8\|42(\||$)/.test(v), v);
+    await play(many, 2); await page.evaluate(() => { document.activeElement.blur(); }); await page.$$eval(box, l => { l[0].value = '5'; }); await page.evaluate(() => window.__practice && 0); await calc(); await sum('3*3'); v = await vals(); ok('use as answer: the learner was in no box, so the first empty one', /^5\|9(\||$)/.test(v), v); }
+  /* the message at the end of Review is true, however a missed question was finished */
+  { const end = async () => { await page.click('.item > .go'); await page.waitForTimeout(30); return page.$eval('.doneall .ctx', e => e.textContent); }, ask = () => page.evaluate(P => window.check(P), num(57.4));
+    await ask(); await say('99'); await say('140'); await page.click('.item [data-t=sol]'); let t = await end(); ok('review: finished with the worked solution, the end does not say "right on a later try"', /^Right on the first try: 0 of 1\. The others needed a hint, another try or a worked solution\. To refresh them, look back at: /.test(t), t);
+    await ask(); await say('99'); await say('57.4'); t = await end(); ok('review: right on the second try, the same sentence', /The others needed a hint, another try or a worked solution\./.test(t), t);
+    await ask(); await page.click('.item [data-t=hint]'); await say('57.4'); t = await end(); ok('review: right at once after a hint, the same sentence', /The others needed a hint, another try or a worked solution\./.test(t), t);
+    await ask(); await say('57.4'); t = await end(); ok('review: right at once, no such sentence', /^All 1 right on the first try\./.test(t), t); }
   /* J1: the formula box is filled with the question's own keys alone */
   { await play({ ctx: 'Write the work using cp, T₂ and T₃.', ask: 'w =', expr: 'cp*(T3 - T2)', vars: { T3: [600, 900], cp: [900, 1200], T2: [250, 400] }, traps: [['cp*(T2 - T3)', 'Swapped.']], work: ['w = cp(T₃ − T₂)'] }, 2);
     ok('j1: the keys are cp, T₂, T₃, then the signs', (await page.$$eval('.symkeys button', b => b.map(x => x.textContent).join(' '))) === 'cp T₂ T₃ π + − × ÷ ( ) ^ ² √');

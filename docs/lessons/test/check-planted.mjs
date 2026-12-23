@@ -2,7 +2,7 @@
 //   node docs/lessons/test/check-planted.mjs        (tools/test.mjs runs it; last line "check-planted: N passed, M failed")
 // Works in a temp copy of the repo (git's tracked and new files, without the voice cache), removed in finally.
 import { execFileSync, spawnSync } from 'node:child_process';
-import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,7 +10,10 @@ import { fileURLToPath } from 'node:url';
 const REPO = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..') + '/';
 const M1 = 'modules/05-turbomachinery/lessons/m1/';
 let pass = 0, failN = 0; const t = (ok, m) => { console.log((ok ? 'ok   ' : 'FAIL ') + m); ok ? pass++ : failN++; };
-const tmp = mkdtempSync(path.join(tmpdir(), 'check-planted-')), root = tmp + '/repo/';
+/* a run that is killed never reaches its finally, and each copy is about 180 MB: the name carries the process id, and the next run removes
+   the copies whose process has ended (33 of them, 5.6 GB, had piled up by 2026-12-23) */
+for (const f of readdirSync(tmpdir())) { const id = /^check-planted-p(\d+)-/.exec(f); if (!id) continue; try { process.kill(+id[1], 0); } catch (e) { if (e.code === 'ESRCH') rmSync(path.join(tmpdir(), f), { recursive: true, force: true }); } }
+const tmp = mkdtempSync(path.join(tmpdir(), `check-planted-p${process.pid}-`)), root = tmp + '/repo/';
 const files = execFileSync('git', ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { cwd: REPO, encoding: 'utf8', maxBuffer: 1 << 28 })
   .split('\0').filter(f => f && !f.startsWith('docs/lessons/voice/cache/') && existsSync(REPO + f));
 const check = (...args) => { const r = spawnSync(process.execPath, [root + 'docs/lessons/check.mjs', ...args], { cwd: root, encoding: 'utf8' }); return { code: r.status, out: r.stdout + r.stderr }; };
@@ -23,8 +26,21 @@ try {
   for (const f of files) { mkdirSync(path.dirname(root + f), { recursive: true }); cpSync(REPO + f, root + f); }
   let r = check(); t(r.code === 0, 'the clean copy passes: ' + r.out.trim().split('\n').pop());
   // hermetic: the clean copy's own problem count (it grows as units land), not a number typed here
-  const PROBLEMS = (r.out.match(/\b(\d+) practice problems\b/) || [])[1];
+  let PROBLEMS = (r.out.match(/\b(\d+) practice problems\b/) || [])[1];
   t(!!PROBLEMS && +PROBLEMS > 0, 'the clean copy reports its practice problems: ' + PROBLEMS);
+
+  /* the full copy has just passed. The defects below are planted in m1, the runtime (7: c1.two), the folders and the id list, and check.mjs runs
+     about 40 times, so the other units leave the copy first, with their frozen ids: the time no longer grows with the course.
+     The smaller copy must pass clean, or nothing below would prove anything. */
+  const KEEP = ['m1', 'c1'], M = 'modules/', dropped = readdirSync(root + M).filter(m => existsSync(root + M + m + '/lessons')).flatMap(m => readdirSync(root + M + m + '/lessons').filter(u => !KEEP.includes(u)).map(u => `${M}${m}/lessons/${u}`));
+  for (const d of dropped) rmSync(root + d, { recursive: true });
+  edit('docs/lessons/review/index.html', s => dropped.reduce((t, d) => t.replaceAll(d + '/', M1), s));   // the review page names every unit
+  const IDF = 'docs/lessons/skill-ids.json', FULL_IDS = JSON.parse(readFileSync(root + IDF, 'utf8')), gone = new Set(dropped.map(d => d.split('/').pop() + '.'));
+  r = check(); const removed = [...r.out.matchAll(/^FAIL \[SKILL_ID_REMOVED\] skills (\S+)/gm)].map(m => m[1]);
+  const SMALL_IDS = JSON.stringify({ ...FULL_IDS, ids: FULL_IDS.ids.filter(i => !removed.includes(i)) }, null, 2) + '\n'; writeFileSync(root + IDF, SMALL_IDS);
+  if (removed.some(i => !gone.has(i.split('.')[0] + '.'))) throw new Error('check-planted: an id of a kept unit is gone: ' + removed.join(', '));
+  r = check(); if (r.code !== 0) throw new Error('check-planted: the smaller copy (' + KEEP.join(', ') + ') does not pass clean:\n' + r.out.slice(-1500));
+  PROBLEMS = r.out.match(/\b(\d+) practice problems\b/)[1];
 
   // 1. a correctness code cannot be waived: NaN in m1.euler's context, with a waiver for it
   edit(M1 + 'skills.js', s => s.replace('A fan like ESN 011’s: tip diameter', 'A fan like ESN 011’s, NaN: tip diameter'));
@@ -88,7 +104,7 @@ try {
   const IDS = 'docs/lessons/skill-ids.json', CHECK = 'docs/lessons/check.mjs';
   const ids = () => JSON.parse(readFileSync(root + IDS, 'utf8')).ids;
   const freezeCase = () => {
-    restore(IDS);
+    writeFileSync(root + IDS, SMALL_IDS);
     let b = check('--freeze-ids'); const base = ids();
     const baseOk = b.code === 0 && /^froze \d+ new skill ids?\b/m.test(b.out) && base.includes('m1.dh');
     edit(IDS, s => { const j = JSON.parse(s); j.ids = j.ids.filter(x => x !== 'm1.dh'); return JSON.stringify(j, null, 2) + '\n'; });
@@ -98,7 +114,7 @@ try {
     restore(M1 + 'check-allow.json');
     r = check('--freeze-ids'); const after = ids();
     const clean = r.code === 0 && /^froze 1 new skill id: m1\.dh$/m.test(r.out) && after.length === base.length && base.every(x => after.includes(x));
-    restore(IDS);
+    writeFileSync(root + IDS, SMALL_IDS);
     return { baseOk, failing, clean, out: r.out.trim().split('\n').pop() };
   };
   let fz = freezeCase();

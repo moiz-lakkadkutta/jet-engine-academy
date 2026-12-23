@@ -135,7 +135,7 @@ html.rm .pic svg .lp-hi{filter:none}
 .u-seg[hidden]{display:none}
 .u-seg a{display:flex;align-items:center;justify-content:center;gap:6px;min-height:var(--ctl-h);padding:0 var(--sp-1);border-radius:var(--r-s);color:var(--s-ink-2);text-decoration:none;font-size:var(--fs-min);font-weight:500;white-space:nowrap;position:relative}
 .u-seg a:hover{background:var(--tile);color:var(--s-ink)}
-.u-seg a .n{font-family:var(--f-mono);font-size:var(--fs-min);color:var(--s-ink-3)}
+.u-seg a .n{font-family:var(--f-mono);font-size:var(--fs-min);color:var(--s-ink-2)}
 .u-seg a.done .n{color:var(--s-ink);font-family:var(--f-ui)}
 .u-seg a[aria-current="page"]{color:var(--s-ink);font-weight:600}
 .u-seg a[aria-current="page"]::after{content:"";position:absolute;left:var(--sp-2);right:var(--sp-2);bottom:2px;height:2px;border-radius:1px;background:var(--accent)}
@@ -155,12 +155,12 @@ html.rm .pic svg .lp-hi{filter:none}
 .u-plist li{border-bottom:var(--s-border)}
 .u-prow{display:grid;grid-template-columns:2.25em 1fr auto;align-items:center;gap:var(--sp-2);min-height:56px;padding:var(--sp-2) var(--sp-1);color:var(--s-ink);text-decoration:none;border-radius:var(--r-s)}
 .u-prow:hover{background:var(--tile)}
-.u-prow .n{font-family:var(--f-mono);font-size:var(--fs-min);color:var(--s-ink-3);text-align:center}
+.u-prow .n{font-family:var(--f-mono);font-size:var(--fs-min);color:var(--s-ink-2);text-align:center}
 .u-prow .t{display:grid;gap:1px;min-width:0}
 .u-prow .nm{font-weight:500}
 .u-prow .nx{display:inline-block;margin-left:var(--sp-2);padding:0 var(--sp-2);border-radius:var(--r-pill);border:1px solid var(--s-ink);font-size:var(--fs-min);font-weight:600;line-height:1.5}
 .u-prow .sl{font-size:var(--fs-min);color:var(--s-ink-2)}
-.u-prow .cv{color:var(--s-ink-3);font-size:20px;padding-right:var(--sp-1)}
+.u-prow .cv{color:var(--s-ink-2);font-size:20px;padding-right:var(--sp-1)}
 .u-prow[aria-current="step"] .n{color:var(--s-ink);font-weight:600}
 li:has(> .u-prow .n:not(:empty)) .u-prow .n{}
 .u-dis{margin-top:var(--sp-6)}
@@ -189,6 +189,7 @@ li:has(> .u-prow .n:not(:empty)) .u-prow .n{}
 .u-page #gate .skills{display:grid;gap:var(--sp-2);margin:var(--sp-3) 0;padding:0;list-style:none}
 .u-page #gate .skills li{display:grid;gap:2px;font-size:var(--fs-min);margin:0}
 .u-page #gate .skills li span:first-child{color:var(--s-ink);font-weight:500}
+.u-page #gate .skills li .st{color:var(--s-ink-2)}   /* on a phone the authored page sets it in --ink-3: 4.25 to 1 on the light sheet */
 .u-page #gate .mini-link{min-height:var(--ctl-h);background:none;border:none;color:var(--s-ink-2);text-decoration:underline;cursor:pointer;font:inherit;font-size:var(--fs-min);padding:0}
 /* the end screen and "unit mastered" (§13): a ✓ seal in --s-ink, never the accent; at most a fade */
 .u-page .endsc{display:grid;gap:var(--sp-3);justify-items:start;margin-bottom:var(--sp-2)}
@@ -244,7 +245,7 @@ li:has(> .u-prow .n:not(:empty)) .u-prow .n{}
 .u-lesson .row #again{order:7}
 .u-lesson .row label:has(#voice){order:8}
 .u-lesson .row label:has(#auto){order:9;display:inline-flex}
-.u-lesson .row .keys-hint{order:11;flex-basis:100%;display:block;font-size:var(--fs-min);color:var(--s-ink-3)}
+.u-lesson .row .keys-hint{order:11;flex-basis:100%;display:block;font-size:var(--fs-min);color:var(--s-ink-2)}
 .u-lesson .row #prev,.u-lesson .row #next{width:var(--ctl-h);padding:0;font-size:20px}
 .u-lesson .row #play{font-size:var(--fs-body)}
 .u-lesson .row #again{font-size:var(--fs-min)}
@@ -274,7 +275,7 @@ li:has(> .u-prow .n:not(:empty)) .u-prow .n{}
 .u-pbody{color:var(--s-ink-2);line-height:1.6}
 .u-pbody h3{font-size:var(--fs-body);color:var(--s-ink);margin:var(--sp-5) 0 var(--sp-2)}
 .u-pbody .q{padding-left:var(--sp-3);border-left:2px solid var(--s-line)}
-.u-pbody .more,.u-pbody .srcs{color:var(--s-ink-3);font-size:var(--fs-min)}
+.u-pbody .more,.u-pbody .srcs{color:var(--s-ink-2);font-size:var(--fs-min)}
 .u-pbody dl{display:grid;gap:var(--sp-1);margin:0;font-size:var(--fs-min)}
 .u-pbody dt{color:var(--s-ink);font-weight:600;margin-top:var(--sp-2)}
 .u-pbody dd{margin:0}
@@ -347,7 +348,7 @@ body[data-route="do"]:not(.u-model) .u-stagecap{position:absolute;width:1px;heig
 .u-opts > label:has(#rate){min-height:var(--ctl-h);display:inline-flex;align-items:center;gap:6px;padding:0 var(--sp-2) 0 var(--sp-3);border-radius:var(--r-pill);border:var(--s-border);background:var(--surface);font-size:var(--fs-min);color:var(--s-ink-2);cursor:pointer}
 .u-opts > label:has(#rate):hover{background:var(--tile)}
 .u-opts select{min-height:36px;border:0;background:none;color:var(--s-ink);font:inherit;font-size:var(--fs-min);font-weight:600;padding:0 2px;cursor:pointer;font-variant-numeric:tabular-nums}
-.u-opts .keys-hint{flex-basis:100%;font-size:var(--fs-min);color:var(--s-ink-3)}
+.u-opts .keys-hint{flex-basis:100%;font-size:var(--fs-min);color:var(--s-ink-2)}
 /* a switch: outline when off; when on, the selected look (a 2 px accent border) plus a ✓ and bold, never colour alone */
 .u-page .u-toggle{min-height:var(--ctl-h);padding:0 var(--sp-3);font-size:var(--fs-min);font-weight:500;color:var(--s-ink-2);gap:6px}
 .u-page .u-toggle::before{content:"";display:inline-block;width:14px;height:14px;border-radius:50%;border:1.5px solid var(--s-ink-3);box-sizing:border-box;flex:none}
@@ -593,3 +594,18 @@ html:not(.u-short) .u-page .item:not(:has(.markall),.many) > .chain > li.blank:h
 @media (min-width:600px) and (max-width:899.98px){.u-stage{padding:var(--sp-3)}body.u-page:not(.u-nopic){--u-sheet-w:min(var(--side-min),48vw)}}
 /* a label that grew to its smallest readable size may stand past its drawing's edge, on the stage round it; an svg inside the drawing still cuts what leaves it */
 .u-watchstage .pic > svg{overflow:visible}
+
+/* Watch on a small upright phone (unit.js says when: .u-brief): the row of Back, Play and Next first, then the step's question, then the rest */
+@media (max-width:599.98px){
+  .u-brief .u-page section.part#watch:not([hidden]){display:flex;flex-direction:column}
+  .u-brief #watch > .u-lesson{display:contents}
+  .u-brief #watch > .u-lesson > *{margin-top:var(--sp-3)}
+  .u-brief #watch > .u-lesson > .controls{display:contents}
+  .u-brief #watch .controls > .row{order:1;margin-top:var(--sp-1)}
+  .u-brief #watch > .u-lesson > :is(#lesson-main,.card){order:2}
+  .u-brief #watch .controls > .track{order:3}
+  .u-brief #watch > :not(.u-lesson){order:4}
+  .u-brief #watch > .u-lesson > .u-opts{order:5}
+  .u-brief #watch > .u-lesson > header{order:6}
+  .u-brief #watch > .u-lesson > nav.chapters{order:7}
+}
