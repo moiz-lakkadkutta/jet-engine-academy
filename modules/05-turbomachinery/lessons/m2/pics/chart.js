@@ -29,15 +29,15 @@ Object.assign(P, { chart: { X, Y, X0, X1, Y0, Y1, frame, lines, CSS, trail, W: 4
 
 const h = M.hpt, px = X(h.phi), py = Y(h.psi);
 /* SMITH. 0: the two axes, an address (out to φ 1.2: low-pressure turbines sit near 1). 1: (Smith's measurements, said only). 2: the lines of equal efficiency. 3: said only.
-   5: ESN 011's stage. 3 also: the arrow across the lines, towards less efficiency. */
+   5: ESN 011's stage. 4: a small arrow to a higher φ, out of the good area. 3 also: the arrow across the lines, towards less efficiency. */
 const dot = `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="9" class="pt"/>`;
 P.smith = svg(460, 378, `A chart with the flow coefficient φ across and the loading ψ up. Lines join stages of equal efficiency; above a loading of about 1, efficiency falls as the loading rises, shown by an arrow. The lines bend down a little at a high φ. ESN 011’s turbine stage sits at φ ${f(h.phi, 2)} and ψ ${f(h.psi, 2)}, just below the ${f(90)} percent line.`,
-  `${cue(0, frame())}${cue(2, lines())}${cue(3, `${arr(X(0.5), Y(1.85), X(0.5), Y(3.12))}${txt(X(0.5) + 24, Y(2.77), 'less efficient', 'sm')}`)}${cue(5, `<path d="M${X0} ${py.toFixed(1)}H${(px - 12).toFixed(1)}M${px.toFixed(1)} ${Y0}V${(py + 12).toFixed(1)}" class="dash"/>${dot}${txt(px + 16, py + 14, 'our stage', 'b')}`)}`, { css: CSS });
+  `${cue(0, frame())}${cue(2, lines())}${cue(3, `${arr(X(0.5), Y(1.85), X(0.5), Y(3.12))}${txt(X(0.5) + 24, Y(2.77), 'less efficient', 'sm')}`)}${cue(4, arr(X(0.93), Y(0.95), X(1.18), Y(0.95)))}${cue(5, `<path d="M${X0} ${py.toFixed(1)}H${(px - 12).toFixed(1)}M${px.toFixed(1)} ${Y0}V${(py + 12).toFixed(1)}" class="dash"/>${dot}${txt(px + 16, py + 14, 'our stage', 'b')}`)}`, { css: CSS });
 /* MOVE. The same chart as a question: which way does the point move at a larger radius? After the answer the point slides along its trail once,
    and a hollow dot stays where it started. Reduced motion: the end state at once. */
 const far = M.stage(M.A.HPT_N, M.HI / 1000), fx = X(far.phi), fy = Y(far.psi);
 const slideAt = Array.from({ length: 11 }, (_, i) => { const s = M.stage(M.A.HPT_N, M.A.HPT_R + (M.HI / 1000 - M.A.HPT_R) * i / 10); return `${i * 10}%{transform:translate(${(X(s.phi) - fx).toFixed(1)}px,${(Y(s.psi) - fy).toFixed(1)}px)}`; }).join('');
 P.move = svg(460, 378, 'The same chart, with ESN 011’s turbine stage marked. Which way does the point move when the blades sit at a larger radius?',
-  `${frame()}${lines()}${cue(undefined, `${q0(dot)}${txt(px + 16, py + 14, 'our stage', 'b')}`, 1)}${q1(`<path d="${trail(M.A.HPT_N, M.A.HPT_R, M.HI / 1000)}" class="ln2"/><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="8" class="pt no"/><circle cx="${fx.toFixed(1)}" cy="${fy.toFixed(1)}" r="9" class="pt slide"/>${txt(fx - 6, fy + 34, 'larger radius', 'b')}`).replace('class="', 'class="still ')}`,
-  { css: `${CSS}@media (prefers-reduced-motion:no-preference){.slide{animation:m2slide 1.1s .3s cubic-bezier(.65,0,.35,1) both}}@keyframes m2slide{${slideAt}}`, done: 'The same chart. At a larger radius the point moves down and to the left: less loading, and a smaller flow coefficient.' });
+  `${frame()}${lines()}${cue(undefined, `${q0(dot)}${txt(px + 16, py + 14, 'our stage', 'b')}`, 1)}${q1(`<path d="${trail(M.A.HPT_N, M.A.HPT_R, M.HI / 1000)}" class="ln2"/><circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="8" class="pt no"/><circle cx="${fx.toFixed(1)}" cy="${fy.toFixed(1)}" r="9" class="pt slide"/>${txt(fx + 20, fy + 28, 'larger radius', 'b')}`).replace('class="', 'class="still ')}`,
+  { cls: 'move', css: `${CSS}body:has(.u-watchstage svg.m2.move) .u-cap p{min-height:3lh}@media (prefers-reduced-motion:no-preference){.slide{animation:m2slide 1.1s .3s cubic-bezier(.65,0,.35,1) both}}@keyframes m2slide{${slideAt}}`, done: 'The same chart. At a larger radius the point moves down and to the left: less loading, and a smaller flow coefficient.' });
 })();

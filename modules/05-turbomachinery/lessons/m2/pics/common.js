@@ -25,7 +25,7 @@ const arr = (x1, y1, x2, y2, o = {}) => J.vec([x1, y1], [x2, y2], { q: o.q, cls:
 const cue = (at, h, hi) => J.cue(h, { at, hi });
 /* every picture has an arrowhead of its own: url(#id) takes the first one in the page, and draws nothing when that one is hidden */
 let made = 0;
-const svg = (w, h, label, body, o = {}) => { const id = `m2ah${++made}`; return `<svg class="m2${o.cls ? ' ' + o.cls : ''}" viewBox="0 0 ${w} ${h}" role="img"${o.root || ''} aria-label="${label}"${o.done ? ` data-label-done="${o.done}"` : ''}>${J.ARROW(id)}<style>${STYLE}${J.revealCss('.m2', 'm2swell')}${o.css || ''}</style><rect x="0" y="0" width="${w}" height="${h}" fill="none" stroke="none"/>${body.replaceAll('url(#m2ah)', `url(#${id})`)}</svg>`; };
+const svg = (w, h, label, body, o = {}) => { const id = `m2ah${++made}`; return `<svg class="m2${o.cls ? ' ' + o.cls : ''}" viewBox="0 0 ${w} ${h}" role="img"${o.root || ''} aria-label="${label}"${o.done ? ` data-label-done="${o.done}"` : ''}>${J.ARROW(id)}${body.includes('#m2ahw') ? `<defs>${J.ARROWM(id + 'w', 3)}</defs>` : ''}<style>${STYLE}${J.revealCss('.m2', 'm2swell')}${o.css || ''}</style><rect x="0" y="0" width="${w}" height="${h}" fill="none" stroke="none"/>${body.replaceAll('url(#m2ah)', `url(#${id})`).replaceAll('url(#m2ahw)', `url(#${id}w)`)}</svg>`; };
 /* a blade section from its inlet and exit flow angles (degrees from the axis, positive up the page): a camber line that
    starts along the one and ends along the other, with a rounded nose and a thin tail. (x, y) is the leading edge */
 const blade = (x, y, c, a0, a1, th) => { const t0 = Math.tan(a0 / 57.29578), t1 = Math.tan(a1 / 57.29578), C = [x + c / 2, y - t0 * c / 2], E = [x + c, C[1] - t1 * c / 2], up = [], dn = [];

@@ -145,4 +145,7 @@ for (const f of ['kit/ui/temp.js', 'kit/lesson/pics.js', ...['common', 'chart', 
     if (id === 'm2.angles' && p.m !== 'back') { const g = SK[id].gen(rng(i * 31 + 5), { proof: true }); led++; if (g.m !== 'back' && !/tan β₁ =|1 − R \+ ψ\/2/.test(g.ctx)) wrong.push(`not printed in a guided problem: ${g.ctx}`); }
     if (id === 'm2.angles' && !/tan β|ψ\/2/.test(p.hints.join())) wrong.push(`no hint with the relation: ${p.ctx}`); }
   ok(!wrong.length && pics > 200, `${own} own problems print no relation, ${led} guided angle problems print it, ${pics} sketches give no answer away${list(wrong.slice(0, 6))}`); }
+/* step 8's second bar: the part of the rotor's work that only changes the flow's speed is the average swirl over U, 1 − R */
+{ const wrong = []; for (const [n, U, a, b, R] of [['fan tip', M2.fan.U, 0, M2.fan.psi * M2.fan.U, M2.fan.R], ['turbine', M2.hpt.U, M2.hpt.psi * M2.hpt.U, 0, M2.hpt.R], ['the bar as drawn, R = 0.6', 100, 10, 70, 0.6], ['impulse, R = 0', 100, 60, 140, 0]]) { const share = (b * b - a * a) / 2 / (U * (b - a)); if (Math.abs(share - (1 - R)) > 1e-3) wrong.push(`${n}: ${share}, not ${1 - R}`); }
+  ok(!wrong.length, `step 8: speed's share of the rotor's work is 1 − R for four stages${list(wrong)}`); }
 console.log(fails ? `m2 routes: ${fails} failed` : 'm2 routes: all passed'); process.exit(fails ? 1 : 0);
