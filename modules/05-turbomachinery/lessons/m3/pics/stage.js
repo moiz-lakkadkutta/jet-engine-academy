@@ -17,18 +17,18 @@ const M = window.M3, P = window.M3P, { txt, arr, cue, svg, f, r1, q1, q0, pair, 
 /* LIMIT. The two speeds of the design at φ 0.55 and the loading allowed there, to scale. 1: W. 4: φ. 5: the other sides.
    6, 7: their sizes. 9: the result, a loading of 0.37. */
 { const s = 230, x = 160, y = 206, p = pair(x, y, s, A.PHI, A.PSI), X = p.X, side = (k, a) => `<path d="M${r1(X + k)} ${r1(a)}V${y}M${r1(X + k - 6)} ${r1(a)}h12M${r1(X + k - 6)} ${y}h12" class="ln2"/>`;
-  P.limit = svg(640, 250, `The air’s speed as the moving blade sees it, going in, W₁, and coming out, W₂, both divided by the blade speed and drawn from one point. Along the shaft both have φ, here ${f(A.PHI, 2)}. The other side is half of 1 plus ψ going in and half of 1 minus ψ coming out. W₂ is ${f(A.DH_MIN * 100)} percent of W₁ here, the limit. That allows a loading ψ of ${f(A.PSI, 2)}.`,
-    `${cue(1, `${arr(x, y, X, p.a, { q: 'rel' })}${arr(x, y, X, p.b, { q: 'rel' })}${txt(x + 46, y - 92, 'W₁', 'b', { q: 'rel', anchor: 'end' })}${txt(x + 88, y - 14, 'W₂', 'b', { q: 'rel' })}`)}
-     ${cue(4, `${arr(x, y, X, y, { q: 'axial' })}${txt(x + 14, y + 32, 'φ', 'b', { q: 'axial' })}`)}${cue(9, txt(x + 36, y + 32, `= ${f(A.PHI, 2)}`, 'b', { q: 'axial' }))}
+  P.limit = svg(640, 254, `The air’s speed as the moving blade sees it, going in, W₁, and coming out, W₂, both divided by the blade speed and drawn from one point. Along the shaft both have φ, here ${f(A.PHI, 2)}. The other side is half of 1 plus ψ going in and half of 1 minus ψ coming out. W₂ is ${f(A.DH_MIN * 100)} percent of W₁ here, the limit. That allows a loading ψ of ${f(A.PSI, 2)}.`,
+    `${cue(1, `${arr(x, y, X, p.a, { q: 'rel' })}${arr(x, y, X, p.b, { q: 'rel' })}${txt(x + 46, y - 92, 'W₁', 'b', { q: 'rel', anchor: 'end' })}${txt(x + 93, y - 18, 'W₂', 'b', { q: 'rel' })}`)}
+     ${cue(4, `${arr(x, y, X, y, { q: 'axial' })}<g class="phi">${txt(x + 10, y + 36, 'φ', 'b', { q: 'axial' })}</g>`)}${cue(9, txt(x + 10, y + 36, `φ = ${f(A.PHI, 2)}`, 'b', { q: 'axial' }))}
      ${cue(5, side(20, p.a) + side(44, p.b))}${cue(6, txt(X + 40, p.a + 22, 'in: (1 + ψ)/2'))}${cue(7, txt(X + 66, (p.b + y) / 2 + 8, 'out: (1 − ψ)/2'))}
-     ${cue(9, txt(14, 52, `ψ = ${f(A.PSI, 2)}`, 'big'))}`, { cls: 'fr' }); }
+     ${cue(9, txt(14, 52, `ψ = ${f(A.PSI, 2)}`, 'big'))}`, { cls: 'fr', css: 'svg:has([data-at="9"].at) .phi{display:none}' }); }
 /* TRADE. The same loading at a low and at a high φ, one scale, with a row for each limit. 0: both. 1: W₂/W₁. 2: Mach. 3: its limit. */
 { const s = 170, y = 158, xa = 240, xb = 408, d = p => M.deH(p, A.PSI), m = p => M.mach(p, A.PSI), v = b => b ? '✓' : '✗', cx = (x, p) => x + p * s / 2;
-  const one = (x, phi) => `${pair(x, y, s, phi, A.PSI).h}${txt(cx(x, phi), y + 32, `φ = ${f(phi, 2)}`, 'b', { q: 'axial', anchor: 'middle' })}`, val = (x, p, yy, t) => txt(cx(x, p) + 16, yy, t, '', end), mark = (x, p, yy, b) => txt(cx(x, p) + 24, yy, v(b), 'b'), W = pair(xa, y, s, A.LOW, A.PSI);
+  const one = (x, phi) => `${pair(x, y, s, phi, A.PSI).h}${txt(cx(x, phi), y + 32, `φ = ${f(phi, 2)}`, 'b', { q: 'axial', anchor: 'middle' })}`, val = (x, p, yy, t) => txt(cx(x, p) + 16, yy, t, '', end), mark = (x, p, yy, b) => txt(cx(x, p) + 32, yy, v(b), 'b'), W = pair(xa, y, s, A.LOW, A.PSI);
   P.trade = svg(560, 268, `The same loading at two flow coefficients. At φ ${f(A.LOW, 2)} the speed ratio is ${f(d(A.LOW), 2)}, below the limit of ${f(A.DH_MIN, 2)}, and the Mach number is ${f(m(A.LOW), 2)}. At φ ${f(A.HIGH, 2)} the arrows are longer, the ratio is ${f(d(A.HIGH), 2)}, but the Mach number is ${f(m(A.HIGH), 2)}, above ${f(A.M_MAX, 2)}.`,
     `${cue(0, `${one(xa, A.LOW)}${one(xb, A.HIGH)}${txt(xa + 26, y - 70, 'W₁', 'b', { q: 'rel', anchor: 'end' })}${txt(W.X + 12, W.b + 8, 'W₂', 'b', { q: 'rel' })}`)}
      ${cue(1, `${txt(8, 226, `W₂/W₁ ≥ ${f(A.DH_MIN, 2)}`)}${[[xa, A.LOW], [xb, A.HIGH]].map(([x, p]) => val(x, p, 226, f(d(p), 2)) + mark(x, p, 226, d(p) >= A.DH_MIN)).join('')}`)}
-     ${cue(2, `${txt(8, 260, 'Mach')}${[[xa, A.LOW], [xb, A.HIGH]].map(([x, p]) => val(x, p, 260, f(m(p), 2))).join('')}`)}${cue(3, `${txt(78, 260, `≤ ${f(A.M_MAX, 2)}`)}${[[xa, A.LOW], [xb, A.HIGH]].map(([x, p]) => mark(x, p, 260, m(p) <= A.M_MAX)).join('')}`)}`); }
+     ${cue(2, `${txt(8, 260, 'Mach')}${[[xa, A.LOW], [xb, A.HIGH]].map(([x, p]) => val(x, p, 260, f(m(p), 2))).join('')}`)}${cue(3, `${txt(84, 260, `≤ ${f(A.M_MAX, 2)}`)}${[[xa, A.LOW], [xb, A.HIGH]].map(([x, p]) => mark(x, p, 260, m(p) <= A.M_MAX)).join('')}`)}`); }
 /* the energy staircase: height is work for each kilogram, e px per kJ; n equal steps of h kJ up from (x, y), each w wide */
 const e = 0.4, H = K(A.HPC_DH) * e, stairs = (x, y, w, n, h, q = e) => `<path d="M${x} ${y}${Array.from({ length: n }, () => `v${r1(-h * q)}h${w}`).join('')}V${y}Z" class="soft"/>`;
 P.step = svg(460, 236, `One step of a staircase: the work one stage may do. The blade speed is ${f(M.U, 1)} m/s and the loading ${f(A.PSI, 2)}. The height of the step is the unknown.`,
@@ -40,7 +40,7 @@ P.stair = svg(460, 300, 'A staircase with n equal steps. The whole height is the
 { const y = 276, w = 24, x = 110, h = K(M.one);
   P.count = svg(460, 320, `The compressor’s total work, ${f(K(A.HPC_DH), 1)} kJ for each kilogram, as a height. Two steps of ${f(h, 1)} kJ are drawn. How many are needed is the unknown.`,
     `${cue(0, `<path d="M60 ${y}H440M${x} ${r1(y - H)}H440" class="ln2"/><path d="M84 ${r1(y - H)}V${y}" class="ln2"/>${txt(x, y - H - 12, `${f(K(A.HPC_DH), 1)} kJ/kg`, 'b')}`)}
-     ${cue(1, q0(`${stairs(x, y, w, 2, h)}${txt(x + 60, y - 14, `${f(h, 1)} each`)}${txt(300, 160, 'n = ?', 'big', mid)}`))}${q1(`${stairs(x, y, w, M.N, h)}${txt(x + 14, y - 172, `${f(M.N)} steps`, 'b')}`)}`, { cls: 'ans', done: `${f(M.N)} steps of ${f(h, 1)} kJ reach the total of ${f(K(A.HPC_DH), 1)} kJ. Ten do not.` }); }
+     ${cue(1, q0(`${stairs(x, y, w, 2, h)}${txt(x + 60, y - 14, `${f(h, 1)} each`)}${txt(300, 160, 'n = ?', 'big', mid)}`))}${q1(`${stairs(x, y, w, M.N, h)}${txt(x + 14, y - 172, `${f(M.N)} steps`, 'b')}`)}`, { cls: 'fr ans', done: `${f(M.N)} steps of ${f(h, 1)} kJ reach the total of ${f(K(A.HPC_DH), 1)} kJ. Ten do not.` }); }
 /* WHY. Both machines to one scale of work: eleven small steps, two large ones. 0, 1: ten and eleven stages. 2: the turbine, and its falling
    pressure. 3: its loading. 4: one of its steps drives five and a half of the compressor's. */
 { const y = 236, q = 0.29, w = 24, x = 20, xt = 350, wt = 66, tot = K(M.hpt.total) * q, h = K(M.hpt.dh) * q, each = M.N / M.hpt.n, s10 = M.stage(10, A.PHI), brace = (a, b) => `<path d="M${a + 2} ${y + 8}v8H${b - 2}v-8" class="ln"/>`;
