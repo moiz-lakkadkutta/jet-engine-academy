@@ -21,7 +21,7 @@ try {
     if (s.card) { row(w, 'end card', `${s.card.kick}: ${s.card.title}. ${s.card.body} [${s.card.cta?.label}]`); } });
   (W.sources || []).forEach((r, i) => row('Watch', `source ${i + 1}`, r));
   (W.recap || []).forEach((r, i) => row('Watch', `recap ${i + 1}`, r));
-  const u = await open(b, BASE, UNIT + 'index.html'); await u.page.waitForTimeout(500);
+  const u = await open(b, BASE, UNIT + 'index.html', { seed: 11 }); /* the kit shuffles the variants with Math.random: seeded, so every run gives the same file */ await u.page.waitForTimeout(500);
   await u.page.evaluate(() => document.querySelectorAll('details').forEach(d => d.open = true));
   const U = await u.page.evaluate(() => [...document.querySelectorAll('main h1, main h2, main h3, main p, main li, main th, main td, main dt, main dd, main summary, header p, header h1')].filter(e => !e.closest('.mount, #do .mount, table td table') && e.innerText.trim() && !e.querySelector('p, li')).map(e => [e.tagName.toLowerCase(), e.innerText]));
   U.forEach(([t, x]) => row('Unit page', t, x));
