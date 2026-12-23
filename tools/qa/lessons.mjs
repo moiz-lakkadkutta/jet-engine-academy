@@ -7,6 +7,7 @@
      3. kit/lesson/test/cues.mjs        the player's picture-cue contract in Chromium (browser)
      3b. kit/lesson/test/unfinished.mjs        a formula that is right but not simplified gets a free note (browser)
      3c. kit/lesson/test/whole.mjs             an answer that is a whole number (whole: true) (browser)
+     3d. kit/lesson/test/rules.mjs             the owner's six rules: limits, Watch's worked solution, the kept problem, 20.089, 2 figures, old skills (browser)
      4. <unit>/test/unit-page.mjs              the unit page in Chromium (browser; required for units under modules/)
      5. kit/lesson/test/stage-page.mjs  the built unit page, modules/NN/units/<unit>.html (kit/DESIGN.md §13), for
                                                each unit with an entry in tools/pages.json "units" (browser)
@@ -79,6 +80,7 @@ export async function run(ARG = {}) {
   job('cues.mjs (player picture cues)', 'kit/lesson/test/cues.mjs', { browser: true });
   job('unfinished.mjs (right but not simplified)', 'kit/lesson/test/unfinished.mjs', { browser: true });
   job('whole.mjs (answers that are whole numbers)', 'kit/lesson/test/whole.mjs', { browser: true });
+  job('rules.mjs (limits, kept problems, what Watch and Review ask)', 'kit/lesson/test/rules.mjs', { browser: true });
   for (const d of units) {
     if (fs.existsSync(path.join(ROOT, d, 'test/unit-page.mjs'))) job(`${name(d)} unit page`, d + 'test/unit-page.mjs', { browser: true });
     else if (d.startsWith('modules/')) { if (ARG.collect) { ARG.collect.push({ label: `${name(d)} unit page`, missing: `${d}test/unit-page.mjs`, vp, units: [name(d)] }); continue; } fail++; console.log(`FAIL  ${(name(d) + ' unit page').padEnd(44)} QA_NO_UNIT_TEST: ${d}test/unit-page.mjs is missing. Fix: add the unit-page test (m1's is the template)`); }
