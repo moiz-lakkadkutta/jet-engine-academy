@@ -128,3 +128,154 @@ Note on #3: approved rule, not a fault of c3.
 | P3 | 8 | 7 | 7 | 7 | 8 | complete | 1 | $1.38 | `d09e095d6f27` |
 | P8 | 8 | 6 | 7 | 6 | 8 | complete | 1 | $1.32 | `7cdf852f6480` |
 | novice | 8 | 8 | 8 | 6 | 9 | complete | 1 | $1.53 | `641e39638b83` |
+
+## Round 2 · attempt 1 · FAIL
+
+- Date: 2026-12-23 · model: opus · prompt hash: `b9863c60d5cc` · cost this run: $27.73
+- Panel: P1 P2 P4 P5 P6 P3 P8, and the learning gate (novice: P1, cold)
+- Page: built, modules/03-cycle-and-performance/units/c3.html (dd20328f6790)
+- Counts toward the 3-round cap: yes
+
+### Findings (one row per finding, most severe first)
+
+| # | Severity | Persona | Step | What | Fix |
+|---|---|---|---|---|---|
+| 1 | High | P6 | Watch step 9 and Practise c3.derive | The formula checker accepts uncancelled answers: (Vj-V0)*V0/(0.5*(Vj-V0)*(Vj+V0)) got "Right" in Watch, and 0.5*(Vj-V0)^2/((Vj-V0)*V0) got "Right on the first try" on a Simplify item, so the derivation can be passed by copying the given line | Check the form as well as the value on cancel and simplify items; reply "Equal, but not finished: what still appears above and below the line?" as a free note and do not count it as clean yet |
+| 2 | High | novice | Watch steps 7 to 9 | Five symbols and two formulas appear at once after a gentle start; Explain again, slower adds caveats instead of slowing down; the fraction to cancel is written inline although the caption says above and below the line | Split step 7, work it with numbers first, explain half m V squared in the main narration, and draw a stacked fraction with the cancelled parts struck out |
+| 3 | Medium | P1 | Watch step 7 (one jet, propulsive efficiency) | Two new symbolic formulas and ηp arrive together with no numbers and no question, and "Explain again, slower" adds caveats instead of explaining the half and the squares | Run the wide engine's numbers (395 kg/s, 237 to 339 m/s, 11.5 MW added, 9.5 MW pushing) first, then show the symbols, and make the slower version explain each term |
+| 4 | Medium | P1 | Practise skill 4, step 1 | Turning the efficiency formula round for a target is never shown in Watch and first appears crammed into one step title, so I can type the number without understanding it | Split the rearrangement into two or three short lines in the worked example, or add a short Watch beat that works back from 85 % |
+| 5 | Medium | P1 | Practise, skill mastered screen | The page says one skill is enough for today, but on mastering a skill the only onward buttons are "Next skill" and "Skip to the design task" | Add a "Stop here for today" button that confirms progress is saved and says what comes back tomorrow |
+| 6 | Medium | P1 | Practise skill 1, power that leaves as heat, step 2 | Efficiency is given as 34.8 % but the share box has no unit, so 65.2 gets "Not yet" and counts as a miss | Accept 65.2 or treat it as a free reminder, and label the box "as a fraction, 0 to 1" |
+| 7 | Medium | P1 | Practise, progress dots | After six finished problems in skill 1 the dots still showed ○○○ because guided successes do not fill one, which feels like no progress | Show one combined progress bar that moves on every clean answer, guided or not |
+| 8 | Medium | P1 | Do, final feedback | The closing "Yes." box is about 19 lines on turbine loss, uninstalled fuel burn, top of climb and bypass ratio, and pushes "Design task passed" below it | Show the pass message and two sentences first, and fold the rest under "More" |
+| 9 | Medium | P2 | Watch steps 3, 7, 10, 12 and 13 on a phone | Long captions sit in a 72 px box that shows 3 lines (up to 216 px of text), with only a small arrow to show there is more, so a muted learner tapping Next misses most of the explanation, including the setup for the derivation | On phones, let the caption grow or put its full text in the sheet below in place of the repeated intro and settings |
+| 10 | Medium | P2 | Practise, skill 1 | Mastery took 12 problems with a few slips and the count still showed no clean answers after 6, because clean guided answers do not add to it, so five skills feel endless | Show progress that moves on every clean answer, or let a clean guided answer shorten the path |
+| 11 | Medium | P2 | Do, opening screen on a phone | The fixed prediction bar covers the second half of the brief, so the 85 % target sentence and the smallest-fan question are off screen when the prediction is asked | Put the job in one short line at the top, or keep the bar out of the way until the brief has been scrolled |
+| 12 | Medium | P4 | Exam depth and Practise skill 2, two-jet figure | The core jet arrow is drawn shorter than the bypass arrows although the core jet is faster (463 against about 352 m/s in the worked example), and the Watch taught that arrow length shows speed; see /tmp/jet-panel/c3/P4/e1.png | Draw the core arrow clearly longer than the bypass arrows |
+| 13 | Medium | P4 | Watch steps 3 and 5 | Step 3 subtracts the power the air arrived with and step 5's slower explanation says the air was still before the aircraft came, but the words "seen from the engine" first appear in step 7 | Say "seen from the engine" in step 3 and "seen from the ground" in step 5 |
+| 14 | Medium | P4 | Practise skill 1, turbofan fuel problem | A turbofan sends all its air out at one speed (368 kg/s at 361 m/s) with no word that this is a one-jet simplification, while the unit warns that an average speed does not give the two-jet powers | Add "treat it as one even jet" to turbofan problems that give a single jet speed |
+| 15 | Medium | P5 | Do, choice questions (is that enough, and what does it buy and cost) | At 200% zoom a wrong choice is struck through but its explanation appears below the screen (top at y=466 on a 450 px high view), so a sighted keyboard user sees no reason; 80-wrongpick.png and 60.png | Scroll the reply into view after a wrong choice, keeping the focused button visible, as the number steps already do |
+| 16 | Medium | P5 | Do, prediction and hand-step number boxes | Accessible names have no unit (ṁ =, D =, fan's diameter =) and the description holds only feedback, so focus skips the step heading and given numbers; Practise boxes do include the unit | Add the unit to each box's name and link the step heading and givens with aria-describedby |
+| 17 | Medium | P5 | Watch step 6, two engines question | After a wrong choice, focus moves to the next option, which is mostly hidden under the sticky tabs, and the question has scrolled away; 22-wrong.png | Add scroll padding for the sticky tabs and keep the focused option fully visible with the reply |
+| 18 | Medium | P5 | Unit home, engine picture | Air, flame and fan animations loop forever beside the text and no pause control was found; only a system reduced-motion setting is provided for in the code | Add a keyboard-reachable pause button or stop the loops after about 5 seconds |
+| 19 | Medium | P6 | Practise c3.propulsive mastery rule | Skill mastered with three solo answers all of the one-formula type 2/(1 + Vj/V0); the two-jet and wake types were each done only once, guided with every step named | Require the solo clean answers to cover different types, or at least one solo two-jet or wake problem before mastery |
+| 20 | Medium | P6 | Practise c3.propulsive, On your own | The stage picture still prints the formulas for power added and thrust power on solo problems, so that support never fades and would give away most of a solo wake problem | Hide the formulas in the picture at the solo stage and show them again with a hint or the worked solution |
+| 21 | Medium | P6 | Do, hand steps and final box | The task gives every sub-goal in order, so the learner never plans the route; the last box is prefilled with 311 and needs one click; the end card claims "You used the whole unit" although thermal and overall efficiency are not used | Ask the learner to choose or order the steps first, leave the last box empty or drop it, and reword the end card |
+| 22 | Medium | P6 | Do, explain question | It asks what the bigger fan buys and what it costs, but all three options end "for more weight and drag", so the cost is never tested | Vary the cost across the options or ask a separate question about the cost |
+| 23 | Medium | P3 | Exam depth, Exam 2 best split, worked example | The first line substitutes numbers into a square root that already contains Vb = ηt × Vc, but the solution never states or derives that rule; it is only in Hint 1 and Going further, as a verbal argument | Add opening steps to the worked example: write the hot gas power and the thrust, set the extra thrust per watt equal for both jets, get Vb = ηt × Vc, then solve for Vc; add a formula question that asks for it |
+| 24 | Medium | P3 | Exam depth, time estimate and clean rule | The page says about 30 min for two skills, but each needs a worked example, guided problems and three clean solo answers; one slip in a six-box question gave Not clean yet and another full six-part question | Give a time per question and a realistic total, and let a corrected slip in one box cost only that part or need fewer clean repeats in exam depth |
+| 25 | Medium | P3 | Practise, reload or return | Reloading replaced the open problem with new numbers and even a different problem type, although the page says progress is saved; the work on the open problem is lost | Save the open problem, its numbers and the boxes already done, and restore them on return |
+| 26 | Medium | P8 | Watch step 3 (Fire to moving air) | The main path never says the core drives the fan through a turbine, or that about 80 % of the added power (9.39 of 11.66 MW) goes into the bypass air; the turbine link first appears after the design task is passed | Split the "added to the air" bar into bypass 9.39 MW and core 2.27 MW and add one sentence saying the core's turbine drives the fan |
+| 27 | Medium | P8 | Watch step 12 and Do brief | Fan sizing is presented as a cruise-only problem; that take-off and top of climb also set the size, and that the saving is uninstalled, appears only in a dense 14-line paragraph after passing | Add one sentence to the Do brief saying this sizes for cruise only, and break the final explanation into short labelled lines for saving, costs and other sizing points |
+| 28 | Medium | novice | Practise, end of each skill | Mastering all five skills took 42 problems, and although the intro says one skill is enough for today, the mastered screen offers only Next skill or Skip to the design task | Add a Stop here for today button that confirms progress is saved and says what comes tomorrow |
+| 29 | Medium | novice | Practise skill 5, second problem | After one simple rearrangement the next problem asks for a two-line symbolic fraction to be simplified, a big jump for someone 15 years away from algebra | Put an easier cancelling problem first, or show the first cancellation worked |
+| 30 | Medium | novice | Do, final feedback | The last answer brings up a block of over 100 words on uninstalled fuel burn, bypass ratio and top of climb, with Design task passed below it | Put the pass message and the 3.1 % saving first, and fold the rest under a More link |
+| 31 | Low | P1 | Watch step 2, bar after the guess | "about a third pushes" is right-aligned above the hatched part, which is the part that does not push | Put the label over the solid part and label the hatched part "does not push" |
+| 32 | Low | P1 | Watch step 13, closing board | The board shows 44 % and 82 % but not the 36 % overall answer the unit set out to find | Add a third bar: 44 % × 82 % = 36 % pushes the aircraft |
+| 33 | Low | P1 | Watch steps 3 and 7, captions | The caption is cut off at three lines at 1280×800, so a muted learner must scroll to read the end | Let the caption box grow to fit, or split these steps |
+| 34 | Low | P1 | Practise skill 2, follow-up question | A wrong choice gets "Not that verdict.", which is odd English | Say "Not that one." as the Do task does |
+| 35 | Low | P2 | Watch step 8, what cancels | After a second wrong choice the reply gives the general answer and never says why V₀ cannot cancel, although that reason exists for this choice | Show the reason for the chosen wrong option on the last try too |
+| 36 | Low | P2 | Practise, skill 5 formulas | Typing (vj-v0)/2v0 brought the tip "write ÷(2U) with brackets", but the problem has no U | Build the tip from the letters the learner typed, for example ÷(2V₀) |
+| 37 | Low | P2 | Do, final answer | The Smallest fan box is already filled with the 311 cm just worked out, so the last check is one press with no thinking | Drop the repeated box, or ask whether 310 cm is enough as the final question |
+| 38 | Low | P2 | Do, closing explanation | One long paragraph covers turbine loss, uninstalled fuel burn, take-off sizing, bypass ratio and drag, and a school student skips it | Keep two sentences on what it buys and costs, and fold the rest under More |
+| 39 | Low | P4 | Watch step 10, efficiency curve | ESN 011's dot sits at a speed ratio of about 1.43 on a one-jet curve, but its two jets are at 1.39 and 1.81; the slower explanation covers the dot's height, not its sideways position | Say the dot is placed at the ratio for all its air in one jet, or mark both jets |
+| 40 | Low | P4 | Watch step 2 and Practise skill 3 | "A modern engine at cruise gets to about a third" undersells the best current large turbofans, which are nearer 40 % (from memory, not looked up) | Say "a third to about 40 %" after checking a source |
+| 41 | Low | P4 | Do, last box | After the learner works out 311 cm by hand, the "Smallest fan" box already holds 311 and asks for Check again, so the step tests nothing | Ask for the efficiency at 310 cm instead, or drop the box |
+| 42 | Low | P4 | Review question 1, worked solution | The working prints "V₀ = 0= 0 m/s", with the result repeated and no space | Leave out the repeated result when the working already ends in it |
+| 43 | Low | P5 | Review, result card | The page promises a link to the lesson after a miss, but a question missed first and then answered right gives only plain text, look back at: Net thrust of one jet, and says The others for one question | Make the skill name a link to its lesson and use singular wording for one question |
+| 44 | Low | P5 | Watch, progress step buttons | Buttons in the same chapter share one name, for example Step 5 to Step 10 are all Moving air to push, so a screen-reader user cannot tell them apart by content | Give each step a short title of its own in its label |
+| 45 | Low | P5 | Part tabs, light theme | Inactive tab numbers measure 4.25:1 contrast at 14 px, just under 4.5:1 | Darken the inactive tab numbers slightly |
+| 46 | Low | P6 | Watch steps 4 and 5, number asks | 9.5 for 9.50 MW and 44 for 44.0 % are sent back as "the answer rounded", which may puzzle a calculator user, although not marked wrong | Accept a value whose only missing figure is a trailing zero, or say "write 9.50 to show three figures" |
+| 47 | Low | P6 | Review | The second question was kg/s to lb/h, which c3 never uses, while kinetic energy and the difference of squares, which it needs, are not checked | Use a review item on ½mv² or power units, or add a short algebra warm-up |
+| 48 | Low | P6 | Practise c3.propulsive, follow-up choice | A wrong choice gets "Not that verdict", odd wording for "It rises" | Say "Not that one" as the Do task does |
+| 49 | Low | P3 | Practise and Exam depth, topic coverage | Specific thrust and fuel per unit thrust, V₀ ÷ (ηo × H), appear only as notes in Going further and are never practised in this unit | Add one optional exam part that asks for specific thrust and fuel per unit thrust from the same data, with a link to c4 |
+| 50 | Low | P3 | Watch step 5, thrust power | Typing 9.5 for 9.50 MW is not accepted and gets Close: that is the answer rounded, although it equals the shown answer; it is not marked wrong | Accept a value equal to the 3-figure answer when only a trailing zero is missing |
+| 51 | Low | P3 | Watch, Practise and Exam depth, notation | Vj, Vb and Vc are shown without subscripts while V₀ has one, which looks careless beside textbook notation | Set j, b and c as subscripts wherever the text is displayed |
+| 52 | Low | P8 | Unit page, Going further (Standing still) | Take-off is described without numbers, although the course reference has 306.6 kN and 2.576 kg/s of fuel, about 111 MW for zero thrust power | Add ESN 011's take-off thrust and fuel power beside the zero-efficiency statement |
+| 53 | Low | P8 | Unit page, Going further (Two jets) | It says the best bypass jet is "a little slower" than the core jet, but ESN 011's are 329 and 429 m/s, a ratio of 0.77, and this is never compared with the rule Vb = ηt × Vc | Give ESN 011's ratio and compare it with a typical transfer efficiency |
+| 54 | Low | P8 | Review | After two right answers Review still shows "Up next" and the home button says "Continue: Review", because the last "Next problem" was not pressed | Mark Review done when the last answer is accepted |
+| 55 | Low | P8 | Exam depth, question 1 | Switching to the other exam skill and back redraws an unfinished question with new numbers, so hand working is lost | Keep the open question and its entered steps until it is finished or skipped |
+| 56 | Low | novice | Practise, skill mastered screen | The button Next skill: Propulsive efficiency from the speeds is cut off at both ends at 1280x800 | Let the button text wrap or shorten it to Next skill |
+| 57 | Low | novice | Watch step 4 | Typing 44 for 44.0 gives Close: that is the answer rounded, which reads as if the value were off | Say Right value, now write it with 3 figures: 44.0 |
+| 58 | Low | novice | Do, jet speed step | The shown inputs give 237.2 x 1.3529 = 320.9 m/s but the page confirms 321.0, and the shown speeds then give 477.9 kg/s where it says 478.3 | Show values consistent with the displayed inputs, or note that unrounded values are used |
+
+### Learning gate (novice: P1, no prior context, Watch to Do)
+
+- Status: complete · exit task completed: **yes**
+- First-try results:
+  - Review 1, net thrust of one jet \| wrong \| 674 m/s, forgot to add the flight speed
+  - Review 2, chain unit factors \| right \| 288 km/h
+  - Watch step 2, guess the share that pushes \| wrong \| about two thirds
+  - Watch step 4, thermal efficiency \| right \| 44, asked to rewrite it as 44.0, not marked wrong
+  - Watch step 5, thrust power \| wrong \| 9500, left it in kW
+  - Watch step 6, which engine burns less fuel \| wrong \| neither, same thrust needs same fuel
+  - Watch step 8, what cancels \| wrong \| also cancelled V0 inside the sum
+  - Watch step 9, write the formula \| wrong \| V0/(Vj+V0), lost the 2
+  - Watch step 11, overall efficiency \| right \| 35.8 %
+  - Skill 1 problem 1, worked example, thermal efficiency \| right \| 47.8 %
+  - Skill 1 problem 2, guided, thermal efficiency \| right \| 17.06 MW then 42.4 %
+  - Skill 1 problem 3, guided, fuel in an hour \| wrong \| 0.371 MW, squared the difference of the speeds
+  - Skill 1 problem 4, guided, efficiency from speeds \| right \| 34.4 %
+  - Skill 1 problem 5, guided, fuel in an hour \| right \| 1502 kg
+  - Skill 1 problem 6, guided, power left as heat \| right \| 10.36 MW
+  - Skill 1 problem 7, own, fuel in an hour \| right \| 274 kg
+  - Skill 1 problem 8, own, power left as heat \| right \| 12.9 MW
+  - Skill 1 problem 9, own, fuel in an hour \| right \| 1417 kg
+  - Skill 2 problem 1, worked example, propulsive efficiency \| right \| 57.2 %
+  - Skill 2 problem 2, guided, propulsive efficiency \| right \| 58.8 %
+  - Skill 2 problem 3, own, propulsive efficiency and what a faster jet does \| right \| 83.6 %, it falls
+  - Skill 2 problem 4, guided, wake power of a boat jet \| right \| 53.8 kW
+  - Skill 2 problem 5, guided, two jets \| right \| 72.8 %
+  - Skill 2 problem 6, own, wake power \| right \| 1.85 MW
+  - Skill 2 problem 7, own, propeller efficiency \| right \| 90.4 %
+  - Skill 3 problem 1, worked example, overall efficiency \| right \| 32.6 %
+  - Skill 3 problem 2, guided, overall efficiency \| right \| 33.0 %
+  - Skill 3 problem 3, guided, thrust from fuel \| wrong \| 0.0178, left it in MN
+  - Skill 3 problem 4, own, overall efficiency \| right \| 21.6 %
+  - Skill 3 problem 5, guided, fuel in an hour \| right \| 740 kg
+  - Skill 3 problem 6, guided, thermal times propulsive \| right \| 36.0 %
+  - Skill 3 problem 7, guided, thrust from fuel \| right \| 15.1 kN
+  - Skill 3 problem 8, own, overall efficiency \| right \| 30.4 %
+  - Skill 3 problem 9, own, fuel in an hour \| right \| 352 kg
+  - Skill 4 problem 1, worked example, jet speed for a target \| right \| 339 m/s
+  - Skill 4 problem 2, guided, jet speed for a target \| right \| 308 m/s
+  - Skill 4 problem 3, own, jet speed for a target \| wrong \| 313 m/s, forgot to take away 1
+  - Skill 4 problem 4, guided, air flow for a target \| right \| 663 kg/s
+  - Skill 4 problem 5, guided, new diameter \| right \| 3.86 m
+  - Skill 4 problem 6, own, new diameter \| right \| 3.58 m
+  - Skill 4 problem 7, own, jet speed for a target \| right \| 188 m/s
+  - Skill 4 problem 8, own, boat jet speed \| right \| 36.3 m/s
+  - Skill 5 problem 1, rearrange for fuel flow \| wrong \| F V0 n / H, multiplied by the efficiency
+  - Skill 5 problem 2, wake over thrust power \| wrong \| (Vj-V0)/V0, lost the half
+  - Skill 5 problem 3, efficiency using only k \| right \| 2/(k+1)
+  - Skill 5 problem 4, own, thrust from fuel \| right \| W H n / V0
+  - Skill 5 problem 5, power added from thrust \| right \| half F (Vj+V0)
+  - Skill 5 problem 6, own, wake over thrust power again \| right \| (Vj-V0)/(2 V0)
+  - Skill 5 problem 7, own, share left in the wake \| right \| (Vj-V0)/(Vj+V0)
+  - Skill 5 problem 8, own, air flow from thrust and efficiency \| wrong \| F/(V0(2/n-1)), divided by Vj
+  - Skill 5 problem 9, own, wake power \| right \| power added minus thrust power, in symbols
+  - Do, prediction of the fan size \| wrong \| 295 cm, 16 cm too narrow
+  - Do, air flow of my fan \| wrong \| 413 kg/s, scaled with diameter instead of its square
+  - Do, jet speed for 85 % \| right \| 321 m/s
+  - Do, air flow needed \| right \| 478 kg/s
+  - Do, is my fan enough \| right \| no, it must be wider
+  - Do, fan diameter \| right \| 311 cm
+  - Do, smallest fan on the live check \| right \| 311 cm
+  - Do, what the bigger fan buys and costs \| right \| less wake power, for more weight and drag
+- Stuck points:
+  - Watch steps 7 to 9 \| Too many symbols at once and the slower explanation did not help; got through on the wrong-answer feedback and one hint
+  - Skill 1 problem 3 \| Did not know how to handle the squared speeds; the feedback plus Show how fixed it
+  - Skill 5 problem 2 \| The symbolic fraction was a big jump; the feedback Keep the half got me through
+
+### Scores (1–10) and cost
+
+| Persona | Clarity | Depth | Engagement | Come back | Trust | Status | Attempts | Cost | Prompt hash |
+|---|---|---|---|---|---|---|---|---|---|
+| P1 | 7 | 9 | 8 | 8 | 9 | complete | 1 | $2.69 | `d0bbc93fe265` |
+| P2 | 8 | 9 | 7 | 7 | 9 | complete | 1 | $4.28 | `a483e08a0921` |
+| P4 | 9 | 9 | 7 | 7 | 9 | complete | 2 | $5.09 | `6a7d4828eefc` |
+| P5 | 8 | 9 | 8 | 8 | 9 | complete | 1 | $2.66 | `d52372c97755` |
+| P6 | 9 | 9 | 8 | 8 | 7 | complete | 1 | $3.65 | `0933a51df0e9` |
+| P3 | 9 | 8 | 7 | 8 | 9 | complete | 1 | $2.68 | `d09e095d6f27` |
+| P8 | 9 | 8 | 8 | 8 | 9 | complete | 1 | $2.81 | `7cdf852f6480` |
+| novice | 7 | 9 | 7 | 7 | 9 | complete | 1 | $3.86 | `641e39638b83` |
