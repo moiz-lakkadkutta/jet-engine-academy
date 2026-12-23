@@ -10,7 +10,8 @@
 import { chromium, serve, open, UNIT } from './serve.mjs';
 const { srv, BASE } = await serve(), b = await chromium.launch(); let n = 0, fails = 0; const ok = (c, m) => { n++; if (!c) { fails++; console.log('FAIL ' + m); } };
 const sizes = [[390, 844], [1280, 800]].filter(([w]) => !process.env.QA_VIEWPORT || +process.env.QA_VIEWPORT === w), URL = UNIT + 'index.html';
-const seen = (p, sel) => p.$eval(sel, e => { const r = e.getBoundingClientRect(); return r.height > 0 && r.top < innerHeight && r.bottom > 0; });
+/* on screen, within 2 s: the page scrolls on its next frame, which a busy machine paints late, so this waits for it and not for a fixed time */
+const seen = async (p, sel) => { for (let i = 0; ; i++) { if (await p.$eval(sel, e => { const r = e.getBoundingClientRect(); return r.height > 0 && r.top < innerHeight && r.bottom > 0; })) return true; if (i === 40) return false; await p.waitForTimeout(50); } };
 const leak = (p, open = []) => p.evaluate(open => { const el = document.querySelector('#do'), t = el.innerText + ' ' + [...el.querySelectorAll('[aria-label],[aria-valuetext]')].map(e => (e.getAttribute('aria-label') || '') + ' ' + (e.getAttribute('aria-valuetext') || '')).join(' '); return T3.rows.filter(r => r && !open.includes(r) && t.includes(T3.rho(r).toFixed(3))); }, open);
 for (const [w, h] of sizes) for (let v = 0; v <= 8; v++) { const { page: p, ctx, errors } = await open(b, BASE, URL, { width: w, height: h, reduce: true }), id = `${w} px, prediction ${v}`;
   if (!v) { const bad = await p.evaluate(() => { const r3 = x => +x.toPrecision(3), out = []; for (const k of new Set(T3.rows.map(T3.handAt))) { const H = T3.hand(k); for (const q of [H.rho, H.ratio]) { for (const [m, x] of Object.entries(q.wrong)) if (Math.min(Math.abs(x - q.v), Math.abs(r3(x) - q.v)) <= q.tol) out.push(`${k} rows: ${m}`); if (Math.abs(r3(q.v) - q.v) > q.tol) out.push(`${k} rows: 3 figures refused`); } } return out; }); ok(!bad.length, 'a: ' + bad); }
