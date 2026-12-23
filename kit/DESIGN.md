@@ -507,6 +507,7 @@ The Watch is a picture on the page's always-dark stage (section 1), with the cap
 | Transcript | opens the full transcript, by chapter, with each step's questions. It is a panel on the sheet (section 5), never a second sheet |
 | Explain again, slower; Voice; Auto | secondary, kept from m1 |
 
+- **Labels in a small picture** keep a readable size and step aside, or out, where there is no room (`declutter` in unit.js). Words step out first: a figure, a symbol or an axis title stays as long as there is any place for it near its own.
 - **Captions** show the sentence being spoken in `--ink` and the rest of the line in `--ink-2`, with at most three lines in view. With the voice on, the caption is `aria-live="off"`. With the voice off, the caption is the narration, and a screen reader hears each new step.
 - **Reduced motion** (OS or `#rm`): pictures never morph or glide, and a new picture cuts in at once. The **`data-at` highlight still moves with the voice**: the part being spoken gets a still outline (a dashed `--accent` ring, the one place the accent marks "the part the voice is on now") and its term is underlined. Nothing else moves.
 - **The "In the hangar" card** sits under the Watch controls (see below), at most one per step.
@@ -534,9 +535,13 @@ The ladder and its counting are m1's (`practice.js`). This section fixes how eac
 | Second miss | "Not yet." plus "A worked solution is available below." | as above, with the worked solution opening below in a 3 px `--s-ink-3` left rule | "Try a fresh one" |
 | Close (rounding) | "Close: check your rounding." "Not counted as wrong." | ≈, a dashed `--s-ink-3` border | the field stays editable |
 | Format note (brackets, units, a V2 read as Vθ₂) | names the fix, then "Not counted as wrong." | a dashed border, as for Close | the field stays editable |
-| Skill mastered | "Skill mastered." plus when it comes back for review | ✓, `--tile` | "Next skill: <name>" as the primary, plus "Skip to the design task" as a secondary |
+| Skill mastered | "Skill mastered." plus when it comes back for review | ✓, `--tile` | "Next skill: <name>" as the primary, then "Stop for today" (to the unit's home) and "Skip to the design task" as secondaries. "This is a good place to stop for today: your progress is saved." stands in the reply. Both it and "Stop for today" show only when progress can be saved |
 
-- Hint, Scratch pad and Calculator are quiet secondary buttons, and they hide once the problem is answered.
+- Hint, Scratch pad and Calculator are quiet secondary buttons, and they hide once the problem is answered. On a phone the hints open right under the question, and the calculator's values stand above its keys.
+- "At least N more problems" stands beside the skill's count until it is mastered. N is what clean answers alone would take: it is never too many, and clean answers never raise it.
+- After a second wrong choice the right one carries a ✓ and bold text, never a colour of its own.
+- A reply too long for the sheet has the focus, with nothing over it: its buttons wait below it (`LP.readFirst`). A question too long to stand above the pinned answer row pins nothing.
+- The first problem of a formula skill opens at its worked example.
 - The skill header shows "Skill k of n", the skill name, the stage ("Worked example", "Guided", "On your own") and the clean dots, with an `aria-label` of "1 of 3 clean answers".
 
 ### The storage-off notice

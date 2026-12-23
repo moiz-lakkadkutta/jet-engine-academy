@@ -16,8 +16,7 @@ const r = (v, n) => +v.toPrecision(n), G = p => p.givens.map(g => g[1]);
 const draws = (v, n, o = {}) => { const S = ctx.JetSkills[v.split(':')[0]], out = []; for (let i = 1; out.length < n && i < n * 30; i++) { const p = S.gen(rng(i * 7919), o); if (p.variant === v) out.push(p); } return out; };
 const pct = (ps, f) => +(100 * ps.filter(f).length / ps.length).toFixed(1);
 const right = (p, x) => Math.abs(x - p.ans) <= p.tol, hit = (p, xs) => xs.some(x => Math.abs(x - p.ans) > 1e-9 * p.ans && (right(p, x) || right(p, r(x, 3))));   // slips worked out here: the runtime drops a slip inside the tolerance from the problem. A slip that ties the answer exactly (Vj = 2V₀) is the shared clash() check's to catch, whatever the tolerance
-const KEEP = 'Keep at least 4 figures until the end.';
-const says = ids => { for (const id of ids) { let n = 0, bad = 0; for (let i = 1; i <= 60; i++) for (const o of [{}, { first: true }]) { const p = ctx.JetSkills[id].gen(rng(i * 104729), o); n++; if (!p.ctx.endsWith(' ' + KEEP) || p.ctx.split(KEEP).length !== 2) bad++; } ok(!bad, `${id}: every problem ends "${KEEP}" (${bad} of ${n} do not)`); } };
+const says = ids => { for (const id of ids) { let n = 0, bad = 0; for (let i = 1; i <= 60; i++) for (const o of [{}, { first: true }]) { const p = ctx.JetSkills[id].gen(rng(i * 104729), o); n++; if (/\b(?:figures|precision)\b/.test(p.ctx)) bad++; } ok(!bad, `${id}: no question says how many figures to keep: the line under the box says it, once (${bad} of ${n} do)`); } };
 says(['c1.two']);
 { /* a two-stream turbofan: the fuel slips sit under 1 % from the answer, so the tolerance has to be smaller than they are */
   const two = (p, n) => { const [W, B, f, V0, Vb, Vc] = G(p), c = r(W / (1 + B), n), b = r(W - c, n), j = r(c * (1 + f), n); return r((b * Vb + j * Vc) / 1000, n) - r(W * V0 / 1000, n); };

@@ -563,10 +563,13 @@ html:not(.u-short) .u-page .item:not(:has(.markall),.many) > .chain > li.blank:h
 .u-page details.dis > summary::before{content:none}
 /* a failing row in the design task weighs at least as much as a passing one: the miss's 2 px border */
 .u-page .item.design .rd.no{box-shadow:inset 0 0 0 2px var(--s-ink);font-weight:600}
-/* "Skill mastered": the next skill is the primary, the design task the way round it */
-/* both stick to the sheet's foot, one above the other, so both are in view */
-.u-page .item > .skipdo{display:flex;width:100%;margin-top:var(--sp-3);position:sticky;bottom:calc(var(--sp-3) - var(--sp-6));z-index:1}
-.u-page .item:has(> .skipdo) > .go:not([hidden]){bottom:calc(var(--sp-3) - var(--sp-6) + var(--ctl-h) + var(--sp-3));box-shadow:0 0 0 var(--sp-3) var(--sheet),0 calc(var(--ctl-h) + var(--sp-3)) 0 var(--sp-3) var(--sheet)}
+/* "Skill mastered": the next skill is the primary, then stopping for today, then the design task as the way round it */
+/* they stick to the sheet's foot, one above the other, so all are in view. --u-under: how many stand under this one */
+.u-page .item > :is(.skipdo,.stopnow){display:flex;width:100%;margin-top:var(--sp-3);position:sticky;bottom:calc(var(--sp-3) - var(--sp-6) + var(--u-under,0) * (var(--ctl-h) + var(--sp-3)));z-index:1;box-shadow:0 0 0 var(--sp-3) var(--sheet)}
+.u-page .item > :is(.skipdo,.stopnow):focus-visible{box-shadow:var(--focus-ring),0 0 0 var(--sp-3) var(--sheet)}
+.u-page .item:has(> .skipdo) > .stopnow,.u-page .item:has(> :is(.skipdo,.stopnow)) > .go{--u-under:1}
+.u-page .item:has(> .skipdo):has(> .stopnow) > .go{--u-under:2}
+.u-page .item:has(> :is(.skipdo,.stopnow)) > .go:not([hidden]){bottom:calc(var(--sp-3) - var(--sp-6) + var(--u-under) * (var(--ctl-h) + var(--sp-3)))}
 /* back on an answered question on a phone: Continue comes after the explanation, never over the choices or the text */
 @media (max-width:599.98px){.u-page .ask.back > .go:not([hidden]){position:static}}
 /* one filled button at a time: once Continue shows, Check steps back */
@@ -609,3 +612,23 @@ html:not(.u-short) .u-page .item:not(:has(.markall),.many) > .chain > li.blank:h
   .u-brief #watch > .u-lesson > header{order:6}
   .u-brief #watch > .u-lesson > nav.chapters{order:7}
 }
+
+/* ---- update 8: small windows ---- */
+/* a reply too long for the room above the pinned buttons (player.js readFirst): they wait after it */
+.u-page .u-read > :is(.go:not([hidden]),.skipdo,.stopnow){position:static}
+/* a question, with the steps before its box, too long for the room above the row (practice.js settle): the row waits in its own place */
+html:not(.u-short) .u-page .item.u-long:not(:has(.markall),.many) > .chain > li.blank:has(input:not(:disabled)):not(:has(.fb:not([hidden]))),
+html:not(.u-short) .u-page .item.u-long > form.num-row:is(.final,.predict):has(input:not(:disabled)){position:static}
+/* a phone's Do task is read before it asks for a prediction: the box stands after the text, not over it */
+@media (max-width:599.98px){html:not(.u-short) .u-page .item > form.num-row.predict:has(input:not(:disabled)){position:static}}
+.u-page .item > .worked > .kick:focus{outline:none;box-shadow:none}
+/* the right choice after the second miss (player.js markRight) */
+.u-page .ask .choices button.right{font-weight:700}
+.u-page .ask .choices button.right::before{content:"✓ "}
+/* a phone's calculator: its values stand above the keys, side by side */
+@media (max-width:599.98px){.u-page .calc .chips{display:flex;margin:var(--sp-2) 0}}
+/* a low window (unit.js, u-short): two lines of caption, so the picture gets the third; and the parts control scrolls away with the page. It has no
+   height of its own there (its links stand in the margin it keeps), because everything that measures what covers the sheet's top reads its height */
+html.u-short .u-cap p{--capl:2}
+html.u-short .u-seg{position:relative;height:0;padding-block:0;border-bottom:0;margin-bottom:calc(var(--ctl-h) + 2 * var(--sp-3) + var(--sp-4))}
+html.u-short .u-seg > a{margin-top:var(--sp-3)}

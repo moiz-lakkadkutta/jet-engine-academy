@@ -233,7 +233,7 @@ addEventListener('resize', () => { cancelAnimationFrame(figT); figT = requestAni
   const b = svg.getBBox(), k = [svg.clientWidth, b.width, b.height].map(Math.round).join(); if (k !== figKey) { figKey = k; bare(svg); settle(svg); } }); });
 /* the labels as drawn, before a picture is framed in a stage of another size: sizes and shifts worked out for the old one would widen
    the frame (Watch opened from Review), and a layout for another width may draw them at another size */
-const bare = svg => $$('text', svg).forEach(t => { t.style.removeProperty('font-size'); delete t.dataset.fs0; if (t.dataset.uy) { t.style.removeProperty('transform'); delete t.dataset.uy; } });
+const bare = svg => $$('text', svg).forEach(t => { t.style.removeProperty('font-size'); delete t.dataset.fs0; if (t.dataset.uy) { t.style.removeProperty(t.dataset.uy === 't' ? 'translate' : 'transform'); delete t.dataset.uy; } });
 if (window.LP) LP.bare = bare;
 function settle(svg) {
   const run = () => { if (!svg.isConnected) return;
@@ -365,12 +365,13 @@ function glideZoom(svg) {
   return a.length === 2 && a[0] > 0 && a[1] > 0 && v.width > 0 && v.height > 0 ? Math.min(w / a[0], h / a[1]) / Math.min(w / v.width, h / v.height) : 1;
 }
 /* labels that would print over each other, over the drawing or past the edge move to the nearest clear place, symbols and big
-   figures first, then the shorter words; one with no clear place within two lines steps out (its words are in the caption and the picture's text
+   figures first, then the shorter words; one with no clear place within two lines steps out, words before figures, symbols and axis titles (MUST) (its words are in the caption and the picture's text
    alternative). The lines of one label go or stay together, and are spaced for their new size. */
 const seen = e => { let o = 1; for (let p = e; p && p !== stage && o > .05; p = p.parentElement) o *= +getComputedStyle(p).opacity; return o > .05; };   // a label faded out ("?" once it is answered) takes no room
+const MUST = /[\d₀-₉↑↓←→?]|^\s*\S{1,2}\s*$/;   // a figure or the ? that stands for one, a symbol (U, W₂), an axis title (its arrow): these never step out
 function declutter(svg, zoom) {
   $$('.u-off', svg).forEach(e => e.classList.remove('u-off'));
-  const T = $$('text', svg).filter(t => t.textContent.trim() && !t.closest('defs')); T.forEach(t => { if (t.dataset.uy) { t.style.removeProperty('transform'); delete t.dataset.uy; } });
+  const T = $$('text', svg).filter(t => t.textContent.trim() && !t.closest('defs')); T.forEach(t => { if (t.dataset.uy) { t.style.removeProperty(t.dataset.uy === 't' ? 'translate' : 'transform'); delete t.dataset.uy; } });
   if (zoom !== 1) return;   // still gliding: once it settles
   const at = (t, k) => t.getAttribute(k), groups = [];
   T.forEach(t => { if (t.closest('[data-at]:not(.at)') || getComputedStyle(t).visibility === 'hidden' || !t.getClientRects().length || !seen(t)) return;
@@ -380,30 +381,48 @@ function declutter(svg, zoom) {
   /* words side by side on one line are one label ("in: U₁Vθ₁ = 0"): they move together or not at all */
   const rc = e => e.getBoundingClientRect(); for (let i = 1; i < groups.length; i++) { const p = groups[i - 1], g = groups[i]; if (g.t.length > 1 || p.t.length > 1 && !p.row) continue; const a = rc(p.t[p.t.length - 1]), b = rc(g.t[0]), gap = b.left - a.right, back = rc(p.t[0]).left - b.right;
     if (at(p.t[p.t.length - 1], 'y') === at(g.t[0], 'y') && Math.abs(a.bottom - b.bottom) < .25 * a.height && (gap > -1 && gap < .6 * a.height || back > -1 && back < .6 * a.height)) { p.t.push(g.t[0]); p.row = true; p.dy = 0; groups.splice(i--, 1); } }
-  const move = (g, dx, dy) => g.t.forEach((t, i) => { const y = dy + (g.dy > .1 ? (i - (g.t.length - 1) / 2) * g.dy : 0); if (Math.abs(dx) < .05 && Math.abs(y) < .05) return; t.style.transform = `translate(${dx.toFixed(1)}px,${y.toFixed(1)}px)`; t.dataset.uy = '1'; });
-  groups.forEach(g => { g.fly = g.t.some(t => $('.fly', t.parentNode)); g.by = g.t.some(t => t.dataset.by); g.fix = g.fly || g.t.some(t => t.dataset.on || t.hasAttribute('transform') || getComputedStyle(t).transform !== 'none'); if (!g.fix) move(g, 0, 0); });   // a label's lines spread from their middle; one that stands on its object (data-on) stays there, and one beside it (data-by) too, unless it was made larger to stay readable and would otherwise be left out
+  const move = (g, dx, dy) => g.t.forEach((t, i) => { const y = dy + (g.dy > .1 ? (i - (g.t.length - 1) / 2) * g.dy : 0); if (Math.abs(dx) < .05 && Math.abs(y) < .05) return; if (g.tr) { t.style.translate = `${dx.toFixed(1)}px ${dy.toFixed(1)}px`; t.dataset.uy = 't'; return; }   /* its own transform puts it in place: ours is added to that */ t.style.transform = `translate(${dx.toFixed(1)}px,${y.toFixed(1)}px)`; t.dataset.uy = '1'; });
+  groups.forEach(g => { g.fly = g.t.some(t => $('.fly', t.parentNode)); g.by = g.t.some(t => t.dataset.by); g.fix = g.fly || g.t.some(t => t.dataset.on || t.hasAttribute('transform') || getComputedStyle(t).transform !== 'none'); g.tr = g.fix && !g.fly && !g.t.some(t => t.dataset.on); if (!g.fix) move(g, 0, 0); });   // a label's lines spread from their middle; one that stands on its object (data-on) stays there, and one beside it (data-by) too, unless it was made larger to stay readable and would otherwise be left out
   const box = e => { const r = e.getBoundingClientRect(), p = r.height * .1; return { l: r.left, r: r.right, t: r.top + p, b: r.bottom - p }; };
   const kept = $$('foreignObject > div', svg).filter(d => !d.closest('[data-at]:not(.at)')).map(d => { const r = d.getBoundingClientRect(), f = parseFloat(getComputedStyle(d).fontSize) * (r.width / (d.offsetWidth || 1)), w = Math.min(r.width, f * .62 * 7.2); return { l: r.right - w, r: r.right, t: r.top + r.height * .1, b: r.bottom - r.height * .1 }; });
   const pts = inkPoints(svg), R0 = svg.getBoundingClientRect(), F = getComputedStyle(svg).overflow === 'visible' ? svg.parentElement.getBoundingClientRect() : R0;
   const cut = b => b.l < F.left - 1 || b.r > F.right + 1 || b.t < F.top - 1 || b.b > F.bottom + 1;
-  const over = b => kept.some(k => Math.min(b.r, k.r) - Math.max(b.l, k.l) > -3 && Math.min(b.b, k.b) - Math.max(b.t, k.t) > 1);
+  const over = b => kept.some(k => Math.min(b.r, k.r) - Math.max(b.l, k.l) > -3 && Math.min(b.b, k.b) - Math.max(b.t, k.t) > Math.max(1, .06 * (b.b - b.t)));   // a hair's overlap of two large labels' boxes is no overlap of their letters
   const near8 = (b, y) => kept.some(k => k.y !== y && Math.min(b.r, k.r) - Math.max(b.l, k.l) > -8 && Math.min(b.b, k.b) - Math.max(b.t, k.t) > .4 * (b.b - b.t));   // two labels on one line, under 8 px apart, read as one (words drawn on one baseline are meant to)
+  const mid = (b, dx, dy) => [(Math.min(...b.map(q => q.l)) + Math.max(...b.map(q => q.r))) / 2 + dx, (b[0].t + b[b.length - 1].b) / 2 + dy], far = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
   const live = !!svg.closest('.u-fig');   // a live model keeps every label
-  groups.forEach(g => { g.b = g.t.map(box); g.w = Math.max(...g.b.map(b => b.r - b.l)); });
-  groups.sort((a, b) => (b.fs0 > 30) - (a.fs0 > 30) || a.w - b.w).forEach(g => {
-    const m = g.t[0].getCTM(), k = m ? Math.hypot(m.a, m.b) : 0, h = g.b[0].b - g.b[0].t, bad = g.b.some(b => over(b) || cut(b)), near = pts.filter(p => p[0] > Math.min(...g.b.map(b => b.l)) - 2.4 * h && p[0] < Math.max(...g.b.map(b => b.r)) + 2.4 * h && p[1] > g.b[0].t - 2.2 * h && p[1] < g.b[g.b.length - 1].b + 2.2 * h);
+  groups.forEach(g => { g.b = g.t.map(box); g.w = Math.max(...g.b.map(b => b.r - b.l)); g.must = g.t.some(t => MUST.test(t.textContent)); g.at = mid(g.b, 0, 0); });
+  /* If the usual order leaves a label of MUST no place, all are placed again: first the ones of MUST that can't move, then the others of MUST, on the
+     drawing and farther away if need be, then the words with what is left */
+  const kept0 = kept.length, out = g => g.t[0].classList.contains('u-off'), first = g => (g.must ? (g.fix ? 2 : 1) : 0);
+  const place = hard => groups.sort((a, b) => (hard ? first(b) - first(a) || (b.up || 0) - (a.up || 0) : 0) || (b.fs0 > 30) - (a.fs0 > 30) || a.w - b.w).forEach(g => {
+    const m = g.t[0].getCTM(), k = m ? Math.hypot(m.a, m.b) : 0, h = g.b[0].b - g.b[0].t, bad = g.b.some(b => over(b) || cut(b)), nr = (hard && g.must ? 4.6 : 2.4) * h, near = pts.filter(p => p[0] > Math.min(...g.b.map(b => b.l)) - nr && p[0] < Math.max(...g.b.map(b => b.r)) + nr && p[1] > g.b[0].t - nr && p[1] < g.b[g.b.length - 1].b + nr);
     const ink = (dx, dy) => near.reduce((n, p) => n + (g.b.some(b => p[0] > b.l + dx && p[0] < b.r + dx && p[1] > b.t + dy && p[1] < b.b + dy) ? p[2] : 0), 0);
     const i0 = ink(0, 0), y0 = at(g.t[0], 'y'), tight = !g.row && g.b.some(b => near8(b, y0));
-    if (!g.fix && (!g.by || bad && !live && zoom === 1 && g.t.some(t => t.style.fontSize)) && k && Math.abs(m.b) < .01 && (bad || tight || i0 >= 4 && !g.row)) {   // it prints over another label, is cut, or sits on the drawing: the nearest clear place, at most two lines away
-      const reach = !bad ? 1.3 : live || g.w < 4 * h ? 2.2 : 1.35; let best = bad ? null : { s: i0 * 2 + (tight ? 16 : 0), dx: 0, dy: 0 };
+    if ((!g.fix || hard && g.must && g.tr) && (!g.by || bad && !live && zoom === 1 && g.t.some(t => t.style.fontSize)) && k && Math.abs(m.b) < .01 && (bad || tight || i0 >= 4 && !g.row)) {   // it prints over another label, is cut, or sits on the drawing: the nearest clear place, at most two lines away
+      const reach = !bad ? 1.3 : hard && g.must ? 4.4 : live || g.w < 4 * h ? 2.2 : 1.35; let best = bad ? null : { s: i0 * 2 + (tight ? 16 : 0), dx: 0, dy: 0 };
       for (let y = -reach; y <= reach + .01; y += .22) for (let x = -reach; x <= reach + .01; x += .22) { const dx = x * h, dy = y * h, d = Math.hypot(dx, dy * 1.15), s0 = d * .4; if (best && s0 >= best.s) continue;
         if (g.b.some(b => { const c = { l: b.l + dx, r: b.r + dx, t: b.t + dy, b: b.b + dy }; return over(c) || cut(c); })) continue;
+        if (hard && bad) { const c = mid(g.b, dx, dy), own = far(c, g.at); if (groups.some(o => o !== g && far(c, o.at) < own)) continue; }   // never nearer another label's place than its own: it would name the wrong thing
         const s = s0 + ink(dx, dy) * 2 + (g.b.some(b => near8({ l: b.l + dx, r: b.r + dx, t: b.t + dy, b: b.b + dy }, y0)) ? 16 : 0); if (!best || s < best.s) best = { s, dx, dy }; }
-      if (best && bad && !live && best.s - 16 * g.b.some(b => near8({ l: b.l + best.dx, r: b.r + best.dx, t: b.t + best.dy, b: b.b + best.dy }, y0)) > h * 2.4) best = null;   // only on top of the drawing: it steps out instead
+      if (best && bad && !live && !(hard && g.must) && best.s - 16 * g.b.some(b => near8({ l: b.l + best.dx, r: b.r + best.dx, t: b.t + best.dy, b: b.b + best.dy }, y0)) > h * 2.4) best = null;   // only on top of the drawing: it steps out instead
       if (best && (best.dx || best.dy)) { move(g, best.dx / k, best.dy / k); g.b = g.t.map(box); }
     }
     if (!live && !g.fly && g.b.some(over)) g.t.forEach(t => { t.classList.add('u-off'); const p = t.previousElementSibling; if (p && p.matches('line.ld, line.lead')) p.classList.add('u-off'); });
     else kept.push(...g.b.map((b, i) => ({ ...b, y: at(g.t[i], 'y') }))); });
+  const lost = () => groups.filter(g => g.must && out(g)).length, again = hard => { kept.length = kept0; $$('.u-off', svg).forEach(e => e.classList.remove('u-off'));
+    groups.forEach(g => { if (g.tr) g.t.forEach(t => { t.style.translate = ''; }); if (!g.fix) { g.t.forEach(t => { t.style.transform = ''; }); move(g, 0, 0); } g.b = g.t.map(box); }); place(hard); return lost(); };
+  place(false); if (live || !lost()) return;
+  /* one left out goes earlier the next time; the try that loses the fewest stays */
+  const tries = () => { groups.forEach(g => { g.up = 0; }); let n = again(true), best = n, up = groups.map(g => [g, 0]);
+    for (let i = 0; n && i < 20; i++) { groups.forEach(g => { if (g.must && out(g)) g.up++; }); const was = groups.map(g => [g, g.up]); n = again(true); if (n < best) { best = n; up = was; } }
+    if (n > best) { up.forEach(([g, u]) => { g.up = u; }); n = again(true); } return n; };
+  if (!tries()) return;
+  /* a label of words and a figure, with no room for both: the figure stays, the words step out */
+  const two = groups.filter(g => g.must && out(g) && g.t.length > 1 && !g.row && !g.t.every(t => MUST.test(t.textContent))); if (!two.length) return;
+  const sized = g => { g.b = g.t.map(box); g.w = Math.max(...g.b.map(b => b.r - b.l)); g.at = mid(g.b, 0, 0); };
+  two.forEach(g => { const words = g.t.filter(t => !MUST.test(t.textContent)); g.t = g.t.filter(t => !words.includes(t)); g.dy = 0; sized(g); words.forEach(t => { const w = { ...g, t: [t], must: false }; sized(w); groups.push(w); }); });
+  tries();
 }
 /* where a picture has ink: points every 4 px along its strokes and outlines, on the screen; [x, y, weight] */
 function inkPoints(svg) {
@@ -673,7 +692,7 @@ sheet.addEventListener('input', e => { if (e.target.matches('input') && e.target
 /* a practice answer is marked: Next problem sticks to the sheet's foot, so the verdict itself is brought into view above it */
 new MutationObserver(ms => { const m = ms.find(m => m.target.matches('.item > .go') && !m.target.hidden && m.target.offsetParent); if (!m) return; const go = m.target;
   requestAnimationFrame(() => requestAnimationFrame(() => { const fb = $$('.fb', go.closest('.item')).find(e => e.offsetParent && e.textContent.trim()); if (!fb) return;
-    const S = scroller.getBoundingClientRect(), r = fb.getBoundingClientRect(), lo = S.top + seg.offsetHeight + 12, hi = S.bottom - go.offsetHeight - 32, dy = r.bottom > hi ? Math.min(r.bottom - hi, r.top - lo) : r.top < lo ? r.top - lo : 0;
+    const S = scroller.getBoundingClientRect(), r = fb.getBoundingClientRect(), lo = S.top + seg.offsetHeight + 12, hi = S.bottom - [...go.parentElement.querySelectorAll(':scope > :is(.go,.stopnow,.skipdo)')].reduce((h, e) => h + (e.offsetParent ? e.offsetHeight + 8 : 0), 0) - 24, dy = r.bottom > hi ? Math.min(r.bottom - hi, r.top - lo) : r.top < lo ? r.top - lo : 0;
     if (Math.abs(dy) > 1) scroller.scrollBy({ top: dy, behavior: RM() ? 'auto' : 'smooth' }); })); }).observe(sheet, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
 if (holder.do) {
   const own = f => (f.matches('.final') ? $('.fb', f.closest('.item')) : f.nextElementSibling && f.nextElementSibling.matches('[aria-live]') ? f.nextElementSibling : null);
