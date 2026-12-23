@@ -540,7 +540,7 @@ The ladder and its counting are m1's (`practice.js`). This section fixes how eac
 - Hint, Scratch pad and Calculator are quiet secondary buttons, and they hide once the problem is answered. On a phone the hints open right under the question, and the calculator's values stand above its keys.
 - "At least N more problems" stands beside the skill's count until it is mastered. N is what clean answers alone would take: it is never too many, and clean answers never raise it.
 - After a second wrong choice the right one carries a ✓ and bold text, never a colour of its own.
-- A reply too long for the sheet has the focus, with nothing over it: its buttons wait below it (`LP.readFirst`). A question too long to stand above the pinned answer row pins nothing.
+- A reply too long for the sheet has the focus (`LP.readFirst`). In a window under 760 px high nothing stands over it: its buttons wait below it. In a higher one they stay in view. A question too long to stand above the pinned answer row pins nothing.
 - The first problem of a formula skill opens at its worked example.
 - The skill header shows "Skill k of n", the skill name, the stage ("Worked example", "Guided", "On your own") and the clean dots, with an `aria-label` of "1 of 3 clean answers".
 

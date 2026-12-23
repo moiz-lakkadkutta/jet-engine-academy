@@ -330,9 +330,10 @@ LP.calcPanel = calcPanel;
 /* a phone's width, where the sheet is too low for a question and everything under it: hints open under the question, and the calculator has its values above its keys */
 LP.phone = () => matchMedia('(max-width:599.98px)').matches;
 /* a reply too long for the room above the buttons that stick to the sheet's foot: the reply takes the focus, so Enter never goes on past unread text,
-   and the buttons wait after it (.u-read, unit.css); Tab goes on to them. False, and nothing changes, where it fits */
+   and in a window under 760 px high the buttons wait after it (.u-read, unit.css): in a higher one there is room to read above them, and they stay
+   in view. Tab goes on to them. False, and nothing changes, where it fits */
 LP.readFirst = (fb, btns) => { const sc = fb.closest('.u-scroll'); if (!sc || !fb.offsetParent) return false; const seg = sc.querySelector('.u-seg:not([hidden])'), foot = btns.filter(b => b.offsetParent).reduce((h, b) => h + b.offsetHeight + 12, 0), long = fb.offsetHeight > sc.clientHeight - (seg ? seg.offsetHeight : 0) - foot - 28;
-  fb.parentElement.classList.toggle('u-read', long); if (long) { fb.tabIndex = -1; fb.focus({ preventScroll: true }); } return long; };
+  fb.parentElement.classList.toggle('u-read', long && innerHeight < 760); if (long) { fb.tabIndex = -1; fb.focus({ preventScroll: true }); } return long; };
 function padPanel(el, st) {
   el.innerHTML = `<h3>Scratch pad</h3><canvas aria-label="Scratch pad: draw your working"></canvas><textarea aria-label="Type your working" placeholder="Or type your working here">${esc(st.text || '')}</textarea><div class="pbar"><button class="mini" data-a="undo" aria-label="Undo last stroke">Undo</button><button class="mini" data-a="clear" aria-label="Clear the scratch pad">Clear</button></div>`;
   const cv = el.querySelector('canvas'), ta = el.querySelector('textarea'), ctx = cv.getContext('2d');
