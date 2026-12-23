@@ -67,13 +67,16 @@ const NARROW = `:is(.pic,.u-fig):has(> svg.c2 .c2-lo){container:c2-pic/inline-si
 const STRIP = `@media (min-width:600px) and (max-height:439.98px){@container c2-pic (min-width:480px){${[['>rect[aria-hidden]', 'width:592px;height:110px'], ['.c2-top', 'transform:translate(-12.2px,8px) scale(.62)'], ['.c2-lo', 'transform:translate(288.9px,-96px) scale(.62)'], ['.c2-ax', 'display:none'], ['.c2-v', 'display:inline'],
   ['.c2-open', 'transform:translate(-51.8px,-8px)'], ['.c2-up', 'transform:translate(-107px,-7px)'], ['.c2-dn', 'transform:translate(-107px,-30px)'], ['.c2-w0', 'transform:translate(-107px,-40px)'],
   ['.c2-lup', 'transform:translate(194px,-179px)'], ['.c2-ldn', 'transform:translate(194px,-196px)'], ['.c2-lcap', 'transform:translate(245px,-220px)'], ['text', 'font-size:16px'], ['.c2-q text', 'font-size:26px']].map(([k, v]) => `.u-watchstage svg.c2.c2${k[0] === '>' ? '' : ' '}${k}{${v}}`).join('')}}}`;
+/* Watch on a small phone, either way up (328 x 113 px, 396 x 145 px): the drawing as it is, its words in the room at its sides */
+const SMALL = `@media (max-width:599.98px) and (max-height:699.98px),(max-height:439.98px){@container c2-pic (min-width:320px) and (max-width:479.98px){${[['>rect[aria-hidden]', 'y:20px;height:272px'], ['text', 'font-size:37.5px'],
+  ['.c2-open', 'transform:translate(-166px,84px)'], ['.c2-lcap', 'transform:translate(-259px,-68px)'], ['.c2-dn', 'transform:translate(0,7px)'], ['.c2-w0', 'transform:translate(266px,-56px)'], ['.c2-ax', 'transform:none'], ['.c2-ldn', 'transform:translate(0,12px)'], ['.c2-q', 'transform:translate(0,5px)']].map(([k, v]) => `.u-watchstage svg.c2.c2${k[0] === '>' ? '' : ' '}${k}{${v}}`).join('')}}}`;
 const g = (k, h) => `<g class="${k}">${h}</g>`;
 const hook = svg(480, 330, `The same ${Qf} megawatt fire twice. In the open air it makes hot air and no work. Inside ESN 011’s core, between the compressor and the turbine, part of the heat becomes work. How much is the question.`,
   `${cue(0, `${g('c2-top', fire(104, 124))}${g('c2-up', txt(BX, 40, `${f(C.Wf, 2)} kg/s of fuel`))}`)}
   ${cue(1, `${g('c2-top', heatBar(54, flow('fa') + flow('fb'), 'heat1'))}${g('c2-dn', by('heat1', txt(BX, 106, `${Qf} MW of heat`, 'b')))}`)}
   ${cue(2, `${g('c2-open', by('fire', txt(104, 28, 'in the open', 'k', 'middle')))}${g('c2-dn2 c2-w0', txt(BX, 136, 'work: 0', 'b'))}`)}
   ${cue(3, `${g('c2-dn2 c2-ax', '<path class="ax" d="M10 168H470"/>')}<path class="ax c2-v" d="M283 6V104" display="none"/>${g('c2-lo', `${core(14, 238, `<g transform="translate(-14 -238)">${flow('ca')}${flow('cb')}</g>`)}${heatBar(222, '', 'heat2')}`)}${g('c2-lcap', by('core', txt(116, 324, 'in ESN 011’s core', 'k', 'middle')))}${g('c2-lup', by('heat2', txt(BX, 212, 'the same heat')))}`)}
-  ${cue(4, g('c2-lo', ASK) + g('c2-ldn', by('heat2', txt(BX, 270, 'part becomes work', 'b'))))}`, { defs: PAN + coreDefs + lin('c2-w', '', [[0, INK, .95], [1, INK, 0]]), css: MOVE + HEAT + NARROW + STRIP });
+  ${cue(4, g('c2-lo', ASK) + g('c2-ldn', by('heat2', txt(BX, 270, 'part becomes work', 'b'))))}`, { defs: PAN + coreDefs + lin('c2-w', '', [[0, INK, .95], [1, INK, 0]]), css: MOVE + HEAT + NARROW + STRIP + SMALL });
 /* step 9: the same core, today's words and bars */
 const w = BW * C.L.eta;
 const eta = svg(480, 236, `ESN 011’s core and its ${Qf} megawatts of heat as a bar. The share that a perfect core turns into work is the question.`,

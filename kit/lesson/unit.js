@@ -231,6 +231,7 @@ addEventListener('resize', () => { cancelAnimationFrame(figT); figT = requestAni
 /* the labels as drawn, before a picture is framed in a stage of another size: sizes and shifts worked out for the old one would widen
    the frame (Watch opened from Review), and a layout for another width may draw them at another size */
 const bare = svg => $$('text', svg).forEach(t => { t.style.removeProperty('font-size'); delete t.dataset.fs0; if (t.dataset.uy) { t.style.removeProperty('transform'); delete t.dataset.uy; } });
+if (window.LP) LP.bare = bare;
 function settle(svg) {
   const run = () => { if (!svg.isConnected) return;
     void svg.getBoundingClientRect();
@@ -636,7 +637,7 @@ function apply(fromNav) {
   if (fromNav && !RM() && current !== r) { const el = r === 'home' ? home : holder[r]; el.animate([{ opacity: .6 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' });   // the new part is there from the first frame and settles in: never an empty page, never a slide
     if (stageKey() !== key0 && !was) $$(':scope > :is(.u-fig, .u-watchstage)', stage).forEach(x => x.animate([{ opacity: .6 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' })); }   // the same picture stays as it is
   current = r; lastStatus = s;
-  if (r === 'practise' || r === 'review') openSnap = true; else if (phone() && (snap === 'full' || snap === 'peek' && fromNav)) setSnap('half', snap === 'peek');   // the Watch's and the model's picture is never left behind a full sheet
+  if (r === 'practise' || r === 'review') openSnap = true; else if (phone() && (snap === 'full' || snap === 'peek' && fromNav || snap === 'half' && Math.abs(snapPx('half') - sheet.offsetHeight) > 1)) setSnap('half', snap === 'peek');   // the Watch's and the model's picture is never left behind a full sheet, nor in the small strip Practise keeps above its own (there "half" is higher)
   fitSheet();   // at once: a new part is there from the first frame, never a slide
 }
 addEventListener('hashchange', () => { const r = route(); if (r !== current || location.hash === '#gate') { if (location.hash === '#gate') { history.replaceState(null, '', location.pathname + location.search); } apply(true); } });
