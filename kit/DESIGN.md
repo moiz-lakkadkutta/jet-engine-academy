@@ -221,6 +221,7 @@ Designed at 390 px wide first.
 **Bottom sheet** (the pattern 13 pages already use):
 - Three snap points: **peek** 120 px (`--sheet-peek`), **half** 50 % of the viewport height, **full** up to the bottom of the course bar.
 - **Half is the default for every step.** At half on 390 × 844 the sheet is 422 px and the stage between the bar and the sheet is 370 px.
+- **Watch on a small upright phone** (under 760 px high: a phone with its browser's bars shown; `.u-lean`): on a step that asks nothing, half ends just under the row of Back, Play and Next (about 153 px), and the picture gets the rest: 150 px or more at 390 × 664, 130 px at 360 × 640. The progress track, the heading and the words follow below the row, one pull up. A step with a question or a card takes half the window. The sheet moves only when the step changes, once, in `--t-sheet` (reduced motion: at once), never under a finger on the handle or an open keyboard. A height the learner chose stays until they change step; at peek they go on at peek. layout.mjs L11 checks it.
 - The sheet never covers the course bar, even at full.
 - A drag handle (a 44 × 44 px hit area around a 36 × 4 px bar) at the top. Drag or swipe between snap points; swipe down goes to peek. **The sheet is never fully hidden.** At peek it still shows the step title and the primary action.
 - Keyboard: the handle is a button; Enter or Space cycles peek → half → full → half, and its `aria-label` names the current snap point.

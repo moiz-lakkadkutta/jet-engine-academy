@@ -322,9 +322,6 @@ D.addEventListener('jet:lesson-mount', () => {
   setTimeout(() => fig.classList.add('pic'), 0);   // after the player has found its own .pic: the pictures' styles are written for ".pic svg"
   { const card = $(':scope > .card', root) || $('.card', root); if (card && ctl) ctl.after(card); }
   watchMounted = true;
-  /* a question or a card comes or goes: half height follows it */
-  if (window.ResizeObserver) { const ro = new ResizeObserver(() => { if (shortQ.matches && route() === 'watch' && snap === 'half' && !sheet.classList.contains('u-drag') && Math.abs(snapPx('half') - parseFloat(D.documentElement.style.getPropertyValue('--u-sheet-h'))) > 1) { setSnap('half', true); const v = $('.pic > svg', ws); if (v) { bare(v); if (window.LP && LP.crop) atRest(v, () => LP.crop(v)); floorText(); } } });   // the picture's room changes: its labels start again from their drawn sizes
-    $$('.u-lesson > #lesson-main, .u-lesson > .card', root.parentElement).forEach(e => ro.observe(e)); }
 });
 /* Captions, Voice and Auto (§13 Controls): toggle buttons with aria-pressed and a ✓, in step with the player's checkboxes,
    which stay the state */
@@ -600,7 +597,7 @@ function clampText(el, lines) {
 }
 const stageKey = () => (ws.hidden ? fig.dataset.src || fig.innerHTML.length + '' : 'watch');
 function apply(fromNav) {
-  const r = route(), s = status(), key0 = stageKey();
+  const r = route(), s = status(), key0 = stageKey(); leanClass(r);
   /* from the hook picture to the Watch on the step that shows the same one: it carries on (its loops at the same moment, no
      build from 0, gliding to its new size), so nothing jumps */
   const carryOn = r === 'watch' && !fig.hidden && fig.dataset.src === hookSVG && window.__lesson && !__lesson.ended() && (L.steps[__lesson.idx()] || {}).pic === hookSVG && $('svg', fig);
@@ -724,7 +721,8 @@ function setSnap(v, glide) {
   if (snapAnim) { snapAnim.onfinish = null; snapAnim.cancel(); snapAnim = null; }
   snap = v; if (v === 'peek') peekBar();
   sayHandle();
-  const f = move ? stageFirst() : null; stageH(h1); if (f) stagePlay(f);
+  const f = move ? stageFirst() : null, flip = leanClass(); stageH(h1); if (flip) refit(); if (f && !flip) stagePlay(f); else if (f) f.svg.animate([{ opacity: .3 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });   // one picture arranged for another room: it settles in, it is not stretched into place
+ 
   const settle = () => { sheet.dataset.snap = v; root.style.setProperty('--u-sheet-h', h1 + 'px'); };
   if (!move) { settle(); return; }
   const down = h1 < cur; if (down) root.style.setProperty('--u-sheet-h', cur + 'px'); else settle();
@@ -738,13 +736,20 @@ const kb = () => !!vv && phone() && Math.abs(vv.scale - 1) < .05 && innerHeight 
 const vh = () => (kb() ? vv.height + Math.min(vv.offsetTop, barH()) : innerHeight);
 const barH = () => $('#u-bar').getBoundingClientRect().height || 52;
 /* Watch on a small upright phone (under 760 px high: a phone with its browser's bars shown): the part starts with the row of Back, Play and
-   Next, and half height ends just under it, so the picture gets the room (heading, words and progress follow below, one pull up). A
-   step that asks something, or a card, takes half the window as ever: the question and its box are read under the row */
-const shortQ = matchMedia('(max-width:599.98px) and (max-height:759.98px) and (orientation:portrait)');
-const lean = () => { if (!shortQ.matches || (current || route()) !== 'watch' || kb()) return 0;
-  const row = $('.u-lesson .controls .row', SEC.watch); if (!row || $$('.u-lesson > #lesson-main > *, .u-lesson > .card', SEC.watch).some(e => e.offsetHeight > 1)) return 0;
-  return Math.min(vh() * .5, scroller.offsetTop + seg.offsetHeight + row.offsetHeight + 24); };
-const snapPx = v => v === 'peek' ? 120 : v === 'half' ? Math.round(lean() || (small() ? vh() - barH() - PICH() : vh() * 0.5)) : Math.round(vh() - barH());
+   Next, and on a step that asks nothing half height ends just under it, so the picture gets the room (progress, heading and words follow
+   below, one pull up); .u-lean says so to the pictures. A step with a question or a card takes half the window as ever */
+const shortQ = matchMedia('(max-width:599.98px) and (max-height:759.98px) and (max-aspect-ratio:4/3)');
+const isLean = (r = current || route()) => { const p = window.__lesson, b = L && L.steps[p ? p.idx() : 0]; return shortQ.matches && r === 'watch' && !!b && !(p && p.ended()) && !b.ask && !b.card; };
+const leanClass = r => { const v = isLean(r), was = root.classList.contains('u-lean'); root.classList.toggle('u-lean', v); return v !== was; };
+const leanPx = () => { const row = $('.u-lesson .controls .row', SEC.watch); return Math.min(vh() * .5, scroller.offsetTop + (seg.offsetHeight || 53) + (row && row.offsetHeight || 44) + 24); };
+const refit = () => { const v = $('.pic > svg', ws); if (!v || ws.hidden) return; bare(v); if (window.LP && LP.crop) atRest(v, () => LP.crop(v)); floorText(); };
+/* a new step, before the player draws it: the sheet takes the step's height first, so the picture is framed and labelled once, for the room it
+   gets. A sheet the learner has raised or lowered stays as it is until they change the step themselves (at peek they go on at peek), and
+   nothing moves under a finger on the handle or an open keyboard: it settles when they let go */
+if (L) L.room = byItself => { if (!shortQ.matches || current !== 'watch') return false; const was = root.classList.contains('u-lean'), drag = sheet.classList.contains('u-drag');
+  if (drag || kb() || snap === 'peek' || snap === 'full' && byItself) { if (leanClass()) refit(); if (!drag && !kb()) stageH(snapPx(snap)); return was !== isLean(); }
+  if (snap !== 'half' || Math.abs(snapPx('half') - parseFloat(root.style.getPropertyValue('--u-sheet-h'))) > 1 || snapAnim) setSnap('half', true); return was !== isLean(); };   // true: the picture's room has changed
+const snapPx = v => v === 'peek' ? 120 : v === 'half' ? Math.round(isLean() ? leanPx() : small() ? vh() - barH() - PICH() : vh() * 0.5) : Math.round(vh() - barH());
 $('#u-handle').onclick = () => { openSnap = false; const i = SNAPS.indexOf(snap); let n; if (cycleUp) { n = i + 1; if (n >= SNAPS.length) { n = 1; cycleUp = false; } } else { n = i - 1; if (n < 0) { n = 1; cycleUp = true; } } if (snap === 'full' && !cycleUp) n = 1; setSnap(SNAPS[n], true); if (SNAPS[n] === 'full') cycleUp = false; if (SNAPS[n] === 'peek') cycleUp = true; };
 $('#u-handle').addEventListener('pointerdown', e => e.preventDefault());
 /* drag the handle: the sheet follows the finger, then settles on the nearest snap point; a quick swipe down goes to peek */

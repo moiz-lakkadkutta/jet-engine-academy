@@ -3759,14 +3759,14 @@ function start() {
 
   const stepHash = n => { const m = /^#watch(?=$|[&,;])/.exec(location.hash); if (!m) return null; return '#watch&step=' + n + location.hash.slice(6).replace(/(?:^|[&,;])step=\d+/g, '').replace(/^[,;]/, '&'); };
   const onStep = () => { if (L.onStep) try { L.onStep(idx, ended, B.length); } catch (e) {} };
-  function go_(i) {
-    if (i >= B.length) { playing = false; ended = true; hush(); $('#next').classList.remove('pulse'); renderEnd(true); syncPlay(); onStep(); return; }
+  function go_(i, byItself) {
+    if (i >= B.length) { playing = false; ended = true; hush(); $('#next').classList.remove('pulse'); if (L.room) L.room(byItself); renderEnd(true); syncPlay(); onStep(); return; }
     heard = -1;
     const was = ended ? null : flipFrom(), same = !ended && Math.max(0, i) === idx;
     ended = false; renderEnd(false);
     idx = Math.max(0, i);
     const b = B[idx];
-    const moved = focusAsk;
+    const moved = focusAsk, roomy = !!L.room && !same && L.room(byItself);
     renderCard(b); renderEq(b); renderScale(b); renderPic(b); renderAsk(b, idx); picAlt();
     try { const h = ROOT ? stepHash(idx + 1) : `#step=${idx + 1}`; if (h && location.hash !== h) history.replaceState(history.state, '', location.pathname + location.search + h); } catch (e) {  }
     focusAsk = true;
@@ -3790,11 +3790,11 @@ function start() {
     $('#count').textContent = `${idx + 1} / ${B.length}`;
     if (idx === 0 && document.activeElement === $('#prev')) $('#next').focus({ preventScroll: true });
     $('#prev').disabled = idx === 0;
-    if (playing) speak(b.say, () => { heard = idx; if (!b.ask && playing && $('#auto').checked) return setTimeout(() => playing && idx === B.indexOf(b) && go_(idx + 1), 500);
+    if (playing) speak(b.say, () => { heard = idx; if (!b.ask && playing && $('#auto').checked) return setTimeout(() => playing && idx === B.indexOf(b) && go_(idx + 1, true), 500);
       playing = false; syncPlay(); if (!b.ask && idx < B.length - 1) $('#next').classList.add('pulse'); });
     else { hush(); renderCaption(b.say); }
     syncPlay(); onStep();
-    if (was) { fitRoom(); flipTo(was); }
+    if (was) { fitRoom(); if (!roomy) flipTo(was); }
   }
 
 
@@ -5818,8 +5818,8 @@ const COL = `.pic:has(> svg.c1n){container:c1-pic/inline-size}@media (min-width:
 @container c1-pic (min-width:480px){svg.c1n.nar .wi{display:none}svg.c1n.nar .st{display:inline}svg.c1n.nar .sv{transform:var(--s)}svg.c1n.c1n.nar .st text{font-size:17.2px}}}
 @media (min-width:600px) and (max-height:439.98px){@container c1-pic (max-width:479.98px){svg.c1n.nar .wi{display:none}svg.c1n.nar .xs{display:inline}svg.c1n.nar .sv{transform:var(--x)}}}
 /* .xs on a small phone held upright too; .ms on the smallest, under 700 px high (328 x 75 px and up): the forces carry their words, as in the strip (--m) */
-@media (max-width:599.98px) and (max-height:779.98px){@container c1-pic (min-width:320px) and (max-width:479.98px){svg.c1n.nar .wi{display:none}svg.c1n.nar .xs{display:inline}svg.c1n.nar .sv{transform:var(--x)}}}
-@media (max-width:599.98px) and (max-height:699.98px){@container c1-pic (min-width:320px) and (max-width:479.98px){svg.c1n.nar :is(.wi,.xs){display:none}svg.c1n.nar .ms{display:inline}svg.c1n.nar .sv{transform:var(--m)}svg.c1n.c1n.nar .ms text{font-size:21px}}}
+@media (max-width:599.98px) and (max-height:779.98px){@container c1-pic (min-width:320px) and (max-width:479.98px){:where(html:not(.u-lean)) svg.c1n.nar .wi{display:none}:where(html:not(.u-lean)) svg.c1n.nar .xs{display:inline}:where(html:not(.u-lean)) svg.c1n.nar .sv{transform:var(--x)}}}
+@media (max-width:599.98px) and (max-height:699.98px){@container c1-pic (min-width:320px) and (max-width:479.98px){:where(html:not(.u-lean)) svg.c1n.nar :is(.wi,.xs){display:none}:where(html:not(.u-lean)) svg.c1n.nar .ms{display:inline}:where(html:not(.u-lean)) svg.c1n.nar .sv{transform:var(--m)}:where(html:not(.u-lean)) svg.c1n.c1n.nar .ms text{font-size:21px}}}
 /* the drawn picture on a small screen: the flight's line above the wing, clear of it */
 @media (max-width:374.98px),(max-width:599.98px) and (max-height:799.98px),(min-width:600px) and (max-height:439.98px){svg.c1n:not(.nar) .wi .fly{transform:translate(-8px,-16px)}}`;
 const pic = (w, h, cls, body) => `<svg class="c1n${cls}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${LABEL}">${DEFS}<style>${CSS}${COL}</style>${body}</svg>`, frame = (w, h, a = '') => `<rect width="${w}" height="${h}" fill="none"${a}/>`;
@@ -6552,7 +6552,7 @@ html:not(.u-short) .u-page .item:not(:has(.markall),.many) > .chain > li.blank:h
 .u-watchstage .pic > svg{overflow:visible}
 
 
-@media (max-width:599.98px) and (max-height:759.98px) and (orientation:portrait){
+@media (max-width:599.98px) and (max-height:759.98px) and (max-aspect-ratio:4/3){
   .u-page section.part#watch:not([hidden]){display:flex;flex-direction:column}
   #watch > .u-lesson{display:contents}
   #watch > .u-lesson > *{margin-top:var(--sp-3)}
@@ -7060,9 +7060,6 @@ D.addEventListener('jet:lesson-mount', () => {
   setTimeout(() => fig.classList.add('pic'), 0);
   { const card = $(':scope > .card', root) || $('.card', root); if (card && ctl) ctl.after(card); }
   watchMounted = true;
-
-  if (window.ResizeObserver) { const ro = new ResizeObserver(() => { if (shortQ.matches && route() === 'watch' && snap === 'half' && !sheet.classList.contains('u-drag') && Math.abs(snapPx('half') - parseFloat(D.documentElement.style.getPropertyValue('--u-sheet-h'))) > 1) { setSnap('half', true); const v = $('.pic > svg', ws); if (v) { bare(v); if (window.LP && LP.crop) atRest(v, () => LP.crop(v)); floorText(); } } });
-    $$('.u-lesson > #lesson-main, .u-lesson > .card', root.parentElement).forEach(e => ro.observe(e)); }
 });
 
 
@@ -7338,7 +7335,7 @@ function clampText(el, lines) {
 }
 const stageKey = () => (ws.hidden ? fig.dataset.src || fig.innerHTML.length + '' : 'watch');
 function apply(fromNav) {
-  const r = route(), s = status(), key0 = stageKey();
+  const r = route(), s = status(), key0 = stageKey(); leanClass(r);
 
 
   const carryOn = r === 'watch' && !fig.hidden && fig.dataset.src === hookSVG && window.__lesson && !__lesson.ended() && (L.steps[__lesson.idx()] || {}).pic === hookSVG && $('svg', fig);
@@ -7462,7 +7459,8 @@ function setSnap(v, glide) {
   if (snapAnim) { snapAnim.onfinish = null; snapAnim.cancel(); snapAnim = null; }
   snap = v; if (v === 'peek') peekBar();
   sayHandle();
-  const f = move ? stageFirst() : null; stageH(h1); if (f) stagePlay(f);
+  const f = move ? stageFirst() : null, flip = leanClass(); stageH(h1); if (flip) refit(); if (f && !flip) stagePlay(f); else if (f) f.svg.animate([{ opacity: .3 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });
+ 
   const settle = () => { sheet.dataset.snap = v; root.style.setProperty('--u-sheet-h', h1 + 'px'); };
   if (!move) { settle(); return; }
   const down = h1 < cur; if (down) root.style.setProperty('--u-sheet-h', cur + 'px'); else settle();
@@ -7478,11 +7476,18 @@ const barH = () => $('#u-bar').getBoundingClientRect().height || 52;
 
 
 
-const shortQ = matchMedia('(max-width:599.98px) and (max-height:759.98px) and (orientation:portrait)');
-const lean = () => { if (!shortQ.matches || (current || route()) !== 'watch' || kb()) return 0;
-  const row = $('.u-lesson .controls .row', SEC.watch); if (!row || $$('.u-lesson > #lesson-main > *, .u-lesson > .card', SEC.watch).some(e => e.offsetHeight > 1)) return 0;
-  return Math.min(vh() * .5, scroller.offsetTop + seg.offsetHeight + row.offsetHeight + 24); };
-const snapPx = v => v === 'peek' ? 120 : v === 'half' ? Math.round(lean() || (small() ? vh() - barH() - PICH() : vh() * 0.5)) : Math.round(vh() - barH());
+const shortQ = matchMedia('(max-width:599.98px) and (max-height:759.98px) and (max-aspect-ratio:4/3)');
+const isLean = (r = current || route()) => { const p = window.__lesson, b = L && L.steps[p ? p.idx() : 0]; return shortQ.matches && r === 'watch' && !!b && !(p && p.ended()) && !b.ask && !b.card; };
+const leanClass = r => { const v = isLean(r), was = root.classList.contains('u-lean'); root.classList.toggle('u-lean', v); return v !== was; };
+const leanPx = () => { const row = $('.u-lesson .controls .row', SEC.watch); return Math.min(vh() * .5, scroller.offsetTop + (seg.offsetHeight || 53) + (row && row.offsetHeight || 44) + 24); };
+const refit = () => { const v = $('.pic > svg', ws); if (!v || ws.hidden) return; bare(v); if (window.LP && LP.crop) atRest(v, () => LP.crop(v)); floorText(); };
+
+
+
+if (L) L.room = byItself => { if (!shortQ.matches || current !== 'watch') return false; const was = root.classList.contains('u-lean'), drag = sheet.classList.contains('u-drag');
+  if (drag || kb() || snap === 'peek' || snap === 'full' && byItself) { if (leanClass()) refit(); if (!drag && !kb()) stageH(snapPx(snap)); return was !== isLean(); }
+  if (snap !== 'half' || Math.abs(snapPx('half') - parseFloat(root.style.getPropertyValue('--u-sheet-h'))) > 1 || snapAnim) setSnap('half', true); return was !== isLean(); };
+const snapPx = v => v === 'peek' ? 120 : v === 'half' ? Math.round(isLean() ? leanPx() : small() ? vh() - barH() - PICH() : vh() * 0.5) : Math.round(vh() - barH());
 $('#u-handle').onclick = () => { openSnap = false; const i = SNAPS.indexOf(snap); let n; if (cycleUp) { n = i + 1; if (n >= SNAPS.length) { n = 1; cycleUp = false; } } else { n = i - 1; if (n < 0) { n = 1; cycleUp = true; } } if (snap === 'full' && !cycleUp) n = 1; setSnap(SNAPS[n], true); if (SNAPS[n] === 'full') cycleUp = false; if (SNAPS[n] === 'peek') cycleUp = true; };
 $('#u-handle').addEventListener('pointerdown', e => e.preventDefault());
 
