@@ -64,6 +64,14 @@ const COMMON = (v, unit, ctx) => {
   return out;
 };
 
+/* `limit: 'max'` or `'min'` on a number problem that asks for the highest or lowest value allowed. Rounded the usual way, about half of such
+   answers break the limit they come from. So the line under the box says which way to round, the answer is printed rounded that way, and
+   nothing past the limit is right. A value only rounded the other way gets a free note; any other value past the limit is a miss (a note in a
+   box after other boxes, where rounded values may have been carried on). kit/lesson/test/rules.mjs */
+const LIMIT = {
+  max: { line: 'Give 3 significant figures, rounded down, so that the highest value stays within the limit; keep full precision until the last step. If you give fewer, you get a free reminder, not a miss.', round: 'rounded down', other: 'is rounded up, and that goes past the limit. Round a highest value down.', past: 'That is above the highest value allowed.' },
+  min: { line: 'Give 3 significant figures, rounded up, so that the lowest value is still enough; keep full precision until the last step. If you give fewer, you get a free reminder, not a miss.', round: 'rounded up', other: 'is rounded down, and that is not enough. Round a lowest value up.', past: 'That is below the lowest value allowed.' } };
+
 /* items recently shown for each skill, so the same formula or problem form is never served twice running */
 const recent = {};
 /* a worked value with its unit: ratios near 1 to 4 decimal places (1.1598, not 1.16), degrees without a space */
@@ -138,7 +146,7 @@ function item(el, id, stage, done, meta, opts = {}) {
   const hideHow = chain && stage >= 1;                              // guided and exam: the step label is the plan, the working is a hint
   const st = { strokes: [], text: '', calc: '', hints: 0, wrong: 0, sol: false };
   const vals = (P.givens || []).map(([k, v, u, f]) => [k, v, u, f]);   /* f: the value as the question prints it (σ = 0.950) */
-  const isWhole = i => !!(P.steps[i].whole || P.whole && i === n - 1), val = s => isWhole(P.steps.indexOf(s)) ? sigk(Math.round(s.v), 1) + (s.unit ? ' ' + s.unit : '') : vu(s);   /* a step's value as printed */
+  const isWhole = i => !!(P.steps[i].whole || P.whole && i === n - 1), val = s => isWhole(P.steps.indexOf(s)) ? sigk(Math.round(s.v), 1) + (s.unit ? ' ' + s.unit : '') : vu(P.limit && P.steps.indexOf(s) === n - 1 ? { ...s, v: LP.limitTo(s.v, P.limit, 4) } : s);   /* a step's value as printed */
   const lab = s => `${esc(s.label)}${s.unit ? ' in ' + esc(s.unit) : ''}`;
   const live = i => multi || i === filled;
   const stepRow = (s, i) => keyOnly && !s.key ? '' : i < filled
@@ -167,7 +175,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     ${chain ? `<ol class="chain">${rows}</ol>${keyOnly ? '<button class="btn primary markall" type="button">Mark my answers</button><p class="marknote">Work on paper or the scratch pad. All boxes are marked together; you can correct any that are wrong.</p>' : ''}`
       : formula ? `${start}<form class="num-row formula final"><label>${P.ask}</label> <input spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="Your formula for ${esc(P.ask.replace(/\s*=\s*$/, ''))}"> <button class="btn primary" type="submit">Check</button></form>${LP.formulaHelp(P.vars, `${P.ctx} ${P.ask}`)}`
       : `<form class="num-row final"><label>${P.ask} =</label> <input inputmode="decimal" aria-label="${esc(P.ask)}${P.unit && !P.unit.startsWith('(') ? ' in ' + esc(P.unit) : ''}">${pm(P.ans < 0 || P.absOK, esc(P.ask))} <span>${P.unit}</span> <button class="btn primary" type="submit">Check</button></form>`}
-    ${formula ? '' : `<p class="prec">${P.whole ? WHOLE.line : 'Give 3 significant figures; keep full precision until the last step. If you give fewer, you get a free reminder, not a miss.'}</p>`}
+    ${formula ? '' : `<p class="prec">${P.whole ? WHOLE.line : P.limit ? LIMIT[P.limit].line : 'Give 3 significant figures; keep full precision until the last step. If you give fewer, you get a free reminder, not a miss.'}</p>`}
     <div class="judge" hidden></div>
     <p class="fb" hidden></p>
     <button class="btn primary go" hidden>Next problem</button>
@@ -204,7 +212,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     box.innerHTML = formula ? `<h4 class="solh" tabindex="-1">Worked solution</h4><ol>${(P.work || []).map(w => `<li>${w}</li>`).join('')}</ol>${showRest ? `<p>${showRest}</p>` : ''}`
       : `<h4 class="solh" tabindex="-1">Worked solution</h4><ol class="chain">${P.steps.map(s => `<li class="done"><span class="lab">${s.label}<span class="vh">:</span></span><span class="sh">${s.show}</span><span class="val">= ${val(s)}</span></li>`).join('')}</ol><p class="sense"><strong>Sense check.</strong> ${P.sense}</p>`;
   };
-  let over = false;
+  let over = false; go.open = () => !over;
   const end = ok => {
     if (over) return; over = true; catchUp(); noUse();
     el.querySelectorAll('input, form button, .how, .markall').forEach(x => { x.disabled = true; });
@@ -240,7 +248,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     const slip = x => LP.nearestTrap(x, own, tol) || LP.nearestTrap(x, gen, tol);
     // a point is a decimal point; "43.051" for 43,051 is asked about, never guessed
     const rd = LP.read(raw, ans, tol, x => slip((final && P.absOK) ? Math.abs(x) : x));
-    if (rd.ask) return { msg: rd.ask, close: true };
+    if (rd.ask) return { msg: rd.ask, close: true, ...(rd.free ? { free: true } : {}) };
     const vv = (final && P.absOK) ? Math.abs(rd.v) : rd.v;
     if (whole) { const w = Number.isInteger(vv), a = Math.round(ans); if (vv === a) return null;
       const pool = l => l.filter(t => w ? Math.abs(vv - t[0]) < 0.5 : !Number.isInteger(t[0])), t = LP.nearestTrap(vv, pool(own), tol) || LP.nearestTrap(vv, pool(gen), tol);   /* 148 is not the slip 149; 4.02 is not the slip 4 */
@@ -255,6 +263,12 @@ function item(el, id, stage, done, meta, opts = {}) {
     const fx3 = () => { const t = ans.toPrecision(3); return /e/.test(t) ? String(+t) : t; };
     /* free: a correct rounding to the figures typed only lacks figures (590 for 593.678, 0.38 for 0.380), so it is never one of the two close notes. One cut off, or with zeros added, is no such rounding */
     const asTyped = () => LP.roundedTo(raw, vv, ans) > 0 || sfTyped > 3 && Math.abs(vv - +ans.toPrecision(Math.min(sfTyped, 15))) <= 1e-9 * Math.abs(ans);
+    if (final && P.limit) { const L = LIMIT[P.limit], at = (k, past) => Math.abs(vv - LP.limitTo(ans, P.limit, k, past)) <= 1e-9 * Math.abs(ans), any = (ks, past) => ks.find(k => at(k, past)), over = P.limit === 'max' ? vv - ans : ans - vv, exact = Math.abs(vv - ans) <= 1e-9 * Math.abs(ans);
+      const few = exact ? 0 : sfTyped < 3 && ok(vv) ? sfTyped : any([3, 4, 5, 6]) || any([3, 4, 5, 6], true) ? 0 : any([2]) || any([2], true) || LP.roundedTo(raw, vv, ans) % 3;   /* 2 for 51.0 or 2900: the zeros add no figure */
+      if (few) return { msg: `Close: ${esc(String(raw).trim())} is the answer rounded to ${few} significant figure${few === 1 ? '' : 's'}. Give at least 3, ${L.round}, and keep full precision until the last step.`, close: true, free: LP.sigFigs(raw) < 3 };
+      if (over <= 1e-5 * Math.abs(ans) && (ok(vv) || at(3))) return null;   /* the calculator's 6 figures are never past it */
+      if (over > 0 && any([3, 4, 5, 6], true)) return { msg: `Close: ${esc(String(raw).trim())} ${L.other}`, close: true, free: true };
+      if (over > 0 && ok(vv)) return chain && P.steps.length > 1 ? { msg: `${L.past} If you used rounded values from the boxes above, use their full values (the calculator keeps them; Ans is the last result).`, close: true } : { msg: `${L.past} Keep full precision until the last step.` }; }
     if (ok(vv) && sfTyped < 3 && Math.abs(ans - +ans.toPrecision(Math.max(1, sfTyped))) > 1e-9 * Math.abs(ans) && Math.abs(ans) >= 1e-9) return { msg: FEW(raw, sfTyped) + LP.lastZero(ans), close: true, free: asTyped() };   /* 0.24 for 0.3 × 0.8 is exact */   // 44 for 43.77, and 28 for 27.996: 3 figures are asked for every time
     // how many figures this box needs: the fewest decimals whose rounding passes
     const needDp = () => { for (let d = 0; d <= 6; d++) if (Math.abs(+ans.toFixed(d) - ans) <= tol) return d; return 6; };
@@ -431,13 +445,17 @@ function item(el, id, stage, done, meta, opts = {}) {
     if (open) { k === 'pad' ? LP.padPanel(p, st) : LP.calcPanel(p, st, { vals }, null, useBox); const x = p.querySelector(k === 'calc' ? 'input' : 'textarea'); if (getComputedStyle(p).position === 'fixed') { x.focus({ preventScroll: true }); seeAll(el, activeInput()); } else focusIn(x); }   /* a calculator that stands on the stage (unit.css) leaves the sheet to the question */
     $('.panels').classList.toggle('two', !padEl.hidden && !calcEl.hidden);
   });
-  // a new item: its top comes into view and focus goes to the first answer box
+  // a new item, or one the learner comes back to: its top comes into view and focus goes to the first answer box
+  el.querySelectorAll('.chain input, form.final input').forEach(x => x.setAttribute('aria-describedby', qid));   // each box is read with its question
+  go.show = () => {
+  window.__practice = { id, P, stage };
   el.scrollIntoView({ block: 'start', behavior: 'auto' });
   el.dataset.started = '1';
-  el.querySelectorAll('.chain input, form.final input').forEach(x => x.setAttribute('aria-describedby', qid));   // each box is read with its question
   document.dispatchEvent(new CustomEvent('jet:item'));   // a unit page moves the problem's picture to its stage now (unit.js, mirror), so that what follows is measured without it
-  if (toQuestion(el)) return go;
-  const ai = activeInput(); if (ai) { ai.focus({ preventScroll: true }); lastBox = null;   /* the page's own focus, not the learner's choice */ if (!settle(el) && !openTop(el, ai) && ai.getBoundingClientRect().bottom > innerHeight - 8) ai.scrollIntoView({ block: 'end', behavior: 'auto' }); }   // the focused box is on screen
+  if (toQuestion(el)) return;
+  const ai = activeInput() || $('.judge button:not([aria-disabled])'); if (ai) { ai.focus({ preventScroll: true }); lastBox = null;   /* the page's own focus, not the learner's choice */ if (!settle(el) && !openTop(el, ai) && ai.getBoundingClientRect().bottom > innerHeight - 8) ai.scrollIntoView({ block: 'end', behavior: 'auto' }); }   // the focused box is on screen
+  };
+  go.show();
   return go;
 }
 
@@ -486,10 +504,17 @@ function grade(id, r, inReview) {
 function ladder(el, ids, opts = {}) {
   let extraId = null;   // a mastered skill opened again from the skill list
   let cur = null;
+  /* the open problem of each skill: another skill's button takes it off the page as it stands (the boxes done, the misses, the hints, the
+     scratch pad), and its own button puts it back, so changing skills throws nothing away and is no way past a hard problem. Until the page
+     closes. A skill answered elsewhere since (another tab, Review) has moved on: it gets a new problem */
+  const kept = {}; let now1 = null;
+  const mark = id => { const s = sk(id); return [s.tries, s.right, s.stage, s.streak, s.mastered].join(); };
+  const keep = () => { const it = el.querySelector('.item'); if (now1 && it && now1.go.open()) kept[now1.id] = { ...now1, it }; now1 = null; };
+  const back = id => { const k = kept[id]; delete kept[id]; catchUp(); if (!k || k.at !== mark(id)) return false; el.replaceChildren(k.it); el.querySelector('.skillnav')?.remove(); now1 = k; addNav(id); k.go.show(); return true; };
   const run = () => {
     const id = cur && (!sk(cur).mastered || cur === extraId) ? cur : ids.find(i => !sk(i).mastered && sk(i).last === 'faded') || ids.find(i => !sk(i).mastered);
     if (!id) { const nx = typeof opts.next === 'function' ? opts.next() : opts.next; el.innerHTML = `<div class="item doneall"><p class="ctx"><strong>All ${ids.length} skills ${opts.name ? 'in ' + opts.name + ' ' : ''}mastered.</strong> Each one comes back for review after 1, 3, 10, 30 and 60 days. To practise one again now, choose it below: it stays mastered.</p>${nx ? `<p>${[].concat(nx).map((x, j) => `<a class="btn${j ? '' : ' primary'}" href="${x.href}">${x.label}</a>`).join(' ')}</p>` : ''}</div>`; addNav(null); el.querySelector('a.btn')?.focus({ preventScroll: true }); opts.onDone?.(); return; }
-    cur = id;
+    cur = id; if (back(id)) return;
     const s = sk(id), k = ids.indexOf(id);
     const meta = `<span>Skill ${k + 1} of ${ids.length}: <strong role="heading" aria-level="3">${SK[id].title}</strong></span><span class="streaklab" aria-hidden="true">Clean on your own:</span><span class="streak" role="img" aria-label="${s.streak} of ${NEED} clean answers on your own" title="Clean answers on your own">${'●'.repeat(s.streak)}${'○'.repeat(NEED - s.streak)}</span><span class="todo"${todoText(id, s) ? '' : ' hidden'}>${todoText(id, s)}</span><span class="todo solved"${s.tries ? '' : ' hidden'}>${solvedText(s)}</span>`;   // the per-type rule is visible from the start, with a total that does not grow
     // each skill's first on-your-own problem on a new machine is shown guided first
@@ -505,7 +530,7 @@ function ladder(el, ids, opts = {}) {
       if (z.mastered && !had) { const nx = ids.find(i => !sk(i).mastered && sk(i).last === 'faded') || ids.find(i => !sk(i).mastered), g = el.querySelector('.item > .go');   /* mastered: what comes next, by name (kit/DESIGN.md §13) */
         if (nx) { g.textContent = `Next skill: ${SK[nx].short || SK[nx].title.replace(/ \(.*\)$/, '')}`; if (!SK[ids[0]].depth && document.getElementById('do')) g.insertAdjacentHTML('afterend', '<a class="btn skipdo" href="#do">Skip to the design task</a>'); } }
       const sp = el.querySelector('.streak'), td = el.querySelector('.todo'); if (sp) { sp.textContent = '●'.repeat(z.streak) + '○'.repeat(NEED - z.streak); sp.setAttribute('aria-label', `${z.streak} of ${NEED} clean answers on your own`); } if (td) { const t = todoText(id, z); td.textContent = t; td.hidden = !t; } const sv = el.querySelector('.solved'); if (sv) { sv.textContent = solvedText(z); sv.hidden = false; } return note; }, meta, { P: P0, newKind, owed: !!P0 && (newKind || s.stage === 1) && (s.owed || []).includes(P0.kind), same: !!P0 && LASTK[id] === P0.kind, repeat: !!P0 && !newKind && s.stage >= 2 && (s.owed || []).includes(P0.kind) });
-    addNav(id);
+    now1 = { id, go, at: mark(id) }; addNav(id);
     go.onclick = run;
   };
   // any skill, in any order
@@ -513,23 +538,25 @@ function ladder(el, ids, opts = {}) {
     const nav = document.createElement('nav'); nav.className = 'skillnav'; nav.setAttribute('aria-label', SK[ids[0]].depth ? 'Choose an exam-depth skill' : 'Choose a skill');
     nav.innerHTML = `<span>Jump to skill:</span>${ids.map((x, j) => `<button type="button" data-s="${x}" aria-current="${x === id}" aria-label="Skill ${j + 1}: ${esc(SK[x].title)}${sk(x).mastered ? ', mastered' : ''}" title="${esc(SK[x].title)}">${SK[ids[0]].depth ? 'Exam ' : ''}${j + 1} · ${esc(SK[x].short || SK[x].title.replace(/ \(.*\)$/, ''))}${sk(x).mastered ? ' ✓' : ''}</button>`).join('')}`;
     el.querySelector('.item').appendChild(nav);
-    nav.querySelectorAll('button').forEach(b => b.onclick = () => { cur = b.dataset.s; extraId = sk(cur).mastered ? cur : null; run(); });   // a mastered skill can be practised again without losing it
+    nav.querySelectorAll('button').forEach(b => b.onclick = () => { keep(); cur = b.dataset.s; extraId = sk(cur).mastered ? cur : null; run(); });   // a mastered skill can be practised again without losing it
   };
   run();
 }
 
+/* a skill no unit practises any more (course.js, old) is never asked in Review, nor counted */
+const isOld = id => !!(window.JetCourse && window.JetCourse.isOld && window.JetCourse.isOld(id)), asks = id => !!SK[id] && !isOld(id);
 /* the next spaced review among the mastered skills (of ids, if given), or null: { days, n, text: 'tomorrow, 2 skills' } (K3:
    a unit page shows its "Next review" line only when this gives a date) */
-const nextReview = ids => { const ds = Object.entries(ST.skills).filter(([id, s]) => SK[id] && (!ids || ids.includes(id)) && s.mastered && s.due).map(([, s]) => Math.max(1, Math.round((s.due - now()) / DAY))); if (!ds.length) return null; const d = Math.min(...ds), n = ds.filter(x => x === d).length; return { days: d, n, text: `${d === 1 ? 'tomorrow' : 'in ' + d + ' days'}, ${n} skill${n > 1 ? 's' : ''}` }; };
+const nextReview = ids => { const ds = Object.entries(ST.skills).filter(([id, s]) => asks(id) && (!ids || ids.includes(id)) && s.mastered && s.due).map(([, s]) => Math.max(1, Math.round((s.due - now()) / DAY))); if (!ds.length) return null; const d = Math.min(...ds), n = ds.filter(x => x === d).length; return { days: d, n, text: `${d === 1 ? 'tomorrow' : 'in ' + d + ' days'}, ${n} skill${n > 1 ? 's' : ''}` }; };
 /* due now, whatever unit it belongs to: the hub's "N to review". dueList: the ones this page can ask */
-const dueAll = () => Object.keys(ST.skills).filter(id => (SK[id] || (window.JetCourse && window.JetCourse.unitOfSkill(id))) && ST.skills[id].mastered && (ST.skills[id].due || 0) <= now());
-const dueList = () => Object.keys(ST.skills).filter(id => SK[id] && ST.skills[id].mastered && ST.skills[id].due <= now());
+const dueAll = () => Object.keys(ST.skills).filter(id => (SK[id] || (window.JetCourse && window.JetCourse.unitOfSkill(id))) && !isOld(id) && ST.skills[id].mastered && (ST.skills[id].due || 0) <= now());
+const dueList = () => Object.keys(ST.skills).filter(id => asks(id) && ST.skills[id].mastered && ST.skills[id].due <= now());
 function review(el, opts = {}) {
   const q = shuffle(dueList()).slice(0, opts.max || 8); let k = 0;
   const log = [];
   const run = () => {
     if (k >= q.length) {
-      const next = Object.values(ST.skills).filter(s => s.mastered).map(s => s.due).sort((a, b) => a - b)[0];
+      const next = Object.entries(ST.skills).filter(([id, s]) => s.mastered && !isOld(id)).map(([, s]) => s.due).sort((a, b) => a - b)[0];
       const faded = log.filter(([, r]) => r === 'faded').map(([id]) => id), held = log.filter(([, r]) => r === 'held').map(([id]) => SK[id].title), helped = log.filter(([, r]) => r === 'helped').map(([id]) => SK[id].title);
       const unitLink = id => opts.units && opts.units[SK[id].unit] ? `<a href="${opts.units[SK[id].unit]}">${SK[id].title}</a> (${SK[id].unit})` : SK[id].title;
       el.innerHTML = `<div class="item doneall"><p class="ctx" tabindex="-1">${q.length ? `<strong>Review done: ${q.length} item${q.length > 1 ? 's' : ''}.</strong> ${held.length ? `Still remembered, right on the first try: ${held.join(', ')}. ` : ''}${helped.length ? `Right on the second try, back tomorrow: ${helped.join(', ')}. ` : ''}${faded.length ? `Faded, back to practice with help: ${faded.map(unitLink).join(', ')}. ` : ''}` : '<strong>Nothing due.</strong> '}${next ? `Next review in ${days(Math.max(1, Math.round((next - now()) / DAY)))}.` : 'Master a skill and it will come back here.'}</p>${faded.length && opts.units && opts.units[SK[faded[0]].unit] ? `<p><a class="btn primary" href="${opts.units[SK[faded[0]].unit]}">Practise ${SK[faded[0]].title} now ›</a></p>` : ''}${opts.back ? `<p><a class="btn" href="${opts.back.href}">${opts.back.label}</a></p>` : ''}</div>`;

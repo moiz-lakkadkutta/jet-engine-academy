@@ -162,10 +162,10 @@ S['m1.dh'] = {
                 { label: 'Relative swirl out Wθ₂', show: `√(${sig(W2)}² − ${sig(Cx)}²)`, v: Wt, unit: 'm/s', traps: [[W2 - Cx, 'Subtract the squares, then take the square root.']] },
                 { label: 'Largest exit swirl Vθ₂', show: `U − Wθ₂ = ${sig(U)} − ${sig(Wt)} m/s`, v: V2, unit: 'm/s', traps: [[Wt, 'That is the relative swirl. The absolute swirl is what is left of U: U − Wθ₂.']] },
                 { label: 'Largest work Δh₀', show: `${sig(U)} m/s × ${sig(V2)} m/s ÷ 1,000 J/kJ`, v: dh, unit: 'kJ/kg' }],
-        ask: 'Largest work Δh₀', ans: dh, unit: 'kJ/kg', tol: rel(dh, 0.01),
+        ask: 'Largest work Δh₀', limit: 'max', ans: dh, unit: 'kJ/kg', tol: rel(dh, 0.01),
         traps: [[U * Wt / 1000, 'That used the relative swirl. Euler uses the absolute swirl Vθ₂ = U − Wθ₂.'], [dh * 1000, 'm²/s² is J/kg. Divide by 1,000 for kJ/kg.'], [U * (U - Math.sqrt(Math.max(0, (W1 / DHMIN) ** 2 - Cx * Cx))) / 1000, 'W₂ is the smaller speed: 0.72 × W₁, not W₁ ÷ 0.72.']],
         hints: ['Work backwards: the limit sets W₂, W₂ and Cx set the relative swirl, and U minus that is the absolute swirl.', 'W₂ = 0.72 W₁; Wθ₂ = √(W₂² − Cx²); Vθ₂ = U − Wθ₂; Δh₀ = UVθ₂.'],
-        sense: `At most ${sigz(dh, 3)} kJ/kg at this section. A faster blade raises this limit, which is why slowing a fan down eventually fails de Haller (the design task). At fan tips the relative flow is often faster than sound; there de Haller is only a first check.` };
+        sense: `At most ${sigz(LP.limitTo(dh, 'max', 3), 3)} kJ/kg at this section. A faster blade raises this limit, which is why slowing a fan down eventually fails de Haller (the design task). At fan tips the relative flow is often faster than sound; there de Haller is only a first check.` };
     }
     const fan = k === 'fan', U = fan ? span(r, 300, 470, 1) : span(r, 260, 380, 1), Cx = fan ? span(r, 150, 200, 1) : span(r, 140, 180, 1);
     let V1 = fan ? 0 : span(r, 20, 60, 1), dh = fan ? span(r, 25, 60, 0.5) : span(r, 18, 42, 0.5);
@@ -497,7 +497,7 @@ S['m1.inv'] = {
         steps: [{ label: 'Blade speed', show: `U = Δh₀ ÷ Vθ₂ = ${sig(dh)} × 1,000 J/kJ ÷ ${sig(V2)} m/s`, v: U, unit: 'm/s' },
                 { label: 'Revolutions per second', show: `${sig(U)} m/s ÷ (2π × ${sig(rt)} m)`, v: n, unit: 'rev/s' },
                 { label: 'Shaft speed', show: `${sig(n)} rev/s × 60 s/min`, v: N, unit: 'rpm' }],
-        ask: 'Lowest shaft speed N', ans: N, unit: 'rpm', tol: rel(N, 0.005),
+        ask: 'Lowest shaft speed N', limit: 'min', ans: N, unit: 'rpm', tol: rel(N, 0.005),
         traps: [[n, 'That is rev/s. Multiply by 60 s/min.'], [n * 2 * PI, 'That is ω in rad/s. For rpm: N = ω × 60 ÷ (2π).'], [N / 1000, 'The work was in kJ/kg: × 1,000 J/kJ first.'], [N / 2, 'Half the right value: one revolution is 2πr, with the radius.'], [U / rt, 'That is ω in rad/s. For rpm: N = ω × 60 ÷ (2π).']],
         hints: ['Euler with no inlet swirl: Δh₀ = U × Vθ₂. Solve for U.', 'Then N = U ÷ (2πr) × 60 s/min.'],
         sense: `U = ${sigz(U, 3)} m/s. Fan tips run at about 300 to 480 m/s.` };

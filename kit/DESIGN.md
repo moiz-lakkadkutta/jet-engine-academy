@@ -531,12 +531,15 @@ The ladder and its counting are m1's (`practice.js`). This section fixes how eac
 | Right, clean | "Right on the first try." with the clean count ("2 of 3 clean answers on your own") | ✓, `--tile` | the primary becomes "Next problem" |
 | Right with help | "Right, with a hint." / "Right, with the worked solution." It doesn't count toward the three clean answers | ✓, `--tile` | "Next problem" |
 | Not yet | "Not yet." plus the named mistake, then "Try again." | ✗, a 2 px `--s-ink` border, `aria-invalid="true"` on the field | the field stays focused, and Check stays the primary |
-| Second miss | "Not yet." plus "A worked solution is available below." | as above, with the worked solution opening below in a 3 px `--s-ink-3` left rule | "Try a fresh one" |
+| Second miss (in Watch the first: nothing is graded there) | "Not yet." plus "A worked solution is available below." | as above, with the worked solution opening below in a 3 px `--s-ink-3` left rule | "Try a fresh one" |
 | Close (rounding) | "Close: check your rounding." "Not counted as wrong." | ≈, a dashed `--s-ink-3` border | the field stays editable |
 | Format note (brackets, units, a V2 read as Vθ₂) | names the fix, then "Not counted as wrong." | a dashed border, as for Close | the field stays editable |
+| A highest or lowest value (`limit`) | "Give 3 significant figures, rounded down, …" under the box. Rounded the other way: "Close: 2600 is rounded up, and that goes past the limit. Round a highest value down." Any other value past the limit isn't right | the answer is printed rounded the way that keeps the limit | the field stays editable |
+| 2 right figures | Practise: a free note. Watch: "Right. To 3 figures it is 93.7." | as Close; as Right | Watch goes on |
 | Skill mastered | "Skill mastered." plus when it comes back for review | ✓, `--tile` | "Next skill: <name>" as the primary, plus "Skip to the design task" as a secondary |
 
 - Hint, Scratch pad and Calculator are quiet secondary buttons, and they hide once the problem is answered.
+- Another skill's button keeps the open problem as it stands (boxes done, misses, hints, scratch pad) and its own button brings it back, until the page closes.
 - The skill header shows "Skill k of n", the skill name, the stage ("Worked example", "Guided", "On your own") and the clean dots, with an `aria-label` of "1 of 3 clean answers".
 
 ### The storage-off notice

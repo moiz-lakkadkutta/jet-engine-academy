@@ -45,10 +45,10 @@ async function place(name, page, at) {
   for (let i = 1; i <= 4; i++) { const r = await type(LONG, i === 2); ok(free(r, LONG, NOTE, i >= 3) && r.put === i, `${name}: the same again is free, and said again (${i})${i >= 3 ? ', with the worked solution on offer' : ', with no worked solution yet'}`, `${r.t} · put ${r.put} · solution ${r.sol}`); }
   let r = await type('2*V0/(Vj+V0)'); ok(r.over && /^✓?\s*Right/.test(r.t) && await at.clean(r, true), `${name}: after four notes, the offer left alone, the right answer is a clean first try`, r.t);
   await at.start('eff'); for (let i = 0; i < 3; i++) await type(LONG); await page.click(at.sol, { timeout: 2000 }).catch(() => {}); await page.waitForTimeout(40); r = await read(); ok(r.over && !/^✓?\s*Right/.test(r.t) && await at.opened(), `${name}: the worked solution opened from there ends the problem, not clean, as after two misses`, r.t);
-  await at.start('eff'); await type(LONG); await type(LONG); r = await type('V0/Vj'); ok(r.bad && !r.sol, `${name}: two notes and one miss are one miss: no worked solution yet`, `${r.t} · ${r.sol}`);
+  await at.start('eff'); await type(LONG); await type(LONG); r = await type('V0/Vj'); ok(r.bad && r.sol === !!at.first, `${name}: two notes and one miss are one miss: ${at.first ? 'the worked solution is on offer' : 'no worked solution yet'}`, `${r.t} · ${r.sol}`);
   /* after a miss: free too, and the miss still counts once */
   await at.start('eff'); r = await type('V0/Vj'); ok(r.bad && /Upside down/.test(r.t), `${name}: a wrong formula is a miss, as before`, r.t);
-  r = await type(LONG); ok(free(r, LONG), `${name}: after a miss the note is free`, r.t); r = await type('V0/Vj+1'); ok(r.bad && r.sol, `${name}: the second miss offers the worked solution`, `${r.t} · ${r.sol}`);
+  r = await type(LONG); ok(free(r, LONG, NOTE, !!at.first), `${name}: after a miss the note is free`, r.t); r = await type('V0/Vj+1'); ok(r.bad && r.sol, `${name}: the second miss offers the worked solution`, `${r.t} · ${r.sol}`);
   r = await type(LONG); ok(r.t === NOTE && !r.over && r.sol && r.hint, `${name}: after it the note leaves hint and worked solution within reach`, r.t);
   r = await type('2*V0/(Vj+V0)'); ok(r.over && !(await at.clean(r)), `${name}: and that answer is not clean`, r.t);
   await at.start('none'); r = await type(LONG); ok(r.over && /^✓?\s*Right/.test(r.t) && await at.clean(r), `${name}: without the option it is right, as before`, r.t);
@@ -62,7 +62,8 @@ try {
     await page.waitForFunction(() => window.__lesson);
     const c = await page.evaluate(() => { const C = LP.countVar || (() => -1), n = LP.normFormula; return [[C('(Vj-V0)*V0/(0.5*(Vj-V0)*(Vj+V0))', 'Vj'), 3], [C('(Vj-V0)*V0/(0.5*(Vj-V0)*(Vj+V0))', 'V0'), 4], [C('Vj+V', 'V'), 1], [C('kPa*k/kH', 'k'), 1], [C('V02+V0+V0a', 'V0'), 1], [C('2V0−vj÷VJ – Vj**2', 'Vj'), 3], [C(n('V₀²×2V₀'), 'V₀'), 2], [C('m/M', 'm'), 2], [C('m/M', 'm', { m: [1, 2], M: [1, 2] }), 1], [C('r2V2', 'V2'), 1], [C('ṁ+m', 'm'), 1], [C('kH*H', 'H'), 1], [C('ta1+a1', 'a1'), 1], [C('', 'V'), 0]].map(([a, b], i) => a === b ? '' : `${i}: ${a}, not ${b}`).filter(Boolean); });
     ok(!c.length, 'LP.countVar counts whole names', c.join(' · '));
-    await place('Watch', page, { more: '', sol: '.ask [data-t=sol]', opened: () => page.evaluate(() => /^✓?\s*Worked solution/.test(document.querySelector('.ask .fb').textContent.trim())), box: '#numIn', form: '.ask form', fb: '.ask .fb', clean: (r, offered) => /^✓?\s*Right\./.test(r.t) && (offered || page.evaluate(() => document.querySelector('.ask [data-t=sol]').hidden)),   /* Watch counts nothing: two misses show as the offer */
+    await place('Watch', page, { more: '', first: true,   /* Watch offers the worked solution after one miss (kit/lesson/test/rules.mjs) */
+       sol: '.ask [data-t=sol]', opened: () => page.evaluate(() => /^✓?\s*Worked solution/.test(document.querySelector('.ask .fb').textContent.trim())), box: '#numIn', form: '.ask form', fb: '.ask .fb', clean: (r, offered) => /^✓?\s*Right\./.test(r.t) && (offered || page.evaluate(() => document.querySelector('.ask [data-t=sol]').hidden)),   /* Watch counts nothing: two misses show as the offer */
      
       start: async q => { await page.reload(); await page.waitForFunction(() => window.__lesson); await page.evaluate(i => window.__lesson.go(i), names.indexOf(q)); await page.waitForSelector('#numIn'); } });
     ok(!errs.length, 'Watch: no page errors', errs.join(' | ')); await ctx.close(); }

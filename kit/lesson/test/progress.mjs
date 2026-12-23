@@ -33,10 +33,10 @@ const go = async (p, u) => { await p.goto('about:blank'); await p.goto(at(u)); a
 const stored = p => p.evaluate(k => { const r = localStorage.getItem(k); return r ? JSON.parse(r) : null; }, K.skills);
 const num = async (p, sel) => { const l = p.locator(sel).first(); if (!(await l.count()) || !(await l.isVisible())) return null; const m = /^(\d+) (to review|due)/.exec((await l.innerText()).replace(/\s+/g, ' ').trim()); return m ? +m[1] : null; };
 try {
-  /* 1. a learner with only the old store: m1.euler and f1.tip due; this unit's first skill and t1.dT added, both due */
+  /* 1. a learner with only the old store: m1.euler and f1.spin due, and f1.tip, which is old and never counted; this unit's first skill and t1.dT added, both due */
   const old = F.prototypeStore(NOW), due = { stage: 2, streak: 3, mastered: true, box: 0, due: NOW - F.DAY, right: 4, tries: 4 };
   old.skills[OWN] = Object.assign({}, old.skills[OWN] || due, { due: NOW - F.DAY }); old.skills['t1.dT'] = due;
-  const N = Object.values(old.skills).filter(s => s.mastered && s.due <= NOW).length, text = JSON.stringify(old);
+  const N = Object.entries(old.skills).filter(([i, s]) => s.mastered && s.due <= NOW && !J.isOld(i)).length, text = JSON.stringify(old);
   let { c, p } = await context({ [K.practice]: text });
   await go(p, BUILT);
   ok(await p.evaluate(i => JetPractice.skill(i).mastered === true, OWN), `old progress: ${OWN} is still mastered on the built page`);

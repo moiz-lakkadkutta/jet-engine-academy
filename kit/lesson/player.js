@@ -205,7 +205,9 @@ LP.lastZero = ans => /\.\d*0$/.test((+ans).toPrecision(3)) ? ' If the last figur
 LP.fewFigures = (raw, v, ans) => { const n = LP.roundedTo(raw, v, ans); if (!n || n > 2 || Math.abs(v - ans) <= 1e-9 * Math.abs(ans)) return null;   /* 0.24 for 0.3 × 0.8 is exact */
   const t = LP.joinGroups(raw).trim(), z = /[.,]/.test(LP.approx(t.split(/[=≈]/).pop())) ? '' : (t.match(/0+(?=\D*$)/) || [''])[0], s = n > 1 ? 's' : '';
   return z ? `Close: ${esc(t)} is the answer rounded to ${n} significant figure${s}: the ${z.length > 1 ? 'zeros only hold' : 'zero only holds'} the place. Give at least 3, rounded from your working.` : `Close: ${esc(t)} gives only ${n} significant figure${s}. Give at least 3, rounded from your working, and keep full precision until the last step.${LP.lastZero(ans)}`; };
-/* how a typed number is read: a point is always a decimal point, "1,234" is a thousands comma, "33,7" a decimal comma.
+/* a highest value ('max') is rounded down and a lowest one ('min') up, so that it keeps its limit: v at n figures. past: the other way */
+LP.limitTo = (v, lim, n, past) => { if (!v || !Number.isFinite(v)) return v; const p = 10 ** (Math.floor(Math.log10(Math.abs(v)) + 1e-12) - n + 1), x = v / p; return +(((lim === 'max') !== !!past ? Math.floor(x + 1e-9) : Math.ceil(x - 1e-9)) * p).toPrecision(12); };
+/* how a typed number is read: a point is always a decimal point ("1.234" is asked about when 1,234 is right), "1,234" is a thousands comma, "33,7" a decimal comma.
    When the usual reading is wrong but another reading is right: if the usual reading is a known slip, ask (no guessing either way);
    otherwise take the reading the learner meant. Returns { v } or { ask } */
 LP.read = (raw, ans, tol, slip) => {
@@ -219,6 +221,8 @@ LP.read = (raw, ans, tol, slip) => {
     if (slip && slip(main)) { const p = String(+good.toPrecision(10)), m = String(+main.toPrecision(10)); return { ask: `“${t.replace(/[<>&]/g, '')}” reads as ${m}. If you meant ${p}, type ${p}.` }; }
     return { v: good };
   }
+  /* "20.089" for 20,089: a point between groups of three, as some countries write it. Asked about, free, never guessed. A named slip keeps its name (150.794 for 150,794 J is kJ) */
+  if (slip && /(?:^|[^\d.,])\d{1,3}\.\d{3}(?![\d.,])/.test(t) && ok(main * 1000) && !slip(main)) { const p = String(+(main * 1000).toPrecision(10)), m = /\d{1,3}\.\d{3}/.exec(t)[0]; return { ask: `“${t.replace(/[<>&]/g, '')}” reads as ${main < 0 ? '−' : ''}${m}. If you meant ${p}, type ${p}.`, free: true }; }
   return { v: slip && !slip(main) ? (alt.find(slip) ?? main) : main };
 };
 /* formula check: same value as the model formula at 6 random points (relative 1e-6) */
@@ -880,6 +884,8 @@ function start() {
     fb.id = 'askfb' + i; if (numIn) numIn.setAttribute('aria-describedby', 'askq askfb' + i);   // the feedback is read with the box
     if (a.expr) LP.bindSymkeys(askEl, numIn);
     const show = () => (st.done && fitDone()) || reveal(go.hidden ? fb : go, fb);   // answered on a phone: the picture back in view (fitDone)
+    /* Watch grades nothing: the worked solution is on offer after the first miss (Practise: after the second) */
+    const SOLB = ' A worked solution is available below.', offer = () => { askEl.querySelector('[data-t=sol]').hidden = false; };
     const voiced = t => { if ($('#voice').checked && !$('#voice').disabled && synth) speak(t, () => {}); };   // with the voice off the feedback box says it once, not the caption too
     const finish = (ok, lead, info) => { st.done = true; if (fb.nextElementSibling !== go) go.before(fb); askEl.querySelector('.keyhint')?.remove(); replay.hidden = false; picAlt(); if (b.eqDone && eqShown !== b.eqDone) renderEq(b, b.eqDone); syncPlay(); if (numIn) st.typed = numIn.value; fb.hidden = false; go.hidden = false; fb.classList.toggle('bad', !ok); fb.classList.toggle('ok', !!ok && !info); fb.classList.toggle('info', !!info); st.info = !!info; fb.classList.remove('note'); fb.innerHTML = `<strong>${lead}</strong> ${a.why}`; st.fb = fb.innerHTML; st.ok = ok; voiced(lead + ' ' + a.why); askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-disabled', 'true')); go.focus({ preventScroll: true }); show(); };
     const lowest = () => { const r2 = askEl.querySelector('.row2'); return r2 && r2.getBoundingClientRect().bottom > fb.getBoundingClientRect().bottom ? r2 : fb; };
@@ -913,8 +919,7 @@ function start() {
       const trap = (a.traps || []).find(([t]) => { try { return sameFormula(src, t, a.vars); } catch (err) { return false; } });
       if (trap && /^Brackets:/.test(trap[1])) return soft(`${trap[1]} Not counted as wrong: add the brackets and check again.`);   /* notation: the same free nudge as in practice */
       st.tries++;
-      nudge((trap ? trap[1] : 'Check it line by line on the scratch pad.') + ' Try again.');
-      if (st.tries >= 2) askEl.querySelector('[data-t=sol]').hidden = false;
+      offer(); nudge((trap ? trap[1] : 'Check it line by line on the scratch pad.') + ' Try again.' + SOLB);
     };
     else askEl.querySelector('form').onsubmit = e => {
       e.preventDefault();
@@ -926,9 +931,11 @@ function start() {
       if (!Number.isFinite(v)) return soft('Type a number first.');
       const uc = LP.unitCheck(raw, a.unit);   /* a typed unit is read: another unit is a mistake, named; text that is no unit is a free note */
       if (uc && uc.ask) return soft(uc.ask + ' Not counted as wrong.');
-      if (uc && uc.wrong) { numIn.setAttribute('aria-invalid', 'true'); const uk = 'U:' + tail.replace(/\s+/g, ''); if (st.lastKey === uk) return nudge(`<strong>Same unit as before.</strong> ${uc.wrong} Not counted again: change it, then check.`); st.lastKey = uk; st.lastV = null; st.tries++; nudge(uc.wrong + ' Try again.'); if (st.tries >= 2) askEl.querySelector('[data-t=sol]').hidden = false; return; }
+      if (uc && uc.wrong) { numIn.setAttribute('aria-invalid', 'true'); const uk = 'U:' + tail.replace(/\s+/g, ''); if (st.lastKey === uk) return nudge(`<strong>Same unit as before.</strong> ${uc.wrong} Not counted again: change it, then check.`); st.lastKey = uk; st.lastV = null; st.tries++; offer(); nudge(uc.wrong + ' Try again.' + SOLB); return; }
       const sfN = LP.sigFigs(raw);   /* figures typed: 9.50 has 3 */
       const close = () => { numIn.removeAttribute('aria-invalid'); soft('<strong>Close: that is the answer rounded.</strong> Give at least 3 significant figures, and keep full precision until the last step.' + (sfN < 3 ? LP.lastZero(a.num) : '') + ' This one is not marked wrong.'); numIn.focus({ preventScroll: true }); numIn.select(); st.noted = [raw, fb.innerHTML]; };   /* the focus stays in the box: the note is a live region, and the corrected value is typed over the old one */
+      /* Watch: the answer rounded correctly to 2 figures counts, and the page shows it with 3 (Practise asks for 3) */
+      if (sfN === 2 && Math.abs(v - a.num) > 1e-9 * Math.abs(a.num) && LP.roundedTo(raw, v, a.num) === 2) { numIn.removeAttribute('aria-invalid'); const t = (+a.num).toPrecision(3); return finish(true, `Right. To 3 figures it is ${Math.abs(a.num) >= 1000 || /e/.test(t) ? (+t).toLocaleString('en-GB') : t.replace('-', '−')}.`); }
       if (sfN < 3 && Math.abs(v - a.num) > 1e-9 * Math.abs(a.num) && (LP.isRounding(v, a.num) || LP.fewFigures(raw, v, a.num))) return close();
       if (Math.abs(v - a.num) <= a.tol) { numIn.removeAttribute('aria-invalid'); return finish(true, 'Right.'); }
       const trap = LP.nearestTrap(v, a.traps, a.tol);
@@ -938,8 +945,7 @@ function start() {
       if (st.lastKey === key || near) return nudge(`<strong>${trap ? 'Same mistake as before' : 'Same value as before'}.</strong> ${trap ? trap[1] : 'Check your working on the scratch pad.'} Not counted again: change it, then check.`);
       st.lastKey = key; st.lastV = trap ? null : v;
       st.tries++;
-      nudge((trap ? trap[1] : 'Check your working on the scratch pad.') + ' Try again.');
-      if (st.tries >= 2) askEl.querySelector('[data-t=sol]').hidden = false;
+      offer(); nudge((trap ? trap[1] : 'Check your working on the scratch pad.') + ' Try again.' + SOLB);
     };
     go.onclick = () => { playing = true; syncPlay(); go_(i + 1); };
     if (st.done && st.fb) {   // back on an answered question: the answer, its explanation and Continue, as they were
