@@ -1,0 +1,6 @@
+{
+  "tests": [
+    {"run": "skills.mjs"}
+  ],
+  "helpers": {}
+}

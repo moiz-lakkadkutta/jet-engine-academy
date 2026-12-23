@@ -16,6 +16,7 @@ import { readFileSync, readdirSync, existsSync, statSync, writeFileSync, realpat
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
 import { ROOT as root, LESSON_RUNTIME, PATHS_TAG, RUNTIME_SCRIPTS, PICS_SCRIPTS, moduleUnits, legacyUnits, skillFiles, unitScripts } from '../../kit/lesson/paths.mjs';
+import { ownTests } from '../../tools/qa/lib/own-tests.mjs';
 import { lessonClasses, skillClasses, unitClasses, keyOf, M1C } from './check-m1c.mjs';
 const require = createRequire(import.meta.url);
 const JetRef = require(root + 'kit/reference/reference.js');
@@ -66,6 +67,11 @@ const FIX = {
   ASSERT_FALSE: 'an assert in lesson.js is false: the copy and the model disagree',
   REFEREE_MISSING: 'the referee names a calc key and an engine-model key that both exist',
   REFEREE_OFF: 'the calc value differs from the engine model by more than the allowed share (rule 11)',
+  OWN_TEST_UNLISTED: 'name the file in the lesson\'s test/gate.json: under "tests" with its options, or under "helpers" with the reason it is no test (tools/qa/lib/own-tests.mjs)',
+  OWN_TEST_GONE: 'take the name out of test/gate.json, or bring the file back',
+  OWN_TEST_SILENT: 'end the test with process.exit(fails ? 1 : 0)',
+  OWN_TEST_WIDTH: 'give it "args": ["--width", "{width}"] in test/gate.json',
+  OWN_TEST_LIST: 'correct test/gate.json; its form is at the top of tools/qa/lib/own-tests.mjs',
   SVG_GOLDEN: 'a recorded drawing changed: revert, or record only a change the conductor approved (test/svg-golden.mjs --write)',
   SKILLS_LOAD: 'the skills file must run after the runtime: fix the error named',
   DUP_SKILL_ID: 'skill ids are unique and frozen: give the new skill another id (a renamed id needs an entry in docs/lessons/skill-migrations.json)',
@@ -103,7 +109,7 @@ const FIX = {
 const ALLOW = {}, usedWaivers = new Set();
 /* platform codes: never waived, whatever a check-allow.json says */
 /* correctness codes too: a wrong answer, a broken value or a trap on the answer is never a design choice */
-const NO_WAIVE = ['ALLOW_BAD', 'ALLOW_STALE', 'SYMLINK', 'DOT_FOLDER', 'SKILL_BROKEN_VALUE', 'SKILL_TYPE_ALL_EASY', 'SKILL_VARIANT_UNSEEN', 'CHECK_NOT_REPEATABLE', 'RUNTIME_READER', 'SKILL_VERIFY', 'SKILL_LAST_STEP', 'SKILL_TRAP_COLLIDES', 'SKILL_FIELDS', 'SKILL_STEP_FIELDS', 'SKILL_NO_HINTS', 'SKILL_FORMULA', 'BROKEN_VALUE', 'ASK_TRAP_COLLIDES', 'UNIT_NOT_SCANNED', 'DUP_SKILL_ID', 'SKILL_ID_REMOVED', 'REVIEW_SKILLS_MISSING', 'RUNTIME_OVERRIDE', 'RUNTIME_VIA_UNIT', 'RUNTIME_DIRECT', 'PATHS_MISSING', 'LINK_UNRESOLVED', 'LESSON_LOAD', 'SKILLS_LOAD'];
+const NO_WAIVE = ['OWN_TEST_UNLISTED', 'OWN_TEST_GONE', 'OWN_TEST_SILENT', 'OWN_TEST_WIDTH', 'OWN_TEST_LIST', 'ALLOW_BAD', 'ALLOW_STALE', 'SYMLINK', 'DOT_FOLDER', 'SKILL_BROKEN_VALUE', 'SKILL_TYPE_ALL_EASY', 'SKILL_VARIANT_UNSEEN', 'CHECK_NOT_REPEATABLE', 'RUNTIME_READER', 'SKILL_VERIFY', 'SKILL_LAST_STEP', 'SKILL_TRAP_COLLIDES', 'SKILL_FIELDS', 'SKILL_STEP_FIELDS', 'SKILL_NO_HINTS', 'SKILL_FORMULA', 'BROKEN_VALUE', 'ASK_TRAP_COLLIDES', 'UNIT_NOT_SCANNED', 'DUP_SKILL_ID', 'SKILL_ID_REMOVED', 'REVIEW_SKILLS_MISSING', 'RUNTIME_OVERRIDE', 'RUNTIME_VIA_UNIT', 'RUNTIME_DIRECT', 'PATHS_MISSING', 'LINK_UNRESOLVED', 'LESSON_LOAD', 'SKILLS_LOAD'];
 function fail(code, w, what, value, tried) {
   if (!FIX[code]) throw new Error('check.mjs: unknown code ' + code);
   const reason = !NO_WAIVE.includes(code) && w.dir && w.id && typeof ALLOW[w.dir]?.[code]?.[w.id] === 'string' && ALLOW[w.dir][code][w.id];
@@ -132,6 +138,9 @@ for (const dir of UNITS) if (existsSync(root + dir + 'test/svg-golden.mjs')) {
   const { check: svgGolden } = await import(root + dir + 'test/svg-golden.mjs');
   for (const k of svgGolden()) fail('SVG_GOLDEN', { dir, unit: unitName(dir), file: dir + 'test/svg-golden.json' }, 'calc.js svg() output changed', k, `node ${dir}test/svg-golden.mjs`);
 }
+
+/* every program in a unit's test folder is run by the gate, or named there as a helper */
+for (const dir of UNITS) for (const p of ownTests(dir).problems) fail(p.code, { dir, unit: unitName(dir), file: p.file }, p.what, p.value, `node tools/qa/gates.mjs --units ${unitName(dir)} --list`);
 
 /* the quantity colour names (blade, swirl, axial, rel) kit/ui/tokens.css defines as --q-* */
 const QTOK = new Set([...src('kit/ui/tokens.css').matchAll(/--q-([a-z]+):/g)].map(m => m[1]));

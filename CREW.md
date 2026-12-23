@@ -72,7 +72,16 @@ node tools/qa/qa.mjs lessons --unit <unit> --viewport 1280
 node tools/lane-diff.mjs --base origin/main --unit <unit>
 ```
 
-`qa.mjs lessons` runs `docs/lessons/check.mjs` (every unit, link, skill and the M1C panel classes), the unit's goldens, `cues.mjs` and the unit's `test/unit-page.mjs`, then prints the steps that are still manual: frames, design score, keyboard pass and the browser-only panel classes. Do those yourself and report them. Every failure line reads `FAIL [CODE] unit · file:line · what · value · tried · fix`. A missing Playwright or Chromium exits non-zero with `QA_NO_BROWSER` and the fix command; that is never green. Put the gate output in the READY block's Tests and Failed fields.
+`qa.mjs lessons` runs `docs/lessons/check.mjs` (every unit, link, skill and the M1C panel classes), the unit's goldens, `cues.mjs`, the unit's `test/unit-page.mjs` and every test the unit lists in `test/gate.json`, then prints the steps that are still manual: frames, design score, keyboard pass and the browser-only panel classes. Do those yourself and report them. Every failure line reads `FAIL [CODE] unit · file:line · what · value · tried · fix`. A missing Playwright or Chromium exits non-zero with `QA_NO_BROWSER` and the fix command; that is never green. Put the gate output in the READY block's Tests and Failed fields.
+
+**Your unit's own tests** go in `<unit>/test/`, and `test/gate.json` names every one, or the gate fails (`OWN_TEST_UNLISTED`). A test goes under `tests` with its options; `{width}` becomes 390 or 1280. A file that is no test goes under `helpers` with the reason. Never move a test to `helpers` because it fails.
+
+```
+{ "tests":   [ { "run": "cues.mjs" }, { "run": "labels.mjs", "args": ["--width", "{width}"] } ],
+  "helpers": { "serve.mjs": "the page server the tests share", "routes.mjs": "run by unit-page.mjs" } }
+```
+
+A test starts its own page server or opens the files, needs no other program, and ends with `process.exit(fails ? 1 : 0)`. To run only these tests: `node tools/qa/gates.mjs --units <unit> --own`.
 
 **The brief and the skeleton:** the conductor writes the unit's brief from `docs/lessons/brief.template.md` (m1 is the worked example): the chapter and beat, the hook, the Watch length, 3–6 skills, the design task, the exit level, the deck, 2 extra personas and any new pics primitives. The conductor then runs `node tools/new-unit.mjs <unit> --brief <path>` and merges the skeleton it writes (calc, lesson, pics, skills file, unit page, Watch page, unit-page test and brief.md, every line marked Placeholder, already passing check.mjs and the lessons gate) before your lane starts; the factory also adds your skills file and the link back to your Practise to the review page, which is not your path, and prints what the conductor still registers at the merge (`node tools/new-unit.mjs <unit> --steps` prints it again). You replace every Placeholder (`grep -rn Placeholder <your unit folder>`). The id's letter picks the module (kit/reference/GLOSSARY.md, "Lesson unit ids and modules").
 

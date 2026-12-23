@@ -1,0 +1,17 @@
+{
+  "tests": [
+    {"run": "cues.mjs"},
+    {"run": "do-view.mjs"},
+    {"run": "keyboard.mjs", "args": ["--width", "{width}"]},
+    {"run": "keyboard.mjs", "args": ["--width", "{width}", "--built"]},
+    {"run": "keys.mjs", "args": ["--width", "{width}"]},
+    {"run": "labels.mjs", "args": ["--width", "{width}"]},
+    {"run": "referee.mjs"},
+    {"run": "routes.mjs"}
+  ],
+  "helpers": {
+    "serve.mjs": "the page server and page opener the tests share",
+    "frames.mjs": "takes pictures for a design review; checks nothing",
+    "copy.mjs": "writes copy.md, the list of the lesson's words; checks nothing"
+  }
+}

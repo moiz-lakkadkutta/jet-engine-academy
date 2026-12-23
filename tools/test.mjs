@@ -78,6 +78,8 @@ const steps = [
   ['QA page routes match their sources', ['tools/qa/routes.mjs', '--check']],
   /* the gate of several units at once (tools/qa/gates.mjs): no gate entry is lost, and a test that could see the viewport runs for each */
   ['lesson gates planned without losing a test', ['tools/qa/test/gates.test.mjs'], { counted: true }],
+  /* every test in a lesson's own test folder reaches the gate (tools/qa/lib/own-tests.mjs), and a planted failing one stops it */
+  ['the lessons\' own tests reach the gate', ['tools/qa/test/own-tests.test.mjs'], { counted: true }],
   /* the record of passed tests (tools/qa/lib/passed.mjs): anything a test looked at that changed makes it run again.
      Its two browser cases run whenever gates.mjs --reuse is used */
   ['passed tests reused only when nothing changed', ['tools/qa/test/passed.test.mjs', '--no-browser'], { counted: true }],
