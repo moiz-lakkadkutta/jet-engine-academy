@@ -368,7 +368,7 @@ function item(el, id, stage, done, meta, opts = {}) {
   };
   const close = li => { const s = P.steps[+li.dataset.i]; li.classList.replace('blank', 'done'); li.querySelector('.sh').innerHTML = s.show; li.querySelector('form').outerHTML = `<span class="val">= ${vu(s)}</span>`; };
   if (keyOnly) $('.markall').onclick = () => {
-    if (same()) return $('.chain li.blank input').focus({ preventScroll: true });
+    if (same()) { if (!document.activeElement.matches('.chain li.blank input')) focusIn($('.chain li.blank input')); return; }   /* nothing changed: the box in use keeps the focus; from the button it goes to the first open box, on screen */
     const forms = [...el.querySelectorAll('.chain li.blank form')], res = forms.map(f => [f.closest('li').querySelector('.lab').textContent.replace(/:$/, ''), checkStep(f, true)]);
     const bad = res.filter(([, m]) => m && !m.empty), empty = res.filter(([, m]) => m && m.empty);
     el.querySelectorAll('.stepfb').forEach(x => x.remove());
