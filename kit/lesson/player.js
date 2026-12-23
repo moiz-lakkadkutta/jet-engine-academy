@@ -58,6 +58,7 @@ function calcEval(src, ans, vars, known) {
   let raw = LP.joinGroups(src).replace(/[\u202f\u00a0]/g, ' ');   // 1 000 is read as the answer boxes read it
   let bad;
   if ((bad = raw.match(/\d\s+\d/))) throw Error('Remove the space inside the number (type 1000, not 1 000)');
+  if ((bad = raw.match(/\d[\d.,]*(?:\s+,\s*|,\s+)\d[\d.,]*/))) throw Error(`“${bad[0]}”: use a point for decimals, and no commas`);   // 1000, 500 was 1000 × 500
   if ((bad = raw.match(/\d*\.\d*\.\d*/))) throw Error(`“${bad[0]}” has two decimal points`);
   raw = raw.replace(/(?<![\d.,])\d{1,3}(?:,\d{3})+\.\d+/g, m => m.replace(/,/g, ''));   // 1,004.5: the point decides, the commas are thousands
   // "d,ddd": a decimal point elsewhere in the line makes dd,ddd thousands; otherwise ask
@@ -108,6 +109,9 @@ function calcEval(src, ans, vars, known) {
   return v;
 }
 LP.calcEval = calcEval;
+/* a message box appears, and moves to the box it is about, with its text: a screen reader can miss that. So the text is also put into a
+   live region of its own, which stands in the page, empty, from the moment the question is drawn. The message box itself is not live; when it has the focus it is read for that */
+LP.liveNote = (fb, region) => new MutationObserver(() => { region.textContent = fb.hidden || document.activeElement === fb ? '' : fb.innerText.trim(); }).observe(fb, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden'] });
 /* a drawing's viewBox cropped to what is drawn (plus a margin): the same picture, larger labels */
 LP.crop = svg => { if (!svg || !svg.getBBox) return; try { const b = svg.getBBox(); if (b.width > 40 && b.height > 40) svg.setAttribute('viewBox', `${(b.x - 12).toFixed(1)} ${(b.y - 12).toFixed(1)} ${(b.width + 24).toFixed(1)} ${(b.height + 24).toFixed(1)}`); } catch (e) { /* not rendered */ } };
 /* a typed number: 1,234.5 and 1 234,5 and 110,6 all read the way the learner meant; units after the number are ignored */
@@ -311,7 +315,9 @@ function padPanel(el, st) {
   el.querySelector('[data-a=clear]').onclick = () => { st.strokes.length = 0; st.text = ''; ta.value = ''; draw(); };
   requestAnimationFrame(fit);
 }
-function calcPanel(el, st, a, answerIn) {
+/* answerIn: the box "Use as answer" fills; next(): the box to fill once that one is answered. With none open there is no such button */
+function calcPanel(el, st, a, answerIn, next) {
+  const free = x => !!x && x.isConnected && !x.disabled, into = () => free(answerIn) ? answerIn : [next && next()].find(free);
   const K = ['7', '8', '9', '÷', '⌫', '4', '5', '6', '×', 'C', '1', '2', '3', '−', '(', '0', '.', 'Ans', '+', ')', 'sin', 'cos', 'tan', 'π', '√', 'sin⁻¹', 'cos⁻¹', 'tan⁻¹', '^', 'ln', 'log', '='];
   const chips = (a.vals || []).map(([n, v, u]) => `<button class="mini" data-v="${v}" title="Insert ${esc(n)}">${n} = ${LP.f(v, Math.min(3, (String(+(+v).toPrecision(6)).split('.')[1] || '').length))} ${u}</button>`).join('');
   const KN = { '⌫': 'delete last', 'C': 'clear', '√': 'square root', '−': 'minus', '×': 'times', '÷': 'divide by', '^': 'to the power of', 'sin⁻¹': 'inverse sine', 'cos⁻¹': 'inverse cosine', 'tan⁻¹': 'inverse tangent', 'π': 'pi', 'Ans': 'previous answer', '=': 'equals', '(': 'open bracket', ')': 'close bracket', '.': 'decimal point', '+': 'plus' };
@@ -320,8 +326,8 @@ function calcPanel(el, st, a, answerIn) {
   if (touch) inp.setAttribute('inputmode', 'none');   // on a phone the keys are the keyboard: tapping them must not open the system one
   const put = t => { const a0 = inp.selectionStart ?? inp.value.length, b0 = inp.selectionEnd ?? a0; inp.value = inp.value.slice(0, a0) + t + inp.value.slice(b0); inp.setSelectionRange(a0 + t.length, a0 + t.length); st.calc = inp.value; if (!touch) inp.focus(); };
   const run = () => {
-    try { const v = calcEval(inp.value, calcAns, null, (a.vals || []).map(x => +x[1])); if (!Number.isFinite(v)) throw Error(/\/\s*0(?![\d.])|÷\s*0(?![\d.])/.test(inp.value) ? 'Cannot divide by 0' : 'No answer: the result is too large or not a number'); if (Math.abs(v) > 1e15 && /tan/.test(inp.value)) throw Error('tan(90°) has no value'); calcAns = v; out.innerHTML = `= <strong>${fmtCalc(v)}</strong> <button class="mini" data-use>Use as answer</button>`;
-      out.querySelector('[data-use]').onclick = () => { if (answerIn) { answerIn.value = String(+v.toPrecision(6)); answerIn.focus({ preventScroll: true }); answerIn.scrollIntoView({ block: 'center', behavior: 'auto' }); } }; }
+    try { const v = calcEval(inp.value, calcAns, null, (a.vals || []).map(x => +x[1])); if (!Number.isFinite(v)) throw Error(/\/\s*0(?![\d.])|÷\s*0(?![\d.])/.test(inp.value) ? 'Cannot divide by 0' : 'No answer: the result is too large or not a number'); if (Math.abs(v) > 1e15 && /tan/.test(inp.value)) throw Error('tan(90°) has no value'); calcAns = v; out.innerHTML = `= <strong>${fmtCalc(v)}</strong> <button class="mini" data-use${into() ? '' : ' hidden'}>Use as answer</button>`;
+      out.querySelector('[data-use]').onclick = () => { const box = into(); if (box) { box.value = String(+v.toPrecision(6)); box.focus({ preventScroll: true }); box.scrollIntoView({ block: 'center', behavior: 'auto' }); } }; }
     catch (err) { out.textContent = err.message; }
   };
   if (st.calc) try { run(); } catch (e) {}   // reopened: the result is shown again with its expression
@@ -839,7 +845,7 @@ function start() {
     const tools = worktools || a.hints
       ? `<div class="row2"><button class="tool" data-t="pad" aria-expanded="false"${worktools ? '' : ' hidden'}>✎ Scratch pad</button><button class="tool" data-t="calc" aria-expanded="false"${worktools ? '' : ' hidden'}>Calculator</button>${a.hints ? `<button class="tool" data-t="hint">Hint</button>` : ''}<button class="tool" data-t="sol" hidden>Show worked solution</button></div><ol class="hints" hidden aria-live="polite"></ol><div class="panels"><div class="panel pad" hidden></div><div class="panel calc" hidden></div></div>`
       : '';
-    askEl.innerHTML = `${a.guess ? '<p class="kick">Guess first</p>' : ''}<h2 tabindex="-1" id="askq">${a.q}</h2>${body}<p class="fb" hidden aria-live="polite"></p><button class="btn primary go" hidden>▶ Continue</button><button class="btn replay" hidden>↻ Watch it in the picture</button>${tools}`;
+    askEl.innerHTML = `${a.guess ? '<p class="kick">Guess first</p>' : ''}<h2 tabindex="-1" id="askq">${a.q}</h2>${body}<p class="vh notes" aria-live="polite"></p><p class="fb" hidden></p><button class="btn primary go" hidden>▶ Continue</button><button class="btn replay" hidden>↻ Watch it in the picture</button>${tools}`;
     dockAsk();
     const fb = askEl.querySelector('.fb'), go = askEl.querySelector('.go'), numIn = askEl.querySelector('#numIn'), replay = askEl.querySelector('.replay');
     /* a short screen (player.css shows it under 521 px): the picture is above, off the screen, when the answer lands in it;
@@ -853,8 +859,12 @@ function start() {
     const voiced = t => { if ($('#voice').checked && !$('#voice').disabled && synth) speak(t, () => {}); };   // with the voice off the feedback box says it once, not the caption too
     const finish = (ok, lead, info) => { st.done = true; if (fb.nextElementSibling !== go) go.before(fb); askEl.querySelector('.keyhint')?.remove(); replay.hidden = false; picAlt(); if (b.eqDone && eqShown !== b.eqDone) renderEq(b, b.eqDone); syncPlay(); if (numIn) st.typed = numIn.value; fb.hidden = false; go.hidden = false; fb.classList.toggle('bad', !ok); fb.classList.toggle('ok', !!ok && !info); fb.classList.toggle('info', !!info); st.info = !!info; fb.classList.remove('note'); fb.innerHTML = `<strong>${lead}</strong> ${a.why}`; st.fb = fb.innerHTML; st.ok = ok; voiced(lead + ' ' + a.why); askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-disabled', 'true')); go.focus({ preventScroll: true }); show(); };
     const lowest = () => { const r2 = askEl.querySelector('.row2'); return r2 && r2.getBoundingClientRect().bottom > fb.getBoundingClientRect().bottom ? r2 : fb; };
-    const nudge = msg => { if (numIn && document.activeElement === numIn) numIn.select();   /* the next try replaces the last */
-      fb.hidden = false; fb.classList.remove('note'); fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> ${msg}`; voiced('Not yet. ' + msg.replace(/<[^>]+>/g, '')); reveal(ROOT ? fb : lowest(), (ROOT && askEl.querySelector('form')) || fb); };   // on a unit page the answer box stays in view above its feedback
+    /* a wrong choice: the note and the next choice, which has the focus, on screen together. Where they don't fit, the note has the focus,
+       so Enter never picks an answer that is out of sight, and Tab goes on to that choice */
+    const choice = next => { const sc = ROOT.closest('.u-scroll'), seg = sc.querySelector('.u-seg:not([hidden])'); if (fb.getBoundingClientRect().bottom - next.getBoundingClientRect().top <= sc.clientHeight - (seg ? seg.offsetHeight : 0) - 28) return reveal(fb, next);
+      fb.tabIndex = -1; fb.focus({ preventScroll: true }); reveal(fb, fb); fb.onkeydown = e => { if (e.key !== 'Tab' || e.shiftKey || st.done || !next.isConnected) return; e.preventDefault(); next.focus({ preventScroll: true }); reveal(next); }; };
+    const nudge = (msg, next) => { if (numIn && document.activeElement === numIn) numIn.select();   /* the next try replaces the last */
+      fb.hidden = false; fb.classList.remove('note'); fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> ${msg}`; voiced('Not yet. ' + msg.replace(/<[^>]+>/g, '')); if (ROOT && next && ROOT.closest('.u-scroll')) return choice(next); reveal(ROOT ? fb : lowest(), (ROOT && askEl.querySelector('form')) || fb); };   // on a unit page the answer box stays in view above its feedback
     const soft = msg => { fb.hidden = false; fb.classList.remove('bad'); fb.classList.add('note'); fb.innerHTML = msg; voiced(msg.replace(/<[^>]+>/g, '')); if (ROOT && !st.done && askEl.querySelector('form')) reveal(fb, askEl.querySelector('form')); else show(); };
     if (a.choices) askEl.querySelectorAll('.choices button').forEach(btn => btn.onclick = () => {
       if (st.done) return;   // answered: the choice and its highlight stay as they were
@@ -865,7 +875,7 @@ function start() {
       if (j === a.ans) return finish(true, 'Right.');
       st.tries++;
       if (btn.getAttribute('aria-disabled') === 'true') return;
-      if (st.tries < 2) { btn.setAttribute('aria-disabled', 'true'); btn.classList.add('off'); btn.removeAttribute('aria-pressed'); btn.tabIndex = -1; askEl.querySelector('.choices button:not([aria-disabled])')?.focus(); return nudge(`${(a.whyNot && a.whyNot[j]) || 'That is not it.'} Try once more.`); }
+      if (st.tries < 2) { btn.setAttribute('aria-disabled', 'true'); btn.classList.add('off'); btn.removeAttribute('aria-pressed'); btn.tabIndex = -1; const next = askEl.querySelector('.choices button:not([aria-disabled])'); next?.focus(ROOT ? { preventScroll: true } : {}); return nudge(`${(a.whyNot && a.whyNot[j]) || 'That is not it.'} Try once more.`, next); }
       finish(false, 'Not quite.');
     });
     else if (a.expr) askEl.querySelector('form').onsubmit = e => {
@@ -883,7 +893,8 @@ function start() {
     };
     else askEl.querySelector('form').onsubmit = e => {
       e.preventDefault();
-      const raw = LP.joinGroups(numIn.value), rd = LP.read(raw, a.num, a.tol, x => LP.nearestTrap(a.absOK ? Math.abs(x) : x, a.traps, a.tol));
+      const raw = LP.joinGroups(numIn.value); if (st.noted && !fb.hidden && st.noted[0] === raw && st.noted[1] === fb.innerHTML) return numIn.focus({ preventScroll: true });   /* Enter again on the same value: the note stands */
+      const rd = LP.read(raw, a.num, a.tol, x => LP.nearestTrap(a.absOK ? Math.abs(x) : x, a.traps, a.tol));
       if (rd.ask) return soft(rd.ask + ' This one is not marked wrong.');
       const v = a.absOK ? Math.abs(rd.v) : rd.v, tail = LP.typedUnit(raw), numPart = tail && LP.unitDims(tail) ? raw.slice(0, raw.lastIndexOf(tail)) : raw;   /* the number without a readable unit: J/(kg·K) is not a calculation */
       if (/\d\s*[*×x\/÷+^]\s*[\d(]/.test(numPart) || /√|sqrt|[()]/.test(numPart)) return soft('Type the number, not the calculation: work it out on the scratch pad first. Not counted as wrong.');
@@ -892,7 +903,7 @@ function start() {
       if (uc && uc.ask) return soft(uc.ask + ' Not counted as wrong.');
       if (uc && uc.wrong) { numIn.setAttribute('aria-invalid', 'true'); const uk = 'U:' + tail.replace(/\s+/g, ''); if (st.lastKey === uk) return nudge(`<strong>Same unit as before.</strong> ${uc.wrong} Not counted again: change it, then check.`); st.lastKey = uk; st.lastV = null; st.tries++; nudge(uc.wrong + ' Try again.'); if (st.tries >= 2) askEl.querySelector('[data-t=sol]').hidden = false; return; }
       const sfN = LP.sigFigs(raw);   /* figures typed: 9.50 has 3 */
-      const close = () => { numIn.removeAttribute('aria-invalid'); soft('<strong>Close: that is the answer rounded.</strong> Give at least 3 significant figures, and keep full precision until the last step. This one is not marked wrong.'); fb.tabIndex = -1; fb.focus({ preventScroll: true }); };   /* focus goes to the note, so a screen reader reads it and a second Enter does not type on */
+      const close = () => { numIn.removeAttribute('aria-invalid'); soft('<strong>Close: that is the answer rounded.</strong> Give at least 3 significant figures, and keep full precision until the last step. This one is not marked wrong.'); numIn.focus({ preventScroll: true }); numIn.select(); st.noted = [raw, fb.innerHTML]; };   /* the focus stays in the box: the note is a live region, and the corrected value is typed over the old one */
       if (sfN < 3 && Math.abs(v - a.num) > 1e-9 * Math.abs(a.num) && (LP.isRounding(v, a.num) || LP.fewFigures(raw, v, a.num))) return close();
       if (Math.abs(v - a.num) <= a.tol) { numIn.removeAttribute('aria-invalid'); return finish(true, 'Right.'); }
       const trap = LP.nearestTrap(v, a.traps, a.tol);
@@ -911,6 +922,7 @@ function start() {
       askEl.querySelectorAll('.choices button').forEach(x => { x.setAttribute('aria-disabled', 'true'); x.setAttribute('aria-pressed', String(+x.dataset.j === st.pick)); });
       if (numIn && st.typed !== undefined) numIn.value = st.typed;   // the answer you typed, back in its box
     }
+    LP.liveNote(fb, askEl.querySelector('.notes'));   // after an old answer is put back: that is not news
     // bring the question into view, above the control bar, and put focus on the first answer control (on an answered question: on Continue)
     const first = st.done && st.fb ? go : askEl.querySelector('.choices button, #numIn');
     // a stacked (phone) question that is not yet answered: the heading just above the bar with the picture over it (dockAsk),
