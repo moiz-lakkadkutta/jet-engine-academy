@@ -258,7 +258,19 @@
     /* m2: title is the unit's h1; minutes the top of the "About 35 to 50 min" its page states */
     m2: Object.freeze({ id: 'm2', title: 'Three numbers judge any stage', minutes: 50, skills: Object.freeze(['m2.phi', 'm2.psi', 'm2.react', 'm2.angles', 'm2.size', 'm2.derive']),
       deep: Object.freeze(['m2.eff', 'm2.exam']), gate: Object.freeze(['m2.design']),
-      page: 'modules/05-turbomachinery/units/m2.html' })
+      page: 'modules/05-turbomachinery/units/m2.html' }),
+    /* c3: title is the unit's h1. Its page states no total, so minutes is an estimate, on c2's basis (5 skills, about 6 to 10 problems each) */
+    c3: Object.freeze({ id: 'c3', title: 'Where the fuel goes', minutes: 35, skills: Object.freeze(['c3.thermal', 'c3.propulsive', 'c3.overall', 'c3.size', 'c3.derive']),
+      deep: Object.freeze(['c3.exam', 'c3.split']), gate: Object.freeze(['c3.design']),
+      page: 'modules/03-cycle-and-performance/units/c3.html' }),
+    /* c4: title is the unit's h1. Its page states no total, so minutes is an estimate, on c2's basis (5 skills, about 6 to 10 problems each) */
+    c4: Object.freeze({ id: 'c4', title: 'The number airlines buy', minutes: 35, skills: Object.freeze(['c4.tsfc', 'c4.specific', 'c4.trip', 'c4.link', 'c4.derive']),
+      deep: Object.freeze(['c4.exam', 'c4.range']), gate: Object.freeze(['c4.design']),
+      page: 'modules/03-cycle-and-performance/units/c4.html' }),
+    /* f2: title is the unit's h1; minutes the top of the "About 60 to 120 min in all" its page states for its six skills */
+    f2: Object.freeze({ id: 'f2', title: 'Two dials, one tank', minutes: 120, skills: Object.freeze(['f2.rate', 'f2.slope', 'f2.area', 'f2.integ', 'f2.chain', 'f2.derive']),
+      deep: Object.freeze([]), gate: Object.freeze(['f2.design']),
+      page: 'modules/00-foundations/units/f2.html' })
   });
   /* renamed skill ids, old -> new (docs/lessons/skill-migrations.json; the test checks they agree) */
   const SKILL_RENAMES = Object.freeze(Object.assign(Object.create(null), {}));
