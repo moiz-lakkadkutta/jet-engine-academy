@@ -1,6 +1,6 @@
 /* The answer row that stays at the sheet's foot never hides what is asked when a problem opens.
      node kit/lesson/test/pinned.mjs [unit ...]      SHOTS=<folder> saves a picture of every case that fails or does not fit
-   Every skill of the built units, as a worked example, guided and on its own, at four window sizes: the longest question and, for a
+   Every skill of the built units, the optional ones (JET_UNIT.deep) too, as a worked example, guided and on its own, at four window sizes: the longest question and, for a
    formula, the longest worked example above it (not a random first problem); as Practise opens, and a worked example again with the intro unfolded.
      1  the question's lines and its given values stand clear of the row, below the parts control
      2  where they cannot all fit, the question's first line is on screen; those cases are listed at the end
@@ -32,7 +32,7 @@ const SEE = () => { const it = [...document.querySelectorAll('.u-part:not([hidde
 
 async function run(u, w, h) {
   const phone = w < 600, ctx = await b.newContext({ viewport: { width: w, height: h }, reducedMotion: process.env.MOTION || 'reduce', hasTouch: phone }), pg = await ctx.newPage(), url = 'file://' + ROOT + u.out; await ctx.route(/^(https?|wss?):/, r => r.abort());
-  await pg.goto(url); const skills = await pg.evaluate(() => window.JET_UNIT.skills.map(i => [i, window.JetSkills[i].kind === 'formula', !!window.JetSkills[i].depth]));
+  await pg.goto(url); const skills = await pg.evaluate(() => [...window.JET_UNIT.skills, ...window.JET_UNIT.deep || []].map(i => [i, window.JetSkills[i].kind === 'formula', !!window.JetSkills[i].depth]));
   for (const [id, formula, depth] of skills) for (const stage of [0, 1, 2]) { const tag = `${u.unit} ${w}x${h} ${id} ${['worked example', 'guided', 'on your own'][stage]}`;
     await pg.evaluate(([all, id, stage]) => { localStorage.clear(); const done = { stage: 2, streak: 3, right: 3, tries: 3, mastered: true, box: 3, due: Date.now() + 9e9, seen: [] }; localStorage.setItem('jet-course-skills', JSON.stringify({ v: 1, skills: Object.fromEntries(all.map(i => [i, i === id ? { stage, streak: 0, right: stage, tries: stage, guided: stage ? 1 : 0, mastered: false, seen: [] } : done])), done: {} })); }, [skills.map(s => s[0]), id, stage]);
     await pg.goto('about:blank'); await pg.goto(url); const wanted = await pg.evaluate(LONGEST, [id, stage]); await pg.evaluate(d => { location.hash = d ? '#deep' : '#practise'; }, depth); await pg.waitForTimeout(120);
