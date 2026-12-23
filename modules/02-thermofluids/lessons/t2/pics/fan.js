@@ -15,6 +15,9 @@ P.formula = svg(460, 208, `A worked example. The gas gets ${f(E.tr, 1)} times as
   ${at(6, `${tx(2, 164, 'left over', 'k')}${tx(458, 164, `${f(E.a)} − ${f(E.b)} = ${f(E.v)}`, 'b', 'end')}${rect(2 + E.b * kE, 176, E.v * kE, 18, 'xtra')}`)}`,
   { css: '.xtra{stroke:var(--tri-1,var(--ink));stroke-width:2.5}' });
 
+P.formulaNarrow = P.flat(P.formula, 492, 100, [[1, `temperature × ${f(E.tr, 1)}`, 0, E.a, 'ink', `${f(E.cp)} × ln ${f(E.tr, 1)} = ${f(E.a)}`, ''], [4, `pressure × ${f(E.pr, 1)}`, 0, E.b, 'ink2', `${f(E.R)} × ln ${f(E.pr, 1)} = ${f(E.b)}`, ''], [6, 'left over', E.b, E.v, 'xtra', `${f(E.a)} − ${f(E.b)} = ${f(E.v)}`, 'b']]
+  .map(([n, l, from, v, c, r, b], i) => at(n, `${tx(0, 24 + 34 * i, l, 'k')}${rect(186 + from * 1.1, 8 + 34 * i, v * 1.1, 18, c)}${tx(492, 24 + 34 * i, r, b, 'end')}`)).join(''));
+
 /* SQUEEZE. 0: one kilogram goes through the fan, the same air in less room. 2: warming, a bar up. 3: squeezing, a bar
    down. 4: in a perfect fan they are equal (the dashed line). 5: a real fan warms the air more. 6: the extra is entropy
    made. The extra is drawn larger than it is, so that it can be seen, and the picture says so. */
@@ -26,6 +29,14 @@ P.squeeze = svg(460, 208, 'One kilogram of air passes through a fan. Warming rai
   ${at(5, rect(238, 22, 52, 24, 'xtra'))}
   ${at(6, `${rect(404, 88, 44, 24, 'xtra')}${tx(458, 76, 'made', 'b', 'end')}`)}`,
   { css: '.xtra{stroke:var(--tri-1,var(--ink));stroke-width:2.5}' + '@media(max-width:600px){main:has(.pic:not([hidden]) svg[aria-label^="One kilogram of air passes"]) .board :is(#eq,#ghosts){font-size:21px!important}}' });
+
+P.squeezeNarrow = P.flat(P.squeeze, 480, 110, `
+  ${at(0, `${air(2, 40, 52)}${blades(66, 34, 98)}${air(110, 48, 36)}<line x1="176" y1="66" x2="478" y2="66" class="ln2"/>`)}
+  ${at(2, `${tx(0, 20, 'not to scale', 'k')}${rect(196, 26, 44, 40, 'ink')}${tx(218, 92, 'warming', '', 'middle')}`)}
+  ${at(3, `${rect(296, 66, 44, 40, 'ink2')}${tx(318, 56, 'squeezing', '', 'middle')}`)}
+  ${at(4, '<path d="M186 26H250" class="dash"/>')}
+  ${at(5, rect(196, 6, 44, 18, 'xtra'))}
+  ${at(6, `${rect(422, 48, 44, 18, 'xtra')}${tx(444, 38, 'made', 'b', 'middle')}`)}`);
 
 /* FAN. The air's temperatures in and out, the pressure ratio, and the unknown. */
 P.fan = svg(460, 208, `ESN 011’s fan at take-off: air in at ${f(T.T1, 2)} kelvin, out at ${f(T.T2, 2)} kelvin with ${f(T.FPR, 2)} times the pressure. The entropy made in each kilogram is the unknown.`, at(0, `
@@ -50,6 +61,12 @@ P.lost = svg(460, 208, `The fan’s ${f(T.fanMW, 1)} megawatts at take-off as on
   ${at(0, `${rect(2, 70, 456, 66, 'box')}${tx(2, 54, `fan, bypass air: ${f(T.fanMW, 1)} MW`)}`)}
   ${at(3, `${rect(458 - wl, 70, wl, 66, 'ink')}${tx(458, 54, `lost: ${f(T.lost, 1)} MW`, 'b', 'end')}`)}
   ${at(4, `<path d="M${(458 - wl / 2).toFixed(1)} 142v24" class="ln2" marker-end="url(#t2-ah)"/>${tx(458, 196, 'warmer air', '', 'end')}`)}`);
+
+{ const s = 476 / T.fanMW, wl = T.lost * s;
+P.lostNarrow = P.flat(P.lost, 480, 104, `
+  ${at(0, `${rect(2, 34, 476, 36, 'box')}${tx(0, 22, `fan, bypass air: ${f(T.fanMW, 1)} MW`)}`)}
+  ${at(3, `${rect(478 - wl, 34, wl, 36, 'ink')}${tx(478, 22, `lost: ${f(T.lost, 1)} MW`, 'b', 'end')}`)}
+  ${at(4, `<path d="M${(478 - wl / 2).toFixed(1)} 74v18" class="ln2" marker-end="url(#t2-ah)"/>${tx(438, 98, 'warmer air', '', 'end')}`)}`); }
 
 /* END. The two laws in a line each. It sits under a card on the authored page, so it is short. */
 P.end = svg(460, 186, 'Summary. First law: energy is never lost. Second law: it never all comes back as work. Next: win back work from a hot exhaust.', `

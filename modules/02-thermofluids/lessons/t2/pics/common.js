@@ -34,5 +34,8 @@ const rect = (x, y, w, h, cls, ex = '') => `<rect x="${x.toFixed(1)}" y="${y.toF
 let drawn = 0;
 const own = s => { const n = ++drawn, body = s.replace(/class="xtra"/g, 'class="xtra" style="fill:url(#t2-hat)"'); return body.replace(/\bt2-(ah|hat)\b/g, `t2-$1${n}`); };
 const svg = (w, h, label, body, o = {}) => own(`<svg class="t2" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}"${o.done ? ` data-label-done="${o.done}"` : ''}><defs>${J.ARROWM('t2-ah')}<pattern id="t2-hat" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="9" style="stroke:var(--tri-2,var(--ink-2));stroke-width:3"/></pattern>${o.defs || ''}</defs><style>${STYLE}${o.css || ''}</style><rect width="${w}" height="${h}" fill="none"/>${body}</svg>`);
-Object.assign(P, { ANS, boardAns, tx, at, arrow, dots, rect, svg });
+/* the same moment for a phone's short, wide stage (lesson.js picNarrow): the full drawing's description and style around a flat drawing, its labels
+   beside the shapes. Drawn for 328 by 73 px, the least room a step gets (360 x 640 with captions): 22 units are 14 px there. The cues are the full drawing's */
+const flat = (full, w, h, body) => own(full.slice(0, full.indexOf('</style>') + 8).replace(/viewBox="[^"]*"/, `viewBox="0 0 ${w} ${h}"`).replace(/t2-(ah|hat)\d+/g, 't2-$1') + `<rect width="${w}" height="${h}" fill="none"/>${body}</svg>`);
+Object.assign(P, { flat, ANS, boardAns, tx, at, arrow, dots, rect, svg });
 })();

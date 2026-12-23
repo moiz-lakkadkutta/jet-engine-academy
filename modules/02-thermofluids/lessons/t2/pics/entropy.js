@@ -15,6 +15,13 @@ P.split = svg(460, 208, `One thousand joules of heat leave the tea at ${f(T.A.TE
   ${at(4, `${rect(206, b0 - T.sMade * k, 48, T.sMade * k, 'ink')}${tx(230, 162, `made: +${f(T.sMade, 2)} J/K`, 'b', 'middle')}`)}`,
   { css: '@media(max-width:600px){main:has(.pic:not([hidden]) svg[aria-label^="One thousand joules"]) .board :is(#eq,#ghosts){font-size:21px!important}}' });   /* four words on one line: a phone needs them smaller */
 
+{ const k = 9, b0 = 74;   // bars to scale
+P.splitNarrow = P.flat(P.split, 480, 110, `
+  ${at(0, `${tx(0, 22, `tea, ${f(T.A.TEA)} K`)}${tx(480, 22, `room, ${f(T.A.ROOM)} K`, '', 'end')}${tx(230, 20, `${f(T.A.QTEA)} J`, '', 'middle')}${arrow(128, 34, 332, 34, 'a')}`)}
+  ${at(2, `<line x1="2" y1="${b0}" x2="478" y2="${b0}" class="ln2"/>${rect(12, b0, 44, T.sTea * k, 'ink2')}${tx(64, 101, `−${f(T.sTea, 2)}`)}`)}
+  ${at(3, `${rect(424, b0 - T.sRoom * k, 44, T.sRoom * k, 'ink')}${tx(446, 101, `+${f(T.sRoom, 2)}`, '', 'middle')}`)}
+  ${at(4, `${rect(224, b0 - T.sMade * k, 44, T.sMade * k, 'ink')}${tx(246, 101, `made: +${f(T.sMade, 2)} J/K`, 'b', 'middle')}`)}`); }
+
 /* COOLER. Hot air crosses a cooler, its heat goes down into the water. The water's entropy bar shows once answered. */
 P.cooler = svg(460, 250, 'A cooler. Hot air flows through and leaves cooler; its heat goes down into cold water. The air’s entropy falls. What happens to the water’s?', at(0, `
   ${tx(2, 24, 'hot air')}${rect(2, 36, 290, 52, 'box', ' rx="6"')}${arrow(20, 62, 274, 62)}

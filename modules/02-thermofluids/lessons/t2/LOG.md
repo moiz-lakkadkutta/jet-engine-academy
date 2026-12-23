@@ -51,3 +51,4 @@ Merged main 32d15f9 (the player update). Changed for it:
 - "That used air's cp and R" is marked { diff: true }: worked with 3 figures it is named in 60 % of 4,000 problems with the mark and in 31 % without. It is a small difference of two large numbers. It needs a line in DIFFS (kit/lesson/test/slips.mjs).
 - test/exam-stage-allow.json: 21 names, those that a fresh run asks for.
 - Not used: `method` for skill 6. The built-in line fits, and it would be new wording.
+- Steps 1, 2, 3, 4, 10, 11 and 14 have a phone drawing (picNarrow). At 360 x 640 with captions a picture gets 73 to 113 px of height, and the labels, kept at 14 px, lay on the shapes. No shared check catches a label on a shape that is not tagged.
