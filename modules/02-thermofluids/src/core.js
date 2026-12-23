@@ -209,6 +209,7 @@ function parseHash() {
   if (first) {
     const vs = first.split('/');
     if (/^t\d+$/.test(vs[0]) && TF.ROUTE.indexOf(vs[0]) >= 0) { view = vs[0]; section = vs[1] || null; beat = Math.max(0, (parseInt(vs[2], 10) || 1) - 1); }
+    else if (/^c=t\d+$/.test(vs[0]) && TF.ROUTE.indexOf(vs[0].slice(2)) >= 0) view = vs[0].slice(2);   // #c=<concept>: the course's concept link (a unit's Back, DESIGN.md §13)
     else if (vs[0] === 'home' || vs[0] === 'intro') view = vs[0];
     else if (/^(theme|level|nogl|rm|nointro|tier|focus|hide|debug)/.test(vs[0])) { const i = vs[0].indexOf('='); if (i < 0) flags[vs[0]] = true; else flags[vs[0].slice(0, i)] = vs[0].slice(i + 1); }
   }
@@ -647,6 +648,7 @@ function renderConcept(sheet, c) {
     if (lv > state.level) { content.setAttribute('data-lv', String(lv)); content.setAttribute('data-fold-label', n); }
     s.append(content);
     if (k === 'tryit' && c.exercise) s.append(exerciseCard(c));
+    if (k === 'deeper') { const uc = W.JetUnitCard.card(c.id, 'T'); if (uc) s.append(uc); }   // the concept's unit, under the step text: kit/course/unit-card.js
     body.append(s);
   });
   const quiz = el('section', { class: 'sec', 'data-sec': 'quiz' },

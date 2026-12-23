@@ -574,8 +574,7 @@ p.tbcn{font:400 14px/20px var(--f-ui);color:var(--s-ink-2);margin:4px 0 0}
 .short .dsl .sl{margin:0}
 .short .cm{grid-template-columns:auto minmax(80px,1fr) auto minmax(0,max-content);row-gap:0}
 .short #cmi{grid-column:auto}
-
-/* the concept's unit card (kit/DESIGN.md §13, footer row): after a hairline, chip + name + one meta line, button right */
+/* Jet Engine Academy kit · course/unit-card.css: a concept's unit card (kit/course/unit-card.js; kit/DESIGN.md §13, Footer row): after a hairline, chip + name + one meta line, button right */
 .ucard{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;margin:20px 0 4px;padding-top:16px;border-top:1px solid var(--s-line);max-width:68ch}
 .ucard-t{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
 .uchip{font:500 14px/18px var(--f-ui);border-radius:999px;padding:3px 10px;color:var(--s-ink);box-shadow:inset 0 0 0 1px var(--s-line)}
@@ -1774,6 +1773,52 @@ p.tbcn{font:400 14px/20px var(--f-ui);color:var(--s-ink-2);margin:4px 0 0}
   Object.defineProperty(api, 'arrival', { get: () => inst.arrival, enumerable: true });
   return Object.freeze(api);
 });
+
+</script>
+<script>
+/* ============================================================================
+   Jet Engine Academy kit · course/unit-card.js  (JetUnitCard)
+   A concept's unit on its module page: the "Module concept card" of kit/DESIGN.md §13 (Footer row), shown at the
+   concept's Go-deeper step. The step text stays the summary; the unit is the deep path. Title, minutes, status and link
+   all come from JetCourse, so a unit gets its card from its one entry in JetCourse.UNITS: rebuild the module's page.
+   A concept without a unit gets null: no chip, no button, no dead link. Storage off: no chip, and the §13 notice line.
+   Needs JetCourse (kit/course/course.js, inlined first) and kit/course/unit-card.css with kit/ui/tokens.css's names:
+   --sheet --surface --tile --s-ink --s-ink-2 --s-line --focus --f-ui.
+   API: JetUnitCard.card(conceptId, fromPageId) → element or null   (fromPageId: the module's key, such as 'M')
+   ============================================================================ */
+(function (root) {
+  'use strict';
+  const D = root.document;
+  const h = (tag, cls, text, attrs) => {
+    const e = D.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    if (attrs) for (const k of Object.keys(attrs)) e.setAttribute(k, attrs[k]);
+    return e;
+  };
+  function card(id, from) {
+    const J = root.JetCourse, u = J && J.UNITS && J.UNITS[id]; if (!u) return null;
+    const s = J.unitStatus(id), off = !J.store.ok, sk = n => n + ' skill' + (n === 1 ? '' : 's');
+    const days = t => { const d = Math.max(1, Math.round((t - Date.now()) / 864e5)); return d === 1 ? 'tomorrow' : 'in ' + d + ' days'; };
+    const st = s.due ? 'due' : s.state;
+    const CHIP = { 'not-started': ['○', 'Not started'], 'in-progress': ['◐', 'In progress'], due: ['↻', 'Review due · ' + sk(s.due)], done: ['✓', 'Mastered'] }[st];
+    const BTN = { 'not-started': 'Start unit', 'in-progress': 'Continue unit', due: 'Review unit', done: 'Review unit' }[st];
+    const META = { 'not-started': 'About ' + u.minutes + ' min · your progress saves', 'in-progress': s.mastered + ' of ' + s.of + ' skills mastered · your progress saves',
+      due: sk(s.due) + ' to review today', done: s.nextDue ? 'Next review: ' + days(s.nextDue) : 'Every skill mastered' }[st];
+    const box = h('div', 'ucard', null, { role: 'group', 'aria-label': 'Unit ' + id + ': ' + u.title });
+    const txt = h('div', 'ucard-t');
+    if (!off) {
+      const chip = h('span', 'uchip s-' + st); chip.append(h('span', '', CHIP[0] + ' ', { 'aria-hidden': 'true' }), CHIP[1]); txt.append(chip);
+    }
+    txt.append(h('span', 'ucard-n', 'Unit ' + id + ' · ' + u.title));
+    txt.append(h('span', 'ucard-m', off ? 'Your progress can\u2019t be saved in this browser, so it lasts until you close this page.' : META));
+    const name = BTN + ': unit ' + id + ', ' + u.title;
+    const a = h('a', 'ucard-b' + (st === 'done' ? ' sec' : ''), BTN + ' ›', { href: J.unitHref(id, from), 'data-unit': id, 'aria-label': name });
+    if (J.mode() === 'hosted') { a.target = '_blank'; a.rel = 'noopener'; a.textContent = BTN + ' ↗'; a.setAttribute('aria-label', name + ', opens in a new tab'); }
+    box.append(txt, a); return box;
+  }
+  root.JetUnitCard = Object.freeze({ card });
+})(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
 </head>
@@ -3153,31 +3198,11 @@ function renderConcept(c,sin,detached){const i=CI(c.id),prof=STATE.prof;
     if(k===5&&(prof==='new'||(prof==='student'&&i>=10))){const d=h('details',{class:'dis'},h('summary',{},'Go deeper: research-level notes'),h('div',{class:'db prose'}));d.lastChild.append(...body.childNodes);body=h('div',{class:'prose'},d)}
     if(above&&!isTry){sec.classList.add('folded');const bt=h('button',{class:'collapsed',type:'button','aria-expanded':'false',html:`<span class="cn">${PARTS[k]}</span><span class="cl">${LEVELS[lv]}</span><b>Show</b>`});bt.onclick=()=>{sec.classList.remove('folded');bt.replaceWith(head,body);mountWidgets(body)};sec.append(bt)}
     else sec.append(head,body);
-    if(k===5){const uc=unitCard(c);if(uc)sec.append(uc)}
+    if(k===5){const uc=window.JetUnitCard.card(c.id,'M');if(uc)sec.append(uc)}   /* the concept's unit: kit/course/unit-card.js */
     sin.append(sec)});
   const qs=h('section',{class:'part',id:'p6','data-part':6});qs.dataset.sc=c.parts[0][1];qs.append(h('div',{class:'ph',html:`${lvChip(Math.min(...c.quiz.map(q=>q[0])))}<h2>Check yourself</h2>`}));renderQuiz(c,qs);sin.append(qs);
   const lr=h('div',{class:'learn'});sin.append(lr);renderLearn(c,lr);
   const nav=h('div',{class:'pnav'});if(i>0)nav.append(h('button',{class:'btn-o',onclick:()=>go(C[i-1].id)},'‹ '+C[i-1].short));nav.append(h('span'));if(i<12)nav.append(h('button',{class:'btn-o',onclick:()=>go(C[i+1].id)},C[i+1].short+' ›'));else nav.append(h('a',{class:'btn-o',href:'../../knowledge-tree/index.html'},'Back to the knowledge tree'));sin.append(nav);}
-/* ---------- the concept's unit (kit/DESIGN.md §13, "Module concept card", footer row) ----------
-   At the Go-deeper beat. The step text stays the summary; the unit is the deep path. Status from kit/course
-   (JetCourse.unitStatus). A concept without a unit gets nothing: no chip, no button, no dead link. With storage off,
-   the chip and the meta line are hidden (not wrong) and the §13 notice shows instead. */
-function unitCard(c){const J=window.JetCourse;if(!J||!J.UNITS||!J.UNITS[c.id])return null;
-  const s=J.unitStatus(c.id),off=!J.store.ok,u=J.UNITS[c.id],sk=n=>n+' skill'+(n===1?'':'s');
-  const days=t=>{const d=Math.max(1,Math.round((t-Date.now())/864e5));return d===1?'tomorrow':'in '+d+' days'};
-  const st=s.due?'due':s.state;
-  const CHIP={'not-started':['○','Not started'],'in-progress':['◐','In progress'],due:['↻','Review due · '+sk(s.due)],done:['✓','Mastered']}[st];
-  const BTN={'not-started':'Start unit','in-progress':'Continue unit',due:'Review unit',done:'Review unit'}[st];
-  const META={'not-started':'About '+u.minutes+' min · your progress saves','in-progress':s.mastered+' of '+s.of+' skills mastered · your progress saves',
-    due:sk(s.due)+' to review today',done:s.nextDue?'Next review: '+days(s.nextDue):'Every skill mastered'}[st];
-  const box=h('div',{class:'ucard','role':'group','aria-label':'Unit '+c.id+': '+u.title});
-  const txt=h('div',{class:'ucard-t'});
-  if(!off)txt.append(h('span',{class:'uchip s-'+st},h('span',{'aria-hidden':'true'},CHIP[0]+' '),CHIP[1]));
-  txt.append(h('span',{class:'ucard-n'},'Unit '+c.id+' · '+u.title));
-  txt.append(h('span',{class:'ucard-m'},off?'Your progress can\u2019t be saved in this browser, so it lasts until you close this page.':META));
-  const a=h('a',{class:'ucard-b'+(st==='done'?' sec':''),href:J.unitHref(c.id,'M'),'data-unit':c.id,'aria-label':BTN+': unit '+c.id+', '+u.title},BTN+' ›');
-  if(J.mode()==='hosted'){a.target='_blank';a.rel='noopener';a.textContent=BTN+' ↗';a.setAttribute('aria-label',a.getAttribute('aria-label')+', opens in a new tab')}
-  box.append(txt,a);return box}
 function quizPassed(c){const a=STATE.quiz[c.id]||[];if(a.length<c.quiz.length)return false;let ok=0;c.quiz.forEach((q,i)=>{const t=a[i]||[];if(t.includes(q.slice(2).findIndex(o=>o[1])))ok++});
   const first=c.quiz.filter((q,i)=>(a[i]||[])[0]===q.slice(2).findIndex(o=>o[1])).length;return ok===c.quiz.length&&first>=c.quiz.length-1}
 function renderQuiz(c,host){const saved=STATE.quiz[c.id]||[];const cards=[];const score=h('p',{class:'qscore','aria-live':'polite'});

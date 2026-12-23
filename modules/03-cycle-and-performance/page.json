@@ -23,7 +23,9 @@
     "kit/story/story.js",
     "kit/course/concepts.js",
     "kit/course/course.js",
-    "kit/ui/coursebar.js"
+    "kit/ui/coursebar.js",
+    "kit/course/unit-card.js",
+    "kit/course/unit-card.css"
   ],
   "cdn": [
     "https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js",
@@ -193,9 +195,9 @@
     }
   ],
   "hash": {
-    "sources": "6b5f2393c52ca39a2bf4c74e025bdbcd507eaa016d818eade9e96a909db1a6ed",
-    "out": "7a71bcfc36988f632780df9723e9aa1fa41a1b70a6cc7dae24cb85a6055a1954",
-    "deps": "4bc5f036f67e27bc3c9e149b66d3b11bc7dd7c59cb5ad87b29a20acfa5fbfff7"
+    "sources": "391af92e61621801a5c99749e601ecb8608f7afa9b1df6c633de2a31a7aa3a7b",
+    "out": "f5b96302e867543099fbf59e5befc19bd179074a7e673b4d17207a35e4385a0d",
+    "deps": "019737d5cb28e5159af34c3b163029b8f3b531ca45341a4820c2d51fec24f7ba"
   },
   "preflight": {
     "needs": [

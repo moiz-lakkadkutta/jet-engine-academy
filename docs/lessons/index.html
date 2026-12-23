@@ -17,13 +17,15 @@
   h2{font-size:var(--fs-h3);font-weight:600;margin:var(--sp-6) 0 var(--sp-3)}
   h3{font-size:var(--fs-min);font-weight:600;color:var(--ink-3);text-transform:uppercase;letter-spacing:.05em;margin:var(--sp-5) 0 var(--sp-2)}
   ol{list-style:none;margin:0;padding:0;display:grid;gap:var(--sp-2)}
-  li a,li span{display:flex;align-items:center;gap:var(--sp-3);min-height:var(--ctl-h);padding:var(--sp-3) var(--sp-4);border-radius:var(--r-m);border:1px solid var(--line);color:var(--ink);text-decoration:none}
+  li a,li>span{display:flex;align-items:center;gap:var(--sp-3);min-height:var(--ctl-h);padding:var(--sp-3) var(--sp-4);border-radius:var(--r-m);border:1px solid var(--line);color:var(--ink);text-decoration:none}
   li a:hover{background:var(--stage-raise)}
   li a:focus-visible{outline:none;box-shadow:var(--focus-ring)}
-  li span{color:var(--ink-3)}
+  li>span{color:var(--ink-3)}
   .ep{font-family:var(--f-mono,monospace);font-size:var(--fs-min);color:var(--ink-3);min-width:4.5em}
   .t{flex:1}
   .soon{font-size:var(--fs-min)}
+  .min{display:block;font-size:var(--fs-min);color:var(--ink-3)}
+  li[hidden]{display:none}
 </style>
 </head>
 <body>
@@ -34,14 +36,11 @@
     <li><a href="review/index.html"><span class="ep">Review</span><span class="t">Today’s review: mastered skills, mixed, fresh numbers</span><span id="due"></span>›</a></li>
   </ol>
 
-  <h2>Act III · Turbomachinery</h2>
-  <h3>m1 · Proof unit for the new method</h3>
-  <ol>
-    <li><a data-unit-href="modules/05-turbomachinery/units/m1.html"><span class="ep">m1</span><span class="t">One equation runs every fan: Euler’s equation and velocity triangles</span>Start ›</a></li>
-  </ol>
+  <!-- the live units, written below from JetCourse.UNITS: a unit there is listed here by itself -->
+  <div id="units"></div>
 
   <h2>Act I · Foundations</h2>
-  <h3>f1 · Algebra, trigonometry &amp; units (v1 narrated episodes, to be re-cut as one unit)</h3>
+  <h3>f1 · Algebra, trigonometry &amp; units (v1 narrated episodes)</h3>
   <ol>
     <li><a href="foundations/f1-1/index.html"><span class="ep">Ep 1</span><span class="t">Turn the formula round: how fast may ESN 011’s fan spin?</span>▶</a></li>
     <li><a href="foundations/f1-2/index.html"><span class="ep">Ep 2</span><span class="t">The aircraft that ran out of fuel: units as factors equal to one</span>▶</a></li>
@@ -49,14 +48,29 @@
   </ol>
   <h3>Coming next</h3>
   <ol>
-    <li><span><span class="ep">f2</span><span class="t">Calculus: the speedometer and the fuel gauge</span><span class="soon">soon</span></span></li>
-    <li><span><span class="ep">f3</span><span class="t">Vectors: what wind does the blade feel?</span><span class="soon">soon</span></span></li>
-    <li><span><span class="ep">f4</span><span class="t">ODEs: why the engine takes seconds to spool up</span><span class="soon">soon</span></span></li>
-    <li><span><span class="ep">f5</span><span class="t">Mechanics: which pylon bolt works hardest?</span><span class="soon">soon</span></span></li>
+    <li data-soon="f2"><span><span class="ep">f2</span><span class="t">Calculus: the speedometer and the fuel gauge</span><span class="soon">soon</span></span></li>
+    <li data-soon="f3"><span><span class="ep">f3</span><span class="t">Vectors: what wind does the blade feel?</span><span class="soon">soon</span></span></li>
+    <li data-soon="f4"><span><span class="ep">f4</span><span class="t">ODEs: why the engine takes seconds to spool up</span><span class="soon">soon</span></span></li>
+    <li data-soon="f5"><span><span class="ep">f5</span><span class="t">Mechanics: which pylon bolt works hardest?</span><span class="soon">soon</span></span></li>
     <li><span><span class="ep">f6–f13</span><span class="t">Vibration, statistics, numerical methods, Python, drawings, optimisation</span><span class="soon">soon</span></span></li>
   </ol>
 </div>
 <script src="../../kit/story/story.js"></script><script src="../../kit/course/concepts.js"></script><script src="../../kit/course/course.js"></script>
-<script>{ const n = JetCourse.reviewQueue().total; document.getElementById('due').textContent = n ? n + ' due' : ''; }</script>
+<script>{
+  const J = JetCourse, n = J.reviewQueue().total; document.getElementById('due').textContent = n ? n + ' due' : '';
+  /* every unit in JetCourse.UNITS, in course order: chapter by chapter, and in a chapter by concept */
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text) e.textContent = text; return e; };
+  const box = document.getElementById('units'), live = J.units().map(id => J.concept(id));
+  for (const page of J.SEQUENCE.map(J.page)) {
+    const here = live.filter(c => c.module === page.id).sort((a, b) => a.index - b.index); if (!here.length) continue;
+    const list = el('ol');
+    for (const { id } of here) {
+      const u = J.UNITS[id], li = el('li'), a = el('a'); a.dataset.unit = id; a.href = JetLessonPaths.href(u.page);
+      const t = el('span', 't', u.title); t.append(el('span', 'min', 'About ' + u.minutes + ' min')); a.append(el('span', 'ep', id), t, el('span', '', 'Start ›')); li.append(a); list.append(li);
+    }
+    box.append(el('h2', '', 'Act ' + page.act.split(' · ')[0] + ' · ' + page.title), list);
+  }
+  document.querySelectorAll('[data-soon]').forEach(li => { li.hidden = !!J.UNITS[li.dataset.soon]; });
+}</script>
 </body>
 </html>
