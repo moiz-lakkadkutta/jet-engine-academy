@@ -10,9 +10,10 @@ Built 2026-12-22 on `unit/f2`; tester round 1 fixed on 2026-12-23, with `origin/
 | `kit/lesson/test/layout.mjs f2`, in a registered copy | 206 passed, 0 failed |
 | `kit/lesson/test/exam-stage.mjs f2`, in a registered copy | **nothing to check: 0 passed, 0 failed.** It tests problems marked `multi`, and f2 has none: on your own, f2 shows one box |
 | `docs/lessons/check.mjs` | 0 failures |
-| `test/skills.mjs` (3,000 draws a skill, and 3,000 at the corners) | 420,786 passed, 0 failed |
-| `test/routes.mjs` (20,000 draws a skill) | 4,620,639 right answers and 1,196,819 wrong ones typed, 53,877 boxes given 3 figures, 0 judged wrongly |
-| `test/referee.mjs` | all match |
+| `test/skills.mjs` (3,000 draws a skill, and 3,000 at the corners) | 444,591 passed, 0 failed |
+| `test/routes.mjs` (20,000 draws a skill) | 4,950,621 right answers and 1,206,815 wrong ones typed, 53,900 boxes given 3 figures, 0 judged wrongly |
+| `test/referee.mjs` (now also works each graph problem from its own drawing) | all match |
+| `test/graph.mjs` (**new**: built page and review page, light and dark, 360 to 1280 px) | 740 passed, 0 failed |
 | `test/ladder.mjs` (**new**) | all passed: 44 or 45 problems, 21 types |
 | `test/unit-page.mjs` at 390 and 1280 | 40 passed, 0 failed each |
 | `test/keyboard.mjs` at 390 and 1280 | source pages 54 passed each, `--built` 52 each, 0 failed |
