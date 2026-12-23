@@ -5,7 +5,7 @@
    on a computer with a system font that has the letter, the picture alone would pass without it. Last line: "glyphs: N passed, M failed". */
 import { readFileSync } from 'node:fs'; import { pathToFileURL } from 'node:url';
 const ROOT = new URL('../../../', import.meta.url).pathname, { chromium } = await import(pathToFileURL(ROOT + 'tools/qa/node_modules/playwright/index.mjs').href);
-const units = JSON.parse(readFileSync(ROOT + 'tools/pages.json', 'utf8')).units.filter(u => !process.argv[2] || process.argv.slice(2).includes(u.unit)); let passes = 0, fails = 0; const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL ' + m); } };
+const units = (await import('./units.mjs')).pick(process.argv.slice(2)); let passes = 0, fails = 0; const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL ' + m); } };
 const b = await chromium.launch();
 await Promise.all(units.map(async u => { const html = readFileSync(ROOT + u.out, 'utf8').replace(/url\(data:[^)]*\)/g, '').replace(/<script type="application\/json" id="u-voice">[\s\S]*?<\/script>/, '');
   const L = [...new Set(['ṁ', ...[...html].filter(c => c > '\u00ff' && /^\p{L}\p{Mn}+$/u.test(c.normalize('NFD'))), ...(html.match(/\p{L}[\u0300-\u036f\u20d0-\u20ff]+/gu) || [])])];
