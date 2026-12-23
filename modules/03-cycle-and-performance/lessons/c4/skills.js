@@ -208,6 +208,9 @@ S['c4.derive'] = {
        the lesson's own, and each question ends with a key of its letters. The runtime opens a formula skill with { first: false } and no
        solo or proof: that first pair is always two plain rearrangements. */
     const KT = 'F: net thrust', KM = 'm: air flow', KF = 'mf: fuel flow', KH = 'H: heat in 1 kg of fuel', KV = 'V₀: flight speed', KN = 'n: overall efficiency η';
+    /* the last formula asks to simplify, and its value alone cannot show that: V₀ three times or more on the side after the last "=" is p put in
+       but not cancelled. Every finished form has V₀ once or twice. A few unfinished ones have it twice too, and pass: better than a finished one refused */
+    const uncancelled = t => (String(t).split('=').pop().match(/v\s*_?\s*[0₀]/gi) || []).length >= 3;
     const items = [
       { m: 'solve', ctx: `TSFC is the fuel burned each second, divided by the net thrust: TSFC = mf/F. Write the net thrust F.${key(`${KF}. ${KT}.`)}`, ask: 'F =', expr: 'mf/TSFC', vars: { mf, TSFC },
         traps: [['TSFC/mf', 'Inverted: more fuel flow at the same TSFC means more thrust, so mf goes on top.'], ['mf*TSFC', 'Multiply both sides by F, then divide by TSFC.']], hints: ['Multiply both sides by F first: TSFC × F = mf.'],
@@ -242,7 +245,7 @@ S['c4.derive'] = {
       { m: 'eff', ctx: `TSFC is V₀ divided by k × p × H. A fuel limit sets the TSFC. Write the propulsive efficiency p the engine needs.${key(`k: thermal efficiency. ${KV}. ${KH}.`)}`, ask: 'p =', expr: 'V0/(TSFC*k*H)', vars: { V0, TSFC, k, H },
         traps: [['V0*k/(TSFC*H)', 'A better thermal efficiency needs less from the fan: k goes below the line.'], ['TSFC*k*H/V0', 'Inverted: that is more than 1.'], ['V0/(TSFC*H)', 'That is the overall efficiency. Divide it by k.'], ['V0/TSFC*k*H', 'Brackets: TSFC, k and H all go below the line.']], hints: ['TSFC × k × p × H = V₀.'],
         work: ['TSFC = V₀/(k × p × H)', 'Multiply by p: TSFC × p = V₀/(k × H)', 'Divide by TSFC: p = V₀/(TSFC × k × H)'], show: 'p = V₀/(TSFC × k × H)' },
-      { m: 'eff', ctx: `TSFC is V₀/(k × p × H). For one jet the propulsive efficiency is p = 2V₀/(2V₀ + Fs). Put p in and simplify: write the TSFC with V₀, Fs, k and H.${key(`k: thermal efficiency. Fs: specific thrust. ${KV}. ${KH}.`)}`, ask: 'TSFC =', expr: '(V0 + Fs/2)/(k*H)', vars: { V0, Fs, k, H },
+      { m: 'eff', ctx: `TSFC is V₀/(k × p × H). For one jet the propulsive efficiency is p = 2V₀/(2V₀ + Fs). Put p in and simplify: write the TSFC with V₀, Fs, k and H.${key(`k: thermal efficiency. Fs: specific thrust. ${KV}. ${KH}.`)}`, ask: 'TSFC =', expr: '(V0 + Fs/2)/(k*H)', vars: { V0, Fs, k, H }, unfinished: uncancelled,
         traps: [['V0/(k*H)', 'That leaves out p: some of the moving air’s energy is left behind as wind.'], ['(V0 + Fs)/(k*H)', 'Half of Fs: (2V₀ + Fs)/2 is V₀ + Fs/2.'], ['(2*V0 + Fs)/(k*H)', 'The 2 of 2V₀ stays below the line: divide by 2.'], ['V0*(2*V0 + Fs)/(k*H)', 'V₀ cancels, and a 2 stays below the line.'], ['(V0 + Fs/2)*k/H', 'A better core burns less: k goes below the line.']], hints: ['Dividing by a fraction is multiplying by its inverse. So first write 1/p: swap the top and the bottom of p.', 'TSFC = V₀/(k × H) × (2V₀ + Fs)/(2V₀). V₀ is above and below the line: cancel it.'],
         work: ['TSFC = V₀/(k × H) × 1/p, and 1/p = (2V₀ + Fs)/(2V₀)', 'V₀ cancels: TSFC = (2V₀ + Fs)/(2 × k × H)', 'TSFC = (V₀ + Fs/2)/(k × H)'], show: 'TSFC = (V₀ + Fs/2)/(k × H): this is the straight line of the trade.' }
     ];
