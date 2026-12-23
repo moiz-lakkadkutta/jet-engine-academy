@@ -74,3 +74,13 @@ Merged main 32d15f9 (the player update). Changed for it:
 - No conflicts. The new Watch layout gives a step without a question more room on a small upright phone (`.u-lean`). Step 1 still took the low arrangement there, a thin strip in 280 to 420 px. It takes the taller one now; step 2 (a question) and a phone on its side keep the low one. `test/stage.mjs` point 5 checks it at five sizes; on the version before, four of them failed.
 - Full run on 229413f: the shared layout check found two faults of t2's own. (1) On short phones the answer box of steps 7, 8 and 12 was under the fold: the small print ("Here for the story?", "Keep 4 figures") now stands below the box, over the tools, at every size (`pics/common.js`). No sentence is lost; step 12's box says "3 figures" (new, for the wording page). The question's heading is now the question alone. (2) "thrust power" stood nearer to the fuel than to its arrow in side columns: the engine is further right in a slightly wider picture (466 units, was 420), the arrow a little higher; the phone arrangement had the same fault, which the shared check does not visit, and got the same change. `test/unit-page.mjs` finds the story link in its new place.
 - Not t2's: `doors.mjs` fills a final box that a multi-step problem removes after a miss; `exam-stage.mjs`'s wrong value is the right final answer in 1.1 % of t2.lost:3 draws. Both sent to the keeper.
+
+## Design review 2 (on f5e42b2b), all 5 rows, 2026-12-23
+
+1. Do: the line under the picture follows the slider at once. While the slider has the focus it is not announced: the slider says its own value.
+2. Do: the slider card uses the four-column grid at every width.
+3. Step 13 on phones: a drawing of its own (`P.perfectNarrow`), the two columns lying down, each name beside its bar.
+4. Do, passed: "passed" first (it takes the focus), then the reason, then the buttons that leave.
+5. Do: the verdict line fits one line at 360 px. Its words are unchanged; the letters and spaces stand slightly closer.
+
+`test/stage.mjs` checks 1 to 4, and 5 at 390 and 1280; on the page before these fixes it fails 7 times.

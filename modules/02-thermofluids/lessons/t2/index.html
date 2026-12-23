@@ -29,7 +29,7 @@
   /* the Do on the sheet: status by glyph and word, never the accent (DESIGN §1, §13); kit-styled steppers; the bar scrolls with the model on desktop */
   .item.design .rd.ok,.item.design .rd.no{box-shadow:none}   /* the rows say ✓ under / ✗ over in words */
   .item.design .hand .show:not([hidden]){display:block;margin-top:10px}
-  @media (max-width:600px){.item.design .slider{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2)}.item.design .slider>*{order:1}.item.design .slider .lb{grid-column:1/-1;order:0}.item.design .slider input[type=range]{grid-column:1/-1;order:5}.item.design .slider .live{grid-column:1/-1;order:6}}
+  .item.design .slider{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2)}.item.design .slider>*{order:1}.item.design .slider .lb{grid-column:1/-1;order:0}.item.design .slider input[type=range]{grid-column:1/-1;order:5}.item.design .slider .live{grid-column:1/-1;order:6;letter-spacing:-.01em;word-spacing:-.1em}   /* the verdict fits one line at 360 px; at every width: the desktop panel is as narrow as a phone */
   .item.design ul.facts{margin:0 0 var(--sp-3);padding-left:1.2em;line-height:1.5}.item.design ul.facts li{margin-bottom:var(--sp-1)}
   .item.design .slider .mini{white-space:nowrap}
   .item.design .slider .lb{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 var(--sp-3)}.item.design .slider .now{font-weight:600;white-space:nowrap}
@@ -262,7 +262,7 @@
   const read = raw => { const r = LP.nums(raw); return r.length ? r[0] : NaN; };
   let doEnd = null;
   const endHTML = () => { const ms = SKILLS.filter(id => P.skill(id).mastered).length, nr = nextReview(); return `<p role="status"><strong>Design task passed ✓</strong> ${ms === SKILLS.length ? `All ${SKILLS.length} skills are mastered too: the unit is mastered.` : `Still to master in Practise: ${SKILLS.length - ms} of ${SKILLS.length} skills.`}${nr ? ` Next review: ${nr}.` : ''}</p><p><a class="btn primary" href="${ms === SKILLS.length ? '#gate' : '#practise'}">${ms === SKILLS.length ? 'See your progress ›' : 'Back to Practise ›'}</a> <a class="btn" href="#deep">Exam depth (optional) ›</a></p>`; };
-  P.on(() => { const ec = $('#do .endcard'); if (ec && doEnd && !ec.contains(document.activeElement)) ec.innerHTML = doEnd(); });
+  P.on(() => { const ec = $('#do .endcard'); if (!ec || !doEnd || ec.contains(document.activeElement)) return; const t = document.createElement('div'); t.innerHTML = doEnd(); [...ec.querySelectorAll(':scope > p:not(.fbw)')].forEach((p, i) => p.replaceWith(t.children[0])); });   // the reason (.fbw) stays
   const design = el => {
     doEnd = endHTML; mineAt = null;
     el.innerHTML = `<div class="item design">
@@ -288,7 +288,8 @@
       const vs = `${v1 > 0 ? '✓ more than' : v1 < 0 ? '✗ less than' : 'the same as'} ${handsDone ? `your ${f(mine, 1)}` : 'at your prediction'}`;
       out.textContent = `${f(x)} K`; q('.vd').textContent = ` · ${v1 > 0 ? '✓ more' : v1 < 0 ? '✗ less' : 'same'}`; q('.live').textContent = ask ? `Area: ${vs}` : `${f(T.won(x), 1)} kJ/kg: ${vs}`; rng.setAttribute('aria-valuetext', `${f(x)} K: ${m.summary} That is ${vs.replace(/^. (?=more|less)/, '')}.`);
       q('.dpic').innerHTML = m.svg; q('.dread').innerHTML = m.rows.map(([k, v, u]) => `<div class="rd"><span>${k}</span><strong>${v}</strong> ${u}</div>`).join('');
-      clearTimeout(sumT); sumT = setTimeout(() => { if (document.activeElement !== rng) q('.sum').textContent = `At ${f(x)} K, ${m.summary}`; }, 600); };
+      const own = document.activeElement === rng, sum = q('.sum'), say = () => { sum.textContent = `At ${f(x)} K, ${m.summary}`; };   // the slider says its own value (aria-valuetext), so the line changes silently then; a button's change is announced once it rests
+      clearTimeout(sumT); sum.setAttribute('aria-live', own ? 'off' : 'polite'); if (own) say(); else sumT = setTimeout(say, 600); };
     q('.dpic').innerHTML = PIC.doStart;   // the exhaust, the boiler and the second engine, before the prediction
     rng.addEventListener('keydown', e => { if (e.key !== 'PageUp' && e.key !== 'PageDown') return; e.preventDefault(); rng.value = clamp(+rng.value + (e.key === 'PageUp' ? 100 : -100)); draw(); });
     rng.oninput = () => draw(); q('.dpic').model = { at: x => model(x).svg, min: LO, max: HI };   // a unit page frames its stage for the whole range (kit/lesson/unit.js)
@@ -331,7 +332,7 @@
           next: () => { handsDone = true; draw(); const p = q('#dworkfb'); if (whyDone) { pass(q('.hand')); return; } const found = q('form.final input').disabled; p.insertAdjacentHTML('beforeend', found ? ' <strong>One step left:</strong> answer the question above, about hotter boilers. <button type="button" class="mini-link">Go to it ›</button>' : ' Is there a better temperature? Find the best one with the model above.'); if (found) p.querySelector('button').onclick = () => { q('#whyq').scrollIntoView({ block: 'start' }); q('.whyq button:not([aria-disabled="true"])').focus({ preventScroll: true }); }; p.tabIndex = -1; p.focus(); } }) });
       q('.model').hidden = false; rng.value = clamp(Math.round(v / STEP) * STEP); draw(); rng.focus(); };
     /* passed: the message comes first, before the explanation (or under the hand steps, when they came last), and takes the focus */
-    const pass = (spot, before) => { P.mark('t2.design'); const e2 = document.createElement('div'); e2.className = 'endcard'; e2.innerHTML = doEnd(); before ? spot.before(e2) : spot.after(e2); const t = e2.querySelector('[role=status]'); t.tabIndex = -1; t.focus({ preventScroll: true }); e2.scrollIntoView({ block: before ? 'start' : 'nearest' }); };
+    const pass = (spot, before) => { P.mark('t2.design'); const e2 = document.createElement('div'); e2.className = 'endcard'; e2.innerHTML = doEnd(); before ? spot.before(e2) : spot.after(e2); const t = e2.querySelector('[role=status]'); if (before) t.after(spot);   /* passed, then why, then the buttons that leave */ t.tabIndex = -1; t.focus({ preventScroll: true }); e2.scrollIntoView({ block: before ? 'start' : 'nearest' }); };
     q('form.final').onsubmit = e => { e.preventDefault(); const raw = q('#dans').value, v = read(raw), bad = h => { fb.classList.add('bad'); fb.innerHTML = h; };
       fb.hidden = false; fb.classList.remove('good', 'bad');
       if (!Number.isFinite(v)) bad('Type a number first.');

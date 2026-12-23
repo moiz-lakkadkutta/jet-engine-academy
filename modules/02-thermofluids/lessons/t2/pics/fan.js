@@ -56,6 +56,14 @@ P.perfect = svg(460, 208, `Two fans with the same pressure ratio, at take-off. B
   <g class="q1">${rect(362, tQ, 64, bP - tQ, 'cold')}<rect x="34" y="${tE}" width="64" height="${(tQ - tE).toFixed(1)}" style="fill:var(--stage,var(--surface))"/>${rect(34, tE, 64, tQ - tE, 'xtra')}<path d="M24 ${tQ.toFixed(1)}H426" class="dash"/>${tx(110, 28, `${f(T.extra, 1)} K extra`, 'b')}${tx(394, 198, `${f(T.T2p, 1)} K`, 'b', 'middle')}</g>`),
   { css: ANS + '.xtra{stroke:var(--tri-1,var(--ink));stroke-width:2}', done: `Same pressure: ESN 011’s fan leaves the air at ${f(T.T2, 1)} kelvin, a perfect fan at ${f(T.T2p, 1)}. The extra ${f(T.extra, 1)} kelvin marks the losses.` });
 
+/* the same on a phone: the two columns lie down, so each name stands beside its own bar */
+{ const w = 250, xP = 100, k = w / (T.T2 - T.T1), wP = (T.T2p - T.T1) * k, xE = xP + wP;
+P.perfectNarrow = P.flat(P.perfect, 480, 110, at(0, `
+  ${tx(0, 27, 'ESN 011')}${rect(xP, 4, w, 30, 'cold')}${tx(xP + w + 12, 27, `${f(T.T2, 1)} K`, 'b')}${tx(0, 67, 'perfect')}${tx(xP, 107, `in: ${f(T.T1, 2)} K`, 'k')}
+  <g class="q"><path d="M${xP} 44H${xP + w + 40}V74H${xP}" class="dash"/>${tx(xP + w + 52, 67, '? K', 'b')}</g>
+  <g class="q1">${rect(xP, 44, wP, 30, 'cold')}<rect x="${xE.toFixed(1)}" y="4" width="${(w - wP).toFixed(1)}" height="30" style="fill:var(--stage,var(--surface))"/>${rect(xE, 4, w - wP, 30, 'xtra')}<path d="M${xE.toFixed(1)} 0V78" class="dash"/>${tx(xE + 12, 67, `${f(T.T2p, 1)} K`, 'b')}${tx(478, 107, `${f(T.extra, 1)} K extra`, 'b', 'end')}</g>
+  <line x1="${xP}" y1="0" x2="${xP}" y2="78" class="ln2"/>`)); }
+
 /* LOST. The fan's power as one bar, to scale. 2: the slice that is lost for good. 3: it is still there, as slightly warmer
    air. The rule, outside temperature × entropy made, is on the board. */
 const s = 456 / T.fanMW, wl = T.lost * s;
