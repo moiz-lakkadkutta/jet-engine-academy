@@ -28,8 +28,9 @@ const KINDS = {}, kinds = u => KINDS[u.unit] = KINDS[u.unit] || count(u);   /* c
 
 /* one figure of the answer, when that is a rounding near it but not right: what check 4 types. In the page and here */
 const ONE = (ans, tol) => { const t = +ans.toPrecision(1), d = Math.abs(t - ans); return d > tol && d < .02 * Math.abs(ans) ? String(t) : ''; };
-/* values within 1 % of the answer, outside the tolerance, that no named slip claims: what check 4b types, two or more of them */
-const NEAR = P => { const T = [...(P.traps || []), ...(P.steps[P.steps.length - 1].traps || [])].filter(t => !(t[2] && t[2].soft)).map(t => t[0]); return [.9902, .993, .9958, 1.0042, 1.0071, 1.0097].map(f => +(P.ans * f).toPrecision(6)).filter(v => Math.abs(v - P.ans) > 1.05 * P.tol && !T.some(t => Math.abs(v - t) <= Math.abs(v - P.ans))).map(String); };
+/* values within 1 % of the answer, outside the tolerance, that no named slip claims, and no message of its own: neither the answer rounded or cut off
+   at 1 to 3 figures (220 for 221.55) nor a value a soft message of the unit answers. What check 4b types, two or more of them. In the page only (LP); near.mjs checks it */
+const NEAR = P => { const T = [...(P.traps || []), ...(P.steps[P.steps.length - 1].traps || [])].filter(t => !(t[2] && t[2].soft)).map(t => t[0]); return [.9902, .993, .9958, 1.0042, 1.0071, 1.0097].map(f => +(P.ans * f).toPrecision(6)).filter(v => Math.abs(v - P.ans) > 1.05 * P.tol && !T.some(t => Math.abs(v - t) <= Math.abs(v - P.ans)) && ![1, 2, 3].some(k => { const p = 10 ** (Math.floor(Math.log10(Math.abs(P.ans))) - k + 1), q = P.ans / p; return [Math.round(q), Math.trunc(q)].some(x => Math.abs(v / p - x) < 1e-7 * Math.abs(q)); }) && !window.LP.nearestTrap(v, [...(P.traps || []), ...(P.steps[P.steps.length - 1].traps || [])].filter(window.LP.isSoft), P.tol)).map(String); };
 /* of those, the ones no soft message of the unit's own (player.js, LP.isSoft) answers either: they get the player's near note. In the page only */
 const PLAIN = P => { const T = [...(P.traps || []), ...(P.steps[P.steps.length - 1].traps || [])].filter(t => window.LP.isSoft(t)); return NEAR(P).filter(v => !window.LP.nearestTrap(+v, T, P.tol)); };
 /* the page at one skill, on its own, serving only the wanted type of problem, and only problems the check can use (need: 'one' an answer
@@ -212,10 +213,17 @@ function allowed(u, K) {
   return used;
 }
 
+/* a unit whose problems have none of this says so in the last line. Two ways to know that they were found: every number skill of its registry entry
+   gave problems with steps (the formula skills give none), and its skills.js names no such problem either */
+const none = []; for (const u of units) { const K = await kinds(u); if (K.some(k => k.multi || k.judge || k.n === 1)) continue;
+  const { default: C } = await import(ROOT + 'kit/course/course.js'), src = readFileSync(`${ROOT}${u.src}/skills.js`, 'utf8'), R = C.UNITS[u.unit], ids = R ? [...R.skills, ...R.deep, ...R.gate] : [], seen = [...new Set(K.map(k => k.id))], formulas = (src.match(/\bkind: *'formula'/g) || []).length, named = src.match(/\b(multi|judge)\b *[:=,}]/g) || [];
+  ok(seen.length > 0 && seen.every(i => ids.includes(i)) && seen.length + formulas === ids.length && !named.length, `${u.unit}: none of its problems has several steps to one answer or a verdict, but were they all found? ${seen.length} number skills drawn and ${formulas} formula skills, of ${ids.length} registered; skills.js names ${named.join(' ') || 'none'}`);
+  none.push(`${u.unit}: no problem of this kind, nothing tested (${K.reduce((n, k) => n + k.seen, 0)} problems of ${K.length} types in ${seen.length} skills counted)`); }
 const jobs = [], list = [];
 for (const u of units) { const K = (await kinds(u)).filter(k => k.multi); list.push(`${u.unit}: ${K.length ? K.map(k => `${k.id} ${k.kind} (${k.keys ? k.keys + ' results' : k.n + ' steps'})`).join(', ') : 'none'}`); for (const x of allowed(u, K)) list.push(`  exempt: ${x}`); let f1 = true, f2 = true; for (const k of K) { const first = k.keys ? f2 : f1; if (k.keys) f2 = false; else f1 = false; for (const w of [390, 1280]) { const add = f => jobs.push(() => f().catch(e => ok(false, `${u.unit} ${w} ${k.kind}: ${String(e.message).split('\n').slice(0, 4).join(' ')}`))); add(() => one(u, k, w, first)); if (!k.keys && k.can.includes('near')) add(() => near(u, k, w)); } } }
 console.log('problems with several steps, on your own\n  ' + list.join('\n  '));
 await Promise.all(Array.from({ length: 3 }, async () => { while (jobs.length) { await jobs.shift()(); } }));
 await b.close();
 console.log(`exam stage: ${units.length} unit(s): ${passes} passed, ${fails} failed`);
+if (none.length) console.log(`exam stage: ${passes} passed, ${fails} failed; ${none.join('; ')}`);
 process.exit(fails ? 1 : 0);
