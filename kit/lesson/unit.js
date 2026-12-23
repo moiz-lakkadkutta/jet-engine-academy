@@ -645,7 +645,7 @@ function apply(fromNav) {
   if (fromNav && !RM() && current !== r) { const el = r === 'home' ? home : holder[r]; el.animate([{ opacity: .6 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' });   // the new part is there from the first frame and settles in: never an empty page, never a slide
     if (stageKey() !== key0 && !was) $$(':scope > :is(.u-fig, .u-watchstage)', stage).forEach(x => x.animate([{ opacity: .6 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' })); }   // the same picture stays as it is
   current = r; lastStatus = s;
-  calcUp = false; if (r === 'practise' || r === 'review') openSnap = true; else if (phone() && (snap === 'full' || snap === 'peek' && fromNav || snap === 'half' && Math.abs(snapPx('half') - sheet.offsetHeight) > 1)) setSnap('half', snap === 'peek');   // the Watch's and the model's picture is never left behind a full sheet, nor in the small strip Practise keeps above its own (there "half" is higher)
+  calcUp = false; if (r === 'practise' || r === 'review' || r === 'deep') openSnap = true; else if (phone() && (snap === 'full' || snap === 'peek' && fromNav || snap === 'half' && Math.abs(snapPx('half') - sheet.offsetHeight) > 1)) setSnap('half', snap === 'peek');   // the Watch's and the model's picture is never left behind a full sheet, nor in the small strip Practise keeps above its own (there "half" is higher)
   fitSheet();   // at once: a new part is there from the first frame, never a slide
 }
 addEventListener('hashchange', () => { const r = route(); if (r !== current || location.hash === '#gate') { if (location.hash === '#gate') { history.replaceState(null, '', location.pathname + location.search); } apply(true); } });
@@ -782,7 +782,7 @@ $('#u-handle').addEventListener('pointerdown', e => e.preventDefault());
     const pick = v > 0.8 ? 'peek' : v < -0.8 ? 'full' : SNAPS.map(k => [k, Math.abs(snapPx(k) - h)]).sort((a, b) => a[1] - b[1])[0][0];
     setSnap(pick, true); };
   hd.addEventListener('pointerup', end); hd.addEventListener('pointercancel', end); }
-/* Practise and Review on a phone open so the question can be read: under a small picture when the problem has one of its own,
+/* Practise, Review and exam depth on a phone open so the question can be read: under a small picture when the problem has one of its own,
    else (the unit's hook, or no room for both) at full height. The handle still sets any height, until the next part opens */
 const PICH = () => Math.round(Math.min(180, vh() * .2));
 const work = () => { const r = current || route(); return r === 'practise' || r === 'review' || r === 'deep'; };

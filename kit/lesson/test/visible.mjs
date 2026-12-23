@@ -5,7 +5,7 @@
      end      the end of Watch: what has the focus is on screen, in low windows too
      resume   the resume card keeps the focus when Watch opens from the home
      long     a question too long for the room above the pinned answer row: nothing covers it, it opens at its first line, with the focus
-     deep     exam depth is as wide as Practise
+     deep     exam depth is as wide as Practise, and opens as high on a phone
      calc     a phone's calculator shows its box and its = key; its buttons print the values as the question does
      sense    the sense check stands before Next, in view
      small    unit words on the board are 14 px (13.5 where a long equation is scaled), and "Next skill: ..." is not cut
@@ -28,6 +28,7 @@ const step = async (pg, i) => { await pg.evaluate(i => __lesson.go(i), i); await
 /* a skill at a stage, drawn again until the problem fits (JavaScript on P) */
 const skill = async (pg, id, stage, fits = 'true') => { for (let k = 0; k < 40; k++) { await pg.evaluate(([i, n]) => Object.assign(JetPractice.skill(i), { stage: n, guided: n, tries: n, mastered: false, streak: 0 }), [id, stage]); await pg.locator(`button[data-s="${id}"]`).first().evaluate(e => e.click()); await wait(pg, 60); if (await pg.evaluate(f => { const P = __practice.P; return !!eval(f); }, fits)) { await wait(pg, 200); return true; } } return false; };
 const right = async pg => { for (let k = 0; k < 9; k++) { const box = pg.locator('.u-part:not([hidden]) .item form input:not(:disabled)').filter({ visible: true }).first(); if (!await box.count()) break; await box.fill(await box.evaluate(e => { const p = __practice.P, li = e.closest('li[data-i]'); return String(p.expr || (li ? p.steps[+li.dataset.i].v : p.ans)); })); await box.press('Enter'); await wait(pg, 120); } };
+const has = async u => { const p = await open(u, 'watch', 1280, 800), n = await p.evaluate(() => (JET_UNIT.deep || []).length); await p.context().close(); return n > 0; };
 const flat = t => t.replace(/<[^>]+>/g, '').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
 
 /* m1's two fullest drawings have no phone version of their own (steps 8 to 12 have one): these labels find no room in the two lowest windows. Take a
@@ -57,7 +58,7 @@ const PARTS = {
           return { pin, covered: pin ? Math.max(0, Math.round(Math.min(B.bottom, hi) - R.top)) : 0, tall: B.height > room, first: B.top >= lo - 1 && B.top < hi - 24, focus: document.activeElement === q }; }); if (r.tall) most++;
         await ok(!r.covered && r.first && (!r.tall || !r.pin && r.focus), `${tag} ${id} stage ${stage}: the question opens clear of the answer row, from its first line (${JSON.stringify(r)})`, pg); }
       await shut(pg, `${tag} (${most} long)`); } },
-  async deep(u) { const pg = await open(u, 'deep', 1440, 900), tag = `${u.unit} deep`; if (await pg.evaluate(() => (JET_UNIT.deep || []).length)) { const r = await pg.evaluate(() => Math.round(__item().getBoundingClientRect().width)); await ok(r > 600, `${tag}: the problem is wider than a side column at 1440 (${r} px)`, pg); } await shut(pg, tag); },
+  async deep(u) { const pg = await open(u, 'deep', 1440, 900), tag = `${u.unit} deep`; if (await pg.evaluate(() => (JET_UNIT.deep || []).length)) { const r = await pg.evaluate(() => Math.round(__item().getBoundingClientRect().width)); await ok(r > 600, `${tag}: the problem is wider than a side column at 1440 (${r} px)`, pg); } await shut(pg, tag); if (!await has(u)) return; const p = await open(u, 'deep', 390, 844), at = await p.evaluate(() => document.querySelector('#u-sheet').dataset.snap); await ok(at === 'full' || await p.evaluate(() => !!__item().querySelector('.pic')), `${tag}: on a phone it opens as high as Practise (${at})`, p); await shut(p, tag); },
   async calc(u) { for (const [w, h] of [[390, 844], [390, 664]]) for (const part of ['practise', 'watch']) { const pg = await open(u, part, w, h), tag = `${pg.name} calculator, ${part}`, half = () => pg.evaluate(() => document.querySelector('#u-sheet').dataset.snap);
       const look = async m => { await wait(pg, 500); const r = await pg.evaluate(() => { const p = [...document.querySelectorAll('.panel.calc')].find(e => e.offsetParent); return { eq: __in(p.querySelector('.eqk')), box: __in(p.querySelector('input')) }; }); await ok(r.eq && r.box, `${tag} ${m}: its box and its = key are in view (${JSON.stringify(r)})`, pg); };
       if (part === 'practise') for (const id of await pg.evaluate(() => JET_UNIT.skills.filter(i => JetSkills[i].kind !== 'formula'))) { await skill(pg, id, 1); await pg.locator('.u-part:not([hidden]) .item [data-t=calc]').tap(); await look(id);
