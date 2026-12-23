@@ -74,6 +74,11 @@ Open, for the PR:
    picture without labels and passed. In Watch at 360x640, 375x667 and 390x664, two labels lay on the drawing. It should wait until the
    labels show, or stop the motion. f3 has its own check, test/phones.mjs, and its own phone picture for Watch step 1 (`P.hookN`).
 
+5. `node tools/new-unit.mjs --self-test` (so also tools/test.mjs) fails on any branch with a unit that is not registered yet: it freezes
+   all skill ids, f3's too, but registers only its own sample unit. It passes in a copy with f3 registered. It should leave out other new units.
+
+f3's skeleton is from before `new-unit.mjs` wrote the review page's link back to Practise, so the link was missing. It is there now.
+
 Settled on main 32d15f9: `method` and `methodMiss` (f3.derive gives one pair for each of its 3 methods); `exam-stage.mjs` passing with 0 checks.
 
 ## Shared faults (the player and its checks; being fixed for all units, not worked around here)
