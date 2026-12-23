@@ -274,9 +274,10 @@ function modelFrame(el) {
   M.key = key; M.vb = vb; return vb;
 }
 /* a picture from the active part (the design task's live model, a problem's triangle) is shown large on the stage */
-let mirrorFrom = null, mirrorObs = null;
+let mirrorFrom = null, mirrorObs = null, mirrorNow = null;
+D.addEventListener('jet:item', () => { if (mirrorNow) mirrorNow(); });   // a new problem stands: its picture leaves the sheet before practice.js decides what is in view and where the focus goes
 function mirror(k) {
-  if (mirrorObs) { mirrorObs.disconnect(); mirrorObs = null; }
+  if (mirrorObs) { mirrorObs.disconnect(); mirrorObs = mirrorNow = null; }
   if (mirrorFrom) mirrorFrom.classList.remove('u-mirrored'); mirrorFrom = null; body.classList.remove('u-model');
   const part = holder[k]; if (!part || k === 'watch') return false;
   const sync = () => {
@@ -296,7 +297,7 @@ function mirror(k) {
   };
   mirrorObs = new MutationObserver(() => requestAnimationFrame(sync));
   mirrorObs.observe(part, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden'] });
-  sync(); return true;
+  mirrorNow = sync; sync(); return true;
 }
 
 /* ---------- the Watch on the stage ---------- */

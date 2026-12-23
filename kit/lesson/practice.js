@@ -435,6 +435,7 @@ function item(el, id, stage, done, meta, opts = {}) {
   el.scrollIntoView({ block: 'start', behavior: 'auto' });
   el.dataset.started = '1';
   el.querySelectorAll('.chain input, form.final input').forEach(x => x.setAttribute('aria-describedby', qid));   // each box is read with its question
+  document.dispatchEvent(new CustomEvent('jet:item'));   // a unit page moves the problem's picture to its stage now (unit.js, mirror), so that what follows is measured without it
   if (toQuestion(el)) return go;
   const ai = activeInput(); if (ai) { ai.focus({ preventScroll: true }); lastBox = null;   /* the page's own focus, not the learner's choice */ if (!settle(el) && !openTop(el, ai) && ai.getBoundingClientRect().bottom > innerHeight - 8) ai.scrollIntoView({ block: 'end', behavior: 'auto' }); }   // the focused box is on screen
   return go;
