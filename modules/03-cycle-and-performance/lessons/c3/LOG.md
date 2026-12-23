@@ -47,7 +47,8 @@ Panel round 2, decisions:
 - Do's hand steps now follow from the figures on the page: 237.2 → 320.9 m/s → 478.5 kg/s → 310.3 cm. From unrounded values it is 321.0 and 478.3, and the same 310.3 cm and 311 cm. `test/referee.mjs` checks both.
 - `subs.js` draws Vj, Vb, Vc, ṁc, ηp … with subscripts, in one place for the page and the lesson. The words stay plain, so names for screen readers and typed answers are not touched. The formula box's own keys and names keep plain letters.
 - The easiest cancelling formula (2V₀/(Vj + V₀) with Vj = kV₀) comes first after the opening rearrangements. The other formulas follow in random order.
-- #40, “about a third”, is not changed: no source was read.
+- #40: the reply now says “about a third, or a little more”. Read: IPCC, Aviation and the Global Atmosphere, 7.4.1.2, “about 30 to 37% at cruise”. Search excerpts of a newer National Academies report say about 40 %; that page could not be opened, so the number is not used.
+- #21: only partly done. The last box is empty and the end card is reworded; planning the order of the steps would be new content.
 - #6: the share is now asked in percent, so `test/routes.mjs` divides that box by 100 (one line, the same limits). It is the question's unit that changed, not the check.
 - #24: the exam-depth time is an estimate from a count, not from a person: 6 questions a skill with no mistakes, at 5 to 10 minutes each.
 - #11: the prediction's label names the target, so it can be read on a short phone where the task text is cut.

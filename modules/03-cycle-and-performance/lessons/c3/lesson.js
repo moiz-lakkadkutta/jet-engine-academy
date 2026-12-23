@@ -7,7 +7,8 @@ const LP = window.LP, C = window.C3, f = LP.f, P = window.C3P;
 const v0 = f(C.V0, 1), TH = f(100 * C.th, 1), PR = f(100 * C.pr, 1), OV = f(100 * C.ov, 1), GOAL = f(100 * C.A.GOAL), kN = C.F / 1000, kW = +f(kN, 2) * +v0;   // the product of the two shown figures
 const SRC = [`ESN 011 numbers: JetRef (kit/reference/), cruise: air flow, bypass ratio, fuel flow, net thrust; fuel heating value ${f(C.LHV, 1)} MJ/kg; fan diameter`,
   `Assumptions: the International Standard Atmosphere; the core jet leaves at ${f(C.A.V9, 1)} m/s; the bypass jet counted at its effective speed (its whole push, momentum and pressure, divided by its flow); the fuel’s own motion ignored; a typical early turbojet’s jet at ${f(C.A.VTJ)} m/s`,
-  'Saravanamuttoo et al., Gas Turbine Theory, ch. 3 (aircraft propulsion cycles); Cumpsty and Heyes, Jet Propulsion, ch. 3; Hill and Peterson, Mechanics and Thermodynamics of Propulsion, ch. 5; Walsh and Fletcher, Gas Turbine Performance'];
+  'Saravanamuttoo et al., Gas Turbine Theory, ch. 3 (aircraft propulsion cycles); Cumpsty and Heyes, Jet Propulsion, ch. 3; Hill and Peterson, Mechanics and Thermodynamics of Propulsion, ch. 5; Walsh and Fletcher, Gas Turbine Performance',
+  'Overall efficiency of modern engines at cruise: IPCC, Aviation and the Global Atmosphere (1999), section 7.4.1.2'];
 
 /* a phone's stage is short: under 840 px high every picture has its own low drawing (pics/short.js). On a taller phone the larger
    picture has room for its words (P.phone holds both, and the window's height shows one, also after a turn), except the one-jet and the giant-fan pictures (steps 7 to 10 and 13), which always use the low one */
@@ -23,7 +24,7 @@ const B = [
   more: `Each kilogram of jet fuel gives ${f(C.LHV, 1)} megajoules when it burns. That number is its heating value, H. Multiply it by the fuel burned each second: ${f(C.Wf, 4)} kg/s × ${f(C.LHV, 1)} MJ/kg = ${f(C.fuel, 2)} MW. A megawatt is a million joules a second. This unit follows those megawatts through the engine, and finds each place where some of them leave.` },
 { ch: 0, pic: P.hook, get picNarrow() { return phone('hook'); },
   ask: { guess: true, q: `Of the fuel’s ${f(C.fuel, 1)} MW, how much ends up pushing the aircraft along?`, choices: ['About a third', 'About two thirds', 'Nearly all of it'], ans: 0,
-    whyNot: ['', 'No engine flying today reaches that. A modern engine at cruise gets to about a third.', 'No engine that burns fuel comes close. The exhaust leaves hot, and the air behind is left moving.'],
+    whyNot: ['', 'No engine flying today reaches that. A modern engine at cruise gets about a third, or a little more.', 'No engine that burns fuel comes close. The exhaust leaves hot, and the air behind is left moving.'],
     why: 'About a third. The rest leaves the engine without pushing the aircraft. You will work out the exact share, find where the rest goes, and see how to lose less.' },
   tone: 'encouraging', say: 'Guess first. How much of it pushes the aircraft?' },
 

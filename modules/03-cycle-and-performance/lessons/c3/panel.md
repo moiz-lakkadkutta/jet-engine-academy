@@ -199,6 +199,71 @@ Note on #3: approved rule, not a fault of c3.
 | 57 | Low | novice | Watch step 4 | Typing 44 for 44.0 gives Close: that is the answer rounded, which reads as if the value were off | Say Right value, now write it with 3 figures: 44.0 |
 | 58 | Low | novice | Do, jet speed step | The shown inputs give 237.2 x 1.3529 = 320.9 m/s but the page confirms 321.0, and the shown speeds then give 477.9 kg/s where it says 478.3 | Show values consistent with the displayed inputs, or note that unrounded values are used |
 
+### What became of each finding (23 December; ratings above unchanged)
+
+“Row” is the row in the shared faults list.
+
+| # | Result |
+|---|---|
+| 1 | fixed on main: #85 (`unfinished`), with c3’s own function |
+| 2 | fixed: step 7 works in numbers, step 8 has the symbols, the fraction is stacked and struck out |
+| 3 | fixed: as 2 |
+| 4 | fixed: three short lines in the worked step |
+| 5 | shared, row 9 |
+| 6 | fixed: the share is asked in percent |
+| 7 | shared, row 4 |
+| 8 | fixed: two sentences, the rest under More |
+| 9 | shared, row 12 |
+| 10 | shared, row 4, 47 |
+| 11 | fixed: the box label names the 85 % target; on short phones the task text is still cut off |
+| 12 | fixed: core arrow drawn longer than the bypass arrows |
+| 13 | fixed: “seen from the engine” in step 3, “seen from there” (the ground) in step 5 |
+| 14 | fixed: “treat it as one even jet” wherever a turbofan gives one speed |
+| 15 | fixed: every reply in Do opens in view (test/replies.mjs) |
+| 16 | fixed: unit in each box’s name; heading and givens described |
+| 17 | shared, row 14, 24 |
+| 18 | shared, row 44 |
+| 19 | shared, row 47 |
+| 20 | fixed: on your own the figure names the powers without their formulas |
+| 21 | partly: the last box is empty and the end card is reworded. Choosing the order of the steps is new content: not added |
+| 22 | fixed: the cost differs between the options |
+| 23 | fixed: the worked solution derives Vb = ηt × Vc first; no separate formula question |
+| 24 | fixed: time for a question and a total (an estimate, not timed); the clean rule is shared, row 47 |
+| 25 | shared, row 13 |
+| 26 | fixed: one sentence: the core’s turbine drives the fan, so most of the gain is in the bypass jet; the share is in the slower explanation |
+| 27 | fixed: “for cruise only” in the brief, short labelled lines after passing |
+| 28 | shared, row 9 |
+| 29 | fixed: the shortest cancelling formula comes first |
+| 30 | fixed: as 8 |
+| 31 | fixed: “pushes” over the solid part, “does not push” over the rest |
+| 32 | fixed: the end picture shows the overall share too |
+| 33 | shared, row 12 |
+| 34 | shared, row 28 |
+| 35 | shared, row 26 |
+| 36 | shared, row 30 |
+| 37 | fixed: the last box is empty |
+| 38 | fixed: as 8 |
+| 39 | fixed: the slower explanation says where the point stands and where both jets are |
+| 40 | fixed: “about a third, or a little more”. Source read: IPCC, Aviation and the Global Atmosphere, 7.4.1.2 (30 to 37 % at cruise) |
+| 41 | fixed: as 37 |
+| 42 | shared, row 66 |
+| 43 | fixed on main: #85 (the skill is a link); the wording is row 29 |
+| 44 | shared, row 33 |
+| 45 | fixed on main: #85 (tab numbers) |
+| 46 | shared, row 21 |
+| 47 | open: new content |
+| 48 | shared, row 28 |
+| 49 | open: new content |
+| 50 | shared, row 21 |
+| 51 | fixed: subs.js |
+| 52 | fixed: take-off thrust, fuel and power added |
+| 53 | fixed: ESN 011’s ratio beside ηt |
+| 54 | shared, row 10 |
+| 55 | shared, row 13 |
+| 56 | shared, row 61 |
+| 57 | shared, row 21 |
+| 58 | fixed: the hand values follow from the figures shown |
+
 ### Learning gate (novice: P1, no prior context, Watch to Do)
 
 - Status: complete · exit task completed: **yes**
