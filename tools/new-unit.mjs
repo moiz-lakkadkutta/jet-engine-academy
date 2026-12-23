@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* The unit factory (plan finish-2026-12-20, P1b): turns a unit brief into a lesson unit that is green before any content.
      node tools/new-unit.mjs <unit-id> --brief <path> [--module NN-name] [--dry-run] [--force]
+     node tools/new-unit.mjs <unit-id> --steps    what is left to register the unit at its merge (reads only)
      node tools/new-unit.mjs --self-test          the factory in a temp copy of the repo (cleaned up in finally)
    The brief format is docs/lessons/brief.template.md (m1 as the worked example). The id's letter picks the module from
    the table in kit/reference/GLOSSARY.md ("Lesson unit ids and modules"); --module overrides it.
@@ -10,8 +11,8 @@
    is swapped out and deleted only after the new one is in place.
    What it writes (templates in tools/unit-template/): calc.js, lesson.js, pics/common.js, skills.js (one placeholder
    generator per brief skill, by kind), index.html (the m1 unit page, made generic), watch.html, test/unit-page.mjs and
-   brief.md. It also adds the unit's skills file to the review page's hand-kept list (check.mjs REVIEW_SKILLS_MISSING),
-   so the conductor runs the factory and merges the skeleton before the U-lane starts (CREW.md, "U-lane quick start").
+   brief.md. It also adds the unit's skills file and the link back to its Practise to the review page's hand-kept
+   lists (check.mjs REVIEW_SKILLS_MISSING, kit/course/test.js), so the conductor runs the factory and merges the skeleton before the U-lane starts (CREW.md, "U-lane quick start").
    Exit codes: 0 written (or the dry run is clean), 1 the brief or the target is refused, 2 usage. */
 import { existsSync, readFileSync, writeFileSync, mkdirSync, renameSync, rmSync, readdirSync, cpSync, mkdtempSync, symlinkSync, statSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
@@ -140,19 +141,54 @@ export function render(p, date) {
   const files = { 'calc.js': 'calc.js', 'lesson.js': 'lesson.js', 'pics/common.js': 'pics/common.js', 'skills.js': 'skills.js', 'index.html': 'index.html', 'watch.html': 'watch.html', 'test/unit-page.mjs': 'test/unit-page.mjs' };
   return Object.fromEntries(Object.entries(files).map(([to, from]) => [to, fill(T(from), v)]));
 }
-/* the review page loads every skills file by hand (check.mjs REVIEW_SKILLS_MISSING): add this unit's */
-function reviewPage(root, dir) {
-  const f = root + REVIEW_PAGE, s = readFileSync(f, 'utf8'), want = `'${dir}skills.js'`;
-  if (s.includes(want)) return null;
-  const m = s.match(/JetLessonPaths\.loadUnit\(([^)]*)\)/);
-  if (!m) return { error: 'no JetLessonPaths.loadUnit(...) call on the review page' };
-  return s.replace(m[0], `JetLessonPaths.loadUnit(${m[1]}, ${want})`);
+/* the review page loads every skills file by hand (check.mjs REVIEW_SKILLS_MISSING), and lists by hand where a missed skill is
+   practised again: add this unit's to both. null: both are there */
+function reviewPage(root, id, dir) {
+  const was = readFileSync(root + REVIEW_PAGE, 'utf8'), want = `'${dir}skills.js'`; let s = was;
+  if (!s.includes(want)) {
+    const m = s.match(/JetLessonPaths\.loadUnit\(([^)]*)\)/);
+    if (!m) return { error: 'no JetLessonPaths.loadUnit(...) call on the review page' };
+    s = s.replace(m[0], () => `JetLessonPaths.loadUnit(${m[1]}, ${want})`);
+  }
+  const u = s.match(/(JetPractice\.review\([^{]*\{ units: \{)([^}]*?)( \})/);
+  if (!u) return { error: 'no JetPractice.review(..., { units: { ... } }) list on the review page' };
+  if (!new RegExp(`\\b${id}: `).test(u[2])) s = s.replace(u[0], () => `${u[1]}${u[2]}, ${id}: JetLessonPaths.href('${dir}index.html#practise')${u[3]}`);
+  return s === was ? null : s;
+}
+
+/* ---------- at the merge: what is left to register, with the lines to paste ----------
+   Printed, not done: freezing cannot be undone and takes every unfrozen id in the tree, and the minutes are a decision. */
+export function steps(root, id) {
+  const mod = readdirSync(root + 'modules').find(m => existsSync(`${root}modules/${m}/lessons/${id}/index.html`)); if (!mod) return null;
+  const dir = `modules/${mod}/lessons/${id}`, out = `modules/${mod}/units/${id}.html`, page = readFileSync(`${root}${dir}/index.html`, 'utf8'), J = f => JSON.parse(readFileSync(root + f, 'utf8'));
+  const list = n => [...((page.match(new RegExp(`\\b${n} = \\[([^\\]]*)\\]`)) || [])[1] || '').matchAll(/['"]([^'"]+)['"]/g)].map(m => m[1]), q = a => a.map(x => `'${x}'`).join(', ');
+  const skills = list('SKILLS'), deep = list('DEEP'), frozen = J('docs/lessons/skill-ids.json').ids, unfrozen = [...skills, ...deep].filter(x => !frozen.includes(x));
+  const title = ((page.match(/<h1><span class="uid">[^<]*<\/span> · (.*?)<\/h1>/) || [])[1] || '').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/[\\']/g, '\\$&');
+  const gate = new RegExp(`SKILLS\\.length && st\\.done\\['${id}\\.design'\\]`).test(page) ? [`${id}.design`] : [], min = +(page.match(/About \d+ to (\d+) min in total/) || [])[1] || 0;
+  /* what it cannot read must not look finished: an empty list has nothing left to freeze */
+  const no = [!title && 'the title (<h1><span class="uid">id</span> · Title</h1>)', !skills.length && "the skills (SKILLS = ['id.name', ...])"].filter(Boolean);
+  if (no.length) throw Object.assign(new Error(`cannot read ${no.join(' or ')} in ${dir}/index.html`), { code: 'NEW_UNIT_STEPS' });
+  const gateNote = !gate.length && page.includes(`${id}.design`) ? `; check the gate: the page mentions ${id}.design, but not where it counts the unit as mastered` : '';
+  const reg = J('tools/pages.json'), pages = reg.pages.filter(p => p.page && existsSync(`${root}${p.page}/page.json`)).map(p => ({ page: p.page, ...J(p.page + '/page.json') })).filter(p => (p.deps || []).includes('kit/course/course.js'));
+  return [
+    { done: reg.units.some(u => u.unit === id), what: 'tools/pages.json: add this line to "units", before another unit\'s', lines: [`{ "unit": "${id}", "src": "${dir}", "out": "${out}", "hash": {} },`] },
+    { done: !unfrozen.length, what: `freeze the skill ids (${unfrozen.join(', ') || 'all frozen'}); this freezes every unit's new ids, and cannot be undone`, lines: ['node docs/lessons/check.mjs --freeze-ids'] },
+    { done: new RegExp(`^ {4}${id}: Object\\.freeze\\(`, 'm').test(readFileSync(root + 'kit/course/course.js', 'utf8')), what: 'kit/course/course.js: add this entry to UNITS, after a comma' + (min ? '' : ' (minutes: the page states no total, so choose one; the test refuses 0)') + gateNote,
+      lines: [`${id}: Object.freeze({ id: '${id}', title: '${title}', minutes: ${min}, skills: Object.freeze([${q(skills)}]),`, `  deep: Object.freeze([${q(deep)}]), gate: Object.freeze([${q(gate)}]),`, `  page: '${dir}/index.html' })`] },
+    { done: null, what: 'rebuild and re-hash every page that carries course.js, then test (a build that lacks a tool: see preflight in its page.json)', lines: [...pages.filter(p => p.legacy).map(p => p.build), 'node tools/build.mjs', 'node tools/build-units.mjs', `node tools/page-hash.mjs ${[...pages.map(p => p.page), ...reg.units.map(u => u.out).filter(o => o !== out), out].join(' ')}`, 'node kit/course/test.js'] }
+  ];
+}
+function printSteps(root, id, log) {
+  const S = steps(root, id); if (!S) return false;
+  log(`to register ${id} at its merge (conductor):`);
+  S.forEach((x, i) => { log(`  ${i + 1}. ${x.done ? 'done: ' : ''}${x.what.replace(x.done ? /:.*| \(.*|;.*/ : /^$/, '')}`); if (!x.done) x.lines.forEach(l => log('       ' + l)); });
+  return true;
 }
 
 /* ---------- write: temp folder, then rename ---------- */
 export function write(root, p, files, log = console.log, failAt = null) {
   const home = root + p.dir, parent = path.dirname(home), tmp = path.join(parent, `.${p.b.id}.tmp-${process.pid}`), old = path.join(parent, `.${p.b.id}.old-${process.pid}`);
-  const rp = reviewPage(root, p.dir);
+  const rp = reviewPage(root, p.b.id, p.dir);
   if (rp && rp.error) throw Object.assign(new Error(rp.error), { code: 'NEW_UNIT_REVIEW_PAGE' });
   /* everything is written to temp files first; then three renames. A failure at any point puts the old unit back and leaves
      the review page as it was (its rename is the last step). failAt plants a failure, for the self-test only. */
@@ -176,18 +212,20 @@ export function write(root, p, files, log = console.log, failAt = null) {
   } finally { rmSync(tmp, { recursive: true, force: true }); rmSync(root + REVIEW_PAGE + '.tmp', { force: true }); }
   try { fault('old-rm'); rmSync(old, { recursive: true, force: true }); }   // done; a leftover dot-folder is not scanned as a unit, and check.mjs fails it (DOT_FOLDER) until deleted
   catch (e) { log(`note: could not remove ${path.relative(root, old)} (${e.message}); delete it by hand (check.mjs fails it: DOT_FOLDER)`); }
-  log(`wrote ${p.dir}: ${[...Object.keys(files), ...(p.briefText ? ['brief.md'] : [])].join(', ')}${rp ? `; added ${p.dir}skills.js to ${REVIEW_PAGE}` : ''}`);
+  log(`wrote ${p.dir}: ${[...Object.keys(files), ...(p.briefText ? ['brief.md'] : [])].join(', ')}${rp ? `; added ${p.dir}skills.js and the link to its Practise to ${REVIEW_PAGE}` : ''}`);
 }
 
 /* ---------- the CLI ---------- */
 export function main(argv, root = REPO, log = console.log, err = console.error) {
   const usage = (what, fix) => { err(`NEW_UNIT_USAGE: ${what} · fix: ${fix}`); return 2; };
   const opt = k => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : undefined; };
-  const known = ['--brief', '--module', '--dry-run', '--force', '--self-test'];
+  const known = ['--brief', '--module', '--dry-run', '--force', '--steps', '--self-test'];
   const bad = argv.find((a, i) => a.startsWith('--') && !known.includes(a));
   if (bad) return usage(`unknown option ${bad}`, 'node tools/new-unit.mjs <unit-id> --brief <path> [--module NN-name] [--dry-run] [--force]');
   const id = argv.find((a, i) => !a.startsWith('--') && !['--brief', '--module'].includes(argv[i - 1]));
   if (!id) return usage('no unit id', 'node tools/new-unit.mjs <unit-id> --brief <path> [--module NN-name] [--dry-run] [--force]');
+  if (argv.includes('--steps')) try { return printSteps(root, id, log) ? 0 : usage(`no unit "${id}" under modules/*/lessons/`, 'write it first: node tools/new-unit.mjs <unit-id> --brief <path>'); }
+    catch (e) { err(`${e.code || 'NEW_UNIT_STEPS'}: ${e.message} · fix: write the line as tools/unit-template/index.html does, then run --steps again`); return 1; }
   const brief = opt('--brief'), module = opt('--module');
   if (!brief || brief.startsWith('--')) return usage('no --brief <path>', 'write the brief from docs/lessons/brief.template.md and pass --brief <path>');
   if (argv.includes('--module') && (!module || module.startsWith('--'))) return usage('--module needs a folder name', 'e.g. --module 02-thermofluids');
@@ -202,13 +240,14 @@ export function main(argv, root = REPO, log = console.log, err = console.error) 
   if (argv.includes('--dry-run')) {
     log(`new-unit --dry-run: ${id} "${p.b.title}" → ${p.dir}${existsSync(root + p.dir) ? ' (replaces the existing unit: --force)' : ''}`);
     log(`  skills: ${p.b.skills.map(s => `${s.id} (${s.kind})`).join(', ')}; review: ${p.b.review.join(', ') || 'none'}; personas: ${CORE.join(' ')} + ${p.b.personas.filter(x => !CORE.includes(x)).join(' ')}; primitives: ${p.b.primitives.join(', ') || 'none'}`);
-    log(`  would write: ${[...Object.keys(files), 'brief.md'].join(', ')}; and add ${p.dir}skills.js to ${REVIEW_PAGE}`);
+    log(`  would write: ${[...Object.keys(files), 'brief.md'].join(', ')}; and add ${p.dir}skills.js and the link to its Practise to ${REVIEW_PAGE}`);
     return 0;
   }
   try { write(root, p, files, log); }
   catch (e) { err(`${e.code || 'NEW_UNIT_WRITE'}: ${e.message} · fix: nothing was left half-written; fix the cause and run again`); return 1; }
   log(`next: node docs/lessons/check.mjs  ·  node tools/qa/qa.mjs lessons --unit ${id} --viewport 390  ·  then replace every Placeholder (grep -rn Placeholder ${p.dir})`);
-  log(`after merge, the conductor freezes the new ids: node docs/lessons/check.mjs --freeze-ids`);
+  printSteps(root, id, log);
+  log(`the skeleton's title and skills may still change: at the merge, print these again with node tools/new-unit.mjs ${id} --steps`);
   return 0;
 }
 
@@ -250,6 +289,9 @@ async function selfTest() {
     r = run(['m9', '--brief', good]); t(r.code === 0 && existsSync(root + dir + 'index.html') && existsSync(root + dir + 'brief.md'), 'm9 written: ' + (r.out[0] || r.er.join(' | ')));
     t(!readdirSync(root + 'modules/05-turbomachinery/lessons').some(d => d.startsWith('.')), 'no temp folder left beside the unit');
     t(readFileSync(root + REVIEW_PAGE, 'utf8').includes(`'${dir}skills.js'`), 'the review page loads the new skills file');
+    const link = `m9: JetLessonPaths.href('${dir}index.html#practise')`, course = () => { const c = spawnSync(process.execPath, [root + 'kit/course/test.js'], { cwd: root, encoding: 'utf8' }); return { ok: c.status === 0, text: c.stdout.split('\n').filter(l => /^FAIL|passed,/.test(l)).join(' | ').slice(0, 400) }; };
+    t(readFileSync(root + REVIEW_PAGE, 'utf8').includes(link), 'the review page links back to the new unit\'s Practise');
+    const c0 = course(); t(c0.ok, 'kit/course/test.js passes on the skeleton, not registered yet: ' + c0.text);
     const chk = spawnSync(process.execPath, [root + 'docs/lessons/check.mjs'], { cwd: root, encoding: 'utf8' });
     const last = chk.stdout.trim().split('\n').pop();
     t(chk.status === 0 && / 0 failures$/.test(last), 'check.mjs on the scaffold: ' + last + (chk.status ? '\n' + chk.stdout.split('\n').filter(l => /^FAIL/.test(l)).slice(0, 8).join('\n') : ''));
@@ -259,11 +301,14 @@ async function selfTest() {
     writeFileSync(root + dir + 'marker.txt', 'old');
     r = run(['m9', '--brief', good, '--force']); t(r.code === 0 && !existsSync(root + dir + 'marker.txt') && existsSync(root + dir + 'lesson.js'), '--force replaces the unit whole');
     t((readFileSync(root + REVIEW_PAGE, 'utf8').match(/m9\/skills\.js/g) || []).length === 1, 'the review page lists it once');
+    t(readFileSync(root + REVIEW_PAGE, 'utf8').split(link).length === 2, 'the review page links it once');
     // a failure while writing leaves the old unit in place
     const rp = root + REVIEW_PAGE, keep = readFileSync(rp, 'utf8');
     writeFileSync(rp, keep.replace(/JetLessonPaths\.loadUnit\([^)]*\);?/g, ''));   // no list to add the unit to
     writeFileSync(root + dir + 'marker.txt', 'old');
     r = run(['m9', '--brief', good, '--force']); t(r.code === 1 && existsSync(root + dir + 'marker.txt') && /NEW_UNIT_REVIEW_PAGE/.test(r.er[0]), 'a write that fails keeps the old unit: ' + r.er.join(' | '));
+    writeFileSync(rp, keep.replace('{ units: {', '{ unitz: {'));
+    r = run(['m9', '--brief', good, '--force']); t(r.code === 1 && existsSync(root + dir + 'marker.txt') && /NEW_UNIT_REVIEW_PAGE: no JetPractice/.test(r.er[0]), 'no list of links on the review page: refused, the old unit kept');
     writeFileSync(rp, keep);
     // review #49: a failure at any step of the swap puts the old unit back and leaves the review page as it was
     const lessons = root + 'modules/05-turbomachinery/lessons/', dots = () => readdirSync(lessons).filter(d => d.startsWith('.'));
@@ -287,6 +332,29 @@ async function selfTest() {
     // review #49: a bad unit id is a usage error (exit 2); review ids may be camelCase
     for (const bad of ['M9', 'm', 'm9x', '9m']) { r = run([bad, '--brief', good]); t(r.code === 2 && /^NEW_UNIT_ID/.test(r.er[0]), `bad unit id "${bad}": NEW_UNIT_ID, exit 2`); }
     t(parseBrief(readFileSync(good, 'utf8').replace(/\n## Review\n\n[^\n]*/, '\n## Review\n\n`t1.dT`, `f1.tip`')).review.join() === 't1.dT,f1.tip', 'a camelCase review id (t1.dT) is read');
+    { // the merge steps: read only, and followed to the letter they register the unit
+      r = run(['q9', '--steps']); t(r.code === 2 && /no unit "q9"/.test(r.er[0]), '--steps for a unit that is not there: usage, exit 2');
+      const F = ['tools/pages.json', 'docs/lessons/skill-ids.json', 'kit/course/course.js', REVIEW_PAGE], text = () => F.map(f => readFileSync(root + f, 'utf8')).join('\0'), before = text();
+      r = run(['m9', '--steps']); const S9 = steps(root, 'm9');
+      t(r.code === 0 && text() === before && S9.map(x => x.done).join() === 'false,false,false,' && S9.every(x => x.lines.every(l => r.out.some(o => o.trim() === l.trim()))), '--steps prints three registrations to do and the rebuild, and changes nothing');
+      // a page it cannot read: an error or a warning, never an empty list that looks done (review of 2dccc98)
+      const ix = root + dir + 'index.html', was = readFileSync(ix, 'utf8'), as = (a, b) => { if (!was.includes(a)) throw new Error(`index.html: no "${a}"`); writeFileSync(ix, was.replaceAll(a, b)); const x = run(['m9', '--steps']); writeFileSync(ix, was); return x; };
+      r = as('SKILLS = [', 'SKILLS=['); t(r.code === 1 && /^NEW_UNIT_STEPS: .*skills/.test(r.er[0] || '') && !r.out.length, '--steps cannot read the skills: an error, no steps printed: ' + (r.er[0] || 'none'));
+      r = as('<span class="uid">m9</span> · ', '<span class="uid">m9</span>: '); t(r.code === 1 && /^NEW_UNIT_STEPS: .*title/.test(r.er[0] || '') && !r.out.length, '--steps cannot read the title: an error, no steps printed: ' + (r.er[0] || 'none'));
+      r = as("SKILLS.length && st.done['m9.design']", "SKILLS.length && !!st.done['m9.design']"); t(r.code === 0 && r.out.some(l => /check the gate/.test(l)), '--steps finds no gate on a page with m9.design: it says so');
+      r = run(['m9', '--steps']); t(r.code === 0 && !r.out.some(l => /check the gate/.test(l)), '--steps on the page as written: no warning');
+      const put = (f, a, b) => { const s = readFileSync(root + f, 'utf8'); if (!s.includes(a)) throw new Error(`${f}: no "${a}"`); writeFileSync(root + f, s.replace(a, () => b)); };
+      put(F[0], '    { "unit": "m1"', `    ${S9[0].lines[0]}\n    { "unit": "m1"`);
+      t(!course().ok, 'half registered (tools/pages.json only): kit/course/test.js fails');
+      spawnSync(process.execPath, S9[1].lines[0].split(' ').slice(1), { cwd: root, encoding: 'utf8' });
+      const C = readFileSync(root + F[2], 'utf8'), at = C.indexOf('\n  });', C.indexOf('const UNITS = '));
+      const entry = m => writeFileSync(root + F[2], `${C.slice(0, at)},\n    ${S9[2].lines.join('\n    ').replace('minutes: 0', 'minutes: ' + m)}${C.slice(at)}`);
+      entry(0); t(!course().ok, 'minutes left at 0: kit/course/test.js fails');
+      const L2 = S9[2].lines[0]; S9[2].lines[0] = L2.replace(/skills: Object\.freeze\(\[.*?\]\)/, 'skills: Object.freeze([])'); entry(30); S9[2].lines[0] = L2;
+      const c2 = course(); t(/FAIL  units: each unit has at least one skill \(m9\)/.test(c2.text), 'an entry with no skills: kit/course/test.js names the unit: ' + c2.text.slice(0, 160));
+      entry(30); const c1 = course(); t(c1.ok, 'the three printed registrations made: kit/course/test.js passes: ' + c1.text);
+      t(steps(root, 'm9').map(x => x.done).join() === 'true,true,true,', '--steps then shows all three done');
+    }
     // optional: the browser half of the gate, when Playwright is installed in the source checkout
     if (process.argv.includes('--browser')) {
       /* in a git worktree Playwright lives in the main checkout: git's common dir is <main>/.git */

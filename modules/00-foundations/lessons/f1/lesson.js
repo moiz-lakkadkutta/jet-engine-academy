@@ -15,7 +15,7 @@ const SRC = [REPORT,
   'Checked against the course engine model’s fan triangles'];
 
 const B = [
-{ ch: 0, pic: P.hook, tone: ['calm', null, 'serious'],
+{ ch: 0, pic: P.hook, picNarrow: P.hookN, tone: ['calm', null, 'serious'],
   say: `On ESN 011's test stand, the fuel meter reads kilograms per second. The fuel truck counts litres, and the flight plan counts pounds. In ${G.year}, a mix like that stopped both engines of a Boeing ${G.type} at ${f(G.alt)} feet. Nobody forgot the fuel. Someone did a sum with the wrong unit.`,
   more: `Air Canada Flight ${G.flight} was a new Boeing ${G.type}, flying from Montreal to Edmonton by way of Ottawa, with ${G.people} people on board. Over northern Ontario, at ${f(G.alt)} feet, the left engine stopped, then the right. The tanks were nearly empty. The fuel had been loaded carefully. The mistake was in one conversion factor, worked out on the ramp at Montreal before take-off.` },
 { ch: 0, pic: P.dip,
