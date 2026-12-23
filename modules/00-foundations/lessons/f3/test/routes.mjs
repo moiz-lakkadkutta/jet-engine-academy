@@ -19,9 +19,10 @@ const ROUTES = {
   'f3.rel:0': ([c, u], q) => [root(c, u, q), u / q(S(q(T(u / c))))], 'f3.rel:1': ([c, s, u], q) => [root(c, s - u, q)], 'f3.rel:2': ([u, f], q) => [T(q(u / f)), 90 - T(q(f / u))],
   'f3.dot:0': ([a, b, c, d], q) => [q(a * c) + q(b * d)], 'f3.dot:1': ([F, u, a], q) => [q(F * u) * q(C(a)), q(F * q(C(a))) * u], 'f3.dot:2': ([a, b, u], q) => [b * u, a * 0 + q(b * u)], 'f3.dot:3': ([W, a], q) => [W * q(C(a)), W * q(S(90 - a))],
   'f3.mat:0': ([a, b, d, p, h], q) => [q(b * p) + q(d * h)], 'f3.mat:1': ([a, b, d, h], q) => [q(b * h)], 'f3.mat:2': ([one, s, x, y], q) => [x + q(s * y)], 'f3.mat:3': ([a, b, d, p, h], q) => [root(q(a * p) + q(b * h), q(b * p) + q(d * h), q)],
-  'f3.eig:0': ([a, b]) => [a + b], 'f3.eig:1': ([a, b]) => [a - b], 'f3.eig:2': ([A, B, D, i, j], q) => [q(q(A * i) + q(B * j)) / i, q(q(B * i) + q(D * j)) / j], 'f3.eig:3': ([a, b, F], q) => [q(a + b) * F, q(a * F) + q(b * F)]
+  'f3.eig:0': ([A, B, D, i, j], q) => [q(q(B * i) + q(D * j)) / j, q(B * i / j) + D], 'f3.eig:1': ([A, B, D]) => [(D - A + Math.sqrt((D - A) ** 2 + 4 * B * B)) / (2 * B)],   // the exact route, B s² + (A − D) s − B = 0
+  'f3.eig:2': ([A, B, D, j, i], q) => [q(q(A * j) + q(B * i)) / j, q(q(B * j) + q(D * i)) / i]
 };
-const Q = { full: x => x, '4 figures': r3(4), '3 figures': r3(3) }, TY = [x => x, r3(3)], num = t => +(/\d+(?:\.\d+)?/.exec(String(t).replace(/(\d),(?=\d{3})/g, '$1')) || [NaN])[0];
+const Q = { full: x => x, '4 figures': r3(4), '3 figures': r3(3) }, TY = [x => x, r3(3)], num = t => +(/-?\d+(?:\.\d+)?/.exec(String(t).replace(/−/g, '-').replace(/(\d),(?=\d{3})/g, '$1')) || [NaN])[0];
 /* a printed working line as arithmetic */
 const line = s => { const e = s.replace(/(\d),(?=\d{3})/g, '$1').replace(/µm\/kN|µm\/N|\b(?:kN|kW|m\/s|kt|mm)\b|µm|\bN\b/g, '').replace(/(sin|cos)\((\d+(?:\.\d+)?)°\)/g, (_, f, d) => `(Math.${f}(${d}*Math.PI/180))`).replace(/tan⁻¹\(([\d.]+)\)/g, '(Math.atan($1)*180/Math.PI)').replace(/√\(/g, 'Math.sqrt(').replace(/²/g, '**2').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-'); try { return Function(`return ${e}`)(); } catch { return NaN; } };
 /* the numbers fit the machine they are given for: [what, true when it is so] */
@@ -31,7 +32,7 @@ const deg = (y, x) => Math.atan2(y, x) / R, REAL = (key, w, v) => { const has = 
   if (key === 'f3.dot:1' && /glider/.test(w)) return ['the rope of a winch launch', /winch/.test(w) && near(v[2], 20, 60)];
   if (key === 'f3.dot:2' && has('Wind')) return ['more push along the axis', v[0] >= 3 * v[1]];
   if (key === 'f3.dot:3') return ['glide angle', near(90 - v[1], has('A glider') ? 1.5 : 3, has('A glider') ? 3 : 6)];
-  if (key === 'f3.mat:2') return ['how far out of square', v[1] <= (has('A rubber') ? 0.6 : 0.15)];
+  if (key === 'f3.mat:2') return ['how far out of square', v[1] <= 0.6 && /rubber|foam/.test(w)];
   if (/^f3\.(mat|eig)/.test(key) && /blades/.test(w)) return ['coupled blades, softness', near(v[0], 0.1, 0.9)]; if (/^f3\.(mat|eig)/.test(key) && has('An engine mount')) return ['engine mount, softness', near(v[0], 10, 40)];
   return ['', true]; };
 let checks = 0, slips = 0, fails = 0; const said = new Map(), bad = (k, m) => { fails++; said.set(k, (said.get(k) || 0) + 1); if (said.get(k) === 1) console.log(`FAIL ${k}\n     ${m}`); };
@@ -40,10 +41,14 @@ for (const id of ['f3.add', 'f3.rel', 'f3.dot', 'f3.mat', 'f3.eig']) { const kin
     if (p.givens.some((x, i) => Math.abs(v[i] - x[1]) > 1e-9)) bad(`a given is printed rounded: ${key}`, JSON.stringify(p.givens));
     { const [what, so] = REAL(key, p.ctx, v); checks++; if (!so) bad(`numbers that do not fit the machine: ${key} · ${what}`, p.ctx); }
     for (const [qn, q] of Object.entries(Q)) for (const [i, x] of ROUTES[key](v, q).entries()) for (const y of TY) { checks++; if (!(Math.abs(y(x) - p.ans) <= tol * (1 + 1e-9))) bad(`right answer refused: ${key} · route ${i + 1} · in between ${qn}`, `${y(x)} for ${p.ans} ± ${tol} · ${p.ctx}`); }
-    p.steps.forEach((s, j) => { const x = line(s.show), t = sig(s.v), half = 0.5001 * 10 ** -(t.split('.')[1] || '').length; checks++; if (!(Math.abs(x - num(t)) <= half)) bad(`printed line does not give its result: ${key} · ${s.label}`, `${s.show} = ${x}, prints ${t}`);
+    /* f3.eig: the choice is right by the two factors worked again; the search's printed lines add up, and exactly one s offered fits */
+    if (key === 'f3.eig:0') { const [A, B, D, i, j] = v, a = (A * i + B * j) / i, d = (B * i + D * j) / j; checks++; if (p.judge.ans !== (Math.abs(a - d) < 1e-9 ? 1 : 0) || (p.judge.ans === 0 && Math.abs(a - d) < 0.099 * Math.max(a, d))) bad('turned or not is judged wrongly', p.ctx); }
+    if (key === 'f3.eig:1') { const [A, B, D] = v, [found, wrong] = sums(p.steps[2].show); checks += 2; if (wrong.length || found < 2) bad('the search prints a sum that does not add up', wrong.join()); if ([0.25, 0.5, 2, 3, 4].filter(s => Math.abs(A + B * s - (B + D * s) / s) < 1e-9).join() !== String(p.ans)) bad('not exactly one s fits', p.ctx); }
+    if (/^f3\.eig/.test(key)) { const [A, B, D] = v; checks++; if (!(A * D > B * B)) bad('a support with a factor that is not above zero', p.ctx); }
+    p.steps.forEach((s, j) => { if (key === 'f3.eig:1' && j === 2) return; const x = line(s.show), t = sig(s.v), half = 0.5001 * 10 ** -(t.split('.')[1] || '').length; checks++; if (!(Math.abs(x - num(t)) <= half)) bad(`printed line does not give its result: ${key} · ${s.label}`, `${s.show} = ${x}, prints ${t}`);
       if (j < p.steps.length - 1) for (const [w, m] of s.traps || []) for (const y of TY) { slips++; if (Math.abs(y(w) - s.v) <= 0.01 * Math.abs(s.v)) bad(`wrong step accepted: ${key} · ${m}`, `${w} for ${s.v} · ${p.ctx}`); } });
     for (const [w, m] of p.traps) { for (const y of TY) { slips++; if (Math.abs(y(w) - p.ans) <= tol) bad(`wrong method accepted: ${key} · ${m}`, `${w} for ${p.ans} ± ${tol} · ${p.ctx}`); } }
-    if (p.steps.length > 1 && !/Keep at least 4 figures/.test(p.ctx)) bad(`${key} does not say to keep 4 figures`, p.ctx); if (!(p.ans > 0)) bad(`${key} has an answer that is not positive`, p.ctx); }
+    if (p.steps.length > 1 && !p.exact && !/Keep at least 4 figures/.test(p.ctx)) bad(`${key} does not say to keep 4 figures`, p.ctx); if (!(p.ans > 0)) bad(`${key} has an answer that is not positive`, p.ctx); }
   const got = {}, full = {}; for (let i = 0; i < 1500; i++) { RT.LASTV = null; const p = raw[id].gen(r, {}); (full[RT.LASTV] = full[RT.LASTV] || new Set()).add(p.traps.length); }
   for (let i = 0; i < 1500; i++) { const p = served.JetSkills[id].gen(r, { solo: true }); got[p.kind] = (got[p.kind] || 0) + 1; checks++; if (!full[p.variant].has(p.traps.length)) bad(`the runtime left out a trap: ${p.variant}`, p.ctx); }
   for (const k of Object.keys(ROUTES).filter(k => k.startsWith(id + ':'))) if (!kinds.has(k) || !(got[k] > 50)) bad(`${k} does not reach own work`, JSON.stringify(got)); }

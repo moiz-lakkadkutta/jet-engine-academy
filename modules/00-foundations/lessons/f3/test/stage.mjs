@@ -22,7 +22,7 @@ let fails = 0, n = 0; const said = new Set(), ok = (c, m) => { n++; if (!c) { fa
 const PAGE = 'modules/00-foundations/units/f3.html', built = buildUnit(UNIT.replace(/\/$/, '')), html = built.html || built;
 const srv = await serve(), BASE = `http://127.0.0.1:${srv.address().port}/`, b = await chromium.launch();
 /* step: [the answer given, what must show afterwards, what must not show before] */
-const ASK = { 2: [1, /one strut is softer/, /softer/], 5: ['304.3', /304\.3 m\/s/, /304/], 9: ['52', /\b52\b/, /\b52\b/], 11: ['a + b', /a \+ b/, /a \+ b/] };
+const ASK = { 2: [1, /one strut is softer/, /softer/], 5: ['304.3', /304\.3 m\/s/, /304/], 9: ['52', /\b52\b/, /\b52\b/], 11: [1, /6 and 9|12 ÷ 2 = 6/, /12 ÷ 2 = 6/], 12: ['a + b', /a \+ b/, /a \+ b/] };
 const read = p => p.evaluate(() => { const svg = document.querySelector('.pic:not([hidden]) svg'), eq = document.querySelector('#eq');
   const vis = e => { for (let q = e; q && q !== document.body; q = q.parentElement) { const c = getComputedStyle(q); if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity < .3) return false; } return e.getClientRects().length > 0; };
   const T = [...svg.querySelectorAll('text')].filter(t => t.textContent.trim() && !t.closest('defs')), out = [];
@@ -61,7 +61,7 @@ for (const [width, height] of [[390, 844], [1280, 800]].filter(([w]) => !process
     if (typeof a[0] === 'string') { await page.fill('.u-lesson .ask input', /[a-z]/.test(a[0]) ? 'a + 7*t' : '123456'); await page.keyboard.press('Enter'); await page.waitForTimeout(600); await seen('.u-lesson .ask .fb', `step ${s}, a wrong answer`); if (s === 5 || s === 11) await snap(`s${String(s).padStart(2, '0')}-wrong`); }
     if (typeof a[0] === 'string') { await page.fill('.u-lesson .ask input', a[0]); await page.keyboard.press('Enter'); } else await page.locator('.u-lesson .ask .choices button').nth(a[0]).click();
     const d = await check(s, 'after'); ok(!/\?/.test(d.board + d.pic) && !/=\s*$/.test(d.board), `1: step ${s} at ${width}: a "?" is left: ${d.board} / ${d.pic}`); ok(a[1].test(d.pic), `1: step ${s} at ${width}: the answer is not in the picture: ${d.pic}`); }
-  { const v = sizes.filter(([s]) => s < 14).map(x => x[1]);   /* step 14 is the end card: a cut, not a morph, and a small picture that must stay readable beside its card */
+  { const v = sizes.filter(([s]) => s < 14).map(x => x[1]);   /* the last step is the end card: a cut, not a morph, and a small picture that must stay readable beside its card */
     ok(Math.max(...v) / Math.min(...v) <= 1.15, `4: label size differs between steps at ${width}: ${sizes.map(([s, p]) => `${s}: ${p.toFixed(1)}`).join(', ')}`); }
   /* 2, while the line is spoken: labels come and go with it. A fault counts when it is still there a second later */
   await pool([3, 4, 5, 6, 7, 8, 10, 12, 13].map(s => async () => { const page = await ctx.newPage(); page.on('pageerror', e => errors.push(e.message)); await page.goto(BASE + PAGE + '?mute=1#watch'); await page.waitForFunction(() => window.__lesson); await page.waitForTimeout(700); await page.evaluate(i => { __lesson.go(i ? 0 : 1); __lesson.go(i); }, s - 1); await page.waitForTimeout(500); await page.click('#play'); let last = [], pics = new Set(), k = 0;

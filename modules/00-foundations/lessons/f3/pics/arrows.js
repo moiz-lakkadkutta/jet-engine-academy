@@ -9,11 +9,12 @@ P.parts = svg(440, 280, 'A slanted arrow drawn as the long side of a right trian
 P.add = svg(440, 280, 'Two pushes: arrow [3, 1] kilonewtons with arrow [1, 2] kilonewtons at its tip. From the start to the end is [4, 3], and its size is 5 kilonewtons.',
   G(A(70, 50, [165, 55], 'w') + T(150, 56, '[3, 1] kN', 'k'), 0, 0) + G(A(235, 105, [55, 110], 'w') + T(278, 150, '[1, 2] kN', 'k'), 0, 0)
   + G(A(70, 50, [220, 165]) + T(150, 168, '[4, 3] kN', 'n b', 'end'), 1, 1) + G(T(220, 262, '√(4² + 3²) = 5 kN', 'n b', 'middle'), 2, 2));
-/* to scale: 0.8 px for each m/s */
-const wx = F.Cx * .8, wy = F.U * .8;
-P.wind = svg(440, 270, `The air moves ${f(F.Cx, 1)} metres per second along the axis. The blade moves ${f(F.U, 1)} metres per second across it. The wind the blade feels is the long side of the triangle.`,
-  G(A(110, 40, [wx, 0], 'w') + T(110 + wx / 2, 28, `air ${f(F.Cx, 1)} m/s`, 'n', 'middle'), 1, 1) + G(A(110, 40, [0, wy], 'w') + T(100, 138, 'blade', 'n', 'end') + T(100, 164, `${f(F.U, 1)} m/s`, 'n', 'end'), 1, 1)
-  + G(A(110, 40 + wy, [wx * .98, -wy * .98]) + T(212, 150, 'wind felt', 'n b'), 1, 1) + now(T(212, 178, '? m/s', 'n b')) + done(T(212, 178, `${f(F.Wrel, 1)} m/s`, 'n b')),
+/* to scale: 0.46 px for each m/s. The blade's own arrow, then the same arrow turned round and added at the tip of the air's arrow */
+const wx = F.Cx * .46, wy = F.U * .46, X0 = 150, Y0 = 140;
+P.wind = svg(440, 272, `The air moves ${f(F.Cx, 1)} metres per second along the axis. The blade moves ${f(F.U, 1)} metres per second at right angles to it. The blade's arrow, turned round, starts where the air's arrow ends. The wind that the blade feels goes from the start to the end.`,
+  G(A(X0, Y0, [wx, 0], 'w') + T(X0 + wx + 10, Y0 + 22, `air ${f(F.Cx, 1)} m/s`, 'n'), 1, 1) + G(A(X0, Y0, [0, wy], 'w') + T(X0 - 14, 208, 'blade', 'n', 'end') + T(X0 - 14, 234, `${f(F.U, 1)} m/s`, 'n', 'end'), 1, 1)
+  + G(A(X0 + wx, Y0, [0, -wy], 'w') + T(X0 + wx + 14, 66, 'blade,', 'n') + T(X0 + wx + 14, 92, 'turned round', 'n'), 2, 2)
+  + G(A(X0, Y0, [wx * .97, -wy * .97]) + T(X0 + 14, 66, 'wind felt', 'n b', 'end'), 2, 2) + now(T(X0 + 14, 94, '? m/s', 'n b', 'end')) + done(T(X0 + 14, 94, `${f(F.Wrel, 1)} m/s`, 'n b', 'end')),
   { done: `The wind the blade feels is ${f(F.Wrel, 1)} metres per second.` });
 P.dot = svg(440, 280, 'Two arrows, a and b, from one point. A dashed line drops from the tip of a to b, and a bracket marks how much of a lies along b. A longer bracket marks the size of b. The dot product is the first length times the second.',
   G(A(60, 180, [320, 0], 'w') + T(396, 187, 'b', 'n b'), 0, 0) + G(A(60, 180, [200, -120]) + T(250, 46, 'a', 'n b', 'middle'), 0, 0) + G(L(260, 64, 260, 180) + `<path d="M60 194V204H260V194" class="ax"/>` + T(160, 232, 'a along b', 'n', 'middle'), 0, 0)

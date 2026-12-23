@@ -19,15 +19,15 @@ From f1, asked in Review: angles from two sides, turning a formula round, units.
 | `f3.dot` power of a pull at an angle, power of a blade | the part along the motion × the speed | 6, 7 |
 | `f3.mat` bearing support, sheared panel, size of the movement | each row is a dot product with the push; the size from the two parts | 4, 8, 9 |
 | `f3.mat` "it moves the way you push it" (wrong belief) | the row for the other gauge is not zero | 2, 8 |
-| `f3.eig` equal-diagonal table: support, two coupled blades, stretched panel | (1, 1) gives a + b, (1, −1) gives a − b | 11, 12 |
-| `f3.eig` a direction is given: find its factor | movement ÷ push, the same in both parts | 10, 12 |
-| `f3.derive` parts, relative speed, rows, factors | the same rules in letters | 3 to 5, 8, 11, 12 |
-| The Do by hand | a push through the matrix; movement ÷ push in both parts; the larger factor; the angle from the two parts | 5, 8, 9, 12, 13 |
-| The Do on the model | turn the push until the two arrows line up; the biggest factor is the softest direction | 10, 12, 13 |
+| `f3.eig` is this push turned? | the two factors, movement ÷ push in each part; equal means not turned | 11, 12, 13 |
+| `f3.eig` find s in [1, s] | try s, see which factor is bigger, push down less or more | 15, 16 |
+| `f3.eig` the factor of the second direction | at right angles, because the matrix is symmetric; its factor | 14 |
+| `f3.derive` parts, relative speed, rows, factors | the same rules in letters | 3 to 5, 8, 12, 14 |
+| The Do by hand | two factors of [1, 1]; the learner's own search for s; the second direction and its factor; the angle from the two parts | 5, 11, 14, 15, 16 |
+| The Do on the model | turn the push until the two arrows line up; the biggest factor is the softest direction | 10, 17 |
 
-**Cut, because the Watch has no room to teach it:** engine axes to ground axes (`f3.mat`); finding the factors of a table with
-unequal diagonals by the characteristic equation (`f3.eig`). The Do's table has unequal diagonals, but the learner finds its
-direction with the model, not by a formula.
+**Cut, because the Watch has no room to teach it:** engine axes to ground axes (`f3.mat`). The characteristic equation is named and
+solved in "Explain again" of step 16; no problem asks for it.
 
 ## The brief's numbers, checked in node
 
@@ -45,14 +45,28 @@ All right: 10 kN down gives 20 µm across and 50 µm down; factors 7 and 3 (143 
 The brief's title, "Push it down, it moves sideways", fails check M1C-12: "sideways" is a banned word. The check stays as it is, so
 the unit needs another title. Working title: "Push it down, it moves to the side". The owner decides.
 
+## Changes after f3's first tester round (8 High; every outcome is in panel.md)
+
+- **One method for the direction that is not turned.** Push [1, s] and compare the two factors. Across bigger: push down less. Down
+  bigger: push down more. The Watch, skill 5 and the Do all use it. A part of the push that is zero is not divided by.
+- **Watch: 14 steps became 18, 592 words (limit 600).** Old step 12 is now steps 11 to 14. Step 11 is a new question. Steps 15 and 16 are the search.
+- **f3.eig: 3 types in place of 4** (turned, find, other). The matrices have at most one decimal, so the equal factors are exactly
+  equal. In "find", s is one of five values named in the question, and exactly one fits (routes.mjs checks it).
+- **The Do: 5 hand steps in place of 8.** Step 3 is the learner's own search. A try is answered with its two factors and is not called a mistake.
+- **Pictures:** each number problem has its own picture (`F3P.problem`, through `skill.stage`), with given numbers only. Matrices stand in brackets inside the question.
+- **The sensor claim** is limited to this slow, simplified test. The source (Semenov and Nikhamkin, Springer, 2016) was read as an abstract only.
+- **The rig** moves once and then holds, in place of a 7 s loop.
+
 ## Changes after f2's first tester round
+
+The Do's steps and the f3.eig types in this list are from before f3's own round.
 
 - **The Do can no longer be passed by moving the slider alone.** After the prediction the learner works by hand, one idea a step:
   (1, 2) the movement for [1, 1] kN, 8 and 5 µm, so it is turned; (3) a test of [3, 1], [2, 1] and [1, 2], with "None of them" as a
   fourth choice, so that the question does not say that one is special; each wrong choice is answered with its own two factors;
   (4) the factor of [2, 1], 7 µm/kN; (5, 6) the movement across and the factor of [1, −2], 2 µm and 2 µm/kN; (7) which is softer;
   (8) its angle, 26.6°. Then the model opens. A worked solution with a sense check always follows. New numbers: `F3.H` in calc.js.
-- **Types per skill:** add 3, rel 3, dot 4, mat 4, eig 4, plus 15 formulas by 3 methods. "Climb" and "crosswind" were the same maths,
+- **Types per skill (then):** add 3, rel 3, dot 4, mat 4, eig 4, plus 15 formulas by 3 methods. "Climb" and "crosswind" were the same maths,
   as were "fan" and "propeller": each pair is now one type with more machines. "Two coupled blades" left f3.mat (it is still in f3.eig).
 - **Time:** a run without mistakes is 44 problems (counted in the browser). At about 1.5 min each, an estimate, that is 60 to 80 min.
 - **Tolerance:** 0.6 % in place of 1.5 % (rain angle: 0.5° before). A draw is used only if 3-figure working passes by every taught route.
@@ -118,6 +132,6 @@ Settled on main 32d15f9: `method` and `methodMiss` (f3.derive gives one pair for
 
 ## Doubts
 
-- The Do takes about 15 min: a guess, not measured.
-- The support's numbers are made up for teaching. The 60 to 80 min for Practise is an estimate from 44 problems.
+- The Do takes about 12 min: a guess, not measured.
+- The support's numbers are made up for teaching. The 60 to 80 min for Practise is an estimate from 44 problems, counted when f3.eig had 4 types.
 - The title: "sideways" is banned; the owner decides.
