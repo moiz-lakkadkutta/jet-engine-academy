@@ -92,6 +92,14 @@ try {
   restore(M1 + 'lesson.js');
   }
 
+  // 2b. a long step with no question: a warning, and never a failure. The lesson's own warnings stay as they are
+  const longs = x => x.out.split('\n').filter(l => l.startsWith('warn [STEP_LONG] m1 ')).map(l => +/ step (\d+): /.exec(l)[1]), own = longs(check()), count = x => +(/; (\d+) long steps without a question \(warning\); /.exec(x.out) || [])[1];
+  /* n words in a step: words are put in front of its own text, so its sentences, which its picture and board follow, stay */
+  const plant = (n, ask) => { edit(M1 + 'lesson.js', s => s + `\n;(() => { const S = window.LESSON.steps, len = b => b.say.trim().split(/\\s+/).length, b = S.find((b, i) => i && ${ask ? '' : '!'}b.ask && len(b) < 55); b.say = 'So '.repeat(${n} - len(b)) + b.say; })();\n`); const x = check(); restore(M1 + 'lesson.js'); return x; };
+  r = plant(56, false); t(r.code === 0 && longs(r).length === own.length + 1 && count(r) >= longs(r).length && !/^FAIL/m.test(r.out), `2b. 56 words and no question: warned, and the run still passes (m1 steps ${longs(r)}; before: ${own})`);
+  r = plant(55, false); t(r.code === 0 && longs(r).length === own.length, '2b. 55 words and no question: no warning');
+  r = plant(90, true); t(r.code === 0 && longs(r).length === own.length, '2b. 90 words with a question: no warning');
+
   // 3. a symlink in a unit folder (here to the runtime) and in the voice cache
   if (mine()) {
   symlinkSync(root + 'kit/lesson/practice.js', root + M1 + 'extra.js');
