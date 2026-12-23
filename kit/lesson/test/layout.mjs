@@ -211,10 +211,10 @@ async function resized(u) {
       if (out) seen++; if (out && out.length) on.push(`${w}x${h} ${r || 'home'}: ${out.join(', ')}`); await pg.close(); }
     ok(seen >= sizes.length * 2 && !on.length, `${u.unit} L9: on a small upright phone no picture label lies on another (${on.join('; ') || `${seen} pictures: home, Review, Practise, Watch`})`); }
   /* on a small upright phone (what Safari leaves with its bars shown, and less) these openings hide no label in Watch, and words that stand on an object do not run off it */
-  if (['f1', 'c1', 'm1'].includes(u.unit)) { const low = []; for (const [w, h] of [[360, 640], ...(u.unit === 'f1' ? [] : [[360, 740], [360, 800], [390, 766]]), ...[375, 390].flatMap(w => [640, 664, 667, 680, 690, 700].map(h => [w, h]))]) { const pg = await at('#watch', w, h); await pg.waitForTimeout(500);
+  if (['f1', 'c1', 'm1'].includes(u.unit)) { const low = []; for (const [w, h] of [[360, 640], [360, 740], [360, 800], [390, 766], ...[375, 390].flatMap(w => [640, 664, 667, 680, 690, 700].map(h => [w, h]))]) { const pg = await at('#watch', w, h); await pg.waitForTimeout(500);
       const out = await pg.evaluate(() => { const s = [...document.querySelectorAll('#u-stage svg')].find(e => e.getClientRects().length), T = [...s.querySelectorAll('text')].filter(e => e.getClientRects().length); return [...T.filter(e => e.classList.contains('u-off')).map(e => e.textContent.trim() + ' hidden'),
         ...T.filter(e => e.dataset.on && !e.classList.contains('u-off')).filter(e => { const o = [...s.querySelectorAll('[data-obj]')].find(x => x.dataset.obj === e.dataset.on && x.getClientRects().length), a = e.getBoundingClientRect(), b = o.getBoundingClientRect(); return a.left < b.left - 1 || a.right > b.right + 1; }).map(e => e.textContent.trim() + ' runs off its ' + e.dataset.on)]; }); if (out.length) low.push(`${w}x${h}: ${out.join(', ')}`); await pg.close(); }
-    ok(!low.length, `${u.unit} L9: on a small upright phone Watch shows every label, each on its object (${low.join('; ') || (u.unit === 'f1' ? '13 sizes' : '16 sizes')})`); }
+    ok(!low.length, `${u.unit} L9: on a small upright phone Watch shows every label, each on its object (${low.join('; ') || '16 sizes'})`); }
 }
 /* L10: labels made larger to stay readable must not leave what they name. A picture tags an object with data-obj="name" and its labels
    with data-on="name" (it stands on the object) or data-by="name" (beside it). On the screen, as painted: an "on" label lies on its
