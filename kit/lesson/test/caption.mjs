@@ -1,0 +1,56 @@
+#!/usr/bin/env node
+/* The Watch's caption box: node kit/lesson/test/caption.mjs [unit ...]      SHOTS=<folder> saves a picture of every opened text
+   Every step of the built units at 390x664, 390x844, 1280x800 and 640x400 (it sets its own sizes), the voice off and on, nothing said aloud:
+     1  nothing playing: the box shows its whole text, or as many lines as leave the picture its floor (150, 200, 300 px), and never a
+        smaller picture than the box of a playing line leaves
+     2  text still hidden: a button "Show all the text", 44 px or more, clear of the words; nothing hidden: no button
+     3  pressed, the whole text is shown over the picture, or it scrolls to its end and Tab reaches it; the picture stays where it is and
+        the focus on the button; a second press, Escape, Play and a new step each close it
+     4  the picture's place is the same to the pixel at rest, while a line is said and after Pause (but for a board above it that changes with
+        the voice); a playing line keeps its 2 or 3 lines
+     5  the same step has the same box by Next, by Back and opened at its address
+   Last line: "caption: N passed, M failed". */
+import { chromium } from '../../../tools/qa/node_modules/playwright/index.mjs'; import { mkdirSync } from 'node:fs'; import { fileURLToPath } from 'node:url';
+const ROOT = fileURLToPath(new URL('../../../', import.meta.url)), SHOTS = process.env.SHOTS; if (SHOTS) mkdirSync(SHOTS, { recursive: true });
+const units = (await import('./units.mjs')).pick(process.argv.slice(2)); if (!units.length) { console.log('FAIL no built unit: nothing was tested'); process.exit(1); }
+const SIZES = [[390, 664, 150], [390, 844, 200], [1280, 800, 300], [640, 400, 300]]; let fails = 0, passes = 0; const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL ' + m); } }, count = {};
+const b = await chromium.launch();
+/* a silent browser voice: each sentence "takes" 250 ms; the recordings are left out, so no sound is ever made */
+const QUIET = () => { const s = { speak: u => { s.t = setTimeout(() => u.onend && u.onend(), 250); }, cancel: () => clearTimeout(s.t), getVoices: () => [] }; Object.defineProperty(window, 'speechSynthesis', { value: s }); window.SpeechSynthesisUtterance = function (t) { this.text = t; };
+  new MutationObserver(() => { const v = document.getElementById('u-voice'); if (v) v.remove(); }).observe(document, { childList: true, subtree: true }); };
+/* the box, the button and the picture, in layout pixels; "today": the picture's height with the box of a playing line */
+const LOOK = () => { const bd = document.querySelector('.u-watchstage .board'); const c = document.querySelector('#cap'), p = c.closest('.u-cap'), pic = document.querySelector('.u-watchstage .pic:not([hidden])'), bt = p.querySelector('button'), lh = parseFloat(getComputedStyle(c).lineHeight), R = e => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; }, on = bt && bt.getClientRects().length > 0;
+  const words = document.createRange(); words.selectNodeContents(c); const box = R(c), B = on ? R(bt) : null, under = B ? [...words.getClientRects()].filter(r => r.bottom > box.t + 2 && r.top < box.b - 2 && r.right > B.l + 1 && r.left < B.r - 1 && r.bottom > B.t + 1 && r.top < B.b - 1).length : 0;
+  const h = pic ? pic.clientHeight : 0, keep = [c.style.maxHeight, p.style.marginTop, c.className]; let today = h; if (pic) { c.style.maxHeight = p.style.marginTop = ''; today = pic.clientHeight; [c.style.maxHeight, p.style.marginTop] = keep; }
+  return { board: bd && bd.offsetHeight ? bd.getBoundingClientRect().height + 12 : 0, step: __lesson.idx() + 1, pic: pic ? R(pic) : null, h, today, lh, rows: Math.round(c.clientHeight / lh), all: Math.round(c.scrollHeight / lh), whole: c.scrollHeight <= c.clientHeight + 1, capl: Math.round(parseFloat(getComputedStyle(c).getPropertyValue('--capl'))), plate: R(p), stage: R(document.querySelector('.u-stage')), on, B, under,
+    name: on ? bt.getAttribute('aria-label') || bt.textContent.trim() : '', exp: on ? bt.getAttribute('aria-expanded') : '', focus: !!bt && document.activeElement === bt, tab: c.tabIndex, own: c.getAttribute('tabindex'), box: c.getAttribute('aria-label') }; };
+const still = (a, z) => same({ ...a.pic, t: a.pic.t - a.board, h: a.pic.h + a.board }, { ...z.pic, t: z.pic.t - z.board, h: z.pic.h + z.board });   // the picture, without what the board above it took or gave back
+const same = (a, z) => !!a && !!z && ['l', 't', 'w', 'h'].every(k => Math.abs(a[k] - z[k]) < .6), say = q => JSON.stringify({ rows: q.rows, all: q.all, h: q.h, today: q.today, board: Math.round(q.board), on: q.on });
+const frame = pg => pg.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(r))));
+async function run([u, w, h, floor, voice]) {
+  const at = `${u.unit} ${w}x${h} voice ${voice ? 'on' : 'off'}`, ctx = await b.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce', hasTouch: w < 600 }); await ctx.route(/^(https?|wss?):/, r => r.abort()); await ctx.addInitScript(QUIET);
+  const pg = await ctx.newPage(), open = async hash => { await pg.goto('about:blank'); await pg.goto('file://' + ROOT + u.out + hash); await pg.waitForFunction(() => window.__lesson && document.querySelector('#play') && !document.querySelector('#play').disabled); if (voice) await pg.evaluate(() => { const v = document.querySelector('#voice'); v.disabled = false; v.checked = true; v.dispatchEvent(new Event('change')); const c = document.querySelector('#cc'); c.checked = true; c.dispatchEvent(new Event('change')); }); await pg.addStyleTag({ content: '#u-snotes{display:none}' }); await pg.waitForFunction(() => !document.querySelector('#u-meter')); await pg.evaluate(() => document.fonts.ready); await frame(pg);   /* the note that the recording is missing: only here, where it was left out */  await frame(pg); };
+  await open('#watch'); const N = await pg.evaluate(() => __lesson.L.steps.length), first = [], K = `${w}x${h} voice ${voice ? 'on' : 'off'}`, C = count[K] ||= { whole: 0, all: 0 }; let button = 0;
+  for (let i = 0; i < N; i++) { await pg.evaluate(i => __lesson.go(i), i); await frame(pg); const q = await pg.evaluate(LOOK), s = `${at} step ${i + 1}`; first.push(q); C.all++; if (q.whole) C.whole++;
+    if (q.pic) ok(q.h >= Math.min(floor, q.today) - 1, `${s}: the picture keeps its floor of ${floor} px, or what it has beside a playing line (${say(q)})`);
+    ok(q.whole || q.rows >= q.capl && (!q.pic || q.h - q.lh < floor), `${s}: the whole text, or as many lines as the picture's floor allows (${say(q)})`);
+    ok(q.on === !q.whole, `${s}: a button when text is hidden, none when it is not (${say(q)})`); ok(q.box === 'Captions', `${s}: the box is named Captions (${q.box})`);
+    if (q.on) { button++; ok(q.name === 'Show all the text' && q.exp === 'false' && q.B.w >= 44 && q.B.h >= 44 && !q.under && q.B.r <= q.plate.r + 1 && q.B.b <= q.plate.b + 1 && q.B.t >= q.plate.t - 1, `${s}: the button is named, closed, at least 44 px, in the box and clear of the words (${JSON.stringify([q.name, q.exp, q.B, q.under])})`);
+      const press = () => pg.locator('.u-cap button').press('Enter'); await press(); await frame(pg); const o = await pg.evaluate(LOOK); if (SHOTS) await pg.screenshot({ path: `${SHOTS}/${u.unit}-${w}x${h}-${voice ? 'on' : 'off'}-${i + 1}.png` });
+      const end = await pg.evaluate(() => { const c = document.querySelector('#cap'); c.scrollTop = c.scrollHeight; const l = c.lastElementChild.getBoundingClientRect(), r = c.getBoundingClientRect(); return l.bottom <= r.bottom + 2; });
+      ok((o.whole ? o.own !== '0' : o.own === '0' && end) && o.rows > q.rows && o.exp === 'true' && o.name === 'Show all the text' && o.focus && !o.under, `${s}: opened, the whole text, or it scrolls to its end and Tab reaches it; the focus stays on the button (${say(o)}, tabindex ${o.own}, end ${end}, expanded ${o.exp}, focus ${o.focus}, words under the button ${o.under})`);
+      ok((!q.pic || same(q.pic, o.pic)) && Math.abs(o.plate.b - q.plate.b) < .6 && o.plate.t >= o.stage.t, `${s}: opened, the picture stays where it is and the box is all on the stage (${JSON.stringify([q.pic, o.pic, o.plate.t, o.stage.t])})`);
+      if (button % 2) await press(); else await pg.locator('.u-cap button').press('Escape'); await frame(pg); const z = await pg.evaluate(LOOK); ok(z.exp === 'false' && z.rows === q.rows && z.focus && same(z.plate, q.plate), `${s}: ${button % 2 ? 'a second press' : 'Escape'} closes it, the focus still on the button (${say(z)}, focus ${z.focus})`);
+      if (button % 3 === 1) { await press(); await pg.evaluate(() => document.querySelector('#play').click()); await frame(pg); const y = await pg.evaluate(LOOK); ok(y.exp !== 'true', `${s}: Play closes it`); await pg.evaluate(() => __lesson.pause()); await frame(pg); }
+      if (button % 3 === 2) { await press(); await pg.evaluate(i => __lesson.go(i), i ? i - 1 : i + 1); await frame(pg); ok((await pg.evaluate(LOOK)).exp !== 'true', `${s}: a new step closes it`); await pg.evaluate(i => __lesson.go(i), i); await frame(pg); } }
+    await pg.evaluate(() => document.querySelector('#play').click()); await pg.waitForFunction(() => document.querySelector('#cap .s.on'), null, { timeout: 5000 }).catch(() => {}); await frame(pg); const p = await pg.evaluate(LOOK), saying = await pg.evaluate(() => !!document.querySelector('#cap .s.on'));
+    await pg.evaluate(() => document.querySelector('#play').click()); await frame(pg); const r = await pg.evaluate(LOOK);
+    if (await pg.evaluate(() => __lesson.idx()) === i) { ok(saying && p.rows === Math.min(p.capl, p.all) && p.on === !p.whole, `${s}: a playing line shows ${p.capl} lines, or all if fewer (${say(p)}, saying ${saying})`); ok(!q.pic || still(q, p) && same(q.pic, r.pic), `${s}: the picture does not move at Play or Pause (${JSON.stringify([q.pic, p.pic, r.pic])})`); ok(r.rows === q.rows && same(r.plate, q.plate), `${s}: after Pause the box is as it was (${say(q)}, then ${say(r)})`); }
+    else ok(false, `${s}: Play stayed on the step`); }
+  const other = async (how, i) => { await frame(pg); const q = await pg.evaluate(LOOK), f = first[i]; ok(q.rows === f.rows && same(q.plate, f.plate) && (!f.pic || same(q.pic, f.pic)), `${at} step ${i + 1}: by ${how} the box is the same (${say(f)}, then ${say(q)})`); };
+  for (let i = N - 2; i >= 0; i--) { await pg.evaluate(() => document.querySelector('#prev').click()); await other('Back', i); }
+  for (const i of [...new Set([0, N >> 1, N - 1])]) { await open(`#watch&step=${i + 1}`); await other('its address', i); }
+  await ctx.close(); }
+const jobs = units.flatMap(u => SIZES.flatMap(z => [false, true].map(v => [u, ...z, v])));
+await Promise.all(Array.from({ length: 4 }, async () => { while (jobs.length) { const j = jobs.shift(); try { await run(j); } catch (e) { ok(false, `${j[0].unit} ${j[1]}x${j[2]} voice ${j[4] ? 'on' : 'off'}: ${String(e.message).split('\n').slice(0, 3).join(' ')}`); } } }));
+await b.close(); console.log(Object.entries(count).map(([k, c]) => `${k}: ${c.whole} of ${c.all} steps show the whole text`).join('; ')); console.log(`caption: ${passes} passed, ${fails} failed`); process.exit(fails ? 1 : 0);

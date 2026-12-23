@@ -441,6 +441,11 @@ function start() {
   const eqFor = (b, on) => { if (!b.eqAt || on < 0) return eqEnd(b); const ks = Object.keys(b.eqAt).map(Number).sort((x, y) => y - x), k = ks.find(n => n <= on); return k === undefined || k === ks[0] ? (eqEnd(b) === b.eqDone ? b.eqDone : k === undefined ? b.eq : b.eqAt[k]) : b.eqAt[k]; };
   let eqShown = null;
   const BGO = 200, BMO = 750;   // the board's beats: old terms out, then the kept terms slide
+  const eqHTML = ([l, r]) => r ? `<span class="side">${l.map(item).join('')}</span>${tok('eq|=|o')}<span class="side">${r.map(item).join('')}</span>` : `<span class="side">${l.map(item).join('')}</span>`;
+  const eqSize = (q, box) => { q.style.fontSize = ''; const w = box.clientWidth - 16, sw = q.scrollWidth; if (sw > w && w > 0) q.style.fontSize = (parseFloat(getComputedStyle(q).fontSize) * w / sw).toFixed(1) + 'px'; };   // a long equation shrinks to fit its board, never cut
+  /* how much higher than now the board gets while this step's line is said (eqAt), measured on a hidden copy: the caption box leaves room for it */
+  const eqGrows = b => { if (!b.eqAt) return 0; const now = boardEl.offsetHeight, c = boardEl.cloneNode(true), q = c.querySelector('#eq'); c.classList.remove('off'); c.style.cssText = `position:absolute;visibility:hidden;width:${boardEl.parentNode.clientWidth}px`; boardEl.after(c); let h = 0;
+    for (const e of new Set([eqEnd(b), ...Object.values(b.eqAt)])) if (e) { q.innerHTML = eqHTML(e); eqSize(q, c); h = Math.max(h, c.offsetHeight + (now ? 0 : 12)); } c.remove(); return Math.max(0, h - now); };
   function renderEq(b, e = eqFor(b, playing ? 0 : -1)) {   // a step that starts playing opens on its sentence-0 board
     eqShown = e;
     if (!e) { boardEl.classList.add('off'); eqEl.innerHTML = ''; eqEl.removeAttribute('aria-label'); return; }
@@ -449,11 +454,11 @@ function start() {
     ghostEl.style.fontSize = getComputedStyle(eqEl).fontSize;   // the old terms fade at the size they were drawn (a long board shrinks to fit)
     eqEl.querySelectorAll('[data-k]').forEach(el => old.set(el.dataset.k, { el, r: el.getBoundingClientRect() }));
     const [Lf, Rt] = e;
-    eqEl.innerHTML = Rt ? `<span class="side">${Lf.map(item).join('')}</span>${tok('eq|=|o')}<span class="side">${Rt.map(item).join('')}</span>` : `<span class="side">${Lf.map(item).join('')}</span>`;
+    eqEl.innerHTML = eqHTML(e);
     eqEl.setAttribute('aria-label', Rt ? `${Lf.map(plain).join(' ')} = ${Rt.map(plain).join(' ')}` : Lf.map(plain).join(' '));
     (b.hl || []).forEach(k => eqEl.querySelector(`[data-k="${k}"]`)?.classList.add('hl'));
     (b.st || []).forEach(k => eqEl.querySelector(`[data-k="${k}"]`)?.classList.add('st'));
-    eqEl.style.fontSize = ''; { const w = boardEl.clientWidth - 16, sw = eqEl.scrollWidth; if (sw > w && w > 0) eqEl.style.fontSize = (parseFloat(getComputedStyle(eqEl).fontSize) * w / sw).toFixed(1) + 'px'; }   // a long equation shrinks to fit its board, never cut: before the terms are measured, so a slide ends where the term stays
+    eqSize(eqEl, boardEl);   // before the terms are measured, so a slide ends where the term stays
     /* three beats, so no two terms ever pass through each other: the old terms with no place on the new board fade out where
        they stand (BGO); then the terms that stay slide to their new places (BMO); then the new terms fade in at theirs, once
        the sliding terms are mostly past (at once when nothing slides) */
@@ -608,7 +613,7 @@ function start() {
     cardEl.innerHTML = `${c.kick ? `<p class="kick">${c.kick}</p>` : ''}${c.title ? `<h2${ROOT ? ' aria-level="3"' : ''}>${c.title}</h2>` : ''}${c.big ? `<div class="big">${c.big}</div>` : ''}${c.body ? `<p>${c.body}</p>` : ''}${c.src ? `<p class="src">Source: ${c.src}</p>` : ''}${c.cta ? `<p><a class="btn primary" href="${c.cta.href}">${c.cta.label}</a></p>` : ''}`;
   }
   const capOn = () => $('#cc').checked || !$('#voice').checked;
-  function renderCaption(text, on = -1, tail = false) { cap.parentElement.classList.toggle('quiet', !capOn()); cap.innerHTML = sentences(text).map((s, i) => `<span class="s${i === on ? ' on' : ''}">${s}</span>`).join(' '); scrollCap(tail); capEdge(); hiQ.clear(); cuePic(text, on); cueEq(text, on); hiBoard(); cueLoops(text, on); }
+  function renderCaption(text, on = -1, tail = false) { cap.parentElement.classList.toggle('quiet', !capOn()); cap.innerHTML = sentences(text).map((s, i) => `<span class="s${i === on ? ' on' : ''}">${s}</span>`).join(' '); if (L.capFit) L.capFit(on >= 0); scrollCap(tail); capEdge(); hiQ.clear(); cuePic(text, on); cueEq(text, on); hiBoard(); cueLoops(text, on); }
   /* the caption box holds three lines (player.css) and scrolls inside itself: the sentence being spoken in the middle of it
      (its start at the top when it is longer than the box); the whole line, or none spoken, from the top */
   const scrollCap = tail => { const s = cap.querySelector('.s.on') || (tail ? cap.lastElementChild : null);   // the line has ended (tail): its last sentence stays in view if (cap.scrollHeight <= cap.clientHeight + 1) return;
@@ -1054,7 +1059,8 @@ function start() {
     idx = Math.max(0, i);
     const b = B[idx];
     const moved = focusAsk, roomy = !!L.room && !same && L.room(byItself);   // a unit page's stage takes this step's size before its picture is drawn; true: it changed, so the picture appears in its new place
-    renderCard(b); renderEq(b); renderScale(b); renderPic(b); renderAsk(b, idx); picAlt();
+    renderCard(b); renderEq(b); renderScale(b); if (L.capRoom) { cap.innerHTML = sentences(b.say).map(s => `<span class="s">${s}</span>`).join(' '); L.capRoom(b, eqGrows(b)); }   /* a unit page's caption box takes its room for the whole step here, before the picture is drawn into what is left */
+    renderPic(b); renderAsk(b, idx); picAlt();
     try { const h = ROOT ? stepHash(idx + 1) : `#step=${idx + 1}`; if (h && location.hash !== h) history.replaceState(history.state, '', location.pathname + location.search + h); } catch (e) { /* a page that cannot rewrite its address */ }   // the address follows the step: a reload comes back here
     focusAsk = true;
     if (idx === B.length - 1) markEnd();
