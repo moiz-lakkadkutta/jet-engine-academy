@@ -20,12 +20,17 @@ export function pairs() {
   /* the four-hour burn added up second by second, not by the learner's three areas */
   let s = 0; for (let t = 0; t < F.A.READ; t++) s += F.flow(t + 0.5);
   let early = 0; for (let t = 0; t < F.tC; t++) early += F.flow(t + 0.5);
+  /* the Do: the counter added up second by second; the exact last moment, found by halving on the unrounded flight, out with the wind and home against it */
+  const count = T => { let c = 0; for (let t = F.H.C0; t < T; t++) c += F.flow(t + 0.5); return c; }, V = [cr.V0 + F.A.WIND, cr.V0 - F.A.WIND], lands = T => F.A.FUEL - early - cr.Wf * (T - F.tC) - cr.Wf * (1000 * F.A.D_CL + V[0] * (T - F.tC)) / V[1];
+  let a = F.tC, z = 20000; for (let i = 0; i < 60; i++) { const m = (a + z) / 2; if (lands(m) >= F.A.RES) a = m; else z = m; } const last = a;
   let bow = 0; for (let i = 0; i < 12000; i++) bow += F.curve((i + 0.5) / 10) / 10;
   return [['take-off fuel flow', F.Wto, to.Wf, 0.002], ['cruise fuel flow', F.Wcr, cr.Wf, 0.002], ['cruise speed', F.V0, cr.V0, 0.002],
     ['fuel for each kilometre in cruise', F.kgkm, 1000 * cr.Wf / cr.V0, 0.002], ['climb total (declared line)', F.mCL, total, 0.03],
     ['climb flow at the start (declared)', F.A.A, W[0], 0.08], ['climb flow at the end (declared)', F.A.W_END, W[n], 0.12], ['four-hour burn, second by second', F.b4, s, 1e-6],
     /* the Do's hand values, from the engine model's own cruise point and a tank emptied second by second; the curved flow of step 12, by thin strips */
-    ['fuel left when the climb ends', F.H.left, F.A.FUEL - early, 1e-4], ['fuel for a kilometre out', F.H.kmOut, 1000 * cr.Wf / (cr.V0 + F.A.WIND), 0.002], ['fuel for a kilometre home', F.H.kmHome, 1000 * cr.Wf / (cr.V0 - F.A.WIND), 0.002], ['area under the curved flow', F.mCV, bow, 1e-6]];
+    ['Do a, burned by minute 22, second by second', F.H.used, early, 1e-4], ['Do b, cruise flow from the counter', F.H.W, cr.Wf, 0.002], ['Do b, first counter reading', F.H.r1, count(F.H.C1), 0.002], ['Do b, second counter reading', F.H.r2, count(F.H.C2), 0.002],
+    ['Do d, fuel free to burn', F.H.free, F.A.FUEL - early - F.A.RES - 1000 * F.A.D_CL * cr.Wf / (cr.V0 - F.A.WIND), 0.001], ['Do e, exact last minute', F.H.T, last / 60, 0.001],
+    ['Do c, fuel for a kilometre out', F.H.kmOut, 1000 * cr.Wf / (cr.V0 + F.A.WIND), 0.002], ['Do c, fuel for a kilometre home', F.H.kmHome, 1000 * cr.Wf / (cr.V0 - F.A.WIND), 0.002], ['area under the curved flow', F.mCV, bow, 1e-6]];
 }
 /* the last safe minute, flown in one-second steps with no formula: out at V + wind, home at V − wind, cruise flow */
 export function flown(F) {

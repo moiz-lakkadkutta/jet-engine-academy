@@ -57,10 +57,16 @@ const Q = { TX, T_ANS, T_HALF: A_.READ / 60, noWind: latest(0, A_.RES), noRes: l
   halfUsable: (A_.FUEL - A_.RES) / 2, min: 60, max: 300, start: A_.READ / 60 };
 /* two more slips, as minutes: turning when half of what is above the reserve is gone; the wind on the wrong legs */
 Q.halfAbove = (tC + (Q.halfUsable - mTO - mCL) / Wcr) / 60; Q.swapped = latest(-A_.WIND, A_.RES);
-/* the hand steps before the live model, and the worked solution after it: what is left when the climb ends, what a kilometre out and
-   a kilometre home cost, what is free to burn on going further, and how far and how long that takes */
-const kmOut = 1000 * Wcr / Vout, kmHome = 1000 * Wcr / Vhome, H = { left: left(tC), used: mTO + mCL, kmOut, kmHome, both: kmOut + kmHome, home0: A_.D_CL * kmHome };
-H.free = H.left - A_.RES - H.home0; H.km = H.free / H.both; H.min = H.km * 1000 / Vout / 60;   // H.min + tC / 60 = Q.TX
+/* the hand steps before the live model, and the worked solution after it. Each value is worked out from the numbers the page prints,
+   rounded as it prints them, so every printed line gives its printed result. test/referee.mjs checks each against the unrounded flight.
+   The cruise flow comes from a fuel counter, set to zero C0 s into the flight and read at C1 and C2, all in cruise. */
+const rd = (v, d) => +v.toFixed(d), kmOut = 1000 * Wcr / Vout, kmHome = 1000 * Wcr / Vhome, C0 = 1800, C1 = 2400, C2 = 6000;
+const H = { C1, C2, C0, r1: rd(Wcr * (C1 - C0), 0), r2: rd(Wcr * (C2 - C0), 0), Vout: rd(Vout, 1), Vhome: rd(Vhome, 1), Wto: rd(Wto, 3) };
+H.mTO = rd(H.Wto * A_.T_TO, 0); H.mCL = rd((A_.A + A_.W_END) / 2 * A_.T_CL, 0); H.used = H.mTO + H.mCL;             // a: an area
+H.dm = H.r2 - H.r1; H.W = rd(H.dm / (C2 - C1), 4);                                                                    // b: a slope
+H.kmOut = rd(1000 * H.W / H.Vout, 3); H.kmHome = rd(1000 * H.W / H.Vhome, 3); H.both = rd(H.kmOut + H.kmHome, 3);     // c: two rates chained
+H.left = A_.FUEL - H.used; H.home0 = rd(A_.D_CL * H.kmHome, 0); H.free = H.left - A_.RES - H.home0;                   // d: free to burn
+H.km = rd(H.free / H.both, 0); H.min = rd(H.km * 1000 / H.Vout / 60, 1); H.T = rd(tC / 60 + H.min, 1);                // e: the last safe minute
 
 window.F2 = { A: A_, Wto, Wcr, M0, ALT, c, tC, flow, climb, burned, left, mTO, mCL, b4, avg4, share4, times, ra, rb, La, Lb, dL,
   P0, T1, T2, LENS, chord, DS, AV, wP, curve, cut, mCV, NS, SL, H, tCR, mCR, T0, V0, kgkm, Vout, Vhome, kmOut, kmHome, trip, latest, Q };

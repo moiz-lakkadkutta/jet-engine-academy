@@ -14,9 +14,11 @@ export const serve = () => new Promise((res, rej) => { const s = http.createServ
 /* run jobs, at most n at once */
 export const pool = async (jobs, n = 4) => { const q = [...jobs]; await Promise.all(Array.from({ length: n }, async () => { while (q.length) await q.shift()(); })); };
 export const UNIT = 'modules/00-foundations/lessons/f2/';
-/* the Do's three hand steps, by keys: each value worked out from the page's own facts, typed to 4 figures; returns what the learner sees */
-export const handWork = async page => { const v = await page.evaluate(() => { const { A, F2: X } = { A: F2.A, F2 }; return [A.FUEL - Math.round(X.H.used), 1000 * +X.Wcr.toFixed(4) / +X.Vout.toFixed(1), 1000 * +X.Wcr.toFixed(4) / +X.Vhome.toFixed(1)]; });
-  for (const [i, x] of v.entries()) { await page.fill(`#dhand${i}`, String(+x.toPrecision(i ? 4 : 5))); await page.press(`#dhand${i}`, 'Enter'); await page.waitForTimeout(60); } return page.innerText('#do .hand'); };
+/* the Do's six hand steps, by keys: each value worked out from the page's own printed facts, typed to 4 figures (kilograms to the whole kilogram); returns what the learner sees */
+export const handValues = page => page.evaluate(() => { const t = document.querySelector('#do .facts').innerText.replace(/(\d),(?=\d{3})/g, '$1'), n = re => re.exec(t).slice(1).map(Number), four = v => +v.toPrecision(v >= 1e4 ? 5 : 4), R = n(/Fuel at the start: (\d+)/)[0], res = +/reserve of ([\d,]+) kg/.exec(document.querySelector('#do .ctx').innerText)[1].replace(',', '');
+  const [w, a, p, q, T] = n(/: ([\d.]+) kg\/s for (\d+) s, then a straight fall from ([\d.]+) to ([\d.]+) kg\/s over (\d+) s/), [km] = n(/it is (\d+) km from home/), [r1, m1, r2, m2] = n(/reads (\d+) kg at minute (\d+) and (\d+) kg at minute (\d+)/), [out, home] = n(/([\d.]+) m\/s out, ([\d.]+) m\/s home/);
+  const A = Math.round(w * a + (p + q) / 2 * T), W = four((r2 - r1) / (m2 - m1) / 60), O = four(1000 * W / out), H = four(1000 * W / home), free = Math.round(R - A - res - km * H); return [A, W, O, H, free, four((a + T) / 60 + free / (O + H) * 1000 / out / 60)]; });
+export const handWork = async (page, from = 0) => { const v = await handValues(page); for (const [i, x] of v.entries()) { if (i < from) continue; await page.fill(`#dhand${i}`, String(x)); await page.press(`#dhand${i}`, 'Enter'); await page.waitForTimeout(60); } return page.innerText('#do .hand'); };
 /* a page in a fresh context: fonts stubbed, anything off the server refused; errors collected */
 export async function open(browser, base, url, o = {}) {
   const ctx = await browser.newContext({ viewport: { width: o.width || 1280, height: o.height || 860 }, reducedMotion: o.reduce ? 'reduce' : 'no-preference', colorScheme: o.dark ? 'dark' : 'light' });
