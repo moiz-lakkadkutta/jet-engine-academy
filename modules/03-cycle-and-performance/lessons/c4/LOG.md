@@ -152,3 +152,9 @@ Design:
 - The “5” and “›” of the Exam depth row on the home were too pale in the light theme (4.25, needs 4.5). They use the darker ink now.
 - The two exam-depth problems had their own link to the authored page. It is gone, so the course list gives the built page's address.
 - Not c4's: `links.mjs` at 390 px stops at step 9. It taps every 0.12 s, and the page drops a second tap at the same spot within 0.4 s after Continue. Step 8's Continue and step 9's first choice share that spot. With a pause of 0.45 s after Continue the check passes, 119 of 119. On the shared list.
+
+## Design review, round 2, 2026-12-23
+- M1 fixed: steps 1, 7 and 11 on a small upright phone show the tall drawing in the room the new Watch layout gives them (`phone(…, true)`, `LEAN` in `pics/common.js`). Steps with a question and a turned phone keep the low one. `test/labels.mjs` checks it.
+- L1, L2 fixed: the lines of steps 4 and 8 have more air in the low drawings. L4 fixed: step 4's second box arrives empty with “Their unit is pounds of fuel”. No new words.
+- L3 not changed: the opening picture in exam depth is KCR-38, shared.
+- The referee's 5 Medium and 11 Low were closed in round 1's copy review (above).

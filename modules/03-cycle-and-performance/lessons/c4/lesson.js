@@ -11,7 +11,7 @@ const SRC = ['ESN 011 numbers: JetRef (kit/reference/), cruise at 35,000 ft and 
   'Saravanamuttoo et al., Gas Turbine Theory, ch. 3 (aircraft propulsion cycles); Cumpsty and Heyes, Jet Propulsion, the chapters on thrust and on the engine for a new aircraft'];
 
 const B = [
-{ ch: 0, pic: P.hook, get picNarrow() { return P.phone(P.hook, P.hookShort); }, tone: ['warmly', null, null, 'curious'],
+{ ch: 0, pic: P.hook, get picNarrow() { return P.phone(P.hook, P.hookShort, true); }, tone: ['warmly', null, null, 'curious'],
   say: `Two engines like ESN 011 carry an airliner through ${HRS} hours of cruise. Together they burn about ${f(C.t)} tonnes of fuel. Make one number 1 percent smaller, and every flight needs less. Which number is it?`,
   more: `${f(C.t)} tonnes is a little more than a large fuel lorry carries on the road, for one flight. A long-range aircraft can fly more than ten thousand flights, so a small saving is repeated many times. This count is for cruise only: climb and descent are not in it. The thrust is held constant too, although a real aircraft needs less as its tanks empty.` },
 { ch: 0, pic: P.hook, get picNarrow() { return P.phone(P.hook, P.hookShort); },
@@ -56,7 +56,7 @@ const B = [
     why: `${f(1000 * C.F)} N ÷ ${f(C.W2, 1)} kg/s = ${f(C.fs, 1)} N for each kg/s. Books write the unit as N·s/kg. It is the same as m/s, because a newton is a kg·m/s². As with TSFC, compare two engines only at the same height and flight speed: at take-off ESN 011 itself gives ${f(C.fsTO)}.` },
   more: 'Specific thrust is thrust shared out over the air, in the same way that TSFC is fuel shared out over the thrust. If an engine takes in twice the air and makes twice the thrust, its specific thrust does not change. So at one height and flight speed, this number describes the kind of engine, not its size.',
   tone: 'encouraging', say: 'The airline has its number. The engine’s designer needs a second one. Count the air that goes in each second. Then take the net thrust. For each kilogram of air that enters every second, how many newtons is that? That is the specific thrust.' },
-{ ch: 2, pic: P.sizes, get picNarrow() { return P.phone(P.sizes, P.sizesShort); },
+{ ch: 2, pic: P.sizes, get picNarrow() { return P.phone(P.sizes, P.sizesShort, true); },
   eq: [['w|air flow|v', 'e|=|o', 'b|net thrust ÷ Fs|v']],
   eqAt: { 0: [['s|Fs|v', 'e|=|o', 'b|net thrust ÷ air flow|v']], 1: [['s|Fs|v', 'e|=|o', 'j|Vj − V₀|v']], 3: [['w|air flow|v', 'e|=|o', 'b|net thrust ÷ Fs|v']] },
   say: `For a given thrust, specific thrust tells you how big the engine must be. For one jet, it is the speed the engine adds to the air. A fighter’s engine can add ${f(X.x)} metres per second. For the same thrust, it needs only a fifth of the air. So its fan is small, and ESN 011’s fan is big.`,
@@ -81,7 +81,7 @@ const B = [
 { ch: 3, pic: P.wind,
   say: `Where does the extra fuel go? After ESN 011 has passed, its jet is wind, at about ${f(C.fs)} metres per second. Behind the fighter-class engine, the wind moves at ${f(X.x)}. Engineers call this wind the wake. The energy left in that wind is wasted. The share that pushes the aircraft is the propulsive efficiency.`,
   more: `Two people stand in boats and throw stones backwards to move. One throws a heavy stone slowly, the other a light stone fast. The push can be the same, but the fast stone carries away more energy. Here ${f(100 * X.p)} percent of the energy pushes the aircraft with the fighter-class engine. With ESN 011’s kind it is more, and you will work it out. All the air is treated as one jet (unit c3).` },
-{ ch: 3, pic: P.trade, get picNarrow() { return P.phone(P.trade, P.tradeShort); },
+{ ch: 3, pic: P.trade, get picNarrow() { return P.phone(P.trade, P.tradeShort, true); },
   eq: [['p|propulsive|v', 'e|=|o', 'r|2/(2 + Fs/V₀)|v']],
   eqAt: { 0: [['p|propulsive|v', 'e|=|o', 'r|2/(2 + ratio)|v']], 2: [['p|propulsive|v', 'e|=|o', 'r|2/(2 + Fs/V₀)|v']], 3: [['o|overall|v', 'e|=|o', 't|thermal × propulsive|v']], 4: [['p|propulsive|v', 'e|=|o', 'r|2/(2 + Fs/V₀)|v']] },
   say: 'For the propulsive efficiency of one jet, first add two and a ratio. Then divide two by that sum. The ratio is specific thrust over flight speed. Times thermal efficiency, it gives the overall efficiency. So at one speed and one thermal efficiency, more specific thrust means more fuel. On the left are big fans that need less. On the right are small engines that need more.',

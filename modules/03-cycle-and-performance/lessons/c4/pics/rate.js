@@ -17,11 +17,11 @@ P.rate = svg(480, 316, L.rate,
 
 /* one drawing for every screen from here on: labels have room at 27 units (see trade.js) */
 { /* the factor stands between the two units, on an arrow from one to the other */
-  const pl = (y, a, u) => `<rect x="190" y="${y}" width="282" height="38" rx="6" class="body"/>${txt(204, y + 28, a, 'b')}${txt(300, y + 28, u, 'k')}`, BW = 464, n = C.A.HOURS;
+  const box = y => `<rect x="190" y="${y}" width="282" height="38" rx="6" class="body"/>`, pl = (y, a, u) => `${txt(204, y + 28, a, 'b')}${txt(300, y + 28, u, 'k')}`, BW = 464, n = C.A.HOURS;
 L.units = `The same engine with two labels: ${f(C.tsfc, 2)} grams for each kilonewton and second, or ${f(C.tsfcLb, 3)} pounds for each pound of thrust and hour. Times the thrust, two engines and the seconds in an hour: how many tonnes is that each hour? A bar of ${n} parts stands for the ${n} hours; one part is filled.`;
 D.units = `Two engines burn ${f(C.tph, 2)} tonnes each hour, so ${n} hours of cruise take ${f(C.t, 1)} tonnes.`;
 P.units = svg(480, 250, L.units,
-  `${side(84, 57, .86)}${cue(0, pl(4, f(C.tsfc, 2), 'g/(kN·s)'))}${cue(2, `<path class="ln2" d="M214 46V66" marker-end="url(#c4-ah)"/>${txt(236, 66, `× ${f(C.LB, 4)}`, 'k')}`)}${cue(3, pl(74, f(C.tsfcLb, 3), 'lb/(lbf·h)'))}
+  `${side(84, 57, .86)}${cue(0, box(4) + pl(4, f(C.tsfc, 2), 'g/(kN·s)'))}${cue(1, box(74))}${cue(2, `<path class="ln2" d="M214 46V66" marker-end="url(#c4-ah)"/>${txt(236, 66, `× ${f(C.LB, 4)}`, 'k')}`)}${cue(3, pl(74, f(C.tsfcLb, 3), 'lb/(lbf·h)'))}
   ${cue(4, `<path class="ax" d="M8 124H472"/>${txt(8, 153, `× ${f(C.F, 2)} kN`)}${txt(172, 153, `× ${f(C.A.ENGINES)} engines`)}${txt(472, 153, `× ${f(C.A.SH)} s`, '', 'end')}`)}
   ${cue(5, `<rect x="8" y="166" width="${BW}" height="20" class="soft"/><rect x="8" y="166" width="${BW / n}" height="20" class="solid"/>${Array.from({ length: n - 1 }, (_, i) => `<path class="ax" d="M${8 + BW / n * (i + 1)} 166v20"/>`).join('')}<g class="q0">${txt(8, 216, '? tonnes each hour', 'b')}</g><g class="q1">${txt(8, 214, `${f(C.tph, 2)} tonnes each hour`, 'b')}${txt(8, 244, `× ${n} hours = ${f(C.t, 1)} tonnes`)}</g>`)}`,
   { done: D.units }); }
@@ -62,9 +62,9 @@ P.rateShort = P.short(68, L.rate,
   { done: D.rate });
 { const n = C.A.HOURS, w = 280 / n;
 P.unitsShort = P.short(69, L.units,
-  `${cue(0, txt(0, 11, `${f(C.tsfc, 2)} g/(kN·s)`, 'b'))}${cue(2, txt(134, 11, `× ${f(C.LB, 4)}`, 'k', 'middle'))}${cue(3, txt(280, 11, `${f(C.tsfcLb, 3)} lb/(lbf·h)`, 'b', 'end'))}
-  ${cue(4, `${txt(0, 28, `× ${f(C.F, 2)} kN`)}${txt(142, 28, `× ${f(C.A.ENGINES)} engines`, '', 'middle')}${txt(280, 28, `× ${f(C.A.SH)} s`, '', 'end')}`)}
-  ${cue(5, `<rect x="0" y="33" width="280" height="6" class="soft"/><rect x="0" y="33" width="${w}" height="6" class="solid"/>${Array.from({ length: n - 1 }, (_, i) => `<path class="ax" d="M${w * (i + 1)} 33v6"/>`).join('')}<g class="q0">${txt(0, 57, '? tonnes each hour', 'b')}</g><g class="q1">${txt(0, 52, `${f(C.tph, 2)} tonnes each hour`, 'b')}${txt(0, 67, `× ${n} hours = ${f(C.t, 1)} tonnes`)}</g>`)}`,
+  `${cue(0, txt(0, 9, `${f(C.tsfc, 2)} g/(kN·s)`, 'b'))}${cue(2, txt(134, 9, `× ${f(C.LB, 4)}`, 'k', 'middle'))}${cue(3, txt(280, 9, `${f(C.tsfcLb, 3)} lb/(lbf·h)`, 'b', 'end'))}
+  ${cue(4, `${txt(0, 26.5, `× ${f(C.F, 2)} kN`)}${txt(142, 26.5, `× ${f(C.A.ENGINES)} engines`, '', 'middle')}${txt(280, 26.5, `× ${f(C.A.SH)} s`, '', 'end')}`)}
+  ${cue(5, `<rect x="0" y="35" width="280" height="5" class="soft"/><rect x="0" y="35" width="${w}" height="5" class="solid"/>${Array.from({ length: n - 1 }, (_, i) => `<path class="ax" d="M${w * (i + 1)} 35v5"/>`).join('')}<g class="q0">${txt(0, 57, '? tonnes each hour', 'b')}</g><g class="q1">${txt(0, 52, `${f(C.tph, 2)} tonnes each hour`, 'b')}${txt(0, 67, `× ${n} hours = ${f(C.t, 1)} tonnes`)}</g>`)}`,
   { done: D.units }); }
 { const row = (y, name, v, air, c) => `${txt(0, y + 13, name, 'b')}${txt(0, y + 30, v, 'k')}${side(154, y + 22, .4)}${air}<rect x="198" y="${y + 20}" width="${(c * 5.2).toFixed(1)}" height="11" class="solid"/>${txt(198, y + 15, f(c, 1), 'b')}`;
 P.bothShort = P.short(107, L.both,
@@ -73,8 +73,8 @@ P.bothShort = P.short(107, L.both,
 { const w = 280 * C.etaO, by = (o, ...a) => txt(...a).replace('<text ', `<text data-by="${o}" `);   // data-by: four lines in 69 px leave no room for the player to move one
 P.linkShort = P.short(69, L.link,
   `${cue(0, `${txt(0, 11, 'power in the fuel', 'b')}${txt(280, 11, 'fuel flow × H', 'k', 'end')}<rect data-obj="fuel power" x="0" y="15" width="280" height="4" class="soft"/><rect x="0" y="15" width="280" height="4" class="ln2"/>`)}
-  ${cue(1, `<rect x="0" y="15" width="${w.toFixed(1)}" height="4" class="solid"/>${by('fuel power', w + 8, 31, 'the share η')}`)}
-  ${cue(2, `<rect data-obj="push power" x="0" y="23" width="${w.toFixed(1)}" height="5" class="solid"/>${by('push power', 0, 46, 'power of the push', 'b')}${by('push power', 280, 46, 'thrust × flight speed', 'k', 'end')}`)}
+  ${cue(1, `<rect x="0" y="15" width="${w.toFixed(1)}" height="4" class="solid"/>${by('fuel power', w + 8, 32.5, 'the share η')}`)}
+  ${cue(2, `<rect data-obj="push power" x="0" y="23" width="${w.toFixed(1)}" height="5" class="solid"/>${by('push power', 0, 47, 'power of the push', 'b')}${by('push power', 280, 47, 'thrust × flight speed', 'k', 'end')}`)}
   ${cue(3, `<g class="q0">${txt(0, 64.5, 'fuel ÷ thrust = ?', 'b')}</g><g class="q1">${txt(0, 64.5, `TSFC = V₀ ÷ (η × H) = ${f(C.tsfc, 2)}`, 'b')}</g>`)}`,
   { done: D.link }); }
 })();

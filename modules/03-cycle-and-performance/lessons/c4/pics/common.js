@@ -54,11 +54,14 @@ const drop = (x, y, h = 24) => `<path d="M${x} ${y}c${h * .1} ${h * .3} ${h * .3
 const SHORT = 'svg.c4.c4 .sh text{font-size:14px;stroke-width:3px}svg.c4.c4 .sh text.big{font-size:17px}svg.c4.c4 .sh .ln{stroke-width:1.7}svg.c4.c4 .sh :is(.ln2,.dash,.ax){stroke-width:1.2}svg.c4.c4 .sh .dash{stroke-dasharray:3 3}svg.c4.c4 .sh .thr{stroke-width:3.5}svg.c4.c4 .sh .body{stroke-width:1.3}svg.c4.c4 .sh .core{stroke-width:1.1}svg.c4.c4 .sh .pt{stroke-width:1.8}svg.c4.c4 .sh .air{stroke-width:1.5;stroke-dasharray:5 10}';
 const short = (h, label, body, o = {}) => svg(1120, 4 * h, label, `<g class="sh" transform="scale(4)">${body}</g>`, { ...o, css: SHORT + (o.css || '') });
 /* a tall phone gets the tall drawing, and carries the short one in the same picture for when it is turned on its side: the window's shape
-   decides (the player frames the picture again on that turn), so a turn never needs a new step */
+   decides (the player frames the picture again on that turn), so a turn never needs a new step.
+   lean: a step without a question gets most of a short phone's screen (the unit page's .u-lean). It carries both drawings too, and shows the tall one
+   as long as it has that room */
 const TURNED = '(min-width:600px) and (max-height:439.98px)', twins = new Map();
 const split = s => { const m = /^(<svg[^>]*>)<defs>(.*?)<\/defs><style>(.*?)<\/style>(.*)<\/svg>$/s.exec(s); return { head: m[1], defs: m[2], css: m[3], body: m[4] }; };
-const twin = (tall, low) => { const k = tall + low; if (!twins.has(k)) { const a = split(tall), b = split(low);
-  twins.set(k, `${a.head}<defs>${a.defs}${b.defs}</defs><style>${a.css}${b.css.replace(STYLE, '')}svg.c4.c4 .c4-side{display:none}@media ${TURNED}{svg.c4.c4 .c4-up{display:none}svg.c4.c4 .c4-side{display:inline}}</style><g class="c4-up">${a.body}</g><g class="c4-side">${b.body}</g></svg>`); } return twins.get(k); };
-const phone = (tall, low) => (typeof innerHeight !== 'number' ? tall : Math.max(innerWidth, innerHeight) >= 800 ? twin(tall, low) : low);
+const LEAN = 'html:not(.u-lean) svg.c4.c4 .c4-up{display:none}html:not(.u-lean) svg.c4.c4 .c4-side{display:inline}';
+const twin = (tall, low, css = '') => { const k = css + tall + low; if (!twins.has(k)) { const a = split(tall), b = split(low);
+  twins.set(k, `${a.head}<defs>${a.defs}${b.defs}</defs><style>${a.css}${b.css.replace(STYLE, '')}svg.c4.c4 .c4-side{display:none}@media ${TURNED}{svg.c4.c4 .c4-up{display:none}svg.c4.c4 .c4-side{display:inline}}${css}</style><g class="c4-up">${a.body}</g><g class="c4-side">${b.body}</g></svg>`); } return twins.get(k); };
+const phone = (tall, low, lean) => (typeof innerHeight !== 'number' ? tall : Math.max(innerWidth, innerHeight) >= 800 ? twin(tall, low) : lean ? twin(tall, low, LEAN) : low);
 Object.assign(P, { short, phone, INK, INK2, STAGE, STYLE, cue, txt, svg, arr, thrust, bar, side, fan, drop, f });
 })();
