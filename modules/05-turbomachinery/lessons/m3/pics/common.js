@@ -8,7 +8,7 @@ const LP = window.LP, J = window.JetPics, P = window.M3P = window.M3P || {}, M =
 const f = (v, d = 0) => LP.f(v, d).replace(/^-/, '−'), r1 = v => +v.toFixed(1);
 const STYLE = `${J.PICSTYLE}${J.PARTSTYLE}
 svg.m3.m3 text{font:23px var(--f-ui);paint-order:stroke;stroke:var(--stage,var(--surface));stroke-width:5px;stroke-linejoin:round;fill:var(--tri-1,var(--ink))}
-svg.m3.m3 text.k{fill:var(--tri-2,var(--ink-2))}svg.m3.m3 text.b{font-weight:600}svg.m3.m3 text.big{font-size:32px;font-weight:600}
+/* a wide picture is drawn smaller on a phone: larger letters, so that they are 14 px there on the authored page too */svg.m3.m3.wide text:not(.big){font-size:26.5px}svg.m3.m3 text.k{fill:var(--tri-2,var(--ink-2))}svg.m3.m3 text.b{font-weight:600}svg.m3.m3 text.big{font-size:32px;font-weight:600}
 svg.m3.m3 text[data-q],svg.m3.m3 [data-q] text{fill:var(--q)}
 svg.m3.m3 .ln{fill:none;stroke:var(--tri-1,var(--ink));stroke-width:3}svg.m3.m3 .ln2{fill:none;stroke:var(--tri-2,var(--ink-2));stroke-width:2}
 svg.m3.m3 .dash{fill:none;stroke:var(--tri-2,var(--ink-2));stroke-width:2;stroke-dasharray:6 5}
@@ -23,7 +23,7 @@ const cue = (at, h, hi) => J.cue(h, { at, hi });
 /* every picture has its own arrowhead id (m3ah-1, m3ah-2 …, or o.id): when the first copy of a shared one is hidden, every arrow that uses it loses its head */
 let nth = 0;
 const svg = (w, h, label, body, o = {}) => svg0(w, h, label, body, o).replaceAll('m3ah', `m3ah-${o.id || ++nth}`);
-const svg0 = (w, h, label, body, o) => `<svg class="m3${o.cls ? ' ' + o.cls : ''}" viewBox="0 0 ${w} ${h}" role="img"${o.root || ''} aria-label="${label}"${o.done ? ` data-label-done="${o.done}"` : ''}>${J.ARROW('m3ah')}<style>${STYLE}${J.revealCss('.m3', 'm3swell')}${o.css || ''}</style><rect x="0" y="0" width="${w}" height="${h}" fill="none" stroke="none"/>${body}</svg>`;
+const svg0 = (w, h, label, body, o) => `<svg class="m3${w > 600 ? ' wide' : ''}${o.cls ? ' ' + o.cls : ''}" viewBox="0 0 ${w} ${h}" role="img"${o.root || ''} aria-label="${label}"${o.done ? ` data-label-done="${o.done}"` : ''}>${J.ARROW('m3ah')}<style>${STYLE}${J.revealCss('.m3', 'm3swell')}${o.css || ''}</style><rect x="0" y="0" width="${w}" height="${h}" fill="none" stroke="none"/>${body}</svg>`;
 /* the two relative speeds of a stage with a reaction of one half, in blade speeds, from one tail (x, y), s px for one blade
    speed: φ to the right, half of 1 ± ψ up. o.at: the sentence of [axial, W₁, W₂] */
 const pair = (x, y, s, phi, psi, o = {}) => { const X = x + phi * s, a = y - (1 + psi) / 2 * s, b = y - (1 - psi) / 2 * s; return { X, a, b,
