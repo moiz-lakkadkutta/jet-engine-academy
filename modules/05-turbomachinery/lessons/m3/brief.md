@@ -1,4 +1,4 @@
-# m3 · brief: "Why eleven stages to climb one hill"
+# m3 · brief: "Why a compressor needs so many stages"
 
 Unit id `m3` · module `05-turbomachinery` · exit level **L3**. Topic bank row m3 (narrated-lessons §9): axial compressors and fans; "number of stages for ESN 011's HPC".
 
