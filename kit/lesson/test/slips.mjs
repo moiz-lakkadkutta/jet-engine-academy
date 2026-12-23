@@ -9,7 +9,7 @@
 import { readFileSync, existsSync } from 'node:fs'; import vm from 'node:vm'; import { createRequire } from 'node:module'; import { RUNTIME_SCRIPTS } from '../paths.mjs';
 const ROOT = new URL('../../../', import.meta.url).pathname, require = createRequire(import.meta.url), read = f => readFileSync(ROOT + f, 'utf8');
 let passes = 0, fails = 0; const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL ' + m); } };
-const units = (JSON.parse(read('tools/pages.json')).units || []).filter(u => (!process.argv[2] || process.argv.slice(2).includes(u.unit)) && existsSync(`${ROOT}${u.src}/skills.js`));
+const units = (await import('./units.mjs')).pick(process.argv.slice(2), { skills: true });
 const world = u => { const ctx = { JetRef: require(ROOT + 'kit/reference/reference.js'), console, document: { readyState: 'loading', addEventListener() {} }, queueMicrotask() {} }; ctx.window = ctx; vm.createContext(ctx);
   vm.runInContext('{ let s = 20261222; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647; }', ctx);
   for (const f of [...RUNTIME_SCRIPTS.filter(f => /player\.js$|skills-runtime\.js$/.test(f)), ...(u ? ['calc.js', 'skills.js'].map(f => `${u.src}/${f}`).filter(f => existsSync(ROOT + f)) : [])]) vm.runInContext(read(f), ctx, { filename: f });
@@ -22,7 +22,7 @@ const world = u => { const ctx = { JetRef: require(ROOT + 'kit/reference/referen
   ok(at(-1.5, [-1.45, ''], 8.7) && !at(1.45, [-1.45, ''], 8.7) && at(0, [0, ''], 5), 'a negative slip, and a slip of exactly 0');
   ok(at(9, [1.45, '', { diff: true }], 8.7) && !at(11, [1.45, '', { diff: true }], 8.7), 'a slip marked diff keeps the whole tolerance'); }
 
-const DIFFS = { f1: [/1983 mistake/, 1], t1: [/^Heat goes in, so the temperature rises/, 1], c1: [/^Gross is bigger than net/, 1], c2: [/is a power, not a multiplier/, 'm:share'], m1: [/^Check U first: you left out π/, 'm1.exam:0'], 'm1 ': [/^Your calculator was in radians/, 'm1.stage:1'], 'm1  ': [/^Your calculator was in radians/, 'm1.stage:2'], t2: [/^That used air.s cp and R/, 't2.ds:1'] };
+const DIFFS = { f1: [/1983 mistake/, 1], t1: [/^Heat goes in, so the temperature rises/, 1], c1: [/^Gross is bigger than net/, 1], c2: [/is a power, not a multiplier/, 'm:share'], m1: [/^Check U first: you left out π/, 'm1.exam:0'], 'm1 ': [/^Your calculator was in radians/, 'm1.stage:1'], 'm1  ': [/^Your calculator was in radians/, 'm1.stage:2'], t2: [/^That used air.s cp and R/, 't2.ds:1'], m2: [/^The swirl out is against the rotation, so Vθ₂ is negative/, 'm:swirl'] };
 for (const u of units) { const ctx = world(u), { LP, JetSkills: S } = ctx, rnd = vm.runInContext('Math.random', ctx), typed = (x, n) => +x.toPrecision(n), wide = {}, lost = {}, tight = {}, stray = {}, needs = Object.keys(DIFFS).filter(k => k.trim() === u.unit).map(k => ({ re: DIFFS[k][0], kind: DIFFS[k][1], small: 0, kept: 0 })); let n = 0;
   for (const id of Object.keys(S).filter(i => S[i].unit === u.unit && S[i].kind !== 'formula')) for (let k = 0; k < 800; k++) { const p = S[id].gen(rnd, { solo: k % 2 === 0 }); if (!p.steps) continue;
     for (const [traps, tol] of [[p.traps, p.tol], ...p.steps.map((s, i) => [s.traps, i === p.steps.length - 1 ? p.tol : s.tol || (s.tol4 ? 6e-4 : s.unit === '°' ? .2 : Math.abs(s.v) * .01)])]) for (const t of traps || []) { if (LP.isSoft(t) || !Number.isFinite(t[0])) continue; n++; const m = t[1].replace(/[\d.,]+/g, '#').slice(0, 70), a = Math.abs(t[0]), diff = !!(t[2] && t[2].diff);
