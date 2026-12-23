@@ -316,7 +316,7 @@
         P.mark('f2.design');
         const ec = document.createElement('div'); ec.className = 'endcard'; ec.innerHTML = doEnd(); w.after(ec); const a = ec.querySelector('a'); if (a) setTimeout(() => a.focus(), 50);
       });
-      fb.tabIndex = -1; fb.focus({ preventScroll: true });   // the verdict first: the learner reads down to the question
+      fb.tabIndex = -1; fb.focus();   // the verdict first: the learner reads down to the question
     };
     q('#dpred').focus();
   };

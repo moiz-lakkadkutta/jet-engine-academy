@@ -93,7 +93,7 @@ svg.f2p .Q{transform:translate(calc(var(--f2d) * ${p.kx.toFixed(5)}px),calc(-${p
     `${p.axes}${p.xt(F.P0, `${F.P0 / 60} min`)}${p.xt(1200, '20 min into the climb', 'end')}`
     + G(`<path d="${p.path(F.climb, 0, 1240, 80)}" class="cv"/>`, 0)
     + G(`${T(436, 168, `a = ${f(F.A.A, 1)} kg/s`, 'n', 'end')}${T(436, 196, `c = ${f(F.cP, 7)} kg/s²`, 'n', 'end')}`, 1)
-    + G(`${L(p.X(0), p.Y(0), p.X(1240), p.Y(F.A.A * 1240), 'gh')}${T(262, 78, 'a × t', 'n b', 'end')}${L(x, p.Y(F.A.A * t) + 4, x, p.Y(F.climb(t)) - 5, 'ln', ' marker-start="url(#f2ah)" marker-end="url(#f2ah)"')}${T(x + 10, 76, 'c × t²', 'n b')}`, 0)
+    + G(`${L(p.X(0), p.Y(0), p.X(1240), p.Y(F.A.A * 1240), 'gh')}${T(262, 78, 'a × t', 'n b', 'end')}${L(x, p.Y(F.A.A * t) + 4, x, p.Y(F.climb(t)) - 5, 'ln', ' marker-start="url(#f2ah)" marker-end="url(#f2ah)"')}${T(x + 10, 66, 'c × t²', 'n b')}`, 0)
     + done(`${L(px - g * p.kx, py + g * F.wP * p.ky, px + g * p.kx, py - g * F.wP * p.ky, 'tg', ' style="stroke-width:6"')}${dot(px, py)}${T(p.X(0) + 14, 40, 'dm/dt = a − 2ct', 'n b')}`),
     { done: `The slope of m = at − ct² is a − 2ct: at 5 minutes, ${f(F.wP, 3)} kg/s, the tangent's slope.` }); }
 })();
