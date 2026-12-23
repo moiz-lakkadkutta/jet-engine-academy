@@ -342,7 +342,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     if (find) { fb.insertAdjacentHTML('afterend', `<p class="stepsback">${BACK}</p>`); el.querySelector('.vh').textContent = BACK; }   // find: there is a mistake to find. Not after a note on rounding: the steps are right, and only the writing is not
     el.querySelectorAll('.chain input').forEach(x => { if (x !== inp) x.setAttribute('aria-describedby', qid); });
     wireSteps(); wireRow($('.chain'));
-    inp.focus({ preventScroll: true }); inp.select(); if (kept) noted();   /* the new boxes are empty: the close note still stands for what is typed */
+    inp.focus({ preventScroll: true }); inp.select(); if (kept) { noted(); st.notedAt = inp; }   /* the new boxes are empty: the close note still stands for what is typed */
     /* the message at the foot of what is on screen, so the steps that came back show above it, from the first where they fit */
     const sc = fb.closest('.u-scroll'); if (!sc) return showFb(fb, inp.closest('form'));
     const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), up = S.top + (seg ? seg.offsetHeight : 0) + 12 - $('.chain').getBoundingClientRect().top, foot = ($('.stepsback') || fb).getBoundingClientRect().bottom - (Math.min(S.bottom, innerHeight) - 16);
@@ -379,9 +379,9 @@ function item(el, id, stage, done, meta, opts = {}) {
   el.querySelectorAll('.chain .blank form').forEach(f => f.onsubmit = e => {
     e.preventDefault();
     if (keyOnly) return $('.markall').click();
-    if (same()) return;
+    const at = f.querySelector('input'); if (st.notedAt === at && same()) return;
     const li = f.closest('li'), i = +li.dataset.i;
-    if (checkStep(f)) return;
+    if (checkStep(f)) { st.notedAt = at; return; }
     noBack(); fb.hidden = true; fb.innerHTML = ''; el.querySelector('.vh').textContent = `${P.steps[i].label}: right.`;   // said once, quietly, for screen readers
     if (lone && i === n - 1) el.querySelectorAll('.chain li.blank').forEach(close);   // the answer is right: the problem is finished, and the steps left open show their working
     if (!el.querySelector('.chain li.blank')) return verdictThen();

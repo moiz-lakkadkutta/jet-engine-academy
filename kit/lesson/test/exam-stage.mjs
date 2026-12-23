@@ -13,6 +13,7 @@
      8  when the steps come back because there is a mistake to find, the page says so, in the owner's words, once for the eye and once for a screen reader
      9  a problem that asks for a verdict after its number: the right number closes its box like a right step and says "Right." above
         the second question (gone with the next message, the worked solution's too; the calculator then offers no "Use as answer"), all of it on screen (the number too, where the window has room); a screen reader hears it once, with the question; guided and on your own
+     10 with the steps back and two boxes filled, a close note in one does not silence the other: right, wrong or empty, it is marked
    Every type of problem of every skill of the built units, drawn until each multi-step type has been seen.
      node kit/lesson/test/exam-stage.mjs [unit…]      SHOTS=<folder> saves pictures at 390 and 1280 */
 import { existsSync, readFileSync } from 'node:fs';
@@ -107,6 +108,21 @@ async function sentence(u, k, w, h, theme, first) {
     many.forEach((k, i) => { for (const [w, h, t] of [[390, 844, 'light'], [1280, 800, 'light'], ...(i ? [] : [[320, 640, 'light'], [320, 640, 'dark'], [390, 844, 'dark'], [1280, 800, 'dark']])]) todo.push([u, k, w, h, t, !i]); });
     if (single) todo.push([u, single, 390, 844, 'light', false]); }
   await Promise.all(Array.from({ length: 3 }, async () => { while (todo.length) { const j = todo.shift(); try { await sentence(...j); } catch (e) { ok(false, `${j[0].unit} ${j[2]} ${j[1].kind}, the sentence: ${String(e.message).split('\n')[0]}`); } } })); }
+
+/* 10: the steps are back and two of their boxes are filled: after a close note in one, Enter in the other marks it */
+async function other(u, k) {
+  const tag = `${u.unit} 1280 ${k.kind}:`; let pair = null;
+  for (const what of ['right', 'wrong', 'empty']) { let x, pg; const P = '.u-part:not([hidden]) .item ', li = i => `${P}.chain li[data-i="${i}"]`;
+    for (let t = 0; t < 12; t++) { x = await open(u, k.id, k.kind, 1280, false); pg = x.pg;   /* until a problem has a step whose 2-figure rounding is outside its tolerance: inside it, it is right */
+      pair = await pg.evaluate(() => { const T = window.__practice.P.steps, V = T.map(s => s.v), i = V.findIndex((v, i) => i < V.length - 1 && Math.abs(+v.toPrecision(2) - v) > 1.05 * (T[i].tol || (T[i].tol4 ? 6e-4 : T[i].unit === '°' ? .2 : .01 * Math.abs(v))) && Math.abs(v) < 1e5 && window.LP.isRounding(+v.toPrecision(2), v)), j = V.findIndex((v, j) => j !== i && j < V.length - 1); return i < 0 ? null : { i, j: j < 0 ? V.length - 1 : j, V }; }); if (pair) break; await x.ctx.close(); }
+    if (!pair) { console.log(`  not tested: ${tag} no step has a 2-figure rounding`); return; }
+    const { i, j, V } = pair, see = () => pg.evaluate(([a, b]) => { const it = [...document.querySelectorAll('.item')].find(e => e.offsetParent), f = it.querySelector('.fb'), l = f.closest('li'), n = it.querySelector(`.chain li[data-i="${b}"]`); return { fb: f.hidden ? '' : f.textContent.trim(), at: l ? +l.dataset.i : -1, done: n.classList.contains('done') }; }, [i, j]);
+    await pg.locator(`${P}form.final input`).fill(typed(V[V.length - 1] * 1.61 + 7)); await pg.locator(`${P}form.final input`).press('Enter'); await pg.waitForTimeout(80);
+    await pg.locator(`${li(j)} input`).fill(what === 'right' ? typed(V[j]) : what === 'wrong' ? typed(V[j] * 1.77 + 13) : ''); const near = pg.locator(`${li(i)} input`); await near.fill(String(+V[i].toPrecision(2))); await near.press('Enter'); await pg.waitForTimeout(60); const a = await see();
+    await pg.locator(`${li(j)} input`).press('Enter'); await pg.waitForTimeout(60); const f = await see();
+    ok(/^Close/.test(a.fb) && a.at === i && (what === 'right' ? f.done : !f.done && f.at === j && (what === 'wrong' ? /^Not yet/ : /^Type a number first/).test(f.fb)), `${tag} a close note in one step box, then Enter in another that is ${what}: it is marked (${V[i]} as ${+V[i].toPrecision(2)}: "${a.fb.slice(0, 30)}" at ${a.at}, then "${f.fb.slice(0, 40)}" at ${f.at}, done ${f.done})`); await x.ctx.close(); } }
+{ const todo = []; for (const u of units) for (const k of (await kinds(u)).filter(k => k.multi && !k.keys)) todo.push([u, k]);
+  await Promise.all(Array.from({ length: 3 }, async () => { while (todo.length) { const j = todo.shift(); await other(...j).catch(e => ok(false, `${j[0].unit} ${j[1].kind}, another step box: ${String(e.message).split('\n')[0]}`)); } })); }
 
 /* 9: the second question. miss: a wrong verdict first */
 async function second(u, k, w, h, theme, stage, miss, shot) {
