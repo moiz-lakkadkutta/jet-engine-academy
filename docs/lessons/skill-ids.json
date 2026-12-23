@@ -69,6 +69,13 @@
     "t2.exam",
     "t2.heat",
     "t2.lost",
-    "t2.perfect"
+    "t2.perfect",
+    "t3.derive",
+    "t3.exam",
+    "t3.gamma",
+    "t3.mass",
+    "t3.meancp",
+    "t3.rho",
+    "t3.state"
   ]
 }
