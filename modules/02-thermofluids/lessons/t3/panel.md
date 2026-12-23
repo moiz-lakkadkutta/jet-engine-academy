@@ -192,3 +192,125 @@ Written by `node tools/panel.mjs --unit t3` (docs/lessons/testing/personas.md, "
 | 59 | fixed | The sense check gives a rough mass for this cabin. |
 | 60 | fixed | A litres slip of 10, 100 or 1,000 times names the litres. |
 | 61 | fixed | See 17. |
+
+## Round 2 · attempt 1 · FAIL
+
+- Date: 2026-12-23 · model: opus · prompt hash: `184be322767e` · cost this run: $20.05
+- Panel: P1 P2 P4 P5 P6 P3 P13, and the learning gate (novice: P1, cold)
+- Page: built, modules/02-thermofluids/units/t3.html (908bfa372a70)
+- Counts toward the 3-round cap: yes
+
+### Findings (one row per finding, most severe first)
+
+| # | Severity | Persona | Step | What | Fix |
+|---|---|---|---|---|---|
+| 1 | High | P1 | Practise, skill 1 Count the gas in a space | The circles stayed empty through eight finished problems and mastery took eleven, with only two wrong entries; the first three problems were the same workshop tank, and the rule that every type must be done first is cut off behind More, so it feels stuck | Show one progress bar that moves on every finished problem (for example Problem 4 of about 10), say in plain view that the circles start after each type has been tried, and change the machine when a guided type repeats |
+| 2 | High | P13 | Unit page, Start the unit | After the crisp-bag hook the main button opens Review, whose first screen is "A take-off speed is 83 m/s. Convert it to km/h", followed by a turbocharger work calculation; the story stops before it starts and a casual learner leaves | Add a clear "Here for the story? Go straight to Watch" link beside Start the unit and at the top of Review, or make Watch the first tap for new visitors |
+| 3 | Medium | P1 | Watch, step 10 | The narration says "The story ends here. The rest is the engineer's part." with six steps left, which tells a beginner who wants real understanding to leave | Replace it with an inviting bridge such as "Next: what does it cost to heat this air?" and keep the skip as an optional link |
+| 4 | Medium | P1 | Watch, step 12 (gamma) | Gamma is defined and rearranged into cp = γR/(γ − 1) in five short sentences; why it matters and the slow algebra are only in Explain again | Say first that gamma tells how much a gas warms when squeezed, and move the rearrangement to Practise skill 6 or its own step |
+| 5 | Medium | P1 | Review, end card | The page promises a link to the lesson for each missed question, but after missing both only Chain unit factors was a link; Work per kilogram from a temperature rise was plain text | Link the t1 skill to its lesson |
+| 6 | Medium | P1 | Do, after the prediction and after the hand check | At 1280x800 the hand check needed to pass is below the screen after the prediction, and later the slider above and the answer box below are both out of view when the learner is told to use them | Show a short step line (1 Predict, 2 Check by hand, 3 Find the best) and bring the slider and answer box together when the densities open |
+| 7 | Medium | P2 | Practise, skill 1 Count the gas in a space | After 8 finished problems (two of them repeats after slips) the circles still showed 0 of 3, because every new type is guided first and guided answers do not count; a perfect run is about 9 problems per five-type skill and mine took 13, so an impatient learner quits | Let a clean guided answer fill a circle, or skip the guided round after two clean types, and show how many problems are left |
+| 8 | Medium | P2 | Watch, steps 4, 6, 10 and 11 on a phone | The caption box shows 3 lines of up to 8 (72 of 192 px), so a muted learner tapping through misses key method such as adding the outside pressure to a gauge reading | Collapse the repeated Watch intro on the phone and give the caption that space, or show the full text when the voice is off |
+| 9 | Medium | P4 | Do, brief and pass message | The brief justifies densest air by what the compressor must swallow and marks 3 rows right, but inlet area at a set Mach number goes with √T ÷ p, which is best at 2 rows (0.0797 against 0.0805); this appears only after passing, inside a closed Read more | Say in the brief that the goal is density only, and put the √T ÷ p result (2 rows) in the visible pass message |
+| 10 | Medium | P5 | Do, "After row 3 the air gets thinner again" question | After a wrong choice, focus moves to the feedback below the buttons; the next Tab leaves the page content and nothing says to try again, so only Shift+Tab reaches the remaining choices | Move focus to the next open choice as Watch does, or put the feedback before the choices, and add "Try again" |
+| 11 | Medium | P5 | Practise, all skills | Focus lands on the problem text with the skill name and method note scrolled off or under the sticky bars at 200% zoom, and "3 · Practise" is the only heading in the problem view, so heading navigation cannot find the skill, method or problem | Make the skill name an h3 and the problem an h4, and land on the skill heading when a skill first opens |
+| 12 | Medium | P5 | Unit page and Watch step 1, crisp bag picture | The bag animation loops every 9 seconds forever with no pause control on the page or in the More menu; only the system reduced-motion setting stops it | Add a visible, keyboard-reachable pause button, or stop the loop after one cycle |
+| 13 | Medium | P5 | Watch step 8, denser or thinner choice | After a wrong choice, focus moves to the next choice, which is hidden under the sticky top bar while the feedback fills the view, so Enter would pick an unseen answer | Keep the focused choice in view below the sticky bars, or focus the feedback placed just before the remaining choices |
+| 14 | Medium | P6 | Practise, mastery rule (seen in skill 2) | Skill 2 showed as mastered after three solo answers although the cold car tyre and the crisp bag were only ever solved as guided problems with the steps named | Let a guided answer unlock a type, but count the type as done only after one clean solo answer |
+| 15 | Medium | P6 | Watch step 7, derive density | After the wrong answer RT/p the feedback says "Density is p ÷ (RT). Try again", so the learner copies the formula instead of deriving it | On the first miss say only that it is turned over and ask for its units, and keep the formula for the worked solution |
+| 16 | Medium | P6 | Practise skill 2, aircraft tyre after braking | Guided step 2 asks for the hot gauge reading, which the mass let out never uses, so the plan contains an unexplained detour | Remove the step, or ask it as a separate question and say it is not needed for the mass |
+| 17 | Medium | P6 | Practise skill 6, first problem | The first task can be cv from γ and R, which needs factorising, while the worked example called "the same method" only substitutes | Start with a pV = mRT rearrangement, and pair each factorising task with a worked example that factorises |
+| 18 | Medium | P6 | Watch step 3, guess | Choosing the slower fan gives "Here is what actually happens" followed by a question and "Hold that guess", and the written reply about 84 % of the speed is not shown | Show the reply for the chosen option and drop "Here is what actually happens" when the answer is held back |
+| 19 | Medium | P3 | Exam depth, both questions | At 1440x900 the question column is only 331 px wide while the crisp bag picture fills three quarters of the screen, so the question, eight data chips and two answer boxes do not fit together and I scroll between data and answers | Use the wide Practise layout for exam depth and shrink or drop the crisp bag picture there |
+| 20 | Medium | P3 | Practise, skill 2 The same gas in a new state | The skill showed as mastered after three solo answers on other types, although I had only met the chained braking tyre problem guided with its four steps named | Require one clean unguided answer on the braking tyre before the skill counts as mastered |
+| 21 | Medium | P3 | Practise, all skills | Every skill starts with a worked example and every new type is guided first, so a student who already knows the gas law cannot try problems cold, and skills 2 and 3 took 10 and 9 problems each | Offer a try-it-cold start for each skill that falls back to guided only after a miss |
+| 22 | Medium | P3 | Exam depth, question range | Both questions follow the same chain from molar mass to power with the exit temperature given, and there is no question on the isentropic temperature ratio, enthalpy tables or a short derivation, although the notes mention all three | Add one enthalpy-table or show-that question here and link clearly to unit c2 for isentropic exam problems |
+| 23 | Medium | P13 | Watch step 10 | The narration says "The story ends here. The rest is the engineer's part." but the step has no link out; the next arrow leads into cp, cv and gamma | Add a card or link at step 10: "Try the cooler (no sums needed)", with the engineer's part as the other choice |
+| 24 | Medium | P13 | Watch step 10, caption and picture | When stepped by hand the caption shows 3 lines (90 px of 192 px), so the payoff "the air never left: it is spread out, like the air in your bag" is hidden, and the picture shows only ratio bars | Show the runway and cruise cubes or the bag again with the payoff line, and split the step or shorten its caption so that line is visible |
+| 25 | Medium | P13 | Practise, skill 1 | Practise has no story route, unlike the Watch questions and Do; it opens with a dense rules paragraph and a tank calculation | Add one line at the top: "Here for the story? Skip to the cooler" linking to Do |
+| 26 | Medium | novice | Practise, skill 1 | Seven problems finished (one a repeat after a slip) before any could fill a circle; the display stayed at three empty circles and said guided answers do not add to the count, which is discouraging | Give clean guided problems a visible reward, such as a bar for the five problem types beside the circles |
+| 27 | Medium | novice | Watch step 12 | The picture and caption jump from cp − cp/γ = R to cp = γR/(γ − 1); the missing algebra is only in Explain again, slower | Show the two missing lines on the picture, or split the step in two |
+| 28 | Medium | novice | Practise, skill 6 | After R/g the feedback was generic (check it line by line) and the only hint was "Take cv out as a factor", which a rusty adult may not understand | Add a second hint showing γ × cv − 1 × cv = (γ − 1) × cv, and a specific message for R/g |
+| 29 | Medium | novice | Watch steps 5 and 9 | The rule to use pascals, cubic metres and kelvin is only in the optional slower explanation, then step 9 gives kPa and invites a 1,000 times error | Put "p in Pa, V in m³, T in K" on the step 5 picture and in its caption |
+| 30 | Low | P1 | Practise and Exam depth, left panel | The looping crisp bag keeps moving beside every problem although it has nothing to do with most of them, which pulls attention away | Hold it still after one loop or show a still picture of the current machine |
+| 31 | Low | P1 | Practise, skill mastered card | The buttons offer the next skill or the design task but no way to stop, although the page advises one skill per sitting | Add a "Done for today" button that confirms progress is saved and names tomorrow's review |
+| 32 | Low | P1 | Do, hand check | The hand answer 2.430 is marked right, then the model shows 2.431 for the same cooler, which looks like a mistake | Compute the shown density from the printed temperature and pressure, or add a note that the last digit differs from rounding |
+| 33 | Low | P2 | Do, prediction | At half-sheet height the fixed prediction box covers the facts about half the heat and 6 kPa per row, so a fast guesser predicts without seeing them | Put the two facts above the prediction box in one short line, or open Do at full height |
+| 34 | Low | P2 | Practise, calculator on a phone | The equals key sits just below the screen, the tap-to-insert values are further down, and the question has scrolled out of view | Move the given values above the keypad and hide the trigonometry keys by default |
+| 35 | Low | P2 | Watch, step 9 exit question | Typing 0.38 is sent back as rounded although it equals 0.380; it is free, but it feels like a trick | Accept 0.38 here with a note that engineers write 0.380 to show 3 figures |
+| 36 | Low | P2 | Practise, skill 1 feedback after the first clean guided problem | It says the next problems are on your own, then the next one is labelled New type of problem: guided first | Say that the next type is guided once and that solo problems come after it |
+| 37 | Low | P4 | Watch steps 14 and 15, and Exam depth note on mean cp | The core compressors are said to warm the air from 288.15 K, which is the fan face, so 649 kJ/kg includes the fan root; t1 says this but t3 does not, and the Do puts the booster behind the fan | Add that this counts from the fan face and includes the fan root, in Explain again and in the Core compressors symbol entry |
+| 38 | Low | P4 | Do, brief | Halving the leftover heat and losing 6 kPa per row are invented, and 6 kPa is about 2.6 % of inlet pressure for one row; only the closed Sources list calls them assumptions | Add to the brief: round numbers chosen for this task |
+| 39 | Low | P4 | Practise, cp, cv, R and γ | Burnt-gas problems say "At one temperature, the hot gas behind a burner has cp = 1,226" without giving the temperature, while the carbon dioxide version gives it | State the gas temperature that matches the cp |
+| 40 | Low | P4 | Practise, Heating a gas whose cp climbs, turbine type | Says no heat crosses the casing but not that cooling air is left out, at inlet temperatures of 1,480 to 1,650 K | Add "leave out the cooling air" to the problem or its sense line |
+| 41 | Low | P4 | Watch steps 5, 8 and 10 | The runway is never called a standard day in the narration, though the 69 degrees, 1.225 kg/m³ and 0.31 all depend on it | Say "on a standard 15 °C day at sea level" once at step 5 |
+| 42 | Low | P5 | Practise and Exam depth, rounding advice | The method note says "Keep 4 figures in every step" but the line under the answer says "keep full precision until the last step" | Use one rule in both places |
+| 43 | Low | P5 | Watch, long captions such as step 6 | Only three of six caption lines show at 200% zoom, and the scrollable box comes before the player controls, so a keyboard user must go back to it on each long step | Let the caption box grow when zoomed, or add a key that scrolls it from the Next button |
+| 44 | Low | P5 | Practise, after a right answer | Focus jumps to "Next problem" but the sense check comes after that button, so keyboard and screen reader users are likely to miss it | Put the sense check before the Next problem button |
+| 45 | Low | P6 | Watch step 8, heavier or lighter | All three options mention the low pressure, so the belief that cold air is always denser is corrected before it is tested | Offer plain options first (heavier, lighter, the same), then ask for the reason |
+| 46 | Low | P6 | Watch step 12, cp from γ and R | The picture goes from cp − cp/γ = R straight to cp = γR/(γ − 1), and the factorising lines are only in "Explain again" | Add the line cp(γ − 1) = γR to the picture |
+| 47 | Low | P6 | Practise, solo problems | A new type is shown guided and then solo with the same story, for example the racing team's nitrogen bottle twice in skill 1, so the solo problem can be matched by memory | Use the other wording for the guided version of a new type |
+| 48 | Low | P6 | Review, result line | After a miss it says "look back at: Work per kilogram from a temperature rise" as plain text, although the intro promises a link | Make the skill name a link to unit t1 |
+| 49 | Low | P3 | Practise and exam depth, rounding advice | The same screen says keep 4 figures in every step and also keep full precision until the last step | Use one rule everywhere, such as keep at least 4 figures and round only the answer to 3 |
+| 50 | Low | P3 | Watch, step 12 | The picture stops at cp − cp/γ = R and the result cp = γR/(γ − 1) appears above it, with the algebra between them only in Explain again | Show the line cp(γ − 1) = γR on the picture before the result |
+| 51 | Low | P13 | Watch step 9, exit question | Typing 0.38 gets "Close: that is the answer rounded. Give at least 3 significant figures", though the answer is 0.380; a learner without maths will not guess that a zero is missing | Accept 0.38, or say "Write it as 0.380: the last zero counts as a figure" |
+| 52 | Low | novice | Practise, skills 1 to 5 | The same screen says "Keep 4 figures in every step" and "keep full precision until the last step"; skill 5 shows a mean of 1,056 and then uses 1,055.5 | Use one rounding rule everywhere and show the same number in both lines |
+| 53 | Low | novice | Do, hand check | 2.430 is accepted as right and then the model shows 2.431 for the same cooler | Add a short note that the difference is rounding of the temperature, or show matching figures |
+
+### Learning gate (novice: P1, no prior context, Watch to Do)
+
+- Status: complete · exit task completed: **yes**
+- First-try results:
+  - Review 1, kg/s to lb/h \| right \| 20794
+  - Review 2, work per kilogram \| wrong \| 611741, left in J instead of kJ
+  - Watch step 3, guess \| right \| the air itself is different up there
+  - Watch step 7, density formula \| wrong \| p/R*T, brackets missing; the page did not count it as wrong
+  - Watch step 8, heavier or lighter \| wrong \| heavier, because cold air is heavy
+  - Watch step 9, exit question on cruise density \| wrong \| 0.00038, forgot kPa to Pa
+  - Watch step 13, helium gamma \| wrong \| 2.50, divided cp by R
+  - Watch step 15, compressor work \| right \| 649
+  - Skill 1 worked example, workshop tank \| right \| 2.96
+  - Skill 1 guided, workshop tank \| right \| 901.3, 295.15, 3.30
+  - Skill 1 guided, spare wheel \| wrong \| 167, forgot litres to cubic metres
+  - Skill 1 guided, aircraft cabin \| right \| 296.15, 702
+  - Skill 1 guided, nitrogen bottle \| right \| 1941.3, 288.15, 1.02
+  - Skill 1 guided, helium blimp \| right \| 302.15, 1209
+  - Skill 1 guided again, spare wheel \| right \| 331.3, 286.15, 0.129
+  - Skill 1 on own, aircraft cabin \| right \| 136
+  - Skill 1 on own, nitrogen bottle \| wrong \| 0.386, forgot the outside pressure
+  - Skill 1 on own, helium blimp \| right \| 1193
+  - Skill 1 on own, spare wheel \| right \| 0.124, skill mastered
+  - Skill 2 worked example, sealed bag \| right \| 1.60
+  - Skill 2 guided, sealed bag \| wrong \| 0.793, ratio upside down
+  - Skill 2 guided again, sealed bag \| right \| 1.292, 1.55
+  - Skill 3 worked example, cruise density \| right \| 0.448, and yes to the sense check
+  - Skill 3 guided, cruise density \| right \| 24470, 0.388, and yes to the sense check
+  - Skill 3 guided, helium in a pipe \| right \| 293.15, 0.614
+  - Skill 6 worked example, cv from gamma and R \| wrong \| R/g
+  - Skill 6 first step shown, density ratio \| right \| p2*T1/(p1*T2)
+  - Skill 5 worked example, compressor power \| right \| 47.2, after a tester typing error with stale numbers
+  - Skill 5 guided, compressor power \| right \| 1052.5, 548.4, 32.9
+  - Skill 4 worked example, carbon dioxide gamma \| right \| 1.20, after a tester typing error on an earlier version
+  - Do, prediction \| wrong \| 5 rows, the best is 3
+  - Do, density by hand \| right \| 2.430
+  - Do, sense check ratio \| right \| 1.13
+  - Do, best number of rows \| right \| 3
+  - Do, why the air gets thinner after row 3 \| right \| each row takes away less heat but costs the same pressure
+- Stuck points:
+  - Watch step 9 \| Answer was 1,000 times too small; the message said to multiply kPa by 1,000, and that fixed it
+  - Watch step 12 \| Could not follow the jump to the cp formula; moved on without fully understanding it
+  - Practise, skill 6, cv formula \| R/g was wrong and the feedback was generic; used the only hint, then got R/(g-1)
+
+### Scores (1–10) and cost
+
+| Persona | Clarity | Depth | Engagement | Come back | Trust | Status | Attempts | Cost | Prompt hash |
+|---|---|---|---|---|---|---|---|---|---|
+| P1 | 8 | 9 | 7 | 7 | 8 | complete | 1 | $2.43 | `04449520054f` |
+| P2 | 8 | 8 | 7 | 6 | 9 | complete | 1 | $3.15 | `51387c833662` |
+| P4 | 9 | 8 | 8 | 7 | 9 | complete | 1 | $2.70 | `d977c96dce22` |
+| P5 | 8 | 9 | 8 | 8 | 9 | complete | 1 | $2.06 | `7024f717e59a` |
+| P6 | 8 | 9 | 8 | 8 | 8 | complete | 1 | $3.05 | `c6ec457b7521` |
+| P3 | 8 | 7 | 7 | 7 | 9 | complete | 1 | $2.18 | `fc8a6f872b2e` |
+| P13 | 7 | 8 | 7 | 6 | 9 | complete | 1 | $1.64 | `1a54048a8efb` |
+| novice | 8 | 9 | 7 | 7 | 9 | complete | 1 | $2.85 | `6b752ee3005d` |
