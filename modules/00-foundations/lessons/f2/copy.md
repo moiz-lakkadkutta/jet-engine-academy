@@ -10,18 +10,22 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 
 | Where | What | Text |
 |---|---|---|
-| Watch step 1 | narration | Engine ESN 011 leaves the runway with 20,200 kilograms of fuel. Four hours later, its gauge reads half. How fast was it burning fuel at take-off? |
+| Watch step 1 | narration | Engine ESN 011 starts its take-off with 20,200 kilograms of fuel. Four hours later, its gauge reads half. How fast was it burning fuel at take-off? |
 | Watch step 1 | words in the picture | 4 hours later · 0 · ½ · full · fuel left · 20,200 kg · ? · flow at take-off · 2.576 kg/s |
 | Watch step 2 | narration | About half is gone: 10,097 kilograms. That is 0.70 kilograms per second on average. Guess: what was the flow at take-off? |
+| Watch step 2 | wrong-choice feedback | Higher than the average, yes, but more than twice as high. |
 | Watch step 3 | narration | Join the readings with a straight line. Its slope is kilograms down over seconds along: the average rate. The real curve is steeper at the start. We need closer readings. |
 | Watch step 4 | narration | Imagine a perfect fuel log. Here are two readings from the first minute. How fast is the fuel going? |
 | Watch step 4 | picture description | The first minute, at take-off power. The fuel log reads 20,148.48 kg after 20 seconds and 20,045.44 kg after 60 seconds. |
+| Watch step 4 | words in the picture | 20 s · 60 s · kg left, close up · 20,148.48 · 20,045.44 · ? kg · ? s · 103.04 kg · 40 s · 2.576 kg/s |
 | Watch step 4 | wrong-answer feedback | Right size. Fuel left falls, so its slope is negative. The question asks how fast it burns: give a positive number. |
 | Watch step 5 | narration | Fuel left falls, so its slope is negative. Use fuel burned: it rises, at the same rate. At take-off it is a straight line: one flow, one slope. In the climb it bends: the flow keeps falling. |
+| Watch step 5 | explained again | Fuel burned is the fuel at the start minus the fuel left. When one goes down by a kilogram, the other goes up by a kilogram, so the two slopes have the same size and opposite signs. On a straight line, any two points give the same slope, so your answer was also the flow at the very moment of take-off. On a curve, two points give only an average. |
 | Watch step 5 | picture description | Fuel left falls through take-off and climb. Turned over, the same curve is fuel burned, rising from 0 to 2,049 kg: a straight line at take-off, then a curve that bends over in the climb. |
+| Watch step 5 | board | burned = start − left |
 | Watch step 6 | narration | How fast is it burning 5 minutes into the climb? Average over the next 15 minutes: 1.313 kilograms per second. Over the next 5: 1.588. Over the next minute: 1.698. They close in on one number. The line settles on the tangent, the slope at that moment. |
 | Watch step 6 | words in the picture | 5 min into the climb · kg burned · over · kg/s · 15 min · 1.313 · 5 min · 1.588 · 1 min · 1.698 · at 5 min · 1.725 · the tangent |
-| Watch step 7 | narration | Why? Move ten times closer. The bend is gone: up close, a curve is a straight line. We write the flow as d m d t. A tiny bit of fuel, over a tiny bit of time. |
+| Watch step 7 | narration | Why? Move ten times closer. The bend is gone: up close, a curve looks like a straight line. We write the flow as d m d t. A tiny bit of fuel, over a tiny bit of time. |
 | Watch step 7 | explained again | This is the whole idea of a derivative. Any smooth curve looks straight when you look closely enough, and a straight line has one slope. Another name for dm/dt is the derivative of m with respect to t. It is a rate, so its units are the units of m over the units of t: here kg/s. |
 | Watch step 8 | narration | A formula gives a shortcut. Take t squared: a square with sides t. Let t grow by a small step, delta t. It gains two strips, each t long, and a tiny corner. Divide by the step, and the corner shrinks away: two t. When t is 3, the slope is 6. |
 | Watch step 8 | explained again | Try it with numbers. A square with sides 3 has an area of 9. Let the sides grow to 3.1. Now the area is 9.61, so it gained 0.61. The step was 0.1, and 0.61 ÷ 0.1 = 6.1. Take a smaller step, to 3.01. The area is 9.0601, so it gained 0.0601, and 0.0601 ÷ 0.01 = 6.01. The two strips give the 6. The corner gives the little bit extra, and it shrinks away with the step. So the slope at 3 is 2 × 3 = 6. |
@@ -57,7 +61,7 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Watch step 11 | board | kg/s × s = kg |
 | Watch step 12 | narration | In the climb, the flow falls in a straight line, from 2.0 to 0.9. Use the average height, halfway between. How much fuel is that? |
 | Watch step 12 | explained again | The average height turns the sloping shape into a rectangle with the same area: the corner that sticks out at the start fills the gap at the end. Why does the climb start at 2.0 kg/s, when take-off was 2.576? The crew ask for less thrust once the aircraft is climbing, so the flow steps down. The take-off flow comes from the course’s engine model. The climb’s straight line is an assumption made for this lesson. |
-| Watch step 12 | picture description | The climb under the flow line: 1200 seconds wide, 2.0 kg/s tall at the start and 0.9 kg/s at the end. How much fuel is that area? |
+| Watch step 12 | picture description | The climb under the flow line: 1,200 seconds wide, 2.0 kg/s tall at the start and 0.9 kg/s at the end. How much fuel is that area? |
 | Watch step 12 | picture description (answered) | The area under the climb's flow line is 1,740 kg. |
 | Watch step 12 | words in the picture | kg/s · 2 · 22 min · 2.0 · 0.9 · average height · ? kg · 1,740 kg |
 | Watch step 12 | board | climb fuel = area under the line |
@@ -72,7 +76,7 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Watch step 12 | wrong-answer feedback | Too small for a total in kilograms. If you used 20 minutes: kg/s needs seconds, so × 60 s/min. |
 | Watch step 12 | wrong-answer feedback | That is far too small for a total. The average flow still has to be multiplied by the time. (A point is a decimal point here.) |
 | Watch step 12 | answer feedback | Average height (2.0 + 0.9) ÷ 2 = 1.45 kg/s. 1.45 kg/s × 1,200 s = 1,740 kg. |
-| Watch step 13 | narration | What if the flow fell in a curve? Cut the area into slices, each a rectangle. The flow falls, so the total is too big. Cut thinner. Thinner still. It settles on the exact area: the integral. Its sign is a stretched S, for sum. |
+| Watch step 13 | narration | What if the flow fell in a curve? Cut the area into slices, each a rectangle as tall as the flow at its start. The flow falls, so the total is too big. Cut thinner. Thinner still. It settles on the exact area: the integral. |
 | Watch step 13 | explained again | The sign ∫ is a stretched letter S, for sum. Read ∫ W dt as "add up W times a tiny bit of time, from start to end". W is the fuel flow. 4 slices give 1,699 kg, 12 give 1,577 and 60 give 1,531. The exact answer is 1,520 kg. This flow is imagined: the climb’s own line is straight, so an average height was enough there. If the flow rose instead, the slices would come out too small, and close in from below. This works for any curve, also one with no formula. |
 | Watch step 13 | picture description | Suppose the flow fell from 2.0 to 0.9 kg/s in a curve. The area under it is cut into slices, each a rectangle. 4 slices add to 1,699 kg, 12 to 1,577 kg, 60 to 1,531 kg. The exact area is 1,520 kg. |
 | Watch step 13 | words in the picture | kg/s · 2 · 22 min · 4 slices · 1,699 kg · 12 slices · 1,577 kg · 60 slices · 1,531 kg · exact · 1,520 kg |
@@ -115,14 +119,14 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Watch step 15 | wrong-answer feedback | That holds the starting flow all the way. The flow falls: use the whole formula for each time. |
 | Watch step 15 | wrong-answer feedback | Keep the second term for the earlier time too: a × t minus c × t². |
 | Watch step 15 | answer feedback | Up to 5 minutes: 2.0 × 300 − 0.0004583 × 300² = 559 kg. Between: 1,429 − 559 = 870 kg. |
-| Watch step 16 | narration | Take-off and climb burn 2,049 kilograms. The rest is cruise: a low flow, for hours. In all, 10,097 kilograms. That is only the change, so put in the start, once. Set aside minus burned: half the tank. |
+| Watch step 16 | narration | Take-off and climb burn 2,049 kilograms. The rest is cruise: a low flow, for hours. In all, 10,097 kilograms. That is only the change, so put in the start, once. Start minus burned: half the tank. |
 | Watch step 16 | explained again | Cruise is 0.6153 kg/s for 13,080 s, which is 8,048 kg. 309 + 1,740 + 8,048 = 10,097 kg, and 20,200 − 10,097 = 10,103 kg left. An area gives only the change since time 0. What was there at time 0 goes in once: here you subtract from it, and for something that grows, like a temperature, you add to it. The slope took you from the tank to the flow. The area brought you back to the same tank. That slopes and areas undo each other is called the fundamental theorem of calculus. |
-| Watch step 16 | picture description | Flow against time for four hours: a tall thin take-off, a short sloping climb and a long low cruise. The areas are 309 kg, 1,740 kg and 8,048 kg, together 10,097 kg, and the tank gauge falls from full to half: 20,200 kg set aside, minus what was burned, leaves 10,103 kg. |
-| Watch step 16 | words in the picture | kg/s · 4 h · 0.6153 kg/s × 13,080 s · ½ · take-off, climb · 2,049 kg · cruise · 8,048 kg · burned · 10,097 kg · set aside · 20,200 kg · − 10,097 kg · left · 10,103 kg |
-| Watch step 16 | board | left = set aside − burned |
+| Watch step 16 | picture description | Flow against time for four hours: a tall thin take-off, a short sloping climb and a long low cruise. The areas are 309 kg, 1,740 kg and 8,048 kg, together 10,097 kg, and the tank gauge falls from full to half: 20,200 kg at the start, minus what was burned, leaves 10,103 kg. |
+| Watch step 16 | words in the picture | kg/s · 4 h · 0.6153 kg/s × 13,080 s · ½ · take-off, climb · 2,049 kg · cruise · 8,048 kg · burned · 10,097 kg · start · 20,200 kg · − 10,097 kg · left · 10,103 kg |
+| Watch step 16 | board | left = start − burned |
 | Watch step 17 | narration | One last tool: chain two rates. Multiply or divide, so that a unit cancels. Here, divide: seconds cancel. What does one kilometre cost? |
 | Watch step 17 | explained again | This is the chain rule in its simplest form. Sometimes you multiply: if the air gets 6 K colder for each kilometre, and you climb 0.6 km each minute, it gets 3.6 K colder each minute. The kilometres cancel. Here you divide. Fuel per metre equals fuel per second divided by metres per second. Written with derivatives, dm/ds = (dm/dt) ÷ (ds/dt), where s is the distance. Let the units tell you whether to multiply or divide. |
-| Watch step 17 | picture description | One kilometre of cruise. Each second the engine burns 0.6153 kg, one drop, and the aircraft covers 237.2 metres. How many kilograms for the whole kilometre? |
+| Watch step 17 | picture description | One kilometre of cruise. Each second, drawn as one drop, the engine burns 0.6153 kg, and the aircraft covers 237.2 metres. How many kilograms for the whole kilometre? |
 | Watch step 17 | picture description (answered) | One kilometre of cruise costs 2.594 kg of fuel. |
 | Watch step 17 | words in the picture | 1 km · one second: 0.6153 kg · 237.2 m each · 1 km costs ? kg · 1 km costs 2.594 kg |
 | Watch step 17 | board | kg/s m/s = kg/m |
@@ -139,17 +143,22 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Watch step 18 | picture description | The two gauges joined by two arrows. The slope of the tank's curve gives the flow, 2.576 kg/s at take-off. The area under the flow's curve gives the fuel burned: half the tank. |
 | Watch step 18 | words in the picture | tank · flow · 2.576 kg/s · slope · area |
 | Watch step 18 | end card | Next: Practise, then the last safe turn-back. Fresh numbers on many machines each time. Then a live flight: when must the crew turn round to get home? [Start practising ›] |
-| Unit page | p | Engine ESN 011 leaves with 20,200 kg of fuel, and four hours later its gauge reads half. Here you learn to turn a gauge like that into a flow, and a flow back into a total. |
+| Unit page | p | Engine ESN 011 starts with 20,200 kg of fuel, and four hours later its gauge reads half. Here you learn to turn a gauge like that into a flow, and a flow back into a total. |
 | Unit page | p | About 15 min with the questions; 4 min to listen. You find the take-off flow from the tank gauge, then add the flow up until the gauge reads half again. |
 | Unit page | p | Progress is saved; stop after any problem. About 60 to 120 min in all, 10 to 20 min a skill. Six skills. At least 45 problems in all, with fresh numbers and different machines every time. Each skill starts as a worked example, then guided (the formula skill: with the first step shown), then on your own. Three clean answers on your own master it, with every type of problem in the skill done clean once. A right answer on a later try, or with a hint, does not add to the count. |
 | Unit page | p | When must the crew turn round to get home with their reserve? Predict first. Then work it out by hand, in six steps: an area, a slope, and what follows from them. A live model checks your minute. About 20 to 30 min. |
+| Unit page | li | Differentiate and integrate formulas : worked example · ○○○ |
 | Unit page | li | Find the average rate between two readings: fuel flow, rotor acceleration, oil use. Average rate from two readings |
 | Unit page | li | Find the rate at one moment: from a formula, with the power rule, and from a graph, with the line that touches the curve. Slope at an instant with the power rule |
+| Unit page | li | Differentiate and integrate formulas in letters, with the right starting value. Differentiate and integrate formulas |
 | Unit page | li | The take-off flow is held for the first two minutes, at its value for a standing start at sea level. In a real take-off the aircraft is in the air after about half a minute, and the flow changes as it speeds up and climbs. |
 | Unit page | li | The climb’s flow is an assumption: a straight line from 2.0 to 0.9 kg/s. It starts below the take-off flow because the crew ask for less thrust in the climb. The course engine model is only a check: its line is slightly bent, and its total fuel agrees within 3 %. |
 | Unit page | li | In the design task the aircraft turns round in no time and burns nothing for it. A real turn takes about two minutes, and about 74 kg of fuel, so a real crew would turn back about one minute earlier, at minute 213. |
 | Unit page | li | Step 13 of the Watch supposes a flow that falls in a curve, to show how slices work. That flow is imagined. |
-| Unit page | li | The flight is an assumption made for this unit: the fuel set aside, the two minutes at take-off flow, the length of the climb, the climb’s flow, the wind and the reserve. It is the same flight as on module 00’s own page about this topic. |
+| Unit page | li | The flight is an assumption made for this unit: the fuel at the start, the two minutes at take-off flow, the length of the climb, the climb’s flow, the wind and the reserve. It is the same flight as on the Foundations page about this topic. |
+| Unit page | dd | the slope of tⁿ is n tⁿ⁻¹. Backwards: the integral of tⁿ is tⁿ⁺¹ divided by n + 1 (for every n except −1). |
+| Unit page | dd | a, b, c, k and f stand for fixed numbers; each problem says what they are. u is a starting speed, V a speed (or a volume, where the problem says so), s a distance, n and N a rotor’s speed. |
+| Unit page · some skills mastered | text | Differentiate and integrate formulas |
 | The Do | task | ESN 011’s aircraft flies out over an ocean with no airport ahead of it in reach. On the way out it has a tailwind of 25 m/s. If it turns back, it must fly home against that wind and still land with a reserve of 1,500 kg for this engine. |
 | The Do | task | Fuel flow up to minute 22, when the climb ends: 2.576 kg/s for 120 s, then a straight fall from 2.0 to 0.9 kg/s over 1,200 s. |
 | The Do | task | At minute 22 it is 260 km from home. |
@@ -203,7 +212,7 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | The Do | calculator, the task’s values | inverse tangent |
 | The Do | calculator, the task’s values | to the power of |
 | The Do | calculator, the task’s values | equals |
-| The Do | prediction “4” | At 4 min the aircraft is still climbing. Give minutes, such as 100, or hours and minutes, such as 1:40. |
+| The Do | prediction “4” | At 4 min the climb is not over yet. Give minutes, such as 100, or hours and minutes, such as 1:40. |
 | The Do | prediction 216 saved | Prediction saved: 216 min. It is not marked: you compare it with the answer at the end. Six steps lead to that minute. |
 | The Do | prediction 216 saved | 1 of 6 · Fuel burned by minute 22: an area |
 | The Do | prediction 216 saved | Burned by minute 22 |
@@ -243,6 +252,7 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | The Do | hand step 2, right | Fuel per kilometre, going out |
 | The Do | hand step 2, right | , in kg/km |
 | The Do | hand step 2, right | kg/km |
+| The Do | hand step 2, right | cruise: 0.6153 |
 | The Do | hand step 3, hint | kg/s ÷ m/s = kg/m: the seconds cancel. Then × 1,000 m/km. Which speed belongs to the way out? |
 | The Do | hand step 3, answer “2.9” | Not yet. That uses the speed home. On the way out the speed over the ground is higher. |
 | The Do | hand step 3, answer “2.5937” | Not yet. That is with no wind. Use the speed over the ground on the way out. |
@@ -289,8 +299,9 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | The Do | hand step 6, shown | Worked: Each further kilometre: 2.347 + 2.900 = 5.247 kg/km. 15,897 kg ÷ 5.247 kg/km = 3,030 km. 3,030,000 m ÷ 262.2 m/s ÷ 60 s/min = 192.6 min. 22 min + 192.6 min = 214.6 min. The last whole minute is 214. Type the result in the box to go on. |
 | The Do | hand step 6, right | Right. Each further kilometre: 2.347 + 2.900 = 5.247 kg/km. 15,897 kg ÷ 5.247 kg/km = 3,030 km. 3,030,000 m ÷ 262.2 m/s ÷ 60 s/min = 192.6 min. 22 min + 192.6 min = 214.6 min. The last whole minute is 214. |
 | The Do | hand step 6, right | Test your minute on the live model |
+| The Do | hand step 6, right | 240 min · 4:00 |
 | The Do | hand step 6, right | The slider starts at 240 min, four hours: the moment the gauge reads half. Move it to your minute. Is the reserve kept? Then try one minute later. |
-| The Do | answer “3” | Not yet. At 3 min the aircraft is still climbing. Give the time in minutes, such as 100, or as 1:40. |
+| The Do | answer “3” | Not yet. At 3 min the climb is not over yet. Give the time in minutes, such as 100, or as 1:40. |
 | The Do | answer “25” | Not yet. Even at 60 min, turning back is safe: it would land with 14,261 kg. But that is 12,761 kg more than the reserve, so it can fly on for longer. |
 | The Do | answer “100” | Not yet. Turning back at 100 min is safe: it would land with 10,959 kg. But that is 9,459 kg more than the reserve, so it can fly on for longer. |
 | The Do | answer “213” | Not yet. Turning back at 213 min is safe: it would land with 1,633 kg. But that is 133 kg more than the reserve, enough to fly on a little longer. |
@@ -323,10 +334,10 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Practise · f2.slope, type 4 | problem (sample numbers) | A meter counts fuel in litres. The curve shows the fuel a turboprop engine has burned since its climb began. One litre of this fuel has a mass of 0.7985 kg. What is the fuel flow at t = 1,000 s, in kg/s? The straight line touches the curve there. Its two circles stand where grid lines cross. Keep at least 4 figures until the last step. |
 | Practise · f2.slope, type 4 | problem (sample numbers) | A meter counts fuel in litres. The curve shows the fuel an airliner engine has burned since its climb began. One litre of this fuel has a mass of 0.7945 kg. What is the fuel flow at t = 1,000 s, in kg/s? The straight line touches the curve there. Its two circles stand where grid lines cross. Keep at least 4 figures until the last step. |
 | Practise · f2.slope, type 4 | given | mass of one litre (kg/L) |
-| Practise · f2.slope, type 4 | graph described for a screen reader (sample numbers) | The fuel a business-jet engine has burned since its climb began, in litres, against time in seconds. Grid lines stand every 20 L and every 50 s. The curve starts at zero and gets less steep. A straight line, the tangent, touches it at 250 s. The tangent goes through two circled points. First point: 0 s, 40 L. Second point: 300 s, 120 L. The curve does not go through them. |
-| Practise · f2.slope, type 4 | graph described for a screen reader (sample numbers) | The fuel a jet engine on a test stand has burned while its throttle opens, in litres, against time in seconds. Grid lines stand every 100 L and every 50 s. The curve starts at zero and gets steeper. A straight line, the tangent, touches it at 250 s. The tangent goes through two circled points. First point: 100 s, 0 L. Second point: 300 s, 500 L. The curve does not go through them. |
-| Practise · f2.slope, type 4 | graph described for a screen reader (sample numbers) | The fuel a turboprop engine has burned since its climb began, in litres, against time in seconds. Grid lines stand every 40 L and every 200 s. The curve starts at zero and gets less steep. A straight line, the tangent, touches it at 1,000 s. The tangent goes through two circled points. First point: 200 s, 80 L. Second point: 1,200 s, 240 L. The curve does not go through them. |
-| Practise · f2.slope, type 4 | graph described for a screen reader (sample numbers) | The fuel an airliner engine has burned since its climb began, in litres, against time in seconds. Grid lines stand every 400 L and every 200 s. The curve starts at zero and gets less steep. A straight line, the tangent, touches it at 1,000 s. The tangent goes through two circled points. First point: 0 s, 800 L. Second point: 1,200 s, 2,400 L. The curve does not go through them. |
+| Practise · f2.slope, type 4 | graph described for a screen reader (sample numbers) | The fuel a business-jet engine has burned since its climb began, in litres, against time in seconds. Grid lines stand every 20 L and every 50 s. The curve starts at zero and gets less steep. A straight line, the tangent, touches it at 250 s. The tangent goes through two circled points. First point: 0 s, 40 L. Second point: 300 s, 120 L. They are on the tangent. |
+| Practise · f2.slope, type 4 | graph described for a screen reader (sample numbers) | The fuel a jet engine on a test stand has burned while its throttle opens, in litres, against time in seconds. Grid lines stand every 100 L and every 50 s. The curve starts at zero and gets steeper. A straight line, the tangent, touches it at 250 s. The tangent goes through two circled points. First point: 100 s, 0 L. Second point: 300 s, 500 L. They are on the tangent. |
+| Practise · f2.slope, type 4 | graph described for a screen reader (sample numbers) | The fuel a turboprop engine has burned since its climb began, in litres, against time in seconds. Grid lines stand every 40 L and every 200 s. The curve starts at zero and gets less steep. A straight line, the tangent, touches it at 1,000 s. The tangent goes through two circled points. First point: 200 s, 80 L. Second point: 1,200 s, 240 L. They are on the tangent. |
+| Practise · f2.slope, type 4 | graph described for a screen reader (sample numbers) | The fuel an airliner engine has burned since its climb began, in litres, against time in seconds. Grid lines stand every 400 L and every 200 s. The curve starts at zero and gets less steep. A straight line, the tangent, touches it at 1,000 s. The tangent goes through two circled points. First point: 0 s, 800 L. Second point: 1,200 s, 2,400 L. They are on the tangent. |
 | Practise · f2.slope, type 4 | graph heading | fuel burned, L |
 | Practise · f2.slope, type 4 | graph name | fuel burned |
 | Practise · f2.slope, type 4 | step | Flow in litres (L/s) |
@@ -378,14 +389,28 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Practise · f2.area, type 4 | wrong-answer feedback | The average height fits only the falling part. The level part is a rectangle of its own. |
 | Practise · f2.area, type 4 | wrong-answer feedback | Under the falling line there is a rectangle too, down to zero flow. Use the average height of the two ends. |
 | Practise · f2.area, type 4 | sense check | In litres, the answer must be less than the first height held for the whole time, and more than the last height held for the whole time. |
+| Practise · f2.integ, type 1 | problem (sample numbers) | A fighter engine in a fast climb burns W = 2.7 − 0.005t kilograms of fuel each second, with t in seconds. How much is burned between t = 75 s and t = 250 s? Keep at least 4 figures until the last step. |
+| Practise · f2.integ, type 1 | problem (sample numbers) | A tank being emptied loses W = 16.7 − 0.02t kilograms of water each second, with t in seconds. How much drains out between t = 100 s and t = 360 s? Keep at least 4 figures until the last step. |
+| Practise · f2.integ, type 1 | problem (sample numbers) | An airliner engine in the climb burns W = 2.6 − 0.0009t kilograms of fuel each second, with t in seconds. How much is burned between t = 310 s and t = 1,190 s? Keep at least 4 figures until the last step. |
+| Practise · f2.integ, type 1 | hint | Integrate each term: the plain number gives that number × t, and t gives t²/2. |
+| Practise · f2.integ, type 3 | problem (sample numbers) | A cooling-water pump running up delivers W = 1.5t² kilograms of water each second, with t in seconds. How much flows through between t = 3 s and t = 5 s? Keep at least 4 figures until the last step. |
+| Practise · f2.integ, type 3 | problem (sample numbers) | A fuel pump running up delivers W = 0.053t² kilograms of fuel each second, with t in seconds. How much flows through between t = 2.5 s and t = 6 s? Keep at least 4 figures until the last step. |
+| Practise · f2.integ, type 3 | problem (sample numbers) | An air-start valve opening passes W = 0.15t² kilograms of air each second, with t in seconds. How much flows through between t = 2 s and t = 4 s? Keep at least 4 figures until the last step. |
 | Practise · f2.chain, type 1 | step | Fuel for 1 m (kg/m) |
 | Practise · f2.chain, type 1 | step working (sample numbers) | 0.003893 kg/m × 1,000 m/km |
 | Practise · f2.chain, type 1 | step working (sample numbers) | 0.876 kg/s ÷ 225 m/s |
 | Practise · f2.chain, type 1 | step wrong-answer feedback | Wrong way up: kg/s goes on top, so that the seconds cancel and kg/m is left. |
 | Practise · f2.chain, type 1 | hint | kg/s ÷ m/s = kg/m: the seconds cancel. |
 | Practise · f2.chain, type 1 | wrong-answer feedback | Far too small for a kilometre. kg/s ÷ m/s gives the fuel for one metre: multiply by 1,000 m/km. |
+| Practise · f2.chain, type 2 | problem (sample numbers) | A business jet climbs at 18.15 m/s. Today the air gets 6.7 K colder for each kilometre of height. By how many kelvin does the air outside get colder each minute, as it climbs? Keep at least 4 figures until the last step. |
+| Practise · f2.chain, type 2 | problem (sample numbers) | A light propeller aircraft climbs at 5.49 m/s. Today the air gets 7.1 K colder for each kilometre of height. By how many kelvin does the air outside get colder each minute, as it climbs? Keep at least 4 figures until the last step. |
+| Practise · f2.chain, type 2 | problem (sample numbers) | A weather balloon rises at 6.44 m/s. Today the air gets 6 K colder for each kilometre of height. By how many kelvin does the air outside get colder each minute, as it climbs? Keep at least 4 figures until the last step. |
+| Practise · f2.chain, type 2 | problem (sample numbers) | An airliner climbs at 11.73 m/s. Today the air gets 7.3 K colder for each kilometre of height. By how many kelvin does the air outside get colder each minute, as it climbs? Keep at least 4 figures until the last step. |
+| Practise · f2.chain, type 3 | hint | rpm/s ÷ 60 gives laps (turns) per second, gained each second. |
 | Practise · f2.chain, type 4 | step wrong-answer feedback | Too small. Multiply: µm/K × K/s, so the kelvins cancel. |
 | Practise · f2.chain, type 4 | wrong-answer feedback | Too small. Multiply the two rates, so that the kelvins cancel. |
+| Practise · f2.derive | skill title | Differentiate and integrate formulas |
+| Practise · f2.derive, type 1 | problem (sample numbers) | A rotor speeds up from rest: n = kt turns per second. Write the number of turns R it makes between time b and a later time t. Type t^2 for t² and b^2 for b². |
 | Practise · f2.derive, type 1 | hint | Up to time b, the same formula with b in place of t. Then subtract. |
 | Practise · f2.derive, type 1 | wrong-answer feedback | That is the rate itself. Add it up: raise each power by one, and divide by the new power. |
 | Practise · f2.derive, type 1 | method line after a miss | Check it line by line on the scratch pad: write the integral up to time t, then the same formula up to time b. Then subtract the second from the first. |
@@ -393,7 +418,7 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Practise · f2.derive, type 1 | worked line | Between: kt²/2 − kb²/2 |
 | Practise · f2.derive, type 1 | worked line | Up to time b: kb²/2 |
 | Practise · f2.derive, type 1 | worked line | Up to time t: R = kt²/2 |
-| Practise · f2.derive, type 2 | problem (sample numbers) | A pump runs up, and its flow grows as W = kt². Write the mass m it delivers between time b and a later time t. Type t^2 for t², t^3 for t³. |
+| Practise · f2.derive, type 2 | problem (sample numbers) | A pump runs up, and its flow grows as W = kt². Write the mass m it delivers between time b and a later time t. Type t^3 for t³ and b^3 for b³. |
 | Practise · f2.derive, type 2 | wrong-answer feedback | Cube each time first, then subtract. |
 | Practise · f2.derive, type 2 | wrong-answer feedback | That counts from time 0. Take away what was delivered before time b. |
 | Practise · f2.derive, type 2 | wrong-answer feedback | That is the change in the flow. The mass is its integral. |
@@ -401,7 +426,7 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Practise · f2.derive, type 2 | worked line | Up to time b: kb³/3 |
 | Practise · f2.derive, type 2 | worked line | Up to time t: m = kt³/3 |
 | Practise · f2.derive, type 2 | worked line | m = k(t³ − b³)/3 |
-| Practise · f2.derive, type 3 | problem (sample numbers) | An aircraft’s speed is V = u + at. Write the distance s it covers between time b and a later time t. Type t^2 for t², t^3 for t³. |
+| Practise · f2.derive, type 3 | problem (sample numbers) | An aircraft’s speed is V = u + at. Write the distance s it covers between time b and a later time t. Type t^2 for t² and b^2 for b². |
 | Practise · f2.derive, type 3 | wrong-answer feedback | That counts from time 0. Take away the distance covered before time b. |
 | Practise · f2.derive, type 3 | wrong-answer feedback | That is the gain in speed. The distance is the integral of the speed. |
 | Practise · f2.derive, type 3 | worked line | Up to time b: ub + ab²/2 |
@@ -423,6 +448,7 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Practise · f2.derive, type 11 | hint | The integral of a is a × t. The integral of t is t²/2. |
 | Practise · f2.derive, type 11 | wrong-answer feedback | The integral of a plain number a is a × t. |
 | Practise · f2.derive, type 11 | worked line | Integral of a: a × t |
+| Practise · f2.derive, type 14 | problem (sample numbers) | On its take-off run an aircraft’s speed is V = bt − ct², because the thrust fades. Write the distance s from time 0 to time t. Type t^2 for t², t^3 for t³. |
 | Practise · f2.derive, type 15 | worked line | Integral of a × t: at²/2 |
 
 ### Gone
@@ -432,11 +458,15 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Watch step 1 | narration | ESN 011 leaves the runway with 20,200 kilograms of fuel set aside for it. Four hours later, its gauge reads half. How fast was it burning fuel at take-off? |
 | Watch step 1 | words in the picture | 4 hours later · 0 · ½ · full · fuel left · 20,200 kg · ? · flow at take-off |
 | Watch step 2 | narration | Half the tank is 10,097 kilograms. Over four hours, that is 0.70 kilograms per second on average. Guess: what was the flow at take-off? |
+| Watch step 2 | wrong-choice feedback | Higher than the average, yes, but by more than twice. |
 | Watch step 3 | narration | Join the two readings with a straight line. Its slope is kilograms down over seconds along: the average rate. But the real curve is steeper at the start. So we need closer readings. |
 | Watch step 4 | narration | Imagine a perfect fuel log, exact to a hundredth of a kilogram. Here are two readings from the take-off run. How fast is the fuel going? |
 | Watch step 4 | picture description | The first minute of the take-off run. The fuel log reads 20,148.48 kg after 20 seconds and 20,045.44 kg after 60 seconds. |
+| Watch step 4 | words in the picture | 20 s · 60 s · kg left, close up · 20,148.48 · 20,045.44 · ? kg · ? s · 103.04 kg · 40 s |
 | Watch step 5 | narration | One thing first. Fuel left falls, so its slope is negative. Turn it over: fuel burned rises, at the same rate. From here on, we use fuel burned. In the take-off run it is a straight line: one flow, one slope. In the climb it bends, because the flow keeps falling. |
+| Watch step 5 | explained again | Fuel burned is fuel set aside minus fuel left. When one goes down by a kilogram, the other goes up by a kilogram, so the two slopes have the same size and opposite signs. On a straight line, any two points give the same slope, so your answer was also the flow at the very moment of take-off. On a curve, two points give only an average. |
 | Watch step 5 | picture description | Fuel left falls through take-off and climb. Turned over, the same curve is fuel burned, rising from 0 to 2,049 kg: a straight line in the take-off run, then a curve that bends over in the climb. |
+| Watch step 5 | board | burned = set aside − left |
 | Watch step 6 | narration | How fast is it burning exactly 5 minutes into the climb? Average over the next 15 minutes: 1.313. Over the next 5 minutes: 1.588. Over the next minute: 1.698. The averages are closing in on one number. The line settles on the tangent, the slope at that single moment. |
 | Watch step 6 | words in the picture | 5 min · kg burned · averaged over · 15 min · 1.313 · 1.588 · 1 min · 1.698 · at 5 min · 1.725 · the tangent |
 | Watch step 7 | narration | Why? Move ten times closer. The bend is gone: near enough, a curve is a straight line. So we write the flow as d m d t. A tiny bit of fuel, over a tiny bit of time. |
@@ -540,15 +570,21 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Unit page | p | 4 min to listen, about 13 with the questions. You find the take-off flow from the tank gauge, then add the flow up until the gauge reads half again. |
 | Unit page | p | Six skills. Each starts as a worked example, then guided (the formula skill: with the first step shown), then on your own; three clean answers on your own master it, with every type of problem in the skill done clean once (a right answer on a later try, or with a hint, does not add to the count). Fresh numbers and different machines every time. About 35 to 45 min in total: your progress saves, so stop whenever you like. |
 | Unit page | p | When must the crew turn round to get home with their reserve? Predict first, then fly it on a live model. About 8 min. |
+| Unit page | li | Differentiate and integrate letters : worked example · ○○○ |
 | Unit page | li | Find the average rate between two readings: fuel flow, climb rate, warming rate, rotor acceleration. Average rate from two readings |
 | Unit page | li | Find the rate at one moment from a formula, with the power rule. Slope at an instant with the power rule |
+| Unit page | li | Differentiate and integrate formulas in letters, with the right starting value. Differentiate and integrate letters |
 | Unit page | li | The climb’s flow is an assumption: a straight line from 2.0 to 0.9 kg/s. It starts below the take-off flow because the crew reduce power for the climb. The course engine model is only a check: its line is slightly bent, and its total fuel agrees within 3 %. |
 | Unit page | li | The flight is an assumption made for this unit: the fuel set aside, the length of the take-off run and the climb, the climb’s flow, the wind and the reserve. It is the same flight as on module 00’s own page about this topic. |
+| Unit page | dd | the slope of tⁿ is n tⁿ⁻¹. Backwards: the integral of tⁿ is tⁿ⁺¹ divided by n + 1. |
+| Unit page | dd | a, b, c, k and f stand for fixed numbers; each problem says what they are. u is a starting speed, V a speed, s a distance, n and N a rotor’s speed. |
+| Unit page · some skills mastered | text | Differentiate and integrate letters |
 | The Do | task | ESN 011’s aircraft flies out over an ocean with no airport ahead of it in reach. Behind it, a wind of 25 m/s helps it along. If it turns back, it must fly home against that wind and still land with a reserve of 1,500 kg for this engine. |
 | The Do | task | At 22 min the climb ends: 2,049 kg burned, 260 km from home. |
 | The Do | task | From then on, out and home, the engine burns 0.6153 kg/s. |
 | The Do | task | Predict first: work it out, keeping at least 4 figures in every step, or give your best estimate. Then fly it on the model. |
 | The Do | prediction 216 saved | Prediction saved: 216 min. It is not marked: you compare it with the answer at the end. Now move the turn-back time and watch the fuel on landing. |
+| The Do | prediction 216 saved | 240 min (4 h 0 min) |
 | The Do | prediction 216 saved | The slider starts at 240 min, four hours: the moment the gauge reads half. |
 | The Do | answer “3” | ✗ Not yet. At 3 min the aircraft is still climbing. Give the time in minutes, such as 100, or as 1:40. |
 | The Do | answer “25” | ✗ Not yet. Even at 60 min, turning back is safe: it would land with 14,261 kg. But that is 12,761 kg more than the reserve, so it can fly on for longer. |
@@ -651,14 +687,28 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Practise · f2.area, type 4 | wrong-answer feedback | It does not stop: the line ends above zero, so the area is more than a triangle. |
 | Practise · f2.area, type 4 | wrong-answer feedback | That holds the starting speed all the way. Use the average speed. |
 | Practise · f2.area, type 4 | sense check | At 56 m/s all the way it would cover 840 m, so the answer must be less than that and more than half of it. |
+| Practise · f2.integ, type 1 | problem (sample numbers) | A fighter engine in a fast climb burns W = 2.6 − 0.005t kilograms of fuel each second, with t in seconds. How much goes between t = 95 s and t = 220 s? Keep at least 4 figures until the last step. |
+| Practise · f2.integ, type 1 | problem (sample numbers) | A tank being emptied loses W = 16.7 − 0.02t kilograms of water each second, with t in seconds. How much goes between t = 100 s and t = 360 s? Keep at least 4 figures until the last step. |
+| Practise · f2.integ, type 1 | problem (sample numbers) | An airliner engine in the climb burns W = 2.6 − 0.0009t kilograms of fuel each second, with t in seconds. How much goes between t = 310 s and t = 1,190 s? Keep at least 4 figures until the last step. |
+| Practise · f2.integ, type 1 | hint | Integrate each term: the plain number a gives at, and t gives t²/2. |
+| Practise · f2.integ, type 3 | problem (sample numbers) | A cooling-water pump running up delivers W = 1.85t² kilograms of water each second, with t in seconds. How much goes through between t = 4 s and t = 7 s? Keep at least 4 figures until the last step. |
+| Practise · f2.integ, type 3 | problem (sample numbers) | A fuel pump running up delivers W = 0.059t² kilograms of fuel each second, with t in seconds. How much goes through between t = 2 s and t = 5.5 s? Keep at least 4 figures until the last step. |
+| Practise · f2.integ, type 3 | problem (sample numbers) | An air-start valve opening passes W = 0.15t² kilograms of air each second, with t in seconds. How much goes through between t = 3 s and t = 5.5 s? Keep at least 4 figures until the last step. |
 | Practise · f2.chain, type 1 | step | Time for 1 km (s) |
 | Practise · f2.chain, type 1 | step working (sample numbers) | 0.876 kg/s × 4.444 s |
 | Practise · f2.chain, type 1 | step working (sample numbers) | 1,000 m ÷ 225 m/s |
 | Practise · f2.chain, type 1 | step wrong-answer feedback | Wrong way up: metres ÷ (m/s) = seconds. |
 | Practise · f2.chain, type 1 | hint | kg/s ÷ m/s = kg/m: the seconds cancel. Or find the time for one kilometre first. |
 | Practise · f2.chain, type 1 | wrong-answer feedback | That is for one metre. Multiply by 1,000 m/km. |
+| Practise · f2.chain, type 2 | problem (sample numbers) | A business jet climbs at 19.37 m/s. Today the air gets 7 K colder for each kilometre of height. How many kelvin does the outside air cool each minute? Keep at least 4 figures until the last step. |
+| Practise · f2.chain, type 2 | problem (sample numbers) | A light propeller aircraft climbs at 4.12 m/s. Today the air gets 6.8 K colder for each kilometre of height. How many kelvin does the outside air cool each minute? Keep at least 4 figures until the last step. |
+| Practise · f2.chain, type 2 | problem (sample numbers) | A weather balloon rises at 4.42 m/s. Today the air gets 6.9 K colder for each kilometre of height. How many kelvin does the outside air cool each minute? Keep at least 4 figures until the last step. |
+| Practise · f2.chain, type 2 | problem (sample numbers) | An airliner climbs at 11.63 m/s. Today the air gets 6.5 K colder for each kilometre of height. How many kelvin does the outside air cool each minute? Keep at least 4 figures until the last step. |
+| Practise · f2.chain, type 3 | hint | rpm/s ÷ 60 gives laps per second, gained each second. |
 | Practise · f2.chain, type 4 | step wrong-answer feedback | Multiply: µm/K × K/s, so the kelvins cancel. |
 | Practise · f2.chain, type 4 | wrong-answer feedback | Multiply the two rates, so that the kelvins cancel. |
+| Practise · f2.derive | skill title | Differentiate and integrate letters |
+| Practise · f2.derive, type 1 | problem (sample numbers) | A rotor speeds up from rest: n = kt turns per second. Write the number of turns R it makes between time b and a later time t. Type t^2 for t², t^3 for t³. |
 | Practise · f2.derive, type 1 | hint | Up to t: kt²/2. Up to b: kb²/2. |
 | Practise · f2.derive, type 1 | worked line | Integral of kt: kt²/2 |
 | Practise · f2.derive, type 1 | worked line | Up to t: kt²/2. Up to b: kb²/2 |
@@ -677,6 +727,7 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Practise · f2.derive, type 5 | worked line | W = k |
 | Practise · f2.derive, type 5 | worked line | m = kt |
 | Practise · f2.derive, type 6 | worked line | W = kt² |
+| Practise · f2.derive, type 7 | problem (sample numbers) | On its take-off run an aircraft’s speed is V = bt − ct², because the push fades. Write the distance s from time 0 to time t. Type t^2 for t², t^3 for t³. |
 | Practise · f2.derive, type 7 | worked line | V = bt − ct² |
 | Practise · f2.derive, type 8 | worked line | Integral of at: at²/2 |
 | Practise · f2.derive, type 8 | worked line | V = u + at |
@@ -710,7 +761,7 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Watch | chapter 3 | The area |
 | Watch | chapter 4 | Chain the rates |
 | Watch | link back | Back to the unit |
-| Watch step 1 | narration | Engine ESN 011 leaves the runway with 20,200 kilograms of fuel. Four hours later, its gauge reads half. How fast was it burning fuel at take-off? |
+| Watch step 1 | narration | Engine ESN 011 starts its take-off with 20,200 kilograms of fuel. Four hours later, its gauge reads half. How fast was it burning fuel at take-off? |
 | Watch step 1 | explained again | ESN 011 is one of two engines, and 20,200 kg is its own share of the fuel on board. The gauge tells you how much is left. It says nothing about how fast the fuel is going. This unit gets the second from the first, and then goes back again. |
 | Watch step 1 | picture description | An airliner leaves the runway with its tank gauge full, 20,200 kg. Four hours later, in cruise, the gauge reads half. A pipe takes the fuel through a flow meter that has no needle: how fast was the engine burning at take-off? |
 | Watch step 1 | words in the picture | 4 hours later · 0 · ½ · full · fuel left · 20,200 kg · ? · flow at take-off · 2.576 kg/s |
@@ -722,7 +773,7 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Watch step 2 | choice 2 | About twice the average |
 | Watch step 2 | choice 3 | More than three times the average |
 | Watch step 2 | wrong-choice feedback | An average mixes the hard take-off with hours of quiet cruise. At take-off the flow is far higher. |
-| Watch step 2 | wrong-choice feedback | Higher than the average, yes, but by more than twice. |
+| Watch step 2 | wrong-choice feedback | Higher than the average, yes, but more than twice as high. |
 | Watch step 2 | answer feedback | More than three times the average. Four hours of quiet cruise hide a hard take-off. Next you find the real number. |
 | Watch step 3 | narration | Join the readings with a straight line. Its slope is kilograms down over seconds along: the average rate. The real curve is steeper at the start. We need closer readings. |
 | Watch step 3 | explained again | The slope of a line is how far it goes up or down for each step along. Here the steps along are seconds and the steps down are kilograms, so the slope comes in kilograms per second: 10,097 kg over 14,400 s. The units name the answer. A slope on a graph of amount against time is always a rate. |
@@ -733,7 +784,7 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Watch step 4 | explained again | A real tank gauge is good to about one part in a hundred, far too coarse for this. That is why aircraft also carry a flow meter in the fuel pipe of each engine. The perfect log here lets you do by hand what the flow meter does. Work in two lines: the change in the fuel, then the time it took. |
 | Watch step 4 | picture description | The first minute, at take-off power. The fuel log reads 20,148.48 kg after 20 seconds and 20,045.44 kg after 60 seconds. |
 | Watch step 4 | picture description (answered) | Between the two readings the fuel falls 103.04 kg in 40 s: 2.576 kg/s. |
-| Watch step 4 | words in the picture | 20 s · 60 s · kg left, close up · 20,148.48 · 20,045.44 · ? kg · ? s · 103.04 kg · 40 s |
+| Watch step 4 | words in the picture | 20 s · 60 s · kg left, close up · 20,148.48 · 20,045.44 · ? kg · ? s · 103.04 kg · 40 s · 2.576 kg/s |
 | Watch step 4 | board | rate = kg gone seconds |
 | Watch step 4 | question | The log reads 20,148.48 kg at 20 s and 20,045.44 kg at 60 s. How fast is ESN 011 burning fuel? |
 | Watch step 4 | answer box | e.g. 1.5 |
@@ -746,16 +797,16 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Watch step 4 | wrong-answer feedback | That divides the fuel left by the time. Use the change in the fuel. |
 | Watch step 4 | answer feedback | 20,148.48 − 20,045.44 = 103.04 kg, in 60 − 20 = 40 s. 103.04 kg ÷ 40 s = 2.576 kg/s: the take-off flow, 3.7 times the four-hour average. |
 | Watch step 5 | narration | Fuel left falls, so its slope is negative. Use fuel burned: it rises, at the same rate. At take-off it is a straight line: one flow, one slope. In the climb it bends: the flow keeps falling. |
-| Watch step 5 | explained again | Fuel burned is fuel set aside minus fuel left. When one goes down by a kilogram, the other goes up by a kilogram, so the two slopes have the same size and opposite signs. On a straight line, any two points give the same slope, so your answer was also the flow at the very moment of take-off. On a curve, two points give only an average. |
+| Watch step 5 | explained again | Fuel burned is the fuel at the start minus the fuel left. When one goes down by a kilogram, the other goes up by a kilogram, so the two slopes have the same size and opposite signs. On a straight line, any two points give the same slope, so your answer was also the flow at the very moment of take-off. On a curve, two points give only an average. |
 | Watch step 5 | picture description | Fuel left falls through take-off and climb. Turned over, the same curve is fuel burned, rising from 0 to 2,049 kg: a straight line at take-off, then a curve that bends over in the climb. |
 | Watch step 5 | words in the picture | 22 min · fuel left · fuel burned · take-off: straight · climb: it bends |
-| Watch step 5 | board | burned = set aside − left |
+| Watch step 5 | board | burned = start − left |
 | Watch step 6 | narration | How fast is it burning 5 minutes into the climb? Average over the next 15 minutes: 1.313 kilograms per second. Over the next 5: 1.588. Over the next minute: 1.698. They close in on one number. The line settles on the tangent, the slope at that moment. |
 | Watch step 6 | explained again | Δ means "change in": Δm is the kilograms burned, Δt the seconds they took. Each average is the slope of a line through two points of the curve. A long interval mixes in later, slower burning, so its average is too low. Shrink the interval and that error shrinks with it: 1.313, 1.588, 1.698 kg/s, closing in on 1.725. The number they close in on is called the limit. You never divide zero by zero: you ask where the averages are heading. |
 | Watch step 6 | picture description | Fuel burned in the climb, with a line through the point at 5 minutes and a later point. As the time between them shrinks from 15 minutes to 5 and then 1, the average rises from 1.313 to 1.588 and 1.698 kg/s, and the line settles on the tangent, slope 1.725 kg/s. |
 | Watch step 6 | words in the picture | 5 min into the climb · kg burned · over · kg/s · 15 min · 1.313 · 5 min · 1.588 · 1 min · 1.698 · at 5 min · 1.725 · the tangent |
 | Watch step 6 | board | average = Δm Δt |
-| Watch step 7 | narration | Why? Move ten times closer. The bend is gone: up close, a curve is a straight line. We write the flow as d m d t. A tiny bit of fuel, over a tiny bit of time. |
+| Watch step 7 | narration | Why? Move ten times closer. The bend is gone: up close, a curve looks like a straight line. We write the flow as d m d t. A tiny bit of fuel, over a tiny bit of time. |
 | Watch step 7 | explained again | This is the whole idea of a derivative. Any smooth curve looks straight when you look closely enough, and a straight line has one slope. Another name for dm/dt is the derivative of m with respect to t. It is a rate, so its units are the units of m over the units of t: here kg/s. |
 | Watch step 7 | picture description | The curve and its tangent under a lens. Fifteen minutes each side of the point, the curve bends away from the straight line. Ninety seconds each side, the two are one line. |
 | Watch step 7 | words in the picture | ± 15 min · × 10 · ± 90 s · dt · dm |
@@ -794,7 +845,7 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Watch step 11 | board | kg/s × s = kg |
 | Watch step 12 | narration | In the climb, the flow falls in a straight line, from 2.0 to 0.9. Use the average height, halfway between. How much fuel is that? |
 | Watch step 12 | explained again | The average height turns the sloping shape into a rectangle with the same area: the corner that sticks out at the start fills the gap at the end. Why does the climb start at 2.0 kg/s, when take-off was 2.576? The crew ask for less thrust once the aircraft is climbing, so the flow steps down. The take-off flow comes from the course’s engine model. The climb’s straight line is an assumption made for this lesson. |
-| Watch step 12 | picture description | The climb under the flow line: 1200 seconds wide, 2.0 kg/s tall at the start and 0.9 kg/s at the end. How much fuel is that area? |
+| Watch step 12 | picture description | The climb under the flow line: 1,200 seconds wide, 2.0 kg/s tall at the start and 0.9 kg/s at the end. How much fuel is that area? |
 | Watch step 12 | picture description (answered) | The area under the climb's flow line is 1,740 kg. |
 | Watch step 12 | words in the picture | kg/s · 2 · 22 min · 2.0 · 0.9 · average height · ? kg · 1,740 kg |
 | Watch step 12 | board | climb fuel = area under the line |
@@ -809,7 +860,7 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Watch step 12 | wrong-answer feedback | Too small for a total in kilograms. If you used 20 minutes: kg/s needs seconds, so × 60 s/min. |
 | Watch step 12 | wrong-answer feedback | That is far too small for a total. The average flow still has to be multiplied by the time. (A point is a decimal point here.) |
 | Watch step 12 | answer feedback | Average height (2.0 + 0.9) ÷ 2 = 1.45 kg/s. 1.45 kg/s × 1,200 s = 1,740 kg. |
-| Watch step 13 | narration | What if the flow fell in a curve? Cut the area into slices, each a rectangle. The flow falls, so the total is too big. Cut thinner. Thinner still. It settles on the exact area: the integral. Its sign is a stretched S, for sum. |
+| Watch step 13 | narration | What if the flow fell in a curve? Cut the area into slices, each a rectangle as tall as the flow at its start. The flow falls, so the total is too big. Cut thinner. Thinner still. It settles on the exact area: the integral. |
 | Watch step 13 | explained again | The sign ∫ is a stretched letter S, for sum. Read ∫ W dt as "add up W times a tiny bit of time, from start to end". W is the fuel flow. 4 slices give 1,699 kg, 12 give 1,577 and 60 give 1,531. The exact answer is 1,520 kg. This flow is imagined: the climb’s own line is straight, so an average height was enough there. If the flow rose instead, the slices would come out too small, and close in from below. This works for any curve, also one with no formula. |
 | Watch step 13 | picture description | Suppose the flow fell from 2.0 to 0.9 kg/s in a curve. The area under it is cut into slices, each a rectangle. 4 slices add to 1,699 kg, 12 to 1,577 kg, 60 to 1,531 kg. The exact area is 1,520 kg. |
 | Watch step 13 | words in the picture | kg/s · 2 · 22 min · 4 slices · 1,699 kg · 12 slices · 1,577 kg · 60 slices · 1,531 kg · exact · 1,520 kg |
@@ -853,14 +904,14 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Watch step 15 | wrong-answer feedback | That holds the starting flow all the way. The flow falls: use the whole formula for each time. |
 | Watch step 15 | wrong-answer feedback | Keep the second term for the earlier time too: a × t minus c × t². |
 | Watch step 15 | answer feedback | Up to 5 minutes: 2.0 × 300 − 0.0004583 × 300² = 559 kg. Between: 1,429 − 559 = 870 kg. |
-| Watch step 16 | narration | Take-off and climb burn 2,049 kilograms. The rest is cruise: a low flow, for hours. In all, 10,097 kilograms. That is only the change, so put in the start, once. Set aside minus burned: half the tank. |
+| Watch step 16 | narration | Take-off and climb burn 2,049 kilograms. The rest is cruise: a low flow, for hours. In all, 10,097 kilograms. That is only the change, so put in the start, once. Start minus burned: half the tank. |
 | Watch step 16 | explained again | Cruise is 0.6153 kg/s for 13,080 s, which is 8,048 kg. 309 + 1,740 + 8,048 = 10,097 kg, and 20,200 − 10,097 = 10,103 kg left. An area gives only the change since time 0. What was there at time 0 goes in once: here you subtract from it, and for something that grows, like a temperature, you add to it. The slope took you from the tank to the flow. The area brought you back to the same tank. That slopes and areas undo each other is called the fundamental theorem of calculus. |
-| Watch step 16 | picture description | Flow against time for four hours: a tall thin take-off, a short sloping climb and a long low cruise. The areas are 309 kg, 1,740 kg and 8,048 kg, together 10,097 kg, and the tank gauge falls from full to half: 20,200 kg set aside, minus what was burned, leaves 10,103 kg. |
-| Watch step 16 | words in the picture | kg/s · 4 h · 0.6153 kg/s × 13,080 s · ½ · take-off, climb · 2,049 kg · cruise · 8,048 kg · burned · 10,097 kg · set aside · 20,200 kg · − 10,097 kg · left · 10,103 kg |
-| Watch step 16 | board | left = set aside − burned |
+| Watch step 16 | picture description | Flow against time for four hours: a tall thin take-off, a short sloping climb and a long low cruise. The areas are 309 kg, 1,740 kg and 8,048 kg, together 10,097 kg, and the tank gauge falls from full to half: 20,200 kg at the start, minus what was burned, leaves 10,103 kg. |
+| Watch step 16 | words in the picture | kg/s · 4 h · 0.6153 kg/s × 13,080 s · ½ · take-off, climb · 2,049 kg · cruise · 8,048 kg · burned · 10,097 kg · start · 20,200 kg · − 10,097 kg · left · 10,103 kg |
+| Watch step 16 | board | left = start − burned |
 | Watch step 17 | narration | One last tool: chain two rates. Multiply or divide, so that a unit cancels. Here, divide: seconds cancel. What does one kilometre cost? |
 | Watch step 17 | explained again | This is the chain rule in its simplest form. Sometimes you multiply: if the air gets 6 K colder for each kilometre, and you climb 0.6 km each minute, it gets 3.6 K colder each minute. The kilometres cancel. Here you divide. Fuel per metre equals fuel per second divided by metres per second. Written with derivatives, dm/ds = (dm/dt) ÷ (ds/dt), where s is the distance. Let the units tell you whether to multiply or divide. |
-| Watch step 17 | picture description | One kilometre of cruise. Each second the engine burns 0.6153 kg, one drop, and the aircraft covers 237.2 metres. How many kilograms for the whole kilometre? |
+| Watch step 17 | picture description | One kilometre of cruise. Each second, drawn as one drop, the engine burns 0.6153 kg, and the aircraft covers 237.2 metres. How many kilograms for the whole kilometre? |
 | Watch step 17 | picture description (answered) | One kilometre of cruise costs 2.594 kg of fuel. |
 | Watch step 17 | words in the picture | 1 km · one second: 0.6153 kg · 237.2 m each · 1 km costs ? kg · 1 km costs 2.594 kg |
 | Watch step 17 | board | kg/s m/s = kg/m |
@@ -884,7 +935,7 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Watch | recap 5 | Between two times: total to the later, minus total to the earlier. The starting value goes in once. |
 | Unit page | link for keyboard users | Skip to the unit’s parts |
 | Unit page | h1 | f2 · Two dials, one tank |
-| Unit page | p | Engine ESN 011 leaves with 20,200 kg of fuel, and four hours later its gauge reads half. Here you learn to turn a gauge like that into a flow, and a flow back into a total. |
+| Unit page | p | Engine ESN 011 starts with 20,200 kg of fuel, and four hours later its gauge reads half. Here you learn to turn a gauge like that into a flow, and a flow back into a total. |
 | Unit page | li | 1 · Check earlier skills |
 | Unit page | li | 2 · Watch ≈ 4 min |
 | Unit page | li | 3 · Practise 0 of 6 mastered |
@@ -904,7 +955,7 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Unit page | li | Add up a rate as an area : worked example · ○○○ |
 | Unit page | li | Integrate a curve between two times : worked example · ○○○ |
 | Unit page | li | Chain two rates : worked example · ○○○ |
-| Unit page | li | Differentiate and integrate letters : worked example · ○○○ |
+| Unit page | li | Differentiate and integrate formulas : worked example · ○○○ |
 | Unit page | li | Design task not yet |
 | Unit page | summary | Learning outcomes, textbook chapters and notation |
 | Unit page | h3 | When you master this unit, you can |
@@ -913,7 +964,7 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Unit page | li | Find a total from a graph of its rate, as the area under the line. Add up a rate as an area |
 | Unit page | li | Find a total between two times by integrating a curve. Integrate a curve between two times |
 | Unit page | li | Combine two rates, and let the units say whether to multiply or divide. Chain two rates |
-| Unit page | li | Differentiate and integrate formulas in letters, with the right starting value. Differentiate and integrate letters |
+| Unit page | li | Differentiate and integrate formulas in letters, with the right starting value. Differentiate and integrate formulas |
 | Unit page | li | Use a rate, an area and a chain together against one limit: the last minute an aircraft can turn back and still land with its reserve. Design task |
 | Unit page | p | How mastery is shown: every skill needs three clean answers on your own (right on the first try, with no hints and no worked solution), on fresh numbers, with every type of problem in it done clean once, plus the design task. Mastered skills come back for review after 1, 3, 10, 30 and 60 days. |
 | Unit page | h3 | Where this is in the textbooks |
@@ -953,7 +1004,7 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Unit page | li | Real flight planning also covers an engine failure and a loss of cabin pressure, which can make the last safe point earlier. |
 | Unit page | h3 | Sources |
 | Unit page | li | ESN 011’s take-off and cruise fuel flow, cruise Mach number and height come from the course reference engine, JetRef. They are computed from it, never typed in. |
-| Unit page | li | The flight is an assumption made for this unit: the fuel set aside, the two minutes at take-off flow, the length of the climb, the climb’s flow, the wind and the reserve. It is the same flight as on module 00’s own page about this topic. |
+| Unit page | li | The flight is an assumption made for this unit: the fuel at the start, the two minutes at take-off flow, the length of the climb, the climb’s flow, the wind and the reserve. It is the same flight as on the Foundations page about this topic. |
 | Unit page | li | J. Stewart, Calculus: Early Transcendentals, 8th ed., Cengage, 2015. |
 | Unit page | li | G. Strang and E. Herman, Calculus Volume 1, OpenStax, 2016. |
 | Unit page | summary | Symbols and words used in this unit |
@@ -974,13 +1025,13 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Unit page | dt | ∫ (integral sign) |
 | Unit page | dd | a stretched S, for sum. ∫ W dt means: add up W times a tiny bit of time, from start to end. It is the area under W. |
 | Unit page | dt | Power rule |
-| Unit page | dd | the slope of tⁿ is n tⁿ⁻¹. Backwards: the integral of tⁿ is tⁿ⁺¹ divided by n + 1. |
+| Unit page | dd | the slope of tⁿ is n tⁿ⁻¹. Backwards: the integral of tⁿ is tⁿ⁺¹ divided by n + 1 (for every n except −1). |
 | Unit page | dt | Total between two times |
 | Unit page | dd | the total up to the later time, minus the total up to the earlier time. |
 | Unit page | dt | Starting value |
 | Unit page | dd | what was already there at time 0. An integral gives only the change, so the starting value is put in once. |
 | Unit page | dt | Letters in the formulas |
-| Unit page | dd | a, b, c, k and f stand for fixed numbers; each problem says what they are. u is a starting speed, V a speed, s a distance, n and N a rotor’s speed. |
+| Unit page | dd | a, b, c, k and f stand for fixed numbers; each problem says what they are. u is a starting speed, V a speed (or a volume, where the problem says so), s a distance, n and N a rotor’s speed. |
 | Unit page | dt | π (pi) |
 | Unit page | dd | 3.1416: a circle’s length around, divided by its diameter. |
 | Unit page | dt | Reserve |
@@ -1010,7 +1061,7 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Unit page · some skills mastered | text | Integrate a curve between two times |
 | Unit page · some skills mastered | text | worked example · ○○○ |
 | Unit page · some skills mastered | text | Chain two rates |
-| Unit page · some skills mastered | text | Differentiate and integrate letters |
+| Unit page · some skills mastered | text | Differentiate and integrate formulas |
 | Unit page · some skills mastered | text | Design task |
 | Unit page · some skills mastered | text | not yet |
 | Unit page · some skills mastered | text | Your results: 9 answers, 9 right in the end. Outside the worked examples, 9 of 9 clean (right on the first try, with no hint and no worked solution): 100 %. |
@@ -1086,7 +1137,7 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | The Do | calculator, the task’s values | to the power of |
 | The Do | calculator, the task’s values | equals |
 | The Do | prediction | Type a number of minutes first: your best estimate is fine. |
-| The Do | prediction “4” | At 4 min the aircraft is still climbing. Give minutes, such as 100, or hours and minutes, such as 1:40. |
+| The Do | prediction “4” | At 4 min the climb is not over yet. Give minutes, such as 100, or hours and minutes, such as 1:40. |
 | The Do | prediction 216 saved | Prediction saved: 216 min. It is not marked: you compare it with the answer at the end. Six steps lead to that minute. |
 | The Do | prediction 216 saved | 1 of 6 · Fuel burned by minute 22: an area |
 | The Do | prediction 216 saved | Burned by minute 22 |
@@ -1128,6 +1179,7 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | The Do | hand step 2, right | Fuel per kilometre, going out |
 | The Do | hand step 2, right | , in kg/km |
 | The Do | hand step 2, right | kg/km |
+| The Do | hand step 2, right | cruise: 0.6153 |
 | The Do | hand step 3, hint | kg/s ÷ m/s = kg/m: the seconds cancel. Then × 1,000 m/km. Which speed belongs to the way out? |
 | The Do | hand step 3, answer “2.9” | Not yet. That uses the speed home. On the way out the speed over the ground is higher. |
 | The Do | hand step 3, answer “2.5937” | Not yet. That is with no wind. Use the speed over the ground on the way out. |
@@ -1175,7 +1227,7 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | The Do | hand step 6, right | Right. Each further kilometre: 2.347 + 2.900 = 5.247 kg/km. 15,897 kg ÷ 5.247 kg/km = 3,030 km. 3,030,000 m ÷ 262.2 m/s ÷ 60 s/min = 192.6 min. 22 min + 192.6 min = 214.6 min. The last whole minute is 214. |
 | The Do | hand step 6, right | Test your minute on the live model |
 | The Do | hand step 6, right | Turn back at |
-| The Do | hand step 6, right | 240 min (4 h 0 min) |
+| The Do | hand step 6, right | 240 min · 4:00 |
 | The Do | hand step 6, right | ✗ runs dry before home |
 | The Do | hand step 6, right | The slider starts at 240 min, four hours: the moment the gauge reads half. Move it to your minute. Is the reserve kept? Then try one minute later. |
 | The Do | hand step 6, right | 3,690 km out |
@@ -1196,7 +1248,7 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | The Do | hand step 6, right | Turning back at minute 240, 3,690 km out with 10,103 kg left. The tank runs dry 205 km before home. |
 | The Do | answer “soon” | Turn back at 240 min: the tank runs dry before home. |
 | The Do | answer “soon” | Type a number of minutes first. |
-| The Do | answer “3” | Not yet. At 3 min the aircraft is still climbing. Give the time in minutes, such as 100, or as 1:40. |
+| The Do | answer “3” | Not yet. At 3 min the climb is not over yet. Give the time in minutes, such as 100, or as 1:40. |
 | The Do | answer “25” | ✓ reserve kept |
 | The Do | answer “25” | ✓ lands with 14,261 kg |
 | The Do | answer “25” | Reserve kept |
@@ -1390,10 +1442,10 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Practise · f2.slope, type 4 | problem (sample numbers) | A meter counts fuel in litres. The curve shows the fuel an airliner engine has burned since its climb began. One litre of this fuel has a mass of 0.7945 kg. What is the fuel flow at t = 1,000 s, in kg/s? The straight line touches the curve there. Its two circles stand where grid lines cross. Keep at least 4 figures until the last step. |
 | Practise · f2.slope, type 4 | given | mass of one litre (kg/L) |
 | Practise · f2.slope, type 4 | given | time t (s) |
-| Practise · f2.slope, type 4 | graph described for a screen reader (sample numbers) | The fuel a business-jet engine has burned since its climb began, in litres, against time in seconds. Grid lines stand every 20 L and every 50 s. The curve starts at zero and gets less steep. A straight line, the tangent, touches it at 250 s. The tangent goes through two circled points. First point: 0 s, 40 L. Second point: 300 s, 120 L. The curve does not go through them. |
-| Practise · f2.slope, type 4 | graph described for a screen reader (sample numbers) | The fuel a jet engine on a test stand has burned while its throttle opens, in litres, against time in seconds. Grid lines stand every 100 L and every 50 s. The curve starts at zero and gets steeper. A straight line, the tangent, touches it at 250 s. The tangent goes through two circled points. First point: 100 s, 0 L. Second point: 300 s, 500 L. The curve does not go through them. |
-| Practise · f2.slope, type 4 | graph described for a screen reader (sample numbers) | The fuel a turboprop engine has burned since its climb began, in litres, against time in seconds. Grid lines stand every 40 L and every 200 s. The curve starts at zero and gets less steep. A straight line, the tangent, touches it at 1,000 s. The tangent goes through two circled points. First point: 200 s, 80 L. Second point: 1,200 s, 240 L. The curve does not go through them. |
-| Practise · f2.slope, type 4 | graph described for a screen reader (sample numbers) | The fuel an airliner engine has burned since its climb began, in litres, against time in seconds. Grid lines stand every 400 L and every 200 s. The curve starts at zero and gets less steep. A straight line, the tangent, touches it at 1,000 s. The tangent goes through two circled points. First point: 0 s, 800 L. Second point: 1,200 s, 2,400 L. The curve does not go through them. |
+| Practise · f2.slope, type 4 | graph described for a screen reader (sample numbers) | The fuel a business-jet engine has burned since its climb began, in litres, against time in seconds. Grid lines stand every 20 L and every 50 s. The curve starts at zero and gets less steep. A straight line, the tangent, touches it at 250 s. The tangent goes through two circled points. First point: 0 s, 40 L. Second point: 300 s, 120 L. They are on the tangent. |
+| Practise · f2.slope, type 4 | graph described for a screen reader (sample numbers) | The fuel a jet engine on a test stand has burned while its throttle opens, in litres, against time in seconds. Grid lines stand every 100 L and every 50 s. The curve starts at zero and gets steeper. A straight line, the tangent, touches it at 250 s. The tangent goes through two circled points. First point: 100 s, 0 L. Second point: 300 s, 500 L. They are on the tangent. |
+| Practise · f2.slope, type 4 | graph described for a screen reader (sample numbers) | The fuel a turboprop engine has burned since its climb began, in litres, against time in seconds. Grid lines stand every 40 L and every 200 s. The curve starts at zero and gets less steep. A straight line, the tangent, touches it at 1,000 s. The tangent goes through two circled points. First point: 200 s, 80 L. Second point: 1,200 s, 240 L. They are on the tangent. |
+| Practise · f2.slope, type 4 | graph described for a screen reader (sample numbers) | The fuel an airliner engine has burned since its climb began, in litres, against time in seconds. Grid lines stand every 400 L and every 200 s. The curve starts at zero and gets less steep. A straight line, the tangent, touches it at 1,000 s. The tangent goes through two circled points. First point: 0 s, 800 L. Second point: 1,200 s, 2,400 L. They are on the tangent. |
 | Practise · f2.slope, type 4 | graph heading | fuel burned, L |
 | Practise · f2.slope, type 4 | graph name | fuel burned |
 | Practise · f2.slope, type 4 | asks for | Fuel flow (kg/s) |
@@ -1515,9 +1567,9 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Practise · f2.area, type 4 | wrong-answer feedback | Under the falling line there is a rectangle too, down to zero flow. Use the average height of the two ends. |
 | Practise · f2.area, type 4 | sense check | In litres, the answer must be less than the first height held for the whole time, and more than the last height held for the whole time. |
 | Practise · f2.integ | skill title | Integrate a curve between two times |
-| Practise · f2.integ, type 1 | problem (sample numbers) | A fighter engine in a fast climb burns W = 2.7 − 0.005t kilograms of fuel each second, with t in seconds. How much goes between t = 75 s and t = 250 s? Keep at least 4 figures until the last step. |
-| Practise · f2.integ, type 1 | problem (sample numbers) | A tank being emptied loses W = 16.7 − 0.02t kilograms of water each second, with t in seconds. How much goes between t = 100 s and t = 360 s? Keep at least 4 figures until the last step. |
-| Practise · f2.integ, type 1 | problem (sample numbers) | An airliner engine in the climb burns W = 2.6 − 0.0009t kilograms of fuel each second, with t in seconds. How much goes between t = 310 s and t = 1,190 s? Keep at least 4 figures until the last step. |
+| Practise · f2.integ, type 1 | problem (sample numbers) | A fighter engine in a fast climb burns W = 2.7 − 0.005t kilograms of fuel each second, with t in seconds. How much is burned between t = 75 s and t = 250 s? Keep at least 4 figures until the last step. |
+| Practise · f2.integ, type 1 | problem (sample numbers) | A tank being emptied loses W = 16.7 − 0.02t kilograms of water each second, with t in seconds. How much drains out between t = 100 s and t = 360 s? Keep at least 4 figures until the last step. |
+| Practise · f2.integ, type 1 | problem (sample numbers) | An airliner engine in the climb burns W = 2.6 − 0.0009t kilograms of fuel each second, with t in seconds. How much is burned between t = 310 s and t = 1,190 s? Keep at least 4 figures until the last step. |
 | Practise · f2.integ, type 1 | given | earlier time (s) |
 | Practise · f2.integ, type 1 | given | later time (s) |
 | Practise · f2.integ, type 1 | given | number in front of t (kg/s²) |
@@ -1530,7 +1582,7 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Practise · f2.integ, type 1 | step working (sample numbers) | 2,457 kg − 762.8 kg |
 | Practise · f2.integ, type 1 | step working (sample numbers) | 2.6 × 1,190 − 0.0009 × 1,190² ÷ 2 |
 | Practise · f2.integ, type 1 | step wrong-answer feedback | Divide by the new power: t becomes t²/2. |
-| Practise · f2.integ, type 1 | hint | Integrate each term: the plain number a gives a × t, and t gives t²/2. |
+| Practise · f2.integ, type 1 | hint | Integrate each term: the plain number gives that number × t, and t gives t²/2. |
 | Practise · f2.integ, type 1 | hint | Put in the later time, put in the earlier time, and subtract. |
 | Practise · f2.integ, type 1 | wrong-answer feedback | Divide the t² term by 2: the integral of t is t²/2. |
 | Practise · f2.integ, type 1 | wrong-answer feedback | Square each time first, then subtract. (t₂ − t₁)² is not t₂² − t₁². |
@@ -1560,9 +1612,9 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Practise · f2.integ, type 2 | wrong-answer feedback | That counts from the start. Take away the turns made before the earlier time. |
 | Practise · f2.integ, type 2 | wrong-answer feedback | That is the gain in speed. The turns are the area under the speed. |
 | Practise · f2.integ, type 2 | sense check | The speed keeps rising, so the turns between the two times lie between first speed × time and last speed × time. |
-| Practise · f2.integ, type 3 | problem (sample numbers) | A cooling-water pump running up delivers W = 1.5t² kilograms of water each second, with t in seconds. How much goes through between t = 3 s and t = 5 s? Keep at least 4 figures until the last step. |
-| Practise · f2.integ, type 3 | problem (sample numbers) | A fuel pump running up delivers W = 0.053t² kilograms of fuel each second, with t in seconds. How much goes through between t = 2.5 s and t = 6 s? Keep at least 4 figures until the last step. |
-| Practise · f2.integ, type 3 | problem (sample numbers) | An air-start valve opening passes W = 0.15t² kilograms of air each second, with t in seconds. How much goes through between t = 2 s and t = 4 s? Keep at least 4 figures until the last step. |
+| Practise · f2.integ, type 3 | problem (sample numbers) | A cooling-water pump running up delivers W = 1.5t² kilograms of water each second, with t in seconds. How much flows through between t = 3 s and t = 5 s? Keep at least 4 figures until the last step. |
+| Practise · f2.integ, type 3 | problem (sample numbers) | A fuel pump running up delivers W = 0.053t² kilograms of fuel each second, with t in seconds. How much flows through between t = 2.5 s and t = 6 s? Keep at least 4 figures until the last step. |
+| Practise · f2.integ, type 3 | problem (sample numbers) | An air-start valve opening passes W = 0.15t² kilograms of air each second, with t in seconds. How much flows through between t = 2 s and t = 4 s? Keep at least 4 figures until the last step. |
 | Practise · f2.integ, type 3 | given | earlier time (s) |
 | Practise · f2.integ, type 3 | given | later time (s) |
 | Practise · f2.integ, type 3 | given | number in front of t² (kg/s³) |
@@ -1625,10 +1677,10 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Practise · f2.chain, type 1 | wrong-answer feedback | Wrong way up: that is kilometres for each kilogram. |
 | Practise · f2.chain, type 1 | wrong-answer feedback | Wrong way up: that is metres for each kilogram. |
 | Practise · f2.chain, type 1 | sense check | One airliner engine burns about 2 to 5 kg for each kilometre. A small engine burns about 0.3 to 2.5 kg. |
-| Practise · f2.chain, type 2 | problem (sample numbers) | A business jet climbs at 18.15 m/s. Today the air gets 6.7 K colder for each kilometre of height. How many kelvin does the outside air cool each minute? Keep at least 4 figures until the last step. |
-| Practise · f2.chain, type 2 | problem (sample numbers) | A light propeller aircraft climbs at 5.49 m/s. Today the air gets 7.1 K colder for each kilometre of height. How many kelvin does the outside air cool each minute? Keep at least 4 figures until the last step. |
-| Practise · f2.chain, type 2 | problem (sample numbers) | A weather balloon rises at 6.44 m/s. Today the air gets 6 K colder for each kilometre of height. How many kelvin does the outside air cool each minute? Keep at least 4 figures until the last step. |
-| Practise · f2.chain, type 2 | problem (sample numbers) | An airliner climbs at 11.73 m/s. Today the air gets 7.3 K colder for each kilometre of height. How many kelvin does the outside air cool each minute? Keep at least 4 figures until the last step. |
+| Practise · f2.chain, type 2 | problem (sample numbers) | A business jet climbs at 18.15 m/s. Today the air gets 6.7 K colder for each kilometre of height. By how many kelvin does the air outside get colder each minute, as it climbs? Keep at least 4 figures until the last step. |
+| Practise · f2.chain, type 2 | problem (sample numbers) | A light propeller aircraft climbs at 5.49 m/s. Today the air gets 7.1 K colder for each kilometre of height. By how many kelvin does the air outside get colder each minute, as it climbs? Keep at least 4 figures until the last step. |
+| Practise · f2.chain, type 2 | problem (sample numbers) | A weather balloon rises at 6.44 m/s. Today the air gets 6 K colder for each kilometre of height. By how many kelvin does the air outside get colder each minute, as it climbs? Keep at least 4 figures until the last step. |
+| Practise · f2.chain, type 2 | problem (sample numbers) | An airliner climbs at 11.73 m/s. Today the air gets 7.3 K colder for each kilometre of height. By how many kelvin does the air outside get colder each minute, as it climbs? Keep at least 4 figures until the last step. |
 | Practise · f2.chain, type 2 | given | 1 km (m) |
 | Practise · f2.chain, type 2 | given | 1 min (s) |
 | Practise · f2.chain, type 2 | given | climb rate (m/s) |
@@ -1664,7 +1716,7 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Practise · f2.chain, type 3 | step wrong-answer feedback | Divide: rpm ÷ 60 = laps per second. |
 | Practise · f2.chain, type 3 | step wrong-answer feedback | With the diameter, one lap is πD. The 2π goes with the radius. |
 | Practise · f2.chain, type 3 | hint | Tip speed = one lap (πD) × laps per second. One lap is fixed, so only the laps per second change. |
-| Practise · f2.chain, type 3 | hint | rpm/s ÷ 60 gives laps per second, gained each second. |
+| Practise · f2.chain, type 3 | hint | rpm/s ÷ 60 gives laps (turns) per second, gained each second. |
 | Practise · f2.chain, type 3 | wrong-answer feedback | Multiply: each extra lap per second adds one lap’s length per second. |
 | Practise · f2.chain, type 3 | wrong-answer feedback | One lap is π × D, not D. |
 | Practise · f2.chain, type 3 | wrong-answer feedback | With the diameter, one lap is πD. The 2π goes with the radius. |
@@ -1690,8 +1742,8 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Practise · f2.chain, type 4 | wrong-answer feedback | That is the growth in one second. Multiply by the time. |
 | Practise · f2.chain, type 4 | wrong-answer feedback | Too small. Multiply the two rates, so that the kelvins cancel. |
 | Practise · f2.chain, type 4 | sense check | Hot parts grow by tenths of a millimetre up to a few millimetres. The gap at a blade tip is about half a millimetre, so this growth matters. |
-| Practise · f2.derive | skill title | Differentiate and integrate letters |
-| Practise · f2.derive, type 1 | problem (sample numbers) | A rotor speeds up from rest: n = kt turns per second. Write the number of turns R it makes between time b and a later time t. Type t^2 for t², t^3 for t³. |
+| Practise · f2.derive | skill title | Differentiate and integrate formulas |
+| Practise · f2.derive, type 1 | problem (sample numbers) | A rotor speeds up from rest: n = kt turns per second. Write the number of turns R it makes between time b and a later time t. Type t^2 for t² and b^2 for b². |
 | Practise · f2.derive, type 1 | asks for | R = |
 | Practise · f2.derive, type 1 | hint | Integrate, put in the later time, put in the earlier time, and subtract. |
 | Practise · f2.derive, type 1 | hint | Up to time b, the same formula with b in place of t. Then subtract. |
@@ -1708,7 +1760,7 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Practise · f2.derive, type 1 | worked line | Up to time b: kb²/2 |
 | Practise · f2.derive, type 1 | worked line | Up to time t: R = kt²/2 |
 | Practise · f2.derive, type 1 | answer shown | R = k(t² − b²)/2 |
-| Practise · f2.derive, type 2 | problem (sample numbers) | A pump runs up, and its flow grows as W = kt². Write the mass m it delivers between time b and a later time t. Type t^2 for t², t^3 for t³. |
+| Practise · f2.derive, type 2 | problem (sample numbers) | A pump runs up, and its flow grows as W = kt². Write the mass m it delivers between time b and a later time t. Type t^3 for t³ and b^3 for b³. |
 | Practise · f2.derive, type 2 | asks for | m = |
 | Practise · f2.derive, type 2 | hint | Integrate, put in the later time, put in the earlier time, and subtract. |
 | Practise · f2.derive, type 2 | hint | Up to time b, the same formula with b in place of t. Then subtract. |
@@ -1726,7 +1778,7 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Practise · f2.derive, type 2 | worked line | Up to time t: m = kt³/3 |
 | Practise · f2.derive, type 2 | worked line | m = k(t³ − b³)/3 |
 | Practise · f2.derive, type 2 | answer shown | m = k(t³ − b³)/3 |
-| Practise · f2.derive, type 3 | problem (sample numbers) | An aircraft’s speed is V = u + at. Write the distance s it covers between time b and a later time t. Type t^2 for t², t^3 for t³. |
+| Practise · f2.derive, type 3 | problem (sample numbers) | An aircraft’s speed is V = u + at. Write the distance s it covers between time b and a later time t. Type t^2 for t² and b^2 for b². |
 | Practise · f2.derive, type 3 | asks for | s = |
 | Practise · f2.derive, type 3 | hint | Integrate, put in the later time, put in the earlier time, and subtract. |
 | Practise · f2.derive, type 3 | hint | Up to time b, the same formula with b in place of t. Then subtract. |
@@ -1909,7 +1961,7 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Practise · f2.derive, type 13 | worked line | Integral of t²: t³/3 |
 | Practise · f2.derive, type 13 | worked line | m = kt³/3 |
 | Practise · f2.derive, type 13 | answer shown | m = kt³/3 |
-| Practise · f2.derive, type 14 | problem (sample numbers) | On its take-off run an aircraft’s speed is V = bt − ct², because the push fades. Write the distance s from time 0 to time t. Type t^2 for t², t^3 for t³. |
+| Practise · f2.derive, type 14 | problem (sample numbers) | On its take-off run an aircraft’s speed is V = bt − ct², because the thrust fades. Write the distance s from time 0 to time t. Type t^2 for t², t^3 for t³. |
 | Practise · f2.derive, type 14 | asks for | s = |
 | Practise · f2.derive, type 14 | hint | Integrate each term: the power goes up by one, then divide by the new power. |
 | Practise · f2.derive, type 14 | hint | The integral of t is t²/2. The integral of t² is t³/3. |

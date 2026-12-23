@@ -24,7 +24,7 @@ const dot = (x, y, r = 6, ex = '') => `<circle cx="${r1(x)}" cy="${r1(y)}" r="${
     `${p.axes}${p.xt(F.ra, `${F.ra} s`)}${p.xt(F.rb, `${F.rb} s`)}${T(4, 22, 'kg left, close up', 'k')}`
     + G(`<path d="${p.path(F.left, 0, 78, 4)}" class="cv"/>`, 0)
     + G(`${dot(...a)}${dot(...b)}${T(a[0] + 12, a[1] - 8, f(F.La, 2), 'mid')}${T(b[0] + 12, b[1] - 8, f(F.Lb, 2), 'mid')}`, 1)
-    + G(`${L(a[0], a[1], a[0], b[1], 'gh')}${L(a[0], b[1], b[0], b[1], 'gh')}${now(T(a[0] + 8, b[1] - 8, '? kg', 'n b') + T((a[0] + b[0]) / 2 + 24, b[1] + 24, '? s', 'n b', 'middle'))}${done(T(a[0] + 8, b[1] - 8, `${f(F.dL, 2)} kg`, 'n b') + T((a[0] + b[0]) / 2 + 24, b[1] + 24, `${F.rb - F.ra} s`, 'n b', 'middle'))}`, 2),
+    + G(`${L(a[0], a[1], a[0], b[1], 'gh')}${L(a[0], b[1], b[0], b[1], 'gh')}${now(T(a[0] + 8, b[1] - 8, '? kg', 'n b') + T((a[0] + b[0]) / 2 + 24, b[1] + 24, '? s', 'n b', 'middle'))}${done(T(a[0] + 8, b[1] - 8, `${f(F.dL, 2)} kg`, 'n b') + T((a[0] + b[0]) / 2 + 24, b[1] + 24, `${F.rb - F.ra} s`, 'n b', 'middle') + T((a[0] + b[0]) / 2 + 14, (a[1] + b[1]) / 2 - 8, `${f(F.Wto, 3)} kg/s`, 'n b'))}`, 2),
     { done: `Between the two readings the fuel falls ${f(F.dL, 2)} kg in ${F.rb - F.ra} s: ${f(F.Wto, 3)} kg/s.` }); }
 
 /* step 5 · the curve turned over: fuel left falls, fuel burned rises as steeply. 1: it turns. 2: the straight take-off.

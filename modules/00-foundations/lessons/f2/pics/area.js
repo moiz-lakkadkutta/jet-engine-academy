@@ -17,7 +17,7 @@ P.rect = svg(W, 252, `Fuel flow against time. At take-off power the flow is a fl
   + G(rect('ar'), 1, 2) + G(T(XT + 50, 76, `= ${KG(F.mTO)}`, 'n b'), 2), { stage: 'f2area' });
 
 /* step 12 · the climb: a rectangle with a sloping top. 1: its average height, halfway between the ends. */
-P.trap = svg(W, 252, `The climb under the flow line: ${F.A.T_CL} seconds wide, ${f(F.A.A, 1)} kg/s tall at the start and ${f(F.A.W_END, 1)} kg/s at the end. How much fuel is that area?`,
+P.trap = svg(W, 252, `The climb under the flow line: ${f(F.A.T_CL)} seconds wide, ${f(F.A.A, 1)} kg/s tall at the start and ${f(F.A.W_END, 1)} kg/s at the end. How much fuel is that area?`,
   `${base}${rect('ar')}${top}` + G(trap, 0, 0) + G(`${T(XT + 10, p.Y(F.A.A) - 14, f(F.A.A, 1), 'mid')}${T(XE, p.Y(F.A.W_END) - 14, f(F.A.W_END, 1), 'mid', 'end')}`, 0)
   + G(`${L(XT, p.Y((F.A.A + F.A.W_END) / 2), XE, p.Y((F.A.A + F.A.W_END) / 2), 'gh')}${T(XT + 12, p.Y((F.A.A + F.A.W_END) / 2) + 24, 'average height', 'n')}`, 1)
   + G(`${now(T((XT + XE) / 2, 186, '? kg', 'big', 'middle'))}${done(T((XT + XE) / 2, 186, KG(F.mCL), 'big', 'middle'))}`, 2), { stage: 'f2area', done: `The area under the climb's flow line is ${KG(F.mCL)}.` });
@@ -50,21 +50,21 @@ P.slices = svg(W, 252, `Suppose the flow fell from ${f(F.A.A, 1)} to ${f(F.A.W_E
     { css: 'svg.f2p .cut1{transition:fill-opacity .5s}svg.f2p:has(.s2.at) .cut1{fill-opacity:.1}', done: `Up to ${F.T1 / 60} minutes the climb burns ${f(F.A.A * F.T1)} − ${f(F.c * F.T1 ** 2)} = ${KG(m1)}. Between ${F.T1 / 60} and ${F.T2 / 60} minutes it burns ${f(m2)} − ${f(m1)} = ${KG(m2 - m1)}.` }); }
 
 /* step 16 · the whole flight: every kilogram on one graph, and the tank gauge falling as each area is
-   added. 3: the start goes in once: set aside minus burned. 4: half the tank. */
+   added. 3: the start goes in once: start minus burned. 4: half the tank. */
 { const q = plot({ x0: 56, y0: 98, w: 372, h: 76, xm: F.A.READ, ym: 2.7 }), y0 = q.Y(0), a = q.X(F.A.T_TO), b = q.X(F.tC), e = q.X(F.A.READ), d = { ...P.TANK(66, 190, 62, 1, 'tk'), few: true };
   const A = t => `${r1(ang(d, F.left(t) / F.A.FUEL))}deg`, line = (i, n, v, at, sg = '') => G(`${T(150, 148 + 28 * i, n, 'k')}${T(W - 6, 148 + 28 * i, sg + KG(v), 'm', 'end')}`, at, at);
-  P.loop = svg(W, 266, `Flow against time for four hours: a tall thin take-off, a short sloping climb and a long low cruise. The areas are ${KG(F.mTO)}, ${KG(F.mCL)} and ${KG(F.mCR)}, together ${KG(F.b4)}, and the tank gauge falls from full to half: ${KG(F.A.FUEL)} set aside, minus what was burned, leaves ${KG(F.left(F.A.READ))}.`,
+  P.loop = svg(W, 266, `Flow against time for four hours: a tall thin take-off, a short sloping climb and a long low cruise. The areas are ${KG(F.mTO)}, ${KG(F.mCL)} and ${KG(F.mCR)}, together ${KG(F.b4)}, and the tank gauge falls from full to half: ${KG(F.A.FUEL)} at the start, minus what was burned, leaves ${KG(F.left(F.A.READ))}.`,
     `${mark(1, 2, 3)}${q.axes}${T(4, 16, 'kg/s', 'k')}${q.xt(F.A.READ, '4 h', 'end')}`
     + G(`<rect x="${r1(q.X(0))}" y="${r1(q.Y(F.Wto))}" width="${r1(a - q.X(0))}" height="${r1(y0 - q.Y(F.Wto))}" class="ar2"/><path d="M${r1(a)} ${r1(y0)}L${r1(a)} ${r1(q.Y(F.A.A))}L${r1(b)} ${r1(q.Y(F.A.W_END))}L${r1(b)} ${r1(y0)}Z" class="ar"/>`, 0, 0)
     + G(`<rect x="${r1(b)}" y="${r1(q.Y(F.Wcr))}" width="${r1(e - b)}" height="${r1(y0 - q.Y(F.Wcr))}" class="ar"/>`, 1)
     + G(T(e, q.Y(F.Wcr) - 12, `${f(F.Wcr, 4)} kg/s × ${f(F.tCR)} s`, 'n', 'end'), 1, null) + dial(d) + '<g class="sum1">' + line(0, 'take-off, climb', F.mTO + F.mCL, 0) + line(1, 'cruise', F.mCR, 1) + G(L(150, 186, W - 6, 186, 'ax'), 2, null) + G(`${T(150, 212, 'burned', 'n b')}${T(W - 6, 212, KG(F.b4), 'm b', 'end')}`, 2) + '</g>'
-    + line(0, 'set aside', F.A.FUEL, 3) + line(1, 'burned', F.b4, 3, '− ') + G(L(150, 186, W - 6, 186, 'ax'), 3, null) + G(`${T(150, 212, 'left', 'n b')}${T(W - 6, 212, KG(F.left(F.A.READ)), 'm b', 'end')}`, 4)
+    + line(0, 'start', F.A.FUEL, 3) + line(1, 'burned', F.b4, 3, '− ') + G(L(150, 186, W - 6, 186, 'ax'), 3, null) + G(`${T(150, 212, 'left', 'n b')}${T(W - 6, 212, KG(F.left(F.A.READ)), 'm b', 'end')}`, 4)
     + G(`<circle cx="66" cy="190" r="62" class="tg"/>`, 4),
     { css: `${DIALCSS}svg.f2p .sum1{transition:opacity .4s}svg.f2p:has(.s3.at) .sum1{opacity:0}svg.f2p .nd.tk{--a:${A(F.tC)} !important}svg.f2p:has(.s1.at) .nd.tk{--a:${A(F.A.READ)} !important}` }); }
 
 /* step 17 · one kilometre of cruise: a drop of fuel for each second, each second a stretch of ground. */
 { const x0 = 20, s = 392 / 1000, xx = m => x0 + m * s, n = Math.floor(1000 / F.V0), drop = (x, y, k = 1) => `<path d="M${r1(x)} ${r1(y - 13 * k)}C${r1(x + 4 * k)} ${r1(y - 5 * k)} ${r1(x + 9 * k)} ${r1(y)} ${r1(x + 9 * k)} ${r1(y + 5 * k)}A${9 * k} ${9 * k} 0 0 1 ${r1(x - 9 * k)} ${r1(y + 5 * k)}C${r1(x - 9 * k)} ${r1(y)} ${r1(x - 4 * k)} ${r1(y - 5 * k)} ${r1(x)} ${r1(y - 13 * k)}Z" class="ar2"/>`;
-  P.km = svg(W, 266, `One kilometre of cruise. Each second the engine burns ${f(F.Wcr, 4)} kg, one drop, and the aircraft covers ${f(F.V0, 1)} metres. How many kilograms for the whole kilometre?`,
+  P.km = svg(W, 266, `One kilometre of cruise. Each second, drawn as one drop, the engine burns ${f(F.Wcr, 4)} kg, and the aircraft covers ${f(F.V0, 1)} metres. How many kilograms for the whole kilometre?`,
     `<g transform="translate(${r1(xx(F.V0) + 10)} 44)">${plane(1)}</g><path d="M${x0} 176H${r1(xx(1000))}" class="ln" style="stroke-width:3"/>${L(x0, 164, x0, 188, 'ln')}${L(xx(1000), 164, xx(1000), 188, 'ln')}${T(xx(1000), 214, '1 km', 'n b', 'end')}`
     + G(Array.from({ length: n }, (_, i) => drop(xx((i + .5) * F.V0), 124)).join('') + `<g style="opacity:.45">${drop(xx((n + .5 * (1000 / F.V0 - n)) * F.V0), 126, .6)}</g>${T(x0, 98, `one second: ${f(F.Wcr, 4)} kg`, 'n')}`, 0)
     + G(Array.from({ length: n }, (_, i) => L(xx((i + 1) * F.V0), 166, xx((i + 1) * F.V0), 186, 'ln')).join('') + T(x0, 214, `${f(F.V0, 1)} m each`, 'n'), 0, null)

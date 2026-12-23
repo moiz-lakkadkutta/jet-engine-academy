@@ -88,7 +88,7 @@
       <li>Find a total from a graph of its rate, as the area under the line. <span class="opt">Add up a rate as an area</span></li>
       <li>Find a total between two times by integrating a curve. <span class="opt">Integrate a curve between two times</span></li>
       <li>Combine two rates, and let the units say whether to multiply or divide. <span class="opt">Chain two rates</span></li>
-      <li>Differentiate and integrate formulas in letters, with the right starting value. <span class="opt">Differentiate and integrate letters</span></li>
+      <li>Differentiate and integrate formulas in letters, with the right starting value. <span class="opt">Differentiate and integrate formulas</span></li>
       <li>Use a rate, an area and a chain together against one limit: the last minute an aircraft can turn back and still land with its reserve. <span class="opt">Design task</span></li>
     </ol>
     <p>How mastery is shown: every skill needs three clean answers on your own (right on the first try, with no hints and no worked solution), on fresh numbers, with every type of problem in it done clean once, plus the design task. Mastered skills come back for review after 1, 3, 10, 30 and 60 days.</p>
@@ -128,7 +128,7 @@
     <h3>Sources</h3>
     <ul>
       <li>ESN 011’s take-off and cruise fuel flow, cruise Mach number and height come from the course reference engine, JetRef. They are computed from it, never typed in.</li>
-      <li>The flight is an assumption made for this unit: the fuel set aside, the two minutes at take-off flow, the length of the climb, the climb’s flow, the wind and the reserve. It is the same flight as on module 00’s own page about this topic.</li>
+      <li>The flight is an assumption made for this unit: the fuel at the start, the two minutes at take-off flow, the length of the climb, the climb’s flow, the wind and the reserve. It is the same flight as on the Foundations page about this topic.</li>
       <li>J. Stewart, <i>Calculus: Early Transcendentals</i>, 8th ed., Cengage, 2015.</li>
       <li>G. Strang and E. Herman, <i>Calculus Volume 1</i>, OpenStax, 2016.</li>
     </ul>
@@ -143,10 +143,10 @@
       <dt>Tangent</dt><dd>the straight line that touches a curve at one point and has the curve’s slope there.</dd>
       <dt>Limit</dt><dd>the number that a list of averages, or of sums, closes in on.</dd>
       <dt>∫ (integral sign)</dt><dd>a stretched S, for sum. ∫ W dt means: add up W times a tiny bit of time, from start to end. It is the area under W.</dd>
-      <dt>Power rule</dt><dd>the slope of tⁿ is n tⁿ⁻¹. Backwards: the integral of tⁿ is tⁿ⁺¹ divided by n + 1.</dd>
+      <dt>Power rule</dt><dd>the slope of tⁿ is n tⁿ⁻¹. Backwards: the integral of tⁿ is tⁿ⁺¹ divided by n + 1 (for every n except −1).</dd>
       <dt>Total between two times</dt><dd>the total up to the later time, minus the total up to the earlier time.</dd>
       <dt>Starting value</dt><dd>what was already there at time 0. An integral gives only the change, so the starting value is put in once.</dd>
-      <dt>Letters in the formulas</dt><dd>a, b, c, k and f stand for fixed numbers; each problem says what they are. u is a starting speed, V a speed, s a distance, n and N a rotor’s speed.</dd>
+      <dt>Letters in the formulas</dt><dd>a, b, c, k and f stand for fixed numbers; each problem says what they are. u is a starting speed, V a speed (or a volume, where the problem says so), s a distance, n and N a rotor’s speed.</dd>
       <dt>π (pi)</dt><dd>3.1416: a circle’s length around, divided by its diameter.</dd>
       <dt>Reserve</dt><dd>fuel that must still be in the tank on landing.</dd>
       <dt>Point of safe return</dt><dd>the last moment a flight can turn round and still land back home with its reserve.</dd>
@@ -161,7 +161,7 @@
   const P = window.JetPractice, SK = window.JetSkills, F = window.F2, PIC = window.F2P, f = window.LP.f;
   const PRE = ['f1.factor','f1.solve','f1.spin'], SKILLS = ['f2.rate','f2.slope','f2.area','f2.integ','f2.chain','f2.derive'];
   const $ = s => document.querySelector(s);
-  $('#turnkg').textContent = f(F.Q.turnKg); $('#turnmin').textContent = f(F.Q.T_TURN); $('#lede').textContent = `Engine ESN 011 leaves with ${f(F.A.FUEL)} kg of fuel, and four hours later its gauge reads half. Here you learn to turn a gauge like that into a flow, and a flow back into a total.`;
+  $('#turnkg').textContent = f(F.Q.turnKg); $('#turnmin').textContent = f(F.Q.T_TURN); $('#lede').textContent = `Engine ESN 011 starts with ${f(F.A.FUEL)} kg of fuel, and four hours later its gauge reads half. Here you learn to turn a gauge like that into a flow, and a flow back into a total.`;
 
   // when mastered skills next come back, in words: "tomorrow, 3 skills"
   const nextReview = () => { const ds = Object.values(P.state().skills).filter(s => s.mastered && s.due).map(s => Math.max(1, Math.round((s.due - Date.now()) / 864e5))); if (!ds.length) return ''; const d = Math.min(...ds), n = ds.filter(x => x === d).length; return `${d === 1 ? 'tomorrow' : 'in ' + d + ' days'}, ${n} skill${n > 1 ? 's' : ''}`; };
@@ -238,12 +238,12 @@
       </div></div>`;
     const q = s => el.querySelector(s), rng = q('#dsl'), out = q('output'), fb = q('.fb');
     let pred = null, sumT = 0;
-    const draw = () => { const T = +rng.value, m = model(T), txt = `${f(T)} min`; out.textContent = `${txt} (${clock(T)})`; rng.setAttribute('aria-valuetext', `${txt}: ${m.says}`); q('.live').textContent = m.short;
+    const draw = () => { const T = +rng.value, m = model(T), txt = `${f(T)} min`; out.textContent = `${txt} · ${Math.floor(T / 60)}:${String(T % 60).padStart(2, '0')}`; rng.setAttribute('aria-valuetext', `${txt}: ${m.says}`); q('.live').textContent = m.short;
       q('.dpic').innerHTML = m.svg; q('.dread').innerHTML = m.rows.map(([k, v, u, ok]) => `<div class="rd ${ok === undefined ? '' : ok ? 'ok' : 'no'}"><span>${k}</span><strong>${v}</strong> ${u}</div>`).join('');
       clearTimeout(sumT); sumT = setTimeout(() => { if (document.activeElement !== rng) q('.sum').textContent = `Turn back at ${txt}: ${m.says}.`; }, 600); };
     q('form.predict').onsubmit = e => { e.preventDefault(); const v = mins(q('#dpred').value);
       if (!Number.isFinite(v)) { q('.fbp').textContent = 'Type a number of minutes first: your best estimate is fine.'; return; }
-      if (v < F.tC / 60) { q('.fbp').textContent = `At ${f(v)} min the aircraft is still climbing. Give minutes, such as 100, or hours and minutes, such as 1:40.`; q('#dpred').focus(); return; }
+      if (v < F.tC / 60) { q('.fbp').textContent = `At ${f(v)} min the climb is not over yet. Give minutes, such as 100, or hours and minutes, such as 1:40.`; q('#dpred').focus(); return; }
       pred = v; q('form.predict').querySelectorAll('input, button').forEach(x => { x.disabled = true; });
       q('.fbp').innerHTML = `<strong>Prediction saved: ${f(v)} min.</strong> It is not marked: you compare it with the answer at the end. Six steps lead to that minute.`;
       q('[data-t=first]').hidden = true; say(q('.first'), '', ''); hand(0); };
@@ -283,7 +283,7 @@
         if (rd.ask) { say(p, '', rd.ask); return; } if (!Number.isFinite(v)) { say(p, '', 'Type a number first.'); return; }
         const uc = window.LP.unitCheck(raw, s.unit), wrong = t => { miss++; inp.setAttribute('aria-invalid', 'true'); say(p, 'bad', `<strong>Not yet.</strong> ${t}${miss > 1 ? ' <button type="button" class="mini show">Show me this step</button>' : ''}`); inp.focus(); inp.select(); p.scrollIntoView({ block: 'nearest', behavior: 'auto' }); const b = p.querySelector('.show'); if (b) b.onclick = () => { say(p, '', `<strong>Worked:</strong> ${s.work} Type the result in the box to go on.`); inp.focus(); inp.select(); }; };
         if (uc) { if (uc.ask) say(p, '', uc.ask); else wrong(uc.wrong); return; }
-        if (s.min ? v >= Q.T_ANS && v < Q.T_ANS + 1 : Math.abs(v - s.ans) <= s.tol) { inp.removeAttribute('aria-invalid'); lock(fm); say(p, 'ok', `<strong>Right.</strong> ${s.work}`); facts.push([s.label.toLowerCase(), s.ans, s.unit]); hand(i + 1); return; }
+        if (s.min ? v >= Q.T_ANS && v < Q.T_ANS + 1 : Math.abs(v - s.ans) <= s.tol) { inp.removeAttribute('aria-invalid'); lock(fm); say(p, 'ok', `<strong>Right.</strong> ${s.work}`); facts.push([s.label.toLowerCase(), s.ans, s.unit]); if (i === 1) q('.dpic').innerHTML = PIC.routeStart(H.W); hand(i + 1); return; }
         if (s.min && v >= Q.T_ANS + 1 && v < Q.T_ANS + 2) { wrong(LATE); return; } if (s.min && v >= Q.T_ANS - 1 && v < Q.T_ANS) { wrong('One minute too early: a later whole minute is still safe. Keep at least 4 figures in every step.'); return; }
         const tr = window.LP.nearestTrap(v, s.traps, s.tol); wrong(tr ? tr[1] : s.hint); };
       inp.focus({ preventScroll: true }); fm.scrollIntoView({ block: 'nearest', behavior: 'auto' }); h.scrollIntoView({ block: 'nearest', behavior: 'auto' }); };
@@ -295,7 +295,7 @@
       if (v < Q.T_ANS || v >= Q.T_ANS + 1) { inp.setAttribute('aria-invalid', 'true'); fb.classList.add('bad');
         const small = v < F.tC / 60, late = v >= Q.T_ANS + 1, w = Math.min(Q.max, Math.max(Q.min, Math.floor(v))), t = small ? null : F.trip(w), at = w === Math.floor(v) ? `Turning back at ${f(w)} min` : late ? `Even turning back at ${f(w)} min` : `Even at ${f(w)} min`, over = t && t.land - A.RES, miss = -over;
         if (!small) { rng.value = w; draw(); }   // the picture and the verdict show the flight the feedback is about
-        fb.innerHTML = '<strong>Not yet.</strong> ' + (small ? `At ${f(v)} min the aircraft is still climbing. Give the time in minutes, such as 100, or as 1:40.`
+        fb.innerHTML = '<strong>Not yet.</strong> ' + (small ? `At ${f(v)} min the climb is not over yet. Give the time in minutes, such as 100, or as 1:40.`
           : late ? (t.land < 0 ? `${at}, the tank would run dry before home.${Math.abs(v - Q.T_HALF) < 1 ? ' Half the fuel does not bring it home: the wind is now against it, and the reserve must stay in the tank.' : ''} Turn back earlier.`
             : `${at}, it would land with ${f(t.land, miss < 10 ? 1 : 0)} kg: ${f(miss, miss < 10 ? 1 : 0)} kg short of the reserve. ${w === Q.T_ANS + 1 ? LATE : 'Turn back earlier.'}`)
           : `${w === Math.floor(v) ? `Turning back at ${f(w)} min is safe` : `${at}, turning back is safe`}: it would land with ${f(t.land)} kg. But that is ${f(over)} kg more than the reserve, ${over < 200 ? 'enough to fly on a little longer.' : 'so it can fly on for longer.'}`); inp.focus(); return; }

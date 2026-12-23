@@ -41,7 +41,7 @@ ok(s.tries === 2 && s.counted === 1 && s.clean === 1, `guided clean answer count
 await pg.click('#do .mount button');
 await pg.fill('#do form.predict input', 'half'); await pg.click('#do form.predict button');
 ok(await pg.locator('#do .model').isHidden(), 'words are not a prediction: the model stays closed');
-await pg.fill('#do form.predict input', '4'); await pg.click('#do form.predict button'); ok(/still climbing/.test(await pg.innerText('#do .fbp')) && await pg.locator('#dpred').isEnabled() && await pg.locator('#do .hand form').count() === 0, 'a prediction of 4 gets a reminder and is not saved');
+await pg.fill('#do form.predict input', '4'); await pg.click('#do form.predict button'); ok(/climb is not over yet/.test(await pg.innerText('#do .fbp')) && await pg.locator('#dpred').isEnabled() && await pg.locator('#do .hand form').count() === 0, 'a prediction of 4 gets a reminder and is not saved');
 await pg.fill('#do form.predict input', '4 h'); await pg.click('#do form.predict button');
 ok(await pg.locator('#do .model').isHidden() && /240 min/.test(await pg.innerText('#do .fbp')) && await pg.locator('#do .hand form').count() === 1, 'a prediction of 4 h is read as 240 min; the model stays closed and the first hand step opens');
 // the hand steps: a slip is named, the next step waits, a second miss offers the step worked, and only the sixth right value opens the model
@@ -51,7 +51,8 @@ const slips = async (i, list) => { const bad = await slipOf(i, list); ok(!bad &&
 await slips(0, [[1740, /climb alone/], [309, /take-off alone/], [2709, /first flow all the way/], [3789, /Halve the sum/], [3400, /take-off flow all the way/], [2223, /counts from take-off/], [18151, /fuel left/]]);
 ok(await pg.getAttribute('#dhand0', 'aria-invalid') === 'true' && await pg.locator('#do .hand .show').isVisible(), 'the second miss offers the step'); await pg.click('#do .hand .show'); ok(/^Worked: .*= 2,049 kg/.test(await pg.innerText('#dhand0f')) && await open() === 1, 'hand step 1: shown worked, but still to be typed');
 ok(/^Right.*2,049 kg/.test(await hand(0, '2049 kg')) && await open() === 2 && await pg.locator('#dhand0').isDisabled(), 'hand step 1: right, with its unit typed, opens step 2');
-await slips(1, [[2215, /in kilograms/], [36.92, /each second|per minute/], [1.625, /Wrong way up/], [0.4307, /one reading/], [0.3692, /between the readings/]]); await hand(1, 0.6153);
+await slips(1, [[2215, /in kilograms/], [36.92, /each second|per minute/], [1.625, /Wrong way up/], [0.4307, /one reading/], [0.3692, /between the readings/]]); { const p = () => pg.evaluate(() => { const s = document.querySelector('#do .dpic svg'); return `${s.textContent} ${s.getAttribute('aria-label')}`; }), was = await p(); await hand(1, 0.6153); const now = await p();
+  ok(/cruise: \?/.test(was) && !/0\.6153/.test(was) && /cruise: 0\.6153/.test(now) && /0\.6153 kg\/s in cruise/.test(now) && !/cruise: \?/.test(now), 'the picture shows the cruise flow once hand step 2 is solved, not before'); }
 await slips(2, [[H.kmHome, /speed home/], [H.still.toFixed(3), /no wind/], [(H.kmOut / 1000).toPrecision(4), /one metre/], [(H.Vout / H.W).toFixed(1), /metres for each kilogram/]]);
 ok(/Not yet|kg\/km/.test(await hand(2, '2.347 kg/m')) && await open() === 3, 'hand step 3: the right number with a wrong unit does not pass'); await hand(2, H.kmOut);
 await slips(3, [[H.kmOut, /way out again/]]); await hand(3, H.kmHome);
@@ -62,6 +63,7 @@ const scan = await pg.evaluate(() => { const r = document.querySelector('#dsl'),
   const c = [...document.querySelectorAll('#do .dread .rd')], svg = document.querySelector('#do .dpic svg'), land = F2.trip(v).land;
   out.push({ v, ok: c.at(-1).classList.contains('ok'), want: land >= F2.A.RES, dry: /dry/.test(svg.textContent) === (land < 0), nan: /NaN|undefined/.test(svg.outerHTML + document.querySelector('#do .dread').textContent),
     inside: [...svg.querySelectorAll('text')].every(t => { const b = t.getBBox(); return b.x >= -1 && b.x + b.width <= 441; }) }); } return out; });
+{ const hs = await pg.evaluate(() => { const r = document.querySelector('#dsl'), was = r.value, o = document.querySelector('#do output'), h = new Set(); for (let v = +r.min; v <= +r.max; v++) { r.value = v; r.dispatchEvent(new Event('input', { bubbles: true })); h.add(Math.round(o.getBoundingClientRect().height)); } r.value = was; r.dispatchEvent(new Event('input', { bubbles: true })); return [...h]; }); ok(hs.length === 1, `Do: the slider's minute keeps one height, so the slider stays under the finger: ${hs}`); }
 ok(scan.length === 241 && scan.every(x => x.ok === x.want && x.dry && !x.nan), `Do: verdict, picture and numbers agree at all ${scan.length} slider minutes`);
 ok(scan.every(x => x.inside), 'Do: every label stays inside the picture ' + scan.filter(x => !x.inside).map(x => x.v).slice(0, 8).join());
 const ANS = await pg.evaluate(() => F2.Q.T_ANS); ok(scan.filter(x => x.ok).at(-1).v === ANS, `Do: the last minute the model passes is the answer, ${ANS}`);
@@ -69,7 +71,7 @@ const answer = async v => { await pg.fill('#do form.final input', String(v)); aw
 ok(/Not yet.*dry before home.*Half the fuel/.test(await answer(240)), 'half a tank is named as too late');
 ok(/Not yet.*1,4\d\d kg: \d\d kg short.*One minute too late: round down/.test(await answer(ANS + 1)), 'one minute late: says how little it misses by');
 ok(/Not yet.*safe.*more than the reserve/.test(await answer(ANS - 30)), 'too early: safe, but not the last');
-ok(/still climbing/.test(await answer(3)), 'an answer in hours is caught');
+ok(/climb is not over yet/.test(await answer(3)), 'an answer in hours is caught');
 ok(/^Right: 214 min/.test(await answer('3:34')) , 'the right minute passes, typed as 3:34, and its words bring no tick of their own (stage.mjs counts the drawn one)');
 { const t = (await pg.innerText('#do .solved')).replace(/\s+/g, ' '); ok(/2,049 kg/.test(t) && /0\.6153 kg\/s/.test(t) && /15,897 kg/.test(t) && /5\.247 kg\/km/.test(t) && /192\.6 min/.test(t) && /214\.6 min\. The last whole minute is 214\./.test(t) && /Does it make sense\?/.test(t), 'afterwards the whole solution is worked by hand, with a sense check'); }
 await pg.click('#do .whyq button[data-k="0"]'); ok(/Not that one/.test(await pg.innerText('#do .fbw')), 'explain: a wrong reason is answered');

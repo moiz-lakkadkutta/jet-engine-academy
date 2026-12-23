@@ -180,9 +180,24 @@ No hand step, given or answer in the Do changed after `4cae913`.
 6. **The live model's three masses** now add up to 20,200 kg as printed: the way home is shown as the remainder, at most 1 kg from its own rounding. `test/unit-page.mjs` checks every minute.
 7. **The calculator button** shows 0.615 and inserts 0.6153: f2-KCR-35.
 
+## Design, wording and second referee review: one batch of fixes
+
+Reports: design and wording on `9f44036c` and `98c4f76a`, referee 27 rows, 27 pass. Everything that is this lesson's own is fixed.
+
+- **Opening picture redrawn** as real gauges: metal rims, glass, a lit needle with its shadow, fuel in a glass pipe, one light from the upper left. Same composition, same words, same six loops. The aircraft is the same drawing, painted. The gauges in later steps keep the simple line style.
+- **The Do's picture** writes "cruise: 0.6153" and draws the flat line once hand step 2 is solved, not before.
+- **The slider's minute** reads "239 min · 3:59", so it stays on one line and the slider no longer moves under the finger. `test/unit-page.mjs` checks every minute.
+- **Formulas in words** on the board use the board's own letters; units stand upright.
+- **Step 4** writes 2.576 kg/s on the line once it is answered.
+- **Wording:** all 18 rows. "Set aside" is gone: it now says "start". The skill's name is "Differentiate and integrate formulas"; its id is the same.
+- **One spoken line cut:** step 13's "Its sign is a stretched S, for sum." The new sentence about the slices' height is longer, and the Watch is at its limit. "Explain again" and the symbols list both still say it.
+- **0.0009166 is on purpose.** Step 10 prints 2c worked out from the c on the screen, 0.0004583, so that a learner who doubles it gets the same number. The unrounded 2c is 0.00091667.
+- **Practise, skill 4:** a printed subtraction that ends exactly on a half is drawn again (13 of 20,000 draws before).
+- **Left for the shared player:** labels that touch in answered question pictures on short phones (shared list, row 92). `picNarrow` drawings only if they still touch after that.
+
 ## Open doubts
 
-- The owner has not signed any wording yet (`copy.md`). The file now lists every wording: the first version missed 16 Practise texts, the given labels and the Do after its first screen. `test/copy-complete.mjs` checks it.
+- The wording has passed its review (`copy.md` lists it all). The file now lists every wording: the first version missed 16 Practise texts, the given labels and the Do after its first screen. `test/copy-complete.mjs` checks it.
 - The Watch is near its limit of 600 words. A new sentence means cutting one.
 - The flight is a declared scenario: 20,200 kg, a straight-line climb flow, 25 m/s of wind, a 1,500 kg reserve, constant cruise flow.
 - The panel should test the imagined fuel log, and whether steps 14 and 15 go too fast.

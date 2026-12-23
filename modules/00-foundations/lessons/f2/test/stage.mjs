@@ -22,7 +22,7 @@ const PAGE = 'modules/00-foundations/units/f2.html', built = buildUnit(UNIT.repl
 for (const f of readdirSync(new URL('../pics/', import.meta.url))) ok(!/@media[^{]*(?:width|height)/.test(readFileSync(new URL('../pics/' + f, import.meta.url), 'utf8')), `8: pics/${f} asks for the window's size: use the column (common.js)`);
 const srv = await serve(), BASE = `http://127.0.0.1:${srv.address().port}/`, b = await chromium.launch();
 /* step: [the answer given, what must show afterwards, what must not show before] */
-const ASK = { 2: [2, /over 3 ×/, /over 3/], 4: ['2.576', /103\.04 kg.*40 s/, /103\.04|2\.576|\b40 s/], 10: ['a - 2*c*t', /a − 2ct/, /2ct|1\.725/], 12: ['1740', /1,740 kg/, /1,740/], 14: ['b*t + k*t^2/2', /bt \+ kt²\/2/, /bt \+ kt²/], 15: ['870', /870 kg/, /870|\b559/], 17: ['2.594', /2\.594 kg/, /2\.59/] };
+const ASK = { 2: [2, /over 3 ×/, /over 3/], 4: ['2.576', /103\.04 kg.*40 s.*2\.576 kg\/s/, /103\.04|2\.576|\b40 s/], 10: ['a - 2*c*t', /a − 2ct/, /2ct|1\.725/], 12: ['1740', /1,740 kg/, /1,740/], 14: ['b*t + k*t^2/2', /bt \+ kt²\/2/, /bt \+ kt²/], 15: ['870', /870 kg/, /870|\b559/], 17: ['2.594', /2\.594 kg/, /2\.59/] };
 const read = p => p.evaluate(() => { const svg = document.querySelector('.pic:not([hidden]) svg'), eq = document.querySelector('#eq');
   const vis = e => { for (let q = e; q && q !== document.body; q = q.parentElement) { const c = getComputedStyle(q); if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity < .3) return false; } return e.getClientRects().length > 0; };
   const T = [...svg.querySelectorAll('text')].filter(t => t.textContent.trim() && !t.closest('defs')), out = [];

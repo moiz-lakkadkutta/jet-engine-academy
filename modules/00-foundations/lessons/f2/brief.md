@@ -32,7 +32,7 @@ Every number from calc.js (JetRef + declared assumptions). Spoken sentences ≤ 
 | `f2.area` | number | Add up a rate as an area | fuel-flow traces (rectangle, triangle, trapezium), a rotor's turns, a flow graph |
 | `f2.integ` | number | Integrate a curve between two times | flow curves, spool-up revolutions, a pump running up |
 | `f2.chain` | number | Chain two rates | kg/s and m/s to kg/km, climb rate and lapse rate to K/min, rpm and tip speed |
-| `f2.derive` | formula | Differentiate and integrate letters | power rule both ways, constants of integration |
+| `f2.derive` | formula | Differentiate and integrate formulas | power rule both ways, constants of integration |
 
 ## Do: design task "The last safe turn-back"
 
