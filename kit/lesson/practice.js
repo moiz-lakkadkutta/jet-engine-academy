@@ -75,7 +75,7 @@ const vu = s => ((s.tol4 || (s.unit === '' && Math.abs(s.v) < 3 && Math.abs(s.v 
    number that is not whole gets one free note, near the answer or not, so the note gives nothing away. On the problem it is
    for the final answer alone: the steps before it keep their figures, except a step that has `whole: true` itself (a count in the middle of the
    chain), which is printed and judged the same way and leaves the line under the box as it is. The words stand here alone. kit/lesson/test/whole.mjs */
-const WHOLE = { line: 'Give a whole number; keep full precision until the last step.', note: 'The answer must be a whole number.' };
+const WHOLE = { line: 'Give the final answer as a whole number; keep full precision until the last step.', note: 'The answer must be a whole number.' };
 /* phone number pads (iOS) have no minus key: a ± button beside any box whose answer is negative */
 const pm = (on, lab, dis) => on ? `<button type="button" class="mini pm" aria-label="Change the sign of ${lab}"${dis ? ' disabled' : ''}>±</button>` : '';
 /* also the last items of earlier visits, so a review never repeats yesterday's formula */
