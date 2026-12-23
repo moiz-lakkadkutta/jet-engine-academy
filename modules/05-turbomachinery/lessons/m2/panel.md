@@ -123,3 +123,167 @@ Written by `node tools/panel.mjs --unit m2` (docs/lessons/testing/personas.md, "
 | P3 | 8 | 5 | 7 | 6 | 7 | complete | 1 | $1.00 | `a3335264a68f` |
 | P7 | 8 | 8 | 7 | 7 | 9 | complete | 1 | $1.28 | `bef1d3b6d564` |
 | novice | 7 | 6 | 7 | 7 | 8 | complete | 1 | $1.36 | `26dc822c4606` |
+
+## Round 2 · attempt 1 · FAIL
+
+- Date: 2026-12-23 · model: opus · prompt hash: `0817cd434a74` · cost this run: $22.99
+- Panel: P1 P2 P4 P5 P6 P3 P7, and the learning gate (novice: P1, cold)
+- Page: built, modules/05-turbomachinery/units/m2.html (ab2841bcbc35)
+- Counts toward the 3-round cap: yes
+
+### Findings (one row per finding, most severe first)
+
+| # | Severity | Persona | Step | What | Fix |
+|---|---|---|---|---|---|
+| 1 | High | P1 | Watch steps 8 and 11 (chapter 3) | Step 8 packs reaction, static enthalpy, repeating stage, average swirl and impulse stage into 78 words; step 11 has 92 words and five angle formulas with no question; both captions overflow the three-line box and "Explain again, slower" is about 200 words of algebra, so a rusty beginner gets lost and quits here | Split each into two short steps with one idea and one easy question each, and make "Explain again" simpler and shorter with an everyday picture |
+| 2 | High | P6 | Do, hand steps 1 and 2 | The exit task is to choose a stage count, but the page gives the loading limit 1.69, states that the speed limit rules out one stage, then says "Let two stages share the work equally", so the learner never makes the decision | Ask the learner for the stage count and the reason after step 1, and show the current guided steps only after a miss |
+| 3 | High | novice | Watch step 11 | Five angle formulas, two blade pictures and a long caption share one screen with no question after it; the caption is cut off at "The still vanes meet the", hiding the explanation of the vane formula I then got wrong in skill 4 | Split into fan, turbine and vanes, show each caption whole, and add one quick angle question |
+| 4 | Medium | P1 | Review, question 1 | The first action in the unit is the hardest check: a turbocharger with radial blades and a slip factor, which feels like failing before starting | Put the tip-speed question first and use a plain axial fan for the Euler question |
+| 5 | Medium | P1 | Review, after question 3 | After three right answers I left for Watch and Review got no tick and later restarted at Check 1 of 3, because only a final "Next problem" press completes it | Mark Review done when the third answer is right and rename the last button "Finish the check" |
+| 6 | Medium | P1 | Do, hand step 2 | "Let two stages share the work equally" gives away the stage count that the task later asks the learner to choose | Ask how many stages are needed after step 1, then continue with the learner's answer |
+| 7 | Medium | P1 | Practise skill 4, vane angle on your own | A wrong angle of 20 degrees got only "Check your working. Try again.", the vane formula is not repeated in the question, and opening a hint costs the clean answer | Have the first miss name the idea, for example the swirl the vanes give is 1 - R + ψ/2, then divide by φ |
+| 8 | Medium | P2 | Practise skill 6, formula entry | Typing √dh/psi for √(Δh₀/ψ) is counted as a miss with only "Check it line by line on the scratch pad", while Watch step 4 forgives missing brackets; the √ key inserts √ with no bracket | Add the unbracketed root as a "not counted as wrong: add the brackets" slip and make the √ key insert √( |
+| 9 | Medium | P2 | Practise skill 6 on a phone | At 390x500, imitating an open keyboard, Check is cut in half and the φ, ψ and Vθ keys are off screen below it (kb1.png) | Keep the symbol keys and Check directly above the keyboard, or shorten what stands above the box |
+| 10 | Medium | P2 | Practise, all skills | About 41 problems are needed even with no mistakes, and one slip made skill 1 take 8, so 35 to 50 min means about a minute each and an impatient learner quits around skill 3 | Skip the guided problem of a new type after a clean run, or offer a short route and state the number of problems |
+| 11 | Medium | P2 | Do, six hand calculations | The chart stays empty through all six sums, even after φ when the text says "That is where your design lies across the chart" (d4.png) | Draw the learner's prediction at once and mark ψ and φ on the chart as each is found |
+| 12 | Medium | P2 | Watch, stepping without sound | The caption box shows three lines and hides the rest behind a small arrow, so a learner using the next button misses much of most steps, worst at the reaction step | When not playing, show the full caption or make the next button scroll the caption before it changes step |
+| 13 | Medium | P4 | Practise skill 3, impulse wheel (also glossary and Watch step 8) | R = 0 is defined by static enthalpy, but the pressure is then marked as falling "In the nozzle vanes only"; with losses, constant enthalpy in the rotor still means a small pressure fall, and a true equal-pressure impulse rotor has slightly negative R | Ask where the static enthalpy falls, or say "without losses", and add one line separating zero reaction from impulse |
+| 14 | Medium | P4 | Review question 1 against Watch, Practise and Do | Review calls the turbine's inlet swirl Vθ₂ and its exit swirl Vθ₃, then the unit uses Vθ₂ for the exit; the warning is only in the glossary, the textbook table and "Explain again" | Use one station numbering for turbine rotors in both units, or show a one-line notice on the page between Review and Watch and at the first turbine formula |
+| 15 | Medium | P4 | Do, reaction step and final feedback | The only accepted answer is 383 mm with R = 0.155 at mean radius; the step says only that it is positive, and the warning that this is low and may go negative near the root is in a collapsed section | Put the low-reaction warning in the visible feedback, or add a minimum mean-radius reaction as a third limit |
+| 16 | Medium | P5 | Watch, captions at 200% zoom | The caption box shows 3 lines and hides up to 168 px more (step 11; 144 px on the reaction step); it is a scroll area with no accessible name, reached by Tab before the part tabs and far from Next | Let the caption grow to its full text at narrow or zoomed sizes, or name it and place it beside the player controls in the Tab order |
+| 17 | Medium | P5 | Practise and Review, headings | Only the part title is a heading; the skill name, the stage (worked, guided) and the question are plain paragraphs, so heading navigation cannot reach the current task | Make the skill name and each question an h3 |
+| 18 | Medium | P5 | Do, closing why question | After a wrong choice, focus moves to feedback placed after the choices, and the next Tab leaves the page content; the remaining choices need Shift+Tab | Put the feedback before the choices, or move focus to the next available choice and let the live region speak the feedback |
+| 19 | Medium | P5 | Do, live model announcements | The picture caption and a hidden live region both announce the same full result, and the caption region also fires while the slider speaks its own value | Keep one live region for the result and silence it while the slider has focus |
+| 20 | Medium | P6 | Practise, skill 4 Flow angles | The full chain from rpm, radius, work and axial speed to the angles is one of five solo variants and counts as the same type as the short guided problem, so I mastered the skill without meeting it | Give the chain its own problem type so mastery requires it once, and add a turbine version |
+| 21 | Medium | P6 | Watch step 6 | The picture says "faster: 1.4 ×" but the blade is only 1.17 times as fast; 1.4 is the ratio of U², and this is explained only in "Explain again, slower" | Label the width "U²: 1.4 ×" and say in the main narration that the blade is 1.17 times as fast, squared |
+| 22 | Medium | P6 | Watch steps 8 and 11 | The two densest steps, reaction and all the flow angles, have captions that overflow the box and ask the learner for nothing; step 11 shows five formulas at once | Split step 11 into rotor and vanes, and add one short question to each step, such as what R is when the average swirl is half of U |
+| 23 | Medium | P6 | Practise, skills 2 and 3, turbine swirl problems | The text tests the sign with "swirl against the rotation", but the given chip already prints Vθ₂ with its minus sign, even on your own, so the sign mistake is not really tested | On your own, show the chip as a size with the words "against the rotation" and let the learner supply the sign |
+| 24 | Medium | P3 | Practise, skill 4 Flow angles | The skill was marked mastered without ever showing the full compressor chain (rpm, radius, work, Cx to turning), because a guided problem with the tan beta formulas printed had already ticked off that type (p4mastered.png) | Make the full chain its own problem type that must be done clean on your own before mastery |
+| 25 | Medium | P3 | Practise, skill 6 Derive | Every reaction problem starts from the given R formula or a result of it, so the static enthalpy derivation is only read in Exam depth and never practised, though an exam would ask for it | Add a stepwise derivation of R from h0 = h + V²/2 and the repeating stage condition |
+| 26 | Medium | P3 | Exam depth, optional skills | The full exam question exists only for the middle stage of a three-stage turbine, with no compressor equivalent leading to efficiency and pressure ratio | Add a compressor exam variant from rpm, radius, work and Cx to phi, psi, R, all angles, efficiency and pressure ratio |
+| 27 | Medium | P3 | Do, brief and hand work | The brief prints the loading limit of about 1.69, so the radius follows from algebra and the Smith chart is never needed to make the choice | Ask the learner to read the highest loading from the 90 % line first, and reveal 1.69 afterwards |
+| 28 | Medium | P3 | Exam depth, h-s diagram | Static pressure before the vanes is labelled p₀ beside Δh₀, where 0 means total, so it reads as stagnation pressure, and the total states are not marked on the path (e2.png) | Rename the static pressure at vane inlet and mark the total states before and after the stage |
+| 29 | Medium | P7 | Do hand step 4, and Practise skill 3 (reaction) | Watch step 10 asks for R in % and the glossary says R is often given in percent, but the Do marks 15.5 and "15.5 %" as "Not yet", and the reply to 15.5 explains the average swirl, which was already correct; Practise rejects 68.1 with only "Check this step's calculation" | Accept R as a fraction or in percent, or write "as a number from 0 to 1" beside the box and reply "That is R in percent: type 0.155", not counted as wrong |
+| 30 | Medium | P7 | Watch steps 8 and 15, Explain again, spoken form | The speech conversion leaves "(V theta 2 ² minus V theta 1 ²)/2", "U²" and "350²", so the slash after a bracket and the squares are not turned into words | Convert "²" to "squared" and a slash after a bracket to "over" in the conversion list, or write these formulas in words in the narration |
+| 31 | Medium | P7 | Practise skill 5 (stage count) | A question with a whole-number answer shows "Give 3 significant figures" under the box; typing 5.755 stages is then marked "Not yet. You cannot build part of a stage" | For stage counts, replace the note with "Give a whole number of stages" |
+| 32 | Medium | P7 | Watch step 11 (flow angles) | One step has four rotor formulas, a vane formula, two blades and seven narration sentences, and the caption box shows only three lines, so a muted reader must scroll inside it | Split it into two steps, compressor rotor first and then turbine rotor and vanes |
+| 33 | Medium | P7 | Do hand step 4 | "What share does the rotor have?" does not say what is shared, and the step before was about flow coefficient | Write "What share of the stage's fall in static enthalpy happens in the rotor?" |
+| 34 | Medium | novice | Watch step 8 | Static enthalpy, repeating stage, average swirl and impulse stage all arrive in one cut-off caption; I could use R afterwards but not explain it | Split into two steps: what R means with a picture, then the formula |
+| 35 | Medium | novice | Practise skill 4, loading from two angles | I subtracted the tangents instead of adding them (0.8815) and was told "do not halve it", which was not my mistake | Detect the subtraction and say that the flow crosses the axis, so add the two tangents |
+| 36 | Medium | novice | Practise skill 4, inlet angle | Typing the tangent (1.125) instead of the angle gave only "Check this step's calculation" | Detect a tangent typed as an angle and say to take tan⁻¹ in degrees, pointing to the calculator key |
+| 37 | Medium | novice | Review question 1 | A cold starter meets Euler's equation first; a wrong-method guess near the answer was called a small calculation mistake, and the hints do not say how to turn rpm into blade speed | Add U = 2πrN/60 to the last hint and soften the near-miss message |
+| 38 | Medium | novice | Practise | About 40 problems finished and still 5 of 6 skills unmastered; tiring for a short attention span | Suggest a stopping point after each skill and say the rest can wait for tomorrow |
+| 39 | Low | P1 | Do, Test it on the chart | The page says the chart shows my prediction first, but my 500 mm was silently shown as 480 mm | Widen the slider range or say that the prediction is beyond the slider's end |
+| 40 | Low | P1 | Practise skill 5, stage count | Whole-stage questions say "Give 3 significant figures" and the solution prints "5.000 stages" | Say "Give a whole number" and print "5 stages" |
+| 41 | Low | P2 | Practise skill 3, reaction | Watch asks for R in percent and Practise as a ratio; typing 40 for 0.400 gets only "Check your working" and costs the clean answer | Name the percent slip, as 41.1% already is in skill 1 |
+| 42 | Low | P2 | Practise skill 1, guided step 1 | Typing the final φ rounded to 0.40 in the blade speed box counts as a miss, while skill 5 forgives a last-step answer typed early | Apply the "right answer to the last step" reminder to rounded values too |
+| 43 | Low | P2 | Practise skill 5, stage count | The line "Give 3 significant figures" stays under a question whose answer is a whole number of stages | Replace it with "Give a whole number" for stage counts |
+| 44 | Low | P2 | Watch, progress tick | Jumping to the last step ticks Watch as done with every question unanswered | Tick it only when the questions have been tried, or show how many were skipped |
+| 45 | Low | P4 | Practise skill 4, compressor problems | Some stages are too heavily diffused: φ 0.57, ψ 0.44, R 0.61 gives a de Haller number of about 0.69, and 85 of 300 sampled full-chain problems fall below 0.72 with no comment | Redraw compressor problems below 0.72, or mention the limit in the sense check |
+| 46 | Low | P4 | Practise skill 2, turbocharger | A "car turbocharger" compressor wheel can have a radius of up to 60 mm, which is a 120 mm truck-size wheel | Limit the radius to about 20 to 40 mm, or call it a truck turbocharger above that |
+| 47 | Low | P4 | Watch step 12, Explain again | "In a turbine the layer rolls downhill, and it stays thin" ignores the diffusion on the rear suction surface that limits real turbine loading | Say "mostly downhill" and add that the pressure rises again near the back of the suction side |
+| 48 | Low | P4 | Exam depth section 3, source | Soderberg's correlation and its error band are cited only to a Spanish problem sheet, which an expert would not accept as the main source | Cite Soderberg's original work or a standard textbook first and keep the problem sheet as extra reading |
+| 49 | Low | P5 | Unit page, opening picture | Eight animations were still running after 9 seconds and no pause control was found on that screen; only the reduced-motion setting stops them | Add a pause button or stop the motion after 5 seconds |
+| 50 | Low | P5 | Practise, skill 5 stage count | The note says to give 3 significant figures under a question whose answer is a whole number of stages | Hide the note, or say to give a whole number, when the answer is a count |
+| 51 | Low | P5 | Watch, step 5 answer box | The box is named "Your answer in (ratio, no unit)", which reads badly aloud | Name it "Loading ψ, no unit" |
+| 52 | Low | P5 | Part tabs, inactive numbers | The numbers on inactive tabs have 4.25 to 1 contrast at 14 px, below 4.5 to 1 | Darken them to the tab label colour |
+| 53 | Low | P6 | Do, Test it on the chart | The page says "The chart shows your prediction first", but a prediction of 350 mm was shown as 370 mm, the slider's minimum, with no message | Widen the slider range or say that the prediction lies outside the range shown |
+| 54 | Low | P6 | Practise, skill 3 impulse wheel | The question "Where does the pressure fall in this stage?" is answered by the problem text, which says the whole fall in enthalpy happens in the nozzles | Remove that sentence from the text on later problems, or ask what a small positive R would change |
+| 55 | Low | P6 | Practise, one-box problems | A wrong answer that matches no listed mistake gets only "Check your working", and a second miss offers only the full worked solution | After the first unrecognised miss, open the step boxes as the runtime already does for some longer problems |
+| 56 | Low | P6 | Do, final why question | The correct choice is the longest and most detailed option, and the last Watch step already gave the answer | Make the three options similar in length and add a more tempting wrong option about efficiency |
+| 57 | Low | P6 | Practise, skill 4 turbine vane picture | The gas is drawn entering the vane along the axis, but in the repeating stage shown (R 0.3, ψ 1.77) it arrives with some swirl | Tilt the inlet arrow or note that the inlet direction is simplified |
+| 58 | Low | P3 | Watch step 11 | The on-screen vane formula tan α = (1 − R + ψ/2)/φ has no station number, although it is α₂ in a compressor and α₁ in a turbine, and the lower-swirl angle is not shown (w11.png) | Label it α₂ for the compressor and α₁ for the turbine, and show the −ψ/2 partner |
+| 59 | Low | P3 | Watch step 8 | One step carries the definition of R, the repeating stage, the average swirl and the impulse case, and the caption is cut off and needs scrolling (w8.png) | Split it into two steps so that each caption fits |
+| 60 | Low | P7 | Watch step 13 (Smith chart) | "Our stage is just below the 90 percent line, so a little more efficient" can be read as below 90 percent efficiency | Say "Our stage lies inside the 90 percent line, so its efficiency is a little above 90 percent" |
+| 61 | Low | P7 | Practise hints and feedback, Watch step 10 hint | "Take it from 1" means subtract, while "Take the square root" and "Take each inverse tangent" mean calculate | Write "Subtract it from 1" everywhere |
+| 62 | Low | P7 | Practise skill 1 | "A fan's blade tip is 2.6 m across" says that the tip, not the fan, is 2.6 m wide | Write "A fan is 2.6 m in diameter at the blade tips" |
+| 63 | Low | P7 | Do, More about this design | "With a loading above 2, as in your single stage" is shown to a learner whose design has two stages | Write "as in the single stage of hand step 1" |
+| 64 | Low | P7 | Unit page, parts list and progress strip | The Do task is "15 min" in the parts list but "12 min" in the strip at the bottom of the page | Use one time in both places |
+| 65 | Low | novice | Practise and Do | The page went blank and reloaded twice, so an answer had to be repeated; saved progress survived; cause unknown and may be the test setup | Check whether the unit can reload itself during an answer |
+| 66 | Low | novice | Unit page | After leaving Do before its last question, the list showed Do as not started although the work was saved | Show Do as in progress with one question left |
+| 67 | Low | novice | Practise skill 5 | Whole stage counts are shown as "7.000 stages" and "4.000 stages" | Show whole numbers for stage counts |
+
+### Learning gate (novice: P1, no prior context, Watch to Do)
+
+- Status: complete · exit task completed: **yes**
+- First-try results:
+  - Review 1, work from Euler's equation \| wrong \| 19.8, swirl change times radius
+  - Review 2, exit velocity triangle \| wrong \| 47.2, used U minus the swirl
+  - Review 3, tip speed from rpm \| right \| 422 m/s
+  - Watch step 2, guess \| wrong \| the gas is much hotter
+  - Watch step 4, loading formula \| wrong \| swirl change over U squared, did not cancel a U
+  - Watch step 5, turbine loading \| right \| 1.47
+  - Watch step 10, turbine reaction \| right \| 26.3 %
+  - Watch step 14, larger radius \| wrong \| straight down, only ψ falls
+  - Skill 1 worked example, φ \| right \| 0.370
+  - Skill 1 guided, φ of a fan tip \| right \| 366.8 then 0.360
+  - Skill 1 guided, axial speed \| right \| 223.8 then 213
+  - Skill 1 own, axial speed \| right \| 154
+  - Skill 1 own, φ low-pressure turbine \| wrong \| 0.911, ratio inverted
+  - Skill 1 own, φ compressor \| right \| 0.509
+  - Skill 1 own, axial speed of a fan \| right \| 172
+  - Skill 2 worked example, ψ \| right \| 0.290
+  - Skill 2 guided, ψ fan tip \| wrong \| 0.00024, used kJ instead of J
+  - Skill 2 guided, ψ turbocharger \| right \| 0.820
+  - Skill 2 guided, ψ of one of five stages \| right \| 1.72
+  - Skill 2 guided, ψ from swirl \| right \| 0.408
+  - Skill 2 own, ψ turbine from swirl \| wrong \| 1.00, ignored the negative exit swirl
+  - Skill 2 own, ψ of one of eight stages \| right \| 0.320
+  - Skill 2 own, ψ of one of six stages \| right \| 2.05
+  - Skill 3 worked example, R \| right \| 0.530
+  - Skill 3 guided, R compressor \| wrong \| 0.349, forgot to take it from 1
+  - Skill 3 guided, R turbine \| right \| 0.371
+  - Skill 3 guided, R from ψ and verdict \| right \| 0.315, mostly in the nozzle vanes
+  - Skill 3 guided, impulse wheel \| right \| 829 m/s, nozzle vanes only
+  - Skill 3 own, R fan tip and verdict \| right \| 0.795, mostly in the rotor
+  - Skill 4 worked example, turning \| right \| 21.7
+  - Skill 4 guided, compressor turning \| wrong \| 1.125, typed the tangent not the angle, after opening all hints
+  - Skill 4 guided, compressor turning again \| right \| 17.3
+  - Skill 4 guided, turbine vane angle \| wrong \| 1.16, used R plus ψ/2
+  - Skill 4 guided, compressor vane angle \| right \| 54.32
+  - Skill 4 guided, ψ from two angles \| wrong \| 0.8815, subtracted the tangents
+  - Skill 4 guided, turbine turning \| wrong \| 33.8, subtracted the angles
+  - Skill 4 own, turbine vane angle \| right \| 71.2
+  - Skill 4 guided, turbine turning again \| right \| 104
+  - Skill 4 guided, R from two angles \| right \| 0.481
+  - Skill 5 worked example, stages \| right \| 7
+  - Skill 5 guided, stages \| right \| 4
+  - Skill 5 guided, radius \| wrong \| 11.59, used kJ instead of J
+  - Skill 5 guided, blade speed \| right \| 365.8
+  - Skill 5 own, blade speed \| right \| 416
+  - Skill 5 guided, radius again \| right \| 0.351
+  - Skill 6 worked example first, number of stages \| right \| Δh₀/(ψU²), after a free reminder about brackets
+  - Skill 6 first step shown, inlet swirl \| wrong \| 2U(1−R)+Vθ₂, lost the sign
+  - Skill 6 first step shown, tan β₁ \| right \| (R+ψ/2)/φ
+  - Do prediction \| right \| 2 stages, 383 mm
+  - Do 1, loading of one stage \| right \| 2.601
+  - Do 2, blade speed \| right \| 421.1
+  - Do 3, flow coefficient \| right \| 0.5671
+  - Do 4, reaction \| right \| 0.155
+  - Do 5, angle into the rotor \| wrong \| 60.4, used ψ/2 plus R
+  - Do 6, angle out of the rotor \| right \| 60.44
+  - Do final design \| right \| 2 stages, 383 mm
+  - Do last question, why not a larger radius \| right \| disc stress rises with U squared
+- Stuck points:
+  - Review question 1 \| Did not know Euler's equation; opened both hints and used the U = ωr entry in the symbols list
+  - Review question 2 \| Mixed up what the blade sees and what the still vane sees; the first hint fixed it
+  - Watch step 8 \| Too many new terms at once; moved on without really understanding R
+  - Watch step 11 \| Overloaded by five formulas; moved on and learned the angles in skill 4 instead
+  - Skill 4, compressor turning \| Did not know to take the inverse tangent; opened all three hints and found tan⁻¹ on the calculator
+  - Skill 4, turbine vane angle \| Did not remember 1 − R + ψ/2; opened all three hints
+  - Skill 4, loading from two angles \| Feedback named the wrong mistake; the third hint said to add the two
+  - Skill 6, inlet swirl \| Lost a sign when rearranging; the feedback named it and I also opened two hints
+  - Do 5, angle into the rotor \| Used the exit formula; the feedback gave ψ/2 − R and I solved it
+
+### Scores (1–10) and cost
+
+| Persona | Clarity | Depth | Engagement | Come back | Trust | Status | Attempts | Cost | Prompt hash |
+|---|---|---|---|---|---|---|---|---|---|
+| P1 | 6 | 9 | 7 | 6 | 9 | complete | 1 | $2.29 | `c6f110595b43` |
+| P2 | 8 | 8 | 6 | 6 | 8 | complete | 1 | $2.84 | `d8d36dfc0b2c` |
+| P4 | 8 | 9 | 8 | 7 | 8 | complete | 1 | $2.48 | `e720a7ea2738` |
+| P5 | 8 | 8 | 7 | 7 | 8 | complete | 1 | $2.69 | `bbc0c68c5b9b` |
+| P6 | 7 | 9 | 7 | 8 | 8 | complete | 1 | $3.75 | `43bd73826971` |
+| P3 | 8 | 8 | 7 | 8 | 8 | complete | 1 | $3.35 | `a3335264a68f` |
+| P7 | 7 | 9 | 7 | 8 | 8 | complete | 1 | $1.89 | `bef1d3b6d564` |
+| novice | 7 | 9 | 7 | 7 | 8 | complete | 1 | $3.70 | `26dc822c4606` |
