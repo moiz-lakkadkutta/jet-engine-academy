@@ -1,25 +1,29 @@
 # f2 · build log
 
-Built 2026-12-22 on `unit/f2`. This is the state after the pass that closed the teaching gap, with `origin/main` merged at `1b58a89` (the player update).
+Built 2026-12-22 on `unit/f2`; tester round 1 fixed on 2026-12-23, with `origin/main` merged at `a63d9ec`.
 
 ## Checks on the final state
 
 | Check | Result |
 |---|---|
-| Shared Stage check (`stage-page.mjs`) | 123 passed at 390, 119 at 1280, 0 failed |
-| `kit/lesson/test/layout.mjs f2`, in a registered copy | 169 passed, 0 failed |
+| Shared Stage check (`stage-page.mjs`), in a registered copy | 126 passed at 390, 122 at 1280, 0 failed |
+| `kit/lesson/test/layout.mjs f2`, in a registered copy | 206 passed, 0 failed |
+| `kit/lesson/test/exam-stage.mjs f2`, in a registered copy | **nothing to check: 0 passed, 0 failed.** It tests problems marked `multi`, and f2 has none: on your own, f2 shows one box |
 | `docs/lessons/check.mjs` | 0 failures |
-| `test/skills.mjs` (3,000 draws a skill, and 3,000 at the corners) | 361,978 passed, 0 failed |
-| `test/routes.mjs` (20,000 draws a skill) | 4,362,500 right answers and 1,088,100 wrong ones typed, 52,416 boxes given 3 figures, 0 judged wrongly |
+| `test/skills.mjs` (3,000 draws a skill, and 3,000 at the corners) | 420,786 passed, 0 failed |
+| `test/routes.mjs` (20,000 draws a skill) | 4,620,639 right answers and 1,196,819 wrong ones typed, 53,877 boxes given 3 figures, 0 judged wrongly |
 | `test/referee.mjs` | all match |
-| `test/unit-page.mjs` at 390 and 1280 | 27 passed, 0 failed each |
-| `test/keyboard.mjs` at 390 and 1280 | source pages 51 passed each, `--built` 49 each (it has three start buttons fewer), 0 failed |
-| `test/cues.mjs` | 125 passed, 0 failed |
+| `test/ladder.mjs` (**new**) | all passed: 44 or 45 problems, 21 types |
+| `test/unit-page.mjs` at 390 and 1280 | 40 passed, 0 failed each |
+| `test/keyboard.mjs` at 390 and 1280 | source pages 54 passed each, `--built` 52 each, 0 failed |
+| `test/cues.mjs` | 128 passed, 0 failed |
 | `test/keys.mjs` (built page, both widths) | 211 passed, 0 failed |
-| `test/stage.mjs` (built page, captions on) at 390 and 1280 | 112 passed at 390, 120 at 1280, 0 failed |
-| `tools/qa/qa.mjs lessons --unit f2` at 390 and 1280 | 4 passed, 0 failed each (golden journey 33 passed, 0 failed, 2 pending each) |
-| `tools/lane-diff.mjs --base origin/main --unit f2` | 24 passed, 1 failed: the expected line, `docs/lessons/review/index.html` |
+| `test/stage.mjs` (built page, captions on) | 116 passed at 390, 124 at 1280, 0 failed |
+| `test/copy-complete.mjs` | 20 passed, 0 failed |
+| `tools/qa/qa.mjs lessons --unit f2` at 390 and 1280 | 4 passed, 0 failed each |
+| `tools/lane-diff.mjs --base origin/main --unit f2` | 28 passed, 1 failed: the expected line, `docs/lessons/review/index.html` |
 | `tools/test.mjs` | 43 checks ok, 0 failed |
+| Looked at, 900, 960, 1024 and 1100 px | every Watch step, Review, Practise and the Do: no label under 14 px or cut |
 
 Each test takes its own free port, so they can run side by side. `QA_VIEWPORT=390` or `1280` runs `stage.mjs` at one width.
 

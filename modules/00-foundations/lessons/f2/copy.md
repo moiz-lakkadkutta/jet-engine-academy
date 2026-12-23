@@ -72,6 +72,40 @@ Learner text changed since the version of 1ca6c1a. The Do has three hand steps a
 | The Do | task | turn back: when? |
 | The Do | task | climb ends |
 | The Do | first step | Follow the fuel. Start with what is left when the climb ends. Take away the reserve, and the fuel to fly the first 260 km home. The rest is free to burn. What does each further kilometre cost, out and back? |
+| The Do | calculator, the task’s values | Ans |
+| The Do | calculator, the task’s values | sin |
+| The Do | calculator, the task’s values | cos |
+| The Do | calculator, the task’s values | tan |
+| The Do | calculator, the task’s values | sin⁻¹ |
+| The Do | calculator, the task’s values | cos⁻¹ |
+| The Do | calculator, the task’s values | tan⁻¹ |
+| The Do | calculator, the task’s values | ln |
+| The Do | calculator, the task’s values | log |
+| The Do | calculator, the task’s values | fuel at the start = 20,200 kg |
+| The Do | calculator, the task’s values | burned when the climb ends = 2,049 kg |
+| The Do | calculator, the task’s values | cruise flow = 0.615 kg/s |
+| The Do | calculator, the task’s values | speed out = 262.227 m/s |
+| The Do | calculator, the task’s values | speed home = 212.227 m/s |
+| The Do | calculator, the task’s values | reserve = 1,500 kg |
+| The Do | calculator, the task’s values | 1 km = 1,000 m |
+| The Do | calculator, the task’s values | Calculator expression |
+| The Do | calculator, the task’s values | divide by |
+| The Do | calculator, the task’s values | delete last |
+| The Do | calculator, the task’s values | times |
+| The Do | calculator, the task’s values | clear |
+| The Do | calculator, the task’s values | minus |
+| The Do | calculator, the task’s values | open bracket |
+| The Do | calculator, the task’s values | decimal point |
+| The Do | calculator, the task’s values | previous answer |
+| The Do | calculator, the task’s values | plus |
+| The Do | calculator, the task’s values | close bracket |
+| The Do | calculator, the task’s values | pi |
+| The Do | calculator, the task’s values | square root |
+| The Do | calculator, the task’s values | inverse sine |
+| The Do | calculator, the task’s values | inverse cosine |
+| The Do | calculator, the task’s values | inverse tangent |
+| The Do | calculator, the task’s values | to the power of |
+| The Do | calculator, the task’s values | equals |
 | The Do | prediction 216 saved | Prediction saved: 216 min. It is not marked: you compare it with the answer at the end. Three values lead to that minute. Work them out. |
 | The Do | prediction 216 saved | 1 of 3 · When the climb ends |
 | The Do | prediction 216 saved | Fuel left in the tank = |
@@ -124,6 +158,7 @@ Learner text changed since the version of 1ca6c1a. The Do has three hand steps a
 | The Do | answer 214, prediction 154 | Right: 214 min, 3 h 34 min. It lands with 1,551 kg. One minute later, it would land with 1,468 kg, just under the reserve. Your prediction was 154 min, 60 min too early. |
 | The Do | answer 214, prediction 274 | Right: 214 min, 3 h 34 min. It lands with 1,551 kg. One minute later, it would land with 1,468 kg, just under the reserve. Your prediction was 274 min, 60 min too late. |
 | The Do | answer 214, prediction 238 | Right: 214 min, 3 h 34 min. (214.6 min is right too; the last whole minute is 214.) It lands with 1,551 kg. One minute later, it would land with 1,468 kg, just under the reserve. Your prediction was 238 min, 24 min too late. That is the answer with no wind: the headwind home makes each kilometre cost more. |
+| The Do | answer 214, prediction 233 | Right: 214 min, 3 h 34 min. It lands with 1,551 kg. One minute later, it would land with 1,468 kg, just under the reserve. Your prediction was 233 min, 19 min too late. That is the answer with no reserve. |
 | The Do | answer 214, prediction 240 | Right: 214 min, 3 h 34 min. It lands with 1,551 kg. One minute later, it would land with 1,468 kg, just under the reserve. Your prediction was 240 min, 26 min too late. That is when the gauge reads half. By then it is already too late. |
 | Practise · f2.rate, type 2 | wrong-answer feedback | Far too small. rpm goes on top, seconds underneath: rpm ÷ s. |
 | Practise · f2.slope, type 4 | problem (sample numbers) | A meter counts fuel in litres. The curve shows the fuel a business-jet engine has burned since its climb began. One litre of this fuel has a mass of 0.786 kg. What is the fuel flow at t = 400 s, in kg/s? The straight line touches the curve there. Its two circles stand where grid lines cross. Keep at least 4 figures until the last step. |
@@ -688,6 +723,40 @@ Learner text changed since the version of 1ca6c1a. The Do has three hand steps a
 | The Do | task | reserve |
 | The Do | task | climb ends |
 | The Do | first step | Follow the fuel. Start with what is left when the climb ends. Take away the reserve, and the fuel to fly the first 260 km home. The rest is free to burn. What does each further kilometre cost, out and back? |
+| The Do | calculator, the task’s values | Ans |
+| The Do | calculator, the task’s values | sin |
+| The Do | calculator, the task’s values | cos |
+| The Do | calculator, the task’s values | tan |
+| The Do | calculator, the task’s values | sin⁻¹ |
+| The Do | calculator, the task’s values | cos⁻¹ |
+| The Do | calculator, the task’s values | tan⁻¹ |
+| The Do | calculator, the task’s values | ln |
+| The Do | calculator, the task’s values | log |
+| The Do | calculator, the task’s values | fuel at the start = 20,200 kg |
+| The Do | calculator, the task’s values | burned when the climb ends = 2,049 kg |
+| The Do | calculator, the task’s values | cruise flow = 0.615 kg/s |
+| The Do | calculator, the task’s values | speed out = 262.227 m/s |
+| The Do | calculator, the task’s values | speed home = 212.227 m/s |
+| The Do | calculator, the task’s values | reserve = 1,500 kg |
+| The Do | calculator, the task’s values | 1 km = 1,000 m |
+| The Do | calculator, the task’s values | Calculator expression |
+| The Do | calculator, the task’s values | divide by |
+| The Do | calculator, the task’s values | delete last |
+| The Do | calculator, the task’s values | times |
+| The Do | calculator, the task’s values | clear |
+| The Do | calculator, the task’s values | minus |
+| The Do | calculator, the task’s values | open bracket |
+| The Do | calculator, the task’s values | decimal point |
+| The Do | calculator, the task’s values | previous answer |
+| The Do | calculator, the task’s values | plus |
+| The Do | calculator, the task’s values | close bracket |
+| The Do | calculator, the task’s values | pi |
+| The Do | calculator, the task’s values | square root |
+| The Do | calculator, the task’s values | inverse sine |
+| The Do | calculator, the task’s values | inverse cosine |
+| The Do | calculator, the task’s values | inverse tangent |
+| The Do | calculator, the task’s values | to the power of |
+| The Do | calculator, the task’s values | equals |
 | The Do | prediction | Type a number of minutes first: your best estimate is fine. |
 | The Do | prediction 216 saved | Prediction saved: 216 min. It is not marked: you compare it with the answer at the end. Three values lead to that minute. Work them out. |
 | The Do | prediction 216 saved | 1 of 3 · When the climb ends |
@@ -780,6 +849,7 @@ Learner text changed since the version of 1ca6c1a. The Do has three hand steps a
 | The Do | answer 214, prediction 154 | Right: 214 min, 3 h 34 min. It lands with 1,551 kg. One minute later, it would land with 1,468 kg, just under the reserve. Your prediction was 154 min, 60 min too early. |
 | The Do | answer 214, prediction 274 | Right: 214 min, 3 h 34 min. It lands with 1,551 kg. One minute later, it would land with 1,468 kg, just under the reserve. Your prediction was 274 min, 60 min too late. |
 | The Do | answer 214, prediction 238 | Right: 214 min, 3 h 34 min. (214.6 min is right too; the last whole minute is 214.) It lands with 1,551 kg. One minute later, it would land with 1,468 kg, just under the reserve. Your prediction was 238 min, 24 min too late. That is the answer with no wind: the headwind home makes each kilometre cost more. |
+| The Do | answer 214, prediction 233 | Right: 214 min, 3 h 34 min. It lands with 1,551 kg. One minute later, it would land with 1,468 kg, just under the reserve. Your prediction was 233 min, 19 min too late. That is the answer with no reserve. |
 | The Do | answer 214, prediction 240 | Right: 214 min, 3 h 34 min. It lands with 1,551 kg. One minute later, it would land with 1,468 kg, just under the reserve. Your prediction was 240 min, 26 min too late. That is when the gauge reads half. By then it is already too late. |
 | The Do | reason 2 | Design task passed ✓ All 6 skills are mastered too: the unit is mastered. Next review: in 10 days, 6 skills. |
 | The Do | reason 2 | See your progress › |
