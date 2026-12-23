@@ -282,7 +282,8 @@ LP.formulaHint = (src, ask) => {
    formulaMatch says the value is right. It gets what formulaMatch compares: the part after the last "=", with a small t2 read as T2 where the
    question has T2, after LP.normFormula. So ₀ is 0, ² is ^2 and × is *; capitals, spaces, − and ÷ are as typed. It returns true for the
    note below, a string (plain text) for another note, or anything else: the answer is right. A function that fails counts as no note.
-   The note is free: no miss, no clean first try used up, no worked solution, and the box stays open. `unfinished: false` on an item turns
+   The note is free: no miss, no clean first try used up, and the box stays open. From the third note on one problem the worked
+   solution is offered, as after two misses: opening it counts as it always does, leaving it closed costs nothing. `unfinished: false` on an item turns
    the skill's off. Without the option nothing changes. kit/lesson/test/unfinished.mjs */
 LP.UNFINISHED = 'Equal to the answer, but not finished. Simplify it further.';
 LP.unfinished = (src, own, vars) => {
@@ -898,7 +899,7 @@ function start() {
       if (!src) return soft('Type a formula first.');
       let ok = false;
       try { ok = LP.formulaMatch(src, a.expr, a.vars); } catch (err) { const bn = LP.bracketNote(src); if (bn) return soft(`${bn} Not counted as wrong.`); return soft((LP.formulaHint(src, { text: a.q, vars: a.vars, formulaHint: a.formulaHint }) || (/Unknown symbol/.test(err.message) ? `${err.message}. Use only ${Object.keys(a.vars).map(LP.prettyVar).join(', ')}, π, numbers, + − × ÷ ^ √ and brackets.` : `${err.message}.`)) + ' Not counted as wrong.'); }   /* it could not be read: a free note, as in practice */
-      const un = ok && LP.unfinished(src, a.unfinished, a.vars); if (un) { soft(un); return numIn.focus({ preventScroll: true }); }   /* free, and the focus stays in the box: the note is a live region */
+      const un = ok && LP.unfinished(src, a.unfinished, a.vars); if (un) { st.uns = (st.uns || 0) + 1; if (st.uns >= 3) askEl.querySelector('[data-t=sol]').hidden = false; soft(un); return numIn.focus({ preventScroll: true }); }   /* free, and the focus stays in the box: the note is a live region */
       if (ok) return finish(true, ok === 'loose' ? 'Right. ' + LP.LOOSE : 'Right.');
       const trap = (a.traps || []).find(([t]) => { try { return sameFormula(src, t, a.vars); } catch (err) { return false; } });
       if (trap && /^Brackets:/.test(trap[1])) return soft(`${trap[1]} Not counted as wrong: add the brackets and check again.`);   /* notation: the same free nudge as in practice */
