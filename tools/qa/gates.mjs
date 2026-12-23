@@ -4,9 +4,9 @@
    The tests come from tools/qa/lessons.mjs (run with `collect`), so a test added there runs here too. Two jobs are the same run when file and
    arguments are equal and the viewport is too, or the test cannot see it: neither the test's file nor any file it imports mentions
    QA_VIEWPORT or hands its whole environment on. If that cannot be read from the source, the test runs once for each viewport.
-   Every test keeps the gate's rules: its exit code decides, a browser test that fails runs once more, and that is reported.
-   --reuse (daily work only, never for the version that gets merged) skips a test that passed before with exactly the same inputs, and says so
-   (lib/passed.mjs); without it every test runs.
+   A test's exit code decides. A browser test that fails runs once more, to tell a flicker from a fault: passed only on the retry is NOT passed.
+   --reuse skips a test that passed before, at the first try, with exactly the same inputs (lib/passed.mjs). Every skipped test is listed at the
+   end with the reason. A test whose inputs are not known for certain always runs. Without --reuse every test runs.
    Heavy jobs share the Mac: each test takes a slot of its own through $SWARM_SLOT (default ~/jet/swarm/slot.sh, where it exists; "none" =
    without). Waiting for one counts in a test's seconds, and its line says so.
    Last line: "gates: N tests for M gate entries, P passed, F failed, S s". Exit 1 on a failure, 2 on a bad argument, 3 without a browser. */
@@ -40,6 +40,9 @@ export async function plan(units, vps) {
   return { entries, runs: [...runs.values()] };
 }
 
+/* passed = exit code 0 at the first try */
+export const verdict = (code, tries) => code !== 0 ? 'failed' : tries > 1 ? 'retry' : 'passed';
+
 const last = out => out.trim().split('\n').filter(l => !/^REPORT /.test(l)).pop() || '';
 async function main(argv) {
   const A = { units: null, viewports: '390,1280', jobs: '4', reuse: false, list: false, json: null };
@@ -66,14 +69,15 @@ async function main(argv) {
   const heavy = f => ['cues', 'stage-page', 'layout', 'exam-stage', 'golden-journey', 'unit-page', 'contrast'].findIndex(n => f?.endsWith(`/${n}.mjs`)), todo = [...P.runs].sort((a, b) => (heavy(a.file) + 99) % 99 - (heavy(b.file) + 99) % 99);
   await Promise.all(Array.from({ length: jobs }, async () => { while (todo.length) { const r = todo.shift(); let x, tries = 0, why = null;
     const old = A.reuse && !r.missing && !(r.browser && missing) ? await passed.find(r, memo) : null;
-    if (old) { results.push({ test: show(r), covers: r.covers, ok: true, reused: old.when, seconds: 0, last: old.last }); console.log(`same     0s ${show(r).padEnd(70)} NOT RUN: passed ${old.when.slice(0, 16).replace('T', ' ')} UTC with the same ${old.inputs.length} inputs · ${old.last}`); continue; }
+    if (old) { results.push({ test: show(r), covers: r.covers, ok: true, reused: old.when, inputs: old.inputs.length, seconds: 0, last: old.last }); console.log(`same     0s ${show(r).padEnd(70)} NOT RUN: passed ${old.when.slice(0, 16).replace('T', ' ')} UTC with the same ${old.inputs.length} inputs · ${old.last}`); continue; }
     const notes = A.reuse && !passed.whyNot(r.file || '') ? fs.mkdtempSync(path.join(os.tmpdir(), 'qa-reads-')) : null, started = Date.now();
     if (r.missing) x = { code: 1, out: `QA_NO_UNIT_TEST: ${r.missing} is missing`, s: 0 }; else if (r.browser && missing) x = { code: 3, out: 'QA_NO_BROWSER: not run', s: 0 };
-    else do { x = await once(r, notes); tries++; } while (x.code !== 0 && r.browser && tries < 2);
+    else { let first = ''; do { if (x) first = `first try, exit ${x.code}:\n${x.out}\nsecond try:\n`; x = await once(r, notes); tries++; } while (x.code !== 0 && r.browser && tries < 2); x.out = first + x.out; }   // the log keeps both tries
     if (notes) { why = x.code === 0 && tries === 1 ? await passed.record(r, notes, started, last(x.out)) : null; fs.rmSync(notes, { recursive: true, force: true }); }
-    const ok = x.code === 0, waited = !!slot && /^slot\.sh: .*waiting/m.test(x.out), line = `${ok ? 'ok   ' : 'FAIL '} ${x.s.toFixed(0).padStart(4)}s ${show(r).padEnd(70)} ${last(x.out)}${ok && tries > 1 ? '  (passed on the retry)' : ''}${waited ? '  (the time includes waiting for a slot)' : ''}${why ? `  (not recorded: ${why})` : ''}`; results.push({ test: show(r), covers: r.covers, ok, tries, seconds: x.s, waited, last: last(x.out) }); console.log(line);
+    const v = verdict(x.code, tries), ok = v === 'passed', waited = !!slot && /^slot\.sh: .*waiting/m.test(x.out), line = `${ok ? 'ok   ' : 'FAIL '} ${x.s.toFixed(0).padStart(4)}s ${show(r).padEnd(70)} ${last(x.out)}${v === 'retry' ? '  (NOT PASSED: it passed only on the retry)' : ''}${waited ? '  (the time includes waiting for a slot)' : ''}${why ? `  (not recorded: ${why})` : ''}`; results.push({ test: show(r), covers: r.covers, ok, tries, seconds: x.s, waited, last: last(x.out) }); console.log(line);
     if (!ok) { const log = path.join(art, show(r).replace(/[^a-z0-9]+/gi, '-') + '.log'); fs.writeFileSync(log, x.out); x.out.split('\n').filter(l => /^FAIL/.test(l)).slice(0, 20).forEach(l => console.log('      ' + l)); console.log(`      for ${r.covers.join(' ')} · log: ${log}`); } } }));
   const F = results.filter(r => !r.ok).length, R = results.filter(r => r.reused).length; if (A.json) fs.writeFileSync(A.json, JSON.stringify({ units, vps, jobs, results }, null, 1)); if (!F) fs.rmSync(art, { recursive: true, force: true });
+  if (R) { console.log(`\nskipped: ${R} tests`); for (const r of results.filter(r => r.reused)) console.log(`  ${r.test}: passed ${r.reused.slice(0, 16).replace('T', ' ')} UTC, and none of the ${r.inputs} things it looked at has changed · for ${r.covers.join(' ')}`); }
   console.log(`\ngates: ${results.length} tests for ${P.entries.length} gate entries, ${results.length - F} passed, ${F} failed, ${R ? `${R} of them NOT RUN (unchanged since they passed), ` : ''}${((Date.now() - T0) / 1000).toFixed(0)} s`);
   process.exitCode = missing ? NO_BROWSER_EXIT : F ? 1 : 0;
 }

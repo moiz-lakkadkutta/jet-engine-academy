@@ -1,6 +1,6 @@
 /* The record of passed tests (tools/qa/gates.mjs --reuse). A pass is reused only when everything the test looked at is as it was: each file's
    content, each folder's listing, each path that was missing; also node, the browser, the system, the test's arguments and the variables it names.
-   Never used for the version that gets merged: there every test runs (gates.mjs without --reuse).
+   gates.mjs lists every test it skips this way.
    A test is never recorded when its inputs can't be listed with certainty: it opens pages by file: address (the browser reads those itself), it
    starts another program, it needed a retry, or a file changed while it ran. */
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { createHash } from 'node:crypto'; import { fileURLToPath } from 'node:url';

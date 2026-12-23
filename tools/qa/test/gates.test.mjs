@@ -1,7 +1,7 @@
 /* tools/qa/gates.mjs: no test is lost and none is joined that could give two answers. No browser.
      node tools/qa/test/gates.test.mjs        last line "gates: N passed, M failed" */
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { spawnSync } from 'node:child_process';
-import { plan, seesViewport } from '../gates.mjs'; import { run } from '../lessons.mjs'; import { ROOT, moduleUnits, legacyUnits } from '../../../kit/lesson/paths.mjs';
+import { plan, seesViewport, verdict } from '../gates.mjs'; import { run } from '../lessons.mjs'; import { ROOT, moduleUnits, legacyUnits } from '../../../kit/lesson/paths.mjs';
 let pass = 0, fail = 0; const ok = (c, m) => { console.log(`${c ? 'ok   ' : 'FAIL '} ${m}`); c ? pass++ : fail++; };
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gates-test-')), put = (f, s) => { fs.writeFileSync(path.join(tmp, f), s); return path.join(tmp, f); };
 try {
@@ -30,6 +30,7 @@ try {
   ok(P.runs.reduce((n, r) => n + r.covers.length, 0) === want && new Set(P.runs.map(r => r.key)).size === P.runs.length, 'no entry is covered twice, no run is listed twice');
   const src = fs.readFileSync(ROOT + 'tools/qa/lessons.mjs', 'utf8'), files = [...new Set([...src.matchAll(/job\([^\n]*?'((?:docs|kit|tools)\/[^']+\.mjs)'/g)].map(m => m[1]))], ran = new Set(P.runs.map(r => r.file));
   ok(files.length > 8 && files.every(f => ran.has(f)), `every shared test named in lessons.mjs runs (${files.filter(f => !ran.has(f)).join(', ') || files.length})`);
+  ok(verdict(0, 1) === 'passed' && verdict(0, 2) === 'retry' && verdict(1, 1) === 'failed' && verdict(1, 2) === 'failed' && verdict(3, 0) === 'failed', 'passed means at the first try; passed only on the retry is not passed');
   /* a bad argument never looks like a pass */
   for (const [a, m] of [[[], 'no --units'], [['--units', 'zz9'], 'an unknown unit'], [['--units', 'm1,zz9'], 'an unknown unit beside a good one'], [['--units', 'm1', '--viewports', '800'], 'an unknown viewport'], [['--units', 'm1', '--jobs', '0'], 'no jobs'], [['--units', 'm1', '--unti', 'x'], 'a misspelt option']]) { const r = spawnSync(process.execPath, [ROOT + 'tools/qa/gates.mjs', ...a], { encoding: 'utf8' }); ok(r.status === 2 && /QA_BAD_ARG/.test(r.stderr) && !/passed/.test(r.stdout), `${m} stops with exit 2`); }
 } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
