@@ -634,7 +634,8 @@ function apply(fromNav) {
   /* focus and scroll: the part's heading, the top of the sheet (§13); after the part's own focus (a practice card puts focus
      in its answer box on the next frame), so the learner starts at the top of the part */
   scroller.scrollTop = 0;
-  const top = () => { scroller.scrollTop = 0; if (!fromNav && (r === 'home' || r === 'watch')) return; const h = r === 'home' ? $('#u-h') : $('.u-ph', SEC[r]);
+  const top = () => { scroller.scrollTop = 0; if (r === 'watch' && !$('#u-resume').hidden) return;   // the resume card is up and has the focus
+    if (!fromNav && (r === 'home' || r === 'watch')) return; const h = r === 'home' ? $('#u-h') : $('.u-ph', SEC[r]);
     if ((r === 'practise' || r === 'review') && P.toQuestion(SEC[r])) return;   // a short window opens at the question
     if (h) { if (!h.hasAttribute('tabindex')) h.tabIndex = -1; h.focus({ preventScroll: true }); }
     if (r === 'practise' || r === 'review' || r === 'deep') P.settle(SEC[r]); };   // the part's top, and its first question clear of the answer row pinned at the foot
@@ -644,7 +645,7 @@ function apply(fromNav) {
   if (fromNav && !RM() && current !== r) { const el = r === 'home' ? home : holder[r]; el.animate([{ opacity: .6 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' });   // the new part is there from the first frame and settles in: never an empty page, never a slide
     if (stageKey() !== key0 && !was) $$(':scope > :is(.u-fig, .u-watchstage)', stage).forEach(x => x.animate([{ opacity: .6 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' })); }   // the same picture stays as it is
   current = r; lastStatus = s;
-  if (r === 'practise' || r === 'review') openSnap = true; else if (phone() && (snap === 'full' || snap === 'peek' && fromNav || snap === 'half' && Math.abs(snapPx('half') - sheet.offsetHeight) > 1)) setSnap('half', snap === 'peek');   // the Watch's and the model's picture is never left behind a full sheet, nor in the small strip Practise keeps above its own (there "half" is higher)
+  calcUp = false; if (r === 'practise' || r === 'review') openSnap = true; else if (phone() && (snap === 'full' || snap === 'peek' && fromNav || snap === 'half' && Math.abs(snapPx('half') - sheet.offsetHeight) > 1)) setSnap('half', snap === 'peek');   // the Watch's and the model's picture is never left behind a full sheet, nor in the small strip Practise keeps above its own (there "half" is higher)
   fitSheet();   // at once: a new part is there from the first frame, never a slide
 }
 addEventListener('hashchange', () => { const r = route(); if (r !== current || location.hash === '#gate') { if (location.hash === '#gate') { history.replaceState(null, '', location.pathname + location.search); } apply(true); } });
@@ -673,7 +674,7 @@ sheet.addEventListener('input', e => { if (e.target.matches('input') && e.target
 /* a practice answer is marked: Next problem sticks to the sheet's foot, so the verdict itself is brought into view above it */
 new MutationObserver(ms => { const m = ms.find(m => m.target.matches('.item > .go') && !m.target.hidden && m.target.offsetParent); if (!m) return; const go = m.target;
   requestAnimationFrame(() => requestAnimationFrame(() => { const fb = $$('.fb', go.closest('.item')).find(e => e.offsetParent && e.textContent.trim()); if (!fb) return;
-    const S = scroller.getBoundingClientRect(), r = fb.getBoundingClientRect(), lo = S.top + seg.offsetHeight + 12, hi = S.bottom - go.offsetHeight - 32, dy = r.bottom > hi ? Math.min(r.bottom - hi, r.top - lo) : r.top < lo ? r.top - lo : 0;
+    const S = scroller.getBoundingClientRect(), sense = $('.solution:not([hidden]) > .sense:only-child', go.closest('.item')), r = { top: fb.getBoundingClientRect().top, bottom: (sense || fb).getBoundingClientRect().bottom }, lo = S.top + seg.offsetHeight + 12, hi = S.bottom - go.offsetHeight - 32, dy = r.bottom > hi ? Math.min(r.bottom - hi, r.top - lo) : r.top < lo ? r.top - lo : 0;
     if (Math.abs(dy) > 1) scroller.scrollBy({ top: dy, behavior: RM() ? 'auto' : 'smooth' }); })); }).observe(sheet, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
 if (holder.do) {
   const own = f => (f.matches('.final') ? $('.fb', f.closest('.item')) : f.nextElementSibling && f.nextElementSibling.matches('[aria-live]') ? f.nextElementSibling : null);
@@ -712,7 +713,7 @@ function peekBar() {
 }
 new MutationObserver(() => { if (snap === 'peek') peekBar(); }).observe($('#u-host'), { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'disabled'] });
 const SNAPS = ['peek', 'half', 'full'];
-let snap = 'half', cycleUp = true, openSnap = false, ownPic = false, raised = false;   // raised: at full height for the keyboard (typing())
+let snap = 'half', cycleUp = true, openSnap = false, ownPic = false, raised = false, calcUp = false;   // raised: at full height for the keyboard (typing()); calcUp: for the calculator (scroller.tall)
 /* one sheet, moved by transform alone, never two (§5). Rising: it takes its new height at once and slides up over the
    picture. Falling: it keeps its height and its content while it slides down, and takes the new height when it is there.
    The stage keeps its half-height picture under a full sheet, so nothing behind the sheet blinks out or redraws; between
@@ -761,6 +762,10 @@ const refit = () => { const v = $('.pic > svg', ws); if (!v || ws.hidden) return
 if (L) L.room = byItself => { const had = brief; settleBrief(); if (!had && !brief || current !== 'watch') return false; const was = root.classList.contains('u-lean'), drag = sheet.classList.contains('u-drag');
   if (drag || kb() || snap === 'peek' || snap === 'full' && byItself) { if (leanClass()) refit(); if (!drag && !kb()) stageH(snapPx(snap)); return was !== isLean(); }
   if (snap !== 'half' || Math.abs(snapPx('half') - parseFloat(root.style.getPropertyValue('--u-sheet-h'))) > 1 || snapAnim) setSnap('half', true); return was !== isLean(); };   // true: the picture's room has changed
+/* the calculator on a phone: where half height is too low for it, the sheet goes to full height while it is open, and back when it is closed, the
+   question is answered or the step changes,
+   unless the learner has moved the sheet meanwhile */
+scroller.tall = on => { if (on && phone() && snap === 'half') { calcUp = true; setSnap('full', true); } else if (!on && calcUp) { calcUp = false; if (snap === 'full') setSnap('half', true); } };
 const snapPx = v => v === 'peek' ? 120 : v === 'half' ? Math.round(isLean() ? leanPx() : small() ? vh() - barH() - PICH() : vh() * 0.5) : Math.round(vh() - barH());
 $('#u-handle').onclick = () => { openSnap = raised = false; const i = SNAPS.indexOf(snap); let n; if (cycleUp) { n = i + 1; if (n >= SNAPS.length) { n = 1; cycleUp = false; } } else { n = i - 1; if (n < 0) { n = 1; cycleUp = true; } } if (snap === 'full' && !cycleUp) n = 1; setSnap(SNAPS[n], true); if (SNAPS[n] === 'full') cycleUp = false; if (SNAPS[n] === 'peek') cycleUp = true; };
 $('#u-handle').addEventListener('pointerdown', e => e.preventDefault());
@@ -777,7 +782,7 @@ $('#u-handle').addEventListener('pointerdown', e => e.preventDefault());
 /* Practise and Review on a phone open so the question can be read: under a small picture when the problem has one of its own,
    else (the unit's hook, or no room for both) at full height. The handle still sets any height, until the next part opens */
 const PICH = () => Math.round(Math.min(180, vh() * .2));
-const work = () => { const r = current || route(); return r === 'practise' || r === 'review'; };
+const work = () => { const r = current || route(); return r === 'practise' || r === 'review' || r === 'deep'; };
 const small = () => work() && ownPic && !tight && !kb();
 /* a picture whose labels would touch its lines in that strip (m1's angles) is not shown there: the sheet opens at full height, and
    the handle brings the picture at half the window. Measured on the page in the strip's size, once for each picture and window */
@@ -793,7 +798,7 @@ function fitPicture() {
   const was = root.style.getPropertyValue('--u-stage-h'); root.style.setProperty('--u-stage-h', vh() - barH() - PICH() + 'px'); floorText(); tight = touches(svg); root.style.setProperty('--u-stage-h', was); stageH(snapPx(snap)); floorText();
 }
 if (D.fonts) D.fonts.ready.then(() => fitSheet());   // the labels' widths change with the page's fonts
-function fitSheet() { body.classList.toggle('u-nopic', work() && !ownPic); fitPicture(); sayHandle(); if (!phone() || !openSnap || !work() || kb()) return; const v = ownPic && !tight && vh() >= 600 ? 'half' : 'full'; if (v !== snap || snapPx(v) !== Math.round(sheet.offsetHeight)) setSnap(v); }
+function fitSheet() { body.classList.toggle('u-nopic', work() && !ownPic); fitPicture(); sayHandle(); if (!phone() || !openSnap || !work() || kb()) return; const v = !calcUp && ownPic && !tight && vh() >= 600 ? 'half' : 'full'; if (v !== snap || snapPx(v) !== Math.round(sheet.offsetHeight)) setSnap(v); }
 /* typing in a short window: the box, its Check button and a formula's symbol keys are in view together, with the step's name and the
    whole question too where they fit. The page moves only when they are not */
 const boxNow = () => { const i = D.activeElement; return i && i.matches('input:not([type=range]):not([type=checkbox]):not([type=radio]):not(:disabled)') && sheet.contains(i) ? i : null; };

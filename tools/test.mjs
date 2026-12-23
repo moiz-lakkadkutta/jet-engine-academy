@@ -94,6 +94,8 @@ const steps = [
   ['typed numbers with spaces', ['kit/lesson/test/typed.mjs'], { counted: true }],
   ['lesson tests refuse an unregistered unit', ['kit/lesson/test/units.test.mjs'], { counted: true }],
   ['near values are only near values', ['kit/lesson/test/near.mjs'], { counted: true }],
+  ['typed formulas and a unit\'s own first line', ['kit/lesson/test/formula.test.mjs'], { counted: true }],
+  ['what the browser\'s voice says', ['kit/lesson/test/spoken.mjs'], { counted: true }],
   ['unit factory self-test (new-unit.mjs)', ['tools/new-unit.mjs', '--self-test'], { counted: true }],
   ['persona panel runner self-test', ['tools/panel.mjs', '--self-test'], { counted: true }],
   ['voice build: retry, quota, resume (fake fetch)', ['docs/lessons/voice/test/build-voice.test.mjs'], { counted: true }]
