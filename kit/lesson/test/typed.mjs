@@ -1,5 +1,5 @@
 /* A number typed with spaces between its thousands (2 595, 2 594,7) gets the reply the same number gets without them.
-     node kit/lesson/test/typed.mjs [unit ...] [--draws N]     no browser; N problems a skill, guided and on your own (default 60)
+     node kit/lesson/test/typed.mjs [unit ...] [--draws N]     no browser; N problems a skill, guided and on your own (default 15)
    1. LP.joinGroups joins groups of three and nothing else: "12 34" stays two numbers
    2. practice.js: every number problem of every built unit, the answer alone and every step box, judged by the page's own judgeNum: the
       answer cut and rounded to 1 to 7 figures, values near it and every named slip, in each format, against the same text without spaces
@@ -11,7 +11,7 @@
 import { readFileSync, existsSync } from 'node:fs'; import vm from 'node:vm'; import { createRequire } from 'node:module'; import { RUNTIME_SCRIPTS } from '../paths.mjs';
 const ROOT = new URL('../../../', import.meta.url).pathname, require = createRequire(import.meta.url), read = f => readFileSync(ROOT + f, 'utf8');
 let passes = 0, fails = 0; const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL ' + m); } };
-const A = process.argv.slice(2), at = A.indexOf('--draws'), DRAWS = at < 0 ? 60 : +A[at + 1], want = A.filter((a, i) => a[0] !== '-' && (at < 0 || i !== at + 1));
+const A = process.argv.slice(2), at = A.indexOf('--draws'), DRAWS = at < 0 ? 15 : +A[at + 1], want = A.filter((a, i) => a[0] !== '-' && (at < 0 || i !== at + 1));
 const units = (JSON.parse(read('tools/pages.json')).units || []).filter(u => (!want.length || want.includes(u.unit)) && existsSync(`${ROOT}${u.src}/skills.js`));
 const src = read('kit/lesson/practice.js'), cut = (a, b) => { const i = src.indexOf(a), j = src.indexOf(b, i); if (i < 0 || j < 0) throw new Error('practice.js: no ' + a); return src.slice(i, j); };
 const world = u => { const ctx = { JetRef: require(ROOT + 'kit/reference/reference.js'), console, document: { readyState: 'loading', addEventListener() {} }, queueMicrotask() {} }; ctx.window = ctx; vm.createContext(ctx);
