@@ -46,12 +46,13 @@ P.bill = svg(420, 340, `ESN 011 cut open at cruise, with its power drawn as stre
 
 /* the same on a phone, in one picture with two arrangements, each with its own ids: on a short stage (and a phone on its side) the labels stand above
    the streams, so that the engine gets the width; on a taller one they stand above and below it, as on the home. The window chooses, so turning the
-   phone changes it at once, and the player frames it again */
+   phone changes it at once, and the player frames it again. A step without a question on a small upright phone gets more room (the unit
+   page's .u-lean): it takes the taller one too */
 { const one = (id, w, h, o, ...l) => { const z = scene(o), own = t => t.replace(/\bt2e(?=[a-z]{2}\b|b\b)/g, 't2' + id).replace(/\bt2-(mo|wa|wo)\b/g, 't2-$1' + id);
   return { g: `<g class="ph${id}"><rect width="${w}" height="${h}" fill="none"/>${own(bill(z, words(...l)))}</g>`, d: own(cut.defs + z.defs), css: own(cut.css) }; };
 const N = one('n', 504, 172, { k: .62, x: 135, y: 112, S: 2.35, end: 504, ay: 22, tip: 97, tail: 170, spread: 25 }, [270, 14], [52, 146], [90, 20, 'end'], [504, 17, 'end']);
 const L = one('l', 504, 279, { k: .81, x: 54, y: 177, S: 3, end: 504, ay: 70, tip: 4, tail: 104, spread: 26 }, [234, 14], [118, 278], [4, 14], [330, 249]);
-P.billPhone = P.flat(P.bill, 504, 279, L.g + N.g).replace(cut.defs + W.defs, L.d + N.d.replace(/<radialGradient id="t2-wm">.*?<\/radialGradient>/, '')).replace(cut.css, L.css + N.css + '@media (max-width:599.98px) and (min-height:800px){.phn{display:none}}@media (min-width:600px),(max-height:799.98px){.phl{display:none}}').replace('<rect width="504" height="279" fill="none"/><g', '<g'); }
+P.billPhone = P.flat(P.bill, 504, 279, L.g + N.g).replace(cut.defs + W.defs, L.d + N.d.replace(/<radialGradient id="t2-wm">.*?<\/radialGradient>/, '')).replace(cut.css, L.css + N.css + '@media (max-width:599.98px) and (min-height:800px){.phn{display:none}}@media (min-width:600px),(max-height:799.98px){:where(html:not(.u-lean)) .phl{display:none}}html.u-lean .phn{display:none}').replace('<rect width="504" height="279" fill="none"/><g', '<g'); }
 
 /* FILM. One cup of tea cools; the same animation runs backwards beside it (animation-direction: reverse), so the two films are the
    same film. 0: the hot cup. 1: its steam goes and the heat moves out. 2: the film backwards. 4: the energy adds up in both.
