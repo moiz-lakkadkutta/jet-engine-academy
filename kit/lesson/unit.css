@@ -465,10 +465,20 @@ body:has(#u-resume:not([hidden])) .u-lesson .row #play{background:var(--surface)
 /* a notice on the stage takes its own room: it never covers the picture */
 .u-snotes{position:static;flex:none;margin-bottom:var(--sp-2)}
 .u-snotes:empty{display:none}
-/* more of the caption below */
+/* more of the caption than its box shows (unit.js capFit): a round button opens all of it, over the picture */
 .u-cap{position:relative}
-.u-cap:has(p.down)::after{content:"";position:absolute;right:12px;bottom:14px;width:11px;height:11px;box-sizing:border-box;border:solid var(--ink);border-width:0 3px 3px 0;transform:rotate(45deg)}
-.u-cap:has(p.down){padding-right:calc(var(--sp-6) + var(--sp-2))}
+.u-cap.u-cut{padding-right:52px}
+.u-capall{position:absolute;right:3px;bottom:3px;width:46px;height:46px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer}
+.u-capall[hidden]{display:none}
+.u-capall::before{content:"";position:absolute;inset:6px;border-radius:50%;border:1px solid var(--ink-2);background:var(--stage-raise);transition:background var(--t-fast) var(--ease-out)}
+.u-capall:hover::before{background:var(--stage-glow)}
+.u-cap.u-cut::after{content:"";position:absolute;right:20px;bottom:23px;width:11px;height:11px;box-sizing:border-box;border:solid var(--ink);border-width:0 3px 3px 0;transform:rotate(45deg);pointer-events:none}
+.u-cap.u-full{z-index:3;background:linear-gradient(var(--ctl),var(--ctl)),var(--stage)}
+.u-cap.u-full::after{bottom:18px;transform:rotate(225deg)}
+.u-page .u-capall:focus-visible{border-radius:50%}
+.u-cap.u-long p{scrollbar-width:auto}
+.u-cap.u-long p::-webkit-scrollbar{display:block;width:6px}
+.u-cap.u-long p::-webkit-scrollbar-thumb{background:var(--ink-2);border-radius:3px}
 /* feedback: a note (rounding, a format) is dashed, not a miss (§13) */
 .u-page .item .fb,.u-page .ask .fb{scroll-margin:84px 0 var(--sp-4)}
 .u-page .item .fbw:empty{display:none}

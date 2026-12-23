@@ -457,6 +457,7 @@ const PLACE = 'jet-lesson-place';
 const savedPlace = () => { try { const o = JSON.parse(sget(PLACE) || '{}'); return o && typeof o[U.id] === 'number' ? o[U.id] : null; } catch (e) { return null; } };
 const savePlace = i => { if (!storageOK) return; try { const o = JSON.parse(sget(PLACE) || '{}') || {}; o[U.id] = i; sset(PLACE, JSON.stringify(o)); } catch (e) {} };
 let stepAt = null;   // the step last shown: the player's first step on load, and a part opened again, are not a move
+const chapName = b => `Chapter ${b.ch + 1} of ${L.chapters.length} · ${L.chapters[b.ch]}`;
 if (L) L.onStep = (i, ended, n) => {
   const at = ended ? n : i, moved = stepAt !== null && at !== stepAt; stepAt = at;
   if (moved && route() === 'watch') { savePlace(at); hideResume(); }
@@ -465,7 +466,7 @@ if (L) L.onStep = (i, ended, n) => {
   ccSync();
   const ch = $('#u-chap'), b = L.steps[i];
   if (ended || !b) ch.hidden = true;
-  else { ch.hidden = route() !== 'watch'; ch.textContent = `Chapter ${b.ch + 1} of ${L.chapters.length} · ${L.chapters[b.ch]}`; }
+  else { ch.hidden = route() !== 'watch'; ch.textContent = chapName(b); }
   const c = $('.u-cap'); if (c) c.hidden = !!ended;
   if (route() === 'watch') { const card = $('.u-lesson .card:not([hidden])'); if (card && !ended) requestAnimationFrame(() => card.scrollIntoView({ block: phone() ? 'start' : 'nearest', behavior: RM() ? 'auto' : 'smooth' }));
     if (!card && !ended && !b.ask) requestAnimationFrame(() => requestAnimationFrame(rowInView));
@@ -628,7 +629,7 @@ function apply(fromNav) {
   body.dataset.route = r;
   /* the stage */
   $('#u-resume').hidden = true;
-  if (r === 'watch') { mirror('watch'); ws.hidden = false; fig.hidden = true; cap.textContent = ''; const wsvg = $('.pic svg', ws); if (wsvg && window.LP && LP.crop) requestAnimationFrame(() => { bare(wsvg); atRest(wsvg, () => LP.crop(wsvg)); floorText(); }); const ch = $('#u-chap'); if (window.__lesson && !__lesson.ended()) ch.hidden = false; if (window.__lesson) L.onStep(__lesson.idx(), __lesson.ended(), L.steps.length);
+  if (r === 'watch') { mirror('watch'); ws.hidden = false; fig.hidden = true; cap.textContent = ''; capFit(false, r); const wsvg = $('.pic svg', ws); if (wsvg && window.LP && LP.crop) requestAnimationFrame(() => { bare(wsvg); atRest(wsvg, () => LP.crop(wsvg)); floorText(); }); const ch = $('#u-chap'); if (window.__lesson && !__lesson.ended()) ch.hidden = false; if (window.__lesson) L.onStep(__lesson.idx(), __lesson.ended(), L.steps.length);
     if (was && wsvg) {
       wsvg.getAnimations({ subtree: true }).forEach(a => { const t = a.effect && a.effect.getComputedTiming(); try { if (t && Number.isFinite(t.endTime)) a.finish(); } catch (e) {} });
       bare(wsvg); if (window.LP && LP.crop) atRest(wsvg, () => LP.crop(wsvg)); floorText();
@@ -654,6 +655,7 @@ function apply(fromNav) {
   current = r; lastStatus = s;
   if (r === 'practise' || r === 'review') openSnap = true; else if (phone() && (snap === 'full' || snap === 'peek' && fromNav || snap === 'half' && Math.abs(snapPx('half') - sheet.offsetHeight) > 1)) setSnap('half', snap === 'peek');   // the Watch's and the model's picture is never left behind a full sheet, nor in the small strip Practise keeps above its own (there "half" is higher)
   fitSheet();   // at once: a new part is there from the first frame, never a slide
+  if (r === 'watch') capFit(false, r);   // Review's and Practise's stage may be narrower: the caption is measured again at the Watch's width
 }
 addEventListener('hashchange', () => { const r = route(); if (r !== current || location.hash === '#gate') { if (location.hash === '#gate') { history.replaceState(null, '', location.pathname + location.search); } apply(true); } });
 /* "#key" and "#gate" from the authored page: the symbols panel, the unit home's progress */
@@ -692,9 +694,43 @@ if (holder.do) {
   const look = () => $$('.item.design .fb', holder.do).forEach(fb => { const t = fb.textContent.trim(), ok = fb.classList.contains('good'); if (ok && !fb.classList.contains('ok')) fb.classList.add('ok'); fb.classList.toggle('u-own', /^[✓✗≈]/.test(t)); });
   new MutationObserver(look).observe(holder.do, { subtree: true, childList: true });
 }
-/* the caption: a line that needs a little more than three rows on a wide stage is set at the body size, so it shows whole */
-D.addEventListener('jet:lesson-mount', () => { const c = $('#cap'); if (!c) return;
-  new MutationObserver(() => { c.classList.remove('u-fit'); if (!phone() && c.scrollHeight > c.clientHeight + 1) c.classList.add('u-fit'); c.dispatchEvent(new Event('scroll')); }).observe(c, { childList: true }); });
+/* the caption box (§13 Captions). Its room is decided once for a step, before the player draws the picture: the whole text, as far as the
+   picture keeps its floor, and never less than a playing line's rows (--capl). While a line is said the box shows only those rows and its top
+   edge comes down; the room above it stays empty, so the picture never moves. Text still hidden: a button opens all of it over the picture */
+const PICMIN = () => (!phone() ? 300 : brief ? 150 : 200);
+let capKey = '', capSlot = 0, capBoard = 0, capOpen = false, capSaid = false, capText = '', capBtn = null;
+const capRows = c => ({ lh: parseFloat(getComputedStyle(c).lineHeight) || 24, base: parseFloat(getComputedStyle(c).getPropertyValue('--capl')) || 3 });
+const capNow = r => [window.__lesson ? __lesson.idx() : 0, stage.clientWidth, phone() ? '' : innerHeight, brief, isLean(r), $('#voice').checked && !$('#voice').disabled].join();
+/* the text in its plate without the button, whose room could add a line; a line that needs a little more than three rows on a wide stage is
+   set at the body size, so it shows whole */
+function capPlain(c, plate) { c.style.maxHeight = plate.style.marginTop = ''; plate.classList.remove('u-cut', 'u-full'); c.classList.remove('u-fit'); const all = () => Math.round(c.scrollHeight / capRows(c).lh);
+  if (!phone() && all() > capRows(c).base) c.classList.add('u-fit'); return { ...capRows(c), all: all() }; }
+function capRoom(r, hasPic, b = window.__lesson && L.steps[__lesson.idx()]) { const c = $('#cap'), plate = c && c.closest('.u-cap'), pic = $('.pic', ws), ch = $('#u-chap'), chOff = ch.hidden; capKey = ''; capSlot = 0; if (!plate || !pic) return;
+  if (b) { ch.hidden = false; ch.textContent = chapName(b); }   // the chapter's name takes its line in every step, also where it is not shown yet
+  const off = pic.hidden, high = root.style.getPropertyValue('--u-stage-h'); if (hasPic) pic.hidden = false;
+  if (phone() && !kb()) root.style.setProperty('--u-stage-h', Math.round(isLean(r) ? leanPx() : vh() * .5) + 'px');   // the step's own height, also while the sheet is down or up
+  if (plate.getClientRects().length) { const { lh, base, all } = capPlain(c, plate), now = Math.min(all, base), m = $('#u-meter'), free = (m ? m.offsetHeight + 8 : 0) - capBoard + (hasPic ? pic.clientHeight - PICMIN() : ws.clientHeight - [...ws.children].reduce((n, e) => n + (e.offsetHeight || 0), 0) - 24);   // the voice's loading bar goes in a moment; the board may still grow while the line is said
+    capSlot = (now + Math.max(0, Math.min(all - now, Math.floor(free / lh)))) * lh; capKey = capNow(r); }
+  ch.hidden = chOff; pic.hidden = off; root.style.setProperty('--u-stage-h', high); }
+function capFit(said = capSaid, r) { const c = $('#cap'), plate = c && c.closest('.u-cap'); if (!plate || !capBtn) return; capSaid = said; if (c.textContent !== capText) capOpen = false; capText = c.textContent;
+  if (!plate.getClientRects().length) { capKey = ''; return; }
+  const pic = $('.pic', ws), v = pic && !pic.hidden && $('svg', pic); if (capKey !== capNow(r)) { const h = v && v.clientHeight; capRoom(r, !!v); capKey = capKey || '-'; if (v) requestAnimationFrame(() => { if (v.isConnected && Math.abs(v.clientHeight - h) > 1) refit(); }); }
+  const { lh, base, all } = capPlain(c, plate), most = Math.max(1, Math.floor((said ? base * lh : Math.max(capSlot, base * lh)) / lh + .01)), more = all > most; plate.classList.toggle('u-cut', more); capOpen = capOpen && more;
+  let rows = Math.min(all, most), over = false; const gap = parseFloat(getComputedStyle(plate).marginTop) || 0;
+  if (capOpen) { const chap = $('#u-chap'), S = stage.getBoundingClientRect(), top = !chap.hidden ? chap.getBoundingClientRect().bottom - S.top + 4 : 8, foot = parseFloat(getComputedStyle(stage).paddingBottom), pads = plate.offsetHeight - c.offsetHeight;
+    const need = Math.round(c.scrollHeight / lh), fits = t => Math.floor((stage.clientHeight - foot - t - pads) / lh); rows = Math.max(rows, Math.min(need, fits(fits(top) < need ? 8 : top))); over = fits(top) < need; }   // over the chapter's name too where the text needs it: the name is then hidden, never half covered
+  c.style.maxHeight = rows * lh + 'px'; plate.style.marginTop = gap + Math.max(capSlot, Math.min(all, most) * lh) - rows * lh + 'px';
+  plate.classList.toggle('u-full', capOpen); $('#u-chap').style.visibility = over ? 'hidden' : ''; capBtn.setAttribute('aria-expanded', String(capOpen)); const long = capOpen && c.scrollHeight > c.clientHeight + 1; plate.classList.toggle('u-long', long); c.tabIndex = long ? 0 : -1;
+  if (!more && capBtn.hidden === false && D.activeElement === capBtn) $('#next').focus({ preventScroll: true }); capBtn.hidden = !more; c.dispatchEvent(new Event('scroll')); }
+D.addEventListener('jet:lesson-mount', () => { const c = $('#cap'), plate = c && c.closest('.u-cap'); if (!plate) return;
+  c.setAttribute('role', 'group'); c.setAttribute('aria-label', 'Captions');
+  capBtn = D.createElement('button'); capBtn.type = 'button'; capBtn.className = 'u-capall'; capBtn.hidden = true; capBtn.setAttribute('aria-label', 'Show all the text'); capBtn.setAttribute('aria-expanded', 'false'); capBtn.setAttribute('aria-controls', 'cap'); plate.append(capBtn);
+  const turn = v => { capOpen = v; capFit(); c.scrollTop = 0; const on = capSaid && $('.s.on', c); if (on) c.scrollTop = Math.max(0, on.offsetTop - c.offsetTop); };
+  capBtn.onclick = () => turn(!capOpen); plate.addEventListener('keydown', e => { if (e.key === 'Escape' && capOpen) { e.stopPropagation(); capBtn.focus({ preventScroll: true }); turn(false); } });
+  L.capRoom = (b, board, drawn) => { capOpen = false; capBoard = board; const was = capSlot; if (drawn || capNow() !== capKey) capRoom(undefined, !!(b.pic || b.picNarrow), b); capFit(false); const v = $('.pic > svg', ws);
+    if (drawn && v && (capSlot !== was || v === refitted.v && Math.abs(v.clientHeight - refitted.h) > 1)) refit(); };   // a picture kept from the last step was framed beside that step's text
+  L.capFit = said => capFit(said);
+  addEventListener('resize', () => requestAnimationFrame(() => { if (current === 'watch') capFit(); })); if (D.fonts) D.fonts.ready.then(() => { capKey = ''; capFit(); }); });
 
 /* progress changes: the parts, the home and the course events */
 const fired = new Set();
@@ -762,7 +798,8 @@ settleBrief();
 const isLean = (r = current || route()) => { const p = window.__lesson, b = L && L.steps[p ? p.idx() : 0]; return brief && r === 'watch' && !!b && !(p && p.ended()) && !b.ask && !b.card; };
 const leanClass = r => { const v = isLean(r), was = root.classList.contains('u-lean'); root.classList.toggle('u-lean', v); return v !== was; };
 const leanPx = () => { const row = $('.u-lesson .controls .row', SEC.watch); return Math.min(vh() * .5, scroller.offsetTop + (seg.offsetHeight || 53) + (row && row.offsetHeight || 44) + 24); };
-const refit = () => { const v = $('.pic > svg', ws); if (!v || ws.hidden) return; bare(v); if (window.LP && LP.crop) atRest(v, () => LP.crop(v)); floorText(); };
+let refitted = {};
+const refit = () => { const v = $('.pic > svg', ws); if (!v || ws.hidden) return; refitted = { v, h: v.clientHeight }; bare(v); if (window.LP && LP.crop) atRest(v, () => LP.crop(v)); floorText(); };
 /* a new step, before the player draws it: the sheet takes the step's height first, so the picture is framed and labelled once, for the room it
    gets. A sheet the learner has raised or lowered stays as it is until they change the step themselves (at peek they go on at peek), and
    nothing moves under a finger on the handle or an open keyboard: it settles when they let go */
