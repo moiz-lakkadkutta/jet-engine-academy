@@ -7,7 +7,7 @@
 'use strict';
 const K = window.JetSkillsRT;
 const { PI, sig, pick, cycle, span, rel } = K;
-const S = {}, BACK = 'modules/00-foundations/lessons/f3/index.html';
+const S = {};
 const pv = (key, a, o) => { if (o && o.first) { K.LASTV = key + ':0'; K.LASTN = a.length; return a[0]; } return cycle(key, a); };
 /* a draw is sound when no slip equals its target or lies within twice its tolerance, and working kept to 3 figures (rough) still passes */
 const TOL = 0.006, three = v => +v.toPrecision(3), fig3 = v => 0.5 * 10 ** (Math.floor(Math.log10(Math.abs(v))) - 2);
@@ -35,7 +35,7 @@ const sizeStep = (label, a, b, v, unit) => ({ label, show: q => `√(${q(Math.ab
 
 /* ---------- 1 · parts of an arrow, and adding arrows ---------- */
 S['f3.add'] = {
-  title: 'Split arrows into parts and add them', unit: 'f3', back: BACK,
+  title: 'Split arrows into parts and add them', unit: 'f3',
   gen: drawn('f3.add', ['climb', 'ropes', 'mount'], (k, r, o) => {   // climb: size × sin, on an engine in the climb or on the wind across a runway
     if (k === 'climb' && ((o && o.first) || r() < 0.5)) {
       const m = an(r, o, [{ w: 'An airliner engine in the climb', lo: 90, hi: 280, q: 1 }, { w: 'A business-jet engine in the climb', lo: 12, hi: 32, q: 0.1 }, { w: 'A fighter engine in a steep climb', lo: 60, hi: 125, q: 1, a: [40, 65] }]), T = span(r, m.lo, m.hi, m.q), a = span(r, ...(m.a || [10, 24]), 1), v = T * sin(a);
@@ -73,7 +73,7 @@ S['f3.add'] = {
 
 /* ---------- 2 · velocity seen from a moving part ---------- */
 S['f3.rel'] = {
-  title: 'Velocity seen from a moving part', unit: 'f3', back: BACK,
+  title: 'Velocity seen from a moving part', unit: 'f3',
   gen: drawn('f3.rel', ['fan', 'swirl', 'rain'], (k, r, o) => {
     if (k === 'fan') {
       const m = an(r, o, (o && o.first) || r() < 0.5 ? [{ w: 'Half-way up a big fan’s blade', a: [140, 190], u: [180, 270] }, { w: 'Half-way up a small jet’s fan blade', a: [130, 180], u: [200, 300] }, { w: 'Near the foot of a fan blade', a: [140, 185], u: [90, 135] }] : [{ w: 'On a propeller blade in cruise', a: [90, 160], u: [150, 250] }, { w: 'On a light aircraft’s propeller blade', a: [40, 65], u: [90, 170] }, { w: 'Near the foot of a wind-turbine blade', a: [8, 14], u: [10, 24] }]), c = span(r, ...m.a, m.a[1] < 20 ? 0.1 : 1), u = span(r, ...m.u, m.a[1] < 20 ? 0.1 : 1), v = hyp(c, u);
@@ -101,7 +101,7 @@ S['f3.rel'] = {
 
 /* ---------- 3 · the part along an arrow (size × cos) and the dot product (that × the other size) ---------- */
 S['f3.dot'] = {
-  title: 'The part along an arrow, the dot product and power', unit: 'f3', back: BACK,
+  title: 'The part along an arrow, the dot product and power', unit: 'f3',
   gen: drawn('f3.dot', ['parts', 'angle', 'blade', 'along'], (k, r, o) => {
     if (k === 'parts') {
       const m = an(r, o, [{ w: 'A truck pulls an engine stand down a ramp', f: [2, 12], q: 0.1, v: [1, 4], vq: 0.1, dq: 0.01, path: [5, 15] }, { w: 'The weight of a business jet and the push of its engines act together in a shallow descent', f: [4, 12], q: 0.1, down: [61, 160], v: [90, 180], vq: 1, dq: 0.1, path: [2, 5] }, { w: 'A winch pulls a load down a slope', f: [1, 9], q: 0.1, v: [0.5, 3], vq: 0.1, dq: 0.01, path: [15, 30] }]),
@@ -137,7 +137,7 @@ S['f3.dot'] = {
 /* ---------- 4 · an arrow through a 2 × 2 matrix ---------- */
 
 S['f3.mat'] = {
-  title: 'Put an arrow through a 2 × 2 matrix', unit: 'f3', back: BACK,
+  title: 'Put an arrow through a 2 × 2 matrix', unit: 'f3',
   gen: drawn('f3.mat', ['support', 'belief', 'panel', 'size'], (k, r, o) => {
     const MS = [{ w: 'A bearing support', a: [3, 9], b: [0.5, 2.8], p: [2, 15] }, { w: 'An engine mount', a: [10, 40], b: [2, 9], p: [5, 60] }, { w: 'A machine-tool frame', a: [2, 8], b: [0.4, 1.8], p: [1, 9] }];
     if (k === 'panel') {
@@ -180,7 +180,7 @@ const HOLD = ['A bearing support', 'A pump mount', 'A gearbox support', 'An engi
 const TURNED = ['The push is turned', 'The push is not turned'], SIDE = [0.25, 0.5, 2, 3, 4].map(v => [String(v), v]), MISS = [0.2, 1 / 3, 5].map(v => [sig(v), v]);   // MISS: other values of s a learner may try, never the answer
 /* ---------- 5 · directions that are not turned: test a push, search for one, use the right angle ---------- */
 S['f3.eig'] = {
-  title: 'Find the directions that are not turned', unit: 'f3', back: BACK,
+  title: 'Find the directions that are not turned', unit: 'f3',
   gen: drawn('f3.eig', ['turned', 'find', 'other'], (k, r, o) => {
     const w = an(r, o, HOLD);
     if (k === 'turned') {
@@ -219,7 +219,7 @@ const HOW = {
   solve: { method: 'Method: do the same thing to both sides until the letter asked for stands alone. If there are two equations, add or subtract them first, so that one letter goes away.', methodMiss: 'Check it on the scratch pad: write the equation, then do one thing to both sides at a time.' } };
 const F6 = (m, ctx, ask, expr, vars, traps, hints, work, extra) => ({ m, ...HOW[m], ctx, ask: ask + ' =', expr, vars: V(vars), traps, hints, work, show: work[work.length - 1], ...extra });
 S['f3.derive'] = {
-  title: 'Work with arrows in letters', unit: 'f3', back: BACK, kind: 'formula',
+  title: 'Work with arrows in letters', unit: 'f3', kind: 'formula',
   gen() { return cycle('f3.derive', [
     F6('sub', 'A force has the size F. Its angle from straight across has the cosine c and the sine s. Write the part across, A, using F, c and s.', 'A', 'F*c', { F: [10, 90], c: [0.2, 0.9], s: [0.2, 0.9] }, [['F*s', 'The sine gives the part down.'], ['F/c', 'A part is smaller than the whole: multiply by the cosine.']], ['Across is the side next to the angle.'], ['Side next to the angle = size × cosine', 'A = Fc'], { easy: true }),
     F6('sub', 'A force has the size F. Its angle from straight down has the cosine c and the sine s. Write the part across, A, using F, c and s.', 'A', 'F*s', { F: [10, 90], c: [0.2, 0.9], s: [0.2, 0.9] }, [['F*c', 'This angle is measured from straight down, so across is the side opposite it.'], ['F/s', 'A part is smaller than the whole: multiply.']], ['Which side is opposite an angle measured from straight down?'], ['Across is opposite this angle', 'A = Fs'], { fig: { a: [[62, 1, 'F']], angs: [[62, 'angle', 90]] } }),
