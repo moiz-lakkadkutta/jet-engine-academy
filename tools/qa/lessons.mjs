@@ -10,7 +10,8 @@
      3d. kit/lesson/test/rules.mjs             the owner's six rules: limits, Watch's worked solution, the kept problem, 20.089, 2 figures, old skills (browser)
      4. <unit>/test/unit-page.mjs              the unit page in Chromium (browser; required for units under modules/)
      5. kit/lesson/test/stage-page.mjs  the built unit page, modules/NN/units/<unit>.html (kit/DESIGN.md §13), for
-                                               each unit with an entry in tools/pages.json "units" (browser)
+                                               each unit with an entry in tools/pages.json "units" (browser). Four jobs, one for each of
+                                               its parts (--part), so that gates.mjs can run them side by side
      6. kit/lesson/test/progress.mjs    stored progress for each built unit: the unit pages, the review page and the
                                                hub share one store (JetCourse.skills) (browser)
      7. kit/lesson/test/glyphs.mjs      a letter with a mark above it (ṁ) on each built unit page: the mark stands over
@@ -34,6 +35,7 @@ import os from 'node:os';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { ROOT, moduleUnits, legacyUnits } from '../../kit/lesson/paths.mjs';
+import { STAGE_PARTS } from '../../kit/lesson/test/units.mjs';
 import { MANUAL } from '../../docs/lessons/check-m1c.mjs';
 import { NO_BROWSER_EXIT, noBrowserLine } from './lib/no-browser.mjs';
 
@@ -92,7 +94,7 @@ export async function run(ARG = {}) {
   const GJ = await import('./golden-journey-config.mjs');
   if (GJ.IN_GATE) job('golden journey', 'tools/qa/golden-journey.mjs', { browser: true });
   const built = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/pages.json'), 'utf8')).units || [];
-  for (const d of units) if (built.some(u => u.unit === name(d))) job(`${name(d)} built unit page (Stage)`, 'kit/lesson/test/stage-page.mjs', { browser: true, args: [name(d)] });
+  for (const d of units) if (built.some(u => u.unit === name(d))) for (const p of STAGE_PARTS) job(`${name(d)} built unit page (Stage): ${p}`, 'kit/lesson/test/stage-page.mjs', { browser: true, args: [name(d), '--part', p] });
   for (const d of units) if (built.some(u => u.unit === name(d))) job(`${name(d)} several steps to one answer, on your own`, 'kit/lesson/test/exam-stage.mjs', { browser: true, args: [name(d)] });
   for (const d of units) if (built.some(u => u.unit === name(d))) job(`${name(d)} layout in small windows`, 'kit/lesson/test/layout.mjs', { browser: true, args: [name(d)] });
   for (const d of units) if (built.some(u => u.unit === name(d))) job(`${name(d)} stored progress`, 'kit/lesson/test/progress.mjs', { browser: true, args: [name(d)] });
