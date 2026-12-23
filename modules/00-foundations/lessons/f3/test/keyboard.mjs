@@ -2,6 +2,7 @@
 // page: Review, one Practise problem and the design task. Only Tab, Shift+Tab, Enter, typing and the slider's arrow keys; no mouse, no script focus.
 //   node modules/00-foundations/lessons/f3/test/keyboard.mjs [--width 390] [--built]
 // --built: the same run on the page tools/build-units.mjs makes (built in memory), the one a learner opens
+import { steps } from './do.mjs';
 import { serve, open, chromium, UNIT } from './serve.mjs';
 const wi = process.argv.indexOf('--width'), W = wi > 0 ? +process.argv[wi + 1] : 1280;
 const srv = await serve(), BASE = `http://127.0.0.1:${srv.address().port}/`;
@@ -51,7 +52,7 @@ try {
     await page.keyboard.press('Enter'); await page.waitForTimeout(200); } else ok(await tabTo(page, () => document.activeElement.matches('#dpred')), 'Tab reaches the prediction box');
   ok(await page.evaluate(() => document.activeElement.matches('#do form.predict input')), 'focus lands in the prediction box');
   await page.keyboard.type('90'); await page.keyboard.press('Enter'); await page.waitForTimeout(200);
-  for (const [i, v] of (await page.evaluate(() => F3DO.HAND.map(h => h.v))).entries()) { ok(await page.evaluate(i => document.activeElement.id === `dh${i}`, i), `focus moves to hand-worked value ${i + 1}`); await page.keyboard.type(String(+v.toPrecision(4))); await page.keyboard.press('Enter'); await page.waitForTimeout(200); }
+  for (const [i, h] of (await steps(page)).entries()) { ok(await page.evaluate(i => !!document.activeElement.closest('.hv')?.querySelector(`#dhf${i}`), i), `focus moves to step ${i + 1} by hand`); if (h.ans !== undefined) { for (let k = 0; k < h.ans; k++) await page.keyboard.press('Tab'); ok(await page.evaluate(k => document.activeElement.dataset.k === String(k), h.ans), `Tab reaches choice ${h.ans + 1}`); } else await page.keyboard.type(String(+h.v.toPrecision(4))); await page.keyboard.press('Enter'); await page.waitForTimeout(200); }
   ok(await page.evaluate(() => document.activeElement.matches('#do input[type=range]')), 'focus moves to the slider');
   const target = await page.evaluate(() => F3.Q.ANS), cur = await page.evaluate(() => +document.querySelector('#do input[type=range]').value);
   for (let k = 0; k < Math.abs(target - cur); k++) await page.keyboard.press(target > cur ? 'ArrowRight' : 'ArrowLeft');

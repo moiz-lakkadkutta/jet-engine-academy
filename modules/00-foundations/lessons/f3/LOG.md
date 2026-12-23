@@ -47,14 +47,20 @@ the unit needs another title. Working title: "Push it down, it moves to the side
 
 ## Changes after f2's first tester round
 
-- **The Do can no longer be passed by moving the slider alone.** After the prediction the learner works out 5 values by hand: the
-  movement across and down for [2, 1] kN (14 and 7 µm), its factor (7 µm/kN), the factor of [1, −2] kN (2 µm/kN), and the angle of
-  the softer push (26.6°). Then the model opens. A worked solution with a sense check always follows. New numbers: `F3.H` in calc.js.
+- **The Do can no longer be passed by moving the slider alone.** After the prediction the learner works by hand, one idea a step:
+  (1, 2) the movement for [1, 1] kN, 8 and 5 µm, so it is turned; (3) a test of [3, 1], [2, 1] and [1, 2], with "None of them" as a
+  fourth choice, so that the question does not say that one is special; each wrong choice is answered with its own two factors;
+  (4) the factor of [2, 1], 7 µm/kN; (5, 6) the movement across and the factor of [1, −2], 2 µm and 2 µm/kN; (7) which is softer;
+  (8) its angle, 26.6°. Then the model opens. A worked solution with a sense check always follows. New numbers: `F3.H` in calc.js.
 - **Types per skill:** add 3, rel 3, dot 4, mat 4, eig 4, plus 15 formulas by 3 methods. "Climb" and "crosswind" were the same maths,
   as were "fan" and "propeller": each pair is now one type with more machines. "Two coupled blades" left f3.mat (it is still in f3.eig).
 - **Time:** a run without mistakes is 44 problems (counted in the browser). At about 1.5 min each, an estimate, that is 60 to 80 min.
 - **Tolerance:** 0.6 % in place of 1.5 % (rain angle: 0.5° before). A draw is used only if 3-figure working passes by every taught route.
 - **Small slips:** where the tolerance is more than a tenth of a slip's own value, its message says "It may be ...", because other small answers get it too.
+- **Times:** the unit card reads the first "About N min" of each part. It now shows Watch 10, Practise 60 to 80 and Do 15 min. The Do's time is a guess.
+- **Printed sums:** test/do.mjs `sums()` works every printed sum again from the numbers on screen: in the Do (unit-page.mjs), in the Watch
+  and its pictures (routes.mjs). routes.mjs already did it for each Practise line.
+- **Watch step 10:** "push: circle" stood beside the ellipse. Both names now have a line to their own curve.
 - **Wording:** "favourite direction", "stubborn", "machine for arrows" and "gives more" are gone. "Matrix" is said before the first matrix question.
 
 ## Kit change requests
@@ -85,6 +91,6 @@ the unit needs another title. Working title: "Push it down, it moves to the side
 
 ## Doubts
 
-- The Do names both test pushes, so the learner checks the soft direction and does not find it.
+- The Do takes about 15 min: a guess, not measured.
 - The support's numbers are made up for teaching. The 60 to 80 min for Practise is an estimate from 44 problems.
 - The title: "sideways" is banned; the owner decides.

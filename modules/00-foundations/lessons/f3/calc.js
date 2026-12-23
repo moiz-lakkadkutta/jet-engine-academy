@@ -41,8 +41,9 @@ const Wrel = Math.hypot(Cx, U), beta = deg(Math.atan(U / Cx));
 const move = d => { const p = dir(d), m = mul(A_.DO, p); return { push: p, m, size: size(m), turn: ((angle(m) - d) % 360 + 540) % 360 - 180 }; };   // turn: from the push to the movement, −180° to 180°
 const fav = favourite(A_.DO), Q = { best: fav.at, ANS: Math.round(fav.at), big: fav.big, small: fav.small, TOL: 1 };
 
-/* the Do by hand: two test pushes at right angles, each put through the matrix; movement ÷ push is the factor. first: the trial push of the prediction's first step */
-const H = { first: [1, 1], a: [2, 1], b: [1, -2] };
+/* the Do by hand. first: a push that the support turns. tries: three pushes to test; only a is not turned. b: at right angles to a. Movement ÷ push, part by part, is the factor */
+const H = { first: [1, 1], tries: [[3, 1], [2, 1], [1, 2]], a: [2, 1], b: [1, -2] };
+H.tested = H.tries.map(p => { const out = mul(A_.DO, p); return { p, out, k: [out[0] / p[0], out[1] / p[1]] }; });
 H.outFirst = mul(A_.DO, H.first); H.outA = mul(A_.DO, H.a); H.outB = mul(A_.DO, H.b); H.kA = H.outA[0] / H.a[0]; H.kB = H.outB[0] / H.b[0]; H.at = angle(H.a); H.atB = angle(H.b);
 
 window.F3 = { A: A_, mul, dot, size, dir, angle, favourite, down, sup, mix, power, kSoft, kStiff, D, HT, N1, W, rt, rh, rm, U, Cx, Wrel, beta, move, Q, H };

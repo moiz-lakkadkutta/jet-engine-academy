@@ -3,6 +3,7 @@
 // slip is typed too. Then the served skills (no trap lost on the way, every type reaches own work), the formulas, and the Watch.
 //   node modules/00-foundations/lessons/f3/test/routes.mjs [draws a skill, 20000]
 import vm from 'node:vm'; import { readFileSync } from 'node:fs'; import { createRequire } from 'node:module';
+import { sums } from './do.mjs';
 import { ROOT, RUNTIME_SCRIPTS } from '../../../../../kit/lesson/paths.mjs';
 const N = +process.argv[2] || 20000, U = new URL('../', import.meta.url).pathname, JetRef = createRequire(import.meta.url)(ROOT + 'kit/reference/reference.js');
 const run = (c, f) => vm.runInContext(readFileSync(f, 'utf8'), c, { filename: f });
@@ -57,5 +58,7 @@ for (const id of ['f3.add', 'f3.rel', 'f3.dot', 'f3.mat', 'f3.eig']) { const kin
   for (const p of [...m.values(), ...own.LESSON.steps.filter(b => b.ask && b.ask.expr).map(b => b.ask)]) { if (!ALT[p.expr]) bad(`no other forms listed for ${p.expr}`, ''); for (const x of [p.expr, ...ALT[p.expr] || []]) { checks++; if (!right(x, p)) bad(`right formula refused: ${x} for ${p.expr}`, p.ctx || p.q); } for (const [x, w] of p.traps) { slips++; if (right(x, p)) bad(`wrong formula accepted: ${x} for ${p.expr}`, w); } }
   const F = own.F3, asks = own.LESSON.steps.filter(b => b.ask && b.ask.num !== undefined).map(b => b.ask), WR = [(v, q) => [root(v[0], v[1], q)], (v, q) => [q(v[2] * v[4]) + q(v[3] * v[5])]]; if (asks.length !== 2) bad('two number questions in the Watch', `${asks.length}`);
   asks.forEach((a, i) => { const v = [...a.q.matchAll(/\d+(?:\.\d+)?/g)].map(x => +x[0]); for (const q of Object.values(Q)) for (const x of WR[i](v, q)) for (const y of TY) { checks++; if (!(Math.abs(y(x) - a.num) <= a.tol)) bad(`Watch, right answer refused: ${a.q}`, `${y(x)} for ${a.num}`); } for (const [t, w] of a.traps) { slips++; if (Math.abs(t - a.num) <= 2 * a.tol) bad(`Watch, wrong method accepted: ${w}`, `${t}`); } });
+  /* the sums printed in the Watch's texts and pictures add up from the numbers on screen */
+  { let n = 0; for (const b of own.LESSON.steps) for (const t of [b.say, b.more, b.ask && b.ask.q, b.ask && b.ask.why, ...(b.ask ? [...(b.ask.hints || []), ...(b.ask.traps || []).map(t => t[1])] : []), ...[...String(b.pic || '').matchAll(/<text[^>]*>(.*?)<\/text>/g)].map(x => x[1])].filter(Boolean)) { const [k, wrong] = sums(t); n += k; checks += k; wrong.forEach(w => bad('a printed sum does not add up', w)); } if (n < 5) bad('the printed sums were found', `${n}`); console.log(`sums printed in the Watch: ${n}`); }
   console.log(`formulas: ${m.size}`); }
 console.log(`f3 routes: ${N} draws a skill, ${checks} right answers and ${slips} wrong ones typed, ${fails} judged wrongly${fails ? ` (${said.size} kinds)` : ''}`); process.exit(fails ? 1 : 0);
