@@ -277,6 +277,27 @@ LP.formulaHint = (src, ask) => {
   if (/P\s*\/\s*ṁ/.test(ask.text || '') && !('m' in vars) && /ṁ|mdot|\bm\b/.test(rhs)) return 'Your expression for P/ṁ should not contain ṁ: ṁ cancels when you divide the power by ṁ. Check also that ω and both r × Vθ terms are still there.';
   return null;
 };
+/* a note for a formula whose value is right but which is not finished, where the question says simplify or cancel.
+   `unfinished` is the ask's (Watch), or the item's or else the skill's (practice), own: a function of what was typed, asked only when
+   formulaMatch says the value is right. It gets what formulaMatch compares: the part after the last "=", with a small t2 read as T2 where the
+   question has T2, after LP.normFormula. So ₀ is 0, ² is ^2 and × is *; capitals, spaces, − and ÷ are as typed. It returns true for the
+   note below, a string (plain text) for another note, or anything else: the answer is right. A function that fails counts as no note.
+   The note is free: no miss, no clean first try used up, no worked solution, and the box stays open. `unfinished: false` on an item turns
+   the skill's off. Without the option nothing changes. kit/lesson/test/unfinished.mjs */
+LP.UNFINISHED = 'Equal to the answer, but not finished. Simplify it further.';
+LP.unfinished = (src, own, vars) => {
+  if (typeof own !== 'function') return null;
+  let r; try { r = own(normFormula(bigT(String(src).split('=').pop().trim(), vars))); } catch (e) { return null; }
+  return r === true ? LP.UNFINISHED : typeof r === 'string' && r ? esc(r) : null;
+};
+/* how often a letter stands in a formula after LP.normFormula, for a unit's `unfinished`: LP.countVar('(Vj−V0)/vj', 'Vj') is 2. The whole
+   name only: V is not in Vj, k not in kPa, V0 not in V02; names typed with nothing between them (kH) are not taken apart. Capitals don't
+   matter, as in formulaMatch, unless vars (the question's own) has both, as m and M. (Vj − V0)^2 holds Vj once: the unit's function
+   looks at powers, and decides the limit */
+LP.countVar = (src, name, vars) => {
+  const n = normFormula(name), both = Object.keys(vars || {}).some(v => v !== n && v.toLowerCase() === n.toLowerCase());
+  return (String(src).match(new RegExp(`(?<![\\p{L}\\p{M}_])${n.replace(/[^\p{L}\p{N}_]/gu, '\\$&')}(?![\\p{L}\\p{M}\\p{N}_])`, both ? 'gu' : 'giu')) || []).length;
+};
 /* trap matching: the nearest trap whose window holds the value. The window is the answer's tolerance, but at least 1 % and at most 18 % of
    the trap's own value: the slip 1.45 beside an answer of 1,740 ± 8.7 does not answer for everything from 0 to 10.
    [value, message, { diff: true }]: the slip is a small difference of two large numbers, which 3-figure working can miss by more than its
@@ -877,6 +898,7 @@ function start() {
       if (!src) return soft('Type a formula first.');
       let ok = false;
       try { ok = LP.formulaMatch(src, a.expr, a.vars); } catch (err) { const bn = LP.bracketNote(src); if (bn) return soft(`${bn} Not counted as wrong.`); return soft((LP.formulaHint(src, { text: a.q, vars: a.vars, formulaHint: a.formulaHint }) || (/Unknown symbol/.test(err.message) ? `${err.message}. Use only ${Object.keys(a.vars).map(LP.prettyVar).join(', ')}, π, numbers, + − × ÷ ^ √ and brackets.` : `${err.message}.`)) + ' Not counted as wrong.'); }   /* it could not be read: a free note, as in practice */
+      const un = ok && LP.unfinished(src, a.unfinished, a.vars); if (un) { soft(un); return numIn.focus({ preventScroll: true }); }   /* free, and the focus stays in the box: the note is a live region */
       if (ok) return finish(true, ok === 'loose' ? 'Right. ' + LP.LOOSE : 'Right.');
       const trap = (a.traps || []).find(([t]) => { try { return sameFormula(src, t, a.vars); } catch (err) { return false; } });
       if (trap && /^Brackets:/.test(trap[1])) return soft(`${trap[1]} Not counted as wrong: add the brackets and check again.`);   /* notation: the same free nudge as in practice */
