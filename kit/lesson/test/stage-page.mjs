@@ -28,6 +28,55 @@ async function open(u, hash = '', opts = {}) {
   return { ctx, pg, errs, net };
 }
 
+/* the fan of an engine cut open from the side, measured on the screen for 40 frames. A blade (<use>, or a plain <line>) is taken at
+   mid-height, at its front edge (left, where the air comes in) and its rear edge. n: blades drawn; least: the fewest in any frame that
+   are visible with the rear edge at least 1 px higher; wrong: sightings with it at least 1 px lower; down, back: moves down and up the page.
+   fault plants one first: 'slant' (each blade slanted the other way), 'up' (the fan runs backwards), 'none' (no blades) */
+const blades = (pg, fault = '') => pg.evaluate(async fault => {
+  const all = () => [...document.querySelectorAll('#u-fig .bl use, #u-fig .bl line')], frame = () => new Promise(requestAnimationFrame);
+  if (fault === 'none') all().forEach(e => e.remove());
+  if (fault === 'slant') all().forEach(e => { if (e.tagName === 'line') { const y = e.getAttribute('y1'); e.setAttribute('y1', e.getAttribute('y2')); e.setAttribute('y2', y); } else for (const k of ['--a', '--c']) e.style.setProperty(k, -parseFloat(e.style.getPropertyValue(k)) + 'deg'); });
+  if (fault === 'up') { const g = document.querySelector('#u-fig .bl'); document.querySelector('#u-fig').getAnimations({ subtree: true }).filter(a => a.effect.target.contains(g) || g.contains(a.effect.target)).forEach(a => { a.playbackRate = -1; }); }
+  await frame(); await frame();
+  const L = all(), ends = L.map(e => { if (e.tagName === 'line') return ['1', '2'].map(k => [e['x' + k].baseVal.value, e['y' + k].baseVal.value]); const b = e.getBBox(); return [[b.x, b.y + b.height / 2], [b.x + b.width, b.y + b.height / 2]]; });
+  const seen = e => { let o = 1; for (let p = e; p && p.nodeType === 1; p = p.parentElement) o *= +getComputedStyle(p).opacity; return o >= .5; };
+  const r = { n: L.length, least: L.length, wrong: 0, down: 0, back: 0 }; let was = null;
+  for (let i = 0; i < 40; i++) {
+    const now = L.map((e, j) => { const m = e.getScreenCTM(), [f, k] = ends[j].map(([x, y]) => [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]).sort((a, b) => a[0] - b[0]); return { rise: f[1] - k[1], y: (f[1] + k[1]) / 2, seen: seen(e) }; });
+    r.least = Math.min(r.least, now.filter(q => q.seen && q.rise >= 1).length); r.wrong += now.filter(q => q.seen && q.rise <= -1).length;
+    if (was) now.forEach((q, j) => { const d = q.y - was[j].y; if (q.seen && was[j].seen && Math.abs(d) > .01) d > 0 ? r.down++ : r.back++; });
+    was = now; await frame(); }
+  return r; }, fault);
+const bladesRight = r => r.n > 0 && r.least >= 5 && r.wrong === 0 && r.down > 3 * r.back;
+
+/* where the picture's looping parts stand when their loops are off (reduced motion, and any part of the page without the animation): each
+   part's own style must place and colour it somewhere on its own loop. c2's heat streaks were placed only by their keyframes, so with
+   reduced motion they all lay in the picture's corner, black. Returns the number of looping parts and the ones that rest off their loop.
+   fault: true plants such a streak first */
+const resting = (pg, fault = false) => pg.evaluate(fault => {
+  const svg = [...document.querySelectorAll('#u-stage svg, body > svg')].find(e => e.getClientRects().length), N = 24;
+  if (fault) { const c = document.createElementNS(svg.namespaceURI, 'circle'); c.setAttribute('r', 4); svg.append(c); c.animate([{ transform: 'translate(90px,60px)', fill: 'rgb(255,160,0)' }, { transform: 'translate(180px,90px)', fill: 'rgb(255,60,0)' }], { duration: 1000, iterations: Infinity }); }
+  const A = svg.getAnimations({ subtree: true }).filter(a => a.effect.getTiming().iterations === Infinity && !a.effect.pseudoElement), els = [...new Set(A.map(a => a.effect.target))].filter(e => e.getBBox && e.getClientRects().length);
+  const nums = v => (v.match(/-?[\d.]+(?:e-?\d+)?/g) || []).map(Number);
+  /* a part's corners in its parent's units, its opacity, and its colours */
+  const pose = e => { const b = e.getBBox(), m = e.parentNode.getScreenCTM().inverse().multiply(e.getScreenCTM()), c = getComputedStyle(e);
+    return { place: [[0, 0], [1, 0], [0, 1], [1, 1]].flatMap(([i, j]) => { const x = b.x + i * b.width, y = b.y + j * b.height; return [m.a * x + m.c * y + m.e, m.b * x + m.d * y + m.f]; }), opacity: [+c.opacity], fill: nums(c.fill), stroke: nums(c.stroke) }; };
+  A.forEach(a => a.pause());
+  const loop = Array.from({ length: N }, (_, i) => { A.forEach(a => { const t = a.effect.getComputedTiming(); a.currentTime = t.delay + t.duration * (Math.max(0, Math.ceil(-t.delay / t.duration)) + (i + .5) / N * (/alternate/.test(t.direction) ? 2 : 1)); }); return els.map(pose); });
+  A.forEach(a => a.cancel());
+  const slack = { place: 3, opacity: .1, fill: 3, stroke: 3 }, off = [];
+  els.forEach((e, j) => { const r = pose(e), bad = Object.keys(slack).filter(k => r[k].some((v, i) => { const L = loop.map(f => f[j][k][i]).filter(x => x !== undefined); return !L.length || v < Math.min(...L) - slack[k] || v > Math.max(...L) + slack[k]; })); if (bad.length) off.push(`${e.tagName}.${e.getAttribute('class') || ''}: ${bad.map(k => `${k} ${r[k].map(v => Math.round(v * 10) / 10)}`).join('; ')}`); });
+  return { parts: els.length, off }; }, fault);
+
+/* lines without a stroke: a <line>, a <polyline>, or an unfilled path, circle or ellipse that is on the picture but draws nothing, because
+   the style it relied on is gone (m1's closing picture lost its leader line so). An empty <rect> is a picture's frame. Returns how many
+   lines there are and the bare ones. fault: true plants one first */
+const bareLines = (pg, fault = false) => pg.evaluate(fault => {
+  const svg = [...document.querySelectorAll('#u-stage svg')].find(e => e.getClientRects().length); if (!svg) return { lines: 0, bare: [] };
+  if (fault) { const l = document.createElementNS(svg.namespaceURI, 'line'); for (const [k, v] of Object.entries({ x1: 10, y1: 10, x2: 60, y2: 40, class: 'planted' })) l.setAttribute(k, v); svg.append(l); }
+  const L = [...svg.querySelectorAll('line, polyline, path, circle, ellipse')].filter(e => !e.closest('defs, clipPath, mask, marker, pattern, symbol') && e.getClientRects().length && (/^(line|polyline)$/.test(e.tagName) || getComputedStyle(e).fill === 'none'));
+  return { lines: L.length, bare: L.filter(e => { const c = getComputedStyle(e); return c.stroke === 'none' || !parseFloat(c.strokeWidth); }).map(e => `${e.tagName}.${e.getAttribute('class') || ''}`) }; }, fault);
+
 for (const u of units) {
   const id = u.unit, tag = `${id} @${W}:`;
   /* ---- home ---- */
@@ -71,7 +120,7 @@ for (const u of units) {
   /* D2: a phone's own drawing (picNarrow), captions on: no label on another label, an arrow, a blade, the dots or the gauge, none left out */
   if (W >= 600) skip('D2, D10', 'they are about a phone'); else { ({ ctx, pg, errs } = await open(u, '#watch', { rm: true })); const N = await pg.evaluate(() => LESSON.steps.map((s, i) => s.picNarrow ? i : -1).filter(i => i >= 0)), hits = [];
     if (N.length) await pg.evaluate(() => { const c = document.querySelector('#cc'); if (c && !c.checked && !c.disabled) document.querySelector('#u-cc').click(); });
-    if (id === 'm1') ok(N.length === 5, `${tag} D2: steps 8 to 12 have a phone drawing (${N.map(i => i + 1)})`);
+    if (id === 'm1') ok(N.map(i => i + 1).join() === '1,8,9,10,11,12', `${tag} D2: steps 1 and 8 to 12, and no others, have a phone drawing (${N.map(i => i + 1)})`);
     for (const i of N) { await pg.evaluate(i => __lesson.go(i), i); await pg.waitForTimeout(1300);
       hits.push(...await pg.evaluate(n => { const s = [...document.querySelectorAll('#u-ws .pic svg')].find(e => e.getClientRects().length), vis = e => { for (let p = e; p && p !== s.parentElement; p = p.parentElement) { const c = getComputedStyle(p); if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity < .1) return false; } return true; }, out = [];
         const T = [...s.querySelectorAll('text')].filter(t => !t.closest('defs') && t.textContent.trim() && vis(t)).map(t => { const r = t.getBoundingClientRect(), p = r.height * .2; return { w: t.textContent, l: r.left, r: r.right, t: r.top + p, b: r.bottom - p }; });
@@ -459,8 +508,19 @@ for (const u of units) {
     await pg.evaluate(() => { location.hash = ''; }); await pg.waitForTimeout(300); const h3 = await film(); ok(h3.run === h3.loops, `${tag} back on the home, it moves again (${JSON.stringify(h3)})`);
     const hide = v => pg.evaluate(v => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => v }); document.dispatchEvent(new Event('visibilitychange')); }, v);
     await hide('hidden'); const v1 = await film(); await hide('visible'); const v2 = await film(); ok(v1.run === 0 && v2.run === v2.loops, `${tag} a hidden tab pauses the picture, and it goes on when the tab is back (${v1.run}, ${v2.run})`); }
-  if (id !== 'm1') skip('the fan blades', "m1's opening picture only"); else { const bl = await pg.evaluate(async () => { const g = [...document.querySelectorAll('#u-fig .hook .bl')][0], L = [...g.querySelectorAll('line')], m = L[0].getScreenCTM(), y = [], up = L.filter(l => (l.x2.baseVal.value - l.x1.baseVal.value) * (l.y2.baseVal.value - l.y1.baseVal.value) * m.a * m.d < 0).length; for (let i = 0; i < 40; i++) { y.push(g.getScreenCTM().f); await new Promise(requestAnimationFrame); } const d = y.slice(1).map((v, i) => v - y[i]).filter(v => Math.abs(v) > .01); return { n: L.length, up, down: d.filter(v => v > 0).length, back: d.filter(v => v < 0).length }; });
-    ok(bl.n > 0 && bl.up === bl.n && bl.down > 3 * bl.back, `${tag} home: the fan blades move down the page with their rear edge higher than the front, so they push the air back (${JSON.stringify(bl)})`); }
+  if (!['m1', 'c1'].includes(id)) skip('the fan blades', 'its opening picture has no engine cut open'); else {
+    const bl = await blades(pg); ok(bladesRight(bl), `${tag} home: the fan blades move down the page with their rear edge higher than the front, so they push the air back (${JSON.stringify(bl)})`);
+    /* the check itself, on a page of its own per planted fault: each must be caught */
+    for (const fault of ['slant', 'up', 'none']) { const q = await open(u), r = await blades(q.pg, fault); ok(!bladesRight(r), `${tag} the blade check catches a planted fault, ${fault} (${JSON.stringify(r)})`); await q.ctx.close(); } }
+  /* every looping part has a resting place and colour of its own, on the home and in the Watch's step 1 (on a phone, its narrow drawing) */
+  for (const [where, hash, fault] of [['home', '', false], ['Watch step 1', '#watch', false], ['home', '', true]]) { const q = await open(u, hash), r = await resting(q.pg, fault);
+    if (fault) ok(r.off.length === 1 && /^circle.*place.*fill/.test(r.off[0]), `${tag} the resting check catches a part that only its animation places and colours (${JSON.stringify(r)})`);
+    else ok(r.parts > 0 && !r.off.length, `${tag} ${where}: with its loops off, every moving part rests on its own loop, in its own colour (${r.parts} parts; ${r.off.length} off: ${r.off.slice(0, 4).join(' | ')})`); await q.ctx.close(); }
+  /* every line in every Watch picture is drawn: it has a stroke */
+  { const q = await open(u, '#watch', { rm: true }), n = await q.pg.evaluate(() => LESSON.steps.length), bare = []; let lines = 0;
+    for (let i = 0; i < n; i++) { await q.pg.evaluate(i => __lesson.go(i), i); await q.pg.waitForTimeout(150); const r = await bareLines(q.pg); lines += r.lines; if (r.bare.length) bare.push(`step ${i + 1}: ${r.bare.slice(0, 4).join(', ')}`); }
+    ok(lines > 0 && !bare.length, `${tag} Watch: every line of every picture has a stroke (${lines} lines in ${n} steps; bare: ${bare.join('; ') || 'none'})`);
+    const f = await bareLines(q.pg, true); ok(f.bare.includes('line.planted'), `${tag} the line check catches a planted line without a stroke (${JSON.stringify(f.bare)})`); await q.ctx.close(); }
   /* into the Watch: the same picture carries on from where it was, frame by frame */
   const cut = await pg.evaluate(() => new Promise(res => { const out = [], read = () => { const s = [...document.querySelectorAll('#u-stage svg')].find(e => e.getClientRects().length), r = s.getBoundingClientRect(), v = s.viewBox.baseVal, inf = s.getAnimations({ subtree: true }).find(a => a.animationName && a.effect.getTiming().iterations === Infinity);
       let o = 1; for (let p = s; p; p = p.parentElement) o *= +getComputedStyle(p).opacity; out.push({ x: r.left + r.width / 2, y: r.top + r.height / 2, k: Math.min(r.width / v.width, r.height / v.height), t: inf ? inf.currentTime : null, o, at: performance.now(), w: !!s.closest('#u-ws'), b: s.getAnimations({ subtree: true }).filter(a => a.animationName && Number.isFinite(a.effect.getComputedTiming().endTime) && a.playState === 'running').length }); };

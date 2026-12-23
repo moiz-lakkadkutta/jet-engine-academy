@@ -79,7 +79,7 @@ Generated from the unit's sources (lesson.js, skills.js, pics, index.html). Prac
 | 3 | Watch | step 1 · spoken | Pump up a bicycle tyre fast, and the bottom of the pump gets hot. You never lit anything. So where did the heat come from? |
 | 4 | Watch | step 1 · explain again | Try it: ten quick strokes on a floor pump, then touch the barrel near the hose. It is warm, sometimes too warm to hold. No flame, no battery, no chemical reaction. Only you, pushing. |
 | 5 | Watch | step 1 · picture label | A bicycle pump connected to a tyre. The piston pushes down; the air under it is squeezed into the bottom of the barrel, which glows warm. No flame anywhere. |
-| 6 | Watch | step 1 · picture words | push / hot / ? / no flame |
+| 6 | Watch | step 1 · picture words | push / cold / hot / ? / no flame |
 | 7 | Watch | step 2 · spoken | Now the same puzzle, at the size of our engine. ESN 011 runs at take-off power on the night test stand. A probe sits just behind the last compressor blade. It reads 626 degrees Celsius. And the fire is still ahead of this air, in the combustor. |
 | 8 | Watch | step 2 · explain again | Engineers call the compressor exit station 3, and its temperature T3. At take-off ESN 011’s T3 is 899.6 K, which is 626 °C. The air arrived at the fan at 15 °C. Fuel is only added after station 3, in the combustor. |
 | 9 | Watch | step 2 · picture label | ESN 011’s core cut open on the test stand: compressor, combustor, turbine. A probe behind the last compressor blade reads 626 °C; the air came in at 15 °C, and the flame is further on, in the combustor. |
