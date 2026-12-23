@@ -16,10 +16,13 @@ import { createRequire } from 'node:module';
 import vm from 'node:vm';
 import { ROOT } from '../../../../../kit/lesson/paths.mjs';
 const JetRef = createRequire(import.meta.url)(ROOT + 'kit/reference/reference.js');
-const c = { JetRef, console, document: { readyState: 'loading', addEventListener() {} }, queueMicrotask() {} }; c.window = c; vm.createContext(c);
-for (const f of ['kit/lesson/player.js', 'kit/lesson/skills-runtime.js']) vm.runInContext(readFileSync(ROOT + f, 'utf8'), c);
+/* The page's scripts run in this process's own context: in a separate one every use of Math is a slow lookup. toLocaleString builds a new
+   formatter for every number, so one is kept for each setting; it is the same Intl formatter, and writes the same text. */
+const c = Object.assign(globalThis, { JetRef, document: { readyState: 'loading', addEventListener() {} } }), later = c.queueMicrotask; c.window = c; c.queueMicrotask = () => {};
+const NF = {}; Number.prototype.toLocaleString = function (l, o) { const k = l + JSON.stringify(o); return (NF[k] || (NF[k] = new Intl.NumberFormat(l, o))).format(this); };
+for (const f of ['kit/lesson/player.js', 'kit/lesson/skills-runtime.js']) vm.runInThisContext(readFileSync(ROOT + f, 'utf8'), f);
 const src = readFileSync(new URL('../skills.js', import.meta.url), 'utf8'); if (src.split('K.add(S);').length !== 2) throw new Error('skills.js: K.add(S) not found once');
-vm.runInContext(src.replace('K.add(S);', 'window.RAW = Object.fromEntries(Object.entries(S).map(([id, k]) => [id, k.gen])); K.add(S);'), c);
+vm.runInThisContext(src.replace('K.add(S);', 'window.RAW = Object.fromEntries(Object.entries(S).map(([id, k]) => [id, k.gen])); K.add(S);'), 'skills.js'); c.queueMicrotask = later;
 const rnd = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const LP = c.LP, fails = {}; let checks = 0; const bad = m => { fails[m] = (fails[m] || 0) + 1; }, ok = (v, m) => { checks++; if (!v) bad(m); };
 const F = n => x => x === 0 ? 0 : +x.toPrecision(n);
