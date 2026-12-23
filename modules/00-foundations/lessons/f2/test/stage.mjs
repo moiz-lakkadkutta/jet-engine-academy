@@ -94,6 +94,8 @@ for (const [width, height] of [[390, 844], [1280, 800]].filter(([w]) => !process
     if (mark === '✗') await seen('#dfb', `the Do, ${typed}`);
     { const t = await page.evaluate(() => { const e = document.querySelector('#dfb'); return getComputedStyle(e, '::before').content + e.innerText; }); ok((t.match(/[✓✗×]/g) || []).length === 1, `3: at ${width}, answer ${typed}: one mark, not two: ${t.slice(0, 40)}`); }
     if (['215', '40', '214', '400'].includes(typed)) await snap(`do-${typed}`); }
+  if (width < 600) { await page.setViewportSize({ width, height: 664 }); await page.waitForTimeout(400); }   // an iPhone with Safari's bars: the least room for the last reply
+  await page.click('#do .whyq button[data-k="0"]'); await page.waitForTimeout(400); await seen('#do .fbw', 'the reply to a wrong reason'); await snap('do-why-wrong');
   ok(!errors.length, `page errors at ${width}: ${errors.join('; ')}`); await ctx.close();
   { const c2 = await make('reduce'), p = await c2.newPage(); await p.goto(BASE + PAGE + '?mute=1'); await p.waitForTimeout(1200); ok(await p.evaluate(() => !document.querySelector('.u-fig svg').getAnimations({ subtree: true }).some(a => a.playState === 'running')), `5: at ${width} nothing moves under reduced motion`); await snap('loop-reduced', p);
     /* 7: under reduced motion the part the voice is on gets a ring; every cued sentence of every step has a drawn part to ring */

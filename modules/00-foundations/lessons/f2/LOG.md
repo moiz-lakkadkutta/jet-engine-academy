@@ -188,6 +188,7 @@ Reports: design and wording on `9f44036c` and `98c4f76a`, referee 27 rows, 27 pa
 - **The Do's picture** writes "cruise: 0.6153" and draws the flat line once hand step 2 is solved, not before.
 - **The slider's minute** reads "239 min · 3:59", so it stays on one line and the slider no longer moves under the finger. `test/unit-page.mjs` checks every minute.
 - **Formulas in words** on the board use the board's own letters; units stand upright. The larger letters need shorter lines on a phone: step 12 reads "fuel = area under the line", step 15 "between = later − earlier". The voice and the questions say both in full.
+- **The Do's last reply**, to a wrong reason, now scrolls into view: on a phone it stood below the screen. `test/stage.mjs` checks it on the built page at 390 by 664.
 - **Step 4** writes 2.576 kg/s on the line once it is answered.
 - **Wording:** all 18 rows. "Set aside" is gone: it now says "start". The skill's name is "Differentiate and integrate formulas"; its id is the same.
 - **One spoken line cut:** step 13's "Its sign is a stretched S, for sum." The new sentence about the slices' height is longer, and the Watch is at its limit. "Explain again" and the symbols list both still say it.

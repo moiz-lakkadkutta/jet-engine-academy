@@ -311,7 +311,7 @@
       w.innerHTML = `<p id="whyq"><strong>${ex.q}</strong></p><div class="choices judge" role="group" aria-labelledby="whyq">${ex.choices.map((t, k) => `<button type="button" data-k="${k}">${esc(t)}</button>`).join('')}</div><p class="fbw" role="status"></p>`;
       w.querySelectorAll('button').forEach(b => b.onclick = () => {
         if (b.getAttribute('aria-disabled') === 'true') return;
-        if (+b.dataset.k !== ex.ans) { b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); b.tabIndex = -1; w.querySelector('button:not([aria-disabled])')?.focus(); w.querySelector('.fbw').innerHTML = `<strong>Not that one.</strong> ${ex.whyNot[+b.dataset.k]}`; return; }
+        if (+b.dataset.k !== ex.ans) { b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); b.tabIndex = -1; w.querySelector('button:not([aria-disabled])')?.focus(); w.querySelector('.fbw').innerHTML = `<strong>Not that one.</strong> ${ex.whyNot[+b.dataset.k]}`; w.querySelector('.fbw').scrollIntoView({ block: 'nearest', behavior: 'auto' }); return; }
         w.querySelectorAll('button').forEach(x => { x.setAttribute('aria-disabled', 'true'); x.setAttribute('aria-pressed', String(x === b)); if (x !== b) x.tabIndex = -1; }); b.classList.add('chosen');
         w.querySelector('.fbw').innerHTML = `<strong>Yes.</strong> The flow is the same, and each kilometre takes longer. Out: ${f(F.kmOut, 2)} kg for each kilometre. Home: ${f(F.kmHome, 2)} kg. So every minute flown out costs ${f(perOut, 1)} kg, and ${f(perHome, 1)} kg more to fly back over. With no wind, the last safe minute would be ${f(Math.floor(Q.noWind))}: still before the gauge reads half, because of the reserve. Pilots call this moment the point of safe return.`;
         P.mark('f2.design');
