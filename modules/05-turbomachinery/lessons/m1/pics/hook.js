@@ -130,7 +130,7 @@ const END = (() => {
   <!-- the labels come before the counter: the player's sentence-0 reset is seen before its count starts again with the voice -->
   <g data-at="0"><g class="wi">${labels(56, AX + 116, `M92 ${AX + 72}L64 ${AX + 100}`, [396, AX + 7], [396, AX + 116], 23)}<circle cx="92" cy="${AX + 70}" r="2.5" fill="var(--tri-1,var(--ink))"/>${T(56, AX + 139, RPM, 'middle', 'k rm')}</g>
   <g ${LO}>${labels(40, 177, 'M59 140L47 162', [298, 99], [298, 203], 23)}<circle cx="59" cy="139" r="2.5" fill="var(--tri-1,var(--ink))"/>${T(66, 177, RPM, '', 'k rm')}</g>
-  <g class="low" display="none">${labels(16, 126, 'M42 101L31 113', [186, 73], [262, 126], 17)}<circle cx="42" cy="100" r="2" fill="var(--tri-1,var(--ink))"/></g>
+  <g class="low" display="none">${labels(16, 126, 'M42 101L31 113', [206, 73], [262, 126], 17)}<circle cx="42" cy="100" r="2" fill="var(--tri-1,var(--ink))"/>${T(0, 143, RPM, '', 'k rm')}</g>
   <g class="sm" display="none">${labels(66, 154, 'M84 124L75 139', [308, 86], [400, 156], 20)}<circle cx="84" cy="124" r="2.5" fill="var(--tri-1,var(--ink))"/>${T(66, 173, RPM, 'middle', 'k rm')}</g></g>
   <g data-at="2"><g class="wi">${T(374, AX - 40, '?', 'middle', 'q')}</g><g ${LO}>${T(276, 66, '?', 'middle', 'q')}</g><g class="low" display="none">${T(172, 52, '?', 'middle', 'q')}</g><g class="sm" display="none">${T(290, 58, '?', 'middle', 'q')}</g></g>
   <g data-at="0" class="hkw" style="${PANEL}">${count(200, 340)}${T(200, 364, 'into the bypass air alone', 'middle', 'into')}</g>
