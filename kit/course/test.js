@@ -213,12 +213,14 @@ T.ok('an oversized fragment is refused whole', Object.keys(J.parseFragment('#jp=
   /* the unit table agrees with the frozen skill ids and the rename map */
   const ids = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/lessons/skill-ids.json'), 'utf8')).ids;
   const owned = J.units().flatMap(u => J.UNITS[u].skills.concat(J.UNITS[u].deep));
+  T.ok('units: each unit has at least one skill', J.units().every(u => J.UNITS[u].skills.length > 0), J.units().filter(u => !J.UNITS[u].skills.length));
   T.ok('units: every frozen skill id belongs to exactly one unit', ids.every(id => J.unitOfSkill(id) === id.split('.')[0]) && new Set(owned).size === owned.length, ids.filter(id => !J.unitOfSkill(id)));
   T.ok('units: every unit skill is a frozen skill id', owned.every(id => ids.includes(id)), owned.filter(id => !ids.includes(id)));
   const ren = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/lessons/skill-migrations.json'), 'utf8')).map;
   T.ok('units: the rename map equals docs/lessons/skill-migrations.json', JSON.stringify(Object.assign({}, J.SKILL_RENAMES)) === JSON.stringify(ren));
   /* no unit half registered: each one in UNITS is built (tools/pages.json) and has its skills and its link on the
-     review page (its frozen ids: above); each unit that is built or has frozen ids is in UNITS */
+     review page (its frozen ids: above); each unit that is built or has frozen ids is in UNITS.
+     tools/new-unit.mjs puts a unit's skills and link on the review page with its skeleton, before it is in UNITS */
   { const rev = fs.readFileSync(path.join(ROOT, J.REVIEW_PAGE), 'utf8').replace(/<!--[\s\S]*?-->/g, ''), map = (rev.match(/JetPractice\.review\([\s\S]*?units: \{([\s\S]*?)\}/) || [])[1] || '', loads = (rev.match(/loadUnit\([^)]*\)/g) || []).join();
     const links = Object.fromEntries([...map.matchAll(/(\w+): JetLessonPaths\.href\('([^']+)'\)/g)].map(m => [m[1], m[2]]));
     const built = Object.fromEntries(JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/pages.json'), 'utf8')).units.map(u => [u.unit, u.src])), dir = u => path.posix.dirname(J.UNITS[u].page);
@@ -226,8 +228,10 @@ T.ok('an oversized fragment is refused whole', Object.keys(J.parseFragment('#jp=
     T.ok('units: each unit is built from its own folder (tools/pages.json)', miss(u => built[u] === dir(u)).length === 0, miss(u => built[u] === dir(u)));
     T.ok('units: the review page loads each unit\'s skills', miss(u => loads.includes(`'${dir(u)}/skills.js'`)).length === 0, miss(u => loads.includes(`'${dir(u)}/skills.js'`)));
     T.ok('units: the review page links back to each unit\'s Practise', miss(u => links[u] === J.UNITS[u].page + '#practise').length === 0, miss(u => links[u] === J.UNITS[u].page + '#practise'));
-    const strays = [...new Set([...Object.keys(built), ...Object.keys(links), ...ids.map(id => id.split('.')[0])])].filter(u => !J.UNITS[u]);
-    T.ok('units: every unit that is built, linked or has frozen ids is in UNITS', strays.length === 0, strays); }
+    const strays = [...new Set([...Object.keys(built), ...ids.map(id => id.split('.')[0])])].filter(u => !J.UNITS[u]);
+    T.ok('units: every unit that is built or has frozen ids is in UNITS', strays.length === 0, strays);
+    const dead = Object.keys(links).filter(u => !new RegExp(`/lessons/${u}/index\\.html#practise$`).test(links[u]) || !fs.existsSync(path.join(ROOT, links[u].split('#')[0])));
+    T.ok('units: every link on the review page opens that unit\'s own page, and it exists', dead.length === 0, dead); }
   T.ok('units: each unit is a concept, with a title, minutes and a page that exists', J.units().every(u => J.concept(u) && J.UNITS[u].title && J.UNITS[u].minutes > 0 && fs.existsSync(path.join(ROOT, J.UNITS[u].page))));
   T.ok('units: m1 needs its design task', J.UNITS.m1.gate.includes('m1.design') && J.UNITS.m1.skills.length === 6);
   T.ok('units: f1 owns its 4 v2 ids and keeps the 4 prototype ids as deep, on the v2 page', J.UNITS.f1.skills.join() === 'f1.angle,f1.factor,f1.solve,f1.spin' && J.UNITS.f1.deep.join() === 'f1.tip,f1.rel,f1.units,f1.rpm' && J.UNITS.f1.page === 'modules/00-foundations/lessons/f1/index.html');

@@ -7,7 +7,7 @@
      ch      chapter index
      eq      [leftItems, rightItems]   item: "key|text|class" (class v=variable, o=operator, u=unit, n=number) or LP.fr(num, den)
      hl, st  keys to highlight / cross out
-     picNarrow  the same moment drawn for a phone (under 600 px, unit pages only): short and wide, only what the line is about; same data-stage, data-k and
+     picNarrow  the same moment drawn for a phone (under 600 px, or a window under 440 px high; unit pages only): short and wide, only what the line is about; same data-stage, data-k and
              data-at contract as pic. Leave it out when pic already reads well there.
      eqDone  the board once the step's question is answered (right, or with the worked solution): "β₂ = ?" becomes "β₂ = 57.5°".
              It is never drawn, nor put in the page for a screen reader, before the answer; it is there again when the learner
@@ -112,6 +112,9 @@ LP.crop = svg => { if (!svg || !svg.getBBox) return; try { const b = svg.getBBox
 /* a typed number: 1,234.5 and 1 234,5 and 110,6 all read the way the learner meant; units after the number are ignored */
 /* "≈ 31", "about 31", "approx. 31": the number after the word (K3) */
 LP.approx = t => String(t).trim().replace(/^(?:[≈~∼]|about|approx(?:\.|imately)?|roughly|around)\s*/i, '').trim();
+/* "2 595" and "1 234 567,8" without the spaces between the thousands (normal, no-break, narrow or thin): every box that takes a typed
+   number reads it through this first, so it gets the reply that 2595 gets. Only whole groups of three: "12 34" stays as typed */
+LP.joinGroups = t => String(t).replace(/(?<![\d.,]\s*)[1-9]\d{0,2}(?:\s+\d{3})+(?!\s*\d)/g, m => m.replace(/\s+/g, ''));
 LP.nums = t => {   // every sensible reading of a typed number; "Vθ₂ = 110.6" reads as 110.6
   let x = LP.approx(String(t).split(/[=≈]/).pop()).replace(/[\s\u202f\u00a0]+(?=\d)/g, '').replace(/[−–]/g, '-');
   const m = x.match(/^([-+]?[\d.,]+)(?:[eE]([-+]?\d+))?/); if (!m) return [];
@@ -191,7 +194,7 @@ LP.roundedTo = (raw, v, ans) => { const n = LP.sigFigs(raw); if (!v || !ans || n
 /* the free reminder for fewer than 3 figures, which the practice page promises: the note for a correct rounding with 1 or 2
    figures, else null. It comes before any named slip, in every box; a unit's own box (its Do) can ask for it too */
 LP.fewFigures = (raw, v, ans) => { const n = LP.roundedTo(raw, v, ans); if (!n || n > 2 || Math.abs(v - ans) <= 1e-9 * Math.abs(ans)) return null;   /* 0.24 for 0.3 × 0.8 is exact */
-  const t = String(raw).trim(), z = /[.,]/.test(t) ? '' : (t.match(/0+(?=\D*$)/) || [''])[0], s = n > 1 ? 's' : '';
+  const t = LP.joinGroups(raw).trim(), z = /[.,]/.test(t) ? '' : (t.match(/0+(?=\D*$)/) || [''])[0], s = n > 1 ? 's' : '';
   return z ? `Close: ${esc(t)} is the answer rounded to ${n} significant figure${s}: the ${z.length > 1 ? 'zeros only hold' : 'zero only holds'} the place. Give at least 3, rounded from your working.` : `Close: ${esc(t)} gives only ${n} significant figure${s}. Give at least 3, rounded from your working, and keep full precision until the last step.`; };
 /* how a typed number is read: a point is always a decimal point, "1,234" is a thousands comma, "33,7" a decimal comma.
    When the usual reading is wrong but another reading is right: if the usual reading is a known slip, ask (no guessing either way);
@@ -270,10 +273,14 @@ LP.formulaHint = (src, ask) => {
   if (/P\s*\/\s*ṁ/.test(ask.text || '') && !('m' in vars) && /ṁ|mdot|\bm\b/.test(rhs)) return 'Your expression for P/ṁ should not contain ṁ: ṁ cancels when you divide the power by ṁ. Check also that ω and both r × Vθ terms are still there.';
   return null;
 };
-/* trap matching: the nearest trap within max(tol, 1 %) of its value */
+/* trap matching: the nearest trap whose window holds the value. The window is the answer's tolerance, but at least 1 % and at most 18 % of
+   the trap's own value: the slip 1.45 beside an answer of 1,740 ± 8.7 does not answer for everything from 0 to 10.
+   [value, message, { diff: true }]: the slip is a small difference of two large numbers, which 3-figure working can miss by more than its
+   own size: it keeps the whole tolerance. kit/lesson/test/slips.mjs */
 /* [value, message, { soft: true }]: a message that is not a mistake's name ("keep 4 figures"); practice.js only gives it instead of a plain miss */
 LP.isSoft = t => !!(t[2] && t[2].soft);
-LP.nearestTrap = (v, traps, tol) => { let best = null, bd = Infinity; for (const t of traps || []) { const d = Math.abs(v - t[0]); if (d <= Math.max(tol, Math.abs(t[0]) * 0.01) && d < bd) { best = t; bd = d; } } return best; };
+LP.trapWindow = (t, tol) => { const a = Math.abs(t[0]); return Math.max(a * 0.01, t[2] && t[2].diff ? tol : Math.min(tol, Math.max(a * 0.18, 1e-9))); };
+LP.nearestTrap = (v, traps, tol) => { let best = null, bd = Infinity; for (const t of traps || []) { const d = Math.abs(v - t[0]); if (d <= LP.trapWindow(t, tol) && d < bd) { best = t; bd = d; } } return best; };
 const fmtCalc = v => Number.isFinite(v) ? (Math.abs(v) >= 1e9 || (Math.abs(v) < 1e-6 && v !== 0) ? v.toExponential(6) : String(+v.toPrecision(10))) : 'Error';
 
 /* ---------- scratch pad and calculator panels (shared with practice.js) ---------- */
@@ -547,10 +554,10 @@ function start() {
     if (talking() && !saidLast) return;   // the caption redrawn mid-line (Captions or Voice ticked): the line goes on
     speaking = false; idle();
   };
-  let lastPic = null, lastAt = -1; const NARROW = '(max-width:599.98px)';
+  let lastPic = null, lastAt = -1; const NARROW = '(max-width:599.98px)', SHORT = NARROW + ',(max-height:439.98px)';   // SHORT: a phone, upright or on its side
   function renderPic(b) {
     const near = Math.abs(idx - lastAt) === 1; lastAt = idx;
-    const pic = ROOT && matchMedia(NARROW).matches && b.picNarrow || b.pic;   // picNarrow: the same moment drawn for a phone's short, wide stage
+    const pic = ROOT && matchMedia(SHORT).matches && b.picNarrow || b.pic;   // picNarrow: the same moment drawn for a phone's short, wide stage
     if (!pic) { picEl.hidden = true; picEl.innerHTML = ''; lastPic = null; return; }
     picEl.hidden = false;
     if (pic !== lastPic) {
@@ -873,9 +880,9 @@ function start() {
     };
     else askEl.querySelector('form').onsubmit = e => {
       e.preventDefault();
-      const rd = LP.read(numIn.value, a.num, a.tol, x => LP.nearestTrap(a.absOK ? Math.abs(x) : x, a.traps, a.tol));
+      const raw = LP.joinGroups(numIn.value), rd = LP.read(raw, a.num, a.tol, x => LP.nearestTrap(a.absOK ? Math.abs(x) : x, a.traps, a.tol));
       if (rd.ask) return soft(rd.ask + ' This one is not marked wrong.');
-      const v = a.absOK ? Math.abs(rd.v) : rd.v, raw = numIn.value, tail = LP.typedUnit(raw), numPart = tail && LP.unitDims(tail) ? raw.slice(0, raw.lastIndexOf(tail)) : raw;   /* the number without a readable unit: J/(kg·K) is not a calculation */
+      const v = a.absOK ? Math.abs(rd.v) : rd.v, tail = LP.typedUnit(raw), numPart = tail && LP.unitDims(tail) ? raw.slice(0, raw.lastIndexOf(tail)) : raw;   /* the number without a readable unit: J/(kg·K) is not a calculation */
       if (/\d\s*[*×x\/÷+^]\s*[\d(]/.test(numPart) || /√|sqrt|[()]/.test(numPart)) return soft('Type the number, not the calculation: work it out on the scratch pad first. Not counted as wrong.');
       if (!Number.isFinite(v)) return soft('Type a number first.');
       const uc = LP.unitCheck(raw, a.unit);   /* a typed unit is read: another unit is a mistake, named; text that is no unit is a free note */
@@ -971,7 +978,7 @@ function start() {
   /* a picture may arrange itself another way on the docked stage (its own <style> keyed on the dock query: m1 step 1,
      turbo/m1/pics/hook.js); LP.crop fitted the arrangement shown at render, so fit it again when the query flips (a window
      resized, a tablet turned), or the parts now drawn outside the old frame are cut off */
-  matchMedia(DOCK).addEventListener('change', () => LP.crop(picEl.querySelector('svg')));
+  for (const q of [DOCK, '(min-width:600px) and (max-height:439.98px)', '(max-height:659.98px)', '(max-height:689.98px)', '(max-height:699.98px)', '(max-height:759.98px)']) matchMedia(q).addEventListener('change', () => { const svg = picEl.querySelector('svg'); if (svg && LP.bare) LP.bare(svg); LP.crop(svg); });   // the second: a phone turned on its side, whose Watch draws the opening pictures as a strip; the others: c2's and f1's on a small phone. LP.bare (unit.js): the labels as drawn first, or those enlarged for the old size widen the frame
   if (window.ResizeObserver) new ResizeObserver(fitRoom).observe(document.querySelector('.controls'));
   // with the voice off, the caption is what changes on each step: let a screen reader hear it
   const liveCap = () => { cap.setAttribute('aria-live', $('#voice').checked && !$('#voice').disabled ? 'off' : 'polite'); };

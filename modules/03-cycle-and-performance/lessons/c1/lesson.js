@@ -12,13 +12,13 @@ const SRC = ['ESN 011 numbers: JetRef (kit/reference/), cruise: Mach number, alt
   'Saravanamuttoo et al., Gas Turbine Theory, ch. 3; Mattingly, Elements of Propulsion, ch. 1 (the thrust equation)'];
 
 const B = [
-{ ch: 0, pic: P.hook,
+{ ch: 0, pic: P.hook, picNarrow: P.hookN,
   eq: [[`g|${kN(C.Fg)}|n`, 'gu|kN|u', 'mi|−|o', 'q|?|o', 'e|=|o', `n|${kN(C.Fn)}|n`, 'nu|kN|u']],
   eqAt: { 0: [['M|Mach|v', `m|${f(C.M0, 1)}|n`]], 1: [[`g|${kN(C.Fg)}|n`, 'gu|kN|u']], 2: [[`g|${kN(C.Fg)}|n`, 'gu|kN|u', 'ar|→|o', `n|${kN(C.Fn)}|n`, 'nu|kN|u']], 3: [[`g|${kN(C.Fg)}|n`, 'gu|kN|u', 'mi|−|o', 'q|?|o', 'e|=|o', `n|${kN(C.Fn)}|n`, 'nu|kN|u']] },
   tone: ['warmly', null, null, 'curious'],
   say: `At cruise, ESN 011 flies at Mach ${f(C.M0, 1)}, ${f(C.ALT / 1000, 1)} kilometres up. Its jets give ${kN(C.Fg)} kilonewtons of gross thrust, mostly from the air they throw out of the back. Yet the pylon that holds it feels only ${kN(C.Fn)} kilonewtons. Where did the other ${kN(C.ram)} kilonewtons go?`,
   more: `The pylon is the strut that joins the engine to the wing: the push it feels is close to the push the aircraft gets. ESN 011’s two jets leave at up to ${f(C.A.V9, 1)} m/s. Together they give ${kN(C.Fg)} kN of gross thrust: mostly the momentum they carry out each second, plus a pressure push you meet later: small beside the gross thrust, but nearly a quarter of the net. But only ${kN(C.Fn)} kN of net thrust is left for the aircraft. The other ${kN(C.ram)} kN is used up somewhere in the sum, and this unit finds where. Strictly, ${kN(C.Fn)} kN is the uninstalled thrust: the drag of the casing around the engine, the nacelle, is booked with the aircraft’s drag.` },
-{ ch: 0, pic: P.hook,
+{ ch: 0, pic: P.hook, picNarrow: P.hookN,
   ask: { guess: true, q: `The jets give ${kN(C.Fg)} kN of gross thrust, but the pylon feels ${kN(C.Fn)} kN. What takes the rest?`, choices: ['Air drag on the outside of the engine casing', 'The cost of taking air on board at flight speed', 'Heat lost in the hot exhaust'], ans: 1,
     whyNot: ['Drag on the casing is real, but it is counted with the aircraft’s drag, and it is much smaller. The missing push is about the air that goes through the engine.', '', 'Heat in the exhaust is wasted energy, not a force. A force needs a change in momentum.'],
     why: `Drag on the casing is real, but it is booked with the aircraft’s drag, not inside the engine’s thrust. Heat lost in the exhaust wastes fuel, but it is not a backward force. The answer: the engine takes ${f(C.W2, 1)} kg of air on board every second, and that air is already moving at flight speed. So the engine only gets credit for how much faster it throws the air out. The missing ${kN(C.ram)} kN is called ram drag. Next you derive it.` },
