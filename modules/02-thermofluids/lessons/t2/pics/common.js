@@ -23,7 +23,7 @@ const ST = [['text', 'font:22px var(--f-ui);paint-order:stroke;stroke:var(--stag
    heading; the small print then moves below the answer box (under what the player says about the answer, over the tools), so that the box is in view on a
    short phone and the heading is the question alone */
 const small = () => { const q = document.querySelector('#askq'), s = q && q.querySelectorAll('.qs'); if (s && s.length) { const t = q.parentElement.querySelector('.row2'); if (t) t.before(...s); } };
-new MutationObserver(small).observe(document.documentElement, { childList: true, subtree: true });
+if (window.MutationObserver) new MutationObserver(small).observe(document.documentElement, { childList: true, subtree: true });
 const ASK = '#askq .qd,.ask .qs{display:block;font-weight:400;font-size:var(--fs-body);line-height:1.45;margin-top:8px}#askq .qd i{display:inline-block;font-style:normal;border:1px solid currentColor;border-radius:8px;padding:2px 8px;margin:0 4px 6px 0}.ask .qs a{color:inherit;display:inline-block;min-height:44px;line-height:44px}.ask .fb{white-space:pre-line}';
 const STYLE = ASK + ST.map(([s, d]) => `svg.t2 ${s},.pic svg.t2 ${s}{${d}}`).join('');
 const DONE = 'main:has(.ask .go:not([hidden]))', ANS = `.q1{display:none}${DONE} .q1{display:inline}${DONE} .q{display:none}${DONE} #eq .q{display:inline-block;position:absolute;visibility:hidden}`;
