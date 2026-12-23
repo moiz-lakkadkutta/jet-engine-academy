@@ -69,6 +69,12 @@ const recent = {};
 /* a worked value with its unit: ratios near 1 to 4 decimal places (1.1598, not 1.16), degrees without a space */
 const sigk = (v, n = 4) => { if (!Number.isFinite(v)) return '–'; if (v === 0) return '0'; if (Math.abs(v) >= 10 && Math.abs(v - Math.round(v)) < 1e-9) return (v < 0 ? '−' : '') + Math.abs(Math.round(v)).toLocaleString('en-GB'); /* an exact whole number from whole-number data: 107, not 107.0 */ const d = Math.max(0, Math.min(6, n - 1 - Math.floor(Math.log10(Math.abs(v))))); return (v < 0 ? '−' : '') + Math.abs(v).toLocaleString('en-GB', { minimumFractionDigits: d, maximumFractionDigits: d }); };   /* 28.00, not 28 */
 const vu = s => ((s.tol4 || (s.unit === '' && Math.abs(s.v) < 3 && Math.abs(s.v - 1) < 0.5)) ? s.v.toFixed(4) : sigk(s.v)) + (s.unit === '°' ? '°' : s.unit ? ' ' + s.unit : '');
+/* `whole: true` on a number problem: its answer is a whole number (a count of stages). The line under the box asks for one, the answer is printed
+   as 5, not 5.000, and it is judged by itself: 5 and 5.0 are right, any other whole number is a miss, and nothing is ever said about
+   significant figures. A slip the unit names is named, also one that is not whole (4.68, the division before rounding up). Any other
+   number that is not whole gets one free note, near the answer or not, so the note gives nothing away. Only the final answer is whole:
+   the steps before it keep their figures. The words stand here alone. kit/lesson/test/whole.mjs */
+const WHOLE = { line: 'Give a whole number; keep full precision until the last step.', note: 'The answer must be a whole number.' };
 /* phone number pads (iOS) have no minus key: a ± button beside any box whose answer is negative */
 const pm = (on, lab, dis) => on ? `<button type="button" class="mini pm" aria-label="Change the sign of ${lab}"${dis ? ' disabled' : ''}>±</button>` : '';
 /* also the last items of earlier visits, so a review never repeats yesterday's formula */
@@ -123,10 +129,11 @@ function item(el, id, stage, done, meta, opts = {}) {
   const hideHow = chain && stage >= 1;                              // guided and exam: the step label is the plan, the working is a hint
   const st = { strokes: [], text: '', calc: '', hints: 0, wrong: 0, sol: false };
   const vals = (P.givens || []).map(([k, v, u, f]) => [k, v, u, f]);   /* f: the value as the question prints it (σ = 0.950) */
+  const val = s => P.whole && s === P.steps[n - 1] ? sigk(Math.round(s.v), 1) + (s.unit ? ' ' + s.unit : '') : vu(s);   /* a step's value as printed */
   const lab = s => `${esc(s.label)}${s.unit ? ' in ' + esc(s.unit) : ''}`;
   const live = i => multi || i === filled;
   const stepRow = (s, i) => keyOnly && !s.key ? '' : i < filled
-    ? `<li class="done"><span class="lab">${s.label}<span class="vh">:</span></span><span class="sh">${s.show}</span><span class="val">= ${vu(s)}</span></li>`
+    ? `<li class="done"><span class="lab">${s.label}<span class="vh">:</span></span><span class="sh">${s.show}</span><span class="val">= ${val(s)}</span></li>`
     : `<li class="blank" data-i="${i}"><span class="lab">${s.label}<span class="vh">:</span></span><span class="sh">${!hideHow && i === filled ? s.show : hideHow ? `${keyOnly ? '' : `<button type="button" class="how" data-how="${i}" aria-label="Show how: ${esc(s.label)}" ${live(i) ? '' : 'disabled'}>Show how</button>`}` : ''}</span><form class="num-row"><input inputmode="decimal" aria-label="${lab(s)}${live(i) ? '' : `, opens after step ${i}`}" ${live(i) ? '' : `disabled placeholder="after step ${i}"`}>${pm(s.v < 0, esc(s.label), !live(i))} <span>${s.unit}</span> ${keyOnly ? '' : `<button class="btn primary" type="submit" aria-label="Check ${esc(s.label)}" ${live(i) ? '' : 'disabled'}>Check</button>`}</form></li>`;
   /* on your own, several steps to one answer: the final box alone, so that choosing the steps is the learner's; stepsBack() shows them after a miss */
   const rows = chain ? P.steps.map(stepRow).join('') : '', lone = multi && !keyOnly && n > 1; if (lone) chain = false;
@@ -151,7 +158,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     ${chain ? `<ol class="chain">${rows}</ol>${keyOnly ? '<button class="btn primary markall" type="button">Mark my answers</button><p class="marknote">Work on paper or the scratch pad. All boxes are marked together; you can correct any that are wrong.</p>' : ''}`
       : formula ? `${start}<form class="num-row formula final"><label>${P.ask}</label> <input spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="Your formula for ${esc(P.ask.replace(/\s*=\s*$/, ''))}"> <button class="btn primary" type="submit">Check</button></form>${LP.formulaHelp(P.vars, `${P.ctx} ${P.ask}`)}`
       : `<form class="num-row final"><label>${P.ask} =</label> <input inputmode="decimal" aria-label="${esc(P.ask)}${P.unit && !P.unit.startsWith('(') ? ' in ' + esc(P.unit) : ''}">${pm(P.ans < 0 || P.absOK, esc(P.ask))} <span>${P.unit}</span> <button class="btn primary" type="submit">Check</button></form>`}
-    ${formula ? '' : '<p class="prec">Give 3 significant figures; keep full precision until the last step. If you give fewer, you get a free reminder, not a miss.</p>'}
+    ${formula ? '' : `<p class="prec">${P.whole ? WHOLE.line : 'Give 3 significant figures; keep full precision until the last step. If you give fewer, you get a free reminder, not a miss.'}</p>`}
     <div class="judge" hidden></div>
     <p class="fb" role="status" hidden aria-live="polite"></p>
     <button class="btn primary go" hidden>Next problem</button>
@@ -186,7 +193,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     const lastW = (P.work || []).slice(-1)[0] || '', s1 = String(P.show).split(/(?<=\.)\s/)[0], showRest = lastW.includes(s1.replace(/\.$/, '')) ? String(P.show).slice(s1.length).trim() : P.show;   /* the last line already says it */
     if (chain && !keyOnly && !st.sol && !el.querySelector('.chain li.blank')) { box.innerHTML = `<p class="sense"><strong>Sense check.</strong> ${P.sense}</p>`; return; }   /* every step is on screen already */
     box.innerHTML = formula ? `<h4 class="solh" tabindex="-1">Worked solution</h4><ol>${(P.work || []).map(w => `<li>${w}</li>`).join('')}</ol>${showRest ? `<p>${showRest}</p>` : ''}`
-      : `<h4 class="solh" tabindex="-1">Worked solution</h4><ol class="chain">${P.steps.map(s => `<li class="done"><span class="lab">${s.label}<span class="vh">:</span></span><span class="sh">${s.show}</span><span class="val">= ${vu(s)}</span></li>`).join('')}</ol><p class="sense"><strong>Sense check.</strong> ${P.sense}</p>`;
+      : `<h4 class="solh" tabindex="-1">Worked solution</h4><ol class="chain">${P.steps.map(s => `<li class="done"><span class="lab">${s.label}<span class="vh">:</span></span><span class="sh">${s.show}</span><span class="val">= ${val(s)}</span></li>`).join('')}</ol><p class="sense"><strong>Sense check.</strong> ${P.sense}</p>`;
   };
   let over = false;
   const end = ok => {
@@ -226,6 +233,11 @@ function item(el, id, stage, done, meta, opts = {}) {
     const rd = LP.read(raw, ans, tol, x => slip((final && P.absOK) ? Math.abs(x) : x));
     if (rd.ask) return { msg: rd.ask, close: true };
     const vv = (final && P.absOK) ? Math.abs(rd.v) : rd.v;
+    if (final && P.whole) { const w = Number.isInteger(vv), a = Math.round(ans); if (vv === a) return null;
+      const pool = l => l.filter(t => w ? Math.abs(vv - t[0]) < 0.5 : !Number.isInteger(t[0])), t = LP.nearestTrap(vv, pool(own), tol) || LP.nearestTrap(vv, pool(gen), tol);   /* 148 is not the slip 149; 4.02 is not the slip 4 */
+      if (t) return { msg: t[1], trap: true };
+      if (!w) return { msg: WHOLE.note, close: true, free: true, whole: true };
+      const s = LP.nearestTrap(vv, (traps || []).filter(LP.isSoft), tol); return { msg: s ? s[1] : chain && !keyOnly ? 'Check this step’s calculation.' : 'Check your working.' }; }
     const digs = LP.typedDigits(raw).replace(/[.,]/g, '').replace(/^0+/, ''), sfTyped = digs.length;   /* the number's own figures: T3 = 551200 has six, not the 3 of its name */
     // cut off at the figures the learner typed (trailing zeros count): 51.0 for 51.64 is not a cut, 51.6 for 51.68 is
     const cutAt = n => { const p = 10 ** (Math.floor(Math.log10(Math.abs(ans))) - n + 1), tr = Math.trunc(ans / p) * p, rd = Math.round(ans / p) * p; return Math.abs(vv - tr) < 1e-9 * Math.max(1, Math.abs(ans)) && Math.abs(tr - rd) > 1e-12; };
@@ -256,8 +268,8 @@ function item(el, id, stage, done, meta, opts = {}) {
     if (Math.abs(vv - ans) <= Math.abs(ans) * 0.03) return { msg: chain && P.steps && P.steps.length && P.steps[0].v !== ans ? 'Near, but not a rounding of the answer: look for a small mistake in this step.' : 'Near, but not a rounding of the answer: look for a small mistake in the calculation.' };
     return { msg: chain && !keyOnly ? 'Check this step’s calculation.' : 'Check your working.' };   /* the unit is printed beside the box */
   };
-  const miss = (m, val, box = 'f') => { if (val != null) val = LP.joinGroups(val); if (!m.close && !m.empty && val != null) { const num = parseFloat(String(val).replace(/[,\s]/g, '')), key = box + '|' + (m.trap || m.unit ? 'T:' + m.msg : isFinite(num) ? 'N:' + num : String(val).trim()), lw = st.lastWrong || '', ln = lw.startsWith(box + '|N:') ? +lw.slice(String(box).length + 3) : NaN, near = !m.trap && !m.unit && isFinite(num) && isFinite(ln) && Math.abs(num - ln) <= 0.005 * Math.abs(ln); if (st.lastWrong === key || near) return say(`<strong>${m.trap || m.unit ? 'Same mistake as before' : 'Same value as before'}.</strong> ${m.msg} Not counted again: change it, then check.`, true); st.lastWrong = key; } if (val != null) m.val = parseFloat(String(val).replace(/[,\s]/g, '')); return miss0(m); };
-  const miss0 = m => m.empty ? say(m.msg, false, true) : m.close ? (m.free ? st.few = true : (st.closes = (st.closes || 0) + ((m.near ? m.near === 'same' : m.msg === st.lastClose || (m.val != null && m.val === st.lastCloseV)) ? 0 : 1), st.lastClose = m.msg, st.lastCloseV = m.val), say(`${m.msg} ${st.closes === 2 && !m.free && !learnOnly ? `This is the second close note, so this answer will not count as clean. Type ${m.cut ? 'the rounded value' : 'a corrected value'} to go on.` : `Not counted as wrong: ${m.cut ? 'type the rounded value' : 'type a corrected value'} to go on.`}`, false, true), noted()) : wrong(m.msg);   /* close notes cannot be walked to a clean answer */
+  const miss = (m, val, box = 'f') => { if (val != null) val = LP.joinGroups(val); if (!m.close && !m.empty && val != null) { const num = parseFloat(String(val).replace(/[,\s]/g, '')), key = box + '|' + (m.trap || m.unit ? 'T:' + m.msg : isFinite(num) ? 'N:' + num : String(val).trim()), lw = st.lastWrong || '', ln = lw.startsWith(box + '|N:') ? +lw.slice(String(box).length + 3) : NaN, near = !m.trap && !m.unit && !(P.whole && (box === 'f' || box === n - 1)) && isFinite(num) && isFinite(ln) && Math.abs(num - ln) <= 0.005 * Math.abs(ln); if (st.lastWrong === key || near) return say(`<strong>${m.trap || m.unit ? 'Same mistake as before' : 'Same value as before'}.</strong> ${m.msg} Not counted again: change it, then check.`, true); st.lastWrong = key; } if (val != null) m.val = parseFloat(String(val).replace(/[,\s]/g, '')); return miss0(m); };
+  const miss0 = m => m.empty ? say(m.msg, false, true) : m.close ? (m.free ? st.few = st.few || !m.whole : (st.closes = (st.closes || 0) + ((m.near ? m.near === 'same' : m.msg === st.lastClose || (m.val != null && m.val === st.lastCloseV)) ? 0 : 1), st.lastClose = m.msg, st.lastCloseV = m.val), say(`${m.msg} ${st.closes === 2 && !m.free && !learnOnly ? `This is the second close note, so this answer will not count as clean. Type ${m.cut ? 'the rounded value' : 'a corrected value'} to go on.` : `Not counted as wrong: ${m.cut ? 'type the rounded value' : 'type a corrected value'} to go on.`}`, false, true), noted()) : wrong(m.msg);   /* close notes cannot be walked to a clean answer */
   /* after a close note the focus stays in the box, its value selected: the note is a live region, and the corrected value is typed over the old one.
      same(): the boxes and the note are as that note left them, so Enter again does nothing */
   const typedNow = () => [...el.querySelectorAll('.chain li.blank input, form.final input')].map(x => x.value.trim()).join('|');
@@ -273,7 +285,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     /* the number is right, and the page says so before it asks on: its box closes like a right step's, with "Right." under it. A screen
        reader hears that once, as the start of the question's name (no live region says it too); the first message after it takes it away */
     const j = $('.judge'), form = $('form.final'), L = P.steps[n - 1]; j.hidden = false; $('.prec').hidden = true; el.querySelector('.vh').textContent = ''; let left = J.length;
-    if (form) form.outerHTML = `<div class="chain one"><div class="done"><span class="lab">${P.ask}<span class="vh">:</span></span> <span class="val">= ${vu(L)}</span></div></div>`;
+    if (form) form.outerHTML = `<div class="chain one"><div class="done"><span class="lab">${P.ask}<span class="vh">:</span></span> <span class="val">= ${val(L)}</span></div></div>`;
     j.innerHTML = '<p class="fb ok"><strong id="jqr">Right.</strong></p>' + J.map((q, n) => `<div class="jq" data-n="${n}"><p id="jq${n}"><strong>${q.q}</strong></p><div class="choices" role="group" aria-labelledby="${n ? '' : 'jqr '}jq${n}">${q.choices.map((c, k) => `<button type="button" data-j="${k}">${c}</button>`).join('')}</div></div>`).join('');
     j.querySelectorAll('.jq').forEach(box => box.querySelectorAll('button').forEach(b => b.onclick = () => {
       const q = J[+box.dataset.n];
@@ -323,7 +335,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     const inp = $('form.final input'), raw = inp.value, seen = new Set((P.traps || []).map(t => t[1])), m = judgeNum(raw, P.ans, P.tol, lone ? [...(P.traps || []), ...(P.steps[n - 1].traps || []).filter(t => !seen.has(t[1]))] : P.traps, P.unit, true);
     if (!m) return verdictThen();
     /* within 1 % after several steps: values rounded on the way, a free note as in the last step's own box */
-    if (lone && !m.empty && !m.close && !m.trap && !m.unit && LP.nums(raw).some(v => Math.abs((P.absOK ? Math.abs(v) : v) - P.ans) <= Math.abs(P.ans) * 0.01)) {
+    if (lone && !P.whole && !m.empty && !m.close && !m.trap && !m.unit && LP.nums(raw).some(v => Math.abs((P.absOK ? Math.abs(v) : v) - P.ans) <= Math.abs(P.ans) * 0.01)) {
       /* once: a second one with another value counts, though its text is the same, so the answer cannot be walked to; the same value again does not */
       const vs = LP.nums(raw), was = st.nears || []; m.close = true; m.near = vs.some(v => was.includes(v)) ? 'same' : 'new'; st.nears = [...was, ...vs]; }
     miss(m, raw, lone ? n - 1 : 'f');
@@ -358,7 +370,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     close(li);
     return null;
   };
-  const close = li => { const s = P.steps[+li.dataset.i]; li.classList.replace('blank', 'done'); li.querySelector('.sh').innerHTML = s.show; li.querySelector('form').outerHTML = `<span class="val">= ${vu(s)}</span>`; };
+  const close = li => { const s = P.steps[+li.dataset.i]; li.classList.replace('blank', 'done'); li.querySelector('.sh').innerHTML = s.show; li.querySelector('form').outerHTML = `<span class="val">= ${val(s)}</span>`; };
   if (keyOnly) $('.markall').onclick = () => {
     if (same()) return;
     const forms = [...el.querySelectorAll('.chain li.blank form')], res = forms.map(f => [f.closest('li').querySelector('.lab').textContent.replace(/:$/, ''), checkStep(f, true)]);
@@ -368,7 +380,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     if (first >= 0) { const named = new Set(); bad.forEach(([, m]) => { if (!m.trap) return; if (named.has(m.msg)) m.msg = 'This follows from the mistake above: correct that box first, then calculate this one again.'; else named.add(m.msg); }); bad.forEach(([, m], j) => { if (j > first && !m.trap && !m.close && !m.unit) m.msg = 'This may follow from the mistake above: correct that box first, then calculate this one again.'; }); }   /* a box after a named slip, with no slip of its own: most likely carried on */   // only a box whose value is that same mistake carried on
     forms.forEach((f, j) => { const m = res[j][1]; if (m && !m.empty) { const n = document.createElement('p'); n.className = 'stepfb'; n.id = 'sf' + j + Math.random().toString(36).slice(2, 6); n.textContent = m.msg.replace(/<[^>]+>/g, ''); f.after(n); f.querySelector('input').setAttribute('aria-describedby', n.id); } });   // each message also sits under its own box
     if (empty.length && !bad.length) return say(`Fill in every box first: ${empty.map(([l]) => l).join(', ')}.`, false, true);
-    if (bad.length) { if (bad.every(([, m]) => m.close)) { const free = bad.every(([, m]) => m.free); if (free) st.few = true; else st.closes = (st.closes || 0) + 1; say(`<strong>Close.</strong> The note under ${bad.length === 1 ? 'that box' : 'each of those ' + bad.length + ' boxes'} says what to fix. ${st.closes === 2 && !free ? `This is the second close note, so this answer will not count as clean. Correct ${bad.length === 1 ? 'it' : 'them'} and mark again.` : `Not counted as wrong: correct ${bad.length === 1 ? 'it' : 'them'} and mark again.`}`, false); noted(); } else { const sig = forms.map((f, j) => { const m = res[j][1], t = LP.joinGroups(f.querySelector('input').value), v = parseFloat(t.replace(/[,\s]/g, '')); return !m || m.empty || m.close ? '' : m.trap ? 'T' + j + m.msg : 'N' + j + (isFinite(v) ? v.toPrecision(3) : t); }).join('|'); const again = st.lastMark === sig; st.lastMark = sig; if (!again) st.wrong++; bad.sort((a, b) => (a[1].close ? 1 : 0) - (b[1].close ? 1 : 0)); say(`<strong>${again ? 'Same answers as before.' : 'Not yet.'}</strong>${again ? ' Not counted again: change a box, then mark again.' : ''}<br>${bad.map(([l, m]) => `<strong>${l}:</strong> ${m.msg}`).join('<br>')}<br>${bad.length === 1 ? 'Correct that box and mark again.' : 'Correct those boxes and mark again.'}${st.wrong >= 2 ? ' A worked solution is available below.' : ''}`, true); if (st.wrong >= 2) $('[data-t=sol]').hidden = false; } focusIn(el.querySelector('.chain li.blank input')); return; }
+    if (bad.length) { if (bad.every(([, m]) => m.close)) { const free = bad.every(([, m]) => m.free); if (free) st.few = st.few || !bad.every(([, m]) => m.whole); else st.closes = (st.closes || 0) + 1; say(`${bad.every(([, m]) => m.whole) ? '' : '<strong>Close.</strong> '}The note under ${bad.length === 1 ? 'that box' : 'each of those ' + bad.length + ' boxes'} says what to fix. ${st.closes === 2 && !free ? `This is the second close note, so this answer will not count as clean. Correct ${bad.length === 1 ? 'it' : 'them'} and mark again.` : `Not counted as wrong: correct ${bad.length === 1 ? 'it' : 'them'} and mark again.`}`, false); noted(); } else { const sig = forms.map((f, j) => { const m = res[j][1], t = LP.joinGroups(f.querySelector('input').value), v = parseFloat(t.replace(/[,\s]/g, '')); return !m || m.empty || m.close ? '' : m.trap ? 'T' + j + m.msg : 'N' + j + (isFinite(v) ? v.toPrecision(3) : t); }).join('|'); const again = st.lastMark === sig; st.lastMark = sig; if (!again) st.wrong++; bad.sort((a, b) => (a[1].close ? 1 : 0) - (b[1].close ? 1 : 0)); say(`<strong>${again ? 'Same answers as before.' : 'Not yet.'}</strong>${again ? ' Not counted again: change a box, then mark again.' : ''}<br>${bad.map(([l, m]) => `<strong>${l}:</strong> ${m.msg}`).join('<br>')}<br>${bad.length === 1 ? 'Correct that box and mark again.' : 'Correct those boxes and mark again.'}${st.wrong >= 2 ? ' A worked solution is available below.' : ''}`, true); if (st.wrong >= 2) $('[data-t=sol]').hidden = false; } focusIn(el.querySelector('.chain li.blank input')); return; }
     if (!el.querySelector('.chain li.blank')) verdictThen();
   };
   el.querySelectorAll('.chain .blank form').forEach(f => f.onsubmit = e => {

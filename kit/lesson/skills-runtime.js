@@ -4,6 +4,7 @@
    docs/lessons/foundations/skills.js) and registers them with JetSkillsRT.add(S).
    One generator per skill. gen(r) takes a seeded random source and returns a problem:
      { ctx, givens: [[label, value, unit]], steps: [{ label, show, v, unit }], ask, ans, unit, tol, traps: [[value, message]], hints, sense }
+     (whole: true: the answer is a whole number, practice.js WHOLE; its tol is not used)
      (a trap [value, message, { soft: true }] only takes the place of a plain miss: never of a right answer, a free note or a named slip)
    or, for a formula skill, { ctx, ask, expr, vars, traps: [[formula, message]], hints, show }.
    Rules: fresh numbers every time, many machines (rule 7), units on every factor (rule 4), the last step equals ans.
@@ -36,17 +37,19 @@ const stepTolOf = s => s.tol ? s.tol : s.tol4 ? 6e-4 : s.unit === '°' ? 0.2 : M
 const clash = p => {
   const hard = ts => ts.filter(t => !LP.isSoft(t));   /* a soft message names no mistake: it never causes a redraw */
   const near = (t, v, tol) => Math.abs(t - v) <= 1.2 * tol;   /* also a slip that gives the answer exactly */
-  if (p.ans !== undefined && p.traps && hard(p.traps).some(([t]) => near(t, p.ans, 1.25 * Math.max(p.tol, sf3(p.ans))) || near(+t.toPrecision(3), p.ans, p.tol))) return true;
+  const W = p.whole, same = t => Math.abs(t - p.ans) < 1e-9;   /* a whole answer is judged exactly: 1,001 beside 1,000 is a slip that can be told apart */
+  if (W && p.traps && hard(p.traps).some(([t]) => same(t))) return true;
+  if (!W && p.ans !== undefined && p.traps && hard(p.traps).some(([t]) => near(t, p.ans, 1.25 * Math.max(p.tol, sf3(p.ans))) || near(+t.toPrecision(3), p.ans, p.tol))) return true;
   const twins = (traps, v) => traps.some(([a, ma], i) => traps.some(([b, mb], j) => j > i && ma !== mb && Math.abs(a - b) < 2 * sf3(v) && Math.abs(a - v) > sf3(v)));   // which mistake was it? both read the same
   if (p.multi && p.steps && p.steps.some(st => st.key && st.traps && twins(hard(st.traps), st.v))) return true;
-  return !!(p.steps && p.steps.some((st, i) => { const tol = i === p.steps.length - 1 && p.tol ? p.tol : stepTolOf(st); return st.traps && hard(st.traps).some(([t]) => near(t, st.v, tol) || near(+t.toPrecision(3), st.v, tol)); }));   // every step, guided ones too: a slip inside a step's tolerance would be marked right, also typed to 3 figures, as the page asks
+  return !!(p.steps && p.steps.some((st, i) => { if (W && i === p.steps.length - 1) return !!st.traps && hard(st.traps).some(([t]) => same(t)); const tol = i === p.steps.length - 1 && p.tol ? p.tol : stepTolOf(st); return st.traps && hard(st.traps).some(([t]) => near(t, st.v, tol) || near(+t.toPrecision(3), st.v, tol)); }));   // every step, guided ones too: a slip inside a step's tolerance would be marked right, also typed to 3 figures, as the page asks
 };
 /* a clashing draw puts its variant back, to be drawn again with new numbers; the 150th is served as it is, so its variant is
    used up like any other (put back, it would come up on every later problem and the other variants never would). A worked or first guided item (o.first) takes variant 0 without drawing
    from the bag, so it puts nothing back */
-const wrap = k => { const g = k.gen; k.gen = (r, o) => { let p, forms = 1; for (let n = 0; n < 150; n++) { LASTV = null; LASTN = 1; p = g(r, o); const v = LASTV; forms = LASTN; if (!clash(p)) { LASTV = v; break; } if (v && n < 149 && !(o && o.first)) { const [key, i] = v.split(':'); (bags[key] || (bags[key] = [])).push(+i); } }
+const wrap = k => { const g = k.gen; k.gen = (r, o) => { let p, forms = 1; for (let n = 0; n < 150; n++) { LASTV = null; LASTN = 1; p = g(r, o); if (p.whole) p.tol = 0.01; const v = LASTV; forms = LASTN; if (!clash(p)) { LASTV = v; break; } if (v && n < 149 && !(o && o.first)) { const [key, i] = v.split(':'); (bags[key] || (bags[key] = [])).push(+i); } }
   p.variant = LASTV || 'one'; p.nForms = forms; p.kind = k.oneMethod ? 'one' : p.m ? 'm:' + p.m : p.variant;   /* kind: a different method, not only a different machine name */
-  if (p.ans !== undefined) { p.tol = Math.max(p.tol, sf3(p.ans) * 1.001); if (p.traps) p.traps = p.traps.filter(([t]) => Math.abs(t - p.ans) > p.tol); } return p; }; };
+  if (p.ans !== undefined) { if (!p.whole) p.tol = Math.max(p.tol, sf3(p.ans) * 1.001); if (p.traps) p.traps = p.traps.filter(([t]) => Math.abs(t - p.ans) > p.tol); } return p; }; };
 /* a skill's back link is a unit address from the site root (docs/lessons/foundations/f1-1/index.html); on a page,
    kit/lesson/paths.js turns it into a URL, so it works from any unit's depth */
 const add = defs => { for (const [id, k] of Object.entries(defs)) {

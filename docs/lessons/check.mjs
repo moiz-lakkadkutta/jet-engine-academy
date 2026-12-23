@@ -74,7 +74,7 @@ const FIX = {
   SKILL_NO_HINTS: 'every problem has ctx and hints',
   SKILL_FORMULA: 'the formula must evaluate with its vars, and no trap may equal it',
   SKILL_NO_SHOW: 'a formula problem gives show, its worked form',
-  SKILL_FIELDS: 'a numeric problem has tol > 0, unit and sense',
+  SKILL_FIELDS: 'a numeric problem has tol > 0, unit and sense, and a whole-number answer where it says whole: true',
   SKILL_LAST_STEP: 'the last step\'s value is the answer',
   SKILL_STEP_FIELDS: 'every step has label, show and unit',
   SKILL_TRAP_COLLIDES: 'a trap must lie outside the answer\'s tolerance',
@@ -414,6 +414,7 @@ for (const [dir, al] of Object.entries(ALLOW)) {
         continue;
       }
       if (!(p.tol > 0) || !p.unit || !p.sense) { if (fail('SKILL_FIELDS', w, 'tolerance, unit or sense check missing', { tol: p.tol, unit: p.unit, sense: !!p.sense }, seed)) break; }
+      if (p.whole && !Number.isInteger(p.ans)) { if (fail('SKILL_FIELDS', w, 'whole: true, but the answer is not a whole number', p.ans, seed)) break; }
       const last = p.steps[p.steps.length - 1];
       if (Math.abs(last.v - p.ans) > 1e-9 * Math.max(1, Math.abs(p.ans))) { if (fail('SKILL_LAST_STEP', w, 'last step is not the answer', { last: last.v, ans: p.ans }, seed)) break; }
       if (p.steps.some(s => !s.label || !s.show || s.unit === undefined)) { if (fail('SKILL_STEP_FIELDS', w, 'a step lacks a label, working or unit', p.steps.findIndex(s => !s.label || !s.show || s.unit === undefined) + 1, seed)) break; }

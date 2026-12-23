@@ -35,6 +35,9 @@ try {
     r = check(); t(r.code === 1 && has(r, 'ALLOW_BAD') && r.out.includes(`value "${code}"`), `1. ${code} cannot be waived`);
   }
   restore(M1 + 'skills.js', M1 + 'check-allow.json');
+  edit(M1 + 'skills.js', s => s + "\n{ const k = window.JetSkills['m1.dh'], g = k.gen; k.gen = (r, o) => ({ ...g(r, o), whole: true }); }\n");
+  r = check(); t(r.code === 1 && r.out.split('\n').some(l => l.startsWith('FAIL [SKILL_FIELDS]') && /whole: true/.test(l)), '1. whole: true on an answer that is not whole fails SKILL_FIELDS');
+  restore(M1 + 'skills.js');
 
   // 2. a board that still asks "?" after the answer, and an answered board that asks
   edit(M1 + 'lesson.js', s => s.replace(/, eqDone: \[\['b2\|β₂\|v'\], \[`q\|\$\{f\(T\.b2, 1\)\}°\|n`\]\]/, ''));
