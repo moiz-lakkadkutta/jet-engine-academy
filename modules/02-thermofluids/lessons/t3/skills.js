@@ -22,7 +22,7 @@ const fair = make => { for (let i = 0; i < 500; i++) { const p = make(), hit = (
    conversions with 273.15, 273.2 or 273 (k; the °C values are whole numbers, so 273 is also the 3-figure kelvin). A draw where one mix would
    miss is drawn again */
 const OFF = [273.15, 273.2, 273], late = (n, w, way, v, tol) => { for (let b = 0; b < 3 ** n; b++) for (let h = 0; h < 3 ** w; h++) for (const x of way(i => OFF[Math.floor(h / 3 ** i) % 3], (i, y) => { const f = Math.floor(b / 3 ** i) % 3; return f ? +y.toPrecision(5 - f) : y; })) if (Math.abs(x - v) > tol || Math.abs(r3(x) - v) > tol) return true; return false; };
-const KEEP = 'Carry at least 4 figures from step to step, and round only the answer to 3.';
+const KEEP = 'Keep full precision, or at least 4 figures, until the last step. Give 3 figures.';
 /* which story a problem tells. The runtime asks for the worked example, the first guided problem and a repeated one in the same way, so a
    type tells its next story each time the learner has finished a problem since (JetPractice's count); every draw for one problem keeps one
    story. Without a page (tests), o.story picks it; else 0 with help and 1 on your own. */
@@ -174,8 +174,8 @@ S['t3.gamma'] = {
   gen(r, o) { const k = pv('t3.gamma', ['cpR', 'gR', 'lab', 'box'], o); return fair(() => S['t3.gamma'].make(r, k, o)); },
   make(r, k, o) {
     const say = (...a) => a[tell('t3.gamma', k, o, a.length)];
-    /* burnt gas: cp at the temperature the problem gives, from the table BURNT; its R moves a little with the fuel */
-    const burnt = () => { const T = span(r, 900, 1700, 10); return ['the hot gas behind a burner', Math.round(at(BURNT, T)), span(r, 286.6, 287.6, 0.1), `At ${sig(T)} K, `]; };
+    /* burnt gas: cp at the temperature the problem gives, from the table BURNT; R is the course's, one value for air and burnt gas (JetRef const.R) */
+    const burnt = () => { const T = span(r, 900, 1700, 10); return ['the hot gas behind a burner', Math.round(at(BURNT, T)), RG, `At ${sig(T)} K, `]; };
     const ADD = 'cv is smaller than cp: subtract R, do not add it.';
     if (k === 'cpR') {
       const hot = r() < 0.5, [n, c, R, when] = hot ? burnt() : named(r), cv = c - R, v = c / cv, N = when + n;
@@ -281,7 +281,8 @@ S['t3.derive'] = {
 /* exam depth (optional, not part of mastery): R from a molar mass, density, cp from γ and R, then power. The gas constant cancels out of
    the power, so a wrong R would not show there: the density is asked too (key). γ is the mean over the range: air's from the table AIR,
    methane's and carbon dioxide's from their cp near 340 K (NIST WebBook), argon's a single atom's 5/3 */
-/* enthalpy of dry air, kJ/kg, counted from 0 K: the course gas model (test/referee.mjs compares every value) */
+/* enthalpy of dry air, kJ/kg, counted from 0 K: the course's engine model, which sets ESN 011's reference numbers. test/referee.mjs compares
+   every value with the model, with the cp table AIR and with JetRef. The average of the two end cps gives a rise 0.6 to 0.9 % higher, and passes too */
 const HAIR = { 280: 280.4, 290: 290.4, 300: 300.4, 310: 310.5, 700: 713.5, 750: 767.5, 800: 822.1, 850: 877.4, 900: 933.1 };
 const RU = 8314, KMOL = 'J/(kmol·K)';
 S['t3.exam'] = {
@@ -307,17 +308,17 @@ S['t3.exam'] = {
     /* the air comes from the room: its total pressure is the room's, 96 to 101 kPa, and the speed takes the static pressure below that */
     if (k === 'table') {
       const T1 = span(r, 280, 310, 10), lo = span(r, 700, 850, 50), hi = lo + 50, T2 = lo + (r() < 0.5 ? span(r, 12, 19, 1) : span(r, 31, 38, 1)), m = span(r, 40, 110, 1), loss = span(r, 14, 26, 0.5);
-      const h1 = HAIR[T1], a = HAIR[lo], b = HAIR[hi], x = (T2 - lo) / 50, h2 = a + x * (b - a), rise = h2 - h1, w = rise + loss, v = m * w / 1000, tol = tl(v, 0.008);
+      const h1 = HAIR[T1], a = HAIR[lo], b = HAIR[hi], x = (T2 - lo) / 50, h2 = a + x * (b - a), rise = h2 - h1, w = rise + loss, v = m * w / 1000, tol = tl(v, 0.012);
       return { redraw: late(4, 0, (k, q) => { const h = q(1, a + q(0, x * (b - a))), e = q(2, h - h1); return [m * q(3, e + loss) / 1000, m * (e + loss) / 1000]; }, v, tol),
-        ctx: `A compressor takes in ${sig(m)} kg/s of air. The total temperature is ${sig(T1)} K going in and ${sig(T2)} K coming out. The casing is not wrapped: each kilogram of air loses ${sig(loss)} kJ of heat through it. Do not use cp. Take the enthalpy h of air from this table: ${n5(h1)} kJ/kg at ${sig(T1)} K, ${n5(a)} at ${sig(lo)} K and ${n5(b)} at ${sig(hi)} K. Find h at the exit, and the power that goes into the air as work.`,
+        ctx: `A compressor takes in ${sig(m)} kg/s of air. The total temperature is ${sig(T1)} K going in and ${sig(T2)} K coming out. The casing is not wrapped: each kilogram of air loses ${sig(loss)} kJ of heat through it. Take the enthalpy h of air from this table, made with the course’s engine model: ${n5(h1)} kJ/kg at ${sig(T1)} K, ${n5(a)} at ${sig(lo)} K and ${n5(b)} at ${sig(hi)} K. Find h at the exit, and the power that goes into the air as work.`,
         givens: [['mass flow ṁ', m, 'kg/s'], ['T in, total', T1, 'K'], ['T out, total', T2, 'K'], ['heat lost', loss, 'kJ/kg'], [`h at ${lo} K`, a, 'kJ/kg'], [`h at ${hi} K`, b, 'kJ/kg'], ['h in', h1, 'kJ/kg']],
-        steps: [{ label: 'h at the exit', key: true, show: `${n5(a)} + (${sig(T2)} − ${sig(lo)}) ÷ 50 × (${n5(b)} − ${n5(a)})`, v: h2, unit: 'kJ/kg', tol: tl(h2, 0.004), traps: [[a, 'That is the row below. The exit lies between two rows: go up by the right share of the gap.'], [b, 'That is the row above. The exit lies between two rows: take the right share of the gap.'], [b - x * (b - a), 'The share is turned over. Count it from the lower row: (T − T of that row) ÷ 50.'], [(a + b) / 2, 'That is halfway. The exit is not in the middle of the two rows.']] },
-          { label: 'Rise in h', show: `${n5(h2)} − ${n5(h1)}`, v: rise, unit: 'kJ/kg', tol: tl(rise, 0.006), traps: [[h2 + h1, 'Subtract: the air already has h when it comes in.']] },
-          { label: 'Work per kilogram', show: `heat in + work in = the rise in h, so work = ${n5(rise)} + ${sig(loss)}`, v: w, unit: 'kJ/kg', tol: tl(w, 0.006), traps: [[rise - loss, 'The heat goes out. So the work must cover the rise in h and the heat lost: add it.'], [rise, 'That leaves out the heat lost. The work must cover that too.']] },
+        steps: [{ label: 'h at the exit', key: true, show: `${n5(a)} + (${sig(T2)} − ${sig(lo)}) ÷ 50 × (${n5(b)} − ${n5(a)})`, v: h2, unit: 'kJ/kg', tol: tl(h2, 0.007), traps: [[a, 'That is the row below. The exit lies between two rows: go up by the right share of the gap.'], [b, 'That is the row above. The exit lies between two rows: take the right share of the gap.'], [b - x * (b - a), 'The share is turned over. Count it from the lower row: (T − T of that row) ÷ 50.'], [(a + b) / 2, 'That is halfway. The exit is not in the middle of the two rows.']] },
+          { label: 'Rise in h', show: `${n5(h2)} − ${n5(h1)}`, v: rise, unit: 'kJ/kg', tol: tl(rise, 0.012), traps: [[h2 + h1, 'Subtract: the air already has h when it comes in.']] },
+          { label: 'Work per kilogram', show: `heat in + work in = the rise in h, so work = ${n5(rise)} + ${sig(loss)}`, v: w, unit: 'kJ/kg', tol: tl(w, 0.012), traps: [[rise - loss, 'The heat goes out. So the work must cover the rise in h and the heat lost: add it.'], [rise, 'That leaves out the heat lost. The work must cover that too.']] },
           { label: 'Power', key: true, show: `ṁ × work = ${sig(m)} × ${n5(w)} ÷ 1,000`, v, unit: 'MW', tol }],
         ask: 'Power', ans: v, unit: 'MW', tol, multi: true,
         traps: [[m * rise / 1000, 'That leaves out the heat lost through the casing. The work must cover that too.'], [m * (rise - loss) / 1000, 'The heat goes out, so add it: work = the rise in h + the heat lost.'], [m * (h2 + loss) / 1000, 'Use the rise in h, not h at the exit alone.'], [m * h2 / 1000, 'Use the rise in h, not h at the exit alone.'], [v * 1000, 'That is in kW. Divide by 1,000 for MW.'], [w, 'That is for one kilogram, in kJ. Multiply by the mass flow.'], [m * (a - h1 + loss) / 1000, 'That used the row below the exit temperature. Take the right share of the gap between the rows.'], [m * (b - h1 + loss) / 1000, 'That used the row above the exit temperature. Take the right share of the gap between the rows.'], [m * (b - x * (b - a) - h1 + loss) / 1000, 'The share of the gap is turned over. Count it from the lower row.']],
-        hints: ['Between two rows, h climbs almost in a straight line. Find how far along the exit is.', 'For each kilogram: heat in + work in = the rise in h. Here the heat goes out.'], sense: 'About 17 to 71 MW. A table has the climb of cp built in, so no average is needed. The straight line between two rows is within 0.02 % here.' };
+        hints: ['Between two rows, h climbs almost in a straight line. Find how far along the exit is.', 'For each kilogram: heat in + work in = the rise in h. Here the heat goes out.'], sense: 'About 17 to 71 MW. The average of the two end values of cp gives a rise up to 0.9 % higher, and passes too: cp does not climb in a straight line, and the table follows its curve.' };
     }
     const M = 28.97, pt = span(r, 96, 101, 0.1), T = span(r, 265, 285, 1), V = span(r, 160, 200, 1), p = rnd(pt / Math.pow(1 + 0.2 * V * V / (1.4 * RG * T), 3.5), 0.5), A = span(r, 0.1, 0.2, 0.005), T2 = span(r, 440, 560, 1), R = RU / M, c0 = (at(AIR, T + 15) + at(AIR, T2)) / 2, g = rnd(c0 / (c0 - RG), 0.001), d = p * 1000 / (R * T), c = g * R / (g - 1), T01 = T + V * V / (2 * c), W = d * A * V, v = W * c * (T2 - T01) / 1e6, tol = tl(v, 0.02);
     return { redraw: late(6, 0, (k, q) => { const R3 = q(0, R), d3 = q(1, p * 1000 / (R3 * T)), c3 = q(2, g * R3 / (g - 1)), t3 = q(3, T + V * V / (2 * c3)); return [q(4, d3 * A * V) * q(5, c3 * (T2 - t3)) / 1e6, q(5, q(4, d3 * A * V) * c3) * (T2 - t3) / 1e6]; }, v, tol),

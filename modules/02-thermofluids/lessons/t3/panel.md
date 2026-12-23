@@ -352,17 +352,17 @@ Written by `node tools/panel.mjs --unit t3` (docs/lessons/testing/personas.md, "
 | 29 | fixed | The units are said in step 5 and stand on its picture. |
 | 30 | shared | See 12. |
 | 31 | shared | Kit request 9. |
-| 32 | fixed | The model now uses the printed temperature, so both say 2.430. |
+| 32 | fixed | The model now uses the printed temperature, so both say 2.430. 2.430 and 2.431 are both accepted, as before. |
 | 33 | fixed | The two facts are in the line of the prediction box itself. |
 | 34 | shared | Kit request 9. |
 | 35 | shared | Kit request 9. |
 | 36 | shared | The text is in practice.js. Kit request 11. |
 | 37 | fixed | In “Explain again” of step 15, and in the symbols list. |
 | 38 | fixed | “The numbers are round ones, chosen for this task.” |
-| 39 | fixed | Burnt gas has its temperature, and cp is the one at that temperature. |
+| 39 | fixed | Burnt gas has its temperature, and cp is the one at that temperature. γ is worked out from it and the course’s R. |
 | 40 | fixed | “Leave out the cooling air.” |
 | 41 | fixed | “On a standard day” in step 5. “Explain again” says 15 °C at sea level. |
-| 42 | fixed | Our line now agrees with the kit’s. Kit request 12. |
+| 42 | fixed | Ours: it now says “Keep full precision, or at least 4 figures, until the last step.” |
 | 43 | shared | Kit request 9. |
 | 44 | shared | Kit request 9. |
 | 45 | fixed | Heavier, lighter, the same. The reasons come in the replies. |

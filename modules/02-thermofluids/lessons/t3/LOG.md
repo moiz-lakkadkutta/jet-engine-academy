@@ -109,8 +109,8 @@ Listening time is an estimate: 528 spoken words at about 138 words a minute is j
 
 ## Panel round 2 (Opus, 771dcfc): 0 Blocker, 2 High, 27 Medium, 24 Low
 
-- Every row has a status in panel.md. New: 2 or 3 stories for each type of problem, so the worked example, the guided problem and the one on your own never tell the same story twice running (`tell` in skills.js counts finished problems). A third exam problem uses an enthalpy table and a heat loss. The Do shows the density of the printed temperature and pressure, so the model and the hand check agree to the last digit.
-- For the referee: t3.exam:2 and its table HAIR; burnt gas in t3.gamma:0 and :1 (cp from BURNT at the temperature given, R 286.6 to 287.6); t3.meancp draws only even sums, so the mean is a whole number; t3.state:4 has three steps now; the Do's densities (row 5: 2.430, was 2.431).
+- Every row has a status in panel.md. New: 2 or 3 stories for each type of problem, so the worked example, the guided problem and the one on your own never tell the same story twice running (`tell` in skills.js counts finished problems). A third exam problem uses an enthalpy table and a heat loss. The table is the course’s engine model (knowledge-tree/src/physics-model.js), within 0.05 % of the climb of the cp table; the average of the two end cps gives a rise 0.6 to 0.9 % higher, so the answer is accepted within 1.2 %. The Do shows the density of the printed temperature and pressure, so the model and the hand check agree to the last digit; what is accepted is as wide as before, and 2.430 and 2.431 both pass.
+- For the referee: t3.exam:2 and its table HAIR; burnt gas in t3.gamma:0 and :1 (cp from BURNT at the temperature given, 900 to 1,700 K; R is JetRef’s 287.05 for air and burnt gas; γ is worked out from the two); t3.meancp draws only even sums, so the mean is a whole number; t3.state:4 has three steps now; the Do's densities (row 5: 2.430, was 2.431).
 - Steps 6 and 11 are redrawn for 360x640: fewer rows of text, no label on an arrow or a heat mark. The dashed line of step 6 is named in "Explain again" and in the picture's description.
 
 ## Kit change requests
@@ -127,7 +127,7 @@ Listening time is an estimate: 528 spoken words at about 138 words a minute is j
 9. Panel round 2, not ours, by row: story route from the first screen (#2); missing link to t1 (#5, #48); caption height on phones and at 200 % zoom (#8, #43); skill, method and problem as headings, and focus on them (#11); a pause button, or one loop only, for the opening picture (#12, #30); focus under the sticky bar after a wrong choice (#13); exam depth is narrow beside a wide picture (#19); try a skill without the guided round (#21); a count beside the circles that moves (#26, see 6); "Done for today" on the mastered card (#31); the calculator's equals key on phones (#34); 0.38 for 0.380 (#35, #51); the sense check after the Next button (#44).
 10. Panel #18: after a guess that missed, the player says "Here is what actually happens" and does not show the choice's own `whyNot` (player.js, guess). Here `why` now answers all three guesses.
 11. Panel #36: "From now on you work on your own" is followed by a guided problem of a new type (practice.js, the note after a clean guided answer).
-12. Panel #42, #49, #52: "keep full precision until the last step" is in practice.js. Our line said "Keep 4 figures in every step"; it now says "at least 4 figures", which agrees with it.
+12. Panel #42, #49, #52: "keep full precision until the last step" is in practice.js. Ours, and fixed: our line said "Keep 4 figures in every step"; it now says "Keep full precision, or at least 4 figures, until the last step".
 13. The review page needs t3's Practise link (docs/lessons/review/index.html, `units:`) when t3 is registered: kit/course/test.js fails without it.
 
 ## Player update (not built here)

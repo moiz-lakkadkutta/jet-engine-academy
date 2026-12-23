@@ -47,11 +47,12 @@ const ROUTES = {
     (g, q) => { const [A, V, p, T, T2, M, x, Ru] = g, R = q(Ru / M), d = [q(p * 1000 / (R * T)), q(p * 1000 / q(R * T))], c = q(x * R / (x - 1)), T1 = [q(T + V * V / (2 * c)), q(T + q(V * V) / q(2 * c)), q(T + q(V * V / 2 / c))], W = q(d[0] * A * V), h1 = q(q(c * T) + V * V / 2);
       return { s: [[R], d, [c, q(x * q(R / (x - 1)))], T1], a: { 'mass flow first': W * c * (T2 - T1[0]) / 1e6, 'one line': d[0] * A * V * c * (T2 - T1[1]) / 1e6, 'work first': W * q(c * (T2 - T1[2])) / 1e6, 'speed taken off the work': W * q(q(c * (T2 - T)) - q(V * V / 2)) / 1e6 } }; },
     (g, q) => { const [m, T1, T2, loss, a, b, h1] = g, lo = Math.floor(T2 / 50) * 50, s = q((T2 - lo) / 50), h2 = [q(a + s * (b - a)), q(b - q(1 - s) * (b - a)), q(a + (T2 - lo) * q((b - a) / 50))], e = h2.map(h => q(h - h1)), w = q(e[0] + loss);
-      return { s: [h2, e, [w, q(h2[0] + loss - h1)]], a: { straight: m * w / 1000, 'power of the rise, then the heat': q(m * e[0] / 1000) + q(m * loss / 1000), 'down from the upper row': m * q(e[1] + loss) / 1000 } }; }] };
+      return { s: [h2, e, [w, q(h2[0] + loss - h1)]], a: { straight: m * w / 1000, 'power of the rise, then the heat': q(m * e[0] / 1000) + q(m * loss / 1000), 'down from the upper row': m * q(e[1] + loss) / 1000, 'average of the end cps': m * q(q(q((cpA(T1) + cpA(T2)) / 2) * (T2 - T1) / 1000) + loss) / 1000 } }; }] };
+function cpA(T) { const A = { 200: 1002, 300: 1003.9, 400: 1013, 500: 1029.3, 600: 1050.7, 700: 1074.5, 800: 1098.4, 900: 1120.9 }, a = Math.floor(T / 100) * 100, f = (T - a) / 100; return A[a] + f * ((A[a + 100] || A[a]) - A[a]); }   // the course's cp of air, typed again
 const MODES = [['full', x => x, 273.15, x => x], ['4 figures', F(4), 273.15, F(4)], ['full, +273', x => x, 273, x => x], ['4 figures, +273', F(4), 273, F(4)], ['3 figures', F(3), 273.15, F(3)], ['3 figures, +273', F(3), 273, F(3)], ['3 figures on the way, answer in full', F(3), 273.15, x => x], ['the same, +273', F(3), 273, x => x]];
 const stepTol = s => s.tol || (s.unit === '°' ? 0.2 : Math.max(Math.abs(s.v) * 0.01, 1e-9)), N = 4000;
 for (const [id, list] of Object.entries(ROUTES)) {
-  ok(/at least 4 figures/.test(c.JetSkills[id].intro), `${id}: no "at least 4 figures" in the intro`);
+  ok(/Keep full precision, or at least 4 figures, until the last step/.test(c.JetSkills[id].intro), `${id}: no "at least 4 figures" in the intro`);
   const range = {};
   for (let n = 0; n < N; n++) {
     const p = c.JetSkills[id].gen(rnd(n * 104729 + 7), {}), i = +p.variant.split(':')[1], v = p.variant;
