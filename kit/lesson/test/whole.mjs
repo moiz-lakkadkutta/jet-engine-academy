@@ -9,6 +9,7 @@
    Last line: "whole: N passed, M failed". */
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 import { chromium } from '../../../tools/qa/node_modules/playwright/index.mjs';
+(await import('./units.mjs')).pick(process.argv.slice(2));   // it takes no unit: a name that is not registered is still refused
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..'), MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
 const srv = await new Promise(res => { const s = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split(/[?#]/)[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(0, '127.0.0.1', () => res(s)); });
 const w = +(process.env.QA_VIEWPORT || 1280), LINE = 'Give the final answer as a whole number; keep full precision until the last step.', OLD = 'Give 3 significant figures; keep full precision until the last step. If you give fewer, you get a free reminder, not a miss.', NOTE = 'The answer must be a whole number.', FIG = /significant|rounded|figures|decimal|cut off|Near|Close/;
