@@ -91,8 +91,12 @@ const showFb = (fb, box) => requestAnimationFrame(() => { const sc = fb.closest(
 /* a short window (a phone with its keyboard open, 200 % zoom; unit.js sets u-short): a new problem opens at its question, which
    takes the focus too, so the focus is never on a box out of view. The box is the next Tab, or a tap */
 const toQuestion = (el, always) => { const q = (always || document.documentElement.classList.contains('u-short')) && el.querySelector('.item > .ctx'), sc = q && q.closest('.u-scroll'); if (!sc) return false;
-  const seg = sc.querySelector('.u-seg:not([hidden])'); q.tabIndex = -1; q.focus({ preventScroll: true });
-  sc.scrollTop += q.getBoundingClientRect().top - sc.getBoundingClientRect().top - (seg ? seg.offsetHeight : 0) - 8; return true; };
+  const seg = sc.querySelector('.u-seg:not([hidden])'), it = q.closest('.item'), name = it.querySelector(':scope > .meta'), top = e => e.getBoundingClientRect().top; q.tabIndex = -1; q.focus({ preventScroll: true });
+  /* from the skill's name, when it and the whole question fit; else from the question's first line */
+  hold(it, sc, () => { const lo = top(sc) + (seg ? seg.offsetHeight : 0) + 8, from = name && name.offsetParent && q.getBoundingClientRect().bottom - top(name) <= Math.min(sc.getBoundingClientRect().bottom, innerHeight) - 8 - lo ? name : q; sc.scrollTop += top(from) - lo; }); return true; };
+/* puts the page in its place, and again while the sheet settles to its height and the line with the skill's name fills, until the learner acts */
+const hold = (it, sc, place) => { place(); if (sc.settled) sc.settled(); const ro = new ResizeObserver(() => { if (it.isConnected && it.offsetParent) place(); else stop(); }), EV = ['wheel', 'touchstart', 'pointerdown', 'keydown', 'input', 'resize'], stop = () => { ro.disconnect(); EV.forEach(e => removeEventListener(e, stop, true)); window.visualViewport?.removeEventListener('resize', stop); sc.settled = null; }; sc.settled = stop;
+  ro.observe(sc); it.querySelectorAll(':scope > .meta').forEach(e => ro.observe(e)); EV.forEach(e => addEventListener(e, stop, { capture: true, passive: true })); window.visualViewport?.addEventListener('resize', stop); };   /* a keyboard that opens: unit.js keeps the box above it */
 /* a problem opens with its question clear of the answer row pinned at the sheet's foot: the page moves down only as far as the
    question, its values and the steps before the box need, and never past the question's first line, so a worked example above gives
    way to it. A step with no room left stays whole below the edge. Kept while the sheet settles to its height, until the learner acts */
@@ -102,8 +106,7 @@ const settle = el => { const it = el.matches('.item') ? el : el.querySelector('.
     const parts = [...it.querySelectorAll(':scope > :is(.ctx, .givens, .how, .start), .chain > li.done')].filter(e => e.offsetParent && !(e.compareDocumentPosition(q) & 4)), ends = parts.map(e => y(box(e).bottom) - (hi - S.top)), cap = Math.max(0, y(box(q).top) - (lo - S.top)), must = parts.filter(e => e.matches('.ctx, .givens')).length;
     let k = ends.length - 1; while (k >= must && ends[k] > cap) k--; const need = k < 0 ? 0 : ends[k];
     sc.scrollTop = Math.min(cap, k === ends.length - 1 ? Math.max(base, need) : Math.max(0, need)); };
-  place(); if (sc.settled) sc.settled(); const ro = new ResizeObserver(() => { if (it.isConnected && it.offsetParent) place(); else stop(); }), EV = ['wheel', 'touchstart', 'pointerdown', 'keydown', 'input', 'resize'], stop = () => { ro.disconnect(); EV.forEach(e => removeEventListener(e, stop, true)); window.visualViewport?.removeEventListener('resize', stop); sc.settled = null; }; sc.settled = stop;
-  ro.observe(sc); EV.forEach(e => addEventListener(e, stop, { capture: true, passive: true })); window.visualViewport?.addEventListener('resize', stop); return true; };   /* a keyboard that opens: unit.js keeps the box above it */
+  hold(it, sc, place); return true; };
 /* no answer row is pinned (several boxes open at once): the page moves to its first box only as far as the question's first line stays
    on screen. Where they do not fit together it opens at the question, which takes the focus: never on a box out of view */
 const openTop = (el, box) => { const q = el.querySelector('.item > .ctx'), sc = q && q.closest('.u-scroll'); if (!sc) return false;
