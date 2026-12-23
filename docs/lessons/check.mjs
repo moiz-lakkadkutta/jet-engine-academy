@@ -11,6 +11,8 @@
 // Every failure is one line: FAIL [CODE] unit · file:line · what · value · tried · fix. The codes and their fixes are in
 // FIX below. A unit may waive a code for one of its own skills or steps in <unit>/check-allow.json, with a reason:
 //   { "SKILL_ANS_NOT_POSITIVE": { "m1.tri": "why this is right for this skill" } }
+// A warning is one line too: warn [STEP_LONG] unit step N. A v2 Watch step has more than 55 words and no question. It never fails the run
+// and needs no waiver: a person decides. The last line counts them.
 // --freeze-ids (conductor, after a merge): adds every registered skill id to docs/lessons/skill-ids.json.
 import { readFileSync, readdirSync, existsSync, statSync, writeFileSync, realpathSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -27,6 +29,7 @@ let fails = 0, waived = new Set(), lessons = 0, steps = 0, asks = 0, bound = 0, 
 const v1 = [];
 
 /* every code, with the one-line fix printed beside it */
+const LONG_STEP = 55, long = [];   // words in one Watch step with no question: tried on 10 old versions with this complaint, it found 8
 const FIX = {
   LESSON_LOAD: 'the unit\'s scripts must run in node in page order (runtime, skills, calc.js, pics, lesson.js): fix the error named',
   LESSON_NO_STEPS: 'lesson.js sets window.LESSON with a non-empty steps list',
@@ -236,6 +239,8 @@ for (const dir of UNITS) {
     }
     if (b.card?.kick && /\b\d{4}\b/.test(b.card.kick) && !b.card.src) fail('EVENT_NO_SOURCE', w, 'a real event needs its source', b.card.kick, 'card.src');
     sinceAsk += (b.say || '').split(/\s+/).length;
+    /* a warning, never a failure and never waived: 11 of 110 findings of the testers were steps like this, but about 1 in 17 good steps is one too */
+    const said = (b.say || '').trim().split(/\s+/).length; if (L.v === 2 && said > LONG_STEP && !b.ask) long.push(`warn [STEP_LONG] ${name} step ${i + 1}: ${said} words and no question (more than ${LONG_STEP}) · split it, ask something, or say in the pull request why it stays`);
     if (b.ask) {
       asks++; sinceAsk = 0;
       const a = b.ask;
@@ -496,6 +501,7 @@ for (const [dir, al] of Object.entries(ALLOW)) for (const [code, ids] of Object.
   for (const id of Object.keys(ids || {})) if (!usedWaivers.has(`${dir}|${code}|${id}`)) fail('ALLOW_STALE', { dir, unit: unitName(dir), file: dir + 'check-allow.json' }, 'waiver matches no failure', `${code}: ${id}`, 'every check in this run');
 }
 if (freeze) freeze();
+if (long.length) console.log(long.join('\n'));
 if (v1.length) console.log(`note: v1 lessons, numbers not yet bound (plan v2 rule 10): ${v1.join(', ')}`);
-console.log(`${lessons} lessons (${MODULE_UNITS.filter(d => scanned.has(d)).length} under modules/*/lessons), ${steps} steps, ${asks} questions; ${bound} shown numbers bound, ${refs} referee checks; ${SKILL_FILES.length} skills files, ${skillCtx.length} skills, ${problems} practice problems; ${links} links resolved; ${waived.size} waived (check-allow.json); ${fails} failures`);
+console.log(`${lessons} lessons (${MODULE_UNITS.filter(d => scanned.has(d)).length} under modules/*/lessons), ${steps} steps, ${asks} questions; ${bound} shown numbers bound, ${refs} referee checks; ${SKILL_FILES.length} skills files, ${skillCtx.length} skills, ${problems} practice problems; ${links} links resolved; ${long.length} long steps without a question (warning); ${waived.size} waived (check-allow.json); ${fails} failures`);
 process.exitCode = fails ? 1 : 0;
