@@ -6,6 +6,7 @@
 // the title, aria-current); the stage stays dark in the light theme; the Watch (caption on the stage, the voice loads,
 // voice-off and reduced-motion states); the jet:complete hook; 44 px targets at 390.
 import { chromium } from '../../../tools/qa/node_modules/playwright/index.mjs';
+import { spawn } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
@@ -27,22 +28,38 @@ const WRONG = (P, i) => { const S = P.steps || [], s = S[i], v = s ? s.v : P.ans
   for (let k = 0; k < 400 && out.length < 4; k++) { const x = +(base * (k % 2 ? 1.37 + .173 * k : .73 / (1 + .09 * k))).toPrecision(4), t = String(x); if (!/e/.test(t) && t.replace(/\D/g, '').replace(/^0+|0+$/g, '').length > 2 && far(x) && out.every(o => Math.abs(x - o) > .05 * Math.abs(o))) out.push(t); }
   return out; };
 
-/* a unit whose readout is marked data-verdict="prediction" gives up the check that the readout flips at the answer. In its place its own test/unit-page.mjs
-   (the lessons gate runs it) must hold four checks, named so: ok(…, 'data-verdict refused: …'), accepted, readout more, readout less. Returns what is missing */
-const MARKED = u => { const f = u.out.replace(/units\/([^/]+)\.html$/, 'lessons/$1/test/unit-page.mjs'), src = existsSync(ROOT + f) ? readFileSync(ROOT + f, 'utf8').split('\n').filter(l => !/^\s*(\/\/|\*|\/\*)/.test(l)).join('\n') : '';
-  return ['refused', 'accepted', 'readout more', 'readout less'].filter(n => !new RegExp(`\\bok\\(.*['"\`]data-verdict ${n}: `).test(src)).map(n => `do: the readout is marked data-verdict="prediction", so ${f} needs a check named "data-verdict ${n}: ..."`); };
+/* a unit whose readout is marked data-verdict="prediction" gives up the check that the readout flips at the answer. In its place its own test/unit-page.mjs must
+   hold four checks and pass them, named so: ok(…, 'data-verdict refused: …'), accepted, readout more, readout less. The file is run here and its output read
+   ("ok   data-verdict refused: …"): a name in the source alone proves nothing. It is stopped once all four are in. Returns what is missing or failed */
+const FOUR = ['refused', 'accepted', 'readout more', 'readout less'], ranMarked = new Map();
+const MARKED = u => { const f = u.out.replace(/units\/([^/]+)\.html$/, 'lessons/$1/test/unit-page.mjs');
+  if (!ranMarked.has(f)) ranMarked.set(f, new Promise(res => { if (!existsSync(ROOT + f)) return res({ out: '', how: 'there is no such file' });
+    let out = '', how = ''; const c = spawn(process.execPath, [ROOT + f], { cwd: ROOT }), t = setTimeout(() => { how = 'stopped after 8 minutes'; c.kill(); }, 480000), line = n => new RegExp(`^ok +data-verdict ${n}: `, 'm').test(out.slice(0, out.lastIndexOf('\n') + 1));
+    c.stdout.on('data', d => { out += d; if (!how && FOUR.every(line)) { how = 'all four read'; c.kill(); } }); c.stderr.resume(); c.on('error', e => { how = e.message; }); c.on('close', code => { clearTimeout(t); res({ out, how: how || `it ended with exit code ${code}` }); }); }));
+  return ranMarked.get(f).then(({ out, how }) => FOUR.flatMap(n => { const L = out.split('\n').filter(l => new RegExp(`^(ok|FAIL) +data-verdict ${n}: `).test(l)), bad = L.find(l => l.startsWith('FAIL'));
+    return bad ? [`do: ${f}: ${bad.slice(0, 160)}`] : L.length ? [] : [`do: the readout is marked data-verdict="prediction", so ${f} needs a check that prints "ok   data-verdict ${n}: ..." (${how})`]; })); };
 
 /* is the picture still? Null when it is, else what moved. For 3.5 s, every animation's clock, SMIL's, and the drawing itself (its markup) must not
    change at all, and two screenshots 1.6 s apart must be exactly equal. They are taken 1.9 s after the first look: Chrome draws paused dots
-   again once, 1.0 to 1.3 s after the pause (m3-KCR-8), and nothing has moved then */
+   again once, 1.0 to 1.3 s after the pause (m3-KCR-8), and nothing has moved then. A <canvas> is read by its own pixels, four times: on a phone the
+   question sheet covers the picture, and a screenshot shows the sheet. One that cannot be read (CANVAS below) is "not checked", which is not still */
 const STILL = async pg => { const shot = async () => (await pg.locator('#u-fig').screenshot()).toString('base64');
-  const look = () => pg.evaluate(() => { const f = document.querySelector('#u-fig'); return { clocks: JSON.stringify([f.getAnimations({ subtree: true }).map(a => [a.playState, a.currentTime]), [...f.querySelectorAll('svg')].map(s => s.getCurrentTime() * !s.animationsPaused() * !!s.querySelector('animate,animateTransform,animateMotion,set'))]), drawing: f.outerHTML }; });
-  const l0 = await look(); await pg.waitForTimeout(1900); const c = await shot(); await pg.waitForTimeout(1600); const again = c !== await shot(), l1 = await look();
-  return l0.clocks !== l1.clocks ? 'an animation clock runs' : l0.drawing !== l1.drawing ? 'the drawing changes' : again ? 'the pixels go on changing' : null; };
+  const look = () => pg.evaluate(() => { const f = document.querySelector('#u-fig'); return { canvas: window.__canvas ? __canvas(f) : [...f.querySelectorAll('canvas')].map(() => ({ no: 'the page was not opened by open()' })), clocks: JSON.stringify([f.getAnimations({ subtree: true }).map(a => [a.playState, a.currentTime]), [...f.querySelectorAll('svg')].map(s => s.getCurrentTime() * !s.animationsPaused() * !!s.querySelector('animate,animateTransform,animateMotion,set'))]), drawing: f.outerHTML }; });
+  const l0 = await look(); await pg.waitForTimeout(1900); const c = await shot(), m1 = await look(); await pg.waitForTimeout(700); const m2 = await look(); await pg.waitForTimeout(900); const again = c !== await shot(), l1 = await look(), looks = [l0, m1, m2, l1].map(l => l.canvas), no = looks.flat().find(q => q.no);
+  return l0.clocks !== l1.clocks ? 'an animation clock runs' : l0.drawing !== l1.drawing ? 'the drawing changes' : looks.some(q => JSON.stringify(q.map(x => x.px)) !== JSON.stringify(looks[0].map(x => x.px))) ? 'the pixels of a canvas change' : again ? 'the pixels go on changing' : no ? `not checked: a canvas cannot be read (${no.no})` : null; };
+
+/* put into every page before its own scripts: __canvas(root) reads the pixels of each canvas under root, or says why it cannot. A WebGL canvas is empty
+   once it has been shown, unless it keeps its drawing, so here every one is asked to keep it. An empty picture from a canvas that gives nothing back
+   (WebGPU, one handed to a worker, WebGL that did not keep its drawing) is "not checked"; a canvas nobody has drawn on is still */
+const CANVAS = () => { const kind = new WeakMap(), P = HTMLCanvasElement.prototype, get = P.getContext, off = P.transferControlToOffscreen;
+  P.getContext = function (t, o) { const gl = /webgl/.test(t), c = get.call(this, t, gl ? { ...o, preserveDrawingBuffer: true } : o); if (c) kind.set(this, gl ? (c.getContextAttributes() || {}).preserveDrawingBuffer ? 'read' : 'WebGL that does not keep its drawing' : /^(2d|bitmaprenderer)$/.test(t) ? 'read' : t); return c; };
+  if (off) P.transferControlToOffscreen = function () { kind.set(this, 'handed to a worker'); return off.call(this); };
+  window.__canvas = root => [...root.querySelectorAll('canvas')].map(c => { const k = kind.get(c); try { if (!c.width || !c.height) return { px: '' }; const t = document.createElement('canvas'); t.width = c.width; t.height = c.height; const x = get.call(t, '2d'); x.drawImage(c, 0, 0); const d = x.getImageData(0, 0, t.width, t.height).data;
+    let h = 2166136261, any = 0; for (let i = 0; i < d.length; i++) { any |= d[i]; h = Math.imul(h ^ d[i], 16777619); } return !any && k && k !== 'read' ? { no: k } : { px: `${t.width}x${t.height} ${h >>> 0}` }; } catch (e) { return { no: e.name + ': ' + e.message.slice(0, 80) }; } }); };
 
 async function open(u, hash = '', opts = {}) {
   const ctx = await b.newContext({ viewport: VP, reducedMotion: opts.rm ? 'reduce' : 'no-preference', hasTouch: !!opts.touch });
-  if (opts.init) await ctx.addInitScript(opts.init);
+  await ctx.addInitScript(CANVAS); if (opts.init) await ctx.addInitScript(opts.init);
   const net = [];
   await ctx.route(/^(https?|wss?):/, r => { net.push(r.request().url()); r.abort(); });
   const pg = await ctx.newPage(), errs = [];
@@ -70,6 +87,9 @@ const blades = (pg, fault = '') => pg.evaluate(async fault => {
     if (was) now.forEach((q, j) => { const d = q.y - was[j].y; if (q.seen && was[j].seen && Math.abs(d) > .01) d > 0 ? r.down++ : r.back++; });
     was = now; await frame(); }
   return r; }, fault);
+/* does the opening picture hold the kit's engine cut open (JetPics.engineCut, kit/lesson/pics.js)? Known by its own set of gradients, not by its blades: an
+   engine that has lost them must fail, not be skipped */
+const ENGINE = () => [...document.querySelectorAll('#u-fig svg')].some(s => { const ids = new Set([...s.querySelectorAll('linearGradient[id], radialGradient[id]')].map(e => e.id)); return [...ids].some(i => i.endsWith('hb') && ['nt', 'nb', 'ct', 'cb', 'wl', 'bl'].every(k => ids.has(i.slice(0, -2) + k))); });
 const bladesRight = r => r.n > 0 && r.least >= 5 && r.wrong === 0 && r.down > 3 * r.back;
 
 /* where the picture's looping parts stand when their loops are off (reduced motion, and any part of the page without the animation): each
@@ -117,7 +137,7 @@ for (const u of units) {
   /* hand steps between Do's prediction and its live model (.hand: numbers and verdicts, one after another). Each number is missed twice,
      then the step's own "Show me this step" gives the result to type; a verdict is tried choice by choice. Returns [steps done, model open?] */
   const HAND = '#do .hand form:has(input:not(:disabled)):visible', VERDICT = '#do .hand .choices button:not([aria-disabled="true"]):visible';
-  const hands = async () => { let n = 0; const open = async () => await pg.locator('#do form.final input').last().isVisible() && !await pg.locator(HAND).count() && !await pg.locator(VERDICT).count();   // a unit may show its final box from the start (t2), so the box alone does not end the hand steps
+  const hands = async () => { let n = 0; const open = async () => await pg.locator('#do form.final input').last().isVisible() && !await pg.locator(HAND).count() && !await pg.locator(VERDICT).count() && !await pg.locator('#do .hand .choices:not(:has([aria-pressed="true"]))').count();   // a verdict that refused every choice is not answered; a unit may show its final box from the start (t2), so the box alone does not end the hand steps
     for (; n < 12 && !await open(); n++) { const f = pg.locator(HAND).first();
       if (await f.count()) { const inp = f.locator('input'); for (let k = 0; k < 2; k++) { await inp.fill('0.0123'); await inp.press('Enter'); await pg.waitForTimeout(80); } const b = pg.locator('#do .hand .show:visible'); if (!await b.count()) return [n, false, 'no "Show me this step" after two misses']; await b.first().click();
         const v = await pg.evaluate(() => { const t = [...document.querySelectorAll('#do .hand .fbs')].filter(e => e.offsetParent && e.textContent.trim()).pop().textContent.replace(/Type the result.*$/, ''), m = t.replace(/(\d),(?=\d{3})/g, '$1').match(/\d+(\.\d+)?/g); return m && m.pop(); }); if (!v) return [n, false, 'the worked step ends in no number'];
@@ -533,7 +553,7 @@ for (const u of units) {
     await pg.evaluate(() => { location.hash = ''; }); await pg.waitForTimeout(300); const h3 = await film(); ok(h3.run === h3.loops, `${tag} back on the home, it moves again (${JSON.stringify(h3)})`);
     const hide = v => pg.evaluate(v => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => v }); document.dispatchEvent(new Event('visibilitychange')); }, v);
     await hide('hidden'); const v1 = await film(); await hide('visible'); const v2 = await film(); ok(v1.run === 0 && v2.run === v2.loops, `${tag} a hidden tab pauses the picture, and it goes on when the tab is back (${v1.run}, ${v2.run})`); }
-  if (!['m1', 'c1'].includes(id)) skip('the fan blades', 'its opening picture has no engine cut open'); else {
+  if (!await pg.evaluate(ENGINE)) skip('the fan blades', 'its opening picture has no engine cut open'); else {
     const bl = await blades(pg); ok(bladesRight(bl), `${tag} home: the fan blades move down the page with their rear edge higher than the front, so they push the air back (${JSON.stringify(bl)})`);
     /* the check itself, on a page of its own per planted fault: each must be caught */
     for (const fault of ['slant', 'up', 'none']) { const q = await open(u), r = await blades(q.pg, fault); ok(!bladesRight(r), `${tag} the blade check catches a planted fault, ${fault} (${JSON.stringify(r)})`); await q.ctx.close(); } }
@@ -589,7 +609,7 @@ for (const u of units) {
         /* .dread data-verdict="prediction": the readout compares with the learner's own prediction, so it need not flip at the answer. Only there is every slider step tried, and the mark has a price:
            no right or wrong of the readout's own, no pass on the very first step, and the unit's own test holds the verdict (MARKED) */
         const marked = await pg.locator('#do .dread[data-verdict="prediction"]').count() > 0;
-        if (marked && k === 1) for (const m of MARKED(u)) dead.push(m);
+        if (marked && k === 1) for (const m of await MARKED(u)) dead.push(m);
         if (marked && (F.length || await pg.locator('#do .dread .rd.ok, #do .dread .rd.no').count())) dead.push('do: data-verdict="prediction" is only for a readout without its own right or wrong (.rd.ok, .rd.no)');
         else if (!await passed() && await pg.locator('#do .dread[data-verdict="prediction"]').count()) { let n = 0; for (let v = lo; v <= hi + 1e-9 && !await passed(); v += step, n++) await send('form.final', +v.toFixed(6)); console.log(`NOTE ${tag} Do: the readout compares with the prediction (data-verdict), so every slider step was tried: ${await passed() ? 'passed' : 'none passed'} after ${n}`); if (n === 1 && await passed()) dead.push(`do: the first slider step, ${lo}, passes: the marking may accept anything`); } } fillAll.other = 0;
       if (!await passed()) { dead.push(`do: the task did not pass (tried ${flip})`); await ctx.close(); continue; }
