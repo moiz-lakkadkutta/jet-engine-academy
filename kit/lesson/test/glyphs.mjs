@@ -1,0 +1,23 @@
+/* A letter with a mark above it (ṁ): the mark stands over its letter, in running text, in the monospace face of the value chips and in the text face.
+     node kit/lesson/test/glyphs.mjs [unit ...]     on the built unit pages (node tools/build-units.mjs first)
+   Every such letter in a unit's page is set on the page between other letters (alone, a browser may choose another face for it) and its picture
+   is measured; the same in a value chip. The text face must also come straight after the monospace face in the font list (kit/lesson/player.css):
+   on a computer with a system font that has the letter, the picture alone would pass without it. Last line: "glyphs: N passed, M failed". */
+import { readFileSync } from 'node:fs'; import { pathToFileURL } from 'node:url';
+const ROOT = new URL('../../../', import.meta.url).pathname, { chromium } = await import(pathToFileURL(ROOT + 'tools/qa/node_modules/playwright/index.mjs').href);
+const units = JSON.parse(readFileSync(ROOT + 'tools/pages.json', 'utf8')).units.filter(u => !process.argv[2] || process.argv.slice(2).includes(u.unit)); let passes = 0, fails = 0; const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL ' + m); } };
+const b = await chromium.launch();
+await Promise.all(units.map(async u => { const html = readFileSync(ROOT + u.out, 'utf8').replace(/url\(data:[^)]*\)/g, '').replace(/<script type="application\/json" id="u-voice">[\s\S]*?<\/script>/, '');
+  const L = [...new Set(['ṁ', ...[...html].filter(c => c > '\u00ff' && /^\p{L}\p{Mn}+$/u.test(c.normalize('NFD'))), ...(html.match(/\p{L}[\u0300-\u036f\u20d0-\u20ff]+/gu) || [])])];
+  const pg = await (await b.newContext({ viewport: { width: 1280, height: 800 } })).newPage(); await pg.route(/^https?:/, r => r.abort()); await pg.goto('file://' + ROOT + u.out + '#practise'); await pg.waitForTimeout(300);
+  await pg.evaluate(() => { const d = document.createElement('div'); d.id = 'glyph-test'; d.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#fff;color:#000;padding:80px'; d.innerHTML = '<div class="item"><ul class="givens" style="display:block"><li style="display:inline-block;font-size:100px;line-height:2;background:#fff;color:#000"></li></ul></div>'; document.body.append(d); });
+  const order = await pg.evaluate(() => { const li = document.querySelector('#glyph-test li'), f = v => { li.style.fontFamily = v; return getComputedStyle(li).fontFamily.split(',').map(x => x.trim().replace(/["']/g, '')); }; return { chip: f(''), mono: f('var(--f-mono)') }; });
+  for (const [n, l] of Object.entries(order)) ok(l[0] === 'JetBrains Mono' && l[1] === 'Inter Tight', `${u.unit}: the text face comes straight after the monospace face, before any system font, in ${n === 'chip' ? 'a value chip' : '--f-mono'} (${l.join(', ')})`);
+  for (const [face, css] of [['a value chip', ''], ['--f-mono', 'var(--f-mono)'], ['--f-ui', 'var(--f-ui)']]) for (const g of L) {
+    const r = await pg.evaluate(async ([g, css]) => { const li = document.querySelector('#glyph-test li'); li.style.fontFamily = css; li.textContent = `nn ${g} = n`; await document.fonts.ready; await new Promise(q => requestAnimationFrame(() => requestAnimationFrame(q))); const R = document.createRange(), t = li.firstChild; R.setStart(t, 3); R.setEnd(t, 3 + g.length); const q = R.getBoundingClientRect(), B = li.getBoundingClientRect(); return { x: q.left - B.left, w: q.width, clip: { x: B.left, y: B.top, width: B.width, height: B.height } }; }, [g, css]);
+    const png = (await pg.screenshot({ clip: r.clip })).toString('base64');
+    const m = await pg.evaluate(async src => { const i = new Image(); i.src = 'data:image/png;base64,' + src; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.drawImage(i, 0, 0); const d = x.getImageData(0, 0, c.width, c.height).data, rows = []; for (let j = 0; j < c.height; j++) { let a = 1e9, z = -1; for (let k = 0; k < c.width; k++) if (d[(j * c.width + k) * 4] < 128) { a = Math.min(a, k); z = Math.max(z, k); } rows.push(z < 0 ? null : [a, z]); }
+      const top = rows.findIndex(Boolean); let end = top; while (rows[end]) end++; const M = rows.slice(top, end); return { alone: rows.slice(end).some(Boolean), at: (Math.min(...M.map(p => p[0])) + Math.max(...M.map(p => p[1]))) / 2 }; }, png);
+    const off = Math.abs(m.at - r.x - r.w / 2) / r.w; ok(m.alone && off < .12, `${u.unit}: the mark of ${g} stands over its letter in ${face} (${m.alone ? `off by ${Math.round(100 * off)} % of the letter's width` : 'no separate mark'})`); }
+  console.log(`  ${u.unit}: ${L.join(' ')}`); }));
+await b.close(); console.log(`glyphs: ${passes} passed, ${fails} failed`); process.exit(fails ? 1 : 0);

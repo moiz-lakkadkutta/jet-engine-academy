@@ -24,6 +24,10 @@ EXTRA = ('ćĝğĵńˉ˙̀̂̇̈ΑΓΔΘΛΞΠΣΦΨΩαβγδεζηθικλμν
          '←↑→↓↔↗↘↙↺↻⇌⇒∂∇∈∑−∗√∝∞∣∫∮≈≠≡≤≥≪≫⊥⋅⋯⌫ⓘ│■▲▶▸▼▾◂◆○◎●★☆⚡✎✓✔✕✗✘❚⟨⟩⌂◐↻·×÷±°µ∼˚')
 UNICODES = sorted(set(list(range(0x20, 0x7f)) + list(range(0xa0, 0x100)) + [ord(c) for c in EXTRA]))
 
+# Loose marks (the dot of ṁ) stay out of the monospace face: it has no place for one over an m or an x, and a browser that finds the mark there
+# builds ṁ from the two, the dot beside the m. Without it the whole letter comes from the text face (kit/lesson/test/glyphs.mjs).
+LOOSE = {u for u in UNICODES if 0x300 <= u < 0x370 or 0x20d0 <= u < 0x2100}
+
 # face, source file, family, CSS weight (a range for a variable face), instance (axis limits) or None
 FACES = [
     ('inter-tight', 'InterTight[wght].ttf', 'Inter Tight', '400 600', {'wght': (400, 600)}),
@@ -44,7 +48,7 @@ def main(src):
         opts = subset.Options()
         opts.flavor = 'woff2'; opts.layout_features = ['kern', 'liga', 'calt', 'tnum', 'lnum', 'sups', 'subs', 'ccmp', 'mark', 'mkmk']
         opts.name_IDs = ['*']; opts.notdef_outline = True; opts.hinting = False; opts.desubroutinize = True
-        sub = subset.Subsetter(options=opts); sub.populate(unicodes=UNICODES); sub.subset(f)
+        sub = subset.Subsetter(options=opts); sub.populate(unicodes=[u for u in UNICODES if face != 'jetbrains-mono' or u not in LOOSE]); sub.subset(f)
         out = os.path.join(OUT, face + '.woff2')
         f.flavor = 'woff2'; f.save(out)
         cover = sorted(f.getBestCmap().keys()); covered |= set(cover)
