@@ -444,5 +444,6 @@ header .hkeys{display:none;font-size:var(--fs-min);color:var(--ink-3)}
 .pm.half{background:linear-gradient(90deg,var(--s-ink) 50%,transparent 50%)}
 .item .meta .todo:not(.solved),.item .meta:has(.pmarks) > span:first-child{flex-basis:100%}   /* a line each, so the circles stay beside their words */
 .pring{position:relative;display:inline-grid;place-items:center;flex:none;width:18px;height:18px;border-radius:50%;background:conic-gradient(var(--ink) calc(var(--p)*1turn),color-mix(in srgb,var(--ink) 38%,var(--stage)) 0);font:700 12px/1 var(--f-ui);color:var(--stage);vertical-align:middle}
+.pring.full{background:var(--ink)}
 .pring:not(.full)::after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--stage)}
 .gate .pring{margin:-2px 6px 0 0}
