@@ -4,6 +4,8 @@
 //   --rest: only the resting and answered pictures and the Do (fast); without it every step is also played with captions on
 // Boxes are the letters' ink, in screen pixels. Two labels on one row need 8 px between them, or they read as one; one above
 // the other 2 px; a label and a line 1 px, a label and an arrow 3 px. No label is under 13 px.
+// While a step plays it looks twice: every 150 ms, and at fixed points. At each new line of the voice, once that line's first frame is
+// painted, every animation that is running is set to 0, 25, 50, 75 and 100 % of its time, looked at, and put back where it was.
 // Proven on commit 932e120, where the design review found labels touching in steps 3, 4, 5, 6, 7 and 13: it reports all six.
 import { chromium } from './serve.mjs';
 const opt = (n, d) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : d; };
@@ -23,11 +25,19 @@ await p.addInitScript(() => { window.__labels = root => { const svg = document.q
     for (let k = 0; k <= 200; k++) { const q = g.getPointAtLength(L * k / 200).matrixTransform(m), tol = Math.max(sw / 2, head && L * (1 - k / 200) * m.a < head * 2 ? head : 0) + (head ? 3 : 1);
       for (const t of T) { if (near.has(t)) continue; const dx = Math.max(t.x - q.x, 0, q.x - t.r), dy = Math.max(t.y - q.y, 0, q.y - t.b); if (Math.hypot(dx, dy) < tol) { near.add(t); hits.push(`"${t.s}" on ${g.tagName}.${(g.getAttribute('class') || '').trim().replace(/ /g, '.')}`); } } } }
   return { hits, sizes: T.map(t => [t.s, t.h]), on: [...document.querySelectorAll('#cap .s')].findIndex(s => s.classList.contains('on')), pic: svg.getBoundingClientRect().height }; }; });
+/* the fixed points: runs in the page, so that a busy computer cannot make it miss one */
+await p.addInitScript(() => { let key = ''; window.__fixed = null; const tick = () => { requestAnimationFrame(tick); const F = window.__fixed; if (!F) { key = ''; return; } const svg = document.querySelector('.pic svg'); if (!svg) return;
+  const on = [...document.querySelectorAll('#cap .s')].findIndex(s => s.classList.contains('on')), now = `${on}|${[...svg.querySelectorAll('[data-at]')].map(g => g.classList.contains('at') ? 1 : 0).join('')}`; if (now === key) return; key = now;
+  setTimeout(() => { F.lines.push(on); const A = svg.getAnimations({ subtree: true }).filter(a => a.playState === 'running' && a.effect.getTiming().iterations !== Infinity), T = A.map(a => a.currentTime), end = A.map(a => a.effect.getComputedTiming().endTime);
+    for (const x of [0, .25, .5, .75, 1]) { A.forEach((a, i) => { a.currentTime = x === 1 ? Math.max(0, end[i] - .01) : end[i] * x; }); const r = window.__labels('.pic svg'); F.looks++; r.hits.forEach(h => F.hits.push(`line ${on + 1} at ${x * 100} %: ${h}`)); }
+    A.forEach((a, i) => { a.currentTime = T[i]; }); }, 0); }; requestAnimationFrame(tick); }); let fixed = 0;
 const look = async (where, root) => { const r = await p.evaluate(root => window.__labels(root), root); looks++; if (!r) return null; r.hits.forEach(h => { const k = h.replace(/ \(.*px\)$/, ''); if (!found.has(`${where.split(',')[0]}: ${k}`)) found.set(`${where.split(',')[0]}: ${k}`, `${where}: ${h}`); }); return r; };
 await p.goto(U + '#watch'); await p.waitForFunction(() => window.__lesson); await p.waitForTimeout(1200);
 const B = await p.evaluate(() => window.__lesson.B.map(b => b.ask ? { ans: b.ask.ans, num: b.ask.num, expr: b.ask.expr } : null)); let sizes = 0;
 for (let i = 0; i < B.length; i++) { const PIC = '.pic svg', st = `step ${i + 1}`; await p.evaluate(i => window.__lesson.go(i), i); await p.waitForTimeout(1500);
-  if (!REST) { await p.evaluate(() => document.querySelector('#play').click()); const t0 = Date.now(), H = {}, pics = new Set(); while (Date.now() - t0 < 45000) { const r = await look(st + ', playing', PIC); if (!r || r.on < 0 && Date.now() - t0 > 2500) break; if (Date.now() - t0 > 1200) { pics.add(Math.round(r.pic)); r.sizes.forEach(([s, h]) => (H[s] ??= []).push(h)); } await p.waitForTimeout(150); }
+  if (!REST) { await p.evaluate(() => { window.__fixed = { looks: 0, hits: [], lines: [] }; document.querySelector('#play').click(); }); const t0 = Date.now(), H = {}, pics = new Set(); while (Date.now() - t0 < 45000) { const r = await look(st + ', playing', PIC); if (!r || r.on < 0 && Date.now() - t0 > 2500) break; if (Date.now() - t0 > 1200) { pics.add(Math.round(r.pic)); r.sizes.forEach(([s, h]) => (H[s] ??= []).push(h)); } await p.waitForTimeout(150); }
+    { const F = await p.evaluate(() => { const f = window.__fixed; window.__fixed = null; return f; }), n = await p.evaluate(i => LP.sentences(window.__lesson.B[i].say).length, i), miss = Array.from({ length: n }, (_, k) => k).filter(k => !F.lines.includes(k)); fixed += F.looks; if (miss.length) errs.push(`${st}: no fixed look at line ${miss.map(k => k + 1).join(', ')}`);
+      F.hits.forEach(h => { const k = `${st}: ${h.replace(/^line.*?%: /, '').replace(/ \(.*px\)$/, '')}`; if (!found.has(k)) found.set(k, `${st}, ${h}`); }); }
     const j = Object.entries(H).filter(([, v]) => Math.max(...v) - Math.min(...v) > 1); if (j.length || Math.max(...pics) - Math.min(...pics) > 4) { sizes++; console.log(`FAIL ${st}: the picture changes size while it plays: heights ${[...pics].join(', ')} px${j.length ? `; "${j[0][0]}" ${Math.min(...j[0][1]).toFixed(1)} to ${Math.max(...j[0][1]).toFixed(1)} px` : ''}`); } await p.waitForTimeout(500); }
   await look(st + ', at rest', PIC); const a = B[i];
   if (a) { await p.evaluate(i => window.__lesson.go(i), i); await p.waitForTimeout(700); if (a.expr || a.num !== undefined) { await p.fill('.ask form input', a.expr || String(+a.num.toPrecision(4))); await p.evaluate(() => document.querySelector('.ask form button[type=submit]').click()); } else await p.evaluate(k => document.querySelector(`.ask .choices button[data-j="${k}"]`).click(), a.ans); await p.waitForTimeout(2600); await look(st + ', answered', PIC); } }
@@ -45,4 +55,4 @@ for (const n of [1, 2, 3]) for (const r of [370, 383, 400, 410, 425, 436, 450, 4
   if (!hid) errs.push('no hidden label was looked at'); console.log(`${hid} hidden labels looked up in the accessibility tree`); }
 await b.close();
 for (const h of found.values()) console.log('FAIL ' + h); errs.forEach(e => console.log('FAIL page error: ' + e));
-const bad = found.size + sizes + errs.length; console.log(`m2 labels (${W}, built${REST ? ', at rest' : ''}): ${looks} looks, ${found.size} touching, ${sizes} size changes`); process.exit(bad ? 1 : 0);
+const bad = found.size + sizes + errs.length; console.log(`m2 labels (${W}, built${REST ? ', at rest' : ''}): ${looks} looks, ${fixed} at fixed points, ${found.size} touching, ${sizes} size changes`); process.exit(bad ? 1 : 0);

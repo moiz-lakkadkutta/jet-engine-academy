@@ -11,10 +11,10 @@ const bar = (y, a, rotorFirst) => { const c = X + W * a; return `<rect x="${X}" 
    repeating stage: test/routes.mjs). 4: its R part. 5: an impulse stage: the cut slides to R = 0 in both bars. */
 { const a = 0.6, c = X + W * a, two = y => `<rect x="${X}" y="${y}" width="${W}" height="46" class="soft"/><rect x="${X}" y="${y}" width="${W * a}" height="46" class="solid cut"/>`;
 P.react = svg(460, 340, 'One bar stands for the whole static enthalpy change in a stage. The rotor’s share of it is the reaction R; the still vanes make the rest, 1 − R. A second bar stands for the rotor’s work, cut at the same place: one part, R, changes the static enthalpy, and the other, the average swirl divided by U, only changes the flow’s speed. When the reaction is zero, the cut moves to the end: the still vanes make the whole change, and all of the rotor’s work changes the speed.',
-  `${cue(0, `${txt(X, 34, 'one stage: change in static enthalpy', 'k')}${two(50)}<g class="some">${txt(X + W * a / 2, 126, 'rotor: R', 'b', { anchor: 'middle' })}${txt(X + W * (1 + a) / 2, 126, 'vanes: 1 − R', '', { anchor: 'middle' })}</g>`)}
-   ${cue(3, `${txt(X, 184, 'the rotor’s work', 'k')}${two(200)}<g class="some">${txt(c + 14, 282, 'speed: average')}${txt(c + 14, 312, 'swirl ÷ U')}</g>`)}
+  `${cue(0, `${txt(X, 34, 'one stage: change in static enthalpy', 'k')}${two(50)}<g class="some">${txt(X + W * a / 2, 132, 'rotor: R', 'b', { anchor: 'middle' })}${txt(X + W * (1 + a) / 2, 132, 'vanes: 1 − R', '', { anchor: 'middle' })}</g>`)}
+   ${cue(3, `${txt(X, 184, 'the rotor’s work', 'k')}${two(200)}<g class="some">${txt(c + 14, 282, 'speed: average')}${txt(c + 14, 327, 'swirl ÷ U')}</g>`)}
    ${cue(3, `<g class="some">${txt(X + W * a / 2, 282, 'enthalpy: R', 'b', { anchor: 'middle' })}</g>`, 4)}
-   ${cue(5, `${txt(X + W / 2, 126, 'R = 0: all in the vanes', 'b', { anchor: 'middle' })}${txt(X + W / 2, 282, 'all of it changes the speed', 'b', { anchor: 'middle' })}`)}`,
+   ${cue(5, `${txt(X + W / 2, 132, 'R = 0: all in the vanes', 'b', { anchor: 'middle' })}${txt(X + W / 2, 282, 'all of it changes the speed', 'b', { anchor: 'middle' })}`)}`,
   { cls: 'fr', css: `.cut{transform-box:fill-box;transform-origin:left;transition:transform 1s cubic-bezier(.65,0,.35,1)}svg:has([data-at="5"].at) .cut{transform:scaleX(0)}svg:has([data-at="5"].at) .some{display:none}@media (prefers-reduced-motion:reduce){.cut{transition:none}}` }); }
 /* FAN R. 0: no swirl in, and the whole rise as one bar. 1: said, and on the board. 2: the bar is cut into the fan's shares. */
 P.fanR = svg(460, 170, `The fan tip’s bar: the rotor makes ${pct(F.R)} of the static enthalpy rise, the vanes behind it ${pct(1 - F.R)}.`,
