@@ -593,3 +593,18 @@ html:not(.u-short) .u-page .item:not(:has(.markall),.many) > .chain > li.blank:h
 @media (min-width:600px) and (max-width:899.98px){.u-stage{padding:var(--sp-3)}body.u-page:not(.u-nopic){--u-sheet-w:min(var(--side-min),48vw)}}
 /* a label that grew to its smallest readable size may stand past its drawing's edge, on the stage round it; an svg inside the drawing still cuts what leaves it */
 .u-watchstage .pic > svg{overflow:visible}
+
+/* Watch on a small upright phone (unit.js lean): the row of Back, Play and Next first, then the step's question, then the rest */
+@media (max-width:599.98px) and (max-height:759.98px) and (orientation:portrait){
+  .u-page section.part#watch:not([hidden]){display:flex;flex-direction:column}
+  #watch > .u-lesson{display:contents}
+  #watch > .u-lesson > *{margin-top:var(--sp-3)}
+  #watch > .u-lesson > .controls{display:contents}
+  #watch .controls > .row{order:1;margin-top:var(--sp-1)}
+  #watch > .u-lesson > :is(#lesson-main,.card){order:2}
+  #watch .controls > .track{order:3}
+  #watch > :not(.u-lesson){order:4}
+  #watch > .u-lesson > .u-opts{order:5}
+  #watch > .u-lesson > header{order:6}
+  #watch > .u-lesson > nav.chapters{order:7}
+}
