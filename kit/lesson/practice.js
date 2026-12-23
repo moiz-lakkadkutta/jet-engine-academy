@@ -242,11 +242,11 @@ function item(el, id, stage, done, meta, opts = {}) {
     const fx3 = () => { const t = ans.toPrecision(3); return /e/.test(t) ? String(+t) : t; };
     /* free: a correct rounding to the figures typed only lacks figures (590 for 593.678, 0.38 for 0.380), so it is never one of the two close notes. One cut off, or with zeros added, is no such rounding */
     const asTyped = () => LP.roundedTo(raw, vv, ans) > 0 || sfTyped > 3 && Math.abs(vv - +ans.toPrecision(Math.min(sfTyped, 15))) <= 1e-9 * Math.abs(ans);
-    if (ok(vv) && sfTyped < 3 && Math.abs(ans - +ans.toPrecision(Math.max(1, sfTyped))) > 1e-9 * Math.abs(ans) && Math.abs(ans) >= 1e-9) return { msg: FEW(raw, sfTyped), close: true, free: asTyped() };   /* 0.24 for 0.3 × 0.8 is exact */   // 44 for 43.77, and 28 for 27.996: 3 figures are asked for every time
+    if (ok(vv) && sfTyped < 3 && Math.abs(ans - +ans.toPrecision(Math.max(1, sfTyped))) > 1e-9 * Math.abs(ans) && Math.abs(ans) >= 1e-9) return { msg: FEW(raw, sfTyped) + LP.lastZero(ans), close: true, free: asTyped() };   /* 0.24 for 0.3 × 0.8 is exact */   // 44 for 43.77, and 28 for 27.996: 3 figures are asked for every time
     // how many figures this box needs: the fewest decimals whose rounding passes
     const needDp = () => { for (let d = 0; d <= 6; d++) if (Math.abs(+ans.toFixed(d) - ans) <= tol) return d; return 6; };
     const rounded = () => { const d = needDp(), r3 = Math.abs(+ans.toPrecision(3) - ans) <= tol;
-      return { msg: r3 ? (sfTyped < 3 ? FEW(raw, sfTyped) : CLOSE) : Math.abs(ans) < 1.6 && Math.abs(ans) >= 1 ? `Close: that is the answer rounded. This ratio near 1 needs ${d} decimal places: small errors in it grow in the next step.` : `Close: that is the answer rounded. This box needs ${d} decimal places.`, close: true, free: asTyped() }; };
+      return { msg: r3 ? (sfTyped < 3 ? FEW(raw, sfTyped) + LP.lastZero(ans) : CLOSE) : Math.abs(ans) < 1.6 && Math.abs(ans) >= 1 ? `Close: that is the answer rounded. This ratio near 1 needs ${d} decimal places: small errors in it grow in the next step.` : `Close: that is the answer rounded. This box needs ${d} decimal places.`, close: true, free: asTyped() }; };
     /* a correct rounding with too few figures is never a slip or a miss, whatever else it is near: 57 for 57.4, 45 for 44.9, −0.23, and 1.05 where the box needs 4 decimals */
     if (!ok(vv)) { const few = LP.fewFigures(raw, vv, ans); if (few) return { msg: few, close: true, free: true }; if (LP.roundedTo(raw, vv, ans) === 3) return rounded(); }
     { const tr0 = slip(vv); if (tr0 && !ok(vv) && Math.abs(vv - tr0[0]) < Math.abs(vv - ans)) return { msg: tr0[1], trap: true }; }   /* 0.7000 for the λ slip 0.69999 is that slip, not a rounding */
