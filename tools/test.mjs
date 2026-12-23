@@ -2,13 +2,14 @@
 /* Runs every kit and model check, then confirms each built page matches its sources, every page folder is
    registered, every page's recorded hashes are current, and every page that runs on the simulator core
    still passes its own node tests.
-   Usage: node tools/test.mjs   (exits non-zero on any failure) */
-import { spawnSync } from 'node:child_process';
-import { dirname, resolve } from 'node:path';
-import { fileURLToPath } from 'node:url';
-const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+   Usage: node tools/test.mjs [--jobs N] [--reuse]   (exits non-zero on any failure)
+     without options   every step, one after the other
+     --jobs N          N at a time (1 to 8), the planted defects in parts
+     --reuse           leaves out a step whose inputs have not changed since it passed, and lists each with the reason (tools/qa/lib/suite.mjs) */
+import { options, suite } from './qa/lib/suite.mjs';
 /* [name, args, options]; options.counted: the script prints "N passed, M failed" but may exit 0 on failure,
-   so the step also needs "0 failed" in its output */
+   so the step also needs "0 failed" in its output.
+   options.alone, parts and guard: see tools/qa/lib/suite.mjs */
 const steps = [
   ['kit physics self-test', ['kit/physics/gas.js']],
   ['kit physics vs published reference data', ['kit/physics/validation.js']],
@@ -74,7 +75,7 @@ const steps = [
   ['Transients node tests', ['simulator/transients/tests.js'], { counted: true }],
   /* QA harness (tools/qa): node-only parts. The determinism shim and the loop probe against fake windows, and the
      page.json routes generated from knowledge-tree/tree.json. Browser runs (node tools/qa/qa.mjs tier1) are not here. */
-  ['QA harness units (clock shim, loop probe)', ['tools/qa/test/units.mjs'], { counted: true }],
+  ['QA harness units (clock shim, loop probe)', ['tools/qa/test/units.mjs'], { counted: true, alone: true }],
   ['QA page routes match their sources', ['tools/qa/routes.mjs', '--check']],
   /* the gate of several units at once (tools/qa/gates.mjs): no gate entry is lost, and a test that could see the viewport runs for each */
   ['lesson gates planned without losing a test', ['tools/qa/test/gates.test.mjs'], { counted: true }],
@@ -82,7 +83,9 @@ const steps = [
   ['the lessons\' own tests reach the gate', ['tools/qa/test/own-tests.test.mjs'], { counted: true }],
   /* the record of passed tests (tools/qa/lib/passed.mjs): anything a test looked at that changed makes it run again.
      Its two browser cases run whenever gates.mjs --reuse is used */
-  ['passed tests reused only when nothing changed', ['tools/qa/test/passed.test.mjs', '--no-browser'], { counted: true }],
+  ['passed tests reused only when nothing changed', ['tools/qa/test/passed.test.mjs', '--no-browser'], { counted: true, alone: true, guard: true }],
+  /* this runner itself: what it skips, what it never skips, steps in parts, one slot for each */
+  ['the suite runner (parts, slots, --reuse)', ['tools/qa/test/suite.test.mjs'], { counted: true, alone: true }],
   /* narrated lessons (docs/lessons/check.mjs): every unit under modules/NN/lessons/ and docs/lessons/<area>/ loads, its
      shown numbers are bound, its links and runtime loads resolve through kit/lesson/paths.js, no unit folder is skipped
      (UNIT_NOT_SCANNED), no skill id is defined twice (DUP_SKILL_ID), and every skill generator passes 300 seeded problems.
@@ -93,7 +96,7 @@ const steps = [
      node tools/lane-diff.mjs --base origin/main */
   ['lane-diff allowlist self-test', ['tools/lane-diff.mjs', '--self-test'], { counted: true }],
   /* planted defects: unwaivable correctness codes, symlinks, stale waivers, --freeze-ids on a failing run, a lane's own waiver */
-  ['check.mjs and lane-diff planted defects', ['docs/lessons/test/check-planted.mjs'], { counted: true }],
+  ['check.mjs and lane-diff planted defects', ['docs/lessons/test/check-planted.mjs'], { counted: true, parts: 4 }],
   /* P1b: the unit factory in a temp copy of the repo (its scaffold must pass check.mjs), the fail-closed persona
      panel runner and the voice build's retry, quota and resume rules, all with fakes: no agent, no API call */
   ['lesson pictures library (JetPics)', ['kit/lesson/test/pics.test.mjs'], { counted: true }],
@@ -105,14 +108,6 @@ const steps = [
   ['persona panel runner self-test', ['tools/panel.mjs', '--self-test'], { counted: true }],
   ['voice build: retry, quota, resume (fake fetch)', ['docs/lessons/voice/test/build-voice.test.mjs'], { counted: true }]
 ];
-let bad = 0;
-for (const [name, args, opt = {}] of steps) {
-  const r = spawnSync(process.execPath, args, { cwd: ROOT, encoding: 'utf8' });
-  const out = (r.stdout || '').trim();
-  const lines = out.split('\n');
-  const last = opt.counted ? (lines.filter(l => /\d+ passed, \d+ failed/.test(l)).pop() || lines.pop()) : lines.pop();
-  const ok = r.status === 0 && (!opt.counted || /(^|\D)0 failed/.test(last));
-  console.log(`${ok ? 'ok  ' : 'FAIL'}  ${name.padEnd(42)} ${last}`);
-  if (!ok) { bad++; process.stdout.write(r.stdout + r.stderr); }
-}
-process.exitCode = bad ? 1 : 0;
+const A = options(process.argv.slice(2));
+if (A.bad) { console.error(`QA_BAD_ARG: ${A.bad}. Fix: node tools/test.mjs [--jobs 1..8] [--reuse]`); process.exitCode = 2; }
+else process.exitCode = (await suite(steps, A)).bad ? 1 : 0;
