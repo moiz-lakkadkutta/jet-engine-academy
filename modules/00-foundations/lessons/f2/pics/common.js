@@ -40,14 +40,15 @@ const plot = o => { const xl = o.xl || 0, yl = o.yl || 0, kx = o.w / (o.xm - xl)
     axes: `<path d="M${o.x0} ${r1(o.y0 - o.h - 8)}V${o.y0}H${r1(o.x0 + o.w + 8)}" class="ax"/>`,
     xt: (v, s, a = 'middle') => L(X(v), o.y0, X(v), o.y0 + 6, 'ax') + T(X(v), o.y0 + 27, s, 'k', a) }; };
 /* a round aircraft instrument: bezel, scale over 240°, a needle that turns to `--a` (degrees), a hub, and its name on the
-   face (bare: no words; few: only the middle mark, for a small gauge). o: x, y, r, min, max, major [[value, label, degrees and px to move the label by]], minor (count between majors), title, value, cls (the needle's class) */
+   face (bare: no words; few: only the middle mark, for a small gauge). o: x, y, r, min, max, major [[value, label, degrees and px to move the label by]], minor (count between majors), title, value, cls (the needle's class), rim, hub (a painted case and hub in place of the plain ones), shade (the needle's shadow on the face) */
 const ang = (o, v) => -120 + 240 * (v - o.min) / (o.max - o.min);
 const dial = o => { const { x, y, r } = o, at = (a, rr) => [x + rr * Math.sin(a * Math.PI / 180), y - rr * Math.cos(a * Math.PI / 180)];
   const tick = (a, l, w) => { const [x1, y1] = at(a, r - 9), [x2, y2] = at(a, r - 9 - l); return `<line x1="${r1(x1)}" y1="${r1(y1)}" x2="${r1(x2)}" y2="${r1(y2)}" class="ax" style="stroke-width:${w}"/>`; };
   const n = (o.major.length - 1) * (o.minor || 1), minor = Array.from({ length: n + 1 }, (_, i) => tick(-120 + 240 * i / n, 7, 1.5)).join('');
   const lab = o.bare ? '' : o.major.filter(m => !o.few || m[0] > o.min && m[0] < o.max).map(([v, s, da = 0, dr = 0]) => { if (o.few) da *= 1.7; const [lx, ly] = at(ang(o, v) + da, r - 34 - dr); return tick(ang(o, v), 13, 3) + T(lx, ly + 7, s, 'n', 'middle'); }).join('');
-  return `<circle cx="${x}" cy="${y}" r="${r}" class="box" style="stroke-width:4"/><circle cx="${x}" cy="${y}" r="${r - 6}" class="ax" style="opacity:.5"/>${minor}${lab}${o.bare || o.few ? '' : T(x, y + r * (o.low || .62), o.title, 'k', 'middle')}
-  ${o.value == null ? '' : `<g class="nd ${o.cls || ''}" style="--a:${r1(ang(o, o.value))}deg;transform-origin:${x}px ${y}px"><path d="M${x - 4} ${y + 12}L${x - 1.5} ${r1(y - r + 20)}L${x + 1.5} ${r1(y - r + 20)}L${x + 4} ${y + 12}Z" class="ink"/></g><circle cx="${x}" cy="${y}" r="7" class="ink"/>`}`; };
+  const needle = `<g class="nd ${o.cls || ''}" style="--a:${r1(ang(o, o.value || 0))}deg;transform-origin:${x}px ${y}px"><path d="M${x - 4} ${y + 12}L${x - 1.5} ${r1(y - r + 20)}L${x + 1.5} ${r1(y - r + 20)}L${x + 4} ${y + 12}Z" class="ink"/></g>`;
+  return `${o.rim || `<circle cx="${x}" cy="${y}" r="${r}" class="box" style="stroke-width:4"/><circle cx="${x}" cy="${y}" r="${r - 6}" class="ax" style="opacity:.5"/>`}${minor}${lab}${o.bare || o.few ? '' : T(x, y + r * (o.low || .62), o.title, 'k', 'middle')}
+  ${o.value == null ? '' : `${o.shade ? `<g transform="translate(2.5 3.5)" class="shade">${needle}</g>` : ''}${needle}${o.hub || `<circle cx="${x}" cy="${y}" r="7" class="ink"/>`}`}`; };
 /* ESN 011's tank gauge (value: the share left, 0 to 1) */
 const TANK = (x, y, r, value, cls) => ({ x, y, r, min: 0, max: 1, major: [[0, '0'], [.5, '½', -26], [1, 'full', -32, 5]], minor: 4, low: .76, title: 'fuel left', value, cls });
 const DIALCSS = 'svg.f2p .nd{transform-box:view-box;transform:rotate(var(--a));transition:transform 1.8s cubic-bezier(.45,0,.2,1)}';
