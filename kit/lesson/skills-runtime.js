@@ -19,7 +19,9 @@ const PI = Math.PI;
 const cp = LP.ref('const.cp_cold'), gam = LP.ref('const.gamma_cold');
 /* sense lines quote a ratio or an angle to n figures, zeros kept: 0.740, 12.0° */
 const sigz = (v, n = 3) => { if (!Number.isFinite(v)) return '–'; const t = Math.abs(v).toPrecision(n); return Math.abs(v) >= 1000 || /e/.test(t) ? sig(v, n) : (v < 0 ? '−' : '') + t; };
-const sig = (v, n = 4) => { if (!Number.isFinite(v)) return '–'; if (v === 0) return '0'; const d = Math.max(0, Math.min(6, n - 1 - Math.floor(Math.log10(Math.abs(v))))); return (v < 0 ? '−' : '') + Math.abs(v).toLocaleString('en-GB', { maximumFractionDigits: d }); };
+/* one formatter for each count of decimals, made when first needed: toLocaleString makes a new one at every call */
+const FMT = [], fmt = d => FMT[d] || (FMT[d] = new Intl.NumberFormat('en-GB', { maximumFractionDigits: d }));
+const sig = (v, n = 4) => { if (!Number.isFinite(v)) return '–'; if (v === 0) return '0'; const d = Math.max(0, Math.min(6, n - 1 - Math.floor(Math.log10(Math.abs(v))))); return (v < 0 ? '−' : '') + fmt(d).format(Math.abs(v)); };
 const pick = (r, a) => a[Math.floor(r() * a.length)];
 /* variants come round in a shuffled cycle, so every machine and every derivation turns up before any repeats */
 const bags = {};
