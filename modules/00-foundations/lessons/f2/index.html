@@ -52,8 +52,8 @@
   .gate .res{margin:var(--sp-3) 0}
   .mini-link{min-height:44px;background:none;border:none;color:var(--ink-3);text-decoration:underline;cursor:pointer;font:inherit;font-size:var(--fs-min)}
   @media (max-width:600px){.item.design .slider{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2)}.item.design .slider>*{order:1}.item.design .slider label{grid-column:1/-1;order:0}.item.design .slider input[type=range]{grid-column:1/-1;order:5}.item.design .slider output{grid-column:1/-1;order:6}.item.design .slider .live{grid-column:1/-1;order:7}}
-  /* a graph holds values the learner must read: on a phone, where the full sheet can lie over the stage, it stays in the problem too (LOG.md) */
-  @media (max-width:599.98px){.u-sheet .pic.u-mirrored:has(>svg.f2g){display:block;margin:var(--sp-3) 0}}
+  /* a graph holds values the learner must read. On a phone a full sheet, or the sheet over an open keyboard, covers the stage: then, and only then, the graph shows in the problem (LOG.md) */
+  @media (max-width:599.98px){.u-sheet:is([data-snap="full"],[style*="border-radius: 0"]) .pic.u-mirrored:has(>svg.f2g){display:block;margin:var(--sp-3) 0}.u-sheet .pic>svg.f2g{max-height:236px}}
   .item.design .dh{font:600 var(--fs-body) var(--f-ui);margin:var(--sp-4) 0 var(--sp-2);line-height:1.35}.item.design .fbs:empty{display:none}.u-page .item.design .fbs.ok:not(.fb){position:relative;margin:var(--sp-4) 0 0;padding:var(--sp-3) var(--sp-4) var(--sp-3) calc(var(--sp-4) + 1.4em);border-radius:var(--r-m);color:var(--s-ink);background:var(--tile);border:1px solid transparent}.u-page .item.design .fbs.ok:not(.fb)::before{position:absolute;left:var(--sp-4);top:var(--sp-3);content:"✓";font-weight:600}.item.design .tools{margin:var(--sp-3) 0;display:flex;flex-wrap:wrap;gap:var(--sp-2)}.item.design .mini.show{display:block;margin-top:var(--sp-2)}
   .facts{padding-left:1.3em;margin:var(--sp-2) 0;line-height:1.55}.facts li{margin-bottom:var(--sp-1)}
 </style>

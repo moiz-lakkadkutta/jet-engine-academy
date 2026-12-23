@@ -58,7 +58,7 @@ Watch: 599 spoken words, about 4.0 min at 150 words a minute (counted, not liste
 
 `test/routes.mjs` works every problem from its printed numbers by every taught route, with in-between values in full, to 4 and to 3 figures, and types the result in full and to 3 figures. It reads the generators before the runtime filters their traps, and covers the step boxes, `f2.derive`, the Watch questions and the Do.
 
-- **Tolerances:** 4 % in the two graph types, 1.5 % in every other number type. 2 % in the three types that subtract two large numbers: `f2.slope` run-up, `f2.integ` falling flow and take-off run. In-between step boxes in `f2.integ`: 1.5 %; other step boxes keep the page's 1 %.
+- **Tolerances:** 6 % in the two graph types, 1.5 % in every other number type. 2 % in the three types that subtract two large numbers: `f2.slope` run-up, `f2.integ` falling flow and take-off run. In-between step boxes in `f2.integ`: 1.5 %; other step boxes keep the page's 1 %.
 - **No type refuses 3-figure values,** so no type needs a message about it. Every problem with more than one step says to keep at least 4 figures before the first answer.
 - **No slip counts as right.** The generator redraws when a trap equals its target or lies within twice the tolerance. Before: 2.7 % (turbocharger turns), 1.7 % (rpm × s) and 0.5 % (fuel per km) of draws.
 - **The Do had the same fault:** see the 260 km note in `brief.md`.
@@ -119,7 +119,7 @@ New after tester round 1. Each was checked to come from the kit, not from f2:
 - **f2-KCR-17** `player.js`: Tab never reaches the step dots (#55).
 - **f2-KCR-18** `unit.css`: the tab numbers have a contrast of 4.25 : 1 in the light theme (#57).
 - **f2-KCR-19** f1's `skills.js`: explain "dripsticks" (#62).
-- **f2-KCR-20** `unit.js`, `fitSheet`: on a phone the full-height sheet covers a problem's own picture when its labels are too tight for the small strip. A graph that must be read is then out of sight. f2 keeps its graph in the problem as well, by one rule in `index.html`; other units with a graph need the same.
+- **f2-KCR-20** `unit.js`, `fitSheet`: on a phone the full-height sheet covers a problem's own picture when its labels are too tight for the small strip. A graph that must be read is then out of sight. f2 shows its graph in the problem whenever the sheet covers the stage, by one rule in `index.html`; other units with a graph need the same.
 - **f2-KCR-21** `unit.js`, the Do's submit handler: it brings the task's first `.fb` into view, not the one that belongs to the form. f2 takes `fb` off its hand steps' messages before the slider opens.
 - **f2-KCR-22** `docs/lessons/check-m1c.mjs`, M1C-05: two problems whose words are the same but whose graphs differ count as one. f2's graph problems now also give a fuel density in words, so they pass; a graph's readings belong in that key.
 
@@ -127,8 +127,9 @@ New after tester round 1. Each was checked to come from the kit, not from f2:
 
 - **Time.** 44 problems is a count: `test/ladder.mjs` plays a learner who gets each one right first time (44 or 45). The time is an estimate, not a measurement: 1.5 to 2.5 minutes a problem gives 66 to 110 minutes. Slips add problems. The page says "about 1 to 2 hours".
 - **Which types went:** `f2.rate` metal temperature and climb (the same step as fuel and oil), `f2.slope` turns and runway, `f2.area` braking. Each skill keeps one type that differs in kind.
-- **The graph uses `skill.pic`, not `skill.stage`.** The rule for `stage` is "never a value the learner must find", and the review page has no stage. `pic` is drawn inside the problem, as in c2. **To confirm:** its text alternative gives the points' readings, not the slope or the area. Without them a learner who can't see the graph can't do the problem.
-- **Tolerance for a graph: 4 %.** One height misread by a tenth of a square still passes; every slip named stays outside.
+- **The graph uses `skill.pic`, not `skill.stage`.** The rule for `stage` is "never a value the learner must find", and the review page has no stage. `pic` is drawn inside the problem, as in c2. Its text alternative gives each point to read with its two values and units, and says which points the tangent goes through, not the slope or the area (team-lead agreed, 2026-12-23).
+- **Tolerance for a graph: 6 %.** The points to read stand on grid crossings. Any one reading, height or time, a fifth of a square off still passes. Every named slip is at least 12 % away in every draw. Reading two points on the curve instead of the tangent has its own message, and never passes, even with a reading a fifth of a square off. There is no minutes slip: every time axis is in seconds.
+- **One graph on the screen.** On the stage where there is room; in the problem when a phone's full sheet or open keyboard covers the stage. `test/graph.mjs` checks it, and that graph and answer box fit together at 390 × 844, also with a 336 px keyboard open.
 - **The graphs count litres,** as a fuel meter does, and each problem gives the fuel's density.
 - **#36, a second typed formula in step 13: kept.** The exit level is L2 with letters, and choices would let the learner pick by shape. The question now has its own flow, so it is no repeat.
 - **#58, the "Why?" question: kept.** The number it asks for, kg per km home, is now the third hand step.

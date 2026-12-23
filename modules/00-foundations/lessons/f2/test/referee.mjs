@@ -37,5 +37,14 @@ if (process.argv[1] && process.argv[1].endsWith('referee.mjs')) {
   for (const [k, a, b, tol] of pairs()) { const ok = Math.abs(a - b) <= tol * Math.abs(b) + 1e-12; if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${k}: calc ${g(a)}, model ${g(b)} (allowed ${tol * 100} %)`); }
   const w = flown(F), ok = w.T === F.Q.T_ANS && Math.abs(w.last - F.trip(w.T).land) < 1; if (!ok) bad++;
   console.log(`${ok ? 'ok  ' : 'FAIL'} last safe minute: calc ${F.Q.T_ANS}, flown second by second ${w.T} (lands with ${g(w.last)} kg; a minute later ${g(w.next)} kg)`);
+  /* the graph problems, worked from the drawing alone: the scale from the printed axis numbers, the tangent through the two rings, the area
+     by thin strips under the drawn line; only the mass of one litre comes from the words */
+  const { skills, rng } = await import('./practice-texts.mjs'), S = skills(), N = t => +t.replace(/,/g, ''), worst = {}; let drawn = 0;
+  for (const id of ['f2.slope', 'f2.area']) for (let i = 0; i < 4000; i++) { const p = S[id].gen(rng(i * 31 + 7), {}); if (!p.graph) continue; drawn++; const svg = S[id].pic(p), all = re => [...svg.matchAll(re)], num = all(/<text x="([\d.]+)" y="([\d.]+)" text-anchor="(middle|end)">([\d.,]+)<\/text>/g).map(m => ({ x: +m[1], y: +m[2], a: m[3], v: N(m[4]) }));
+    const xs = num.filter(t => t.a === 'middle'), ys = num.filter(t => t.a === 'end'), [x0, x1] = [xs[0], xs.at(-1)], [y0, y1] = [ys[0], ys.at(-1)], X = q => x0.v + (q - x0.x) / (x1.x - x0.x) * (x1.v - x0.v), Y = q => y0.v + (q + 7 - y0.y) / (y1.y - y0.y) * (y1.v - y0.v), D = N(/mass of ([\d.]+) kg/.exec(p.ctx)[1]), dots = c => all(new RegExp(`<circle cx="([\\d.]+)" cy="([\\d.]+)" r="\\d+" class="${c}"/>`, 'g')).map(m => [X(+m[1]), Y(+m[2])]); let v;
+    if (id === 'f2.slope') { const [a, b] = dots('o'); v = (b[1] - a[1]) / (b[0] - a[0]) * D; }
+    else { const P = dots('d'), h = t => { const k = P.findIndex((q, j) => j && t <= q[0]), [a, b] = [P[k - 1], P[k]]; return a[1] + (b[1] - a[1]) * (t - a[0]) / (b[0] - a[0]); }, T = P.at(-1)[0]; v = 0; for (let k = 0; k < 2000; k++) v += h((k + .5) * T / 2000) * T / 2000 * D; }
+    worst[id] = Math.max(worst[id] || 0, Math.abs(v / p.ans - 1)); }
+  for (const [id, e] of Object.entries(worst)) { const ok = e < 0.002; if (!ok) bad++; console.log(`${ok ? 'ok  ' : 'FAIL'} ${id}, read off its own drawing: at most ${(100 * e).toFixed(3)} % from the answer (allowed 0.2 %)`); } if (drawn < 1500) { bad++; console.log(`FAIL only ${drawn} graphs drawn`); }
   console.log(bad ? `f2 referee: ${bad} failed` : 'f2 referee: all match'); process.exitCode = bad ? 1 : 0;
 }

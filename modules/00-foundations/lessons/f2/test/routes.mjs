@@ -16,14 +16,15 @@ const s = n => x => x === 0 ? 0 : +x.toPrecision(n), PI = Math.PI, sig = RT.sig;
 const num = t => +(/\d+(?:\.\d+)?/.exec(String(t).replace(/(\d),(?=\d{3})/g, '$1')) || [NaN])[0];
 /* v: the givens as printed, in order; q: how an in-between value is rounded */
 const integral = (F, terms, W, v, q) => { const [x, y] = v.slice(-2), o = { 'two ends': q(F(y)) - q(F(x)), 'two ends, each term rounded': q(terms(y).reduce((a, b) => a + q(b), 0)) - q(terms(x).reduce((a, b) => a + q(b), 0)), 'term by term': terms(y).reduce((a, b, i) => a + q(b - terms(x)[i]), 0) }; if (W) o['average height (a straight line)'] = q((q(W(x)) + q(W(y))) / 2) * (y - x); return o; };
+const edge = (g, f) => Object.fromEntries(g.read.flatMap((_, n) => [-1, 1].map(e => { const r = [...g.read]; r[n] += e * .199 * (n < 2 ? g.y : g.x); return [`reading ${n + 1}, a fifth of a square ${e < 0 ? 'low' : 'high'}`, f(...r)]; })));
 const ROUTES = {
   'f2.rate:0': (v, q) => ({ 'kg, then s': q(v[0] - v[1]) / q((v[3] - v[2]) * 60), 'per minute, then ÷ 60': q(q(v[0] - v[1]) / (v[3] - v[2])) / 60 }),
   'f2.rate:1': (v, q) => ({ 'change ÷ time': q(v[1] - v[0]) / v[2] }), 'f2.rate:2': (v, q) => ({ 'change ÷ time': q(v[0] - v[1]) / v[2] }),
   'f2.slope:0': (v, q) => ({ 'power rule': v[0] - q(2 * v[1] * v[2]), '2c first': v[0] - q(q(2 * v[1]) * v[2]) }),
   'f2.slope:1': (v, q, p) => { const g = p.unit === 'kg/s' ? -1 : 1; return { 'power rule': v[0] + g * q(2 * v[1] * v[2]), '2c first': v[0] + g * q(q(2 * v[1]) * v[2]) }; },
   'f2.slope:2': (v, q) => ({ 'power rule': q(2 * v[1] * v[3]) - q(3 * v[2] * v[3] ** 2), 't² rounded first': q(2 * v[1] * v[3]) - q(q(3 * v[2]) * q(v[3] ** 2)) }),
-  /* read off the graph: exactly, or one height a tenth of a square off */
-  'f2.slope:3': (v, q, { graph: g }) => { const [a, b, x, y] = g.read, k = (a, b) => q(q(b - a) / (y - x)) * v[0]; return { 'read exactly': k(a, b), 'upper circle read high': k(a, b + g.y / 10), 'upper circle read low': k(a, b - g.y / 10), 'kilograms first': q(q(b * v[0]) - q(a * v[0])) / (y - x) }; },
+  /* read off the graph: exactly, or any one reading a fifth of a square off, the edge of the tolerance */
+  'f2.slope:3': (v, q, { graph: g }) => { const [a, b, x, y] = g.read, k = (a, b) => q(q(b - a) / (y - x)) * v[0]; return { 'read exactly': k(a, b), ...edge(g, (a, b, x, y) => q(q(b - a) / (y - x)) * v[0]), 'kilograms first': q(q(b * v[0]) - q(a * v[0])) / (y - x) }; },
   'f2.area:0': (v, q) => ({ 'average height': q((v[0] + v[1]) / 2) * v[2], 'rectangle + triangle': q(v[1] * v[2]) + q((v[0] - v[1]) / 2 * v[2]) }),
   'f2.area:1': (v, q) => ({ 'two rectangles': q(v[0] * v[1]) + q(v[2] * q(v[3] * 60)) }),
   'f2.area:2': (v, q) => ({ triangle: q(v[0] / 60) * v[1] / 2, 'average speed': q(q(v[0] / 2) / 60) * v[1], 'whole rectangle, then half': q(q(v[0] / 60) * v[1]) / 2 }),
@@ -36,7 +37,7 @@ const ROUTES = {
   'f2.chain:2': (v, q) => ({ 'πD × rev/s²': q(PI * v[0]) * q(v[1] / 60), 'π = 3.14': q(3.14 * v[0]) * q(v[1] / 60), 'πD × rpm/s, then ÷ 60': q(q(PI * v[0]) * v[1]) / 60, 'ωr': q(q(2 * PI / 60 * v[1]) * v[0] / 2) }),
   'f2.chain:3': (v, q) => ({ 'growth rate first': q(v[0] * v[1]) * v[2] / 1000, 'warming first': q(v[1] * v[2]) * v[0] / 1000 })
 };
-ROUTES['f2.area:3'] = (v, q, { graph: g }) => { const [A, B, x, y] = g.read, e = g.y / 10, k = (A, B) => q(q(A * x) + q(q((A + B) / 2) * (y - x))) * v[0]; return { 'read exactly': k(A, B), 'rectangle to the end, minus the corner': (q(A * y) - q((A - B) / 2 * (y - x))) * v[0], 'first height read high': k(A + e, B), 'first height read low': k(A - e, B), 'last height read high': k(A, B + e) }; };
+ROUTES['f2.area:3'] = (v, q, { graph: g }) => { const [A, B, x, y] = g.read, k = (A, B) => q(q(A * x) + q(q((A + B) / 2) * (y - x))) * v[0]; return { 'read exactly': k(A, B), 'rectangle to the end, minus the corner': (q(A * y) - q((A - B) / 2 * (y - x))) * v[0], ...edge(g, (A, B, x, y) => q(q(A * x) + q(q((A + B) / 2) * (y - x))) * v[0]) }; };
 const Q = { 'in full': x => x, 'to 4 figures': s(4), 'to 3 figures': s(3) }, TYPED = { 'in full': x => x, 'to 3 figures': s(3) };
 let checks = 0, traps = 0, fails = 0; const seen = {}, said = new Set(), bad = (key, m) => { fails++; if (!said.has(key)) { said.add(key); console.log(`FAIL ${key}\n     ${m}`); } };
 /* a printed working line as arithmetic, each product rounded by q (a printed number is never rounded) */

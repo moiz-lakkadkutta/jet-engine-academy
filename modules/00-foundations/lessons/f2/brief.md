@@ -87,5 +87,5 @@ Core P1, P2, P4, P5, P6, plus:
 - **The climb ends 260 km from home,** not 250. At 250 the exact answer was 214.96, and a right method with 4-figure values gave 215.00.
 - **The average again:** one type of `f2.slope` prints the average so far, which the learner doesn't need.
 - **Printed working adds up,** and every range in a sense check covers its machines' draws. `test/skills.mjs` checks both.
-- **One rounding rule:** tolerance 1.5 % (4 % for values read from a graph), and 2 % where two large numbers are subtracted. 3-figure values along the way pass.
+- **One rounding rule:** tolerance 1.5 % (6 % for values read from a graph), and 2 % where two large numbers are subtracted. 3-figure values along the way pass.
 - **Formula keys** come from the shared player, made from the question's own letters.

@@ -188,3 +188,150 @@ Written by `node tools/panel.mjs --unit f2` (docs/lessons/testing/personas.md, "
 | 62 | K | The word is in f1's skill text: f2-KCR-19 |
 | 66 | F | "fuel left" stays on the dashed curve |
 | 67, 68 | F | "Engine ESN 011" at first use, on the unit page and in step 1 |
+
+## Round 2 · attempt 1 · FAIL
+
+- Date: 2026-12-23 · model: opus · prompt hash: `a53b3a66a268` · cost this run: $20.14
+- Panel: P1 P2 P4 P5 P6 P7 P13, and the learning gate (novice: P1, cold)
+- Page: built, modules/00-foundations/units/f2.html (64abd519db5f)
+- Counts toward the 3-round cap: yes
+
+### Findings (one row per finding, most severe first)
+
+| # | Severity | Persona | Step | What | Fix |
+|---|---|---|---|---|---|
+| 1 | Blocker | P2 | Practise, skill 6 Differentiate and integrate letters | The worked example and first-step-shown problems print the algebra method "do the same thing to both sides until the quantity asked for stands alone" for integrals and derivatives, and an unnamed miss says "do one thing to both sides at a time"; practice.js lines 123 and 132 ignore the method and methodMiss texts written in skills.js | Make practice.js use P.method and P.methodMiss when present, and add a test that the calculus method line is on the page |
+| 2 | Blocker | P6 | Practise, skill 6 (f2.derive) | Differentiation and integration problems show the algebra method "do the same thing to both sides until the quantity asked for stands alone", in the worked example and as the only "first step shown"; an unrecognised slip gets the same wrong advice | Make kit/lesson/practice.js use each problem's own method and methodMiss lines, which skills.js already contains, and add a test that the diff and int lines appear on screen |
+| 3 | High | P1 | Practise, skill 6 (f2.derive) | The method line under differentiation and integration problems is the algebra one: "do the same thing to both sides until the quantity asked for stands alone"; it showed on all three problems opened, because practice.js ignores the method text that skills.js supplies | Make practice.js print the problem's own method line, and add a test that calculus problems never show the rearranging method |
+| 4 | High | P1 | Unit page, parts list | Practise is listed as "6 skills · 10 to 20 min" but the Practise intro says about 1 to 2 hours in all; a learner with ADHD plans one sitting and feels tricked | Write "6 skills · 10 to 20 min each, stop any time" |
+| 5 | High | P2 | Unit start page and Practise | The start page says "6 skills · 10 to 20 min" but Practise says at least 44 problems and 1 to 2 hours, hidden behind More; five finished problems in skill 1 with one slip still showed 0 of 3 | Show the true total on the start page, and let a learner try an own-your-own problem first so a clean answer counts at once |
+| 6 | High | P4 | Practise, skill 6 (differentiate and integrate letters) | The worked example and the "first step shown" stage print "Method: write what you know as an equation, then do the same thing to both sides", and an unnamed miss says "do one thing to both sides at a time"; that is rearranging, not differentiating, and the correct method text in the problem data is never displayed | Make the practice page display each problem's own method and methodMiss text, then rebuild and check it on the live page |
+| 7 | High | P5 | Practise, f2.derive | The integration worked example ends with the rearranging method ("do the same thing to both sides until the quantity asked for stands alone"); the correct method text in skills.js is never read by practice.js lines 123 and 132 | Show the problem's own method text (P.method, ex.method) before falling back to METHOD.solve |
+| 8 | High | P6 | Do, live model | The answer can be found by moving the slider until the tick appears: three taps of -10 and two tries gave 214 min, and the learner is never asked for the fuel free to burn or the out-and-back cost per kilometre | Ask for free fuel, cost per further kilometre and the turn-back minute by hand before the model opens, then use the model only to check |
+| 9 | High | P6 | Do, exit task | The brief's exit level is a rate from a curve and a total from a rate, but the task gives the climb burn (2,049 kg) and the cruise flow, so no slope or area is needed | Give the flow graph or the climb formula and make the learner find the climb burn and one rate before using the reserve |
+| 10 | High | P7 | Practise, skill 6 (f2.derive) | The worked integral is followed by an algebra method, "do the same thing to both sides until the quantity asked for stands alone", and an unrecognised wrong answer repeats it; the correct method and methodMiss lines in skills.js are never read by kit/lesson/practice.js | Make practice.js use the problem's own method and methodMiss text, with a test that the rendered page shows it |
+| 11 | High | P13 | Watch steps 8 and 9 | The power rule arrives in one step (growing square, delta t, vanishing corner, n tⁿ⁻¹, five-row table, add the slopes), then step 9 asks for a typed formula in letters; a no-maths viewer bounces here | Split step 8 in two, try one number example first (slope of t² at t = 3), and offer a visible "skip the algebra, keep the story" path |
+| 12 | High | novice | Unit page, Practise card | The card says "6 skills · 10 to 20 min" but Practise says at least 44 problems and about 1 to 2 hours, so a short-attention learner feels misled and quits | Show "10 to 20 min per skill, 1 to 2 hours in all" on the card and offer a one-skill first session |
+| 13 | Medium | P1 | Watch step 8 | 81 spoken words and five rules on one step, the last caption sentence is hidden below the box, and "Explain again, slower" adds more rules instead of re-explaining the growing square | Split into two steps, the square giving 2t and then the rule with a number in front, and make the slower version redo the square |
+| 14 | Medium | P1 | Practise, intro text | The total time and "stop after any one and carry on another day" are cut off behind More, while the visible lines explain mastery bookkeeping | Lead with one short line: progress is saved, stop after any problem; move the counting rules behind More |
+| 15 | Medium | P1 | Practise, skills 1 and 2 | The dots stay empty through all the guided problems: after six finished slope problems the learner still sees three empty circles, which feels like no progress | Show a progress bar that also fills for worked, guided and new-type problems |
+| 16 | Medium | P1 | Practise, skill 6 | The second problem was an integral between times b and t entirely in letters, far harder than the worked example of slopes before it | Start with one-term problems in t, then two terms, then starting values and two times |
+| 17 | Medium | P1 | Practise, skill 6 | The rotor-turns problem is tagged "first step shown" but no Start from line appears, only the wrong method line | Show a real first step such as "Integral of kt: kt²/2", or change the tag when the line is left out |
+| 18 | Medium | P1 | Watch step 14 | The picture shows "1,800 − 371 = 1,429" and "600 − 41 = 559" but neither voice nor picture says these come from at − ct² | Put at − ct² above the rows and say one sentence that puts the time into it |
+| 19 | Medium | P1 | Do, design task | The exit goal is a rate from a curve and a total from a rate, but the climb fuel is given and the by-hand steps are one subtraction and two divisions; the final minute can be found by moving the slider | Ask for the climb fuel as an area, and add a by-hand step for the fuel free to burn before the model opens |
+| 20 | Medium | P2 | Do, last safe whole minute | The slider and its reserve readout give 214 in a few taps, so the task is passed without combining the three values with the reserve, which is the exit task | Ask for the fuel free to burn or a calculated minute before the slider opens, then use the model to check it |
+| 21 | Medium | P2 | Do, values 2 and 3 and Worked by hand | Printed working does not reproduce: 0.6153 ÷ 262.2 × 1,000 is 2.347 not 2.346, 0.6153 ÷ 212.2 × 1,000 is 2.900 not 2.899, and 2.346 + 2.899 is printed as 5.246 | Compute the printed results from the printed inputs, or print speeds with enough figures, and test that the sums add up |
+| 22 | Medium | P2 | Watch on a phone, muted | The caption box shows 3 lines while step 12 needs 6, so key teaching is hidden in a tiny scroll box, while the same unit blurb fills the lower half on every non-question step | On phones drop the blurb after step 1 and use the space to show the full caption |
+| 23 | Medium | P4 | Watch step 3, two readings | The "steeper here" arrow lands at about 41 min, on the straight cruise part, where the slope (0.615 kg/s) is shallower than the 0.70 kg/s average line; the steep part ends at 22 min | Move the arrow tip onto the curve before the bend, within the first 22 min |
+| 24 | Medium | P4 | Watch steps 4, 5 and 10, and the Sources text | The 120 s at take-off flow is called the "take-off run", but an airliner is airborne in roughly 30 to 40 s and the unit's own practice uses 24 to 32 s; the static sea-level flow is also held for 120 s without saying so | Say "the first two minutes at take-off power" and list the constant static take-off flow under What is simplified |
+| 25 | Medium | P4 | Watch step 4, take-off flow question | The graph shows fuel left, so its slope is -2.576 kg/s, but typing that gets only "Check your working on the scratch pad"; the sign is explained one step later | Add a trap for the negative value: right size, fuel left falls so its slope is negative, and the burn rate is given as positive |
+| 26 | Medium | P4 | Do, last safe turn-back | The three hand values stop before the reserve is used, then the slider shows "reserve kept" live, so the final minute can be found by dragging and the constraint part of the exit task is not assessed by hand | Add a graded hand step for the fuel free to burn after the reserve and the first 260 km home, or hide the verdict until an answer is committed |
+| 27 | Medium | P5 | Watch, end screen | Focus lands on "Next: start practising" at y 579 in a 450 px high view and stays off screen, so no focus ring is visible and a screen reader starts after the recap | Move focus to the "What you can do now" heading, or scroll the focused button into view |
+| 28 | Medium | P5 | Practise, close note | After a "Close" note focus moves to the note, so the corrected value it asks for is typed into nothing; Shift+Tab twice is needed, while wrong answers keep focus in the box | Keep focus in the answer box and let the live region and aria-describedby read the note |
+| 29 | Medium | P5 | Do, after the correct answer | Focus jumps to the first "Why?" choice, scrolling past the verdict, worked solution and sense check | Move focus to the verdict and let the learner read down to the question |
+| 30 | Medium | P5 | Do, worked by hand | Printed working does not match its printed inputs: "2.346 + 2.899 = 5.246" adds to 5.245, and 0.6153 / 262.2 gives 2.347, not 2.346 | Compute the printed chain from the rounded values shown, or print one more figure |
+| 31 | Medium | P5 | Practise, all skills | The skill name, each problem, "Worked example" and "Your turn" are plain paragraphs, so heading navigation finds only "3 · Practise" | Make the skill line an h3 and the worked example and your turn labels h4 |
+| 32 | Medium | P5 | Do, hand steps 2 and 3 | Two boxes have the same label "Fuel for each kilometre =" with no unit, and out or home appears only in unlinked text above | Name them "Fuel for each kilometre going out, in kg/km" and "coming home, in kg/km" |
+| 33 | Medium | P5 | Unit page and Watch opening picture | The aircraft, clouds and fuel pipe animate forever beside the text with no pause control on the page | Add a pause button or stop the loop after about 5 seconds |
+| 34 | Medium | P6 | Practise, skill 6 worked example | The example drawn was m = kt giving k, followed by at - bt², so the power rule step was never modelled | Never draw a problem marked easy as the worked example; use a two-term formula with a power |
+| 35 | Medium | P6 | Watch, steps 8, 9 and 11 | The board shows ct² to 2ct and at to a just before asking for the slope of at - ct², and step 11 says to use the average height before asking for the area, so the learner mostly assembles or computes | Leave one rule for the learner to produce, and move the average-height advice into the first hint |
+| 36 | Medium | P6 | Watch, step 14 | The total between two times is the hardest idea in the area chapter and the base of skill 4, but it is shown fully worked with no question | Ask for the fuel burned between 5 and 15 min, with feedback for squaring the difference of the times |
+| 37 | Medium | P6 | Unit page, parts list | Practise is listed as "6 skills · 10 to 20 min", while the Practise section says at least 44 problems and about 1 to 2 hours | Write "6 skills · 10 to 20 min each" or give the 1 to 2 hour total |
+| 38 | Medium | P7 | Watch steps 8, 9 and 14, and Practise skill 6 | The product at looks and sounds like the English word "at" ("The slope of at is a", "The formula at − ct² counts from"), and pictures use the same plain font for "at 5 min" and "at → a" | Write a × t or a·t in sentences and labels, set variables in italics, or rename the constant |
+| 39 | Medium | P7 | Watch step 7 and other steps, Explain again | The text sent to the browser voice reads "dm over dt is said d m d t", which contradicts itself, and Δ, ∫, t² and "14400 s" are sent unconverted | Add spoken forms for dm/dt, Δ, ∫, powers, products of letters and seconds, and test them on every "more" text |
+| 40 | Medium | P7 | Watch step 13 | "The power goes up by one" (exponent) is followed by "the crew push the power up" (engine power), so one word has two meanings in the same narration | Say "the crew open the throttle" or "ask for more thrust", and keep "power" for the exponent |
+| 41 | Medium | P7 | Do, worked solution | Printed working does not add up: "2.346 + 2.899 = 5.246", and 0.6153 ÷ 262.2 × 1,000 gives 2.347, not 2.346, although the learner is told to keep 4 figures | Calculate the printed lines from the rounded values shown, or print one more figure |
+| 42 | Medium | P13 | Watch step 13 | The reverse power rule and a typed integral come in one step, and the natural mistake b + kt² gets only "Check it line by line on the scratch pad" | Add a specific message for b + k*t^2 and show one worked number example before the question |
+| 43 | Medium | P13 | End of Watch and Practise intro | The only button after Watch is "Start practising", and Practise announces at least 44 problems and 1 to 2 hours, so the gripping turn-back problem looks far away | Add a second button at the end of Watch to try the turn-back now, and lead Practise with 10 minutes for one skill |
+| 44 | Medium | P13 | Watch captions on a phone | Captions show only three lines, so when muted most steps hide their ending, including the end of the hook question in step 1; tapping the box did not expand it | Show the full caption when voice is off, or expand it on tap |
+| 45 | Medium | P13 | Practise skill 6, worked example | The method note says to do the same thing to both sides until the quantity stands alone, which is rearranging, not differentiating or integrating | Replace it with: take each term on its own, apply the power rule, then add the terms |
+| 46 | Medium | P13 | Practise skill 6, rotor turns problem | The worked example integrates from time 0 but the question asks for the total between time b and a later time t; the subtraction appears only in the hint | Pair this question with a worked example between two times |
+| 47 | Medium | novice | Do task | The hand values are one subtraction and two divisions, then the slider reveals the answer; no slope from a curve or area is asked for and the full hand method appears only afterwards | Ask for one slope or area and the combined fuel per further kilometre by hand before the slider unlocks |
+| 48 | Medium | novice | Watch step 8 | One caption packs in the growing square, the power rule, two more slopes and adding terms, and its last sentence is hidden below the caption box | Split it into two steps and keep the whole caption visible |
+| 49 | Medium | novice | Practise skill 6 | The method line under a derivative example says to do the same thing to both sides until the quantity stands alone, which is the method for rearranging formulas | Replace it with a slope and area method: take each term, apply the power rule, add the terms, put in the start value |
+| 50 | Low | P1 | Watch step 3 | The "steeper here" arrow points at about 41 min, on the straight cruise part, not at the steep first 22 min | Move the arrow tip to the first part of the curve |
+| 51 | Low | P1 | Do, worked solution | It prints 2.346 + 2.899 = 5.246, but the printed numbers add to 5.245 | Print one more figure or make the shown sum add up |
+| 52 | Low | P1 | Practise, after mastering a skill | The only choices are the next skill or the design task; nothing says this is a good place to stop | Add "Good place to stop: your progress is saved, one skill comes back tomorrow" |
+| 53 | Low | P1 | Watch, end screen | The picture goes back to a question mark for the take-off flow although the learner found 2.576 kg/s | Show the flow dial reading 2.576 kg/s on the end screen |
+| 54 | Low | P2 | Do, prediction | Typing 4 for four hours was saved and locked as 4 min with no warning, although the climb lasts until 22 min | Give the same "still climbing, give minutes or 1:40" reminder before saving, or allow one edit |
+| 55 | Low | P2 | Do, after the right answer | The page scrolls past "Right: 214 min" and the worked solution start to the Why question, so the win is off screen | Keep the result in view and let the learner scroll on |
+| 56 | Low | P2 | Practise, skill 1 guided problems | It says "Next: problems on your own" and the next problem is "New type of problem: guided first" | Say what really comes next |
+| 57 | Low | P2 | Practise, skill 3 graph problem | Entering 8 L (lowest flow times time) for the falling part gets only "Check this step's calculation" | Add named messages for using the lowest or highest flow in that step |
+| 58 | Low | P2 | Do, kg per km boxes on a phone | The unit kg/km wraps to the next line beside Check, away from its answer box | Put the label above the box, as Practise does |
+| 59 | Low | P4 | Do worked solution and Watch step 9 | Printed roundings do not agree: "2.346 + 2.899 = 5.246" and c = 0.000458 with 2c = 0.000917 | Print one more figure, or build each sum from the rounded values shown |
+| 60 | Low | P5 | Watch, end screen | The picture returns to the opening "?" for the take-off flow although the learner has found 2.576 kg/s | Show the solved dials with 2.576 kg/s at the end |
+| 61 | Low | P5 | Watch, equation board | Word equations such as "rate = kg gone / seconds" are 12 px, much smaller than the 22 px picture labels | Set board words to at least 16 px |
+| 62 | Low | P5 | Watch, step buttons | Screen-reader names repeat, for example seven steps all called "The slope", so they do not help find a step | Give each step its own short title |
+| 63 | Low | P5 | Watch, full transcript on the end screen | The "Explained again" text has about 4.3:1 contrast in the light theme | Use the darker secondary ink colour |
+| 64 | Low | P6 | Practise, skill 2, average-so-far type | The first time this type appears it is guided, and the label "Slope of the t² term" gives away the choice between average and instant that the problem is meant to test | Ask first which quantity is needed, or use a neutral first label |
+| 65 | Low | P6 | Do, worked solution | The printed sum 2.346 + 2.899 = 5.246 does not add up as written; it gives 5.245 | Print a sum that matches the rounded values shown, or show one more figure |
+| 66 | Low | P7 | Practise, number problems | Two precision instructions conflict: "Keep at least 4 figures until the last step" and "Give 3 significant figures; keep full precision until the last step" | Use one sentence: keep at least 4 figures while working, then give 3 in the answer |
+| 67 | Low | P7 | Unit page, part list | Practise is listed as "6 skills · 10 to 20 min", but its own text says about 1 to 2 hours, or 10 to 20 min for each skill | Write "10 to 20 min each" in the list |
+| 68 | Low | P7 | Watch step 14, board | "in between = to later − to earlier" is too compressed to read as a sentence | Write "burned between = total up to later time − total up to earlier time" |
+| 69 | Low | P13 | Do, hand values and worked solution | Printed sums do not match a calculator: 0.6153 ÷ 262.2 × 1,000 is shown as 2.346 (gives 2.347), 2.899 should be 2.900, and 2.346 + 2.899 is shown as 5.246 | Compute the printed results from the printed rounded inputs so every line adds up |
+| 70 | Low | novice | Practise skill 1 | After five finished problems the clean-answer circles were still empty because guided answers do not count, so progress felt stuck | Show a visible mark for each guided type completed |
+| 71 | Low | novice | Do task, hand values 2 and 3 | The page shows 2.346 and 2.899 kg/km but its printed inputs give 2.347 and 2.900 | Compute the displayed results from the printed inputs |
+| 72 | Low | novice | Review question 3 | The text says N1 = 101 % while the data chip says 101.2 % | Use the same figure in both places |
+
+### Learning gate (novice: P1, no prior context, Watch to Do)
+
+- Status: complete · exit task completed: **yes**
+- First-try results:
+  - Review 1, convert with unit factors \| right \| 968 L
+  - Review 2, turn a formula round \| wrong \| (m-m0)/Wf, sign the wrong way round
+  - Review 3, tip speed \| right \| 380 m/s
+  - Watch step 2, guess \| wrong \| about twice the average
+  - Watch step 4, take-off flow \| right \| 2.58 kg/s
+  - Watch step 9, slope formula \| wrong \| a - ct, forgot the 2
+  - Watch step 11, climb fuel \| right \| 1740 kg
+  - Watch step 13, integrate b + kt \| wrong \| b + kt^2/2, left b without t
+  - Watch step 16, fuel per kilometre \| wrong \| 0.0026, forgot to multiply by 1,000
+  - Skill 1 worked example, cruise flow \| right \| 0.838 kg/s
+  - Skill 1 guided, cruise flow \| wrong \| 47 for the time, left it in minutes
+  - Skill 1 guided, helicopter flow \| right \| 0.102 kg/s
+  - Skill 1 guided, gas turbine speed-up \| right \| 3.83 rpm/s
+  - Skill 1 guided, oil use \| right \| 0.257 L/h
+  - Skill 1 own, gas generator speed-up \| right \| 2366 rpm/s
+  - Skill 1 own, oil use \| right \| 0.283 L/h
+  - Skill 1 own, core speed-up \| right \| 732 rpm/s
+  - Skill 2 worked example, climb flow \| right \| 2.17 kg/s
+  - Skill 2 guided, climb flow \| right \| 2.07 kg/s
+  - Skill 2 guided, slope from a graph \| right \| 1.274 kg/s
+  - Skill 2 guided, cubic speed curve \| wrong \| 407 for the t cubed term, forgot to square t
+  - Skill 2 guided, business jet flow \| right \| 0.306 kg/s
+  - Skill 2 own, slope from a graph \| right \| 0.127 kg/s
+  - Skill 3 worked example, climb fuel \| right \| 1535 kg
+  - Skill 3 guided, climb fuel \| right \| 1734 kg
+  - Skill 3 guided, two rectangles \| right \| 1656 kg
+  - Skill 3 guided, area from a graph \| right \| 122.3 kg
+  - Skill 4 worked example, fuel between two times \| right \| 1581 kg
+  - Skill 4 guided, fuel between two times \| wrong \| 1781 for the first total, forgot to divide by 2
+  - Skill 4 guided again, fuel between two times \| right \| 930 kg
+  - Skill 5 worked example, fuel per kilometre \| right \| 2.387 kg
+  - Skill 5 guided, fuel per kilometre \| right \| 2.687 kg
+  - Skill 6 worked example, dm/dt of kt \| right \| k
+  - Skill 6 first step shown, metal temperature \| right \| c + at - bt^2/2
+  - Do prediction \| wrong \| 240 min, a guess from the half-full gauge
+  - Do hand value 1, fuel left \| right \| 18151 kg
+  - Do hand value 2, fuel per kilometre out \| right \| 2.347 kg/km
+  - Do hand value 3, fuel per kilometre home \| right \| 2.9 kg/km
+  - Do final, last safe minute \| wrong \| 215 min, one minute too late
+  - Do last question, why home costs more \| right \| each kilometre takes more seconds at the same flow
+- Stuck points:
+  - Watch step 9 \| Step 8 went too fast and I left out the 2; the message "the slope of t² is 2t" got me unstuck
+  - Watch step 13 \| I did not see that a steady flow b also adds up over time; the wrong-answer message told me b becomes bt
+  - Practise skill 2 \| The problems kept coming and I got bored, so I used Jump to skill and sampled skills 3 to 6 without mastering them
+  - Do task, last safe minute \| I could not see how to combine the three hand values into a minute, so I stepped the slider and corrected 215 to 214 from the feedback
+
+### Scores (1–10) and cost
+
+| Persona | Clarity | Depth | Engagement | Come back | Trust | Status | Attempts | Cost | Prompt hash |
+|---|---|---|---|---|---|---|---|---|---|
+| P1 | 7 | 8 | 7 | 7 | 7 | complete | 1 | $3.21 | `82245006875a` |
+| P2 | 7 | 8 | 6 | 6 | 6 | complete | 1 | $2.45 | `9b4fc8f4c001` |
+| P4 | 8 | 7 | 7 | 7 | 7 | complete | 1 | $2.40 | `7f65138df043` |
+| P5 | 8 | 9 | 8 | 8 | 7 | complete | 1 | $3.01 | `1b8920d22376` |
+| P6 | 7 | 8 | 7 | 7 | 5 | complete | 1 | $2.63 | `294206d48c6f` |
+| P7 | 7 | 8 | 8 | 8 | 7 | complete | 1 | $2.39 | `98222f3e291f` |
+| P13 | 6 | 8 | 7 | 6 | 8 | complete | 1 | $1.50 | `45b2ecd5bb70` |
+| novice | 7 | 8 | 7 | 6 | 8 | complete | 1 | $2.55 | `e3ec37f07b0a` |
