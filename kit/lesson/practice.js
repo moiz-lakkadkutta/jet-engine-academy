@@ -18,6 +18,10 @@
 const LP = window.LP, SK = window.JetSkills;
 const KEY = 'jet-lessons-practice', GAPS = [1, 3, 10, 30, 60], NEED = 3, DAY = 864e5;
 const METHOD = { solve: 'Method: write what you know as an equation, then do the same thing to both sides until the quantity asked for stands alone.', sub: 'Method: start from the definition, replace each symbol with what it equals, then simplify (cancel anything that appears above and below the line).', alg: 'Method: put in the definitions, then factorise or collect terms and simplify, one line at a time.' };
+/* a unit's own text for a method these lines do not fit (differentiating, say): method, the whole line, and methodMiss, the line after a miss
+   that has no name. On the problem, or on the skill for all its problems. Give each method its own m: the line is shown when m is new to the learner */
+const howLine = (P, S) => P.method || S.method || METHOD[P.m] || METHOD.solve;
+const lineMiss = (P, S) => P.methodMiss || S.methodMiss || (P.m === 'sub' ? 'Check it line by line on the scratch pad: write the definition, replace each symbol with what it equals, then simplify.' : 'Check it line by line on the scratch pad: write the first line, then do one thing to both sides at a time.');
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const sig = (v, n = 4) => { if (!Number.isFinite(v)) return '–'; if (v === 0) return '0'; const d = Math.max(0, Math.min(6, n - 1 - Math.floor(Math.log10(Math.abs(v))))); return (v < 0 ? '−' : '') + Math.abs(v).toLocaleString('en-GB', { maximumFractionDigits: d }); };
 const now = () => Date.now() + (+(location.hash.match(/days=(-?\d+)/) || [])[1] || 0) * DAY;
@@ -56,7 +60,7 @@ const COMMON = (v, unit, ctx) => {
   if (/J|W|N\b|kN|lbf|Pa/.test(u)) out.push([v * 1000, '1,000 times too big: check the k (kilo) prefixes, for example kJ against J.'], [v / 1000, '1,000 times too small: check the k (kilo) prefixes, for example kJ against J.']);
   if (/rpm|rev\/s|rad\/s|m\/s/.test(u) && USES.rpm.test(ctx)) out.push([v * 60, '60 times too big: rpm is per minute; divide by 60 s/min.'], [v / 60, '60 times too small: rpm is per minute; rev/s is per second.'], [v * 2 * Math.PI, '2π times too big: check rad/s against rev/s (one revolution is 2π radians).'], [v / (2 * Math.PI), '2π times too small: check rev/s against rad/s (one revolution is 2π radians).']);
   if (USES.dia.test(ctx) && /m\/s|rpm|m²|m\b/.test(u)) out.push([v * 2, 'Twice the right value: check the diameter against the radius.'], [v / 2, 'Half the right value: check the diameter against the radius.']);
-  if (v !== 0) out.push([-v, 'Right size, wrong sign: check the direction each quantity is counted in.'], [v * 10, '10 times too big: check the decimal point.'], [v / 10, '10 times too small: check the decimal point.']);
+  if (v !== 0) out.push([-v, 'Right size, wrong sign: check the direction each quantity is counted in.'], [v * 10, '10 times too big: check the decimal point.'], [v / 10, '10 times too small: check the decimal point.', { diff: true }]);
   return out;
 };
 
@@ -120,7 +124,7 @@ function item(el, id, stage, done, meta, opts = {}) {
   let ex = null; if (formula && stage === 0) for (let i = 0; i < 30; i++) { ex = fresh(S, id, {}, [P.variant]); if (!P.m || ex.m === P.m) break; }   // a different formula, worked by the same method (rearranging, or substituting)
   if (ex) { remember(id, ex.variant); if (ST.skills[id]) ST.skills[id].wx = ex.variant; }
   const restate = !!P.work?.[0] && P.ctx.includes(P.work[0]);   /* a first line that only repeats the question is no help: the method line instead */
-  const start = formula && stage < 2 && P.work ? `${stage > 0 && (opts.newKind || restate || (stage === 1 && P.m !== (ST.skills[id] || {}).wm)) ? `<p class="how">${METHOD[P.m] || METHOD.solve}</p>` : ''}${restate ? '' : `<p class="start">Start from: ${P.work[0]}</p>`}` : '';   /* the method line whenever the method is new to the learner here */
+  const start = formula && stage < 2 && P.work ? `${stage > 0 && (opts.newKind || restate || (stage === 1 && P.m !== (ST.skills[id] || {}).wm)) ? `<p class="how">${howLine(P, S)}</p>` : ''}${restate ? '' : `<p class="start">Start from: ${P.work[0]}</p>`}` : '';   /* the method line whenever the method is new to the learner here */
   const fl = 'first step shown';   /* the label never promises a line that is not there */
   const nf = x => x.replace(/[^A-Za-z0-9θα-ωΔ₀-₉²³=+\-−×÷/*^()√]/g, '').replace(/and/g, '');   /* formulas only: words, spaces and punctuation out */
   const given = formula && stage < 2 && !restate && P.work ? P.work[0].split(/,?\s+and\s+|;\s*/).map(nf).filter(x => x.includes('=')) : [];
@@ -129,7 +133,7 @@ function item(el, id, stage, done, meta, opts = {}) {
   el.innerHTML = `<div class="item${keyOnly && n > 1 ? ' many' : ''}">
     <p class="meta">${meta || ''}<span class="stage s${Math.min(stage, 2)}">${stageName}</span></p>
     ${stage === 0 && S.intro ? `<p class="intro">${S.intro}</p>` : ''}
-    ${ex ? `<div class="worked"><p class="kick">Worked example: a different formula, the same method</p><p>${ex.ctx}</p><ol>${(ex.work || [ex.show]).map(w => `<li>${w}</li>`).join('')}</ol><p class="how">${METHOD[ex.m] || METHOD.solve}</p></div><p class="kick">Your turn</p>` : ''}
+    ${ex ? `<div class="worked"><p class="kick">Worked example: a different formula, the same method</p><p>${ex.ctx}</p><ol>${(ex.work || [ex.show]).map(w => `<li>${w}</li>`).join('')}</ol><p class="how">${howLine(ex, S)}</p></div><p class="kick">Your turn</p>` : ''}
     <p class="ctx" id="q-${id.replace(/\W/g, '')}">${P.ctx}</p><p class="vh" aria-live="polite"></p>
     ${vals.length ? `<ul class="givens">${vals.map(([k, v, u, f]) => `<li>${k} = <strong>${f ?? sig(v, 5)}</strong> ${u}</li>`).join('')}</ul>` : ''}
     ${S.pic && P.tri ? `<div class="pic">${S.pic(P)}</div>` : ''}
@@ -151,7 +155,12 @@ function item(el, id, stage, done, meta, opts = {}) {
   const $ = s => el.querySelector(s), fb = $('.fb'), go = $('.go');
   if (formula) LP.bindSymkeys(el, $('form.final input'));
   // feedback goes beside the box it is about, so the message and the focused box are on one screen (200 % zoom)
+  /* why the steps are there (the owner's words). On a line of its own under the feedback, and said once through the quiet
+     live region: inside the feedback it would be read again with the box, which that describes. The next message takes it away */
+  const BACK = 'The steps are back: check each one to find the mistake.';
+  const noBack = () => { const p = $('.stepsback'); if (p) { p.remove(); const v = el.querySelector('.vh'); if (v.textContent === BACK) v.textContent = ''; } };
   const say = (html, bad, keep) => {
+    noBack();
     const a0 = document.activeElement, a = a0 && el.contains(a0) ? (a0.matches('input') ? a0 : a0.closest('form')?.querySelector('input')) : null, box = a ? a.closest('.chain li, form.final') : null;   // Check pressed on a phone: the box of that form
     if (a) { if (bad) a.setAttribute('aria-invalid', 'true'); else a.removeAttribute('aria-invalid'); }   /* a real miss marks the box invalid; a free note clears it */
     const jb = a0 && el.contains(a0) ? a0.closest('.judge') : null;   // a verdict button: the message goes under the verdicts
@@ -183,7 +192,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     go.focus({ preventScroll: true }); requestAnimationFrame(() => go.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
   };
   const learnOnly = !formula && stage === 0;   /* the worked example: clean does not count here */
-  const rightWhy = () => '<strong>' + (learnOnly ? (st.wrong || st.hints || st.closes ? 'Right.</strong>' : 'Right on the first try.</strong>') : st.hints || st.sol ? (st.wrong ? 'Right, with a hint and on a later try.</strong>' : 'Right, with a hint.</strong>') : st.wrong ? 'Right, on a later try.</strong>' : st.closes >= 2 ? 'Right.</strong> After two close notes this does not count as clean.' : st.closes ? 'Right.</strong> Your near answer was not counted as wrong.' : 'Right on the first try.</strong>');
+  const rightWhy = () => '<strong>' + (learnOnly ? (st.wrong || st.hints || st.closes || st.few ? 'Right.</strong>' : 'Right on the first try.</strong>') : st.hints || st.sol ? (st.wrong ? 'Right, with a hint and on a later try.</strong>' : 'Right, with a hint.</strong>') : st.wrong ? 'Right, on a later try.</strong>' : st.closes >= 2 ? 'Right.</strong> After two close notes this does not count as clean.' : st.closes || st.few ? 'Right.</strong> Your near answer was not counted as wrong.' : 'Right on the first try.</strong>');
   const wrong = msg => { st.wrong++; say(`<strong>Not yet.</strong> ${msg} Try again.${st.wrong >= 2 ? ' A worked solution is available below.' : ''}`, true); if (st.wrong >= 2) $('[data-t=sol]').hidden = false; };
   const CLOSE = 'Close: that is the answer rounded. Give at least 3 significant figures, and keep full precision until the last step.';
   /* a close note says what to fix, never the value: the corrected answer still counts as clean */
@@ -191,7 +200,7 @@ function item(el, id, stage, done, meta, opts = {}) {
   // checks a typed value against a target; null when right, otherwise { msg, close }
   const judgeNum = (raw, ans, tol, traps, unit, final, ctxStr) => {
     if (!String(raw).trim()) return { msg: 'Type a number first.', empty: true };
-    raw = String(raw).replace(/^\s*\(\s*([-−]?[\d.,]+)\s*\)/, '$1');   /* (341.4) is just a number */
+    raw = LP.joinGroups(raw).replace(/^\s*\(\s*([-−]?[\d.,]+)\s*\)/, '$1');   /* (341.4) is just a number */
     if (/\d\s*[*×x\/÷+^]\s*[\d(]/.test(raw) || /√|sqrt|\d\s*[²³]|\(\s*[\d.]/i.test(raw)) return { msg: 'Type the number, not the calculation: work it out with the calculator, then “Use as answer”. Not counted as wrong.', empty: true };
     if (/\d\s*e\s*[+-]?\d/i.test(raw)) return { msg: 'Type it as an ordinary number, without e notation (2.17e2 is 217). Not counted as wrong.', empty: true };
     if (!LP.nums(raw).length) return { msg: 'Type a number first.', empty: true };
@@ -212,13 +221,15 @@ function item(el, id, stage, done, meta, opts = {}) {
     const cutHere = () => { if (sfTyped < 2 || !ans) return 0; for (let k = sfTyped; k >= 2; k--) if (/^0*$/.test(digs.slice(k)) && cutAt(k)) return k; return 0; };   // 220.0 for 220.998 and 51.0 for 51.64: the answer cut off, written with zeros
     const sf3 = Math.abs(ans) ? 0.5 * 10 ** (Math.floor(Math.log10(Math.abs(ans))) - 2) : 0;
     const fx3 = () => { const t = ans.toPrecision(3); return /e/.test(t) ? String(+t) : t; };
-    if (ok(vv) && sfTyped < 3 && Math.abs(ans - +ans.toPrecision(Math.max(1, sfTyped))) > 1e-9 * Math.abs(ans) && Math.abs(ans) >= 1e-9) return { msg: FEW(raw, sfTyped), close: true, free: Math.abs(vv - +ans.toPrecision(3)) <= 1e-9 * Math.abs(ans) };   /* free: 0.38 for 0.380 only lacks its zero, so it is not one of the two close notes */   /* 0.24 for 0.3 × 0.8 is exact */   // 44 for 43.77, and 28 for 27.996: 3 figures are asked for every time
+    /* free: a correct rounding to the figures typed only lacks figures (590 for 593.678, 0.38 for 0.380), so it is never one of the two close notes. One cut off, or with zeros added, is no such rounding */
+    const asTyped = () => LP.roundedTo(raw, vv, ans) > 0 || sfTyped > 3 && Math.abs(vv - +ans.toPrecision(Math.min(sfTyped, 15))) <= 1e-9 * Math.abs(ans);
+    if (ok(vv) && sfTyped < 3 && Math.abs(ans - +ans.toPrecision(Math.max(1, sfTyped))) > 1e-9 * Math.abs(ans) && Math.abs(ans) >= 1e-9) return { msg: FEW(raw, sfTyped), close: true, free: asTyped() };   /* 0.24 for 0.3 × 0.8 is exact */   // 44 for 43.77, and 28 for 27.996: 3 figures are asked for every time
     // how many figures this box needs: the fewest decimals whose rounding passes
     const needDp = () => { for (let d = 0; d <= 6; d++) if (Math.abs(+ans.toFixed(d) - ans) <= tol) return d; return 6; };
     const rounded = () => { const d = needDp(), r3 = Math.abs(+ans.toPrecision(3) - ans) <= tol;
-      return { msg: r3 ? (sfTyped < 3 ? FEW(raw, sfTyped) : CLOSE) : Math.abs(ans) < 1.6 && Math.abs(ans) >= 1 ? `Close: that is the answer rounded. This ratio near 1 needs ${d} decimal places: small errors in it grow in the next step.` : `Close: that is the answer rounded. This box needs ${d} decimal places.`, close: true }; };
+      return { msg: r3 ? (sfTyped < 3 ? FEW(raw, sfTyped) : CLOSE) : Math.abs(ans) < 1.6 && Math.abs(ans) >= 1 ? `Close: that is the answer rounded. This ratio near 1 needs ${d} decimal places: small errors in it grow in the next step.` : `Close: that is the answer rounded. This box needs ${d} decimal places.`, close: true, free: asTyped() }; };
     /* a correct rounding with too few figures is never a slip or a miss, whatever else it is near: 57 for 57.4, 45 for 44.9, −0.23, and 1.05 where the box needs 4 decimals */
-    if (!ok(vv)) { const few = LP.fewFigures(raw, vv, ans); if (few) return { msg: few, close: true }; if (LP.roundedTo(raw, vv, ans) === 3) return rounded(); }
+    if (!ok(vv)) { const few = LP.fewFigures(raw, vv, ans); if (few) return { msg: few, close: true, free: true }; if (LP.roundedTo(raw, vv, ans) === 3) return rounded(); }
     { const tr0 = slip(vv); if (tr0 && !ok(vv) && Math.abs(vv - tr0[0]) < Math.abs(vv - ans)) return { msg: tr0[1], trap: true }; }   /* 0.7000 for the λ slip 0.69999 is that slip, not a rounding */
     { const pad = [...Array(Math.max(0, sfTyped - 1)).keys()].map(k => k + 1).find(k => k < 3 && /^0+$/.test(digs.slice(k)) && Math.abs(vv - +ans.toPrecision(k)) < 1e-9 * Math.max(1, Math.abs(ans))); if (pad && !ok(vv) && Math.abs(vv - ans) > sf3 * 1.001) { const tz = (String(raw).trim().match(/0+$/) || [''])[0].length, dec = /[.,]\d*0$/.test(String(raw).trim()); return { msg: `Close: ${String(raw).trim()} is the answer rounded to ${pad} significant figure${pad > 1 ? 's' : ''}${dec ? `, with ${tz > 1 ? 'zeros' : 'a zero'} added` : `: the ${tz > 1 ? 'zeros only hold' : 'zero only holds'} the place`}. Give at least 3, rounded from your working.`, close: true }; } }   // 52.0 for 51.64
     const cutMsg = () => { const n = Math.max(3, cutHere()), fx = k => { const t = ans.toPrecision(k); return /e/.test(t) ? String(+t) : t; }, e = Math.floor(Math.log10(Math.abs(ans))), cut = k => { const p = 10 ** (e - k + 1); return (Math.trunc(ans / p) * p).toFixed(Math.max(0, k - 1 - e)); }; return cutHere() < 3 ? 'Close: that is the answer cut off (truncated) at 2 figures, not rounded. Give 3 significant figures, rounded: when the next digit is 5 or more, add 1 to the last digit you keep.' : 'Close: that is the answer cut off (truncated), not rounded: when the next digit is 5 or more, add 1 to the last digit you keep.'; };
@@ -234,8 +245,8 @@ function item(el, id, stage, done, meta, opts = {}) {
     if (Math.abs(vv - ans) <= Math.abs(ans) * 0.03) return { msg: chain && P.steps && P.steps.length && P.steps[0].v !== ans ? 'Near, but not a rounding of the answer: look for a small mistake in this step.' : 'Near, but not a rounding of the answer: look for a small mistake in the calculation.' };
     return { msg: chain && !keyOnly ? 'Check this step’s calculation.' : 'Check your working.' };   /* the unit is printed beside the box */
   };
-  const miss = (m, val, box = 'f') => { if (!m.close && !m.empty && val != null) { const num = parseFloat(String(val).replace(/[,\s]/g, '')), key = box + '|' + (m.trap || m.unit ? 'T:' + m.msg : isFinite(num) ? 'N:' + num : String(val).trim()), lw = st.lastWrong || '', ln = lw.startsWith(box + '|N:') ? +lw.slice(String(box).length + 3) : NaN, near = !m.trap && !m.unit && isFinite(num) && isFinite(ln) && Math.abs(num - ln) <= 0.005 * Math.abs(ln); if (st.lastWrong === key || near) return say(`<strong>${m.trap || m.unit ? 'Same mistake as before' : 'Same value as before'}.</strong> ${m.msg} Not counted again: change it, then check.`, true); st.lastWrong = key; } if (val != null) m.val = parseFloat(String(val).replace(/[,\s]/g, '')); return miss0(m); };
-  const miss0 = m => m.empty ? say(m.msg, false, true) : m.close ? (st.closes = (st.closes || 0) + (m.free || (m.near ? m.near === 'same' : m.msg === st.lastClose || (m.val != null && m.val === st.lastCloseV)) ? 0 : 1), st.lastClose = m.msg, st.lastCloseV = m.val, say(`${m.msg} ${st.closes === 2 && !learnOnly ? `This is the second close note, so this answer will not count as clean. Type ${m.cut ? 'the rounded value' : 'a corrected value'} to go on.` : `Not counted as wrong: ${m.cut ? 'type the rounded value' : 'type a corrected value'} to go on.`}`, false), fb.tabIndex = -1, fb.focus({ preventScroll: true })) : wrong(m.msg);   /* a close note takes the focus (K3), so a screen reader reads it and a second Enter does not type on */   /* close notes cannot be walked to a clean answer */
+  const miss = (m, val, box = 'f') => { if (val != null) val = LP.joinGroups(val); if (!m.close && !m.empty && val != null) { const num = parseFloat(String(val).replace(/[,\s]/g, '')), key = box + '|' + (m.trap || m.unit ? 'T:' + m.msg : isFinite(num) ? 'N:' + num : String(val).trim()), lw = st.lastWrong || '', ln = lw.startsWith(box + '|N:') ? +lw.slice(String(box).length + 3) : NaN, near = !m.trap && !m.unit && isFinite(num) && isFinite(ln) && Math.abs(num - ln) <= 0.005 * Math.abs(ln); if (st.lastWrong === key || near) return say(`<strong>${m.trap || m.unit ? 'Same mistake as before' : 'Same value as before'}.</strong> ${m.msg} Not counted again: change it, then check.`, true); st.lastWrong = key; } if (val != null) m.val = parseFloat(String(val).replace(/[,\s]/g, '')); return miss0(m); };
+  const miss0 = m => m.empty ? say(m.msg, false, true) : m.close ? (m.free ? st.few = true : (st.closes = (st.closes || 0) + ((m.near ? m.near === 'same' : m.msg === st.lastClose || (m.val != null && m.val === st.lastCloseV)) ? 0 : 1), st.lastClose = m.msg, st.lastCloseV = m.val), say(`${m.msg} ${st.closes === 2 && !m.free && !learnOnly ? `This is the second close note, so this answer will not count as clean. Type ${m.cut ? 'the rounded value' : 'a corrected value'} to go on.` : `Not counted as wrong: ${m.cut ? 'type the rounded value' : 'type a corrected value'} to go on.`}`, false), fb.tabIndex = -1, fb.focus({ preventScroll: true })) : wrong(m.msg);   /* a close note takes the focus (K3), so a screen reader reads it and a second Enter does not type on */   /* close notes cannot be walked to a clean answer */
   // after the number, a verdict (pass or fail): a wrong verdict costs a retry
   const verdictThen = () => {
     fb.hidden = true; const mk = el.querySelector('.markall'); if (mk) mk.hidden = true;
@@ -248,7 +259,7 @@ function item(el, id, stage, done, meta, opts = {}) {
       if (b.getAttribute('aria-disabled') === 'true') return;
       if (+b.dataset.j === q.ans) {
         box.querySelectorAll('button').forEach(x => { x.setAttribute('aria-disabled', 'true'); x.setAttribute('aria-pressed', String(x === b)); }); b.classList.add('chosen'); left--;
-        if (!left) { say(st.wrong || st.hints || st.closes ? rightWhy() : `<strong>Right, ${J.length > 1 ? 'numbers and verdicts' : 'number and verdict'}.</strong>`); return end(true); }
+        if (!left) { say(st.wrong || st.hints || st.closes || st.few ? rightWhy() : `<strong>Right, ${J.length > 1 ? 'numbers and verdicts' : 'number and verdict'}.</strong>`); return end(true); }
         say('<strong>Right.</strong> Now the next verdict.'); focusIn(j.querySelector('.jq button:not([aria-disabled])'));
         return;
       }
@@ -279,7 +290,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     if (seg) return say(`<strong>Brackets are missing: put ${esc(seg)} in brackets.</strong> The rest is right. Not counted as wrong.`, false);
     if (t && /^Brackets:/.test(t[1])) return say(`<strong>${t[1]}</strong> Not counted as wrong: add the brackets and check again.`, false);   /* notation, like the other bracket nudges */
     const fk = 'F|' + LP.normFormula(src).replace(/[−–]/g, '-').replace(/[\s*]/g, '').toLowerCase(); if (st.lastWrong === fk) return say(`<strong>Same formula as before.</strong> ${st.lastWhy || ''} Not counted again: change it, then check.`, true); st.lastWrong = fk; st.lastWhy = t ? t[1] : '';
-    wrong(t ? t[1] : /tan\s*(?:⁻¹|-1|\^\s*-\s*1)|atan|asin|acos/.test(src) && /^tan/.test(P.ask) ? 'The box asks for tan β itself, not the angle: leave out tan⁻¹.' : P.m === 'sub' ? 'Check it line by line on the scratch pad: write the definition, replace each symbol with what it equals, then simplify.' : 'Check it line by line on the scratch pad: write the first line, then do one thing to both sides at a time.');
+    wrong(t ? t[1] : /tan\s*(?:⁻¹|-1|\^\s*-\s*1)|atan|asin|acos/.test(src) && /^tan/.test(P.ask) ? 'The box asks for tan β itself, not the angle: leave out tan⁻¹.' : lineMiss(P, S));
   };
   else if (solo) $('form.final').onsubmit = e => {
     e.preventDefault();
@@ -290,19 +301,20 @@ function item(el, id, stage, done, meta, opts = {}) {
       /* once: a second one with another value counts, though its text is the same, so the answer cannot be walked to; the same value again does not */
       const vs = LP.nums(raw), was = st.nears || []; m.close = true; m.near = vs.some(v => was.includes(v)) ? 'same' : 'new'; st.nears = [...was, ...vs]; }
     miss(m, raw, lone ? n - 1 : 'f');
-    if (lone && (st.wrong || (st.closes || 0) >= 2)) stepsBack();   // a miss, or notes that can no longer end clean
+    if (lone && (st.wrong || (st.closes || 0) >= 2)) stepsBack(!!st.wrong || !!m.near);   // a miss, or notes that can no longer end clean
   };
   /* the steps, by name, each with its box. The answer box moves into the last one as it is (an open calculator writes into it), with its message and the focus */
-  const stepsBack = () => {
+  const stepsBack = find => {
     const form = $('form.final'), inp = form.querySelector('input'), a0 = document.activeElement, val = inp.value;
     form.insertAdjacentHTML('beforebegin', `<ol class="chain">${rows}</ol>`); chain = true; $('.item').classList.add('many');
     const li = $('.chain').lastElementChild, box = li.querySelector('input'); inp.setAttribute('aria-label', box.getAttribute('aria-label')); box.replaceWith(inp); form.remove(); li.append(fb); inp.value = val;
+    if (find) { fb.insertAdjacentHTML('afterend', `<p class="stepsback">${BACK}</p>`); el.querySelector('.vh').textContent = BACK; }   // find: there is a mistake to find. Not after a note on rounding: the steps are right, and only the writing is not
     el.querySelectorAll('.chain input').forEach(x => { if (x !== inp) x.setAttribute('aria-describedby', qid); });
     wireSteps(); wireRow($('.chain'));
     if (a0 === fb) fb.focus({ preventScroll: true }); else { inp.focus({ preventScroll: true }); inp.select(); }
     /* the message at the foot of what is on screen, so the steps that came back show above it, from the first where they fit */
     const sc = fb.closest('.u-scroll'); if (!sc) return showFb(fb, inp.closest('form'));
-    const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), up = S.top + (seg ? seg.offsetHeight : 0) + 12 - $('.chain').getBoundingClientRect().top, foot = fb.getBoundingClientRect().bottom - (Math.min(S.bottom, innerHeight) - 16);
+    const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), up = S.top + (seg ? seg.offsetHeight : 0) + 12 - $('.chain').getBoundingClientRect().top, foot = ($('.stepsback') || fb).getBoundingClientRect().bottom - (Math.min(S.bottom, innerHeight) - 16);
     sc.scrollTop += foot > 0 ? foot : Math.max(foot, Math.min(0, -up));
   };
   const wireSteps = () => {
@@ -329,7 +341,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     if (first >= 0) { const named = new Set(); bad.forEach(([, m]) => { if (!m.trap) return; if (named.has(m.msg)) m.msg = 'This follows from the mistake above: correct that box first, then calculate this one again.'; else named.add(m.msg); }); bad.forEach(([, m], j) => { if (j > first && !m.trap && !m.close && !m.unit) m.msg = 'This may follow from the mistake above: correct that box first, then calculate this one again.'; }); }   /* a box after a named slip, with no slip of its own: most likely carried on */   // only a box whose value is that same mistake carried on
     forms.forEach((f, j) => { const m = res[j][1]; if (m && !m.empty) { const n = document.createElement('p'); n.className = 'stepfb'; n.id = 'sf' + j + Math.random().toString(36).slice(2, 6); n.textContent = m.msg.replace(/<[^>]+>/g, ''); f.after(n); f.querySelector('input').setAttribute('aria-describedby', n.id); } });   // each message also sits under its own box
     if (empty.length && !bad.length) return say(`Fill in every box first: ${empty.map(([l]) => l).join(', ')}.`, false, true);
-    if (bad.length) { if (bad.every(([, m]) => m.close)) { st.closes = (st.closes || 0) + (bad.every(([, m]) => m.free) ? 0 : 1); say(`<strong>Close.</strong> The note under ${bad.length === 1 ? 'that box' : 'each of those ' + bad.length + ' boxes'} says what to fix. ${st.closes === 2 ? `This is the second close note, so this answer will not count as clean. Correct ${bad.length === 1 ? 'it' : 'them'} and mark again.` : `Not counted as wrong: correct ${bad.length === 1 ? 'it' : 'them'} and mark again.`}`, false); } else { const sig = forms.map((f, j) => { const m = res[j][1], v = parseFloat(String(f.querySelector('input').value).replace(/[,\s]/g, '')); return !m || m.empty || m.close ? '' : m.trap ? 'T' + j + m.msg : 'N' + j + (isFinite(v) ? v.toPrecision(3) : f.querySelector('input').value); }).join('|'); const again = st.lastMark === sig; st.lastMark = sig; if (!again) st.wrong++; bad.sort((a, b) => (a[1].close ? 1 : 0) - (b[1].close ? 1 : 0)); say(`<strong>${again ? 'Same answers as before.' : 'Not yet.'}</strong>${again ? ' Not counted again: change a box, then mark again.' : ''}<br>${bad.map(([l, m]) => `<strong>${l}:</strong> ${m.msg}`).join('<br>')}<br>${bad.length === 1 ? 'Correct that box and mark again.' : 'Correct those boxes and mark again.'}${st.wrong >= 2 ? ' A worked solution is available below.' : ''}`, true); if (st.wrong >= 2) $('[data-t=sol]').hidden = false; } focusIn(el.querySelector('.chain li.blank input')); return; }
+    if (bad.length) { if (bad.every(([, m]) => m.close)) { const free = bad.every(([, m]) => m.free); if (free) st.few = true; else st.closes = (st.closes || 0) + 1; say(`<strong>Close.</strong> The note under ${bad.length === 1 ? 'that box' : 'each of those ' + bad.length + ' boxes'} says what to fix. ${st.closes === 2 && !free ? `This is the second close note, so this answer will not count as clean. Correct ${bad.length === 1 ? 'it' : 'them'} and mark again.` : `Not counted as wrong: correct ${bad.length === 1 ? 'it' : 'them'} and mark again.`}`, false); } else { const sig = forms.map((f, j) => { const m = res[j][1], t = LP.joinGroups(f.querySelector('input').value), v = parseFloat(t.replace(/[,\s]/g, '')); return !m || m.empty || m.close ? '' : m.trap ? 'T' + j + m.msg : 'N' + j + (isFinite(v) ? v.toPrecision(3) : t); }).join('|'); const again = st.lastMark === sig; st.lastMark = sig; if (!again) st.wrong++; bad.sort((a, b) => (a[1].close ? 1 : 0) - (b[1].close ? 1 : 0)); say(`<strong>${again ? 'Same answers as before.' : 'Not yet.'}</strong>${again ? ' Not counted again: change a box, then mark again.' : ''}<br>${bad.map(([l, m]) => `<strong>${l}:</strong> ${m.msg}`).join('<br>')}<br>${bad.length === 1 ? 'Correct that box and mark again.' : 'Correct those boxes and mark again.'}${st.wrong >= 2 ? ' A worked solution is available below.' : ''}`, true); if (st.wrong >= 2) $('[data-t=sol]').hidden = false; } focusIn(el.querySelector('.chain li.blank input')); return; }
     if (!el.querySelector('.chain li.blank')) verdictThen();
   };
   el.querySelectorAll('.chain .blank form').forEach(f => f.onsubmit = e => {
@@ -337,7 +349,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     if (keyOnly) return $('.markall').click();
     const li = f.closest('li'), i = +li.dataset.i;
     if (checkStep(f)) return;
-    fb.hidden = true; fb.innerHTML = ''; el.querySelector('.vh').textContent = `${P.steps[i].label}: right.`;   // said once, quietly, for screen readers
+    noBack(); fb.hidden = true; fb.innerHTML = ''; el.querySelector('.vh').textContent = `${P.steps[i].label}: right.`;   // said once, quietly, for screen readers
     if (lone && i === n - 1) el.querySelectorAll('.chain li.blank').forEach(close);   // the answer is right: the problem is finished, and the steps left open show their working
     if (!el.querySelector('.chain li.blank')) return verdictThen();
     if (multi) { el.querySelector('.chain li.blank input')?.focus(); return; }

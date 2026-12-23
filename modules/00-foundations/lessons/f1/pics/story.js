@@ -1,4 +1,4 @@
-/* f1 pictures · chapters 0 and 1: ESN 011's three meters, Flight 143's dipstick, units as letters, the factor equal to
+/* f1 pictures · chapters 0 and 1 after the opening (pics/opening.js): Flight 143's dipstick, units as letters, the factor equal to
    one, the fuel sum done right and the 1983 sum, and ESN 011's fuel flow in lb/h. Every number from calc (window.F1).
    The idea made visible: each unit is a token of its own colour beside its number, and a stroke cancels it at the
    sentence that says so. Answer reward: a .rev label replaces the .unrev "?" once the step's question is answered. */
@@ -6,21 +6,6 @@
 'use strict';
 const F = window.F1, G0 = F.G, P = window.F1P, { T, G, chain, svg, f } = P;
 const W = 460, H = 260;
-
-/* step 1 · the hook. Sentence 0: ESN 011's fuel meter, in kg/s. 1: the truck in litres, the plan in pounds.
-   2: Flight 143 at 41,000 ft, both engines stopped, the glide. 3: the empty tanks. 4: the three units blink. */
-const meter = (y, title, val, unit, at) => G(`<rect x="8" y="${y}" width="206" height="62" rx="8" class="box"/>${T(20, y + 22, title, 'k sm')}${G(`<text x="20" y="${y + 50}" class="${val ? 'big' : ''}">${val ? `<tspan class="n">${val}</tspan> ` : ''}<tspan class="u">${unit}</tspan></text>`, null, 4)}`, at);
-/* a side view of a twin-engine airliner, nose to the right, about 190 px long; its engine pod lit (running) */
-const plane = (x, y) => `<g transform="translate(${x} ${y}) scale(1.5)"><path d="M-72 0C-72-7-64-10-54-10L48-10C62-10 72-5 78 0C72 4 62 6 48 6L-54 6C-64 6-72 4-72 0Z" class="box"/><path d="M-62-10L-76-38L-62-38L-42-10Z" class="box"/><path d="M-14 0L22 0L4 12L-22 12Z" class="box"/>${[...Array(9)].map((_, i) => `<circle cx="${-40 + i * 10}" cy="-3" r="1.6" fill="var(--tri-2,var(--ink-2))"/>`).join('')}<rect x="0" y="9" width="26" height="11" rx="5" fill="var(--tri-1,var(--ink))"/></g>`;
-const pod = (x, y) => `<g transform="translate(${x} ${y}) scale(1.5)"><rect x="0" y="9" width="26" height="11" rx="5" fill="var(--stage)" stroke="var(--ink-2)" stroke-width="1" stroke-dasharray="3 2"/></g>`;
-/* a fuel line under a gauge, the fuel running through it from left to right (a loop; still with reduced motion) */
-const line = (y, at) => G(`<path d="M12 ${y - 6}H210M12 ${y + 6}H210" class="ln" style="stroke-width:1.5;opacity:.6"/><line x1="16" y1="${y}" x2="208" y2="${y}" class="fuel"/>`, at);
-const FLOW = '<style>.fuel{stroke:var(--tri-1,var(--ink));stroke-width:5;stroke-linecap:round;stroke-dasharray:0 16;opacity:.85;animation:f1fuel 1s linear infinite}@keyframes f1fuel{from{stroke-dashoffset:16}to{stroke-dashoffset:0}}@media (prefers-reduced-motion:reduce){.fuel{animation:none}}</style>';
-const PX = 336, PY = 96;
-P.hook = svg(W, H, `ESN 011's fuel meter reads ${f(F.Wf, 3)} kg/s; a fuel truck counts litres, a flight plan pounds. Flight 143, a Boeing 767 at ${f(G0.alt)} ft: both engines stopped, the tanks empty, and it glides down.`,
-  FLOW + line(87, 0) + line(171, 1) + meter(14, 'ESN 011 fuel meter', f(F.Wf, 3), 'kg/s', 0) + meter(98, 'fuel truck', '', 'litres, L', 1) + meter(182, 'flight plan', '', 'pounds, lb', 1)
-  + G(`${T(236, 26, `Flight ${G0.flight} · ${G0.year}`, 'k sm')}${T(236, 160, `${f(G0.alt)} ft`, 'big')}${plane(PX, PY)}${T(236, 190, 'both engines stopped', 'a')}`, 2)
-  + G(`${pod(PX, PY)}<path d="M${PX + 112} ${PY + 8}Q${PX + 118} ${PY + 80} ${PX + 120} ${PY + 140}" class="ax" fill="none" stroke-dasharray="6 6"/><line x1="400" y1="240" x2="440" y2="240" class="ln"/>${T(236, 222, 'the tanks were empty', 'n')}`, 3));
 
 /* step 2 · the dipstick and the plan; the question: litres to add. Guess, then the answer shows. */
 const tankH = 170, full = G0.needKg / G0.rho, fillH = tankH * G0.onL / full;
