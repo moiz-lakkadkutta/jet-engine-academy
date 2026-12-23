@@ -24,6 +24,7 @@ if (!units.length) { console.log(`FAIL no built unit named ${want.join(', ')}`);
 const SHOTS = process.env.SHOTS || '';
 let fails = 0, passes = 0; const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL ' + m); } };
 const b = await chromium.launch();
+const KINDS = {}, kinds = u => KINDS[u.unit] = KINDS[u.unit] || count(u);   /* counted once a unit */
 
 /* one figure of the answer, when that is a rounding near it but not right: what check 4 types. In the page and here */
 const ONE = (ans, tol) => { const t = +ans.toPrecision(1), d = Math.abs(t - ans); return d > tol && d < .02 * Math.abs(ans) ? String(t) : ''; };
@@ -33,7 +34,8 @@ const NEAR = P => { const T = [...(P.traps || []), ...(P.steps[P.steps.length - 
    with such a rounding, 'near' two such near values, 'both' these two together, 'trap' a named mistake far from it). A check that a draw could skip would hide a fault.
    A type that gives it in fewer than 1 problem of 20 (an answer right to within 1 % has no near values) FAILS, unless the unit names it in
    <unit folder>/test/exam-stage-allow.json, as { "<check>": { "<type>": "<reason>" } }. A name that is not needed any more fails too.
-   kinds() counts over one fixed series, the same in every run. 'both' needs a name of its own only where 'one' and 'near' need none */
+   kinds() counts over one fixed series, the same in every run: 1500 problems of a skill, and as many again (10 times at most) while a
+   type's share is still too near the 1 in 20 to tell (3 standard errors: 18 of 375 was 4.8 %, where 20,000 draws give 7.8 %). 'both' needs a name of its own only where 'one' and 'near' need none */
 const HAS = { one: p => !!ONE(p.ans, p.tol), near: p => NEAR(p).length >= 2, both: p => !!ONE(p.ans, p.tol) && NEAR(p).length >= 2, trap: p => (p.traps || []).some(t => !(t[2] && t[2].soft) && Math.abs(t[0] - p.ans) > .05 * Math.abs(p.ans)) };
 const LIB = `const ONE = ${ONE}, NEAR = ${NEAR}, HAS = { ${Object.entries(HAS).map(([k, f]) => `${k}: ${f}`).join(', ')} }; HAS`;
 async function open(u, id, kind, w, old, need = [], stage = 2, h = w < 600 ? 844 : 800) {
@@ -132,10 +134,12 @@ async function second(u, k, w, h, theme, stage, miss, shot) {
     J.forEach((k, i) => { for (const [w, h] of [[320, 640], [390, 844], [1280, 800]]) for (const t of i ? ['light'] : ['light', 'dark']) for (const st of [2, 1]) todo.push([u, k, w, h, t, st, w === 390, !!SHOTS && (!i || w === 320) && st === 2]); }); }
   await Promise.all(Array.from({ length: 3 }, async () => { while (todo.length) { const j = todo.shift(); try { await second(...j); } catch (e) { ok(false, `${j[0].unit} ${j[2]} ${j[1].kind}, the second question: ${String(e.message).split('\n')[0]}`); } } })); }
 
-async function kinds(u) {
-  const ctx = await b.newContext(), pg = await ctx.newPage(); await ctx.route(/^(https?|wss?):/, r => r.abort()); await pg.goto('file://' + ROOT + u.out);
+/* the page draws problems while it loads, and what it drew sets the order of the next ones: that series is fixed too */
+async function count(u) {
+  const ctx = await b.newContext(), pg = await ctx.newPage(); await ctx.addInitScript(() => { let z = 1; Math.random = () => (z = z * 16807 % 2147483647) / 2147483647; }); await ctx.route(/^(https?|wss?):/, r => r.abort()); await pg.goto('file://' + ROOT + u.out);
   const r = await pg.evaluate(lib => { const HAS = eval(lib); let z = 20261222; const rnd = () => { z = (z + 0x6D2B79F5) | 0; let t = Math.imul(z ^ (z >>> 15), 1 | z); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };  Math.random = rnd;   // one fixed series, also for the order of the types, so that every run finds the same
-    const own = Object.keys(window.JetSkills).filter(i => window.JetSkills[i].unit === window.JET_UNIT.id && window.JetSkills[i].kind !== 'formula'), out = {}; for (const id of own) for (let k = 0; k < 1500; k++) { const p = window.JetSkills[id].gen(rnd, { solo: true }); if (!p.steps) continue; const was = out[`${id}|${p.kind}`]; out[`${id}|${p.kind}`] = { id, kind: p.kind, seen: (was ? was.seen : 0) + 1, has: Object.fromEntries(Object.keys(HAS).map(h => [h, (was ? was.has[h] : 0) + HAS[h](p)])), multi: !!p.multi && p.steps.length > 1, judge: !!(was && was.judge) || !!p.judge, keys: p.steps.filter(s => s.key).length, n: p.steps.length }; } return Object.values(out).map(k => ({ ...k, can: Object.keys(HAS).filter(h => k.has[h] >= .05 * k.seen) })); }, LIB);
+    const own = Object.keys(window.JetSkills).filter(i => window.JetSkills[i].unit === window.JET_UNIT.id && window.JetSkills[i].kind !== 'formula'), out = {}, unsure = id => Object.values(out).some(k => k.id === id && k.multi && !k.keys && Object.values(k.has).some(n => Math.abs(n / k.seen - .05) < 3 * Math.sqrt(.05 * .95 / k.seen)));
+    for (const id of own) for (let k = 0; k < 15000 && (k % 1500 || !k || unsure(id)); k++) { const p = window.JetSkills[id].gen(rnd, { solo: true }); if (!p.steps) continue; const was = out[`${id}|${p.kind}`]; out[`${id}|${p.kind}`] = { id, kind: p.kind, seen: (was ? was.seen : 0) + 1, has: Object.fromEntries(Object.keys(HAS).map(h => [h, (was ? was.has[h] : 0) + HAS[h](p)])), multi: !!p.multi && p.steps.length > 1, judge: !!(was && was.judge) || !!p.judge, keys: p.steps.filter(s => s.key).length, n: p.steps.length }; } return Object.values(out).map(k => ({ ...k, can: Object.keys(HAS).filter(h => k.has[h] >= .05 * k.seen) })); }, LIB);
   await ctx.close(); return r;
 }
 
