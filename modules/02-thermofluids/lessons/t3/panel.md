@@ -325,7 +325,7 @@ Written by `node tools/panel.mjs --unit t3` (docs/lessons/testing/personas.md, "
 | 2 | shared | Kit request 7: whether the story comes first is the owner’s decision. Practise now has a story line (#25). |
 | 3 | fixed | “Next: what does it cost to heat this air?” |
 | 4 | fixed | Step 12 opens with what gamma tells you. The rearranging is two spoken steps, with its lines on the picture. |
-| 5 | shared | The link comes with the next shared update. |
+| 5 | shared, solved | Solved on main by #85, not yet merged here. Checked in the browser on a copy merged with bef615d: after two misses, both skill names on the end card are links, to f1-2 and to t1. |
 | 6 | fixed | A step line (1 Predict, 2 Check one by hand, 3 Find the best). When the densities open, the slider and the answer box stand together, under the line that says what to do. On a phone the sheet is half high, so the box needs one short scroll. Tested in do.mjs. |
 | 7 | approved rule | See 1. |
 | 8 | shared | Kit request 9. |
@@ -368,7 +368,7 @@ Written by `node tools/panel.mjs --unit t3` (docs/lessons/testing/personas.md, "
 | 45 | fixed | Heavier, lighter, the same. The reasons come in the replies. |
 | 46 | fixed | See 27. |
 | 47 | fixed | See 1. |
-| 48 | shared | See 5. |
+| 48 | shared, solved | See 5. |
 | 49 | fixed | See 42. |
 | 50 | fixed | See 27. |
 | 51 | shared | See 35. |

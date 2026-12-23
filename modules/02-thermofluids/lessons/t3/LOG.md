@@ -121,6 +121,13 @@ Listening time is an estimate: 528 spoken words at about 138 words a minute is j
 - shared-seq.sh does not yet run links.mjs, contrast.mjs and unfinished.mjs (new in ab2b08e).
 - Traps: after a submit in the Do, the unit page's shell scrolls to the box's own message (unit.js), so a message elsewhere must be scrolled to in a setTimeout. The Do's end card pushes the explanation down: stage.mjs wants its top at least 60 px above the window's foot at 390. A single R for burnt gas needs temperatures in steps of 1 K, or check.mjs reports repeated problems. In the enthalpy problem, a wider tolerance leaves fewer exit temperatures (35 temperature pairs now).
 
+### After the board opened (23 Dec, from 12:37)
+
+- test/routes.mjs: 5,069,757 checks, 0 failures. Its loader is about four times faster: the scripts run in the process's own context and one number formatter is kept for each setting. With a fixed random seed the old and the new loader print the same 32 lines.
+- Steps 5 and 6 looked at again at 360x640, merged with bef615d: clear, no label on a line or an arrow.
+- Rows 5 and 48 of panel round 2 are solved by #85, looked at in the browser.
+- Open until the new Watch layout for phones is merged here, then look again: at 360x640 a line runs through "288 K" in step 14, and the curve touches the "0" of "cp axis does not start at 0" in step 15. Not redrawn, because that layout changes the picture's size.
+
 ## Kit change requests
 
 1. JetRef has no booster-exit (station 25) entries. The Do's 378 K and 233 kPa are typed in calc.js as assumptions and refereed against the model.
