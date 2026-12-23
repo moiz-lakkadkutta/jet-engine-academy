@@ -109,6 +109,9 @@ function calcEval(src, ans, vars, known) {
   return v;
 }
 LP.calcEval = calcEval;
+/* a message box appears, and moves to the box it is about, with its text: a screen reader can miss that. So the text is also put into a
+   live region of its own, which stands in the page, empty, from the moment the question is drawn. The message box itself is not live */
+LP.liveNote = (fb, region) => new MutationObserver(() => { region.textContent = fb.hidden ? '' : fb.innerText.trim(); }).observe(fb, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden'] });
 /* a drawing's viewBox cropped to what is drawn (plus a margin): the same picture, larger labels */
 LP.crop = svg => { if (!svg || !svg.getBBox) return; try { const b = svg.getBBox(); if (b.width > 40 && b.height > 40) svg.setAttribute('viewBox', `${(b.x - 12).toFixed(1)} ${(b.y - 12).toFixed(1)} ${(b.width + 24).toFixed(1)} ${(b.height + 24).toFixed(1)}`); } catch (e) { /* not rendered */ } };
 /* a typed number: 1,234.5 and 1 234,5 and 110,6 all read the way the learner meant; units after the number are ignored */
@@ -842,7 +845,7 @@ function start() {
     const tools = worktools || a.hints
       ? `<div class="row2"><button class="tool" data-t="pad" aria-expanded="false"${worktools ? '' : ' hidden'}>✎ Scratch pad</button><button class="tool" data-t="calc" aria-expanded="false"${worktools ? '' : ' hidden'}>Calculator</button>${a.hints ? `<button class="tool" data-t="hint">Hint</button>` : ''}<button class="tool" data-t="sol" hidden>Show worked solution</button></div><ol class="hints" hidden aria-live="polite"></ol><div class="panels"><div class="panel pad" hidden></div><div class="panel calc" hidden></div></div>`
       : '';
-    askEl.innerHTML = `${a.guess ? '<p class="kick">Guess first</p>' : ''}<h2 tabindex="-1" id="askq">${a.q}</h2>${body}<p class="fb" hidden aria-live="polite"></p><button class="btn primary go" hidden>▶ Continue</button><button class="btn replay" hidden>↻ Watch it in the picture</button>${tools}`;
+    askEl.innerHTML = `${a.guess ? '<p class="kick">Guess first</p>' : ''}<h2 tabindex="-1" id="askq">${a.q}</h2>${body}<p class="vh notes" aria-live="polite"></p><p class="fb" hidden></p><button class="btn primary go" hidden>▶ Continue</button><button class="btn replay" hidden>↻ Watch it in the picture</button>${tools}`;
     dockAsk();
     const fb = askEl.querySelector('.fb'), go = askEl.querySelector('.go'), numIn = askEl.querySelector('#numIn'), replay = askEl.querySelector('.replay');
     /* a short screen (player.css shows it under 521 px): the picture is above, off the screen, when the answer lands in it;
@@ -886,7 +889,7 @@ function start() {
     };
     else askEl.querySelector('form').onsubmit = e => {
       e.preventDefault();
-      const raw = LP.joinGroups(numIn.value); if (st.noted && !fb.hidden && st.noted[0] === raw && st.noted[1] === fb.innerHTML) return;   /* Enter again on the same value: the note stands */
+      const raw = LP.joinGroups(numIn.value); if (st.noted && !fb.hidden && st.noted[0] === raw && st.noted[1] === fb.innerHTML) return numIn.focus({ preventScroll: true });   /* Enter again on the same value: the note stands */
       const rd = LP.read(raw, a.num, a.tol, x => LP.nearestTrap(a.absOK ? Math.abs(x) : x, a.traps, a.tol));
       if (rd.ask) return soft(rd.ask + ' This one is not marked wrong.');
       const v = a.absOK ? Math.abs(rd.v) : rd.v, tail = LP.typedUnit(raw), numPart = tail && LP.unitDims(tail) ? raw.slice(0, raw.lastIndexOf(tail)) : raw;   /* the number without a readable unit: J/(kg·K) is not a calculation */
@@ -915,6 +918,7 @@ function start() {
       askEl.querySelectorAll('.choices button').forEach(x => { x.setAttribute('aria-disabled', 'true'); x.setAttribute('aria-pressed', String(+x.dataset.j === st.pick)); });
       if (numIn && st.typed !== undefined) numIn.value = st.typed;   // the answer you typed, back in its box
     }
+    LP.liveNote(fb, askEl.querySelector('.notes'));   // after an old answer is put back: that is not news
     // bring the question into view, above the control bar, and put focus on the first answer control (on an answered question: on Continue)
     const first = st.done && st.fb ? go : askEl.querySelector('.choices button, #numIn');
     // a stacked (phone) question that is not yet answered: the heading just above the bar with the picture over it (dockAsk),

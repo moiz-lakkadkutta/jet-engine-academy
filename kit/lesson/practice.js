@@ -150,7 +150,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     <p class="meta">${meta || ''}<span class="stage s${Math.min(stage, 2)}">${stageName}</span></p>
     ${stage === 0 && S.intro ? `<p class="intro">${S.intro}</p>` : ''}
     ${ex ? `<div class="worked"><p class="kick">Worked example: a different formula, the same method</p><p>${ex.ctx}</p><ol>${(ex.work || [ex.show]).map(w => `<li>${w}</li>`).join('')}</ol><p class="how">${howLine(ex, S)}</p></div><p class="kick">Your turn</p>` : ''}
-    <p class="ctx" id="q-${id.replace(/\W/g, '')}">${P.ctx}</p><p class="vh" aria-live="polite"></p>
+    <p class="ctx" id="q-${id.replace(/\W/g, '')}">${P.ctx}</p><p class="vh" aria-live="polite"></p><p class="vh notes" aria-live="polite"></p>
     ${vals.length ? `<ul class="givens">${vals.map(([k, v, u, f]) => `<li>${k} = <strong>${f ?? sig(v, 5)}</strong> ${u}</li>`).join('')}</ul>` : ''}
     ${S.pic && P.tri ? `<div class="pic">${S.pic(P)}</div>` : ''}
     ${chain ? `<ol class="chain">${rows}</ol>${keyOnly ? '<button class="btn primary markall" type="button">Mark my answers</button><p class="marknote">Work on paper or the scratch pad. All boxes are marked together; you can correct any that are wrong.</p>' : ''}`
@@ -158,7 +158,7 @@ function item(el, id, stage, done, meta, opts = {}) {
       : `<form class="num-row final"><label>${P.ask} =</label> <input inputmode="decimal" aria-label="${esc(P.ask)}${P.unit && !P.unit.startsWith('(') ? ' in ' + esc(P.unit) : ''}">${pm(P.ans < 0 || P.absOK, esc(P.ask))} <span>${P.unit}</span> <button class="btn primary" type="submit">Check</button></form>`}
     ${formula ? '' : '<p class="prec">Give 3 significant figures; keep full precision until the last step. If you give fewer, you get a free reminder, not a miss.</p>'}
     <div class="judge" hidden></div>
-    <p class="fb" role="status" hidden aria-live="polite"></p>
+    <p class="fb" hidden></p>
     <button class="btn primary go" hidden>Next problem</button>
     <div class="row2"><button class="tool" data-t="pad" aria-expanded="false">✎ Scratch pad</button>${formula ? '' : '<button class="tool" data-t="calc" aria-expanded="false">Calculator</button>'}<button class="tool" data-t="hint"${HINTS.length ? '' : ' hidden'}>Hint 1 of ${HINTS.length}</button><button class="tool" data-t="sol" hidden>Show worked solution</button></div>
     <ol class="hints" hidden aria-live="polite"></ol>
@@ -168,7 +168,7 @@ function item(el, id, stage, done, meta, opts = {}) {
   LP.crop(el.querySelector('.item > .pic svg, .pic svg'));
   /* skill.stage(P): the problem's own picture for a unit page's stage, symbols only, never a value the learner must find */
   { let sp = ''; try { sp = S.stage ? S.stage(P) || '' : ''; } catch (e) { /* a page without the unit's pictures */ } el.querySelector('.item').stagePic = sp; }
-  const $ = s => el.querySelector(s), fb = $('.fb'), go = $('.go');
+  const $ = s => el.querySelector(s), fb = $('.fb'), go = $('.go'); LP.liveNote(fb, $('.notes'));
   if (formula) LP.bindSymkeys(el, $('form.final input'));
   // feedback goes beside the box it is about, so the message and the focused box are on one screen (200 % zoom)
   /* why the steps are there (the owner's words). On a line of its own under the feedback, and said once through the quiet
@@ -322,7 +322,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     wrong(t ? t[1] : /tan\s*(?:⁻¹|-1|\^\s*-\s*1)|atan|asin|acos/.test(src) && /^tan/.test(P.ask) ? 'The box asks for tan β itself, not the angle: leave out tan⁻¹.' : lineMiss(P, S));
   };
   else if (solo) $('form.final').onsubmit = e => {
-    e.preventDefault(); if (same()) return;
+    e.preventDefault(); if (same()) return $('form.final input').focus({ preventScroll: true });
     const inp = $('form.final input'), raw = inp.value, seen = new Set((P.traps || []).map(t => t[1])), m = judgeNum(raw, P.ans, P.tol, lone ? [...(P.traps || []), ...(P.steps[n - 1].traps || []).filter(t => !seen.has(t[1]))] : P.traps, P.unit, true);
     if (!m) return verdictThen();
     /* within 1 % after several steps: values rounded on the way, a free note as in the last step's own box */
@@ -363,7 +363,7 @@ function item(el, id, stage, done, meta, opts = {}) {
   };
   const close = li => { const s = P.steps[+li.dataset.i]; li.classList.replace('blank', 'done'); li.querySelector('.sh').innerHTML = s.show; li.querySelector('form').outerHTML = `<span class="val">= ${vu(s)}</span>`; };
   if (keyOnly) $('.markall').onclick = () => {
-    if (same()) return;
+    if (same()) return $('.chain li.blank input').focus({ preventScroll: true });
     const forms = [...el.querySelectorAll('.chain li.blank form')], res = forms.map(f => [f.closest('li').querySelector('.lab').textContent.replace(/:$/, ''), checkStep(f, true)]);
     const bad = res.filter(([, m]) => m && !m.empty), empty = res.filter(([, m]) => m && m.empty);
     el.querySelectorAll('.stepfb').forEach(x => x.remove());
@@ -377,7 +377,7 @@ function item(el, id, stage, done, meta, opts = {}) {
   el.querySelectorAll('.chain .blank form').forEach(f => f.onsubmit = e => {
     e.preventDefault();
     if (keyOnly) return $('.markall').click();
-    if (same()) return;
+    if (same()) return f.querySelector('input').focus({ preventScroll: true });
     const li = f.closest('li'), i = +li.dataset.i;
     if (checkStep(f)) return;
     noBack(); fb.hidden = true; fb.innerHTML = ''; el.querySelector('.vh').textContent = `${P.steps[i].label}: right.`;   // said once, quietly, for screen readers
