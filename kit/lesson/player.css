@@ -140,7 +140,7 @@
   .end{width:100%;max-width:720px}
   .end h2{font-family:var(--f-serif);font-weight:400;font-size:var(--fs-display);margin:0 0 var(--sp-3)}
   .end ol{color:var(--ink-2);line-height:1.6}
-  .end .srcs{font-size:var(--fs-min);color:var(--ink-3);line-height:1.5}
+  .end .srcs{font-size:var(--fs-min);color:var(--ink-2);line-height:1.5}
   .end a.btn{display:inline-flex;align-items:center;text-decoration:none}
   .ask .choices.lines button{font-family:var(--f-mono);font-size:16px}
   header a{color:var(--ink-3);font-size:var(--fs-min);text-decoration:none}
@@ -223,7 +223,7 @@
   header .linkish,header .keylink{background:none;border:0;padding:0;font:inherit;font-size:var(--fs-min);color:var(--ink-2);text-decoration:underline;cursor:pointer;margin-right:var(--sp-3)}
   header .keylink[hidden]{display:none}
   .tk .sb{font-size:.58em;vertical-align:-.28em;font-family:var(--f-ui);font-style:normal;margin-left:.04em}
-  .end .transcript .more{color:var(--ink-3)}
+  .end .transcript .more{color:var(--ink-2)}
   a:focus-visible,summary:focus-visible,.linkish:focus-visible{outline:none;box-shadow:var(--focus-ring);border-radius:4px}
   .ask .tool[aria-expanded="true"]:focus-visible,.item .tool[aria-expanded="true"]:focus-visible{box-shadow:var(--focus-ring),inset 0 0 0 1px var(--accent)}
   .ask .tool,.item .tool{border-color:var(--s-ink-3)}

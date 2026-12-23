@@ -170,11 +170,16 @@ export function steps(root, id) {
   if (no.length) throw Object.assign(new Error(`cannot read ${no.join(' or ')} in ${dir}/index.html`), { code: 'NEW_UNIT_STEPS' });
   const gateNote = !gate.length && page.includes(`${id}.design`) ? `; check the gate: the page mentions ${id}.design, but not where it counts the unit as mastered` : '';
   const reg = J('tools/pages.json'), pages = reg.pages.filter(p => p.page && existsSync(`${root}${p.page}/page.json`)).map(p => ({ page: p.page, ...J(p.page + '/page.json') })).filter(p => (p.deps || []).includes('kit/course/course.js'));
+  const review = readFileSync(root + REVIEW_PAGE, 'utf8').replace(/<!--[\s\S]*?-->/g, ''), link = `${id}: JetLessonPaths.href('${dir}/index.html#practise')`;   // the factory writes both; a unit made before it did, or a merge that dropped one, needs them by hand
   return [
     { done: reg.units.some(u => u.unit === id), what: 'tools/pages.json: add this line to "units", before another unit\'s', lines: [`{ "unit": "${id}", "src": "${dir}", "out": "${out}", "hash": {} },`] },
     { done: !unfrozen.length, what: `freeze the skill ids (${unfrozen.join(', ') || 'all frozen'}); this freezes every unit's new ids, and cannot be undone`, lines: ['node docs/lessons/check.mjs --freeze-ids'] },
     { done: new RegExp(`^ {4}${id}: Object\\.freeze\\(`, 'm').test(readFileSync(root + 'kit/course/course.js', 'utf8')), what: 'kit/course/course.js: add this entry to UNITS, after a comma' + (min ? '' : ' (minutes: the page states no total, so choose one; the test refuses 0)') + gateNote,
       lines: [`${id}: Object.freeze({ id: '${id}', title: '${title}', minutes: ${min}, skills: Object.freeze([${q(skills)}]),`, `  deep: Object.freeze([${q(deep)}]), gate: Object.freeze([${q(gate)}]),`, `  page: '${dir}/index.html' })`] },
+    { done: review.includes(`'${dir}/skills.js'`), what: `${REVIEW_PAGE}, the skills it loads: add this to the first JetLessonPaths.loadUnit(...), after a comma`, lines: [`'${dir}/skills.js'`] },
+    { done: review.includes(link), what: `${REVIEW_PAGE}, the link back to its Practise: add this to units: { ... }, after a comma`, lines: [link] },
+    { done: new RegExp(`UNITS\\.${id}\\b`).test(readFileSync(root + 'kit/course/test.js', 'utf8')), what: `kit/course/test.js, the unit's own checks, by hand: c2's are the example ('units: c2 owns …', the block under it for a unit with a gate, and ['c2', 'c2.eff'] in the list after that). The first one`,
+      lines: [`T.ok('units: ${id} owns its ${skills.length} frozen ids on its page', J.UNITS.${id}.skills.join() === '${skills.join()}' && J.UNITS.${id}.deep.join() === '${deep.join()}' && J.UNITS.${id}.gate.join() === '${gate.join()}' && J.UNITS.${id}.page === '${dir}/index.html');`] },
     { done: null, what: 'rebuild and re-hash every page that carries course.js, then test (a build that lacks a tool: see preflight in its page.json)', lines: [...pages.filter(p => p.legacy).map(p => p.build), 'node tools/build.mjs', 'node tools/build-units.mjs', `node tools/page-hash.mjs ${[...pages.map(p => p.page), ...reg.units.map(u => u.out).filter(o => o !== out), out].join(' ')}`, 'node kit/course/test.js'] }
   ];
 }
@@ -336,7 +341,13 @@ async function selfTest() {
       r = run(['q9', '--steps']); t(r.code === 2 && /no unit "q9"/.test(r.er[0]), '--steps for a unit that is not there: usage, exit 2');
       const F = ['tools/pages.json', 'docs/lessons/skill-ids.json', 'kit/course/course.js', REVIEW_PAGE], text = () => F.map(f => readFileSync(root + f, 'utf8')).join('\0'), before = text();
       r = run(['m9', '--steps']); const S9 = steps(root, 'm9');
-      t(r.code === 0 && text() === before && S9.map(x => x.done).join() === 'false,false,false,' && S9.every(x => x.lines.every(l => r.out.some(o => o.trim() === l.trim()))), '--steps prints three registrations to do and the rebuild, and changes nothing');
+      t(r.code === 0 && text() === before && S9.map(x => x.done).join() === 'false,false,false,true,true,false,' && S9.every(x => x.done || x.lines.every(l => r.out.some(o => o.trim() === l.trim()))), '--steps prints three registrations and the hand-written checks to do, and the rebuild, and changes nothing');
+      { // a unit without its lines on the review page (c3 was made before the factory wrote the link): --steps prints them, and pasted they are the lines the factory writes
+        const f = root + REVIEW_PAGE, was = readFileSync(f, 'utf8'), gone = was.replace(`, ${link}`, '').replace(`, '${dir}skills.js'`, ''); writeFileSync(f, gone);
+        const x = run(['m9', '--steps']), at = l => x.out.some(o => o.trim() === l), S = steps(root, 'm9').slice(3, 5);
+        t(gone.length === was.length - link.length - dir.length - 'skills.js'.length - 6 && at(link) && at(`'${dir}skills.js'`) && S.map(y => y.done).join() === 'false,false', '--steps prints the review page\'s two lines when they are missing');
+        writeFileSync(f, gone.replace(/(JetLessonPaths\.loadUnit\([^)]*)\)/, (m, a) => `${a}, ${S[0].lines[0]})`).replace(/(units: \{[^}]*?) \}/, (m, a) => `${a}, ${S[1].lines[0]} }`));
+        t(readFileSync(f, 'utf8') === was, 'the two lines pasted give the review page the factory writes'); writeFileSync(f, was); }
       // a page it cannot read: an error or a warning, never an empty list that looks done (review of 2dccc98)
       const ix = root + dir + 'index.html', was = readFileSync(ix, 'utf8'), as = (a, b) => { if (!was.includes(a)) throw new Error(`index.html: no "${a}"`); writeFileSync(ix, was.replaceAll(a, b)); const x = run(['m9', '--steps']); writeFileSync(ix, was); return x; };
       r = as('SKILLS = [', 'SKILLS=['); t(r.code === 1 && /^NEW_UNIT_STEPS: .*skills/.test(r.er[0] || '') && !r.out.length, '--steps cannot read the skills: an error, no steps printed: ' + (r.er[0] || 'none'));
@@ -346,14 +357,24 @@ async function selfTest() {
       const put = (f, a, b) => { const s = readFileSync(root + f, 'utf8'); if (!s.includes(a)) throw new Error(`${f}: no "${a}"`); writeFileSync(root + f, s.replace(a, () => b)); };
       put(F[0], '    { "unit": "m1"', `    ${S9[0].lines[0]}\n    { "unit": "m1"`);
       t(!course().ok, 'half registered (tools/pages.json only): kit/course/test.js fails');
+      /* another unit under way, not registered (every unit's own branch): freezing takes its ids too, and the course test then rightly
+         names it. Whether m9 registers is the question here, so only m9's new ids stay in the copy's list */
+      const ids = () => JSON.parse(readFileSync(root + F[1], 'utf8')), had = ids().ids; r = run(['m8', '--brief', brief(s => s.replace(/\bm9\b/g, 'm8').replace(/\bm9\./g, 'm8.'))]);
       spawnSync(process.execPath, S9[1].lines[0].split(' ').slice(1), { cwd: root, encoding: 'utf8' });
+      const froze = ids(), mine = froze.ids.filter(x => x.startsWith('m9.')), others = froze.ids.filter(x => !had.includes(x) && !x.startsWith('m9.'));
+      t(r.code === 0 && mine.length > 0 && !had.some(x => x.startsWith('m9.')) && others.some(x => x.startsWith('m8.')), `the printed freeze takes m9's ids, and those of a unit not registered yet (${mine.length} and ${others.length})`);
+      const keep9 = list => writeFileSync(root + F[1], JSON.stringify({ ...froze, ids: list }, null, 2) + '\n'); keep9(froze.ids.filter(x => !others.includes(x)));
       const C = readFileSync(root + F[2], 'utf8'), at = C.indexOf('\n  });', C.indexOf('const UNITS = '));
       const entry = m => writeFileSync(root + F[2], `${C.slice(0, at)},\n    ${S9[2].lines.join('\n    ').replace('minutes: 0', 'minutes: ' + m)}${C.slice(at)}`);
       entry(0); t(!course().ok, 'minutes left at 0: kit/course/test.js fails');
       const L2 = S9[2].lines[0]; S9[2].lines[0] = L2.replace(/skills: Object\.freeze\(\[.*?\]\)/, 'skills: Object.freeze([])'); entry(30); S9[2].lines[0] = L2;
       const c2 = course(); t(/FAIL  units: each unit has at least one skill \(m9\)/.test(c2.text), 'an entry with no skills: kit/course/test.js names the unit: ' + c2.text.slice(0, 160));
-      entry(30); const c1 = course(); t(c1.ok, 'the three printed registrations made: kit/course/test.js passes: ' + c1.text);
-      t(steps(root, 'm9').map(x => x.done).join() === 'true,true,true,', '--steps then shows all three done');
+      entry(30); keep9(had); const c3 = course(); t(/FAIL  units: every unit skill is a frozen skill id/.test(c3.text), 'registered without freezing its ids: kit/course/test.js fails: ' + c3.text.slice(0, 160)); keep9(froze.ids.filter(x => !others.includes(x)));
+      const c1 = course(); t(c1.ok, 'the printed registrations made: kit/course/test.js passes: ' + c1.text);
+      t(steps(root, 'm9').map(x => x.done).join() === 'true,true,true,true,true,false,', '--steps then shows all five done, and the checks by hand still to do');
+      { const f = 'kit/course/test.js', at = "  T.ok('units: c2 owns", n = s => +(/(\d+) passed/.exec(s) || [])[1], line = S9[5].lines[0]; put(f, at, `  ${line}\n${at}`); const c4 = course();
+        t(c4.ok && n(c4.text) === n(c1.text) + 1 && steps(root, 'm9')[5].done === true, 'the printed check pasted into kit/course/test.js passes, one more than before, and --steps shows it done: ' + c4.text);
+        put('kit/course/course.js', S9[2].lines[0].split('skills:')[1].split(',')[0], " Object.freeze(['m9.tri'"); const c5 = course(); t(/FAIL  units: m9 owns its/.test(c5.text), 'that check fails when the unit\'s list of skills is wrong'); }
     }
     // optional: the browser half of the gate, when Playwright is installed in the source checkout
     if (process.argv.includes('--browser')) {
