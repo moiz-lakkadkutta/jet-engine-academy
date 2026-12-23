@@ -55,7 +55,7 @@ try {
   await page.keyboard.press('Shift+Tab'); ok(await tabTo(page, () => document.activeElement.matches('#do .whyq button[data-k="1"]'), null, 60), 'the right reason is reachable by keys');
   await page.keyboard.press('Enter'); await page.waitForTimeout(300);
   ok(await page.evaluate(() => JetPractice.state().done['m2.design'] === true), 'design task passed by keys');
-  ok(await on(page, '#do .endcard a'), 'focus moves to the way on');
+  ok(await on(page, '#do .fbw'), 'focus moves to the explanation (design review round 2, N4)'); ok(await tabTo(page, () => document.activeElement.matches('#do .endcard a'), null, 4), 'Tab goes on from it to the way on');
   ok(!errors.length, 'no page errors ' + errors.join('; '));
 } finally { await browser.close(); srv.close(); }
 console.log(fails ? `m2 keyboard (${W}${BUILT ? ', built' : ''}): ${fails} of ${n} failed` : `m2 keyboard (${W}${BUILT ? ', built' : ''}): all ${n} passed`); process.exit(fails ? 1 : 0);
