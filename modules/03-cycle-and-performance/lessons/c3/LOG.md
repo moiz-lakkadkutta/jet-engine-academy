@@ -58,3 +58,4 @@ Panel round 2, decisions:
 - The two buttons on Do's end card touched when they wrapped; 8 px between them now.
 - “wake” was hidden in Watch steps 8 and 9 at 360 × 640 and 320 × 640: Vj moved left to make room.
 - After main f8a1f0a9 (#87), whose small-phone layout gives a step that asks nothing most of the screen: steps 1, 3, 7, 8, 11 and 13 show their larger drawing there (242 px and more at 360 × 640), not the low one made for 70 px. Taller phones and the steps with a question are as before.
+- The number and the arrow of the “Exam depth” row on the home list were too pale (contrast 4.25); they use the darker grey of the rows above now.
