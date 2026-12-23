@@ -17,6 +17,9 @@ import json, os, re, subprocess, sys, tempfile, html as _html
 HERE = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(HERE, 'src')
 ROUTE = ['t4', 't1', 't2', 't3', 't5', 't11', 't6', 't8', 't9', 't10', 't13', 't12', 't7', 't14']
+# the course's progress and a concept's unit card (kit/course), from the repository root: classic scripts, each a UMD global, first in the page
+KIT = ['kit/story/story.js', 'kit/course/concepts.js', 'kit/course/course.js', 'kit/course/unit-card.js']
+KIT_CSS = ['kit/course/unit-card.css']
 CORE_FILES = ['core.js', 'gas.js', 'ui.js', 'plot.js', 'stage-sim.js', 'stage2d.js']
 SHARED = ['concepts/_shared-b.js', 'concepts/_shared-c.js']
 # build order of concept files (DESIGN.md 5.2)
@@ -235,6 +238,7 @@ def main():
             if bad:
                 errors.append('%s: selectors outside the allowed prefixes: %s' % (rel, ', '.join(bad[:8])))
         css_parts.append('/* ==== src/%s ==== */\n%s' % (rel, c))
+    css_parts += ['/* ==== %s ==== */\n%s' % (k, read(os.path.join(HERE, '..', '..', k))) for k in KIT_CSS]
     css = '\n'.join(css_parts)
     for rx in FONT_RE:
         for m in rx.finditer(strip_css_comments(css)):
@@ -312,7 +316,8 @@ def main():
     report['checks'] = {'syntax': 'ok' if not any('node --check' in e for e in errors) else 'fail',
                         'registered': sorted(registered, key=lambda x: int(x[1:]))}
 
-    classic_src = ''.join(wrapped) + 'TF.boot();\n'
+    kit_src = ''.join('/* ==== %s ==== */\n%s\n' % (k, re.sub(r'</script', r'<\\/script', read(os.path.join(HERE, '..', '..', k)), flags=re.I)) for k in KIT)
+    classic_src = kit_src + ''.join(wrapped) + 'TF.boot();\n'
     report['minify'] = 'off'
     if '--no-minify' not in args and not errors:
         mc, mm, mcss = minify(classic_src, 'js'), minify(s3, 'js', module=True), minify(css, 'css')

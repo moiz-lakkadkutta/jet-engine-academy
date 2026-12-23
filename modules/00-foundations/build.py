@@ -30,13 +30,13 @@ gen = ('const TREE_F=' + json.dumps(cons, ensure_ascii=False, separators=(',', '
        'const UNLOCKS=' + json.dumps(unl, ensure_ascii=False, separators=(',', ':')) + ';\n'
        'const NEXT_MODULE=' + json.dumps(nextmod) + ';\n')
 
-# kit files, inlined first, each a UMD global (window.JetRef)
-KIT = ['kit/reference/reference.js']
+# kit files, inlined first, each a UMD global (window.JetRef; JetStory, JetConcepts, JetCourse and JetUnitCard for a concept's unit card)
+KIT = ['kit/reference/reference.js', 'kit/story/story.js', 'kit/course/concepts.js', 'kit/course/course.js', 'kit/course/unit-card.js']
 js = ['/* ---- ' + k + ' ---- */\n' + open(os.path.join(ROOT, k), encoding='utf-8').read().replace('</script', '<\\/script') for k in KIT]
 js.append(gen)
 for f in sorted(glob.glob(os.path.join(HERE, 'src', 'js', '*.js'))):
     js.append('/* ---- ' + os.path.basename(f) + ' ---- */\n' + open(f, encoding='utf-8').read())
-css = open(os.path.join(HERE, 'src', 'style.css'), encoding='utf-8').read()
+css = open(os.path.join(HERE, 'src', 'style.css'), encoding='utf-8').read() + open(os.path.join(ROOT, 'kit/course/unit-card.css'), encoding='utf-8').read()
 page = open(os.path.join(HERE, 'src', 'page.html'), encoding='utf-8').read()
 out = page.replace('{{CSS}}', css).replace('{{JS}}', '\n'.join(js))
 open(os.path.join(HERE, 'index.html'), 'w', encoding='utf-8').write(out)

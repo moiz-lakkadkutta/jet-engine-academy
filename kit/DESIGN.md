@@ -263,7 +263,7 @@ Floats over the stage at the top of every page, `--bar-h` high, light or dark su
 
 **First visit** (no learned concepts):
 1. "Start Act I" as the one primary action, above the fold.
-2. The acts overview.
+2. The acts overview. Under its heading, "All units": a secondary button to the list of the lesson units (docs/lessons/index.html), for first-time and returning learners alike.
 3. ESN 011's traveller, with every line unsigned.
 4. "Get news and the instructor pack": a secondary button that opens a pre-written email (`mailto:` with subject and body), with the address also shown as plain text.
 

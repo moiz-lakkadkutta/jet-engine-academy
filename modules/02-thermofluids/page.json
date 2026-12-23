@@ -10,7 +10,13 @@
     "modules/02-thermofluids/tools/package.json",
     "modules/02-thermofluids/tools/package-lock.json"
   ],
-  "deps": [],
+  "deps": [
+    "kit/story/story.js",
+    "kit/course/concepts.js",
+    "kit/course/course.js",
+    "kit/course/unit-card.js",
+    "kit/course/unit-card.css"
+  ],
   "cdn": [
     "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.min.js",
     "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/",
@@ -149,9 +155,9 @@
     }
   ],
   "hash": {
-    "sources": "968dbf7480e312a586d9fecd655357b45cbac41bd35116cb9aa180fd2c9dc7ff",
-    "out": "b2688db3780514c7bbfd57ca6d58bbe3a60ce7419180dd7d31ee10c2b7380ae7",
-    "deps": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    "sources": "8b5787b4ef1fc1b81460fadf1474f31e22ff1b79b529174c5a94125568839c04",
+    "out": "89d72f0b414d2f4edce3a32aace391e24e7fc9672aa788fe5598d3c13efbc17e",
+    "deps": "be907a401a117871f6494aeb16543f37c65d9486940697276a563d2906e00492"
   },
   "preflight": {
     "needs": [
