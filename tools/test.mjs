@@ -95,6 +95,7 @@ const steps = [
   /* P1b: the unit factory in a temp copy of the repo (its scaffold must pass check.mjs), the fail-closed persona
      panel runner and the voice build's retry, quota and resume rules, all with fakes: no agent, no API call */
   ['lesson pictures library (JetPics)', ['kit/lesson/test/pics.test.mjs'], { counted: true }],
+  ['numbers a problem shows (sig)', ['kit/lesson/test/sig.test.mjs'], { counted: true }],
   ['lesson slips and method lines', ['kit/lesson/test/slips.mjs'], { counted: true }],
   ['typed numbers with spaces', ['kit/lesson/test/typed.mjs'], { counted: true }],
   ['lesson tests refuse an unregistered unit', ['kit/lesson/test/units.test.mjs'], { counted: true }],
