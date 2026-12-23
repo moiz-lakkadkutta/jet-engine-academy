@@ -76,7 +76,7 @@ const blades = (pg, fault = '') => pg.evaluate(async fault => {
   const all = () => [...document.querySelectorAll('#u-fig .bl use, #u-fig .bl line')], frame = () => new Promise(requestAnimationFrame);
   if (fault === 'none') all().forEach(e => e.remove());
   if (fault === 'slant') all().forEach(e => { if (e.tagName === 'line') { const y = e.getAttribute('y1'); e.setAttribute('y1', e.getAttribute('y2')); e.setAttribute('y2', y); } else for (const k of ['--a', '--c']) e.style.setProperty(k, -parseFloat(e.style.getPropertyValue(k)) + 'deg'); });
-  if (fault === 'up') { const g = document.querySelector('#u-fig .bl'); document.querySelector('#u-fig').getAnimations({ subtree: true }).filter(a => a.effect.target.contains(g) || g.contains(a.effect.target)).forEach(a => { a.playbackRate = -1; }); }
+  if (fault === 'up') { const g = document.querySelector('#u-fig .bl'); if (g) document.querySelector('#u-fig').getAnimations({ subtree: true }).filter(a => a.effect.target.contains(g) || g.contains(a.effect.target)).forEach(a => { a.playbackRate = -1; }); }
   await frame(); await frame();
   const L = all(), ends = L.map(e => { if (e.tagName === 'line') return ['1', '2'].map(k => [e['x' + k].baseVal.value, e['y' + k].baseVal.value]); const b = e.getBBox(); return [[b.x, b.y + b.height / 2], [b.x + b.width, b.y + b.height / 2]]; });
   const seen = e => { let o = 1; for (let p = e; p && p.nodeType === 1; p = p.parentElement) o *= +getComputedStyle(p).opacity; return o >= .5; };
