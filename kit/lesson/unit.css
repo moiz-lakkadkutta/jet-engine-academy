@@ -601,7 +601,7 @@ html:not(.u-short) .u-page .item:not(:has(.markall),.many,.u-long) > .chain > li
   .u-asks .u-page .u-chap{display:none}
   .u-asks .u-page .u-stage{padding-top:var(--sp-2);padding-bottom:calc(var(--r-l) + var(--sp-2))}   /* the sheet lies over the last --r-l */
   .u-asks .u-page .u-watchstage{gap:var(--sp-1)}
-  .u-asks body.u-page:has(#voice) .u-cap p{--capl:2}   /* with the voice off too: the rest is one pull or press away */
+  .u-asks body.u-page:has(#voice) .u-cap p{--capl:2;min-height:0}   /* with the voice off too: the rest is one pull or press away; a lesson's own reserve of lines would stay empty here */
   .u-asks .u-page .u-cap{margin-top:var(--sp-1);padding-block:var(--sp-1)}
 }
 /* Watch on a small upright phone (unit.js says when: .u-brief): the row of Back, Play and Next first, then the step's question, then the rest */
