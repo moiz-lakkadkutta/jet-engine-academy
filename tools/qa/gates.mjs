@@ -21,7 +21,9 @@ export function seesViewport(file, seen = new Set()) {
   const f = path.resolve(ROOT, file); if (seen.has(f)) return false; seen.add(f);
   let src; try { src = fs.readFileSync(f, 'utf8'); } catch { return null; }
   if (/QA_VIEWPORT/.test(src)) return true;
-  if (/process\s*\[|\{[^}]*\benv\b[^}]*\}\s*=\s*process|process\.env(?!\.[A-Z_a-z]|\w)|child_process|node:worker/.test(src)) return null;
+  if (/process\s*\[|\{[^}]*\benv\b[^}]*\}\s*=\s*process|process\.env(?!\.[A-Z_a-z]|\w)|child_process|node:worker|['"](?:node:)?vm['"]/.test(src)) return null;
+  /* node's require under a name of its own, or node:module for anything else: what it loads can't be followed */
+  if (/['"](?:node:)?module['"]/.test(src) && (!/import\s*\{\s*createRequire\s*\}\s*from\s*['"](?:node:)?module['"]/.test(src) || src.replace(/import\s*\{\s*createRequire\s*\}\s*from/g, '').replace(/\brequire\s*=\s*createRequire\(/g, '').replace(/createRequire\([^()]*\)\(/g, '').includes('createRequire'))) return null;
   let r = false;
   for (const m of src.matchAll(IMPORT)) { const at = m[1] || m[3];
     if (!at) { if (/node_modules\/playwright\//.test(m[4] || '')) continue; return null; }   // a computed import: only Playwright's is known

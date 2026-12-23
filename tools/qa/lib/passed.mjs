@@ -34,7 +34,9 @@ export async function find(run) { if (whyNot(run.file)) return null; for (const 
 export async function record(run, notes, started, last) { const no = whyNot(run.file); if (no) return no; const lines = fs.readdirSync(notes).flatMap(f => fs.readFileSync(path.join(notes, f), 'utf8').split('\n')).filter(Boolean).map(l => l.split('\t'));
   if (!lines.some(l => l[0] === 'on')) return 'its reads were not noted'; const bad = lines.find(l => l[0] === 'unknown'); if (bad) return bad[1];
   const own = new Set(lines.filter(l => l[0] === 'serves').map(l => l[1])), far = lines.find(l => l[0] === 'asks' && !own.has(l[1])); if (far) return `talks to a server it did not start (${far[1]})`;
-  const inputs = []; for (const l of new Set(lines.filter(l => ['file', 'look', 'list', 'prog'].includes(l[0])).map(l => l.join('\t')))) { const [kind, p, then] = l.split('\t'); if (TMP.some(t => p.startsWith(t)) && !p.startsWith(ROOT) || p.startsWith('/dev/')) continue;
+  const inputs = []; for (const l of new Set(lines.filter(l => ['file', 'look', 'list', 'prog'].includes(l[0])).map(l => l.join('\t')))) { const [kind, p, then] = l.split('\t'); if (p.startsWith('/dev/')) continue;
+    /* the test's own temp files are no input (reads.mjs reports the ones that were there before); one that is missing is */
+    if (TMP.some(t => (p + '/').startsWith(t)) && !p.startsWith(ROOT) && !(then.startsWith('missing') && sig(kind, p) === then)) continue;
     try { const st = fs.statSync(p); if (st.isFile() && (st.mtimeMs >= started || st.ctimeMs >= started)) return `${rel(p)} changed while it ran`; } catch { /* missing: compared below */ }
     const v = state(kind, p); if (sig(kind, p) !== then) return `${rel(p)} changed while it ran`; inputs.push([kind, rel(p), v]); }
   if (!inputs.some(([, p]) => p === './' + run.file)) return 'the test itself is not among its reads';

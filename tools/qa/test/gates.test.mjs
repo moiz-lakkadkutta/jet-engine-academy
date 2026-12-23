@@ -18,6 +18,8 @@ try {
     ['loads a file by a computed name', 'const m = await import(name);', false],
     ['reads it in a file loaded with require()', "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url); require('./vp.cjs');", false],
     ['reads it in a file loaded with createRequire()()', "import { createRequire } from 'node:module'; createRequire(import.meta.url)('./vp.cjs');", false],
+    ['loads through require() under another name', "import { createRequire } from 'node:module'; const load = createRequire(import.meta.url); load('./vp.cjs');", false],
+    ['runs a file through vm', "import vm from 'node:vm'; vm.runInThisContext('1');", false],
     ['takes the environment apart', 'const { env } = process; const v = env[k];', false],
     ['reads a computed variable', "const v = process.env['QA_' + 'VIEW' + 'PORT'];", false],
     ['hands the environment on', "start({ ...process.env });", false],
