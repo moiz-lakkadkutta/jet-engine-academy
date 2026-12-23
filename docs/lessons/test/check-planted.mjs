@@ -169,6 +169,19 @@ try {
   r = check(); t(r.code === 1 && has(r, 'SKILL_VARIANT_UNSEEN') && /after the worked and first guided items/.test(r.out) && /c1\.two/.test(r.out), '7. variants held back after the worked and first guided items fail SKILL_VARIANT_UNSEEN');
   restore(RT);
 
+  // 8. lost text: a sentence in a field that no page script reads (f2 once wrote its method lines before the practice page knew them)
+  const lost = () => r.out.split('\n').filter(l => l.startsWith('FAIL [LOST_TEXT]')), PLAYER = 'kit/lesson/player.js';
+  edit(M1 + 'skills.js', s => s.replace(/(\n\s*K\.add\(S\);)/, "\n{ const g0 = S['m1.dh'].gen; S['m1.dh'].gen = (r, o) => Object.assign(g0(r, o), { methodAside: 'Take the two speeds one at a time.' }); }$1"));
+  r = check(); t(r.code === 1 && lost().length === 1 && /m1\.dh .*a problem: nothing reads "methodAside"/.test(lost()[0]), '8. a sentence in a field of a problem that nothing reads fails LOST_TEXT once, naming the skill and the field');
+  restore(M1 + 'skills.js');
+  edit(M1 + 'lesson.js', s => s + "\nwindow.LESSON.steps[2].aside = 'Look at the tip of the blade first.'; window.LESSON.steps.find(s => s.ask).ask.nudge = ['Start with the speed you know.'];\n");
+  r = check(); t(r.code === 1 && lost().length === 2 && /m1 step 3 .*"aside"/.test(lost()[0] + lost()[1]) && /its question: nothing reads "nudge"/.test(lost()[0] + lost()[1]), '8. the same for a step and for a list in its question');
+  edit(PLAYER, s => s + "\n/* a step's b.aside and ask.nudge */ // a.nudge\nwindow.planted = b => { b.aside = 1; b.nudge = 2; };\n");
+  r = check(); t(lost().length === 2, '8. naming the field in a comment, or writing it, is not reading it');
+  restore(PLAYER); edit(PLAYER, s => s + "\nwindow.planted = ({ nudge }, b) => b?.aside + nudge;\n");
+  r = check(); t(!lost().length, '8. once a page script reads the fields, nothing fails');
+  restore(PLAYER, M1 + 'lesson.js');
+
   // 2 and 3: lane-diff in a real git repo: a lane's own waiver, and symlinks, fail
   const g = tmp + '/git/', git = (...a) => execFileSync('git', a, { cwd: g, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
   mkdirSync(g + 'tools', { recursive: true }); cpSync(REPO + 'tools/lane-diff.mjs', g + 'tools/lane-diff.mjs');

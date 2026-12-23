@@ -8,6 +8,7 @@
 // in the lesson pages must resolve; a unit page loads the runtime only through kit/lesson/paths.js.
 // Skill ids are frozen (docs/lessons/skill-ids.json): one disappears only with an entry in docs/lessons/skill-migrations.json.
 // m1's persona-panel failure classes are checks M1C-01… (docs/lessons/testing/m1-panel.md).
+// Lost text (check-text.mjs): a sentence in a field of a lesson or a problem that no page script reads fails LOST_TEXT.
 // Every failure is one line: FAIL [CODE] unit · file:line · what · value · tried · fix. The codes and their fixes are in
 // FIX below. A unit may waive a code for one of its own skills or steps in <unit>/check-allow.json, with a reason:
 //   { "SKILL_ANS_NOT_POSITIVE": { "m1.tri": "why this is right for this skill" } }
@@ -17,11 +18,15 @@ import { createRequire } from 'node:module';
 import vm from 'node:vm';
 import { ROOT as root, LESSON_RUNTIME, PATHS_TAG, RUNTIME_SCRIPTS, PICS_SCRIPTS, moduleUnits, legacyUnits, skillFiles, unitScripts } from '../../kit/lesson/paths.mjs';
 import { lessonClasses, skillClasses, unitClasses, keyOf, M1C } from './check-m1c.mjs';
+import { readFields, lostText, lessonParts, problemParts } from './check-text.mjs';
 const require = createRequire(import.meta.url);
 const JetRef = require(root + 'kit/reference/reference.js');
 const Model = require(root + 'knowledge-tree/src/physics-model.js');
 const src = f => readFileSync(root + f, 'utf8');
 const playerSrc = src(RUNTIME_SCRIPTS[0]);
+/* the fields a unit's pages read: the runtime, and the scripts in the pages themselves */
+const RUNTIME_CODE = ['player.js', 'skills-runtime.js', 'practice.js', 'unit.js'].map(f => src(LESSON_RUNTIME + f)), READ = {};
+const readBy = dir => READ[dir] ||= readFields([...RUNTIME_CODE, ...['index.html', 'watch.html'].filter(f => existsSync(root + dir + f)).map(f => src(dir + f))]);
 const IDS_FILE = 'docs/lessons/skill-ids.json', MIGRATIONS_FILE = 'docs/lessons/skill-migrations.json', REVIEW_PAGE = 'docs/lessons/review/index.html';
 let fails = 0, waived = new Set(), lessons = 0, steps = 0, asks = 0, bound = 0, refs = 0, problems = 0, links = 0;
 const v1 = [];
@@ -85,6 +90,7 @@ const FIX = {
   SKILL_VARIANT_UNSEEN: 'every variant of a skill comes up in its 300 sampled problems: a variant that never does is unchecked here and unseen by learners (look at the clash redraw, skills-runtime.js wrap)',
   CHECK_NOT_REPEATABLE: 'the checker gives the same result on every run: keep Math.random seeded in context() (docs/lessons/check.mjs)',
   SKILL_TYPE_ALL_EASY: 'every type of problem (each m:, or each variant when there is no m:) needs at least one problem that is not easy: the runtime never lets a short (easy) problem finish a type, so the skill could never be mastered',
+  LOST_TEXT: 'no page script reads this field, so no learner sees the sentence: use a field the pages read, ask the conductor for a new one, or delete it',
   LINK_UNRESOLVED: 'correct the path: a relative src/href is relative to the page, a unit address (data-unit-href, loadUnit, back) is from the site root, a runtime file is in LESSON_RUNTIME',
   PATHS_MISSING: `a unit page includes <script src="${PATHS_TAG}"></script>`,
   RUNTIME_DIRECT: 'load runtime files with JetLessonPaths.loadRuntime(...), never by a direct path',
@@ -264,6 +270,7 @@ for (const dir of UNITS) {
   const pageOf = f => existsSync(root + dir + f) ? src(dir + f) : null;
   for (const [code, i, what, value, tried] of lessonClasses(L, ctx, { keyText: keyOf(page), pageOf })) fail(code, W(i ?? undefined), what, value, tried);
   for (const [code, , what, value, tried] of unitClasses(page)) fail(code, { dir, unit: name, file: dir + 'index.html' }, what, value, tried);
+  for (const [i, where, field, said] of lostText(lessonParts(L), readBy(dir))) fail('LOST_TEXT', W(i ?? undefined, i === null || !stepAt[i] ? { line: lineOf(text, text.search(new RegExp(`\\b${field}\\s*:`))) } : {}), `${where}: nothing reads "${field}"`, said, 'the runtime, index.html, watch.html');
   if (dir.startsWith('modules/') && keyOf(page) == null) fail('M1C-07', { dir, unit: name, file: dir + 'index.html' }, 'the unit page has no key', '<details id="key">', dir + 'index.html');
   /* rule 10: every shown number comes from calc or lit */
   const values = [...Object.values(L.calc || {}), ...(L.lit || [])];
@@ -399,7 +406,7 @@ for (const [dir, al] of Object.entries(ALLOW)) {
     const dir = dirOf(f), w = { dir, unit: unitName(dir), file: f, line, id };
     let shown = 0;
     const seen = new Map();   // variant key -> [how many it has, the ones that came up]
-    const sample = [], hard = new Map();   // each type of problem, as the runtime counts types (practice.js mustKinds: solo problems, never kind 'one'): has it a problem that is not easy?
+    const sample = [], solo = [], hard = new Map();   // each type of problem, as the runtime counts types (practice.js mustKinds: solo problems, never kind 'one'): has it a problem that is not easy?
     for (let i = 1; i <= 300; i++) {
       problems++;
       const p = k.gen(rng(i * 7919)), seed = `seed ${i}`;
@@ -430,9 +437,10 @@ for (const [dir, al] of Object.entries(ALLOW)) {
       const next = new Map(); for (let i = 3, n = 1; i < 3 + 2 * n; i++) { const p = k.gen(rng(i * 7919)); if (!p.variant || p.variant === 'one') break; n = Math.max(n, p.nForms); const [key, v] = p.variant.split(':'), e = next.get(key) || next.set(key, [p.nForms, new Set()]).get(key); e[1].add(v); }
       for (const [key, [n, got]] of next) if (got.size < n) fail('SKILL_VARIANT_UNSEEN', w, `after the worked and first guided items, only ${got.size} of the ${n} variants of "${key}" come up in ${2 * n} problems`, [...got].join(', '), 'first, first, then plain'); }
     if (k.kind !== 'formula' && shown === 0) fail('SKILL_NO_TRAPS', w, 'never offers a named-mistake reply', 0, '300 seeds');
-    for (let i = 1; i <= 300; i++) { const q = k.gen(rng(i * 7919), { solo: true }); if (q && q.kind && q.kind !== 'one') hard.set(q.kind, hard.get(q.kind) || !q.easy); }
+    for (let i = 1; i <= 300; i++) { const q = k.gen(rng(i * 7919), { solo: true }); if (q && q.kind && q.kind !== 'one') hard.set(q.kind, hard.get(q.kind) || !q.easy); if (q) solo.push(q); }
     for (const [kind, ok] of hard) if (!ok) fail('SKILL_TYPE_ALL_EASY', w, `type "${kind}" has only easy problems, so it can never be done and the skill can never be mastered`, kind, '300 seeds');
     /* m1's panel failure classes, for skills that live with a unit page (the v1 f1 skills wait for the f1 re-cut) */
+    if (existsSync(root + dir + 'index.html')) for (const [, where, field, said] of lostText(problemParts(k, [...sample, ...solo]), readBy(dir))) fail('LOST_TEXT', w, `${where}: nothing reads "${field}"`, said, 'the runtime, index.html, watch.html');
     if (existsSync(root + dir + 'index.html')) for (const [code, what, value, tried] of skillClasses(id, k, sample, ctx, { keyText: keyOf(src(dir + 'index.html')) })) fail(code, w, what, value, tried);
   }
 }
