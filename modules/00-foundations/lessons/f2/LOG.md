@@ -139,6 +139,8 @@ New after tester round 2. Each was checked to come from the kit or from f1, not 
 - **f2-KCR-33** f1's `skills.js`, tip speed with N1: the sentence rounds to 3 figures (101 %), the list does not (101.2 %) (#72).
 - **f2-KCR-34** `unit.js`: on a phone the unit's blurb fills the space that the caption needs (#22).
 
+- **f2-KCR-35** `player.js`, `calcPanel`: a value's button shows at most 3 decimals, so 0.6153 kg/s reads "0.615" although 0.6153 is inserted. Use the value's own text when a unit gives one (f2 already passes it as the fourth item).
+
 Still open from round 1: f2-KCR-9 (#31), f2-KCR-11 (#13, #22, #44, #48), f2-KCR-13 (#66), f2-KCR-15 (#33). Answered on main `32d15f9`: f2-KCR-1, 5, 6 and 7.
 
 ## After tester round 1: decisions
@@ -161,6 +163,18 @@ Still open from round 1: f2-KCR-9 (#31), f2-KCR-11 (#13, #22, #44, #48), f2-KCR-
 - **The Do's fuel counter** is set to zero at minute 30. The total since take-off would let a learner work back to the climb burn and skip the area.
 - **Four figures in the Do.** Three figures all the way give 215; four give 214.6. The task says to keep at least 4, and 215 has its own message.
 - **Not changed, with reasons:** #11 (a way to skip the algebra), #35 in part, #43. See the outcomes in `panel.md`.
+
+## Second referee, on `4cae913`: 33 rows, 32 pass, 1 fail
+
+No hand step, given or answer in the Do changed after `4cae913`.
+
+1. **The failed sentence is gone.** An entry from 214 up to 215 is still accepted, but 214.9 is no longer called right: the reply gives the limit, about 214.6 min, and says that a later turn lands under the reserve.
+2. **Climb graphs** no longer draw a flow that falls to less than a third. In 4,000 draws the largest fall is 2.9 times. The way an answer is worked out is the same; steep graphs no longer come up. `test/skills.mjs` checks the limit and the slip distances.
+3. **The turn's cost** now stands in the worked solution: about 74 kg, so minute 213 when it is counted. The simplifications give 213 too.
+4. **"The turn must come earlier"** now gives this flight's reason: at minute 240 the way home takes 10,698 kg and 10,103 kg is left.
+5. **Rings near the curve: drawing kept.** In 5,000 graphs the curve never touches both rings: one always stands clear on the dashed line alone. The curve is solid and bent. A reading at the middle of a ring gives the right slope, and one from the curve itself has its own message.
+6. **The live model's three masses** now add up to 20,200 kg as printed: the way home is shown as the remainder, at most 1 kg from its own rounding. `test/unit-page.mjs` checks every minute.
+7. **The calculator button** shows 0.615 and inserts 0.6153: f2-KCR-35.
 
 ## Open doubts
 

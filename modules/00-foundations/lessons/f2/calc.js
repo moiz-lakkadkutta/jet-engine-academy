@@ -54,7 +54,9 @@ const trip = (T, wind = A_.WIND) => { const t = T * 60, D = A_.D_CL * 1000 + (V0
 /* the latest turn (minutes, exact) for a wind and a reserve: fuel out + fuel home = fuel set aside − reserve */
 const latest = (wind, res) => { const k = Wcr * (1 + (V0 + wind) / (V0 - wind)); return (tC + (A_.FUEL - res - mTO - mCL - Wcr * A_.D_CL * 1000 / (V0 - wind)) / k) / 60; };
 const TX = latest(A_.WIND, A_.RES), T_ANS = Math.floor(TX);
-const Q = { TX, T_ANS, T_HALF: A_.READ / 60, noWind: latest(0, A_.RES), noRes: latest(A_.WIND, 0), neither: latest(0, 0),
+/* a real turn: two minutes at cruise flow. Counted, the last whole minute is this one */
+const turnKg = Wcr * 120, T_TURN = Math.floor(latest(A_.WIND, A_.RES + turnKg));
+const Q = { TX, T_ANS, turnKg, T_TURN, T_HALF: A_.READ / 60, noWind: latest(0, A_.RES), noRes: latest(A_.WIND, 0), neither: latest(0, 0),
   halfUsable: (A_.FUEL - A_.RES) / 2, min: 60, max: 300, start: A_.READ / 60 };
 /* two more slips, as minutes: turning when half of what is above the reserve is gone; the wind on the wrong legs */
 Q.halfAbove = (tC + (Q.halfUsable - mTO - mCL) / Wcr) / 60; Q.swapped = latest(-A_.WIND, A_.RES);
