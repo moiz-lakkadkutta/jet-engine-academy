@@ -32,11 +32,12 @@ P.second = svg(440, 270, `Two directions at right angles. Along 1, 1 the factor 
   + G(table(300, 92, S) + `<circle cx="382" cy="122" r="19" class="ax"/><circle cx="334" cy="164" r="19" class="ax"/>`, 2, 2));
 /* the search: one row for each s tried, the bigger factor in bold */
 const FD = F.A.FIND, row = (y, { s, k }) => T(192, y, s, 'n m', 'middle') + T(272, y, q2(k[0]), k[0] >= k[1] ? 'n b' : 'n', 'middle') + T(372, y, q2(k[1]), k[1] >= k[0] ? 'n b' : 'n', 'middle');
-const head = T(192, 122, 's', 'k', 'middle') + T(272, 122, 'across', 'k', 'middle') + T(372, 122, 'down', 'k', 'middle') + L(160, 132, 420, 132, 'ax'), sup2 = table(14, 96, FD) + T(71, 212, 'µm/kN', 'k', 'middle'), pushS = T(14, 44, 'push [1, s] kN', 'n b');
-P.search1 = svg(440, 256, `Another support, with the rows ${FD[0]}, ${FD[1]} and ${FD[2]}, ${FD[3]}. The push is 1 across and s down. With s equal to 1 the factors are ${q2(F.find[0].k[0])} across and ${q2(F.find[0].k[1])} down.`,
-  G(sup2, 0, 0) + G(pushS + T(272, 92, 'factors', 'k', 'middle') + head, 1, 1) + G(row(160, F.find[0]), 2, 2));
-P.search2 = svg(440, 256, `The same support. With s equal to ${F.find[1].s} the factors are ${q2(F.find[1].k[0])} and ${q2(F.find[1].k[1])}. With s equal to ${F.find[2].s} both are ${q2(F.find[2].k[0])}.`,
-  G(sup2 + pushS + T(272, 92, 'factors', 'k', 'middle') + head + row(160, F.find[0]), 0, 0) + G(row(192, F.find[1]), 1, 1) + G(row(224, F.find[2]), 3, 3));
+/* on a phone of 360x640 every label is 14 px and the picture small: rows closer than 40 slip apart (test/phones.mjs) */
+const ROW = [118, 162, 206], head = T(192, 74, 's', 'k', 'middle') + T(272, 74, 'across', 'k', 'middle') + T(372, 74, 'down', 'k', 'middle') + L(160, 86, 420, 86, 'ax'), sup2 = table(14, 76, FD) + T(71, 200, 'µm/kN', 'k', 'middle'), pushS = T(14, 32, 'push [1, s] kN', 'n b') + T(322, 32, 'factors', 'k', 'middle');
+P.search1 = svg(440, 220, `Another support, with the rows ${FD[0]}, ${FD[1]} and ${FD[2]}, ${FD[3]}. The push is 1 across and s down. With s equal to 1 the factors are ${q2(F.find[0].k[0])} across and ${q2(F.find[0].k[1])} down.`,
+  G(sup2, 0, 0) + G(pushS + head, 1, 1) + G(row(ROW[0], F.find[0]), 2, 2));
+P.search2 = svg(440, 220, `The same support. With s equal to ${F.find[1].s} the factors are ${q2(F.find[1].k[0])} and ${q2(F.find[1].k[1])}. With s equal to ${F.find[2].s} both are ${q2(F.find[2].k[0])}.`,
+  G(sup2 + pushS + head + row(ROW[0], F.find[0]), 0, 0) + G(row(ROW[1], F.find[1]), 1, 1) + G(row(ROW[2], F.find[2]), 3, 3));
 /* a problem's own picture. m, p, u: a matrix and the arrow that goes in. a: arrows as [angle turning down, length, label, second?]; v: the
    same by their parts; ref: a dashed line straight across, named; angs: [to this angle, text, from (0)]. Never a value the learner must find */
 P.problem = ({ m, p, u = 'kN', a = [], v, ref, angs = [] }) => { const neg = x => String(typeof x === 'number' ? +x.toFixed(3) : x).replace('-', '−');

@@ -45,13 +45,27 @@ All right: 10 kN down gives 20 µm across and 50 µm down; factors 7 and 3 (143 
 The brief's title, "Push it down, it moves sideways", fails check M1C-12: "sideways" is a banned word. The check stays as it is, so
 the unit needs another title. Working title: "Push it down, it moves to the side". The owner decides.
 
+## Changes after merging main bef615d
+
+- **The matrix in a problem kept its spoken numbers.** It used the page's own class for hidden words, and the player writes its
+  announcements into the first element of that class. After a miss the matrix's numbers were overwritten and nothing was announced.
+  The matrix has its own class now (`f3-say`). This was the cause of the exam-stage failures.
+- **The Do, step 3:** the learner chooses a first s, works out both of its factors and only then gets the sums done for later tries
+  (3a to 3d). A first s of 0.5 is already the answer, so nothing is left to search.
+- **f3.eig, "find":** the question no longer lists the values of s. It says that s is a whole number, or 1 divided by one, and asks for
+  a decimal. 0.2, 0.333 and 5 have messages of their own too.
+- **f3.eig, "turned":** on your own, both factor boxes stay, and the choice comes only when both are right.
+- **f3.eig, "other":** the factor asked for goes up to 8 (it was 6), so that the 1-figure check has numbers to work with.
+- **exam-stage-allow.json** names "find" only: its answers are exact and right to within 1 %, so the two checks cannot exist for it.
+- **Watch steps 15 and 16:** the search table's rows stand further apart, so they stay level on small phones (test/phones.mjs looks at it).
+
 ## Changes after f3's first tester round (8 High; every outcome is in panel.md)
 
 - **One method for the direction that is not turned.** Push [1, s] and compare the two factors. Across bigger: push down less. Down
   bigger: push down more. The Watch, skill 5 and the Do all use it. A part of the push that is zero is not divided by.
 - **Watch: 14 steps became 18, 592 words (limit 600).** Old step 12 is now steps 11 to 14. Step 11 is a new question. Steps 15 and 16 are the search.
 - **f3.eig: 3 types in place of 4** (turned, find, other). The matrices have at most one decimal, so the equal factors are exactly
-  equal. In "find", s is one of five values named in the question, and exactly one fits (routes.mjs checks it).
+  equal. In "find", exactly one s fits (routes.mjs checks it).
 - **The Do: 5 hand steps in place of 8.** Step 3 is the learner's own search. A try is answered with its two factors and is not called a mistake.
 - **Pictures:** each number problem has its own picture (`F3P.problem`, through `skill.stage`), with given numbers only. Matrices stand in brackets inside the question.
 - **The sensor claim** is limited to this slow, simplified test. The source (Semenov and Nikhamkin, Springer, 2016) was read as an abstract only.
