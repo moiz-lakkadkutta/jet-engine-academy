@@ -9,7 +9,7 @@
 import { readFileSync, existsSync } from 'node:fs'; import vm from 'node:vm'; import { createRequire } from 'node:module'; import { RUNTIME_SCRIPTS } from '../paths.mjs';
 const ROOT = new URL('../../../', import.meta.url).pathname, require = createRequire(import.meta.url), read = f => readFileSync(ROOT + f, 'utf8');
 let passes = 0, fails = 0; const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL ' + m); } };
-const units = (JSON.parse(read('tools/pages.json')).units || []).filter(u => (!process.argv[2] || process.argv.slice(2).includes(u.unit)) && existsSync(`${ROOT}${u.src}/skills.js`));
+const units = (await import('./units.mjs')).pick(process.argv.slice(2), { skills: true });
 const world = u => { const ctx = { JetRef: require(ROOT + 'kit/reference/reference.js'), console, document: { readyState: 'loading', addEventListener() {} }, queueMicrotask() {} }; ctx.window = ctx; vm.createContext(ctx);
   vm.runInContext('{ let s = 20261222; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647; }', ctx);
   for (const f of [...RUNTIME_SCRIPTS.filter(f => /player\.js$|skills-runtime\.js$/.test(f)), ...(u ? ['calc.js', 'skills.js'].map(f => `${u.src}/${f}`).filter(f => existsSync(ROOT + f)) : [])]) vm.runInContext(read(f), ctx, { filename: f });

@@ -11,7 +11,7 @@
    Last line: "pinned: N passed, M failed". */
 import { chromium } from '../../../tools/qa/node_modules/playwright/index.mjs'; import { readFileSync } from 'node:fs'; import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url)), want = process.argv.slice(2), SHOTS = process.env.SHOTS || '';
-const units = (JSON.parse(readFileSync(ROOT + 'tools/pages.json', 'utf8')).units || []).filter(u => !want.length || want.includes(u.unit));
+const units = (await import('./units.mjs')).pick(want);
 if (!units.length) { console.log(`FAIL no built unit named ${want.join(', ')}`); process.exit(1); }
 const SIZES = [[1366, 768], [1280, 800], [1024, 768], [390, 844]];
 let fails = 0, passes = 0; const tight = [], ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL ' + m); } };
