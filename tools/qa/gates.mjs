@@ -10,7 +10,7 @@
    Heavy jobs share the Mac: each test takes a slot of its own through $SWARM_SLOT (default ~/jet/swarm/slot.sh, where it exists; "none" = without).
    Last line: "gates: N tests for M gate entries, P passed, F failed, S s". Exit 1 on a failure, 2 on a bad argument, 3 without a browser. */
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
-import { spawn } from 'node:child_process'; import { fileURLToPath, pathToFileURL } from 'node:url';
+import { spawn, spawnSync } from 'node:child_process'; import { fileURLToPath, pathToFileURL } from 'node:url';
 import { run, browserMissing } from './lessons.mjs'; import { NO_BROWSER_EXIT, noBrowserLine } from './lib/no-browser.mjs';
 import * as passed from './lib/passed.mjs'; import { ROOT, moduleUnits, legacyUnits } from '../../kit/lesson/paths.mjs';
 
@@ -51,6 +51,7 @@ async function main(argv) {
   if (!Number.isInteger(jobs) || jobs < 1 || jobs > 8) return bad(`--jobs ${A.jobs}: a whole number from 1 to 8`);
   const P = await plan(units, vps), missing = await browserMissing(); if (missing) console.error(noBrowserLine(missing));
   console.log(`gates: ${units.join(', ')} at ${vps.join(' and ')}: ${P.entries.length} gate entries, ${P.runs.length} different tests`);
+  if (A.reuse && !A.list) { const t = spawnSync(process.execPath, [ROOT + 'tools/qa/test/passed.test.mjs'], { encoding: 'utf8', env: { ...process.env, NODE_OPTIONS: '' } }); if (t.status !== 0) { A.reuse = false; console.log('--reuse is OFF: its self-test (tools/qa/test/passed.test.mjs) fails here, so every test runs\n' + (t.stdout || '').split('\n').filter(l => /^FAIL/.test(l)).join('\n')); } }
   const show = r => `${r.missing || r.file}${r.args?.length ? ' ' + r.args.join(' ') : ''}${r.sees === false ? '' : ' @' + r.vp}`;
   if (A.list) { P.runs.forEach(r => console.log(`  ${show(r).padEnd(78)} covers ${r.covers.join(' ')}`)); return; }
   const want = process.env.SWARM_SLOT ?? path.join(os.homedir(), 'jet/swarm/slot.sh'), slot = want !== 'none' && fs.existsSync(want) ? want : null;

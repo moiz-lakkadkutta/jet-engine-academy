@@ -1,5 +1,6 @@
 /* The record of passed tests (tools/qa/lib/passed.mjs, reads.mjs): a pass is reused only while everything the test looked at is unchanged.
-     node tools/qa/test/passed.test.mjs        last line "passed: N passed, M failed". The browser cases need Playwright's browser; without it they fail. */
+     node tools/qa/test/passed.test.mjs        last line "passed: N passed, M failed". The browser cases need Playwright's browser and fail without it;
+   --no-browser leaves them out and says so (tools/test.mjs). gates.mjs --reuse runs all of it first and reuses nothing if it fails. */
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import { spawnSync } from 'node:child_process'; import { pathToFileURL } from 'node:url';
 import { ROOT } from '../../../kit/lesson/paths.mjs';
 const tmp = fs.mkdtempSync(path.join(ROOT, 'tools/qa/test/.passed-')), at = f => path.join(tmp, f), put = (f, s) => { fs.mkdirSync(path.dirname(at(f)), { recursive: true }); fs.writeFileSync(at(f), s); }; process.env.QA_PASSED = at('store');
@@ -21,9 +22,10 @@ try {
   put('git.mjs', "import { execFileSync } from 'node:child_process'; execFileSync('git', ['--version']);"); ok(/starts git/.test(await go(run('git.mjs')) || ''), 'a test that starts another program is never recorded');
   put('self.mjs', "import fs from 'node:fs'; const f = new URL('./data/made.txt', import.meta.url); fs.writeFileSync(f, String(Date.now())); fs.readFileSync(f);"); ok(/changed while it ran/.test(await go(run('self.mjs')) || ''), 'a file changed during the run: not recorded');
   put('bad.mjs', 'process.exit(1);'); ok(/^failed/.test(await go(run('bad.mjs'))) && !await same(run('bad.mjs')), 'a failing test is never recorded');
+  if (process.argv.includes('--no-browser')) console.log('note  the browser cases were NOT RUN (--no-browser)'); else {
   const PW = `import { chromium } from '${path.relative(tmp, path.join(ROOT, 'tools/qa/node_modules/playwright/index.mjs'))}'; const b = await chromium.launch(), p = await b.newPage();`;
   put('page.html', '<p>x</p>'); put('disk.mjs', `${PW} await p.goto(new URL('./page.html', import.meta.url).href); await b.close();`); const d = await go(run('disk.mjs')); ok(P.whyNot(run('disk.mjs').file) === null && /file: address/.test(d || ''), `a page opened from the disk without naming it in the source is seen at run time (${d})`);
   put('web.mjs', `import http from 'node:http'; import fs from 'node:fs'; ${PW} const s = http.createServer((q, r) => { r.setHeader('content-type', 'text/html'); fs.createReadStream(new URL('./page.html', import.meta.url)).pipe(r); }); await new Promise(r => s.listen(0, '127.0.0.1', r)); await p.goto('http://127.0.0.1:' + s.address().port); if (await p.textContent('p') !== 'x') process.exitCode = 1; await b.close(); s.close(); s.closeAllConnections();`);
-  const w = run('web.mjs'), n = await go(w); ok(n === null && await same(w), `a page served by the test itself is recorded (${n || 'yes'})`); fs.appendFileSync(at('page.html'), ' '); ok(!await same(w), 'the served page changed: it runs');
+  const w = run('web.mjs'), n = await go(w); ok(n === null && await same(w), `a page served by the test itself is recorded (${n || 'yes'})`); fs.appendFileSync(at('page.html'), ' '); ok(!await same(w), 'the served page changed: it runs'); }
 } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 console.log(`passed: ${pass} passed, ${fail} failed`); process.exitCode = fail ? 1 : 0;
