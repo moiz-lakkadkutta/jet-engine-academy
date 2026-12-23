@@ -45,3 +45,9 @@ The gate results are in the report to the lead, not here.
 Tolerances: each one above 1 % was compared with the worst right answer from 3-figure working (~/jet/swarm/track-b/t2-tolerance.mjs). The casing problem (t2.heat:1) was wider than it needed and is now 1 %. The others stay, up to about 6 % on some final answers: they follow from the rule that 3-figure working passes. The referee found no named slip accepted inside them.
 
 Round 3 (FAIL, 5 High): the fixes and the reasons are in panel.md, “Status of round 3’s findings”. Two choices worth knowing: no problem is drawn whose 3-figure answer ends in a zero after the decimal point (0.910), and the exam problems now draw the efficiency to 0.1 %, because whole percents always ended that way (85.0).
+
+Merged main 32d15f9 (the player update). Changed for it:
+- The opening picture's labels stand clear of the engine, and the tea film's rewind mark is drawn, because ◀ is not in the page's fonts.
+- "That used air's cp and R" is marked { diff: true }: worked with 3 figures it is named in 60 % of 4,000 problems with the mark and in 31 % without. It is a small difference of two large numbers. It needs a line in DIFFS (kit/lesson/test/slips.mjs).
+- test/exam-stage-allow.json: 21 names, those that a fresh run asks for.
+- Not used: `method` for skill 6. The built-in line fits, and it would be new wording.

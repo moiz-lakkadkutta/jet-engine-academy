@@ -63,7 +63,7 @@ const SENSE = { comp: 'About 5 to 23 kJ/kg is lost. In truth cp grows with tempe
 
 S['t2.ds'] = {
   title: 'Entropy change of a gas', unit: 't2',
-  intro: `Every problem here uses the formula from the Watch, Δs = cp ln(T₂/T₁) − R ln(p₂/p₁): always out over in. If something does not change, its ratio is 1, and ln 1 = 0. ${IDEAL} ${KEEP}`,
+  intro: `From the Watch: Δs = cp ln(T₂/T₁) − R ln(p₂/p₁), always out over in. If T or p does not change, its ratio is 1, and ln 1 = 0. ${IDEAL} ${KEEP}`,
   stage: p => window.T2P && window.T2P.machine ? window.T2P.machine(p.variant) : '',   // the problem's own machine on the stage
   gen(r, o) { const k = pv('t2.ds', ['comp', 'pipeline', 'valve', 'cooler', 'turbine'], o); return clear(() => S['t2.ds'].make(r, k)); },
   make(r, k) {
@@ -109,7 +109,7 @@ S['t2.ds'] = {
     return fit({ ctx, givens: [['T₁ in', Ta, 'K'], ['T₂ out', Tb, 'K'], [hot ? 'p₁ ÷ p₂' : 'p₂ ÷ p₁', pr, '', prT], ['cp', c, JK], ['R', Rg, JK]],
       steps: [st1, st2, { label: 'Both together, Δs', show: pair(a, b), v, unit: JK, tol: Math.max(rel(v, 0.015), 0.6) }],
       ask: 'Δs', ans: v, unit: JK, tol: Math.max(rel(v, 0.015), 0.6), multi: true,
-      traps: [[a + b, 'You added the two terms. Δs is the temperature term minus the pressure term.'], ...(hot ? [[-a - b, 'You added the sizes of the two terms. Both are negative here: Δs is the temperature term minus the pressure term.'], [-b, 'You left out the temperature term.'], [a, 'You left out the pressure term.']] : [[a, 'You left out the pressure term.']]), [v * Math.LOG10E, LOG10], ...(gas ? [[cp * ln(Tb / Ta) - RG * ln(P), 'That used air’s cp and R. This gas has its own, given in the problem.']] : [])],
+      traps: [[a + b, 'You added the two terms. Δs is the temperature term minus the pressure term.'], ...(hot ? [[-a - b, 'You added the sizes of the two terms. Both are negative here: Δs is the temperature term minus the pressure term.'], [-b, 'You left out the temperature term.'], [a, 'You left out the pressure term.']] : [[a, 'You left out the pressure term.']]), [v * Math.LOG10E, LOG10], ...(gas ? [[cp * ln(Tb / Ta) - RG * ln(P), 'That used air’s cp and R. This gas has its own, given in the problem.', { diff: true }]] : [])],
       hints: ['Δs = cp ln(T₂/T₁) − R ln(p₂/p₁), with temperatures in kelvin.', hot ? 'Temperature and pressure both fall, so both ln are negative. Taking away a negative adds its size.' : 'The answer is a small difference of two large numbers, so keep 4 figures in both terms.'], sense },
       q => { const A = [c * q(ln(Tb / Ta)), c * q(ln(q(Tb / Ta)))].map(q), B = [Rg * q(ln(P)), Rg * q(ln(q(P)))].map(q), Tp = q(Ta * q(P ** q(Rg / c))); return [A, B, [A[0] - B[0], A[1] - B[1], c * ln(Tb / Tp), c * ln(q(Tb / Ta)) - Rg * ln(P)]]; });
   },
