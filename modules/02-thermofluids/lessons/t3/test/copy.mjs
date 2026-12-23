@@ -5,7 +5,7 @@
 // trap messages and sense checks. Numbers are filled in, as the learner sees them.
 import { serve, open, chromium, UNIT } from './serve.mjs';
 const { srv, BASE } = await serve(), b = await chromium.launch();
-const cell = t => String(t ?? '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').replace(/\|/g, '\\|').trim();
+const cell = t => String(t ?? '').replace(/<(br|\/?p|\/?small|\/?details|\/?summary)\b[^>]*>/g, ' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').replace(/\|/g, '\\|').trim();
 const rows = []; const row = (where, what, text) => { if (cell(text)) rows.push(`| ${where} | ${what} | ${cell(text)} |`); };
 try {
   const { page } = await open(b, BASE, UNIT + 'watch.html?mute'); await page.waitForFunction(() => window.__lesson);
@@ -22,6 +22,20 @@ try {
   const U = await u.page.evaluate(() => [...document.querySelectorAll('main h1, main h2, main h3, main p, main li, main th, main td, main dt, main dd, main summary, header p, header h1')].filter(e => !e.closest('.mount, #do .mount, table td table') && e.innerText.trim() && !e.querySelector('p, li')).map(e => [e.tagName.toLowerCase(), e.innerText]));
   U.forEach(([t, x]) => row('Unit page', t, x));
   await u.page.click('#do .mount button'); const D = await u.page.evaluate(() => document.querySelector('#do .mount').innerText); row('Unit page · Do', 'task text', D.split('\n').slice(0, 12).join(' '));
+  /* the Do's own replies: every prediction, every named mistake in the two hand steps, wrong and right numbers of rows, the why question, both endings */
+  { const said = new Set(), put = (what, x) => { x = x.replace(/\s+/g, ' ').trim(); const k = x.replace(/[\d.,]+/g, '#'); if (x && !said.has(k)) { said.add(k); row('Unit page · Do', what, x); } }, p = u.page, txt = q => p.$eval(q, e => e.textContent), enter = async (q, v) => { await p.fill(q, v); await p.press(q, 'Enter'); };
+    for (const v of ['x', '2.5', '9', '0', '3', '5', '8']) { await p.evaluate(() => localStorage.clear()); await p.reload(); await p.click('#do .mount button'); await enter('#dpred', v); put('reply to a prediction', await txt('#dfbp')); if (!/^[0358]$/.test(v)) continue;
+      const story = v === '0'; put('hand check', await txt('.hand .ctx')); if (story) { put('link', await txt('#dpeek')); await p.click('#dpeek'); put('hand check, densities opened by the link', await txt('.hand .ctx')); }
+      const H = await p.evaluate(v => { const H = T3.hand(T3.handAt(+v)); return { rho: [H.rho.v, Object.values(H.rho.wrong)], ratio: [H.ratio.v, Object.values(H.ratio.wrong)] }; }, v);
+      const why = async () => { await enter('#dans', '3'); put('best number of rows: right', await txt('#dfb')); put('why question', await txt('#whyq')); for (const b of await p.$$eval('.whyq button', x => x.map(e => e.textContent))) put('why question, choice', b); };
+      if (story) { await why(); await p.click('.whyq button[data-k="1"]'); put('ending, calculations still to do', await txt('.whyq p.ctx')); }
+      for (const [id, k] of [['dens', 'rho'], ['dratio', 'ratio']]) { put('hand step', await txt('#' + id + 'l')); if (v === '5') { for (const x of [...H[k][1], H[k][0] * 1.02, 77]) { await enter('#' + id, String(+x.toPrecision(6))); put('hand step, wrong-answer feedback', await txt('#' + id + 'fb')); } await p.click('.hand .show:visible'); put('hand step, shown', await txt('#' + id + 'fb')); }
+        await enter('#' + id, H[k][0].toPrecision(4)); put('hand step, right', await txt('#' + id + 'fb')); }
+      if (!story) { put('box', await txt('#dansl')); for (const x of ['x', '9', '2', '5']) { await enter('#dans', x); put('best number of rows: reply', await txt('#dfb')); } await why(); for (const k of [0, 2, 1]) { await p.click(`.whyq button[data-k="${k}"]`); put('why question, reply', await p.$eval('.fbw', e => e.innerHTML)); } }
+      put('ending', await p.$eval('.endcard p', e => e.textContent)); }
+    /* the best row found through the link, the why question still open */
+    await p.evaluate(() => localStorage.clear()); await p.reload(); await p.click('#do .mount button'); await enter('#dpred', '5'); await p.click('#dpeek'); await enter('#dans', '3'); for (const [id, k] of [['dens', 'rho'], ['dratio', 'ratio']]) await enter('#' + id, await p.evaluate(k => T3.hand(5)[k].v.toPrecision(4), k)); put('hand step, right, one step left', await txt('#dratiofb'));
+    await p.evaluate(() => localStorage.clear()); }
   await u.page.addInitScript(seed); await u.page.reload(); await u.page.waitForFunction(() => window.JetSkills && window.JetSkills['t3.mass'] && window.T3P);
   const S = await u.page.evaluate(() => { const out = [], seen = new Set(), said = new Set(), nn = t => String(t ?? '').replace(/<[^>]+>/g, '').replace(/[\d.,]+/g, '#'), all = q => [q.ctx, q.ask, ...(q.hints || []), ...(q.steps || []).map(s => s.label), q.sense, ...(q.traps || []).map(t => t[1]), ...(q.steps || []).flatMap(s => (s.traps || []).map(t => t[1]))].filter(Boolean), rng = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
     for (const id of Object.keys(window.JetSkills).filter(k => k.startsWith('t3.'))) { const sk = window.JetSkills[id]; for (let i = 0; i < 400; i++) { const p = sk.gen(rng(i * 7919 + 1)); const key = id + ':' + (p.m || p.ask) + ':' + (p.ctx || '').slice(0, 40).replace(/[\d.,]+/g, '#'); const more = all(p).filter(t => !said.has(id + nn(t))); more.forEach(t => said.add(id + nn(t)));

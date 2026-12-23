@@ -247,7 +247,7 @@
     doEnd = endHTML;
     el.innerHTML = `<div class="item design">
       ${brief}
-      <form class="num-row predict"><label for="dpred">Your prediction, from 0 to ${HI} =</label> <input id="dpred" inputmode="numeric" aria-describedby="dfbp"> <span>rows</span> <button class="btn primary" type="submit">Save my prediction</button></form>
+      <form class="num-row predict"><label for="dpred" id="dpredl">Your prediction, from 0 to ${HI} =</label> <input id="dpred" inputmode="numeric" aria-labelledby="dpredl dpredu" aria-describedby="dfbp"> <span id="dpredu">rows</span> <button class="btn primary" type="submit">Save my prediction</button></form>
       <div class="fbp" id="dfbp" aria-live="polite"></div>
       <div class="model" hidden>
         <h3>Explore the model</h3>
@@ -256,12 +256,12 @@
         <p class="sum" aria-live="polite"></p>
         <p class="peek"><button type="button" class="mini-link" id="dpeek">Only here for the story? Show the densities (this does not pass the task)</button></p>
         <div class="hand"></div>
-        <form class="num-row final" hidden><label for="dans">Rows that give the densest air =</label> <input id="dans" inputmode="numeric" aria-describedby="dfb"> <span>rows</span> <button class="btn primary" type="submit">Check</button></form>
+        <form class="num-row final" hidden><label for="dans" id="dansl">Rows that give the densest air =</label> <input id="dans" inputmode="numeric" aria-labelledby="dansl dansu" aria-describedby="dfb"> <span id="dansu">rows</span> <button class="btn primary" type="submit">Check</button></form>
         <p class="fb" id="dfb" hidden aria-live="polite"></p>
         <div class="whyq" hidden></div>
       </div></div>`;
     const q = s => el.querySelector(s), rng = q('#dsl'), out = q('output'), fb = q('.fb'), clamp = x => Math.min(HI, Math.max(0, x));
-    let pred = null, sumT = 0, handAt = NaN, handsDone = false, whyDone = false, peek = false;
+    let pred = null, sumT = 0, handAt = NaN, handsDone = false, bestDone = false, whyDone = false, peek = false;
     const secret = x => !handsDone && (!peek || x === handAt);   // covered until the hand check is done; the story view opens all but the row the learner works out
     const lock = form => form.querySelectorAll('input, button').forEach(x => { x.disabled = true; });
     const draw = () => { const x = +rng.value, ask = secret(x), m = model(x, ask), v1 = Math.round(1000 * T.rho(x)) - Math.round(1000 * T.rho(pred));
@@ -272,11 +272,11 @@
     const reveal = () => { q('.peek').hidden = true; q('form.final').hidden = false; draw(); };
     rng.oninput = () => draw(); q('.dpic').model = { at: x => model(x).svg, min: 0, max: HI };   // a unit page frames its stage for the whole range (kit/lesson/unit.js)
     el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { rng.value = clamp(+rng.value + +b.dataset.d); draw(); });
-    q('#dpeek').onclick = () => { peek = true; reveal(); rng.focus(); };
+    q('#dpeek').onclick = () => { peek = true; const c = q('.covers'); if (c) c.textContent = 'Its density stays covered until you are done.'; reveal(); rng.focus(); };
     const calc = document.createElement('div'), calcSt = {}; calc.innerHTML = '<div class="row2"><button type="button" class="tool" data-t="calc" aria-expanded="false">Calculator</button></div><div class="panels"><div class="panel calc" hidden></div></div>';
     LP.escClose(el);
     /* one graded hand step: a labelled box, the right value, the named mistakes, and what to do next */
-    const hand = o => { const fm = document.createElement('form'); fm.className = 'num-row ' + o.id; fm.innerHTML = `<label for="${o.id}">${o.label}</label> <input id="${o.id}" inputmode="decimal" aria-describedby="${o.id}fb"> <span>${o.unit}</span> <button class="btn primary" type="submit">Check</button>`;
+    const hand = o => { const fm = document.createElement('form'); fm.className = 'num-row ' + o.id; fm.innerHTML = `<label for="${o.id}" id="${o.id}l">${o.label}</label> <input id="${o.id}" inputmode="decimal" aria-labelledby="${o.id}l ${o.id}u" aria-describedby="${o.id}fb"> <span id="${o.id}u">${o.unit}</span> <button class="btn primary" type="submit">Check</button>`;
       const p = document.createElement('p'); p.className = 'fbs'; p.id = o.id + 'fb'; p.setAttribute('aria-live', 'polite'); const hd = document.createElement('h4'); hd.textContent = o.title; const sb = document.createElement('button'); sb.type = 'button'; sb.className = 'tool show'; sb.textContent = 'Show me this step'; sb.hidden = true; let misses = 0; q('.hand').append(hd, fm, p, sb, calc);
       const say_ = (c, h) => { p.className = 'fbs fb' + c; p.innerHTML = h; }; sb.onclick = () => { sb.hidden = true; say_('', `${o.work} Type the result.`); fm.querySelector('input').focus(); see(); };
       const cp_ = calc.querySelector('.calc'), cb = calc.querySelector('.tool'), show = on => { cp_.hidden = !on; cb.setAttribute('aria-expanded', String(on)); if (on) LP.calcPanel(cp_, calcSt, { vals: o.vals }, fm.querySelector('input')); };   // the player's calculator, filled for this box
@@ -296,22 +296,22 @@
       pred = v; lock(q('form.predict')); handAt = T.handAt(v); const h = handAt, H = T.hand(h), say = (q, m) => Object.entries(q.wrong).map(([k, x]) => [x, m[k]]);
       const why = v === h ? `Work out your own cooler, with ${rw(h)}.` : v === 0 ? 'With no rows, nothing changes, so there is nothing to work out. Check a cooler with 1 row instead.' : v > h ? `After ${rw(h)} the air is almost as cold as the outside air, so your sum would look much the same. Check ${rw(h)} instead.` : `Check ${rw(h)}, one fewer than you chose. Then the model can show you if your last row was worth adding.`;
       no(`<p><strong>Prediction saved: ${rw(v)}.</strong> The model starts there. Move the slider and watch the temperature and the pressure.</p>`);
-      q('.hand').innerHTML = `<h3>To pass: check one cooler by hand</h3><p class="ctx">${why} Set the slider to ${rw(h)} to read the air’s temperature and pressure. The densities open when you are done.</p>`;
+      q('.hand').innerHTML = `<h3>To pass: check one cooler by hand</h3><p class="ctx">${why} Set the slider to ${rw(h)} to read the air’s temperature and pressure. <span class="covers">The densities open when you are done.</span></p>`;
       hand({ id: 'dens', title: 'First, the density', label: `With ${rw(h)} the air leaves at ${f(H.T, 1)} K and ${f(H.p)} kPa. For air, R = ${f(R, 2)} J/(kg·K). How dense is it? Keep 4 figures.`, unit: 'kg/m³', v: H.rho.v, tol: H.rho.tol, vals: [['p', H.p, 'kPa'], ['R', R, 'J/(kg·K)'], ['T', H.T, 'K']],
         traps: say(H.rho, { kpa: 'The pressure is in kPa. Multiply by 1,000 for Pa.', celsius: 'That used °C. The gas law needs kelvin, and this temperature is in kelvin already.', nocool: `That used the temperature going in. Use the one coming out, ${f(H.T, 1)} K.`, nodrop: `That used the pressure going in. Each row costs some: use ${f(H.p)} kPa.`, outside: `That used the outside air’s temperature. The air leaves the cooler at ${f(H.T, 1)} K.`, before: 'That is the air going in. Use the temperature and pressure coming out.', flip: 'Turned over: ρ = p ÷ (RT).' }),
         hint: 'ρ = p ÷ (RT), with p in Pa and T in kelvin.', work: `ρ = p ÷ (RT) = ${f(H.p * 1000)} ÷ (${f(R, 2)} × ${f(H.T, 1)}) = ${f(H.rho.v, 3)} kg/m³.`, good: `Each cubic metre holds ${f(H.rho.v, 3)} kg.`,
         next: () => hand({ id: 'dratio', focus: true, title: 'Then, a sense check', label: `With no cooler the air has ${f(r0, 3)} kg/m³. How many times as dense is it with ${rw(h)}? Give 3 figures.`, unit: 'times', v: H.ratio.v, tol: H.ratio.tol, vals: [['with rows', +H.rho.v.toPrecision(4), 'kg/m³'], ['no cooler', +r0.toPrecision(4), 'kg/m³']],
           traps: say(H.ratio, { flip: 'Turned over: divide the density with the cooler by the density without it.', gain: 'That is only the gain. How many times as dense is it, in all?', percent: 'That is the gain in percent. How many times as dense is it?', diff: 'That is the difference. Divide the two densities.' }),
           hint: 'Divide the density with the cooler by the density without it.', work: `${f(H.rho.v, 3)} ÷ ${f(r0, 3)} = ${f(H.ratio.v, 2)}.`, good: `That is a little above 1, which makes sense: the air got ${f(100 * (1 - H.T / TIN))} % colder and lost only ${f(100 * (1 - H.p / PIN))} % of its pressure.`,
-          next: () => { handsDone = true; reveal(); const p = q('#dratiofb'); if (!whyDone) p.insertAdjacentHTML('beforeend', ' <strong>The densities are open.</strong> Find the best number of rows with the model above, and type it below.'); else pass(); p.tabIndex = -1; p.focus(); } }) });
+          next: () => { handsDone = true; reveal(); const p = q('#dratiofb'); if (!whyDone) p.insertAdjacentHTML('beforeend', bestDone ? ' <strong>One step left:</strong> answer the question below.' : ` <strong>${peek ? 'All the densities are open now.' : 'The densities are open.'}</strong> Find the best number of rows with the model above, and type it below.`); else { pass(); return; } p.tabIndex = -1; p.focus(); } }) });
       q('.model').hidden = false; rng.value = v; draw(); rng.focus(); };
-    const pass = () => { P.mark('t3.design'); const e2 = document.createElement('div'); e2.className = 'endcard'; e2.innerHTML = doEnd(); q('.whyq').after(e2); };
+    const pass = () => { P.mark('t3.design'); const more = q('.whyq p.ctx'); if (more) more.remove(); const e2 = document.createElement('div'); e2.className = 'endcard'; e2.innerHTML = doEnd(); e2.tabIndex = -1; q('.whyq .fbw').before(e2); e2.focus({ preventScroll: true }); e2.scrollIntoView({ block: 'start' }); };
     q('form.final').onsubmit = e => { e.preventDefault(); const v = read(q('#dans').value), bad = h => { fb.classList.add('bad'); fb.innerHTML = h; };
       fb.hidden = false; fb.classList.remove('good', 'bad');
       if (!Number.isFinite(v)) bad('Type a number first.');
       else if (v === ANS) {
         const note = pred === ANS ? 'You predicted it.' : `You predicted ${rw(pred)}${secret(pred) ? '.' : `: ${f(T.rho(pred), 3)} kg/m³.`}`;
-        fb.innerHTML = `<strong>Right: ${rw(ANS)} give ${f(T.rho(ANS), 3)} kg/m³, ${f(100 * (T.gain - 1))} % denser than with no cooler.</strong> ${note}`; fb.classList.add('good'); rng.value = ANS; draw(); lock(q('form.final'));
+        fb.innerHTML = `<strong>Right: ${rw(ANS)} give ${f(T.rho(ANS), 3)} kg/m³, ${f(100 * (T.gain - 1))} % denser than with no cooler.</strong> ${note}`; fb.classList.add('good'); bestDone = true; rng.value = ANS; draw(); lock(q('form.final'));
         const w = q('.whyq'); w.hidden = false;
         const ex = { q: `After row ${f(ANS)} the air gets thinner again, although it is still getting colder. Why?`, ans: 1, choices: ['Cold air is less dense than warm air', 'There is little heat left to take away, but each row still costs the same pressure', 'The tubes start to warm the air again'],
           whyNot: ['At the same pressure, colder air is denser. Look at what else changes with each row.', '', `The tubes are never warmer than the air: it only comes closer to ${f(TO, 2)} K.`] };
@@ -321,8 +321,8 @@
           const fw = w.querySelector('.fbw'); fw.tabIndex = -1;
           if (+b.dataset.k !== ex.ans) { b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); b.tabIndex = -1; fw.innerHTML = `<strong>Not that one.</strong> ${ex.whyNot[+b.dataset.k]}`; fw.focus(); return; }
           w.querySelectorAll('button').forEach(x => { x.setAttribute('aria-disabled', 'true'); x.setAttribute('aria-pressed', String(x === b)); if (x !== b) x.tabIndex = -1; }); b.classList.add('chosen');
-          fw.innerHTML = `<strong>Yes.</strong> The first row takes away ${f(T.coolT(0) - T.coolT(1))} degrees. The fourth takes away only ${f(T.coolT(3) - T.coolT(4), 1)}. Each costs ${f(T.A.DP)} kPa. It is the same fight as at cruise: colder air is denser, unless its pressure falls by more. Here “by more” means by a larger share.<br><br>The top is flat. With 2, 3 or 4 rows the density is the same to within 1 %. So an engineer might well choose 2 rows, and save the weight and the cost of the third.<br><br>One simplification: here each row costs the same pressure. In a real cooler the loss also depends on how fast the air flows between the tubes.`;
-          whyDone = true; if (handsDone) pass(); else { const p = document.createElement('p'); p.className = 'ctx'; p.innerHTML = '<strong>You found the best cooler.</strong> To pass the task, also do the two calculations above.'; fw.after(p); }
+          fw.innerHTML = `<strong>Yes.</strong> The first row takes away ${f(T.coolT(0) - T.coolT(1))} degrees, the fourth only ${f(T.coolT(3) - T.coolT(4), 1)}, and each costs ${f(T.A.DP)} kPa. Colder air is denser, unless its pressure falls by more (by a larger share).<details class="calcd"><summary>Read more</summary><p>It is the same fight as at cruise, where the fall in pressure won.</p><p>The top is flat. With 2, 3 or 4 rows the density is the same to within 1 %. So an engineer might well choose 2 rows, and save the weight and the cost of the third.</p><p>One simplification: here each row costs the same pressure. In a real cooler the loss also depends on how fast the air flows between the tubes.</p></details>`;
+          whyDone = true; if (handsDone) { pass(); return; } { const p = document.createElement('p'); p.className = 'ctx'; p.innerHTML = '<strong>You found the best cooler.</strong> To pass the task, also do the two calculations above.'; fw.before(p); }
           fw.focus({ preventScroll: true }); fw.scrollIntoView({ block: 'start' });
         });
         w.querySelector('button').focus();
@@ -330,6 +330,7 @@
       else { rng.value = v; draw(); bad(secret(v) ? '<strong>Not yet.</strong> Compare the densities on both sides of this row.' : `<strong>Not yet.</strong> With ${rw(v)} the density is ${f(T.rho(v), 3)} kg/m³. ${v < ANS ? 'One more row still makes it denser.' : 'One row fewer makes it denser.'}`); }
       requestAnimationFrame(() => fb.scrollIntoView({ block: 'nearest', behavior: 'auto' }));
     };
+    q('.dpic').innerHTML = model(1, true).svg;   // a unit page's stage shows a cooler from the start: one row, its density covered
     q('#dpred').focus();
   };
   startBtn('#do', st0['t3.design'] ? 'Design task passed ✓ · open it again' : 'Open the design task', design);

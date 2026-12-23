@@ -88,6 +88,12 @@ Listening time is an estimate: 528 spoken words at about 138 words a minute is j
 - The dots fill the whole swollen bag. The sense line of the hot-gas problems says that burnt gas has almost the same R as air. "With no heat in or out" is in Watch step 11. R and cv are printed as 287.05 and 717.45, so the figures add up. The brakes range starts at 0.26 kg, and real air at the compressor's exit is "up to about 1.5 %" less dense.
 - The formula keys of Watch step 7 were looked at again on the merged player: p, R, T, π and the signs only. No request needed.
 
+## Points from t2's panel, round 3, checked in t3 (2026-12-23)
+
+- Fixed: a line for story readers at Watch step 7; every line of the working after steps 7, 9, 13 and 15; the cooler is in the picture before the prediction; in the Do the pass message comes first, then two sentences, the rest under "Read more"; no message asks for the best number of rows once it is right; t3.derive has one move per line, a real first step, and more named slips; the Do's boxes have their unit in their names.
+- Already right: the box of Watch step 7 has the focus and is on screen at 720 × 450. The Do's explanation does not refer to the prediction; the line above it does, by its number.
+- copy.md now lists every reply of the Do. Before, it had only the task text.
+
 ## Kit change requests
 
 1. JetRef has no booster-exit (station 25) entries. The Do's 378 K and 233 kPa are typed in calc.js as assumptions and refereed against the model.
