@@ -28,6 +28,8 @@
    so a unit can merge before its page is registered; registering it (and recording its hashes with
    node tools/page-hash.mjs <out>) is what makes --check and tools/test.mjs hold its page to the rules above.
 
+   It also writes the Review page's lists of lessons (tools/build-review.mjs), and --check fails when they are stale.
+
    Usage:
      node tools/build-units.mjs              build every unit page
      node tools/build-units.mjs m1 f1        build these units
@@ -42,6 +44,7 @@ import vm from 'node:vm';
 import { createRequire } from 'node:module';
 const require = createRequire(import.meta.url);
 import { ROOT as ROOT_SLASH, LESSON_RUNTIME, moduleUnits } from '../kit/lesson/paths.mjs';
+import { run as runReview } from './build-review.mjs';
 
 const ROOT = resolve(ROOT_SLASH);
 const rel = p => relative(ROOT, p).split('\\').join('/');
@@ -304,6 +307,8 @@ export function run(argv) {
     const u = join(ROOT, 'modules', m, 'units'); if (!existsSync(u)) continue;
     for (const f of readdirSync(u)) if (f.endsWith('.html') && !allUnits().some(d => outOf(d) === `modules/${m}/units/${f}`)) { bad++; console.log(`FAIL   UNIT_ORPHAN modules/${m}/units/${f}: no unit folder modules/${m}/lessons/${f.replace(/\.html$/, '')}/. Fix: delete the page`); }
   }
+  /* the Review page's two lists, from every lesson's review.json (tools/build-review.mjs) */
+  if (!size && runReview(check ? ['--check'] : [])) bad++;
   /* any built units/*.html with "runtime=" fails, whatever built it */
   if (!size) console.log(bad ? `unit pages: ${bad} failed` : `unit pages: ${dirs.length} ${check ? 'current' : 'built'}, 0 failed`);
   return bad ? 1 : 0;
