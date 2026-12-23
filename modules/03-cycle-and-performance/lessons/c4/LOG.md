@@ -84,7 +84,7 @@ Merged main 2068ef4 (the exam stage, smaller pages):
 - 3 (High) fixed: a fifth, optional row on the unit home from the start (KCR-24 asks the player to draw it), a link on the design task's end card and one in “Part 5” of the outcomes. 24 as 3.
 - 4 (High) fixed by main 32d15f9 (KCR-22).
 - 5 (High) fixed: the design task is worked from the values its brief prints (237.2 m/s, 40.05 kN, 43.1 MJ/kg, 44 %). Its lowest propulsive efficiency is 84.865 %, so 84.87 passes. Checks, replies, worked steps, the live model and the picture use the same values. `test/unit-page.mjs` types every route to 3, 4 and 5 figures in all four steps. `test/routes.mjs` does the same for Practise; it found that 5-figure working of a trip limit could end a hair over the limit, and such numbers are not drawn any more.
-- 6, 11, 20, 69 KCR-23, shared, fix coming.
+- 6, 11, 20, 69 fixed by main 8b2daea (KCR-23).
 - 7, 70 fixed: three different unit questions, one for each machine, and the choices in a new order each time.
 - 8 not changed: hint 1 and hint 2 already give the two moves one at a time, and a new step would be new content.
 - 9, 15, 39 fixed: “Explain again” of step 11 says where the formula comes from. 32 fixed in part: the same text, and 2/(1 + Vj/V₀) in the notation table; the extra formula problem is new content. The link to c3's step waits until c3 is on the base branch: a link to a missing unit fails `check.mjs`. The text names unit c3.
@@ -120,3 +120,4 @@ The brief's two extras:
 - The unit page test passed only on a retry now and then. The cause is c4's own and not shared. Run 16 times on its own on the merge commit, it failed 3 times, each time on a right answer marked wrong in Practise: 26 for 26.163 in `c4.link` (twice) and 1.2434 for 1.2326 in the exam problem. A value along the way such as 1,125 ends in an exact 5, so to 3 figures it is 1,120 or 1,130, and the tolerance was worked out with one of them only. The draws are shuffled, so the case came up in some runs only. `fit` in `skills.js` now works every route with both. Before: 4 of 20 runs of `routes` found it; after: 0 of 60 (720,000 problems).
 - Watch steps 8, 11 and 12 on short phones: more room between the lines, and between the words and the chart's axis. The chart's upright scale is a little larger there and its marks are 10 and 20.
 - The opening picture on a short or turned phone is the tall picture with a smaller aircraft, its labels tagged. On a tall phone each step's picture holds the short drawing too, for when the phone is turned.
+- Merged main 8b2daea (PR #83) after that: “Right.” before a second question, and questions clear of the pinned answer row. c4 needed no change for it.
