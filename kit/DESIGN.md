@@ -262,14 +262,14 @@ Floats over the stage at the top of every page, `--bar-h` high, light or dark su
 ## 7. The hub
 
 **First visit** (no learned concepts):
-1. "Start Act I" as the one primary action, above the fold.
-2. The acts overview. Under its heading, "All units": a secondary button to the list of the lesson units (docs/lessons/index.html), for first-time and returning learners alike.
+1. "Start Act I" as the one primary action, above the fold. It opens unit f1, and the line beside it names the unit and its minutes.
+2. The acts overview. Under a chapter's row, a link to each of its live lesson units (`JetCourse.UNITS`), whether the chapter's own page is in the new course or not. Under its heading, "All units": a secondary button to the list of the lesson units (docs/lessons/index.html), for first-time and returning learners alike.
 3. ESN 011's traveller, with every line unsigned.
 4. "Get news and the instructor pack": a secondary button that opens a pre-written email (`mailto:` with subject and body), with the address also shown as plain text.
 
 **Returning learner:**
-1. "Continue: <concept or step>" as the primary action, above the fold.
-2. The acts with progress.
+1. "Continue: <concept or step>" as the primary action, above the fold. Someone who has only worked in lesson units goes on with the first unit started and not finished ("Continue: <unit title>"), then with the next one not started ("Start: <unit title>").
+2. The acts with progress, and each live unit's own ("2 of 4 skills mastered", "✓ Mastered").
 3. The traveller, with signed lines.
 4. "Get news and the instructor pack": a secondary button that opens a pre-written email (`mailto:` with subject and body), with the address also shown as plain text.
 
