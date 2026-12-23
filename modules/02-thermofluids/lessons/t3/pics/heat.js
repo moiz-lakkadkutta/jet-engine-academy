@@ -5,15 +5,15 @@ const T = window.T3, f = window.LP.f, P = window.T3P, { tx, at, arrow, rect, svg
 const heat = (x, y) => `<path d="M${x} ${y}q-7 -7 0 -14t0 -14M${x + 18} ${y}q-7 -7 0 -14t0 -14M${x - 18} ${y}q-7 -7 0 -14t0 -14" class="hs"/>`;
 /* LID. The same kilogram, warmed by one degree: in a rigid box, then under a lid that slides up. */
 P.lid = svg('lid', 460, 208, `One kilogram of air is warmed by one degree, twice. In a rigid box it takes ${f(T.cv, 2)} joules, cv. Under a sliding lid the air also pushes the lid up, and it takes ${f(T.cp, 1)} joules, cp. The lid’s movement is not to scale: for one degree it is about a third of one percent.`, `
-  ${at(1, `<rect x="16" y="40" width="124" height="70" class="box"/><rect x="16" y="40" width="124" height="70" class="ln"/>${gas(16, 40, 124, 70, 12)}${heat(78, 144)}`)}${at(2, tx(78, 176, `cv = ${f(T.cv, 2)}`, 'b', 'middle') + tx(78, 204, 'J/(kg·K)', 'k', 'middle'))}
-  ${at(3, `<rect x="296" y="40" width="124" height="70" class="box" style="stroke:none"/><path d="M296 4V110H420V4" class="ln"/>${gas(296, 40, 124, 70, 12)}<rect x="298" y="32" width="120" height="9" class="ink"/>${heat(358, 144)}`)}
-  ${at(4, `<path d="M298 14H418" class="dash"/>${arrow(438, 42, 438, 8)}${tx(276, 24, 'not to scale', 'k', 'end')}`)}${at(5, tx(358, 176, `cp = ${f(T.cp, 1)}`, 'b', 'middle') + tx(358, 204, 'J/(kg·K)', 'k', 'middle'))}`, { css: '.hs{stroke:var(--temp-3);stroke-width:3;fill:none}' });
+  ${at(1, `<rect x="16" y="40" width="124" height="60" class="box"/><rect x="16" y="40" width="124" height="60" class="ln"/>${gas(16, 40, 124, 60, 12)}${heat(78, 134)}`)}${at(2, tx(78, 178, `cv = ${f(T.cv, 2)}`, 'b', 'middle') + tx(218, 206, 'in J/(kg·K)', 'k', 'middle'))}
+  ${at(3, `<rect x="296" y="40" width="124" height="60" class="box" style="stroke:none"/><path d="M296 4V100H420V4" class="ln"/>${gas(296, 40, 124, 60, 12)}<rect x="298" y="32" width="120" height="9" class="ink"/>${heat(358, 134)}`)}
+  ${at(4, `<path d="M298 14H418" class="dash"/>${arrow(438, 42, 438, 8)}${tx(276, 24, 'not to scale', 'k', 'end')}`)}${at(5, tx(358, 178, `cp = ${f(T.cp, 1)}`, 'b', 'middle'))}`, { css: '.hs{stroke:var(--temp-3);stroke-width:3;fill:none}' });
 
 /* RATIO. cp, and the two parts it is made of, to one scale. */
 const kb = 452 / T.cp;
-P.ratio = svg('ratio', 460, 208, `A bar for air. cp is ${f(T.cp, 1)} joules per kilogram per kelvin. It is made of cv, ${f(T.cv, 2)}, and R, ${f(T.R, 2)}. Gamma is cp divided by cv: ${f(T.gam, 2)}. Below, in lines: cp minus cv is R. cv is cp over gamma, so cp minus cp over gamma is R.`, `
-  ${at(0, `${tx(4, 22, `cv = ${f(T.cv, 2)}`)}${tx(456, 22, `R = ${f(T.R, 2)}`, 'k', 'end')}${rect(4, 31, T.cv * kb, 16, 'ink')}${rect(4 + T.cv * kb + 3, 31, T.R * kb - 3, 16, 'ink2')}${tx(456, 144, 'in J/(kg·K)', 'k', 'end')}`)}
-  ${at(2, tx(4, 92, `γ = ${f(T.cp, 1)} ÷ ${f(T.cv, 2)} = ${f(T.gam, 2)}`))}${at(3, tx(4, 144, 'cp − cv = R', 'b'))}${at(4, tx(4, 196, 'cv = cp/γ, so cp − cp/γ = R', 'b'))}`);
+P.ratio = svg('ratio', 460, 208, `A bar for air. cp is ${f(T.cp, 1)} joules per kilogram per kelvin. It is made of cv, ${f(T.cv, 2)}, and R, ${f(T.R, 2)}. Gamma is cp divided by cv: ${f(T.gam, 2)}. Below, in lines: cp minus cv is R. cv is cp over gamma, so cp minus cp over gamma is R. Multiplied by gamma: cp times gamma minus one is gamma R.`, `
+  ${at(0, `${tx(4, 22, `cv = ${f(T.cv, 2)}`)}${tx(456, 22, `R = ${f(T.R, 2)}`, 'k', 'end')}${rect(4, 31, T.cv * kb, 16, 'ink')}${rect(4 + T.cv * kb + 3, 31, T.R * kb - 3, 16, 'ink2')}${tx(456, 196, 'in J/(kg·K)', 'k', 'end')}`)}
+  ${at(2, tx(456, 92, `γ = ${f(T.gam, 2)}`, '', 'end'))}${at(3, tx(4, 92, 'cp − cv = R', 'b'))}${at(4, tx(4, 144, 'cp − cp/γ = R', 'b'))}${at(5, tx(4, 196, 'cp(γ − 1) = γR', 'b'))}`);
 
 P.helium = svg('helium', 460, 208, `Helium: cp is ${f(T.A.CPHE)} and R is ${f(T.A.RHE)} joules per kilogram per kelvin. Its gamma is the unknown.`, at(0, `<circle cx="78" cy="78" r="60" class="box"/><path d="M78 138l-8 12h16zM78 150q8 24 -4 50" class="ln2"/>${tx(78, 86, 'He', 'mid print', 'middle')}${tx(190, 50, `cp = ${f(T.A.CPHE)} J/(kg·K)`)}${tx(190, 88, `R = ${f(T.A.RHE)} J/(kg·K)`)}
   <g class="q">${tx(190, 150, 'γ = ?', 'mid')}</g><g class="q1">${tx(190, 150, `γ = ${f(T.gamHe, 3)}`, 'mid')}</g>`), { css: ANS, done: `Helium’s gamma is ${f(T.gamHe, 3)}.` });

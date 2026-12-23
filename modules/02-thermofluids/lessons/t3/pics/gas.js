@@ -25,7 +25,7 @@ P.press = svg('press', 460, 250, `Molecules in a box hit its walls: that is pres
 
 /* LAW. One cubic metre on the runway, weighed with the gas law. */
 P.law = svg('law', 460, 208, `One cubic metre of air on the runway, at ${f(T.A.PSL)} pascals and ${f(T.A.TSL, 2)} kelvin. ${f(T.A.PSL)} times 1, divided by ${f(T.R, 2)} times ${f(T.A.TSL, 2)}, is ${f(T.rho0, 3)} kilograms.`, `
-  ${at(3, `${cube(8, 34, 92)}${gas(8, 34, 92, 92, 16)}${tx(140, 40, '1 m³ on the runway', 'k')}${tx(140, 74, `p = ${f(T.A.PSL)} Pa`)}${tx(140, 108, `T = ${f(T.A.TSL, 2)} K`)}`)}
+  ${at(1, tx(4, 24, 'p in Pa, V in m³, T in K', 'k'))}${at(3, `${cube(8, 56, 70, 18)}${gas(8, 56, 70, 70, 14)}${tx(118, 62, `p = ${f(T.A.PSL)} Pa`)}${tx(118, 95, 'V = 1 m³')}${tx(118, 128, `T = ${f(T.A.TSL, 2)} K`)}`)}
   ${at(4, tx(4, 166, `${f(T.A.PSL)} × 1 ÷ (${f(T.R, 2)} × ${f(T.A.TSL, 2)})`))}${at(5, tx(4, 201, `= ${f(T.rho0, 3)} kg`, 'b'))}`);
 
 /* SEALED. The same bag on the ground and in the climbing cabin. The arrows are the cabin air pressing on it, to scale: the cabin's
@@ -33,11 +33,11 @@ P.law = svg('law', 460, 208, `One cubic metre of air on the runway, at ${f(T.A.P
 const bag = (x, y, w, h) => `<path d="M${x} ${y}C${x + w * .22} ${y - h * .66} ${x + w * .78} ${y - h * .66} ${x + w} ${y}C${x + w * .78} ${y + h * .66} ${x + w * .22} ${y + h * .66} ${x} ${y}Z" class="box"/><path d="M${x} ${y - 11}v22M${x + w} ${y - 11}v22" class="ln"/>`;
 const inBag = (x, y, w, h) => [[.2, 0], [.34, -.34], [.34, .34], [.5, 0], [.5, -.62], [.5, .62], [.66, -.34], [.66, .34], [.8, 0]].map(([a, b]) => `<circle cx="${(x + a * w).toFixed(1)}" cy="${(y + b * h * .5).toFixed(1)}" r="4.5" class="ink"/>`).join('');
 const push = (cx, y, h, L) => [-34, 0, 34].map(d => { const e = h * .5 * (d ? .84 : 1) + 7; return arrow(cx + d, y - e - L, cx + d, y - e) + arrow(cx + d, y + e + L, cx + d, y + e); }).join('');
-const La = 34, Lb = La * T.pcab / T.pslk, yb = 76, h1 = 52, h2 = h1 * T.grow;
+const La = 22, Lb = La * T.pcab / T.pslk, yb = 64, h1 = 52, h2 = h1 * T.grow;
 P.sealed = svg('sealed', 460, 208, `The same sealed bag twice, with the same air inside. On the ground the cabin air presses on it with ${f(T.pslk)} kilopascals. High up the cabin air presses with only ${f(T.pcab)}, and the bag is larger, as if its film could stretch freely. A dashed line shows its size on the ground.`, `
   ${at(0, `${bag(22, yb, 160, h1)}${inBag(22, yb, 160, h1)}`)}
-  ${at(3, `${push(102, yb, h1, La)}${tx(102, 172, 'cabin, on the ground', 'k', 'middle')}${tx(102, 202, `${f(T.pslk)} kPa`, 'b', 'middle')}
-    ${bag(276, yb, 160, h2)}<path d="M276 ${yb}C${276 + 160 * .22} ${yb - h1 * .66} ${276 + 160 * .78} ${yb - h1 * .66} 436 ${yb}C${276 + 160 * .78} ${yb + h1 * .66} ${276 + 160 * .22} ${yb + h1 * .66} 276 ${yb}Z" class="dash"/>${inBag(276, yb, 160, h2)}${tx(229, 24, 'dashed: before', 'k', 'middle')}${push(356, yb, h2, Lb)}${tx(356, 172, 'cabin, high up', 'k', 'middle')}${tx(356, 202, `${f(T.pcab)} kPa`, 'b', 'middle')}`)}`);
+  ${at(3, `${push(102, yb, h1, La)}${tx(102, 164, `${f(T.pslk)} kPa`, 'b', 'middle')}${tx(102, 200, 'on the ground', 'k', 'middle')}
+    ${bag(276, yb, 160, h2)}<path d="M276 ${yb}C${276 + 160 * .22} ${yb - h1 * .66} ${276 + 160 * .78} ${yb - h1 * .66} 436 ${yb}C${276 + 160 * .78} ${yb + h1 * .66} ${276 + 160 * .22} ${yb + h1 * .66} 276 ${yb}Z" class="dash"/>${inBag(276, yb, 160, h2)}${push(356, yb, h2, Lb)}${tx(356, 164, `${f(T.pcab)} kPa`, 'b', 'middle')}${tx(356, 200, 'high up', 'k', 'middle')}`)}`);
 
 /* RHO. The mass in one cubic metre. */
 P.rho = svg('rho', 460, 208, 'A box of gas with volume V, holding a mass m. Density is the mass in each cubic metre.', at(0, `${cube(60, 50, 120)}${gas(60, 50, 120, 120, 20)}${tx(120, 202, 'volume V', 'k', 'middle')}${tx(236, 84, 'mass m inside')}${tx(236, 122, 'ρ = m ÷ V', 'mid')}`));
@@ -51,11 +51,10 @@ P.two = svg('two', 460, 250, `Two boxes of one cubic metre. On the runway at ${f
 P.cruise = svg('cruise', 460, 208, `One cubic metre of air at cruise, at ${f(T.pc, 2)} kilopascals and ${f(T.Tc, 1)} kelvin. Its density is the unknown.`, at(0, `${cube(30, 48, 130)}${gas(30, 48, 130, 130, THIN)}${tx(218, 60, `p = ${f(T.pc, 2)} kPa`)}${tx(218, 98, `T = ${f(T.Tc, 1)} K`)}
   <g class="q">${tx(218, 156, 'ρ = ?', 'mid')}</g><g class="q1">${tx(218, 156, `ρ = ${f(T.rhoC, 3)} kg/m³`, 'mid')}</g>`), { css: ANS, done: `One cubic metre of air at cruise holds ${f(T.rhoC, 3)} kilograms.` });
 
-/* EFFECTS. Density as a share of the runway's: each effect alone, then both. One scale. */
-const k1 = 330, row = (i, label, v, cls, w = '') => `${tx(4, 22 + 61 * i, label, w)}${rect(4, 31 + 61 * i, v * k1, 20, cls)}`;
-P.effects = svg('effects', 460, 250, `Bars for density, as a share of the runway’s. The cold alone would make it ${f(T.cold, 2)}. The pressure alone would make it ${f(T.pr, 3)}. Together: ${f(T.left, 2)}. The engine gets ${f(T.share, 2)}.`, `
-  ${at(0, row(0, 'on the runway: 1', 1, 'ink2', 'k'))}${at(1, row(1, `the cold alone: × ${f(T.cold, 2)}`, T.cold, 'cold'))}${at(2, row(2, `the pressure alone: × ${f(T.pr, 3)}`, T.pr, 'ink'))}${at(3, row(3, `both: ${f(T.left, 2)}`, T.left, 'ink', 'b'))}
-  ${at(5, `<rect x="${(4 + T.left * k1).toFixed(1)}" y="215" width="${((T.share - T.left) * k1).toFixed(1)}" height="18" class="dash"/>${tx(140, 232, `the engine gets ${f(T.share, 2)}`, 'k')}`)}`);
+/* EFFECTS. The two cubic metres again, then density as a share of the runway's: each effect alone, then both. One scale. */
+const k1 = 160, x1 = 236, row = (i, label, v, cls, w = '') => `${tx(4, 126 + 38 * i, label, w)}${rect(x1, 110 + 38 * i, v * k1, 18, cls)}`, pair = (x, n, t) => `${cube(x, 20, 62, 14)}${gas(x, 20, 62, 62, n, 3.5)}${tx(x + 88, 60, t, 'k')}`;
+P.effects = svg('effects', 460, 250, `Two boxes of one cubic metre: the one at cruise holds about a third as many molecules as the one on the runway. Below, bars for density, as a share of the runway’s, which a dashed line marks. The cold alone would make it ${f(T.cold, 2)}. The pressure alone would make it ${f(T.pr, 3)}. Together: ${f(T.left, 2)}. The engine gets ${f(T.share, 2)}.`, `
+  ${at(0, `${pair(4, FULL, 'runway')}${pair(248, THIN, 'cruise')}`)}${at(2, `<path d="M${x1 + k1} 100V250" class="dash"/>${row(0, `cold: × ${f(T.cold, 2)}`, T.cold, 'cold')}`)}${at(3, row(1, `pressure: × ${f(T.pr, 3)}`, T.pr, 'ink'))}${at(4, row(2, `both: ${f(T.left, 2)}`, T.left, 'ink', 'b'))}${at(5, row(3, `engine: ${f(T.share, 2)}`, T.share, 'ink2', 'k'))}`);
 
 /* END. Back to the bag and the two cubic metres, with the lines to keep below. */
 const small = (x, n) => `${cube(x, 18, 62, 14)}${gas(x, 18, 62, 62, n, 3.5)}`;

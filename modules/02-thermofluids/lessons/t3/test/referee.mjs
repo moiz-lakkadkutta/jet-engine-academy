@@ -46,12 +46,18 @@ claim('exam depth: γ = 1 + 2 ÷ n for 3 and 5', Math.abs(1 + 2 / 3 - T.gamHe) <
 /* t3.exam's γ: from the Shomate equations of the NIST WebBook (J/(mol·K), 298 K up), at the middle of the drawn temperatures, 45 to 90 °C */
 { const sh = ([a, b, d, e, g], K) => { const t = K / 1000; return a + b * t + d * t * t + e * t ** 3 + g / t / t; }, gamma = (s, K) => { const c = sh(s, K); return c / (c - 8.314); };
   for (const [n, s, lo, hi] of [['methane', [-0.703029, 108.4773, -42.52157, 5.862788, 0.678565], 1.275, 1.29], ['carbon dioxide', [24.99735, 55.18696, -33.69137, 7.948387, -0.136638], 1.265, 1.28]]) { const g = [318, 363].map(K => gamma(s, K)); claim(`exam: ${n}’s mean γ is drawn near its real value`, g.every(x => x > lo - 0.012 && x < hi + 0.012), `${g.map(x => x.toFixed(3)).join(' to ')}, drawn ${lo} to ${hi}`); } }
+/* panel round 2: the enthalpy table of the third exam problem, and a straight line between its rows; burnt gas's γ at the drawn temperatures */
+{ const t = tab('HAIR'), K = Object.keys(t).map(Number), dev = Math.max(...K.map(k => Math.abs(t[k] - M.h(k, 0) / 1000))); claim('exam: every h in the table is the model’s, to 0.1 kJ/kg', dev < 0.051, `worst ${dev.toFixed(3)} kJ/kg`);
+  let w = 0; for (const lo of [700, 750, 800, 850]) for (let x = 1; x < 50; x++) { const h = M.h(lo + x, 0) / 1000; w = Math.max(w, Math.abs((t[lo] + x / 50 * (t[lo + 50] - t[lo])) / h - 1)); } claim('exam: a straight line between two rows is within 0.02 %', w < 0.0002, `worst ${(100 * w).toFixed(3)} %`);
+  claim('exam: h of air near the published table (Çengel, Table A-17: 300.19 at 300 K, 821.95 at 800 K; from memory)', Math.abs(t[300] - 300.19) < 0.4 && Math.abs(t[800] - 821.95) < 0.4, `${t[300]}, ${t[800]}`);
+  const g = [900, 1300, 1700].map(k => cpM(k, 0.02) / (cpM(k, 0.02) - 287.1)); claim('burnt gas, 900 to 1,700 K: γ falls from about 1.33 to 1.29', Math.abs(g[0] - 1.33) < 0.006 && Math.abs(g[2] - 1.29) < 0.006 && g[1] < g[0], g.map(x => x.toFixed(3)).join(', ')); }
+claim('Do: the density shown is the one from the printed temperature and pressure', T.rows.every(n => Math.abs(T.rho(n) - T.coolP(n) * 1000 / (T.R * T.gaugeT(n))) < 1e-9), T.rows.map(n => T.rho(n).toFixed(3)).join(' '));
 /* by hand: typed inputs, no calc.js */
 row('hand: 23,840 ÷ (287.05 × 218.8)', T.rhoC, 23840 / (287.05 * 218.8), 1e-6, 'hand'); row('hand: 101,325 ÷ (287.05 × 288.15)', T.rho0, 101325 / (287.05 * 288.15), 1e-6, 'hand');
 row('ISA table: density at sea level (kg/m³)', T.rho0, 1.225, 1e-4, 'table'); row('ISA: 0.3796 kg/m³ at 35,000 ft', T.rhoC, 0.3796, 0.001, 'table');
 row('hand: helium, 5,193 ÷ 3,116', T.gamHe, 5193 / 3116, 1e-9, 'hand'); row('hand: 1,062 × (899.6 − 288.15) ÷ 1,000', T.w, 1062 * (899.6 - 288.15) / 1000, 0.0005, 'hand');
 row('hand: the bag, 101.325 ÷ 75.26', T.grow, 101.325 / 75.26, 0.001, 'hand');
-let best = -1, dens = 0; for (let n = 0; n <= 8; n++) { const d = (233 - 6 * n) * 1000 / (287.05 * (288.15 + 89.85 / 2 ** n)); if (d > dens) { dens = d; best = n; } }
+let best = -1, dens = 0; for (let n = 0; n <= 8; n++) { const d = (233 - 6 * n) * 1000 / (287.05 * +(288.15 + 89.85 / 2 ** n).toFixed(1)); /* the temperature as printed: the page shows what the learner can work out */ if (d > dens) { dens = d; best = n; } }
 claim('Do: the scan’s best is 3 rows', best === 3 && T.best === 3, `${best} rows, ${dens.toFixed(4)} kg/m³`); row('Do: density at the best (kg/m³)', T.rho(3), dens, 1e-9, 'scan');
 claim('Do: rows 2, 3 and 4 are within 1 %', Math.min(T.rho(2), T.rho(4)) / T.rho(3) > 0.99, `${T.rho(2).toFixed(3)}, ${T.rho(3).toFixed(3)}, ${T.rho(4).toFixed(3)}`);
 /* real air, from the published table (Perry 6th ed. p. 3-162): Z at 40 bar, and at 10 and 20 bar near room temperature */

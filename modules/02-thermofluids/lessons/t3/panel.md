@@ -314,3 +314,63 @@ Written by `node tools/panel.mjs --unit t3` (docs/lessons/testing/personas.md, "
 | P3 | 8 | 7 | 7 | 7 | 9 | complete | 1 | $2.18 | `fc8a6f872b2e` |
 | P13 | 7 | 8 | 7 | 6 | 9 | complete | 1 | $1.64 | `1a54048a8efb` |
 | novice | 8 | 9 | 7 | 7 | 9 | complete | 1 | $2.85 | `6b752ee3005d` |
+
+### Status of round 2’s findings
+
+31 fixed · 1 part fixed · 18 shared (LOG.md, “Kit change requests”) · 3 approved rule. The wording still needs the owner.
+
+| # | Status | What was done, or why not |
+|---|---|---|
+| 1 | part fixed | Each repeated problem tells another story: 3 for the first type of a skill, 2 for the others. The empty circles are the approved rule: three clean answers on your own. The Practise text now says so in its own paragraph. The moving count is the kit’s. Kit request 6. |
+| 2 | shared | Kit request 7: whether the story comes first is the owner’s decision. Practise now has a story line (#25). |
+| 3 | fixed | “Next: what does it cost to heat this air?” |
+| 4 | fixed | Step 12 opens with what gamma tells you. The rearranging is two spoken steps, with its lines on the picture. |
+| 5 | shared | The link comes with the next shared update. |
+| 6 | fixed | A step line (1 Predict, 2 Check one by hand, 3 Find the best). When the densities open, the slider and the answer box stand together. Tested in do.mjs. |
+| 7 | approved rule | See 1. |
+| 8 | shared | Kit request 9. |
+| 9 | fixed | The brief names one goal, the densest air. The pass message says that 2 rows would suit the inlet best, by √T ÷ p. |
+| 10 | fixed | The focus goes to the next open choice, and the reply ends in “Try again.” Tested in do.mjs. |
+| 11 | shared | Kit request 9. |
+| 12 | shared | Kit request 9. |
+| 13 | shared | Kit request 9. |
+| 14 | approved rule | See 1. |
+| 15 | fixed | The first miss asks about units, or about hot gas. The formula stays for the worked solution. |
+| 16 | fixed | The hot gauge reading is no longer a step. |
+| 17 | fixed | The first problem and its worked example both rearrange pV = mRT. The tasks that factorise come later, with their first line shown and a hint that shows the factorising. The kit shows a worked example only with the first problem. |
+| 18 | fixed | The text after the guess answers all three guesses. The player’s own sentence: kit request 10. |
+| 19 | shared | Kit request 9. |
+| 20 | approved rule | See 1. |
+| 21 | shared | Kit request 9. |
+| 22 | fixed | A third exam problem: enthalpy table, a row in between, and heat lost through the casing. The notes link to c2. |
+| 23 | fixed | See 3. The way out for story readers is the line in Practise (#25). |
+| 24 | fixed | The payoff is the first line of the caption, and the two cubic metres are in the picture. |
+| 25 | fixed | “Here for the story? Skip to the cooler.” |
+| 26 | shared | See 1. Kit request 6. |
+| 27 | fixed | cp(γ − 1) = γR is on the picture, before the result. |
+| 28 | fixed | R/g has its own reply, and a second hint shows the factorising. |
+| 29 | fixed | The units are said in step 5 and stand on its picture. |
+| 30 | shared | See 12. |
+| 31 | shared | Kit request 9. |
+| 32 | fixed | The model now uses the printed temperature, so both say 2.430. |
+| 33 | fixed | The two facts are in the line of the prediction box itself. |
+| 34 | shared | Kit request 9. |
+| 35 | shared | Kit request 9. |
+| 36 | shared | The text is in practice.js. Kit request 11. |
+| 37 | fixed | In “Explain again” of step 15, and in the symbols list. |
+| 38 | fixed | “The numbers are round ones, chosen for this task.” |
+| 39 | fixed | Burnt gas has its temperature, and cp is the one at that temperature. |
+| 40 | fixed | “Leave out the cooling air.” |
+| 41 | fixed | “On a standard day” in step 5. “Explain again” says 15 °C at sea level. |
+| 42 | fixed | Our line now agrees with the kit’s. Kit request 12. |
+| 43 | shared | Kit request 9. |
+| 44 | shared | Kit request 9. |
+| 45 | fixed | Heavier, lighter, the same. The reasons come in the replies. |
+| 46 | fixed | See 27. |
+| 47 | fixed | See 1. |
+| 48 | shared | See 5. |
+| 49 | fixed | See 42. |
+| 50 | fixed | See 27. |
+| 51 | shared | See 35. |
+| 52 | fixed | See 42. The mean is always a whole number now, so both lines show the same. |
+| 53 | fixed | See 32. |
