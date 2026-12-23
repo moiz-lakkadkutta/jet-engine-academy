@@ -1,6 +1,6 @@
 /* m2 pictures · practice: a sketch of the row the problem is about, for the swirl, reaction and angle problems (skills.js sets
    `tri` on them). It shows where each number belongs and never the answer: a swirl that is asked for is drawn at a fixed
-   length with a question mark, and the angle sketches keep one fixed shape whatever the numbers are. Loaded by index.html
+   length with a question mark, a swirl whose sign the learner supplies (size: true) is given as a size, and the angle sketches keep one fixed shape whatever the numbers are. Loaded by index.html
    only; the review page has no picture then. The runtime draws it (kit/lesson/practice.js, S.pic and P.tri). */
 (function () {
 'use strict';
@@ -12,13 +12,13 @@ const swirl = t => {
   const top = Math.max(t.U, Math.abs(t.V1 ?? 0), Math.abs(t.V2 ?? 0)), k = 92 / top, y0 = 146;
   const side = (x, V, name, anchor) => { const lx = anchor === 'end' ? 452 : 8, L = V === null ? 70 : Math.sign(V) * Math.max(Math.abs(V) * k, 26);   // short ones stay readable
    
-    return `${txt(lx, 28, name, 'k', { anchor })}${txt(lx, 56, V === null ? '? m/s' : V === 0 ? 'no swirl' : `${f(V)} m/s`, 'b', { anchor, q: V === 0 ? undefined : 'swirl' })}${V === 0 ? '' : arr(x, y0, x, y0 + L, { q: 'swirl' })}<circle cx="${x}" cy="${y0}" r="4" class="solid"/>`; };
+    return `${txt(lx, 28, name, 'k', { anchor })}${txt(lx, 56, V === null ? '? m/s' : V === 0 ? 'no swirl' : `${f(t.size ? Math.abs(V) : V)} m/s`, 'b', { anchor, q: V === 0 ? undefined : 'swirl' })}${V === 0 ? '' : arr(x, y0, x, y0 + L, { q: 'swirl' })}<circle cx="${x}" cy="${y0}" r="4" class="solid"/>`; };
   const say = V => V === null ? 'unknown' : V === 0 ? 'none' : `${f(Math.abs(V))} metres per second, ${V > 0 ? 'the way the blade moves' : 'against the rotation'}`;
   return svg(460, 256, `A sketch of the rotor from above. The flow goes to the right and the blade moves down the page. Swirl before the rotor: ${say(t.V1)}. Swirl after it: ${say(t.V2)}. The arrows are not to scale.`,
     `${side(70, t.V1, 'before: Vθ₁', 'start')}${side(390, t.V2, 'after: Vθ₂', 'end')}${t.comp ? row(182, 178, 84, 58, 34, 6) : row(182, 142, 84, -38, 60, 12)}${moves(230, 186, 58)}${txt(246, 232, 'U', 'b', { q: 'blade' })}`, { root: ROOT });
 };
 /* the two angles of one row, each from the axial direction: { comp, vane } */
-const SHAPE = { rotorC: [58, 34, 6], rotorT: [-40, 60, 12], vaneC: [-48, -16, 8], vaneT: [0, -66, 12] };
+const SHAPE = { rotorC: [58, 34, 6], rotorT: [-40, 60, 12], vaneC: [-48, -16, 8], vaneT: [15, -66, 12] };
 const angle = t => {
   const key = (t.vane ? 'vane' : 'rotor') + (t.comp ? 'C' : 'T'), [a0, a1, th] = SHAPE[key], c = 84, L = 76, r = a => a / 57.29578, x = 184, G = t.vane ? 'α' : 'β', q = t.vane ? undefined : 'rel';
   const [ex, e0] = blade(x, 0, c, a0, a1, th).te, ix = x - 8, i0 = Math.tan(r(a0)) * 8, sx = ix - Math.cos(r(a0)) * L, s0 = i0 + Math.sin(r(a0)) * L, ox = ex + Math.cos(r(a1)) * L, o0 = e0 - Math.sin(r(a1)) * L;

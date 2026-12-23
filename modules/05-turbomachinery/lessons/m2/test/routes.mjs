@@ -31,7 +31,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); 
 const rng = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
 const sf = (v, n) => v === 0 ? 0 : +v.toPrecision(n), half3 = v => v === 0 ? 0 : 0.5 * 10 ** (Math.floor(Math.log10(Math.abs(v))) - 2);
 const tolOf = (p, i) => i === p.steps.length - 1 ? p.tol : p.steps[i].tol || (p.steps[i].tol4 ? 6e-4 : p.steps[i].unit === '°' ? 0.2 : Math.max(Math.abs(p.steps[i].v) * 0.01, 1e-9));   // practice.js stepTol
-const given = (p, re) => { const x = p.givens.find(([l]) => re.test(l)); return x && sf(x[1], 4); };
+const given = (p, re) => { const x = p.givens.find(([l]) => re.test(l)); return x && sf(/against the rotation/.test(x[0]) ? -x[1] : x[1], 4); };   // a size given with its direction in words: the learner supplies the sign
 
 const full = v => v;
 /* the taught routes: { ans: {name: value}, steps: [{name: value}, …] }, c = the learner's rounding of an in-between value */
@@ -100,7 +100,7 @@ ok(!bad.three.length, `the right value to 3 figures is accepted in every box${li
 ok(!bad.exact.length, `raw output: no mistake equals the right value${list(bad.exact)}`); ok(!bad.near.length, `raw output: no mistake lies inside a tolerance${list(bad.near)}`); ok(!bad.shown.length, `finished problems: no mistake is accepted${list(bad.shown)}`);
 ok(!bad.reply.length, `each mistake gets its own reply${list(bad.reply)}`); ok(!bad.hidden.length, `the printed numbers hide no digits${list(bad.hidden)}`);
 ok(!bad.keep.length, `every problem of two or more steps asks for 4 figures, and no other${list(bad.keep)}`); ok(!bad.temp.length, `m2.psi: every swirl problem gives a temperature that is not needed, and says so${list(bad.temp)}`);
-const WANT = { 'm2.phi': 7, 'm2.psi': 7, 'm2.react': 5, 'm2.angles': 5, 'm2.size': 5, 'm2.eff': 3, 'm2.exam': 2 }; ok(IDS.every(id => variants[id].size === WANT[id]), `every variant comes round: ${IDS.map(id => `${id} ${variants[id].size}`).join(', ')}`);
+const WANT = { 'm2.phi': 7, 'm2.psi': 7, 'm2.react': 5, 'm2.angles': 6, 'm2.size': 5, 'm2.eff': 3, 'm2.exam': 2 }; ok(IDS.every(id => variants[id].size === WANT[id]), `every variant comes round: ${IDS.map(id => `${id} ${variants[id].size}`).join(', ')}`);
 
 /* other correct ways to write each formula, as learners write them */
 const OTHER = {
@@ -109,6 +109,7 @@ const OTHER = {
   'phi*(t1 - t2)': ['φ tan β₁ − φ tan β₂', '(tan β₁ − tan β₂)φ', 'φ×(tan β₁−tan β₂)'], 'phi*(t1 + t2)/2': ['0.5φ(tan β₁ + tan β₂)', '(φ tan β₁ + φ tan β₂)/2', 'φ/2×(tan β₂ + tan β₁)'], 'V1 - psi*U': ['Vθ₁ − ψU', '−Uψ + Vθ₁', 'Vθ₁−U×ψ'] };
 const forms = new Map(); for (let i = 0; i < 400; i++) { const p = SK['m2.derive'].gen(rng(i)); forms.set(p.ask + p.ctx, p); }
 const same = (a, p) => { try { return !!LP.formulaMatch(a, p.expr, p.vars); } catch (e) { return false; } }; let alt = 0, tr = 0; const wrong = [];
+OTHER['1 - (V1 + V2)/(2*U)'] = ['1 − (Vθ₂ + Vθ₁)/(2U)', '(2U − Vθ₁ − Vθ₂)/(2U)', '1 − 0.5(Vθ₁ + Vθ₂)/U'];
 OTHER['1 - phi*t2'] = ['1 − φ tan β₂', '1 − tan β₂ × φ', '−φ·tan β₂ + 1'];
 OTHER['(V2 - V1)/U'] = ['Vθ₂/U − Vθ₁/U', '(Vθ₂−Vθ₁)÷U', '−(Vθ₁ − Vθ₂)/U', '(vt2-vt1)/u', '(VT2 − VT1)/U', '(v2-v1)/u', '(vθ₂ − vθ₁)/u'];
 for (const p of forms.values()) { if (!OTHER[p.expr]) wrong.push(`no other form listed for ${p.expr}`); for (const a of [p.expr, ...(OTHER[p.expr] || [])]) { alt++; if (!same(a, p)) wrong.push(`refused: ${p.ask} ${a}`); } for (const [t] of p.traps) { tr++; if (same(t, p)) wrong.push(`accepted: ${p.ask} ${t}`); } }
@@ -143,9 +144,21 @@ for (const f of ['kit/ui/temp.js', 'kit/lesson/pics.js', ...['common', 'chart', 
 { const REL = /tan β|ψ\/2|[φψR] = [^0-9]|Cx\/U|Δh₀\/U|ωr/, wrong = []; let own = 0, led = 0, pics = 0;
   for (const id of IDS) for (let i = 0; i < 200; i++) { const p = SK[id].gen(rng(i * 31 + 5), { solo: true }); own++; if (REL.test(p.ctx)) wrong.push(`printed: ${p.ctx}`);
     if (p.tri) { pics++; const s = ctx.M2P.tri(p.tri), said = s.replace(/<style>[\s\S]*?<\/style>/g, '').replace(/(?:points|d|x|y|x1|x2|y1|y2|cx|cy|r|viewBox|width|height)="[^"]*"/g, ''); if (p.tri.kind === 'angle' ? /\d\d/.test(said.replace(/marker[\s\S]*?<\/marker>/g, '').replace(/m2ah|m2 /g, '')) : [3, 4].some(k => new RegExp(`(?<![\\d.,])${String(sf(p.ans, k)).replace('.', '\\.')}(?![\\d.])`).test(said))) wrong.push(`${p.variant}: the sketch gives the answer`); }
-    if (id === 'm2.angles' && p.m !== 'back') { const g = SK[id].gen(rng(i * 31 + 5), { proof: true }); led++; if (g.m !== 'back' && !/tan β₁ =|1 − R \+ ψ\/2/.test(g.ctx)) wrong.push(`not printed in a guided problem: ${g.ctx}`); }
+    if (id === 'm2.angles' && !/back|chain/.test(p.m)) { const g = SK[id].gen(rng(i * 31 + 5), { proof: true }); led++; if (!/back|chain/.test(g.m) && !/tan β₁ =|1 − R \+ ψ\/2/.test(g.ctx)) wrong.push(`not printed in a guided problem: ${g.ctx}`); }
     if (id === 'm2.angles' && !/tan β|ψ\/2/.test(p.hints.join())) wrong.push(`no hint with the relation: ${p.ctx}`); }
   ok(!wrong.length && pics > 200, `${own} own problems print no relation, ${led} guided angle problems print it, ${pics} sketches give no answer away${list(wrong.slice(0, 6))}`); }
+/* panel round 2: slips that had only the plain "Check your working", each with its reply; the swirl's sign is the learner's on their own; no compressor
+   problem that gives the axial speed asks for a rotor below de Haller's 0.72; the full chain is a type of its own */
+{ const wrong = [], n = {}, T = v => v * PI / 180, say = (p, v, re, w) => { n[w] = (n[w] || 0) + 1; const t = LP.nearestTrap(sf(v, 4), p.traps.filter(t => !LP.isSoft(t)), p.tol) || LP.nearestTrap(sf(v, 4), p.traps, p.tol); if (!t || !re.test(t[1])) wrong.push(`${p.variant}, ${w}: ${sf(v, 4)} for ${sf(p.ans, 4)} gets "${t && t[1]}"`); };
+  for (let i = 0; i < 1200; i++) for (const id of ['m2.react', 'm2.angles', 'm2.psi', 'm2.exam']) { const p = SK[id].gen(rng(i * 53 + 3), { solo: true }), g = r => given(p, r), chip = p.givens.find(([l]) => /swirl out/.test(l));
+    if (chip && (chip[1] < 0 || (chip[1] > 0 && /against the rotation/.test(p.ctx) && !/against/.test(chip[0])))) wrong.push(`${p.variant}: the sign is given`);
+    if (id === 'm2.react' && p.m !== 'impulse') say(p, 100 * p.ans, /percent/, 'R in percent');
+    if (id !== 'm2.angles') continue; n[p.m] = (n[p.m] || 0) + 1; const comp = /compressor/i.test(p.ctx);
+    if (p.m === 'vane') { say(p, Math.tan(T(p.ans)), /tangent/, 'tangent typed as the angle'); const f = g(/flow coeff/), R = g(/reaction/), h = g(/loading/) / 2; say(p, at((R + h) / f), /moving blade sees/, 'the moving blade’s angle'); say(p, at((1 - R) / f), /average swirl alone/, 'the average swirl alone'); }
+    if (p.m === 'back') { const f = g(/axial/) / g(/blade speed/), a = Math.tan(T(g(/inlet angle/))), b = Math.tan(T(g(/exit angle/))), R = p.ask === 'R', add = comp === R; say(p, Math.abs(f * (add ? a - b : a + b)) / (R ? 2 : 1), add ? /add the two tangents/i : /[Ss]ubtract/, 'the wrong combination of the tangents'); }
+    if (comp && p.m !== 'turb') { const c = d => Math.cos(T(d)), S = p.steps.map(s => s.v), b = p.m === 'back' ? [g(/inlet angle/), g(/exit angle/)] : p.m === 'chain' ? [S[4], S[5]] : p.m === 'comp' ? [S[0], S[1]] : [at((g(/reaction/) + g(/loading/) / 2) / g(/flow coeff/)), at((g(/reaction/) - g(/loading/) / 2) / g(/flow coeff/))]; n.haller = (n.haller || 0) + 1; if (c(b[0]) / c(b[1]) < 0.72) wrong.push(`${p.variant}: speed ratio ${sf(c(b[0]) / c(b[1]), 3)}`); } }
+  { const d = [...forms.values()].find(p => p.expr === 'sqrt(dh/psi)'), hit = t => (d.traps.find(([f]) => LP.sameFormula(t, f, d.vars)) || [])[1]; for (const t of ['√Δh₀/ψ', 'sqrt(dh)/psi']) if (!/^Brackets:/.test(hit(t) || '')) wrong.push(`${t}: ${hit(t)}`); }
+  ok(!wrong.length && n.chain > 100 && n.comp > 100, `round 2 replies: ${Object.entries(n).map(([k, v]) => `${k} ${v}`).join(', ')}${list(wrong.slice(0, 12))}`); }
 /* the exam's sign slip in R is a small difference of two large numbers: it is marked { diff: true }, and 3-figure working still finds it */
 { let n = 0, found = 0; const wrong = [], r3 = v => sf(v, 3); for (let i = 0; i < 1500; i++) { const p = SK['m2.exam'].gen(rng(i * 31 + 5), { solo: true }); if (p.m !== 'swirl') continue; const s = p.steps.find(x => /^Reaction/.test(x.label)), g = k => p.givens.find(x => x[0].startsWith(k))[1], U = r3(p.steps[0].v), out = Math.abs(g('swirl out')), dh = r3(g('power') * 1e6 / g('mass flow') / g('stages')), V1 = r3(r3(dh / U) + out), v = 1 - r3(r3(V1 + out) / r3(2 * U)); n++;
     const t = s.traps.find(x => /so Vθ₂ is negative/.test(x[1])), got = ctx.LP.nearestTrap(v, [t], s.tol); if (got) found++; else wrong.push(`${v}, slip ${t[0]}`); if (!t[2] || !t[2].diff) wrong.push('not marked'); }
