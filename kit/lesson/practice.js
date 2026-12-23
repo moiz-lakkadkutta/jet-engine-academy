@@ -252,11 +252,15 @@ function item(el, id, stage, done, meta, opts = {}) {
     fb.hidden = true; const mk = el.querySelector('.markall'); if (mk) mk.hidden = true;
     const J = P.judge ? [].concat(P.judge) : [];
     if (!J.length) { say(rightWhy()); return end(true); }
-    const j = $('.judge'); j.hidden = false; let left = J.length;
-    j.innerHTML = J.map((q, n) => `<div class="jq" data-n="${n}"><p id="jq${n}"><strong>${q.q}</strong></p><div class="choices" role="group" aria-labelledby="jq${n}">${q.choices.map((c, k) => `<button type="button" data-j="${k}">${c}</button>`).join('')}</div></div>`).join('');
+    /* the number is right, and the page says so before it asks on: its box closes like a right step's, with "Right." under it. A screen
+       reader hears that once, as the start of the question's name (no live region says it too); the first message after it takes it away */
+    const j = $('.judge'), form = $('form.final'), L = P.steps[n - 1]; j.hidden = false; $('.prec').hidden = true; el.querySelector('.vh').textContent = ''; let left = J.length;
+    if (form) form.outerHTML = `<div class="chain one"><div class="done"><span class="lab">${P.ask}<span class="vh">:</span></span> <span class="val">= ${vu(L)}</span></div></div>`;
+    j.innerHTML = '<p class="fb ok"><strong id="jqr">Right.</strong></p>' + J.map((q, n) => `<div class="jq" data-n="${n}"><p id="jq${n}"><strong>${q.q}</strong></p><div class="choices" role="group" aria-labelledby="${n ? '' : 'jqr '}jq${n}">${q.choices.map((c, k) => `<button type="button" data-j="${k}">${c}</button>`).join('')}</div></div>`).join('');
     j.querySelectorAll('.jq').forEach(box => box.querySelectorAll('button').forEach(b => b.onclick = () => {
       const q = J[+box.dataset.n];
       if (b.getAttribute('aria-disabled') === 'true') return;
+      j.querySelector(':scope > .fb')?.remove();
       if (+b.dataset.j === q.ans) {
         box.querySelectorAll('button').forEach(x => { x.setAttribute('aria-disabled', 'true'); x.setAttribute('aria-pressed', String(x === b)); }); b.classList.add('chosen'); left--;
         if (!left) { say(st.wrong || st.hints || st.closes || st.few ? rightWhy() : `<strong>Right, ${J.length > 1 ? 'numbers and verdicts' : 'number and verdict'}.</strong>`); return end(true); }
@@ -265,7 +269,11 @@ function item(el, id, stage, done, meta, opts = {}) {
       }
       st.wrong++; b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); b.tabIndex = -1; b.closest('.jq, .judge')?.querySelector('button:not([aria-disabled])')?.focus(); say(`<strong>Not that verdict.</strong> ${q.hint || 'Compare your number with 0.72: at or above passes, below fails.'}`, true);
     }));
-    focusIn(j.querySelector('button'));
+    j.querySelector('button').focus({ preventScroll: true });
+    /* on screen together: the number, "Right." and the first question with its answers; where they do not fit, from "Right." on */
+    requestAnimationFrame(() => { const q = j.querySelector('.jq'), sc = j.closest('.u-scroll'); if (!sc) return q.scrollIntoView({ block: 'center', behavior: 'auto' });
+      const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), lo = S.top + (seg ? seg.offsetHeight : 0) + 8, hi = Math.min(S.bottom, innerHeight) - 12, end = q.getBoundingClientRect().bottom, tops = [...el.querySelectorAll('.done')].slice(-1).concat(j).map(e => e.getBoundingClientRect().top), top = tops.find(t => end - t <= hi - lo) ?? tops[1];
+      if (top < lo || end > hi) sc.scrollTop += Math.min(top - lo, Math.max(end - hi, 0)); });
   };
   if (solo && formula) $('form.final').onsubmit = e => {
     e.preventDefault(); const src = $('form.final input').value.trim(); if (!src) return;
