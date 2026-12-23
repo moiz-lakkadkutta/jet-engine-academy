@@ -9,7 +9,7 @@ const blades = (x, y0, y1) => [0, 14, 28].map(d => `<path d="M${x + d} ${y0}q12 
 /* FORMULA. The worked line of step 11, with round numbers (calc.js, EX). 1: the warming term and its bar. 4: the squeezing term
    and its bar, to the same scale. 6: what is left over. */
 const E = T.EX, kE = 2.2;
-P.formula = svg(460, 208, `A worked example. The gas gets ${f(E.tr, 1)} times as hot: ${f(E.cp)} times ln ${f(E.tr, 1)} is ${f(E.a)}. Its pressure rises ${f(E.pr, 1)} times: ${f(E.R)} times ln ${f(E.pr, 1)} is ${f(E.b)}. ${f(E.a)} minus ${f(E.b)} leaves ${f(E.v)}.`, `
+P.formula = svg(460, 208, `A worked example. The gas gets ${f(E.tr, 1)} times as hot: ${f(E.cp)} times ln ${f(E.tr, 1)} is ${f(E.a)}. Its pressure rises ${f(E.pr, 1)} times: ${f(E.R)} times ln ${f(E.pr, 1)} is ${f(E.b)}. ${f(E.a)} minus ${f(E.b)} leaves ${f(E.v)} joules per kilogram per kelvin.`, `
   ${at(1, `${tx(2, 26, `temperature × ${f(E.tr, 1)}`, 'k')}${tx(458, 26, `${f(E.cp)} × ln ${f(E.tr, 1)} = ${f(E.a)}`, '', 'end')}${rect(2, 38, E.a * kE, 18, 'ink')}`)}
   ${at(4, `${tx(2, 94, `pressure × ${f(E.pr, 1)}`, 'k')}${tx(458, 94, `${f(E.R)} × ln ${f(E.pr, 1)} = ${f(E.b)}`, '', 'end')}${rect(2, 106, E.b * kE, 18, 'ink2')}`)}
   ${at(6, `${tx(2, 164, 'left over', 'k')}${tx(458, 164, `${f(E.a)} − ${f(E.b)} = ${f(E.v)}`, 'b', 'end')}${rect(2 + E.b * kE, 176, E.v * kE, 18, 'xtra')}`)}`,
@@ -21,7 +21,7 @@ P.formulaNarrow = P.flat(P.formula, 492, 100, [[1, `temperature × ${f(E.tr, 1)}
 /* SQUEEZE. 0: one kilogram goes through the fan, the same air in less room. 2: warming, a bar up. 3: squeezing, a bar
    down. 4: in a perfect fan they are equal (the dashed line). 5: a real fan warms the air more. 6: the extra is entropy
    made. The extra is drawn larger than it is, so that it can be seen, and the picture says so. */
-P.squeeze = svg(460, 208, 'One kilogram of air passes through a fan. Warming raises its entropy, squeezing lowers it. In a perfect fan the two bars are equal. A real fan warms the air a little too much, and the extra is entropy made.', `
+P.squeeze = svg(460, 208, 'One kilogram of air passes through a fan. Warming raises its entropy, squeezing lowers it. In a perfect fan the two bars are equal. A real fan warms the air a little more, and the extra is entropy made.', `
   ${at(0, `${air(4, 66, 66)}${blades(96, 58, 140)}${air(146, 76, 46)}<line x1="222" y1="112" x2="458" y2="112" class="ln2"/>`)}
   ${at(2, `${tx(2, 22, 'not to scale', 'k')}${rect(238, 48, 52, 64, 'ink')}${tx(264, 140, 'warming', '', 'middle')}`)}
   ${at(3, `${rect(328, 112, 52, 64, 'ink2')}${tx(354, 202, 'squeezing', '', 'middle')}`)}

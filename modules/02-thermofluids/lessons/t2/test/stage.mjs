@@ -59,7 +59,7 @@ for (const [width, height] of [[390, 844], [1280, 800]].filter(([w]) => !process
   const calc = await page.evaluate(() => ({ c: T2.caught(600), w: T2.won(600) }));
   await page.fill('#dpred', '600'); await page.keyboard.press('Enter'); await page.waitForTimeout(700); await snap('do-open');
   const out = async () => `${await page.innerText('#do output')} · ${await page.innerText('#do .live')}`, pic = () => page.evaluate(() => [...document.querySelectorAll('.dpic svg')].filter(s => s.getClientRects().length).map(s => s.getAttribute('aria-label')).join(' '));
-  ok(/the same as your prediction/.test(await out()) && !/119\.3/.test(await page.innerText('#do .model')), `3: at ${width} before the hand check: ${await out()}`);
+  ok(/the same as at your prediction/.test(await out()) && !/119\.3/.test(await page.innerText('#do .model')), `3: at ${width} before the hand check: ${await out()}`);
   await page.fill('#dheat', calc.c.toFixed(1)); await page.keyboard.press('Enter'); await page.fill('#dwork', calc.w.toFixed(1)); await page.keyboard.press('Enter'); await page.waitForTimeout(700); await snap('do-hand');
   ok(/the same as your 119\.3/.test(await out()), `3: at ${width} the slider starts at the prediction: ${await out()}`);
   await page.focus('#dsl'); await page.keyboard.press('ArrowRight'); ok(/✗ less/.test(await out()), `3: at ${width} a worse boiler says ✗ beside the slider: ${await out()}`); await snap('do-worse');

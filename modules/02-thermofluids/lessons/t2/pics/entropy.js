@@ -49,13 +49,13 @@ P.least = svg(460, 208, `A perfect engine at ESN 011’s cruise temperatures: ${
   heat({ hot: `${f(T.Th)} K`, qh: `${f(T.fuel, 1)} MW`, w: 'work', cold: `${f(T.Tc, 1)} K`, qc: `<g class="q">${tx(458, 170, '? MW', 'b', 'end')}</g><g class="q1">${tx(458, 170, `${f(T.least, 2)} MW`, 'b', 'end')}</g>` }),
   { css: HCSS + ANS + P.boardAns('a8', `Qc = ${f(T.least, 2)} MW`), done: `A perfect engine at ESN 011’s cruise temperatures must still throw away ${f(T.least, 2)} megawatts.` });
 
-/* THE BILLS. The fuel power as one bar, to scale. 0: the part that must go. 2: the thrust. 3: the rest of the bill.
-   4: what it is made of (three parts, in words: the lesson puts no numbers on the split). */
+/* THE BILLS. The fuel power as one bar, to scale. 0: the part that must go. 2: the thrust, and the rest of the bill.
+   3: what it is made of (three parts, in words: the lesson puts no numbers on the split). */
 const s = 456 / T.fuel, wT = T.thrust * s, wO = T.other * s, wL = T.least * s, y = 92, h = 66;
 P.bills = svg(460, 250, `ESN 011 at cruise. The fuel’s ${f(T.fuel, 1)} megawatts as one bar: ${f(T.thrust, 1)} for thrust; about ${f(T.other)} more, in the wake, in exhaust that is still hot, and in losses inside the engine; ${f(T.least, 1)} that must go, even from a perfect engine at these temperatures.`, `
   <rect x="2" y="${y}" width="456" height="${h}" class="ln2"/>
   ${at(0, `${rect(2 + wT + wO, y, wL, h, 'ink2')}<path d="M${(2 + wT + wO + wL / 2).toFixed(1)} ${y + h}v20" class="ln2"/>${tx(458, 206, `must go: ${f(T.least, 1)} MW`, 'b', 'end')}`)}
   ${at(2, `${rect(2, y, wT, h, 'ink')}${tx(2, 50, 'thrust', 'k')}${tx(2, 78, `${f(T.thrust, 1)} MW`)}`)}
-  ${at(3, `<rect x="${(2 + wT).toFixed(1)}" y="${y}" width="${wO.toFixed(1)}" height="${h}" fill="url(#t2-hat)"/>${tx((8 + wT).toFixed(1), 78, `${f(T.other)} MW more`)}`)}
-  ${at(4, tx((8 + wT).toFixed(1), 50, 'wake, hot exhaust, losses', 'k'))}`);
+  ${at(2, `<rect x="${(2 + wT).toFixed(1)}" y="${y}" width="${wO.toFixed(1)}" height="${h}" fill="url(#t2-hat)"/>${tx((8 + wT).toFixed(1), 78, `${f(T.other)} MW more`)}`)}
+  ${at(3, tx((8 + wT).toFixed(1), 50, 'wake, hot exhaust, losses', 'k'))}`);
 })();

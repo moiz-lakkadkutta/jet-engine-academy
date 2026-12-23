@@ -52,3 +52,10 @@ Merged main 32d15f9 (the player update). Changed for it:
 - test/exam-stage-allow.json: 21 names, those that a fresh run asks for.
 - Not used: `method` for skill 6. The built-in line fits, and it would be new wording.
 - Steps 1, 2, 3, 4, 10, 11 and 14 have a phone drawing (picNarrow). At 360 x 640 with captions a picture gets 73 to 113 px of height, and the labels, kept at 14 px, lay on the shapes. No shared check catches a label on a shape that is not tagged.
+
+## Last referee and copy review (on 003ed50)
+
+- Referee: 1 High, 1 Medium, 6 Low. Copy review: 1 High, 16 Medium, 18 Low. All fixed, except referee L2 (the owner's approved sentence) and copy row 16 (t1 has the same sentence: the owner decides for both). The 8 "Lines for the owner" are unchanged.
+- test/traps.mjs now checks every "A to B" range in a sense line, also per kilogram, per pair of kilograms and as a share of the heat. The old texts fail it: mixing 7 to 47 kJ (real 8 to 109) and valve 48 to 122 kJ (real 47 to 120). A range that nothing can work out is a failure.
+- Spoken words: 550. At about 138 words a minute that is just under 4 minutes; estimated, not measured. The review's longer spoken lines were shortened, and words were cut in steps 3, 7, 8, 9, 11, 12 and 15 to make room.
+- copy.md now also lists the progress, review and finished states of the unit page, the names a screen reader reads, and every picture description.

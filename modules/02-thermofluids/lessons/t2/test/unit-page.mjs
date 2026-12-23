@@ -54,12 +54,14 @@ try {
   await type(T.w.toFixed(1)); ok(await foc('dworkfb') && !(await pg.evaluate(() => JetPractice.state().done['t2.design'])), 'design task: work right by hand, focus on what to do next, not passed yet');
   ok((await txt('#do .live')).includes('119.3 kJ/kg'), 'design task: the model now shows the numbers the learner found');
   await pg.focus('#dsl');
+  { const at = async v => { await pg.evaluate(v => { const r = document.querySelector('#dsl'); r.value = v; r.dispatchEvent(new Event('input', { bubbles: true })); }, v); return txt('#do .live'); };   // the readout is a verdict against the prediction, 600 K: right in both directions
+    const mine = T.w.toFixed(1), up = await at(500), down = await at(700); ok(up.endsWith(`: ✓ more than your ${mine}`), `data-verdict readout more: 500 K against 600 K: ${up}`); ok(down.endsWith(`: ✗ less than your ${mine}`), `data-verdict readout less: 700 K against 600 K: ${down}`); await at(600); }
   await pg.keyboard.press('PageDown'); ok(await pg.inputValue('#dsl') === '500', 'design task: Page Down moves 100 K');
   let last = 0, best = 0; for (let t = 500; t >= 430; t -= 10) { const w = +(await txt('#do .live')).match(/^([\d.]+) kJ/)[1]; if (w > last) { last = w; best = t; } await pg.keyboard.press('ArrowLeft'); }
   ok(best === T.best && String(last) === T.wBest, `design task: the readout peaks once, at ${best} K with ${last} kJ/kg`);
-  await pg.focus('#dans'); await type(490); ok((await txt('#dfb')).startsWith('Very close.'), 'design task: one step away is "Very close", not passed');
+  await pg.focus('#dans'); await type(490); ok((await txt('#dfb')).startsWith('Very close.'), 'data-verdict refused: one step from the best is "Very close", not passed');
   await pg.fill('#dans', ''); await type(700); { const t = await txt('#dfb'); ok(/too hot/.test(t) && /cooler/.test(t) && !/catches|share/.test(t), 'design task: too hot is told which way to go, without giving away the reason asked for next'); }
-  await pg.fill('#dans', ''); await type(T.best); ok((await txt('#dfb')).startsWith('Right'), 'design task: the answer is accepted');
+  await pg.fill('#dans', ''); await type(T.best); ok((await txt('#dfb')).startsWith('Right'), 'data-verdict accepted: the best boiler temperature passes');
   ok(await pg.evaluate(() => document.activeElement.closest('.whyq') !== null), 'design task: focus moves to the explain question');
   await pg.keyboard.press('Tab'); await pg.keyboard.press('Tab'); await pg.keyboard.press('Enter'); await pg.waitForTimeout(150);
   ok(await pg.evaluate(() => JetPractice.state().done['t2.design'] === true), 'design task passed and recorded');
@@ -73,7 +75,7 @@ try {
   /* the other order, as a learner who does not want the numbers goes: predict, model, answer, explain; not passed until the two hand steps are right */
   { const { page: q, ctx: c } = await open(b, BASE, UNIT + 'index.html', VP); const done = () => q.evaluate(() => !!JetPractice.state().done['t2.design']);
     await q.click('#do .mount button'); await q.fill('#dpred', '700'); await q.keyboard.press('Enter'); ok(await q.isVisible('#do .dpic svg'), 'design task, story first: the picture is there straight after the prediction');
-    await q.fill('#dans', '480'); await q.keyboard.press('Enter'); await q.click('.whyq [data-k="2"]'); ok(!(await done()) && /two calculations below/.test(await q.innerText('.whyq')), 'design task, story first: the explanation comes, the pass does not, and the page says what is left');
+    await q.fill('#dans', '480'); await q.keyboard.press('Enter'); await q.click('.whyq [data-k="2"]'); ok(!(await done()) && /finish the calculations below/.test(await q.innerText('.whyq')), 'design task, story first: the explanation comes, the pass does not, and the page says what is left');
     const v = await q.evaluate(() => [T2.caught(700), T2.won(700)].map(x => x.toPrecision(4))); await q.fill('#dheat', v[0]); await q.keyboard.press('Enter'); await q.fill('#dwork', v[1]); await q.keyboard.press('Enter'); ok(await done() && await q.isVisible('#do .endcard'), 'design task, story first: the two hand steps then pass it'); await c.close(); }
 
   /* the best boiler found first, then the hand steps, then the question: no "find the best one", and a way to what is left. The reply names the prediction */
