@@ -44,6 +44,10 @@ const mustKinds = id => ALLK[id] || (ALLK[id] = (() => { const k = new Set(), S 
   return [...k]; })());
 const kindsAll = (id, s) => [...new Set([...mustKinds(id), ...(s.seen || []), ...(s.owed || [])])].filter(k => k !== 'one');
 const todoText = (id, s) => { const all = kindsAll(id, s).length, left = stillToDo(id, s).length; return all > 1 && !s.mastered ? `Types of problem done: ${all - left} of ${all}` : ''; };
+/* one circle a type: half filled when it is done, empty when it is not. A full circle is kept for a clean answer on your own. Hidden from screen readers: the words say the same */
+const todoMarks = (id, s) => { const t = todoText(id, s); if (!t) return ''; const all = kindsAll(id, s).length, left = stillToDo(id, s).length; return t.replace(': ', `: <span class="pmarks" aria-hidden="true">${'<i class="pm half"></i>'.repeat(all - left)}${'<i class="pm"></i>'.repeat(left)}</span>`); };
+/* how far a skill is, as a ring: its types done and its clean answers on your own, of all it needs. Mastered: a full disc with a tick */
+const ring = id => { const s = sk(id), all = kindsAll(id, s).length, n = all > 1 ? all : 0, p = s.mastered ? 1 : ((n && all - stillToDo(id, s).length) + s.streak) / (n + NEED); return `<i class="pring${s.mastered ? ' full' : ''}" style="--p:${+p.toFixed(3)}" aria-hidden="true">${s.mastered ? '✓' : ''}</i>`; };
 const solvedText = s => `Problems finished: ${s.tries || 0}`;   /* moves after every problem, clean or not: the circles and the types can stand still for a long time */
 const stillToDo = (id, s) => [...new Set([...mustKinds(id), ...(s.seen || []), ...(s.owed || [])])].filter(k => k !== 'one' && !(s.cleanK || []).includes(k));
 const seed = () => (Math.random() * 2 ** 31) | 0;
@@ -491,7 +495,7 @@ function ladder(el, ids, opts = {}) {
     if (!id) { const nx = typeof opts.next === 'function' ? opts.next() : opts.next; el.innerHTML = `<div class="item doneall"><p class="ctx"><strong>All ${ids.length} skills ${opts.name ? 'in ' + opts.name + ' ' : ''}mastered.</strong> Each one comes back for review after 1, 3, 10, 30 and 60 days. To practise one again now, choose it below: it stays mastered.</p>${nx ? `<p>${[].concat(nx).map((x, j) => `<a class="btn${j ? '' : ' primary'}" href="${x.href}">${x.label}</a>`).join(' ')}</p>` : ''}</div>`; addNav(null); el.querySelector('a.btn')?.focus({ preventScroll: true }); opts.onDone?.(); return; }
     cur = id;
     const s = sk(id), k = ids.indexOf(id);
-    const meta = `<span>Skill ${k + 1} of ${ids.length}: <strong role="heading" aria-level="3">${SK[id].title}</strong></span><span class="streaklab" aria-hidden="true">Clean on your own:</span><span class="streak" role="img" aria-label="${s.streak} of ${NEED} clean answers on your own" title="Clean answers on your own">${'●'.repeat(s.streak)}${'○'.repeat(NEED - s.streak)}</span><span class="todo"${todoText(id, s) ? '' : ' hidden'}>${todoText(id, s)}</span><span class="todo solved"${s.tries ? '' : ' hidden'}>${solvedText(s)}</span>`;   // the per-type rule is visible from the start, with a total that does not grow
+    const meta = `<span>Skill ${k + 1} of ${ids.length}: <strong role="heading" aria-level="3">${SK[id].title}</strong></span><span class="streaklab" aria-hidden="true">Clean on your own:</span><span class="streak" role="img" aria-label="${s.streak} of ${NEED} clean answers on your own" title="Clean answers on your own">${'●'.repeat(s.streak)}${'○'.repeat(NEED - s.streak)}</span><span class="todo"${todoText(id, s) ? '' : ' hidden'}>${todoMarks(id, s)}</span><span class="todo solved"${s.tries ? '' : ' hidden'}>${solvedText(s)}</span>`;   // the per-type rule is visible from the start, with a total that does not grow
     // each skill's first on-your-own problem on a new machine is shown guided first
     const S = SK[id], formula = S.kind === 'formula';
     let P0 = null, newKind = false;
@@ -504,7 +508,7 @@ function ladder(el, ids, opts = {}) {
       const had = sk(id).mastered, note = grade(id, r, extraId === id ? 'extra' : false); const z = sk(id);
       if (z.mastered && !had) { const nx = ids.find(i => !sk(i).mastered && sk(i).last === 'faded') || ids.find(i => !sk(i).mastered), g = el.querySelector('.item > .go');   /* mastered: what comes next, by name (kit/DESIGN.md §13) */
         if (nx) { g.textContent = `Next skill: ${SK[nx].short || SK[nx].title.replace(/ \(.*\)$/, '')}`; if (!SK[ids[0]].depth && document.getElementById('do')) g.insertAdjacentHTML('afterend', '<a class="btn skipdo" href="#do">Skip to the design task</a>'); } }
-      const sp = el.querySelector('.streak'), td = el.querySelector('.todo'); if (sp) { sp.textContent = '●'.repeat(z.streak) + '○'.repeat(NEED - z.streak); sp.setAttribute('aria-label', `${z.streak} of ${NEED} clean answers on your own`); } if (td) { const t = todoText(id, z); td.textContent = t; td.hidden = !t; } const sv = el.querySelector('.solved'); if (sv) { sv.textContent = solvedText(z); sv.hidden = false; } return note; }, meta, { P: P0, newKind, owed: !!P0 && (newKind || s.stage === 1) && (s.owed || []).includes(P0.kind), same: !!P0 && LASTK[id] === P0.kind, repeat: !!P0 && !newKind && s.stage >= 2 && (s.owed || []).includes(P0.kind) });
+      const sp = el.querySelector('.streak'), td = el.querySelector('.todo'); if (sp) { sp.textContent = '●'.repeat(z.streak) + '○'.repeat(NEED - z.streak); sp.setAttribute('aria-label', `${z.streak} of ${NEED} clean answers on your own`); } if (td) { const t = todoText(id, z); td.innerHTML = todoMarks(id, z); td.hidden = !t; } const sv = el.querySelector('.solved'); if (sv) { sv.textContent = solvedText(z); sv.hidden = false; } return note; }, meta, { P: P0, newKind, owed: !!P0 && (newKind || s.stage === 1) && (s.owed || []).includes(P0.kind), same: !!P0 && LASTK[id] === P0.kind, repeat: !!P0 && !newKind && s.stage >= 2 && (s.owed || []).includes(P0.kind) });
     addNav(id);
     go.onclick = run;
   };
@@ -651,7 +655,7 @@ document.addEventListener('click', e => {
 
 window.JetPractice = { toQuestion, settle,
   ladder, review, check, design,
-  state: () => ST, skill: sk, due: dueAll, nextReview, types: id => { const s = sk(id), all = kindsAll(id, s).length; return { all, done: all - stillToDo(id, s).length }; }, on: f => listeners.add(f),
+  state: () => ST, skill: sk, ring, due: dueAll, nextReview, types: id => { const s = sk(id), all = kindsAll(id, s).length; return { all, done: all - stillToDo(id, s).length }; }, on: f => listeners.add(f),
   mark: k => { ST.done[k] = true; changed(); },
   reset: resetAll
 };

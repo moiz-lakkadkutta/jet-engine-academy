@@ -480,6 +480,8 @@ The course bar is the section 6 bar, with the theme pre-paint snippet (section 2
 | Mastered | (the end screen replaces the home; see below) | |
 
 - **Each part row** shows its number, its name and one status line: the time it takes before it is started ("Derive Euler's equation · 4 min"), and its progress after that ("2 of 6 skills mastered", "Watched", "Passed"). A done part shows ✓ and a state in words (never colour alone). The next part is marked "up next" in text, or with `aria-current="step"` and a second cue.
+- **Practise's row** shows progress from the first finished problem, or once Watch is done: "1 of 6 skills mastered · 8 of 12 problem types done", each half whole, and no dot at a line end. Under it is one ring per skill (`JetPractice.ring(id)`, not before the first problem). When all are mastered, only the first half stays.
+- **Progress marks.** A ring fills with the types of problem done and the clean answers in a row, of all the skill needs; a mastered skill is a full disc with ✓. On the question card a half-filled circle is a type done and an empty one is a type to do. A full circle is only for a clean answer on your own. Shape carries the meaning, not colour. The marks are `aria-hidden`, because the words beside them say the same. In a unit's "Your progress", `P.ring(id)` goes before each skill's title. Test: `kit/lesson/test/marks.mjs`.
 - **Layout:** everything on the unit home is on the sheet. The primary action is a full-width button under the hook. The four parts follow as a list of 56 px rows, each with its number (or ✓), name, status line and a chevron.
 
 ### The end screen and "unit mastered"
