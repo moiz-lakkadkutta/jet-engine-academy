@@ -145,3 +145,4 @@ Design:
 - The unit page test on e25c5e3 (it had never run there): all passed at 390 and 1280, the `unfinished` checks through the page among them.
 - “Rearrange and derive” no longer shows the opening picture with “1 % less = ?”. Each formula has the figure of its quantities on the stage, one of the four that the number problems use (`stage` in `skills.js`). No new words. Exam depth still shows the opening picture: KCR-38, shared.
 - `test/labels.mjs` checks the figure of all 12 formulas at 13 sizes. It opens 6 sizes at once now, with the same views and waits.
+- The shared `layout.mjs` (L10) had not run since the bracket over the fuel bar was added (f506f25). It failed: “35 tonnes of fuel” and “1 % less = ?” stood nearer to the engines than to the bar. The labels are closer to the bar, the bar is lower, and the turned-phone drawing has a slightly smaller aircraft. The bracket stays clear of the “g” in “354 kg”.
