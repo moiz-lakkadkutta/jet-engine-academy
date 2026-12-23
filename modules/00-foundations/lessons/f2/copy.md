@@ -103,7 +103,7 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Watch step 15 | picture description | The climb’s flow against time. Time counts from the start of the climb. The area up to 15 minutes is 1,800 − 371 = 1,429 kg. Take away the area up to 5 minutes: how much is left, the fuel burned in between? |
 | Watch step 15 | picture description (answered) | Up to 5 minutes the climb burns 600 − 41 = 559 kg. Between 5 and 15 minutes it burns 1,429 − 559 = 870 kg. |
 | Watch step 15 | words in the picture | kg/s · 5 min · 15 min into the climb · to 15 min · 1,800 − 371 = 1,429 · to 5 min · ? kg · 600 − 41 = 559 · between · 1,429 − 559 = 870 kg |
-| Watch step 15 | board | burned between = total to later − total to earlier |
+| Watch step 15 | board | between = later total − earlier total |
 | Watch step 15 | question | Up to 15 minutes, the climb burns 2.0 × 900 − 0.0004583 × 900² = 1,429 kg. How much does it burn between 5 and 15 minutes? |
 | Watch step 15 | answer box | e.g. 1200 |
 | Watch step 15 | hint 1 | Find the total up to 5 minutes first: the same formula, with t = 300 s. |
@@ -839,7 +839,7 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Watch step 15 | picture description | The climb’s flow against time. Time counts from the start of the climb. The area up to 15 minutes is 1,800 − 371 = 1,429 kg. Take away the area up to 5 minutes: how much is left, the fuel burned in between? |
 | Watch step 15 | picture description (answered) | Up to 5 minutes the climb burns 600 − 41 = 559 kg. Between 5 and 15 minutes it burns 1,429 − 559 = 870 kg. |
 | Watch step 15 | words in the picture | kg/s · 5 min · 15 min into the climb · to 15 min · 1,800 − 371 = 1,429 · to 5 min · ? kg · 600 − 41 = 559 · between · 1,429 − 559 = 870 kg |
-| Watch step 15 | board | burned between = total to later − total to earlier |
+| Watch step 15 | board | between = later total − earlier total |
 | Watch step 15 | question | Up to 15 minutes, the climb burns 2.0 × 900 − 0.0004583 × 900² = 1,429 kg. How much does it burn between 5 and 15 minutes? |
 | Watch step 15 | answer box | e.g. 1200 |
 | Watch step 15 | hint 1 | Find the total up to 5 minutes first: the same formula, with t = 300 s. |

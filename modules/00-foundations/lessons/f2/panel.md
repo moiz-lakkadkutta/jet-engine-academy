@@ -313,7 +313,7 @@ Written by `node tools/panel.mjs --unit f2` (docs/lessons/testing/personas.md, "
 | 63 | Shared (f2-KCR-31). |
 | 64 | Fixed. The first label is now "From the t² term". |
 | 66 | Shared (f2-KCR-13): the second sentence is the player's. f2's own sentence stays, because 3 figures on the way can miss. |
-| 68 | Fixed: "burned between = total to later − total to earlier". |
+| 68 | Fixed: "between = later total − earlier total". The longer sentence does not fit a phone; the voice and the question say it in full. |
 | 72 | f1's text (f2-KCR-33): it prints 101 % in the sentence and 101.2 % in the list. |
 
 ### Learning gate (novice: P1, no prior context, Watch to Do)

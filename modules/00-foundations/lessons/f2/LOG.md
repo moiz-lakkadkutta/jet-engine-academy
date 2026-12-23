@@ -138,8 +138,8 @@ New after tester round 2. Each was checked to come from the kit or from f1, not 
 - **f2-KCR-32** `player.js`: step buttons are named by chapter; let a step give its own title (#62).
 - **f2-KCR-33** f1's `skills.js`, tip speed with N1: the sentence rounds to 3 figures (101 %), the list does not (101.2 %) (#72).
 - **f2-KCR-34** `unit.js`: on a phone the unit's blurb fills the space that the caption needs (#22).
-
 - **f2-KCR-35** `player.js`, `calcPanel`: a value's button shows at most 3 decimals, so 0.6153 kg/s reads "0.615" although 0.6153 is inserted. Use the value's own text when a unit gives one (f2 already passes it as the fourth item).
+- **f2-KCR-36** `docs/lessons/review/index.html`: at registration, add f2's Practise to the page's links: `f2: JetLessonPaths.href('modules/00-foundations/lessons/f2/index.html#practise')`. `kit/course/test.js` asks for it once f2 is in UNITS. The branch already loads f2's skills there.
 
 Still open from round 1: f2-KCR-9 (#31), f2-KCR-11 (#13, #22, #44, #48), f2-KCR-13 (#66), f2-KCR-15 (#33). Answered on main `32d15f9`: f2-KCR-1, 5, 6 and 7.
 

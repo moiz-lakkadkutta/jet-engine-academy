@@ -9,7 +9,7 @@ const FLOW = (x, y, r, value, cls) => ({ x, y, r, min: 0, max: 3, major: [[0, '0
 /* step 1 · the hook. 0: on the runway, the tank full. 1: four hours on, at cruise, the needle has swung to half.
    2: how fast at take-off? the flow gauge has no needle, only a question mark. */
 /* on a small phone the page draws the labels larger to keep 14 px: "½" stands well clear of the needle, and the labels under the dials well below them */
-const t1 = { ...TANK(102, 208, 76, 1, 'tk'), major: [[0, '0'], [.5, '½', -37], [1, 'full', -32, 5]] }, half = ang(t1, F.share4), f1 = { ...FLOW(338, 208, 76), bare: true }, f9 = { ...FLOW(338, 208, 76, F.Wto, ''), bare: true };
+const t1 = { ...TANK(102, 208, 76, 1, 'tk'), major: [[0, '0'], [.5, '½', -37], [1, 'full', -32, 5]], low: .7 }, half = ang(t1, F.share4), f1 = { ...FLOW(338, 208, 76), bare: true }, f9 = { ...FLOW(338, 208, 76, F.Wto, ''), bare: true };
 /* on the Watch's end screen the page shows this picture again: the learner has found the flow, so the meter has its needle and its number (.e1), not the "?" (.e0) */
 const END = '.u-part[data-part="watch"]:not([hidden]) .end:not([hidden])';
 /* the picture's own loop, with or without a voice: cloud streaks drift back past the aircraft, which rides very gently, and
@@ -39,8 +39,8 @@ P.guess = svg(W, 300, `The tank gauge at half after four hours: ${KG(F.b4)} burn
 
 /* the end · the loop. 0: slope, tank → flow. 1: area, flow → tank. */
 const e1 = { ...TANK(66, 106, 56, F.share4, ''), bare: true }, e2 = { ...FLOW(264, 106, 56, F.Wto, ''), bare: true };   // no numerals: the end card is about the two arrows
-P.end = svg(330, 234, `The two gauges joined by two arrows. The slope of the tank's curve gives the flow, ${f(F.Wto, 3)} kg/s at take-off. The area under the flow's curve gives the fuel burned: half the tank.`,
-  `${dial(e1)}${dial(e2)}${T(66, 146, 'tank', 'k', 'middle')}${T(264, 146, 'flow', 'k', 'middle')}${T(264, 224, `${f(F.Wto, 3)} kg/s`, 'n b', 'middle')}`
+P.end = svg(330, 226, `The two gauges joined by two arrows. The slope of the tank's curve gives the flow, ${f(F.Wto, 3)} kg/s at take-off. The area under the flow's curve gives the fuel burned: half the tank.`,
+  `${dial(e1)}${dial(e2)}${T(66, 146, 'tank', 'k', 'middle')}${T(264, 146, 'flow', 'k', 'middle')}${T(264, 218, `${f(F.Wto, 3)} kg/s`, 'n b', 'middle')}`
   + G(`<path d="M86 42C124 14 206 14 242 40" class="tg" marker-end="url(#f2ah)"/>${T(165, 46, 'slope', 'n b', 'middle')}`, 0, 0)
   + G(`<path d="M244 170C206 198 124 198 88 172" class="tg" marker-end="url(#f2ah)"/>${T(165, 180, 'area', 'n b', 'middle')}`, 1), { css: DIALCSS });
 })();
