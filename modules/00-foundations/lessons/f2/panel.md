@@ -273,6 +273,49 @@ Written by `node tools/panel.mjs --unit f2` (docs/lessons/testing/personas.md, "
 | 71 | Low | novice | Do task, hand values 2 and 3 | The page shows 2.346 and 2.899 kg/km but its printed inputs give 2.347 and 2.900 | Compute the displayed results from the printed inputs |
 | 72 | Low | novice | Review question 3 | The text says N1 = 101 % while the data chip says 101.2 % | Use the same figure in both places |
 
+### Outcomes of round 2 (written by the builder)
+
+| # | Outcome |
+|---|---|
+| 1, 2, 3, 6, 7, 10, 45, 49 | Fixed. The shared player now reads a problem's own method (main `32d15f9`), and f2 has one for slopes, one for integrals and one for totals between two times. `test/method.mjs` opens all 15 formulas on the built page: each shows its own line first, and its own line after a miss with no name. |
+| 4, 5, 12, 37, 67 | Fixed. The card reads "About 60 to 120 min". #5, trying a problem on your own first: shared, the player sets the order. |
+| 8, 9, 19, 20, 26, 47 | Fixed. Six hand steps before the model opens: the burn by minute 22 as an area, the cruise flow as a slope, kg per km out and home, the fuel free to burn, the minute. The page no longer gives the burn or the flow. The model then checks the minute. |
+| 11, 13, 48 | Fixed. Two steps: the square with t = 3 and slope 6, then the rule with a number in front. "Explain again, slower" explains the square again. #11, a way to skip the algebra: not added, because skill 6 and the exit level need it. The cut caption: shared (f2-KCR-11). |
+| 14 | Fixed. The first line says progress is saved and to stop after any problem; the counting rules come last. |
+| 15, 70 | Shared (f2-KCR-26). Approved rule: a clean guided answer finishes a type; three clean on your own are still needed. |
+| 16, 34, 46 | Fixed. The two problems with no power are gone, the worked example always has a power, and the first problem has one term. Totals between two times are a type of their own with their own method. A worked example for a type met later: shared (f2-KCR-24). |
+| 17 | Fixed. Every formula's first line is now a real first step, such as "Integral of t²: t³/3". |
+| 18 | Fixed. The board shows a × t − c × t² above the rows, and the voice says to put each time in. |
+| 21, 30, 41, 51, 59, 65, 69, 71 | Fixed. Each result is computed from the printed values. `test/sums.mjs` works every printed sum in the Watch and the Do again. |
+| 22, 44 | Shared (f2-KCR-11, f2-KCR-34). |
+| 23, 50 | Fixed. The arrow touches the curve before minute 22. |
+| 24 | Fixed. It now says take-off, or two minutes at take-off flow; the simplifications say that the flow is held. |
+| 25 | Fixed. −2.576 has its own message. |
+| 27, 28 | Shared (f2-KCR-25). |
+| 29, 55 | f2's own fault, fixed. Focus goes to the verdict, which is on the screen; a keyboard test checks it. |
+| 31 | Shared (f2-KCR-9). |
+| 32, 58 | Fixed. The labels say going out or coming home and stand above the box; a screen reader also hears the unit. |
+| 33 | Shared (f2-KCR-15). |
+| 35 | Partly. The voice no longer gives the start flow again, and step 9 uses 5t², not the asked c × t². The average height stays in the Watch: Practise needs it, and the unit rule is that the Watch teaches it first. |
+| 36 | Fixed. Step 15 now asks for the fuel burned between 5 and 15 minutes (870 kg). Squaring the difference of the times has its own message. |
+| 38 | Fixed. Sentences, labels and method lines say a × t. Answers in letters keep "at − bt²/2", as the learner types them. |
+| 39 | Fixed for dm/dt. Symbols in the voice: shared (f2-KCR-29). |
+| 40 | Fixed. The crew open the throttle, or ask for less thrust; "power" is the exponent. |
+| 42 | Fixed: b + kt² has its own message. No number example added: the Watch is at its word limit, and step 9 has just shown the same rule forwards. |
+| 43 | Not changed. The Do now needs an area, a slope and chained rates, so Practise comes first. The part list opens it at any time. |
+| 52 | Shared (f2-KCR-28). The first line of Practise already says to stop after any problem. |
+| 53, 60 | Fixed. The end screen's meter has its needle and reads 2.576 kg/s. |
+| 54 | Fixed. A prediction before minute 22 gets a reminder and is not saved. |
+| 56 | Shared (f2-KCR-27). |
+| 57 | Fixed. The lowest flow, the first flow and the triangle alone each have a message. |
+| 61 | Shared (f2-KCR-30). |
+| 62 | Shared (f2-KCR-32): the player names the steps by chapter; a unit can't set a title. |
+| 63 | Shared (f2-KCR-31). |
+| 64 | Fixed. The first label is now "From the t² term". |
+| 66 | Shared (f2-KCR-13): the second sentence is the player's. f2's own sentence stays, because 3 figures on the way can miss. |
+| 68 | Fixed: "burned between = total to later − total to earlier". |
+| 72 | f1's text (f2-KCR-33): it prints 101 % in the sentence and 101.2 % in the list. |
+
 ### Learning gate (novice: P1, no prior context, Watch to Do)
 
 - Status: complete · exit task completed: **yes**

@@ -12,7 +12,7 @@ Unit id `f2` · module `00-foundations` · exit level **L2**. Re-cut of the topi
 
 ESN 011 leaves the runway with 20,200 kg of fuel set aside for it. Four hours later its gauge reads half. How fast was it drinking at the moment of take-off? The gauge's two readings give only the average, about 0.70 kg/s. The true take-off flow is 2.576 kg/s, more than three times that. The calculation answers it: the flow is the slope of the gauge's curve at that moment. Then it runs backwards: the area under the flow curve gives back the half tank.
 
-## Watch (≤ 4 min to listen, about 10 with the questions)
+## Watch (≤ 4 min to listen, about 15 with the questions)
 
 | Ch | Steps | What happens |
 |---|---|---|
@@ -76,14 +76,15 @@ Core P1, P2, P4, P5, P6, plus:
 
 - **The chord** starts 5 min into the climb and reaches forward 15, 5, then 1 min: 1.313, 1.588, 1.698, tangent 1.725 kg/s. A lens then moves ten times closer (± 15 min, then ± 90 s): the bend is gone.
 - **The take-off flow** comes from two readings of an imagined perfect fuel log (20 s and 60 s), because a real gauge can't show 100 kg in 20,000. The narration and the simplifications say it is imagined.
-- **The slices** (step 12) cut an imagined flow that falls in a curve from 2.0 to 0.9 kg/s: 4, 12 and 60 give 1,699, 1,577 and 1,531 kg, against 1,520 kg exactly.
-- **Skills:** oil use in `f2.rate`, heat growth in `f2.chain`, 15 formulas in `f2.derive`.
-- **The Do** lists its facts in the text. After the prediction it asks for three values by hand, and only then opens the model. A worked solution and a sense check follow.
+- **The slices** (step 13) cut an imagined flow that falls in a curve from 2.0 to 0.9 kg/s: 4, 12 and 60 give 1,699, 1,577 and 1,531 kg, against 1,520 kg exactly.
+- **Skills:** oil use in `f2.rate`, heat growth in `f2.chain`, 15 formulas in `f2.derive`, three of them between two times.
+- **The Do** lists its facts in the text. After the prediction the learner works it by hand in six steps: burned by minute 22 (2,049 kg, an area), cruise flow (0.6153 kg/s, a slope between two counter readings), 2.347 kg/km out, 2.900 kg/km home, 15,897 kg free to burn, minute 214.6, so 214. Then the model opens and checks the minute.
 - **The opening picture** has its own loop: the aircraft rides gently, cloud streaks drift past, and fuel runs through a pipe from the tank to a flow meter with no needle, so the loop gives no flow away. The dials carry fewer words after step 1.
 - **The board never asks "= ?" on a question step:** the player can't change a board after an answer, so it states the relation, and the picture's "?" turns into the answer.
-- **Step 13's table** has two parts, 2,049 kg and 8,048 kg, as the voice says them.
-- **Two new steps before the tank comes back** (the c2 mistake: Practise asked for what Watch had not taught). Step 13 teaches the power rule backwards, and the learner integrates a rising flow, b + kt. Step 14 takes the total to the later time minus the total to the earlier. Step 15 puts the starting value in once: set aside minus burned.
-- **Also moved from "more" or a hint into the Watch:** the slopes of t, t³ and a plain number (step 8), the average height (step 11), and multiplying two rates (step 16).
+- **Step 16's table** has two parts, 2,049 kg and 8,048 kg, as the voice says them.
+- **The power rule has two steps** (8 and 9): the growing square with t = 3, then the rule with a number in front.
+- **Two new steps before the tank comes back** (the c2 mistake: Practise asked for what Watch had not taught). Step 14 teaches the power rule backwards, and the learner integrates a rising flow, b + kt. Step 15 takes the total to the later time minus the total to the earlier, and asks for one. Step 16 puts the starting value in once: set aside minus burned.
+- **Also moved from "more" or a hint into the Watch:** the slopes of t, t³ and a plain number (step 9), the average height (step 12), and multiplying two rates (step 17).
 - **The climb ends 260 km from home,** not 250. At 250 the exact answer was 214.96, and a right method with 4-figure values gave 215.00.
 - **The average again:** one type of `f2.slope` prints the average so far, which the learner doesn't need.
 - **Printed working adds up,** and every range in a sense check covers its machines' draws. `test/skills.mjs` checks both.
