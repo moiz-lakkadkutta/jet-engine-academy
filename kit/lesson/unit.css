@@ -532,7 +532,8 @@ body:has(#u-resume:not([hidden])) .u-lesson .row #play{background:var(--surface)
 .u-page .ask{--go-bg:var(--surface)}
 .u-page :is(.ask,.item) > .go:not([hidden]):focus-visible{box-shadow:var(--focus-ring),0 0 0 var(--sp-3) var(--go-bg,var(--sheet))}
 /* the answer row does the same: at the sheet's foot while the problem above it is read, in its own place once it is reached */
-html:not(.u-short) .u-page .item > form.num-row:is(.final,.predict):has(input:not(:disabled)){position:sticky;bottom:calc(-1 * var(--sp-6));z-index:1;background:var(--sheet);border-top:var(--s-border);margin-inline:calc(-1 * var(--sp-5));padding:var(--sp-3) var(--sp-5)}
+.u-page .item > .go{white-space:normal;text-wrap:balance;padding-block:var(--sp-2)}   /* "Next skill: ..." is never cut */
+html:not(.u-short) .u-page .item:not(.u-long) > form.num-row:is(.final,.predict):has(input:not(:disabled)){position:sticky;bottom:calc(-1 * var(--sp-6));z-index:1;background:var(--sheet);border-top:var(--s-border);margin-inline:calc(-1 * var(--sp-5));padding:var(--sp-3) var(--sp-5)}
 /* the row covers the sheet to its last pixel */
 .u-page .item > form.num-row:is(.final,.predict):has(input:not(:disabled)){box-shadow:0 var(--sp-2) 0 var(--sheet)}
 .u-page .item > form.num-row.predict input{flex:1 1 5em;width:5em;min-width:0}
@@ -557,8 +558,8 @@ html:not(.u-short) .u-page .item > form.num-row:is(.final,.predict):has(input:no
 .u-page .item:not(:has(.markall),.many) > .chain:has(> .blank input:not(:disabled)){display:contents}
 .u-page .item:not(:has(.markall),.many) > .chain:has(> .blank input:not(:disabled)) > li{list-style:none;margin:0 0 var(--sp-2);padding-left:1.4em;text-indent:-1.4em}
 .u-page .item:not(:has(.markall),.many) > .chain:has(> .blank input:not(:disabled)) > li > *{text-indent:0}
-html:not(.u-short) .u-page .item:not(:has(.markall),.many) > .chain > li.blank:has(input:not(:disabled)):not(:has(.fb:not([hidden]))){position:sticky;bottom:calc(-1 * var(--sp-6));z-index:1;background:var(--sheet);border-top:var(--s-border);margin:var(--sp-2) calc(-1 * var(--sp-5)) 0;padding:var(--sp-2) var(--sp-5) var(--sp-3) calc(var(--sp-5) + 1.4em)}
-@media (max-width:599.98px){html:not(.u-short) .u-page .item:not(:has(.markall),.many) > .chain > li.blank:has(input:not(:disabled)):not(:has(.fb:not([hidden]))){margin-inline:calc(-1 * var(--sp-4));padding:var(--sp-2) var(--sp-4) var(--sp-2) calc(var(--sp-4) + 1.4em)}}
+html:not(.u-short) .u-page .item:not(:has(.markall),.many,.u-long) > .chain > li.blank:has(input:not(:disabled)):not(:has(.fb:not([hidden]))){position:sticky;bottom:calc(-1 * var(--sp-6));z-index:1;background:var(--sheet);border-top:var(--s-border);margin:var(--sp-2) calc(-1 * var(--sp-5)) 0;padding:var(--sp-2) var(--sp-5) var(--sp-3) calc(var(--sp-5) + 1.4em)}
+@media (max-width:599.98px){html:not(.u-short) .u-page .item:not(:has(.markall),.many,.u-long) > .chain > li.blank:has(input:not(:disabled)):not(:has(.fb:not([hidden]))){margin-inline:calc(-1 * var(--sp-4));padding:var(--sp-2) var(--sp-4) var(--sp-2) calc(var(--sp-4) + 1.4em)}}
 .u-page .item:not(:has(.markall),.many) > .chain:has(> .blank input:not(:disabled)) > li:nth-child(1) > .lab::before{content:"1. ";display:inline-block;width:1.4em}
 .u-page .item:not(:has(.markall),.many) > .chain:has(> .blank input:not(:disabled)) > li:nth-child(2) > .lab::before{content:"2. ";display:inline-block;width:1.4em}
 .u-page .item:not(:has(.markall),.many) > .chain:has(> .blank input:not(:disabled)) > li:nth-child(3) > .lab::before{content:"3. ";display:inline-block;width:1.4em}
@@ -608,6 +609,14 @@ html:not(.u-short) .u-page .item:not(:has(.markall),.many) > .chain > li.blank:h
 /* a label that grew to its smallest readable size may stand past its drawing's edge, on the stage round it; an svg inside the drawing still cuts what leaves it */
 .u-watchstage .pic > svg{overflow:visible}
 
+/* a step with a question on such a phone (.u-asks): the picture comes first on its low stage */
+@media (max-width:599.98px){
+  .u-asks .u-page .u-chap{display:none}
+  .u-asks .u-page .u-stage{padding-top:var(--sp-2);padding-bottom:calc(var(--r-l) + var(--sp-2))}   /* the sheet lies over the last --r-l */
+  .u-asks .u-page .u-watchstage{gap:var(--sp-1)}
+  .u-asks body.u-page:has(#voice) .u-cap p{--capl:2;min-height:0}   /* with the voice off too: the rest is one pull or press away; a lesson's own reserve of lines would stay empty here */
+  .u-asks .u-page .u-cap{margin-top:var(--sp-1);padding-block:var(--sp-1)}
+}
 /* Watch on a small upright phone (unit.js says when: .u-brief): the row of Back, Play and Next first, then the step's question, then the rest */
 @media (max-width:599.98px){
   .u-brief .u-page section.part#watch:not([hidden]){display:flex;flex-direction:column}

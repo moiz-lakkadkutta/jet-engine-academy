@@ -65,7 +65,7 @@ const SEE = () => { const it = [...document.querySelectorAll('.item')].find(e =>
 const typed = v => String(+(+v).toPrecision(7));
 
 /* 8: the sentence that says why the steps are there (owner, 2026-12-22): after a miss that brings them back, seen once and announced
-   once, under the feedback and never in its place. A second near value brings them back too, and its note says there is a small mistake
+   once, under the feedback and never in its place. A second near value brings them back too, and its note says to check the method, then the calculation
    to look for: the sentence fits. A second note on how the answer is written (cut off) has no mistake in the steps to find: no sentence */
 const BACK = 'The steps are back: check each one to find the mistake.';
 async function sentence(u, k, w, h, theme, first) {
@@ -95,7 +95,7 @@ async function sentence(u, k, w, h, theme, first) {
   if (!can('near')) return;
   /* a second near value also brings the steps back, and is no miss */
   o = await at(); const [v, soft] = await o.pg.evaluate(([lib, near]) => { const P = window.__practice.P, T = [...(P.traps || []), ...P.steps[P.steps.length - 1].traps || []].filter(t => window.LP.isSoft(t)); eval(`${lib}; window.__vals = ${near}(P)`); return [window.__vals, T.map(t => t[1])]; }, [LIB.replace(/; HAS$/, ''), plainly ? 'PLAIN' : 'NEAR']); s = await o.send(v[0]); if (s.boxes === 1) s = await o.send(v[1]);
-  ok(s.boxes === s.n && !s.bad && (/look for a small mistake/.test(s.fb) || !plainly && soft.some(m => s.fb.includes(plain(m)))) && s.seen === 1 && s.exact && s.said === 1 && !s.twice && s.below && s.clear && s.boxClear, `${tag} a second near value brings the steps back, with the sentence once under its note (${s.boxes} of ${s.n} boxes; ${why(s)}; on screen ${s.clear}, the answer box ${s.boxClear}; "${s.fb.slice(0, 90)}")`);
+  ok(s.boxes === s.n && !s.bad && (/Check the method/.test(s.fb) || !plainly && soft.some(m => s.fb.includes(plain(m)))) && s.seen === 1 && s.exact && s.said === 1 && !s.twice && s.below && s.clear && s.boxClear, `${tag} a second near value brings the steps back, with the sentence once under its note (${s.boxes} of ${s.n} boxes; ${why(s)}; on screen ${s.clear}, the answer box ${s.boxClear}; "${s.fb.slice(0, 90)}")`);
   if (SHOTS && first) await o.pg.screenshot({ path: `${SHOTS}/${u.unit}-${w}x${h}-${theme}-near.png` });
   await o.x.ctx.close();
   if (theme === 'dark') return;   // the rest does not depend on the theme
@@ -247,7 +247,7 @@ async function near(u, k, w) {
 { const pg = await b.newPage(); try { await pg.route(/^(https?|wss?):/, r => r.abort()); await pg.goto('file://' + ROOT + 'kit/lesson/test/fixture/j-practice.html');
     await pg.evaluate(() => window.play({ multi: true, steps: [['First', 85.2], ['Second', 12.7], ['Last', 57.4321]].map(([label, v]) => ({ label, show: 'x', v, unit: 'K' })), ask: 'T', ans: 57.4321, unit: 'K', tol: .05, traps: [[57, 'Keep at least 4 figures until the last step.', { soft: true }]] }, 2));
     const at = []; for (const v of ['57.815', '57.213']) { await pg.locator('.item form.num-row input:visible').last().fill(v); await pg.locator('.item form.num-row input:visible').last().press('Enter'); await pg.waitForTimeout(60); at.push(await pg.evaluate(t => ({ boxes: [...document.querySelectorAll('.item form.num-row input')].filter(e => e.offsetParent && !e.closest('.panel')).length, fb: document.querySelector('.item .fb').textContent, bad: document.querySelector('.item .fb').classList.contains('bad'), back: [...document.querySelectorAll('.item .stepsback')].filter(e => e.offsetParent && e.textContent === t).length }), BACK)); }
-    const [p, q] = at; ok(p.boxes === 1 && !p.bad && !p.back && /look for a small mistake/.test(p.fb), `a fixed problem: the first near value gets the player's note and brings no steps back (${JSON.stringify(p)})`);
+    const [p, q] = at; ok(p.boxes === 1 && !p.bad && !p.back && /Check the method/.test(p.fb), `a fixed problem: the first near value gets the player's note and brings no steps back (${JSON.stringify(p)})`);
     ok(q.boxes === 3 && !q.bad && q.back === 1 && /^Keep at least 4 figures until the last step\./.test(q.fb) && /second close note/.test(q.fb), `a fixed problem: the unit's soft message answers the second near value, and the steps come back with the sentence (${JSON.stringify(q)})`); } catch (e) { ok(false, `a fixed problem with a soft message: ${String(e.message).split('\n')[0]}`); } await pg.close(); }
 
 /* the types a unit exempts from a check, against what its problems give; the exemptions that stand are printed */

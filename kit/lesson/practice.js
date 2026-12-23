@@ -95,8 +95,9 @@ const remember = (id, v, forms) => { const n = Math.max(1, Math.min(6, (forms ||
 /* the feedback and its answer box, both on screen: the message whole when it fits under the box, else its first lines. On a unit
    page the sheet scrolls, its parts control covers the top of it, and the buttons that stick to its foot cover the bottom. The
    answer row sticks there too until it is reached, so it is measured where it belongs */
-const showFb = (fb, box) => requestAnimationFrame(() => { const sc = fb.closest('.u-scroll'); if (!sc || !box) { fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
-  const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), lo = S.top + (seg ? seg.offsetHeight : 0) + 12, r = fb.getBoundingClientRect(), it = fb.closest('.item'), at = box.querySelector('input:not(:disabled)') ? box.closest('li.blank') || box : fb, p0 = at.style.position;
+const showFb = (fb, box) => requestAnimationFrame(() => { if (box && !box.isConnected) box = document.activeElement;   /* the steps came back meanwhile: the box has moved to its step, and its old form is gone */
+  const sc = fb.closest('.u-scroll'); if (!sc || !box) { fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
+  const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), lo = S.top + (seg ? seg.offsetHeight : 0) + 12, r = fb.getBoundingClientRect(), it = fb.closest('.item'), at = box.matches('input') || box.querySelector('input:not(:disabled)') ? box.closest('li.blank') || box : fb, p0 = at.style.position;
   at.style.position = 'static'; const b = at.getBoundingClientRect(); at.style.position = p0; const foot = [...(it ? it.querySelectorAll(':scope > :is(.go, .skipdo)') : [])].filter(e => e.offsetParent).reduce((h, e) => h + e.offsetHeight + 12, 0);
   let dy = Math.max(0, r.bottom - (S.bottom - 16 - foot)); if (b.top - dy < lo) dy = b.top - lo; if (Math.abs(dy) > 1) sc.scrollBy({ top: dy, behavior: 'auto' }); });
 /* a short window (a phone with its keyboard open, 200 % zoom; unit.js sets u-short): a new problem opens at its question, which
@@ -110,10 +111,13 @@ const hold = (it, sc, place) => { place(); if (sc.settled) sc.settled(); const r
   ro.observe(sc); it.querySelectorAll(':scope > .meta').forEach(e => ro.observe(e)); EV.forEach(e => addEventListener(e, stop, { capture: true, passive: true })); window.visualViewport?.addEventListener('resize', stop); };   /* a keyboard that opens: unit.js keeps the box above it */
 /* a problem opens with its question clear of the answer row pinned at the sheet's foot: the page moves down only as far as the
    question, its values and the steps before the box need, and never past the question's first line, so a worked example above gives
-   way to it. A step with no room left stays whole below the edge. Kept while the sheet settles to its height, until the learner acts */
+   way to it. A step with no room left stays whole below the edge. A question too long for the room above the row pins nothing (.u-long,
+   unit.css): the problem opens at its first line, which takes the focus, as in a short window. Kept while the sheet settles to its height,
+   until the learner acts */
 const settle = el => { const it = el.matches('.item') ? el : el.querySelector('.item'), sc = it && it.closest('.u-scroll'), q = it && it.querySelector(':scope > .ctx'); if (!sc || !q || !q.offsetParent || document.documentElement.classList.contains('u-short')) return false;
   const row = [...it.querySelectorAll(':scope > form.num-row, li.blank')].find(e => e.offsetParent && e.querySelector('input:not(:disabled)') && getComputedStyle(e).position === 'sticky'); if (!row) return false;
-  const seg = sc.querySelector('.u-seg:not([hidden])'), base = sc.scrollTop, place = () => { const S = sc.getBoundingClientRect(), lo = S.top + (seg ? seg.offsetHeight : 0) + 8, hi = Math.min(S.bottom, innerHeight) - row.offsetHeight - 6, y = v => v - S.top + sc.scrollTop, box = e => e.getBoundingClientRect();
+  const seg = sc.querySelector('.u-seg:not([hidden])'), base = sc.scrollTop, rowH = row.offsetHeight, place = () => { const S = sc.getBoundingClientRect(), lo = S.top + (seg ? seg.offsetHeight : 0) + 8, hi = Math.min(S.bottom, innerHeight) - rowH - 6, y = v => v - S.top + sc.scrollTop, box = e => e.getBoundingClientRect();
+    const long = box(q).height > hi - lo; it.classList.toggle('u-long', long); if (long) { if (document.activeElement !== q) { q.tabIndex = -1; q.focus({ preventScroll: true }); } sc.scrollTop += box(q).top - lo; return; }
     const parts = [...it.querySelectorAll(':scope > :is(.ctx, .givens, .how, .start), .chain > li.done')].filter(e => e.offsetParent && !(e.compareDocumentPosition(q) & 4)), ends = parts.map(e => y(box(e).bottom) - (hi - S.top)), cap = Math.max(0, y(box(q).top) - (lo - S.top)), must = parts.filter(e => e.matches('.ctx, .givens')).length;
     let k = ends.length - 1; while (k >= must && ends[k] > cap) k--; const need = k < 0 ? 0 : ends[k];
     sc.scrollTop = Math.min(cap, k === ends.length - 1 ? Math.max(base, need) : Math.max(0, need)); };
@@ -151,13 +155,15 @@ function item(el, id, stage, done, meta, opts = {}) {
   // formulas: a different formula worked line by line at stage 0; the first line of yours at stages 0 and 1
   let ex = null; if (formula && stage === 0) for (let i = 0; i < 30; i++) { ex = fresh(S, id, {}, [P.variant]); if (!P.m || ex.m === P.m) break; }   // a different formula, worked by the same method (rearranging, or substituting)
   if (ex) { remember(id, ex.variant); if (ST.skills[id]) ST.skills[id].wx = ex.variant; }
-  const restate = !!P.work?.[0] && P.ctx.includes(P.work[0]);   /* a first line that only repeats the question is no help: the method line instead */
-  const start = formula && stage < 2 && P.work ? `${stage > 0 && (opts.newKind || restate || (stage === 1 && P.m !== (ST.skills[id] || {}).wm)) ? `<p class="how">${howLine(P, S)}</p>` : ''}${restate ? '' : `<p class="start">Start from: ${P.work[0]}</p>`}` : '';   /* the method line whenever the method is new to the learner here */
+  const first = P.start || P.work?.[0];   /* the first line shown: the unit's own (start), else the first line of the worked solution */
+  const restate = !!first && P.ctx.includes(first);   /* a first line that only repeats the question is no help: the method line instead */
+  const start = formula && stage < 2 && first ? `${stage > 0 && (opts.newKind || restate || (stage === 1 && P.m !== (ST.skills[id] || {}).wm)) ? `<p class="how">${howLine(P, S)}</p>` : ''}${restate ? '' : `<p class="start">Start from: ${first}</p>`}` : '';   /* the method line whenever the method is new to the learner here */
   const fl = 'first step shown';   /* the label never promises a line that is not there */
   const nf = x => x.replace(/[^A-Za-z0-9θα-ωΔ₀-₉²³=+\-−×÷/*^()√]/g, '').replace(/and/g, '');   /* formulas only: words, spaces and punctuation out */
-  const given = formula && stage < 2 && !restate && P.work ? P.work[0].split(/,?\s+and\s+|;\s*/).map(nf).filter(x => x.includes('=')) : [];
+  const given = formula && stage < 2 && !restate && first ? first.split(/,?\s+and\s+|;\s*/).map(nf).filter(x => x.includes('=')) : [];
   const HINTS = (formula && stage < 2 && !restate && P.hints1 ? P.hints1 : P.hints || []).map(h => given.length ? h.split(/(?<=\.)\s+/).filter(t => !given.every(g => nf(t).includes(g))).join(' ') : h).filter(h => h.trim());   /* a sentence that only repeats the given first line is dropped; the rest of the hint stays */
   const back = opts.same ? 'Same type again' : 'Back to an earlier type', stageName = opts.repeat ? `${back}: on your own` : opts.owed ? (formula ? `${back}: ${fl}` : `${back}: guided`) : formula && opts.newKind ? `New type of problem: ${fl}` : formula ? ['Formula · worked example first', `Formula · ${fl}`, 'Formula · on your own'][Math.min(stage, 2)] : keyOnly ? 'Exam: the results only, marked together' : opts.newKind ? 'New type of problem: guided first' : STAGE[Math.min(stage, 2)];
+  el.closest('.u-scroll')?.tall?.(false);   /* a calculator left open goes with its problem */
   el.innerHTML = `<div class="item${keyOnly && n > 1 ? ' many' : ''}">
     <p class="meta">${meta || ''}<span class="stage s${Math.min(stage, 2)}">${stageName}</span></p>
     ${stage === 0 && S.intro ? `<p class="intro">${S.intro}</p>` : ''}
@@ -207,14 +213,14 @@ function item(el, id, stage, done, meta, opts = {}) {
   };
   let over = false; go.open = () => !over;
   const end = ok => {
-    if (over) return; over = true; catchUp(); noUse();
+    if (over) return; over = true; catchUp(); noUse(); el.closest('.u-scroll')?.tall?.(false);
     el.querySelectorAll('input, form button, .how, .markall').forEach(x => { x.disabled = true; });
     el.querySelectorAll('.judge button').forEach(x => x.setAttribute('aria-disabled', 'true'));
     solution(); go.hidden = false; ['[data-t=hint]', '[data-t=sol]', '.prec', '.hints'].forEach(q => { const x = $(q); if (x) x.hidden = true; });   /* no hints, no instructions once the problem is over */
     if (stage === 1) { const z = ST.skills[id]; if (z) z.guided = (z.guided || 0) + 1; }
     const note = done({ ok, closes: st.closes || 0, clean: ok && st.hints === 0 && st.wrong === 0 && !st.sol && (st.closes || 0) < 2, stage: Math.min(stage, 2), sol: st.sol, retries: st.wrong, hints: st.hints, intro: !!opts.newKind, shown: restate, owed: !!opts.owed, variant: P.variant, kind: P.kind, easy: !!P.easy });
     go.before(fb);   /* the verdict on the whole problem goes after the last step, beside Next */
-    if (st.sol) go.before($('.solution'));   /* "Worked solution below.", then the solution, then the one Next: an open scratch pad or calculator comes after them */
+    if (st.sol || !$('.solution .solh')) go.before($('.solution'));   /* "Worked solution below.", then the solution, then the one Next: an open scratch pad or calculator comes after them. So does a sense check that stands alone: it is read before Next */
     if (note) fb.insertAdjacentHTML('beforeend', ` <span class="note">${note}</span>`);
     fb.id = fb.id || 'fb' + Math.random().toString(36).slice(2, 8); go.setAttribute('aria-describedby', fb.id);   /* Next is read with the verdict */
     go.focus({ preventScroll: true }); requestAnimationFrame(() => go.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
@@ -281,7 +287,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     if (LP.isRounding(vv, ans)) return rounded();
     if (chain && P.steps && P.steps.length && P.steps[0].v !== ans && Math.abs(vv - ans) <= Math.abs(ans) * 0.01) return { msg: 'Close, but not a rounding of the answer. If you used rounded values from the boxes above, use their full values (the calculator keeps them; Ans is the last result); otherwise check this step.', close: true };
     { const s = LP.nearestTrap(vv, (traps || []).filter(LP.isSoft), tol); if (s) return { msg: s[1] }; }   /* a soft message only takes the place of the two plain misses below, and changes nothing else: a slip nearer than the answer was named above, and one farther away is not named without it either. It is no slip (trap), so later boxes do not "follow from" it */
-    if (Math.abs(vv - ans) <= Math.abs(ans) * 0.03) return { msg: chain && P.steps && P.steps.length && P.steps[0].v !== ans ? 'Near, but not a rounding of the answer: look for a small mistake in this step.' : 'Near, but not a rounding of the answer: look for a small mistake in the calculation.' };
+    if (Math.abs(vv - ans) <= Math.abs(ans) * 0.03) return { msg: chain && P.steps && P.steps.length && P.steps[0].v !== ans ? 'Near, but not a rounding of the answer. Check the method of this step first, then the calculation.' : 'Near, but not a rounding of the answer. Check the method first, then the calculation.' };
     return { msg: chain && !keyOnly ? 'Check this step’s calculation.' : 'Check your working.' };   /* the unit is printed beside the box */
   };
   const miss = (m, val, box = 'f') => { if (val != null) val = LP.joinGroups(val); if (!m.close && !m.empty && val != null) { const num = parseFloat(String(val).replace(/[,\s]/g, '')), key = box + '|' + (m.trap || m.unit ? 'T:' + m.msg : isFinite(num) ? 'N:' + num : String(val).trim()), lw = st.lastWrong || '', ln = lw.startsWith(box + '|N:') ? +lw.slice(String(box).length + 3) : NaN, near = !m.trap && !m.unit && !(box === 'f' ? P.whole : isWhole(box)) && isFinite(num) && isFinite(ln) && Math.abs(num - ln) <= 0.005 * Math.abs(ln); if (st.lastWrong === key || near) return say(`<strong>${m.trap || m.unit ? 'Same mistake as before' : 'Same value as before'}.</strong> ${m.msg} Not counted again: change it, then check.`, true); st.lastWrong = key; } if (val != null) m.val = parseFloat(String(val).replace(/[,\s]/g, '')); return miss0(m); };
@@ -312,7 +318,7 @@ function item(el, id, stage, done, meta, opts = {}) {
         say('<strong>Right.</strong> Now the next verdict.'); focusIn(j.querySelector('.jq button:not([aria-disabled])'));
         return;
       }
-      st.wrong++; b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); b.tabIndex = -1; b.closest('.jq, .judge')?.querySelector('button:not([aria-disabled])')?.focus(); say(`<strong>Not that verdict.</strong> ${q.hint || 'Compare your number with 0.72: at or above passes, below fails.'}`, true);
+      st.wrong++; b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); b.tabIndex = -1; say(`<strong>Not that verdict.</strong> ${q.hint || 'Compare your number with 0.72: at or above passes, below fails.'}`, true);
     }));
     j.querySelector('button').focus({ preventScroll: true });
     /* on screen together: the number, "Right." and the first question with its answers; where they do not fit, from "Right." on */
@@ -435,7 +441,8 @@ function item(el, id, stage, done, meta, opts = {}) {
     if (k === 'sol') { st.sol = true; say(`<strong>Worked solution below.</strong>${opts.review ? ' Read it, then practise this skill again from the link at the end of the review.' : ''}`, true); end(false); const h = $('.solh'); if (h) { h.focus({ preventScroll: true }); h.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } return; }   /* focus goes to the solution it announced */
     const p = k === 'pad' ? padEl : calcEl, open = p.hidden;
     p.hidden = !open; t.setAttribute('aria-expanded', String(open));
-    if (open) { k === 'pad' ? LP.padPanel(p, st) : LP.calcPanel(p, st, { vals }, null, useBox); const x = p.querySelector(k === 'calc' ? 'input' : 'textarea'); if (getComputedStyle(p).position === 'fixed') { x.focus({ preventScroll: true }); LP.seeAll(el.querySelector('.item > .ctx'), activeInput()); } else focusIn(x); }   /* a calculator that stands on the stage (unit.css) leaves the sheet to the question */
+    if (!open && k === 'calc') el.closest('.u-scroll')?.tall?.(false);
+    if (open) { k === 'pad' ? LP.padPanel(p, st) : LP.calcPanel(p, st, { vals: vals.map(([k, v, u, f]) => [k, v, u, f ?? sig(v, 5)]) }, null, useBox); const x = p.querySelector(k === 'calc' ? 'input' : 'textarea'); if (getComputedStyle(p).position === 'fixed') { x.focus({ preventScroll: true }); LP.seeAll(el.querySelector('.item > .ctx'), activeInput()); } else if (k === 'calc' && p.closest('.u-scroll')) { x.focus({ preventScroll: true }); requestAnimationFrame(() => LP.seePanel(p)); } else focusIn(x); }   /* a calculator that stands on the stage (unit.css) leaves the sheet to the question */
     $('.panels').classList.toggle('two', !padEl.hidden && !calcEl.hidden);
   });
   // a new item, or one the learner comes back to: its top comes into view and focus goes to the first answer box
@@ -638,7 +645,7 @@ function design(el, c) {
       w.innerHTML = `<p id="whyq"><strong>${c.explain.q}</strong></p><div class="choices judge" role="group" aria-labelledby="whyq">${c.explain.choices.map((t, k) => `<button type="button" data-k="${k}">${t}</button>`).join('')}</div><p class="fbw" aria-live="polite"></p>`;
       w.querySelectorAll('button').forEach(b => b.onclick = () => {
         if (b.getAttribute('aria-disabled') === 'true') return;
-        if (+b.dataset.k !== c.explain.ans) { b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); b.tabIndex = -1; w.querySelector('button:not([aria-disabled])')?.focus(); w.querySelector('.fbw').className = 'fbw fb bad'; w.querySelector('.fbw').innerHTML = `<strong>Not that one.</strong> ${(c.explain.whyNot || [])[+b.dataset.k] || ''}`; return; }
+        if (+b.dataset.k !== c.explain.ans) { b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); b.tabIndex = -1; w.querySelector('.fbw').className = 'fbw fb bad'; w.querySelector('.fbw').innerHTML = `<strong>Not that one.</strong> ${(c.explain.whyNot || [])[+b.dataset.k] || ''}`; requestAnimationFrame(() => w.querySelector('.fbw').scrollIntoView({ block: 'nearest', behavior: 'auto' })); return; }   /* the pressed choice keeps the focus, and the reply is in view */
         w.querySelectorAll('button').forEach(x => { x.setAttribute('aria-disabled', 'true'); x.setAttribute('aria-pressed', String(x === b)); if (x !== b) x.tabIndex = -1; }); b.classList.add('chosen');
         const off2 = pred - c.answer;
         w.querySelector('.fbw').className = 'fbw fb ok'; w.querySelector('.fbw').innerHTML = `<strong>Yes.</strong>${Math.abs(off2) > 50 ? ' ' + (off2 < 0 ? (c.predictLow || '') : (c.predictHigh || '')) : ''}<br><br>${c.why}`;

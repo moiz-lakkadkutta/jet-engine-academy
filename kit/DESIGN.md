@@ -221,7 +221,7 @@ Designed at 390 px wide first.
 **Bottom sheet** (the pattern 13 pages already use):
 - Three snap points: **peek** 120 px (`--sheet-peek`), **half** 50 % of the viewport height, **full** up to the bottom of the course bar.
 - **Half is the default for every step.** At half on 390 × 844 the sheet is 422 px and the stage between the bar and the sheet is 370 px.
-- **Watch on a small upright phone** (under 820 px high: a phone with its browser's bars shown; `.u-brief`, and `.u-lean` on a step that asks nothing): on a step that asks nothing, half ends just under the row of Back, Play and Next (about 153 px), and the picture gets the rest: 150 px or more at 390 × 664, 130 px at 360 × 640. The progress track, the heading and the words follow below the row, one pull up. A step with a question or a card takes half the window. The height is judged when Watch opens, at each step and when the phone is turned, never in the middle of a step. The sheet moves only when the step changes, once, in `--t-sheet` (reduced motion: at once), never under a finger on the handle or an open keyboard. A height the learner chose stays until they change step; at peek they go on at peek. layout.mjs L11 checks it.
+- **Watch on a small upright phone** (under 820 px high: a phone with its browser's bars shown; `.u-brief`, and `.u-lean` on a step that asks nothing): on a step that asks nothing, half ends just under the row of Back, Play and Next (about 153 px), and the picture gets the rest: 150 px or more at 390 × 664, 130 px at 360 × 640. The progress track, the heading and the words follow below the row, one pull up. A step with a question or a card takes half the window. On a step with a question (`.u-asks`) the stage gives its picture the room of the chapter's name, the third caption line and the wide gaps: 130 px or more at 390 × 664, 120 px at 360 × 640, with every label shown (`kit/lesson/test/visible.mjs`). The height is judged when Watch opens, at each step and when the phone is turned, never in the middle of a step. The sheet moves only when the step changes, once, in `--t-sheet` (reduced motion: at once), never under a finger on the handle or an open keyboard. A height the learner chose stays until they change step; at peek they go on at peek. layout.mjs L11 checks it.
 - The sheet never covers the course bar, even at full.
 - A drag handle (a 44 × 44 px hit area around a 36 × 4 px bar) at the top. Drag or swipe between snap points; swipe down goes to peek. **The sheet is never fully hidden.** At peek it still shows the step title and the primary action.
 - Keyboard: the handle is a button; Enter or Space cycles peek → half → full → half, and its `aria-label` names the current snap point.
@@ -532,7 +532,7 @@ The ladder and its counting are m1's (`practice.js`). This section fixes how eac
 |---|---|---|---|
 | Right, clean | "Right on the first try." with the clean count ("2 of 3 clean answers on your own") | ✓, `--tile` | the primary becomes "Next problem" |
 | Right with help | "Right, with a hint." / "Right, with the worked solution." It doesn't count toward the three clean answers | ✓, `--tile` | "Next problem" |
-| Not yet | "Not yet." plus the named mistake, then "Try again." | ✗, a 2 px `--s-ink` border, `aria-invalid="true"` on the field | the field stays focused, and Check stays the primary |
+| Not yet | "Not yet." plus the named mistake, then "Try again." | ✗, a 2 px `--s-ink` border, `aria-invalid="true"` on the field | the field (or the refused choice) stays focused, so a second Enter answers nothing, and Check stays the primary |
 | Second miss (in Watch the first: nothing is graded there) | "Not yet." plus "A worked solution is available below." | as above, with the worked solution opening below in a 3 px `--s-ink-3` left rule | "Try a fresh one" |
 | Close (rounding) | "Close: check your rounding." "Not counted as wrong." | ≈, a dashed `--s-ink-3` border | the field stays editable |
 | Format note (brackets, units, a V2 read as Vθ₂) | names the fix, then "Not counted as wrong." | a dashed border, as for Close | the field stays editable |
@@ -540,7 +540,7 @@ The ladder and its counting are m1's (`practice.js`). This section fixes how eac
 | 2 right figures | Practise: a free note. Watch: "Right. To 3 figures it is 93.7." | as Close; as Right | Watch goes on |
 | Skill mastered | "Skill mastered." plus when it comes back for review | ✓, `--tile` | "Next skill: <name>" as the primary, plus "Skip to the design task" as a secondary |
 
-- Hint, Scratch pad and Calculator are quiet secondary buttons, and they hide once the problem is answered.
+- Hint, Scratch pad and Calculator are quiet secondary buttons, and they hide once the problem is answered. On a phone the sheet goes to full height while the calculator is open, where its box and its = key need it, and back after.
 - Another skill's button keeps the open problem as it stands (boxes done, misses, hints, scratch pad) and its own button brings it back, until the page closes.
 - The skill header shows "Skill k of n", the skill name, the stage ("Worked example", "Guided", "On your own") and the clean dots, with an `aria-label` of "1 of 3 clean answers".
 

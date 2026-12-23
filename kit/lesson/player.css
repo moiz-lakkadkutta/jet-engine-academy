@@ -28,7 +28,7 @@
   .tk{display:inline-block;position:relative;transition:color var(--t-med)}
   .tk.v{font-style:italic}
   .tk.o{color:var(--ink-2)}
-  .tk.u{font-family:var(--f-mono);font-size:.5em;color:var(--ink-2)}
+  .tk.u{font-family:var(--f-mono);font-size:max(.5em,14px);color:var(--ink-2)}
   .tk.n{font-family:var(--f-mono);font-size:.62em}
   .tk.hl{text-shadow:0 0 .35em color-mix(in srgb,currentColor 60%,transparent)}   /* "now": an underline and a glow in the token's own colour */
   .tk.hl::after{content:"";position:absolute;left:0;right:0;bottom:-.12em;height:2px;background:currentColor}
