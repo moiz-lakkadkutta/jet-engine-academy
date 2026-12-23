@@ -13,8 +13,8 @@
    Served over http from the repository root on a free local port, so every page shares one origin (as on GitHub
    Pages) and the storage event reaches the other tab. Fixtures: kit/course/fixtures/progress.js.
 
-   UNIT (tools/qa/golden-journey-config.mjs) is the one constant that says where the unit lives. Until lane P2a builds modules/NN/units/<unit>.html it
-   points at m1's authored page; after P2a merges, switch it to the built page (and its Watch route) in one commit.
+   UNIT (tools/qa/golden-journey-config.mjs) is the one constant that says where the unit lives: its built page,
+   modules/NN/units/<unit>.html, and its Watch route.
    A step whose hook is not in the course yet prints
      PENDING [JOURNEY_HOOK_MISSING] <step> · <what is missing> · tried <selector> · waits for: <the lane that owns it>
    and the journey goes on by URL. Only the steps named in PENDING_OK (golden-journey-config.mjs) may be pending; any

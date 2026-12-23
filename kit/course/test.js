@@ -223,25 +223,26 @@ T.ok('an oversized fragment is refused whole', Object.keys(J.parseFragment('#jp=
      tools/new-unit.mjs puts a unit's skills and link on the review page with its skeleton, before it is in UNITS */
   { const rev = fs.readFileSync(path.join(ROOT, J.REVIEW_PAGE), 'utf8').replace(/<!--[\s\S]*?-->/g, ''), map = (rev.match(/JetPractice\.review\([\s\S]*?units: \{([\s\S]*?)\}/) || [])[1] || '', loads = (rev.match(/loadUnit\([^)]*\)/g) || []).join();
     const links = Object.fromEntries([...map.matchAll(/(\w+): JetLessonPaths\.href\('([^']+)'\)/g)].map(m => [m[1], m[2]]));
-    const built = Object.fromEntries(JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/pages.json'), 'utf8')).units.map(u => [u.unit, u.src])), dir = u => path.posix.dirname(J.UNITS[u].page);
+    const built = Object.fromEntries(JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/pages.json'), 'utf8')).units.map(u => [u.unit, u])), dir = u => J.UNITS[u].page.replace(/\/units\/([^/]+)\.html$/, '/lessons/$1');   // the page learners open, and the folder it is built from
     const miss = f => J.units().filter(u => !f(u));
-    T.ok('units: each unit is built from its own folder (tools/pages.json)', miss(u => built[u] === dir(u)).length === 0, miss(u => built[u] === dir(u)));
+    T.ok('units: each unit is built from its own folder (tools/pages.json)', miss(u => built[u] && built[u].src === dir(u) && built[u].out === J.UNITS[u].page).length === 0, miss(u => built[u] && built[u].src === dir(u) && built[u].out === J.UNITS[u].page));
     T.ok('units: the review page loads each unit\'s skills', miss(u => loads.includes(`'${dir(u)}/skills.js'`)).length === 0, miss(u => loads.includes(`'${dir(u)}/skills.js'`)));
     T.ok('units: the review page links back to each unit\'s Practise', miss(u => links[u] === J.UNITS[u].page + '#practise').length === 0, miss(u => links[u] === J.UNITS[u].page + '#practise'));
     const strays = [...new Set([...Object.keys(built), ...ids.map(id => id.split('.')[0])])].filter(u => !J.UNITS[u]);
     T.ok('units: every unit that is built or has frozen ids is in UNITS', strays.length === 0, strays);
-    const dead = Object.keys(links).filter(u => !new RegExp(`/lessons/${u}/index\\.html#practise$`).test(links[u]) || !fs.existsSync(path.join(ROOT, links[u].split('#')[0])));
+    /* a unit not registered yet has no built page: its link is its authored page until the merge (tools/new-unit.mjs --steps) */
+    const dead = Object.keys(links).filter(u => !new RegExp(J.UNITS[u] ? `/units/${u}\\.html#practise$` : `/lessons/${u}/index\\.html#practise$`).test(links[u]) || !fs.existsSync(path.join(ROOT, links[u].split('#')[0])));
     T.ok('units: every link on the review page opens that unit\'s own page, and it exists', dead.length === 0, dead); }
   T.ok('units: each unit is a concept, with a title, minutes and a page that exists', J.units().every(u => J.concept(u) && J.UNITS[u].title && J.UNITS[u].minutes > 0 && fs.existsSync(path.join(ROOT, J.UNITS[u].page))));
   T.ok('units: m1 needs its design task', J.UNITS.m1.gate.includes('m1.design') && J.UNITS.m1.skills.length === 6);
-  T.ok('units: f1 owns its 4 v2 ids and keeps the 4 prototype ids as deep, on the v2 page', J.UNITS.f1.skills.join() === 'f1.angle,f1.factor,f1.solve,f1.spin' && J.UNITS.f1.deep.join() === 'f1.tip,f1.rel,f1.units,f1.rpm' && J.UNITS.f1.page === 'modules/00-foundations/lessons/f1/index.html');
+  T.ok('units: f1 owns its 4 v2 ids and keeps the 4 prototype ids as deep, on the v2 page', J.UNITS.f1.skills.join() === 'f1.angle,f1.factor,f1.solve,f1.spin' && J.UNITS.f1.deep.join() === 'f1.tip,f1.rel,f1.units,f1.rpm' && J.UNITS.f1.page === 'modules/00-foundations/units/f1.html');
   { const s = new Mem({ [K.skills]: JSON.stringify({ v: 1, skills: { 'f1.spin': { unit: 'f1', stage: 2, streak: 3, mastered: true, box: 1, due: NOW - 1, right: 3, tries: 3 } }, done: {} }) }), c = mk(s), st = c.unitStatus('f1');
     T.ok('f1 v2 id: f1.spin counts toward f1 (in progress, 1 of 4 mastered, 1 due)', st.state === 'in-progress' && st.mastered === 1 && st.of === 4 && st.due === 1, st);
     T.ok('f1 v2 id: f1.spin is in the review queue under f1', c.reviewQueue().total === 1 && c.reviewQueue().units[0].unit === 'f1'); }
 
-  T.ok('units: c1 owns its 5 frozen ids on its page', J.UNITS.c1.skills.join() === 'c1.net,c1.ram,c1.two,c1.pres,c1.derive' && J.UNITS.c1.deep.length === 0 && J.UNITS.c1.page === 'modules/03-cycle-and-performance/lessons/c1/index.html');
-  T.ok('units: t1 owns its 5 frozen ids on its page', J.UNITS.t1.skills.join() === 't1.work,t1.dT,t1.power,t1.sfee,t1.derive' && J.UNITS.t1.deep.length === 0 && J.UNITS.t1.page === 'modules/02-thermofluids/lessons/t1/index.html');
-  T.ok('units: c2 owns its 5 frozen ids on its page, with its design task as the gate', J.UNITS.c2.skills.join() === 'c2.squeeze,c2.books,c2.eff,c2.peak,c2.derive' && J.UNITS.c2.deep.length === 0 && J.UNITS.c2.gate.join() === 'c2.design' && J.UNITS.c2.page === 'modules/03-cycle-and-performance/lessons/c2/index.html');
+  T.ok('units: c1 owns its 5 frozen ids on its page', J.UNITS.c1.skills.join() === 'c1.net,c1.ram,c1.two,c1.pres,c1.derive' && J.UNITS.c1.deep.length === 0 && J.UNITS.c1.page === 'modules/03-cycle-and-performance/units/c1.html');
+  T.ok('units: t1 owns its 5 frozen ids on its page', J.UNITS.t1.skills.join() === 't1.work,t1.dT,t1.power,t1.sfee,t1.derive' && J.UNITS.t1.deep.length === 0 && J.UNITS.t1.page === 'modules/02-thermofluids/units/t1.html');
+  T.ok('units: c2 owns its 5 frozen ids on its page, with its design task as the gate', J.UNITS.c2.skills.join() === 'c2.squeeze,c2.books,c2.eff,c2.peak,c2.derive' && J.UNITS.c2.deep.length === 0 && J.UNITS.c2.gate.join() === 'c2.design' && J.UNITS.c2.page === 'modules/03-cycle-and-performance/units/c2.html');
   { const rec = { unit: 'c2', stage: 2, streak: 3, mastered: true, box: 1, due: NOW + F.DAY, right: 3, tries: 3 }, skills = Object.fromEntries(J.UNITS.c2.skills.map(id => [id, rec]));
     const at = done => mk(new Mem({ [K.skills]: JSON.stringify({ v: 1, skills, done }) })).unitStatus('c2'), a = at({}), z = at({ 'c2.design': true });
     T.ok('c2: all 5 skills mastered without the design task is not done', a.state === 'in-progress' && a.mastered === 5 && a.of === 5, a);

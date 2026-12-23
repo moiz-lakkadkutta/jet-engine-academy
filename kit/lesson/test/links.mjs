@@ -1,4 +1,4 @@
-/* A skill missed in Review leads to the lesson that teaches it.
+/* A skill missed in Review leads to the lesson that teaches it, and a screen reader's headings lead to the skill and the question.
      node kit/lesson/test/links.mjs [unit ...]
    On each built unit page, opened as a file (1280 px) and over http (390 px):
      1  every skill its Review asks has an address, of a page that exists and is not this one
@@ -6,6 +6,10 @@
      3  one of them is clicked and the page it opens is the right one (the first skill that names no lesson of its own, if there is one)
      4  a skill's own address stays; a skill of a unit that is not registered, or of this very unit, gets none
    On each unit's authored page and the review page: 1 and 4.
+   Headings, as Chrome gives them to a screen reader (its accessibility tree: role, name and level):
+     5  Check, Practise (every skill) and Exam depth: the part, one level below it the skill's name and the question, below that the worked solution
+     6  Watch: the part, one level below it the question, the same once it is answered, then "What you can do now"
+     7  the review page: the page, "Review 1 of N", the question, the worked solution; no level is ever skipped on the way down
    QA_VIEWPORT 390 | 1280 checks that width alone (the lessons gate runs once for each); without it, both.
    Last line: "links: N passed, M failed". */
 import { chromium } from '../../../tools/qa/node_modules/playwright/index.mjs'; import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path';
@@ -23,11 +27,12 @@ const b = await chromium.launch(), page = async (w, h) => { const ctx = await b.
 /* the address as a path in the repo, or null for a place outside it or a file that is not there */
 const inRepo = (href, base) => { if (!href || !href.startsWith(base)) return null; const p = decodeURIComponent(href.slice(base.length)).split(/[?#]/)[0]; return fs.existsSync(ROOT + p) && fs.statSync(ROOT + p).isFile() ? p : null; };
 const unitAt = p => (/\/(?:lessons|units)\/([a-z]\d+)(?:\/|\.html)/.exec('/' + p) || [])[1];
+const AUTHORED = new Set(Object.values(C.UNITS).map(x => x.page.replace(/units\/([^/]+)\.html$/, 'lessons/$1/index.html')));
 const BACKS = ids => { const S = window.JetSkills; return ids.map(i => [i, S[i] ? S[i].back || null : 'not loaded', S[i] ? S[i].title : '']); };
 /* planted skills: an address of its own, an unregistered unit, this unit */
 const PLANT = here => { const g = () => ({ ans: 1, tol: .1, traps: [], steps: [] }), t = {}; t['t1.zzown'] = { title: 'a', gen: g, back: 'docs/lessons/index.html' }; t['q9.zz'] = { title: 'b', gen: g }; if (here) t[here + '.zz'] = { title: 'c', gen: g }; window.JetSkillsRT.add(t); return Object.fromEntries(Object.keys(t).map(k => [k, window.JetSkills[k].back || null])); };
 const planted = (P, base, here, tag) => { ok(inRepo(P['t1.zzown'], base) === 'docs/lessons/index.html', `${tag} a skill's own address stays (${P['t1.zzown']})`); ok(P['q9.zz'] === null, `${tag} no address for a unit that is not registered (${P['q9.zz']})`); if (here) ok(P[here + '.zz'] === null, `${tag} no address to the page the learner is on (${P[here + '.zz']})`); };
-const addresses = (list, base, here, tag) => list.forEach(([id, href]) => { const p = inRepo(href, base); ok(!!p && unitAt(p) !== here, `${tag} ${id} has the address of a page that exists, not this one (${href})`); });
+const addresses = (list, base, here, tag) => list.forEach(([id, href]) => { const p = inRepo(href, base); ok(!!p && unitAt(p) !== here, `${tag} ${id} has the address of a page that exists, not this one (${href})`); ok(!AUTHORED.has(p), `${tag} ${id} leads to the page learners open, not to a unit's authored page (${href})`); });
 
 async function built(u, base, w, h) {
   const tag = `${u.unit} ${base === FILE ? 'as a file' : 'over http'} ${w}x${h}:`, [ctx, pg] = await page(w, h); await pg.goto(base + u.out + '#review'); await pg.waitForTimeout(250);
@@ -51,7 +56,33 @@ async function authored(p, here, base) {
   const ids = here ? (/\bPRE = \[([^\]]*)\]/.exec(fs.readFileSync(ROOT + p, 'utf8')) || [, ''])[1].split(',').map(s => s.trim().replace(/'/g, '')).filter(Boolean) : units.flatMap(u => C.UNITS[u.unit].skills.concat(C.UNITS[u.unit].deep));
   addresses(await pg.evaluate(BACKS, ids), base, here, tag); planted(await pg.evaluate(PLANT, here), base, here, tag); await ctx.close();
 }
+/* the headings in reading order, [level, name]; a skipped level on the way down is an error whatever the names are */
+const CDP = new WeakMap(), heads = async pg => { if (!CDP.has(pg)) CDP.set(pg, await pg.context().newCDPSession(pg)); const { nodes } = await CDP.get(pg).send('Accessibility.getFullAXTree'), by = new Map(nodes.map(n => [n.nodeId, n])), out = [];
+  const walk = n => { if (!n) return; if (!n.ignored && n.role && n.role.value === 'heading') out.push([(n.properties || []).find(p => p.name === 'level')?.value.value, String(n.name?.value || '').replace(/\s+/g, ' ').trim()]); (n.childIds || []).forEach(c => walk(by.get(c))); }; walk(nodes[0]); return out; };
+const text = (pg, html) => pg.evaluate(h => { const d = document.createElement('div'); d.innerHTML = h; return d.textContent.replace(/\s+/g, ' ').trim(); }, html), squash = s => s.replace(/\s+/g, '');
+/* want: [level, name], a name of null is any */
+const same = (H, want, tag) => { const down = H.every(([l], i) => !i || l <= H[i - 1][0] + 1), good = H.length === want.length && want.every(([l, n], i) => H[i][0] === l && (n === null || squash(H[i][1]) === squash(n)));
+  ok(good && down, `${tag} the headings are ${want.map(([l, n]) => `${l} ${(n || 'the part').slice(0, 30)}`).join(' > ')} (${H.map(([l, n]) => `${l} ${n.slice(0, 40)}`).join(' > ') || 'none'})`); };
+const solve = async (pg, P) => { const item = pg.locator(P + '.item'); for (let k = 0; k < 4 && !await item.locator('[data-t=sol]').isVisible(); k++) { const box = item.locator('form.num-row input:not(:disabled)').filter({ visible: true }).last(); await box.fill(await pg.evaluate(() => !!window.__practice.P.expr) ? String(k + 2) : String(987654321 + k * 1e8)); await box.press('Enter'); await pg.waitForTimeout(80); } await item.locator('[data-t=sol]').click(); await pg.waitForTimeout(80); };
+async function headings(u, base, w, h) {
+  const [ctx, pg] = await page(w, h), P = '.u-part:not([hidden]) '; await pg.goto(base + u.out); const parts = await pg.evaluate(() => [['review', window.JET_UNIT.pre], ['practise', window.JET_UNIT.skills.filter(i => !window.JetSkills[i].depth)], ['deep', window.JET_UNIT.skills.concat(window.JET_UNIT.deep || []).filter((i, k, a) => window.JetSkills[i].depth && a.indexOf(i) === k)]].filter(x => (x[1] || []).length));
+  ok(parts.some(x => x[0] === 'practise'), `${u.unit}: it has a Practise`);
+  for (const [part, ids] of parts) { await pg.goto('about:blank'); await pg.goto(base + u.out + '#' + part); await pg.waitForTimeout(250); const start = pg.locator(P + '.mount > button').first(); if (await start.count() && await start.isVisible()) { await start.click(); await pg.waitForTimeout(80); }
+    for (const id of part === 'review' ? ids.slice(0, 1) : ids) { const tag = `${u.unit} ${w} ${part} ${id}:`; if (part !== 'review') { await pg.locator(`${P}button[data-s="${id}"]`).click(); await pg.waitForTimeout(80); }
+      const at = await pg.evaluate(() => ({ id: window.__practice.id, title: window.JetSkills[window.__practice.id].title, q: window.__practice.P.ctx })), want = [[2, null], [3, await text(pg, at.title)], [3, await text(pg, at.q)]]; if (part !== 'review') ok(at.id === id, `${tag} the skill is on screen (${at.id})`);
+      same(await heads(pg), want, tag); if (id === ids[0]) { await solve(pg, P); same(await heads(pg), [...want, [4, 'Worked solution']], `${tag} with the worked solution`); } } }
+  if (await pg.evaluate(() => !!document.querySelector('.u-part[data-part=watch] .u-lesson'))) { await pg.goto('about:blank'); await pg.goto(base + u.out + '#watch'); await pg.waitForTimeout(400); const tag = `${u.unit} ${w} watch:`, A = '.u-lesson .ask:has(#askq)', q = pg.locator('#askq'); let asked = 0;
+    for (let i = 0; i < 60 && !await pg.locator('#lesson-main > .end').isVisible(); i++) { if (await q.isVisible() && !await pg.locator(A + ' .go').isVisible()) { const want = [[2, null], [3, await q.textContent()]]; if (!asked) same(await heads(pg), want, `${tag} a question`);
+        for (let k = 0; k < 10 && !await pg.locator(A + ' .go').isVisible(); k++) { const c = pg.locator(A + ' .choices button:not([aria-disabled=true])'), sol = pg.locator('.ask [data-t=sol]'); if (await c.count()) await c.first().click(); else if (await sol.isVisible()) await sol.click(); else { await pg.locator('#numIn').fill(String(987654321 + k * 1e8)); await pg.locator('#numIn').press('Enter'); } await pg.waitForTimeout(120); }
+        if (!asked++) same(await heads(pg), want, `${tag} the question, answered`); await pg.locator(A + ' .go').click(); } else await pg.locator('#next').click(); await pg.waitForTimeout(120); }
+    ok(asked > 0, `${tag} a question was reached (${asked})`); same(await heads(pg), [[2, null], [3, 'What you can do now']], `${tag} the end`); }
+  await ctx.close();
+}
+async function reviewHeads(base, w, h) {
+  const [ctx, pg] = await page(w, h); await pg.goto(base + C.REVIEW_PAGE); await pg.evaluate(ids => localStorage.setItem('jet-course-skills', JSON.stringify({ v: 1, skills: Object.fromEntries(ids.map(i => [i, { stage: 2, streak: 3, right: 3, tries: 3, mastered: true, box: 1, due: Date.now() - 1e6, seen: [] }])), done: {} })), units.map(u => C.UNITS[u.unit].skills[0])); await pg.goto('about:blank'); await pg.goto(base + C.REVIEW_PAGE); await pg.waitForTimeout(250);
+  const want = [[1, 'Review'], [2, `Review 1 of ${units.length}`], [3, await text(pg, await pg.evaluate(() => window.__practice.P.ctx))]]; same(await heads(pg), want, `review page ${w}:`); await solve(pg, ''); same(await heads(pg), [...want, [4, 'Worked solution']], `review page ${w}, with the worked solution:`); await ctx.close();
+}
 const VP = process.env.QA_VIEWPORT, AT = [[FILE, 1280, 800], [HTTP, 390, 844]].filter(z => !VP || z[1] === +VP); ok(AT.length > 0, `QA_VIEWPORT is 390 or 1280 (${VP}): nothing was tested`);
-const jobs = [...units.flatMap(u => AT.map(z => () => built(u, ...z))), ...units.flatMap(u => AT.map(z => () => authored(u.src + '/index.html', u.unit, z[0]))), ...AT.map(z => () => authored(C.REVIEW_PAGE, null, z[0]))];
+const jobs = [...units.flatMap(u => AT.map(z => () => built(u, ...z))), ...units.flatMap(u => AT.map(z => () => authored(u.src + '/index.html', u.unit, z[0]))), ...AT.map(z => () => authored(C.REVIEW_PAGE, null, z[0])), ...units.flatMap(u => AT.map(z => () => headings(u, ...z))), ...AT.map(z => () => reviewHeads(...z))];
 await Promise.all(Array.from({ length: 6 }, async () => { while (jobs.length) { const j = jobs.shift(); try { await j(); } catch (e) { ok(false, String(e.message).split('\n').slice(0, 2).join(' ')); } } }));
 await b.close(); srv.close(); console.log(`links: ${passes} passed, ${fails} failed`); process.exit(fails ? 1 : 0);
