@@ -27,6 +27,11 @@ const WRONG = (P, i) => { const S = P.steps || [], s = S[i], v = s ? s.v : P.ans
   for (let k = 0; k < 400 && out.length < 4; k++) { const x = +(base * (k % 2 ? 1.37 + .173 * k : .73 / (1 + .09 * k))).toPrecision(4), t = String(x); if (!/e/.test(t) && t.replace(/\D/g, '').replace(/^0+|0+$/g, '').length > 2 && far(x) && out.every(o => Math.abs(x - o) > .05 * Math.abs(o))) out.push(t); }
   return out; };
 
+/* a unit whose readout is marked data-verdict="prediction" gives up the check that the readout flips at the answer. In its place its own test/unit-page.mjs
+   (the lessons gate runs it) must hold four checks, named so: ok(…, 'data-verdict refused: …'), accepted, readout more, readout less. Returns what is missing */
+const MARKED = u => { const f = u.out.replace(/units\/([^/]+)\.html$/, 'lessons/$1/test/unit-page.mjs'), src = existsSync(ROOT + f) ? readFileSync(ROOT + f, 'utf8').split('\n').filter(l => !/^\s*(\/\/|\*|\/\*)/.test(l)).join('\n') : '';
+  return ['refused', 'accepted', 'readout more', 'readout less'].filter(n => !new RegExp(`\\bok\\(.*['"\`]data-verdict ${n}: `).test(src)).map(n => `do: the readout is marked data-verdict="prediction", so ${f} needs a check named "data-verdict ${n}: ..."`); };
+
 /* is the picture still? Null when it is, else what moved. For 3.5 s, every animation's clock, SMIL's, and the drawing itself (its markup) must not
    change at all, and two screenshots 1.6 s apart must be exactly equal. They are taken 1.9 s after the first look: Chrome draws paused dots
    again once, 1.0 to 1.3 s after the pause (m3-KCR-8), and nothing has moved then */
@@ -581,8 +586,12 @@ for (const u of units) {
       const passed = () => pg.locator(`${host} .whyq button, ${host} .endcard a`).first().isVisible();
       const alt = await pg.locator('#do .stg button').count(), flip = [];   // the model's other choice, when the answer has two boxes: each in turn
       for (let k = 1; k <= Math.max(1, alt) && !await passed(); k++) { if (alt) { await pg.locator('#do .stg button').nth(k - 1).click(); fillAll.other = k; } const F = await flips(); flip.push(...F); for (const v of F) { if (await passed()) break; await send('form.final', v); }
-        /* .dread data-verdict="prediction": the readout compares with the learner's own prediction, so it need not flip at the answer. Only there is every slider step tried */
-        if (!await passed() && await pg.locator('#do .dread[data-verdict="prediction"]').count()) { let n = 0; for (let v = lo; v <= hi + 1e-9 && !await passed(); v += step, n++) await send('form.final', +v.toFixed(6)); console.log(`NOTE ${tag} Do: the readout compares with the prediction (data-verdict), so every slider step was tried: ${await passed() ? 'passed' : 'none passed'} after ${n}`); } } fillAll.other = 0;
+        /* .dread data-verdict="prediction": the readout compares with the learner's own prediction, so it need not flip at the answer. Only there is every slider step tried, and the mark has a price:
+           no right or wrong of the readout's own, no pass on the very first step, and the unit's own test holds the verdict (MARKED) */
+        const marked = await pg.locator('#do .dread[data-verdict="prediction"]').count() > 0;
+        if (marked && k === 1) for (const m of MARKED(u)) dead.push(m);
+        if (marked && (F.length || await pg.locator('#do .dread .rd.ok, #do .dread .rd.no').count())) dead.push('do: data-verdict="prediction" is only for a readout without its own right or wrong (.rd.ok, .rd.no)');
+        else if (!await passed() && await pg.locator('#do .dread[data-verdict="prediction"]').count()) { let n = 0; for (let v = lo; v <= hi + 1e-9 && !await passed(); v += step, n++) await send('form.final', +v.toFixed(6)); console.log(`NOTE ${tag} Do: the readout compares with the prediction (data-verdict), so every slider step was tried: ${await passed() ? 'passed' : 'none passed'} after ${n}`); if (n === 1 && await passed()) dead.push(`do: the first slider step, ${lo}, passes: the marking may accept anything`); } } fillAll.other = 0;
       if (!await passed()) { dead.push(`do: the task did not pass (tried ${flip})`); await ctx.close(); continue; }
       for (let k = 0; k < 8 && !await pg.locator(`${host} .endcard a`).count(); k++) { const q = pg.locator(`${host} .whyq button:not([aria-disabled="true"]):visible`); if (await q.count()) await q.first().click(); await pg.waitForTimeout(200); } }
     const ends = await pg.locator(`${host} .doneall a.btn, ${host} .endcard a`).evaluateAll(A => A.filter(a => a.offsetParent).map(a => [a.textContent.trim(), a.getAttribute('href')]));
