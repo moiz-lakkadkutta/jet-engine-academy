@@ -27,9 +27,9 @@ P.fansStill = svg(480, 236, 'Two fans seen from the front. The old one takes in 
 }
 {
   /* kept to 226 high: beside the end card a phone gives the picture about 148 px, and its text must stay at 14 px or more */
-  const x0 = 8, w = 464;
-  P.end = svg(480, 226, `The fuel’s power passes through two jobs: ${pc(C.th)} becomes moving air, and ${pc(C.pr)} of that pushes the aircraft. Together, ${pc(C.ov)}. The design task: the smallest fan that turns ${pc(C.A.GOAL)} of the added power into thrust power.`,
-    `${cue(0, `${txt(x0, 26, 'fuel into moving air', '')}${txt(472, 26, pc(C.th), 'b', 'end')}${split(x0, 36, w, 18, C.th, 'c3e')}`)}${cue(1, `${txt(x0, 86, 'moving air into push', '')}${txt(472, 86, pc(C.pr), 'b', 'end')}${split(x0, 96, w, 18, C.pr, 'c3e')}`)}
-    ${cue(3, `${fan(48, 178, 40)}${txt(108, 168, 'your design task', 'hd')}${txt(108, 200, `how big a fan for ${pc(C.A.GOAL)}?`)}`)}`, { defs: hatchDef('c3e') });
+  const x0 = 8, w = 464, row = (y, a, n, s) => `${txt(x0, y, a, '')}${txt(472, y, n, 'b', 'end')}${split(x0, y + 7, w, 14, s, 'c3e')}`;
+  P.end = svg(480, 226, `The fuel’s power passes through two jobs: ${pc(C.th)} becomes moving air, and ${pc(C.pr)} of that pushes the aircraft. Multiplied, ${pc(C.ov)} of the fuel’s power pushes. The design task: the smallest fan that turns ${pc(C.A.GOAL)} of the added power into thrust power.`,
+    `${cue(0, row(22, 'fuel into moving air', pc(C.th), C.th))}${cue(1, row(72, 'moving air into push', pc(C.pr), C.pr))}${cue(2, row(122, 'fuel into push', `${pc(C.th)} × ${pc(C.pr)} = ${pc(C.ov)}`, C.ov))}
+    ${cue(3, `${fan(38, 190, 34)}${txt(88, 184, 'your design task', 'hd')}${txt(88, 214, `how big a fan for ${pc(C.A.GOAL)}?`)}`)}`, { defs: hatchDef('c3e') });
 }
 })();

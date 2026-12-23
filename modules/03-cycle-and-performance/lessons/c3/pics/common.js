@@ -10,6 +10,7 @@ const LP = window.LP, J = window.JetPics, f = LP.f, P = window.C3P = window.C3P 
 const STYLE = `svg.c3.c3 text{font:22px var(--f-ui);paint-order:stroke;stroke:var(--stage,var(--surface));stroke-width:5px;stroke-linejoin:round;fill:var(--tri-1,var(--ink))}
 svg.c3.c3 text.k{fill:var(--tri-2,var(--ink-2))}
 svg.c3.c3 text.b{font-weight:600}
+svg.c3.c3 .sb{font-size:.76em}
 svg.c3.c3 text.hd{font-size:25px;font-weight:600}
 svg.c3.c3 text.big{font-size:32px;font-weight:600}
 svg.c3.c3 .ax{stroke:var(--tri-3,var(--ink-3));stroke-width:2;fill:none}
@@ -28,7 +29,9 @@ html.rm svg.c3.c3 .run{animation:none}
 @keyframes c3rise{from{opacity:0;transform:translateX(-10px)}to{opacity:1;transform:none}}@keyframes c3draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes c3run{to{stroke-dashoffset:calc(var(--p,36)*-1px)}}
 ${J.revealCss('svg.c3.c3', 'c3swell')}`;
 const cue = (at, h, hi) => `<g${at == null ? '' : ` data-at="${at}"`}${hi == null ? '' : ` data-hi="${hi}"`}>${h}</g>`;
-const txt = (x, y, s, cls = '', anchor) => `<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}"${cls ? ` class="${cls}"` : ''}${anchor ? ` text-anchor="${anchor}"` : ''}>${s}</text>`;
+/* the letters j, b and c of Vj, Vb and Vc as subscripts (pics draw them with tspans; subs.js does the page's own text) */
+const low = s => String(s).replace(/V([jbc])(?![a-z])/g, 'V<tspan class="sb" dy="5">$1</tspan><tspan dy="-5">\u200a</tspan>');
+const txt = (x, y, s, cls = '', anchor) => `<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}"${cls ? ` class="${cls}"` : ''}${anchor ? ` text-anchor="${anchor}"` : ''}>${low(s)}</text>`;
 /* every picture has its own ids (gradients, hatches, clips, arrowheads): a number made from the picture itself is added to each, so a
    hidden picture can never take the colour or the shape away from one on show */
 const own = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; const k = '-' + h.toString(36);

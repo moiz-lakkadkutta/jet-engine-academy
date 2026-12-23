@@ -38,10 +38,15 @@ const th = add / fuel, pr = push / add, ov = push / fuel;
 /* one fully expanded jet of m kg/s that makes the cruise thrust at the cruise speed */
 const jet = m => { const Vj = V0 + F / m, x = Vj / V0; return { m, Vj, x, eta: 2 / (1 + x), add: 0.5 * m * (Vj * Vj - V0 * V0) / MW, wake: 0.5 * m * (Vj - V0) ** 2 / MW }; };
 const flowFor = e => F / (V0 * (2 / e - 2)), diaFor = m => D0 * Math.sqrt(m / W2), flowOf = d => W2 * (d / D0) ** 2;
+const bypGain = byp - ke(Wb, V0);   // of the power added, the part in the bypass jet
 const one = jet(W2), tj = jet(F / (A_.VTJ - V0));      // all of ESN 011's air as one jet; the same thrust from a turbojet's fast jet
 const fanOf = d => ({ d, ...jet(flowOf(d)) });
-const VjGoal = V0 * (2 / A_.GOAL - 1), mGoal = flowFor(A_.GOAL), dGoal = diaFor(mGoal), bprOf = d => flowOf(d) / Wc - 1, ANS = Math.ceil(dGoal), DD = Math.round(D0);
+/* the design task's hand steps start from the figures on screen (one decimal, as the learner has them): 237.2 → 320.9 m/s → 478.5 kg/s → 310.3 cm.
+   From unrounded values it is 321.0, 478.3 and 310.3: the same whole centimetre (test/referee.mjs) */
+const r1 = v => Math.round(v * 10) / 10, VjGoal = r1(r1(V0) * (2 / A_.GOAL - 1)), mGoal = r1(F / (VjGoal - r1(V0))), dGoal = diaFor(mGoal), bprOf = d => flowOf(d) / Wc - 1, ANS = Math.ceil(dGoal), DD = Math.round(D0);
 const steps = A_.STEPS.map(e => ({ e, d: diaFor(flowFor(e)) / 100 }));
-window.C3 = { A: A_, M0, ALT, W2, BPR, Wf, F, LHV, D0, DD, V0, Wc, Wb, W9, V19e, P0, dVp, bprOf, fuel, core, byp, ram, add, push, wake, heat, th, pr, ov, rest: fuel - push,
-  jet, flowFor, diaFor, flowOf, fanOf, one, tj, moreFuel: 100 * (tj.add / one.add - 1), VjGoal, mGoal, dGoal, ANS, saved: 100 * (1 - fanOf(ANS).add / one.add), steps };
+/* take-off, standing still: thrust in kN, fuel in kg/s, and the fuel's power in MW */
+const TO = { F: R('esn011.takeoff.Fn'), Wf: R('esn011.takeoff.Wf') }; TO.Q = TO.Wf * LHV;
+window.C3 = { A: A_, TO, M0, ALT, W2, BPR, Wf, F, LHV, D0, DD, V0, Wc, Wb, W9, V19e, P0, dVp, bprOf, fuel, core, byp, bypGain, ram, add, push, wake, heat, th, pr, ov, rest: fuel - push,
+  jet, flowFor, diaFor, flowOf, fanOf, one, tj, moreFuel: 100 * (tj.add / one.add - 1), VjGoal, mGoal, mExact: flowFor(A_.GOAL), dGoal, ANS, saved: 100 * (1 - fanOf(ANS).add / one.add), steps };
 })();

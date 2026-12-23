@@ -20,9 +20,9 @@ const CSS = 'svg.c3.c3.c3short text{font-size:25px}svg.c3.c3 .se path{vector-eff
 /* steps 1 and 2: the engine at the left, the fuel's power and its bar beside it */
 { const X = 206, W = 270, B = W * C.ov;
   draw({ hookS: () => { const { ENGINE, DEFS, CSS: css, by } = P.hookParts; return pic(102, P.hook, `<g transform="translate(0 -5) scale(.4)">${ENGINE}</g>${cue(0, by('bar', t(X, 22, `fuel ${f(C.Wf, 2)} kg/s`)))}${cue(1, `${by('bar', t(X, 50, `fuel ${f(C.fuel, 1)} MW`, 'b'))}<rect data-obj="bar" x="${X}" y="60" width="${W}" height="16" rx="2" class="fuelbar"/>`)}
-  ${cue(3, `<g class="q0">${by('bar', t(X, 101, 'to push: ?', 'b'))}</g>`)}<g class="q1">${by('bar', t(X, 101, 'about a third pushes', 'b'))}<rect x="${n(X + B)}" y="59" width="${n(W - B + 1)}" height="18" style="fill:var(--stage,var(--surface))"/><rect x="${n(X + B)}" y="61" width="${n(W - B - 1)}" height="14" class="ln2" style="fill:url(#c3s)"/></g>`, { defs: DEFS, css }); } }); }
+  ${cue(3, `<g class="q0">${by('bar', t(X, 101, 'to push: ?', 'b'))}</g>`)}<g class="q1">${by('bar', t(X, 101, 'pushes', 'b'))}${by('bar', t(X + W, 101, 'does not push', 'k', 'end'))}<rect x="${n(X + B)}" y="59" width="${n(W - B + 1)}" height="18" style="fill:var(--stage,var(--surface))"/><rect x="${n(X + B)}" y="61" width="${n(W - B - 1)}" height="14" class="ln2" style="fill:url(#c3s)"/></g>`, { defs: DEFS, css }); } }); }
 
-/* steps 3, 4, 5 and 11: the fuel's power as one bar that splits; the added part is a second bar under it that splits again. One scale */
+/* steps 3, 4, 5 and 12: the fuel's power as one bar that splits; the added part is a second bar under it that splits again. One scale */
 { const W = 480, A = W * C.th, T = A * C.pr, bar = (x, y, w, cls) => `<rect x="${n(x)}" y="${y}" width="${n(w)}" height="16" ${cls ? `class="${cls}"` : 'fill="url(#c3s)"'}/><rect x="${n(x)}" y="${y}" width="${n(w)}" height="16" class="ln2"/>`, two = v => `${f(v, 2)} MW`;
   const fuel = bar(0, 28, W, 'tint'), add = bar(0, 28, A, 'tint'), heat = `<rect x="${n(A)}" y="28" width="${n(W - A)}" height="16" style="fill:var(--stage,var(--surface))"/>${bar(A, 28, W - A)}`, push = bar(0, 54, T, 'solid'), wake = bar(T, 54, A - T);
   const four = (from, body) => pic(98, from, body);
@@ -35,12 +35,17 @@ const CSS = 'svg.c3.c3.c3short text{font-size:25px}svg.c3.c3 .se path{vector-eff
   draw({ fansStillS: () => pic(104, P.fansStill, `<path class="ax" d="M0 97H480"/>${fan(66, 66, 30)}${t(108, 56, 'old fan')}${t(108, 86, 'old air flow', 'k')}${fan(298, 51, 45)}${t(354, 46, 'D = ?', 'b')}${t(354, 80, 'more air', 'k')}`) });
   draw({ askOvS: () => four(P.askOv, `${add}${heat}${push}${wake}${t(0, 20, `first job ${pc1(C.th)}`)}${t(480, 20, 'heat', 'k', 'end')}<g class="q0">${t(A + 12, 71, `second job ${two(C.push)}`)}${t(0, 97, 'share of the fuel: ? %', 'b')}</g><g class="q1">${t(A + 12, 71, `second job ${pc1(C.pr)}`)}${t(0, 97, `share of the fuel: ${pc1(C.ov)}`, 'b')}</g>`) }); }
 
-/* steps 7, 8 and 9, and Practise on a phone: one jet, then each power as words with its bar beside them */
-{ const X = 292, W = 188, row = (y, a, b) => `${t(0, y, a)}${t(94, y, b, 'b')}`;
-  draw({ oneS: () => pic(98, P.one, `${cue(0, engine(98, 12, 26, .4), 0)}${cue(1, `${t(0, 20, 'V₀', 'b')}${arrow(38, 12, 86, 12)}${arrow(142, 12, 420, 12)}${t(440, 20, 'Vj', 'b')}`)}
-  ${cue(2, `${row(50, 'added:', '½ṁ(Vj² − V₀²)')}<rect x="${X}" y="35" width="${W}" height="14" class="tint"/><rect x="${X}" y="35" width="${W}" height="14" class="ln2"/>`)}${cue(3, `${row(77, 'pushes:', 'ṁ(Vj − V₀)V₀')}${split(X, 62, W, 14, .62, 'c3s')}${t(480, 98, 'wake', 'k', 'end')}`)}`), oneStillS: () => P.oneS.replace(/ data-(at|hi)="\d+"/g, '') }); }
+/* steps 7 to 10, and Practise on a phone: one jet, then each power as words with its bar beside them */
+{ const X = 292, W = 188, row = (y, a, b) => `${t(0, y, a)}${b ? t(94, y, b, 'b') : ''}`;
+  const one = (from, v, at, s) => { const g = (n, h) => at ? cue(at[n], h) : h, num = !!v.m, ex = num ? 132 : 98, y1 = num ? 50 : 54, y2 = num ? 77 : 89;
+    return pic(y2 + 21, from, `${engine(ex, 12, 26, .4)}${g(0, num ? `${t(0, 20, v.V0, 'b')}${arrow(98, 12, 122, 12)}${arrow(ex + 44, 12, ex + 118, 12)}${t(ex + 136, 20, v.Vj, 'b')}${t(480, 20, v.m, 'b', 'end')}` : `${t(0, 20, v.V0, 'b')}${arrow(38, 12, 86, 12)}${arrow(142, 12, 420, 12)}${t(440, 20, v.Vj, 'b')}`)}
+  ${g(1, `${row(y1, 'added:', v.add)}<rect x="${X}" y="${y1 - 15}" width="${W}" height="14" class="tint"/><rect x="${X}" y="${y1 - 15}" width="${W}" height="14" class="ln2"/>`)}${g(2, `${row(y2, 'pushes:', v.push)}${split(X, y2 - 15, W, 14, s, 'c3s')}${t(480, y2 + 21, 'wake', 'k', 'end')}`)}`); }, T = k => P.oneText[k];
+  /* a short phone: the board's fraction takes the height, and it has the formulas. One line for the jet, one for the bar */
+  const slim = (from, at) => { const g = (n, h) => at ? cue(at[n], h) : h; return pic(54, from, `${engine(98, 12, 26, .4)}${t(0, 20, 'V₀', 'b')}${arrow(38, 12, 86, 12)}${arrow(142, 12, 420, 12)}${t(440, 20, 'Vj', 'b')}${g(0, `<rect x="102" y="33" width="308" height="14" class="tint"/><rect x="102" y="33" width="308" height="14" class="ln2"/>`)}${g(1, `${t(0, 48, 'pushes')}${split(102, 33, 308, 14, C.one.eta, 'c3s')}${t(480, 48, 'wake', 'k', 'end')}`)}`); };
+  draw({ oneXS: () => slim(P.one, [0, 1]), oneAskXS: () => slim(P.oneAsk) });
+  draw({ oneNumS: () => one(P.oneNum, T('num'), [1, 5, 6], C.one.eta), oneS: () => one(P.one, T('sym'), [null, 0, 1], C.one.eta), oneAskS: () => one(P.oneAsk, T('sym'), null, C.one.eta), oneStillS: () => one(P.oneStill, T('sym'), null, .62), oneOwnS: () => one(P.oneOwn, T('own'), null, .62) }); }
 
-/* step 10: the same curve; the axis is the ratio by its letters, as on the board */
+/* step 11: the same curve; the axis is the ratio by its letters, as on the board */
 { const X = r => 56 + 106 * (r - 1), Y = e => 78 - 68 * e, pts = Array.from({ length: 61 }, (_, i) => { const r = 1 + i / 20; return [X(r), Y(2 / (1 + r))]; });
   const mark = (r, e) => `<path class="dash" d="M${n(X(r))} ${n(Y(e) + 7)}V78"/><circle class="pt" cx="${n(X(r))}" cy="${n(Y(e))}" r="5"/>`;
   draw({ etaS: () => pic(104, P.eta, `<path class="ax" d="M56 8V78H400"/>${[1, 2, 3, 4].map(r => `<path class="ax" d="M${X(r)} 78v5"/>${t(X(r), 103, f(r), 'k', 'middle')}`).join('')}${[.5, 1].map(e => `<path class="ax" d="M50 ${Y(e)}h6"/>${t(46, Y(e) + (e === 1 ? 9 : 10), f(100 * e), 'k', 'end')}`).join('')}${t(480, 103, 'Vj/V₀', '', 'end')}
@@ -51,7 +56,7 @@ const CSS = 'svg.c3.c3.c3short text{font-size:25px}svg.c3.c3 .se path{vector-eff
   draw({ twoS: () => { const a = row(0, C.one, C.one.Vj, 31, 4, 'fuel: ?', 'power added', 15), b = row(77, C.tj, C.A.VTJ, 13, 2, 'fuel: ?', `${f(C.moreFuel)} % more fuel`, 5);
     return pic(150, P.two, `${cue(2, a[0])}${cue(3, b[0])}<g class="q0">${a[1]}${b[1]}</g><g class="q1">${a[2]}${b[2]}</g>`); } }); }
 
-/* step 12: the fans to one scale, each with its numbers beside it */
+/* step 13: the fans to one scale, each with its numbers beside it */
 { const K = 11, base = 94;
   draw({ limitS: () => { let x = 4; const all = [{ e: C.one.eta, d: C.D0 / 100 }, ...C.steps]; return pic(98, P.limit, `<path class="ax" d="M0 ${base + 1}H480"/>${t(0, 20, 'the same thrust')}${cue(5, t(480, 20, 'heavier, more drag', 'k', 'end'))}${all.map(({ e, d: D }, i) => { const r = D * K / 2, cx = x + r, tx = x + 2 * r + 10; x = tx + 90; return cue([0, 3, 4][i], `${fan(cx, base - r, r)}${t(tx, 59, pc(e), 'b')}${t(tx, 87, `${f(D, 1)} m`, 'k')}`); }).join('')}`); } }); }
 })();

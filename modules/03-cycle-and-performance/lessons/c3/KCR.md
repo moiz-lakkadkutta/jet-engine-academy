@@ -19,9 +19,9 @@
 From panel round 1 (2026-12-23, on c06bea2). “#” is the finding's number in `panel.md`. None of these is worked round in c3, except where it says so.
 
 16. **c3-KCR-16 · exam depth on the unit home (#5, #6, #13, #14, #16, #35).** The home draws a row for each of its four parts only (same as c4-KCR-24). c3 adds an optional fifth row from its own page script (`deepRow` in `index.html`, class `c3-deep`, the look of c4's). `kit/lesson/unit.js` should draw it for every unit that has a part `deep`; then c3's row can go. The step bar at the top still has four parts.
-17. **DECIDED: the player will scroll the question clear · c3-KCR-17 · the pinned answer box (#1, #29, #36).** It covers the question or the last step. In P1's picture at 1280 × 800 the whole question of skill 5 is hidden. c3 shortened nothing for it.
+17. **CLOSED, in main (8b2daea, PR #83) · c3-KCR-17 · the pinned answer box (#1, #29, #36).** It covers the question or the last step. In P1's picture at 1280 × 800 the whole question of skill 5 is hidden. c3 shortened nothing for it.
 18. **WITHDRAWN · c3-KCR-18 (#3).** The rule is approved: a clean guided answer finishes a type of problem. c3's page now says so in the same words in four places.
-19. **c3-KCR-19.** Done in main (32d15f9): “2 595” typed with a space is read as one number, and the dot of ṁ stands over the m (#50, #63). Still open, fix coming: a right number gets no “Right” before its second question.
+19. **c3-KCR-19.** Done in main (32d15f9): “2 595” typed with a space is read as one number, and the dot of ṁ stands over the m (#50, #63). A right number now gets its “Right” before the second question too (8b2daea). **CLOSED.**
 20. **c3-KCR-20 · a way to be shown the answer (#2).** In Watch, “Show worked solution” appears after the second wrong try, among the tools; P1 stopped after one try and saw only hints. Show it after the first miss, beside the feedback. c3 now splits the step in two, and the last hint says that the worked solution opens after two tries.
 21. **c3-KCR-21 · Review and Check are done only after “Next problem” on the last answer (#8;** repeats c4-KCR-10). Mark it done when that answer is accepted.
 22. **c3-KCR-22 · captions (#10, #45;** repeats c3-KCR-14). On a phone 72 px of a 216 px narration show, and at 200 % zoom about three lines. Let the box grow on a tap, or show the whole text when the voice is off. c3's longest narrations are shorter now (#9).
@@ -36,5 +36,20 @@ From panel round 1 (2026-12-23, on c06bea2). “#” is the finding's number in 
 31. **For c1 · c3-KCR-31 · c1's net thrust problem (#56).** 122 kg/s at 159 m/s making 81.9 kN needs a jet of 830 m/s. The draw in `c1.net` should keep to a realistic thrust for each kilogram of air.
 32. **c3-KCR-32 · a miss on a formula with no named slip (#48).** Done in main (32d15f9): c3.derive has its own `methodMiss`. It sends the learner to a test with easy numbers. The general method lines fit all its problems, so it has no `method` of its own.
 33. **WITHDRAWN · c3-KCR-33 · a turned phone.** Solved in c3: both phone drawings are in one picture, and the window's height shows one (`P.phone` in `pics/short.js`).
-34. **c3-KCR-34 · `stage-page.mjs` D1 and `<sub>` on an answered board.** The check compares the board's text with the raw `eqDone`, tags included, so ηp with a real subscript fails. It should take the tags out first. Until then step 9's board writes a plain “ηp”, as the question does; the other boards keep the subscript.
+34. **c3-KCR-34 · `stage-page.mjs` D1 and `<sub>` on an answered board.** The check compares the board's text with the raw `eqDone`, tags included, so ηp with a real subscript fails. It should take the tags out first. c3 no longer needs it: `subs.js` draws the subscript and the text stays “ηp”.
 35. **c3-KCR-35 · `new-unit.mjs --self-test` fails while a unit is not registered.** It freezes every new skill id in the tree, c3's too, and then the course test finds ids with no unit. On main alone it passes. With c3 registered in a throwaway copy it passes too. c3 also needs a link in `units: { … }` of `docs/lessons/review/index.html`, which `--steps` does not print.
+
+From panel round 2 (2026-12-23, on 9e4b0f6). “#” is the finding's number in `panel.md`. None is worked round in c3.
+
+36. **c3-KCR-36 · #1 (High), shared: a formula with the right value but not cancelled is accepted.** P6 typed `(Vj-V0)*V0/(0.5*(Vj-V0)*(Vj+V0))` in Watch (now step 10) and `0.5*(Vj-V0)^2/((Vj-V0)*V0)` on “Wake ÷ thrust power”; both got “Right”. Agreed: an option `unfinished` on an ask or an item, a function of the typed text after `LP.normFormula`. When the value is equal and it returns true, the learner gets a free note and nothing counts. c3's function is ready (`window.C3Unfinished` in `skills.js`) and set on the three questions that say cancel or simplify. It does nothing until the player reads it. The words are the owner's.
+37. **c3-KCR-37 · #5, #28: a way to stop.** “One skill is enough for today”, but the mastered screen offers only “Next skill” and “Skip to the design task” (`practice.js` 470). Add “Stop here for today”, which says that progress is saved and what comes back tomorrow.
+38. **c3-KCR-38 · #19: mastery by one type.** Three clean answers on your own can all be of one type; the other types count when they were clean once with help. Ask for at least two types on your own.
+39. **c3-KCR-39 · #25, #55: an open problem is lost.** A reload, or a change of skill and back, draws a new problem. Keep the open problem, its numbers and its finished boxes.
+40. **c3-KCR-40 · #34, #48: “Not that verdict.”** (`practice.js` 280) for a choice such as “It rises”. Say “Not that one.”, as in Do.
+41. **c3-KCR-41 · #35: the reason for a wrong choice is dropped on the last try.** `player.js` 869: `finish(false, 'Not quite.')` never shows `whyNot[j]`. c3 has a reason for that choice (V₀ stands inside a sum). c3 also says it in the general answer now.
+42. **c3-KCR-42 · #36: the bracket tip names U.** `LP.LOOSE` (`player.js` 265) is a fixed text, “write ÷(2U)”. Use the letters the learner typed.
+43. **For c1 · c3-KCR-43 · #42: “V₀ = 0= 0 m/s”.** The working in `c1.net` ends in “V₀ = 0”, and the page adds “= 0 m/s” after it. The same text is in c1's rocket problem.
+44. **c3-KCR-44 · #45: inactive tab numbers, 4.25 : 1 in the light theme.** A fix is announced (BRIEF.md 05:25).
+45. **c3-KCR-45 · #56: the button “Next skill: …” is cut off at both ends** at 1280 × 800. Let `.go` wrap.
+
+Named again by round 2, still open above: #7, #10 → KCR-26; #9, #33 → KCR-14 and 22; #17 → KCR-24 and 11; #18 → KCR-13; #43 → KCR-28 and 12; #44 → KCR-30; #46, #50, #57 → KCR-23; #54 → KCR-21. New content, left open: #47 and #49.

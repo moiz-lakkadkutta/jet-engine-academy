@@ -12,6 +12,7 @@
 | Player update (PR #79): soft keep-4 message, formula keys, opening picture by its column, own picture ids | not timed | the same 28,800 problems, with and without the message: named slips hidden by it 5,055 → 0, free notes 0 → 0; answer alone, 3-figure misses not told why 188 → 0. The message needs no placement code any more |
 | Short phones (375 × 667, 360 × 640, 320 × 640), merge of main at a63d9ec, exam stage | not timed; much of it waiting for a slot | before: 118 of 156 views had a label hidden, moved or overlapping, all on the short phones → low drawings in `pics/short.js`, labels pinned |
 | Panel round 1 (on c06bea2, FAIL: 0 Blocker, 6 High, 24 Medium, 33 Low) | not timed | Watch reordered to 13 steps, the size worked by hand in Do, exam depth on the home, a figure for each skill; shared findings → KCR-16 to KCR-32 |
+| Panel round 2 (on 9e4b0f6, FAIL: 0 Blocker, 2 High, 28 Medium, 28 Low) | not timed; much of it waiting for a slot | Watch step 7 in numbers, then step 8 in symbols (14 steps now); a stacked fraction struck out after the answer; Do's brief, last box and last reply; subscripts; `unfinished`; shared findings → KCR-36 to KCR-45 |
 
 Decisions beyond the brief:
 - The bypass jet's effective speed is derived, not declared: (net thrust + ram drag − core push) ÷ bypass flow.
@@ -24,11 +25,11 @@ Decisions beyond the brief:
 - Leaving out the fuel's mass moves the exam answers by about half a percent, inside or near the tolerance, so no message names that slip.
 - A problem is still drawn again where 3-figure working lands on a slip's value, or is right to 3 figures and wrong in full. That is about the numbers drawn, not about where the message goes.
 - The opening picture has one low frame for every place; only its label size changes, in a column under 400 px.
-- On a phone whose window is under 840 px high, every Watch picture but the last has its own low drawing; the one-jet and giant-fan steps (7, 8, 9 and 12) use it on every phone. A taller phone keeps the larger picture elsewhere.
+- On a phone whose window is under 840 px high, every Watch picture but the last has its own low drawing; the one-jet and giant-fan steps (7 to 10 and 13) use it on every phone. A taller phone keeps the larger picture elsewhere.
 - The label check also fails a label moved by more than a third of its height, and looks at Do's live model at both ends of its slider.
 - Watch, after the panel: the thrust power is the learner's own number (it was told), and 9.5 MW is no longer given at the guess. The usual belief (a fast jet pushes harder) is asked before the derivation. The derivation is two small steps: what cancels, then what is left. The whole Watch has two more questions, and the narration is no longer than before.
 - Step 3's slower explanation works out the effective speed from the nozzle's numbers. These are c1's declared values; the referee checks that both routes agree to 0.1 %.
-- The live fan starts at the size found by hand. The last box holds it already, because the shared stage test needs a last box there.
+- The live fan starts at the size found by hand. The last box is empty (round 2): the shared stage test needs the box there, not a number in it.
 - The “6 to 10 problems” for each skill was measured on the real ladder: 6 to 8 with no mistakes, mostly 6 to 11 with one answer in five missed at first.
 - No slip of c3 needs `{ diff: true }`: `slips.mjs` passes with no mark, and every slip whose tolerance is wide against it is a unit or percent slip, not a small difference.
 
@@ -39,3 +40,15 @@ Panel round 1, findings marked shared (the ratings in `panel.md` stay as they ar
 - #3: approved rule.
 - Looked at by hand on 390 × 664, 375 × 667 and 360 × 640: home, Watch and Review, light and dark.
 - After the merge of 32d15f9: a phone that is turned gets the drawing for its new shape (`P.phone`, both drawings in one picture). The opening picture has a line from the fuel label to its pipe. c3.derive has its own line after an unnamed miss.
+
+Panel round 2, decisions:
+
+- `unfinished` does not count letters or powers. It works the typed formula out at Vj = V₀ and at Vj = −V₀, and a 0 ÷ 0 there means that something with Vj still cancels. So a finished form with a power, or with Vj two or three times, passes. Let through on purpose: only V₀ or a lone Vj cancels, for example `2*V0^2/(V0*(Vj+V0))`. All forms are in `test/unit-page.mjs`. The check through the page waits for the player's option and is printed as WAIT, not counted.
+- Do's hand steps now follow from the figures on the page: 237.2 → 320.9 m/s → 478.5 kg/s → 310.3 cm. From unrounded values it is 321.0 and 478.3, and the same 310.3 cm and 311 cm. `test/referee.mjs` checks both.
+- `subs.js` draws Vj, Vb, Vc, ṁc, ηp … with subscripts, in one place for the page and the lesson. The words stay plain, so names for screen readers and typed answers are not touched. The formula box's own keys and names keep plain letters.
+- The easiest cancelling formula (2V₀/(Vj + V₀) with Vj = kV₀) comes first after the opening rearrangements. The other formulas follow in random order.
+- #40, “about a third”, is not changed: no source was read.
+- #6: the share is now asked in percent, so `test/routes.mjs` divides that box by 100 (one line, the same limits). It is the question's unit that changed, not the check.
+- #24: the exam-depth time is an estimate from a count, not from a person: 6 questions a skill with no mistakes, at 5 to 10 minutes each.
+- #11: the prediction's label names the target, so it can be read on a short phone where the task text is cut.
+- #8: after the last question the reply stays at the top. On a short phone the next button is below it; it has the focus.
