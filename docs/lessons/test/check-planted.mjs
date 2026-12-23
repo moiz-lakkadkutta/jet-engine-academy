@@ -181,6 +181,16 @@ try {
   restore(PLAYER); edit(PLAYER, s => s + "\nwindow.planted = ({ nudge }, b) => b?.aside + nudge;\n");
   r = check(); t(!lost().length, '8. once a page script reads the fields, nothing fails');
   restore(PLAYER, M1 + 'lesson.js');
+  // deeper texts, a style of the same name, and a field that only the lesson's own files touch
+  const names = (...w) => w.every(x => lost().some(l => l.includes(x)));
+  edit(M1 + 'lesson.js', s => s + "\nObject.assign(window.LESSON.steps[2], { card: { ...window.LESSON.steps[2].card, footnote: 'Only true at the tip of the blade.' }, lede: 'Here the blade meets the air.', rows9: [{ remark: 'The second row is the stator.' }] });\n");
+  edit(M1 + 'skills.js', s => s.replace(/(\n\s*K\.add\(S\);)/, "\n{ const g0 = S['m1.dh'].gen; S['m1.dh'].gen = (r, o) => { const q = Object.assign(g0(r, o), { judge9: { because: 'The speed is too high for air.' }, underPic: 'The picture shows one blade.' }); return q.underPic ? q : null; }; }$1"));
+  edit(M1 + 'index.html', s => s.replace('</head>', '<style>.lede{color:inherit}</style></head>'));
+  r = check(); t(r.code === 1 && lost().length === 5 && names('the step, card: nothing reads "footnote"', 'the step, rows9: nothing reads "remark"', 'a problem, judge9: nothing reads "because"'), `8. a sentence inside an object or a list of objects fails too (${lost().length})`);
+  t(names('the step: nothing reads "lede"'), '8. a style .lede{} is no reader of the field lede'); t(names('a problem: nothing reads "underPic"'), '8. skills.js reading its own field shows it to nobody');
+  writeFileSync(root + M1 + 'planted.js', 'window.planted = (Q, s) => Q.underPic + Q.judge9.because + s.lede + s.card.footnote + s.rows9[0].remark;'); edit(M1 + 'index.html', s => s.replace('</head>', '<script src="planted.js"></script></head>'));
+  r = check(); t(!lost().length, `8. a script of the lesson that the page loads is a reader (${lost().length})`);
+  rmSync(root + M1 + 'planted.js'); restore(M1 + 'lesson.js', M1 + 'skills.js', M1 + 'index.html');
 
   // 2 and 3: lane-diff in a real git repo: a lane's own waiver, and symlinks, fail
   const g = tmp + '/git/', git = (...a) => execFileSync('git', a, { cwd: g, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });

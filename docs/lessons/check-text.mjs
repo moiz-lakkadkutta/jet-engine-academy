@@ -13,6 +13,11 @@ export function readFields(scripts) {
   for (const m of code.matchAll(/\{([^{}]*)\}\s*(?:=(?![=>])|(?:,[^(){}]*)?\)\s*(?:=>|\{))/g)) for (const n of m[1].split(',')) { const k = /^\s*([A-Za-z_$][\w$]*)/.exec(n); if (k) out.add(k[1]); }
   return out;
 }
+/* the code a page runs: the scripts in it and the lesson's own files it loads (own: name -> source, or null). Its styles are no code: .lede{} reads no field.
+   The shared files (../../kit/…) are not looked up here: check.mjs names the ones that count */
+export const pageCode = (html, own) => [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)].map(([, tag, code]) => { const src = /\bsrc\s*=\s*["']([^"']+)["']/.exec(tag)?.[1]; return !src ? code : /^\.\.|:|^\//.test(src) || WRITERS.includes(src) ? '' : own(src) ?? ''; });
+/* these write the text, so what they do with a field shows it to nobody */
+const WRITERS = ['skills.js', 'lesson.js'];
 /* a sentence: four words or more, in the field itself or in its list */
 const sentence = v => typeof v === 'string' ? v.trim().split(/\s+/).length >= 4 && v : Array.isArray(v) ? v.map(sentence).find(Boolean) : false;
 /* written for check.mjs, not for a learner */
@@ -20,8 +25,14 @@ const FOR_CHECK = ['asserts'];
 /* parts: [step or null, where, object]. Returns [step, where, field, text], one for each field nobody reads */
 export function lostText(parts, read) {
   const lost = new Map();
-  for (const [i, where, o] of parts) if (o) for (const [field, v] of Object.entries(o)) { const text = !read.has(field) && !FOR_CHECK.includes(field) && !lost.has([i, where, field].join()) && sentence(v); if (text) lost.set([i, where, field].join(), [i, where, field, text]); }
+  /* a text can sit deeper: card.footnote, judge.because. A place in a list (eqAt.2) is no field name */
+  const deep = (i, where, o, seen) => { if (!o || typeof o !== 'object' || seen.has(o)) return; seen.add(o);
+    for (const [field, v] of Object.entries(o)) { const place = /^\d+$/.test(field); if (FOR_CHECK.includes(field)) continue;
+      const key = [i, where, field].join(), text = !place && !read.has(field) && !lost.has(key) && sentence(v); if (text) lost.set(key, [i, where, field, text]);
+      deep(i, place ? where : `${where}, ${field}`, v, seen); } };
+  for (const [i, where, o] of parts) deep(i, where, o, new Set());
   return [...lost.values()];
 }
-export const lessonParts = L => [[null, 'the lesson', L], ...L.steps.flatMap((s, i) => [[i, 'the step', s], [i, 'its question', s.ask]])];
-export const problemParts = (k, sample) => [[null, 'the skill', k], ...sample.flatMap(p => [[null, 'a problem', p], ...(p.steps || []).map(s => [null, 'a step of a problem', s])])];
+/* the parts named on their own are left out of what they stand in, so each text is reported once */
+export const lessonParts = L => [[null, 'the lesson', { ...L, steps: null }], ...L.steps.flatMap((s, i) => [[i, 'the step', { ...s, ask: null }], [i, 'its question', s.ask]])];
+export const problemParts = (k, sample) => [[null, 'the skill', k], ...sample.flatMap(p => [[null, 'a problem', { ...p, steps: null }], ...(p.steps || []).map(s => [null, 'a step of a problem', s])])];

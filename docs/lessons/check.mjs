@@ -18,15 +18,15 @@ import { createRequire } from 'node:module';
 import vm from 'node:vm';
 import { ROOT as root, LESSON_RUNTIME, PATHS_TAG, RUNTIME_SCRIPTS, PICS_SCRIPTS, moduleUnits, legacyUnits, skillFiles, unitScripts } from '../../kit/lesson/paths.mjs';
 import { lessonClasses, skillClasses, unitClasses, keyOf, M1C } from './check-m1c.mjs';
-import { readFields, lostText, lessonParts, problemParts } from './check-text.mjs';
+import { readFields, pageCode, lostText, lessonParts, problemParts } from './check-text.mjs';
 const require = createRequire(import.meta.url);
 const JetRef = require(root + 'kit/reference/reference.js');
 const Model = require(root + 'knowledge-tree/src/physics-model.js');
 const src = f => readFileSync(root + f, 'utf8');
 const playerSrc = src(RUNTIME_SCRIPTS[0]);
-/* the fields a unit's pages read: the runtime, and the scripts in the pages themselves */
+/* the fields a unit's pages read: the runtime, and the scripts of the pages themselves */
 const RUNTIME_CODE = ['player.js', 'skills-runtime.js', 'practice.js', 'unit.js'].map(f => src(LESSON_RUNTIME + f)), READ = {};
-const readBy = dir => READ[dir] ||= readFields([...RUNTIME_CODE, ...['index.html', 'watch.html'].filter(f => existsSync(root + dir + f)).map(f => src(dir + f))]);
+const readBy = dir => READ[dir] ||= readFields([...RUNTIME_CODE, ...['index.html', 'watch.html'].filter(f => existsSync(root + dir + f)).flatMap(f => pageCode(src(dir + f), s => existsSync(root + dir + s) ? src(dir + s) : null))]);
 const IDS_FILE = 'docs/lessons/skill-ids.json', MIGRATIONS_FILE = 'docs/lessons/skill-migrations.json', REVIEW_PAGE = 'docs/lessons/review/index.html';
 let fails = 0, waived = new Set(), lessons = 0, steps = 0, asks = 0, bound = 0, refs = 0, problems = 0, links = 0;
 const v1 = [];
