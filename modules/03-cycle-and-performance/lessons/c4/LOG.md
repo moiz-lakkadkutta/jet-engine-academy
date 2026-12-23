@@ -122,3 +122,20 @@ The brief's two extras:
 - The opening picture on a short or turned phone is the tall picture with a smaller aircraft, its labels tagged. On a tall phone each step's picture holds the short drawing too, for when the phone is turned.
 - The formula problem “Put p in and simplify” took an answer with p put in but V₀ not cancelled. It now has `unfinished`, a test of the typed text: V₀ three times or more on the side after the last “=”. The player does not read it yet, so nothing changes for the learner until then. Unfinished forms with V₀ only twice, such as V₀/(k × H × 2/(2 + Fs/V₀)), still pass.
 - Merged main 8b2daea (PR #83) after that: “Right.” before a second question, and questions clear of the pinned answer row. c4 needed no change for it.
+
+## Copy review and design review, round 1 (2026-12-23)
+Copy:
+- H1 fixed: the other maker's cruise reading is 0.92 to 0.98 of this engine's own, and never under 14. The fair comparison had the same fault: a second engine now reads 14 to 19 too. `test/unit-page.mjs` checks 6,000 draws.
+- M1 fixed in all three trip problems. M2 fixed: 590.28 g/s; the next worked step shows 5 decimals, for the same reason (0.8486 gave 84.86, refused). `test/unit-page.mjs` reads the figures shown in every worked step and types what they give.
+- M3, M4, M5, M6, M8, M9 fixed. The “wake” line is one more spoken sentence, so step 10's cues moved by one.
+- M7 fixed: thermal 39 to 42 %, specific thrust 400 to 440, air flow 36 to 48 kg/s so that the thrust stays what it was. TSFC 24 to 28. `test/referee.mjs` checks it from energy, against the published 25.7. The turbojet of the exam problem has a thermal efficiency of 43 to 45 % inside its own draw, which is never shown; its TSFC stays as it was.
+- L1 to L13 fixed. L3 makes one more spoken sentence, so step 11's cues moved by one.
+Design:
+- H1, M1, M3, L7 fixed: `view` in `do.js`, after every reply. `test/do-view.mjs` measures 30 replies at six sizes on the built page; the unit page test runs it at both widths.
+- M2 fixed: tanks and bar stay full until the bar's cue. A bracket over the bar spans its whole length, so “35 tonnes of fuel” names the whole bar however much is left, on the home too. No new words.
+- L1, L3, L4, L5, L6 fixed. L2 fixed in the tall drawing: the factor stands on an arrow between the two units.
+- L8 fixed: the tools stand after the current step, and Tab reaches them after its buttons. L9 fixed: “?” before the prediction; the picture's description has a new first sentence.
+- Shared: KCR-37 to 40. c4 can set its own stage picture for “Rearrange and derive” (`stage` on the skill) and for exam depth (a picture in the problem). Not built: the lead decides.
+
+## Merged main ab2b08e (PR #85), 2026-12-23
+- The player reads `unfinished` now. “Put p in and simplify” with V₀ not cancelled gets the free note, and the worked solution is offered from the third note on. `test/unit-page.mjs` checks both on the page.

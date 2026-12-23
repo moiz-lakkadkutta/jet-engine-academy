@@ -31,6 +31,11 @@ try {
       ok(`a: step ${i + 1}: no page errors`, !errors.length, errors.join('; ')); await ctx.close();
     })); }
 
+  /* (b) step 1: tanks and bar are full until the voice gives the number; then they start to empty */
+  { const { page, ctx } = await open(browser, BASE, W); await page.waitForFunction(() => window.__lesson); const at = () => page.evaluate(() => ['.lev', '.left'].map(s => getComputedStyle(document.querySelector('.pic svg ' + s)).transform));
+    const full = t => t.every(x => x === 'none' || x === 'matrix(1, 0, 0, 1, 0, 0)'); await page.evaluate(() => window.__lesson.go(0)); await page.waitForTimeout(400); await page.click('#play'); await sentence(page, 0); await page.waitForTimeout(1500); const t0 = await at(); await sentence(page, 1); const t1 = await at(); await page.waitForTimeout(2500); const t2 = await at();
+    ok('b: step 1: tanks and bar full before the number and when it comes', full(t0) && full(t1), JSON.stringify([t0, t1])); ok('b: step 1: then both empty', !full([t2[0]]) && !full([t2[1]]), JSON.stringify(t2)); await ctx.close(); }
+
   /* (l) question steps */
   const asks = await (async () => { const { page, ctx } = await open(browser, BASE, W); await page.waitForFunction(() => window.__lesson); const a = await page.evaluate(() => window.__lesson.B.map((b, i) => b.ask ? i + 1 : 0).filter(Boolean)); await ctx.close(); a.forEach(n => asked.add(n)); return a; })();
   const onScreen = page => page.evaluate(() => {

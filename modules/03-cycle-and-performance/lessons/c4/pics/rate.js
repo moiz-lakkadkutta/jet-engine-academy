@@ -16,13 +16,14 @@ P.rate = svg(480, 316, L.rate,
   { done: D.rate });
 
 /* one drawing for every screen from here on: labels have room at 27 units (see trade.js) */
-{ const pl = (y, a, u) => `<rect x="190" y="${y}" width="282" height="38" rx="6" class="body"/>${txt(204, y + 28, a, 'b')}${txt(300, y + 28, u, 'k')}`, BW = 456, n = C.A.HOURS;
+{ /* the factor stands between the two units, on an arrow from one to the other */
+  const pl = (y, a, u) => `<rect x="190" y="${y}" width="282" height="38" rx="6" class="body"/>${txt(204, y + 28, a, 'b')}${txt(300, y + 28, u, 'k')}`, BW = 464, n = C.A.HOURS;
 L.units = `The same engine with two labels: ${f(C.tsfc, 2)} grams for each kilonewton and second, or ${f(C.tsfcLb, 3)} pounds for each pound of thrust and hour. Times the thrust, two engines and the seconds in an hour: how many tonnes is that each hour? A bar of ${n} parts stands for the ${n} hours; one part is filled.`;
 D.units = `Two engines burn ${f(C.tph, 2)} tonnes each hour, so ${n} hours of cruise take ${f(C.t, 1)} tonnes.`;
-P.units = svg(480, 244, L.units,
-  `${side(84, 42, .86)}${cue(0, pl(4, f(C.tsfc, 2), 'g/(kN·s)'))}${cue(2, txt(84, 106, `× ${f(C.LB, 4)}`, 'k', 'middle'))}${cue(3, pl(50, f(C.tsfcLb, 3), 'lb/(lbf·h)'))}
-  ${cue(4, `<path class="ax" d="M8 116H472"/>${txt(8, 146, `× ${f(C.F, 2)} kN`)}${txt(172, 146, `× ${f(C.A.ENGINES)} engines`)}${txt(472, 146, `× ${f(C.A.SH)} s`, '', 'end')}`)}
-  ${cue(5, `<rect x="8" y="160" width="${BW}" height="20" class="soft"/><rect x="8" y="160" width="${BW / n}" height="20" class="solid"/>${Array.from({ length: n - 1 }, (_, i) => `<path class="ax" d="M${8 + BW / n * (i + 1)} 160v20"/>`).join('')}<g class="q0">${txt(8, 210, '? tonnes each hour', 'b')}</g><g class="q1">${txt(8, 208, `${f(C.tph, 2)} tonnes each hour`, 'b')}${txt(8, 238, `× ${n} hours = ${f(C.t, 1)} tonnes`)}</g>`)}`,
+P.units = svg(480, 250, L.units,
+  `${side(84, 57, .86)}${cue(0, pl(4, f(C.tsfc, 2), 'g/(kN·s)'))}${cue(2, `<path class="ln2" d="M214 46V66" marker-end="url(#c4-ah)"/>${txt(236, 66, `× ${f(C.LB, 4)}`, 'k')}`)}${cue(3, pl(74, f(C.tsfcLb, 3), 'lb/(lbf·h)'))}
+  ${cue(4, `<path class="ax" d="M8 124H472"/>${txt(8, 153, `× ${f(C.F, 2)} kN`)}${txt(172, 153, `× ${f(C.A.ENGINES)} engines`)}${txt(472, 153, `× ${f(C.A.SH)} s`, '', 'end')}`)}
+  ${cue(5, `<rect x="8" y="166" width="${BW}" height="20" class="soft"/><rect x="8" y="166" width="${BW / n}" height="20" class="solid"/>${Array.from({ length: n - 1 }, (_, i) => `<path class="ax" d="M${8 + BW / n * (i + 1)} 166v20"/>`).join('')}<g class="q0">${txt(8, 216, '? tonnes each hour', 'b')}</g><g class="q1">${txt(8, 214, `${f(C.tph, 2)} tonnes each hour`, 'b')}${txt(8, 244, `× ${n} hours = ${f(C.t, 1)} tonnes`)}</g>`)}`,
   { done: D.units }); }
 
 /* the same engine twice, bars to one scale */

@@ -36,11 +36,11 @@ P.swap = svg(480, 256, L.swap,
 
 /* what each engine leaves behind (step 10): the wind's speed as an arrow to scale, and below it the energy given to the air, the
    solid part pushing. ESN 011's own share is step 12's question, so it has no number here */
-{ const row = (y, name, o, k) => `${txt(8, y, name, 'b')}${txt(472, y, `wind: ${f(o.x)} m/s`, '', 'end')}${side(52, y + 34, .56, k)}${[-9, 0, 9].map((d, i) => `<path class="air" d="M${104 + i * 5} ${y + 34 + d}H${(104 + o.x * .68).toFixed(1)}"/>`).join('')}${arr(100, y + 34, (100 + o.x * .73).toFixed(1), y + 34)}`,
+{ const who = (y, name, k) => `${txt(8, y, name, 'b')}${side(52, y + 34, .56, k)}`, row = (y, o) => `${txt(472, y, `wind: ${f(o.x)} m/s`, '', 'end')}${[-9, 0, 9].map((d, i) => `<path class="air" d="M${104 + i * 5} ${y + 34 + d}H${(104 + o.x * .68).toFixed(1)}"/>`).join('')}${arr(100, y + 34, (100 + o.x * .73).toFixed(1), y + 34)}`,
   en = (y, o) => `<rect x="8" y="${y + 60}" width="464" height="20" class="soft"/><rect x="8" y="${y + 60}" width="${(464 * o.p).toFixed(1)}" height="20" class="solid"/>`;
 P.wind = svg(480, 258, `Two engines have just passed. Behind ESN 011, as one jet, the air moves at about ${f(C.fs)} metres per second. Behind the fighter-class engine it moves at ${f(X.x)}. A bar for each shows the energy given to the air: most of ESN 011’s pushes the aircraft, but only ${f(100 * X.p)} percent of the fighter-class engine’s. The rest is wind.`,
-  `${cue(1, row(24, 'ESN 011', H, 1))}${cue(2, row(138, 'fighter-class', X, 0))}
-  ${cue(3, `${en(24, H)}${en(138, X)}`)}${cue(4, txt(8, 250, 'solid: pushes the aircraft', 'b'))}`); }
+  `${cue(0, who(24, 'ESN 011', 1))}${cue(1, row(24, H))}${cue(2, who(138, 'fighter-class', 0) + row(138, X))}
+  ${cue(4, `${en(24, H)}${en(138, X)}`)}${cue(5, txt(8, 250, 'solid: pushes the aircraft', 'b'))}`); }
 
 /* the trade: TSFC against specific thrust at ESN 011's flight speed and thermal efficiency (the simple model): a straight line */
 const x = s => 62 + 388 * s / 600, y = c => 194 - 152 * c / 30, dot = o => `<circle cx="${x(o.x).toFixed(1)}" cy="${y(o.c).toFixed(1)}" r="7" class="pt"/>`;
@@ -48,7 +48,7 @@ const axes = `<path class="ax" d="M62 42V194H458"/>${[10, 20, 30].map(v => `<pat
 const line = `<path class="ln" d="M${x(0)} ${y(C.one(1e-6).c).toFixed(1)}L${x(600)} ${y(C.one(600).c).toFixed(1)}"/>`;
 L.trade = `TSFC against specific thrust for one jet at ESN 011’s flight speed, ${f(C.V0)} metres per second, with the thermal efficiency held at ${f(100 * C.A.ETA_TH)} percent. The line climbs from ${f(C.one(1e-6).c, 1)} to ${f(C.one(600).c, 1)}. Low on the left: a big fan that needs less fuel. High on the right: a small engine that needs more.`;
 P.trade = svg(480, 260, L.trade,
-  `${axes}${cue(3, line)}${txt(74, 184, `${f(C.V0)} m/s, thermal efficiency ${f(100 * C.A.ETA_TH)} %`, 'k')}${cue(4, `${dot(H)}${txt(x(H.x) + 14, y(H.c) + 32, 'big fan, less fuel', 'b')}`)}${cue(5, `${dot(X)}${txt(x(X.x) - 14, y(X.c) - 10, 'small, more fuel', 'b', 'end')}`)}`, { stage: 'trade' });
+  `${axes}${cue(1, line)}${txt(74, 184, `${f(C.V0)} m/s, thermal efficiency ${f(100 * C.A.ETA_TH)} %`, 'k')}${cue(5, `${dot(H)}${txt(x(H.x) + 14, y(H.c) + 32, 'big fan, less fuel', 'b')}`)}${cue(6, `${dot(X)}${txt(x(X.x) - 14, y(X.c) - 10, 'small, more fuel', 'b', 'end')}`)}`, { stage: 'trade' });
 D.prop = `ESN 011’s propulsive efficiency in the simple model is ${f(100 * H.p, 1)} percent, which puts its TSFC at ${f(H.c, 1)} on this line.`;
 L.prop = `The same line with ESN 011 marked at a specific thrust of ${f(C.fs, 1)}. Its propulsive efficiency is the question.`;
 P.prop = svg(480, 260, L.prop,
@@ -93,7 +93,7 @@ P.swapShort = P.short(108, L.swap,
 { const x = s => 22 + s * .19, y = c => 52 - 1.2 * c, dot = o => `<circle cx="${x(o.x).toFixed(1)}" cy="${y(o.c).toFixed(1)}" r="4" class="pt"/>`,
   axes = `<path class="ax" d="M22 17V52H140"/>${[10, 20].map(v => `<path class="ax" d="M19 ${y(v)}h3"/>${txt(17, y(v) + 5, f(v), 'k', 'end')}`).join('')}${[200, 400, 600].map(v => `<path class="ax" d="M${x(v)} 52v2.5"/>${txt(x(v), 66, f(v), 'k', 'middle')}`).join('')}${txt(0, 11, 'TSFC, g/(kN·s)', 'k')}${txt(280, 66, 'specific thrust, m/s', 'k', 'end')}`,
   line = `<path class="ln" d="M${x(0)} ${y(C.one(1e-6).c).toFixed(1)}L${x(600)} ${y(C.one(600).c).toFixed(1)}"/>`;
-P.tradeShort = P.short(68, L.trade, `${axes}${cue(3, line)}${cue(4, `${dot(H)}${txt(58, 46, 'big fan, less fuel', 'b')}`)}${cue(5, `${dot(X)}${txt(152, 27, 'small, more fuel', 'b')}`)}`, { stage: 'trade' });
+P.tradeShort = P.short(68, L.trade, `${axes}${cue(1, line)}${cue(5, `${dot(H)}${txt(58, 46, 'big fan, less fuel', 'b')}`)}${cue(6, `${dot(X)}${txt(152, 27, 'small, more fuel', 'b')}`)}`, { stage: 'trade' });
 P.propShort = P.short(68, L.prop, `${axes}${line}<path class="dash" d="M${x(H.x).toFixed(1)} 52V${(y(H.c) + 4).toFixed(1)}"/>${dot(H)}${cue(0, txt(48, 46, `ESN 011: ${f(C.fs, 1)}`, 'b'))}
   <g class="q0">${txt(158, 28, 'propulsive = ?', 'b')}</g><g class="q1">${txt(158, 28, `propulsive: ${f(100 * H.p, 1)} %`, 'b')}${txt(158, 46, `TSFC ${f(H.c, 1)}`)}</g>`, { stage: 'trade', done: D.prop }); }
 })();
