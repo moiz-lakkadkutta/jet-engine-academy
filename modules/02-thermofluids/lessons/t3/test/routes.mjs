@@ -25,7 +25,7 @@ const LP = c.LP, fails = {}; let checks = 0; const bad = m => { fails[m] = (fail
 const F = n => x => x === 0 ? 0 : +x.toPrecision(n);
 
 const mass = (gauge, lit) => (g, q, k) => { const [V0, p, x, y, z] = g, V = lit ? q(V0 / 1000) : V0, c = gauge ? y : x, R = gauge ? z : y, P = gauge ? q(p + x) : p, T = q(c + k), s = gauge ? [[P], [T]] : [[T]];
-  return { s, a: { straight: P * 1000 * V / (R * T), 'pV and RT first': q(P * 1000 * V) / q(R * T), 'density first': q(P * 1000 / q(R * T)) * V } }; };
+  return { s, a: { straight: P * 1000 * V / (R * T), 'pV and RT first': q(P * 1000 * V) / q(R * T), 'pV ÷ R ÷ T': q(q(P * 1000 * V) / R) / T, 'density first': q(P * 1000 / q(R * T)) * V } }; };
 const rhoR = kel => (g, q, k) => { const [p, t, R] = g, T = kel ? t : q(t + k); return { s: [[kel ? p * 1000 : T]], a: { straight: p * 1000 / (R * T), 'RT first': p * 1000 / q(R * T), 'p/R first': q(p * 1000 / R) / T } }; };
 const mean = m => (g, q) => { const [w, lo, hi, a, b] = m ? g : [1, ...g], c = q((a + b) / 2), d = hi - lo, e = q(c * d / 1000); return { s: m ? [[c], [e]] : [[c]], a: m ? { 'energy first': w * e / 1000, 'flow first': q(w * c) * d / 1e6 } : { straight: e } }; };
 const ROUTES = {
@@ -34,7 +34,7 @@ const ROUTES = {
     (g, q) => { const [V, a, b] = g, r = q(a / b); return { s: [[r]], a: { ratio: V * r, 'pV first': q(V * a) / b, 'divide by the turned ratio': V / q(b / a) } }; },
     (g, q, k) => { const [V, a, c1, b, c2] = g, A = q(c1 + k), B = q(c2 + k); return { s: [[A], [B]], a: { ratios: V * q(a / b) * q(B / A), 'top and bottom': q(q(V * a) * B) / q(b * A), 'pV/T first': q(q(V * a) / A) * B / b } }; },
     (g, q, k) => { const [G, o, c1, c2] = g, P = q(G + o), A = q(c1 + k), B = q(c2 + k), z = [q(P * B / A), q(P * q(B / A)), q(q(P / A) * B)]; return { s: [[P], z], a: Object.fromEntries(z.map((x, i) => ['route ' + (i + 1), x - o])) }; },
-    (g, q, k) => { const [c1, G, L, o] = g, A = q(c1 + k), P = q(G + o), P2 = q(L + o), r = q(P2 / P); return { s: [[A], [r]], a: { ratio: q(A * r) - k, 'top first': q(q(A * P2) / P) - k } }; },
+    (g, q, k) => { const [c1, G, L, o] = g, A = q(c1 + k), P = q(G + o), P2 = q(L + o), r = q(P2 / P); return { s: [[A], [r]], a: { ratio: q(A * r) - k, 'top first': q(q(A * P2) / P) - k, 'T₁ ÷ p₁ first': q(q(A / P) * P2) - k } }; },
     (g, q, k) => { const [V, G, o, c1, c2, R] = g, P = q(G + o), A = q(c1 + k), B = q(c2 + k), m = q(P * 1000 * V / (R * A)), m2 = q(P * 1000 * V / (R * B)), h = q(q(P * B / A) - o); return { s: [[m], [h], [m2, q(m * A / B)]], a: { 'two masses, RT first': q(P * 1000 * V / q(R * A)) - q(P * 1000 * V / q(R * B)), 'two masses': m - m2, 'share lost': m * q(1 - q(A / B)) } }; }],
   't3.rho': [rhoR(true), rhoR(false), rhoR(true), rhoR(false), (g, q) => { const [p1, T1, p2, T2] = g, a = q(p2 / p1), b = q(T1 / T2); return { s: [[a], [b]], a: { ratios: a * b, 'two densities': q(p2 / T2) / q(p1 / T1), 'divide by the turned ratio': a / q(T2 / T1) } }; }],
   't3.gamma': [(g, q) => { const v = q(g[0] - g[1]); return { s: [[v]], a: { straight: g[0] / v } }; },
@@ -81,11 +81,17 @@ const SLIPS = {
   't3.gamma:2': ([m, Q, d]) => [[Q * 1000 / (m * d) + A_R, AIRS]],
   't3.meancp:0': ([w, lo, hi, a, b]) => [[w * (b * hi - a * lo) / 1e6, /cp × T at each end/], [w * (a + b) / 2 * (hi + lo) / 2 / 1e6, /averaged the temperatures/]],
   't3.meancp:1': ([lo, hi, a, b]) => [[(b * hi - a * lo) / 1000, /cp × T at each end/]], 't3.meancp:2': ([lo, hi, a, b]) => [[(b * hi - a * lo) / 1000, /cp × T at each end/]], 't3.meancp:3': ([w, lo, hi, a, b]) => [[w * (b * hi - a * lo) / 1e6, /cp × T at each end/]] };
+/* (j) recheck of c47783e: brakes and the tank in the sun, each value on the way in full, to 4 or to 3 figures on its own, never miss, so no right working reads "air's gas constant" */
+for (let n = 0; n < 1500; n++) { const p = c.JetSkills['t3.state'].gen(rnd(n * 2963 + 9), {}), i = p.variant; if (i !== 't3.state:3' && i !== 't3.state:4') continue; const g = p.givens.map(x => x[1]);
+  for (let b = 0; b < 243; b++) for (const k1 of [273.15, 273]) for (const k2 of [273.15, 273]) { const q = (j, x) => { const f = Math.floor(b / 3 ** j) % 3; return f ? F(5 - f)(x) : x; }; let xs;
+    if (i === 't3.state:4') { const [V, G, o, c1, c2, R] = g, P = q(0, G + o); xs = { 'two masses': q(3, P * 1000 * V / q(1, R * (c1 + k1))) - q(4, P * 1000 * V / q(2, R * (c2 + k2))) }; }
+    else { const [t, G, L, o] = g, P = q(0, G + o), P2 = q(1, L + o); xs = { ratio: q(3, (t + k1) * q(2, P2 / P)) - k2, 'T₁ ÷ p₁ first': q(3, q(2, (t + k1) / P) * P2) - k2 }; }
+    for (const [nm, x] of Object.entries(xs)) for (const y of [x, F(3)(x)]) ok(Math.abs(y - p.ans) <= p.tol, `${i} · each on its own · ${nm}: right 3-figure working is refused`); } }
 /* (i) referee M3: airship and brakes, with each value on the way rounded to 3 figures or kept in full, in every mix; the pressure
    is rounded with the temperature (the airship's misses came from there: 100.5 kPa read as 101) */
 for (const [id, v] of [['t3.mass', 't3.mass:2'], ['t3.state', 't3.state:4']]) for (let n = 0; n < 20000; n++) { const p = c.JetSkills[id].gen(rnd(n * 3571 + 5), {}); if (p.variant !== v) continue; const g = p.givens.map(x => x[1]);
   for (let b = 0; b < 8; b++) for (const k of [273.15, 273.2, 273]) { const [qT, qRT, qX] = [1, 2, 4].map(m => b & m ? F(3) : x => x); let xs;
-    if (id === 't3.mass') { const [V, p0, t, R] = g, P = qT(p0), RT = qRT(R * qT(t + k)); xs = { 'pressure ÷ (RT) first': qX(P * 1000 / RT) * V, 'pV first': qX(P * 1000 * V) / RT }; }
+    if (id === 't3.mass') { const [V, p0, t, R] = g, P = qT(p0), RT = qRT(R * qT(t + k)); xs = { 'pressure ÷ (RT) first': qX(P * 1000 / RT) * V, 'pV first': qX(P * 1000 * V) / RT, 'pV ÷ R ÷ T': qRT(qX(P * 1000 * V) / R) / qT(t + k), 'pV ÷ T ÷ R': qRT(qX(P * 1000 * V) / qT(t + k)) / R }; }
     else { const [V, G, o, c1, c2, R] = g, m = t => qX(qT(G + o) * 1000 * V / qRT(R * qT(t + k))); xs = { 'two masses': m(c1) - m(c2) }; }
     for (const [nm, x] of Object.entries(xs)) for (const y of [x, F(3)(x)]) ok(Math.abs(y - p.ans) <= p.tol, `${v} · mix · ${nm}: right 3-figure working is refused`); } }
 const count = {}, M = createRequire(import.meta.url)(ROOT + 'knowledge-tree/src/physics-model.js'), effs = [];

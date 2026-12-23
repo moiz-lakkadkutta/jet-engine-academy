@@ -59,30 +59,34 @@ Listening time is an estimate: 528 spoken words at about 138 words a minute is j
 |---|---|---|---|---|---|
 | t3.gamma:0 | 0.70 / 0.70 | 0.96 | 0.96 | 14.80 |  |
 | t3.gamma:1 | 1.00 / 1.00 | 0.55 | 0.55 | 15.32 |  |
-| t3.gamma:2 | 1.00 / 1.00 | 0.39 | 0.39 | 5.96 |  |
-| t3.gamma:3 | 1.00 / 1.00 | 0.83 | 0.83 | 39.38 |  |
-| t3.mass:0 | 1.00 / 1.00 | 0.76 | 0.76 | 9.05 |  |
-| t3.mass:1 | 1.00 / 1.00 | 0.69 | 0.81 | 99.90 |  |
+| t3.gamma:2 | 1.00 / 1.00 | 0.40 | 0.40 | 5.98 |  |
+| t3.gamma:3 | 1.00 / 1.00 | 0.79 | 0.79 | 39.38 |  |
+| t3.mass:0 | 1.00 / 1.00 | 0.77 | 0.81 | 9.03 |  |
+| t3.mass:1 | 1.00 / 1.00 | 0.76 | 0.76 | 99.90 |  |
 | t3.mass:2 | 1.00 / 1.00 | 0.84 | 0.84 | 99.90 |  |
-| t3.mass:3 | 1.00 / 1.00 | 0.66 | 0.66 | 1.58 |  |
-| t3.mass:4 | 1.00 / 1.00 | 0.86 | 0.86 | 27.74 |  |
-| t3.meancp:0 | 1.00 / 1.00 | 0.90 | 0.90 | 1.55 | was 1.1 % |
+| t3.mass:3 | 1.00 / 1.00 | 0.69 | 0.76 | 1.60 |  |
+| t3.mass:4 | 1.00 / 1.00 | 0.86 | 0.87 | 27.73 |  |
+| t3.meancp:0 | 1.00 / 1.00 | 0.88 | 0.88 | 1.55 | was 1.1 % |
 | t3.meancp:1 | 1.00 / 1.00 | 0.60 | 0.60 | 1.56 | was 1.1 % |
 | t3.meancp:2 | 1.00 / 1.00 | 0.49 | 0.49 | 2.66 | was 1.1 % |
-| t3.meancp:3 | 1.00 / 1.00 | 0.75 | 0.75 | 3.44 | was 1.1 % |
+| t3.meancp:3 | 1.00 / 1.00 | 0.79 | 0.79 | 3.52 | was 1.1 % |
 | t3.rho:0 | 1.00 / 1.00 | 0.55 | 0.55 | 19.12 |  |
 | t3.rho:1 | 1.00 / 1.00 | 0.55 | 0.55 | 1.57 |  |
-| t3.rho:2 | 1.00 / 1.00 | 0.78 | 0.78 | 42.38 |  |
+| t3.rho:2 | 1.00 / 1.00 | 0.80 | 0.80 | 42.38 |  |
 | t3.rho:3 | 1.00 / 1.00 | 0.62 | 0.62 | 99.90 |  |
-| t3.rho:4 | 1.00 / 1.00 | 0.58 | 0.58 | 8.36 |  |
-| t3.state:0 | 1.00 / 1.00 | 0.83 | 0.83 | 16.33 |  |
-| t3.state:1 | 1.00 / 1.00 | 0.95 | 0.95 | 25.93 |  |
-| t3.state:2 | 1.10 / 1.10 | 0.98 | 0.99 | 2.98 | 1.1 % (was 1.3 %; the answer is a difference) |
-| t3.state:3 | 2.65 / 4.22 | 0.99 | 0.99 | 1.55 | 1.5 °C (was 2.2 °C; as kelvin it is about 0.5 %) |
-| t3.state:4 | 1.50 / 1.50 | 1.00 | 1.38 | 1.93 | 1.5 % (was 3 %, then 2.1 %; a small difference of two masses) |
+| t3.rho:4 | 1.00 / 1.00 | 0.58 | 0.58 | 8.19 |  |
+| t3.state:0 | 1.00 / 1.00 | 0.84 | 0.84 | 16.33 |  |
+| t3.state:1 | 1.00 / 1.00 | 0.95 | 0.95 | 25.68 |  |
+| t3.state:2 | 1.10 / 1.10 | 0.98 | 0.98 | 3.13 | 1.1 % (was 1.3 %; the answer is a difference) |
+| t3.state:3 | 2.66 / 4.33 | 0.99 | 0.99 | 1.55 | 1.5 °C (was 2.2 °C; as kelvin it is about 0.5 %) |
+| t3.state:4 | 1.50 / 1.50 | 1.00 | 1.00 | 1.94 | 1.5 % (was 3 %, then 2.1 %; a small difference of two masses) |
 
-- Brakes, mixed: a few draws in a thousand still miss when one sum holds 3-figure, 4-figure and full values together. Working kept to 3 figures, or to 4, always passes.
-- Four types draw again where 3-figure working would miss: airship, cold tyre, tank in the sun, brakes.
+- No right working in the table is refused, however the rounding is mixed. Where one mix would miss, the problem is drawn again: about 6 in 10 brakes draws, 3 in 10 of the tank in the sun, few of the airship and the cold tyre.
+
+## Referee recheck of c47783e: one Medium and four Low, fixed
+
+- The dots fill the whole swollen bag. The sense line of the hot-gas problems says that burnt gas has almost the same R as air. "With no heat in or out" is in Watch step 11. R and cv are printed as 287.05 and 717.45, so the figures add up. The brakes range starts at 0.26 kg, and real air at the compressor's exit is "up to about 1.5 %" less dense.
+- The formula keys of Watch step 7 were looked at again on the merged player: p, R, T, π and the signs only. No request needed.
 
 ## Kit change requests
 
