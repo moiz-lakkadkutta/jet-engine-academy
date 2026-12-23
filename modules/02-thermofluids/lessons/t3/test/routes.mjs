@@ -41,7 +41,11 @@ const ROUTES = {
     (g, q) => { const [x, R] = g, d = q(x - 1); return { s: [[d]], a: { straight: x * R / d, 'cv first': x * q(R / d), 'γ ratio first': q(x / d) * R } }; },
     (g, q) => { const [m, Q, d, R] = g, v = q(Q * 1000 / (m * d)), w = q(q(Q * 1000 / m) / d); return { s: [[v, w]], a: { straight: v + R, 'per kg first': w + R } }; },
     (g, q) => { const [m, d, x, R] = g, v = q(x - R); return { s: [[v]], a: { straight: m * v * d / 1000, 'per kg first': m * q(v * d) / 1000 } }; }],
-  't3.meancp': [mean(1), mean(0), mean(0), mean(1)] };
+  't3.meancp': [mean(1), mean(0), mean(0), mean(1)],
+  't3.exam': [
+    (g, q, k) => { const [Q, p, t1, t2, M, x, Ru] = g, R = q(Ru / M), T = q(t1 + k), d = [q(p * 1000 / (R * T)), q(p * 1000 / q(R * T)), q(q(p * 1000 / R) / T)], c = q(x * R / (x - 1)), D = t2 - t1; return { s: [[R], d, [c, q(q(x / (x - 1)) * R), q(x * q(R / (x - 1)))]], a: { 'one line': d[0] * Q * c * D / 1000, 'mass flow first': q(d[0] * Q) * c * D / 1000, 'work first': d[0] * Q * q(c * D) / 1000, 'both first': q(d[1] * Q) * q(c * D / 1000), 'R cancelled': p * Q * x / (x - 1) * D / T } }; },
+    (g, q) => { const [A, V, p, T, T2, M, x, Ru] = g, R = q(Ru / M), d = [q(p * 1000 / (R * T)), q(p * 1000 / q(R * T))], c = q(x * R / (x - 1)), T1 = [q(T + V * V / (2 * c)), q(T + q(V * V) / q(2 * c)), q(T + q(V * V / 2 / c))], W = q(d[0] * A * V), h1 = q(q(c * T) + V * V / 2);
+      return { s: [[R], d, [c, q(x * q(R / (x - 1)))], T1], a: { 'mass flow first': W * c * (T2 - T1[0]) / 1e6, 'one line': d[0] * A * V * c * (T2 - T1[1]) / 1e6, 'work first': W * q(c * (T2 - T1[2])) / 1e6, 'speed taken off the work': W * q(q(c * (T2 - T)) - q(V * V / 2)) / 1e6 } }; }] };
 const MODES = [['full', x => x, 273.15, x => x], ['4 figures', F(4), 273.15, F(4)], ['full, +273', x => x, 273, x => x], ['4 figures, +273', F(4), 273, F(4)], ['3 figures', F(3), 273.15, F(3)], ['3 figures, +273', F(3), 273, F(3)], ['3 figures on the way, answer in full', F(3), 273.15, x => x], ['the same, +273', F(3), 273, x => x]];
 const stepTol = s => s.tol || (s.unit === '°' ? 0.2 : Math.max(Math.abs(s.v) * 0.01, 1e-9)), N = 4000;
 for (const [id, list] of Object.entries(ROUTES)) {
@@ -62,7 +66,7 @@ for (const [id, list] of Object.entries(ROUTES)) {
     clash(raw.ans, raw.tol, raw.traps, 'answer'); raw.steps.forEach(s => clash(s.v, stepTol(s), s.traps, 'step ' + s.label));
   }
   for (const [i, [a, b, sense, u]] of Object.entries(range)) {
-    const m = sense.replace(/,(?=\d{3})/g, '').match(/About (\d+\.?\d*) to (\d+(?:\.\d+)?)/); ok(m, `${id}:${i}: the sense line gives no range`);
+    const m = sense.replace(/,(?=\d{3})/g, '').match(/About (\d+\.?\d*) to (\d+(?:\.\d+)?)/); ok(m || `${id}:${i}` === 't3.mass:1', `${id}:${i}: the sense line gives no range`);   // the cabin's line gives a rough mass for its own numbers instead: (k)
     if (m) ok(a >= +m[1] * 0.985 && b <= +m[2] * 1.015, `${id}:${i}: range ${a.toPrecision(4)} to ${b.toPrecision(4)} ${u}, sense line says ${m[1]} to ${m[2]}`);
     console.log(`${id}:${i}  ${a.toPrecision(4)} … ${b.toPrecision(4)} ${u}`);
   }
@@ -94,6 +98,24 @@ for (const [id, v] of [['t3.mass', 't3.mass:2'], ['t3.state', 't3.state:4']]) fo
     if (id === 't3.mass') { const [V, p0, t, R] = g, P = qT(p0), RT = qRT(R * qT(t + k)); xs = { 'pressure ÷ (RT) first': qX(P * 1000 / RT) * V, 'pV first': qX(P * 1000 * V) / RT, 'pV ÷ R ÷ T': qRT(qX(P * 1000 * V) / R) / qT(t + k), 'pV ÷ T ÷ R': qRT(qX(P * 1000 * V) / qT(t + k)) / R }; }
     else { const [V, G, o, c1, c2, R] = g, m = t => qX(qT(G + o) * 1000 * V / qRT(R * qT(t + k))); xs = { 'two masses': m(c1) - m(c2) }; }
     for (const [nm, x] of Object.entries(xs)) for (const y of [x, F(3)(x)]) ok(Math.abs(y - p.ans) <= p.tol, `${v} · mix · ${nm}: right 3-figure working is refused`); } }
+/* (k) panel round 1: the cabin's sense line gives a rough mass for this cabin, near the answer but never the answer; a litres slip names the litres;
+   a type never reads the same guided and on your own; the factors are not called shares */
+for (let n = 0; n < 3000; n++) { const p = c.JetSkills['t3.mass'].gen(rnd(n * 4409 + 3), {}), num = x => +x.replace(/,/g, '');
+  if (p.variant === 't3.mass:1') { const m = p.sense.match(/= ([\d,.]+) kg/); ok(m && Math.abs(num(m[1]) / p.ans - 1) < 0.12, `cabin: rough ${m && m[1]} for ${p.ans}`); }
+  if (p.variant === 't3.mass:4') for (const k of [10, 100, 1000]) for (const y of [p.ans * k, F(3)(p.ans * k)]) { const t = [...p.traps].sort((a, b) => Math.abs(a[0] - y) - Math.abs(b[0] - y))[0]; ok(/1,000 litres make 1 m³/.test(t[1]) && Math.abs(t[0] - y) <= 0.01 * y, `tyre: ${k} times too big reads "${t[1]}"`); } }
+for (const id of ['t3.mass', 't3.rho']) { const w = {}; for (let n = 0; n < 600; n++) for (const solo of [false, true]) { const p = c.JetSkills[id].gen(rnd(n * 97 + 1), { solo }); (w[p.variant] = w[p.variant] || [new Set(), new Set()])[+solo].add(p.ctx.replace(/[\d.,]+/g, '#')); if (id === 't3.rho') p.steps.forEach(s => ok(!/share/.test(s.label), `${p.variant}: a factor above 1 is called a share`)); }
+  for (const [v, [a, b]] of Object.entries(w)) ok(a.size && b.size && ![...a].some(x => b.has(x)), `${v}: the same words guided and on your own`); }
+/* (l) t3.exam: every natural slip is refused, in the answer and in the density box, and reads its own message */
+{ let slips = 0; const RA = 287.05;
+  for (let n = 0; n < 12000; n++) { const p = c.JetSkills['t3.exam'].gen(rnd(n * 5527 + 17), {}), g = p.givens.map(x => x[1]), works = p.variant === 't3.exam:0', v = p.variant; let A, D;
+    if (works) { const [Q, P, t1, t2, M, x, Ru] = g, R = Ru / M, T = t1 + 273.15, d = P * 1000 / (R * T), cp = x * R / (x - 1), dT = t2 - t1;
+      A = [[Q * cp * dT / 1000, /volume flow as the mass flow/], [d * Q * (cp - R) * dT / 1000, /used cv/], [d * Q * cp * dT, /in W/], [d * cp * dT / 1000, /one cubic metre/], [d * Q * cp * (dT + 273.15) / 1000, /do not add 273/], [d * Q * cp * (t2 + 273.15) / 1000, /not the exit temperature/], [d / 1000 * Q * cp * dT / 1000, /pressure in Pa/]];
+      D = [[d / 1000, /kPa/], [P * 1000 / (R * t1), /°C/], [P * 1000 / (RA * T), /air’s gas constant/], [1 / d, /Turned over/], [d * 1000, /came out in kJ/]]; }
+    else { const [S, V, P, T, T2, M, x, Ru] = g, R = Ru / M, d = P * 1000 / (R * T), cp = x * R / (x - 1), W = d * S * V, T1 = T + V * V / (2 * cp);
+      A = [[W * cp * (T2 - T) / 1e6, /static temperature/], [W * (cp - R) * (T2 - T1) / 1e6, /used cv/], [d * V * cp * (T2 - T1) / 1e6, /left out the area/], [S * V * cp * (T2 - T1) / 1e6, /volume flow as the mass flow/], [cp * (T2 - T1) / 1e6, /one kilogram/], [W * cp * (T2 - T1) / 1e3, /in kW/], [W * cp * T2 / 1e6, /not the exit temperature/], [W / 1000 * cp * (T2 - T1) / 1e6, /pressure in Pa/]];
+      D = [[d / 1000, /kPa/], [P * 1000 / (R * T2), /exit temperature/], [1 / d, /Turned over/], [d * 1000, /came out in kJ/]]; const s = p.steps[3]; for (const y of [T + V * V / cp, T - V * V / (2 * cp)]) ok(Math.abs(F(4)(y) - s.v) > s.tol, `${v}: a slip in the total temperature is marked right`); }
+    const st = p.steps[1]; for (const [list, val, tol, traps, w] of [[A, p.ans, p.tol, p.traps, 'power'], [D, st.v, st.tol, st.traps, 'density']]) for (const [y0, re] of list) for (const y of [y0, F(3)(y0)]) { slips++; ok(Math.abs(y - val) > tol, `${v} · ${w}: a slip (${re}) is marked right`); const t = [...traps].sort((a, b) => Math.abs(a[0] - y) - Math.abs(b[0] - y))[0]; ok(re.test(t[1]) && Math.abs(t[0] - y) <= Math.max(tol, 0.01 * Math.abs(y)), `${v} · ${w}: a slip (${re}) reads "${t[1]}"`); } }
+  console.log(`t3.exam: ${slips} slips tried, in 12,000 draws`); }
 const count = {}, M = createRequire(import.meta.url)(ROOT + 'knowledge-tree/src/physics-model.js'), effs = [];
 for (const id of Object.keys(ROUTES)) for (let n = 0; n < 6000; n++) { const p = c.JetSkills[id].gen(rnd(n * 6151 + 11), {}), v = p.variant, g = p.givens.map(x => x[1]);
   if (/^t3.gamma:[01]$/.test(v)) { const z = count[v] = count[v] || [0, 0]; z[0]++; if (!(g[1] > 285 && g[1] < 291)) z[1]++; ok(!/nitrogen/i.test(p.ctx), `${v}: nitrogen`); } if (v === 't3.gamma:2') ok(!/nitrogen/i.test(p.ctx), `${v}: nitrogen`);

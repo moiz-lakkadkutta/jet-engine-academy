@@ -67,7 +67,7 @@ The gas pipeline is out: natural gas at line pressure is roughly 10 % off the id
 
 ## Do: design task "How much cooler is too much?"
 
-A ground version of ESN 011 gets an air cooler between its booster and its high-pressure compressor. Denser air means a smaller compressor for the same kilograms. Air arrives at 378 K and 233 kPa. Each row of cooling tubes removes half of what is left between the air and the 288.15 K outside air, and costs 6 kPa. **Goal: the number of rows that gives the densest air.**
+A ground version of ESN 011 gets an air cooler between its booster and its high-pressure compressor. The compressor must swallow the same kilograms each second, so the most air in each cubic metre means the fewest cubic metres to swallow. (Its face area at a set inlet Mach number goes with √T ÷ p instead, and is smallest at 2 rows: panel round 1, #3.) Air arrives at 378 K and 233 kPa. Each row of cooling tubes removes half of what is left between the air and the 288.15 K outside air, and costs 6 kPa. **Goal: the number of rows that gives the densest air.**
 
 Two effects fight, the same two as at cruise: colder raises density, lower pressure cuts it.
 

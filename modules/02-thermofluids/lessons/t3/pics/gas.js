@@ -55,8 +55,11 @@ P.cruise = svg('cruise', 460, 208, `One cubic metre of air at cruise, at ${f(T.p
 const k1 = 330, row = (i, label, v, cls, w = '') => `${tx(4, 22 + 61 * i, label, w)}${rect(4, 31 + 61 * i, v * k1, 20, cls)}`;
 P.effects = svg('effects', 460, 250, `Bars for density, as a share of the runway’s. The cold alone would make it ${f(T.cold, 2)}. The pressure alone would make it ${f(T.pr, 3)}. Together: ${f(T.left, 2)}. The engine gets ${f(T.share, 2)}.`, `
   ${at(0, row(0, 'on the runway: 1', 1, 'ink2', 'k'))}${at(1, row(1, `the cold alone: × ${f(T.cold, 2)}`, T.cold, 'cold'))}${at(2, row(2, `the pressure alone: × ${f(T.pr, 3)}`, T.pr, 'ink'))}${at(3, row(3, `both: ${f(T.left, 2)}`, T.left, 'ink', 'b'))}
-  ${at(6, `<rect x="${(4 + T.left * k1).toFixed(1)}" y="215" width="${((T.share - T.left) * k1).toFixed(1)}" height="18" class="dash"/>${tx(140, 232, `the engine gets ${f(T.share, 2)}`, 'k')}`)}`);
+  ${at(5, `<rect x="${(4 + T.left * k1).toFixed(1)}" y="215" width="${((T.share - T.left) * k1).toFixed(1)}" height="18" class="dash"/>${tx(140, 232, `the engine gets ${f(T.share, 2)}`, 'k')}`)}`);
 
-/* END. The three lines to keep. */
-P.end = svg('end', 460, 186, 'Summary. Mass is pressure times volume over R T. Density is pressure over R T. cp minus cv is R.', `${at(0, tx(2, 34, 'm = pV ÷ (RT)', 'mid'))}${at(0, tx(2, 84, 'ρ = p ÷ (RT)', 'mid'))}${at(2, tx(2, 134, 'cp − cv = R', 'mid'))}`);
+/* END. Back to the bag and the two cubic metres, with the lines to keep below. */
+const small = (x, n) => `${cube(x, 42, 70, 16)}${gas(x, 42, 70, 70, n, 3.5)}`;
+P.end = svg('end', 460, 250, 'The swollen bag, and two boxes of one cubic metre. The one on the runway is full of molecules. The one at cruise holds about a third as many. Below: mass is pressure times volume over R T. Density is pressure over R T. cp minus cv is R.', `
+  ${at(0, `${bag(8, 74, 130, 60)}${inBag(8, 74, 130, 60)}${tx(73, 146, 'your bag', 'k', 'middle')}${small(196, FULL)}${tx(235, 146, 'runway', 'k', 'middle')}${small(340, THIN)}${tx(379, 146, 'cruise', 'k', 'middle')}`)}
+  ${at(1, `${tx(2, 196, 'm = pV ÷ (RT)', 'mid')}${tx(240, 196, 'ρ = p ÷ (RT)', 'mid')}`)}${at(2, tx(2, 238, 'cp − cv = R', 'mid'))}`);
 })();

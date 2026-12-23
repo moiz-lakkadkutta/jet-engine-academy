@@ -13,7 +13,9 @@ const ST = [['text', 'font:22px var(--f-ui);paint-order:stroke;stroke:var(--stag
   ['.dash', 'stroke:var(--tri-2,var(--ink-2));stroke-width:2;fill:none;stroke-dasharray:6 5'], ['.box', 'fill:var(--stage-raise,var(--tile));stroke:var(--tri-2,var(--ink-2));stroke-width:2'],
   ['.ink', 'fill:var(--tri-1,var(--ink))'], ['.ink2', 'fill:var(--tri-2,var(--ink-2))'], ['.hot', 'fill:var(--temp-3)'], ['.cold', 'fill:var(--temp-1)'], ['.dot', 'fill:var(--tri-1,var(--ink));stroke:var(--stage,var(--surface));stroke-width:2'],
   ['.jp-thermo .k', 'stroke:var(--tri-2,var(--ink-2))'], ['.jp-thermo path.k', 'fill:none'], ['.jp-thermo circle.k', 'fill:none']];
-const STYLE = ST.map(([s, d]) => `svg.t3 ${s},.pic svg.t3 ${s}{${d}}`).join('');
+/* small print inside a question: the line for a story reader (.qs). It stands inside the player's heading; t2 has the same */
+const ASK = '#askq .qs{display:block;font-weight:400;font-size:var(--fs-body);line-height:1.45;margin-top:8px}#askq .qs a{color:inherit;display:inline-block;min-height:44px;line-height:44px}';
+const STYLE = ASK + ST.map(([s, d]) => `svg.t3 ${s},.pic svg.t3 ${s}{${d}}`).join('');
 const DONE = 'main:has(.ask .go:not([hidden]))', ANS = `.q1{display:none}${DONE} .q1{display:inline}${DONE} .q{display:none}${DONE} #eq .q{display:inline-block;position:absolute;visibility:hidden}`;
 const boardAns = (id, text) => `#eq .${id}::after{content:"${text}"}`;
 const tx = (x, y, t, cls = '', anchor = '') => `<text x="${x}" y="${y}"${cls ? ` class="${cls}"` : ''}${anchor ? ` text-anchor="${anchor}"` : ''}>${t}</text>`;

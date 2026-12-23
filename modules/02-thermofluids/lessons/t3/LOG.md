@@ -96,12 +96,23 @@ Listening time is an estimate: 528 spoken words at about 138 words a minute is j
 - Opening picture: "sealed: no air gets in" stands on two lines, clear of the window on a 360 px phone, and the objects and labels carry data-obj and data-by for the coming layout check.
 - copy.md now lists every reply of the Do. Before, it had only the task text.
 
+## Panel round 1 (Sonnet, c1a1eef): fixes (2026-12-23)
+
+- 61 findings: every row has a status in panel.md. The larger changes: the Do's goal is the most air in each cubic metre, with no claim about compressor size; steps 1 and 3 no longer give step 8 away; the story ends at step 10; the algebra of step 12 is on the picture; the last picture is the bag and the two cubic metres.
+- New: optional exam depth, skill t3.exam, two problem types (a chemical works' compressor, an engine compressor on test). It is not part of mastery. γ is drawn near its real value (Shomate equations of the NIST WebBook, test/referee.mjs). R cancels out of the power, so the density is asked as well: without it a wrong R would not show.
+- "Divide by 1,000, not by cp" is not a named mistake in the total temperature: cp is close to 1,000, so it gives the right number.
+- Tolerance of t3.gamma:2 and t3.meancp:2 is 0.7 %. Working to 3 figures needs at most 0.53 % and 0.65 % of it.
+
 ## Kit change requests
 
 1. JetRef has no booster-exit (station 25) entries. The Do's 378 K and 233 kPa are typed in calc.js as assumptions and refereed against the model.
 2. check.mjs's MODEL has no cruise entries, so the unit referees its numbers in test/referee.mjs.
 3. JetPractice.design() words its slider and prediction for a speed; this unit runs its own flow, like t1 and t2.
 4. The module page 02 says air at 40 bar and 900 K is within about 1 % of the gas law. Published values give about 1.3 to 1.5 %.
+5. t1's skills have no link back to their lesson (`back` in t1/skills.js). The check's end screen promises one. This page adds it for t1.work until t1 does.
+6. Panel #1, #35: finished guided problems leave the circles empty. A learner who had finished six problems saw 0 of 6 mastered. Wanted: a count that moves with every finished problem.
+7. Panel #7, the tester's words: "Start the unit opens a Review of a km/h conversion and a turbocharger work sum before any story, and I could not do the second one; the crisp bag hook is lost at once". Wanted: "Open on Watch for first-time learners, or offer 'Story first' beside the check".
+8. Shared causes, checked in the code: captions show 2 to 4 lines on phones (unit.css, --capl; #15, #20, #32); 2-figure answers must be typed again (LP.fewFigures; #12) while 300 for 298.8 counts as 3 figures (#39); the pinned answer row covers the question (#16); no h3 for skill, problem or Watch question (#21); units are printed beside every box (#23); "right on a later try" also for a problem opened with the worked solution (practice.js, check; #29); opening pictures loop with no pause button (#47); the step number's colour (unit.css, .u-seg a .n; #48).
 
 ## Player update (not built here)
 

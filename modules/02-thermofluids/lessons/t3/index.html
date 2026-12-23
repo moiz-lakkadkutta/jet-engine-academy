@@ -90,8 +90,15 @@
 
   <section class="part" id="check"><h2>1 · Check what you already know</h2><p class="why">Two questions from earlier units, on your own: converting units (f1), and the work that squeezes air (t1). About 4 min. If you miss one, you get a link to the lesson that teaches it.</p><div class="mount"></div></section>
   <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">About 12 min with the questions, 4 of them listening. You write the formula for density yourself, then use it on the air where ESN 011 cruises.</p><div class="mount"><a class="btn primary" href="watch.html">▶ Watch: Where did the air go?</a></div></section>
-  <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">There are six skills. All six take about 60 to 90 min, best over several days. <strong>A good first sitting is one skill:</strong> the first, Count the gas in a space, takes 15 min or so. Your progress saves, so stop whenever you like. Each skill starts as a worked example, then guided (the formula skill: with the first step shown), then on your own; three clean answers on your own master it, with every type of problem in the skill done clean once (a right answer on a later try, or with a hint, does not add to the count). Fresh numbers and different machines every time.</p><div class="mount"></div></section>
-  <section class="part" id="do"><h2>4 · Do: how much cooler is too much?</h2><p class="why">Choose an air cooler for a ground version of ESN 011. Predict first, then explore a live model. To pass, also check one cooler by hand. About 8 min. Only here for the story? Explore the model, and skip the numbers.</p><div class="mount"></div></section>
+  <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">There are six skills. All six take about 60 to 90 min, best over several days. <strong>A good first sitting is one skill:</strong> the first, Count the gas in a space, takes 15 min or so. Your progress saves, so stop whenever you like. Each skill starts as a worked example, then guided (the formula skill: with the first step shown), then on your own; three clean answers on your own master it (only these fill the circles), with every type of problem in the skill done clean once (a right answer on a later try, or with a hint, does not add to the count). Fresh numbers and different machines every time.</p><div class="mount"></div></section>
+  <section class="part" id="do"><h2>4 · Do: how much cooler is too much?</h2><p class="why">Choose an air cooler for a ground version of ESN 011. Predict first, then explore a live model. To pass, also check one cooler by hand. About 8 min. Only here for the story? Explore the model, and skip the numbers. For exams, go on to the optional <a href="#deep">exam depth part</a>.</p><div class="mount"></div></section>
+
+  <section class="part" id="deep"><h2>5 · Going further: exam depth <span class="opt">optional</span></h2><p class="why">Optional, and not needed to master the unit. Two exam questions, each from a gas’s molar mass to the power of a compressor. About 20 min. Four short notes first.</p>
+    <p class="why"><strong>Energy in a steady flow.</strong> For each kilogram, heat in + work in = the rise in cp × T + the rise in V² ÷ 2. Put the two rises together with the total temperature, Tt = T + V² ÷ (2cp). With no heat in or out, the work is cp × (Tt₂ − Tt₁). At low speeds Tt and T are almost the same.</p>
+    <p class="why"><strong>What cv and cp measure.</strong> The energy inside the gas, u, follows du = cv dT. Add the push, pv, and you have the enthalpy, h = u + pv, with dh = cp dT. For an ideal gas pv = RT, so dh = du + R dT, and cp = cv + R.</p>
+    <p class="why"><strong>Why γ differs.</strong> Each way a molecule can store energy, a degree of freedom, adds R ÷ 2 to cv. With n of them, γ = 1 + 2 ÷ n. Single atoms have 3, so helium has 1.67. Cold air’s molecules have 5, so air has 1.4. Hot ones also vibrate, so γ falls. γ sets how much a gas warms in a squeeze with no losses: T₂/T₁ = (p₂/p₁)<sup>(γ − 1)/γ</sup>. Unit c2 teaches that.</p>
+    <p class="why"><strong>Mean cp, three ways.</strong> <span id="deepcp"></span></p>
+    <div class="mount"></div></section>
 
   <section class="gate" id="gate" aria-labelledby="gh"></section>
   <details class="key" id="outcomes"><summary>Learning outcomes, textbook chapters and notation</summary>
@@ -162,7 +169,7 @@
       <dt>Volume, V</dt><dd>the space the gas fills, m³. 1,000 litres (L) = 1 m³.</dd>
       <dt>Temperature, T</dt><dd>always in kelvin (K) in these formulas. K = °C + 273.15.</dd>
       <dt>Mass, m</dt><dd>kilograms of gas. It stays the same in a sealed space. After a number, m is also the metre.</dd>
-      <dt>Gas constant, R</dt><dd>one number for each gas, J/(kg·K). Air 287.05, nitrogen 296.8, helium 2,077.</dd>
+      <dt>Gas constant, R</dt><dd>one number for each gas, J/(kg·K). Air 287.05, nitrogen 296.8, helium 2,077. From the molar mass M in kg/kmol: R = Ru ÷ M, with Ru = 8,314 J/(kmol·K).</dd>
       <dt>Density, ρ (rho)</dt><dd>the mass in each cubic metre, kg/m³.</dd>
       <dt>Ideal gas</dt><dd>a gas that follows pV = mRT. Air is very close to one in most of an engine.</dd>
       <dt>1, 2</dt><dd>before and after, or one place and another: p₁, V₁, T₁ and p₂, V₂, T₂. Type them as p1, T1, p2, T2.</dd>
@@ -170,6 +177,7 @@
       <dt>cp</dt><dd>energy to warm one kilogram by one kelvin when its pressure stays the same, J/(kg·K). Always larger than cv, by R.</dd>
       <dt>γ (gamma)</dt><dd>cp ÷ cv, no unit. About 1.4 for cold air. Type it as g.</dd>
       <dt>Mean cp</dt><dd>the average of cp at the cold end and at the hot end.</dd>
+      <dt>Total temperature, Tt</dt><dd>T + V² ÷ (2cp), K, with V the speed in m/s: the temperature with the energy of motion counted in. Used in exam depth.</dd>
       <dt>ΔT (delta T)</dt><dd>change in temperature, K. A change is the same number in °C.</dd>
       <dt>ṁ (m dot)</dt><dd>mass flow, kg/s.</dd>
       <dt>w</dt><dd>work for each kilogram, kJ/kg.</dd>
@@ -185,8 +193,12 @@
 (function () {
   const P = window.JetPractice, SK = window.JetSkills, T = window.T3, LP = window.LP, f = LP.f, PIC = window.T3P;
   const PRE = ['f1.units', 't1.work'], SKILLS = ['t3.mass', 't3.state', 't3.rho', 't3.gamma', 't3.meancp', 't3.derive'];
+  const DEEP = ['t3.exam'];
   const $ = s => document.querySelector(s);
-  $('#lede').textContent = `At take-off the jet engine ESN 011 takes in ${f(T.Wto)} kg of air every second. At cruise it gets only ${f(T.Wcr)} kg, with the same fan. The gas law tells you where the rest went, and how many kilograms are in any space. Then you find what it costs to heat them. Work through the four parts in order.`;
+  $('#lede').innerHTML = `At take-off the jet engine ESN 011 takes in ${f(T.Wto)} kg of air every second. At cruise it gets only ${f(T.Wcr)} kg, with the same fan. The gas law tells you where the rest went, and how many kilograms are in any space. Then you find what it costs to heat them. Work through the four parts in order. For engineering students there is also an optional <a href="#deep">exam depth part</a>.`;
+  $('#deepcp').textContent = `Take ESN 011’s core compressors, from ${f(T.A.TSL)} to ${f(T.T3)} K. The average of the two end values gives ${f(T.w)} kJ/kg, a little too high. cp at the middle temperature gives ${f(T.wMid)}, a little too low. Tables of h have the climb built in: ${f(T.A.WX)}, the exact answer. Use tables if your exam gives them.`;
+  /* t1's skill has no link back to its lesson yet (kit change request 5), and this page promises one */
+  if (!SK['t1.work'].back) SK['t1.work'].back = JetLessonPaths.href('modules/02-thermofluids/lessons/t1/index.html');
   $('#srcex').textContent = `${f(T.A.TIN)} K and ${f(T.A.PIN)} kPa`;
 
   // when mastered skills next come back, in words: "tomorrow, 3 skills"
@@ -225,8 +237,9 @@
   const mm = SKILLS.filter(id => P.skill(id).mastered).length;
   startBtn('#practise', mm === SKILLS.length ? 'All mastered ✓ · practise again' : mm ? `Continue practising (${mm} of ${SKILLS.length} mastered)` : 'Start practising', m => P.ladder(m, SKILLS, { next: () => P.state().done['t3.design'] ? { href: '#gate', label: 'Unit mastered: see your progress ›' } : { href: '#do', label: 'Next: the design task ›' } }));
   P.on(() => { const a = document.querySelector('#practise .doneall a.btn[href="#do"]'); if (a && P.state().done['t3.design']) a.parentElement.innerHTML = '<a class="btn primary" href="#gate">Unit mastered: see your progress ›</a>'; });
+  startBtn('#deep', 'Start exam depth', m => P.ladder(m, DEEP, { name: 'exam depth' }));
   // a link to a part puts focus in it: its first live control, so the next Tab is there
-  addEventListener('hashchange', () => { if (!/^#(practise|do|gate|check)$/.test(location.hash)) return; const sec = $(location.hash); if (!sec) return; if (location.hash === '#gate') { sec.tabIndex = -1; sec.focus(); return; } const t = ['.endcard a', '.mount .go:not([hidden])', '.mount input:not(:disabled)', '.mount a.btn', '.mount button:not(:disabled)'].map(q => sec.querySelector(q)).find(Boolean); if (t) t.focus(); });
+  addEventListener('hashchange', () => { if (!/^#(practise|deep|do|gate|check)$/.test(location.hash)) return; const sec = $(location.hash); if (!sec) return; if (location.hash === '#gate') { sec.tabIndex = -1; sec.focus(); return; } const t = ['.endcard a', '.mount .go:not([hidden])', '.mount input:not(:disabled)', '.mount a.btn', '.mount button:not(:disabled)'].map(q => sec.querySelector(q)).find(Boolean); if (t) t.focus(); });
   const openKey = () => { if (location.hash === '#key') { $('#key').open = true; $('#key summary').focus(); } };
   addEventListener('hashchange', openKey); openKey();
 
@@ -237,11 +250,11 @@
   const rw = n => `${f(n)} row${n === 1 ? '' : 's'}`;
   const model = (n, ask) => ({ svg: PIC.doModel(n, ask), summary: `the air leaves at ${f(T.gaugeT(n), 1)} K and ${f(T.coolP(n))} kPa. ${ask ? 'Its density is covered.' : `Its density is ${f(T.rho(n), 3)} kg/m³.`}`,
     rows: [['Temperature out', f(T.gaugeT(n), 1), 'K'], ['Pressure out', f(T.coolP(n)), 'kPa'], ['Density out', ask ? 'covered' : f(T.rho(n), 3), ask ? '' : 'kg/m³']] });
-  const brief = `<h3>How many rows of cold tubes give the densest air?</h3><p class="ctx">A power station runs a ground version of ESN 011. An air cooler sits between its booster and its high-pressure compressor. Denser air needs a smaller compressor for the same kilograms.</p><ul class="facts"><li>The air reaches the cooler at <strong>${f(TIN)} K</strong> and <strong>${f(PIN)} kPa</strong>. The outside air that cools the tubes is at <strong>${f(TO, 2)} K</strong>.</li><li>Each row of tubes takes away <strong>half</strong> of the heat still left above the outside air’s temperature.</li><li>Each row also costs <strong>${f(T.A.DP)} kPa</strong>, because the air must squeeze between the tubes.</li></ul><p class="ctx">Predict first. Then explore the live model.</p>`;
+  const brief = `<h3>How many rows of cold tubes give the densest air?</h3><p class="ctx">A power station runs a ground version of ESN 011. An air cooler sits between its booster and its high-pressure compressor. The compressor must swallow the same kilograms every second. So you want the most air in each cubic metre: then it has the fewest cubic metres to swallow.</p><ul class="facts"><li>The air reaches the cooler at <strong>${f(TIN)} K</strong> and <strong>${f(PIN)} kPa</strong>. The outside air that cools the tubes is at <strong>${f(TO, 2)} K</strong>.</li><li>Each row of tubes takes away <strong>half</strong> of the heat still left above the outside air’s temperature.</li><li>Each row also costs <strong>${f(T.A.DP)} kPa</strong>, because the air must squeeze between the tubes.</li></ul><p class="ctx">Predict first. Then explore the live model.</p>`;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const read = raw => { const r = LP.nums(raw); return r.length ? r[0] : NaN; };
   let doEnd = null;
-  const endHTML = () => { const ms = SKILLS.filter(id => P.skill(id).mastered).length, nr = nextReview(); return `<p role="status"><strong>Design task passed ✓</strong> ${ms === SKILLS.length ? `All ${SKILLS.length} skills are mastered too: the unit is mastered.` : `Still to master in Practise: ${SKILLS.length - ms} of ${SKILLS.length} skills.`}${nr ? ` Next review: ${nr}.` : ''}</p><p><a class="btn primary" href="${ms === SKILLS.length ? '#gate' : '#practise'}">${ms === SKILLS.length ? 'See your progress ›' : 'Back to Practise ›'}</a></p>`; };
+  const endHTML = () => { const ms = SKILLS.filter(id => P.skill(id).mastered).length, nr = nextReview(); return `<p role="status"><strong>Design task passed ✓</strong> ${ms === SKILLS.length ? `All ${SKILLS.length} skills are mastered too: the unit is mastered.` : `Still to master in Practise: ${SKILLS.length - ms} of ${SKILLS.length} skills.`}${nr ? ` Next review: ${nr}.` : ''}</p><p><a class="btn primary" href="${ms === SKILLS.length ? '#gate' : '#practise'}">${ms === SKILLS.length ? 'See your progress ›' : 'Back to Practise ›'}</a> <a class="btn" href="#deep">Exam depth (optional) ›</a></p>`; };
   P.on(() => { const ec = $('#do .endcard'); if (ec && doEnd && !ec.contains(document.activeElement)) ec.innerHTML = doEnd(); });
   const design = el => {
     doEnd = endHTML;
@@ -253,7 +266,7 @@
         <h3>Explore the model</h3>
         <div class="slider"><label for="dsl">Rows of tubes</label> <button type="button" class="mini" data-d="-1" aria-label="one row fewer">−1</button><input id="dsl" type="range" min="0" max="${HI}" step="1" value="0"><button type="button" class="mini" data-d="1" aria-label="one row more">+1</button> <output for="dsl"></output><span class="live" aria-hidden="true"></span></div>
         <div class="dz"><div class="dpic"></div><div class="dread"></div></div>
-        <p class="sum" aria-live="polite"></p>
+        <p class="sum"></p><p class="vh said" aria-live="polite"></p>
         <p class="peek"><button type="button" class="mini-link" id="dpeek">Only here for the story? Show the densities (this does not pass the task)</button></p>
         <div class="hand"></div>
         <form class="num-row final" hidden><label for="dans" id="dansl">Rows that give the densest air =</label> <input id="dans" inputmode="numeric" aria-labelledby="dansl dansu" aria-describedby="dfb"> <span id="dansu">rows</span> <button class="btn primary" type="submit">Check</button></form>
@@ -268,7 +281,8 @@
       const vs = ask || secret(pred) ? '' : `${v1 > 0 ? '✓ denser than' : v1 < 0 ? '✗ less dense than' : 'the same as'} your prediction`;
       out.textContent = rw(x); q('.live').textContent = ask ? 'density covered' : `${f(T.rho(x), 3)} kg/m³${vs ? ': ' + vs : ''}`; rng.setAttribute('aria-valuetext', `${rw(x)}: ${m.summary}${vs ? ` That is ${vs.replace(/^. (?=denser|less)/, '')}.` : ''}`);
       q('.dpic').innerHTML = m.svg; q('.dread').innerHTML = m.rows.map(([k, v, u]) => `<div class="rd${/^Density/.test(k) && vs ? (/^✓/.test(vs) ? ' ok' : /^✗/.test(vs) ? ' no' : '') : ''}"><span>${k}</span><strong>${v}</strong> ${u}</div>`).join('');
-      clearTimeout(sumT); sumT = setTimeout(() => { if (document.activeElement !== rng) q('.sum').textContent = `With ${rw(x)}, ${m.summary}`; }, 600); };
+      q('.sum').textContent = `With ${rw(x)}, ${m.summary}`;   // the caption always follows the slider
+      clearTimeout(sumT); sumT = setTimeout(() => { if (document.activeElement !== rng) q('.said').textContent = q('.sum').textContent; }, 600); };   // spoken once, and not on the slider: its own value text says it
     const reveal = () => { q('.peek').hidden = true; q('form.final').hidden = false; draw(); };
     rng.oninput = () => draw(); q('.dpic').model = { at: x => model(x).svg, min: 0, max: HI };   // a unit page frames its stage for the whole range (kit/lesson/unit.js)
     el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { rng.value = clamp(+rng.value + +b.dataset.d); draw(); });
@@ -294,17 +308,17 @@
       if (v !== Math.round(v)) return no('Tubes come in whole rows: type a whole number.');
       if (v < 0 || v > HI) return no(`The cooler has room for 0 to ${HI} rows. Predict again.`);
       pred = v; lock(q('form.predict')); handAt = T.handAt(v); const h = handAt, H = T.hand(h), say = (q, m) => Object.entries(q.wrong).map(([k, x]) => [x, m[k]]);
-      const why = v === h ? `Work out your own cooler, with ${rw(h)}.` : v === 0 ? 'With no rows, nothing changes, so there is nothing to work out. Check a cooler with 1 row instead.' : v > h ? `After ${rw(h)} the air is almost as cold as the outside air, so your sum would look much the same. Check ${rw(h)} instead.` : `Check ${rw(h)}, one fewer than you chose. Then the model can show you if your last row was worth adding.`;
-      no(`<p><strong>Prediction saved: ${rw(v)}.</strong> The model starts there. Move the slider and watch the temperature and the pressure.</p>`);
-      q('.hand').innerHTML = `<h3>To pass: check one cooler by hand</h3><p class="ctx">${why} Set the slider to ${rw(h)} to read the air’s temperature and pressure. <span class="covers">The densities open when you are done.</span></p>`;
-      hand({ id: 'dens', title: 'First, the density', label: `With ${rw(h)} the air leaves at ${f(H.T, 1)} K and ${f(H.p)} kPa. For air, R = ${f(R, 2)} J/(kg·K). How dense is it? Keep 4 figures.`, unit: 'kg/m³', v: H.rho.v, tol: H.rho.tol, vals: [['p', H.p, 'kPa'], ['R', R, 'J/(kg·K)'], ['T', H.T, 'K']],
+      const why = v === h ? `Work out your own cooler, with ${rw(h)}.` : v === 0 ? 'With no rows nothing changes, so check 1 row instead.' : v - h === 1 && h < 5 ? `Check ${rw(h)}, one fewer than you chose: then the model can show you if your last row was worth adding.` : `Check ${rw(h)} instead of ${rw(v)}: after ${rw(h)} the air is only ${f(H.T - TO, 1)} degrees warmer than the outside air, so more rows hardly cool it.`;
+      no(`<p><strong>Prediction saved: ${rw(v)}.</strong> ${v === h ? 'The model starts there.' : `The model starts at ${rw(h)}, the cooler you will check.`} Move the slider and watch the temperature and the pressure.</p>`);
+      q('.hand').innerHTML = `<h3>To pass: check one cooler by hand</h3><p class="ctx">${why} With the slider at ${rw(h)}, the model shows the air’s temperature and pressure. <span class="covers">The densities open when you are done.</span></p>`;
+      hand({ id: 'dens', title: 'First, the density', label: `With ${rw(h)} the air leaves at ${f(H.T, 1)} K and ${f(H.p)} kPa. For air, R = ${f(R, 2)} J/(kg·K). How dense is it? Keep 4 figures, because the next step uses this number.`, unit: 'kg/m³', v: H.rho.v, tol: H.rho.tol, vals: [['p', H.p, 'kPa'], ['R', R, 'J/(kg·K)'], ['T', H.T, 'K']],
         traps: say(H.rho, { kpa: 'The pressure is in kPa. Multiply by 1,000 for Pa.', celsius: 'That used °C. The gas law needs kelvin, and this temperature is in kelvin already.', nocool: `That used the temperature going in. Use the one coming out, ${f(H.T, 1)} K.`, nodrop: `That used the pressure going in. Each row costs some: use ${f(H.p)} kPa.`, outside: `That used the outside air’s temperature. The air leaves the cooler at ${f(H.T, 1)} K.`, before: 'That is the air going in. Use the temperature and pressure coming out.', flip: 'Turned over: ρ = p ÷ (RT).' }),
         hint: 'ρ = p ÷ (RT), with p in Pa and T in kelvin.', work: `ρ = p ÷ (RT) = ${f(H.p * 1000)} ÷ (${f(R, 2)} × ${f(H.T, 1)}) = ${f(H.rho.v, 3)} kg/m³.`, good: `Each cubic metre holds ${f(H.rho.v, 3)} kg.`,
         next: () => hand({ id: 'dratio', focus: true, title: 'Then, a sense check', label: `With no cooler the air has ${f(r0, 3)} kg/m³. How many times as dense is it with ${rw(h)}? Give 3 figures.`, unit: 'times', v: H.ratio.v, tol: H.ratio.tol, vals: [['with rows', +H.rho.v.toPrecision(4), 'kg/m³'], ['no cooler', +r0.toPrecision(4), 'kg/m³']],
           traps: say(H.ratio, { flip: 'Turned over: divide the density with the cooler by the density without it.', gain: 'That is only the gain. How many times as dense is it, in all?', percent: 'That is the gain in percent. How many times as dense is it?', diff: 'That is the difference. Divide the two densities.' }),
-          hint: 'Divide the density with the cooler by the density without it.', work: `${f(H.rho.v, 3)} ÷ ${f(r0, 3)} = ${f(H.ratio.v, 2)}.`, good: `That is a little above 1, which makes sense: the air got ${f(100 * (1 - H.T / TIN))} % colder and lost only ${f(100 * (1 - H.p / PIN))} % of its pressure.`,
+          hint: 'Divide the density with the cooler by the density without it.', work: `${f(H.rho.v, 3)} ÷ ${f(r0, 3)} = ${f(H.ratio.v, 2)}.`, good: `That is a little above 1, which makes sense: the air’s temperature in kelvin fell by ${f(100 * (1 - H.T / TIN))} %, and its pressure by only ${f(100 * (1 - H.p / PIN))} %.`,
           next: () => { handsDone = true; reveal(); const p = q('#dratiofb'); if (!whyDone) p.insertAdjacentHTML('beforeend', bestDone ? ' <strong>One step left:</strong> answer the question below.' : ` <strong>${peek ? 'All the densities are open now.' : 'The densities are open.'}</strong> Find the best number of rows with the model above, and type it below.`); else { pass(); return; } p.tabIndex = -1; p.focus(); } }) });
-      q('.model').hidden = false; rng.value = v; draw(); rng.focus(); };
+      q('.model').hidden = false; rng.value = h; draw(); rng.focus(); };
     const pass = () => { P.mark('t3.design'); const more = q('.whyq p.ctx'); if (more) more.remove(); const e2 = document.createElement('div'); e2.className = 'endcard'; e2.innerHTML = doEnd(); e2.tabIndex = -1; q('.whyq .fbw').before(e2); e2.focus({ preventScroll: true }); e2.scrollIntoView({ block: 'start' }); };
     q('form.final').onsubmit = e => { e.preventDefault(); const v = read(q('#dans').value), bad = h => { fb.classList.add('bad'); fb.innerHTML = h; };
       fb.hidden = false; fb.classList.remove('good', 'bad');
@@ -313,15 +327,15 @@
         const note = pred === ANS ? 'You predicted it.' : `You predicted ${rw(pred)}${secret(pred) ? '.' : `: ${f(T.rho(pred), 3)} kg/m³.`}`;
         fb.innerHTML = `<strong>Right: ${rw(ANS)} give ${f(T.rho(ANS), 3)} kg/m³, ${f(100 * (T.gain - 1))} % denser than with no cooler.</strong> ${note}`; fb.classList.add('good'); bestDone = true; rng.value = ANS; draw(); lock(q('form.final'));
         const w = q('.whyq'); w.hidden = false;
-        const ex = { q: `After row ${f(ANS)} the air gets thinner again, although it is still getting colder. Why?`, ans: 1, choices: ['Cold air is less dense than warm air', 'There is little heat left to take away, but each row still costs the same pressure', 'The tubes start to warm the air again'],
-          whyNot: ['At the same pressure, colder air is denser. Look at what else changes with each row.', '', `The tubes are never warmer than the air: it only comes closer to ${f(TO, 2)} K.`] };
+        const ex = { q: `After row ${f(ANS)} the air gets thinner again, although it is still getting colder. Why?`, ans: 1, choices: ['Each row takes away the same heat as the one before, but costs more pressure', 'Each row takes away less heat than the one before, but costs the same pressure', 'Each row takes away more heat than the one before, and cold air is less dense'],
+          whyNot: ['Move the slider one row at a time. Which falls by the same amount each time: the temperature, or the pressure?', '', 'At the same pressure, colder air is denser. Move the slider one row at a time: does each row cool the air by more, or by less?'] };
         w.innerHTML = `<h3 id="whyq">${ex.q}</h3><div class="choices judge" role="group" aria-labelledby="whyq">${ex.choices.map((t, k) => `<button type="button" data-k="${k}">${t}</button>`).join('')}</div><p class="fbw" aria-live="polite"></p>`;
         w.querySelectorAll('button').forEach(b => b.onclick = () => {
           if (b.getAttribute('aria-disabled') === 'true') return;
           const fw = w.querySelector('.fbw'); fw.tabIndex = -1;
           if (+b.dataset.k !== ex.ans) { b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); b.tabIndex = -1; fw.innerHTML = `<strong>Not that one.</strong> ${ex.whyNot[+b.dataset.k]}`; fw.focus(); return; }
           w.querySelectorAll('button').forEach(x => { x.setAttribute('aria-disabled', 'true'); x.setAttribute('aria-pressed', String(x === b)); if (x !== b) x.tabIndex = -1; }); b.classList.add('chosen');
-          fw.innerHTML = `<strong>Yes.</strong> The first row takes away ${f(T.coolT(0) - T.coolT(1))} degrees, the fourth only ${f(T.coolT(3) - T.coolT(4), 1)}, and each costs ${f(T.A.DP)} kPa. Colder air is denser, unless its pressure falls by more (by a larger share).<details class="calcd"><summary>Read more</summary><p>It is the same fight as at cruise, where the fall in pressure won.</p><p>The top is flat. With 2, 3 or 4 rows the density is the same to within 1 %. So an engineer might well choose 2 rows, and save the weight and the cost of the third.</p><p>One simplification: here each row costs the same pressure. In a real cooler the loss also depends on how fast the air flows between the tubes.</p></details>`;
+          fw.innerHTML = `<strong>Yes.</strong> The first row takes away ${f(T.coolT(0) - T.coolT(1))} degrees, the fourth only ${f(T.coolT(3) - T.coolT(4), 1)}, and each costs ${f(T.A.DP)} kPa. Colder air is denser, unless its pressure falls by more (by a larger share).<details class="calcd"><summary>Read more</summary><p>It is the same fight as at cruise, where the fall in pressure won.</p><p>The top is flat. With 2, 3 or 4 rows the density is the same to within 1 %. So an engineer might well choose 2 rows, and save the weight and the cost of the third.</p><p>A real designer also weighs the size of the compressor’s inlet. At a set inlet Mach number its area goes with √T ÷ p, not with density alone. That favours fewer rows: here, 2.</p><p>One simplification: here each row costs the same pressure. In a real cooler the loss also depends on how fast the air flows between the tubes.</p></details>`;
           whyDone = true; if (handsDone) { pass(); return; } { const p = document.createElement('p'); p.className = 'ctx'; p.innerHTML = '<strong>You found the best cooler.</strong> To pass the task, also do the two calculations above.'; fw.before(p); }
           fw.focus({ preventScroll: true }); fw.scrollIntoView({ block: 'start' });
         });

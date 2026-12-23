@@ -5,15 +5,15 @@ const T = window.T3, f = window.LP.f, P = window.T3P, { tx, at, arrow, rect, svg
 const heat = (x, y) => `<path d="M${x} ${y}q-7 -7 0 -14t0 -14M${x + 18} ${y}q-7 -7 0 -14t0 -14M${x - 18} ${y}q-7 -7 0 -14t0 -14" class="hs"/>`;
 /* LID. The same kilogram, warmed by one degree: in a rigid box, then under a lid that slides up. */
 P.lid = svg('lid', 460, 208, `One kilogram of air is warmed by one degree, twice. In a rigid box it takes ${f(T.cv, 2)} joules, cv. Under a sliding lid the air also pushes the lid up, and it takes ${f(T.cp, 1)} joules, cp. The lid’s movement is not to scale: for one degree it is about a third of one percent.`, `
-  ${at(1, `<rect x="30" y="44" width="124" height="84" class="box"/><rect x="30" y="44" width="124" height="84" class="ln"/>${gas(30, 44, 124, 84, 12)}${heat(92, 164)}`)}${at(2, tx(92, 200, `cv = ${f(T.cv, 2)} J`, 'b', 'middle'))}
-  ${at(3, `<rect x="288" y="44" width="124" height="84" class="box" style="stroke:none"/><path d="M288 4V128H412V4" class="ln"/>${gas(288, 44, 124, 84, 12)}<rect x="290" y="36" width="120" height="9" class="ink"/>${heat(350, 164)}`)}
-  ${at(4, `<path d="M290 18H410" class="dash"/>${arrow(430, 46, 430, 12)}${tx(276, 26, 'not to scale', 'k', 'end')}`)}${at(5, tx(350, 200, `cp = ${f(T.cp, 1)} J`, 'b', 'middle'))}`, { css: '.hs{stroke:var(--temp-3);stroke-width:3;fill:none}' });
+  ${at(1, `<rect x="30" y="44" width="124" height="84" class="box"/><rect x="30" y="44" width="124" height="84" class="ln"/>${gas(30, 44, 124, 84, 12)}${heat(92, 158)}`)}${at(2, tx(92, 180, `cv = ${f(T.cv, 2)}`, 'b', 'middle') + tx(92, 204, 'J/(kg·K)', 'k', 'middle'))}
+  ${at(3, `<rect x="288" y="44" width="124" height="84" class="box" style="stroke:none"/><path d="M288 4V128H412V4" class="ln"/>${gas(288, 44, 124, 84, 12)}<rect x="290" y="36" width="120" height="9" class="ink"/>${heat(350, 158)}`)}
+  ${at(4, `<path d="M290 18H410" class="dash"/>${arrow(430, 46, 430, 12)}${tx(276, 26, 'not to scale', 'k', 'end')}`)}${at(5, tx(350, 180, `cp = ${f(T.cp, 1)}`, 'b', 'middle') + tx(350, 204, 'J/(kg·K)', 'k', 'middle'))}`, { css: '.hs{stroke:var(--temp-3);stroke-width:3;fill:none}' });
 
 /* RATIO. cp, and the two parts it is made of, to one scale. */
 const kb = 330 / T.cp;
-P.ratio = svg('ratio', 460, 208, `Bars for air. cp is ${f(T.cp, 1)}. It is made of cv, ${f(T.cv, 2)}, and R, ${f(T.R, 2)}. Gamma is cp divided by cv: ${f(T.gam, 2)}.`, `
-  ${at(0, `${tx(4, 26, `cp = ${f(T.cp, 1)}`)}${rect(4, 36, T.cp * kb, 22, 'ink')}${tx(4, 96, `cv = ${f(T.cv, 2)}`)}${rect(4, 106, T.cv * kb, 22, 'ink')}${tx(456, 96, `R = ${f(T.R, 2)}`, 'k', 'end')}${rect(4 + T.cv * kb + 3, 106, T.R * kb - 3, 22, 'ink2')}`)}
-  ${at(2, tx(4, 186, `γ = ${f(T.cp, 1)} ÷ ${f(T.cv, 2)} = ${f(T.gam, 2)}`, 'b'))}`);
+P.ratio = svg('ratio', 460, 208, `Bars for air. cp is ${f(T.cp, 1)}. It is made of cv, ${f(T.cv, 2)}, and R, ${f(T.R, 2)}. Gamma is cp divided by cv: ${f(T.gam, 2)}. Below, in lines: cp minus cv is R. cv is cp over gamma, so cp minus cp over gamma is R. So cp is gamma R over gamma minus 1.`, `
+  ${at(0, `${tx(4, 18, `cp = ${f(T.cp, 1)}`)}${rect(4, 25, T.cp * kb, 14, 'ink')}${tx(4, 62, `cv = ${f(T.cv, 2)}`)}${rect(4, 69, T.cv * kb, 14, 'ink')}${tx(456, 62, `R = ${f(T.R, 2)}`, 'k', 'end')}${rect(4 + T.cv * kb + 3, 69, T.R * kb - 3, 14, 'ink2')}`)}
+  ${at(2, tx(4, 110, `γ = ${f(T.cp, 1)} ÷ ${f(T.cv, 2)} = ${f(T.gam, 2)}`))}${at(3, tx(4, 142, 'cp − cv = R', 'b'))}${at(4, tx(4, 172, 'cv = cp ÷ γ, so cp − cp ÷ γ = R', 'b'))}${at(5, tx(4, 202, 'so cp = γR ÷ (γ − 1)', 'b'))}`);
 
 P.helium = svg('helium', 460, 208, `Helium: cp is ${f(T.A.CPHE)} and R is ${f(T.A.RHE)} joules per kilogram per kelvin. Its gamma is the unknown.`, at(0, `<circle cx="78" cy="78" r="60" class="box"/><path d="M78 138l-8 12h16zM78 150q8 24 -4 50" class="ln2"/>${tx(78, 86, 'He', 'mid print', 'middle')}${tx(190, 50, `cp = ${f(T.A.CPHE)} J/(kg·K)`)}${tx(190, 88, `R = ${f(T.A.RHE)} J/(kg·K)`)}
   <g class="q">${tx(190, 150, 'γ = ?', 'mid')}</g><g class="q1">${tx(190, 150, `γ = ${f(T.gamHe, 3)}`, 'mid')}</g>`), { css: ANS, done: `Helium’s gamma is ${f(T.gamHe, 3)}.` });

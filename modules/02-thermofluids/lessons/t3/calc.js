@@ -10,6 +10,7 @@ const A_ = {                         // declared assumptions (plan v2 rule 10)
   CPC: 1003.3, CPH: 1120.8,          // J/(kg·K): cp of air at 288.15 K and at ESN 011's compressor exit, 899.6 K, from the course gas model (test/referee.mjs)
   WX: 644.1,                         // kJ/kg: the exact work of that compression, with cp climbing all the way, from the course gas model (test/referee.mjs)
   TYRE: 230,                         // kPa: a car tyre's gauge reading, a usual value
+  CPMID: 1049.3,                     // J/(kg·K): cp of air at 593.9 K, the middle of that range, from the course gas model (test/referee.mjs)
   CURVE: [[288.15, 1003.3], [400, 1013], [500, 1029.3], [600, 1050.7], [700, 1074.5], [800, 1098.4], [899.6, 1120.8]],   // K, J/(kg·K): cp of air, course gas model
   CPHE: 5193, RHE: 2077,             // J/(kg·K): helium, cp and gas constant
   TIN: 378, PIN: 233, TOUT: 288.15, DP: 6, CUT: 0.5, NMAX: 8   // Do only: air into the cooler, K and kPa (ESN 011's booster exit at take-off, rounded); outside air, K; each row's pressure cost, kPa, and the share of the leftover heat it removes; rows
@@ -30,7 +31,7 @@ const pcab = isaP(A_.HCAB) / 1000, grow = A_.PSL / 1000 / pcab;    // kPa; times
 /* one degree */
 const cv = cp - R, gam = cp / cv, cvHe = A_.CPHE - A_.RHE, gamHe = A_.CPHE / cvHe;
 /* t1's core compression again, with the average cp */
-const T3 = R_('esn011.takeoff.T3'), cpc = Math.round(A_.CPC), cph = Math.round(A_.CPH), cpm = (cpc + cph) / 2, dT = T3 - A_.TSL, w = cpm * dT / 1000, w1 = cp * dT / 1000;
+const T3 = R_('esn011.takeoff.T3'), cpc = Math.round(A_.CPC), cph = Math.round(A_.CPH), cpm = (cpc + cph) / 2, dT = T3 - A_.TSL, w = cpm * dT / 1000, w1 = cp * dT / 1000, wMid = A_.CPMID * dT / 1000;
 /* the design task: rows of tubes in an air cooler. Each row removes half of what is left above the outside air, and costs 6 kPa */
 const coolT = n => A_.TOUT + (A_.TIN - A_.TOUT) * Math.pow(1 - A_.CUT, n), coolP = n => A_.PIN - A_.DP * n, rho = n => rhoOf(coolP(n) * 1000, coolT(n));
 const rows = Array.from({ length: A_.NMAX + 1 }, (_, n) => n), best = rows.reduce((b, n) => rho(n) > rho(b) ? n : b, 0);
@@ -41,6 +42,6 @@ const handAt = n => n === 0 ? 1 : n === best ? best - 1 : n > 5 ? 5 : n;
 const hand = n => { const p = coolP(n), T = gaugeT(n), d = rhoOf(p * 1000, T), q = d / rho(0); return { n, p, T,
   rho: { v: d, tol: d * 0.006, wrong: { kpa: d / 1000, celsius: rhoOf(p * 1000, T - K0), nocool: rhoOf(p * 1000, A_.TIN), nodrop: rhoOf(A_.PIN * 1000, T), outside: rhoOf(p * 1000, A_.TOUT), before: rho(0), flip: 1 / d } },
   ratio: { v: q, tol: q * 0.008, wrong: { flip: 1 / q, gain: q - 1, percent: 100 * (q - 1), diff: d - rho(0) } } }; };
-window.T3 = { A: A_, tyreAbs: A_.TYRE + A_.PSL / 1000, K0, R, cp, rhoOf, isaT, isaP, alt, altKm: alt / 1000, T0, p0, TcC: T0 - K0, drop: A_.TSL - T0, rho0, Tc, pc, rhoC, pr, cold, left, Wto, Wcr, share: Wcr / Wto, N, M, ram, ramN: ram * N,
-  pslk: A_.PSL / 1000, pcab, grow, cv, gam, cvHe, gamHe, T3, T3C: T3 - K0, cpc, cph, cpm, dT, w, w1, over: 100 * (w / w1 - 1), climb: 100 * (A_.WX / w1 - 1), coolT, coolP, rho, rows, best, gain: rho(best) / rho(0), gaugeT, handAt, hand };
+window.T3 = { A: A_, tyreAbs: A_.TYRE + A_.PSL / 1000, K0, R, cp, rhoOf, isaT, isaP, alt, altKm: alt / 1000, T0, p0, TcC: T0 - K0, drop: A_.TSL - T0, rho0, Tc, pc, rhoC, pr, cold, left, Wto, Wcr, share: Wcr / Wto, N, M, ram,
+  pslk: A_.PSL / 1000, pcab, grow, cv, gam, cvHe, gamHe, T3, T3C: T3 - K0, cpc, cph, cpm, dT, w, w1, wMid, over: 100 * (w / w1 - 1), climb: 100 * (A_.WX / w1 - 1), coolT, coolP, rho, rows, best, gain: rho(best) / rho(0), gaugeT, handAt, hand };
 })();
