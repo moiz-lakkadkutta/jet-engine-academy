@@ -27,6 +27,14 @@ const WRONG = (P, i) => { const S = P.steps || [], s = S[i], v = s ? s.v : P.ans
   for (let k = 0; k < 400 && out.length < 4; k++) { const x = +(base * (k % 2 ? 1.37 + .173 * k : .73 / (1 + .09 * k))).toPrecision(4), t = String(x); if (!/e/.test(t) && t.replace(/\D/g, '').replace(/^0+|0+$/g, '').length > 2 && far(x) && out.every(o => Math.abs(x - o) > .05 * Math.abs(o))) out.push(t); }
   return out; };
 
+/* is the picture still? Null when it is, else what moved. For 3.5 s, every animation's clock, SMIL's, and the drawing itself (its markup) must not
+   change at all, and two screenshots 1.6 s apart must be exactly equal. They are taken 1.9 s after the first look: Chrome draws paused dots
+   again once, 1.0 to 1.3 s after the pause (m3-KCR-8), and nothing has moved then */
+const STILL = async pg => { const shot = async () => (await pg.locator('#u-fig').screenshot()).toString('base64');
+  const look = () => pg.evaluate(() => { const f = document.querySelector('#u-fig'); return { clocks: JSON.stringify([f.getAnimations({ subtree: true }).map(a => [a.playState, a.currentTime]), [...f.querySelectorAll('svg')].map(s => s.getCurrentTime() * !s.animationsPaused() * !!s.querySelector('animate,animateTransform,animateMotion,set'))]), drawing: f.outerHTML }; });
+  const l0 = await look(); await pg.waitForTimeout(1900); const c = await shot(); await pg.waitForTimeout(1600); const again = c !== await shot(), l1 = await look();
+  return l0.clocks !== l1.clocks ? 'an animation clock runs' : l0.drawing !== l1.drawing ? 'the drawing changes' : again ? 'the pixels go on changing' : null; };
+
 async function open(u, hash = '', opts = {}) {
   const ctx = await b.newContext({ viewport: VP, reducedMotion: opts.rm ? 'reduce' : 'no-preference', hasTouch: !!opts.touch });
   if (opts.init) await ctx.addInitScript(opts.init);
@@ -466,8 +474,8 @@ for (const u of units) {
     const mid = fps[fps.length >> 1], slow = fps.filter(x => x > 34).length; ok(mid <= 18, `${tag} home: about 60 frames a second (median ${mid.toFixed(1)} ms, ${slow} of ${fps.length} frames over 34 ms)`);
     /* another part, a hidden tab: paused; back: on again */
     const still = parts.includes('review') ? 'review' : 'practise'; if (still !== 'review') skip('the picture still on Review', 'the unit has no Review part, so #review opens its home, where the picture moves; checked on Practise instead');
-    await pg.evaluate(h => { location.hash = h; }, still); await pg.waitForTimeout(400); const at = await pg.evaluate(() => document.body.dataset.route), r1 = await film(), rv = await pics(400);
-    ok(at === still && r1.run === 0 && !rv, `${tag} ${still === 'review' ? 'Review' : 'Practise'}: the same picture is still (${JSON.stringify(r1)})`);
+    await pg.evaluate(h => { location.hash = h; }, still); await pg.waitForTimeout(400); const at = await pg.evaluate(() => document.body.dataset.route), r1 = await film(), moved = await STILL(pg);
+    ok(at === still && r1.run === 0 && !moved, `${tag} ${still === 'review' ? 'Review' : 'Practise'}: the same picture is still (${moved || 'nothing moved'}; ${JSON.stringify(r1)})`);
     await pg.evaluate(() => { location.hash = ''; }); await pg.waitForTimeout(300); const h3 = await film(); ok(h3.run === h3.loops, `${tag} back on the home, it moves again (${JSON.stringify(h3)})`);
     const hide = v => pg.evaluate(v => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => v }); document.dispatchEvent(new Event('visibilitychange')); }, v);
     await hide('hidden'); const v1 = await film(); await hide('visible'); const v2 = await film(); ok(v1.run === 0 && v2.run === v2.loops, `${tag} a hidden tab pauses the picture, and it goes on when the tab is back (${v1.run}, ${v2.run})`); }
