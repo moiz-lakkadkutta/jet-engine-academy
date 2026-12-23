@@ -65,7 +65,7 @@ async function doors(u, w, [mode, from, site]) {
   await at(q, site, J.REVIEW_PAGE, 'hub, Start review');
   /* a miss: wrong twice, then the worked solution; the end links the skill to its unit's Practise */
   await q.waitForFunction(() => window.__practice && window.__practice.P); const item = q.locator('.item');
-  for (const v of await q.evaluate(() => __practice.P.expr) ? ['1', '2'] : ['987654', '123456']) { const box = item.locator('form.final input'); await box.fill(v); await box.press('Enter'); await q.waitForTimeout(150); }
+  for (const v of await q.evaluate(() => __practice.P.expr) ? ['1', '2'] : ['987654', '123456']) { const box = item.locator('.chain li.blank input:not(:disabled), form.final input:not(:disabled)').locator('visible=true').first();   /* a problem with several steps brings them back after the first miss: the open box is a step's */ await box.fill(v); await box.press('Enter'); await q.waitForTimeout(150); }
   await q.click('.item [data-t=sol]'); await item.locator('> .go').click();
   if (await follow(q.locator('.doneall .ctx a'), 'Review, a missed skill')) { await at(q, site, X.page, 'Review, a missed skill', 'practise'); ok(await q.locator('#practise .mount').isVisible(), `${tag} Practise shows`); }
   if (await follow(q.locator('#u-back'), 'Back')) { await at(q, site, mod.path, 'Back'); ok(new RegExp(`[#&](c=)?${id}(&|$)`).test(new URL(q.url()).hash), `${tag} Back opens the module at the concept`, new URL(q.url()).hash);
