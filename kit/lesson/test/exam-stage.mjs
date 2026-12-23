@@ -19,7 +19,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const { chromium } = await import(ROOT + 'tools/qa/node_modules/playwright/index.mjs');
-const want = process.argv.slice(2), units = JSON.parse(readFileSync(ROOT + 'tools/pages.json', 'utf8')).units.filter(u => !want.length || want.includes(u.unit));
+const want = process.argv.slice(2), units = (await import('./units.mjs')).pick(want);
 if (!units.length) { console.log(`FAIL no built unit named ${want.join(', ')}`); process.exit(1); }
 const SHOTS = process.env.SHOTS || '';
 let fails = 0, passes = 0; const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL ' + m); } };

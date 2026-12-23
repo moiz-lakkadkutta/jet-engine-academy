@@ -10,7 +10,7 @@
 import { chromium } from '../../../tools/qa/node_modules/playwright/index.mjs'; import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path';
 import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url)), C = createRequire(import.meta.url)(ROOT + 'kit/course/course.js'), want = process.argv.slice(2);
-const units = (JSON.parse(fs.readFileSync(ROOT + 'tools/pages.json', 'utf8')).units || []).filter(u => !want.length || want.includes(u.unit));
+const units = (await import('./units.mjs')).pick(want);
 if (!units.length) { console.log(`FAIL no built unit named ${want.join(', ')}`); process.exit(1); }
 let fails = 0, passes = 0; const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL ' + m); } };
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.woff2': 'font/woff2' };

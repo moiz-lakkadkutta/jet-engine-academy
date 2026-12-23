@@ -11,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const reg = JSON.parse(readFileSync(ROOT + 'tools/pages.json', 'utf8'));
 const want = process.argv.slice(2);
-const units = (reg.units || []).filter(u => !want.length || want.includes(u.unit));
+const units = (await import('./units.mjs')).pick(want);
 const W = process.env.QA_VIEWPORT || '1280', VP = { 390: { width: 390, height: 844 }, 1280: { width: 1280, height: 800 } }[W];
 let fails = 0, passes = 0; const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL ' + m); } };
 const PARTS = { review: 'Review', watch: 'Watch', practise: 'Practise', do: 'Do' };

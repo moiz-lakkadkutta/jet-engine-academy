@@ -6,9 +6,9 @@
    the full solution, Do after a prediction, the unit mastered, the symbols and the transcript. The pictures' own labels are not read (they stand on shapes: the picture tests).
    Not held to it, as in WCAG: a control that is switched off. Nor the Watch header's tag and key hint, which a unit page never shows.
    Last line: "contrast: N passed, M failed". */
-import { chromium } from '../../../tools/qa/node_modules/playwright/index.mjs'; import { readFileSync } from 'node:fs'; import { fileURLToPath } from 'node:url';
+import { chromium } from '../../../tools/qa/node_modules/playwright/index.mjs'; import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url)), want = process.argv.slice(2).filter(a => !a.startsWith('--'));
-const units = (JSON.parse(readFileSync(ROOT + 'tools/pages.json', 'utf8')).units || []).filter(u => !want.length || want.includes(u.unit));
+const units = (await import('./units.mjs')).pick(want);
 if (!units.length) { console.log(`FAIL no built unit named ${want.join(', ')}`); process.exit(1); }
 let fails = 0, passes = 0; const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL ' + m); } };
 const b = await chromium.launch();

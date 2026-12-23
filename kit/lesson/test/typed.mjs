@@ -12,7 +12,7 @@ import { readFileSync, existsSync } from 'node:fs'; import vm from 'node:vm'; im
 const ROOT = new URL('../../../', import.meta.url).pathname, require = createRequire(import.meta.url), read = f => readFileSync(ROOT + f, 'utf8');
 let passes = 0, fails = 0; const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL ' + m); } };
 const A = process.argv.slice(2), at = A.indexOf('--draws'), DRAWS = at < 0 ? 15 : +A[at + 1], want = A.filter((a, i) => a[0] !== '-' && (at < 0 || i !== at + 1));
-const units = (JSON.parse(read('tools/pages.json')).units || []).filter(u => (!want.length || want.includes(u.unit)) && existsSync(`${ROOT}${u.src}/skills.js`));
+const units = (await import('./units.mjs')).pick(want, { skills: true });
 const src = read('kit/lesson/practice.js'), cut = (a, b) => { const i = src.indexOf(a), j = src.indexOf(b, i); if (i < 0 || j < 0) throw new Error('practice.js: no ' + a); return src.slice(i, j); };
 const world = u => { const ctx = { JetRef: require(ROOT + 'kit/reference/reference.js'), console, document: { readyState: 'loading', addEventListener() {} }, queueMicrotask() {} }; ctx.window = ctx; vm.createContext(ctx);
   vm.runInContext('{ let s = 20261223; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647; }', ctx);
