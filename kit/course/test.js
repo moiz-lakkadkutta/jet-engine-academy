@@ -247,9 +247,29 @@ T.ok('an oversized fragment is refused whole', Object.keys(J.parseFragment('#jp=
     const at = done => mk(new Mem({ [K.skills]: JSON.stringify({ v: 1, skills, done }) })).unitStatus('c2'), a = at({}), z = at({ 'c2.design': true });
     T.ok('c2: all 5 skills mastered without the design task is not done', a.state === 'in-progress' && a.mastered === 5 && a.of === 5, a);
     T.ok('c2: all 5 skills mastered and the design task done is done', z.state === 'done' && z.mastered === 5, z); }
-  for (const [u, sk] of [['c1', 'c1.ram'], ['t1', 't1.sfee'], ['c2', 'c2.eff']]) {
+  T.ok('units: t2 owns its 6 frozen ids on its page, its exam skills as deep, its design task as the gate', J.UNITS.t2.skills.join() === 't2.ds,t2.perfect,t2.heat,t2.ceiling,t2.lost,t2.derive' && J.UNITS.t2.deep.join() === 't2.exam' && J.UNITS.t2.gate.join() === 't2.design' && J.UNITS.t2.page === 'modules/02-thermofluids/units/t2.html');
+  { const rec = { unit: 't2', stage: 2, streak: 3, mastered: true, box: 1, due: NOW + F.DAY, right: 3, tries: 3 }, skills = Object.fromEntries(J.UNITS.t2.skills.map(id => [id, rec]));
+    const at = done => mk(new Mem({ [K.skills]: JSON.stringify({ v: 1, skills, done }) })).unitStatus('t2'), a = at({}), z = at({ 't2.design': true });
+    T.ok('t2: all 6 skills mastered without the design task is not done', a.state === 'in-progress' && a.mastered === 6 && a.of === 6, a);
+    T.ok('t2: all 6 skills mastered and the design task done is done, without its exam skills', z.state === 'done' && z.mastered === 6, z); }
+  T.ok('units: m2 owns its 6 frozen ids on its page, its exam skills as deep, its design task as the gate', J.UNITS.m2.skills.join() === 'm2.phi,m2.psi,m2.react,m2.angles,m2.size,m2.derive' && J.UNITS.m2.deep.join() === 'm2.eff,m2.exam' && J.UNITS.m2.gate.join() === 'm2.design' && J.UNITS.m2.page === 'modules/05-turbomachinery/units/m2.html');
+  { const rec = { unit: 'm2', stage: 2, streak: 3, mastered: true, box: 1, due: NOW + F.DAY, right: 3, tries: 3 }, skills = Object.fromEntries(J.UNITS.m2.skills.map(id => [id, rec]));
+    const at = done => mk(new Mem({ [K.skills]: JSON.stringify({ v: 1, skills, done }) })).unitStatus('m2'), a = at({}), z = at({ 'm2.design': true });
+    T.ok('m2: all 6 skills mastered without the design task is not done', a.state === 'in-progress' && a.mastered === 6 && a.of === 6, a);
+    T.ok('m2: all 6 skills mastered and the design task done is done, without its exam skills', z.state === 'done' && z.mastered === 6, z); }
+  T.ok('units: c3 owns its 5 frozen ids on its page, its exam skills as deep, its design task as the gate', J.UNITS.c3.skills.join() === 'c3.thermal,c3.propulsive,c3.overall,c3.size,c3.derive' && J.UNITS.c3.deep.join() === 'c3.exam,c3.split' && J.UNITS.c3.gate.join() === 'c3.design' && J.UNITS.c3.page === 'modules/03-cycle-and-performance/units/c3.html');
+  { const rec = { unit: 'c3', stage: 2, streak: 3, mastered: true, box: 1, due: NOW + F.DAY, right: 3, tries: 3 }, skills = Object.fromEntries(J.UNITS.c3.skills.map(id => [id, rec]));
+    const at = done => mk(new Mem({ [K.skills]: JSON.stringify({ v: 1, skills, done }) })).unitStatus('c3'), a = at({}), z = at({ 'c3.design': true });
+    T.ok('c3: all 5 skills mastered without the design task is not done', a.state === 'in-progress' && a.mastered === 5 && a.of === 5, a);
+    T.ok('c3: all 5 skills mastered and the design task done is done, without its exam skills', z.state === 'done' && z.mastered === 5, z); }
+  T.ok('units: c4 owns its 5 frozen ids on its page, its exam skills as deep, its design task as the gate', J.UNITS.c4.skills.join() === 'c4.tsfc,c4.specific,c4.trip,c4.link,c4.derive' && J.UNITS.c4.deep.join() === 'c4.exam,c4.range' && J.UNITS.c4.gate.join() === 'c4.design' && J.UNITS.c4.page === 'modules/03-cycle-and-performance/units/c4.html');
+  { const rec = { unit: 'c4', stage: 2, streak: 3, mastered: true, box: 1, due: NOW + F.DAY, right: 3, tries: 3 }, skills = Object.fromEntries(J.UNITS.c4.skills.map(id => [id, rec]));
+    const at = done => mk(new Mem({ [K.skills]: JSON.stringify({ v: 1, skills, done }) })).unitStatus('c4'), a = at({}), z = at({ 'c4.design': true });
+    T.ok('c4: all 5 skills mastered without the design task is not done', a.state === 'in-progress' && a.mastered === 5 && a.of === 5, a);
+    T.ok('c4: all 5 skills mastered and the design task done is done, without its exam skills', z.state === 'done' && z.mastered === 5, z); }
+  for (const [u, sk, n] of [['c1', 'c1.ram', 5], ['t1', 't1.sfee', 5], ['c2', 'c2.eff', 5], ['t2', 't2.heat', 6], ['m2', 'm2.react', 6], ['c3', 'c3.overall', 5], ['c4', 'c4.trip', 5]]) {
     const s = new Mem({ [K.skills]: JSON.stringify({ v: 1, skills: { [sk]: { unit: u, stage: 2, streak: 3, mastered: true, box: 1, due: NOW - 1, right: 3, tries: 3 } }, done: {} }) }), c = mk(s), st = c.unitStatus(u);
-    T.ok(u + ': a mastered, due ' + sk + ' counts toward ' + u + ' (in progress, 1 of 5 mastered, 1 due)', st.state === 'in-progress' && st.mastered === 1 && st.of === 5 && st.due === 1, st);
+    T.ok(u + ': a mastered, due ' + sk + ' counts toward ' + u + ' (in progress, 1 of ' + n + ' mastered, 1 due)', st.state === 'in-progress' && st.mastered === 1 && st.of === n && st.due === 1, st);
     T.ok(u + ': ' + sk + ' is in the review queue under ' + u, c.reviewQueue().total === 1 && c.reviewQueue().units[0].unit === u);
   }
 
