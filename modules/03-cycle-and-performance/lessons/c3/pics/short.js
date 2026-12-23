@@ -12,9 +12,10 @@ const draw = o => Object.entries(o).forEach(([k, g]) => { let v; Object.definePr
 /* the small engine at a small size: scaled whole, so it keeps its shape, with lines as thick as elsewhere */
 const engine = (x, y, r, k) => `<g class="se" transform="translate(${x} ${y}) scale(${k})">${P.engine(0, 0, r)}</g>`, split = (...a) => P.split(...a), fan = (...a) => P.fan(...a);
 /* the larger and the low drawing of one moment in one picture: the window's height shows one of them, so a phone that is turned gets the
-   drawing for its new shape without a new step. Each keeps its own definitions and styles; what a style says of its picture's root goes to its own part */
-const PAIR = {}; P.phone = k => PAIR[k] || (PAIR[k] = (() => { const A = P[k], B = P[k + 'S'], cls = (A.match(/^<svg class="c3 ?([^"]*)"/) || [])[1], part = (s, c, own) => { const h = s.slice(s.indexOf('>') + 1, s.lastIndexOf('</svg>')); return `<g class="${c}">${own ? h.split(`svg.c3.c3.${own}`).join(`svg.c3.c3 .${c}`) : h}</g>`; };
-  return `${A.slice(0, A.indexOf('>') + 1)}<style>@media (max-height:839.98px){svg.c3.c3 .tall{display:none}}@media (min-height:840px){svg.c3.c3 .low{display:none}}</style>${part(A, 'tall', cls)}${part(B, 'low', 'c3short')}</svg>`; })());
+   drawing for its new shape without a new step. On a small upright phone a step that asks nothing gives its picture most of the screen (unit.js: .u-lean):
+   there the larger one shows. lean: only there; low: the low drawing's name. Each keeps its own definitions and styles; what a style says of its picture's root goes to its own part */
+const PAIR = {}; P.phone = (k, { lean = false, low = k + 'S' } = {}) => PAIR[k + low + lean] || (PAIR[k + low + lean] = (() => { const A = P[k], B = P[low], cls = (A.match(/^<svg class="c3 ?([^"]*)"/) || [])[1], part = (s, c, own) => { const h = s.slice(s.indexOf('>') + 1, s.lastIndexOf('</svg>')); return `<g class="${c}">${own ? h.split(`svg.c3.c3.${own}`).join(`svg.c3.c3 .${c}`) : h}</g>`; };
+  return `${A.slice(0, A.indexOf('>') + 1)}<style>${lean ? '' : '@media (max-height:839.98px){'}:where(html:not(.u-lean)) svg.c3.c3 .tall{display:none}${lean ? '' : '}@media (min-height:840px){svg.c3.c3 .low{display:none}}'}:where(html.u-lean) svg.c3.c3 .low{display:none}</style>${part(A, 'tall', cls)}${part(B, 'low', 'c3short')}</svg>`; })());
 const CSS = 'svg.c3.c3.c3short text{font-size:25px}svg.c3.c3 .se path{vector-effect:non-scaling-stroke;stroke-width:1.6}', pic = (h, from, body, o = {}) => svg(480, h, of(from), body, { cls: 'c3short', css: CSS + (o.css || ''), defs: (o.defs || '') + hatchDef('c3s'), stage: of(from, 'data-stage'), done: of(from, 'data-label-done') });
 
 /* steps 1 and 2: the engine at the left, the fuel's power and its bar beside it */

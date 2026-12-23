@@ -10,9 +10,12 @@ const SRC = [`ESN 011 numbers: JetRef (kit/reference/), cruise: air flow, bypass
   'Saravanamuttoo et al., Gas Turbine Theory, ch. 3 (aircraft propulsion cycles); Cumpsty and Heyes, Jet Propulsion, ch. 3; Hill and Peterson, Mechanics and Thermodynamics of Propulsion, ch. 5; Walsh and Fletcher, Gas Turbine Performance',
   'Overall efficiency of modern engines at cruise: IPCC, Aviation and the Global Atmosphere (1999), section 7.4.1.2'];
 
-/* a phone's stage is short: under 840 px high every picture has its own low drawing (pics/short.js). On a taller phone the larger
-   picture has room for its words (P.phone holds both, and the window's height shows one, also after a turn), except the one-jet and the giant-fan pictures (steps 7 to 10 and 13), which always use the low one */
-const phone = k => ['oneNum', 'one', 'oneAsk', 'limit'].includes(k) ? (window.matchMedia && matchMedia('(max-height:759.98px)').matches && P[k + 'XS']) || P[k + 'S'] : P.phone(k);   // XS: beside a fraction on the board, a short phone has room for two lines only
+/* a phone's stage is short: under 840 px high a picture has its own low drawing (pics/short.js). On a taller phone the larger picture
+   has room for its words, and on a small upright phone it has that room on a step that asks nothing. P.phone holds both drawings: the page
+   shows the one that fits, also after a turn. The one-jet and the giant-fan pictures (steps 7, 8 and 13) use the larger one only on such a
+   step of a small phone, and steps 9 and 10, which ask, always use the low one */
+const slim = k => window.matchMedia && matchMedia('(max-height:759.98px)').matches && P[k + 'XS'] ? k + 'XS' : k + 'S';   // XS: beside a fraction on the board, a short phone has room for two lines only
+const phone = k => k === 'oneAsk' ? P[slim(k)] : ['oneNum', 'one', 'limit'].includes(k) ? P.phone(k, { lean: true, low: slim(k) }) : P.phone(k);
 /* step 7, slower: each line follows from the figures on the line above it */
 const Q = { v2: (+v0) ** 2, j2: (+f(C.one.Vj, 1)) ** 2, dv: +f(C.one.Vj, 1) - +v0 }; Q.d2 = Math.round(Q.j2) - Math.round(Q.v2); Q.half = Q.d2 / 2; Q.F = +f(C.one.m, 1) * +f(Q.dv, 1) / 1000;
 /* steps 9 and 10: the efficiency as one fraction. c: ' st' strikes out what cancels, once the learner has found it */
