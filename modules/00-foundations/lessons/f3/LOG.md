@@ -63,5 +63,28 @@ the unit needs another title. Working title: "Push it down, it moves to the side
    solve). They show from the next player update; copy.md lists them.
 2. The formula reader takes a typed `x` as × and shows `w` as ω, so neither can be a letter in a problem.
 3. The unit template loads f1's old skills file and names `f1.units`, which does not exist.
-4. `exam-stage.mjs` passes with 0 checks when no problem has `multi`, and it cannot find test values for tolerances above about 0.67 %.
+4. Settled in the next player update: `exam-stage.mjs` passed with 0 checks when no problem had `multi`.
 5. `stage-page.mjs` reads "137 kN × sin 18°" as 137 × 18. It should work out sin and cos. f3 now writes sin(18°), which the check skips as "no plain sum".
+
+## Final checks (on b02b878; only this log changed after it)
+
+| Check | Result |
+|---|---|
+| check.mjs | 0 failures |
+| lessons gate, 390 and 1280 | 4 of 4 each; at 1280 the golden journey passed on its automatic retry |
+| Stage check (stage-page) | 125 at 390, 121 at 1280, 0 failed |
+| exam stage | 402 passed |
+| layout | 206 passed |
+| stage.mjs, cues.mjs, keys.mjs | 150, 100, 198 passed |
+| unit page, keyboard, 390 and 1280 | 106 and 47 passed, each width |
+| routes.mjs | 1,202,555 right and 808,375 wrong answers, 0 judged wrongly |
+| referee.mjs, copy-check.mjs | 20 of 20; 427 texts, 0 missing |
+| psuite, tools/test.mjs | 47 jobs, 0 failed; 43 of 43 |
+| lane-diff | 24 passed, 1 failed: the review page's list, which new-unit.mjs edits |
+| Next player version (44e9e9b), trial | slips 35, layout 217, exam stage 740, 0 failed |
+
+## Doubts
+
+- The Do names both test pushes, so the learner checks the soft direction and does not find it.
+- The support's numbers are made up for teaching. The 60 to 80 min for Practise is an estimate from 44 problems.
+- The title: "sideways" is banned; the owner decides.
