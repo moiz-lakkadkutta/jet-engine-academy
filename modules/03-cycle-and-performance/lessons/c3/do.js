@@ -18,8 +18,8 @@ window.C3Do = function (el, c) {
     <p class="ctx">${c.brief}</p>
     <form class="num-row predict"><label for="dpred">${c.predict.label}${inU(c.unit)} =</label> <input id="dpred" inputmode="decimal" autocomplete="off" aria-describedby="dfbp">${u} <button class="btn primary" type="submit">Save my prediction</button></form>
     <div class="fbp" id="dfbp" aria-live="polite"></div>
-    <div class="tools"><button type="button" class="tool" data-t="pad" aria-expanded="false">✎ Scratch pad</button> <button type="button" class="tool" data-t="calc" aria-expanded="false">Calculator</button></div><div class="panels"><div class="panel pad" hidden></div><div class="panel calc" hidden></div></div>
     <div class="hand"></div>
+    <div class="tools"><button type="button" class="tool" data-t="pad" aria-expanded="false">✎ Scratch pad</button> <button type="button" class="tool" data-t="calc" aria-expanded="false">Calculator</button></div><div class="panels"><div class="panel pad" hidden></div><div class="panel calc" hidden></div></div>
     <div class="model" hidden><h3 class="dh">${c.modelHead}</h3><p class="ctx">${c.check}</p>
       <div class="slider"><label for="dsl">${c.slider.label}</label> <button type="button" class="mini" data-d="-10" aria-label="−10 ${c.slider.unit}">−10</button><button type="button" class="mini" data-d="-1" aria-label="−1 ${c.slider.unit}">−1</button><input id="dsl" type="range" min="${c.slider.min}" max="${c.slider.max}" step="${c.slider.step}" value="${c.slider.value}"><button type="button" class="mini" data-d="1" aria-label="+1 ${c.slider.unit}">+1</button><button type="button" class="mini" data-d="10" aria-label="+10 ${c.slider.unit}">+10</button> <output for="dsl"></output><span class="live" aria-hidden="true"></span></div>
       <div class="dz"><div class="dpic"></div><div class="dread"></div></div>
@@ -33,6 +33,7 @@ window.C3Do = function (el, c) {
   /* every reply opens with its start in view, under the part tabs. next: what the learner does then, below the reply; from: the box or choice it answers, above it. Both show too when they fit */
   const into = (p, next, from) => { const sc = p.closest('.u-scroll'), seg = sc && sc.querySelector('.u-seg:not([hidden])'), S = sc ? sc.getBoundingClientRect() : { top: 0, bottom: innerHeight }, lo = S.top + (seg ? seg.offsetHeight : 0) + 6, hi = Math.min(S.bottom, innerHeight) - 6, top = p.getBoundingClientRect().top, end = (next || p).getBoundingClientRect().bottom, t = from ? from.getBoundingClientRect().top : top;
     let dy = Math.max(0, end - hi); if (t - dy < lo && end - (t - lo) <= hi) dy = t - lo; if (top - dy < lo) dy = top - lo; if (dy) (sc || document.scrollingElement).scrollTop += dy; };
+  const note = h => { const p = q('.fbp'); say(p, '', h); p.classList.add('fbp'); into(p); };   // a prediction that can't be used: a free note, in the same box
   let pred = null, sumT = 0;
   const set = v => { rng.value = Math.min(c.slider.max, Math.max(c.slider.min, v)); draw(); };
   const draw = () => { const x = +rng.value, m = c.model(x), t = `${f(x)}${c.slider.unit ? ' ' + c.slider.unit : ''}`;
@@ -77,9 +78,9 @@ window.C3Do = function (el, c) {
       const b = p.querySelector('.show'); if (b) b.onclick = () => { inp.focus({ preventScroll: true }); inp.select(); reply('', `<strong>Worked:</strong> ${s.work} Type the result in the box to go on.`); }; };
     inp.focus({ preventScroll: true }); prev ? into(prev, fm) : fm.scrollIntoView({ block: 'nearest', behavior: 'auto' }); };
   q('form.predict').onsubmit = e => { e.preventDefault(); const raw = q('#dpred').value, v = read(raw);
-    if (!Number.isFinite(v)) { q('.fbp').textContent = 'Type a number first: your best estimate is fine.'; into(q('.fbp')); return; }
-    const m = c.predict.check(v, esc(raw.trim())); if (m) { q('.fbp').innerHTML = m; into(q('.fbp')); return; }
-    pred = v; lock(q('form.predict')); q('.fbp').innerHTML = `<p><strong>Prediction saved: ${f(v, v % 1 ? 1 : 0)}${c.unit ? ' ' + c.unit : ''}.</strong></p>`; keep({ pred, n: 0 }); hands(c.hand(v)); };
+    if (!Number.isFinite(v)) { note('Type a number first: your best estimate is fine.'); return; }
+    const m = c.predict.check(v, esc(raw.trim())); if (m) { note(m); return; }
+    pred = v; lock(q('form.predict')); q('.fbp').className = 'fbp'; q('.fbp').innerHTML = `<p><strong>Prediction saved: ${f(v, v % 1 ? 1 : 0)}${c.unit ? ' ' + c.unit : ''}.</strong></p>`; keep({ pred, n: 0 }); hands(c.hand(v)); };
   q('form.final').onsubmit = e => { e.preventDefault(); const raw = q('#dans').value, v = read(raw); fb.hidden = false; fb.classList.remove('good', 'ok', 'bad');
     if (!Number.isFinite(v)) { fb.textContent = 'Type a number first.'; into(fb, null, q('form.final')); return; }
     if (v !== c.answer) { fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> ${c.wrong(v)}`; if (Number.isInteger(v) && v >= c.slider.min && v <= c.slider.max) set(v); q('#dans').select(); into(fb, null, q('form.final')); return; }

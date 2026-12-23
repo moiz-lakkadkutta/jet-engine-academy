@@ -3,7 +3,7 @@
    added share? P.second: added power → thrust power, and the wake. P.askOv: the two shares, and the whole. */
 (function () {
 'use strict';
-const C = window.C3, P = window.C3P, { cue, txt, svg, hatchDef, f } = P;
+const C = window.C3, P = window.C3P, { cue, txt, svg, hatchDef, arrow, engine, f } = P;
 const S = 5.6, Y = 66, hF = C.fuel * S, hA = C.add * S, hP = C.push * S, hW = hA - hP, hH = C.heat * S;
 const X0 = 8, X1 = 122, X2 = 300, yH = Y + hA + 30, yW = Y + hP + 12, n = v => v.toFixed(1), two = v => `${f(v, 2)} MW`;
 const band = { fuel: `<rect data-k="fuel" x="${X0}" y="${Y}" width="${X1 - X0}" height="${n(hF)}" class="tint"/><rect x="${X0}" y="${Y}" width="${X1 - X0}" height="${n(hF)}" class="ln2"/>`,
@@ -16,7 +16,7 @@ const lab = { fuel: pair(X0, 24, 'fuel', two(C.fuel)), add: pair(X1 + 24, 24, 'a
 const O = { stage: 'stream', defs: hatchDef('c3h') }, H = 262;
 
 P.first = svg(480, H, `The fuel’s ${f(C.fuel, 2)} megawatts as one stream, to scale. ${f(C.add, 2)} megawatts are added to the air as motion. The other ${f(C.heat, 2)} leave as heat.`,
-  `${band.fuel}${lab.fuel}${cue(3, `<g class="rise">${band.add}</g>`)}${cue(4, lab.add)}${cue(5, `<g class="rise">${band.heat}</g>${lab.heat}`)}`, O);
+  `${band.fuel}${lab.fuel}<g class="jets">${cue(1, `${engine(150, 140, 50)}${arrow(240, 140, 350, 140)}${txt(362, 148, 'core jet', 'b')}`)}${cue(2, `${arrow(226, 104, 300, 104)}${arrow(226, 176, 300, 176)}${txt(312, 112, 'bypass jet', 'b')}`)}</g>${cue(3, `<g class="rise">${band.add}</g>`)}${cue(4, lab.add)}${cue(5, `<g class="rise">${band.heat}</g>${lab.heat}`)}`, { ...O, css: 'svg.c3.c3:has([data-at="3"].at) .jets{display:none}' });   // the two jets show while the voice names them; then the stream takes their place
 P.askTh = svg(480, H, `The fuel’s ${f(C.fuel, 1)} megawatts, and the ${f(C.add, 2)} megawatts added to the air. The added share is the question.`,
   `${band.fuel}${txt(X0, 24, 'fuel', 'k')}${band.add}${lab.add}${band.heat}${txt(X2 + 12, yH + hH / 2 + 8, 'left as heat', 'k')}<g class="q0">${txt(X2 + 24, Y + hA / 2 + 12, '? %', 'big')}</g><g class="q1">${txt(X2 + 24, Y + hA / 2 + 12, `${f(100 * C.th, 1)} %`, 'big')}</g>`,
   { ...O, done: `${f(100 * C.th, 1)} percent of the fuel’s power is added to the air.` });
