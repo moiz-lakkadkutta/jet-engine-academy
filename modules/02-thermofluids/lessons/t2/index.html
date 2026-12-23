@@ -29,9 +29,12 @@
   /* the Do on the sheet: status by glyph and word, never the accent (DESIGN §1, §13); kit-styled steppers; the bar scrolls with the model on desktop */
   .item.design .rd.ok,.item.design .rd.no{box-shadow:none}   /* the rows say ✓ under / ✗ over in words */
   .item.design .hand .show:not([hidden]){display:block;margin-top:10px}
-  @media (max-width:600px){.item.design .slider{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2)}.item.design .slider>*{order:1}.item.design .slider label{grid-column:1/-1;order:0}.item.design .slider input[type=range]{grid-column:1/-1;order:5}.item.design .slider .live,.item.design .slider output{grid-column:1/-1;order:6}}
+  @media (max-width:600px){.item.design .slider{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2)}.item.design .slider>*{order:1}.item.design .slider .lb{grid-column:1/-1;order:0}.item.design .slider input[type=range]{grid-column:1/-1;order:5}.item.design .slider .live{grid-column:1/-1;order:6}}
   .item.design ul.facts{margin:0 0 var(--sp-3);padding-left:1.2em;line-height:1.5}.item.design ul.facts li{margin-bottom:var(--sp-1)}
   .item.design .slider .mini{white-space:nowrap}
+  .item.design .slider .lb{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 var(--sp-3)}.item.design .slider .now{font-weight:600;white-space:nowrap}
+  #do .endcard p:has(.btn){display:flex;flex-wrap:wrap;gap:12px}
+  #do .endcard [role=status]:focus,#do .whyq .fbw:focus{outline-offset:0;padding:var(--sp-2) var(--sp-3);border-radius:var(--r-m)}
   .item.design details.calcd{margin:var(--sp-3) 0;font-size:var(--fs-body)}
   .item.design details.calcd summary{cursor:pointer;min-height:44px;display:flex;align-items:center;text-decoration:underline}
   .item.design h4{font-size:var(--fs-body);font-weight:600;line-height:1.4;margin:var(--sp-3) 0 var(--sp-2);color:var(--s-ink)}
@@ -251,7 +254,8 @@
      prediction, so nobody has to calculate to see it → answer → explain. Two hand steps under the model are the condition for
      passing, in any order with the rest; near their boiler the model hides its numbers until they are done. */
   const STEP = 10, LO = 330, HI = 780, ANS = T.Tbest, TX = T.A.TEXH, TO = T.A.TOUT, K0 = T.K0;
-  const model = t => ({ svg: PIC.doModel(t), summary: `the boiler catches ${f(T.caught(t))} kJ/kg, and ${f(100 * T.share(t), 1)} % of it can be work: ${f(T.won(t), 1)} kJ/kg.`,
+  let mineAt = null;   // the learner's prediction, once it is saved: the model outlines it
+  const model = t => ({ svg: PIC.doModel(t, false, mineAt), summary: `the boiler catches ${f(T.caught(t))} kJ/kg, and ${f(100 * T.share(t), 1)} % of it can be work: ${f(T.won(t), 1)} kJ/kg.`,
     rows: [['Heat caught', f(T.caught(t), 1), 'kJ/kg'], ['Share kept, 1 − <span class="fm">T<sub>0</sub> ÷ T<sub>b</sub></span>', f(100 * T.share(t), 1), '%'], ['Work won back', f(T.won(t), 1), 'kJ/kg']] });
   const brief = `<h3>Which boiler temperature, Tb, wins back the most work?</h3><p class="ctx">A power station’s exhaust runs a second engine.</p><ul class="facts"><li>The exhaust is at <strong>${f(TX)} K</strong>, the outside air at <strong>${f(TO, 2)} K</strong> (assumed for this task).</li><li>The exhaust heats the boiler, and can cool only to Tb. Each kilogram gives <strong>cp(${f(TX)} − Tb)</strong> of heat, with cp = ${f(T.cph)} J/(kg·K).</li><li>A perfect engine takes that heat in at Tb and gives its waste heat to the outside air.</li></ul><p class="ctx">Predict first. Then explore the live model.</p>`;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -260,14 +264,14 @@
   const endHTML = () => { const ms = SKILLS.filter(id => P.skill(id).mastered).length, nr = nextReview(); return `<p role="status"><strong>Design task passed ✓</strong> ${ms === SKILLS.length ? `All ${SKILLS.length} skills are mastered too: the unit is mastered.` : `Still to master in Practise: ${SKILLS.length - ms} of ${SKILLS.length} skills.`}${nr ? ` Next review: ${nr}.` : ''}</p><p><a class="btn primary" href="${ms === SKILLS.length ? '#gate' : '#practise'}">${ms === SKILLS.length ? 'See your progress ›' : 'Back to Practise ›'}</a> <a class="btn" href="#deep">Exam depth (optional) ›</a></p>`; };
   P.on(() => { const ec = $('#do .endcard'); if (ec && doEnd && !ec.contains(document.activeElement)) ec.innerHTML = doEnd(); });
   const design = el => {
-    doEnd = endHTML;
+    doEnd = endHTML; mineAt = null;
     el.innerHTML = `<div class="item design">
       ${brief}
       <form class="num-row predict"><label for="dpred">Your prediction of the best Tb<span class="vh">, in K</span> =</label> <input id="dpred" inputmode="decimal" aria-describedby="dfbp"> <span>K</span> <button class="btn primary" type="submit">Save my prediction</button></form>
       <div class="fbp" id="dfbp" aria-live="polite"></div>
       <div class="model" hidden>
         <h3>Explore the model</h3>
-        <div class="slider"><label for="dsl">Boiler temperature Tb</label> <button type="button" class="mini" data-d="-10" aria-label="100 K cooler">−100</button><button type="button" class="mini" data-d="-1" aria-label="10 K cooler">−10</button><input id="dsl" type="range" min="${LO}" max="${HI}" step="${STEP}" value="${LO}"><button type="button" class="mini" data-d="1" aria-label="10 K hotter">+10</button><button type="button" class="mini" data-d="10" aria-label="100 K hotter">+100</button> <output for="dsl"></output><span class="live" aria-hidden="true"></span></div>
+        <div class="slider"><div class="lb"><label for="dsl">Boiler temperature Tb</label> <span class="now"><output for="dsl"></output><span class="vd" aria-hidden="true"></span></span></div> <button type="button" class="mini" data-d="-10" aria-label="100 K cooler">−100</button><button type="button" class="mini" data-d="-1" aria-label="10 K cooler">−10</button><input id="dsl" type="range" min="${LO}" max="${HI}" step="${STEP}" value="${LO}"><button type="button" class="mini" data-d="1" aria-label="10 K hotter">+10</button><button type="button" class="mini" data-d="10" aria-label="100 K hotter">+100</button> <span class="live" aria-hidden="true"></span></div>
         <div class="dz"><div class="dpic"></div><div class="dread" data-verdict="prediction"></div></div>
         <p class="sum" aria-live="polite"></p>
         <form class="num-row final"><label for="dans">Best boiler temperature Tb<span class="vh">, in K</span> =</label> <input id="dans" inputmode="decimal" aria-describedby="dfb"> <span>K</span> <button class="btn primary" type="submit">Check</button></form>
@@ -279,10 +283,10 @@
     let pred = null, sumT = 0, handAt = NaN, handsDone = false, whyDone = false;
     const secret = x => !handsDone && Math.abs(x - handAt) < STEP;   // the learner works these numbers out by hand first
     const lock = form => form.querySelectorAll('input, button').forEach(x => { x.disabled = true; });
-    const draw = (at = +rng.value) => { const x = at, ask = secret(x), m = ask ? { svg: PIC.doModel(x, true), summary: 'you work out the numbers of this boiler below.', rows: [['Numbers', 'yours to work out', 'below']] } : model(x);
+    const draw = (at = +rng.value) => { const x = at, ask = secret(x), m = ask ? { svg: PIC.doModel(x, true, mineAt), summary: 'you work out the numbers of this boiler below.', rows: [['Numbers', 'yours to work out', 'below']] } : model(x);
       const mine = T.won(pred), w1 = v => Math.round(v * 10), v1 = w1(T.won(x)) - w1(mine);   // the verdict beside the slider: against the learner's own prediction, so it never gives the best point away
       const vs = `${v1 > 0 ? '✓ more than' : v1 < 0 ? '✗ less than' : 'the same as'} ${handsDone ? `your ${f(mine, 1)}` : 'at your prediction'}`;
-      out.textContent = `${f(x)} K`; q('.live').textContent = ask ? `Area: ${vs}` : `${f(T.won(x), 1)} kJ/kg: ${vs}`; rng.setAttribute('aria-valuetext', `${f(x)} K: ${m.summary} That is ${vs.replace(/^. (?=more|less)/, '')}.`);
+      out.textContent = `${f(x)} K`; q('.vd').textContent = ` · ${v1 > 0 ? '✓ more' : v1 < 0 ? '✗ less' : 'same'}`; q('.live').textContent = ask ? `Area: ${vs}` : `${f(T.won(x), 1)} kJ/kg: ${vs}`; rng.setAttribute('aria-valuetext', `${f(x)} K: ${m.summary} That is ${vs.replace(/^. (?=more|less)/, '')}.`);
       q('.dpic').innerHTML = m.svg; q('.dread').innerHTML = m.rows.map(([k, v, u]) => `<div class="rd"><span>${k}</span><strong>${v}</strong> ${u}</div>`).join('');
       clearTimeout(sumT); sumT = setTimeout(() => { if (document.activeElement !== rng) q('.sum').textContent = `At ${f(x)} K, ${m.summary}`; }, 600); };
     q('.dpic').innerHTML = PIC.doStart;   // the exhaust, the boiler and the second engine, before the prediction
@@ -297,6 +301,7 @@
       const see = () => requestAnimationFrame(() => { if (document.activeElement === fm.querySelector('input')) (sb.hidden ? p : sb).scrollIntoView({ block: 'nearest' }), p.scrollIntoView({ block: 'nearest' }); });   // the message comes into view with its box
       const say_ = (c, h) => { p.className = 'fbs fb' + c; p.innerHTML = h; see(); }; sb.onclick = () => { sb.hidden = true; say_('', `${o.work} Type the result.`); fm.querySelector('input').focus(); };
       fm.querySelector('input').oninput = e => e.target.removeAttribute('aria-invalid');
+      fm.querySelector('input').onfocus = () => { if (+rng.value !== handAt) { rng.value = handAt; draw(); } };   // the picture shows the boiler this step asks about
       const cp_ = calc.querySelector('.calc'), cb = calc.querySelector('.tool'), show = on => { cp_.hidden = !on; cb.setAttribute('aria-expanded', String(on)); if (on) LP.calcPanel(cp_, calcSt, { vals: o.vals }, fm.querySelector('input')); };   // the player's calculator, filled for this box
       calc.hidden = false; show(!cp_.hidden); cb.onclick = () => { show(cp_.hidden); if (!cp_.hidden) cp_.querySelector('input').focus(); };
       fm.onsubmit = e => { e.preventDefault(); const raw = fm.querySelector('input').value, x = read(raw), near = v => Math.abs(x - v) <= o.tol;
@@ -309,7 +314,7 @@
       if (!Number.isFinite(v)) return no('Type a number first: your best estimate is fine.');
       if (v <= T.LOW) return no(`“${esc(raw.trim())}” reads as ${f(v)} K. ${v > 15 && v < TO - 1 ? 'If you meant °C, add 273.15. ' : ''}The boiler must be clearly hotter than the outside air, ${f(TO, 2)} K, or the engine has nothing to work with. Predict again.`);
       if (v >= T.HIGH) return no(`The exhaust is at ${f(TX)} K and must be clearly hotter than the boiler, or no heat flows. Predict again.`);
-      pred = v; lock(q('form.predict'));
+      pred = mineAt = v; lock(q('form.predict'));
       const own = Math.abs(v - ANS) < STEP, h = T.handAt(own ? v + 2 * STEP : v), H = T.handBoiler(h), c = H.heat.v, w = H.work.v, moved = h !== v;   // calc.js: at some temperatures a wrong method gives the right number, so the check moves to a boiler where none does
       const s4 = x => f(x, Math.max(0, 3 - Math.floor(Math.log10(x))));   // 4 figures: the worked line's result, typed as it stands, is right
       const say = (q, m) => Object.entries(q.wrong).map(([k, x]) => [x, m[k]]);

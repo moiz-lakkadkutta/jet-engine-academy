@@ -59,3 +59,11 @@ Merged main 32d15f9 (the player update). Changed for it:
 - test/traps.mjs now checks every "A to B" range in a sense line, also per kilogram, per pair of kilograms and as a share of the heat. The old texts fail it: mixing 7 to 47 kJ (real 8 to 109) and valve 48 to 122 kJ (real 47 to 120). A range that nothing can work out is a failure.
 - Spoken words: 550. At about 138 words a minute that is just under 4 minutes; estimated, not measured. The review's longer spoken lines were shortened, and words were cut in steps 3, 7, 8, 9, 11, 12 and 15 to make room.
 - copy.md now also lists the progress, review and finished states of the unit page, the names a screen reader reads, and every picture description.
+
+## Design review 1 (on 7b87d58), all 15 rows
+- Opening picture (7): ESN 011 cut open (the kit's engine, as in c1 and m1), its fuel, thrust and warm air as streams, to scale where they meet the engine. A draft, waiting for an answer.
+- Each answer stands once on the stage: on the board in steps 7, 8 and 12, in the picture in step 13 (1, 10, 12). Step 13 draws how far each fan warms the air, to one scale, with a level line and the extra hatched (8). Its power is a real superscript (13).
+- Do: the hand steps draw the boiler they ask about, with its numbers hidden (2); a short verdict beside the temperature (3); the prediction is outlined and labelled "yours" (4); 12 px between the buttons (14); padding inside the focus rings (15).
+- Loops: the dots of step 6 cross their whole band, fade at both ends and never stop (5); the cups of step 3 fade out and in at the restart (6). Practise machines have a shaft with a work arrow, the nozzle has none (9). Step 9's leader line is shorter (11).
+- Tests changed with the drawings. stage.mjs now gives a wrong answer first in steps 7, 8, 12 and 13, and asks for the answer exactly once (before: on the board and in the picture). cues.mjs reads the hidden answer from the board. loop.mjs measures all three streams, the spread and the curls (before: two flat bands).
+- copy.md: only the lines that changed. Its practice problems are examples of random draws, so they were not drawn again.

@@ -42,17 +42,19 @@ P.squeezeNarrow = P.flat(P.squeeze, 480, 110, `
 P.fan = svg(460, 208, `ESN 011’s fan at take-off: air in at ${f(T.T1, 2)} kelvin, out at ${f(T.T2, 2)} kelvin with ${f(T.FPR, 2)} times the pressure. The entropy made in each kilogram is the unknown.`, at(0, `
   <path d="M2 38H458M2 126H458" class="ln2"/>${air(30, 48, 68)}${arrow(106, 82, 176, 82)}${blades(200, 44, 120)}${arrow(248, 82, 318, 82)}${air(336, 58, 48)}
   ${tx(2, 22, `${f(T.T1, 2)} K`)}${tx(458, 22, `${f(T.T2, 2)} K`, '', 'end')}${tx(458, 154, `${f(T.FPR, 2)} × pressure`, 'k', 'end')}
-  <g class="q">${tx(2, 198, 'Δs = ?', 'mid')}</g><g class="q1">${tx(2, 198, `Δs = ${f(T.ds, 1)} J/(kg·K)`, 'mid')}</g>`),
+  <g class="q">${tx(2, 198, 'Δs = ?', 'mid')}</g>`),
   { css: ANS + P.boardAns('a11', `Δs = ${f(T.ds, 1)} J/(kg·K)`) + '@media(min-width:900px){main:has(>.ask:not([hidden]))>.board :is(#eq,#ghosts){font-size:clamp(26px,3.4vw,44px)!important}}',   /* the longest equation, beside a question */
     done: `ESN 011’s fan makes ${f(T.ds, 1)} joules per kilogram per kelvin of entropy at take-off.` });
 
-/* PERFECT. Two thermometers behind two fans with the same pressure ratio: ESN 011's, and a perfect one (hidden). */
-const th = (x, K, id) => J.thermometer({ x, y: 8, h: 98, w: 16, T: K, min: T.T1, max: T.HI, unit: 'K', ticks: [T.T1], text: '', id }).replace(/>([\d,.]+ K)<\/text>/, '>in: $1</text>');   // the scale starts at the air going in
+/* PERFECT. How far each fan warms the air, to one scale from the air going in: ESN 011's column, and a perfect fan's (hidden). Answered, a level line
+   runs from the perfect column's top across ESN 011's: what stands above it is the extra, hatched as in steps 10 and 11. */
+const kP = 110 / (T.T2 - T.T1), bP = 138, tE = bP - 110, tQ = bP - (T.T2p - T.T1) * kP;
 P.perfect = svg(460, 208, `Two fans with the same pressure ratio, at take-off. Behind ESN 011’s fan the air is at ${f(T.T2, 1)} kelvin. Behind a perfect fan: warmer or cooler?`, at(0, `
-  ${th(100, T.T2, 't2-ta')}${tx(108, 172, 'ESN 011', '', 'middle')}${tx(108, 200, `${f(T.T2, 1)} K`, 'b', 'middle')}${tx(328, 172, 'perfect', '', 'middle')}
-  <g class="q"><rect x="320" y="8" width="16" height="112" rx="8" class="ln2"/>${tx(328, 200, '? K', 'b', 'middle')}</g>
-  <g class="q1">${th(320, T.T2p, 't2-tb')}${tx(328, 200, `${f(T.T2p, 1)} K`, 'b', 'middle')}${tx(221, 64, `${f(T.extra, 1)} K extra`, 'b', 'middle')}</g>`),
-  { css: ANS + 'svg.t2 .jp-thermo text.k,.pic svg.t2 .jp-thermo text.k{stroke:var(--stage,var(--surface))}', done: `Same pressure: ESN 011’s fan leaves the air at ${f(T.T2, 1)} kelvin, a perfect fan at ${f(T.T2p, 1)}. The extra ${f(T.extra, 1)} kelvin marks the losses.` });
+  <line x1="14" y1="${bP}" x2="446" y2="${bP}" class="ln2"/>${rect(34, tE, 64, 110, 'cold')}${tx(230, 130, `in: ${f(T.T1, 2)} K`, 'k', 'middle')}
+  ${tx(66, 170, 'ESN 011', '', 'middle')}${tx(66, 198, `${f(T.T2, 1)} K`, 'b', 'middle')}${tx(394, 170, 'perfect', '', 'middle')}
+  <g class="q"><path d="M362 ${bP}V20H426V${bP}" class="dash"/>${tx(394, 198, '? K', 'b', 'middle')}</g>
+  <g class="q1">${rect(362, tQ, 64, bP - tQ, 'cold')}<rect x="34" y="${tE}" width="64" height="${(tQ - tE).toFixed(1)}" style="fill:var(--stage,var(--surface))"/>${rect(34, tE, 64, tQ - tE, 'xtra')}<path d="M24 ${tQ.toFixed(1)}H426" class="dash"/>${tx(110, 28, `${f(T.extra, 1)} K extra`, 'b')}${tx(394, 198, `${f(T.T2p, 1)} K`, 'b', 'middle')}</g>`),
+  { css: ANS + '.xtra{stroke:var(--tri-1,var(--ink));stroke-width:2}', done: `Same pressure: ESN 011’s fan leaves the air at ${f(T.T2, 1)} kelvin, a perfect fan at ${f(T.T2p, 1)}. The extra ${f(T.extra, 1)} kelvin marks the losses.` });
 
 /* LOST. The fan's power as one bar, to scale. 2: the slice that is lost for good. 3: it is still there, as slightly warmer
    air. The rule, outside temperature × entropy made, is on the board. */

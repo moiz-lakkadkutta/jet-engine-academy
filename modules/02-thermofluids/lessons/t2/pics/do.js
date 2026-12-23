@@ -13,8 +13,9 @@ P.doStart = svg(430, 272, `Hot exhaust at ${f(T.A.TEXH)} kelvin flows through a 
   ${rect(8, 40, 132, 34, 'area')}${tx(8, 21, `exhaust, ${f(T.A.TEXH)} K`)}${rect(140, 32, 100, 50, 'box')}<path d="M240 57h52" class="ln2" marker-end="url(#t2-ah)"/>${tx(302, 65, 'cooled to Tb', 'k')}${tx(130, 112, 'boiler, Tb', '', 'end')}
   <path d="M190 84v36" class="ln2" marker-end="url(#t2-ah)"/><circle cx="190" cy="156" r="28" class="box"/>${tx(150, 164, 'second engine', '', 'end')}<path d="M220 156h70" class="ln2" marker-end="url(#t2-ah)"/>${tx(302, 164, 'work')}
   <path d="M190 186v36" class="ln2" marker-end="url(#t2-ah)"/>${tx(190, 254, `outside air, ${f(T.A.TOUT)} K`, 'k', 'middle')}`, { css: SHEET });
-P.doModel = (t, ask) => svg(430, 272, ask ? `A boiler at ${f(t)} kelvin. The area of the rectangle is the work. You work out its numbers by hand.` : `A boiler at ${f(t)} kelvin catches ${f(T.caught(t))} kilojoules of heat per kilogram and may turn ${f(100 * T.share(t))} percent of it into work: ${f(T.won(t), 1)} kilojoules per kilogram, the area of the rectangle.`, `
+/* mine: the learner's prediction, outlined, so that two areas can be compared */
+P.doModel = (t, ask, mine) => svg(430, 272, (ask ? `A boiler at ${f(t)} kelvin. The area of the rectangle is the work. You work out its numbers by hand.` : `A boiler at ${f(t)} kelvin catches ${f(T.caught(t))} kilojoules of heat per kilogram and may turn ${f(100 * T.share(t))} percent of it into work: ${f(T.won(t), 1)} kilojoules per kilogram, the area of the rectangle.`) + (mine ? ` Your prediction, ${f(mine)} kelvin, is outlined.` : ''), `
   <path d="M${X0} 24V${Y0}H424" class="ln2"/><path d="${curve}" class="dash"/>
-  ${rect(X0, Y(t), T.caught(t) * kx, T.share(t) * ky, 'area')}<circle cx="${X(t).toFixed(1)}" cy="${Y(t).toFixed(1)}" r="7" class="dot"/>
-  ${tx(424, 262, 'width: heat caught', 'k', 'end')}${tx(424, 26, 'height: share kept', 'k', 'end')}${tx(424, 58, 'area: work', '', 'end')}`, { css: SHEET });
+  ${rect(X0, Y(t), T.caught(t) * kx, T.share(t) * ky, 'area')}<circle cx="${X(t).toFixed(1)}" cy="${Y(t).toFixed(1)}" r="7" class="dot"/>${mine ? `<path d="M${X0} ${Y(mine).toFixed(1)}H${X(mine).toFixed(1)}V${Y0}" class="dash"/>${X(mine) > 330 ? tx((X(mine) - 6).toFixed(1), Y0 - 10, 'yours', 'k', 'end') : tx((X(mine) + 6).toFixed(1), Y0 - 10, 'yours', 'k')}` : ''}
+  ${tx(424, 262, 'width: heat caught', 'k', 'end')}${tx(424, 26, `Tb = ${f(t)} K`, 'b', 'end')}${tx(424, 56, 'height: share kept', 'k', 'end')}${tx(424, 86, 'area: work', '', 'end')}`, { css: SHEET });
 })();

@@ -46,17 +46,18 @@ P.billNarrow = P.flat(P.bill, 500, 168, bill(N, words([143, 20], [96, 163], [352
 
 /* FILM. One cup of tea cools; the same animation runs backwards beside it (animation-direction: reverse), so the two films are the
    same film. 0: the hot cup. 1: its steam goes and the heat moves out. 2: the film backwards. 4: the energy adds up in both.
-   5: only one is real. Reduced motion: two still cups, the arrows show which way the heat goes. */
+   5: only one is real. At the restart each cup fades out and in, like a film that starts again, so the first film never shows a cold cup
+   turning hot. Reduced motion: two still cups, the arrows show which way the heat goes. */
 const FILM = (() => {
   const cup = (x, back) => { const c = back ? ' tb' : '', out = [[x + 34, 118, x + 10, 118], [x + 156, 118, x + 180, 118]];
-    return `${rect(x, 36, 190, 126, 'box')}<g class="ts${c}">${[0, 1, 2].map(i => `<path d="M${x + 70 + i * 24} 84q-10 -9 0 -17t0 -17" class="ln2"/>`).join('')}</g><path d="M${x + 48} 94h84v34q0 26 -26 26h-32q-26 0 -26 -26z" class="ln"/><path d="M${x + 132} 102q20 0 20 14t-22 14" class="ln"/><g class="th${c}">${out.map(([a, y, b, z]) => back ? arrow(b, z, a, y, 'ln2') : arrow(a, y, b, z, 'ln2')).join('')}</g>`; };
+    return `${rect(x, 36, 190, 126, 'box')}<g class="tw"><g class="ts${c}">${[0, 1, 2].map(i => `<path d="M${x + 70 + i * 24} 84q-10 -9 0 -17t0 -17" class="ln2"/>`).join('')}</g><path d="M${x + 48} 94h84v34q0 26 -26 26h-32q-26 0 -26 -26z" class="ln"/><path d="M${x + 132} 102q20 0 20 14t-22 14" class="ln"/><g class="th${c}">${out.map(([a, y, b, z]) => back ? arrow(b, z, a, y, 'ln2') : arrow(a, y, b, z, 'ln2')).join('')}</g></g>`; };
   const mark = x => `<path d="M${x} 10v16l-13 -8zM${x + 15} 10v16l-13 -8z" fill="currentColor"/>`, small = (x, back) => `<g transform="translate(${x} 5) scale(.72)">${cup(0, back)}</g>`;
   return { wide: `${at(0, tx(4, 24, 'forwards', 'k') + cup(4))}${at(2, mark(271) + tx(294, 24, 'backwards', 'k') + cup(256, true))}
     ${at(4, tx(4, 195, 'energy: ✓') + tx(256, 195, 'energy: ✓'))}${at(5, tx(4, 236, 'real', 'mid') + tx(256, 236, 'never', 'mid'))}`,
     flat: `${at(0, tx(2, 22, 'forwards', 'k') + small(2))}${at(2, mark(266) + tx(290, 22, 'backwards', 'k') + small(252, true))}
     ${at(4, tx(148, 72, 'energy: ✓') + tx(398, 72, 'energy: ✓'))}${at(5, tx(148, 104, 'real', 'mid') + tx(398, 104, 'never', 'mid'))}` };
 })();
-P.film = svg(460, 250, 'Two films of a cup of tea. Forwards: a steaming cup cools as its heat spreads into the room. Backwards: the same film in reverse, so a cold cup heats itself from the room. The energy adds up in both films, but only the first ever happens.', FILM.wide, { css: `.ts{animation:t2cool 6s linear infinite}.th{animation:t2heat 6s linear infinite}.tb{animation-direction:reverse}
-  @keyframes t2cool{0%,12%{opacity:1}70%,100%{opacity:0}}@keyframes t2heat{0%,8%{opacity:0}25%,55%{opacity:1}75%,100%{opacity:0}}html.rm .ts,html.rm .th{animation:none}@media (prefers-reduced-motion:reduce){.ts,.th{animation:none}}` });
+P.film = svg(460, 250, 'Two films of a cup of tea. Forwards: a steaming cup cools as its heat spreads into the room. Backwards: the same film in reverse, so a cold cup heats itself from the room. The energy adds up in both films, but only the first ever happens.', FILM.wide, { css: `.tw{animation:t2cut 6s linear infinite}@keyframes t2cut{0%,100%{opacity:0}3.5%,96.5%{opacity:1}}.ts{animation:t2cool 6s linear infinite}.th{animation:t2heat 6s linear infinite}.tb{animation-direction:reverse}
+  @keyframes t2cool{0%,12%{opacity:1}70%,100%{opacity:0}}@keyframes t2heat{0%,8%{opacity:0}25%,55%{opacity:1}75%,100%{opacity:0}}html.rm :is(.tw,.ts,.th){animation:none}@media (prefers-reduced-motion:reduce){.tw,.ts,.th{animation:none}}` });
 P.filmNarrow = P.flat(P.film, 498, 126, FILM.flat);
 })();

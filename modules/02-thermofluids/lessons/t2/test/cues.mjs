@@ -46,10 +46,10 @@ try {
   /* (d) */
   for (const s of plan.filter(s => s.num !== null)) {
     const { page, ctx } = await open(W.replace('?mute', `?mute#step=${s.i + 1}`));
-    const hidden = await page.$eval('.pic svg .q1', e => getComputedStyle(e).display === 'none');
+    const hidden = await page.$eval('#eq .q1', e => getComputedStyle(e).display === 'none');
     await page.fill('.ask input', String(+s.num.toPrecision(4))); await page.keyboard.press('Enter'); await page.waitForTimeout(300);
-    const shown = await page.$eval('.pic svg .q1', e => getComputedStyle(e).display !== 'none');
-    ok(`d: step ${s.i + 1}: the picture keeps its answer hidden, then shows it once answered`, hidden && shown);
+    const shown = await page.$eval('#eq .q1', e => getComputedStyle(e).display !== 'none');
+    ok(`d: step ${s.i + 1}: the board keeps its answer hidden, then shows it once answered`, hidden && shown);
     await ctx.close();
   }
   /* (e) */

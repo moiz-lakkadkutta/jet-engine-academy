@@ -8,8 +8,7 @@
     "t2.heat:2": "The answer is right to within 2 %, so a 1-figure rounding within 2 % of it is right already.",
     "t2.heat:3": "The answer is right to within 2 %, so a 1-figure rounding within 2 % of it is right already.",
     "t2.lost:2": "The answer is right to within 1.5 %, so a 1-figure rounding within 2 % of it is mostly right already.",
-    "t2.lost:3": "The answer is right to within 2 %, so a 1-figure rounding within 2 % of it is right already.",
-    "t2.lost:1": "About 1 problem in 11 has such a rounding (8.8 % of 10,000 draws), but the check's fixed series draws only 18 in 375, just under its limit of 5 %."
+    "t2.lost:3": "The answer is right to within 2 %, so a 1-figure rounding within 2 % of it is right already."
   },
   "near": {
     "t2.ds:0": "The answer is right to within 1.5 % or 0.6 J/(kg·K), so no value within 1 % of it is wrong.",

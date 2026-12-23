@@ -13,14 +13,14 @@
 - **Spoken:** ESN 011 is at cruise, burning fuel worth 26.5 megawatts. Its thrust does 9.5 megawatts of work. The first law says energy is never lost. The other 17 megawatts still exist. Why can’t the engine have them back?
 - **Explain again:** Fuel power is fuel flow times heating value. Thrust power is thrust times flight speed: 9.5 MW, about 36 % of the fuel. The rest warms the air behind the aircraft and stirs it. Every joule can be accounted for. This lesson is about why accounting for it is not the same as having it back.
 - **Picture labels:** fuel / 26.5 MW / engine / thrust / 9.5 MW / still exists / never all work / 17 MW
-- **Picture description:** ESN 011’s power at cruise, drawn as a stream. Fuel worth 26.5 megawatts goes into the engine. 9.5 megawatts come out as thrust. The other 17 megawatts still exist, in the air behind.
+- **Picture description:** ESN 011 cut open at cruise, with its power drawn as streams. Fuel worth 26.5 megawatts goes into the engine. 9.5 megawatts come out as thrust. The other 17 megawatts still exist, in the air behind.
 - **Description, answered:** ESN 011’s power at cruise. The other 17 megawatts still exist, but heat can never all become work.
 
 ### Step 2
 
 - **Spoken:** Guess first. Why can’t we have it all?
 - **Picture labels:** fuel / 26.5 MW / engine / thrust / 9.5 MW / still exists / never all work / 17 MW
-- **Picture description:** ESN 011’s power at cruise, drawn as a stream. Fuel worth 26.5 megawatts goes into the engine. 9.5 megawatts come out as thrust. The other 17 megawatts still exist, in the air behind.
+- **Picture description:** ESN 011 cut open at cruise, with its power drawn as streams. Fuel worth 26.5 megawatts goes into the engine. 9.5 megawatts come out as thrust. The other 17 megawatts still exist, in the air behind.
 - **Description, answered:** ESN 011’s power at cruise. The other 17 megawatts still exist, but heat can never all become work.
 - **Question:** The other 17 MW still exist, in the air behind the engine. Why can’t the engine turn all of it into thrust?
 - **Choice 1:** It could: today’s engines are just not good enough yet → Better engines do win some of it back. But there is a part no engine can ever win, and you can calculate it.
@@ -69,7 +69,7 @@
 
 - **Spoken:** Your turn. The best engine makes no entropy: the entropy that comes in goes out. What share of the heat becomes work?
 - **Explain again:** Two lines are enough. Energy: W = Qh − Qc. Entropy: Qh/Th = Qc/Tc, so Qc/Qh = Tc/Th. Put the second into the first. A real engine makes extra entropy, so it must throw away more heat than this.
-- **Picture labels:** Th / Qh / W / Tc / Qc / W/Qh = ? / W/Qh = 1 − Tc/Th
+- **Picture labels:** Th / Qh / W / Tc / Qc / W/Qh = ?
 - **Picture description:** A perfect heat engine: heat Qh in at temperature Th, work W out, heat Qc out at temperature Tc. The same entropy goes in and out. The share W over Qh is the unknown.
 - **Description, answered:** A perfect heat engine: the share of heat that becomes work is 1 minus Tc over Th.
 - **Question:** Take the best engine possible: it makes no entropy of its own, so Qh/Th = Qc/Tc. Heat Qh comes in, Qc goes out, and the rest is work. What share of the heat, W/Qh, becomes work? Use Th (hot) and Tc (cold).Here for the story? The idea: the entropy must leave, so some heat must always leave with it. Skip to the next picture ›
@@ -89,7 +89,7 @@ No heat engine working between these two temperatures can do better. Engineers c
 ### Step 8
 
 - **Spoken:** At least how much heat must leave ESN 011 at cruise?
-- **Picture labels:** 1,500 K / 26.5 MW / work / 218.8 K / ? MW / 3.87 MW
+- **Picture labels:** 1,500 K / 26.5 MW / work / 218.8 K / ? MW / Qc
 - **Picture description:** A perfect engine at ESN 011’s cruise temperatures: 26.5 megawatts of heat in from gas at 1,500 kelvin, air outside at 218.8 kelvin. The heat that must leave is the unknown.
 - **Description, answered:** A perfect engine at ESN 011’s cruise temperatures must still throw away 3.87 megawatts.
 - **Question:** At cruise, ESN 011 burns 26.5 MW of fuel. The mixed gas enters its turbine at 1,500 K: take that as the hot side. The air outside is at 218.8 K. At the very least, how much heat must leave? Give 3 figures.Here for the story? The idea: hotter gas or colder air means less heat must leave. Skip to the next picture ›
@@ -128,7 +128,7 @@ No heat engine working between these two temperatures can do better. Engineers c
 
 - **Spoken:** Find the entropy ESN 011’s fan makes at take-off.
 - **Explain again:** Why the fan, and why not the whole compressor? This formula treats air as an ideal gas with a fixed cp. The temperatures and the pressure ratio are total values: what the air would have if it were brought gently to rest. At take-off the air outside is still, so there the total and ordinary values are equal. Air’s cp grows as it gets hot, and over the whole compressor at take-off that would make the answer about a third too small. In the fan the air warms by only about forty degrees, so the simple formula is right to better than one percent.
-- **Picture labels:** 288.15 K / 330.42 K / 1.55 × pressure / Δs = ? / Δs = 11.7 J/(kg·K)
+- **Picture labels:** 288.15 K / 330.42 K / 1.55 × pressure / Δs = ?
 - **Picture description:** ESN 011’s fan at take-off: air in at 288.15 kelvin, out at 330.42 kelvin with 1.55 times the pressure. The entropy made in each kilogram is the unknown.
 - **Description, answered:** ESN 011’s fan makes 11.7 joules per kilogram per kelvin of entropy at take-off.
 - **Question:** How much entropy does ESN 011’s fan make in each kilogram of air at take-off?T₁ = 288.15 K in T₂ = 330.42 K out p₂/p₁ = 1.55 cp = 1,004.5 J/(kg·K) R = 287.05 J/(kg·K)No heat crosses, so Δs is all entropy made. Keep 4 figures in both terms, and give the answer to 3.Here for the story? The idea: friction warms the air a little too much, and that extra is entropy. Skip to the lost work ›
@@ -149,7 +149,7 @@ No heat engine working between these two temperatures can do better. Engineers c
 
 - **Spoken:** A perfect fan gives the same pressure, but makes no entropy. Is its air cooler, or hotter?
 - **Explain again:** A perfect squeeze still warms the air: you saw that in the last unit. The question is how much. Exams use three words here. Reversible: no losses. Adiabatic: no heat crosses. Isentropic: Δs = 0, as in a machine that is both. Isentropic efficiency, which compares a real machine with this one, is in the optional exam depth part, and in full in unit c5. After you answer, the board shows the formula for the perfect fan’s exit temperature. Practise works it out step by step. Many books write its power, R/cp, as (γ − 1)/γ: about 0.286 for cold air. Engineers find a fan’s losses just this way: with thermometers and pressure probes behind it.
-- **Picture labels:** in: 288 K /  / ESN 011 / 330.4 K / perfect / ? K / in: 288 K /  / 326.6 K / 3.8 K extra
+- **Picture labels:** in: 288.15 K / ESN 011 / 330.4 K / perfect / ? K / 3.8 K extra / 326.6 K
 - **Picture description:** Two fans with the same pressure ratio, at take-off. Behind ESN 011’s fan the air is at 330.4 kelvin. Behind a perfect fan: warmer or cooler?
 - **Description, answered:** Same pressure: ESN 011’s fan leaves the air at 330.4 kelvin, a perfect fan at 326.6. The extra 3.8 kelvin marks the losses.
 - **Question:** A perfect fan gives the same pressure, makes no entropy, and lets no heat cross. How does its air leave, compared with ESN 011’s fan?
@@ -904,6 +904,7 @@ No heat engine working between these two temperatures can do better. Engineers c
 - ${…} Your prediction of the best Tb , in K = K Save my prediction Explore the model Boiler temperature Tb −100 −10 +10 +100 Best boiler temperature Tb , in K = K Check
 - you work out the numbers of this boiler below.
 - yours to work out
+- Beside the temperature, above the slider: ✓ more / ✗ less / same
 - ✓ more than
 - ✗ less than
 - the same as
@@ -1039,7 +1040,9 @@ No heat engine working between these two temperatures can do better. Engineers c
 - perfect turbine
 - perfect nozzle
 - In this one, the ${…} does not change.
-- A ${…}. Gas goes in on the left with temperature T1 and pressure p1, and comes out on the right with T2 and p2.${…}
+- A ${…}. Gas goes in on the left with temperature T1 and pressure p1, and comes out on the right with T2 and p2.${…}${…}
+- Work goes in through a shaft. / Work goes out through a shaft.
+- work in / work out
 - 2s perfect
 - 2 real
 - Temperature against entropy for a turbine. Two rising lines, one for each pressure. From point 1 on the upper line, a perfect turbine goes straight down to point 2s on the lower line. A real one ends at point 2 on the same lower line: hotter than 2s, and further right, because it made entropy.
@@ -1052,5 +1055,8 @@ No heat engine working between these two temperatures can do better. Engineers c
 - A boiler at ${…} kelvin. The area of the rectangle is the work. You work out its numbers by hand.
 - A boiler at ${…} kelvin catches ${…} kilojoules of heat per kilogram and may turn ${…} percent of it into work: ${…} kilojoules per kilogram, the area of the rectangle.
 - width: heat caught
+- Tb = ${…} K
+- yours (the learner’s prediction, outlined)
+- Your prediction, ${…} kelvin, is outlined.
 - height: share kept
 - area: work
