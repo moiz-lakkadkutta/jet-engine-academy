@@ -130,7 +130,7 @@
      step 7's tip unrolls into step 8's row (turbo/m1/pics/cascade.js, FRAME) */
   @media (min-width:1100px) and (max-height:899px){.pic:has(> svg[data-stage="fan"]){width:min(900px,92%)}}
   .pic[hidden]{display:none}
-  .pic svg{width:100%;height:auto}
+  .pic > svg{width:100%;height:auto}   /* the picture itself: an svg drawn inside it keeps its own size */
   /* picture text defaults, at the lowest weight (K3): a unit's own <style> in its svg (text, .lbl, .mono) always wins */
   :where(.pic svg) text{fill:var(--ink);font-family:var(--f-ui);font-size:15px}
   :where(.pic svg) .serif{font-family:var(--f-serif);font-style:italic;font-size:20px}
@@ -243,7 +243,7 @@
   .item .note{display:block;margin-top:4px}
 
   /* round-3 panel fixes */
-  .pic svg{max-height:var(--picroom,var(--room,70vh));width:auto;max-width:100%}
+  .pic > svg{max-height:var(--picroom,var(--room,70vh));width:auto;max-width:100%}
   .board #eq{max-height:var(--room,70vh)}
   .choices button.off,.judge button.off{opacity:.45;cursor:default}
   header .linkish,header .keylink,header .back{display:inline-flex;align-items:center;min-height:44px}
