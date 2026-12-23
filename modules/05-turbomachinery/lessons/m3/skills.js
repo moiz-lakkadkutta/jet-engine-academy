@@ -23,7 +23,7 @@ const rpmFor = (U, r, s = 10) => rnd(U * 60 / (2 * PI * r), s);
 const KEEP = ' Keep at least 4 figures until the last step.';
 /* 3-figure values along the way that miss the tolerance get this message (the owner's wording). It is soft: practice.js gives it only in place of
    a plain miss, so a right answer, a free note and a named mistake come first. ways: the results of 3-figure working, one for each route */
-const KEEP3 = 'That is what 3-figure values along the way can give. Keep at least 4 figures until the last step.', f3 = v => +v.toPrecision(3);
+const KEEP3 = 'That is what 3-figure values along the way can give. Keep at least 4 figures until the last step.', f3 = v => +v.toPrecision(3), f4 = v => +v.toPrecision(4);
 const soft = (ways, ans, tol) => [...new Set(ways.flatMap(v => [v, f3(v)]).map(v => +v.toPrecision(5)))].filter(v => Math.abs(v - ans) > tol && Math.abs(f3(v) - ans) > tol).map(v => [v, KEEP3, { soft: true }]);
 const hard = traps => (traps || []).filter(t => !(t[2] && t[2].soft));
 const half3 = v => v === 0 ? 0 : 0.5 * 10 ** (Math.floor(Math.log10(Math.abs(v))) - 2);
@@ -72,6 +72,8 @@ S['m3.stage'] = {
     const rig = k === 'rig', share = k === 'share', T = { first: () => span(r, 330, 400, 1), last: () => span(r, 740, 880, 1), fan: () => span(r, 245, 305, 1), rig: () => span(r, 286, 302, 1), share: () => span(r, 330, 400, 1) }[k]();
     const e = fix(span(r, 0.86, 0.93, 0.01), 2), n = share ? span(r, 8, 12, 1) : 1, dT0 = rig ? span(r, 14, 40, 1) : 0, tot = rig ? 0 : share ? rnd(n * span(r, 36, 56, 0.5)) : fix({ first: () => span(r, 36, 58, 0.5), last: () => span(r, 38, 58, 0.5), fan: () => span(r, 26, 50, 0.5) }[k](), 1);
     const w = tot / n, dT = rig ? dT0 : w * 1000 / cp, t = 1 + dT / T, R = Math.pow(t, EX * e), tol = Math.max(rel(R - 1, 0.012) + 0.001, half3(R) * 1.1, 0.0075) /* a temperature ratio kept to 4 figures (1.058) moves the answer by up to 0.0075 */, es = e.toFixed(2);
+    /* 4 figures all the way, as the page asks, with the ratio to 4 figures too: drawn again if the answer, typed to 3, would miss */
+    if ([f4(EX * e), EX * e].some(a => [f4(t), f4(Math.round((T + dT) * 10) / 10 / T), f4(1 + f4(dT) / T)].some(q => [Math.pow(q, a), f3(Math.pow(q, a))].some(v => Math.abs(v - R) > tol)))) return null;
     const body = { first: `The first stage of a compressor does ${sig(tot)} kJ of work on each kilogram of air. The air comes in at ${sig(T)} K.`, last: `The last stage of a high-pressure compressor does ${sig(tot)} kJ of work on each kilogram of air. The air comes in at ${sig(T)} K.`,
       fan: `A fan does ${sig(tot)} kJ of work on each kilogram of air, averaged from root to tip. The air comes in at ${sig(T)} K.`, rig: `In a test rig, air enters a single compressor stage at ${sig(T)} K. Probes behind the stage measure ${sig(T + dT0)} K.`,
       share: `A compressor has ${sig(n)} stages that do equal work. Together they do ${sig(tot)} kJ on each kilogram of air. The air reaches the first stage at ${sig(T)} K.` }[k];
@@ -120,6 +122,8 @@ S['m3.poly'] = {
     const p = fix(D[0], 2), T = D[1], e = fix(span(r, 0.86, 0.92, 0.01), 2), es = e.toFixed(2), x = 1 / (EX * e), t = Math.pow(p, x), dT = T * (t - 1), m = k === 'exit' ? 'exit' : k === 'work' ? 'work' : 'rise';
     const who = { small: 'The compressor of a small helicopter engine', booster: 'A booster (the small compressor behind the fan)', igt: 'The compressor of a power station’s gas turbine', exit: 'A high-pressure compressor on a test stand', work: 'An industrial air compressor' }[k];
     const V = q => m === 'exit' ? T + q : m === 'work' ? q * cp / 1000 : q, ans = V(dT), tol = m === 'exit' ? rel(dT, 0.01) + 0.5 : boost ? 0.0056 * T : rel(ans, 0.01) /* a booster's ratio is near 1: rounded to 3 figures it moves the rise by up to 0.005 × T */, ideal = T * (Math.pow(p, 1 / EX) - 1), up = Math.pow(p, e / EX);
+    /* a booster is drawn again if 3-figure values on a taught route would miss its rise (3.045 may be rounded either way) */
+    if (boost && [x, 1 / f3(EX * e - 1e-9), 1 / f3(EX * e + 1e-9)].map(a => +a.toFixed(4)).concat(x).map(a => f3(Math.pow(p, a))).some(q => [T * (q - 1), Math.round(T * q * 10) / 10 - T].some(v => [v, f3(v)].some(y => Math.abs(y - dT) > tol)))) return null;
     const near = q => { const go = [f3(x), 1 / f3(EX * e), x].map(a => f3(Math.pow(p, a))); return m === 'exit' ? soft(go.flatMap(a => [T * a, T + f3(T * (a - 1))]), T + dT, tol) : q ? soft(go.flatMap(a => [T * (a - 1), f3(T * a) - T]), dT, rel(dT, 0.01)) : soft(go.flatMap(a => [T * (a - 1), f3(T * a) - T]).map(a => V(f3(a))), ans, tol); };
     const traps = [...near(0), [V(ideal), 'You left out the efficiency: the power is 1 ÷ (3.5 × η).'], [V(T * (up - 1)), 'The efficiency goes below the line with the 3.5: 1 ÷ (3.5 × η). Losses make the air hotter, not cooler.'], [V(T * t), m === 'exit' ? 'Multiply the inlet temperature by the ratio once. You added the inlet temperature again.' : 'That uses the exit temperature. Take away the inlet temperature to get the rise.'],
       ...(!boost ? [[V(ideal / e), 'That uses the efficiency as in unit m1, for one stage. For many stages, put it in the power: 1 ÷ (3.5 × η).']] : []), ...(m === 'exit' ? [[dT, 'That is the rise. Add the inlet temperature.']] : m === 'work' ? [[dT * cp, 'That is in J/kg. Divide by 1,000 for kJ/kg.']] : [])];

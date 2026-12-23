@@ -1,6 +1,6 @@
 // m3 practice, checked on the generators' own output (before the runtime redraws or drops anything) and on the finished problem:
 //   1. every taught route is accepted, in every step box and in the answer: always with full or 4-figure in-between values.
-//      With 3-figure values a route may miss only where the page asks for 4 figures: those are counted and printed.
+//      With 3-figure values a route may miss only where the page asks for 4 figures, and in under 1 % of draws.
 //   2. the right value typed to 3 figures is accepted in every box; a box that needs 4 decimals (tol4) says so in its label,
 //      and takes the value typed to 4 decimals.
 //      The givens list prints 5 figures (practice.js), so a given may have 5.
@@ -76,7 +76,7 @@ const M = Object.entries(miss).map(([k, m]) => ({ k, ...m, share: m.n / Math.max
 const list = a => a.length ? '\n       ' + a.join('\n       ') + (a.more ? `\n       and ${a.more} more` : '') : '';
 console.log(`${draws} raw draws and as many finished problems, ${boxes} boxes, ${Object.keys(count).length} route, box and rounding combinations`);
 ok(!exactM.length, `every route passes with full and 4-figure values${list(exactM.slice(0, 12).map(m => `${m.k}: ${m.n}/${count[m.k]}, ${m.eg}`))}`);
-console.log(`REPORT with 3-figure working, against the page's request for 4: ${looseM.filter(m => m.share >= 0.01).length} of ${Object.keys(count).filter(k => /3 figures/.test(k)).length} combinations miss in 1 % of draws or more (worst ${(worst * 100).toFixed(0)} %)${list(looseM.sort((a, b) => b.share - a.share).slice(0, 5).map(m => `${m.k}: ${(100 * m.share).toFixed(1)} %, ${m.eg}`))}`);
+ok(worst < 0.01, `with 3-figure working (the page asks for 4) every route misses in under 1 % of draws: ${looseM.filter(m => m.share >= 0.01).length} of ${Object.keys(count).filter(k => /3 figures/.test(k)).length} combinations miss in 1 % of draws or more (worst ${(worst * 100).toFixed(1)} %)${list(looseM.sort((a, b) => b.share - a.share).slice(0, 5).map(m => `${m.k}: ${(100 * m.share).toFixed(1)} %, ${m.eg}`))}`);
 ok(!bad.three.length, `the right value to 3 figures (4 decimals where the label asks) is accepted in every box${list(bad.three)}`);
 ok(!bad.exact.length, `raw output: no mistake equals the right value${list(bad.exact)}`); ok(!bad.near.length, `raw output: no mistake lies inside a tolerance${list(bad.near)}`); ok(!bad.shown.length, `finished problems: no mistake is accepted${list(bad.shown)}`);
 ok(!bad.reply.length, `each mistake gets its own reply${list(bad.reply)}`); ok(!bad.hidden.length, `the printed numbers hide no digits${list(bad.hidden)}`);
