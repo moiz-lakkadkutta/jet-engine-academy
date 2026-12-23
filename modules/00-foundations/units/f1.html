@@ -3040,6 +3040,7 @@ LP.formulaHint = (src, ask) => {
 
 
 
+
 LP.UNFINISHED = 'Equal to the answer, but not finished. Simplify it further.';
 LP.unfinished = (src, own, vars) => {
   if (typeof own !== 'function') return null;
@@ -3654,7 +3655,7 @@ function start() {
       if (!src) return soft('Type a formula first.');
       let ok = false;
       try { ok = LP.formulaMatch(src, a.expr, a.vars); } catch (err) { const bn = LP.bracketNote(src); if (bn) return soft(`${bn} Not counted as wrong.`); return soft((LP.formulaHint(src, { text: a.q, vars: a.vars, formulaHint: a.formulaHint }) || (/Unknown symbol/.test(err.message) ? `${err.message}. Use only ${Object.keys(a.vars).map(LP.prettyVar).join(', ')}, π, numbers, + − × ÷ ^ √ and brackets.` : `${err.message}.`)) + ' Not counted as wrong.'); }
-      const un = ok && LP.unfinished(src, a.unfinished, a.vars); if (un) { soft(un); return numIn.focus({ preventScroll: true }); }
+      const un = ok && LP.unfinished(src, a.unfinished, a.vars); if (un) { st.uns = (st.uns || 0) + 1; if (st.uns >= 3) askEl.querySelector('[data-t=sol]').hidden = false; soft(un); return numIn.focus({ preventScroll: true }); }
       if (ok) return finish(true, ok === 'loose' ? 'Right. ' + LP.LOOSE : 'Right.');
       const trap = (a.traps || []).find(([t]) => { try { return sameFormula(src, t, a.vars); } catch (err) { return false; } });
       if (trap && /^Brackets:/.test(trap[1])) return soft(`${trap[1]} Not counted as wrong: add the brackets and check again.`);
@@ -4545,7 +4546,8 @@ function item(el, id, stage, done, meta, opts = {}) {
   };
   const learnOnly = !formula && stage === 0;
   const rightWhy = () => '<strong>' + (learnOnly ? (st.wrong || st.hints || st.closes || st.few ? 'Right.</strong>' : 'Right on the first try.</strong>') : st.hints || st.sol ? (st.wrong ? 'Right, with a hint and on a later try.</strong>' : 'Right, with a hint.</strong>') : st.wrong ? 'Right, on a later try.</strong>' : st.closes >= 2 ? 'Right.</strong> After two close notes this does not count as clean.' : st.closes || st.few ? 'Right.</strong> Your near answer was not counted as wrong.' : 'Right on the first try.</strong>');
-  const wrong = msg => { st.wrong++; say(`<strong>Not yet.</strong> ${msg} Try again.${st.wrong >= 2 ? ' A worked solution is available below.' : ''}`, true); if (st.wrong >= 2) $('[data-t=sol]').hidden = false; };
+  const SOLB = ' A worked solution is available below.';
+  const wrong = msg => { st.wrong++; say(`<strong>Not yet.</strong> ${msg} Try again.${st.wrong >= 2 ? SOLB : ''}`, true); if (st.wrong >= 2) $('[data-t=sol]').hidden = false; };
   const CLOSE = 'Close: that is the answer rounded. Give at least 3 significant figures, and keep full precision until the last step.';
 
   const FEW = (raw, n) => `Close: ${String(raw).trim()} gives only ${n} significant figure${n === 1 ? '' : 's'}. Give at least 3, rounded from your working, and keep full precision until the last step.`;
@@ -4636,7 +4638,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     e.preventDefault(); const src = $('form.final input').value.trim(); if (!src) return;
     let ok; try { ok = LP.formulaMatch(src, P.expr, P.vars); } catch (err) { const bal = (src.match(/\(/g) || []).length - (src.match(/\)/g) || []).length, open = []; [...src].forEach((c, k) => { if (c === '(') open.push(k); else if (c === ')') open.pop(); }); const rt = open.some(k => /(?:√|sqrt)\s*$/.test(src.slice(0, k)));
       return say(`<strong>${esc(LP.formulaHint(src, { text: `${P.ask} ${P.ctx}`, vars: P.vars, formulaHint: P.formulaHint || S.formulaHint }) || (bal > 0 ? `${bal === 1 ? 'One ( is' : bal + ' ( are'} not closed: close every bracket you open${rt ? `, also the one after ${/sqrt/.test(src) ? 'sqrt' : '√'}` : ''}.` : bal < 0 ? `There ${bal === -1 ? 'is one )' : 'are ' + -bal + ' )'} more than (: remove ${bal === -1 ? 'it' : 'them'}, or add the ( ${bal === -1 ? 'it closes' : 'they close'}.` : rt && /\)/.test(err.message) && /(?:√|sqrt)\s*[^(\s]/.test(src) ? `${/sqrt/.test(src) ? 'sqrt' : '√'} covers only what comes right after it: write ${/sqrt/.test(src) ? 'sqrt' : '√'}( … ) around everything under the root.` : err.message + '.'))}</strong>${!/Unknown symbol/.test(err.message) ? '' : ` Use only ${Object.keys(P.vars).map(LP.prettyVar).join(', ')}, π, numbers, + − × ÷ ^ √ and brackets.`} Not counted as wrong.`, false); }
-    const un = ok && LP.unfinished(src, P.unfinished ?? S.unfinished, P.vars); if (un) { $('form.final input').focus({ preventScroll: true }); return say(un, false, true); }
+    const un = ok && LP.unfinished(src, P.unfinished ?? S.unfinished, P.vars); if (un) { st.uns = (st.uns || 0) + 1; if (st.uns >= 3) $('[data-t=sol]').hidden = false; $('form.final input').focus({ preventScroll: true }); return say(un + (st.uns >= 3 ? SOLB : ''), false, true); }
     if (ok) { say(rightWhy() + (ok === 'loose' ? ' ' + LP.LOOSE : '') + LP.vTip(src, P.vars)); return end(true); }
     const t = (P.traps || []).find(([f]) => { try { return LP.sameFormula(src, f, P.vars); } catch (err) { return false; } });
     const F = '(?:[^\\s+\\-−*×/÷()=^]+(?:\\^\\S+)?|\\([^()]*\\))', srcN = src.replace(/÷/g, '/').replace(/×/g, '*'), br = srcN.replace(new RegExp(`/\\s*(${F}(?:\\s*[*×·]?\\s*${F})+)`), (m, d) => /^[^\s+\-−*×/÷()=^]$/.test(d) ? m : `/(${d})`);
@@ -4677,7 +4679,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     if (find) { fb.insertAdjacentHTML('afterend', `<p class="stepsback">${BACK}</p>`); el.querySelector('.vh').textContent = BACK; }
     el.querySelectorAll('.chain input').forEach(x => { if (x !== inp) x.setAttribute('aria-describedby', qid); });
     wireSteps(); wireRow($('.chain'));
-    inp.focus({ preventScroll: true }); inp.select(); if (kept) noted();
+    inp.focus({ preventScroll: true }); inp.select(); if (kept) { noted(); st.notedAt = inp; }
 
     const sc = fb.closest('.u-scroll'); if (!sc) return showFb(fb, inp.closest('form'));
     const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), up = S.top + (seg ? seg.offsetHeight : 0) + 12 - $('.chain').getBoundingClientRect().top, foot = ($('.stepsback') || fb).getBoundingClientRect().bottom - (Math.min(S.bottom, innerHeight) - 16);
@@ -4714,9 +4716,9 @@ function item(el, id, stage, done, meta, opts = {}) {
   el.querySelectorAll('.chain .blank form').forEach(f => f.onsubmit = e => {
     e.preventDefault();
     if (keyOnly) return $('.markall').click();
-    if (same()) return;
+    const at = f.querySelector('input'); if (st.notedAt === at && same()) return;
     const li = f.closest('li'), i = +li.dataset.i;
-    if (checkStep(f)) return;
+    if (checkStep(f)) { st.notedAt = at; return; }
     noBack(); fb.hidden = true; fb.innerHTML = ''; el.querySelector('.vh').textContent = `${P.steps[i].label}: right.`;
     if (lone && i === n - 1) el.querySelectorAll('.chain li.blank').forEach(close);
     if (!el.querySelector('.chain li.blank')) return verdictThen();
