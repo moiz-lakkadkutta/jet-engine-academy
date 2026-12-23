@@ -11,6 +11,7 @@
 | Referee's 3 Medium and 7 Low, c4's panel points, exam depth (part 5), label check | not timed; much of it waiting for a slot | all 10 findings fixed; `c3.exam` and `c3.split` added; the last box now uses the answer's tolerance, as the page does; 2 labels hidden and 1 overlap at 640 × 400 → see `test/labels.mjs` |
 | Player update (PR #79): soft keep-4 message, formula keys, opening picture by its column, own picture ids | not timed | the same 28,800 problems, with and without the message: named slips hidden by it 5,055 → 0, free notes 0 → 0; answer alone, 3-figure misses not told why 188 → 0. The message needs no placement code any more |
 | Short phones (375 × 667, 360 × 640, 320 × 640), merge of main at a63d9ec, exam stage | not timed; much of it waiting for a slot | before: 118 of 156 views had a label hidden, moved or overlapping, all on the short phones → low drawings in `pics/short.js`, labels pinned |
+| Panel round 1 (on c06bea2, FAIL: 0 Blocker, 6 High, 24 Medium, 33 Low) | not timed | Watch reordered to 13 steps, the size worked by hand in Do, exam depth on the home, a figure for each skill; shared findings → KCR-16 to KCR-32 |
 
 Decisions beyond the brief:
 - The bypass jet's effective speed is derived, not declared: (net thrust + ram drag − core push) ÷ bypass flow.
@@ -18,10 +19,15 @@ Decisions beyond the brief:
 - The early turbojet is one declared jet at 600 m/s.
 - The Watch's "why not a giant fan" picture shows 90 % and 95 %, not 85 %: that is the design task's answer.
 - The one-jet share of ESN 011's own air (82.4 %) is given in the design brief, beside a note on the real two jets (81.5 %).
-- The design task asks for the exact jet speed and air flow of 85 %, not for a limit, so a rounded 321 m/s is a right answer; the answer itself takes only 311 cm.
+- The design task asks for the exact jet speed and air flow of 85 %, not for a limit, so a rounded 321 m/s is a right answer. The size is worked out by hand before the live fan opens. The size before rounding gets a free note, and the task takes only 311 cm. That number, and the verdict before it, are judged on the figures shown (one decimal).
 - Exam depth: `c3.exam` (from the data to three efficiencies, and back from the fuel to the air flow) and `c3.split` (the bypass jet is best at ηt times the core jet's speed). The best split is checked in `test/referee.mjs` by trying every share.
 - Leaving out the fuel's mass moves the exam answers by about half a percent, inside or near the tolerance, so no message names that slip.
 - A problem is still drawn again where 3-figure working lands on a slip's value, or is right to 3 figures and wrong in full. That is about the numbers drawn, not about where the message goes.
 - The opening picture has one low frame for every place; only its label size changes, in a column under 400 px.
-- On a phone whose window is under 840 px high, every Watch picture but the last has its own low drawing; steps 6, 7 and 11 use it on every phone. A taller phone keeps the larger picture elsewhere.
+- On a phone whose window is under 840 px high, every Watch picture but the last has its own low drawing; the one-jet and giant-fan steps (7, 8, 9 and 12) use it on every phone. A taller phone keeps the larger picture elsewhere.
 - The label check also fails a label moved by more than a third of its height, and looks at Do's live model at both ends of its slider.
+- Watch, after the panel: the thrust power is the learner's own number (it was told), and 9.5 MW is no longer given at the guess. The usual belief (a fast jet pushes harder) is asked before the derivation. The derivation is two small steps: what cancels, then what is left. The whole Watch has two more questions, and the narration is no longer than before.
+- Step 3's slower explanation works out the effective speed from the nozzle's numbers. These are c1's declared values; the referee checks that both routes agree to 0.1 %.
+- The live fan starts at the size found by hand. The last box holds it already, because the shared stage test needs a last box there.
+- The “6 to 10 problems” for each skill was measured on the real ladder: 6 to 8 with no mistakes, mostly 6 to 11 with one answer in five missed at first.
+- No slip of c3 needs `{ diff: true }`: `slips.mjs` (branch player/answers) passes with no mark, and every slip whose tolerance is wide against it is a unit or percent slip, not a small difference.

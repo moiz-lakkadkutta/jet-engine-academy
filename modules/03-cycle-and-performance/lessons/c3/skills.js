@@ -14,6 +14,7 @@ let PIN = null;   // a redraw keeps its variant: only the numbers change
 const pv = (key, a, o) => { if (PIN !== null) { K.LASTV = key + ':' + PIN; K.LASTN = a.length; return a[PIN]; } if (o && o.first) { K.LASTV = key + ':0'; K.LASTN = a.length; return a[0]; } return cycle(key, a); };
 const figs = n => v => v ? +v.toPrecision(n) : 0, g4 = figs(4), s3 = v => v === 0 ? 0 : 0.5 * 10 ** (Math.floor(Math.log10(Math.abs(v))) - 2);
 const pc = n => +(100 * n).toFixed(1);
+const WATTS = 'That is in watts. A megawatt is 1,000,000 W: divide by 1,000,000.', KILO = 'That is in kilowatts. Divide by 1,000 for megawatts.';
 const FULL = 'Its jet spreads out to the outside pressure.';
 
 /* the machines. V0: speed through the air or water, m/s; x: jet speed ÷ that speed; m: flow, kg/s; th: thermal efficiency; ov: overall */
@@ -41,14 +42,14 @@ S['c3.thermal'] = {
     const q = draw(r, key), H = HV(r), th = span(r, ...q.th, 0.002), P = q.m * (q.Vj ** 2 - q.V0 ** 2) / 2e6, B = g4(P), wf = g4(B / th / H), Q = wf * H, hv = ['heating value H', H, 'MJ/kg'];
     const sQ = { label: 'Fuel power = fuel flow × heating value', show: `${sig(wf)} kg/s × ${sig(H)} MJ/kg`, v: Q, unit: 'MW', traps: [[wf / H, 'Multiply: each second brings that many kilograms, and each gives H.']] };
     const sP = { label: 'Power added, ½ṁ(Vj² − V₀²)', show: `½ × ${sig(q.m)} × (${sig(q.Vj)}² − ${sig(q.V0)}²) ÷ 1,000,000`, v: P, unit: 'MW', via: c => adds(c, q.m, q.Vj, q.V0).map(x => x / 1e6),
-      traps: [[q.m * (q.Vj - q.V0) ** 2 / 2e6, 'Square each speed first, then subtract. That is not the square of the difference.'], [q.m * q.Vj ** 2 / 2e6, 'Subtract what the air brought in, ½ṁV₀².'], [2 * P, 'Kinetic energy has a half in it.'], [q.m * q.V0 * (q.Vj - q.V0) / 1e6, 'That is the thrust power. The power added is ½ṁ(Vj² − V₀²).']] };
+      traps: [[1e6 * P, WATTS], [1e3 * P, KILO], [q.m * (q.Vj - q.V0) ** 2 / 2e6, 'Square each speed first, then subtract. That is not the square of the difference.'], [q.m * q.Vj ** 2 / 2e6, 'Subtract what the air brought in, ½ṁV₀².'], [2 * P, 'Kinetic energy has a half in it.'], [q.m * q.V0 * (q.Vj - q.V0) / 1e6, 'That is the thrust power. The power added is ½ṁ(Vj² − V₀²).']] };
     const sense = 'Jet engines at cruise turn about 30 to 50 % of the fuel’s power into moving air. ';
     if (m === 'eta') { const e = 100 * B / Q;
       return { m: 'eta', ctx: `${q.a} burns ${sig(wf)} kg of fuel a second, and each kilogram gives ${sig(H)} MJ. ${key === 'tj' ? `Its thrust power is ${sig(q.m * (q.Vj - q.V0) * q.V0 / 1e6)} MW. ` : ''}The power added to the air is ${sig(B)} MW. What is its thermal efficiency?`,
         givens: [['fuel flow', wf, 'kg/s'], hv, ...(key === 'tj' ? [['thrust power', g4(q.m * (q.Vj - q.V0) * q.V0 / 1e6), 'MW']] : []), ['power added', B, 'MW']],
-        steps: [sQ, { label: 'η = power added ÷ fuel power', show: `${sig(B)} ÷ ${sig(Q)} × 100`, v: e, unit: '%', via: c => [100 * B / c(Q)], traps: [[100 * Q / B, 'Inverted: the power added goes on top.']] }],
+        steps: [sQ, { label: 'η = power added ÷ fuel power', show: `${sig(B)} ÷ ${sig(Q)} × 100`, v: e, unit: '%', via: c => [100 * B / c(Q)], traps: [[100 * Q / B, 'Inverted: the power added goes on top.'], [B / wf, 'You divided by the fuel flow alone. Divide by the fuel’s power, from the step above.']] }],
         ask: 'Thermal efficiency', ans: e, unit: '%', via: c => [100 * B / c(Q), 100 * c(B / c(Q)), 100 * c(B / wf) / H],
-        traps: [[100 - e, 'That is the share that leaves as heat. Take it from 100 %.'], [e / 100, 'That is the fraction. Multiply by 100 for a percentage.'], [100 * Q / B, 'Inverted: the power added goes on top.'], [Q, 'That is the fuel’s power in MW. Divide the power added by it.'], [100 * B / H, 'You divided by the heat in one whole kilogram. Multiply it by the fuel flow first.'], ...(key === 'tj' ? [[100 * q.m * (q.Vj - q.V0) * q.V0 / 1e6 / Q, 'That uses the thrust power, so it is the overall efficiency. Thermal efficiency uses the power added to the air.']] : [])],
+        traps: [[100 - e, 'That is the share that leaves as heat. Take it from 100 %.'], [e / 100, 'That is the fraction. Multiply by 100 for a percentage.'], [100 * Q / B, 'Inverted: the power added goes on top.'], [Q, 'That is the fuel’s power in MW. Divide the power added by it.'], [100 * B / H, 'You divided by the heat in one whole kilogram. Multiply it by the fuel flow first.'], [B / wf, 'You divided by the fuel flow alone. That gives megajoules for each kilogram. Divide by the fuel’s power: fuel flow × H.'], ...(key === 'tj' ? [[100 * q.m * (q.Vj - q.V0) * q.V0 / 1e6 / Q, 'That uses the thrust power, so it is the overall efficiency. Thermal efficiency uses the power added to the air.']] : [])],
         hints: ['First the fuel’s power: kg/s × MJ/kg = MW.', 'Then power added ÷ fuel power, × 100.', 'Only two powers are needed: what the fuel gives, and what the air gains.'],
         sense: `${sense}The other ${sig(Q - B, 3)} MW leave as heat.` }; }
     if (m === 'jet') { const e = 100 * P / Q, F = g4(q.F / 1000), biz = key === 'biz';
@@ -90,7 +91,7 @@ S['c3.propulsive'] = {
       return { m: 'two', ctx: `${MACH[key].a} flies at ${sig(V0)} m/s. Its core sends out ${sig(mc)} kg/s at ${sig(Vc)} m/s and its bypass duct ${sig(mb)} kg/s at ${sig(Vb)} m/s. Both jets spread out to the outside pressure. What is its propulsive efficiency?`,
         givens: [['flight speed V₀', V0, 'm/s'], ['core flow', mc, 'kg/s'], ['core jet speed', Vc, 'm/s'], ['bypass flow', mb, 'kg/s'], ['bypass jet speed', Vb, 'm/s']],
         steps: [{ label: 'Thrust, each jet’s ṁ(Vj − V₀) added', show: `${sig(mc)} × (${sig(Vc)} − ${sig(V0)}) + ${sig(mb)} × (${sig(Vb)} − ${sig(V0)})`, v: F, unit: 'N', via: c => [c(mc * (Vc - V0)) + c(mb * (Vb - V0))], traps: [[mc * Vc + mb * Vb, 'Subtract the flight speed from each jet’s speed.']] },
-          { label: 'Thrust power = F × V₀', show: `${sig(F)} N × ${sig(V0)} m/s ÷ 1,000,000`, v: T, unit: u, via: c => [c(F) * V0 / 1e6] },
+          { label: 'Thrust power = F × V₀', show: `${sig(F)} N × ${sig(V0)} m/s ÷ 1,000,000`, v: T, unit: u, via: c => [c(F) * V0 / 1e6], traps: [[1e6 * T, WATTS]] },
           { label: 'Power added, each jet’s ½ṁ(Vj² − V₀²) added', show: `½ × ${sig(mc)} × (${sig(Vc)}² − ${sig(V0)}²) + ½ × ${sig(mb)} × (${sig(Vb)}² − ${sig(V0)}²)`, v: P, unit: u, via: c => pw(c).map(x => x / 1e6), traps: [[2 * P, 'Kinetic energy has a half in it.'], [P - T, 'That is the wake: the part left behind.']] },
           { label: 'Propulsive efficiency', show: `${sig(T)} ÷ ${sig(P)} × 100`, v: e, unit: '%', via: c => [100 * c(T) / c(P)] }],
         ask: 'Propulsive efficiency', ans: e, unit: '%', via: c => pw(c).map(x => 100 * c(c(c(mc * (Vc - V0)) + c(mb * (Vb - V0))) * V0) / x),
@@ -125,7 +126,7 @@ S['c3.overall'] = {
   gen(r, o) {
     const v = pv('c3.overall', ['power:fan', 'product:tj', 'fuel:prop', 'power:tj', 'thrust:fan', 'power:prop', 'product:fan', 'fuel:fan', 'thrust:tj'], o), [m, key] = v.split(':');
     const d = MACH[key], who = key === 'prop' ? 'A turboprop engine with its propeller, at cruise,' : d.a, H = HV(r), hv = ['heating value H', H, 'MJ/kg'], V0 = span(r, ...d.V0, 1), F = span(r, ...d.F, 0.1), ov = span(r, ...d.ov, 0.002), T = F * V0 / 1000, wf = g4(T / ov / H), Q = wf * H;
-    const sT = { label: 'Thrust power = F × V₀', show: `${sig(F)} kN × ${sig(V0)} m/s ÷ 1,000`, v: T, unit: 'MW', traps: [[F * V0, 'kN × m/s = kW. Divide by 1,000 for MW.']] };
+    const sT = { label: 'Thrust power = F × V₀', show: `${sig(F)} kN × ${sig(V0)} m/s ÷ 1,000`, v: T, unit: 'MW', traps: [[F * V0, 'kN × m/s = kW. Divide by 1,000 for MW.'], [1e6 * T, WATTS]] };
     if (m === 'power') { const e = 100 * T / Q, q = draw(r, key), Vj = key === 'tj' ? Math.round(V0 * span(r, 2.35, 2.8, 0.01)) : 0;
       return { m: 'power', ctx: `${who} makes ${sig(F)} kN of thrust at ${sig(V0)} m/s. ${Vj ? `Its jet leaves at ${sig(Vj)} m/s. ` : ''}It burns ${sig(wf)} kg/s of fuel at ${sig(H)} MJ/kg. What is its overall efficiency?`,
         givens: [['thrust F', F, 'kN'], ['flight speed V₀', V0, 'm/s'], ...(Vj ? [['jet speed Vj', Vj, 'm/s']] : []), ['fuel flow', wf, 'kg/s'], hv],
@@ -179,7 +180,7 @@ S['c3.size'] = {
         sense: `Check it: (${sig(D)} ÷ ${sig(D0)})² × ${sig(m0)} kg/s = ${sig((g4(D) / D0) ** 2 * m0)} kg/s.` };
     }
     const V0 = span(r, ...d.V0, boat ? 0.1 : 1), n = pc(span(r, ...d.n, 0.005)), N = n / 100, x = 2 / N - 1, Vj = V0 * x;
-    const sX = { label: 'Speed ratio Vj ÷ V₀ = 2/η − 1', show: `2 ÷ ${sig(N)} − 1`, v: x, unit: '', via: c => [c(2 / N) - 1], traps: [[2 / N, 'Now take away 1.'], [2 / (1 + N), 'Turn 2/(1 + ratio) = η over first: 1 + ratio = 2/η.'], [1 / N, 'There is a 2 on top: 1 + ratio = 2/η.']] }, sV = { label: 'Jet speed = V₀ × ratio', show: `${sig(V0)} × ${sig(x)}`, v: Vj, unit: 'm/s', via: c => [V0 * c(x)] };
+    const sX = { label: 'From η = 2/(1 + Vj/V₀): 1 + Vj/V₀ = 2/η, so Vj/V₀ = 2/η − 1', show: `2 ÷ ${sig(N)} − 1`, v: x, unit: '', via: c => [c(2 / N) - 1], traps: [[2 / N, 'Now take away 1.'], [2 / (1 + N), 'Turn 2/(1 + ratio) = η over first: 1 + ratio = 2/η.'], [1 / N, 'There is a 2 on top: 1 + ratio = 2/η.']] }, sV = { label: 'Jet speed = V₀ × ratio', show: `${sig(V0)} × ${sig(x)}`, v: Vj, unit: 'm/s', via: c => [V0 * c(x)] };
     const goal = `It should turn ${sig(n)} % of the power it adds into push, with one jet that spreads out to the outside pressure.`;
     if (m === 'jet') { const F = boat ? span(r, ...d.F, 0.5) : span(r, ...d.F, 0.1);
       return { m: 'jet', ctx: `${who} is for a ${q.go} of ${sig(V0)} m/s${key === 'fan' ? '' : ` and a thrust of ${sig(F)} kN`}. ${goal} What must the jet speed be?`,
@@ -204,6 +205,7 @@ S['c3.size'] = {
 const inBox = p => { const N = { n: p.n, W: 'the fuel flow', m: 'the mass flow ṁ', k: 'Vj/V₀' }, a = Object.keys(N).filter(x => x in p.vars).map(x => `${x} for ${N[x]}`); return a.length ? ` <span class="fkey">In the box, type ${K.LP.andList(a)}.</span>` : ''; };
 S['c3.derive'] = {
   title: 'Rearrange and derive (formulas)', unit: 'c3', kind: 'formula',
+  methodMiss: 'Check it line by line on the scratch pad. Then test it: put easy numbers into your formula and into the first line. The two must agree.',   // player/answers and later
   gen(r, o) {
     /* nn: a thermal or an overall efficiency, np: a propulsive one */
     const V = { V0: [200, 260], Vj: [300, 650] }, nn = [0.3, 0.45], np = [0.55, 0.9], G = { F: [10, 70], m: [40, 450], H: [40, 50], W: [0.2, 1.4], n: nn };
@@ -368,6 +370,8 @@ Object.values(S).forEach(s => { const g0 = s.gen, one = (r, o) => { const p = g0
   s.gen = s.raw = (r, o) => { let p = one(r, o); const again = q => leaks(q) || Math.abs(q.ans - 3600) <= 2 * s3(3600);   /* 3,600 s in an hour stands in the hints: never the answer */
     if (s.kind !== 'formula' && again(p)) { PIN = +String(K.LASTV).split(':').pop(); try { for (let n = 0; n < 200 && again(p); n++) p = one(r, o); } finally { PIN = null; } } return soften(p); }; });
 K.add(S);
-/* where the unit's pictures are loaded, a problem shows one jet with its symbols, no values (`tri` is the runtime's switch for `pic`) */
-Object.keys(S).forEach(id => { const s = window.JetSkills[id], g1 = s.gen; s.pic = () => s.depth ? window.C3P.twoStill : window.C3P[matchMedia('(max-width:599px)').matches ? 'oneStillS' : 'oneStill']; s.gen = (r, o) => { const p = g1(r, o); if (window.C3P && window.C3P.one) p.tri = true; return p; }; });
+/* where the unit's pictures are loaded, a problem shows the figure that fits it, with names and symbols only (`tri` is the runtime's switch for
+   `pic`): the fuel's power and its heat; the whole chain; one jet, or two; an old and a wider fan. A formula goes by its letters */
+const FIG = p => ({ 'c3.thermal': 'heatStill', 'c3.overall': 'chainStill', 'c3.propulsive': p.m === 'two' ? 'twoStill' : 'oneStill', 'c3.size': p.m === 'scale' ? 'fansStill' : 'oneStill', 'c3.derive': p.vars && ('H' in p.vars || 'W' in p.vars) || /^Overall/.test(p.ask) ? 'chainStill' : 'oneStill' }[p.c3] || 'twoStill');
+Object.keys(S).forEach(id => { const s = window.JetSkills[id], g1 = s.gen; s.pic = p => { const k = FIG({ ...p, c3: id }), P = window.C3P; return matchMedia('(max-width:599px)').matches && P[k + 'S'] || P[k]; }; s.gen = (r, o) => { const p = g1(r, o); if (window.C3P && window.C3P.one) p.tri = true; return p; }; });
 })();

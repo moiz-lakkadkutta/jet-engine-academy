@@ -1,8 +1,8 @@
 /* c3 · the design task's flow: predict, check the prediction by hand (graded, with units), test on the live model, answer,
    explain. The runtime's JetPractice.design words its feedback for a speed ("too fast", "within 50"), and it has no graded
    hand step (t1's panel asked for one), so this unit brings its own (unit c2's flow; new here, as in c4: a hint for each hand step, a free reminder to give 3 figures, a wrong choice keeps the focus, and the steps already done are kept when the page is left), with the same markup and classes. Everything a unit says comes in cfg:
-     brief, modelHead, unit, predict {label, check(v, raw) → message or ''}, hand(pred) → [{head, label, unit, ans, tol, traps, right} or a verdict {q, choices, ans, whyNot, right}],
-     slider {label, min, max, step, value, unit}, model(x, known) → {svg, short, summary, rows} (known: how many hand steps are done, so the picture never shows a number before the learner has found it), ask, answer, wrong(v), predNote(pred),
+     brief, modelHead, unit, predict {label, check(v, raw) → message or ''}, hand(pred) → [{head, label, unit, ans, tol, traps, right, given [[name, value]], ok(v) in place of tol, note(v) → a free note or '', refuse(v) → a message or ''} or a verdict {q, choices, ans, whyNot, yes, right}],
+     slider {label, min, max, step, value, unit}, model(x, known) → {svg, short, summary, rows} (known: how many hand steps are done, so the picture never shows a number before the learner has found it), start (the slider's value when the model opens, and the value already in the last box: the size found by hand), check (the line above the slider), ask, answer, wrong(v), predNote(pred),
      explain {q, choices, ans, whyNot, why}, store (the name the steps are kept under), end() → html, done() */
 (function () {
 'use strict';
@@ -19,8 +19,8 @@ window.C3Do = function (el, c) {
     <div class="fbp" id="dfbp" aria-live="polite"></div>
     <div class="tools"><button type="button" class="tool" data-t="pad" aria-expanded="false">✎ Scratch pad</button> <button type="button" class="tool" data-t="calc" aria-expanded="false">Calculator</button></div><div class="panels"><div class="panel pad" hidden></div><div class="panel calc" hidden></div></div>
     <div class="hand"></div>
-    <div class="model" hidden><h3 class="dh">${c.modelHead}</h3>
-      <div class="slider"><label for="dsl">${c.slider.label}</label> <button type="button" class="mini" data-d="-10" aria-label="10 lower">−10</button><button type="button" class="mini" data-d="-1" aria-label="1 lower">−1</button><input id="dsl" type="range" min="${c.slider.min}" max="${c.slider.max}" step="${c.slider.step}" value="${c.slider.value}"><button type="button" class="mini" data-d="1" aria-label="1 higher">+1</button><button type="button" class="mini" data-d="10" aria-label="10 higher">+10</button> <output for="dsl"></output><span class="live" aria-hidden="true"></span></div>
+    <div class="model" hidden><h3 class="dh">${c.modelHead}</h3><p class="ctx">${c.check}</p>
+      <div class="slider"><label for="dsl">${c.slider.label}</label> <button type="button" class="mini" data-d="-10" aria-label="−10 ${c.slider.unit}">−10</button><button type="button" class="mini" data-d="-1" aria-label="−1 ${c.slider.unit}">−1</button><input id="dsl" type="range" min="${c.slider.min}" max="${c.slider.max}" step="${c.slider.step}" value="${c.slider.value}"><button type="button" class="mini" data-d="1" aria-label="+1 ${c.slider.unit}">+1</button><button type="button" class="mini" data-d="10" aria-label="+10 ${c.slider.unit}">+10</button> <output for="dsl"></output><span class="live" aria-hidden="true"></span></div>
       <div class="dz"><div class="dpic"></div><div class="dread"></div></div>
       <p class="sum" aria-live="polite"></p>
       <form class="num-row final"><label for="dans">${c.ask} =</label> <input id="dans" inputmode="decimal" autocomplete="off" aria-describedby="dfb">${u} <button class="btn primary" type="submit">Check</button></form>
@@ -41,17 +41,17 @@ window.C3Do = function (el, c) {
   ask(+rng.value, 0);
   el.querySelectorAll('[data-d]').forEach(b => { b.onclick = () => set(+rng.value + b.dataset.d * c.slider.step); });
   const lock = form => form.querySelectorAll('input, button').forEach(x => { x.disabled = true; });
-  const open = () => { q('.model').hidden = false; set(Math.round(pred)); rng.focus({ preventScroll: true }); q('.model .dh').scrollIntoView({ block: 'start', behavior: 'auto' }); };   // the heading at the top, so the slider and the picture show together
+  const open = () => { q('.model').hidden = false; set(c.start); q('#dans').value = String(c.start); rng.focus({ preventScroll: true }); q('.model .dh').scrollIntoView({ block: 'start', behavior: 'auto' }); };   // the heading at the top, so the slider and the picture show together
   const st = { strokes: [], text: '', calc: '' }, box = k => q('.panel.' + k); LP.escClose(el);
   const answerIn = () => el.querySelector('.hand form:last-of-type input:not(:disabled), form.predict input:not(:disabled), form.final input:not(:disabled)');
   el.querySelectorAll('.tool').forEach(t => { t.onclick = () => { const k = t.dataset.t, p = box(k), on = p.hidden; p.hidden = !on; t.setAttribute('aria-expanded', String(on));
     if (on) { k === 'pad' ? LP.padPanel(p, st) : LP.calcPanel(p, st, { vals: c.vals || [] }, answerIn()); p.querySelector(k === 'calc' ? 'input' : 'textarea').focus(); p.scrollIntoView({ block: 'nearest', behavior: 'auto' }); } }; });
-  /* a hand step can be a verdict on the number just found: { head, q, choices, ans, whyNot, right } */
+  /* a hand step can be a verdict on the number just found: { q, choices, ans, whyNot, yes, right }; yes opens the reply, so that it can agree with a “No” */
   const pick = (list, i) => { const s = list[i], h = document.createElement('h3'), w = document.createElement('div'), p = document.createElement('p'); h.className = 'dh'; h.id = 'dhand' + i; h.textContent = s.q; w.className = 'choices judge'; w.setAttribute('role', 'group'); w.setAttribute('aria-labelledby', h.id); p.className = 'fbs'; p.id = h.id + 'f'; p.setAttribute('aria-live', 'polite');
     w.innerHTML = s.choices.map((t, k) => `<button type="button" data-k="${k}">${t}</button>`).join(''); q('.hand').append(h, w, p);
     w.querySelectorAll('button').forEach(b => { b.onclick = () => { if (b.getAttribute('aria-disabled') === 'true') return;
       if (+b.dataset.k !== s.ans) { b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); say(p, 'bad', `<strong>Not that one.</strong> ${s.whyNot[+b.dataset.k]}`); return; }
-      w.querySelectorAll('button').forEach(z => { z.setAttribute('aria-disabled', 'true'); z.setAttribute('aria-pressed', String(z === b)); z.tabIndex = -1; }); b.classList.add('chosen'); say(p, 'ok', `<strong>Yes.</strong> ${s.right}`); keep({ pred, n: i + 1 }); hands(list, i + 1); }; });
+      w.querySelectorAll('button').forEach(z => { z.setAttribute('aria-disabled', 'true'); z.setAttribute('aria-pressed', String(z === b)); z.tabIndex = -1; }); b.classList.add('chosen'); say(p, 'ok', `<strong>${s.yes}</strong> ${s.right}`); keep({ pred, n: i + 1 }); hands(list, i + 1); }; });
     w.querySelector('button').focus({ preventScroll: true }); w.scrollIntoView({ block: 'nearest', behavior: 'auto' }); };
   /* the graded hand checks, one after another; the model opens after the last */
   const hands = (list, i = 0) => { if (i >= list.length) { open(); return; } ask(pred, i);
@@ -60,13 +60,15 @@ window.C3Do = function (el, c) {
     const h = document.createElement('h3'); h.className = 'dh'; h.textContent = s.head; p.className = 'fbs'; p.id = id + 'f'; p.setAttribute('aria-live', 'polite');
     fm.innerHTML = `<label for="${id}">${s.label}</label> <input id="${id}" inputmode="decimal" autocomplete="off" aria-describedby="${id}f">${s.unit ? ` <span>${s.unit}</span>` : ''} <button class="btn primary" type="submit">Check</button> <button type="button" class="mini hint">Hint</button>`;
     fm.querySelector('.hint').onclick = () => { say(p, '', `<strong>Hint:</strong> ${s.help}`); fm.querySelector('input').focus(); };
-    q('.hand').append(h, fm, p); if (!box('calc').hidden) LP.calcPanel(box('calc'), st, { vals: c.vals || [] }, fm.querySelector('input')); const inp = fm.querySelector('input');
+    const gv = document.createElement('ul'); gv.className = 'givens'; gv.innerHTML = (s.given || []).map(([k, v]) => `<li>${k} = <strong>${v}</strong></li>`).join('');   // the numbers this step needs, beside it
+    q('.hand').append(h, ...(s.given ? [gv] : []), fm, p); if (!box('calc').hidden) LP.calcPanel(box('calc'), st, { vals: c.vals || [] }, fm.querySelector('input')); const inp = fm.querySelector('input');
     fm.onsubmit = e => { e.preventDefault(); const raw = inp.value, v = read(raw);
       if (!Number.isFinite(v)) { say(p, '', 'Type a number first.'); return; }
       const uc = s.unit && LP.unitCheck ? LP.unitCheck(raw, s.unit) : null; if (uc) { say(p, uc.ask ? '' : 'bad', uc.ask ? uc.ask + ' Not counted as wrong.' : `<strong>Not yet.</strong> ${uc.wrong}`); return; }
-      if (Math.abs(v - s.ans) <= s.tol && figs(raw) < 3) { say(p, '', 'Close. Give 3 figures, so that the next step stays exact. Not counted as wrong.'); inp.select(); return; }
-      if (Math.abs(v - s.ans) <= s.tol) { keep({ pred, n: i + 1 }); lock(fm); say(p, 'ok', `<strong>Right.</strong> ${s.right}`); hands(list, i + 1); return; }
-      const tr = s.traps.filter(([t]) => Math.abs(v - t) <= Math.max(s.tol, Math.abs(t) * 0.006)).sort((a, b) => Math.abs(v - a[0]) - Math.abs(v - b[0]))[0];
+      const okv = s.ok ? s.ok(v) : Math.abs(v - s.ans) <= s.tol, free = !okv && s.note && s.note(v); if (free) { say(p, '', `${free} Not counted as wrong.`); inp.select(); return; }
+      if (okv && figs(raw) < 3) { say(p, '', 'Close. Give 3 figures, so that the next step stays exact. Not counted as wrong.'); inp.select(); return; }
+      if (okv) { keep({ pred, n: i + 1 }); lock(fm); say(p, 'ok', `<strong>Right.</strong> ${s.right}`); hands(list, i + 1); return; }
+      const no = s.refuse && s.refuse(v), tr = no ? [v, no] : s.traps.filter(([t]) => Math.abs(v - t) <= Math.max(s.tol, Math.abs(t) * 0.006)).sort((a, b) => Math.abs(v - a[0]) - Math.abs(v - b[0]))[0];
       miss++; say(p, 'bad', `<strong>Not yet.</strong> ${tr ? tr[1] : s.help}${miss > 1 ? ' <button type="button" class="mini show">Show me this step</button>' : ''}`); inp.select(); p.scrollIntoView({ block: 'nearest', behavior: 'auto' });
       const b = p.querySelector('.show'); if (b) b.onclick = () => { say(p, '', `<strong>Worked:</strong> ${s.work} Type the result in the box to go on.`); inp.focus(); inp.select(); }; };
     inp.focus(); fm.scrollIntoView({ block: 'nearest', behavior: 'auto' }); };

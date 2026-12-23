@@ -17,7 +17,7 @@ P.twoStill = svg(480, 176, 'A turbofan seen from the side. Air arrives at the fl
 {
   const B = (y, j) => `${split(262, y, 200 * j.add / C.tj.add, 28, j.eta, 'c3w')}`;
   P.two = svg(480, 312, `The same thrust at the same flight speed, made two ways. A wide fan throws ${f(C.one.m)} kilograms a second at ${sp(C.one.Vj)}. A narrow engine throws ${f(C.tj.m)} kilograms a second at ${sp(C.A.VTJ)}. Which needs more fuel is the question.`,
-    `${cue(1, `${engine(8, 104, 50)}${lanes(98, 104, 38, 140, 5, 36, t(C.one.Vj))}${txt(8, 32, `${f(C.one.m)} kg/s at ${sp(C.one.Vj)}`)}`)}${cue(2, `${engine(8, 252, 20)}${lanes(98, 252, 9, 140, 2, 36, t(C.A.VTJ))}${txt(8, 210, `${f(C.tj.m)} kg/s at ${sp(C.A.VTJ)}`)}`)}
+    `${cue(2, `${engine(8, 104, 50)}${lanes(98, 104, 38, 140, 5, 36, t(C.one.Vj))}${txt(8, 32, `${f(C.one.m)} kg/s at ${sp(C.one.Vj)}`)}`)}${cue(3, `${engine(8, 252, 20)}${lanes(98, 252, 9, 140, 2, 36, t(C.A.VTJ))}${txt(8, 210, `${f(C.tj.m)} kg/s at ${sp(C.A.VTJ)}`)}`)}
     <g class="q0">${txt(290, 112, 'fuel: ?', 'b')}${txt(290, 260, 'fuel: ?', 'b')}</g><g class="q1">${txt(262, 76, 'power added', 'k')}${B(88, C.one)}${txt(462, 144, `${pc(C.one.eta)} pushes`, 'b', 'end')}${txt(262, 226, `${f(C.moreFuel)} % more fuel`, 'b')}${B(238, C.tj)}${txt(462, 294, `${pc(C.tj.eta)} pushes`, 'b', 'end')}</g>`,
     { ...O, done: `The narrow, fast jet must be given ${f(C.tj.add, 1)} megawatts, the wide, slow one ${f(C.one.add, 1)}, for the same thrust. The difference is left in the wake.` });
 }

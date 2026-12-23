@@ -15,3 +15,23 @@
 13. **c3-KCR-13 · opening pictures loop with no pause button**; only reduced motion stops them.
 14. **c3-KCR-14 · captions at 200 % zoom and on phones** show two or three lines and need an inner scroll. Better in main (f8405dc: a larger mark shows that there is more), but the scroll is still needed.
 15. **c3-KCR-15 · an exam-depth problem's in-between results cannot be checked on request.** The exam stage marks only the asked boxes, so a learner with one early mistake sees several wrong boxes.
+
+From panel round 1 (2026-12-23, on c06bea2). “#” is the finding's number in `panel.md`. None of these is worked round in c3, except where it says so.
+
+16. **c3-KCR-16 · exam depth on the unit home (#5, #6, #13, #14, #16, #35).** The home draws a row for each of its four parts only (same as c4-KCR-24). c3 adds an optional fifth row from its own page script (`deepRow` in `index.html`, class `c3-deep`, the look of c4's). `kit/lesson/unit.js` should draw it for every unit that has a part `deep`; then c3's row can go. The step bar at the top still has four parts.
+17. **DECIDED: the player will scroll the question clear · c3-KCR-17 · the pinned answer box (#1, #29, #36).** It covers the question or the last step. In P1's picture at 1280 × 800 the whole question of skill 5 is hidden. c3 shortened nothing for it.
+18. **WITHDRAWN · c3-KCR-18 (#3).** The rule is approved: a clean guided answer finishes a type of problem. c3's page now says so in the same words in four places.
+19. **SHARED, FIX COMING (branch player/answers) · c3-KCR-19.** “2 595” typed with a space is read as 1 figure; a right number gets no “Right” before its second question; the dot of ṁ stands beside the m (#50, #63).
+20. **c3-KCR-20 · a way to be shown the answer (#2).** In Watch, “Show worked solution” appears after the second wrong try, among the tools; P1 stopped after one try and saw only hints. Show it after the first miss, beside the feedback. c3 now splits the step in two, and the last hint says that the worked solution opens after two tries.
+21. **c3-KCR-21 · Review and Check are done only after “Next problem” on the last answer (#8;** repeats c4-KCR-10). Mark it done when that answer is accepted.
+22. **c3-KCR-22 · captions (#10, #45;** repeats c3-KCR-14). On a phone 72 px of a 216 px narration show, and at 200 % zoom about three lines. Let the box grow on a tap, or show the whole text when the voice is off. c3's longest narrations are shorter now (#9).
+23. **c3-KCR-23 · 47 for 46.995 is refused (#11).** The value equals the answer to 3 figures, only the zero of “47.0” is missing. The page answers with a free note, not a miss, but 46.9 is marked right. Accept 47 and say that 47.0 shows the third figure.
+24. **c3-KCR-24 · focus under the sticky header (#15), and the header's height at 200 % zoom (#17).** After a wrong choice by keyboard the focus moves to another choice at y = 14 to 77, under the header. The header and the tabs take 120 of 400 px. See also c3-KCR-11.
+25. **c3-KCR-25 · headings in Practise (#18).** The skill's name and the problem are plain text. Make them headings.
+26. **c3-KCR-26 · progress a learner can see (#27).** Dots for each skill exist at the foot of the home, under “Your progress”, but the Practise row says only “0 of 5 mastered”. Show the best skill's circles in that row, and a short goal for the next visit. c3 now gives one small next step on Do's end card.
+27. **c3-KCR-27 · the first choice looks selected (#33;** repeats c4-KCR-16). Put the first focus on the question.
+28. **c3-KCR-28 · the check's summary (#37, #61;** repeats c3-KCR-12). “0 of 2. The others were right on a later try” should read “Both were right on a later try”. A skill is a link only if it has a `back`; c1's skills have none.
+29. **c3-KCR-29 · “One skill is enough for today” on a phone (#38).** The home and the part page shorten a part's text behind “More”. c3's stop line is already the first sentence. Keep a part's bold first sentence whole.
+30. **c3-KCR-30 · the step bar (#44).** Its 12 buttons cannot be reached by Tab and have repeated names (“Step 1: 26.5 MW”, “Step 2: 26.5 MW”). One tab stop, arrow keys, and a name of its own for each step.
+31. **For c1 · c3-KCR-31 · c1's net thrust problem (#56).** 122 kg/s at 159 m/s making 81.9 kN needs a jet of 830 m/s. The draw in `c1.net` should keep to a realistic thrust for each kilogram of air.
+32. **c3-KCR-32 · a miss on a formula with no named slip (#48).** `methodMiss` (branch player/answers) lets a skill say more than “Check it line by line”. c3.derive sends a test with easy numbers; it shows once that branch is merged.

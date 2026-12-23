@@ -15,6 +15,9 @@ const C = window.C3, P = window.C3P, { cue, txt, svg, hatchDef, split, d, f } = 
 /* a fan from the front, r px: rim, hub (ESN 011's hub-to-tip ratio) and 18 blades */
 const fan = (cx, cy, r, cls = '') => { const h = r * .3; return `<g class="${cls}"><circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${r.toFixed(1)}" class="body"/>${Array.from({ length: 18 }, (_, i) => { const a = i * Math.PI / 9, b = a + .3; return `<path class="ln2" d="M${(cx + h * Math.cos(a)).toFixed(1)} ${(cy + h * Math.sin(a)).toFixed(1)}Q${(cx + .7 * r * Math.cos(a + .06)).toFixed(1)} ${(cy + .7 * r * Math.sin(a + .06)).toFixed(1)} ${(cx + (r - 2) * Math.cos(b)).toFixed(1)} ${(cy + (r - 2) * Math.sin(b)).toFixed(1)}"/>`; }).join('')}<circle cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="${h.toFixed(1)}" class="solid"/></g>`; };
 P.fan = fan;
+/* Practise's figure for a size problem: the old one, and a wider one that takes in more air */
+P.fansStill = svg(480, 236, 'Two fans seen from the front. The old one takes in the old air flow. The new one is wider and takes in more air. Its diameter D is the question.',
+  `<path class="ax" d="M4 178H476"/>${fan(110, 116, 60)}${txt(110, 208, 'old air flow', '', 'middle')}${fan(340, 88, 88)}${txt(340, 208, 'more air: D = ?', 'b', 'middle')}`);
 {
   const S = 28, base = 240, all = [{ e: C.one.eta, d: C.D0 / 100 }, ...C.steps]; let x = 6;
   const one = all.map(({ e, d: D }, i) => { const r = D * S / 2, cx = x + r, w = Math.max(2 * r, 78); x += w + 48; const c = cx + (w - 2 * r) / 2;

@@ -3,9 +3,9 @@
 (function () {
 'use strict';
 const C = window.C3, P = window.C3P, { txt, svg, hatchDef, fan, split, f } = P;
-/* known: how many hand steps the learner has done. 0: only the fan. 1: its air flow. 4: all of it (the live model). */
-P.doModel = (dia, known = 4) => {
-  const q = C.fanOf(dia), ok = q.eta >= C.A.GOAL, S = .5, base = 210, r = dia * S / 2, r0 = C.D0 * S / 2, all = known > 3;
+/* known: how many hand steps the learner has done. 0: only the fan. 1: its air flow. 5: all of it (the live model). */
+P.doModel = (dia, known = 5) => {
+  const q = C.fanOf(dia), ok = q.eta >= C.A.GOAL, S = .5, base = 210, r = dia * S / 2, r0 = C.D0 * S / 2, all = known > 4;
   const x0 = 6 + r0, x1 = 6 + 2 * r0 + 22 + r, BX = 20, BW = 440, by = 300, gx = BX + BW * C.A.GOAL, w = f(dia, dia % 1 ? 1 : 0), pct = `${f(100 * q.eta, 2)} %`;
   return svg(480, 376, all ? `A fan ${w} centimetres across beside ESN 011’s own ${f(C.DD)}. It takes in ${f(q.m)} kilograms of air a second, and its jet leaves at ${f(q.Vj)} metres per second. ${f(100 * q.eta, 2)} percent of the added power pushes, ${ok ? 'enough' : 'not enough'} for the ${f(100 * C.A.GOAL)} percent target.` : `A fan ${w} centimetres across beside ESN 011’s own ${f(C.DD)}.${known ? ` It takes in ${f(q.m)} kilograms of air a second.` : ''} The share that pushes is for you to work out.`,
     `<path class="ax" d="M4 ${base + 2}H476"/><g opacity=".5">${fan(x0, base - r0, r0)}</g>${fan(x1, base - r, r)}

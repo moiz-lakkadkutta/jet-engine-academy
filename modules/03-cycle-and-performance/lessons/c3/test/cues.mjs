@@ -7,6 +7,8 @@ import { serve, open, chromium, UNIT } from './serve.mjs';
 const srv = await serve(), BASE = `http://127.0.0.1:${srv.address().port}/`, W = UNIT + 'watch.html?mute';
 let pass = 0, fail = 0; const ok = (n, c, info = '') => { if (c) pass++; else { fail++; console.log(`FAIL ${n}${info ? ': ' + info : ''}`); } };
 const browser = await chromium.launch({ headless: true });
+/* to step n from the step before it, as a learner goes: a question not answered yet asks for a second press */
+const onTo = async (page, n) => { for (let k = 0; k < 2; k++) { await page.click('#next'); await page.waitForTimeout(250); if (await page.evaluate(n => { const a = window.__lesson.B[n - 1].ask, q = document.querySelector('#askq'), d = document.createElement('i'); d.innerHTML = a ? a.q : ''; return !!q && q.textContent === d.textContent; }, n)) return; } };
 const sentence = (page, n) => page.waitForFunction(n => [...document.querySelectorAll('#cap .s')].findIndex(s => s.classList.contains('on')) === n, n, { timeout: 20000 });
 try {
   /* (a) per step whose picture is new: play, and at each sentence the parts cued up to it are in, the later ones out */
@@ -39,13 +41,13 @@ try {
   await Promise.all(asks.map(async n => {
     for (const how of ['next', 'open']) {
       const { page, ctx } = await open(browser, BASE, W.replace('?mute', `?mute#step=${how === 'next' ? n - 1 : n}`), { height: 800 }); await page.waitForFunction(() => window.__lesson);
-      if (how === 'next') await page.click('#next');
+      if (how === 'next') await onTo(page, n);
       await page.waitForTimeout(1200);
       const bad = await onScreen(page);
       ok(`l: step ${n} at 1280×800 (${how}): picture, board and question on screen`, bad.length === 0, bad.join('; '));
       await ctx.close();
       const ph = await open(browser, BASE, W.replace('?mute', `?mute#step=${how === 'next' ? n - 1 : n}`), { width: 390, height: 844 }); await ph.page.waitForFunction(() => window.__lesson);
-      if (how === 'next') await ph.page.click('#next');
+      if (how === 'next') await onTo(ph.page, n);
       await ph.page.waitForTimeout(1200);
       const q = await ph.page.evaluate(() => { const r = document.querySelector('.ask h2').getBoundingClientRect(), bar = document.querySelector('.controls').getBoundingClientRect().top; return r.top >= 0 && r.bottom <= bar ? '' : `heading ${Math.round(r.top)}-${Math.round(r.bottom)}, bar ${Math.round(bar)}`; });
       ok(`l: step ${n} at 390 (${how}): the question heading on screen`, !q, q);
@@ -80,12 +82,12 @@ try {
     await ctx.close(); }
 
   /* (p) keyboard: Tab from the question reaches the answer (the guess, the formula and a number step) */
-  for (const [n, w] of [[2, 390], [4, 390], [7, 1280], [9, 390], [4, 1280]]) {
+  for (const [n, w] of [[2, 390], [4, 390], [5, 390], [6, 1280], [8, 390], [9, 1280], [11, 390], [4, 1280]]) {
     const { page, ctx } = await open(browser, BASE, W.replace('?mute', `?mute#step=${n - 1}`), { width: w, height: w < 1024 ? 844 : 800 }); await page.waitForFunction(() => window.__lesson);
-    await page.click('#next'); await page.waitForTimeout(1200); await page.focus('#askq');
+    await onTo(page, n); await page.waitForTimeout(1200); await page.focus('#askq');
     const seq = [];
     for (let i = 0; i < 2; i++) { await page.keyboard.press('Tab'); seq.push(await page.evaluate(() => { const e = document.activeElement; return e.id === 'numIn' ? 'input' : e.matches('.ask form button[type=submit]') ? 'check' : e.matches('.ask .choices button') ? 'choice' + e.dataset.j : e.matches('.ask input') ? 'input' : e.id || e.tagName; })); }
-    ok(`p: step ${n} at ${w}: Tab from the question reaches the answer`, n === 2 ? seq.join() === 'choice0,choice1' : seq[0] === 'input', seq.join());
+    ok(`p: step ${n} at ${w}: Tab from the question reaches the answer`, [2, 6, 8].includes(n) ? seq.join() === 'choice0,choice1' : seq[0] === 'input', seq.join());
     await ctx.close(); }
 } finally { await browser.close(); srv.close(); }
 console.log(`c3 cues: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

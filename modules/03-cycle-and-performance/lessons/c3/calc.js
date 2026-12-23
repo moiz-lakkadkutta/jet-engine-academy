@@ -11,6 +11,10 @@ const LP = window.LP, R = LP.ref;
 const A_ = {                          // declared assumptions (plan v2 rule 10)
   T_SL: 288.15, LAPSE: 0.0065,        // the International Standard Atmosphere, troposphere (ISO 2533): the air outside, for the flight speed (as c1)
   V9: 429.4,      // m/s, the core jet at cruise (engine model, 4 figures; the core nozzle is not choked, so this is its fully expanded speed). JetRef has no key yet: kit change request c1-KCR-1
+  /* the bypass nozzle at cruise, as c1 gives it (engine model, 4 figures; the same request c1-KCR-1). Only the one-line working in step 3's slower
+     explanation uses these: V19e itself comes from the thrust. test/referee.mjs checks them, and that both ways agree */
+  VN: 303.0, PN: 27130, AN: 2.890,     // m/s, the speed at the nozzle (choked); Pa, the pressure there; m², its area
+  P_SL: 101325, G0: 9.80665,           // the same standard atmosphere: the outside pressure
   VTJ: 600,       // m/s, a jet speed typical of a 1950s turbojet airliner at cruise: with a thermal efficiency near 38 % it gives a fuel use near 26 g/(kN·s), which those engines had
   GOAL: 0.85,     // the design task's target propulsive efficiency
   STEPS: [0.90, 0.95],     // the two harder targets of "why not an endless fan?"
@@ -25,6 +29,7 @@ const Wc = W2 / (1 + BPR), Wb = W2 - Wc, W9 = Wc + Wf;
 /* the bypass nozzle is choked: its jet leaves with pressure still to spend. Its fully expanded speed is the bypass jet's whole
    push (momentum + pressure) ÷ its flow, and that push is the net thrust + ram drag − the core jet's push */
 const V19e = (F + W2 * V0 - W9 * A_.V9) / Wb;
+const T0 = A_.T_SL - A_.LAPSE * ALT, P0 = A_.P_SL * Math.pow(T0 / A_.T_SL, A_.G0 / (A_.LAPSE * R('const.R'))), dVp = (A_.PN - P0) * A_.AN / Wb;   // the pressure's push, shared over the bypass flow, m/s
 const MW = 1e6, fuel = Wf * LHV, ke = (m, v) => 0.5 * m * v * v / MW, core = ke(W9, A_.V9), byp = ke(Wb, V19e), ram = ke(W2, V0), add = core + byp - ram, push = F * V0 / MW;
 /* the two losses are differences of the figures on screen (two decimals), as the learner takes them, so the shown stream adds up:
    14.86 + 11.66 = 26.52 and 9.50 + 2.16 = 11.66. The unrounded wake is 2.155 MW; the referee allows the 0.005 */
@@ -35,8 +40,8 @@ const jet = m => { const Vj = V0 + F / m, x = Vj / V0; return { m, Vj, x, eta: 2
 const flowFor = e => F / (V0 * (2 / e - 2)), diaFor = m => D0 * Math.sqrt(m / W2), flowOf = d => W2 * (d / D0) ** 2;
 const one = jet(W2), tj = jet(F / (A_.VTJ - V0));      // all of ESN 011's air as one jet; the same thrust from a turbojet's fast jet
 const fanOf = d => ({ d, ...jet(flowOf(d)) });
-const VjGoal = V0 * (2 / A_.GOAL - 1), mGoal = flowFor(A_.GOAL), dGoal = diaFor(mGoal), ANS = Math.ceil(dGoal), DD = Math.round(D0);
+const VjGoal = V0 * (2 / A_.GOAL - 1), mGoal = flowFor(A_.GOAL), dGoal = diaFor(mGoal), bprOf = d => flowOf(d) / Wc - 1, ANS = Math.ceil(dGoal), DD = Math.round(D0);
 const steps = A_.STEPS.map(e => ({ e, d: diaFor(flowFor(e)) / 100 }));
-window.C3 = { A: A_, M0, ALT, W2, BPR, Wf, F, LHV, D0, DD, V0, Wc, Wb, W9, V19e, fuel, core, byp, ram, add, push, wake, heat, th, pr, ov, rest: fuel - push,
+window.C3 = { A: A_, M0, ALT, W2, BPR, Wf, F, LHV, D0, DD, V0, Wc, Wb, W9, V19e, P0, dVp, bprOf, fuel, core, byp, ram, add, push, wake, heat, th, pr, ov, rest: fuel - push,
   jet, flowFor, diaFor, flowOf, fanOf, one, tj, moreFuel: 100 * (tj.add / one.add - 1), VjGoal, mGoal, dGoal, ANS, saved: 100 * (1 - fanOf(ANS).add / one.add), steps };
 })();

@@ -16,13 +16,20 @@ const lab = { fuel: pair(X0, 24, 'fuel', two(C.fuel)), add: pair(X1 + 24, 24, 'a
 const O = { stage: 'stream', defs: hatchDef('c3h') }, H = 262;
 
 P.first = svg(480, H, `The fuel’s ${f(C.fuel, 2)} megawatts as one stream, to scale. ${f(C.add, 2)} megawatts are added to the air as motion. The other ${f(C.heat, 2)} leave as heat.`,
-  `${band.fuel}${lab.fuel}${cue(2, `<g class="rise">${band.add}</g>`)}${cue(4, lab.add)}${cue(5, `<g class="rise">${band.heat}</g>${lab.heat}`)}`, O);
+  `${band.fuel}${lab.fuel}${cue(3, `<g class="rise">${band.add}</g>`)}${cue(4, lab.add)}${cue(5, `<g class="rise">${band.heat}</g>${lab.heat}`)}`, O);
 P.askTh = svg(480, H, `The fuel’s ${f(C.fuel, 1)} megawatts, and the ${f(C.add, 2)} megawatts added to the air. The added share is the question.`,
   `${band.fuel}${txt(X0, 24, 'fuel', 'k')}${band.add}${lab.add}${band.heat}${txt(X2 + 12, yH + hH / 2 + 8, 'left as heat', 'k')}<g class="q0">${txt(X2 + 24, Y + hA / 2 + 12, '? %', 'big')}</g><g class="q1">${txt(X2 + 24, Y + hA / 2 + 12, `${f(100 * C.th, 1)} %`, 'big')}</g>`,
   { ...O, done: `${f(100 * C.th, 1)} percent of the fuel’s power is added to the air.` });
-P.second = svg(480, H, `The added power splits again. ${f(C.push, 2)} megawatts are thrust power: they push the aircraft along. ${f(C.wake, 2)} megawatts are left in the wake, the air that still moves behind the engine.`,
-  `${band.fuel}${txt(X0, 24, 'fuel', 'k')}${band.add}${txt(X1 + 24, 24, 'added', 'k')}${txt(X1 + 24, 50, two(C.add), 'b')}${band.heat}${cue(2, `<g class="rise">${band.push}</g>${lab.push}`)}${cue(4, `<g class="rise">${band.wake}</g>${lab.wake}`)}`, O);
-P.askOv = svg(480, H, `The whole stream. The first job adds ${f(100 * C.th, 1)} percent of the fuel’s power to the air. The second turns ${f(100 * C.pr, 1)} percent of that into thrust power. The share that reaches the aircraft is the question.`,
-  `${band.fuel}${txt(X0, 24, 'fuel', 'k')}${band.add}${txt(X1 + 24, 24, 'first job', 'k')}${txt(X1 + 24, 50, `${f(100 * C.th, 1)} %`, 'b')}${band.heat}${band.push}${band.wake}${txt(X2 + 24, 24, 'second job', 'k')}${txt(X2 + 24, 50, `${f(100 * C.pr, 1)} %`, 'b')}${txt(X2 + 12, 200, 'share of the fuel', 'k')}<g class="q0">${txt(X2 + 12, 236, '? %', 'big')}</g><g class="q1">${txt(X2 + 12, 236, `${f(100 * C.ov, 1)} %`, 'big')}</g>`,
+/* Practise's own figures: the same stream with names only. No values (the problem has its own), no sentence cues */
+const SK = 'A sketch: the widths are ESN 011’s, not this problem’s.';
+P.heatStill = svg(480, 236, `The fuel’s power as one stream. Part of it is added to the air as motion. The rest leaves as heat. ${SK}`,
+  `${band.fuel}${txt(X0, 50, 'fuel power')}${band.add}${txt(X1 + 38, 50, 'added to the air', 'b')}${band.heat}${txt(X2 + 12, yH + hH / 2 + 8, 'left as heat', 'k')}`, O);
+P.chainStill = svg(480, 236, `The fuel’s power as one stream. Part of it is added to the air as motion, and the rest leaves as heat. Of the added part, most is thrust power, and the rest is left in the wake. ${SK}`,
+  `${band.fuel}${txt(X0, 50, 'fuel power')}${band.add}${txt(X1 + 38, 50, 'added', 'b')}${band.heat}${txt(X2 + 12, yH + hH / 2 + 8, 'left as heat', 'k')}${band.push}${txt(X2 + 12, 50, 'thrust power', 'b')}${band.wake}${txt(X2 + 12, yW + hW + 26, 'left in the wake', 'k')}`, O);
+P.second = svg(480, H, `The added power splits again. One part is thrust power: it pushes the aircraft along. How large it is, is the question.`,
+  `${band.fuel}${txt(X0, 24, 'fuel', 'k')}${band.add}${txt(X1 + 24, 24, 'added', 'k')}${txt(X1 + 24, 50, two(C.add), 'b')}${band.heat}${cue(2, `<g class="rise">${band.push}</g>${txt(X2 + 24, 24, 'thrust power', 'k')}`)}<g class="q0">${cue(2, txt(X2 + 24, 50, '? MW', 'b'))}</g><g class="q1">${txt(X2 + 24, 50, two(C.push), 'b')}${band.wake}${lab.wake}</g>`,
+  { ...O, done: `${f(C.push, 2)} megawatts are thrust power. ${f(C.wake, 2)} megawatts are left in the wake, the air that still moves behind the engine.` });
+P.askOv = svg(480, H, `The whole stream. The first job adds ${f(100 * C.th, 1)} percent of the fuel’s power to the air. The second turns ${f(C.push, 2)} megawatts of that into thrust power. The share that reaches the aircraft is the question.`,
+  `${band.fuel}${txt(X0, 24, 'fuel', 'k')}${band.add}${txt(X1 + 24, 24, 'first job', 'k')}${txt(X1 + 24, 50, `${f(100 * C.th, 1)} %`, 'b')}${band.heat}${band.push}${band.wake}${txt(X2 + 24, 24, 'second job', 'k')}<g class="q0">${txt(X2 + 24, 50, two(C.push), 'b')}</g><g class="q1">${txt(X2 + 24, 50, `${f(100 * C.pr, 1)} %`, 'b')}</g>${txt(X2 + 12, 200, 'share of the fuel', 'k')}<g class="q0">${txt(X2 + 12, 236, '? %', 'big')}</g><g class="q1">${txt(X2 + 12, 236, `${f(100 * C.ov, 1)} %`, 'big')}</g>`,
   { ...O, done: `${f(100 * C.ov, 1)} percent of the fuel’s power reaches the aircraft as thrust power.` });
 })();

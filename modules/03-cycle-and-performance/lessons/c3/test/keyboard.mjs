@@ -35,16 +35,16 @@ try {
   await page.keyboard.press('Enter'); await page.waitForTimeout(200);
   ok(await page.evaluate(() => document.activeElement.matches('#do form.predict input')), 'focus lands in the prediction box');
   await page.keyboard.type('300'); await page.keyboard.press('Enter'); await page.waitForTimeout(200);
-  const hand = await page.evaluate(() => [C3.fanOf(300).m, C3.VjGoal, C3.mGoal, 0]);
-  for (let i = 0; i < 4; i++) {
+  const hand = await page.evaluate(() => [C3.fanOf(300).m, C3.VjGoal, C3.mGoal, 0, C3.ANS]);
+  for (let i = 0; i < 5; i++) {
     if (i === 3) { ok(await page.evaluate(() => document.activeElement.matches('.hand .judge button')), 'focus lands on the verdict'); await page.keyboard.press('Enter'); await page.waitForTimeout(200); continue; }
     ok(await page.evaluate(i => document.activeElement.id === 'dhand' + i, i), `focus lands in hand check ${i + 1}`); await page.keyboard.type(String(+hand[i].toPrecision(4))); await page.keyboard.press('Enter'); await page.waitForTimeout(200); }
   ok(await page.evaluate(() => document.activeElement.matches('#do input[type=range]')), 'focus moves to the slider');
-  const target = await page.evaluate(() => C3.ANS), cur = await page.evaluate(() => +document.querySelector('#do input[type=range]').value);
+  const target = await page.evaluate(() => C3.ANS - 1), cur = await page.evaluate(() => +document.querySelector('#do input[type=range]').value);
   for (let k = 0; k < Math.abs(target - cur); k++) await page.keyboard.press(target > cur ? 'ArrowRight' : 'ArrowLeft');
   ok(await page.evaluate(t => +document.querySelector('#do input[type=range]').value === t, target), `arrow keys move the slider to ${target} `);
   ok(await tabTo(page, () => document.activeElement.matches('#do form.final input')), 'Tab reaches the answer box');
-  await page.keyboard.type(String(target)); await page.keyboard.press('Enter'); await page.waitForTimeout(300);
+  await page.keyboard.press('ControlOrMeta+a'); await page.keyboard.type(String(target + 1)); await page.keyboard.press('Enter'); await page.waitForTimeout(300);
   ok(await page.evaluate(() => document.activeElement.matches('#do .whyq button')), 'focus moves to the explain question');
   ok(await tabTo(page, () => document.activeElement.matches('#do .whyq button[data-k="1"]'), null, 6), 'the right reason is reachable by keys');
   await page.keyboard.press('Enter'); await page.waitForTimeout(300);

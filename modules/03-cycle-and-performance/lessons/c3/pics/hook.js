@@ -38,7 +38,7 @@ html.rm svg.c3.c3 :is(.aw,.jet,.liq,.fanb,.turb,.fire,.plume){animation:none}
 @keyframes c3air{to{stroke-dashoffset:-36px}}@keyframes c3liq{to{stroke-dashoffset:-18px}}@keyframes c3fan{to{transform:translateY(18px)}}@keyframes c3tur{to{transform:translateY(9px)}}@keyframes c3fire{from{opacity:.72;transform:scale(.94)}to{opacity:1;transform:scale(1.05)}}@keyframes c3plume{from{opacity:.75;transform:scaleX(.95)}to{opacity:1;transform:none}}`;
 const ENGINE = `<ellipse cx="230" cy="${Y}" rx="236" ry="104" fill="url(#c3fl)"/>
   <path class="plume" d="M300 ${Y - 21}C350 ${Y - 24} 410 ${Y - 27} 476 ${Y - 28}V${Y + 28}C410 ${Y + 27} 350 ${Y + 24} 300 ${Y + 21}Z" fill="url(#c3pl)"/>${both(lane(`M330 ${Y - 11}H474`, 'jet', .62))}
-  ${air}${out}
+  ${air}${out}<g data-obj="engine">
   <path d="M112 ${Y - 26}L130 ${Y - 30}L186 ${Y - 17}L196 ${Y - 25}H242L270 ${Y - 36}L302 ${Y - 21}V${Y + 21}L270 ${Y + 36}L242 ${Y + 25}H196L186 ${Y + 17}L130 ${Y + 30}L112 ${Y + 26}Z" fill="#12161d"/>
   <path d="M196 ${Y - 24}H242L270 ${Y - 35}L302 ${Y - 20}V${Y + 20}L270 ${Y + 35}L242 ${Y + 24}H196Z" fill="url(#c3hot)" opacity=".62"/>
   <g clip-path="url(#c3hp)">${row(132, 7, 8, 32, 17)}</g><g clip-path="url(#c3lp)"><g class="turb">${blades(244, 7, Y - 40, 80, 9, 3)}${blades(257, 8, Y - 40, 80, 9, -3)}</g></g>
@@ -48,14 +48,16 @@ const ENGINE = `<ellipse cx="230" cy="${Y}" rx="236" ry="104" fill="url(#c3fl)"/
   <g clip-path="url(#c3fan)"><rect x="92" y="${Y - R}" width="20" height="${2 * R}" fill="#1c2027"/><g class="fanb">${blades(92, 20, Y - R, 2 * R, 18, 7)}</g><rect x="92" y="${Y - R}" width="20" height="${2 * R}" fill="url(#c3sh)"/></g>
   <path d="M68 ${Y}C74 ${Y - 14} 84 ${Y - 22} 96 ${Y - 24}H113V${Y + 24}H96C84 ${Y + 22} 74 ${Y + 14} 68 ${Y}Z" fill="url(#c3co)"/>
   <path d="M196 ${Y - R - 22}L206 16H276L262 ${Y - 62}Z" fill="url(#c3lo)" opacity=".9"/><path d="${cowl}" fill="url(#c3me)"/><path d="${lower}" fill="url(#c3lo)"/>
-  <path class="pipe" d="${FUEL}"/><path class="pipe2" d="${FUEL}"/><path class="liq" d="${FUEL}"/>`;
+  <g data-obj="pipe"><path class="pipe" d="${FUEL}"/><path class="pipe2" d="${FUEL}"/><path class="liq" d="${FUEL}"/></g></g>`;
+/* tags for the shared layout check: data-obj names an object, and a label says data-by for the object it stands beside */
+const by = (o, h) => h.replace('<text ', `<text data-by="${o}" `);
 /* One low frame for every place the picture stands: the home, the Watch's first steps, and beside the questions in Review, Practise
    and Do, where a desktop's column is only 284 to 400 px wide. So the labels are sized by the picture's own column, never by the
    window: in a column under 400 px they are drawn larger (at least 14 px on the screen). What pushes is asked, never told: the
    answer is a .q1 part, which shows only once step 2 is answered */
 const hook = svg(480, 298, `ESN 011 at cruise, cut open. Fuel runs down a pipe into the combustor. Air streams in at the front, most of it round the core. Moving air and a hot jet leave behind. A bar shows the fuel’s ${f(C.fuel, 1)} megawatts. How much of it pushes the aircraft is the question.`,
-  `<g transform="translate(0 -14)">${ENGINE}${cue(0, txt(288, 36, `fuel ${f(C.Wf, 2)} kg/s`))}
-  <g transform="translate(0 -8)">${cue(1, `${txt(16, 278, `fuel ${f(C.fuel, 1)} MW`, 'b')}<rect x="16" y="290" width="448" height="26" rx="3" class="fuelbar"/>`)}${cue(3, `<g class="q0">${txt(464, 278, 'to push: ?', 'b', 'end')}</g>`)}<g class="q1">${txt(464, 278, `${f(C.push, 1)} MW pushes`, 'b', 'end')}<rect x="${(16 + BW).toFixed(1)}" y="288" width="${(449 - BW).toFixed(1)}" height="30" style="fill:var(--stage,var(--surface))"/><rect x="${(16 + BW).toFixed(1)}" y="291" width="${(447 - BW).toFixed(1)}" height="24" fill="url(#c3k)" class="ln2" style="fill:url(#c3k)"/></g></g></g>`,
-  { cls: 'c3hook', defs: DEFS + hatchDef('c3k'), css: CSS, done: `Of the fuel’s ${f(C.fuel, 1)} megawatts, ${f(C.push, 1)} push the aircraft. The other ${f(C.rest)} do not.` });
-P.hook = hook; P.hookParts = { ENGINE, DEFS, CSS };
+  `<g transform="translate(0 -14)">${ENGINE}${cue(0, by('pipe', txt(288, 36, `fuel ${f(C.Wf, 2)} kg/s`)))}
+  <g transform="translate(0 -8)">${cue(1, `${by('bar', txt(16, 278, `fuel ${f(C.fuel, 1)} MW`, 'b'))}<rect data-obj="bar" x="16" y="290" width="448" height="26" rx="3" class="fuelbar"/>`)}${cue(3, `<g class="q0">${by('bar', txt(464, 278, 'to push: ?', 'b', 'end'))}</g>`)}<g class="q1">${by('bar', txt(464, 278, 'about a third pushes', 'b', 'end'))}<rect x="${(16 + BW).toFixed(1)}" y="288" width="${(449 - BW).toFixed(1)}" height="30" style="fill:var(--stage,var(--surface))"/><rect x="${(16 + BW).toFixed(1)}" y="291" width="${(447 - BW).toFixed(1)}" height="24" fill="url(#c3k)" class="ln2" style="fill:url(#c3k)"/></g></g></g>`,
+  { cls: 'c3hook', defs: DEFS + hatchDef('c3k'), css: CSS, done: `About a third of the fuel’s ${f(C.fuel, 1)} megawatts pushes the aircraft. The rest does not.` });
+P.hook = hook; P.hookParts = { ENGINE, DEFS, CSS, by };
 })();
