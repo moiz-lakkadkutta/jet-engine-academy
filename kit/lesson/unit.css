@@ -593,3 +593,12 @@ html:not(.u-short) .u-page .item:not(:has(.markall),.many) > .chain > li.blank:h
 @media (min-width:600px) and (max-width:899.98px){.u-stage{padding:var(--sp-3)}body.u-page:not(.u-nopic){--u-sheet-w:min(var(--side-min),48vw)}}
 /* a label that grew to its smallest readable size may stand past its drawing's edge, on the stage round it; an svg inside the drawing still cuts what leaves it */
 .u-watchstage .pic > svg{overflow:visible}
+
+/* progress on the way to mastery (mock-up): a type done is half filled, a skill's ring fills, a mastered skill is a full disc with a tick: shape, not colour */
+.u-page .pmarks{display:inline-flex;gap:3px;margin:0 6px 0 2px;vertical-align:-2px}
+.u-page .pm{width:13px;height:13px;box-sizing:border-box;border:2px solid var(--s-ink);border-radius:50%}
+.u-page .pm.half{background:linear-gradient(90deg,var(--s-ink) 50%,transparent 50%)}
+.u-page .item .meta .todo:not(.solved){flex-basis:100%}
+.u-page .prings{display:inline-flex;gap:6px;margin-left:var(--sp-3);vertical-align:-4px}
+.u-page .pring{position:relative;display:inline-grid;place-items:center;flex:none;width:18px;height:18px;border-radius:50%;background:conic-gradient(var(--s-ink) calc(var(--p)*1turn),color-mix(in srgb,var(--s-ink) 38%,var(--sheet)) 0);font:700 12px/1 var(--f-ui);color:var(--sheet);vertical-align:-4px}
+.u-page .pring:not(.full)::after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--sheet)}
