@@ -43,7 +43,7 @@ says(['c1.two']);
   const src = readFileSync(ROOT + 'kit/lesson/practice.js', 'utf8'), cut = (a, b) => { const i = src.indexOf(a), j = src.indexOf(b, i); if (i < 0 || j < 0) throw new Error('practice.js: no ' + a); return src.slice(i, j); };
   vm.runInContext(`const esc = t => String(t); ${cut('const USES =', '/* items recently')}; window.judge = (P, i, raw, multi) => { const chain = i !== null, keyOnly = multi && P.steps.some(x => x.key), n = P.steps.length; ${cut('  const CLOSE =', '  const miss =')} ${cut('  const stepTol =', '  const checkStep')}
     if (!chain) return judgeNum(raw, P.ans, P.tol, P.traps, P.unit, true); const s = P.steps[i], last = i === n - 1, inp = { value: raw }; ${cut('    const upNamed =', '    if (m && !m.empty')} return m; };`, ctx);
-  const KEEP3 = 'That is what 3-figure values along the way give. Keep at least 4 figures until the last step.', isK = t => t[1] === KEEP3, hard = ts => (ts || []).filter(t => !isK(t));
+  const KEEP3 = 'That is what 3-figure values along the way can give. Keep at least 4 figures until the last step.', isK = t => t[1] === KEEP3, hard = ts => (ts || []).filter(t => !isK(t));
   const bare = p => ({ ...p, traps: hard(p.traps), steps: p.steps.map(x => ({ ...x, traps: hard(x.traps) })) }), typed = (x, n) => { const s = x.toPrecision(n); return s.includes('e') ? String(+s) : s; };
   for (const v of ['c1.two:0', 'c1.two:1', 'c1.two:2']) { let seen = 0, shown = 0, both = 0, last = 0; const wrong = [];
     for (const o of [{ solo: true }, {}]) for (const p of draws(v, 150, o)) { const b = bare(p), multi = !!(o.solo && p.multi), n = p.steps.length - 1;

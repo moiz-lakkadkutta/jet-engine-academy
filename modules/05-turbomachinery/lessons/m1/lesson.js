@@ -12,7 +12,7 @@ const SRC = ['ESN 011 numbers: JetRef (kit/reference/), take-off: fan diameter, 
 
 const B = [
 { ch: 0,
-  pic: P.hook,
+  pic: P.hook, picNarrow: P.hookN,
   tone: ['warmly', null, 'curious'], say: `At take-off, our engine's fan puts ${f(MW, 1)} megawatts into the bypass air alone. That is about ${f(M.cars)} car engines at full power. Where does it go?` },
 { ch: 0, pic: P.front, ask: { guess: true, q: 'A fan blade pushes on the air as it sweeps past. What does that push mostly change?', choices: ['The air is thrown backwards faster', 'The air is spun around the axis', 'The air is heated by friction'], ans: 1,
   whyNot: ['Most of the backward speed comes later, when the air expands through the nozzle. The blade moves across the flow, so it pushes across the flow.', '', 'Friction and shock losses heat the air a little, under a tenth of the work. The blade is built to push, not to rub.'],

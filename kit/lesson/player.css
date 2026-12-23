@@ -1,3 +1,5 @@
+/* a character the monospace face does not have (ṁ, ₐ) comes from the text face, on every device alike: kit/lesson/test/glyphs.mjs */
+:root{--f-mono:"JetBrains Mono","Inter Tight",ui-monospace,Menlo,Consolas,monospace}
 *{box-sizing:border-box}
   [hidden]{display:none!important}   /* K3: hidden always wins over a display rule, so a hidden line ("Next review: .") never shows */
   html{height:100%}
@@ -270,6 +272,7 @@
   .item .stepfb{margin:var(--sp-1) 0 0;color:var(--s-ink);font-size:var(--fs-min)}
   .item .stepfb::before{content:'↑ ';color:var(--accent-text,var(--accent))}
   .item .chain li > .fb{margin-top:var(--sp-2)}
+  .item .chain .stepsback{margin:var(--sp-2) 0 0;color:var(--s-ink)}
   /* short, wide screens (a laptop at 200 % zoom): the board and the picture side by side, so the picture is never under the bar */
   /* very short screens (200 % zoom): the bar scrolls with the page instead of covering half of it */
   @media (max-height:520px){.controls{position:static}}
