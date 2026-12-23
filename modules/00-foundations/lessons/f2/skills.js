@@ -193,7 +193,7 @@ S['f2.integ'] = {
         givens: [['plain number', a, 'kg/s'], ['number in front of t', b, 'kg/s²'], ['earlier time', t1, 's'], ['later time', t2, 's']], steps: e.steps,
         ask: m.of === 'fuel' ? 'Fuel' : 'Water', ans: e.D, unit: 'kg', rough: e.rough, tol: rel(e.D, TOL2),
         traps: [[e.F2, 'That is the total from zero. Take away what had gone by the earlier time.'], [e.F2 + e.F1, 'Subtract the total up to the earlier time: do not add it.'], [a * (t2 - t1) - b * (t2 * t2 - t1 * t1), 'Divide the t² term by 2: the integral of t is t²/2.'], [a * (t2 - t1) - b * (t2 - t1) ** 2 / 2, 'Square each time first, then subtract. (t₂ − t₁)² is not t₂² − t₁².'], [(a - b * t2) * (t2 - t1), 'That holds the last flow all the way. Integrate, because the flow keeps changing.'], [a * (t2 - t1), 'That holds the first number all the way. The flow falls: keep the second term.']],
-        hints: ['Integrate each term: the plain number a gives at, and t gives t²/2.', 'Put in the later time, put in the earlier time, and subtract.'],
+        hints: ['Integrate each term: the plain number a gives a × t, and t gives t²/2.', 'Put in the later time, put in the earlier time, and subtract.'],
         sense: `The flow is always below ${sig(a)} kg/s, so the answer must be less than ${sig(a)} kg/s × ${sig(t2 - t1)} s.` };
     }
     if (k === 'ramp') {

@@ -298,7 +298,7 @@ Written by `node tools/panel.mjs --unit f2` (docs/lessons/testing/personas.md, "
 | 33 | Shared (f2-KCR-15). |
 | 35 | Partly. The voice no longer gives the start flow again, and step 9 uses 5t², not the asked c × t². The average height stays in the Watch: Practise needs it, and the unit rule is that the Watch teaches it first. |
 | 36 | Fixed. Step 15 now asks for the fuel burned between 5 and 15 minutes (870 kg). Squaring the difference of the times has its own message. |
-| 38 | Fixed. Sentences, labels and method lines say a × t. Answers in letters keep "at − bt²/2", as the learner types them. |
+| 38 | Fixed. Sentences, labels and method lines say a × t. Answers in letters keep "at − bt²/2", as the learner types them. One hint in Practise, skill 4, still said "gives at"; found when all outcomes were checked again, and fixed. |
 | 39 | Fixed for dm/dt. Symbols in the voice: shared (f2-KCR-29). |
 | 40 | Fixed. The crew open the throttle, or ask for less thrust; "power" is the exponent. |
 | 42 | Fixed: b + kt² has its own message. No number example added: the Watch is at its word limit, and step 9 has just shown the same rule forwards. |

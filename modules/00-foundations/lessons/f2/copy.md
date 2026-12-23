@@ -1530,7 +1530,7 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Practise · f2.integ, type 1 | step working (sample numbers) | 2,457 kg − 762.8 kg |
 | Practise · f2.integ, type 1 | step working (sample numbers) | 2.6 × 1,190 − 0.0009 × 1,190² ÷ 2 |
 | Practise · f2.integ, type 1 | step wrong-answer feedback | Divide by the new power: t becomes t²/2. |
-| Practise · f2.integ, type 1 | hint | Integrate each term: the plain number a gives at, and t gives t²/2. |
+| Practise · f2.integ, type 1 | hint | Integrate each term: the plain number a gives a × t, and t gives t²/2. |
 | Practise · f2.integ, type 1 | hint | Put in the later time, put in the earlier time, and subtract. |
 | Practise · f2.integ, type 1 | wrong-answer feedback | Divide the t² term by 2: the integral of t is t²/2. |
 | Practise · f2.integ, type 1 | wrong-answer feedback | Square each time first, then subtract. (t₂ − t₁)² is not t₂² − t₁². |
