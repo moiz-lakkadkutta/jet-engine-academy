@@ -285,7 +285,7 @@ Written by `node tools/panel.mjs --unit f2` (docs/lessons/testing/personas.md, "
 | 15, 70 | Shared (f2-KCR-26). Approved rule: a clean guided answer finishes a type; three clean on your own are still needed. |
 | 16, 34, 46 | Fixed. The two problems with no power are gone, the worked example always has a power, and the first problem has one term. Totals between two times are a type of their own with their own method. A worked example for a type met later: shared (f2-KCR-24). |
 | 17 | Fixed. Every formula's first line is now a real first step, such as "Integral of t²: t³/3". |
-| 18 | Fixed. The board shows a × t − c × t² above the rows, and the voice says to put each time in. |
+| 18 | Fixed. The board opens with a × t − c × t², the voice says to put each time in, and the question prints the first sum: 2.0 × 900 − 0.0004583 × 900² = 1,429 kg. |
 | 21, 30, 41, 51, 59, 65, 69, 71 | Fixed. Each result is computed from the printed values. `test/sums.mjs` works every printed sum in the Watch and the Do again. |
 | 22, 44 | Shared (f2-KCR-11, f2-KCR-34). |
 | 23, 50 | Fixed. The arrow touches the curve before minute 22. |
