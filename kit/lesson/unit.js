@@ -706,7 +706,7 @@ function peekBar() {
 }
 new MutationObserver(() => { if (snap === 'peek') peekBar(); }).observe($('#u-host'), { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'disabled'] });
 const SNAPS = ['peek', 'half', 'full'];
-let snap = 'half', cycleUp = true, openSnap = false, ownPic = false;
+let snap = 'half', cycleUp = true, openSnap = false, ownPic = false, typed = false;   // typed: at full height for the keyboard (typing())
 /* one sheet, moved by transform alone, never two (§5). Rising: it takes its new height at once and slides up over the
    picture. Falling: it keeps its height and its content while it slides down, and takes the new height when it is there.
    The stage keeps its half-height picture under a full sheet, so nothing behind the sheet blinks out or redraws; between
@@ -717,7 +717,7 @@ const sayHandle = () => $('#u-handle').setAttribute('aria-label', `Sheet ${snap 
 const root = D.documentElement;
 const stageH = h => root.style.setProperty('--u-stage-h', Math.min(h, snapPx('half')) + 'px');
 function setSnap(v, glide) {
-  const cur = innerHeight - sheet.getBoundingClientRect().top, h1 = snapPx(v), move = glide && phone() && !RM() && Math.abs(h1 - cur) > 1 && sheet.animate;
+  const cur = innerHeight - sheet.getBoundingClientRect().top, h1 = snapPx(typed ? 'full' : v), move = glide && phone() && !RM() && Math.abs(h1 - cur) > 1 && sheet.animate;
   if (snapAnim) { snapAnim.onfinish = null; snapAnim.cancel(); snapAnim = null; }
   snap = v; if (v === 'peek') peekBar();
   sayHandle();
@@ -735,13 +735,13 @@ const kb = () => !!vv && phone() && Math.abs(vv.scale - 1) < .05 && innerHeight 
 const vh = () => (kb() ? vv.height + Math.min(vv.offsetTop, barH()) : innerHeight);
 const barH = () => $('#u-bar').getBoundingClientRect().height || 52;
 const snapPx = v => v === 'peek' ? 120 : v === 'half' ? Math.round(small() ? vh() - barH() - PICH() : vh() * 0.5) : Math.round(vh() - barH());
-$('#u-handle').onclick = () => { openSnap = false; const i = SNAPS.indexOf(snap); let n; if (cycleUp) { n = i + 1; if (n >= SNAPS.length) { n = 1; cycleUp = false; } } else { n = i - 1; if (n < 0) { n = 1; cycleUp = true; } } if (snap === 'full' && !cycleUp) n = 1; setSnap(SNAPS[n], true); if (SNAPS[n] === 'full') cycleUp = false; if (SNAPS[n] === 'peek') cycleUp = true; };
+$('#u-handle').onclick = () => { openSnap = typed = false; const i = SNAPS.indexOf(snap); let n; if (cycleUp) { n = i + 1; if (n >= SNAPS.length) { n = 1; cycleUp = false; } } else { n = i - 1; if (n < 0) { n = 1; cycleUp = true; } } if (snap === 'full' && !cycleUp) n = 1; setSnap(SNAPS[n], true); if (SNAPS[n] === 'full') cycleUp = false; if (SNAPS[n] === 'peek') cycleUp = true; };
 $('#u-handle').addEventListener('pointerdown', e => e.preventDefault());
 /* drag the handle: the sheet follows the finger, then settles on the nearest snap point; a quick swipe down goes to peek */
 { const hd = $('#u-handle'); let y0 = 0, h0 = 0, t0 = 0, moved = false;
   hd.addEventListener('click', e => { if (moved && e.detail) e.stopImmediatePropagation(); moved = false; }, true);   // a mouse drag ends in a click, a touch drag does not: the mark goes with the next press
   hd.addEventListener('pointerdown', e => { moved = false; if (!phone()) return; setSnap(snap); y0 = e.clientY; h0 = sheet.getBoundingClientRect().height; t0 = performance.now(); hd.setPointerCapture(e.pointerId); sheet.classList.add('u-drag'); });
-  hd.addEventListener('pointermove', e => { if (!hd.hasPointerCapture(e.pointerId)) return; const dy = e.clientY - y0; if (Math.abs(dy) > 4) moved = true; const h = Math.max(120, Math.min(vh() - barH(), h0 - dy)); if (moved && sheet.dataset.snap === 'peek' && h > 150) sheet.dataset.snap = 'half'; root.style.setProperty('--u-sheet-h', h + 'px'); stageH(h); });
+  hd.addEventListener('pointermove', e => { if (!hd.hasPointerCapture(e.pointerId)) return; const dy = e.clientY - y0; if (Math.abs(dy) > 4) { moved = true; typed = false; } const h = Math.max(120, Math.min(vh() - barH(), h0 - dy)); if (moved && sheet.dataset.snap === 'peek' && h > 150) sheet.dataset.snap = 'half'; root.style.setProperty('--u-sheet-h', h + 'px'); stageH(h); });
   const end = e => { if (!hd.hasPointerCapture(e.pointerId)) return; hd.releasePointerCapture(e.pointerId); sheet.classList.remove('u-drag'); if (!moved) return; openSnap = false;
     const h = sheet.getBoundingClientRect().height, v = (e.clientY - y0) / Math.max(1, performance.now() - t0);
     const pick = v > 0.8 ? 'peek' : v < -0.8 ? 'full' : SNAPS.map(k => [k, Math.abs(snapPx(k) - h)]).sort((a, b) => a[1] - b[1])[0][0];
@@ -767,18 +767,31 @@ function fitPicture() {
 }
 if (D.fonts) D.fonts.ready.then(() => fitSheet());   // the labels' widths change with the page's fonts
 function fitSheet() { body.classList.toggle('u-nopic', work() && !ownPic); fitPicture(); sayHandle(); if (!phone() || !openSnap || !work() || kb()) return; const v = ownPic && !tight && vh() >= 600 ? 'half' : 'full'; if (v !== snap || snapPx(v) !== Math.round(sheet.offsetHeight)) setSnap(v); }
+/* typing in a short window: the box, its Check button and a formula's symbol keys are in view together, with the step's name and the
+   whole question too where they fit. The page moves only when they are not */
+const boxNow = () => { const i = D.activeElement; return i && i.matches('input:not([type=range]):not([type=checkbox]):not([type=radio])') && sheet.contains(i) ? i : null; };
+function inView() {
+  const i = boxNow(); if (!i) return; const f = i.closest('form') || i, li = i.closest('li.blank'), it = i.closest('.item'), q = it ? $(':scope > .ctx', it) : $('#askq', i.closest('.ask') || sheet), keys = f.matches('.formula') && $(':scope > .symkeys', f.parentElement), y = e => e.getBoundingClientRect();
+  const S = y(scroller), lo = S.top + (seg.hidden ? 0 : seg.offsetHeight) + 8, hi = S.bottom - 12, tops = [q, li || f, i].filter(Boolean).map(e => y(e).top), ends = [keys, li, f].filter(Boolean).map(e => y(e).bottom);
+  for (const b of ends) for (const t of tops) if (b - t <= hi - lo) { const dy = b > hi ? b - hi : t < lo ? t - lo : 0; if (dy) scroller.scrollBy({ top: dy, behavior: 'auto' }); return; }
+}
+/* some phones make the window smaller for the keyboard, where others lay it over the page: there too the sheet is at full height
+   while the learner types, and goes back after. Not at once: a tap on Check takes the focus first, and must still hit it */
+const typing = () => { const on = phone() && !kb() && vh() <= 520 && !!boxNow(); if (on === typed) return; typed = on; setSnap(snap); };
+const onType = e => { if (vh() <= 520 && e.target === boxNow()) { typing(); inView(); } };   // a tap in the box or a key, not the focus alone: a question that opens keeps its picture
+sheet.addEventListener('click', onType); sheet.addEventListener('input', onType);
+sheet.addEventListener('focusout', () => setTimeout(() => { if (typed && !boxNow()) typing(); }, 300));
 /* the keyboard: the sheet fills what is left above it and the box being typed in stays in view; when it goes, so does this */
 let hadKb = false;
 function onRoom() {
   root.classList.toggle('u-short', vh() <= 520); const k = kb();
   sheet.style.bottom = k ? Math.max(0, innerHeight - vv.height - vv.offsetTop) + 'px' : '';
   if (k) { root.style.setProperty('--u-sheet-h', snapPx('full') + 'px'); sheet.style.borderRadius = '0';
-    const i = D.activeElement, row = i && i.matches('input') && sheet.contains(i) && (i.closest('li.blank') || i.closest('form') || i); if (row) { const S = scroller.getBoundingClientRect(), b = row.getBoundingClientRect(), it = i.closest('.item'), q = it && $(':scope > .ctx', it), lo = S.top + (seg.hidden ? 0 : seg.offsetHeight) + 8, over = b.bottom - S.bottom + 12;
-      const dy = q ? Math.max(over, q.getBoundingClientRect().top - lo) : over; if (over > 0 || (q && q.getBoundingClientRect().top < lo && b.bottom - (q.getBoundingClientRect().top - lo) < S.bottom)) scroller.scrollBy({ top: dy, behavior: 'auto' }); } }   // the whole question too when both fit
+    inView(); }
   else { sheet.style.borderRadius = ''; if (hadKb) setSnap(snap); }
   hadKb = k; }
 if (vv) { vv.addEventListener('resize', onRoom); vv.addEventListener('scroll', () => { if (hadKb || kb()) onRoom(); }); }
-addEventListener('resize', () => { onRoom(); setSnap(snap); fitSheet(); });
+addEventListener('resize', () => { onRoom(); setSnap(snap); fitSheet(); typing(); if (vh() <= 520) inView(); });
 onRoom(); setSnap('half'); fitSheet();
 
 /* ---------- the unit-id contract ---------- */
