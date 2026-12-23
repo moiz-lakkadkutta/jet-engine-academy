@@ -37,12 +37,12 @@ const BCSS = `${cut.css}.fuel{fill:var(--tri-2,var(--ink-2));fill-opacity:.3}.fe
   .dr{transform:var(--s);animation:t2drop var(--d) linear infinite;animation-delay:calc(var(--q)*var(--d))}@keyframes t2drop{0%{transform:var(--p0);opacity:0}15%{opacity:1}25%{transform:var(--p1)}50%{transform:var(--p2)}75%{transform:var(--p3)}85%{opacity:1}100%{transform:var(--p4);opacity:0}}
   .cu{transform:var(--s);opacity:var(--o);fill:none;stroke:var(--temp-3);stroke-width:3;stroke-linecap:round;animation:t2curl 6.5s linear infinite}@keyframes t2curl{0%{transform:var(--a);opacity:0}15%{opacity:.95}100%{transform:var(--z);opacity:0}}
   html.rm svg.t2 :is(.dr,.cu,.t2eb){animation:none}@media (prefers-reduced-motion:reduce){svg.t2 :is(.dr,.cu,.t2eb){animation:none}}`;
-const W = scene({ k: .86, x: 72, y: 200, S: 3, end: 418, ay: 76, tip: 4, tail: 120, spread: 34 });   // room between "thrust power" and the fuel: the label stays nearer to its arrow (layout.mjs L10)
+const W = scene({ k: .86, x: 96, y: 200, S: 3, end: 464, ay: 75, tip: 4, tail: 144, spread: 34 });   // room between "thrust power" and the fuel: the label stays nearer to its arrow (layout.mjs L10)
 const bill = (z, L) => `${z.wall}${at(3, z.rest)}${z.core}${at(1, z.thrust)}${at(0, z.fuel + L.fuel)}${L.engine}${at(1, L.thrust)}${at(3, L.rest)}`;
 const two = (o, x, y, a, b, end = '', q = '') => `${q ? `<g class="q">${by(o, tx(x, y, a, 'k', end))}</g><g class="q1">${by(o, tx(x, y, q, 'b', end))}</g>` : by(o, tx(x, y, a, 'k', end))}${by(o, tx(x, y + 29, b, 'mid', end))}`;
 const words = (F, E, H, R) => ({ fuel: two('fuel', ...F, 'fuel', `${f(T.fuel, 1)} MW`), engine: by('engine', tx(...E, 'engine', 'k', 'middle')), thrust: two('thrust', ...H.slice(0, 2), 'thrust power', `${f(T.thrust, 1)} MW`, H[2]), rest: two('rest', ...R.slice(0, 2), 'still exists', `${f(T.rest)} MW`, R[2], 'never all work') });
-P.bill = svg(420, 340, `ESN 011 cut open at cruise, with its power drawn as streams. Fuel worth ${f(T.fuel, 1)} megawatts goes into the engine. ${f(T.thrust, 1)} megawatts of thrust power push the aircraft forward, through the engine’s mount. The other ${f(T.rest)} megawatts leave at the back and spread out in the air behind, but still exist.`,
-  bill(W, words([280, 26], [134, 314], [4, 22], [414, 284, 'end'])), { defs: cut.defs + W.defs, css: BCSS + P.ANS, done: `ESN 011’s power at cruise. The other ${f(T.rest)} megawatts still exist, but heat can never all become work.` });
+P.bill = svg(466, 340, `ESN 011 cut open at cruise, with its power drawn as streams. Fuel worth ${f(T.fuel, 1)} megawatts goes into the engine. ${f(T.thrust, 1)} megawatts of thrust power push the aircraft forward, through the engine’s mount. The other ${f(T.rest)} megawatts leave at the back and spread out in the air behind, but still exist.`,
+  bill(W, words([304, 26], [158, 314], [4, 22], [462, 284, 'end'])), { defs: cut.defs + W.defs, css: BCSS + P.ANS, done: `ESN 011’s power at cruise. The other ${f(T.rest)} megawatts still exist, but heat can never all become work.` });
 
 /* the same on a phone, in one picture with two arrangements, each with its own ids: on a short stage (and a phone on its side) the labels stand above
    the streams, so that the engine gets the width; on a taller one they stand above and below it, as on the home. The window chooses, so turning the
@@ -51,7 +51,7 @@ P.bill = svg(420, 340, `ESN 011 cut open at cruise, with its power drawn as stre
 { const one = (id, w, h, o, ...l) => { const z = scene(o), own = t => t.replace(/\bt2e(?=[a-z]{2}\b|b\b)/g, 't2' + id).replace(/\bt2-(mo|wa|wo)\b/g, 't2-$1' + id);
   return { g: `<g class="ph${id}"><rect width="${w}" height="${h}" fill="none"/>${own(bill(z, words(...l)))}</g>`, d: own(cut.defs + z.defs), css: own(cut.css) }; };
 const N = one('n', 504, 172, { k: .62, x: 135, y: 112, S: 2.35, end: 504, ay: 22, tip: 97, tail: 170, spread: 25 }, [270, 14], [52, 146], [90, 20, 'end'], [504, 17, 'end']);
-const L = one('l', 504, 279, { k: .81, x: 54, y: 177, S: 3, end: 504, ay: 70, tip: 4, tail: 104, spread: 26 }, [234, 14], [118, 278], [4, 14], [330, 249]);
+const L = one('l', 504, 279, { k: .81, x: 74, y: 177, S: 3, end: 504, ay: 68, tip: 4, tail: 124, spread: 26 }, [254, 14], [138, 278], [4, 14], [350, 249]);
 P.billPhone = P.flat(P.bill, 504, 279, L.g + N.g).replace(cut.defs + W.defs, L.d + N.d.replace(/<radialGradient id="t2-wm">.*?<\/radialGradient>/, '')).replace(cut.css, L.css + N.css + '@media (max-width:599.98px) and (min-height:800px){.phn{display:none}}@media (min-width:600px),(max-height:799.98px){:where(html:not(.u-lean)) .phl{display:none}}html.u-lean .phn{display:none}').replace('<rect width="504" height="279" fill="none"/><g', '<g'); }
 
 /* FILM. One cup of tea cools; the same animation runs backwards beside it (animation-direction: reverse), so the two films are the
