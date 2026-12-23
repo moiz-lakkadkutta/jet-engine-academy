@@ -9,7 +9,7 @@
 const K = window.JetSkillsRT;
 const { PI, sig, sigz, pick, cycle, span, rel, deg } = K;
 const RATIO = '(ratio, no unit)';   // the course's unit for a number without one (m1)
-const S = {}, BACK = 'modules/05-turbomachinery/lessons/m2/index.html';
+const S = {};
 const pv = (key, a, o) => { if (o && o.first) { K.LASTV = key + ':0'; K.LASTN = a.length; return a[0]; } return cycle(key, a); };
 const rnd = (v, s = 1) => Math.round(v / s) * s, fix = (v, d) => +v.toFixed(d);
 const at = x => deg(Math.atan(x));
@@ -55,7 +55,7 @@ const PHI = {
   pump: r => ({ name: 'An axial water pump', d: fix(span(r, 0.4, 1.2, 0.02), 2), U: span(r, 12, 19, 0.1), p: span(r, 0.2, 0.34, 0.01), g: 'water' })
 };
 S['m2.phi'] = {
-  title: 'Flow coefficient from speed and radius', unit: 'm2', back: BACK,
+  title: 'Flow coefficient from speed and radius', unit: 'm2',
   gen: problems('m2.phi', ['fan', 'comp', 'lpt', 'pump', 'axFan', 'axLpt', 'axComp'], (k, r) => {
     const back = k.startsWith('ax');
     const q = PHI[back ? k.slice(2).toLowerCase() : k](r), rad = q.r || q.d / 2, N = rpmFor(q.U, rad), U = 2 * PI * rad * N / 60;
@@ -93,7 +93,7 @@ const signed = (v, msg) => v < 0 ? [[v, msg], [-v, msg]] : [[v, msg]];
 const HOT = 'That uses the gas temperature. Euler’s equation has no temperature in it: the work is already given, so divide it by U².', CPS = [1005, 1148];
 const HOTS = 'That uses the temperature. Euler’s equation has no temperature in it: divide the change in swirl by U.';
 S['m2.psi'] = {
-  title: 'Loading from work and blade speed', unit: 'm2', back: BACK,
+  title: 'Loading from work and blade speed', unit: 'm2',
   gen: problems('m2.psi', ['fan', 'hpt', 'turbo', 'lpt', 'hpc', 'swComp', 'swTurb'], (k, r, solo) => {
     if (k === 'swComp' || k === 'swTurb') {
       const comp = k === 'swComp', U = comp ? span(r, 290, 390, 1) : span(r, 340, 470, 1), p0 = comp ? span(r, 0.28, 0.44, 0.01) : span(r, 1.45, 1.95, 0.01), R0 = comp ? span(r, 0.5, 0.68, 0.01) : span(r, 0.33, 0.5, 0.01);
@@ -136,7 +136,7 @@ S['m2.psi'] = {
 
 /* ---------- m2.react: R = 1 − (Vθ₁ + Vθ₂)/(2U) ---------- */
 S['m2.react'] = {
-  title: 'Reaction from the swirl in and out', unit: 'm2', back: BACK,
+  title: 'Reaction from the swirl in and out', unit: 'm2',
   gen: problems('m2.react', ['comp', 'turb', 'impulse', 'psiComp', 'psiTurb'], (k, r, solo) => {
     const rep = 'The stage repeats: the axial speed stays the same, and the flow leaves the whole stage with the velocity it had when it entered.';
     if (k === 'comp' || k === 'turb') {
@@ -209,7 +209,7 @@ const back = r => {
     sense: comp ? 'Compressor stages lie near 0.2 to 0.5 in ψ and 0.4 to 0.8 in R.' : 'Turbine stages lie near 1 to 2.5 in ψ and 0.2 to 0.6 in R.' };
 };
 S['m2.angles'] = {
-  title: 'Flow angles from φ, ψ and R', unit: 'm2', back: BACK,
+  title: 'Flow angles from φ, ψ and R', unit: 'm2',
   gen: problems('m2.angles', ['comp', 'turb', 'vaneTurb', 'vaneComp', 'back', 'chain'], (k, r, solo) => {
     if (k === 'back') return back(r);
     if (k === 'chain') return chain(r);
@@ -244,7 +244,7 @@ S['m2.angles'] = {
 
 /* ---------- m2.size: from a target loading back to stages, speed and radius ---------- */
 S['m2.size'] = {
-  title: 'Blade speed or stage count for a target loading', unit: 'm2', back: BACK,
+  title: 'Blade speed or stage count for a target loading', unit: 'm2',
   gen: problems('m2.size', ['lptN', 'hpcN', 'hptU', 'hptR', 'hpcU'], (k, r) => {
     if (k === 'lptN' || k === 'hpcN') {
       const lpt = k === 'lptN', name = lpt ? 'low-pressure turbine' : 'high-pressure compressor';
@@ -282,7 +282,7 @@ S['m2.size'] = {
 const v = { U: [200, 500], psi: [0.2, 2.2], phi: [0.3, 1.1], R: [0.1, 0.9], V1: [10, 120], V2: [130, 400], dh: [20000, 300000], Cx: [100, 260], w: [200, 1500], r: [0.2, 1.4], t1: [1.2, 2.4], t2: [0.2, 1.1] };
 const vs = (...a) => Object.fromEntries(a.map(k => [k, v[k]]));
 S['m2.derive'] = {
-  title: 'Derive and rearrange the three numbers', unit: 'm2', kind: 'formula', back: BACK,
+  title: 'Derive and rearrange the three numbers', unit: 'm2', kind: 'formula',
   gen(r, o) {
     return pv('m2.derive', [
       { m: 'solve', easy: true, ctx: 'The loading is ψ = Δh₀/U². Write the blade speed U that a stage needs, using Δh₀ and ψ.', ask: 'U =', expr: 'sqrt(dh/psi)', vars: vs('dh', 'psi'),
@@ -341,7 +341,7 @@ const turbine = (dh, U, Cx, V2) => {
 const SOD = 'Soderberg’s correlation gives the loss of a blade row: ζ = 0.04 + 0.06(ε/100)². Here ε is how far the row turns the flow, in degrees. The loss is ζ × the kinetic energy of the flow that leaves the row, as that row sees it.', SMALL = 'Ignore the small change in temperature between the rows.';
 const ONE = 'Give the efficiency in percent: multiply by 100.';
 S['m2.eff'] = {
-  title: 'Stage efficiency from the losses', unit: 'm2', back: BACK, depth: true,
+  title: 'Stage efficiency from the losses', unit: 'm2', depth: true,
   gen: problems('m2.eff', ['loss', 'corr', 'static'], (k, r, solo) => {
     const U = span(r, 300, k === 'static' ? 370 : 430, 1), t = turbine(span(r, 1.3, 1.85, 0.01) * U * U, U, span(r, 0.46, 0.72, 0.01) * U, 0);
     if (k === 'loss') {
@@ -388,7 +388,7 @@ S['m2.eff'] = {
 
 /* a full exam question: a generator's turbine with its own numbers, never ESN 011. Every result asked for has key: true */
 S['m2.exam'] = {
-  title: 'Exam question: turbine stage', unit: 'm2', depth: true, back: BACK,
+  title: 'Exam question: turbine stage', unit: 'm2', depth: true,
   gen: problems('m2.exam', ['axial', 'swirl'], (k, r, solo) => {
     const sw = k === 'swirl', rad = fix(span(r, 0.46, 0.7, 0.01), 2), N = rpmFor(span(r, 300, 370, 1), rad), U = 2 * PI * rad * N / 60, Cx = rnd(span(r, 0.48, 0.66, 0.01) * U), V2 = sw ? -rnd(span(r, 0.12, 0.22, 0.01) * U) : 0;
     const n = 3, m = span(r, 60, 140, 1), P = fix(span(r, sw ? 1.55 : 1.35, sw ? 1.85 : 1.7, 0.01) * U * U * n * m / 1e6, 1), T = span(r, 1150, 1350, 5), dh = P * 1e6 / m / n, q = turbine(dh, U, Cx, V2), ex = GH / (GH - 1);

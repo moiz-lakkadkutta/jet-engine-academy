@@ -254,7 +254,12 @@ const engineCut = (o = {}) => {
      moves down, so each blade's leading edge (left) is its lower edge: it scoops the air backwards */
   const at = a => { const s = Math.max(0, Math.sin(a * Math.PI / 180));   // past the rim a blade fades out flat: it never leans the other way
     return [r1(-Math.atan(.95 * s) * 180 / Math.PI), +Math.cos(a * Math.PI / 180).toFixed(3)]; };
-  const blades = [-1, 9, 0, 8, 1, 7, 2, 6, 3, 5, 4].map(i => { const [a, b] = at(i * 20), [c, d] = at(i * 20 + 20); return `<use href="#${p}bd" class="${p}b" style="--a:${a}deg;--b:${b};--c:${c}deg;--d:${d}${i < 0 ? ';--e:0' : i > 8 ? ';--f:0' : ''}"/>`; }).join('');
+  /* a blade that turns past the axis changes the sign of its height. At a height of exactly 0 Chromium leaves out the whole fan, or the
+     engine, for a frame or two, so such a blade gets its own keyframes: it keeps to its path, stops FLAT short of 0 and jumps across */
+  const FLAT = .02, turns = [], blades = [-1, 9, 0, 8, 1, 7, 2, 6, 3, 5, 4].map(i => { const [a, b] = at(i * 20), [c, d] = at(i * 20 + 20), z = b * d < 0;
+    if (z) { const s = Math.sign(b), k = h => (b - h) / (b - d), key = (t, h, ex = '') => `${+(100 * t).toFixed(2)}%{transform:skewY(${r1(lerp([[0, a], [1, c]], t))}deg) scaleY(${h})${ex}}`;
+      turns.push(`.${p}b:where([data-turn="${i}"]){animation-name:${p}b${i}}@keyframes ${p}b${i}{${key(0, b)}${key(k(s * FLAT), s * FLAT, ';animation-timing-function:step-end')}${key(k(0), -s * FLAT, ';animation-timing-function:step-end')}${key(k(-s * FLAT), -s * FLAT)}${key(1, d)}}`); }
+    return `<use href="#${p}bd" class="${p}b"${z ? ` data-turn="${i}"` : ''} style="--a:${a}deg;--b:${b};--c:${c}deg;--d:${d}${i < 0 ? ';--e:0' : i > 8 ? ';--f:0' : ''}"/>`; }).join('');
   const sil = 'M4-25Q-1-52 5-80.5H26Q30-52 29-25V25Q30 52 26 80.5H5Q-1 52 4 25Z';
   const fan = `${path('M3-25H32V25H3Z', `fill="${u('hb')}"`)}<path d="M3-25H32V25H3Z" fill="${metal(0)}" opacity=".45"/><g class="bl" transform="translate(15 0)">${blades}</g>${tint ? path(sil, `fill="${tint}" opacity=".3"`) : ''}${path(sil, `fill="${u('fs')}"`)}`;
   const spinner = path('M-31 0Q-27-19 5-25V25Q-27 19-31 0Z', `fill="${u('sp')}"`) + path('M-22-5Q-12-15-3-9', `fill="none" stroke="${metal(100)}" stroke-width="1.5" stroke-linecap="round" opacity=".7"`);
@@ -265,7 +270,7 @@ const engineCut = (o = {}) => {
     + path(`M${P(s, -62, 79)}C${P(s, -62, 85)} ${P(s, -52, 90)} ${P(s, -44, 92)}L${P(s, -44, 75)}Q${P(s, -60, 73)} ${P(s, -62, 79)}Z`, `fill="${s < 0 ? metal(100) : metal(73)}"`));
   return { defs: `${defs}<path id="${p}bd" d="M-11-24C-16-45-15-65-10-80H10C14-62 15-42 13-24Z" fill="${u('bl')}" stroke="${metal(8)}" stroke-width="1" vector-effect="non-scaling-stroke"/>`,
     wall, core: drum + gas + rows + comb + cowl + ogv, front: fan + spinner + nac,
-    css: `.${p}b{transform:skewY(var(--a)) scaleY(var(--b));opacity:var(--e,1);animation:${p}b ${spin} linear infinite}@keyframes ${p}b{from{transform:skewY(var(--a)) scaleY(var(--b));opacity:var(--e,1)}to{transform:skewY(var(--c)) scaleY(var(--d));opacity:var(--f,1)}}` };
+    css: `.${p}b{transform:skewY(var(--a)) scaleY(var(--b));opacity:var(--e,1);animation:${p}b ${spin} linear infinite}@keyframes ${p}b{from{transform:skewY(var(--a)) scaleY(var(--b));opacity:var(--e,1)}to{transform:skewY(var(--c)) scaleY(var(--d));opacity:var(--f,1)}}${turns.join('')}` };
 };
 
 /* streams: a turbofan from the side, cut along the axis (top half and bottom), with the inlet, bypass and core jets as

@@ -9,12 +9,11 @@ const K = window.JetSkillsRT;
 const { PI, sig, sigz, pick, cycle, span, deg, rel } = K;
 const S = {};
 const LB = 2.2046, NLBF = 4.4482;   // the factors as shown, so every worked line reproduces its result
-const BACK = 'modules/00-foundations/lessons/f1/index.html';
 const pv = (key, a, o) => { if (o && o.first) { K.LASTV = key + ':0'; K.LASTN = a.length; return a[0]; } return cycle(key, a); };
 const rad = x => x * PI / 180;
 
 S['f1.factor'] = {
-  title: 'Convert with unit factors', unit: 'f1', back: BACK,
+  title: 'Convert with unit factors', unit: 'f1',
   gen(r, o) {
     const k = pv('f1.factor', ['fuel', 'thrust', 'uplift'], o);
     if (k === 'fuel') {
@@ -58,7 +57,7 @@ S['f1.factor'] = {
 };
 
 S['f1.solve'] = {
-  title: 'Turn a formula round', unit: 'f1', back: BACK, kind: 'formula',
+  title: 'Turn a formula round', unit: 'f1', kind: 'formula',
   gen(r, o) {
     return pv('f1.solve', [
       { m: 'two', ctx: 'Tip speed: v = πDN/60, with N in rpm. Write the diameter D that gives tip speed v at N rpm.', ask: 'D =', expr: '60*v/(pi*N)', vars: { v: [100, 500], N: [500, 20000] },
@@ -122,7 +121,7 @@ S['f1.solve'] = {
 };
 
 S['f1.spin'] = {
-  title: 'Tip speed and rpm, both ways', unit: 'f1', back: BACK,
+  title: 'Tip speed and rpm, both ways', unit: 'f1',
   gen(r, o) {
     const k = pv('f1.spin', ['tip', 'rpm', 'dia'], o);
     const m = o && o.first ? { what: 'an airliner fan', D: [2.0, 3.0, 0.02], v: [340, 420], q: 10 } : pick(r, [
@@ -176,7 +175,7 @@ S['f1.spin'] = {
 };
 
 S['f1.angle'] = {
-  title: 'Angles from two sides', unit: 'f1', back: BACK,
+  title: 'Angles from two sides', unit: 'f1',
   gen(r, o) {
     const k = pv('f1.angle', ['atan', 'side', 'hyp'], o);
     if (k === 'atan') {
