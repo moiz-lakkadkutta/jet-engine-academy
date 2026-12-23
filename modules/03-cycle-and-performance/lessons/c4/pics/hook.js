@@ -15,7 +15,7 @@ const mix = k => `color-mix(in srgb,${INK} ${k}%,${STAGE})`, stop = (o, k) => `<
 const by = (...a) => txt(...a).replace('<text ', '<text data-by="fuel bar" ');
 /* the 1 % slice lies on the bar in the bar's own colour: a line of the stage's colour marks its left side */
 const edge = (x, y, h, w) => `<path d="M${x} ${y}v${h}" style="fill:none;stroke:${STAGE};stroke-width:${w}"/>`;
-const CX = 240, BX = 20, BW = 440, BY = 282, BH = 26;
+const CX = 240, BX = 20, BW = 440, BY = 286, BH = 26;
 /* the right wing: distance u from the centre line; the left wing is its mirror */
 const yc = u => 140 - (u - 40) * .24, hh = u => 21 - (u - 40) * .085;
 const wing = `M30 ${yc(30) - hh(30)}L222 ${(yc(222) - hh(222)).toFixed(1)}Q230 ${yc(228).toFixed(1)} 222 ${(yc(222) + hh(222)).toFixed(1)}L30 ${yc(30) + hh(30)}Z`;
@@ -36,7 +36,7 @@ svg.c4.c4 .lev{transform:translateY(${(FALL * .4).toFixed(1)}px)}svg.c4.c4 .left
 @keyframes c4left{0%,5%{transform:none}78%,83%{transform:scaleX(0);animation-timing-function:ease-in-out}97%,100%{transform:none}}`;
 const LABEL = `An airliner from the front, with its wing tanks cut open. Over ${f(C.A.HOURS)} hours at cruise its two engines burn about ${f(C.t)} tonnes, and the level in the tanks falls. A bar below shows the same fuel running out.`,
   DONE = `The same aircraft and bar. One percent of the fuel, ${f(C.save)} kilograms, is marked as a thin slice at the end of the bar.`;
-P.hook = svg(480, 344, LABEL,
+P.hook = svg(480, 348, LABEL,
   `<g class="c4hk">${cue(0, `<g data-obj="aircraft">${plane}</g>`)}
   ${cue(1, `${by(BX, BY - 17, `${f(C.t)} tonnes of fuel`, 'b')}<path class="ln2" d="M${BX} ${BY - 5}V${BY - 10}H${BX + BW}V${BY - 5}"/><rect data-obj="fuel bar" x="${BX}" y="${BY}" width="${BW}" height="${BH}" class="soft"/><rect x="${BX}" y="${BY}" width="${BW}" height="${BH}" class="solid left"/><rect x="${BX}" y="${BY}" width="${BW}" height="${BH}" class="ln2"/><g class="hr">${by(BX, BY + 52, '0 h', 'k')}${by(BX + BW, BY + 52, `${f(C.A.HOURS)} h`, 'k', 'end')}</g>`)}
   ${cue(2, `<g class="q0">${by(BX + BW, BY - 17, '1 % less = ?', 'b', 'end')}</g><g class="q1"><rect x="${(BX + BW * .99).toFixed(1)}" y="${BY - 5}" width="${(BW / 100).toFixed(1)}" height="${BH + 10}" class="solid"/>${edge((BX + BW * .99).toFixed(1), BY, BH, 2)}${by(BX + BW, BY - 17, `1 % = ${f(C.save)} kg`, 'b', 'end')}</g>`)}</g>`,
@@ -44,7 +44,7 @@ P.hook = svg(480, 344, LABEL,
 /* the Watch on a short phone or a turned one (common.js `short`): the same picture with a smaller aircraft */
 const BR = `x="0" y="77" width="280" height="10"`;
 P.hookShort = P.short(105, LABEL,
-  `${cue(0, `<g transform="translate(80 -2) scale(.25)" data-obj="aircraft">${plane}</g>`)}
+  `${cue(0, `<g transform="translate(87.2 -2) scale(.22)" data-obj="aircraft">${plane}</g>`)}
   ${cue(1, `${by(0, 69, `${f(C.t)} tonnes of fuel`, 'b')}<path class="ln2" d="M0 75.5V73H280V75.5"/><rect data-obj="fuel bar" ${BR} class="soft"/><rect ${BR} class="solid left" style="transform-origin:280px 0"/><rect ${BR} class="ln2"/>${by(0, 102, '0 h', 'k')}${by(280, 102, `${f(C.A.HOURS)} h`, 'k', 'end')}`)}
   ${cue(2, `<g class="q0">${by(280, 69, '1 % less = ?', 'b', 'end')}</g><g class="q1"><rect x="277.2" y="76" width="2.8" height="13" class="solid"/>${edge(277.2, 77, 10, .9)}${by(280, 69, `1 % = ${f(C.save)} kg`, 'b', 'end')}</g>`)}`,
   { defs, css, done: DONE });
