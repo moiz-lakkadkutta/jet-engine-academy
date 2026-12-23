@@ -72,8 +72,9 @@ const vu = s => ((s.tol4 || (s.unit === '' && Math.abs(s.v) < 3 && Math.abs(s.v 
 /* `whole: true` on a number problem: its answer is a whole number (a count of stages). The line under the box asks for one, the answer is printed
    as 5, not 5.000, and it is judged by itself: 5 and 5.0 are right, any other whole number is a miss, and nothing is ever said about
    significant figures. A slip the unit names is named, also one that is not whole (4.68, the division before rounding up). Any other
-   number that is not whole gets one free note, near the answer or not, so the note gives nothing away. Only the final answer is whole:
-   the steps before it keep their figures. The words stand here alone. kit/lesson/test/whole.mjs */
+   number that is not whole gets one free note, near the answer or not, so the note gives nothing away. On the problem it is
+   for the final answer alone: the steps before it keep their figures, except a step that has `whole: true` itself (a count in the middle of the
+   chain), which is printed and judged the same way and leaves the line under the box as it is. The words stand here alone. kit/lesson/test/whole.mjs */
 const WHOLE = { line: 'Give a whole number; keep full precision until the last step.', note: 'The answer must be a whole number.' };
 /* phone number pads (iOS) have no minus key: a ± button beside any box whose answer is negative */
 const pm = (on, lab, dis) => on ? `<button type="button" class="mini pm" aria-label="Change the sign of ${lab}"${dis ? ' disabled' : ''}>±</button>` : '';
@@ -129,7 +130,7 @@ function item(el, id, stage, done, meta, opts = {}) {
   const hideHow = chain && stage >= 1;                              // guided and exam: the step label is the plan, the working is a hint
   const st = { strokes: [], text: '', calc: '', hints: 0, wrong: 0, sol: false };
   const vals = (P.givens || []).map(([k, v, u, f]) => [k, v, u, f]);   /* f: the value as the question prints it (σ = 0.950) */
-  const val = s => P.whole && s === P.steps[n - 1] ? sigk(Math.round(s.v), 1) + (s.unit ? ' ' + s.unit : '') : vu(s);   /* a step's value as printed */
+  const isWhole = i => !!(P.steps[i].whole || P.whole && i === n - 1), val = s => isWhole(P.steps.indexOf(s)) ? sigk(Math.round(s.v), 1) + (s.unit ? ' ' + s.unit : '') : vu(s);   /* a step's value as printed */
   const lab = s => `${esc(s.label)}${s.unit ? ' in ' + esc(s.unit) : ''}`;
   const live = i => multi || i === filled;
   const stepRow = (s, i) => keyOnly && !s.key ? '' : i < filled
@@ -217,7 +218,7 @@ function item(el, id, stage, done, meta, opts = {}) {
   /* a close note says what to fix, never the value: the corrected answer still counts as clean */
   const FEW = (raw, n) => `Close: ${String(raw).trim()} gives only ${n} significant figure${n === 1 ? '' : 's'}. Give at least 3, rounded from your working, and keep full precision until the last step.`;
   // checks a typed value against a target; null when right, otherwise { msg, close }
-  const judgeNum = (raw, ans, tol, traps, unit, final, ctxStr) => {
+  const judgeNum = (raw, ans, tol, traps, unit, final, ctxStr, whole = final && P.whole) => {
     if (!String(raw).trim()) return { msg: 'Type a number first.', empty: true };
     raw = LP.joinGroups(raw).replace(/^\s*\(\s*([-−]?[\d.,]+)\s*\)/, '$1');   /* (341.4) is just a number */
     if (/\d\s*[*×x\/÷+^]\s*[\d(]/.test(raw) || /√|sqrt|\d\s*[²³]|\(\s*[\d.]/i.test(raw)) return { msg: 'Type the number, not the calculation: work it out with the calculator, then “Use as answer”. Not counted as wrong.', empty: true };
@@ -233,7 +234,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     const rd = LP.read(raw, ans, tol, x => slip((final && P.absOK) ? Math.abs(x) : x));
     if (rd.ask) return { msg: rd.ask, close: true };
     const vv = (final && P.absOK) ? Math.abs(rd.v) : rd.v;
-    if (final && P.whole) { const w = Number.isInteger(vv), a = Math.round(ans); if (vv === a) return null;
+    if (whole) { const w = Number.isInteger(vv), a = Math.round(ans); if (vv === a) return null;
       const pool = l => l.filter(t => w ? Math.abs(vv - t[0]) < 0.5 : !Number.isInteger(t[0])), t = LP.nearestTrap(vv, pool(own), tol) || LP.nearestTrap(vv, pool(gen), tol);   /* 148 is not the slip 149; 4.02 is not the slip 4 */
       if (t) return { msg: t[1], trap: true };
       if (!w) return { msg: WHOLE.note, close: true, free: true, whole: true };
@@ -268,7 +269,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     if (Math.abs(vv - ans) <= Math.abs(ans) * 0.03) return { msg: chain && P.steps && P.steps.length && P.steps[0].v !== ans ? 'Near, but not a rounding of the answer: look for a small mistake in this step.' : 'Near, but not a rounding of the answer: look for a small mistake in the calculation.' };
     return { msg: chain && !keyOnly ? 'Check this step’s calculation.' : 'Check your working.' };   /* the unit is printed beside the box */
   };
-  const miss = (m, val, box = 'f') => { if (val != null) val = LP.joinGroups(val); if (!m.close && !m.empty && val != null) { const num = parseFloat(String(val).replace(/[,\s]/g, '')), key = box + '|' + (m.trap || m.unit ? 'T:' + m.msg : isFinite(num) ? 'N:' + num : String(val).trim()), lw = st.lastWrong || '', ln = lw.startsWith(box + '|N:') ? +lw.slice(String(box).length + 3) : NaN, near = !m.trap && !m.unit && !(P.whole && (box === 'f' || box === n - 1)) && isFinite(num) && isFinite(ln) && Math.abs(num - ln) <= 0.005 * Math.abs(ln); if (st.lastWrong === key || near) return say(`<strong>${m.trap || m.unit ? 'Same mistake as before' : 'Same value as before'}.</strong> ${m.msg} Not counted again: change it, then check.`, true); st.lastWrong = key; } if (val != null) m.val = parseFloat(String(val).replace(/[,\s]/g, '')); return miss0(m); };
+  const miss = (m, val, box = 'f') => { if (val != null) val = LP.joinGroups(val); if (!m.close && !m.empty && val != null) { const num = parseFloat(String(val).replace(/[,\s]/g, '')), key = box + '|' + (m.trap || m.unit ? 'T:' + m.msg : isFinite(num) ? 'N:' + num : String(val).trim()), lw = st.lastWrong || '', ln = lw.startsWith(box + '|N:') ? +lw.slice(String(box).length + 3) : NaN, near = !m.trap && !m.unit && !(box === 'f' ? P.whole : isWhole(box)) && isFinite(num) && isFinite(ln) && Math.abs(num - ln) <= 0.005 * Math.abs(ln); if (st.lastWrong === key || near) return say(`<strong>${m.trap || m.unit ? 'Same mistake as before' : 'Same value as before'}.</strong> ${m.msg} Not counted again: change it, then check.`, true); st.lastWrong = key; } if (val != null) m.val = parseFloat(String(val).replace(/[,\s]/g, '')); return miss0(m); };
   const miss0 = m => m.empty ? say(m.msg, false, true) : m.close ? (m.free ? st.few = st.few || !m.whole : (st.closes = (st.closes || 0) + ((m.near ? m.near === 'same' : m.msg === st.lastClose || (m.val != null && m.val === st.lastCloseV)) ? 0 : 1), st.lastClose = m.msg, st.lastCloseV = m.val), say(`${m.msg} ${st.closes === 2 && !m.free && !learnOnly ? `This is the second close note, so this answer will not count as clean. Type ${m.cut ? 'the rounded value' : 'a corrected value'} to go on.` : `Not counted as wrong: ${m.cut ? 'type the rounded value' : 'type a corrected value'} to go on.`}`, false, true), noted()) : wrong(m.msg);   /* close notes cannot be walked to a clean answer */
   /* after a close note the focus stays in the box, its value selected: the note is a live region, and the corrected value is typed over the old one.
      same(): the boxes and the note are as that note left them, so Enter again does nothing */
@@ -356,15 +357,15 @@ function item(el, id, stage, done, meta, opts = {}) {
     sc.scrollTop += foot > 0 ? foot : Math.max(foot, Math.min(0, -up));
   };
   const wireSteps = () => {
-  const stepTol = (s, i) => i === n - 1 ? P.tol : s.tol ? s.tol : s.tol4 ? 6e-4 : s.unit === '°' ? 0.2 : Math.max(Math.abs(s.v) * 0.01, 1e-9);   // angles to 0.2°, as final answers
+  const stepTol = (s, i) => i === n - 1 ? P.tol : s.whole ? 0.01 : s.tol ? s.tol : s.tol4 ? 6e-4 : s.unit === '°' ? 0.2 : Math.max(Math.abs(s.v) * 0.01, 1e-9);   // angles to 0.2°, as final answers
   const checkStep = (f, quiet) => {
     const li = f.closest('li'), i = +li.dataset.i, s = P.steps[i], inp = f.querySelector('input');
     const last = i === n - 1;
     const upNamed = multi ? new Set() : new Set(P.steps.slice(0, i).flatMap(x => (x.traps || []).filter(t => !LP.isSoft(t)).map(t => t[1])));   // guided: the boxes above are right, so a mistake named there is not this one
     const tl = stepTol(s, i), own = (s.traps || []).filter(t => !upNamed.has(t[1]) || !P.steps.some(x => x.key)), more = last ? P.traps || [] : [];   /* a step's own slips are always named (an exam's boxes repeat an earlier box's slip, for marking them together: not where the boxes above are already right); the problem's own slips join at the last box: its value is the problem's answer */
     const gone = more.filter(t => upNamed.has(t[1])).map(t => t[0]);   /* a problem slip already named above, and any other one with the same value: never named again under another name */
-    const m = judgeNum(inp.value, s.v, tl, [...own, ...more.filter(t => !upNamed.has(t[1]) && !gone.some(g => Math.abs(g - t[0]) <= tl))], s.unit ?? P.unit, last, multi ? undefined : `${s.label} ${s.show}`);   /* guided: the common rpm and diameter slips only where this step uses them */   // a step with no unit ('') does not borrow the problem's unit
-    if (m && !m.empty && !m.close && !last && !keyOnly && judgeNum(inp.value, P.ans, P.tol, [], P.unit, true) === null) { inp.removeAttribute('aria-invalid'); const fin = { msg: 'That is the right answer to the last step. Type this step’s own result here. Not counted as wrong.', empty: true }; miss(fin, inp.value, i); return fin; }   /* the final answer, worked out ahead */
+    const m = judgeNum(inp.value, s.v, tl, [...own, ...more.filter(t => !upNamed.has(t[1]) && !gone.some(g => Math.abs(g - t[0]) <= tl))], s.unit ?? P.unit, last, multi ? undefined : `${s.label} ${s.show}`, isWhole(i));   /* guided: the common rpm and diameter slips only where this step uses them */   // a step with no unit ('') does not borrow the problem's unit
+    if (m && !m.empty && (!m.close || m.whole || P.whole) && !last && !keyOnly && judgeNum(inp.value, P.ans, P.tol, [], P.unit, true) === null) { inp.removeAttribute('aria-invalid'); const fin = { msg: 'That is the right answer to the last step. Type this step’s own result here. Not counted as wrong.', empty: true }; miss(fin, inp.value, i); return fin; }   /* the final answer, worked out ahead */
     if (m) { if (!quiet) miss(m, inp.value, i); if (!m.close && !m.empty) inp.setAttribute('aria-invalid', 'true'); else inp.removeAttribute('aria-invalid'); return m; }   /* a free note is not an invalid entry */
     inp.removeAttribute('aria-invalid');
     close(li);

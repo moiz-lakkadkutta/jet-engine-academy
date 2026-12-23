@@ -3,6 +3,7 @@
    1. the line under the box asks for a whole number, and the answer is printed as "5 stages" in every place that prints it; the steps before it keep theirs
    2. marking, in the final box, a guided last step, a check, Review and results marked together: 5 and 5.0 right; other whole numbers wrong;
       a slip the unit names is named; any other number that is not whole gets the free note; never a word about significant figures
+   2b. on a step in the middle: that step is printed and marked whole, the other steps, the final box and the line are as they were
    3. large counts are told apart; a unit's slip next to the answer keeps its problem (skills-runtime.js)
    4. without the option, nothing changes
    Last line: "whole: N passed, M failed". */
@@ -57,6 +58,20 @@ try {
     await put(Q, HOW.own); r = await say(a.toLocaleString('en-GB')); ok(right(r), `${a.toLocaleString('en-GB')} is right`, r.t); }
   { await put(P, HOW.own); const draws = (a, t) => page.evaluate(([P, a, t]) => { let n = 0; NOW = () => { n++; return { ...P, ans: a, steps: [{ label: 'x', show: '', v: a, unit: 'stages' }], traps: [[t, 'A slip.']] }; }; JetSkills['j.num'].gen(Math.random); return n; }, [P, a, t]);
     ok(await draws(1200, 1199) === 1, 'a slip one below 1,200 is served, not drawn again', String(await draws(1200, 1199))); ok(await draws(12, 12) > 1, 'a slip that equals the answer is still drawn again'); }
+  /* on a step in the middle of the chain: that step alone */
+  { const mid = (a, x = a - 0.32) => ({ ctx: 'How much does each stage do?', givens: [], steps: [{ label: 'Stages before rounding', show: 'total ÷ one', v: x, unit: 'stages' }, { label: 'Whole stages', show: 'round up', v: a, unit: 'stages', whole: true, traps: [[a - 1, 'Round up.']] }, { label: 'Work of each', show: 'total ÷ stages', v: 3.6, unit: 'kJ/kg' }], ask: 'Work', ans: 3.6, unit: 'kJ/kg', tol: 0.018, traps: [] }), M = '.chain li[data-i="1"] form';
+    const start = async (a = 5) => { await put(mid(a), HOW.guided); await say(String(a - 0.32), '.chain li[data-i="0"] form'); };
+    await start(); ok(await page.$eval('.item .prec', e => e.textContent) === OLD, "a whole step: the problem's line stays");
+    for (const v of ['5', '5.0', '5,0', '5 stages']) { await start(); const r = await say(v, M); ok(!r.t && /= 5 stages/.test(r.all) && /4\.680 stages/.test(r.all), `a whole step: ${v} is right and printed "5 stages", the step before keeps its figures`, r.t + r.all.slice(0, 300)); }
+    await start(); let r = await say('4', M); ok(miss(r, 'Round up.'), 'a whole step: 4 is wrong, by its name', r.t); r = await say('6', M); ok(miss(r), 'a whole step: 6 is wrong', r.t);
+    for (const v of ['4.68', '5.01', '9.3']) { await start(); r = await say(v, M); ok(note(r), `a whole step: ${v} gets the free note`, r.t); }
+    await start(); r = await say('3.6', M); ok(!r.bad && /right answer to the last step/.test(r.t), 'a whole step: the final answer typed ahead is said to be that', r.t); await say('4.7', M); await say('5', M); r = await say('4', L); ok(r.bad || /^Close/.test(r.t), 'the last box is judged as before', r.t);
+    await start(); await say('4.7', M); await say('5', M); r = await say('3.60', L); ok(/^Right on the first try/.test(r.t) && /= 3\.600 kJ/.test(r.all), 'and the problem is still clean, its answer with figures', r.t + r.all.slice(0, 400));
+    await start(1200); r = await say('1199', M); ok(miss(r, 'Round up.'), 'a whole step of 1,200: 1199 is the slip', r.t); r = await say('1201', M); ok(miss(r), '1201 is a miss, a new one', r.t);
+    await start(); await say('6', M); await say('7', M); await page.click('.item [data-t=sol]'); r = await read(); ok(/= 5 stages/.test(r.all) && /3\.600 kJ/.test(r.all), 'a whole step: printed whole in the worked solution', r.all.slice(-300));
+    await put({ ...mid(5), multi: true }, HOW.own); r = await say('5'); ok(!r.over, 'on your own, the final box is not whole', r.t); }
+  { const n = await page.evaluate(P => { let n = 0; NOW = () => { n++; return { ...P, whole: undefined, tol: 0.02, ans: 3.6, traps: [], steps: [{ label: 'w', show: '', v: 1200, unit: 'stages', whole: true, traps: [[1199, 'A slip.']] }, { label: 'x', show: '', v: 3.6, unit: 'K' }] }; }; JetSkills['j.num'].gen(Math.random); return n; }, P); ok(n === 1, 'a whole step of 1,200: its slip 1,199 is served, not drawn again', String(n)); }
+  { await put(P, HOW.guided); await say('100', '.chain li[data-i="0"] form'); const r = await say('5', '.chain li[data-i="1"] form'); ok(!r.bad && /right answer to the last step/.test(r.t), 'the whole answer typed in the step before: said so, without a word on figures', r.t); }
   /* without the option: as before */
   { const O = { ...P, whole: undefined, traps: [] }; await put(O, HOW.guided); ok(await page.$eval('.item .prec', e => e.textContent) === OLD, 'without the option: the old line'); await steps(); let r = await say('5', L); ok(r.over && /5\.000 stages/.test(r.all), 'without the option: 5.000 stages, as before', r.all.slice(0, 200)); await put(O, HOW.own); r = await say('4.99'); ok(!r.t.startsWith(NOTE), 'without the option: no whole-number note', r.t); }
   ok(!errs.length, 'no page errors', errs.join(' | '));

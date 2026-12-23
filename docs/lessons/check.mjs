@@ -76,7 +76,7 @@ const FIX = {
   SKILL_NO_SHOW: 'a formula problem gives show, its worked form',
   SKILL_FIELDS: 'a numeric problem has tol > 0, unit and sense, and a whole-number answer where it says whole: true',
   SKILL_LAST_STEP: 'the last step\'s value is the answer',
-  SKILL_STEP_FIELDS: 'every step has label, show and unit',
+  SKILL_STEP_FIELDS: 'every step has label, show and unit, and a whole-number value where it says whole: true',
   SKILL_TRAP_COLLIDES: 'a trap must lie outside the answer\'s tolerance',
   SKILL_VERIFY: 'the independent check (verify) and the generator disagree: one of them is wrong',
   SKILL_ANS_NOT_POSITIVE: 'answers are positive; a skill whose answer is signed lists itself in its unit\'s check-allow.json with the reason',
@@ -419,6 +419,7 @@ for (const [dir, al] of Object.entries(ALLOW)) {
       if (Math.abs(last.v - p.ans) > 1e-9 * Math.max(1, Math.abs(p.ans))) { if (fail('SKILL_LAST_STEP', w, 'last step is not the answer', { last: last.v, ans: p.ans }, seed)) break; }
       if (p.steps.some(s => !s.label || !s.show || s.unit === undefined)) { if (fail('SKILL_STEP_FIELDS', w, 'a step lacks a label, working or unit', p.steps.findIndex(s => !s.label || !s.show || s.unit === undefined) + 1, seed)) break; }
       if (p.traps.some(([t]) => Math.abs(t - p.ans) <= p.tol)) { if (fail('SKILL_TRAP_COLLIDES', w, 'trap collides with the answer', p.traps.find(([t]) => Math.abs(t - p.ans) <= p.tol), `${seed}, answer ${p.ans} ± ${p.tol}`)) break; }
+      { const i = p.steps.findIndex((s, j) => s.whole && (!Number.isInteger(s.v) || j === p.steps.length - 1 && !p.whole)); if (i >= 0 && fail('SKILL_STEP_FIELDS', w, i === p.steps.length - 1 && !p.whole ? 'whole: true on the last step: put it on the problem, so that the final box asks for a whole number too' : 'a step says whole: true, but its value is not a whole number', p.steps[i].v, seed)) break; }
       if (k.verify && Math.abs(k.verify(p) - p.ans) > p.tol) { if (fail('SKILL_VERIFY', w, 'independent check disagrees', { verify: k.verify(p), gen: p.ans }, seed)) break; }
       if (p.ans <= 0 && fail('SKILL_ANS_NOT_POSITIVE', w, 'answer not positive', p.ans, seed)) break;
       shown += p.traps.length;
