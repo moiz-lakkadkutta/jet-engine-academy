@@ -278,7 +278,7 @@ const EX = {
 };
 const GH = 1.333, RG = 287, PC = ((GH + 1) / 2) ** (GH / (GH - 1));   // the hot gas, and the pressure ratio at which its nozzle chokes
 S['c4.exam'] = {
-  title: 'Exam question: jet to trip fuel', unit: 'c4', depth: true, back: 'modules/03-cycle-and-performance/lessons/c4/index.html',
+  title: 'Exam question: jet to trip fuel', unit: 'c4', depth: true,
   gen(r, o) {
     const key = pv('c4.exam', ['old', 'mix', 'biz'], o), d = EX[key], V = span(r, ...d.V, 1), W = p3(span(r, ...d.W, 0.1)), Tj = span(r, ...d.Tj, 1), np = span(r, ...d.np, 0.01), th = span(r, ...d.th, 0.001), p0 = p3(span(r, 22.6, 26.4, 0.1)), h = span(r, ...d.h, 0.5), D = p3(span(r, ...d.D, 0.1));
     const Ts = Tj * 2 / (GH + 1), Vj = Math.round(Math.sqrt(GH * RG * Ts)), pj = p3(np * p0 / PC), A = p3(1.013 * W * RG * Ts / (pj * 1000 * Vj));
@@ -313,7 +313,7 @@ const BR = {
   four: { name: 'A 1960s airliner with four turbojets', V: [236, 246], C: [24, 27], LD: [16.5, 18], m: [128, 145], x: [0.24, 0.34] }
 };
 S['c4.range'] = {
-  title: 'The Breguet range equation', unit: 'c4', depth: true, back: 'modules/03-cycle-and-performance/lessons/c4/index.html',
+  title: 'The Breguet range equation', unit: 'c4', depth: true,
   gen(r, o) {
     const [m, key] = pv('c4.range', ['range:twin', 'fuel:short', 'range:jet', 'fuel:twin', 'range:four', 'fuel:jet', 'range:short', 'fuel:four'], o).split(':'), d = BR[key], G = 9.81;
     const V = span(r, ...d.V, 1), C = p3(span(r, ...d.C, 0.1)), LD = p3(span(r, ...d.LD, 0.1)), m1 = p3(span(r, ...d.m, d.m[1] < 100 ? 0.1 : 1)), x = span(r, ...d.x, 0.005), K_ = 1000 * V / (G * C);

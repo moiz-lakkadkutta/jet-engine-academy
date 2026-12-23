@@ -146,3 +146,9 @@ Design:
 - “Rearrange and derive” no longer shows the opening picture with “1 % less = ?”. Each formula has the figure of its quantities on the stage, one of the four that the number problems use (`stage` in `skills.js`). No new words. Exam depth still shows the opening picture: KCR-38, shared.
 - `test/labels.mjs` checks the figure of all 12 formulas at 13 sizes. It opens 6 sizes at once now, with the same views and waits.
 - The shared `layout.mjs` (L10) had not run since the bracket over the fuel bar was added (f506f25). It failed: “35 tonnes of fuel” and “1 % less = ?” stood nearer to the engines than to the bar. The labels are closer to the bar, the bar is lower, and the turned-phone drawing has a slightly smaller aircraft. The bracket stays clear of the “g” in “354 kg”.
+
+## Merged main f8a1f0a9 (PR #87) and the full test run, 2026-12-23
+- Watch step 9 on short phones (390x664, 360x640, 360x760): the first choice was below the screen. The question is shorter; what thermal efficiency means now stands in the explanation after the answer.
+- The “5” and “›” of the Exam depth row on the home were too pale in the light theme (4.25, needs 4.5). They use the darker ink now.
+- The two exam-depth problems had their own link to the authored page. It is gone, so the course list gives the built page's address.
+- Not c4's: `links.mjs` at 390 px stops at step 9. It taps every 0.12 s, and the page drops a second tap at the same spot within 0.4 s after Continue. Step 8's Continue and step 9's first choice share that spot. With a pause of 0.45 s after Continue the check passes, 119 of 119. On the shared list.
