@@ -12,7 +12,7 @@ import { readFileSync, existsSync } from 'node:fs'; import vm from 'node:vm'; im
 const ROOT = new URL('../../../', import.meta.url).pathname, require = createRequire(import.meta.url), read = f => readFileSync(ROOT + f, 'utf8');
 let passes = 0, fails = 0; const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL ' + m); } };
 const A = process.argv.slice(2), at = A.indexOf('--draws'), DRAWS = at < 0 ? 15 : +A[at + 1], want = A.filter((a, i) => a[0] !== '-' && (at < 0 || i !== at + 1));
-const units = (JSON.parse(read('tools/pages.json')).units || []).filter(u => (!want.length || want.includes(u.unit)) && existsSync(`${ROOT}${u.src}/skills.js`));
+const units = (await import('./units.mjs')).pick(want, { skills: true });
 const src = read('kit/lesson/practice.js'), cut = (a, b) => { const i = src.indexOf(a), j = src.indexOf(b, i); if (i < 0 || j < 0) throw new Error('practice.js: no ' + a); return src.slice(i, j); };
 const world = u => { const ctx = { JetRef: require(ROOT + 'kit/reference/reference.js'), console, document: { readyState: 'loading', addEventListener() {} }, queueMicrotask() {} }; ctx.window = ctx; vm.createContext(ctx);
   vm.runInContext('{ let s = 20261223; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647; }', ctx);
@@ -46,8 +46,9 @@ for (const u of units) { const ctx = world(u), S = ctx.JetSkills, rnd = vm.runIn
 { const { LP } = world(), calc = t => { try { return LP.calcEval(t); } catch (e) { return e.message; } }, no = /^Remove the space inside the number/;
   for (const s of Object.values(SP)) for (const [t, v] of [['1_000', 1000], ['2_594,7', 2594.7], ['2_594.7', 2594.7], ['1_000,500', 1000.5], ['1_234_567 / 1_000', 1234.567], ['3 × 2_595', 7785], ['√(10_000)', 100], ['−2_595 + 1_000', -1595]]) { const g = calc(t.replaceAll('_', s)); ok(Math.abs(g - v) < 1e-9, `the calculator reads ${t} as ${v} (${g})`); }
   for (const t of ['12 34', '1 2345', '12 345 67', '0 595', '1.5 595', '1234 567']) ok(no.test(calc(t)), `the calculator still asks about "${t}" (${calc(t)})`);
-  for (const [t, v] of [['1000,500', 1000.5], ['1,234,567', 1234567], ['0,749', .749], ['1,004.5', 1004.5], ['55,6', 55.6], ['45,701 + 397.4', 46098.4]]) { const g = calc(t); ok(Math.abs(g - v) < 1e-9, `the calculator reads ${t} as ${v} (${g})`); }
-  ok(/could be 1\.234 or 1234/.test(calc('1,234')), 'the calculator still asks about 1,234'); }
+  for (const [t, v] of [['1000,500', 1000.5], ['1000,5', 1000.5], ['1.000', 1], ['1,000.5', 1000.5], ['1,000,000', 1e6], ['1,234,567', 1234567], ['0,749', .749], ['1,004.5', 1004.5], ['55,6', 55.6], ['45,701 + 397.4', 46098.4]]) { const g = calc(t); ok(Math.abs(g - v) < 1e-9, `the calculator reads ${t} as ${v} (${g})`); }
+  ok(/could be 1\.234 or 1234/.test(calc('1,234')) && /could be 1\.000 or 1000/.test(calc('1,000')), 'the calculator still asks about 1,234 and 1,000');
+  for (const t of ['1000, 500', '1_000, 500', '1, 234', '12 ,5', '3 × 1000, 500 + 2']) for (const s of Object.values(SP)) { const g = calc(t.replaceAll('_', s)); ok(/use a point for decimals, and no commas/.test(g), `the calculator does not guess at a comma with a space beside it: "${t}" (${g})`); } }
 
 { const P = read('kit/lesson/player.js'), num = P.slice(P.indexOf("else askEl.querySelector('form').onsubmit"), P.indexOf('go.onclick = () => { playing = true;')), miss = cut('  const miss =', '  const miss0 ='), mark = cut("  if (keyOnly) $('.markall').onclick", "  el.querySelectorAll('.chain .blank form')");
   ok(/joinGroups\(numIn\.value\)/.test(num) && (num.match(/numIn\.value/g) || []).length === 1, "the lesson's own number boxes join the groups, and read the box once");
