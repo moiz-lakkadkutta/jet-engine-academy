@@ -38,8 +38,11 @@ const CSS = ALL.map(([k, v]) => `svg.f3p .f3-${k}{transform:${v}}`).join('')
   + P.NARROW('svg.f3p .f3-lb text,.pic svg.f3p .f3-lb text{font-size:24px}')   /* this picture is the tallest, so it is scaled down most */
   + '@keyframes f3lb{0%,34%{opacity:0}40%,67%{opacity:1}72%,100%{opacity:0}}';
 /* the readings show only while they are true: with the jack pressed */
-P.hook = svg(440, 304, `The end of the engine’s fan shaft in its bearing, held up by two struts. A jack presses it straight down with ${F.A.PUSH} kilonewtons. The shaft moves ${F.down[1]} micrometres down and also ${F.down[0]} micrometres across. The movement is drawn far larger than life.`,
-  `${G(rig, 0, 0)}<g class="f3-lb">${G(T(116, 48, `${F.A.PUSH} kN`, 'n b', 'end', by('jack')), 0, 1)}${G(T(190, 292, `${F.down[1]} µm down`, 'n b', 'middle', by('gauge-down')), 0, 2)}${G(T(354, 218, `${F.down[0]} µm across`, 'n b', 'middle', by('gauge-across')), 0, 3)}</g>`, { defs: DEFS, css: CSS });
+const hook = (gd, ga) => svg(440, 304, `The end of the engine’s fan shaft in its bearing, held up by two struts. A jack presses it straight down with ${F.A.PUSH} kilonewtons. The shaft moves ${F.down[1]} micrometres down and also ${F.down[0]} micrometres across. The movement is drawn far larger than life.`,
+  `${G(rig, 0, 0)}<g class="f3-lb">${G(T(116, 48, `${F.A.PUSH} kN`, 'n b', 'end', by('jack')), 0, 1)}${G(T(...gd, `${F.down[1]} µm down`, 'n b', 'middle', by('gauge-down')), 0, 2)}${G(T(ga[0], ga[1], `${F.down[0]} µm across`, 'n b', ga[2], by('gauge-across')), 0, 3)}</g>`, { defs: DEFS, css: CSS });
+P.hook = hook([190, 292], [354, 218, 'middle']);
+/* Watch on a phone (lesson.js picNarrow): the picture is drawn small there and its words are not, so they stand in the free space beside and below it */
+P.hookN = hook([190, 304], [378, 164, 'start']);
 
 /* the guess, and its answer: the two pushes and movements as arrows */
 P.guess = svg(440, 230, 'The push points straight down. The movement points down and a little across. Why?',

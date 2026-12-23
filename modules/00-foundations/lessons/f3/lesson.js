@@ -9,7 +9,7 @@ const SRC = ['ESN 011 numbers: JetRef (kit/reference/), fan diameter, hub-to-tip
   'The support’s table is illustrative: no public source gives a real bearing support’s movement for each kN',
   'Gilbert Strang, Introduction to Linear Algebra: matrices, dot products, eigenvectors', 'Checked against the course engine model’s fan triangles'];
 const B = [
-{ ch: 0, pic: P.hook, tone: ['calm', null, null, 'curious'],
+{ ch: 0, pic: P.hook, picNarrow: P.hookN, tone: ['calm', null, null, 'curious'],
   say: `Engine ESN 011 stands still, and a jack tests its fan shaft. It pushes straight down with ${A.PUSH} kilonewtons. The shaft moves ${F.down[1]} micrometres down. It also moves ${F.down[0]} micrometres across, and nobody pushed it that way.`,
   more: `A jack is a machine that pushes hard and slowly. A micrometre is a thousandth of a millimetre, so the picture draws the movement far larger than life. The shaft sits in a bearing, and two struts hold the bearing up. Dial gauges touch the bearing: one reads the movement down, the other the movement across.` },
 { ch: 0, pic: P.guess,

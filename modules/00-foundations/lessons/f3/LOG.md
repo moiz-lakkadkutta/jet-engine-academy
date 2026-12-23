@@ -65,12 +65,25 @@ the unit needs another title. Working title: "Push it down, it moves to the side
 
 ## Kit change requests
 
-1. Settled (player commit 013149d): f3.derive gives its own `method` and `methodMiss`, one pair for each of its 3 methods (sub, alg,
-   solve). They show from the next player update; copy.md lists them.
+Open, for the PR:
+
+1. `stage-page.mjs` reads "137 kN × sin 18°" as 137 × 18. It should work out sin and cos. f3 writes sin(18°), which the check skips as "no plain sum".
 2. The formula reader takes a typed `x` as × and shows `w` as ω, so neither can be a letter in a problem.
 3. The unit template loads f1's old skills file and names `f1.units`, which does not exist.
-4. Settled in the next player update: `exam-stage.mjs` passed with 0 checks when no problem had `multi`.
-5. `stage-page.mjs` reads "137 kN × sin 18°" as 137 × 18. It should work out sin and cos. f3 now writes sin(18°), which the check skips as "no plain sum".
+4. `layout.mjs` L9 looks for overlapping labels 0.6 s after the page opens. f3's labels fade in later, with the jack, so it looked at a
+   picture without labels and passed. In Watch at 360x640, 375x667 and 390x664, two labels lay on the drawing. It should wait until the
+   labels show, or stop the motion. f3 has its own check, test/phones.mjs, and its own phone picture for Watch step 1 (`P.hookN`).
+
+Settled on main 32d15f9: `method` and `methodMiss` (f3.derive gives one pair for each of its 3 methods); `exam-stage.mjs` passing with 0 checks.
+
+## Shared faults (the player and its checks; being fixed for all units, not worked around here)
+
+- The pinned answer row in Practise hides the end of a long question on laptops (1280x800, 1366x768).
+- The progress circles stay empty during guided problems.
+- No "Right." is shown before a problem's second question (f3 has no such problem).
+- Exam depth has no row on the unit's home page (f3 has no exam depth).
+- Pictures inside pictures are clipped (nested svgs).
+- `stage-page.mjs`: how it drives hand steps, the value 13 typed as "always wrong", and "the same picture is still", which sometimes fails.
 
 ## Final checks (on b02b878; only this log changed after it)
 
