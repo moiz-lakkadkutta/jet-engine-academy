@@ -131,7 +131,7 @@ const B = [
 ];
 
 window.LESSON = {
-  id: 'f2-watch', v: 2, title: 'Two dials, one tank', tag: 'f2 · Watch · about 4 min to listen, about 15 with the questions',
+  id: 'f2-watch', v: 2, title: 'Two dials, one tank', tag: 'f2 · Watch · about 15 min with the questions; 4 min to listen',
   chapters: ['Half a tank', 'The slope', 'The area', 'Chain the rates'], steps: B, sources: SRC, back: 'index.html', backLabel: 'Back to the unit', keyHref: 'index.html#key',
   recap: ['A slope is a rate: the change divided by the time, and the units say so.', 'Shrink the interval and the average closes in on the flow at one moment, dm/dt.', 'Power rule: the power comes down in front, and the new power is one less.', 'The area under a rate is the total. With a formula, run the power rule backwards: up by one, divide by the new power.', 'Between two times: total to the later, minus total to the earlier. The starting value goes in once.'],
   next: { label: 'Next', title: 'start practising', href: 'index.html#practise' },
