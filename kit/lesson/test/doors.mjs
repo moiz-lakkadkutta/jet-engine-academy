@@ -7,7 +7,7 @@
      2  hub → review sheet → Review; a miss → the unit's Practise; Back → the module, at the concept; the unit → the hub
      3  the unit's "N to review" → Review
      4  the module, opened at the concept → its Go-deeper step → the concept card → the unit. Back (2) shows that concept too
-     5  the units list (docs/lessons/index.html), its line with the title and minutes → the unit → back to the list
+     5  the units list (docs/lessons/index.html), its line with the title and minutes → the unit → back to the list; the hub's "All units" → the list → the hub
      6  m1: the link at the top of Review, and the old addresses (docs/lessons/turbo/m1/)
    Every unit in JetCourse.UNITS needs its card (kit/course/unit-card.js) and its line in the list: a unit without one fails here.
    Last line: "doors: N passed, M failed". */
@@ -84,6 +84,9 @@ async function doors(u, w, [mode, from, site]) {
   const listed = await p.locator('#units a').evaluateAll(l => l.map(a => a.dataset.unit)); ok(listed.join() === ORDER.join(), `${tag} the units list is every unit, in course order`, listed);
   ok(await p.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${tag} the units list fits the screen`);
   if (await follow(row, 'the units list')) { await at(p, site, X.page, 'the units list', 'home'); await p.goBack(); await at(p, site, LIST, 'back from the unit'); }
+  await go(p, from + 'index.html'); const [l] = await Promise.all([newTab(), follow(p.locator('#units-link'), 'hub, All units')]), lp = l || p; await at(lp, site, LIST, 'hub, All units');
+  if (await follow(lp.locator(`#units a[data-unit="${id}"]`), 'hub, All units, the unit')) { await at(lp, site, X.page, 'hub, All units, the unit', 'home'); await lp.goBack(); }
+  if (await follow(lp.locator('a.hub'), 'the units list, Course hub')) await at(lp, site, 'index.html', 'the units list, Course hub'); if (l) await l.close();
 
   /* 6. */
   if (id === 'm1') {
