@@ -1386,22 +1386,22 @@ header .hkeys{display:none;font-size:var(--fs-min);color:var(--ink-3)}
 
     f1: Object.freeze({ id: 'f1', title: 'Every number carries its unit', minutes: 30, skills: Object.freeze(['f1.angle', 'f1.factor', 'f1.solve', 'f1.spin']),
       deep: Object.freeze(['f1.tip', 'f1.rel', 'f1.units', 'f1.rpm']), gate: Object.freeze([]),
-      page: 'modules/00-foundations/lessons/f1/index.html' }),
+      page: 'modules/00-foundations/units/f1.html' }),
     m1: Object.freeze({ id: 'm1', title: 'One equation runs every fan', minutes: 40, skills: Object.freeze(['m1.euler', 'm1.tri', 'm1.derive', 'm1.pr', 'm1.dh', 'm1.cont']),
       deep: Object.freeze(['m1.stage', 'm1.derive2', 'm1.turb', 'm1.inv', 'm1.exam']), gate: Object.freeze(['m1.design']),
-      page: 'modules/05-turbomachinery/lessons/m1/index.html' }),
+      page: 'modules/05-turbomachinery/units/m1.html' }),
 
     c1: Object.freeze({ id: 'c1', title: 'What you throw, minus what you swallow', minutes: 35, skills: Object.freeze(['c1.net', 'c1.ram', 'c1.two', 'c1.pres', 'c1.derive']),
       deep: Object.freeze([]), gate: Object.freeze([]),
-      page: 'modules/03-cycle-and-performance/lessons/c1/index.html' }),
+      page: 'modules/03-cycle-and-performance/units/c1.html' }),
     t1: Object.freeze({ id: 't1', title: 'Where did the heat come from?', minutes: 35, skills: Object.freeze(['t1.work', 't1.dT', 't1.power', 't1.sfee', 't1.derive']),
       deep: Object.freeze([]), gate: Object.freeze([]),
-      page: 'modules/02-thermofluids/lessons/t1/index.html' }),
+      page: 'modules/02-thermofluids/units/t1.html' }),
 
 
     c2: Object.freeze({ id: 'c2', title: 'Squeeze first, then burn', minutes: 35, skills: Object.freeze(['c2.squeeze', 'c2.books', 'c2.eff', 'c2.peak', 'c2.derive']),
       deep: Object.freeze([]), gate: Object.freeze(['c2.design']),
-      page: 'modules/03-cycle-and-performance/lessons/c2/index.html' })
+      page: 'modules/03-cycle-and-performance/units/c2.html' })
   });
 
   const SKILL_RENAMES = Object.freeze(Object.assign(Object.create(null), {}));
@@ -2866,6 +2866,9 @@ function calcEval(src, ans, vars, known) {
 }
 LP.calcEval = calcEval;
 
+
+LP.liveNote = (fb, region) => new MutationObserver(() => { region.textContent = fb.hidden || document.activeElement === fb ? '' : fb.innerText.trim(); }).observe(fb, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden'] });
+
 LP.crop = svg => { if (!svg || !svg.getBBox) return; try { const b = svg.getBBox(); if (b.width > 40 && b.height > 40) svg.setAttribute('viewBox', `${(b.x - 12).toFixed(1)} ${(b.y - 12).toFixed(1)} ${(b.width + 24).toFixed(1)} ${(b.height + 24).toFixed(1)}`); } catch (e) {  } };
 
 
@@ -2953,9 +2956,11 @@ LP.isRounding = (v, ans) => { if (!v || !ans) return false; for (let k = 1; k <=
 LP.roundedTo = (raw, v, ans) => { const n = LP.sigFigs(raw); if (!v || !ans || n > 3) return 0; const dec = x => Math.floor(Math.log10(Math.abs(x)) + 1e-9), up = n > 1 && dec(v) > dec(ans) ? 1 : 0, p = 10 ** (dec(ans) - n + 1 + up), e = 1e-9 * Math.max(Math.abs(ans), p); return Math.abs(v / p - Math.round(v / p)) < 1e-6 && Math.abs(v - ans) <= p / 2 + e ? n : 0; };
 
 
+
+LP.lastZero = ans => /\.\d*0$/.test((+ans).toPrecision(3)) ? ' If the last figure is a zero, write it too.' : '';
 LP.fewFigures = (raw, v, ans) => { const n = LP.roundedTo(raw, v, ans); if (!n || n > 2 || Math.abs(v - ans) <= 1e-9 * Math.abs(ans)) return null;
   const t = LP.joinGroups(raw).trim(), z = /[.,]/.test(LP.approx(t.split(/[=≈]/).pop())) ? '' : (t.match(/0+(?=\D*$)/) || [''])[0], s = n > 1 ? 's' : '';
-  return z ? `Close: ${esc(t)} is the answer rounded to ${n} significant figure${s}: the ${z.length > 1 ? 'zeros only hold' : 'zero only holds'} the place. Give at least 3, rounded from your working.` : `Close: ${esc(t)} gives only ${n} significant figure${s}. Give at least 3, rounded from your working, and keep full precision until the last step.`; };
+  return z ? `Close: ${esc(t)} is the answer rounded to ${n} significant figure${s}: the ${z.length > 1 ? 'zeros only hold' : 'zero only holds'} the place. Give at least 3, rounded from your working.` : `Close: ${esc(t)} gives only ${n} significant figure${s}. Give at least 3, rounded from your working, and keep full precision until the last step.${LP.lastZero(ans)}`; };
 
 
 
@@ -3356,7 +3361,7 @@ function start() {
   function renderCard(b) {
     if (!b.card) { cardEl.hidden = true; cardEl.innerHTML = ''; return; }
     const c = b.card; cardEl.hidden = false;
-    cardEl.innerHTML = `${c.kick ? `<p class="kick">${c.kick}</p>` : ''}${c.title ? `<h2>${c.title}</h2>` : ''}${c.big ? `<div class="big">${c.big}</div>` : ''}${c.body ? `<p>${c.body}</p>` : ''}${c.src ? `<p class="src">Source: ${c.src}</p>` : ''}${c.cta ? `<p><a class="btn primary" href="${c.cta.href}">${c.cta.label}</a></p>` : ''}`;
+    cardEl.innerHTML = `${c.kick ? `<p class="kick">${c.kick}</p>` : ''}${c.title ? `<h2${ROOT ? ' aria-level="3"' : ''}>${c.title}</h2>` : ''}${c.big ? `<div class="big">${c.big}</div>` : ''}${c.body ? `<p>${c.body}</p>` : ''}${c.src ? `<p class="src">Source: ${c.src}</p>` : ''}${c.cta ? `<p><a class="btn primary" href="${c.cta.href}">${c.cta.label}</a></p>` : ''}`;
   }
   const capOn = () => $('#cc').checked || !$('#voice').checked;
   function renderCaption(text, on = -1, tail = false) { cap.parentElement.classList.toggle('quiet', !capOn()); cap.innerHTML = sentences(text).map((s, i) => `<span class="s${i === on ? ' on' : ''}">${s}</span>`).join(' '); scrollCap(tail); capEdge(); hiQ.clear(); cuePic(text, on); cueEq(text, on); hiBoard(); cueLoops(text, on); }
@@ -3620,7 +3625,7 @@ function start() {
     const tools = worktools || a.hints
       ? `<div class="row2"><button class="tool" data-t="pad" aria-expanded="false"${worktools ? '' : ' hidden'}>✎ Scratch pad</button><button class="tool" data-t="calc" aria-expanded="false"${worktools ? '' : ' hidden'}>Calculator</button>${a.hints ? `<button class="tool" data-t="hint">Hint</button>` : ''}<button class="tool" data-t="sol" hidden>Show worked solution</button></div><ol class="hints" hidden aria-live="polite"></ol><div class="panels"><div class="panel pad" hidden></div><div class="panel calc" hidden></div></div>`
       : '';
-    askEl.innerHTML = `${a.guess ? '<p class="kick">Guess first</p>' : ''}<h2 tabindex="-1" id="askq">${a.q}</h2>${body}<p class="fb" hidden aria-live="polite"></p><button class="btn primary go" hidden>▶ Continue</button><button class="btn replay" hidden>↻ Watch it in the picture</button>${tools}`;
+    askEl.innerHTML = `${a.guess ? '<p class="kick">Guess first</p>' : ''}<h2 tabindex="-1" id="askq"${ROOT ? ' aria-level="3"' : ''}>${a.q}</h2>${body}<p class="vh notes" aria-live="polite"></p><p class="fb" hidden></p><button class="btn primary go" hidden>▶ Continue</button><button class="btn replay" hidden>↻ Watch it in the picture</button>${tools}`;
     dockAsk();
     const fb = askEl.querySelector('.fb'), go = askEl.querySelector('.go'), numIn = askEl.querySelector('#numIn'), replay = askEl.querySelector('.replay');
 
@@ -3634,8 +3639,12 @@ function start() {
     const voiced = t => { if ($('#voice').checked && !$('#voice').disabled && synth) speak(t, () => {}); };
     const finish = (ok, lead, info) => { st.done = true; if (fb.nextElementSibling !== go) go.before(fb); askEl.querySelector('.keyhint')?.remove(); replay.hidden = false; picAlt(); if (b.eqDone && eqShown !== b.eqDone) renderEq(b, b.eqDone); syncPlay(); if (numIn) st.typed = numIn.value; fb.hidden = false; go.hidden = false; fb.classList.toggle('bad', !ok); fb.classList.toggle('ok', !!ok && !info); fb.classList.toggle('info', !!info); st.info = !!info; fb.classList.remove('note'); fb.innerHTML = `<strong>${lead}</strong> ${a.why}`; st.fb = fb.innerHTML; st.ok = ok; voiced(lead + ' ' + a.why); askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-disabled', 'true')); go.focus({ preventScroll: true }); show(); };
     const lowest = () => { const r2 = askEl.querySelector('.row2'); return r2 && r2.getBoundingClientRect().bottom > fb.getBoundingClientRect().bottom ? r2 : fb; };
-    const nudge = msg => { if (numIn && document.activeElement === numIn) numIn.select();
-      fb.hidden = false; fb.classList.remove('note'); fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> ${msg}`; voiced('Not yet. ' + msg.replace(/<[^>]+>/g, '')); reveal(ROOT ? fb : lowest(), (ROOT && askEl.querySelector('form')) || fb); };
+
+
+    const choice = next => { const sc = ROOT.closest('.u-scroll'), seg = sc.querySelector('.u-seg:not([hidden])'); if (fb.getBoundingClientRect().bottom - next.getBoundingClientRect().top <= sc.clientHeight - (seg ? seg.offsetHeight : 0) - 28) return reveal(fb, next);
+      fb.tabIndex = -1; fb.focus({ preventScroll: true }); reveal(fb, fb); fb.onkeydown = e => { if (e.key !== 'Tab' || e.shiftKey || st.done || !next.isConnected) return; e.preventDefault(); next.focus({ preventScroll: true }); reveal(next); }; };
+    const nudge = (msg, next) => { if (numIn && document.activeElement === numIn) numIn.select();
+      fb.hidden = false; fb.classList.remove('note'); fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> ${msg}`; voiced('Not yet. ' + msg.replace(/<[^>]+>/g, '')); if (ROOT && next && ROOT.closest('.u-scroll')) return choice(next); reveal(ROOT ? fb : lowest(), (ROOT && askEl.querySelector('form')) || fb); };
     const soft = msg => { fb.hidden = false; fb.classList.remove('bad'); fb.classList.add('note'); fb.innerHTML = msg; voiced(msg.replace(/<[^>]+>/g, '')); if (ROOT && !st.done && askEl.querySelector('form')) reveal(fb, askEl.querySelector('form')); else show(); };
     if (a.choices) askEl.querySelectorAll('.choices button').forEach(btn => btn.onclick = () => {
       if (st.done) return;
@@ -3646,7 +3655,7 @@ function start() {
       if (j === a.ans) return finish(true, 'Right.');
       st.tries++;
       if (btn.getAttribute('aria-disabled') === 'true') return;
-      if (st.tries < 2) { btn.setAttribute('aria-disabled', 'true'); btn.classList.add('off'); btn.removeAttribute('aria-pressed'); btn.tabIndex = -1; askEl.querySelector('.choices button:not([aria-disabled])')?.focus(); return nudge(`${(a.whyNot && a.whyNot[j]) || 'That is not it.'} Try once more.`); }
+      if (st.tries < 2) { btn.setAttribute('aria-disabled', 'true'); btn.classList.add('off'); btn.removeAttribute('aria-pressed'); btn.tabIndex = -1; const next = askEl.querySelector('.choices button:not([aria-disabled])'); next?.focus(ROOT ? { preventScroll: true } : {}); return nudge(`${(a.whyNot && a.whyNot[j]) || 'That is not it.'} Try once more.`, next); }
       finish(false, 'Not quite.');
     });
     else if (a.expr) askEl.querySelector('form').onsubmit = e => {
@@ -3665,7 +3674,7 @@ function start() {
     };
     else askEl.querySelector('form').onsubmit = e => {
       e.preventDefault();
-      const raw = LP.joinGroups(numIn.value); if (st.noted && !fb.hidden && st.noted[0] === raw && st.noted[1] === fb.innerHTML) return;
+      const raw = LP.joinGroups(numIn.value); if (st.noted && !fb.hidden && st.noted[0] === raw && st.noted[1] === fb.innerHTML) return numIn.focus({ preventScroll: true });
       const rd = LP.read(raw, a.num, a.tol, x => LP.nearestTrap(a.absOK ? Math.abs(x) : x, a.traps, a.tol));
       if (rd.ask) return soft(rd.ask + ' This one is not marked wrong.');
       const v = a.absOK ? Math.abs(rd.v) : rd.v, tail = LP.typedUnit(raw), numPart = tail && LP.unitDims(tail) ? raw.slice(0, raw.lastIndexOf(tail)) : raw;
@@ -3675,7 +3684,7 @@ function start() {
       if (uc && uc.ask) return soft(uc.ask + ' Not counted as wrong.');
       if (uc && uc.wrong) { numIn.setAttribute('aria-invalid', 'true'); const uk = 'U:' + tail.replace(/\s+/g, ''); if (st.lastKey === uk) return nudge(`<strong>Same unit as before.</strong> ${uc.wrong} Not counted again: change it, then check.`); st.lastKey = uk; st.lastV = null; st.tries++; nudge(uc.wrong + ' Try again.'); if (st.tries >= 2) askEl.querySelector('[data-t=sol]').hidden = false; return; }
       const sfN = LP.sigFigs(raw);
-      const close = () => { numIn.removeAttribute('aria-invalid'); soft('<strong>Close: that is the answer rounded.</strong> Give at least 3 significant figures, and keep full precision until the last step. This one is not marked wrong.'); numIn.focus({ preventScroll: true }); numIn.select(); st.noted = [raw, fb.innerHTML]; };
+      const close = () => { numIn.removeAttribute('aria-invalid'); soft('<strong>Close: that is the answer rounded.</strong> Give at least 3 significant figures, and keep full precision until the last step.' + (sfN < 3 ? LP.lastZero(a.num) : '') + ' This one is not marked wrong.'); numIn.focus({ preventScroll: true }); numIn.select(); st.noted = [raw, fb.innerHTML]; };
       if (sfN < 3 && Math.abs(v - a.num) > 1e-9 * Math.abs(a.num) && (LP.isRounding(v, a.num) || LP.fewFigures(raw, v, a.num))) return close();
       if (Math.abs(v - a.num) <= a.tol) { numIn.removeAttribute('aria-invalid'); return finish(true, 'Right.'); }
       const trap = LP.nearestTrap(v, a.traps, a.tol);
@@ -3694,6 +3703,7 @@ function start() {
       askEl.querySelectorAll('.choices button').forEach(x => { x.setAttribute('aria-disabled', 'true'); x.setAttribute('aria-pressed', String(+x.dataset.j === st.pick)); });
       if (numIn && st.typed !== undefined) numIn.value = st.typed;
     }
+    LP.liveNote(fb, askEl.querySelector('.notes'));
 
     const first = st.done && st.fb ? go : askEl.querySelector('.choices button, #numIn');
 
@@ -3732,9 +3742,9 @@ function start() {
     [cardEl, askEl, picEl].forEach(e => { e.hidden = true; }); scaleEl.setAttribute('hidden', ''); boardEl.classList.add('off');
     endEl.hidden = false;
     markEnd();
-    endEl.innerHTML = `<h2>What you can do now</h2><ol>${(L.recap || []).map(r => `<li>${r}</li>`).join('')}</ol>
+    endEl.innerHTML = `<h2${ROOT ? ' aria-level="3"' : ''}>What you can do now</h2><ol>${(L.recap || []).map(r => `<li>${r}</li>`).join('')}</ol>
       ${L.next ? `<p><a class="btn primary" href="${L.next.href}">${L.next.label || 'Next'}: ${L.next.title} ›</a></p>` : ''}
-      <details class="transcript"><summary>Full transcript</summary>${CH.map((c, k) => `<h3>${k + 1} · ${c}</h3>${B.filter(b => b.ch === k).map(b => `<p>${b.say}</p>${b.more ? `<p class="more"><strong>Explained again:</strong> ${b.more}</p>` : ''}${b.ask ? `<p class="q"><strong>Question.</strong> ${b.ask.q}${b.ask.choices ? ' (' + b.ask.choices.join(' / ') + ')' : ''}</p><p class="q"><strong>Answer.</strong> ${b.ask.why}</p>` : ''}`).join('')}`).join('')}</details>
+      <details class="transcript"><summary>Full transcript</summary>${CH.map((c, k) => `<h3${ROOT ? ' aria-level="4"' : ''}>${k + 1} · ${c}</h3>${B.filter(b => b.ch === k).map(b => `<p>${b.say}</p>${b.more ? `<p class="more"><strong>Explained again:</strong> ${b.more}</p>` : ''}${b.ask ? `<p class="q"><strong>Question.</strong> ${b.ask.q}${b.ask.choices ? ' (' + b.ask.choices.join(' / ') + ')' : ''}</p><p class="q"><strong>Answer.</strong> ${b.ask.why}</p>` : ''}`).join('')}`).join('')}</details>
       ${(L.sources || []).length ? `<p class="srcs"><strong>Sources.</strong> ${L.sources.join(' · ')}</p>` : ''}`;
     cap.textContent = L.next ? `Next lesson: ${L.next.title}.` : '';
     const nx = endEl.querySelector('a.btn'); if (nx) { nx.focus({ preventScroll: true }); reveal(nx, endEl.querySelector('h2')); }
@@ -3792,14 +3802,14 @@ function start() {
 
   const stepHash = n => { const m = /^#watch(?=$|[&,;])/.exec(location.hash); if (!m) return null; return '#watch&step=' + n + location.hash.slice(6).replace(/(?:^|[&,;])step=\d+/g, '').replace(/^[,;]/, '&'); };
   const onStep = () => { if (L.onStep) try { L.onStep(idx, ended, B.length); } catch (e) {} };
-  function go_(i) {
-    if (i >= B.length) { playing = false; ended = true; hush(); $('#next').classList.remove('pulse'); renderEnd(true); syncPlay(); onStep(); return; }
+  function go_(i, byItself) {
+    if (i >= B.length) { playing = false; ended = true; hush(); $('#next').classList.remove('pulse'); if (L.room) L.room(byItself); renderEnd(true); syncPlay(); onStep(); return; }
     heard = -1;
     const was = ended ? null : flipFrom(), same = !ended && Math.max(0, i) === idx;
     ended = false; renderEnd(false);
     idx = Math.max(0, i);
     const b = B[idx];
-    const moved = focusAsk;
+    const moved = focusAsk, roomy = !!L.room && !same && L.room(byItself);
     renderCard(b); renderEq(b); renderScale(b); renderPic(b); renderAsk(b, idx); picAlt();
     try { const h = ROOT ? stepHash(idx + 1) : `#step=${idx + 1}`; if (h && location.hash !== h) history.replaceState(history.state, '', location.pathname + location.search + h); } catch (e) {  }
     focusAsk = true;
@@ -3823,11 +3833,11 @@ function start() {
     $('#count').textContent = `${idx + 1} / ${B.length}`;
     if (idx === 0 && document.activeElement === $('#prev')) $('#next').focus({ preventScroll: true });
     $('#prev').disabled = idx === 0;
-    if (playing) speak(b.say, () => { heard = idx; if (!b.ask && playing && $('#auto').checked) return setTimeout(() => playing && idx === B.indexOf(b) && go_(idx + 1), 500);
+    if (playing) speak(b.say, () => { heard = idx; if (!b.ask && playing && $('#auto').checked) return setTimeout(() => playing && idx === B.indexOf(b) && go_(idx + 1, true), 500);
       playing = false; syncPlay(); if (!b.ask && idx < B.length - 1) $('#next').classList.add('pulse'); });
     else { hush(); renderCaption(b.say); }
     syncPlay(); onStep();
-    if (was) { fitRoom(); flipTo(was); }
+    if (was) { fitRoom(); if (!roomy) flipTo(was); }
   }
 
 
@@ -3996,7 +4006,7 @@ const LB_PER_KG = 2.2046, N_PER_LBF = 4.4482;
 const S = {};
 
 S['f1.tip'] = {
-  title: 'Tip speed from rpm', unit: 'f1', back: 'docs/lessons/foundations/f1-1/index.html',
+  title: 'Tip speed from rpm', unit: 'f1',
   gen(r) {
     const m = pick(r, [
       { what: 'a fan', D: span(r, 1.2, 3.2, 0.02), v: span(r, 300, 480, 1), q: 50 },
@@ -4027,7 +4037,7 @@ S['f1.tip'] = {
 };
 
 S['f1.rpm'] = {
-  title: 'rpm for a target tip speed', unit: 'f1', back: 'docs/lessons/foundations/f1-1/index.html',
+  title: 'rpm for a target tip speed', unit: 'f1',
   gen(r) {
     const m = pick(r, [
       { what: 'fan', rr: span(r, 0.6, 1.6, 0.01), v: span(r, 300, 470, 5) },
@@ -4053,7 +4063,7 @@ S['f1.rpm'] = {
 };
 
 S['f1.units'] = {
-  title: 'Chain unit factors', unit: 'f1', back: 'docs/lessons/foundations/f1-2/index.html',
+  title: 'Chain unit factors', unit: 'f1',
   gen(r) {
     const k = pick(r, ['fuel', 'thrust', 'speed']);
     if (k === 'fuel') {
@@ -4112,12 +4122,11 @@ const K = window.JetSkillsRT;
 const { PI, sig, sigz, pick, cycle, span, deg, rel } = K;
 const S = {};
 const LB = 2.2046, NLBF = 4.4482;
-const BACK = 'modules/00-foundations/lessons/f1/index.html';
 const pv = (key, a, o) => { if (o && o.first) { K.LASTV = key + ':0'; K.LASTN = a.length; return a[0]; } return cycle(key, a); };
 const rad = x => x * PI / 180;
 
 S['f1.factor'] = {
-  title: 'Convert with unit factors', unit: 'f1', back: BACK,
+  title: 'Convert with unit factors', unit: 'f1',
   gen(r, o) {
     const k = pv('f1.factor', ['fuel', 'thrust', 'uplift'], o);
     if (k === 'fuel') {
@@ -4161,7 +4170,7 @@ S['f1.factor'] = {
 };
 
 S['f1.solve'] = {
-  title: 'Turn a formula round', unit: 'f1', back: BACK, kind: 'formula',
+  title: 'Turn a formula round', unit: 'f1', kind: 'formula',
   gen(r, o) {
     return pv('f1.solve', [
       { m: 'two', ctx: 'Tip speed: v = πDN/60, with N in rpm. Write the diameter D that gives tip speed v at N rpm.', ask: 'D =', expr: '60*v/(pi*N)', vars: { v: [100, 500], N: [500, 20000] },
@@ -4225,7 +4234,7 @@ S['f1.solve'] = {
 };
 
 S['f1.spin'] = {
-  title: 'Tip speed and rpm, both ways', unit: 'f1', back: BACK,
+  title: 'Tip speed and rpm, both ways', unit: 'f1',
   gen(r, o) {
     const k = pv('f1.spin', ['tip', 'rpm', 'dia'], o);
     const m = o && o.first ? { what: 'an airliner fan', D: [2.0, 3.0, 0.02], v: [340, 420], q: 10 } : pick(r, [
@@ -4279,7 +4288,7 @@ S['f1.spin'] = {
 };
 
 S['f1.angle'] = {
-  title: 'Angles from two sides', unit: 'f1', back: BACK,
+  title: 'Angles from two sides', unit: 'f1',
   gen(r, o) {
     const k = pv('f1.angle', ['atan', 'side', 'hyp'], o);
     if (k === 'atan') {
@@ -4428,8 +4437,12 @@ const showFb = (fb, box) => requestAnimationFrame(() => { const sc = fb.closest(
 
 
 const toQuestion = (el, always) => { const q = (always || document.documentElement.classList.contains('u-short')) && el.querySelector('.item > .ctx'), sc = q && q.closest('.u-scroll'); if (!sc) return false;
-  const seg = sc.querySelector('.u-seg:not([hidden])'); q.tabIndex = -1; q.focus({ preventScroll: true });
-  sc.scrollTop += q.getBoundingClientRect().top - sc.getBoundingClientRect().top - (seg ? seg.offsetHeight : 0) - 8; return true; };
+  const seg = sc.querySelector('.u-seg:not([hidden])'), it = q.closest('.item'), name = it.querySelector(':scope > .meta'), top = e => e.getBoundingClientRect().top; q.tabIndex = -1; q.focus({ preventScroll: true });
+
+  hold(it, sc, () => { const lo = top(sc) + (seg ? seg.offsetHeight : 0) + 8, from = name && name.offsetParent && q.getBoundingClientRect().bottom - top(name) <= Math.min(sc.getBoundingClientRect().bottom, innerHeight) - 8 - lo ? name : q; sc.scrollTop += top(from) - lo; }); return true; };
+
+const hold = (it, sc, place) => { place(); if (sc.settled) sc.settled(); const ro = new ResizeObserver(() => { if (it.isConnected && it.offsetParent) place(); else stop(); }), EV = ['wheel', 'touchstart', 'pointerdown', 'keydown', 'input', 'resize'], stop = () => { ro.disconnect(); EV.forEach(e => removeEventListener(e, stop, true)); window.visualViewport?.removeEventListener('resize', stop); sc.settled = null; }; sc.settled = stop;
+  ro.observe(sc); it.querySelectorAll(':scope > .meta').forEach(e => ro.observe(e)); EV.forEach(e => addEventListener(e, stop, { capture: true, passive: true })); window.visualViewport?.addEventListener('resize', stop); };
 
 
 
@@ -4439,8 +4452,7 @@ const settle = el => { const it = el.matches('.item') ? el : el.querySelector('.
     const parts = [...it.querySelectorAll(':scope > :is(.ctx, .givens, .how, .start), .chain > li.done')].filter(e => e.offsetParent && !(e.compareDocumentPosition(q) & 4)), ends = parts.map(e => y(box(e).bottom) - (hi - S.top)), cap = Math.max(0, y(box(q).top) - (lo - S.top)), must = parts.filter(e => e.matches('.ctx, .givens')).length;
     let k = ends.length - 1; while (k >= must && ends[k] > cap) k--; const need = k < 0 ? 0 : ends[k];
     sc.scrollTop = Math.min(cap, k === ends.length - 1 ? Math.max(base, need) : Math.max(0, need)); };
-  place(); if (sc.settled) sc.settled(); const ro = new ResizeObserver(() => { if (it.isConnected && it.offsetParent) place(); else stop(); }), EV = ['wheel', 'touchstart', 'pointerdown', 'keydown', 'input', 'resize'], stop = () => { ro.disconnect(); EV.forEach(e => removeEventListener(e, stop, true)); window.visualViewport?.removeEventListener('resize', stop); sc.settled = null; }; sc.settled = stop;
-  ro.observe(sc); EV.forEach(e => addEventListener(e, stop, { capture: true, passive: true })); window.visualViewport?.addEventListener('resize', stop); return true; };
+  hold(it, sc, place); return true; };
 
 
 const openTop = (el, box) => { const q = el.querySelector('.item > .ctx'), sc = q && q.closest('.u-scroll'); if (!sc) return false;
@@ -4487,7 +4499,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     <p class="meta">${meta || ''}<span class="stage s${Math.min(stage, 2)}">${stageName}</span></p>
     ${stage === 0 && S.intro ? `<p class="intro">${S.intro}</p>` : ''}
     ${ex ? `<div class="worked"><p class="kick">Worked example: a different formula, the same method</p><p>${ex.ctx}</p><ol>${(ex.work || [ex.show]).map(w => `<li>${w}</li>`).join('')}</ol><p class="how">${howLine(ex, S)}</p></div><p class="kick">Your turn</p>` : ''}
-    <p class="ctx" id="q-${id.replace(/\W/g, '')}">${P.ctx}</p><p class="vh" aria-live="polite"></p>
+    <p class="ctx" role="heading" aria-level="3" id="q-${id.replace(/\W/g, '')}">${P.ctx}</p><p class="vh" aria-live="polite"></p><p class="vh notes" aria-live="polite"></p>
     ${vals.length ? `<ul class="givens">${vals.map(([k, v, u, f]) => `<li>${k} = <strong>${f ?? sig(v, 5)}</strong> ${u}</li>`).join('')}</ul>` : ''}
     ${S.pic && P.tri ? `<div class="pic">${S.pic(P)}</div>` : ''}
     ${chain ? `<ol class="chain">${rows}</ol>${keyOnly ? '<button class="btn primary markall" type="button">Mark my answers</button><p class="marknote">Work on paper or the scratch pad. All boxes are marked together; you can correct any that are wrong.</p>' : ''}`
@@ -4495,7 +4507,7 @@ function item(el, id, stage, done, meta, opts = {}) {
       : `<form class="num-row final"><label>${P.ask} =</label> <input inputmode="decimal" aria-label="${esc(P.ask)}${P.unit && !P.unit.startsWith('(') ? ' in ' + esc(P.unit) : ''}">${pm(P.ans < 0 || P.absOK, esc(P.ask))} <span>${P.unit}</span> <button class="btn primary" type="submit">Check</button></form>`}
     ${formula ? '' : '<p class="prec">Give 3 significant figures; keep full precision until the last step. If you give fewer, you get a free reminder, not a miss.</p>'}
     <div class="judge" hidden></div>
-    <p class="fb" role="status" hidden aria-live="polite"></p>
+    <p class="fb" hidden></p>
     <button class="btn primary go" hidden>Next problem</button>
     <div class="row2"><button class="tool" data-t="pad" aria-expanded="false">✎ Scratch pad</button>${formula ? '' : '<button class="tool" data-t="calc" aria-expanded="false">Calculator</button>'}<button class="tool" data-t="hint"${HINTS.length ? '' : ' hidden'}>Hint 1 of ${HINTS.length}</button><button class="tool" data-t="sol" hidden>Show worked solution</button></div>
     <ol class="hints" hidden aria-live="polite"></ol>
@@ -4505,7 +4517,7 @@ function item(el, id, stage, done, meta, opts = {}) {
   LP.crop(el.querySelector('.item > .pic svg, .pic svg'));
 
   { let sp = ''; try { sp = S.stage ? S.stage(P) || '' : ''; } catch (e) {  } el.querySelector('.item').stagePic = sp; }
-  const $ = s => el.querySelector(s), fb = $('.fb'), go = $('.go');
+  const $ = s => el.querySelector(s), fb = $('.fb'), go = $('.go'); LP.liveNote(fb, $('.notes'));
   if (formula) LP.bindSymkeys(el, $('form.final input'));
 
 
@@ -4576,11 +4588,11 @@ function item(el, id, stage, done, meta, opts = {}) {
     const fx3 = () => { const t = ans.toPrecision(3); return /e/.test(t) ? String(+t) : t; };
 
     const asTyped = () => LP.roundedTo(raw, vv, ans) > 0 || sfTyped > 3 && Math.abs(vv - +ans.toPrecision(Math.min(sfTyped, 15))) <= 1e-9 * Math.abs(ans);
-    if (ok(vv) && sfTyped < 3 && Math.abs(ans - +ans.toPrecision(Math.max(1, sfTyped))) > 1e-9 * Math.abs(ans) && Math.abs(ans) >= 1e-9) return { msg: FEW(raw, sfTyped), close: true, free: asTyped() };
+    if (ok(vv) && sfTyped < 3 && Math.abs(ans - +ans.toPrecision(Math.max(1, sfTyped))) > 1e-9 * Math.abs(ans) && Math.abs(ans) >= 1e-9) return { msg: FEW(raw, sfTyped) + LP.lastZero(ans), close: true, free: asTyped() };
 
     const needDp = () => { for (let d = 0; d <= 6; d++) if (Math.abs(+ans.toFixed(d) - ans) <= tol) return d; return 6; };
     const rounded = () => { const d = needDp(), r3 = Math.abs(+ans.toPrecision(3) - ans) <= tol;
-      return { msg: r3 ? (sfTyped < 3 ? FEW(raw, sfTyped) : CLOSE) : Math.abs(ans) < 1.6 && Math.abs(ans) >= 1 ? `Close: that is the answer rounded. This ratio near 1 needs ${d} decimal places: small errors in it grow in the next step.` : `Close: that is the answer rounded. This box needs ${d} decimal places.`, close: true, free: asTyped() }; };
+      return { msg: r3 ? (sfTyped < 3 ? FEW(raw, sfTyped) + LP.lastZero(ans) : CLOSE) : Math.abs(ans) < 1.6 && Math.abs(ans) >= 1 ? `Close: that is the answer rounded. This ratio near 1 needs ${d} decimal places: small errors in it grow in the next step.` : `Close: that is the answer rounded. This box needs ${d} decimal places.`, close: true, free: asTyped() }; };
 
     if (!ok(vv)) { const few = LP.fewFigures(raw, vv, ans); if (few) return { msg: few, close: true, free: true }; if (LP.roundedTo(raw, vv, ans) === 3) return rounded(); }
     { const tr0 = slip(vv); if (tr0 && !ok(vv) && Math.abs(vv - tr0[0]) < Math.abs(vv - ans)) return { msg: tr0[1], trap: true }; }
@@ -4661,7 +4673,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     wrong(t ? t[1] : /tan\s*(?:⁻¹|-1|\^\s*-\s*1)|atan|asin|acos/.test(src) && /^tan/.test(P.ask) ? 'The box asks for tan β itself, not the angle: leave out tan⁻¹.' : lineMiss(P, S));
   };
   else if (solo) $('form.final').onsubmit = e => {
-    e.preventDefault(); if (same()) return;
+    e.preventDefault(); if (same()) return $('form.final input').focus({ preventScroll: true });
     const inp = $('form.final input'), raw = inp.value, seen = new Set((P.traps || []).map(t => t[1])), m = judgeNum(raw, P.ans, P.tol, lone ? [...(P.traps || []), ...(P.steps[n - 1].traps || []).filter(t => !seen.has(t[1]))] : P.traps, P.unit, true);
     if (!m) return verdictThen();
 
@@ -4702,7 +4714,7 @@ function item(el, id, stage, done, meta, opts = {}) {
   };
   const close = li => { const s = P.steps[+li.dataset.i]; li.classList.replace('blank', 'done'); li.querySelector('.sh').innerHTML = s.show; li.querySelector('form').outerHTML = `<span class="val">= ${vu(s)}</span>`; };
   if (keyOnly) $('.markall').onclick = () => {
-    if (same()) return;
+    if (same()) { if (!document.activeElement.matches('.chain li.blank input')) focusIn($('.chain li.blank input')); return; }
     const forms = [...el.querySelectorAll('.chain li.blank form')], res = forms.map(f => [f.closest('li').querySelector('.lab').textContent.replace(/:$/, ''), checkStep(f, true)]);
     const bad = res.filter(([, m]) => m && !m.empty), empty = res.filter(([, m]) => m && m.empty);
     el.querySelectorAll('.stepfb').forEach(x => x.remove());
@@ -4716,7 +4728,7 @@ function item(el, id, stage, done, meta, opts = {}) {
   el.querySelectorAll('.chain .blank form').forEach(f => f.onsubmit = e => {
     e.preventDefault();
     if (keyOnly) return $('.markall').click();
-    const at = f.querySelector('input'); if (st.notedAt === at && same()) return;
+    const at = f.querySelector('input'); if (st.notedAt === at && same()) return at.focus({ preventScroll: true });
     const li = f.closest('li'), i = +li.dataset.i;
     if (checkStep(f)) { st.notedAt = at; return; }
     noBack(); fb.hidden = true; fb.innerHTML = ''; el.querySelector('.vh').textContent = `${P.steps[i].label}: right.`;
@@ -4811,7 +4823,7 @@ function ladder(el, ids, opts = {}) {
     if (!id) { const nx = typeof opts.next === 'function' ? opts.next() : opts.next; el.innerHTML = `<div class="item doneall"><p class="ctx"><strong>All ${ids.length} skills ${opts.name ? 'in ' + opts.name + ' ' : ''}mastered.</strong> Each one comes back for review after 1, 3, 10, 30 and 60 days. To practise one again now, choose it below: it stays mastered.</p>${nx ? `<p>${[].concat(nx).map((x, j) => `<a class="btn${j ? '' : ' primary'}" href="${x.href}">${x.label}</a>`).join(' ')}</p>` : ''}</div>`; addNav(null); el.querySelector('a.btn')?.focus({ preventScroll: true }); opts.onDone?.(); return; }
     cur = id;
     const s = sk(id), k = ids.indexOf(id);
-    const meta = `<span>Skill ${k + 1} of ${ids.length}: <strong>${SK[id].title}</strong></span><span class="streaklab" aria-hidden="true">Clean on your own:</span><span class="streak" role="img" aria-label="${s.streak} of ${NEED} clean answers on your own" title="Clean answers on your own">${'●'.repeat(s.streak)}${'○'.repeat(NEED - s.streak)}</span><span class="todo"${todoText(id, s) ? '' : ' hidden'}>${todoText(id, s)}</span><span class="todo solved"${s.tries ? '' : ' hidden'}>${solvedText(s)}</span>`;
+    const meta = `<span>Skill ${k + 1} of ${ids.length}: <strong role="heading" aria-level="3">${SK[id].title}</strong></span><span class="streaklab" aria-hidden="true">Clean on your own:</span><span class="streak" role="img" aria-label="${s.streak} of ${NEED} clean answers on your own" title="Clean answers on your own">${'●'.repeat(s.streak)}${'○'.repeat(NEED - s.streak)}</span><span class="todo"${todoText(id, s) ? '' : ' hidden'}>${todoText(id, s)}</span><span class="todo solved"${s.tries ? '' : ' hidden'}>${solvedText(s)}</span>`;
 
     const S = SK[id], formula = S.kind === 'formula';
     let P0 = null, newKind = false;
@@ -4871,12 +4883,12 @@ function check(el, ids, opts = {}) {
   const run = () => {
     if (k >= ids.length) {
       ST.done[opts.key || 'check'] = true; changed();
-      el.innerHTML = `<div class="item doneall"><p class="ctx" tabindex="-1">${missed.length ? `<strong>Right on the first try: ${ids.length - missed.length} of ${ids.length}.</strong> The others were right on a later try. To refresh them, look back at: ${missed.map(id => SK[id].back ? `<a href="${SK[id].back}">${SK[id].title}</a>` : SK[id].title).join(', ')}.` : `<strong>All ${ids.length} right on the first try.</strong> You have what this unit builds on.`}</p>${opts.next ? `<p><a class="btn primary" href="${opts.next.href}">${opts.next.label}</a></p>` : ''}</div>`;
+      el.innerHTML = `<div class="item doneall"><p class="ctx" tabindex="-1">${missed.length ? `<strong>Right on the first try: ${ids.length - missed.length} of ${ids.length}.</strong> The others needed a hint, another try or a worked solution. To refresh them, look back at: ${missed.map(id => SK[id].back ? `<a href="${SK[id].back}">${SK[id].title}</a>` : SK[id].title).join(', ')}.` : `<strong>All ${ids.length} right on the first try.</strong> You have what this unit builds on.`}</p>${opts.next ? `<p><a class="btn primary" href="${opts.next.href}">${opts.next.label}</a></p>` : ''}</div>`;
       el.querySelector('.ctx').focus();
       opts.onDone?.(missed); return;
     }
     const id = ids[k];
-    const go = item(el, id, 2, r => { if (!r.ok || !r.clean) missed.push(id); }, `<span>Check ${k + 1} of ${ids.length} · <strong>${SK[id].title}</strong></span>`);
+    const go = item(el, id, 2, r => { if (!r.ok || !r.clean) missed.push(id); }, `<span>Check ${k + 1} of ${ids.length} · <strong role="heading" aria-level="3">${SK[id].title}</strong></span>`);
     go.onclick = () => { k++; run(); };
   };
   run();
@@ -5143,11 +5155,12 @@ const COL = `.pic:has(> svg.f1n){container:f1-pic/inline-size}@media (min-width:
    .st: the phone drawing as a strip, for Watch in a low, wide window (548 x 155 px) (--s). .low: a low window's narrow column (a phone on its side, down to 242 x 260 px): the flight on the left, the three readings down the right (--l) */
 @media (min-width:600px) and (max-height:439.98px){@container f1-pic (max-width:479.98px){svg.f1n .low{display:inline}svg.f1n:not(.nar) .wi{display:none}svg.f1n .mv{transform:var(--l)}svg.f1n:not(.nar) .mc{transform:translate(84px)}svg.f1n.f1n .low text{font-size:16.4px}svg.f1n.f1n .low text.big{font-size:26px}}
 @container f1-pic (min-width:480px){svg.f1n.nar .wi{display:none}svg.f1n.nar .st{display:inline}svg.f1n.nar .sv{transform:var(--s)}svg.f1n.nar .mc{transform:translate(60px)}svg.f1n.f1n.nar .st text{font-size:17.7px}svg.f1n.f1n.nar .st text.big{font-size:26px}svg.f1n.f1n.nar :is(text.i,text.u){font-size:18px}svg.f1n.f1n.nar text.d{font-size:25px}}}
-@media (max-width:599.98px) and (min-height:690px) and (max-height:779.98px),(min-width:600px) and (max-height:439.98px){@container f1-pic (max-width:479.98px){svg.f1n.nar .sv{transform:var(--w)}svg.f1n.nar text.d{translate:0 -3px}svg.f1n.nar text.u{translate:0 6px}svg.f1n.nar .one{display:none}svg.f1n.nar .duo{display:inline}svg.f1n.nar .hd{transform:translate(24px,-5px)}svg.f1n.f1n.nar .hd text{font-size:22.8px}svg.f1n.f1n.nar .hd text.big{font-size:26px}}}
+@media (max-width:599.98px) and (min-height:690px) and (max-height:779.98px),(min-width:600px) and (max-height:439.98px){@container f1-pic (max-width:479.98px){:where(html:not(.u-lean)) svg.f1n.nar .sv{transform:var(--w)}:where(html:not(.u-lean)) svg.f1n.nar text.d{translate:0 -3px}:where(html:not(.u-lean)) svg.f1n.nar text.u{translate:0 6px}:where(html:not(.u-lean)) svg.f1n.nar .one{display:none}:where(html:not(.u-lean)) svg.f1n.nar .duo{display:inline}:where(html:not(.u-lean)) svg.f1n.nar .hd{transform:translate(24px,-5px)}:where(html:not(.u-lean)) svg.f1n.f1n.nar .hd text{font-size:22.8px}:where(html:not(.u-lean)) svg.f1n.f1n.nar .hd text.big{font-size:26px}}}
 /* a sheet narrower than its unit on one line (under 840 px high, or 375 px wide): the unit on two */
-@media (max-width:374.98px),(max-width:599.98px) and (max-height:839.98px){svg.f1n.nar .one{display:none}svg.f1n.nar .duo{display:inline}}
+@media (max-width:374.98px){svg.f1n.nar .one{display:none}svg.f1n.nar .duo{display:inline}}
+@media (max-width:599.98px) and (max-height:839.98px){:where(html:not(.u-lean)) svg.f1n.nar .one{display:none}:where(html:not(.u-lean)) svg.f1n.nar .duo{display:inline}}
 /* .ms: Watch on a small upright phone (328 x 113 px and up): the aircraft with its four lines beside it, the units in light words under the truck and the plan (--m); their names (.nm) from 660 px */
-@media (max-width:599.98px) and (max-height:689.98px){@container f1-pic (min-width:320px) and (max-width:479.98px){svg.f1n.nar :is(.wi,text.i){display:none}svg.f1n.nar .ms{display:inline}svg.f1n.nar .sv{transform:var(--m)}svg.f1n.f1n.nar .ms text{font-size:15px}svg.f1n.f1n.nar .ms text.big{font-size:16px}svg.f1n.f1n.nar text.d{font-size:28px;translate:0 -2px}svg.f1n.f1n.nar text.u:not(.ms text){font-size:28px;translate:0 3px}}}
+@media (max-width:599.98px) and (max-height:689.98px){@container f1-pic (min-width:320px) and (max-width:479.98px){:where(html:not(.u-lean)) svg.f1n.nar :is(.wi,text.i){display:none}:where(html:not(.u-lean)) svg.f1n.nar .ms{display:inline}:where(html:not(.u-lean)) svg.f1n.nar .sv{transform:var(--m)}:where(html:not(.u-lean)) svg.f1n.f1n.nar .ms text{font-size:15px}:where(html:not(.u-lean)) svg.f1n.f1n.nar .ms text.big{font-size:16px}:where(html:not(.u-lean)) svg.f1n.f1n.nar text.d{font-size:28px;translate:0 -2px}:where(html:not(.u-lean)) svg.f1n.f1n.nar text.u:not(.ms text){font-size:28px;translate:0 3px}}}
 @media (max-height:659.98px){svg.f1n.nar .ms .nm{display:none}}`;
 const pic = (w, h, cls, body) => `<svg class="f1n${cls}" viewBox="0 0 ${w} ${h}" role="img" aria-label="${LABEL}">${DEFS}<style>${CSS}${COL}</style>${body}</svg>`, frame = (w, h, a = '') => `<rect width="${w}" height="${h}" fill="none"${a}/>`;
 const t = (x, y, s, cls, a, on = '') => `<text x="${x}" y="${y}"${a ? ` text-anchor="${a}"` : ''} class="${cls}"${on}>${s}</text>`, put = (x, y, k, h, c, o) => `<g transform="translate(${x} ${y})${k === 1 ? '' : ` scale(${k})`}"${c ? ` class="mv" style="--c:translate(${c[0]}px,${c[1]}px) scale(${c[2] || 1});--l:translate(${c[3]}px,${c[4]}px) scale(${c[5]})"` : ''}${o ? ` data-obj="${o}"` : ''}>${h}</g>`;
@@ -5284,7 +5297,7 @@ const tri = o => {
     + G(`<g data-q="blade"><line x1="${c}" y1="${u}" x2="${c}" y2="${oy}" marker-end="url(#f1ah)"/>${T(c + 10, u + 40, `U ${f(F.U, 1)} m/s`)}${T(c + 10, u + 62, '↓ blade moves', 'sm')}</g>`, at.U, hi.U)
     + G(`<g data-q="axial"><line x1="${ox}" y1="${oy}" x2="${c}" y2="${oy}" marker-end="url(#f1ah)"/>${T(ox + 4, oy + 44, `Cx ${f(F.Cx, 1)} m/s`)}</g>`, at.Cx, hi.Cx)
     + G(`<g data-q="rel"><line x1="${ox}" y1="${oy}" x2="${c}" y2="${u}" marker-end="url(#f1ah)"/>${T(ox - 64, u + 60, 'W₁')}${T(ox - 64, u + 84, `${f(F.W1, 1)} m/s`, 'sm')}</g><path d="M${ox + ar} ${oy}A${ar} ${ar} 0 0 0 ${(ox + ar * Math.cos(a)).toFixed(1)} ${(oy - ar * Math.sin(a)).toFixed(1)}" class="ln" style="stroke:var(--tri-1,var(--ink));stroke-width:2.5"/>${o.tan != null ? `<g class="unrev">${T(ox + 46, oy - 58, 'β = ?', 'a')}</g><g class="rev">${T(ox + 46, oy - 58, 'β', 'a')}</g>` : T(ox + 46, oy - 58, 'β = ?', 'a')}`, at.W, hi.W)
-    + (o.names ? G(`${T(c + 10, u + 100, 'opposite β', 'k sm')}${T(ox + 92, oy + 22, 'adjacent', 'k sm')}`, o.names) : '')
+    + (o.names ? G(`${T(c + 10, u + 92, 'opposite β', 'k sm')}${T(ox + 92, oy + 22, 'adjacent', 'k sm')}`, o.names) : '')
     + (o.m1 != null ? G(`${T(290, 150, 'full velocity triangles,', 'k sm')}${T(290, 172, 'in and out of the blade:', 'k sm')}${T(290, 194, 'unit m1', 'n')}`, o.m1) : '')
     + (o.tan != null ? G(`<g class="rev q1">${T(316, 118, `β = ${f(F.b1, 1)}°`, 'a')}</g>${T(300, 146, 'tan β = U ÷ Cx', 'n')}<g class="rev">${T(300, 172, `= ${f(F.ratio, 3)}`, 'n')}</g>${T(300, 196, 'm/s ÷ m/s:', 'k sm')}${T(300, 218, 'no unit', 'k sm')}`, o.tan) : ''));
 };
@@ -6012,6 +6025,21 @@ html:not(.u-short) .u-page .item:not(:has(.markall),.many) > .chain > li.blank:h
 @media (min-width:600px) and (max-width:899.98px){.u-stage{padding:var(--sp-3)}body.u-page:not(.u-nopic){--u-sheet-w:min(var(--side-min),48vw)}}
 
 .u-watchstage .pic > svg{overflow:visible}
+
+
+@media (max-width:599.98px){
+  .u-brief .u-page section.part#watch:not([hidden]){display:flex;flex-direction:column}
+  .u-brief #watch > .u-lesson{display:contents}
+  .u-brief #watch > .u-lesson > *{margin-top:var(--sp-3)}
+  .u-brief #watch > .u-lesson > .controls{display:contents}
+  .u-brief #watch .controls > .row{order:1;margin-top:var(--sp-1)}
+  .u-brief #watch > .u-lesson > :is(#lesson-main,.card){order:2}
+  .u-brief #watch .controls > .track{order:3}
+  .u-brief #watch > :not(.u-lesson){order:4}
+  .u-brief #watch > .u-lesson > .u-opts{order:5}
+  .u-brief #watch > .u-lesson > header{order:6}
+  .u-brief #watch > .u-lesson > nav.chapters{order:7}
+}
 </style>
 </head>
 <body>
@@ -6441,6 +6469,9 @@ const homeLive = () => route() === 'home' && !RM() && D.visibilityState !== 'hid
 const loopsOf = svg => (svg && svg.getAnimations ? svg.getAnimations({ subtree: true }) : []).filter(a => a.animationName && a.effect && a.effect.getTiming().iterations === Infinity);
 
 function atRest(svg, f) { const A = loopsOf(svg).filter(a => a.currentTime !== null).map(a => [a, a.currentTime]); A.forEach(([a]) => { a.currentTime = 0; }); try { f(); } finally { A.forEach(([a, t]) => { a.currentTime = t; }); } }
+
+function atEnd(svg, f) { const A = (svg.getAnimations ? svg.getAnimations({ subtree: true }) : []).flatMap(a => { const e = a.effect && a.effect.getComputedTiming().endTime; return a.playState !== 'finished' && a.playbackRate > 0 && a.currentTime !== null && Number.isFinite(e) ? [[a, a.currentTime, e]] : []; });
+  A.forEach(([a, , e]) => { a.currentTime = e; }); try { f(); } finally { A.forEach(([a, t]) => { a.currentTime = t; }); } }
 function runLoops(svg) { const on = homeLive(); loopsOf(svg).forEach(a => { if (on) a.play(); else a.pause(); });
   if (svg.pauseAnimations) try { if (on && $('[repeatCount="indefinite"]', svg)) svg.unpauseAnimations(); else svg.pauseAnimations(); } catch (e) {} }
 const figLoops = () => { const svg = $('svg', fig); if (svg && !fig.hidden && fig.dataset.src) runLoops(svg); };
@@ -6646,7 +6677,7 @@ function floorText() {
       if (t.dataset.fs0 === undefined) { t.style.removeProperty('font-size'); t.dataset.fs0 = parseFloat(getComputedStyle(t).fontSize) || 0; }
       const m = t.getCTM(), k = m ? Math.hypot(m.a, m.b) * zoom : 0, fs0 = +t.dataset.fs0; if (!k || !fs0) return;
       const want = FLOOR / k; if (want > fs0 + .05) t.style.setProperty('font-size', want.toFixed(2) + 'px', 'important'); else t.style.removeProperty('font-size'); });
-    atRest(svg, () => declutter(svg, zoom)); });
+    atRest(svg, () => atEnd(svg, () => declutter(svg, zoom))); });
 }
 floorReady = true;
 let floorT = 0, floorL = 0; const floorSoon = () => { cancelAnimationFrame(floorT); floorT = requestAnimationFrame(() => requestAnimationFrame(floorText)); clearTimeout(floorL); floorL = setTimeout(floorText, 900); };
@@ -6715,6 +6746,8 @@ function voiceLoaded() {
 
 
 let resumeDone = false; const stepLinked = +(/(?:^#|[&,;])step=(\d+)/.exec(location.hash) || [])[1] > 1;
+
+new MutationObserver(() => { const card = $('#u-resume'); [...stage.children].forEach(e => { if (e !== card) e.inert = !card.hidden; }); }).observe($('#u-resume'), { attributes: true, attributeFilter: ['hidden'] });
 function hideResume() { resumeDone = true; const card = $('#u-resume'); if (card.hidden) return; const had = card.contains(D.activeElement); card.hidden = true; if (had) $('#next').focus({ preventScroll: true }); }
 function maybeResume() {
   if (resumeDone || !window.__lesson || !storageOK) return;
@@ -6822,7 +6855,7 @@ function clampText(el, lines) {
 }
 const stageKey = () => (ws.hidden ? fig.dataset.src || fig.innerHTML.length + '' : 'watch');
 function apply(fromNav) {
-  const r = route(), s = status(), key0 = stageKey();
+  const r = route(), s = status(), key0 = stageKey(); if (r === 'watch' && r !== current) settleBrief(); leanClass(r);
 
 
   const carryOn = r === 'watch' && !fig.hidden && fig.dataset.src === hookSVG && window.__lesson && !__lesson.ended() && (L.steps[__lesson.idx()] || {}).pic === hookSVG && $('svg', fig);
@@ -6946,7 +6979,8 @@ function setSnap(v, glide) {
   if (snapAnim) { snapAnim.onfinish = null; snapAnim.cancel(); snapAnim = null; }
   snap = v; if (v === 'peek') peekBar();
   sayHandle();
-  const f = move ? stageFirst() : null; stageH(h1); if (f) stagePlay(f);
+  const f = move ? stageFirst() : null, flip = leanClass(); stageH(h1); if (flip) refit(); if (f && !flip) stagePlay(f); else if (f) f.svg.animate([{ opacity: .3 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });
+ 
   const settle = () => { sheet.dataset.snap = v; root.style.setProperty('--u-sheet-h', h1 + 'px'); };
   if (!move) { settle(); return; }
   const down = h1 < cur; if (down) root.style.setProperty('--u-sheet-h', cur + 'px'); else settle();
@@ -6959,7 +6993,27 @@ const vv = window.visualViewport;
 const kb = () => !!vv && phone() && Math.abs(vv.scale - 1) < .05 && innerHeight - vv.height > 120;
 const vh = () => (kb() ? vv.height + Math.min(vv.offsetTop, barH()) : innerHeight);
 const barH = () => $('#u-bar').getBoundingClientRect().height || 52;
-const snapPx = v => v === 'peek' ? 120 : v === 'half' ? Math.round(small() ? vh() - barH() - PICH() : vh() * 0.5) : Math.round(vh() - barH());
+
+
+
+const shortQ = matchMedia('(max-width:599.98px) and (max-height:819.98px) and (max-aspect-ratio:4/3)');
+
+
+let brief = false, briefW = 0, turned = -1e4, typed = -1e4;
+const settleBrief = () => { const a = D.activeElement, now = performance.now(); if (innerWidth !== briefW) turned = now; else if (kb() || a && a.matches('input') && sheet.contains(a) || now - typed < 800) return; briefW = innerWidth; brief = shortQ.matches; root.classList.toggle('u-brief', brief); };
+sheet.addEventListener('focusout', e => { if (e.target.matches('input')) typed = performance.now(); });
+settleBrief();
+const isLean = (r = current || route()) => { const p = window.__lesson, b = L && L.steps[p ? p.idx() : 0]; return brief && r === 'watch' && !!b && !(p && p.ended()) && !b.ask && !b.card; };
+const leanClass = r => { const v = isLean(r), was = root.classList.contains('u-lean'); root.classList.toggle('u-lean', v); return v !== was; };
+const leanPx = () => { const row = $('.u-lesson .controls .row', SEC.watch); return Math.min(vh() * .5, scroller.offsetTop + (seg.offsetHeight || 53) + (row && row.offsetHeight || 44) + 24); };
+const refit = () => { const v = $('.pic > svg', ws); if (!v || ws.hidden) return; bare(v); if (window.LP && LP.crop) atRest(v, () => LP.crop(v)); floorText(); };
+
+
+
+if (L) L.room = byItself => { const had = brief; settleBrief(); if (!had && !brief || current !== 'watch') return false; const was = root.classList.contains('u-lean'), drag = sheet.classList.contains('u-drag');
+  if (drag || kb() || snap === 'peek' || snap === 'full' && byItself) { if (leanClass()) refit(); if (!drag && !kb()) stageH(snapPx(snap)); return was !== isLean(); }
+  if (snap !== 'half' || Math.abs(snapPx('half') - parseFloat(root.style.getPropertyValue('--u-sheet-h'))) > 1 || snapAnim) setSnap('half', true); return was !== isLean(); };
+const snapPx = v => v === 'peek' ? 120 : v === 'half' ? Math.round(isLean() ? leanPx() : small() ? vh() - barH() - PICH() : vh() * 0.5) : Math.round(vh() - barH());
 $('#u-handle').onclick = () => { openSnap = false; const i = SNAPS.indexOf(snap); let n; if (cycleUp) { n = i + 1; if (n >= SNAPS.length) { n = 1; cycleUp = false; } } else { n = i - 1; if (n < 0) { n = 1; cycleUp = true; } } if (snap === 'full' && !cycleUp) n = 1; setSnap(SNAPS[n], true); if (SNAPS[n] === 'full') cycleUp = false; if (SNAPS[n] === 'peek') cycleUp = true; };
 $('#u-handle').addEventListener('pointerdown', e => e.preventDefault());
 
@@ -6967,7 +7021,7 @@ $('#u-handle').addEventListener('pointerdown', e => e.preventDefault());
   hd.addEventListener('click', e => { if (moved && e.detail) e.stopImmediatePropagation(); moved = false; }, true);
   hd.addEventListener('pointerdown', e => { moved = false; if (!phone()) return; setSnap(snap); y0 = e.clientY; h0 = sheet.getBoundingClientRect().height; t0 = performance.now(); hd.setPointerCapture(e.pointerId); sheet.classList.add('u-drag'); });
   hd.addEventListener('pointermove', e => { if (!hd.hasPointerCapture(e.pointerId)) return; const dy = e.clientY - y0; if (Math.abs(dy) > 4) moved = true; const h = Math.max(120, Math.min(vh() - barH(), h0 - dy)); if (moved && sheet.dataset.snap === 'peek' && h > 150) sheet.dataset.snap = 'half'; root.style.setProperty('--u-sheet-h', h + 'px'); stageH(h); });
-  const end = e => { if (!hd.hasPointerCapture(e.pointerId)) return; hd.releasePointerCapture(e.pointerId); sheet.classList.remove('u-drag'); if (!moved) return; openSnap = false;
+  const end = e => { if (!hd.hasPointerCapture(e.pointerId)) return; hd.releasePointerCapture(e.pointerId); sheet.classList.remove('u-drag'); if (!moved) { if (Math.abs(snapPx(snap) - sheet.offsetHeight) > 1) setSnap(snap, true); return; } openSnap = false;
     const h = sheet.getBoundingClientRect().height, v = (e.clientY - y0) / Math.max(1, performance.now() - t0);
     const pick = v > 0.8 ? 'peek' : v < -0.8 ? 'full' : SNAPS.map(k => [k, Math.abs(snapPx(k) - h)]).sort((a, b) => a[1] - b[1])[0][0];
     setSnap(pick, true); };
@@ -7003,7 +7057,7 @@ function onRoom() {
   else { sheet.style.borderRadius = ''; if (hadKb) setSnap(snap); }
   hadKb = k; }
 if (vv) { vv.addEventListener('resize', onRoom); vv.addEventListener('scroll', () => { if (hadKb || kb()) onRoom(); }); }
-addEventListener('resize', () => { onRoom(); setSnap(snap); fitSheet(); });
+addEventListener('resize', () => { if (innerWidth !== briefW || performance.now() - turned < 1000) settleBrief(); onRoom(); setSnap(snap); fitSheet(); });
 onRoom(); setSnap('half'); fitSheet();
 
 

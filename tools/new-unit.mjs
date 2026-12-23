@@ -12,9 +12,10 @@
    What it writes (templates in tools/unit-template/): calc.js, lesson.js, pics/common.js, skills.js (one placeholder
    generator per brief skill, by kind), index.html (the m1 unit page, made generic), watch.html, test/unit-page.mjs and
    brief.md. It also adds the unit's skills file and the link back to its Practise to the review page's hand-kept
-   lists (check.mjs REVIEW_SKILLS_MISSING, kit/course/test.js), so the conductor runs the factory and merges the skeleton before the U-lane starts (CREW.md, "U-lane quick start").
+   lists (check.mjs REVIEW_SKILLS_MISSING, kit/course/test.js); that link is the authored page, the only one there is before
+   the merge, and --steps prints the built page's link to put in its place. So the conductor runs the factory and merges the skeleton before the U-lane starts (CREW.md, "U-lane quick start").
    Exit codes: 0 written (or the dry run is clean), 1 the brief or the target is refused, 2 usage. */
-import { existsSync, readFileSync, writeFileSync, mkdirSync, renameSync, rmSync, readdirSync, cpSync, mkdtempSync, symlinkSync, statSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, mkdirSync, renameSync, rmSync, readdirSync, cpSync, mkdtempSync, symlinkSync, statSync, realpathSync } from 'node:fs';
 import { execFileSync, spawnSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
@@ -170,16 +171,16 @@ export function steps(root, id) {
   if (no.length) throw Object.assign(new Error(`cannot read ${no.join(' or ')} in ${dir}/index.html`), { code: 'NEW_UNIT_STEPS' });
   const gateNote = !gate.length && page.includes(`${id}.design`) ? `; check the gate: the page mentions ${id}.design, but not where it counts the unit as mastered` : '';
   const reg = J('tools/pages.json'), pages = reg.pages.filter(p => p.page && existsSync(`${root}${p.page}/page.json`)).map(p => ({ page: p.page, ...J(p.page + '/page.json') })).filter(p => (p.deps || []).includes('kit/course/course.js'));
-  const review = readFileSync(root + REVIEW_PAGE, 'utf8').replace(/<!--[\s\S]*?-->/g, ''), link = `${id}: JetLessonPaths.href('${dir}/index.html#practise')`;   // the factory writes both; a unit made before it did, or a merge that dropped one, needs them by hand
+  const review = readFileSync(root + REVIEW_PAGE, 'utf8').replace(/<!--[\s\S]*?-->/g, ''), link = `${id}: JetLessonPaths.href('${out}#practise')`, draft = `${id}: JetLessonPaths.href('${dir}/index.html#practise')`;   // the factory writes the skills file and the draft link (the authored page: the built one comes with the merge); a unit made before it did, or a merge that dropped one, needs them by hand
   return [
     { done: reg.units.some(u => u.unit === id), what: 'tools/pages.json: add this line to "units", before another unit\'s', lines: [`{ "unit": "${id}", "src": "${dir}", "out": "${out}", "hash": {} },`] },
     { done: !unfrozen.length, what: `freeze the skill ids (${unfrozen.join(', ') || 'all frozen'}); this freezes every unit's new ids, and cannot be undone`, lines: ['node docs/lessons/check.mjs --freeze-ids'] },
     { done: new RegExp(`^ {4}${id}: Object\\.freeze\\(`, 'm').test(readFileSync(root + 'kit/course/course.js', 'utf8')), what: 'kit/course/course.js: add this entry to UNITS, after a comma' + (min ? '' : ' (minutes: the page states no total, so choose one; the test refuses 0)') + gateNote,
-      lines: [`${id}: Object.freeze({ id: '${id}', title: '${title}', minutes: ${min}, skills: Object.freeze([${q(skills)}]),`, `  deep: Object.freeze([${q(deep)}]), gate: Object.freeze([${q(gate)}]),`, `  page: '${dir}/index.html' })`] },
+      lines: [`${id}: Object.freeze({ id: '${id}', title: '${title}', minutes: ${min}, skills: Object.freeze([${q(skills)}]),`, `  deep: Object.freeze([${q(deep)}]), gate: Object.freeze([${q(gate)}]),`, `  page: '${out}' })`] },
     { done: review.includes(`'${dir}/skills.js'`), what: `${REVIEW_PAGE}, the skills it loads: add this to the first JetLessonPaths.loadUnit(...), after a comma`, lines: [`'${dir}/skills.js'`] },
-    { done: review.includes(link), what: `${REVIEW_PAGE}, the link back to its Practise: add this to units: { ... }, after a comma`, lines: [link] },
+    { done: review.includes(link), what: `${REVIEW_PAGE}, the link back to its Practise: ${review.includes(draft) ? 'it leads to the authored page; put the built page\'s in its place, in units: { ... }' : 'add this to units: { ... }, after a comma'}`, lines: [link] },
     { done: new RegExp(`UNITS\\.${id}\\b`).test(readFileSync(root + 'kit/course/test.js', 'utf8')), what: `kit/course/test.js, the unit's own checks, by hand: c2's are the example ('units: c2 owns …', the block under it for a unit with a gate, and ['c2', 'c2.eff'] in the list after that). The first one`,
-      lines: [`T.ok('units: ${id} owns its ${skills.length} frozen ids on its page', J.UNITS.${id}.skills.join() === '${skills.join()}' && J.UNITS.${id}.deep.join() === '${deep.join()}' && J.UNITS.${id}.gate.join() === '${gate.join()}' && J.UNITS.${id}.page === '${dir}/index.html');`] },
+      lines: [`T.ok('units: ${id} owns its ${skills.length} frozen ids on its page', J.UNITS.${id}.skills.join() === '${skills.join()}' && J.UNITS.${id}.deep.join() === '${deep.join()}' && J.UNITS.${id}.gate.join() === '${gate.join()}' && J.UNITS.${id}.page === '${out}');`] },
     { done: null, what: 'rebuild and re-hash every page that carries course.js, then test (a build that lacks a tool: see preflight in its page.json)', lines: [...pages.filter(p => p.legacy).map(p => p.build), 'node tools/build.mjs', 'node tools/build-units.mjs', `node tools/page-hash.mjs ${[...pages.map(p => p.page), ...reg.units.map(u => u.out).filter(o => o !== out), out].join(' ')}`, 'node kit/course/test.js'] }
   ];
 }
@@ -294,7 +295,7 @@ async function selfTest() {
     r = run(['m9', '--brief', good]); t(r.code === 0 && existsSync(root + dir + 'index.html') && existsSync(root + dir + 'brief.md'), 'm9 written: ' + (r.out[0] || r.er.join(' | ')));
     t(!readdirSync(root + 'modules/05-turbomachinery/lessons').some(d => d.startsWith('.')), 'no temp folder left beside the unit');
     t(readFileSync(root + REVIEW_PAGE, 'utf8').includes(`'${dir}skills.js'`), 'the review page loads the new skills file');
-    const link = `m9: JetLessonPaths.href('${dir}index.html#practise')`, course = () => { const c = spawnSync(process.execPath, [root + 'kit/course/test.js'], { cwd: root, encoding: 'utf8' }); return { ok: c.status === 0, text: c.stdout.split('\n').filter(l => /^FAIL|passed,/.test(l)).join(' | ').slice(0, 400) }; };
+    const link = `m9: JetLessonPaths.href('${dir}index.html#practise')`, builtLink = `m9: JetLessonPaths.href('modules/05-turbomachinery/units/m9.html#practise')`, course = () => { const c = spawnSync(process.execPath, [root + 'kit/course/test.js'], { cwd: root, encoding: 'utf8' }); return { ok: c.status === 0, text: c.stdout.split('\n').filter(l => /^FAIL|passed,/.test(l)).join(' | ').slice(0, 400) }; };
     t(readFileSync(root + REVIEW_PAGE, 'utf8').includes(link), 'the review page links back to the new unit\'s Practise');
     const c0 = course(); t(c0.ok, 'kit/course/test.js passes on the skeleton, not registered yet: ' + c0.text);
     const chk = spawnSync(process.execPath, [root + 'docs/lessons/check.mjs'], { cwd: root, encoding: 'utf8' });
@@ -337,17 +338,21 @@ async function selfTest() {
     // review #49: a bad unit id is a usage error (exit 2); review ids may be camelCase
     for (const bad of ['M9', 'm', 'm9x', '9m']) { r = run([bad, '--brief', good]); t(r.code === 2 && /^NEW_UNIT_ID/.test(r.er[0]), `bad unit id "${bad}": NEW_UNIT_ID, exit 2`); }
     t(parseBrief(readFileSync(good, 'utf8').replace(/\n## Review\n\n[^\n]*/, '\n## Review\n\n`t1.dT`, `f1.tip`')).review.join() === 't1.dT,f1.tip', 'a camelCase review id (t1.dT) is read');
+    /* the unit page build and the browser half need tools/qa/node_modules; in a git worktree it lives in the main checkout: git's common dir is <main>/.git */
+    const common = path.resolve(REPO, execFileSync('git', ['rev-parse', '--git-common-dir'], { cwd: REPO, encoding: 'utf8' }).trim());
+    const modules = [REPO + 'tools/qa/node_modules', path.dirname(common) + '/tools/qa/node_modules'].find(existsSync);
+    if (modules && !existsSync(root + 'tools/qa/node_modules')) symlinkSync(modules, root + 'tools/qa/node_modules');
     { // the merge steps: read only, and followed to the letter they register the unit
       r = run(['q9', '--steps']); t(r.code === 2 && /no unit "q9"/.test(r.er[0]), '--steps for a unit that is not there: usage, exit 2');
       const F = ['tools/pages.json', 'docs/lessons/skill-ids.json', 'kit/course/course.js', REVIEW_PAGE], text = () => F.map(f => readFileSync(root + f, 'utf8')).join('\0'), before = text();
       r = run(['m9', '--steps']); const S9 = steps(root, 'm9');
-      t(r.code === 0 && text() === before && S9.map(x => x.done).join() === 'false,false,false,true,true,false,' && S9.every(x => x.done || x.lines.every(l => r.out.some(o => o.trim() === l.trim()))), '--steps prints three registrations and the hand-written checks to do, and the rebuild, and changes nothing');
+      t(r.code === 0 && text() === before && S9.map(x => x.done).join() === 'false,false,false,true,false,false,' && S9.every(x => x.done || x.lines.every(l => r.out.some(o => o.trim() === l.trim()))), '--steps prints three registrations, the built page\'s link and the hand-written checks to do, and the rebuild, and changes nothing');
       { // a unit without its lines on the review page (c3 was made before the factory wrote the link): --steps prints them, and pasted they are the lines the factory writes
         const f = root + REVIEW_PAGE, was = readFileSync(f, 'utf8'), gone = was.replace(`, ${link}`, '').replace(`, '${dir}skills.js'`, ''); writeFileSync(f, gone);
         const x = run(['m9', '--steps']), at = l => x.out.some(o => o.trim() === l), S = steps(root, 'm9').slice(3, 5);
-        t(gone.length === was.length - link.length - dir.length - 'skills.js'.length - 6 && at(link) && at(`'${dir}skills.js'`) && S.map(y => y.done).join() === 'false,false', '--steps prints the review page\'s two lines when they are missing');
+        t(gone.length === was.length - link.length - dir.length - 'skills.js'.length - 6 && at(builtLink) && at(`'${dir}skills.js'`) && S.map(y => y.done).join() === 'false,false', '--steps prints the review page\'s two lines when they are missing');
         writeFileSync(f, gone.replace(/(JetLessonPaths\.loadUnit\([^)]*)\)/, (m, a) => `${a}, ${S[0].lines[0]})`).replace(/(units: \{[^}]*?) \}/, (m, a) => `${a}, ${S[1].lines[0]} }`));
-        t(readFileSync(f, 'utf8') === was, 'the two lines pasted give the review page the factory writes'); writeFileSync(f, was); }
+        t(readFileSync(f, 'utf8') === was.replace(link, () => builtLink), 'the two lines pasted give the review page the factory writes, with the link to the built page'); writeFileSync(f, was); }
       // a page it cannot read: an error or a warning, never an empty list that looks done (review of 2dccc98)
       const ix = root + dir + 'index.html', was = readFileSync(ix, 'utf8'), as = (a, b) => { if (!was.includes(a)) throw new Error(`index.html: no "${a}"`); writeFileSync(ix, was.replaceAll(a, b)); const x = run(['m9', '--steps']); writeFileSync(ix, was); return x; };
       r = as('SKILLS = [', 'SKILLS=['); t(r.code === 1 && /^NEW_UNIT_STEPS: .*skills/.test(r.er[0] || '') && !r.out.length, '--steps cannot read the skills: an error, no steps printed: ' + (r.er[0] || 'none'));
@@ -370,6 +375,10 @@ async function selfTest() {
       const L2 = S9[2].lines[0]; S9[2].lines[0] = L2.replace(/skills: Object\.freeze\(\[.*?\]\)/, 'skills: Object.freeze([])'); entry(30); S9[2].lines[0] = L2;
       const c2 = course(); t(/FAIL  units: each unit has at least one skill \(m9\)/.test(c2.text), 'an entry with no skills: kit/course/test.js names the unit: ' + c2.text.slice(0, 160));
       entry(30); keep9(had); const c3 = course(); t(/FAIL  units: every unit skill is a frozen skill id/.test(c3.text), 'registered without freezing its ids: kit/course/test.js fails: ' + c3.text.slice(0, 160)); keep9(froze.ids.filter(x => !others.includes(x)));
+      const c6 = course(); t(/FAIL  units: the review page links back to each unit's Practise \(m9\)/.test(c6.text), 'registered with the link to the authored page left: kit/course/test.js fails: ' + c6.text.slice(0, 160));
+      put(REVIEW_PAGE, link, S9[4].lines[0]);
+      const c7 = course(); t(/FAIL  units: every link on the review page opens that unit's own page, and it exists \(m9\)/.test(c7.text), 'registered but not built: kit/course/test.js fails: ' + c7.text.slice(0, 160));
+      const bu = spawnSync(process.execPath, [realpathSync(root) + '/tools/build-units.mjs', 'm9'], { cwd: root, encoding: 'utf8' }); t(bu.status === 0 && existsSync(root + 'modules/05-turbomachinery/units/m9.html'), 'the skeleton builds into its page: ' + bu.stdout.trim().split('\n').pop());
       const c1 = course(); t(c1.ok, 'the printed registrations made: kit/course/test.js passes: ' + c1.text);
       t(steps(root, 'm9').map(x => x.done).join() === 'true,true,true,true,true,false,', '--steps then shows all five done, and the checks by hand still to do');
       { const f = 'kit/course/test.js', at = "  T.ok('units: c2 owns", n = s => +(/(\d+) passed/.exec(s) || [])[1], line = S9[5].lines[0]; put(f, at, `  ${line}\n${at}`); const c4 = course();
@@ -378,13 +387,8 @@ async function selfTest() {
     }
     // optional: the browser half of the gate, when Playwright is installed in the source checkout
     if (process.argv.includes('--browser')) {
-      /* in a git worktree Playwright lives in the main checkout: git's common dir is <main>/.git */
-      const common = path.resolve(REPO, execFileSync('git', ['rev-parse', '--git-common-dir'], { cwd: REPO, encoding: 'utf8' }).trim());
-      const nm = REPO + 'tools/qa/node_modules', alt = path.dirname(common) + '/tools/qa/node_modules';
-      const src = existsSync(nm) ? nm : existsSync(alt) ? alt : null;
-      if (!src) t(false, 'QA_NO_BROWSER: no tools/qa/node_modules to run the lessons gate');
+      if (!modules) t(false, 'QA_NO_BROWSER: no tools/qa/node_modules to run the lessons gate');
       else {
-        symlinkSync(src, root + 'tools/qa/node_modules');
         for (const vp of ['390', '1280']) {
           const q = spawnSync(process.execPath, [root + 'tools/qa/qa.mjs', 'lessons', '--unit', 'm9', '--viewport', vp], { cwd: root, encoding: 'utf8' });
           const line = q.stdout.trim().split('\n').filter(l => /^lessons: /.test(l)).pop() || q.stderr.split('\n')[0];
