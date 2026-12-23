@@ -23,7 +23,7 @@ const draw = u => { const ctx = world(u), near = vm.runInContext(`(${SRC})`, ctx
   return { n, all, bad: bad.length, first: bad.slice(0, 3).join('; ') }; };
 if (!isMainThread) parentPort.postMessage(draw(workerData));
 else { const units = pick(process.argv.slice(2), { skills: true }), got = [], todo = [...units.entries()];   /* four units at a time, each in a thread of its own; the draws of a unit do not depend on the others */
-  const one = u => new Promise(res => { let r = null; const w = new Worker(new URL(import.meta.url), { workerData: u }); w.on('message', m => { r = m; }); w.on('error', e => { r = { error: String(e.message).split('\n')[0] }; }); w.on('exit', () => res(r || { error: 'its thread ended without a result' })); });
+  const LIMIT = +process.env.NEAR_LIMIT || 180, one = u => new Promise(res => { let r = null; const w = new Worker(new URL(import.meta.url), { workerData: u }); w.on('message', m => { r = m; }); w.on('error', e => { r = { error: String(e.message).split('\n')[0] }; }); const late = setTimeout(() => { r = { error: `no answer after ${LIMIT} s` }; w.terminate(); }, LIMIT * 1000); w.on('exit', () => { clearTimeout(late); res(r || { error: 'its thread ended without a result' }); }); });
   await Promise.all(Array.from({ length: 4 }, async () => { while (todo.length) { const [i, u] = todo.shift(); got[i] = await one(u); } }));
   units.forEach((u, i) => { const g = got[i]; if (g.error) return ok(false, `${u.unit}: ${g.error}`); ok(g.n > 0, `${u.unit}: problems were drawn`); ok(!g.bad, `${u.unit}: ${g.bad} of ${g.all} near values are something else: ${g.first}`); console.log(`${u.unit}: ${g.all} near values of ${g.n} problems`); });
   console.log(`near: ${passes} passed, ${fails} failed`); process.exit(fails ? 1 : 0); }
