@@ -7,7 +7,7 @@ import { createRequire } from 'node:module';
 import vm from 'node:vm';
 import { ROOT } from '../../../../../kit/lesson/paths.mjs';
 const require = createRequire(import.meta.url);
-const JetRef = require(ROOT + 'kit/reference/reference.js'), M = require(ROOT + 'knowledge-tree/src/physics-model.js');
+const JetRef = require(ROOT + 'kit/reference/reference.js'), M = require(ROOT + 'knowledge-tree/src/physics-model.js'), { T_REF } = require(ROOT + 'kit/physics/gas.js');
 const ctx = { JetRef, console }; ctx.window = ctx; ctx.LP = { ref: k => JetRef.get(k) }; vm.createContext(ctx);
 vm.runInContext(readFileSync(new URL('../calc.js', import.meta.url), 'utf8'), ctx);
 const T = ctx.T2, eng = M.design(), run = (c, l) => M.run(eng, M.CONDS[c], l, M.buildTable(eng, M.CONDS[c])), cr = run('cruise', 0.6), to = run('takeoff', 1);
@@ -41,7 +41,13 @@ claim('"some of that is motion left in the wake", less than the 13 MW', cr.perf.
   claim('"some leaves in exhaust that is still hot, and could have done more work", and the engine’s own entropy is the rest', W > 1 && made > 1, `core exhaust at ${Te.toFixed(0)} K could give ${W.toFixed(2)} MW; wake ${(cr.perf.wakeKE / 1e6).toFixed(2)}; left for entropy made inside ${made.toFixed(2)} of ${T.other.toFixed(2)} MW`); }
 { const V0 = cr.perf.V0, T0 = cr.st['0'].T, part = (st, Vx) => { const x = cr.st[st], out = M.h(x.T, x.f) - Vx ** 2 / 2; return x.W * ((Vx - V0) ** 2 / 2 + out - M.h(T0, x.f)) / 1e6; }, fanAir = part('18', cr.perf.V19e), coreAir = part('8', cr.perf.V9e), lo = fanAir / (fanAir + coreAir), hi = fanAir / T.rest;
   row('what leaves in the fan’s air and the core’s air together (MW)', fanAir + coreAir, T.rest, 0.01, 'the unit’s 17 MW');
-  claim('"About a sixth of the 17 MW leaves in the fan’s air", as a share of the 17 and of the two streams together', [lo, hi].every(v => Math.abs(v * 6 - 1) < .1), `fan’s air ${fanAir.toFixed(2)} MW, core ${coreAir.toFixed(2)} MW: 1/${(1 / hi).toFixed(1)} of ${T.rest.toFixed(1)}, 1/${(1 / lo).toFixed(1)} of the sum`); }
+  claim('"About a sixth of the 17 MW leaves in the fan’s air", as a share of the 17 and of the two streams together', [lo, hi].every(v => Math.abs(v * 6 - 1) < .1), `fan’s air ${fanAir.toFixed(2)} MW, core ${coreAir.toFixed(2)} MW: 1/${(1 / hi).toFixed(1)} of ${T.rest.toFixed(1)}, 1/${(1 / lo).toFixed(1)} of the sum`);
+  /* the small items that close it: friction in both shafts, fuel left unburnt; less the products' heat between the outside air and the
+     temperature the heating value is defined at, and the fuel's own motion (it flies along before it burns) */
+  const { cyc, p } = cr, h = M.h, w8 = cr.st['8'], w18 = cr.st['18'], shaft = ((1 / p.etaMechHP - 1) * cyc.PhpC + (1 / p.etaMechLP - 1) * cyc.PlpC) / 1e6, unburnt = (1 - p.etaBurner) * cr.perf.fuelPower / 1e6;
+  const dh = f => h(T_REF, f) - h(T0, f), ref = (w8.W * dh(w8.f) + w18.W * dh(0) - cr.perf.W2 * dh(0)) / 1e6, own = cr.perf.Wf * V0 ** 2 / 2e6, sum = fanAir + coreAir + shaft + unburnt - ref - own;
+  row(`the whole balance (MW): streams ${(fanAir + coreAir).toFixed(2)} + shafts ${shaft.toFixed(3)} + unburnt ${unburnt.toFixed(3)} - reference temperature ${ref.toFixed(3)} - the fuel’s own motion ${own.toFixed(3)}`, sum, T.rest, 0.001, 'the unit’s 17 MW');
+  const left = (cr.perf.fuelPower - cr.perf.thrustPower) / 1e6; claim('the same balance closes on the model’s own fuel power less thrust power, so no item is missing', Math.abs(sum / left - 1) < 1e-4, `${sum.toFixed(4)} and ${left.toFixed(4)} MW`); }
 const T3 = cr.st['3'].T, T4 = cr.st['4'].T, Tmean = (T4 - T3) / Math.log(T4 / T3), lower = 1 - cr.st['0'].T / Tmean;
 claim('the true limit is lower, because most of the heat goes in while the gas is cooler', lower < T.ceil, `heat added from ${T3.toFixed(0)} to ${T4.toFixed(0)} K acts like a source at ${Tmean.toFixed(0)} K: ceiling ${(100 * lower).toFixed(1)} %, not ${T.ceilPc.toFixed(1)} %`);
 claim('the engine’s own efficiency is under the ceiling', cr.perf.etaThermal < lower, `model thermal efficiency ${(100 * cr.perf.etaThermal).toFixed(1)} %`);
