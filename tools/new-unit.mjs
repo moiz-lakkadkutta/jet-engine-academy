@@ -178,6 +178,8 @@ export function steps(root, id) {
       lines: [`${id}: Object.freeze({ id: '${id}', title: '${title}', minutes: ${min}, skills: Object.freeze([${q(skills)}]),`, `  deep: Object.freeze([${q(deep)}]), gate: Object.freeze([${q(gate)}]),`, `  page: '${dir}/index.html' })`] },
     { done: review.includes(`'${dir}/skills.js'`), what: `${REVIEW_PAGE}, the skills it loads: add this to the first JetLessonPaths.loadUnit(...), after a comma`, lines: [`'${dir}/skills.js'`] },
     { done: review.includes(link), what: `${REVIEW_PAGE}, the link back to its Practise: add this to units: { ... }, after a comma`, lines: [link] },
+    { done: new RegExp(`UNITS\\.${id}\\b`).test(readFileSync(root + 'kit/course/test.js', 'utf8')), what: `kit/course/test.js, the unit's own checks, by hand: c2's are the example ('units: c2 owns …', the block under it for a unit with a gate, and ['c2', 'c2.eff'] in the list after that). The first one`,
+      lines: [`T.ok('units: ${id} owns its ${skills.length} frozen ids on its page', J.UNITS.${id}.skills.join() === '${skills.join()}' && J.UNITS.${id}.deep.join() === '${deep.join()}' && J.UNITS.${id}.gate.join() === '${gate.join()}' && J.UNITS.${id}.page === '${dir}/index.html');`] },
     { done: null, what: 'rebuild and re-hash every page that carries course.js, then test (a build that lacks a tool: see preflight in its page.json)', lines: [...pages.filter(p => p.legacy).map(p => p.build), 'node tools/build.mjs', 'node tools/build-units.mjs', `node tools/page-hash.mjs ${[...pages.map(p => p.page), ...reg.units.map(u => u.out).filter(o => o !== out), out].join(' ')}`, 'node kit/course/test.js'] }
   ];
 }
@@ -339,7 +341,7 @@ async function selfTest() {
       r = run(['q9', '--steps']); t(r.code === 2 && /no unit "q9"/.test(r.er[0]), '--steps for a unit that is not there: usage, exit 2');
       const F = ['tools/pages.json', 'docs/lessons/skill-ids.json', 'kit/course/course.js', REVIEW_PAGE], text = () => F.map(f => readFileSync(root + f, 'utf8')).join('\0'), before = text();
       r = run(['m9', '--steps']); const S9 = steps(root, 'm9');
-      t(r.code === 0 && text() === before && S9.map(x => x.done).join() === 'false,false,false,true,true,' && S9.every(x => x.done || x.lines.every(l => r.out.some(o => o.trim() === l.trim()))), '--steps prints three registrations to do and the rebuild, and changes nothing');
+      t(r.code === 0 && text() === before && S9.map(x => x.done).join() === 'false,false,false,true,true,false,' && S9.every(x => x.done || x.lines.every(l => r.out.some(o => o.trim() === l.trim()))), '--steps prints three registrations and the hand-written checks to do, and the rebuild, and changes nothing');
       { // a unit without its lines on the review page (c3 was made before the factory wrote the link): --steps prints them, and pasted they are the lines the factory writes
         const f = root + REVIEW_PAGE, was = readFileSync(f, 'utf8'), gone = was.replace(`, ${link}`, '').replace(`, '${dir}skills.js'`, ''); writeFileSync(f, gone);
         const x = run(['m9', '--steps']), at = l => x.out.some(o => o.trim() === l), S = steps(root, 'm9').slice(3, 5);
@@ -369,7 +371,10 @@ async function selfTest() {
       const c2 = course(); t(/FAIL  units: each unit has at least one skill \(m9\)/.test(c2.text), 'an entry with no skills: kit/course/test.js names the unit: ' + c2.text.slice(0, 160));
       entry(30); keep9(had); const c3 = course(); t(/FAIL  units: every unit skill is a frozen skill id/.test(c3.text), 'registered without freezing its ids: kit/course/test.js fails: ' + c3.text.slice(0, 160)); keep9(froze.ids.filter(x => !others.includes(x)));
       const c1 = course(); t(c1.ok, 'the printed registrations made: kit/course/test.js passes: ' + c1.text);
-      t(steps(root, 'm9').map(x => x.done).join() === 'true,true,true,true,true,', '--steps then shows all five done');
+      t(steps(root, 'm9').map(x => x.done).join() === 'true,true,true,true,true,false,', '--steps then shows all five done, and the checks by hand still to do');
+      { const f = 'kit/course/test.js', at = "  T.ok('units: c2 owns", n = s => +(/(\d+) passed/.exec(s) || [])[1], line = S9[5].lines[0]; put(f, at, `  ${line}\n${at}`); const c4 = course();
+        t(c4.ok && n(c4.text) === n(c1.text) + 1 && steps(root, 'm9')[5].done === true, 'the printed check pasted into kit/course/test.js passes, one more than before, and --steps shows it done: ' + c4.text);
+        put('kit/course/course.js', S9[2].lines[0].split('skills:')[1].split(',')[0], " Object.freeze(['m9.tri'"); const c5 = course(); t(/FAIL  units: m9 owns its/.test(c5.text), 'that check fails when the unit\'s list of skills is wrong'); }
     }
     // optional: the browser half of the gate, when Playwright is installed in the source checkout
     if (process.argv.includes('--browser')) {
