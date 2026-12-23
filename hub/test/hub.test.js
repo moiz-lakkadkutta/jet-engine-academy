@@ -52,8 +52,8 @@ const concept = hub({ [K.learned]: JSON.stringify(['f1']) }), at = J.create({ st
 T.ok('concepts learned: goes on with the next concept, as before', concept.text === 'Continue: ' + at.concept.name && concept.to.includes('c=' + at.concept.id) && !concept.first, [concept.text, concept.to]);
 const part = hub(skills({ 'm1.euler': true, 'm1.tri': false }));
 T.ok('only unit m1 started: goes on with m1', goes(part, J.UNITS.m1.page) && part.text === 'Continue: ' + J.UNITS.m1.title && !part.first, [part.text, part.to]);
-const next = hub(mastered(['f1']));
-T.ok('only unit f1 mastered: the next live unit in course order', goes(next, J.UNITS.t1.page) && next.text === 'Start: ' + J.UNITS.t1.title, [next.text, next.to]);
+const next = hub(mastered(['f1']));   // f2 follows f1 in Foundations (it is live since 23 Dec)
+T.ok('only unit f1 mastered: the next live unit in course order', goes(next, J.UNITS.f2.page) && next.text === 'Start: ' + J.UNITS.f2.title, [next.text, next.to]);
 const allDone = hub(mastered(J.units()));
 T.ok('every live unit mastered: the knowledge tree', goes(allDone, J.page('tree').path), [allDone.text, allDone.to]);
 
