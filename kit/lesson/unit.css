@@ -609,3 +609,11 @@ html:not(.u-short) .u-page .item:not(:has(.markall),.many) > .chain > li.blank:h
   .u-brief #watch > .u-lesson > header{order:6}
   .u-brief #watch > .u-lesson > nav.chapters{order:7}
 }
+
+/* Practise's row on the home: the skills' rings (player.css) on a line of their own */
+.u-page .prings{display:flex;gap:6px;margin-top:4px}
+/* the two halves of Practise's line: the dot lies in a strip at the left of each line that is cut off, so it only shows between halves on one line */
+.u-prow .sl:has(> .two){overflow:hidden}
+.u-prow .two{display:flex;flex-wrap:wrap;margin-left:-1em}
+.u-prow .two > span:first-child{padding-left:1em}
+.u-prow .two .dot{display:inline-block;width:1em;text-align:center;white-space:pre}
