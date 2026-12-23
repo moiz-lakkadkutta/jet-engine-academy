@@ -596,6 +596,14 @@ html:not(.u-short) .u-page .item:not(:has(.markall),.many,.u-long) > .chain > li
 /* a label that grew to its smallest readable size may stand past its drawing's edge, on the stage round it; an svg inside the drawing still cuts what leaves it */
 .u-watchstage .pic > svg{overflow:visible}
 
+/* a step with a question on such a phone (.u-asks): the picture comes first on its low stage */
+@media (max-width:599.98px){
+  .u-asks .u-page .u-chap{display:none}
+  .u-asks .u-page .u-stage{padding-top:var(--sp-2);padding-bottom:calc(var(--r-l) + var(--sp-2))}   /* the sheet lies over the last --r-l */
+  .u-asks .u-page .u-watchstage{gap:var(--sp-1)}
+  .u-asks body.u-page:has(#voice) .u-cap p{--capl:2}   /* with the voice off too: the rest is one pull or press away */
+  .u-asks .u-page .u-cap{margin-top:var(--sp-1);padding-block:var(--sp-1)}
+}
 /* Watch on a small upright phone (unit.js says when: .u-brief): the row of Back, Play and Next first, then the step's question, then the rest */
 @media (max-width:599.98px){
   .u-brief .u-page section.part#watch:not([hidden]){display:flex;flex-direction:column}
