@@ -91,8 +91,9 @@ const remember = (id, v, forms) => { const n = Math.max(1, Math.min(6, (forms ||
 /* the feedback and its answer box, both on screen: the message whole when it fits under the box, else its first lines. On a unit
    page the sheet scrolls, its parts control covers the top of it, and the buttons that stick to its foot cover the bottom. The
    answer row sticks there too until it is reached, so it is measured where it belongs */
-const showFb = (fb, box) => requestAnimationFrame(() => { const sc = fb.closest('.u-scroll'); if (!sc || !box) { fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
-  const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), lo = S.top + (seg ? seg.offsetHeight : 0) + 12, r = fb.getBoundingClientRect(), it = fb.closest('.item'), at = box.querySelector('input:not(:disabled)') ? box.closest('li.blank') || box : fb, p0 = at.style.position;
+const showFb = (fb, box) => requestAnimationFrame(() => { if (box && !box.isConnected) box = document.activeElement;   /* the steps came back meanwhile: the box has moved to its step, and its old form is gone */
+  const sc = fb.closest('.u-scroll'); if (!sc || !box) { fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
+  const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), lo = S.top + (seg ? seg.offsetHeight : 0) + 12, r = fb.getBoundingClientRect(), it = fb.closest('.item'), at = box.matches('input') || box.querySelector('input:not(:disabled)') ? box.closest('li.blank') || box : fb, p0 = at.style.position;
   at.style.position = 'static'; const b = at.getBoundingClientRect(); at.style.position = p0; const foot = [...(it ? it.querySelectorAll(':scope > :is(.go, .skipdo)') : [])].filter(e => e.offsetParent).reduce((h, e) => h + e.offsetHeight + 12, 0);
   let dy = Math.max(0, r.bottom - (S.bottom - 16 - foot)); if (b.top - dy < lo) dy = b.top - lo; if (Math.abs(dy) > 1) sc.scrollBy({ top: dy, behavior: 'auto' }); });
 /* a short window (a phone with its keyboard open, 200 % zoom; unit.js sets u-short): a new problem opens at its question, which
