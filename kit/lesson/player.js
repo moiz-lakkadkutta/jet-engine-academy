@@ -58,6 +58,7 @@ function calcEval(src, ans, vars, known) {
   let raw = LP.joinGroups(src).replace(/[\u202f\u00a0]/g, ' ');   // 1 000 is read as the answer boxes read it
   let bad;
   if ((bad = raw.match(/\d\s+\d/))) throw Error('Remove the space inside the number (type 1000, not 1 000)');
+  if ((bad = raw.match(/\d[\d.,]*(?:\s+,\s*|,\s+)\d[\d.,]*/))) throw Error(`“${bad[0]}”: use a point for decimals, and no commas`);   // 1000, 500 was 1000 × 500
   if ((bad = raw.match(/\d*\.\d*\.\d*/))) throw Error(`“${bad[0]}” has two decimal points`);
   raw = raw.replace(/(?<![\d.,])\d{1,3}(?:,\d{3})+\.\d+/g, m => m.replace(/,/g, ''));   // 1,004.5: the point decides, the commas are thousands
   // "d,ddd": a decimal point elsewhere in the line makes dd,ddd thousands; otherwise ask
