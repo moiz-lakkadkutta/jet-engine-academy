@@ -115,6 +115,8 @@ LP.approx = t => String(t).trim().replace(/^(?:[≈~∼]|about|approx(?:\.|imate
 /* "2 595" and "1 234 567,8" without the spaces between the thousands (normal, no-break, narrow or thin): every box that takes a typed
    number reads it through this first, so it gets the reply that 2595 gets. Only whole groups of three: "12 34" stays as typed */
 LP.joinGroups = t => String(t).replace(/(?<![\d.,]\s*)[1-9]\d{0,2}(?:\s+\d{3})+(?!\s*\d)/g, m => m.replace(/\s+/g, ''));
+/* the figures of a typed number as they stand, without a name or a word in front of them (T3 = 551200, approx. 31.04) */
+LP.typedDigits = t => (LP.approx(LP.joinGroups(t).split(/[=≈]/).pop()).match(/[\d.,]+/) || [''])[0];
 LP.nums = t => {   // every sensible reading of a typed number; "Vθ₂ = 110.6" reads as 110.6
   let x = LP.approx(String(t).split(/[=≈]/).pop()).replace(/[\s\u202f\u00a0]+(?=\d)/g, '').replace(/[−–]/g, '-');
   const m = x.match(/^([-+]?[\d.,]+)(?:[eE]([-+]?\d+))?/); if (!m) return [];
@@ -194,7 +196,7 @@ LP.roundedTo = (raw, v, ans) => { const n = LP.sigFigs(raw); if (!v || !ans || n
 /* the free reminder for fewer than 3 figures, which the practice page promises: the note for a correct rounding with 1 or 2
    figures, else null. It comes before any named slip, in every box; a unit's own box (its Do) can ask for it too */
 LP.fewFigures = (raw, v, ans) => { const n = LP.roundedTo(raw, v, ans); if (!n || n > 2 || Math.abs(v - ans) <= 1e-9 * Math.abs(ans)) return null;   /* 0.24 for 0.3 × 0.8 is exact */
-  const t = LP.joinGroups(raw).trim(), z = /[.,]/.test(t) ? '' : (t.match(/0+(?=\D*$)/) || [''])[0], s = n > 1 ? 's' : '';
+  const t = LP.joinGroups(raw).trim(), z = /[.,]/.test(LP.approx(t.split(/[=≈]/).pop())) ? '' : (t.match(/0+(?=\D*$)/) || [''])[0], s = n > 1 ? 's' : '';
   return z ? `Close: ${esc(t)} is the answer rounded to ${n} significant figure${s}: the ${z.length > 1 ? 'zeros only hold' : 'zero only holds'} the place. Give at least 3, rounded from your working.` : `Close: ${esc(t)} gives only ${n} significant figure${s}. Give at least 3, rounded from your working, and keep full precision until the last step.`; };
 /* how a typed number is read: a point is always a decimal point, "1,234" is a thousands comma, "33,7" a decimal comma.
    When the usual reading is wrong but another reading is right: if the usual reading is a known slip, ask (no guessing either way);

@@ -214,10 +214,9 @@ function item(el, id, stage, done, meta, opts = {}) {
     const rd = LP.read(raw, ans, tol, x => slip((final && P.absOK) ? Math.abs(x) : x));
     if (rd.ask) return { msg: rd.ask, close: true };
     const vv = (final && P.absOK) ? Math.abs(rd.v) : rd.v;
-    const sfTyped = (String(raw).match(/[\d.,]+/) || [''])[0].replace(/[.,]/g, '').replace(/^0+/, '').length;
+    const digs = LP.typedDigits(raw).replace(/[.,]/g, '').replace(/^0+/, ''), sfTyped = digs.length;   /* the number's own figures: T3 = 551200 has six, not the 3 of its name */
     // cut off at the figures the learner typed (trailing zeros count): 51.0 for 51.64 is not a cut, 51.6 for 51.68 is
     const cutAt = n => { const p = 10 ** (Math.floor(Math.log10(Math.abs(ans))) - n + 1), tr = Math.trunc(ans / p) * p, rd = Math.round(ans / p) * p; return Math.abs(vv - tr) < 1e-9 * Math.max(1, Math.abs(ans)) && Math.abs(tr - rd) > 1e-12; };
-    const digs = (String(raw).match(/[\d.,]+/) || [''])[0].replace(/[.,]/g, '').replace(/^0+/, '');
     const cutHere = () => { if (sfTyped < 2 || !ans) return 0; for (let k = sfTyped; k >= 2; k--) if (/^0*$/.test(digs.slice(k)) && cutAt(k)) return k; return 0; };   // 220.0 for 220.998 and 51.0 for 51.64: the answer cut off, written with zeros
     const sf3 = Math.abs(ans) ? 0.5 * 10 ** (Math.floor(Math.log10(Math.abs(ans))) - 2) : 0;
     const fx3 = () => { const t = ans.toPrecision(3); return /e/.test(t) ? String(+t) : t; };
