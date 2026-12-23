@@ -12,7 +12,7 @@
      7  progress saved in the middle of such a skill, also by the page before this change, still loads
      8  when the steps come back because there is a mistake to find, the page says so, in the owner's words, once for the eye and once for a screen reader
      9  a problem that asks for a verdict after its number: the right number closes its box like a right step and says "Right." above
-        the second question, all of it on screen (the number too, where the window has room); a screen reader hears it once, with the question; guided and on your own
+        the second question (gone with the next message, the worked solution's too), all of it on screen (the number too, where the window has room); a screen reader hears it once, with the question; guided and on your own
    Every type of problem of every skill of the built units, drawn until each multi-step type has been seen.
      node kit/lesson/test/exam-stage.mjs [unit…]      SHOTS=<folder> saves pictures at 390 and 1280 */
 import { existsSync, readFileSync } from 'node:fs';
@@ -132,6 +132,19 @@ async function second(u, k, w, h, theme, stage, miss, shot) {
   ok(s.over && !s.said && (miss || stage < 2 || new RegExp(`^Right, ${Q.judge.length > 1 ? 'numbers and verdicts' : 'number and verdict'}\\.`).test(s.fb)), `${tag} the last line after the verdict is as it was ("${s.fb.slice(0, 60)}")`);
   ok(!x.errs.length, `${tag} no page errors (${x.errs.slice(0, 2).join(' | ')})`); await x.ctx.close();
 }
+/* 9: two misses, then the right number, then the worked solution instead of the verdict */
+async function solved(u, k, w, h) {
+  const x = await open(u, k.id, k.kind, w, false, ['judge'], 2, h), pg = x.pg, P = '.u-part:not([hidden]) ', tag = `${u.unit} ${w}x${h} ${k.kind}, two misses, then right:`, box = P + '.item form.num-row input:visible:not([disabled])';
+  const v = await pg.evaluate(() => { const p = window.__practice.P; return { ans: p.ans, steps: p.steps.map(s => s.v) }; }), fill = async f => { const at = await pg.locator(box).evaluateAll(es => es.map(e => { const li = e.closest('li[data-i]'); return li ? +li.dataset.i : -1; })), keyed = await pg.locator(P + '.markall').count(), last = at.length - 1; for (const [n, j] of at.entries()) if (keyed || n === last) await pg.locator(box).nth(n).fill(typed(f(j < 0 ? v.ans : v.steps[j]))); await pg.locator(box).nth(last).press('Enter'); await pg.waitForTimeout(100); };
+  await fill(a => a * 1.37 + 7); await fill(a => a * 2.3 + 31);
+  await fill(a => a);
+  await pg.locator(P + '.tool[data-t="sol"]').click(); await pg.waitForTimeout(700);
+  const s = await pg.evaluate(() => { const it = [...document.querySelectorAll('.item')].find(e => e.offsetParent), f = [...it.querySelectorAll('.fb')].filter(e => e.offsetParent), go = it.querySelector('.go').getBoundingClientRect(), r = f.length ? f[f.length - 1].getBoundingClientRect() : go; return { fb: f.map(e => e.textContent.trim()), behind: getComputedStyle(it.querySelector('.go')).position === 'sticky' && r.top < go.bottom && r.bottom > go.top + 1 }; });
+  ok(s.fb.length === 1 && /^Worked solution below\./.test(s.fb[0]) && !s.behind, `${tag} "Show worked solution" leaves its own message alone, clear of Next (${s.fb.map(t => t.slice(0, 40)).join(' | ')}; behind Next ${s.behind})`);
+  ok(!x.errs.length, `${tag} no page errors (${x.errs.slice(0, 2).join(' | ')})`); await x.ctx.close();
+}
+{ const todo = []; for (const u of units) for (const k of (await kinds(u)).filter(k => k.judge)) { for (const z of [[390, 844], [1280, 800]]) todo.push(() => solved(u, k, ...z)); }
+  await Promise.all(Array.from({ length: 3 }, async () => { while (todo.length) await todo.shift()().catch(e => ok(false, `the worked solution after a right number: ${String(e.message).split('\n')[0]}`)); })); }
 { const todo = []; for (const u of units) { const J = (await kinds(u)).filter(k => k.judge);
     J.forEach((k, i) => { for (const [w, h] of [[320, 640], [390, 844], [1280, 800]]) for (const t of i ? ['light'] : ['light', 'dark']) for (const st of [2, 1]) todo.push([u, k, w, h, t, st, w === 390, !!SHOTS && (!i || w === 320) && st === 2]); }); }
   await Promise.all(Array.from({ length: 3 }, async () => { while (todo.length) { const j = todo.shift(); try { await second(...j); } catch (e) { ok(false, `${j[0].unit} ${j[2]} ${j[1].kind}, the second question: ${String(e.message).split('\n')[0]}`); } } })); }
