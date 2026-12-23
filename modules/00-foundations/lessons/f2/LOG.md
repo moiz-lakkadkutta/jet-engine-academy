@@ -4,17 +4,17 @@ Built 2026-12-22 on `unit/f2`; tester rounds 1 and 2 and the second referee's po
 
 ## Checks
 
-Counts from the full run on `3a8447b` (main at `8b2daea`). The merge of `ab2b08e` runs them all again, with the three new shared tests; those counts go to the lead with the commit's SHA.
+Counts from the full run on `3b10deb6` (main at `f8a1f0a9`, #87), 23 December 2026, in a registered copy: 25 gate checks, 23 passed, 2 failed (`exam-stage.mjs` at both widths, see its row); no check needed a retry to pass. After this commit only this file differs.
 
 | Check | Result |
 |---|---|
-| `stage-page.mjs`, in a registered copy | 131 passed at 390, 127 at 1280, 0 failed |
-| `layout.mjs`, in a registered copy | 221 passed, 0 failed |
+| `stage-page.mjs`, in a registered copy | 132 passed at 390, 128 at 1280, 0 failed |
+| `layout.mjs`, in a registered copy | 274 passed, 0 failed |
 | `pinned.mjs`, in a registered copy | 192 passed, 0 failed |
-| `exam-stage.mjs`, in a registered copy | nothing to check: 0 passed, 0 failed. It tests problems marked `multi`, and f2 has none |
+| `exam-stage.mjs`, in a registered copy | 2 passed, 1 failed at both widths: a fault of the check (`SHARED-FAULTS.md` row 94). It counts the design task `f2.design` among the skills that must give problems. With the one-line repair: 3 passed, 0 failed. f2 has no problem marked `multi`, so it tests nothing else here |
 | `docs/lessons/check.mjs` | 0 failures |
-| `test/skills.mjs` | 447,243 passed, 0 failed |
-| `test/routes.mjs` (20,000 draws a skill) | 4,950,699 right answers and 1,236,884 wrong ones typed, 53,891 boxes given 3 figures, 0 judged wrongly |
+| `test/skills.mjs` | 447,247 passed, 0 failed |
+| `test/routes.mjs` (20,000 draws a skill) | 4,950,699 right answers and 1,236,884 wrong ones typed, 53,878 boxes given 3 figures, 0 judged wrongly |
 | `test/referee.mjs` | all match |
 | `test/sums.mjs` (**new**: every printed sum worked again) | 34 sums, 0 wrong |
 | `test/method.mjs` (**new**: the method lines on the built page) | all passed |
@@ -25,10 +25,10 @@ Counts from the full run on `3a8447b` (main at `8b2daea`). The merge of `ab2b08e
 | `test/keys.mjs` | 211 passed, 0 failed |
 | `test/stage.mjs` | 122 passed at 390, 130 at 1280, 0 failed |
 | `test/copy-complete.mjs` | 20 passed, 0 failed |
-| `tools/qa/qa.mjs lessons --unit f2` at 390 and 1280 | 4 passed, 0 failed each |
+| `tools/qa/qa.mjs lessons --unit f2` at 390 and 1280 | replaced by `lesson-gate.mjs`, the same checks: `links` 60, `contrast` 7, `progress` 30, `doors` 58, `cues` 392, `unfinished` 231, `golden-journey` 34 passed at each width, `glyphs` 5, 0 failed |
 | `tools/lane-diff.mjs --base origin/main --unit f2` | 31 passed, 1 failed: the expected line, `docs/lessons/review/index.html` |
-| `tools/test.mjs`, in a registered copy | 45 checks ok, 0 failed |
-| `tools/test.mjs`, on the branch | the `new-unit.mjs` self-test fails (44 passed, 1 failed), because f2 is not registered here |
+| `tools/test.mjs`, in a registered copy | 47 steps, 0 failed |
+| `tools/test.mjs`, on the branch | not run on this commit: f2 is not registered here, so its `new-unit.mjs` self-test fails (seen on `3a8447b`) |
 
 Each test takes its own free port, so they can run side by side. `QA_VIEWPORT=390` or `1280` runs `stage.mjs` at one width.
 
