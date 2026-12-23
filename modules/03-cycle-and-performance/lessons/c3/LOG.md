@@ -13,6 +13,7 @@
 | Short phones (375 × 667, 360 × 640, 320 × 640), merge of main at a63d9ec, exam stage | not timed; much of it waiting for a slot | before: 118 of 156 views had a label hidden, moved or overlapping, all on the short phones → low drawings in `pics/short.js`, labels pinned |
 | Panel round 1 (on c06bea2, FAIL: 0 Blocker, 6 High, 24 Medium, 33 Low) | not timed | Watch reordered to 13 steps, the size worked by hand in Do, exam depth on the home, a figure for each skill; shared findings → KCR-16 to KCR-32 |
 | Panel round 2 (on 9e4b0f6, FAIL: 0 Blocker, 2 High, 28 Medium, 28 Low) | not timed; much of it waiting for a slot | Watch step 7 in numbers, then step 8 in symbols (14 steps now); a stacked fraction struck out after the answer; Do's brief, last box and last reply; subscripts; `unfinished`; shared findings → KCR-36 to KCR-45 |
+| Independent review (on e70ecd25, rejected for one fault, 2 Low) | not timed | `c3.split` thrust and `c3.exam` back say why, before the numbers; the wake share says what cancels; two Do replies say ηp. No answer changed |
 
 Decisions beyond the brief:
 - The bypass jet's effective speed is derived, not declared: (net thrust + ram drag − core push) ÷ bypass flow.
