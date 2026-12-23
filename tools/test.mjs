@@ -37,6 +37,8 @@ const steps = [
      union merge, deck pass-through, storage fallback, migrated pages carry the course bar */
   ['JetCourse concepts.js vs tree.json', ['tools/course.mjs', '--check'], { counted: true }],
   ['JetCourse registry, links and progress code', ['kit/course/test.js'], { counted: true }],
+  /* the hub (hub/src): where the main button leads each kind of visitor, and a link to every live unit in JetCourse.UNITS */
+  ['Course hub: main button, a link to every live unit', ['hub/test/hub.test.js'], { counted: true }],
   ['continuity rules self-test', ['tools/continuity.mjs', '--self-test'], { counted: true }],
   ['continuity (no drift growth)', ['tools/continuity.mjs']],
   ['engine simulator core (source)', ['simulator/core/src/engine-sim.js']],
