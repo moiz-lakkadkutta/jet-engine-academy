@@ -33,7 +33,7 @@ const DH = (() => {
   const marks = [0, 1, 2, 3, 4].map(i => `<line x1="336" y1="${230 - 34 * (i + 1)}" x2="350" y2="${230 - 34 * (i + 1)}" class="ln2 mk m${i}"/>`).join('');
   return `<g data-at="0"><text x="70" y="262" class="a sm">work per kg</text><text x="310" y="262" class="sm">temperature</text>${P.thermo(320, 230, 190, T.T3, { fid: 'tfill' })}</g>
   <g data-at="1"><text x="150" y="40" class="mid">cp ≈ 1 kJ/(kg·K)</text></g>
-  <g data-at="2">${blocks}${marks}<text x="180" y="130" class="sm">1 kJ/kg</text><line x1="182" y1="140" x2="300" y2="140" class="ln2" marker-end="url(#t1ah)"/><text x="230" y="130" class="sm">≈ 1 K</text></g>`;
+  <g data-at="2">${blocks}${marks}<line x1="182" y1="140" x2="300" y2="140" class="ln2" marker-end="url(#t1ah)"/><text x="241" y="130" class="sm" style="text-anchor:middle">1 kJ/kg ≈ 1 K</text></g>`;
 })();
 P.dh = P.svg(460, 300, 'Work per kilogram as a stack of blocks beside a thermometer: each kilojoule per kilogram of work raises the air’s temperature by about one kelvin, because cp is about 1 kJ/(kg·K).', DH,
   { css: `.tfill{transform-box:fill-box;transform-origin:50% 100%}[data-at="0"].at .tfill{transform:scaleY(.08)}svg:has([data-at="2"].at) .tfill{animation:t1rise 4s steps(5,end) both}

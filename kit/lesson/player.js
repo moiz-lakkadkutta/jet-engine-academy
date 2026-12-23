@@ -1046,14 +1046,14 @@ function start() {
   /* a unit page: the step rides in the route's fragment (#watch&step=9&theme=dark), and only while the Watch is the route */
   const stepHash = n => { const m = /^#watch(?=$|[&,;])/.exec(location.hash); if (!m) return null; return '#watch&step=' + n + location.hash.slice(6).replace(/(?:^|[&,;])step=\d+/g, '').replace(/^[,;]/, '&'); };
   const onStep = () => { if (L.onStep) try { L.onStep(idx, ended, B.length); } catch (e) {} };
-  function go_(i) {
-    if (i >= B.length) { playing = false; ended = true; hush(); $('#next').classList.remove('pulse'); renderEnd(true); syncPlay(); onStep(); return; }
+  function go_(i, byItself) {
+    if (i >= B.length) { playing = false; ended = true; hush(); $('#next').classList.remove('pulse'); if (L.room) L.room(byItself); renderEnd(true); syncPlay(); onStep(); return; }
     heard = -1;
     const was = ended ? null : flipFrom(), same = !ended && Math.max(0, i) === idx;   // Play on the step in view: the page stays where it is
     ended = false; renderEnd(false);
     idx = Math.max(0, i);
     const b = B[idx];
-    const moved = focusAsk;
+    const moved = focusAsk, roomy = !!L.room && !same && L.room(byItself);   // a unit page's stage takes this step's size before its picture is drawn; true: it changed, so the picture appears in its new place
     renderCard(b); renderEq(b); renderScale(b); renderPic(b); renderAsk(b, idx); picAlt();
     try { const h = ROOT ? stepHash(idx + 1) : `#step=${idx + 1}`; if (h && location.hash !== h) history.replaceState(history.state, '', location.pathname + location.search + h); } catch (e) { /* a page that cannot rewrite its address */ }   // the address follows the step: a reload comes back here
     focusAsk = true;
@@ -1077,11 +1077,11 @@ function start() {
     $('#count').textContent = `${idx + 1} / ${B.length}`;
     if (idx === 0 && document.activeElement === $('#prev')) $('#next').focus({ preventScroll: true });   // ‹ is about to be disabled: focus stays in the bar
     $('#prev').disabled = idx === 0;
-    if (playing) speak(b.say, () => { heard = idx; if (!b.ask && playing && $('#auto').checked) return setTimeout(() => playing && idx === B.indexOf(b) && go_(idx + 1), 500);
+    if (playing) speak(b.say, () => { heard = idx; if (!b.ask && playing && $('#auto').checked) return setTimeout(() => playing && idx === B.indexOf(b) && go_(idx + 1, true), 500);
       playing = false; syncPlay(); if (!b.ask && idx < B.length - 1) $('#next').classList.add('pulse'); });   // the line is over: Play says so; › invites, except on the last step (its card's link goes on)
     else { hush(); renderCaption(b.say); }
     syncPlay(); onStep();
-    if (was) { fitRoom(); flipTo(was); }
+    if (was) { fitRoom(); if (!roomy) flipTo(was); }
   }
   /* FLIP: the board and the picture glide from where they were on the screen to where the new step puts them (a question
      card docking or leaving moves the picture's column; a board coming or going moves the picture down or up), never a jump.

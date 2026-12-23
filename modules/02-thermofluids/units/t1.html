@@ -4013,14 +4013,14 @@ function start() {
 
   const stepHash = n => { const m = /^#watch(?=$|[&,;])/.exec(location.hash); if (!m) return null; return '#watch&step=' + n + location.hash.slice(6).replace(/(?:^|[&,;])step=\d+/g, '').replace(/^[,;]/, '&'); };
   const onStep = () => { if (L.onStep) try { L.onStep(idx, ended, B.length); } catch (e) {} };
-  function go_(i) {
-    if (i >= B.length) { playing = false; ended = true; hush(); $('#next').classList.remove('pulse'); renderEnd(true); syncPlay(); onStep(); return; }
+  function go_(i, byItself) {
+    if (i >= B.length) { playing = false; ended = true; hush(); $('#next').classList.remove('pulse'); if (L.room) L.room(byItself); renderEnd(true); syncPlay(); onStep(); return; }
     heard = -1;
     const was = ended ? null : flipFrom(), same = !ended && Math.max(0, i) === idx;
     ended = false; renderEnd(false);
     idx = Math.max(0, i);
     const b = B[idx];
-    const moved = focusAsk;
+    const moved = focusAsk, roomy = !!L.room && !same && L.room(byItself);
     renderCard(b); renderEq(b); renderScale(b); renderPic(b); renderAsk(b, idx); picAlt();
     try { const h = ROOT ? stepHash(idx + 1) : `#step=${idx + 1}`; if (h && location.hash !== h) history.replaceState(history.state, '', location.pathname + location.search + h); } catch (e) {  }
     focusAsk = true;
@@ -4044,11 +4044,11 @@ function start() {
     $('#count').textContent = `${idx + 1} / ${B.length}`;
     if (idx === 0 && document.activeElement === $('#prev')) $('#next').focus({ preventScroll: true });
     $('#prev').disabled = idx === 0;
-    if (playing) speak(b.say, () => { heard = idx; if (!b.ask && playing && $('#auto').checked) return setTimeout(() => playing && idx === B.indexOf(b) && go_(idx + 1), 500);
+    if (playing) speak(b.say, () => { heard = idx; if (!b.ask && playing && $('#auto').checked) return setTimeout(() => playing && idx === B.indexOf(b) && go_(idx + 1, true), 500);
       playing = false; syncPlay(); if (!b.ask && idx < B.length - 1) $('#next').classList.add('pulse'); });
     else { hush(); renderCaption(b.say); }
     syncPlay(); onStep();
-    if (was) { fitRoom(); flipTo(was); }
+    if (was) { fitRoom(); if (!roomy) flipTo(was); }
   }
 
 
@@ -5708,7 +5708,7 @@ const DH = (() => {
   const marks = [0, 1, 2, 3, 4].map(i => `<line x1="336" y1="${230 - 34 * (i + 1)}" x2="350" y2="${230 - 34 * (i + 1)}" class="ln2 mk m${i}"/>`).join('');
   return `<g data-at="0"><text x="70" y="262" class="a sm">work per kg</text><text x="310" y="262" class="sm">temperature</text>${P.thermo(320, 230, 190, T.T3, { fid: 'tfill' })}</g>
   <g data-at="1"><text x="150" y="40" class="mid">cp ≈ 1 kJ/(kg·K)</text></g>
-  <g data-at="2">${blocks}${marks}<text x="180" y="130" class="sm">1 kJ/kg</text><line x1="182" y1="140" x2="300" y2="140" class="ln2" marker-end="url(#t1ah)"/><text x="230" y="130" class="sm">≈ 1 K</text></g>`;
+  <g data-at="2">${blocks}${marks}<line x1="182" y1="140" x2="300" y2="140" class="ln2" marker-end="url(#t1ah)"/><text x="241" y="130" class="sm" style="text-anchor:middle">1 kJ/kg ≈ 1 K</text></g>`;
 })();
 P.dh = P.svg(460, 300, 'Work per kilogram as a stack of blocks beside a thermometer: each kilojoule per kilogram of work raises the air’s temperature by about one kelvin, because cp is about 1 kJ/(kg·K).', DH,
   { css: `.tfill{transform-box:fill-box;transform-origin:50% 100%}[data-at="0"].at .tfill{transform:scaleY(.08)}svg:has([data-at="2"].at) .tfill{animation:t1rise 4s steps(5,end) both}
@@ -6599,6 +6599,21 @@ html:not(.u-short) .u-page .item:not(:has(.markall),.many) > .chain > li.blank:h
 @media (min-width:600px) and (max-width:899.98px){.u-stage{padding:var(--sp-3)}body.u-page:not(.u-nopic){--u-sheet-w:min(var(--side-min),48vw)}}
 
 .u-watchstage .pic > svg{overflow:visible}
+
+
+@media (max-width:599.98px){
+  .u-brief .u-page section.part#watch:not([hidden]){display:flex;flex-direction:column}
+  .u-brief #watch > .u-lesson{display:contents}
+  .u-brief #watch > .u-lesson > *{margin-top:var(--sp-3)}
+  .u-brief #watch > .u-lesson > .controls{display:contents}
+  .u-brief #watch .controls > .row{order:1;margin-top:var(--sp-1)}
+  .u-brief #watch > .u-lesson > :is(#lesson-main,.card){order:2}
+  .u-brief #watch .controls > .track{order:3}
+  .u-brief #watch > :not(.u-lesson){order:4}
+  .u-brief #watch > .u-lesson > .u-opts{order:5}
+  .u-brief #watch > .u-lesson > header{order:6}
+  .u-brief #watch > .u-lesson > nav.chapters{order:7}
+}
 </style>
 </head>
 <body>
@@ -7058,6 +7073,9 @@ const homeLive = () => route() === 'home' && !RM() && D.visibilityState !== 'hid
 const loopsOf = svg => (svg && svg.getAnimations ? svg.getAnimations({ subtree: true }) : []).filter(a => a.animationName && a.effect && a.effect.getTiming().iterations === Infinity);
 
 function atRest(svg, f) { const A = loopsOf(svg).filter(a => a.currentTime !== null).map(a => [a, a.currentTime]); A.forEach(([a]) => { a.currentTime = 0; }); try { f(); } finally { A.forEach(([a, t]) => { a.currentTime = t; }); } }
+
+function atEnd(svg, f) { const A = (svg.getAnimations ? svg.getAnimations({ subtree: true }) : []).flatMap(a => { const e = a.effect && a.effect.getComputedTiming().endTime; return a.playState !== 'finished' && a.playbackRate > 0 && a.currentTime !== null && Number.isFinite(e) ? [[a, a.currentTime, e]] : []; });
+  A.forEach(([a, , e]) => { a.currentTime = e; }); try { f(); } finally { A.forEach(([a, t]) => { a.currentTime = t; }); } }
 function runLoops(svg) { const on = homeLive(); loopsOf(svg).forEach(a => { if (on) a.play(); else a.pause(); });
   if (svg.pauseAnimations) try { if (on && $('[repeatCount="indefinite"]', svg)) svg.unpauseAnimations(); else svg.pauseAnimations(); } catch (e) {} }
 const figLoops = () => { const svg = $('svg', fig); if (svg && !fig.hidden && fig.dataset.src) runLoops(svg); };
@@ -7263,7 +7281,7 @@ function floorText() {
       if (t.dataset.fs0 === undefined) { t.style.removeProperty('font-size'); t.dataset.fs0 = parseFloat(getComputedStyle(t).fontSize) || 0; }
       const m = t.getCTM(), k = m ? Math.hypot(m.a, m.b) * zoom : 0, fs0 = +t.dataset.fs0; if (!k || !fs0) return;
       const want = FLOOR / k; if (want > fs0 + .05) t.style.setProperty('font-size', want.toFixed(2) + 'px', 'important'); else t.style.removeProperty('font-size'); });
-    atRest(svg, () => declutter(svg, zoom)); });
+    atRest(svg, () => atEnd(svg, () => declutter(svg, zoom))); });
 }
 floorReady = true;
 let floorT = 0, floorL = 0; const floorSoon = () => { cancelAnimationFrame(floorT); floorT = requestAnimationFrame(() => requestAnimationFrame(floorText)); clearTimeout(floorL); floorL = setTimeout(floorText, 900); };
@@ -7439,7 +7457,7 @@ function clampText(el, lines) {
 }
 const stageKey = () => (ws.hidden ? fig.dataset.src || fig.innerHTML.length + '' : 'watch');
 function apply(fromNav) {
-  const r = route(), s = status(), key0 = stageKey();
+  const r = route(), s = status(), key0 = stageKey(); if (r === 'watch' && r !== current) settleBrief(); leanClass(r);
 
 
   const carryOn = r === 'watch' && !fig.hidden && fig.dataset.src === hookSVG && window.__lesson && !__lesson.ended() && (L.steps[__lesson.idx()] || {}).pic === hookSVG && $('svg', fig);
@@ -7563,7 +7581,8 @@ function setSnap(v, glide) {
   if (snapAnim) { snapAnim.onfinish = null; snapAnim.cancel(); snapAnim = null; }
   snap = v; if (v === 'peek') peekBar();
   sayHandle();
-  const f = move ? stageFirst() : null; stageH(h1); if (f) stagePlay(f);
+  const f = move ? stageFirst() : null, flip = leanClass(); stageH(h1); if (flip) refit(); if (f && !flip) stagePlay(f); else if (f) f.svg.animate([{ opacity: .3 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });
+ 
   const settle = () => { sheet.dataset.snap = v; root.style.setProperty('--u-sheet-h', h1 + 'px'); };
   if (!move) { settle(); return; }
   const down = h1 < cur; if (down) root.style.setProperty('--u-sheet-h', cur + 'px'); else settle();
@@ -7576,7 +7595,27 @@ const vv = window.visualViewport;
 const kb = () => !!vv && phone() && Math.abs(vv.scale - 1) < .05 && innerHeight - vv.height > 120;
 const vh = () => (kb() ? vv.height + Math.min(vv.offsetTop, barH()) : innerHeight);
 const barH = () => $('#u-bar').getBoundingClientRect().height || 52;
-const snapPx = v => v === 'peek' ? 120 : v === 'half' ? Math.round(small() ? vh() - barH() - PICH() : vh() * 0.5) : Math.round(vh() - barH());
+
+
+
+const shortQ = matchMedia('(max-width:599.98px) and (max-height:819.98px) and (max-aspect-ratio:4/3)');
+
+
+let brief = false, briefW = 0, turned = -1e4, typed = -1e4;
+const settleBrief = () => { const a = D.activeElement, now = performance.now(); if (innerWidth !== briefW) turned = now; else if (kb() || a && a.matches('input') && sheet.contains(a) || now - typed < 800) return; briefW = innerWidth; brief = shortQ.matches; root.classList.toggle('u-brief', brief); };
+sheet.addEventListener('focusout', e => { if (e.target.matches('input')) typed = performance.now(); });
+settleBrief();
+const isLean = (r = current || route()) => { const p = window.__lesson, b = L && L.steps[p ? p.idx() : 0]; return brief && r === 'watch' && !!b && !(p && p.ended()) && !b.ask && !b.card; };
+const leanClass = r => { const v = isLean(r), was = root.classList.contains('u-lean'); root.classList.toggle('u-lean', v); return v !== was; };
+const leanPx = () => { const row = $('.u-lesson .controls .row', SEC.watch); return Math.min(vh() * .5, scroller.offsetTop + (seg.offsetHeight || 53) + (row && row.offsetHeight || 44) + 24); };
+const refit = () => { const v = $('.pic > svg', ws); if (!v || ws.hidden) return; bare(v); if (window.LP && LP.crop) atRest(v, () => LP.crop(v)); floorText(); };
+
+
+
+if (L) L.room = byItself => { const had = brief; settleBrief(); if (!had && !brief || current !== 'watch') return false; const was = root.classList.contains('u-lean'), drag = sheet.classList.contains('u-drag');
+  if (drag || kb() || snap === 'peek' || snap === 'full' && byItself) { if (leanClass()) refit(); if (!drag && !kb()) stageH(snapPx(snap)); return was !== isLean(); }
+  if (snap !== 'half' || Math.abs(snapPx('half') - parseFloat(root.style.getPropertyValue('--u-sheet-h'))) > 1 || snapAnim) setSnap('half', true); return was !== isLean(); };
+const snapPx = v => v === 'peek' ? 120 : v === 'half' ? Math.round(isLean() ? leanPx() : small() ? vh() - barH() - PICH() : vh() * 0.5) : Math.round(vh() - barH());
 $('#u-handle').onclick = () => { openSnap = false; const i = SNAPS.indexOf(snap); let n; if (cycleUp) { n = i + 1; if (n >= SNAPS.length) { n = 1; cycleUp = false; } } else { n = i - 1; if (n < 0) { n = 1; cycleUp = true; } } if (snap === 'full' && !cycleUp) n = 1; setSnap(SNAPS[n], true); if (SNAPS[n] === 'full') cycleUp = false; if (SNAPS[n] === 'peek') cycleUp = true; };
 $('#u-handle').addEventListener('pointerdown', e => e.preventDefault());
 
@@ -7584,7 +7623,7 @@ $('#u-handle').addEventListener('pointerdown', e => e.preventDefault());
   hd.addEventListener('click', e => { if (moved && e.detail) e.stopImmediatePropagation(); moved = false; }, true);
   hd.addEventListener('pointerdown', e => { moved = false; if (!phone()) return; setSnap(snap); y0 = e.clientY; h0 = sheet.getBoundingClientRect().height; t0 = performance.now(); hd.setPointerCapture(e.pointerId); sheet.classList.add('u-drag'); });
   hd.addEventListener('pointermove', e => { if (!hd.hasPointerCapture(e.pointerId)) return; const dy = e.clientY - y0; if (Math.abs(dy) > 4) moved = true; const h = Math.max(120, Math.min(vh() - barH(), h0 - dy)); if (moved && sheet.dataset.snap === 'peek' && h > 150) sheet.dataset.snap = 'half'; root.style.setProperty('--u-sheet-h', h + 'px'); stageH(h); });
-  const end = e => { if (!hd.hasPointerCapture(e.pointerId)) return; hd.releasePointerCapture(e.pointerId); sheet.classList.remove('u-drag'); if (!moved) return; openSnap = false;
+  const end = e => { if (!hd.hasPointerCapture(e.pointerId)) return; hd.releasePointerCapture(e.pointerId); sheet.classList.remove('u-drag'); if (!moved) { if (Math.abs(snapPx(snap) - sheet.offsetHeight) > 1) setSnap(snap, true); return; } openSnap = false;
     const h = sheet.getBoundingClientRect().height, v = (e.clientY - y0) / Math.max(1, performance.now() - t0);
     const pick = v > 0.8 ? 'peek' : v < -0.8 ? 'full' : SNAPS.map(k => [k, Math.abs(snapPx(k) - h)]).sort((a, b) => a[1] - b[1])[0][0];
     setSnap(pick, true); };
@@ -7620,7 +7659,7 @@ function onRoom() {
   else { sheet.style.borderRadius = ''; if (hadKb) setSnap(snap); }
   hadKb = k; }
 if (vv) { vv.addEventListener('resize', onRoom); vv.addEventListener('scroll', () => { if (hadKb || kb()) onRoom(); }); }
-addEventListener('resize', () => { onRoom(); setSnap(snap); fitSheet(); });
+addEventListener('resize', () => { if (innerWidth !== briefW || performance.now() - turned < 1000) settleBrief(); onRoom(); setSnap(snap); fitSheet(); });
 onRoom(); setSnap('half'); fitSheet();
 
 
