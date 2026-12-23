@@ -13,6 +13,7 @@
      L9  the stage's picture is framed again when the window is resized: the same frame as a page opened at that size; and a
          phone turned with Watch open, both ways, keeps every label and cuts none
      L10 a label stays with the thing it names in a narrow side column and a low window (data-obj, data-on, data-by): Review, Practise, Watch
+     L13 at 640x400 (1280x800 at 200 % zoom) what has the focus is on screen and clear of the bars, in the Watch and as each skill's problem opens
      SHOTS=<folder> saves a picture of every state. */
 import { chromium } from '../../../tools/qa/node_modules/playwright/index.mjs';
 import { readFileSync, mkdirSync } from 'node:fs';
@@ -104,6 +105,29 @@ async function focus(u, forced) {
       if (!r || seen.has(r.key)) break; seen.add(r.key); n++; if (r.same) bad.add(`${h || 'home'} ${r.name}`); } }
   ok(n > 20 && !bad.size, `${tag} L4: every control shows the focus (${n} tried; ${[...bad].slice(0, 6).join('; ')})`); await ctx.close();
 }
+/* L13: 1280x800 at 200 % zoom. What has the focus is on screen and clear of the bars: a choice reached by Tab, after a wrong choice (where
+   Enter then picks nothing out of sight, and Tab goes to a choice in view), after a wrong number, and as every skill's problem opens */
+const CLEAR = () => { const e = document.activeElement; if (!e || e === document.body) return 'nothing has the focus'; const r = [...e.getClientRects()].find(q => q.width > 4) || e.getBoundingClientRect(), x = r.left + Math.min(12, r.width / 2);
+  const over = [r.top + 4, Math.min(r.bottom - 4, r.top + 60)].map(y => { const t = document.elementFromPoint(x, y); return !t ? 'off the screen' : e.contains(t) || t.contains(e) ? '' : 'under ' + t.tagName.toLowerCase() + '.' + (t.closest('.u-seg,.cbar') || t).className; }).filter(Boolean); return over.length ? `"${e.textContent.trim().slice(0, 30)}" at ${Math.round(r.top)}: ${over.join(', ')}` : ''; };
+async function zoomed(u) {
+  const tag = `${u.unit} 640x400:`, ctx = await b.newContext({ viewport: { width: 640, height: 400 }, reducedMotion: 'reduce' }), pg = await ctx.newPage(), bad = [], url = 'file://' + ROOT + u.out; let n = 0; await ctx.route(/^(https?|wss?):/, r => r.abort());
+  const see = async (what, wait = 250) => { await pg.waitForTimeout(wait); n++; const r = await pg.evaluate(CLEAR); if (r) { bad.push(`${what}: ${r}`); if (SHOTS) await pg.screenshot({ path: `${SHOTS}/${u.unit}-640-${what.replace(/\W+/g, '-')}.png` }); } };
+  await pg.goto(url + '#watch'); await pg.waitForTimeout(400); const S = await pg.evaluate(() => LESSON.steps.map((s, i) => s.ask && { i, n: (s.ask.choices || []).length, ans: s.ask.ans, num: s.ask.num, tol: s.ask.tol, traps: s.ask.traps, guess: !!s.ask.guess }).filter(Boolean));
+  for (const s of S) { await pg.evaluate(k => __lesson.go(k), s.i); await pg.waitForTimeout(300);
+    if (s.n && !s.guess) { const w = s.ans ? 0 : 1; await pg.locator(`.ask .choices button[data-j="${w}"]`).evaluate(e => e.focus()); if (w) { await pg.keyboard.press('Shift+Tab'); await pg.keyboard.press('Tab'); } else { await pg.keyboard.press('Tab'); await pg.keyboard.press('Shift+Tab'); } await see(`step ${s.i + 1}, a choice`);
+      await pg.keyboard.press('Enter'); await see(`step ${s.i + 1}, after a wrong choice`); const on = await pg.evaluate(() => document.activeElement.matches('.choices button')); if (!on) { const twice = await pg.evaluate(() => document.querySelector('.ask .notes').textContent); if (twice) bad.push(`step ${s.i + 1}: the note has the focus and is announced too`); await pg.keyboard.press('Enter'); const done = await pg.evaluate(() => !document.querySelector('.ask .go').hidden); if (done) bad.push(`step ${s.i + 1}: Enter on the note picked an answer`); await pg.keyboard.press('Tab'); await see(`step ${s.i + 1}, Tab from the note`); if (!await pg.evaluate(() => document.activeElement.matches('.choices button:not([aria-disabled])'))) bad.push(`step ${s.i + 1}: Tab from the note does not lead to a choice`); } }
+    else if (s.num !== undefined) { const m = await pg.evaluate(([a, miss]) => eval(miss)(a.num, a.tol, a.traps), [s, `(${MISS})`]); await pg.locator('#numIn').fill(m); await pg.locator('#numIn').press('Enter'); await see(`step ${s.i + 1}, after a wrong number`); } }
+  /* the resume card lies over the stage: nothing under it takes the focus, forwards or backwards; once it is gone the stage is as before */
+  await pg.evaluate(() => __lesson.go(2)); await pg.waitForTimeout(150); await pg.goto('about:blank'); await pg.goto(url + '#watch'); await pg.waitForTimeout(400);
+  const card = () => pg.evaluate(() => { const c = document.querySelector('#u-resume'), e = document.activeElement; return { up: !c.hidden, under: !!e && !!e.closest('#u-stage') && !c.contains(e) ? `${e.tagName.toLowerCase()}#${e.id}` : '', inert: document.querySelectorAll('#u-stage [inert], #u-stage[inert]').length }; });
+  if (!(await card()).up) bad.push('the resume card did not come up'); else { const hit = new Set();
+    for (const k of ['Shift+Tab', 'Tab']) for (let i = 0; i < 40; i++) { await pg.keyboard.press(k); const c = await card(); if (c.under) hit.add(`${c.under} by ${k}`); } n++; if (hit.size) bad.push(`under the resume card the focus lands on ${[...hit].join(', ')}`);
+    await pg.locator('#u-resume [data-r="1"]').evaluate(e => e.click()); await pg.waitForTimeout(150); const c = await card(); if (c.up || c.inert) bad.push(`the card is answered, but the stage is still shut (${JSON.stringify(c)})`); }
+  const ids = await pg.evaluate(() => [...JET_UNIT.skills, ...JET_UNIT.deep || []].map(i => [i, !!JetSkills[i].depth])); let named = 0;
+  for (const [id, deep] of ids) { await pg.evaluate(([all, id]) => { const d = { stage: 2, streak: 3, right: 3, tries: 3, mastered: true, box: 3, due: Date.now() + 9e9, seen: [] }; localStorage.setItem('jet-course-skills', JSON.stringify({ v: 1, skills: Object.fromEntries(all.map(i => [i, i === id ? { stage: 2, streak: 0, right: 2, tries: 2, guided: 1, mastered: false, seen: [] } : d])), done: {} })); }, [ids.map(x => x[0]), id]);
+    await pg.goto('about:blank'); await pg.goto(url + (deep ? '#deep' : '#practise')); await pg.waitForTimeout(200); await pg.locator(`button[data-s="${id}"]`).first().evaluate(e => e.click()); await see(`${id} opens`);
+    const q = await pg.evaluate(() => { const it = [...document.querySelectorAll('.item')].find(e => e.offsetParent), g = document.querySelector('#u-seg'), lo = g.getBoundingClientRect().bottom, m = it.querySelector(':scope > .meta').getBoundingClientRect(), c = it.querySelector(':scope > .ctx').getBoundingClientRect(); return { fits: c.bottom - m.top <= innerHeight - lo - 17, name: Math.round(m.top - lo) }; }); if (q.fits) { named++; if (q.name < 0) bad.push(`${id}: its name fits above the question, but is ${-q.name} px under the bar`); } }
+  const least = ids.length + S.reduce((k, s) => k + (s.n && !s.guess ? 2 : s.num !== undefined ? 1 : 0), 0); ok(n >= least && !bad.length, `${tag} L13: what has the focus is on screen, clear of the bars (${n} looked at, ${named} problems open with the skill's name; ${bad.length} not: ${bad.slice(0, 8).join('; ')})`); await ctx.close(); }
 /* a number that is a plain miss for this answer: outside its tolerance and 1 %, no rounding of it, near no named slip and no soft message. In the page */
 const MISS = (ans, tol, traps) => [1.37, .73, 1.61, .58, 2.3, .41].map(f => String(+((ans || 1) * f).toPrecision(5))).find(t => { const v = +t, d = Math.abs(v - ans); return d > tol && d > .01 * Math.abs(ans) && !LP.isRounding(v, ans) && !LP.fewFigures(t, v, ans) && !LP.nearestTrap(v, traps || [], tol); }) || '';
 /* L5: the calculator, in Practise and in the Watch */
@@ -260,7 +284,7 @@ async function belongs(u) {
   ok(!moved.size, `${u.unit} L10: the player leaves every tagged label where it is drawn (${[...moved].join(', ') || 'none moved'})`);
   ok(caught && caught.out.length, `${u.unit} L10: the check catches a label moved off its object (${caught && caught.out[0]})`);
 }
-const W = 3, more = units.flatMap(u => [() => resized(u), () => belongs(u), () => focus(u), () => focus(u, true), () => calculator(u), () => strip(u), ...[[390, 844], [1024, 768], [1280, 800], [1366, 768], [932, 430], [932, 370]].map(([w, h]) => () => labels(u, w, h)), () => steps(u, 390, 844), () => steps(u, 640, 400), () => steps(u, 1280, 800)]);
+const W = 3, more = units.flatMap(u => [() => resized(u), () => belongs(u), () => focus(u), () => focus(u, true), () => zoomed(u), () => calculator(u), () => strip(u), ...[[390, 844], [1024, 768], [1280, 800], [1366, 768], [932, 430], [932, 370]].map(([w, h]) => () => labels(u, w, h)), () => steps(u, 390, 844), () => steps(u, 640, 400), () => steps(u, 1280, 800)]);
 await Promise.all(Array.from({ length: W }, async () => { while (jobs.length) await run(jobs.shift()); }));
 for (const u of units) more.push(() => keyboard(u));
 await Promise.all(Array.from({ length: W }, async () => { while (more.length) await more.shift()(); }));
