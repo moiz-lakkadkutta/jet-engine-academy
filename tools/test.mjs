@@ -92,6 +92,7 @@ const steps = [
   ['lesson pictures library (JetPics)', ['kit/lesson/test/pics.test.mjs'], { counted: true }],
   ['lesson slips and method lines', ['kit/lesson/test/slips.mjs'], { counted: true }],
   ['typed numbers with spaces', ['kit/lesson/test/typed.mjs'], { counted: true }],
+  ['lesson tests refuse an unregistered unit', ['kit/lesson/test/units.test.mjs'], { counted: true }],
   ['unit factory self-test (new-unit.mjs)', ['tools/new-unit.mjs', '--self-test'], { counted: true }],
   ['persona panel runner self-test', ['tools/panel.mjs', '--self-test'], { counted: true }],
   ['voice build: retry, quota, resume (fake fetch)', ['docs/lessons/voice/test/build-voice.test.mjs'], { counted: true }]
