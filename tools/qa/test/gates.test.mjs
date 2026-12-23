@@ -6,7 +6,7 @@ let pass = 0, fail = 0; const ok = (c, m) => { console.log(`${c ? 'ok   ' : 'FAI
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'gates-test-')), put = (f, s) => { fs.writeFileSync(path.join(tmp, f), s); return path.join(tmp, f); };
 try {
   /* what a test can see. false = the same run for both widths; true or null = once for each */
-  put('reads.mjs', "export const w = process.env.QA_VIEWPORT;"); put('mid.mjs', "export * from './reads.mjs';"); put('plain.mjs', 'export const a = 1;');
+  put('reads.mjs', "export const w = process.env.QA_VIEWPORT;"); put('mid.mjs', "export * from './reads.mjs';"); put('plain.mjs', 'export const a = 1;'); put('vp.cjs', 'exports.v = process.env.QA_VIEWPORT;');
   const joined = f => seesViewport(f) === false;
   for (const [what, src, same] of [
     ['mentions neither', "import fs from 'node:fs'; import { a } from './plain.mjs'; const S = process.env.SHOTS || '';", true],
@@ -16,6 +16,8 @@ try {
     ['reads it two files away', "import { w } from './mid.mjs';", false],
     ['reads it in a file loaded with import()', "const m = await import('./reads.mjs');", false],
     ['loads a file by a computed name', 'const m = await import(name);', false],
+    ['reads it in a file loaded with require()', "import { createRequire } from 'node:module'; const require = createRequire(import.meta.url); require('./vp.cjs');", false],
+    ['reads it in a file loaded with createRequire()()', "import { createRequire } from 'node:module'; createRequire(import.meta.url)('./vp.cjs');", false],
     ['takes the environment apart', 'const { env } = process; const v = env[k];', false],
     ['reads a computed variable', "const v = process.env['QA_' + 'VIEW' + 'PORT'];", false],
     ['hands the environment on', "start({ ...process.env });", false],

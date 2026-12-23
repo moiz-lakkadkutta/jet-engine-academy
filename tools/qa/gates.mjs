@@ -15,13 +15,13 @@ import { spawn, spawnSync } from 'node:child_process'; import { fileURLToPath, p
 import { run, browserMissing } from './lessons.mjs'; import { NO_BROWSER_EXIT, noBrowserLine } from './lib/no-browser.mjs';
 import * as passed from './lib/passed.mjs'; import { ROOT, moduleUnits, legacyUnits } from '../../kit/lesson/paths.mjs';
 
-/* does the test, or a file it imports, read the viewport? null = cannot tell */
-const IMPORT = /(?:^|[\s;])(?:import|export)\s*(?:[^'"();]*?\sfrom\s*)?['"]([^'"]+)['"]|\bimport\(\s*(?:(['"])([^'"]+)\2\s*\)|([^)]*))/g;
+/* does the test, or a file it imports or requires, read the viewport? null = cannot tell */
+const IMPORT = /(?:^|[\s;])(?:import|export)\s*(?:[^'"();]*?\sfrom\s*)?['"]([^'"]+)['"]|\b(?:import|require|createRequire\([^()]*\))\(\s*(?:(['"])([^'"]+)\2\s*\)|([^)]*))/g;
 export function seesViewport(file, seen = new Set()) {
   const f = path.resolve(ROOT, file); if (seen.has(f)) return false; seen.add(f);
   let src; try { src = fs.readFileSync(f, 'utf8'); } catch { return null; }
   if (/QA_VIEWPORT/.test(src)) return true;
-  if (/process\s*\[|\{[^}]*\benv\b[^}]*\}\s*=\s*process|process\.env(?!\.[A-Z_a-z]|\w)|child_process|node:worker|\brequire\(\s*[^'")\s]/.test(src)) return null;
+  if (/process\s*\[|\{[^}]*\benv\b[^}]*\}\s*=\s*process|process\.env(?!\.[A-Z_a-z]|\w)|child_process|node:worker/.test(src)) return null;
   let r = false;
   for (const m of src.matchAll(IMPORT)) { const at = m[1] || m[3];
     if (!at) { if (/node_modules\/playwright\//.test(m[4] || '')) continue; return null; }   // a computed import: only Playwright's is known
@@ -59,16 +59,16 @@ async function main(argv) {
   const show = r => `${r.missing || r.file}${r.args?.length ? ' ' + r.args.join(' ') : ''}${r.sees === false ? '' : ' @' + r.vp}`;
   if (A.list) { P.runs.forEach(r => console.log(`  ${show(r).padEnd(78)} covers ${r.covers.join(' ')}`)); return; }
   const want = process.env.SWARM_SLOT ?? path.join(os.homedir(), 'jet/swarm/slot.sh'), slot = want !== 'none' && fs.existsSync(want) ? want : null;
-  const art = fs.mkdtempSync(path.join(os.tmpdir(), 'qa-gates-')), T0 = Date.now(), results = [], memo = new Map(), kids = new Set();
+  const art = fs.mkdtempSync(path.join(os.tmpdir(), 'qa-gates-')), T0 = Date.now(), results = [], kids = new Set();
   const stop = s => { for (const k of kids) k.kill('SIGTERM'); process.exit(s === 'SIGINT' ? 130 : 143); }; process.on('SIGINT', stop); process.on('SIGTERM', stop);
   const once = (r, notes) => new Promise(res => { const cmd = [process.execPath, r.file, ...r.args], [c, ...a] = slot ? [slot, ...cmd] : cmd, t = Date.now(); let out = '';
-    const k = spawn(c, a, { cwd: ROOT, env: { ...process.env, QA_VIEWPORT: r.vp, QA_ARTIFACTS: art, ...(notes ? { QA_READS: notes, NODE_OPTIONS: `${process.env.NODE_OPTIONS || ''} --import ${pathToFileURL(passed.PRELOAD).href}`.trim() } : {}) } }); kids.add(k);
+    const k = spawn(c, a, { cwd: ROOT, env: { ...(A.reuse ? passed.clean(process.env) : process.env), QA_VIEWPORT: r.vp, QA_ARTIFACTS: art, ...(notes ? { QA_READS: notes, NODE_OPTIONS: `${process.env.NODE_OPTIONS || ''} --import ${pathToFileURL(passed.PRELOAD).href}`.trim() } : {}) } }); kids.add(k);
     k.stdout.on('data', d => out += d); k.stderr.on('data', d => out += d); k.on('error', e => { out += `\n${e.message}`; });
     k.on('close', code => { kids.delete(k); res({ code, out, s: (Date.now() - t) / 1000 }); }); });
   /* the longest first, so nothing long is left for the end */
   const heavy = f => ['cues', 'stage-page', 'layout', 'exam-stage', 'golden-journey', 'unit-page', 'contrast'].findIndex(n => f?.endsWith(`/${n}.mjs`)), todo = [...P.runs].sort((a, b) => (heavy(a.file) + 99) % 99 - (heavy(b.file) + 99) % 99);
   await Promise.all(Array.from({ length: jobs }, async () => { while (todo.length) { const r = todo.shift(); let x, tries = 0, why = null;
-    const old = A.reuse && !r.missing && !(r.browser && missing) ? await passed.find(r, memo) : null;
+    const old = A.reuse && !r.missing && !(r.browser && missing) ? await passed.find(r) : null;
     if (old) { results.push({ test: show(r), covers: r.covers, ok: true, reused: old.when, inputs: old.inputs.length, seconds: 0, last: old.last }); console.log(`same     0s ${show(r).padEnd(70)} NOT RUN: passed ${old.when.slice(0, 16).replace('T', ' ')} UTC with the same ${old.inputs.length} inputs · ${old.last}`); continue; }
     const notes = A.reuse && !passed.whyNot(r.file || '') ? fs.mkdtempSync(path.join(os.tmpdir(), 'qa-reads-')) : null, started = Date.now();
     if (r.missing) x = { code: 1, out: `QA_NO_UNIT_TEST: ${r.missing} is missing`, s: 0 }; else if (r.browser && missing) x = { code: 3, out: 'QA_NO_BROWSER: not run', s: 0 };
