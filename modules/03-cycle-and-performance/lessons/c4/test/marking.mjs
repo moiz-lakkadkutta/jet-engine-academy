@@ -1,0 +1,28 @@
+// Every problem judged by the page's own judgeNum (practice.js), on the answer shown alone and in every box of the steps: the right value in
+// full, to 4 and to 3 figures is right; every named mistake is refused
+// and answered with a named mistake. No problem may carry the "keep 4 figures" message: c4's tolerances take 3-figure working by every
+// taught route (routes.mjs), so it is not needed.
+//   node modules/03-cycle-and-performance/lessons/c4/test/marking.mjs [problems per variant]     (unit-page.mjs runs it, so the lessons gate does)
+import vm from 'node:vm'; import { readFileSync } from 'node:fs'; import { createRequire } from 'node:module'; import { pathToFileURL } from 'node:url';
+import { ROOT, RUNTIME_SCRIPTS } from '../../../../../kit/lesson/paths.mjs';
+export const marking = (N = 200, skillsFile = new URL('../skills.js', import.meta.url)) => {
+  const require = createRequire(import.meta.url), ctx = { JetRef: require(ROOT + 'kit/reference/reference.js'), console, document: { readyState: 'loading', addEventListener() {} }, queueMicrotask() {} }; ctx.window = ctx; vm.createContext(ctx);
+  vm.runInContext('{ let s = 7; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647; }', ctx);
+  const run = f => vm.runInContext(readFileSync(f, 'utf8'), ctx, { filename: String(f) });
+  for (const f of RUNTIME_SCRIPTS) if (/player\.js$|skills-runtime\.js$/.test(f)) run(ROOT + f);
+  for (const f of ['calc.js']) run(new URL('../' + f, import.meta.url)); run(skillsFile);
+  const src = readFileSync(ROOT + 'kit/lesson/practice.js', 'utf8'), cut = (a, b) => { const i = src.indexOf(a), j = src.indexOf(b, i); if (i < 0 || j < 0) throw new Error('practice.js: no ' + a); return src.slice(i, j); };
+  vm.runInContext(`const esc = t => String(t); ${cut('const USES =', '/* items recently')}; window.judge = (P, raw, st) => { const chain = !!st, keyOnly = false; ${cut('  const CLOSE =', '  const miss =')}; return st ? judgeNum(raw, st.v, st.t, st.pool, st.unit, st.last) : judgeNum(raw, P.ans, P.tol, P.traps, P.unit, true); };`, ctx);
+  const rng = a => () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const box = (p, i) => { const st = p.steps[i], last = i === p.steps.length - 1, up = new Set(p.steps.slice(0, i).flatMap(x => (x.traps || []).map(t => t[1]))); const t = st.tol || Math.abs(st.v) * 0.01, all = [...(st.traps || []), ...(last ? p.traps : [])], gone = all.filter(x => up.has(x[1])).map(x => x[0]); return { v: st.v, t, unit: st.unit ?? p.unit, last, pool: all.filter(x => !up.has(x[1]) && !gone.some(g => Math.abs(g - x[0]) <= t)) }; };
+  const T = { problems: 0, right: 0, slips: 0, bad: 0 }, V = {}, plain = v => +v.toPrecision(12) >= 1e-6 && !/e/.test(String(+v.toPrecision(12)));
+  for (const id of ['c4.tsfc', 'c4.specific', 'c4.trip', 'c4.link', 'c4.exam', 'c4.range']) for (const o of [{ solo: true }, {}]) for (let i = 1; i <= N * 14; i++) { const p = ctx.JetSkills[id].gen(rng(i * 7919), o), c = V[p.variant] = V[p.variant] || { bad: 0, ex: '' }; T.problems++;
+    const wrong = x => { c.bad++; T.bad++; c.ex = c.ex || x; }; if ([p, ...p.steps].some(x => (x.traps || []).some(t => /at least 4 figures/.test(t[1])))) wrong('carries the keep-4 message');
+    for (const [k, a, w] of [[null, p.ans, null], ...p.steps.map((x, k) => [k, x.v, box(p, k)])]) { const at = k == null ? 'answer' : 'box ' + (k + 1);
+      for (const n of [12, 4, 3]) { const t = n > 4 ? String(+a.toPrecision(12)) : a.toPrecision(n); if (/e/.test(t)) continue; T.right++; const m = ctx.judge(p, t, w); if (m) wrong(`${at} ${a}, typed ${t}: ${m.msg.slice(0, 60)}`); }
+      for (const [x] of w ? w.pool : p.traps) { if (x <= 0 || !plain(x)) continue; const t = String(+x.toPrecision(5)); if (/e/.test(t)) continue; T.slips++; const m = ctx.judge(p, t, w); if (!m) wrong(`${at} ${a}: the mistake ${t} is marked right`); else if (!m.trap && !m.close && !m.unit) wrong(`${at} ${a}: the mistake ${t} is not named: ${m.msg.slice(0, 60)}`); } } }
+  return { ...T, variants: V };
+};
+if (import.meta.url === pathToFileURL(process.argv[1]).href) { const A = process.argv.slice(2).filter(a => a[0] !== '-'), r = marking(+A[0] || 200, A[1] && pathToFileURL(A[1]));
+  for (const [k, v] of Object.entries(r.variants)) if (v.bad) console.log(`FAIL ${k}: ${v.bad} judged wrongly (${v.ex})`);
+  console.log(`c4 marking: ${r.problems} problems, ${Object.keys(r.variants).length} variants, ${r.right} right values and ${r.slips} named mistakes typed, ${r.bad} judged wrongly`); process.exit(r.bad ? 1 : 0); }
