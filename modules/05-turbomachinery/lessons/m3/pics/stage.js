@@ -8,7 +8,7 @@ const M = window.M3, P = window.M3P, { txt, arr, cue, svg, f, r1, q1, q0, pair, 
 { const y0 = 196, layer = d => `<path d="M20 ${y0}${d}V${y0}Z" class="slow"/>`;
   P.hill = svg(460, 330, 'The passage between two compressor blades, drawn straight. It gets wider, so the air slows down and its pressure rises. A thin layer of slow air lies along the blade. When the pressure rises too steeply, that layer stops and turns back, and the flow breaks away from the blade.',
     `${cue(0, `<path d="M20 92L440 26V10H20Z" class="soft"/><rect x="20" y="${y0}" width="420" height="16" class="soft"/>`)}
-     ${cue(1, `${arr(30, 128, 146, 124, { q: 'rel' })}${arr(186, 116, 268, 109, { q: 'rel' })}${arr(318, 100, 374, 94, { q: 'rel' })}${txt(28, 118, 'fast', '', { q: 'rel' })}${txt(390, 74, 'slow', '', { q: 'rel' })}<path d="M20 312L440 244V318H20Z" class="soft"/>${txt(28, 266, 'pressure rises', ink)}`)}
+     ${cue(1, `${arr(30, 131, 146, 127, { q: 'rel' })}${arr(186, 116, 268, 109, { q: 'rel' })}${arr(318, 100, 374, 94, { q: 'rel' })}${txt(36, 114, 'fast', '', { q: 'rel' })}${txt(390, 74, 'slow', '', { q: 'rel' })}<path d="M20 312L440 244V318H20Z" class="soft"/>${txt(28, 266, 'pressure rises', ink)}`)}
      ${cue(3, `<g class="held">${layer(`L20 ${y0 - 6}C160 ${y0 - 9} 300 ${y0 - 14} 440 ${y0 - 22}`)}</g>`)}
      ${cue(4, `<g class="lift">${layer(`L20 ${y0 - 6}C150 ${y0 - 9} 210 ${y0 - 16} 260 ${y0 - 40}S380 ${y0 - 74} 440 ${y0 - 84}`)}${arr(414, y0 - 22, 318, y0 - 14)}</g>`)}
      ${cue(5, `<g class="lift">${txt(28, y0 - 34, 'breaks away', 'b')}</g>`)}`,
