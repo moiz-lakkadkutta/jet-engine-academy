@@ -271,7 +271,7 @@ html.theme-dark{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-
 
   @media (min-width:1100px) and (max-height:899px){.pic:has(> svg[data-stage="fan"]){width:min(900px,92%)}}
   .pic[hidden]{display:none}
-  .pic svg{width:100%;height:auto}
+  .pic > svg{width:100%;height:auto}
 
   :where(.pic svg) text{fill:var(--ink);font-family:var(--f-ui);font-size:15px}
   :where(.pic svg) .serif{font-family:var(--f-serif);font-style:italic;font-size:20px}
@@ -305,6 +305,7 @@ html.theme-dark{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-
   .item .givens{display:flex;flex-wrap:wrap;gap:var(--sp-2);list-style:none;padding:0;margin:0 0 var(--sp-4)}
   .item .givens li{background:var(--tile);border-radius:var(--r-m);padding:4px 10px;font-size:var(--fs-min);font-family:var(--f-mono)}
   .item .chain{margin:0 0 var(--sp-3);padding-left:1.4em;display:grid;gap:var(--sp-2)}
+  .item .chain.one{padding-left:0}
   .item .chain li{line-height:1.5}
   .item .chain .lab{font-weight:600;margin-right:.6em}
   .item .chain .sh{font-family:var(--f-mono);font-size:.92em;color:var(--s-ink-2);margin-right:.6em}
@@ -384,7 +385,7 @@ html.theme-dark{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-
   .item .note{display:block;margin-top:4px}
 
 
-  .pic svg{max-height:var(--picroom,var(--room,70vh));width:auto;max-width:100%}
+  .pic > svg{max-height:var(--picroom,var(--room,70vh));width:auto;max-width:100%}
   .board #eq{max-height:var(--room,70vh)}
   .choices button.off,.judge button.off{opacity:.45;cursor:default}
   header .linkish,header .keylink,header .back{display:inline-flex;align-items:center;min-height:44px}
@@ -425,12 +426,12 @@ html.theme-dark{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-
     .board #eq{transform-origin:center;max-height:var(--room)}
   }
 
-  @media (max-height:520px) and (min-width:560px){main > .board,main > .pic:not([hidden]){min-width:0}main > .pic svg{max-width:100%;height:auto}}
+  @media (max-height:520px) and (min-width:560px){main > .board,main > .pic:not([hidden]){min-width:0}main > .pic > svg{max-width:100%;height:auto}}
   .mini.pm{min-width:44px;min-height:44px}
   .item.design .final,.item.design .whyq,.item.design .fb{scroll-margin-top:140px}
   .item .skillnav button{text-align:left}
   .item.design .dpic{width:100%;max-width:460px;justify-self:center}.item.design .dpic svg,.item .pic svg{width:100%;height:auto;display:block}
-  @media (max-height:520px) and (min-width:560px){main > .pic svg{max-height:min(var(--picroom,100dvh),calc(100dvh - 110px));width:auto;max-width:100%;margin:0 auto;display:block}}
+  @media (max-height:520px) and (min-width:560px){main > .pic > svg{max-height:min(var(--picroom,100dvh),calc(100dvh - 110px));width:auto;max-width:100%;margin:0 auto;display:block}}
 
   @media (max-width:700px){header{flex-wrap:wrap}header h1{flex:1 1 100%}}
   .item.design .slider{flex-wrap:wrap;min-width:0}.item.design .slider input[type=range]{min-width:0;flex:1 1 160px}.item.design .slider .live{flex:1 1 100%}
@@ -2803,7 +2804,7 @@ const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 
 function calcEval(src, ans, vars, known) {
 
-  let raw = String(src).replace(/[\u202f\u00a0]/g, ' ');
+  let raw = LP.joinGroups(src).replace(/[\u202f\u00a0]/g, ' ');
   let bad;
   if ((bad = raw.match(/\d\s+\d/))) throw Error('Remove the space inside the number (type 1000, not 1 000)');
   if ((bad = raw.match(/\d*\.\d*\.\d*/))) throw Error(`“${bad[0]}” has two decimal points`);
@@ -2816,6 +2817,7 @@ function calcEval(src, ans, vars, known) {
     if (/,.*,/.test(m) || pointDec && !commaDec && /^\d{2}/.test(m)) return m.replace(/,/g, '');
     throw Error(`“${m}” could be ${m.replace(',', '.')} or ${m.replace(',', '')}: type ${m.replace(',', '.')} with a point, or leave out the comma`);
   });
+  raw = raw.replace(/(?<![\d.,])(\d{4,}),(?=\d+(?![\d,.]))/g, '$1.');
   if ((bad = raw.match(/\d[\d,]*,\d[\d,]*\.\d|\d\.\d*,\d/))) throw Error(`“${bad[0]}”: use a point for decimals, and no commas`);
   const s = raw.replace(/(?<![\d.,])(\d),(\d+)(?![\d,])/g, '$1.$2').replace(/(sin|cos|tan)\s*(?:⁻¹|\^\s*-\s*1|-1)(?=\s*\()/g, 'a$1').replace(/:/g, '/').replace(/×/g, '*').replace(/÷/g, '/').replace(/−/g, '-').replace(/π/g, ' pi ').replace(/√/g, ' sqrt ').replace(/(?<![\d.])0,(\d+)/g, '0.$1').replace(/(\d),(\d{1,2})(?!\d)/g, '$1.$2').replace(/,/g, '').replace(/(?<![A-Za-z])x(?![A-Za-z])/g, '*');
 
@@ -2863,6 +2865,8 @@ LP.approx = t => String(t).trim().replace(/^(?:[≈~∼]|about|approx(?:\.|imate
 
 
 LP.joinGroups = t => String(t).replace(/(?<![\d.,]\s*)[1-9]\d{0,2}(?:\s+\d{3})+(?!\s*\d)/g, m => m.replace(/\s+/g, ''));
+
+LP.typedDigits = t => (LP.approx(LP.joinGroups(t).split(/[=≈]/).pop()).match(/[\d.,]+/) || [''])[0];
 LP.nums = t => {
   let x = LP.approx(String(t).split(/[=≈]/).pop()).replace(/[\s\u202f\u00a0]+(?=\d)/g, '').replace(/[−–]/g, '-');
   const m = x.match(/^([-+]?[\d.,]+)(?:[eE]([-+]?\d+))?/); if (!m) return [];
@@ -2942,7 +2946,7 @@ LP.roundedTo = (raw, v, ans) => { const n = LP.sigFigs(raw); if (!v || !ans || n
 
 
 LP.fewFigures = (raw, v, ans) => { const n = LP.roundedTo(raw, v, ans); if (!n || n > 2 || Math.abs(v - ans) <= 1e-9 * Math.abs(ans)) return null;
-  const t = LP.joinGroups(raw).trim(), z = /[.,]/.test(t) ? '' : (t.match(/0+(?=\D*$)/) || [''])[0], s = n > 1 ? 's' : '';
+  const t = LP.joinGroups(raw).trim(), z = /[.,]/.test(LP.approx(t.split(/[=≈]/).pop())) ? '' : (t.match(/0+(?=\D*$)/) || [''])[0], s = n > 1 ? 's' : '';
   return z ? `Close: ${esc(t)} is the answer rounded to ${n} significant figure${s}: the ${z.length > 1 ? 'zeros only hold' : 'zero only holds'} the place. Give at least 3, rounded from your working.` : `Close: ${esc(t)} gives only ${n} significant figure${s}. Give at least 3, rounded from your working, and keep full precision until the last step.`; };
 
 
@@ -3726,7 +3730,7 @@ function start() {
 
 
 
-  for (const q of [DOCK, '(min-width:600px) and (max-height:439.98px)', '(max-height:659.98px)', '(max-height:689.98px)', '(max-height:699.98px)', '(max-height:759.98px)']) matchMedia(q).addEventListener('change', () => { const svg = picEl.querySelector('svg'); if (svg && LP.bare) LP.bare(svg); LP.crop(svg); });
+  for (const q of [DOCK, '(min-width:600px) and (max-height:439.98px)', '(max-height:659.98px)', '(max-height:689.98px)', '(max-height:699.98px)', '(max-height:759.98px)', '(max-height:779.98px)', '(max-height:799.98px)', '(max-width:389.98px)']) matchMedia(q).addEventListener('change', () => { const svg = picEl.querySelector('svg'); if (svg && LP.bare) LP.bare(svg); LP.crop(svg); });
   if (window.ResizeObserver) new ResizeObserver(fitRoom).observe(document.querySelector('.controls'));
 
   const liveCap = () => { cap.setAttribute('aria-live', $('#voice').checked && !$('#voice').disabled ? 'off' : 'polite'); };
@@ -4777,6 +4781,17 @@ const toQuestion = el => { const q = document.documentElement.classList.contains
   const seg = sc.querySelector('.u-seg:not([hidden])'); q.tabIndex = -1; q.focus({ preventScroll: true });
   sc.scrollTop += q.getBoundingClientRect().top - sc.getBoundingClientRect().top - (seg ? seg.offsetHeight : 0) - 8; return true; };
 
+
+
+const settle = el => { const it = el.matches('.item') ? el : el.querySelector('.item'), sc = it && it.closest('.u-scroll'), q = it && it.querySelector(':scope > .ctx'); if (!sc || !q || !q.offsetParent || document.documentElement.classList.contains('u-short')) return false;
+  const row = [...it.querySelectorAll(':scope > form.num-row, li.blank')].find(e => e.offsetParent && e.querySelector('input:not(:disabled)') && getComputedStyle(e).position === 'sticky'); if (!row) return false;
+  const seg = sc.querySelector('.u-seg:not([hidden])'), base = sc.scrollTop, place = () => { const S = sc.getBoundingClientRect(), lo = S.top + (seg ? seg.offsetHeight : 0) + 8, hi = Math.min(S.bottom, innerHeight) - row.offsetHeight - 6, y = v => v - S.top + sc.scrollTop, box = e => e.getBoundingClientRect();
+    const parts = [...it.querySelectorAll(':scope > :is(.ctx, .givens, .how, .start), .chain > li.done')].filter(e => e.offsetParent && !(e.compareDocumentPosition(q) & 4)), ends = parts.map(e => y(box(e).bottom) - (hi - S.top)), cap = Math.max(0, y(box(q).top) - (lo - S.top)), must = parts.filter(e => e.matches('.ctx, .givens')).length;
+    let k = ends.length - 1; while (k >= must && ends[k] > cap) k--; const need = k < 0 ? 0 : ends[k];
+    sc.scrollTop = Math.min(cap, k === ends.length - 1 ? Math.max(base, need) : Math.max(0, need)); };
+  place(); if (sc.settled) sc.settled(); const ro = new ResizeObserver(() => { if (it.isConnected && it.offsetParent) place(); else stop(); }), EV = ['wheel', 'touchstart', 'pointerdown', 'keydown', 'input', 'resize'], stop = () => { ro.disconnect(); EV.forEach(e => removeEventListener(e, stop, true)); window.visualViewport?.removeEventListener('resize', stop); sc.settled = null; }; sc.settled = stop;
+  ro.observe(sc); EV.forEach(e => addEventListener(e, stop, { capture: true, passive: true })); window.visualViewport?.addEventListener('resize', stop); return true; };
+
 const seeAll = (el, box) => { const q = el.querySelector('.item > .ctx'), sc = q && q.closest('.u-scroll'); if (!sc) return; const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), lo = S.top + (seg ? seg.offsetHeight : 0) + 8, up = q.getBoundingClientRect().top - lo;
   if (up < 0 && (!box || box.getBoundingClientRect().bottom - up < S.bottom - 8)) sc.scrollTop += up; };
 const focusIn = x => { if (!x) return; x.focus({ preventScroll: true }); requestAnimationFrame(() => x.scrollIntoView({ block: 'center', behavior: 'auto' })); };
@@ -4897,10 +4912,9 @@ function item(el, id, stage, done, meta, opts = {}) {
     const rd = LP.read(raw, ans, tol, x => slip((final && P.absOK) ? Math.abs(x) : x));
     if (rd.ask) return { msg: rd.ask, close: true };
     const vv = (final && P.absOK) ? Math.abs(rd.v) : rd.v;
-    const sfTyped = (String(raw).match(/[\d.,]+/) || [''])[0].replace(/[.,]/g, '').replace(/^0+/, '').length;
+    const digs = LP.typedDigits(raw).replace(/[.,]/g, '').replace(/^0+/, ''), sfTyped = digs.length;
 
     const cutAt = n => { const p = 10 ** (Math.floor(Math.log10(Math.abs(ans))) - n + 1), tr = Math.trunc(ans / p) * p, rd = Math.round(ans / p) * p; return Math.abs(vv - tr) < 1e-9 * Math.max(1, Math.abs(ans)) && Math.abs(tr - rd) > 1e-12; };
-    const digs = (String(raw).match(/[\d.,]+/) || [''])[0].replace(/[.,]/g, '').replace(/^0+/, '');
     const cutHere = () => { if (sfTyped < 2 || !ans) return 0; for (let k = sfTyped; k >= 2; k--) if (/^0*$/.test(digs.slice(k)) && cutAt(k)) return k; return 0; };
     const sf3 = Math.abs(ans) ? 0.5 * 10 ** (Math.floor(Math.log10(Math.abs(ans))) - 2) : 0;
     const fx3 = () => { const t = ans.toPrecision(3); return /e/.test(t) ? String(+t) : t; };
@@ -4935,11 +4949,15 @@ function item(el, id, stage, done, meta, opts = {}) {
     fb.hidden = true; const mk = el.querySelector('.markall'); if (mk) mk.hidden = true;
     const J = P.judge ? [].concat(P.judge) : [];
     if (!J.length) { say(rightWhy()); return end(true); }
-    const j = $('.judge'); j.hidden = false; let left = J.length;
-    j.innerHTML = J.map((q, n) => `<div class="jq" data-n="${n}"><p id="jq${n}"><strong>${q.q}</strong></p><div class="choices" role="group" aria-labelledby="jq${n}">${q.choices.map((c, k) => `<button type="button" data-j="${k}">${c}</button>`).join('')}</div></div>`).join('');
+
+
+    const j = $('.judge'), form = $('form.final'), L = P.steps[n - 1]; j.hidden = false; $('.prec').hidden = true; el.querySelector('.vh').textContent = ''; let left = J.length;
+    if (form) form.outerHTML = `<div class="chain one"><div class="done"><span class="lab">${P.ask}<span class="vh">:</span></span> <span class="val">= ${vu(L)}</span></div></div>`;
+    j.innerHTML = '<p class="fb ok"><strong id="jqr">Right.</strong></p>' + J.map((q, n) => `<div class="jq" data-n="${n}"><p id="jq${n}"><strong>${q.q}</strong></p><div class="choices" role="group" aria-labelledby="${n ? '' : 'jqr '}jq${n}">${q.choices.map((c, k) => `<button type="button" data-j="${k}">${c}</button>`).join('')}</div></div>`).join('');
     j.querySelectorAll('.jq').forEach(box => box.querySelectorAll('button').forEach(b => b.onclick = () => {
       const q = J[+box.dataset.n];
       if (b.getAttribute('aria-disabled') === 'true') return;
+      j.querySelector(':scope > .fb')?.remove();
       if (+b.dataset.j === q.ans) {
         box.querySelectorAll('button').forEach(x => { x.setAttribute('aria-disabled', 'true'); x.setAttribute('aria-pressed', String(x === b)); }); b.classList.add('chosen'); left--;
         if (!left) { say(st.wrong || st.hints || st.closes || st.few ? rightWhy() : `<strong>Right, ${J.length > 1 ? 'numbers and verdicts' : 'number and verdict'}.</strong>`); return end(true); }
@@ -4948,7 +4966,11 @@ function item(el, id, stage, done, meta, opts = {}) {
       }
       st.wrong++; b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); b.tabIndex = -1; b.closest('.jq, .judge')?.querySelector('button:not([aria-disabled])')?.focus(); say(`<strong>Not that verdict.</strong> ${q.hint || 'Compare your number with 0.72: at or above passes, below fails.'}`, true);
     }));
-    focusIn(j.querySelector('button'));
+    j.querySelector('button').focus({ preventScroll: true });
+
+    requestAnimationFrame(() => { const q = j.querySelector('.jq'), sc = j.closest('.u-scroll'); if (!sc) return q.scrollIntoView({ block: 'center', behavior: 'auto' });
+      const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), lo = S.top + (seg ? seg.offsetHeight : 0) + 8, hi = Math.min(S.bottom, innerHeight) - 12, end = q.getBoundingClientRect().bottom, tops = [...el.querySelectorAll('.done')].slice(-1).concat(j).map(e => e.getBoundingClientRect().top), top = tops.find(t => end - t <= hi - lo) ?? tops[1];
+      if (top < lo || end > hi) sc.scrollTop += Math.min(top - lo, Math.max(end - hi, 0)); });
   };
   if (solo && formula) $('form.final').onsubmit = e => {
     e.preventDefault(); const src = $('form.final input').value.trim(); if (!src) return;
@@ -5066,7 +5088,7 @@ function item(el, id, stage, done, meta, opts = {}) {
   el.dataset.started = '1';
   el.querySelectorAll('.chain input, form.final input').forEach(x => x.setAttribute('aria-describedby', qid));
   if (toQuestion(el)) return go;
-  const ai = activeInput(); if (ai) { ai.focus({ preventScroll: true }); if (ai.getBoundingClientRect().bottom > innerHeight - 8) ai.scrollIntoView({ block: 'end', behavior: 'auto' }); }
+  const ai = activeInput(); if (ai) { ai.focus({ preventScroll: true }); if (!settle(el) && ai.getBoundingClientRect().bottom > innerHeight - 8) ai.scrollIntoView({ block: 'end', behavior: 'auto' }); }
   return go;
 }
 
@@ -5278,7 +5300,7 @@ document.addEventListener('click', e => {
   y.onclick = () => { resetAll(); location.reload(); };
 }, true);
 
-window.JetPractice = { toQuestion,
+window.JetPractice = { toQuestion, settle,
   ladder, review, check, design,
   state: () => ST, skill: sk, due: dueAll, nextReview, types: id => { const s = sk(id), all = kindsAll(id, s).length; return { all, done: all - stillToDo(id, s).length }; }, on: f => listeners.add(f),
   mark: k => { ST.done[k] = true; changed(); },
@@ -6599,6 +6621,9 @@ const END = (() => {
   @media (min-width:600px) and (min-height:440px){@container hook-pic (max-width:360px){.hook .hkw{translate:var(--nx) var(--ny)}.hook :is(.wi,.hknf){display:none}.hook .lo{display:inline}.hook .mv{transform:var(--c)}}}
   @media (min-width:600px) and (max-height:439.98px){@container hook-pic (min-width:480px){${WIDE}.hook.nar .wi{display:none}.hook.nar .st{display:inline}.hook.nar .sv{transform:var(--s)}}@container hook-pic (max-width:479.98px){.hook .hkw{translate:var(--lx) var(--ly)}.hook:not(.nar) .cars>use{scale:.6}.hook:not(.nar) :is(.wi,.hknf){display:none}.hook .low{display:inline}.hook .mv{transform:var(--l)}svg g.hook:not(.nar) text{font-size:16.8px}svg g.hook:not(.nar) text.hd{font-size:16.4px;letter-spacing:.03em}svg g.hook:not(.nar) text.q{font-size:42px}svg g.hook:not(.nar) text.mw{font-size:36px}}}
   @media (max-width:599.98px) and (max-height:799.98px){.hook:not(.nar) .hkw{translate:var(--mx) var(--my)}.hook:not(.nar) .cars>use{scale:.8}.hook:not(.nar) :is(.wi,.hknf){display:none}.hook .sm{display:inline}.hook .mv{transform:var(--m)}.hook .into{translate:184px -26px}svg g.hook:not(.nar) :is(text,text.hd){font-size:19.2px}svg g.hook:not(.nar) text.q{font-size:44px}svg g.hook:not(.nar) text.mw{font-size:36px}}
+  @media (max-width:599.98px) and (max-height:799.98px),(min-width:600px) and (max-height:439.98px){@container hook-pic (max-width:479.98px){.hook.nar .wi{display:none}.hook.nar .ms{display:inline}.hook.nar .sv{transform:var(--m)}.hook.nar .cars>use{translate:var(--mx) var(--my)}svg g.hook.nar :is(text,text.hd){font-size:20px}svg g.hook.nar text.hd{translate:0 -29px}svg g.hook.nar text.q{font-size:34px}svg g.hook.nar text.mw{font-size:36px}}}
+  @media (max-width:389.98px){.hook.nar .ask{translate:-11px -3px}}
+  @media (max-width:599.98px) and (max-height:689.98px){.hook.nar :is(.hd,.mt){display:none}}
   @media (max-width:599.98px) and (max-height:599.98px){.hook .into{translate:212px -26px}}`;
   const LABEL = `ESN 011 cut open from the side, drawn, not to scale. Air pours in straight. Past the fan it corkscrews round the core, swirling, brighter than before; vanes behind the fan straighten it and the bypass air leaves bright. The fan puts ${f(MW, 1)} megawatts into the bypass air, the power of about ${f(M.cars)} car engines, drawn as tiles of ten cars. A question mark sits where the bypass air leaves: where does that power go?`;
   const DEFS = `<defs>${SDEFS}<linearGradient id="hkcg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${g(100)}"/><stop offset=".5" stop-color="${g(73)}"/><stop offset="1" stop-color="${g(37)}"/></linearGradient>
@@ -6613,21 +6638,23 @@ const END = (() => {
   <\!-- the labels come before the counter: the player's sentence-0 reset is seen before its count starts again with the voice -->
   <g data-at="0"><g class="wi">${labels(56, AX + 116, `M92 ${AX + 72}L64 ${AX + 100}`, [396, AX + 7], [396, AX + 116], 23)}<circle cx="92" cy="${AX + 70}" r="2.5" fill="var(--tri-1,var(--ink))"/>${T(56, AX + 139, RPM, 'middle', 'k rm')}</g>
   <g ${LO}>${labels(40, 177, 'M59 140L47 162', [298, 99], [298, 203], 23)}<circle cx="59" cy="139" r="2.5" fill="var(--tri-1,var(--ink))"/>${T(66, 177, RPM, '', 'k rm')}</g>
-  <g class="low" display="none">${labels(16, 126, 'M42 101L31 113', [186, 73], [262, 126], 17)}<circle cx="42" cy="100" r="2" fill="var(--tri-1,var(--ink))"/></g>
+  <g class="low" display="none">${labels(16, 126, 'M42 101L31 113', [206, 73], [262, 126], 17)}<circle cx="42" cy="100" r="2" fill="var(--tri-1,var(--ink))"/>${T(0, 143, RPM, '', 'k rm')}</g>
   <g class="sm" display="none">${labels(66, 154, 'M84 124L75 139', [308, 86], [400, 156], 20)}<circle cx="84" cy="124" r="2.5" fill="var(--tri-1,var(--ink))"/>${T(66, 173, RPM, 'middle', 'k rm')}</g></g>
   <g data-at="2"><g class="wi">${T(374, AX - 40, '?', 'middle', 'q')}</g><g ${LO}>${T(276, 66, '?', 'middle', 'q')}</g><g class="low" display="none">${T(172, 52, '?', 'middle', 'q')}</g><g class="sm" display="none">${T(290, 58, '?', 'middle', 'q')}</g></g>
   <g data-at="0" class="hkw" style="${PANEL}">${count(200, 340)}${T(200, 364, 'into the bypass air alone', 'middle', 'into')}</g>
   <g data-at="1" class="hkw" style="${CAP}">${T(200, 388, CARS, 'middle', 'k')}${T(200, 411, EACH, 'middle', 'k', by('cars'))}</g>
   <g class="cars" data-obj="cars" data-at="1">${cars}</g>`);
 
-  const NC = 14, small = Array.from({ length: G }, (_, i) => { const w = Math.floor(i * 3 / G), w0 = Math.ceil(w * G / 3); return `<use href="#${i < full ? 'hkc10' : 'hkcr'}" x="${r1((i % NC) * 36)}" y="${Math.floor(i / NC) * 22}" style="--d:${w * 650 + (i - w0) * 35}"/>`; }).join('');
+  const NC = 14, MC = 9, small = Array.from({ length: G }, (_, i) => { const w = Math.floor(i * 3 / G), w0 = Math.ceil(w * G / 3); return `<use href="#${i < full ? 'hkc10' : 'hkcr'}" x="${r1((i % NC) * 36)}" y="${Math.floor(i / NC) * 22}" style="--d:${w * 650 + (i - w0) * 35}${mv((i % MC) * 30.8 - (i % NC) * 36, Math.floor(i / MC) * 15 - Math.floor(i / NC) * 22)}"/>`; }).join('');
 
-  const st = (a, b) => `<g class="wi">${a}</g><g class="st" display="none">${b}</g>`, sv = (x, y, k = 1) => `class="sv" style="--s:translate(${x}px,${y}px) scale(${k})"`;
-  P.hookN = pic(400, 232, ' nar', `<rect width="400" height="232" fill="none" class="wi"/><rect width="624" height="172" fill="none" class="st" display="none"/>${scene(42, 74, .47).replace('<g ', '<g data-obj="engine" ')}${T(2, 17, 'ESN 011 · TAKE-OFF', '', 'k hd')}
-  <g data-at="0"><path d="M49 112L42 124" stroke="var(--tri-2,var(--ink-2))" stroke-width="1.5"/>${T(38, 137, 'fan', 'middle', '', by('engine'))}${T(60, 137, RPM, '', 'k rm')}${T(229, 88, 'core', 'end', '', by('engine'))}${st(T(322, 96, BPR, 'middle', 'k') + T(322, 115, 'the core for every', 'middle', 'k') + T(322, 134, '1 kg in it', 'middle', 'k'), T(436, 60, `${BPR} the core`, 'middle', 'k') + T(436, 79, 'for every 1 kg in it', 'middle', 'k'))}</g>
-  <g data-at="2">${T(214, 52, '?', 'middle', 'q')}</g>
-  <g data-at="0"><g ${sv(4, -8)}>${count(322, 42)}</g>${st(T(312, 67, 'into the bypass air alone', 'middle'), T(404, 30, 'into the bypass air alone'))}</g>
-  <g data-at="1">${st(T(200, 158, CARS, 'middle', 'k') + T(200, 177, EACH, 'middle', 'k', by('cars')), T(436, 105, CARS, 'middle', 'k') + T(436, 124, EACH, 'middle', 'k', by('cars')))}</g><g transform="translate(6 188) scale(.77)" ${sv(285, 134, .6)}><g class="cars" data-obj="cars" data-at="1">${small}</g></g>`);
+
+  const st = (a, b, c = '') => `<g class="wi">${a}</g><g class="st" display="none">${b}</g><g class="ms" display="none">${c}</g>`, at = (x, y, k) => `translate(${x}px,${y}px) scale(${k})`, sv = (s, m) => `class="sv" style="--s:${at(...s)};--m:${at(...m)}"`;
+  const FAN = `<path d="M49 112L42 124" stroke="var(--tri-2,var(--ink-2))" stroke-width="1.5"/>${T(38, 137, 'fan', 'middle', '', by('engine'))}${T(60, 137, RPM, '', 'k rm')}${T(229, 88, 'core', 'end', '', by('engine'))}`;
+  P.hookN = pic(400, 232, ' nar', `<rect width="400" height="232" fill="none" class="wi"/><rect width="624" height="172" fill="none" class="st" display="none"/><rect width="506" height="153" fill="none" class="ms" display="none"/><g class="ms" display="none"><rect y="-28" width="506" height="181" fill="none" class="mt"/></g>${scene(42, 74, .47).replace('<g ', `<g data-obj="engine" ${sv([42, 74, .47], [37, 42, .425])} `)}${T(2, 17, 'ESN 011 · TAKE-OFF', '', 'k hd')}
+  <g data-at="0">${st(FAN, FAN, `<path d="M43 77L40 88" stroke="var(--tri-2,var(--ink-2))" stroke-width="1.5"/>${T(36, 103, 'fan', 'middle', '', by('engine'))}${T(62, 103, RPM, '', 'k rm')}${T(180, 49, 'core', '', '', by('engine'))}`)}${st(T(322, 96, BPR, 'middle', 'k') + T(322, 115, 'the core for every', 'middle', 'k') + T(322, 134, '1 kg in it', 'middle', 'k'), T(436, 60, `${BPR} the core`, 'middle', 'k') + T(436, 79, 'for every 1 kg in it', 'middle', 'k'), T(374, 75, BPR, 'middle', 'k') + T(374, 97, 'the core for every 1 kg in it', 'middle', 'k'))}</g>
+  <g data-at="2">${st(T(214, 52, '?', 'middle', 'q ask'), T(214, 52, '?', 'middle', 'q'), T(202, 27, '?', 'middle', 'q'))}</g>
+  <g data-at="0"><g ${sv([4, -8, 1], [91, -18, .88])}>${count(322, 42)}</g>${st(T(312, 67, 'into the bypass air alone', 'middle'), T(404, 30, 'into the bypass air alone'), T(374, 50, 'into the bypass air alone', 'middle'))}</g>
+  <g data-at="1">${st(T(200, 158, CARS, 'middle', 'k') + T(200, 177, EACH, 'middle', 'k', by('cars')), T(436, 105, CARS, 'middle', 'k') + T(436, 124, EACH, 'middle', 'k', by('cars')), T(0, 126, CARS, '', 'k') + T(0, 148, EACH, '', 'k', by('cars')))}</g><g transform="translate(6 188) scale(.77)" ${sv([285, 134, .6], [352, 112, .52])}><g class="cars" data-obj="cars" data-at="1">${small}</g></g>`);
 }
 P.end = `<svg viewBox="0 0 ${END.W} ${END.H}" role="img" aria-label="ESN 011 cut open from the side again, the bypass air swirling behind the fan, which puts ${f(MW, 1)} megawatts into it. Under it, what the one equation set: the swirl, V theta 2 of ${f(M.T.Vt, 1)} metres per second, turning the same way as the fan; the angles, the tip's relative flow turned from beta 1, ${f(M.T.b1, 1)} degrees, to beta 2, ${f(M.T.b2, 1)} degrees; and the limit, a gauge with W2 over W1 at ${f(M.T.DH, 2)}, above the rule of thumb of about ${f(M.A.DH_MIN, 2)}. Then the way on: a slower fan needs a gearbox, or more low-pressure turbine stages to drive it; the LP turbine is marked."><defs>${SDEFS}</defs><style>${SCSS}
   svg g.hook text{font:21px var(--f-ui);fill:var(--tri-2,var(--ink-2));paint-order:stroke;stroke:var(--stage);stroke-width:5px;stroke-linejoin:round}${END.css}</style>
@@ -6959,7 +6986,7 @@ body[data-route="watch"] .u-stagecap{position:absolute;width:1px;height:1px;over
 .u-watchstage .board :is(#eq,#ghosts){font-size:clamp(24px,3.2vw,44px)}
 .u-watchstage .pic{flex:1 1 0;min-height:0;width:100%;max-width:none;display:flex;align-items:center;justify-content:center}
 .u-watchstage .pic[hidden]{display:none}
-.u-watchstage .pic svg{width:100%;height:100%;max-height:100%;max-width:min(100%,960px)}
+.u-watchstage .pic > svg{width:100%;height:100%;max-height:100%;max-width:min(100%,960px)}
 .u-watchstage .card{flex:none;max-width:560px;max-height:100%;overflow:auto;box-shadow:none}
 .u-watchstage .scale{flex:none;max-height:40%}
 .u-page #u-mirror{display:none}
@@ -7445,7 +7472,7 @@ html:not(.u-short) .u-page .item:not(:has(.markall),.many) > .chain > li.blank:h
 
 @media (min-width:600px) and (max-width:899.98px){.u-stage{padding:var(--sp-3)}body.u-page:not(.u-nopic){--u-sheet-w:min(var(--side-min),48vw)}}
 
-.u-watchstage .pic svg{overflow:visible}
+.u-watchstage .pic > svg{overflow:visible}
 </style>
 </head>
 <body>
@@ -8266,7 +8293,8 @@ function apply(fromNav) {
   scroller.scrollTop = 0;
   const top = () => { scroller.scrollTop = 0; if (!fromNav && (r === 'home' || r === 'watch')) return; const h = r === 'home' ? $('#u-h') : $('.u-ph', SEC[r]);
     if ((r === 'practise' || r === 'review') && P.toQuestion(SEC[r])) return;
-    if (h) { if (!h.hasAttribute('tabindex')) h.tabIndex = -1; h.focus({ preventScroll: true }); } };
+    if (h) { if (!h.hasAttribute('tabindex')) h.tabIndex = -1; h.focus({ preventScroll: true }); }
+    if (r === 'practise' || r === 'review' || r === 'deep') P.settle(SEC[r]); };
   top(); requestAnimationFrame(() => requestAnimationFrame(() => { if (current === r) top(); }));
   if (r === 'watch') { maybeResume(); }
   requestAnimationFrame(() => (r === 'home' ? [$('.u-hook', home)] : [$('.why', SEC[r])]).forEach(el => clampText(el, r === 'home' ? 3 : r === 'practise' && phone() ? 1 : 2)));
