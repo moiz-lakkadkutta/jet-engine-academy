@@ -79,15 +79,13 @@ Open, for the PR:
 
 f3's skeleton is from before `new-unit.mjs` wrote the review page's link back to Practise, so the link was missing. It is there now.
 
+Settled on main 8b2daea: the pinned answer row over long questions, "Right." before a second question, the clipping of nested svgs.
 Settled on main 32d15f9: `method` and `methodMiss` (f3.derive gives one pair for each of its 3 methods); `exam-stage.mjs` passing with 0 checks.
 
 ## Shared faults (the player and its checks; being fixed for all units, not worked around here)
 
-- The pinned answer row in Practise hides the end of a long question on laptops (1280x800, 1366x768).
 - The progress circles stay empty during guided problems.
-- No "Right." is shown before a problem's second question (f3 has no such problem).
 - Exam depth has no row on the unit's home page (f3 has no exam depth).
-- Pictures inside pictures are clipped (nested svgs).
 - `stage-page.mjs`: how it drives hand steps, the value 13 typed as "always wrong", and "the same picture is still", which sometimes fails.
 
 ## Final checks (on b02b878; only this log changed after it)
