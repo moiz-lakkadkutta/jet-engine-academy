@@ -624,7 +624,7 @@ function design(el, c) {
       w.innerHTML = `<p id="whyq"><strong>${c.explain.q}</strong></p><div class="choices judge" role="group" aria-labelledby="whyq">${c.explain.choices.map((t, k) => `<button type="button" data-k="${k}">${t}</button>`).join('')}</div><p class="fbw" aria-live="polite"></p>`;
       w.querySelectorAll('button').forEach(b => b.onclick = () => {
         if (b.getAttribute('aria-disabled') === 'true') return;
-        if (+b.dataset.k !== c.explain.ans) { b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); b.tabIndex = -1; w.querySelector('.fbw').className = 'fbw fb bad'; w.querySelector('.fbw').innerHTML = `<strong>Not that one.</strong> ${(c.explain.whyNot || [])[+b.dataset.k] || ''}`; return; }
+        if (+b.dataset.k !== c.explain.ans) { b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); b.tabIndex = -1; w.querySelector('.fbw').className = 'fbw fb bad'; w.querySelector('.fbw').innerHTML = `<strong>Not that one.</strong> ${(c.explain.whyNot || [])[+b.dataset.k] || ''}`; requestAnimationFrame(() => w.querySelector('.fbw').scrollIntoView({ block: 'nearest', behavior: 'auto' })); return; }   /* the pressed choice keeps the focus, and the reply is in view */
         w.querySelectorAll('button').forEach(x => { x.setAttribute('aria-disabled', 'true'); x.setAttribute('aria-pressed', String(x === b)); if (x !== b) x.tabIndex = -1; }); b.classList.add('chosen');
         const off2 = pred - c.answer;
         w.querySelector('.fbw').className = 'fbw fb ok'; w.querySelector('.fbw').innerHTML = `<strong>Yes.</strong>${Math.abs(off2) > 50 ? ' ' + (off2 < 0 ? (c.predictLow || '') : (c.predictHigh || '')) : ''}<br><br>${c.why}`;

@@ -92,15 +92,21 @@ try {
   if (several) ok(back > 0, `two tabs: ${OWN} has problems of several steps, and a first miss brought them back (${back} times)`);
 
   /* 4c. Review is done with its last right answer, not with the press on "Next problem" after it: the same mark, message, missed skills and
-     counts, pressed or not, and after a reload. Each page with a Review; the last question right at once, and on the second try */
-  for (const [page, what, first] of [[BUILT, 'the built page', 'right'], [BUILT, 'the built page', 'second'], [AUTHORED, 'the authored page', 'second']]) {
-    const w = `${what}, the last question ${first === 'right' ? 'right at once' : 'right on the second try'}:`, R = await context(null, () => { window.__ev = []; addEventListener('jet:complete', e => window.__ev.push(e.detail.part)); }), pg = R.p; await go(pg, page + '#review');
-    const pre = await pg.evaluate(k => (window.JET_UNIT ? window.JET_UNIT.pre || [] : null), 0) ?? (await pg.locator('#check .mount > button').count() ? ['?'] : []); if (!pre.length) { await R.c.close(); continue; }
+     counts, pressed or not, and after a reload. Each page with a Review; the last question right at once, and on the second try. The draws are fixed.
+     When the last question's skill has problems of several steps, the second try is repeated until a miss has brought the steps back (at most 12 draws): each is answered then */
+  const DRAW = () => { window.__ev = []; addEventListener('jet:complete', e => window.__ev.push(e.detail.part)); const n = +(/[?&]draw=(\d+)/.exec(location.search) || [])[1]; if (n) { let z = n * 7919; Math.random = () => (z = z * 16807 % 2147483647) / 2147483647; } };
+  for (const [page, what, first] of [[BUILT, 'the built page', 'right'], [BUILT, 'the built page', 'second'], [AUTHORED, 'the authored page', 'second']]) { let met = false, many = false; for (let draw = 1; draw <= 12 && (draw === 1 || many && !met); draw++) {
+    const w = `${what}, the last question ${first === 'right' ? 'right at once' : 'right on the second try'}${draw > 1 ? `, draw ${draw}` : ''}:`, R = await context(null, DRAW), pg = R.p; await go(pg, `${page}?draw=${draw}#review`);
+    const pre = await pg.evaluate(k => (window.JET_UNIT ? window.JET_UNIT.pre || [] : null), 0) ?? (await pg.locator('#check .mount > button').count() ? ['?'] : []); if (!pre.length) { await R.c.close(); break; }
     const host = page === BUILT ? '.u-part[data-part="review"]' : '#check', item = pg.locator(`${host} .item`), start = pg.locator(`${host} .mount > button`).first(), key = `${id}.check`; if (await start.count() && await start.isVisible()) await start.click();
     const send = async v => { const box = item.locator('form.final input'); await box.fill(v); await box.press('Enter'); await pg.waitForTimeout(80); }, isDone = async () => { const x = await stored(pg); return !!(x && x.done[key]); };
     const of = +/of (\d+)/.exec(await item.locator('.meta').innerText())[1]; let early = false, half = false, last = '';
     for (let k = 1; k <= of; k++) { const P = await pg.evaluate(() => ({ v: String(__practice.P.expr ?? __practice.P.ans), judge: [].concat(__practice.P.judge || []).map(q => q.ans), title: JetSkills[__practice.id].title })); last = P.title;
-      if (k === of && first === 'second') { await send('987654321'); half = half || await isDone(); } await send(P.v);
+      if (k === of && first === 'second') { await send('987654321'); half = half || await isDone();
+        many = await pg.evaluate(() => { const g = JetSkills[__practice.id].gen; let z = 7; const rnd = () => (z = z * 16807 % 2147483647) / 2147483647; for (let k = 0; k < 300; k++) { const q = g(rnd, { solo: true }); if (q.multi && q.steps.length > 1 && !q.steps.some(s => s.key)) return true; } return false; }); }
+      if (await item.locator('form.final input').isVisible()) await send(P.v);
+      else { met = true; const V = await pg.evaluate(() => __practice.P.steps.map(s => String(s.v))), open = item.locator('.chain li.blank input:not(:disabled)').locator('visible=true');
+        for (let n = 0; n < V.length && await open.count(); n++) { half = half || await isDone(); const i = await open.first().evaluate(e => { const li = e.closest('li'); return [...li.parentElement.children].indexOf(li); }); await open.first().fill(V[i]); await open.first().press('Enter'); await pg.waitForTimeout(80); } }
       for (const [n, j] of P.judge.entries()) { half = half || await isDone(); await item.locator(`.jq[data-n="${n}"] button`).nth(j).click(); }
       if (k < of) { early = early || await isDone(); await item.locator('> .go').click(); await pg.waitForTimeout(80); } }
     ok(!early && !half, `${w} not done before its last right answer`, { early, half });
@@ -112,6 +118,7 @@ try {
     ok(cut(at1) === cut(at0), `${w} the press changes nothing in what is stored`, [at0, at1]); ok(page !== BUILT || ev === 1, `${w} the course hears of it once`, ev);
     ok(first === 'right' ? msg.startsWith(`All ${of} right on the first try.`) : msg.startsWith(`Right on the first try: ${of - 1} of ${of}.`) && msg.split(last).length === 2, `${w} the message at the end counts the answers and names the missed skill once`, msg);
     await go(pg, page + '#review'); ok(await isDone() && await tick() && cut(await stored(pg)) === cut(at0), `${w} the same after a reload`); await R.c.close(); }
+    if (first === 'second' && many) ok(met, `${what}: the last question has problems of several steps, and a miss brought them back`); }
 
   /* 5a. "Reset my progress for all units" on the page: the second press of the same button never confirms it (Enter twice, a held
      Enter, a double click), and leaving the button puts the question away. Only the separate confirm button resets */

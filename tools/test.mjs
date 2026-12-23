@@ -76,6 +76,11 @@ const steps = [
      page.json routes generated from knowledge-tree/tree.json. Browser runs (node tools/qa/qa.mjs tier1) are not here. */
   ['QA harness units (clock shim, loop probe)', ['tools/qa/test/units.mjs'], { counted: true }],
   ['QA page routes match their sources', ['tools/qa/routes.mjs', '--check']],
+  /* the gate of several units at once (tools/qa/gates.mjs): no gate entry is lost, and a test that could see the viewport runs for each */
+  ['lesson gates planned without losing a test', ['tools/qa/test/gates.test.mjs'], { counted: true }],
+  /* the record of passed tests (tools/qa/lib/passed.mjs): anything a test looked at that changed makes it run again.
+     Its two browser cases run whenever gates.mjs --reuse is used */
+  ['passed tests reused only when nothing changed', ['tools/qa/test/passed.test.mjs', '--no-browser'], { counted: true }],
   /* narrated lessons (docs/lessons/check.mjs): every unit under modules/NN/lessons/ and docs/lessons/<area>/ loads, its
      shown numbers are bound, its links and runtime loads resolve through kit/lesson/paths.js, no unit folder is skipped
      (UNIT_NOT_SCANNED), no skill id is defined twice (DUP_SKILL_ID), and every skill generator passes 300 seeded problems.

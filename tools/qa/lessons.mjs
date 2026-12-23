@@ -55,9 +55,10 @@ export async function run(ARG = {}) {
   const units = want === 'all' ? all : all.filter(d => name(d) === want || d === want || d === want + '/');
   if (!units.length) { console.error(`QA_NO_UNIT: no unit "${want}" under modules/NN/lessons/ or docs/lessons/<area>/. Fix: give the unit folder's name (${all.map(name).join(', ')})`); process.exitCode = 2; return; }
 
-  const art = fs.mkdtempSync(path.join(os.tmpdir(), `qa-lessons-${want}-`));
+  const art = ARG.collect ? '' : fs.mkdtempSync(path.join(os.tmpdir(), `qa-lessons-${want}-`));
   let pass = 0, fail = 0;
   const job = (label, file, { browser = false, args = [] } = {}) => {
+    if (ARG.collect) { ARG.collect.push({ label, file, browser, args, vp, units: units.map(name) }); return; }   // tools/qa/gates.mjs reads the list of tests here
     if (browser && missing) { fail++; console.log(`FAIL  ${label.padEnd(44)} QA_NO_BROWSER: not run`); return; }
     const env = { ...process.env, QA_VIEWPORT: vp, QA_ARTIFACTS: art };
     let r, tries = 0;
@@ -73,7 +74,7 @@ export async function run(ARG = {}) {
     console.log(`      log: ${log}${browser ? `  (failed twice)  artefacts: ${art}` : ''}`);
   };
 
-  console.log(`lessons job: ${units.map(name).join(', ')} · viewport ${vp}`);
+  if (!ARG.collect) console.log(`lessons job: ${units.map(name).join(', ')} · viewport ${vp}`);
   job('check.mjs (all units, links, skills, M1C)', 'docs/lessons/check.mjs');
   for (const d of units) if (fs.existsSync(path.join(ROOT, d, 'test/svg-golden.mjs'))) job(`${name(d)} goldens`, d + 'test/svg-golden.mjs');
   job('cues.mjs (player picture cues)', 'kit/lesson/test/cues.mjs', { browser: true });
@@ -81,7 +82,7 @@ export async function run(ARG = {}) {
   job('whole.mjs (answers that are whole numbers)', 'kit/lesson/test/whole.mjs', { browser: true });
   for (const d of units) {
     if (fs.existsSync(path.join(ROOT, d, 'test/unit-page.mjs'))) job(`${name(d)} unit page`, d + 'test/unit-page.mjs', { browser: true });
-    else if (d.startsWith('modules/')) { fail++; console.log(`FAIL  ${(name(d) + ' unit page').padEnd(44)} QA_NO_UNIT_TEST: ${d}test/unit-page.mjs is missing. Fix: add the unit-page test (m1's is the template)`); }
+    else if (d.startsWith('modules/')) { if (ARG.collect) { ARG.collect.push({ label: `${name(d)} unit page`, missing: `${d}test/unit-page.mjs`, vp, units: [name(d)] }); continue; } fail++; console.log(`FAIL  ${(name(d) + ' unit page').padEnd(44)} QA_NO_UNIT_TEST: ${d}test/unit-page.mjs is missing. Fix: add the unit-page test (m1's is the template)`); }
   }
   /* the golden journey joins the gate when it has nothing pending (golden-journey.mjs IN_GATE, switched with UNIT after P2a) */
   const GJ = await import('./golden-journey-config.mjs');
@@ -98,6 +99,7 @@ export async function run(ARG = {}) {
   for (const d of units) if (built.some(u => u.unit === name(d))) job(`${name(d)} contrast of the small text`, 'kit/lesson/test/contrast.mjs', { browser: true, args: [name(d)] });
   for (const d of units) if (built.some(u => u.unit === name(d))) job(`${name(d)} typing with a phone's keyboard open`, 'kit/lesson/test/keyboard.mjs', { browser: true, args: [name(d)] });
   for (const d of units) if (built.some(u => u.unit === name(d))) job(`${name(d)} what a learner must see and reach`, 'kit/lesson/test/visible.mjs', { browser: true, args: [name(d)] });
+  if (ARG.collect) return;
   console.log('\nstill manual for ' + units.map(name).join(', ') + ' (not counted above):');
   MANUAL.forEach((m, i) => console.log(`  ${i + 1}. ${m}`));
   console.log(`\nlessons: ${pass} passed, ${fail} failed`);
