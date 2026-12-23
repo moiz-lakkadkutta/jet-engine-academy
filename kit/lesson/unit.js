@@ -647,6 +647,7 @@ function apply(fromNav) {
   current = r; lastStatus = s;
   if (r === 'practise' || r === 'review') openSnap = true; else if (phone() && (snap === 'full' || snap === 'peek' && fromNav || snap === 'half' && Math.abs(snapPx('half') - sheet.offsetHeight) > 1)) setSnap('half', snap === 'peek');   // the Watch's and the model's picture is never left behind a full sheet, nor in the small strip Practise keeps above its own (there "half" is higher)
   fitSheet();   // at once: a new part is there from the first frame, never a slide
+  if (r === 'watch') capFit(false, r);   // Review's and Practise's stage may be narrower: the caption is measured again at the Watch's width
 }
 addEventListener('hashchange', () => { const r = route(); if (r !== current || location.hash === '#gate') { if (location.hash === '#gate') { history.replaceState(null, '', location.pathname + location.search); } apply(true); } });
 /* "#key" and "#gate" from the authored page: the symbols panel, the unit home's progress */
@@ -691,7 +692,7 @@ if (holder.do) {
 const PICMIN = () => (!phone() ? 300 : brief ? 150 : 200);
 let capKey = '', capSlot = 0, capBoard = 0, capOpen = false, capSaid = false, capText = '', capBtn = null;
 const capRows = c => ({ lh: parseFloat(getComputedStyle(c).lineHeight) || 24, base: parseFloat(getComputedStyle(c).getPropertyValue('--capl')) || 3 });
-const capNow = r => [window.__lesson ? __lesson.idx() : 0, innerWidth, phone() ? '' : innerHeight, brief, isLean(r), $('#voice').checked && !$('#voice').disabled].join();
+const capNow = r => [window.__lesson ? __lesson.idx() : 0, stage.clientWidth, phone() ? '' : innerHeight, brief, isLean(r), $('#voice').checked && !$('#voice').disabled].join();
 /* the text in its plate without the button, whose room could add a line; a line that needs a little more than three rows on a wide stage is
    set at the body size, so it shows whole */
 function capPlain(c, plate) { c.style.maxHeight = plate.style.marginTop = ''; plate.classList.remove('u-cut', 'u-full'); c.classList.remove('u-fit'); const all = () => Math.round(c.scrollHeight / capRows(c).lh);
