@@ -93,6 +93,17 @@ const showFb = (fb, box) => requestAnimationFrame(() => { const sc = fb.closest(
 const toQuestion = el => { const q = document.documentElement.classList.contains('u-short') && el.querySelector('.item > .ctx'), sc = q && q.closest('.u-scroll'); if (!sc) return false;
   const seg = sc.querySelector('.u-seg:not([hidden])'); q.tabIndex = -1; q.focus({ preventScroll: true });
   sc.scrollTop += q.getBoundingClientRect().top - sc.getBoundingClientRect().top - (seg ? seg.offsetHeight : 0) - 8; return true; };
+/* a problem opens with its question clear of the answer row pinned at the sheet's foot: the page moves down only as far as the
+   question, its values and the steps before the box need, and never past the question's first line, so a worked example above gives
+   way to it. A step with no room left stays whole below the edge. Kept while the sheet settles to its height, until the learner acts */
+const settle = el => { const it = el.matches('.item') ? el : el.querySelector('.item'), sc = it && it.closest('.u-scroll'), q = it && it.querySelector(':scope > .ctx'); if (!sc || !q || !q.offsetParent || document.documentElement.classList.contains('u-short')) return false;
+  const row = [...it.querySelectorAll(':scope > form.num-row, li.blank')].find(e => e.offsetParent && e.querySelector('input:not(:disabled)') && getComputedStyle(e).position === 'sticky'); if (!row) return false;
+  const seg = sc.querySelector('.u-seg:not([hidden])'), base = sc.scrollTop, place = () => { const S = sc.getBoundingClientRect(), lo = S.top + (seg ? seg.offsetHeight : 0) + 8, hi = Math.min(S.bottom, innerHeight) - row.offsetHeight - 6, y = v => v - S.top + sc.scrollTop, box = e => e.getBoundingClientRect();
+    const parts = [...it.querySelectorAll(':scope > :is(.ctx, .givens, .how, .start), .chain > li.done')].filter(e => e.offsetParent && !(e.compareDocumentPosition(q) & 4)), ends = parts.map(e => y(box(e).bottom) - (hi - S.top)), cap = Math.max(0, y(box(q).top) - (lo - S.top)), must = parts.filter(e => e.matches('.ctx, .givens')).length;
+    let k = ends.length - 1; while (k >= must && ends[k] > cap) k--; const need = k < 0 ? 0 : ends[k];
+    sc.scrollTop = Math.min(cap, k === ends.length - 1 ? Math.max(base, need) : Math.max(0, need)); };
+  place(); if (sc.settled) sc.settled(); const ro = new ResizeObserver(() => { if (it.isConnected && it.offsetParent) place(); else stop(); }), EV = ['wheel', 'touchstart', 'pointerdown', 'keydown', 'input', 'resize'], stop = () => { ro.disconnect(); EV.forEach(e => removeEventListener(e, stop, true)); window.visualViewport?.removeEventListener('resize', stop); sc.settled = null; }; sc.settled = stop;
+  ro.observe(sc); EV.forEach(e => addEventListener(e, stop, { capture: true, passive: true })); window.visualViewport?.addEventListener('resize', stop); return true; };   /* a keyboard that opens: unit.js keeps the box above it */
 /* the question from its first line, when it and the box being answered fit the sheet together */
 const seeAll = (el, box) => { const q = el.querySelector('.item > .ctx'), sc = q && q.closest('.u-scroll'); if (!sc) return; const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), lo = S.top + (seg ? seg.offsetHeight : 0) + 8, up = q.getBoundingClientRect().top - lo;
   if (up < 0 && (!box || box.getBoundingClientRect().bottom - up < S.bottom - 8)) sc.scrollTop += up; };
@@ -390,7 +401,7 @@ function item(el, id, stage, done, meta, opts = {}) {
   el.dataset.started = '1';
   el.querySelectorAll('.chain input, form.final input').forEach(x => x.setAttribute('aria-describedby', qid));   // each box is read with its question
   if (toQuestion(el)) return go;
-  const ai = activeInput(); if (ai) { ai.focus({ preventScroll: true }); if (ai.getBoundingClientRect().bottom > innerHeight - 8) ai.scrollIntoView({ block: 'end', behavior: 'auto' }); }   // the focused box is on screen
+  const ai = activeInput(); if (ai) { ai.focus({ preventScroll: true }); if (!settle(el) && ai.getBoundingClientRect().bottom > innerHeight - 8) ai.scrollIntoView({ block: 'end', behavior: 'auto' }); }   // the focused box is on screen
   return go;
 }
 
@@ -602,7 +613,7 @@ document.addEventListener('click', e => {
   y.onclick = () => { resetAll(); location.reload(); };
 }, true);
 
-window.JetPractice = { toQuestion,
+window.JetPractice = { toQuestion, settle,
   ladder, review, check, design,
   state: () => ST, skill: sk, due: dueAll, nextReview, types: id => { const s = sk(id), all = kindsAll(id, s).length; return { all, done: all - stillToDo(id, s).length }; }, on: f => listeners.add(f),
   mark: k => { ST.done[k] = true; changed(); },

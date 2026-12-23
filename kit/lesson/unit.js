@@ -620,7 +620,8 @@ function apply(fromNav) {
   scroller.scrollTop = 0;
   const top = () => { scroller.scrollTop = 0; if (!fromNav && (r === 'home' || r === 'watch')) return; const h = r === 'home' ? $('#u-h') : $('.u-ph', SEC[r]);
     if ((r === 'practise' || r === 'review') && P.toQuestion(SEC[r])) return;   // a short window opens at the question
-    if (h) { if (!h.hasAttribute('tabindex')) h.tabIndex = -1; h.focus({ preventScroll: true }); } };
+    if (h) { if (!h.hasAttribute('tabindex')) h.tabIndex = -1; h.focus({ preventScroll: true }); }
+    if (r === 'practise' || r === 'review' || r === 'deep') P.settle(SEC[r]); };   // the part's top, and its first question clear of the answer row pinned at the foot
   top(); requestAnimationFrame(() => requestAnimationFrame(() => { if (current === r) top(); }));
   if (r === 'watch') { maybeResume(); }
   requestAnimationFrame(() => (r === 'home' ? [$('.u-hook', home)] : [$('.why', SEC[r])]).forEach(el => clampText(el, r === 'home' ? 3 : r === 'practise' && phone() ? 1 : 2)));
