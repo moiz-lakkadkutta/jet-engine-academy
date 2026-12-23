@@ -6,6 +6,7 @@
      3  one of them is clicked and the page it opens is the right one (the first skill that names no lesson of its own, if there is one)
      4  a skill's own address stays; a skill of a unit that is not registered, or of this very unit, gets none
    On each unit's authored page and the review page: 1 and 4.
+   QA_VIEWPORT 390 | 1280 checks that width alone (the lessons gate runs once for each); without it, both.
    Last line: "links: N passed, M failed". */
 import { chromium } from '../../../tools/qa/node_modules/playwright/index.mjs'; import fs from 'node:fs'; import http from 'node:http'; import path from 'node:path';
 import { createRequire } from 'node:module'; import { fileURLToPath } from 'node:url';
@@ -49,6 +50,7 @@ async function authored(p, here, base) {
   const ids = here ? (/\bPRE = \[([^\]]*)\]/.exec(fs.readFileSync(ROOT + p, 'utf8')) || [, ''])[1].split(',').map(s => s.trim().replace(/'/g, '')).filter(Boolean) : units.flatMap(u => C.UNITS[u.unit].skills.concat(C.UNITS[u.unit].deep));
   addresses(await pg.evaluate(BACKS, ids), base, here, tag); planted(await pg.evaluate(PLANT, here), base, here, tag); await ctx.close();
 }
-const jobs = [...units.flatMap(u => [[FILE, 1280, 800], [HTTP, 390, 844]].map(z => () => built(u, ...z))), ...units.flatMap(u => [FILE, HTTP].map(z => () => authored(u.src + '/index.html', u.unit, z))), ...[FILE, HTTP].map(z => () => authored(C.REVIEW_PAGE, null, z))];
+const VP = process.env.QA_VIEWPORT, AT = [[FILE, 1280, 800], [HTTP, 390, 844]].filter(z => !VP || z[1] === +VP); ok(AT.length > 0, `QA_VIEWPORT is 390 or 1280 (${VP}): nothing was tested`);
+const jobs = [...units.flatMap(u => AT.map(z => () => built(u, ...z))), ...units.flatMap(u => AT.map(z => () => authored(u.src + '/index.html', u.unit, z[0]))), ...AT.map(z => () => authored(C.REVIEW_PAGE, null, z[0]))];
 await Promise.all(Array.from({ length: 6 }, async () => { while (jobs.length) { const j = jobs.shift(); try { await j(); } catch (e) { ok(false, String(e.message).split('\n').slice(0, 2).join(' ')); } } }));
 await b.close(); srv.close(); console.log(`links: ${passes} passed, ${fails} failed`); process.exit(fails ? 1 : 0);

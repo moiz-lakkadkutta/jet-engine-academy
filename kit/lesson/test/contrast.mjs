@@ -5,6 +5,7 @@
    step of Watch, its questions and its end, Practise as a worked example, guided and on your own, the calculator, a miss and
    the full solution, Do after a prediction, the unit mastered, the symbols and the transcript. The pictures' own labels are not read (they stand on shapes: the picture tests).
    Not held to it, as in WCAG: a control that is switched off. Nor the Watch header's tag and key hint, which a unit page never shows.
+   QA_VIEWPORT 390 | 1280 checks that width alone (the lessons gate runs once for each); without it, both.
    Last line: "contrast: N passed, M failed". */
 import { chromium } from '../../../tools/qa/node_modules/playwright/index.mjs'; import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url)), want = process.argv.slice(2).filter(a => !a.startsWith('--'));
@@ -52,6 +53,7 @@ async function run(u, w, h, theme) {
   const bad = Object.entries(low).sort((a, c) => a[1].r - c[1].r).map(([k, v]) => `${k} "${v.s}" ${v.r}, needs ${v.need} (${v.px} px; ${v.at})`);
   ok(!bad.length, `${t} every small text has its contrast:\n     ${bad.join('\n     ')}`); await ctx.close();
 }
-const jobs = units.flatMap(u => [[390, 844], [1280, 800]].flatMap(z => ['light', 'dark'].map(t => [u, ...z, t])));
+const VP = process.env.QA_VIEWPORT, AT = [[390, 844], [1280, 800]].filter(z => !VP || z[0] === +VP); ok(AT.length > 0, `QA_VIEWPORT is 390 or 1280 (${VP}): nothing was tested`);
+const jobs = units.flatMap(u => AT.flatMap(z => ['light', 'dark'].map(t => [u, ...z, t])));
 await Promise.all(Array.from({ length: 6 }, async () => { while (jobs.length) { const j = jobs.shift(); try { await run(...j); } catch (e) { ok(false, `${j[0].unit} ${j[1]} ${j[3]}: ${String(e.message).split('\n')[0]}`); } } }));
 await b.close(); console.log(`contrast: ${passes} passed, ${fails} failed`); process.exit(fails ? 1 : 0);

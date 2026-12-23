@@ -13,6 +13,8 @@
      7. kit/lesson/test/glyphs.mjs      a letter with a mark above it (ṁ) on each built unit page: the mark stands over
                                                its letter, and the font list names the text face second (browser)
      8. kit/lesson/test/pinned.mjs      each built unit's problems open with the question clear of the answer row at the foot (browser)
+     9. kit/lesson/test/links.mjs       each built unit's Review: a missed skill links to the lesson that teaches it (browser)
+    10. kit/lesson/test/contrast.mjs    the small text on each built unit page, in the light and the dark theme (browser)
    then lists the steps that are still manual. Browser jobs retry once; a second failure prints the log path and the
    artefact folder (QA_ARTIFACTS: a test may write its trace and screenshots there). The viewport reaches the browser
    tests as QA_VIEWPORT (390 → 390×844, 1280 → 1280×800): the unit page runs at that size, and cues.mjs opens every page at
@@ -85,6 +87,8 @@ export async function run(ARG = {}) {
   for (const d of units) if (built.some(u => u.unit === name(d))) job(`${name(d)} stored progress`, 'kit/lesson/test/progress.mjs', { browser: true, args: [name(d)] });
   for (const d of units) if (built.some(u => u.unit === name(d))) job(`${name(d)} letters with a mark above`, 'kit/lesson/test/glyphs.mjs', { browser: true, args: [name(d)] });
   for (const d of units) if (built.some(u => u.unit === name(d))) job(`${name(d)} question clear of the pinned answer row`, 'kit/lesson/test/pinned.mjs', { browser: true, args: [name(d)] });
+  for (const d of units) if (built.some(u => u.unit === name(d))) job(`${name(d)} a missed skill leads to its lesson`, 'kit/lesson/test/links.mjs', { browser: true, args: [name(d)] });
+  for (const d of units) if (built.some(u => u.unit === name(d))) job(`${name(d)} contrast of the small text`, 'kit/lesson/test/contrast.mjs', { browser: true, args: [name(d)] });
   console.log('\nstill manual for ' + units.map(name).join(', ') + ' (not counted above):');
   MANUAL.forEach((m, i) => console.log(`  ${i + 1}. ${m}`));
   console.log(`\nlessons: ${pass} passed, ${fail} failed`);
