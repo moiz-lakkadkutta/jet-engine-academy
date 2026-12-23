@@ -77,6 +77,9 @@ Open, for the PR:
 5. `node tools/new-unit.mjs --self-test` (so also tools/test.mjs) fails on any branch with a unit that is not registered yet: it freezes
    all skill ids, f3's too, but registers only its own sample unit. It passes in a copy with f3 registered. It should leave out other new units.
 
+6. The lessons gate runs `pinned.mjs` only for registered units and says nothing when it leaves it out. It should print a NOTE. For f3 it was
+   run in a throwaway copy with f3 registered.
+
 f3's skeleton is from before `new-unit.mjs` wrote the review page's link back to Practise, so the link was missing. It is there now.
 
 Settled on main 8b2daea: the pinned answer row over long questions, "Right." before a second question, the clipping of nested svgs.
