@@ -253,26 +253,32 @@ try {
 
   // 9. lost text: a sentence in a field that no page script reads (f2 once wrote its method lines before the practice page knew them)
   const lost = () => r.out.split('\n').filter(l => l.startsWith('FAIL [LOST_TEXT]')), PLAYER = 'kit/lesson/player.js';
-  edit(M1 + 'skills.js', s => s.replace(/(\n\s*K\.add\(S\);)/, "\n{ const g0 = S['m1.dh'].gen; S['m1.dh'].gen = (r, o) => Object.assign(g0(r, o), { methodAside: 'Take the two speeds one at a time.' }); }$1"));
-  r = check(); t(r.code === 1 && lost().length === 1 && /m1\.dh .*a problem: nothing reads "methodAside"/.test(lost()[0]), '9. a sentence in a field of a problem that nothing reads fails LOST_TEXT once, naming the skill and the field');
-  restore(M1 + 'skills.js');
-  edit(M1 + 'lesson.js', s => s + "\nwindow.LESSON.steps[2].aside = 'Look at the tip of the blade first.'; window.LESSON.steps.find(s => s.ask).ask.nudge = ['Start with the speed you know.'];\n");
-  r = check(); t(r.code === 1 && lost().length === 2 && /m1 step 3 .*"aside"/.test(lost()[0] + lost()[1]) && /its question: nothing reads "nudge"/.test(lost()[0] + lost()[1]), '9. the same for a step and for a list in its question');
-  edit(PLAYER, s => s + "\n/* a step's b.aside and ask.nudge */ // a.nudge\nwindow.planted = b => { b.aside = 1; b.nudge = 2; };\n");
-  r = check(); t(lost().length === 2, '9. naming the field in a comment, or writing it, is not reading it');
-  restore(PLAYER); edit(PLAYER, s => s + "\nwindow.planted = ({ nudge }, b) => b?.aside + nudge;\n");
-  r = check(); t(!lost().length, '9. once a page script reads the fields, nothing fails');
-  restore(PLAYER, M1 + 'lesson.js');
-  // deeper texts, a style of the same name, and a field that only the lesson's own files touch
   const names = (...w) => w.every(x => lost().some(l => l.includes(x)));
-  edit(M1 + 'lesson.js', s => s + "\nObject.assign(window.LESSON.steps[2], { card: { ...window.LESSON.steps[2].card, footnote: 'Only true at the tip of the blade.' }, lede: 'Here the blade meets the air.', rows9: [{ remark: 'The second row is the stator.' }] });\n");
-  edit(M1 + 'skills.js', s => s.replace(/(\n\s*K\.add\(S\);)/, "\n{ const g0 = S['m1.dh'].gen; S['m1.dh'].gen = (r, o) => { const q = Object.assign(g0(r, o), { judge9: { because: 'The speed is too high for air.' }, underPic: 'The picture shows one blade.' }); return q.underPic ? q : null; }; }$1"));
-  edit(M1 + 'index.html', s => s.replace('</head>', '<style>.lede{color:inherit}</style></head>'));
-  r = check(); t(r.code === 1 && lost().length === 5 && names('the step, card: nothing reads "footnote"', 'the step, rows9: nothing reads "remark"', 'a problem, judge9: nothing reads "because"'), `9. a sentence inside an object or a list of objects fails too (${lost().length})`);
-  t(names('the step: nothing reads "lede"'), '9. a style .lede{} is no reader of the field lede'); t(names('a problem: nothing reads "underPic"'), '9. skills.js reading its own field shows it to nobody');
-  writeFileSync(root + M1 + 'planted.js', 'window.planted = (Q, s) => Q.underPic + Q.judge9.because + s.lede + s.card.footnote + s.rows9[0].remark;'); edit(M1 + 'index.html', s => s.replace('</head>', '<script src="planted.js"></script></head>'));
-  r = check(); t(!lost().length, `9. a script of the lesson that the page loads is a reader (${lost().length})`);
-  rmSync(root + M1 + 'planted.js'); restore(M1 + 'lesson.js', M1 + 'skills.js', M1 + 'index.html');
+  if (mine()) {
+    edit(M1 + 'skills.js', s => s.replace(/(\n\s*K\.add\(S\);)/, "\n{ const g0 = S['m1.dh'].gen; S['m1.dh'].gen = (r, o) => Object.assign(g0(r, o), { methodAside: 'Take the two speeds one at a time.' }); }$1"));
+    r = check(); t(r.code === 1 && lost().length === 1 && /m1\.dh .*a problem: nothing reads "methodAside"/.test(lost()[0]), '9. a sentence in a field of a problem that nothing reads fails LOST_TEXT once, naming the skill and the field');
+    restore(M1 + 'skills.js');
+  }
+  if (mine()) {
+    edit(M1 + 'lesson.js', s => s + "\nwindow.LESSON.steps[2].aside = 'Look at the tip of the blade first.'; window.LESSON.steps.find(s => s.ask).ask.nudge = ['Start with the speed you know.'];\n");
+    r = check(); t(r.code === 1 && lost().length === 2 && /m1 step 3 .*"aside"/.test(lost()[0] + lost()[1]) && /its question: nothing reads "nudge"/.test(lost()[0] + lost()[1]), '9. the same for a step and for a list in its question');
+    edit(PLAYER, s => s + "\n/* a step's b.aside and ask.nudge */ // a.nudge\nwindow.planted = b => { b.aside = 1; b.nudge = 2; };\n");
+    r = check(); t(lost().length === 2, '9. naming the field in a comment, or writing it, is not reading it');
+    restore(PLAYER); edit(PLAYER, s => s + "\nwindow.planted = ({ nudge }, b) => b?.aside + nudge;\n");
+    r = check(); t(!lost().length, '9. once a page script reads the fields, nothing fails');
+    restore(PLAYER, M1 + 'lesson.js');
+  }
+  // deeper texts, a style of the same name, and a field that only the lesson's own files touch
+  if (mine()) {
+    edit(M1 + 'lesson.js', s => s + "\nObject.assign(window.LESSON.steps[2], { card: { ...window.LESSON.steps[2].card, footnote: 'Only true at the tip of the blade.' }, lede: 'Here the blade meets the air.', rows9: [{ remark: 'The second row is the stator.' }] });\n");
+    edit(M1 + 'skills.js', s => s.replace(/(\n\s*K\.add\(S\);)/, "\n{ const g0 = S['m1.dh'].gen; S['m1.dh'].gen = (r, o) => { const q = Object.assign(g0(r, o), { judge9: { because: 'The speed is too high for air.' }, underPic: 'The picture shows one blade.' }); return q.underPic ? q : null; }; }$1"));
+    edit(M1 + 'index.html', s => s.replace('</head>', '<style>.lede{color:inherit}</style></head>'));
+    r = check(); t(r.code === 1 && lost().length === 5 && names('the step, card: nothing reads "footnote"', 'the step, rows9: nothing reads "remark"', 'a problem, judge9: nothing reads "because"'), `9. a sentence inside an object or a list of objects fails too (${lost().length})`);
+    t(names('the step: nothing reads "lede"'), '9. a style .lede{} is no reader of the field lede'); t(names('a problem: nothing reads "underPic"'), '9. skills.js reading its own field shows it to nobody');
+    writeFileSync(root + M1 + 'planted.js', 'window.planted = (Q, s) => Q.underPic + Q.judge9.because + s.lede + s.card.footnote + s.rows9[0].remark;'); edit(M1 + 'index.html', s => s.replace('</head>', '<script src="planted.js"></script></head>'));
+    r = check(); t(!lost().length, `9. a script of the lesson that the page loads is a reader (${lost().length})`);
+    rmSync(root + M1 + 'planted.js'); restore(M1 + 'lesson.js', M1 + 'skills.js', M1 + 'index.html');
+  }
 
   // 2 and 3: lane-diff in a real git repo: a lane's own waiver, and symlinks, fail
   if (mine()) {
