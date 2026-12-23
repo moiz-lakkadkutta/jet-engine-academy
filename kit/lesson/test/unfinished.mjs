@@ -10,6 +10,7 @@
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { fileURLToPath } from 'node:url';
 import { chromium } from '../../../tools/qa/node_modules/playwright/index.mjs';
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..'), MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
+(await import('./units.mjs')).pick(process.argv.slice(2));   // it takes no unit: a name that is not registered is still refused
 const srv = await new Promise(res => { const s = http.createServer((q, r) => { const f = path.join(ROOT, decodeURIComponent(q.url.split(/[?#]/)[0])); if (!f.startsWith(ROOT) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { r.writeHead(404); return r.end(); } r.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream' }); fs.createReadStream(f).pipe(r); }).listen(0, '127.0.0.1', () => res(s)); });
 const BASE = `http://127.0.0.1:${srv.address().port}/`, NOTE = 'Equal to the answer, but not finished. Simplify it further.', w = +(process.env.QA_VIEWPORT || 1280), VP = { width: w, height: w < 600 ? 844 : 800 };
 let pass = 0, fail = 0; const ok = (c, m, i = '') => { if (c) pass++; else { fail++; console.log(`FAIL ${m}${i ? ': ' + i : ''}`); } };

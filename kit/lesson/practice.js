@@ -153,7 +153,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     <p class="meta">${meta || ''}<span class="stage s${Math.min(stage, 2)}">${stageName}</span></p>
     ${stage === 0 && S.intro ? `<p class="intro">${S.intro}</p>` : ''}
     ${ex ? `<div class="worked"><p class="kick">Worked example: a different formula, the same method</p><p>${ex.ctx}</p><ol>${(ex.work || [ex.show]).map(w => `<li>${w}</li>`).join('')}</ol><p class="how">${howLine(ex, S)}</p></div><p class="kick">Your turn</p>` : ''}
-    <p class="ctx" id="q-${id.replace(/\W/g, '')}">${P.ctx}</p><p class="vh" aria-live="polite"></p><p class="vh notes" aria-live="polite"></p>
+    <p class="ctx" role="heading" aria-level="3" id="q-${id.replace(/\W/g, '')}">${P.ctx}</p><p class="vh" aria-live="polite"></p><p class="vh notes" aria-live="polite"></p>
     ${vals.length ? `<ul class="givens">${vals.map(([k, v, u, f]) => `<li>${k} = <strong>${f ?? sig(v, 5)}</strong> ${u}</li>`).join('')}</ul>` : ''}
     ${S.pic && P.tri ? `<div class="pic">${S.pic(P)}</div>` : ''}
     ${chain ? `<ol class="chain">${rows}</ol>${keyOnly ? '<button class="btn primary markall" type="button">Mark my answers</button><p class="marknote">Work on paper or the scratch pad. All boxes are marked together; you can correct any that are wrong.</p>' : ''}`
@@ -477,7 +477,7 @@ function ladder(el, ids, opts = {}) {
     if (!id) { const nx = typeof opts.next === 'function' ? opts.next() : opts.next; el.innerHTML = `<div class="item doneall"><p class="ctx"><strong>All ${ids.length} skills ${opts.name ? 'in ' + opts.name + ' ' : ''}mastered.</strong> Each one comes back for review after 1, 3, 10, 30 and 60 days. To practise one again now, choose it below: it stays mastered.</p>${nx ? `<p>${[].concat(nx).map((x, j) => `<a class="btn${j ? '' : ' primary'}" href="${x.href}">${x.label}</a>`).join(' ')}</p>` : ''}</div>`; addNav(null); el.querySelector('a.btn')?.focus({ preventScroll: true }); opts.onDone?.(); return; }
     cur = id;
     const s = sk(id), k = ids.indexOf(id);
-    const meta = `<span>Skill ${k + 1} of ${ids.length}: <strong>${SK[id].title}</strong></span><span class="streaklab" aria-hidden="true">Clean on your own:</span><span class="streak" role="img" aria-label="${s.streak} of ${NEED} clean answers on your own" title="Clean answers on your own">${'●'.repeat(s.streak)}${'○'.repeat(NEED - s.streak)}</span><span class="todo"${todoText(id, s) ? '' : ' hidden'}>${todoText(id, s)}</span><span class="todo solved"${s.tries ? '' : ' hidden'}>${solvedText(s)}</span>`;   // the per-type rule is visible from the start, with a total that does not grow
+    const meta = `<span>Skill ${k + 1} of ${ids.length}: <strong role="heading" aria-level="3">${SK[id].title}</strong></span><span class="streaklab" aria-hidden="true">Clean on your own:</span><span class="streak" role="img" aria-label="${s.streak} of ${NEED} clean answers on your own" title="Clean answers on your own">${'●'.repeat(s.streak)}${'○'.repeat(NEED - s.streak)}</span><span class="todo"${todoText(id, s) ? '' : ' hidden'}>${todoText(id, s)}</span><span class="todo solved"${s.tries ? '' : ' hidden'}>${solvedText(s)}</span>`;   // the per-type rule is visible from the start, with a total that does not grow
     // each skill's first on-your-own problem on a new machine is shown guided first
     const S = SK[id], formula = S.kind === 'formula';
     let P0 = null, newKind = false;
@@ -542,7 +542,7 @@ function check(el, ids, opts = {}) {
       opts.onDone?.(missed); return;
     }
     const id = ids[k];
-    const go = item(el, id, 2, r => { if (!r.ok || !r.clean) missed.push(id); }, `<span>Check ${k + 1} of ${ids.length} · <strong>${SK[id].title}</strong></span>`);
+    const go = item(el, id, 2, r => { if (!r.ok || !r.clean) missed.push(id); }, `<span>Check ${k + 1} of ${ids.length} · <strong role="heading" aria-level="3">${SK[id].title}</strong></span>`);
     go.onclick = () => { k++; run(); };
   };
   run();
