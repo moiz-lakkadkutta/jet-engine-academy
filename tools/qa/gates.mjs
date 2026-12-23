@@ -7,7 +7,8 @@
    Every test keeps the gate's rules: its exit code decides, a browser test that fails runs once more, and that is reported.
    --reuse (daily work only, never for the version that gets merged) skips a test that passed before with exactly the same inputs, and says so
    (lib/passed.mjs); without it every test runs.
-   Heavy jobs share the Mac: each test takes a slot of its own through $SWARM_SLOT (default ~/jet/swarm/slot.sh, where it exists; "none" = without).
+   Heavy jobs share the Mac: each test takes a slot of its own through $SWARM_SLOT (default ~/jet/swarm/slot.sh, where it exists; "none" =
+   without). Waiting for one counts in a test's seconds, and its line says so.
    Last line: "gates: N tests for M gate entries, P passed, F failed, S s". Exit 1 on a failure, 2 on a bad argument, 3 without a browser. */
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path';
 import { spawn, spawnSync } from 'node:child_process'; import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -70,7 +71,7 @@ async function main(argv) {
     if (r.missing) x = { code: 1, out: `QA_NO_UNIT_TEST: ${r.missing} is missing`, s: 0 }; else if (r.browser && missing) x = { code: 3, out: 'QA_NO_BROWSER: not run', s: 0 };
     else do { x = await once(r, notes); tries++; } while (x.code !== 0 && r.browser && tries < 2);
     if (notes) { why = x.code === 0 && tries === 1 ? await passed.record(r, notes, started, last(x.out)) : null; fs.rmSync(notes, { recursive: true, force: true }); }
-    const ok = x.code === 0, line = `${ok ? 'ok   ' : 'FAIL '} ${x.s.toFixed(0).padStart(4)}s ${show(r).padEnd(70)} ${last(x.out)}${ok && tries > 1 ? '  (passed on the retry)' : ''}${why ? `  (not recorded: ${why})` : ''}`; results.push({ test: show(r), covers: r.covers, ok, tries, seconds: x.s, last: last(x.out) }); console.log(line);
+    const ok = x.code === 0, waited = !!slot && /^slot\.sh: .*waiting/m.test(x.out), line = `${ok ? 'ok   ' : 'FAIL '} ${x.s.toFixed(0).padStart(4)}s ${show(r).padEnd(70)} ${last(x.out)}${ok && tries > 1 ? '  (passed on the retry)' : ''}${waited ? '  (the time includes waiting for a slot)' : ''}${why ? `  (not recorded: ${why})` : ''}`; results.push({ test: show(r), covers: r.covers, ok, tries, seconds: x.s, waited, last: last(x.out) }); console.log(line);
     if (!ok) { const log = path.join(art, show(r).replace(/[^a-z0-9]+/gi, '-') + '.log'); fs.writeFileSync(log, x.out); x.out.split('\n').filter(l => /^FAIL/.test(l)).slice(0, 20).forEach(l => console.log('      ' + l)); console.log(`      for ${r.covers.join(' ')} · log: ${log}`); } } }));
   const F = results.filter(r => !r.ok).length, R = results.filter(r => r.reused).length; if (A.json) fs.writeFileSync(A.json, JSON.stringify({ units, vps, jobs, results }, null, 1)); if (!F) fs.rmSync(art, { recursive: true, force: true });
   console.log(`\ngates: ${results.length} tests for ${P.entries.length} gate entries, ${results.length - F} passed, ${F} failed, ${R ? `${R} of them NOT RUN (unchanged since they passed), ` : ''}${((Date.now() - T0) / 1000).toFixed(0)} s`);
