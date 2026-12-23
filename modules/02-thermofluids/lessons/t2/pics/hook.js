@@ -4,30 +4,45 @@
 'use strict';
 const T = window.T2, f = window.LP.f, P = window.T2P, { tx, at, arrow, rect, svg } = P;
 
-/* BILL. One stream, 4 px for each MW, so the widths are to scale. 0: fuel power flows into the engine. 1: the thrust's
-   share leaves. 3: the rest leaves too, as warm, stirred air. The guess (step 2) adds that it can never all be work.
-   It moves by its own CSS (the unit home plays it with no voice): dashes run along each stream, fast and straight in the fuel
-   and the thrust, slow and winding in the warm air. Each loop shifts its dashes by exactly one dash and gap, so it has no
-   jump; nothing leaves its band, so the widths stay to scale. Reduced motion: the same dashes, still. */
+/* BILL. ESN 011 cut open (the kit's JetPics.engineCut, as in c1 and m1) with its power at cruise as streams, S px for each MW, so the
+   widths are to scale. 0: the fuel's stream comes down from the wing and goes in at the combustor. 1: the thrust's share leaves,
+   straight and fast. 3: the rest leaves too, to the same scale at the engine; then it spreads out, cools and fades, but none of it is
+   gone. The guess (step 2) adds that it can never all be work.
+   It moves by its own CSS (the unit home plays it with no voice): dashes run along each stream, and each loop shifts them by exactly one
+   dash and gap, so it has no jump; the curls of warm air grow from nothing and fade to nothing. Reduced motion: the same picture, still.
+   data-obj names an object, data-by the label beside it: the player leaves it there, and layout.mjs L10 checks it. */
+const J = window.JetPics, g = J.metal, n1 = v => +v.toFixed(1), by = (o, t) => t.replace('<text ', `<text data-by="${o}" `);
 const run = (d, cls) => `<path d="${d}" class="fl ${cls}"/>`;
-const by = (o, t) => t.replace('<text ', `<text data-by="${o}" `);   // the label stands beside this object: the player leaves it there, and layout.mjs L10 checks it
-const S = 4, hF = T.fuel * S, hT = T.thrust * S, y0 = 62;
-P.bill = svg(460, 250, `ESN 011’s power at cruise, drawn as a stream. Fuel worth ${f(T.fuel, 1)} megawatts goes into the engine. ${f(T.thrust, 1)} megawatts come out as thrust. The other ${f(T.rest)} megawatts still exist, in the air behind.`, `
-  ${at(0, `${rect(0, y0, 150, hF, 'ink2', ' data-obj="fuel"')}${[0.2, 0.5, 0.8].map((k, i) => run(`M${6 + 9 * (i % 2)} ${(y0 + hF * k).toFixed(1)}H144`, 'f1')).join('')}${by('fuel', tx(0, 18, 'fuel', 'k'))}${by('fuel', tx(0, 47, `${f(T.fuel, 1)} MW`, 'mid'))}`)}
-  <path d="M150 ${y0 - 14}h70q22 4 30 14v${(hF + 16).toFixed(1)}q-8 10 -30 14h-70z" class="box" data-obj="engine"/>${by('engine', tx(196, 226, 'engine', 'k', 'middle'))}
-  ${at(1, `<path d="M250 ${y0}H416V${y0 - 9}L452 ${(y0 + hT / 2).toFixed(1)}L416 ${(y0 + hT + 9).toFixed(1)}V${(y0 + hT).toFixed(1)}H250Z" class="ink" data-obj="thrust"/>${[0.3, 0.7].map(k => run(`M256 ${(y0 + hT * k).toFixed(1)}H414`, 'f2')).join('')}${by('thrust', tx(294, 18, 'thrust', 'k'))}${by('thrust', tx(294, 47, `${f(T.thrust, 1)} MW`, 'mid'))}`)}
-  ${at(3, `<path d="M250 ${(y0 + hT + 16).toFixed(1)}H452V${(y0 + hF + 16).toFixed(1)}H250Z" class="rest" data-obj="rest"/>${[0.2, 0.5, 0.8].map((k, i) => run(`M${258 + 8 * (i % 2)} ${(y0 + hT + 16 + (hF - hT) * k).toFixed(1)}q11 -17 22 0${'t22 0'.repeat(7)}`, 'f3')).join('')}<g class="q">${by('rest', tx(294, 212, 'still exists', 'k'))}</g><g class="q1">${by('rest', tx(294, 212, 'never all work', 'b'))}</g>${by('rest', tx(294, 240, `${f(T.rest)} MW`, 'mid'))}`)}`,
-  { css: `.rest{fill:var(--stage-raise,var(--tile));stroke:var(--tri-2,var(--ink-2));stroke-width:2}.fl{fill:none;stroke-linecap:round}
-  .f1,.f2{stroke:var(--stage,var(--surface));stroke-width:4}.f1{stroke-dasharray:14 22;animation:t2flow1 1.8s linear infinite}.f2{stroke-dasharray:26 18;animation:t2flow2 1.4s linear infinite}
-  .f3{stroke:var(--tri-1,var(--ink));stroke-width:3;stroke-dasharray:30 14;animation:t2flow2 4.4s linear infinite}
-  @keyframes t2flow1{to{stroke-dashoffset:-36px}}@keyframes t2flow2{to{stroke-dashoffset:-44px}}html.rm .fl{animation:none}@media (prefers-reduced-motion:reduce){.fl{animation:none}}` + P.ANS, done: `ESN 011’s power at cruise. The other ${f(T.rest)} megawatts still exist, but heat can never all become work.` });
+const cut = J.engineCut({ p: 't2e', spin: '.7s' });
+/* o: k the engine's scale, x, y its fan face on the axis; S; top: where the fuel's stream starts; end: where the streams end */
+const scene = o => { const { k, x, y, S, top, end } = o, hF = T.fuel * S, hT = T.thrust * S, hR = T.rest * S, X = v => n1(x + v * k), gap = 5 * k + 3, y0 = y - (hF + gap) / 2, y1 = y0 + hT + gap, xf = x + 104 * k, xo = x + 212 * k, xs = x + 292 * k, b = o.head;
+  const engine = `translate(${x} ${y}) scale(${k})`, wave = (L, yy, h) => { let d = `M${n1(xo)} ${n1(yy)}`; const w = L / 6; for (let i = 0; i < 6; i++) d += `q${n1(w / 2)} ${n1((i % 2 ? 1 : -1) * h * (1 + i * .25))} ${n1(w)} 0`; return d; };
+  const L = end - xo, wid = hR * o.spread, plume = `M${n1(xo)} ${n1(y1)}H${n1(xs)}C${n1(xs + L * .3)} ${n1(y1)} ${n1(end - L * .3)} ${n1(y1 - wid * .25)} ${n1(end)} ${n1(y1 - wid * .25)}V${n1(y1 + hR + wid)}C${n1(end - L * .3)} ${n1(y1 + hR + wid)} ${n1(xs + L * .3)} ${n1(y1 + hR)} ${n1(xs)} ${n1(y1 + hR)}H${n1(xo)}Z`;
+  const curl = (i, t) => `<g class="cu" style="--x:${n1((end - xs) * .78)}px;--y:${n1([-.1, .35, .15, .5, .02][i] * wid)}px;animation-delay:${-n1(i * 1.3)}s;--s:translate(${n1((end - xs) * .78 * t)}px,${n1([-.1, .35, .15, .5, .02][i] * wid * t)}px) scale(${n1(.5 + 1.1 * t)});--o:${n1(.95 - .75 * t)}"><path transform="translate(${n1(xs + 4 * k)} ${n1(y1 + hR * [.3, .72, .5, .8, .2][i])}) scale(${n1(k * 1.1)})" d="M-14 4Q-6 9 2 5T8-5T-1-9T-5-2T1 1"/></g>`;
+  return {
+    fuel: `<rect x="${n1(xf - hF / 2)}" y="${top}" width="${n1(hF)}" height="${n1(y - 78 * k - top)}" fill="url(#t2-fu)" class="fuel" data-obj="fuel"/><rect x="${n1(xf - hF / 2 - 1)}" y="${top - 1}" width="${n1(hF + 2)}" height="${n1(34 * k + 9)}" fill="url(#t2-ft)"/>${[0.2, 0.5, 0.8].map((q, i) => run(`M${n1(xf - hF / 2 + hF * q)} ${n1(top + 26 * k + 6 + 7 * (i % 2))}V${n1(y - 86 * k)}`, 'f1')).join('')}`,
+    wall: `<g transform="${engine}">${cut.wall}</g>`, core: `<g transform="${engine}" data-obj="engine">${cut.core}${cut.front}</g>`,
+    thrust: `<path d="M${n1(xo)} ${n1(y0)}H${n1(end - b)}V${n1(y0 - b * .28)}L${end} ${n1(y0 + hT / 2)}L${n1(end - b)} ${n1(y0 + hT + b * .28)}V${n1(y0 + hT)}H${n1(xo)}Z" style="fill:url(#t2-th)" class="ink" data-obj="thrust"/>${[0.3, 0.7].map(q => run(`M${n1(xo + 40 * k)} ${n1(y0 + hT * q)}H${n1(end - b - 2)}`, 'f2')).join('')}`,
+    rest: `<path d="${plume}" fill="url(#t2-wa)" class="rest" data-obj="rest"/><g mask="url(#t2-fade)">${[0.2, 0.5, 0.8].map(q => run(wave(L, y1 + hR * q, hR * .13), 'f3')).join('')}</g>${[.1, .3, .52, .74, .95].map((t, i) => curl(i, t)).join('')}`,
+    defs: `<linearGradient id="t2-fu" x1="0" x2="1"><stop offset="0" stop-color="${g(48)}"/><stop offset=".22" stop-color="${g(92)}"/><stop offset=".5" stop-color="${g(70)}"/><stop offset="1" stop-color="${g(34)}"/></linearGradient><linearGradient id="t2-ft" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${g(0)}"/><stop offset="1" stop-color="${g(0)}" stop-opacity="0"/></linearGradient><linearGradient id="t2-th" gradientUnits="userSpaceOnUse" x1="${n1(xo)}" x2="${end}" y1="0" y2="0"><stop offset="0" stop-color="${g(80)}" stop-opacity="0"/><stop offset=".22" stop-color="${g(84)}"/><stop offset="1" stop-color="${g(100)}"/></linearGradient>
+<linearGradient id="t2-wa" gradientUnits="userSpaceOnUse" x1="${n1(xo)}" x2="${end}" y1="0" y2="0"><stop offset="0" stop-color="var(--temp-4)" stop-opacity="0"/><stop offset=".2" stop-color="var(--temp-4)" stop-opacity=".85"/><stop offset=".5" stop-color="var(--temp-3)" stop-opacity=".55"/><stop offset="1" stop-color="var(--temp-3)" stop-opacity="0"/></linearGradient>
+<linearGradient id="t2-fg" gradientUnits="userSpaceOnUse" x1="${n1(xs)}" x2="${end}" y1="0" y2="0"><stop offset="0" stop-color="#fff"/><stop offset=".9" stop-color="#000"/></linearGradient><mask id="t2-fade" maskUnits="userSpaceOnUse" x="${n1(xo)}" y="0" width="${n1(L + 20)}" height="400"><rect x="${n1(xo)}" width="${n1(L + 20)}" height="400" fill="url(#t2-fg)"/></mask>` }; };
+const BCSS = `${cut.css}.fl{fill:none;stroke-linecap:round}.f1,.f2{stroke:var(--stage,var(--surface));stroke-width:4;opacity:.72}.f1{stroke-dasharray:14 22;animation:t2flow1 1.8s linear infinite}.f2{stroke-dasharray:26 18;animation:t2flow2 1.1s linear infinite}
+  .f3{stroke:var(--temp-6);opacity:.6;stroke-width:3;stroke-dasharray:30 14;animation:t2flow2 4.4s linear infinite}
+  .cu{fill:none;stroke:var(--temp-3);stroke-width:3;stroke-linecap:round;transform-box:fill-box;transform-origin:0 50%;animation:t2curl 6.5s linear infinite}
+  @keyframes t2curl{0%{transform:scale(.5);opacity:0}14%{opacity:.95}100%{transform:translate(var(--x),var(--y)) scale(1.6);opacity:0}}
+  @keyframes t2flow1{to{stroke-dashoffset:-36px}}@keyframes t2flow2{to{stroke-dashoffset:-44px}}
+  html.rm svg.t2 :is(.fl,.cu,.t2eb){animation:none}html.rm svg.t2 .cu{transform:var(--s);opacity:var(--o)}@media (prefers-reduced-motion:reduce){svg.t2 :is(.fl,.cu,.t2eb){animation:none}svg.t2 .cu{transform:var(--s);opacity:var(--o)}}`;
+const W = scene({ k: .8, x: 56, y: 206, S: 3, top: 0, end: 456, head: 34, spread: .42 });
+const bill = (z, L) => `${at(0, z.fuel + L.fuel)}${z.wall}${at(3, z.rest)}${at(1, z.thrust)}${z.core}${L.engine}${at(1, L.thrust)}${at(3, L.rest)}`;
+const two = (o, x, y, a, b, end = '', q = '') => `${q ? `<g class="q">${by(o, tx(x, y, a, 'k', end))}</g><g class="q1">${by(o, tx(x, y, q, 'b', end))}</g>` : by(o, tx(x, y, a, 'k', end))}${by(o, tx(x, y + 29, b, 'mid', end))}`;
+const words = (F, E, H, R) => ({ fuel: two('fuel', ...F.slice(0, 2), 'fuel', `${f(T.fuel, 1)} MW`, F[2]), engine: by('engine', tx(...E, 'engine', 'k', 'middle')), thrust: two('thrust', ...H, 'thrust', `${f(T.thrust, 1)} MW`), rest: two('rest', ...R, 'still exists', `${f(T.rest)} MW`, '', 'never all work') });
+P.bill = svg(460, 336, `ESN 011 cut open at cruise, with its power drawn as streams. Fuel worth ${f(T.fuel, 1)} megawatts goes into the engine. ${f(T.thrust, 1)} megawatts come out as thrust. The other ${f(T.rest)} megawatts still exist, in the air behind.`,
+  bill(W, words([192, 40], [120, 312], [300, 118], [300, 300])), { defs: cut.defs + W.defs, css: BCSS + P.ANS, done: `ESN 011’s power at cruise. The other ${f(T.rest)} megawatts still exist, but heat can never all become work.` });
 
-{ const S = 3.4, hF = T.fuel * S, hT = T.thrust * S, y0 = 28, y1 = y0 + hT + 14;   // widths to scale here too
-P.billNarrow = P.flat(P.bill, 500, 168, `
-  ${at(0, `${rect(112, y0, 100, hF, 'ink2', ' data-obj="fuel"')}${[0.2, 0.5, 0.8].map((k, i) => run(`M${118 + 9 * (i % 2)} ${(y0 + hF * k).toFixed(1)}H206`, 'f1')).join('')}${by('fuel', tx(104, 66, 'fuel', 'k', 'end'))}${by('fuel', tx(104, 95, `${f(T.fuel, 1)} MW`, 'mid', 'end'))}`)}
-  <path d="M212 ${y0 - 10}h48q16 4 22 10v${(hF + 14).toFixed(1)}q-6 8 -22 10h-48z" class="box" data-obj="engine"/>${by('engine', tx(246, 164, 'engine', 'k', 'middle'))}
-  ${at(1, `<path d="M282 ${y0}H318V${y0 - 7}L342 ${(y0 + hT / 2).toFixed(1)}L318 ${(y0 + hT + 7).toFixed(1)}V${(y0 + hT).toFixed(1)}H282Z" class="ink" data-obj="thrust"/>${[0.3, 0.7].map(k => run(`M288 ${(y0 + hT * k).toFixed(1)}H320`, 'f2')).join('')}${by('thrust', tx(352, 34, 'thrust', 'k'))}${by('thrust', tx(352, 63, `${f(T.thrust, 1)} MW`, 'mid'))}`)}
-  ${at(3, `<path d="M282 ${y1.toFixed(1)}H342V${(y1 + hF - hT).toFixed(1)}H282Z" class="rest" data-obj="rest"/>${[0.22, 0.5, 0.78].map((k, i) => run(`M${287 + 4 * (i % 2)} ${(y1 + (hF - hT) * k + 3).toFixed(1)}q6 -11 12 0t12 0t12 0t12 0`, 'f3')).join('')}<g class="q">${by('rest', tx(352, 102, 'still exists', 'k'))}</g><g class="q1">${by('rest', tx(352, 102, 'never all work', 'b'))}</g>${by('rest', tx(352, 131, `${f(T.rest)} MW`, 'mid'))}`)}`); }
+/* the same on a phone's short, wide stage */
+{ const N = scene({ k: .43, x: 62, y: 98, S: 1.9, top: 0, end: 342, head: 22, spread: .3 });
+P.billNarrow = P.flat(P.bill, 500, 168, bill(N, words([143, 20], [96, 163], [352, 40], [352, 108]))).replace(W.defs, N.defs).replace(/\bt2e(?=[a-z]{2}\b|b\b)/g, 't2n').replace(/\bt2-(fu|ft|th|wa|fg|fade)\b/g, 't2-$1n'); }   // its own ids: a page can hold both
 
 /* FILM. One cup of tea cools; the same animation runs backwards beside it (animation-direction: reverse), so the two films are the
    same film. 0: the hot cup. 1: its steam goes and the heat moves out. 2: the film backwards. 4: the energy adds up in both.
