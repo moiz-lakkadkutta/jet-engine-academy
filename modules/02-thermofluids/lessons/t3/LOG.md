@@ -142,6 +142,12 @@ Listening time is an estimate: 528 spoken words at about 138 words a minute is j
 - Waiting for shared update 8: "Keep full precision, or at least 4 figures, until the last step." leaves the questions once the line under the answer box says it (skills.js KEEP, the Do's first hand step, test/routes.mjs (d)). Then look at step 15 at 360x640 again (shared row 92).
 - test/do.mjs: the pass message has new words; the rule √T ÷ p is now looked for under "Read more".
 
+### Independent review of ac3e7c57: F1 to F4 (23 Dec, night)
+
+- F1: the note "Mean cp, three ways" now teaches how to find h between two rows, and the first line of the enthalpy problem's solution gives the share, then the step. The note's example is 740 K, not the review's 735 K: 735 K can be drawn as an exit temperature (14 to 17 or 33 to 36 K above a row), 740 K cannot.
+- F2: the last step of the tank in the sun names its rule before the numbers. F3: "insulated" for the two casings. F4: "2 rows also give the smallest compressor inlet".
+- test/do.mjs looks for F4's new words. No number, answer, tolerance or named mistake changed. copy.md is made again.
+
 ## Kit change requests
 
 1. JetRef has no booster-exit (station 25) entries. The Do's 378 K and 233 kPa are typed in calc.js as assumptions and refereed against the model.
