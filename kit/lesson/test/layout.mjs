@@ -13,7 +13,7 @@
      L9  the stage's picture is framed again when the window is resized: the same frame as a page opened at that size; and a
          phone turned with Watch open, both ways, keeps every label and cuts none
      L10 a label stays with the thing it names in a narrow side column and a low window (data-obj, data-on, data-by): Review, Practise, Watch
-     L12 at 640x400 (1280x800 at 200 % zoom) what has the focus is on screen and clear of the bars, in the Watch and as each skill's problem opens
+     L13 at 640x400 (1280x800 at 200 % zoom) what has the focus is on screen and clear of the bars, in the Watch and as each skill's problem opens
      SHOTS=<folder> saves a picture of every state. */
 import { chromium } from '../../../tools/qa/node_modules/playwright/index.mjs';
 import { readFileSync, mkdirSync } from 'node:fs';
@@ -105,7 +105,7 @@ async function focus(u, forced) {
       if (!r || seen.has(r.key)) break; seen.add(r.key); n++; if (r.same) bad.add(`${h || 'home'} ${r.name}`); } }
   ok(n > 20 && !bad.size, `${tag} L4: every control shows the focus (${n} tried; ${[...bad].slice(0, 6).join('; ')})`); await ctx.close();
 }
-/* L12: 1280x800 at 200 % zoom. What has the focus is on screen and clear of the bars: a choice reached by Tab, after a wrong choice (where
+/* L13: 1280x800 at 200 % zoom. What has the focus is on screen and clear of the bars: a choice reached by Tab, after a wrong choice (where
    Enter then picks nothing out of sight, and Tab goes to a choice in view), after a wrong number, and as every skill's problem opens */
 const CLEAR = () => { const e = document.activeElement; if (!e || e === document.body) return 'nothing has the focus'; const r = [...e.getClientRects()].find(q => q.width > 4) || e.getBoundingClientRect(), x = r.left + Math.min(12, r.width / 2);
   const over = [r.top + 4, Math.min(r.bottom - 4, r.top + 60)].map(y => { const t = document.elementFromPoint(x, y); return !t ? 'off the screen' : e.contains(t) || t.contains(e) ? '' : 'under ' + t.tagName.toLowerCase() + '.' + (t.closest('.u-seg,.cbar') || t).className; }).filter(Boolean); return over.length ? `"${e.textContent.trim().slice(0, 30)}" at ${Math.round(r.top)}: ${over.join(', ')}` : ''; };
@@ -121,7 +121,7 @@ async function zoomed(u) {
   for (const [id, deep] of ids) { await pg.evaluate(([all, id]) => { const d = { stage: 2, streak: 3, right: 3, tries: 3, mastered: true, box: 3, due: Date.now() + 9e9, seen: [] }; localStorage.setItem('jet-course-skills', JSON.stringify({ v: 1, skills: Object.fromEntries(all.map(i => [i, i === id ? { stage: 2, streak: 0, right: 2, tries: 2, guided: 1, mastered: false, seen: [] } : d])), done: {} })); }, [ids.map(x => x[0]), id]);
     await pg.goto('about:blank'); await pg.goto(url + (deep ? '#deep' : '#practise')); await pg.waitForTimeout(200); await pg.locator(`button[data-s="${id}"]`).first().evaluate(e => e.click()); await see(`${id} opens`);
     const q = await pg.evaluate(() => { const it = [...document.querySelectorAll('.item')].find(e => e.offsetParent), g = document.querySelector('#u-seg'), lo = g.getBoundingClientRect().bottom, m = it.querySelector(':scope > .meta').getBoundingClientRect(), c = it.querySelector(':scope > .ctx').getBoundingClientRect(); return { fits: c.bottom - m.top <= innerHeight - lo - 17, name: Math.round(m.top - lo) }; }); if (q.fits) { named++; if (q.name < 0) bad.push(`${id}: its name fits above the question, but is ${-q.name} px under the bar`); } }
-  const least = ids.length + S.reduce((k, s) => k + (s.n && !s.guess ? 2 : s.num !== undefined ? 1 : 0), 0); ok(n >= least && !bad.length, `${tag} L12: what has the focus is on screen, clear of the bars (${n} looked at, ${named} problems open with the skill's name; ${bad.length} not: ${bad.slice(0, 8).join('; ')})`); await ctx.close(); }
+  const least = ids.length + S.reduce((k, s) => k + (s.n && !s.guess ? 2 : s.num !== undefined ? 1 : 0), 0); ok(n >= least && !bad.length, `${tag} L13: what has the focus is on screen, clear of the bars (${n} looked at, ${named} problems open with the skill's name; ${bad.length} not: ${bad.slice(0, 8).join('; ')})`); await ctx.close(); }
 /* a number that is a plain miss for this answer: outside its tolerance and 1 %, no rounding of it, near no named slip and no soft message. In the page */
 const MISS = (ans, tol, traps) => [1.37, .73, 1.61, .58, 2.3, .41].map(f => String(+((ans || 1) * f).toPrecision(5))).find(t => { const v = +t, d = Math.abs(v - ans); return d > tol && d > .01 * Math.abs(ans) && !LP.isRounding(v, ans) && !LP.fewFigures(t, v, ans) && !LP.nearestTrap(v, traps || [], tol); }) || '';
 /* L5: the calculator, in Practise and in the Watch */
