@@ -6,12 +6,14 @@
      4  a note that costs nothing (too few figures, nothing typed) brings no steps back
      4b a value within 1 % is a free note once: a second one with a different value brings the steps back and is not clean; the same
         value typed again costs nothing
+     4c a correct rounding with too few figures never counts, before or after a near value, and does not use up the free near note
      5  the calculator opened before a miss still writes into the box
      6  a problem with several results (steps marked key) keeps all its boxes, and still prints no other step
      7  progress saved in the middle of such a skill, also by the page before this change, still loads
+     8  when the steps come back because there is a mistake to find, the page says so, in the owner's words, once for the eye and once for a screen reader
    Every type of problem of every skill of the built units, drawn until each multi-step type has been seen.
      node kit/lesson/test/exam-stage.mjs [unit…]      SHOTS=<folder> saves pictures at 390 and 1280 */
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const { chromium } = await import(ROOT + 'tools/qa/node_modules/playwright/index.mjs');
@@ -23,11 +25,16 @@ const b = await chromium.launch();
 
 /* one figure of the answer, when that is a rounding near it but not right: what check 4 types. In the page and here */
 const ONE = (ans, tol) => { const t = +ans.toPrecision(1), d = Math.abs(t - ans); return d > tol && d < .02 * Math.abs(ans) ? String(t) : ''; };
-/* values within 1 % of the answer, outside the tolerance, that no named slip claims: what check 4b types, three of them */
+/* values within 1 % of the answer, outside the tolerance, that no named slip claims: what check 4b types, two or more of them */
 const NEAR = P => { const T = [...(P.traps || []), ...(P.steps[P.steps.length - 1].traps || [])].filter(t => !(t[2] && t[2].soft)).map(t => t[0]); return [.9902, .993, .9958, 1.0042, 1.0071, 1.0097].map(f => +(P.ans * f).toPrecision(6)).filter(v => Math.abs(v - P.ans) > 1.05 * P.tol && !T.some(t => Math.abs(v - t) <= Math.abs(v - P.ans))).map(String); };
-/* the page at one skill, on its own, serving only the wanted type of problem, and only problems that every check below can use:
-   an answer with such a rounding and three such near values, and a named mistake far from it. A check that a draw could skip would hide a fault */
-async function open(u, id, kind, w, old) {
+/* the page at one skill, on its own, serving only the wanted type of problem, and only problems the check can use (need: 'one' an answer
+   with such a rounding, 'near' two such near values, 'both' these two together, 'trap' a named mistake far from it). A check that a draw could skip would hide a fault.
+   A type that gives it in fewer than 1 problem of 20 (an answer right to within 1 % has no near values) FAILS, unless the unit names it in
+   <unit folder>/test/exam-stage-allow.json, as { "<check>": { "<type>": "<reason>" } }. A name that is not needed any more fails too.
+   kinds() counts over one fixed series, the same in every run. 'both' needs a name of its own only where 'one' and 'near' need none */
+const HAS = { one: p => !!ONE(p.ans, p.tol), near: p => NEAR(p).length >= 2, both: p => !!ONE(p.ans, p.tol) && NEAR(p).length >= 2, trap: p => (p.traps || []).some(t => !(t[2] && t[2].soft) && Math.abs(t[0] - p.ans) > .05 * Math.abs(p.ans)) };
+const LIB = `const ONE = ${ONE}, NEAR = ${NEAR}, HAS = { ${Object.entries(HAS).map(([k, f]) => `${k}: ${f}`).join(', ')} }; HAS`;
+async function open(u, id, kind, w, old, need = []) {
   const ctx = await b.newContext({ viewport: { width: w, height: w < 600 ? 844 : 800 }, reducedMotion: 'reduce', hasTouch: w < 600 }), pg = await ctx.newPage(), errs = [];
   pg.on('pageerror', e => errs.push(e.message)); await ctx.route(/^(https?|wss?):/, r => r.abort());
   await pg.goto('file://' + ROOT + u.out + '#theme=light');
@@ -35,7 +42,8 @@ async function open(u, id, kind, w, old) {
     const mine = old ? { stage: 2, streak: 1, mastered: false, box: -1, due: 0, right: 4, tries: 6, guided: 2, counted: 5, clean: 2, seen: [kind], owed: [kind], cleanK: [], missV: [], recent: [] } : { stage: 2, streak: 1, mastered: false, box: -1, due: 0, right: 1, tries: 1, guided: 1, seen: [kind], cleanK: [] };
     localStorage.clear(); localStorage.setItem('jet-course-skills', JSON.stringify({ v: 1, skills: Object.fromEntries(all.map(i => [i, i === id ? mine : done])), done: {} })); }, [id, kind, old]);
   await pg.goto('about:blank'); await pg.goto('file://' + ROOT + u.out + '#theme=light'); await pg.waitForTimeout(150);
-  await pg.evaluate(([id, kind, one, near]) => { const S = window.JetSkills[id], g = S.gen, ONE = eval(one), NEAR = eval(near), fit = p => p.kind === kind && (p.steps.some(s => s.key) || (ONE(p.ans, p.tol) && NEAR(p).length >= 3 && (p.traps || []).some(t => !(t[2] && t[2].soft) && Math.abs(t[0] - p.ans) > .05 * Math.abs(p.ans)))); S.gen = (...a) => { let p; for (let k = 0; k < 5000; k++) { p = g.apply(S, a); if (fit(p)) break; } return p; }; location.hash = S.depth ? '#deep' : '#practise'; }, [id, kind, String(ONE), String(NEAR)]);
+  await pg.evaluate(([id, kind, need, lib]) => { const S = window.JetSkills[id], g = S.gen, HAS = eval(lib), fit = p => p.kind === kind && need.every(k => HAS[k](p)); const pool = []; let at = 0;   /* the player asks for up to 400 problems to choose one: 12 that fit are drawn once and served in turn */
+    S.gen = (...a) => { if (pool.length === 12) return { ...pool[at++ % 12] }; let p; for (let k = 0; k < 5000; k++) { p = g.apply(S, a); if (fit(p)) { pool.push(p); return { ...p }; } } return p; }; location.hash = S.depth ? '#deep' : '#practise'; }, [id, kind, need, LIB]);
   await pg.waitForTimeout(300); const start = pg.locator('.u-part:not([hidden]) .mount > button'); if (await start.count() && await start.first().isVisible()) { await start.first().click(); await pg.waitForTimeout(200); } const nav = pg.locator(`button[data-s="${id}"]`); if (await nav.count()) { await nav.first().evaluate(e => e.click()); await pg.waitForTimeout(150); }
   return { ctx, pg, errs };
 }
@@ -46,14 +54,61 @@ const SEE = () => { const it = [...document.querySelectorAll('.item')].find(e =>
     fb: vis(fb) ? fb.textContent.trim() : '', bad: fb.classList.contains('bad'), fbIn: !!fb.closest('li') && fb.closest('li') === [...it.querySelectorAll('.chain > li')].pop(), over: vis(it.querySelector('.go')), streak: s.streak, clean: s.clean || 0, tries: s.tries }; };
 const typed = v => String(+(+v).toPrecision(7));
 
+/* 8: the sentence that says why the steps are there (owner, 2026-12-22): after a miss that brings them back, seen once and announced
+   once, under the feedback and never in its place. A second near value brings them back too, and its note says there is a small mistake
+   to look for: the sentence fits. A second note on how the answer is written (cut off) has no mistake in the steps to find: no sentence */
+const BACK = 'The steps are back: check each one to find the mistake.';
+async function sentence(u, k, w, h, theme, first) {
+  const tag = `${u.unit} ${w}x${h} ${k.kind}:`, P = '.u-part:not([hidden]) ', plain = t => t.replace(/<[^>]+>/g, '').trim(), can = h => !k.can || k.can.includes(h);   // can: what this type's problems give, where kinds() says so
+  let dark = false; const at = async () => { let x; for (let i = 0; i < 3; i++) { x = await open(u, k.id, k.kind, w, false, k.multi ? ['near', 'trap'].filter(can) : []); if (i === 2 || await x.pg.evaluate(() => !!localStorage.getItem('jet-course-skills'))) break; await x.ctx.close(); }   // under load the browser can reload before it has kept the progress open() wrote
+    const pg = x.pg; await pg.setViewportSize({ width: w, height: h }); if (theme === 'dark') { await pg.evaluate(() => window.JetTheme.set('dark')); await pg.waitForTimeout(150); const L = await pg.evaluate(() => { const c = getComputedStyle(document.querySelector('.u-sheet')).backgroundColor.match(/[\d.]+/g).slice(0, 3).map(Number); return Math.max(...c); }); if (!dark) ok(L < 110, `${tag} the sheet is dark (${L})`); dark = true; }
+    /* what a screen reader is told: each time the sentence comes into a live region */
+    await pg.evaluate(t => { window.__said = 0; const R = '[aria-live]:not([aria-live=off]),[role=status],[role=alert]', it = [...document.querySelectorAll('.item')].find(e => e.offsetParent), had = new Map(); const look = () => it.querySelectorAll(R).forEach(r => { const n = r.textContent.split(t).length - 1; if (n > (had.get(r) || 0)) window.__said += n - (had.get(r) || 0); had.set(r, n); }); look(); new MutationObserver(look).observe(it, { subtree: true, childList: true, characterData: true }); }, BACK);
+    const box = () => pg.locator(P + '.item form.num-row input:visible').last();
+    const look = async () => ({ ...await pg.evaluate(SEE), ...await pg.evaluate(t => { const it = [...document.querySelectorAll('.item')].find(e => e.offsetParent), fb = it.querySelector('.fb'), clear = e => { const r = e.getBoundingClientRect(), S = document.querySelector('#u-scroll').getBoundingClientRect(), g = document.querySelector('#u-seg').offsetHeight; return r.top >= S.top + g - 1 && r.bottom <= Math.min(S.bottom, innerHeight) + 1; };
+      const all = [...it.querySelectorAll('*')].filter(e => ![...e.children].some(c => c.textContent.includes(t)) && e.textContent.includes(t) && e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && e.getBoundingClientRect().height > 8 && !e.closest('.vh')), a = document.activeElement, by = a && (a.getAttribute('aria-describedby') || '').split(' ').map(i => document.getElementById(i)).filter(Boolean).map(e => e.textContent).join(' ');
+      return { seen: all.length, exact: all.every(e => e.textContent.trim() === t), size: all.length ? parseFloat(getComputedStyle(all[0]).fontSize) : 0, clear: all.length ? clear(all[0]) : false, boxClear: clear([...it.querySelectorAll('form.num-row input')].filter(e => e.offsetParent && !e.closest('.panel')).pop()), below: all.length ? all[0].getBoundingClientRect().top >= fb.getBoundingClientRect().bottom - 1 : false, said: window.__said, twice: !!by && by.includes(t) }; }, BACK) });
+    return { x, pg, look, send: async v => { await box().fill(v); await box().press('Enter'); await pg.waitForTimeout(120); return look(); } }; };
+  let o = await at(), s = await o.look(); const why = q => `seen ${q.seen}, announced ${q.said}`;
+  if (s.kind !== k.kind || (k.multi && s.boxes !== 1)) { ok(false, `${tag} the page shows this type of problem with one box (${s.kind}, ${s.boxes})`); await o.x.ctx.close(); return; }
+  ok(!s.seen && !s.said, `${tag} no sentence before a miss (${why(s)})`);
+  if (!k.multi) {   // one step: nothing comes back
+    s = await o.send(typed(s.ans * 1.37 + 7)); ok(s.bad && !s.seen && !s.said, `${tag} a miss on a one-step problem: no sentence (${why(s)}, "${s.fb.slice(0, 50)}")`); await o.x.ctx.close(); return; }
+  const slip = s.traps[0] || [s.ans * 1.37, '']; s = await o.send(typed(slip[0]));
+  ok(s.boxes === s.n && s.seen === 1 && s.exact && s.size >= 14, `${tag} a miss brings the steps back and the sentence says so, once, as written (${why(s)}, exact ${s.exact}, ${s.size} px)`);
+  ok(s.said === 1 && !s.twice, `${tag} it is announced once, and not read again with the box (announced ${s.said}, in the box's description ${s.twice})`);
+  ok(s.bad && /^Not yet\./.test(s.fb) && s.fb.includes(plain(slip[1]).slice(0, 25)) && !s.fb.includes(BACK) && s.below, `${tag} the feedback and its named slip stay as they were, above it ("${s.fb.slice(0, 80)}", below ${s.below})`);
+  ok(s.clear, `${tag} it is on screen`); ok(s.boxClear, `${tag} the answer box is on screen with it`);
+  if (SHOTS && first) await o.pg.screenshot({ path: `${SHOTS}/${u.unit}-${w}x${h}-${theme}-back.png` });
+  s = await o.send(typed(s.ans * 1.61)); ok(s.bad && !s.seen && s.said === 1, `${tag} a second miss, with the steps already open: no sentence (${why(s)})`);
+  await o.x.ctx.close();
+  if (!can('near')) return;
+  /* a second near value also brings the steps back, and is no miss */
+  o = await at(); const v = await o.pg.evaluate(near => eval(near)(window.__practice.P), String(NEAR)); s = await o.send(v[0]); if (s.boxes === 1) s = await o.send(v[1]);
+  ok(s.boxes === s.n && !s.bad && /look for a small mistake/.test(s.fb) && s.seen === 1 && s.exact && s.said === 1 && !s.twice && s.below && s.clear && s.boxClear, `${tag} a second near value brings the steps back, with the sentence once under its note (${s.boxes} of ${s.n} boxes; ${why(s)}; on screen ${s.clear}, the answer box ${s.boxClear}; "${s.fb.slice(0, 90)}")`);
+  if (SHOTS && first) await o.pg.screenshot({ path: `${SHOTS}/${u.unit}-${w}x${h}-${theme}-near.png` });
+  await o.x.ctx.close();
+  if (theme === 'dark') return;   // the rest does not depend on the theme
+  /* a near value, then the answer cut off, at the first of 3 and 2 figures that is not close enough to be right and is no
+     rounding to 1 figure, which is another note. About 1 problem in 6 has one: drawn again until then */
+  let cut = false; for (let i = 0; i < 60 && !cut; i++) { o = await at(); const q = await o.look(), c = [3, 2].map(k => { const p = 10 ** (Math.floor(Math.log10(Math.abs(q.ans))) - k + 1); return [Math.trunc(q.ans / p) * p, Math.round(q.ans / p) * p]; }).filter(([t, r]) => Math.abs(t - q.ans) > q.tol && Math.abs(t - r) > 1e-9).map(([t]) => t)[0], n = await o.pg.evaluate(near => eval(near)(window.__practice.P), String(NEAR));
+    if (c && +c.toPrecision(3) !== +q.ans.toPrecision(1)) { await o.send(n[0]); s = await o.send(String(+c.toPrecision(3))); cut = /cut off/.test(s.fb); } await o.x.ctx.close(); }
+  ok(cut && s.boxes === s.n && !s.bad && !s.seen && !s.said, `${tag} the answer cut off, as the second note, brings the steps back without the sentence (drawn ${cut}; ${s.boxes} of ${s.n} boxes; ${why(s)}; "${s.fb.slice(0, 90)}")`);
+}
+{ const todo = []; for (const u of units) { const K = await kinds(u), many = K.filter(k => k.multi && !k.keys), single = K.find(k => !k.multi && k.n === 1);
+    many.forEach((k, i) => { for (const [w, h, t] of [[390, 844, 'light'], [1280, 800, 'light'], ...(i ? [] : [[320, 640, 'light'], [320, 640, 'dark'], [390, 844, 'dark'], [1280, 800, 'dark']])]) todo.push([u, k, w, h, t, !i]); });
+    if (single) todo.push([u, single, 390, 844, 'light', false]); }
+  await Promise.all(Array.from({ length: 3 }, async () => { while (todo.length) { const j = todo.shift(); try { await sentence(...j); } catch (e) { ok(false, `${j[0].unit} ${j[2]} ${j[1].kind}, the sentence: ${String(e.message).split('\n')[0]}`); } } })); }
+
 async function kinds(u) {
   const ctx = await b.newContext(), pg = await ctx.newPage(); await ctx.route(/^(https?|wss?):/, r => r.abort()); await pg.goto('file://' + ROOT + u.out);
-  const r = await pg.evaluate(() => { const own = Object.keys(window.JetSkills).filter(i => window.JetSkills[i].unit === window.JET_UNIT.id && window.JetSkills[i].kind !== 'formula'), out = {}; for (const id of own) for (let k = 0; k < 160; k++) { const p = window.JetSkills[id].gen(Math.random, { solo: true }); if (!p.steps) continue; out[`${id}|${p.kind}`] = { id, kind: p.kind, multi: !!p.multi && p.steps.length > 1, keys: p.steps.filter(s => s.key).length, n: p.steps.length }; } return Object.values(out); });
+  const r = await pg.evaluate(lib => { const HAS = eval(lib); let z = 20261222; const rnd = () => { z = (z + 0x6D2B79F5) | 0; let t = Math.imul(z ^ (z >>> 15), 1 | z); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };  Math.random = rnd;   // one fixed series, also for the order of the types, so that every run finds the same
+    const own = Object.keys(window.JetSkills).filter(i => window.JetSkills[i].unit === window.JET_UNIT.id && window.JetSkills[i].kind !== 'formula'), out = {}; for (const id of own) for (let k = 0; k < 1500; k++) { const p = window.JetSkills[id].gen(rnd, { solo: true }); if (!p.steps) continue; const was = out[`${id}|${p.kind}`]; out[`${id}|${p.kind}`] = { id, kind: p.kind, seen: (was ? was.seen : 0) + 1, has: Object.fromEntries(Object.keys(HAS).map(h => [h, (was ? was.has[h] : 0) + HAS[h](p)])), multi: !!p.multi && p.steps.length > 1, keys: p.steps.filter(s => s.key).length, n: p.steps.length }; } return Object.values(out).map(k => ({ ...k, can: Object.keys(HAS).filter(h => k.has[h] >= .05 * k.seen) })); }, LIB);
   await ctx.close(); return r;
 }
 
 async function one(u, k, w, first) {
-  const tag = `${u.unit} ${w} ${k.kind}:`, x = await open(u, k.id, k.kind, w), pg = x.pg, see = () => pg.evaluate(SEE); let s = await see();
+  const tag = `${u.unit} ${w} ${k.kind}:`, x = await open(u, k.id, k.kind, w, false, k.keys ? [] : ['one', 'trap'].filter(h => k.can.includes(h))), pg = x.pg, see = () => pg.evaluate(SEE); let s = await see();
   const P = '.u-part:not([hidden]) ';
   if (s.kind !== k.kind || s.id !== k.id) { ok(false, `${tag} the page shows this type of problem (${s.id} ${s.kind})`); await x.ctx.close(); return; }
   if (k.keys) {   // several results: every one keeps its box, no other step is named
@@ -69,7 +124,7 @@ async function one(u, k, w, first) {
   const verdicts = async js => { for (let j = 0; j < js.length; j++) await pg.locator(`${P}.jq[data-n="${j}"] button[data-j="${js[j]}"]`).click(); return see(); };
   /* 4: nothing typed, then one figure too few */
   await box().press('Enter'); s = await see(); ok(s.boxes === 1 && !s.bad, `${tag} an empty box brings no steps back`);
-  const two = ONE(s.ans, s.tol); ok(!!two, `${tag} a problem with a 1-figure rounding near its answer was drawn (${s.ans})`);
+  const two = k.can.includes('one') ? ONE(s.ans, s.tol) : ''; if (k.can.includes('one')) ok(!!two, `${tag} a problem with a 1-figure rounding near its answer was drawn (${s.ans})`);
   if (two) { s = await send(two); ok(s.boxes === 1 && !s.bad, `${tag} ${two} for ${s.ans}, a rounding, brings no steps back ("${s.fb.slice(0, 60)}")`); }
   /* 2 */
   s = await send(typed(s.ans)); if (s.judge.length) s = await verdicts(s.judge); ok(s.over && s.clean === 1 && s.streak === 2, `${tag} the right final answer finishes the problem, clean (over ${s.over}, clean ${s.clean}, streak ${s.streak}, "${s.fb.slice(0, 60)}")`);
@@ -80,7 +135,7 @@ async function one(u, k, w, first) {
   ok(fresh === 1 && s.boxes === s.n && s.labels.length === s.n && s.labels.every((l, i) => l === s.steps[i].label), `${tag} a miss brings all ${s.n} steps back by name (${s.boxes} boxes; ${s.labels.join(', ')})`);
   ok(s.bad && s.fbIn && s.last === typed(slip[0]) && s.focus, `${tag} what was typed and its message stay with the last box, which keeps the focus (in the box's step ${s.fbIn}, "${s.last}", focus ${s.focus}, "${s.fb.slice(0, 70)}")`);
   ok(s.shown >= 2, `${tag} the steps that came back are on screen above the message, with the calculator open too (${s.shown} of ${s.n})`);
-  ok(slip[1] && s.fb.includes(plain(slip[1]).slice(0, 25)), `${tag} the mistake is still named ("${s.fb.slice(0, 80)}")`);
+  if (k.can.includes('trap')) ok(slip[1] && s.fb.includes(plain(slip[1]).slice(0, 25)), `${tag} the mistake is still named ("${s.fb.slice(0, 80)}")`);
   if (SHOTS && first) await pg.screenshot({ path: `${SHOTS}/${u.unit}-${w}-3-missed.png` });
   { const c = pg.locator(P + '.panel.calc'); await c.locator('input').fill('6*7'); await c.locator('[data-k="="]').click(); await c.locator('[data-use]').click(); await pg.waitForTimeout(60); const v = await box().inputValue(); ok(v === '42', `${tag} the calculator opened before the miss still fills the answer box ("${v}")`); }
   { const f = pg.locator(P + '.chain li[data-i="0"] input'); await f.fill(typed(s.steps[0].v)); await f.press('Enter'); await pg.waitForTimeout(60); const t = await see(); ok(t.boxes === s.n - 1 && !t.over, `${tag} a step can be checked on its own (${t.boxes} boxes left)`); }
@@ -94,19 +149,35 @@ async function one(u, k, w, first) {
 /* 4b: the near notes, each case on a page of its own */
 async function near(u, k, w) {
   const tag = `${u.unit} ${w} ${k.id} ${k.kind}:`, P = '.u-part:not([hidden]) ';
-  const run = async (what, pick, after) => { const x = await open(u, k.id, k.kind, w), pg = x.pg, see = () => pg.evaluate(SEE), box = () => pg.locator(P + '.item form.num-row input:visible').last(), send = async v => { await box().fill(v); await box().press('Enter'); await pg.waitForTimeout(60); return see(); };
-    const vals = await pg.evaluate(near => eval(near)(window.__practice.P), String(NEAR));
-    if (vals.length < 3) ok(false, `${tag} ${what}: three near values to type (${vals.join(', ')})`);
-    else { const typedIn = pick(vals), at = []; let s; for (const v of typedIn) { s = await send(v); at.push(s.boxes); if (s.boxes > 1) break; } const mid = s; s = await send(typed(s.ans)); if (s.judge.length) { for (let j = 0; j < s.judge.length; j++) await pg.locator(`${P}.jq[data-n="${j}"] button[data-j="${s.judge[j]}"]`).click(); s = await see(); } after(s, at, mid, typedIn); }
+  const run = async (what, pick, after, need = 'near') => { const x = await open(u, k.id, k.kind, w, false, [need]), pg = x.pg, see = () => pg.evaluate(SEE), box = () => pg.locator(P + '.item form.num-row input:visible').last(), send = async v => { await box().fill(v); await box().press('Enter'); await pg.waitForTimeout(60); return see(); };
+    const vals = await pg.evaluate(near => eval(near)(window.__practice.P), `(${NEAR})`);
+    if (vals.length < 2) ok(false, `${tag} ${what}: two near values to type (${vals.join(', ')})`);
+    else { const typedIn = pick(vals, ONE(...await pg.evaluate(() => [window.__practice.P.ans, window.__practice.P.tol]))), at = []; let s; if (!typedIn.every(Boolean)) { ok(false, `${tag} ${what}: every value to type is there (${typedIn.map(v => v || 'none').join(', ')})`); await x.ctx.close(); return; } for (const v of typedIn) { s = await send(v); at.push(s.boxes); if (s.boxes > 1) break; } const mid = s; s = await send(typed(s.ans)); if (s.judge.length) { for (let j = 0; j < s.judge.length; j++) await pg.locator(`${P}.jq[data-n="${j}"] button[data-j="${s.judge[j]}"]`).click(); s = await see(); } after(s, at, mid, typedIn); }
     ok(!x.errs.length, `${tag} ${what}: no page errors (${x.errs.slice(0, 2).join(' | ')})`); await x.ctx.close(); };
-  await run('two near values', v => [v[0], v[1], v[2]], (s, at, mid, v) => ok(at.length === 2 && at[0] === 1 && at[1] === mid.n && !mid.bad && s.over && !s.clean && s.streak < 2, `${tag} a first near value is free, a second one brings the ${mid.n} steps back and is not clean (${v.join(', ')} for ${s.ans}: ${at.join(', ')} boxes; then over ${s.over}, clean ${s.clean}, streak ${s.streak}; "${mid.fb.slice(-120)}")`));
+  await run('two near values', v => v.slice(0, 3), (s, at, mid, v) => ok(at.length === 2 && at[0] === 1 && at[1] === mid.n && !mid.bad && s.over && !s.clean && s.streak < 2, `${tag} a first near value is free, a second one brings the ${mid.n} steps back and is not clean (${v.join(', ')} for ${s.ans}: ${at.join(', ')} boxes; then over ${s.over}, clean ${s.clean}, streak ${s.streak}; "${mid.fb.slice(-120)}")`));
+  if (k.can.includes('both')) {   // 4c
+    for (const [what, pick] of [['a near value, then a rounding', (v, few) => [v[0], few]], ['a rounding, a near value, the rounding again', (v, few) => [few, v[0], few]]])
+      await run(what, pick, (s, at, mid, v) => ok(at.every(n => n === 1) && !/second close note/.test(mid.fb) && s.over && s.clean === 1 && s.streak === 2, `${tag} ${what}: the rounding costs nothing (${v.join(', ')} for ${s.ans}: ${at.join(', ')} boxes; then over ${s.over}, clean ${s.clean}, streak ${s.streak}; "${mid.fb.slice(-120)}")`), 'both');
+    await run('a rounding between two near values', (v, few) => [v[0], few, v[1]], (s, at, mid, v) => ok(at.join() === `1,1,${mid.n}` && s.over && !s.clean, `${tag} a rounding between two near values: the second near value still brings the steps back (${v.join(', ')} for ${s.ans}: ${at.join(', ')} boxes; then clean ${s.clean})`), 'both'); }
   await run('one near value, typed again', v => [v[0], v[0], v[0] + (v[0].includes('.') ? '0' : '.0')], (s, at, mid, v) => ok(at.join() === '1,1,1' && s.over && s.clean === 1 && s.streak === 2, `${tag} the same near value again costs nothing (${v.join(', ')} for ${s.ans}: ${at.join(', ')} boxes; then over ${s.over}, clean ${s.clean}, streak ${s.streak})`));
 }
 
+/* the types a unit exempts from a check, against what its problems give; the exemptions that stand are printed */
+const FEWEST = { one: 'a 1-figure rounding near the answer', near: 'two values within 1 % of the answer that are not right', both: 'such a rounding and such values together', trap: 'a named mistake far from the answer' };
+function allowed(u, K) {
+  const file = `${u.src}/test/exam-stage-allow.json`, A = existsSync(ROOT + file) ? JSON.parse(readFileSync(ROOT + file, 'utf8')) : {}, used = [], L = K.filter(k => !k.keys);
+  const needs = (k, h) => !k.can.includes(h) && (h !== 'both' || (k.can.includes('one') && k.can.includes('near')));
+  for (const k of L) for (const h of Object.keys(HAS)) if (needs(k, h)) { const why = (A[h] || {})[k.kind]; if (why) used.push(`${k.kind} ${h}: ${why}`);
+    ok(!!why, `${u.unit} ${k.kind}: only ${k.has[h]} of ${k.seen} problems have ${FEWEST[h]}, so the '${h}' check cannot run. Was a tolerance loosened? If it is meant, name the type under "${h}" in ${file}, with the reason`); }
+  for (const [h, types] of Object.entries(A)) for (const [kind, why] of Object.entries(types)) { const k = L.find(x => x.kind === kind);
+    ok(!!HAS[h] && !!k && needs(k, h) && typeof why === 'string' && why.trim().length > 9, `${file}: "${h}" for ${kind} ${!HAS[h] ? `is no check (${Object.keys(HAS).join(', ')})` : !k ? 'names no one-box type of this unit' : !needs(k, h) ? `is not needed (${k.has[h]} of ${k.seen} problems allow it${h === 'both' ? ", or 'one' or 'near' is exempt already" : ''}): delete it` : 'needs a reason'}`); }
+  return used;
+}
+
 const jobs = [], list = [];
-for (const u of units) { const K = (await kinds(u)).filter(k => k.multi); list.push(`${u.unit}: ${K.length ? K.map(k => `${k.id} ${k.kind} (${k.keys ? k.keys + ' results' : k.n + ' steps'})`).join(', ') : 'none'}`); let f1 = true, f2 = true; for (const k of K) { const first = k.keys ? f2 : f1; if (k.keys) f2 = false; else f1 = false; for (const w of [390, 1280]) { jobs.push(() => one(u, k, w, first)); if (!k.keys) jobs.push(() => near(u, k, w)); } } }
+for (const u of units) { const K = (await kinds(u)).filter(k => k.multi); list.push(`${u.unit}: ${K.length ? K.map(k => `${k.id} ${k.kind} (${k.keys ? k.keys + ' results' : k.n + ' steps'})`).join(', ') : 'none'}`); for (const x of allowed(u, K)) list.push(`  exempt: ${x}`); let f1 = true, f2 = true; for (const k of K) { const first = k.keys ? f2 : f1; if (k.keys) f2 = false; else f1 = false; for (const w of [390, 1280]) { const add = f => jobs.push(() => f().catch(e => ok(false, `${u.unit} ${w} ${k.kind}: ${String(e.message).split('\n').slice(0, 4).join(' ')}`))); add(() => one(u, k, w, first)); if (!k.keys && k.can.includes('near')) add(() => near(u, k, w)); } } }
 console.log('problems with several steps, on your own\n  ' + list.join('\n  '));
-await Promise.all(Array.from({ length: 3 }, async () => { while (jobs.length) { try { await jobs.shift()(); } catch (e) { ok(false, String(e.message).split('\n')[0]); } } }));
+await Promise.all(Array.from({ length: 3 }, async () => { while (jobs.length) { await jobs.shift()(); } }));
 await b.close();
 console.log(`exam stage: ${units.length} unit(s): ${passes} passed, ${fails} failed`);
 process.exit(fails ? 1 : 0);

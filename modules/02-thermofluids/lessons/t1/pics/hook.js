@@ -1,27 +1,56 @@
 /* t1 pictures · the opening: the pump (step 1), ESN 011 on the test stand (steps 2–3) and the two myths (step 4).
-   Style: Kurzgesagt-like flat shapes on the dark stage. The temperature of air is drawn only in JetTemp tokens, so the
+   Style of steps 2–4: Kurzgesagt-like flat shapes on the dark stage. The temperature of air is drawn only in JetTemp tokens, so the
    pump's warm foot and the compressor's hot exit are the same colours the rest of the course uses for those kelvins. */
 (function () {
 'use strict';
 const LP = window.LP, T = window.T1, f = LP.f, P = window.T1P;
 
-/* PUMP. A slow stroke that repeats (the home's opening picture and step 1): down, the air under the piston is squeezed and the
-   glow at the bottom grows just behind it; up, the air spreads and the glow eases. The words hold still. Sentence 0: the handle strokes, the air under the piston is squeezed (the dots crowd to the bottom). Sentence 1:
-   the bottom of the barrel glows warm. Sentence 2: the question, and "no flame". Reduced motion: the piston rests half
-   way down, the dots still. */
-P.pump = P.svg(460, 300, 'A bicycle pump connected to a tyre. The piston pushes down; the air under it is squeezed into the bottom of the barrel, which glows warm. No flame anywhere.', `
-  <line x1="120" y1="262" x2="276" y2="262" class="ln"/><rect x="170" y="70" width="56" height="186" rx="4" class="ln"/>
-  <path d="M226 238C268 250 300 262 328 232" class="ln2"/><circle cx="378" cy="190" r="52" class="ln2"/><circle cx="378" cy="190" r="34" class="ln2"/>
-  <g data-at="0"><g class="pst"><line x1="146" y1="40" x2="250" y2="40" class="ln" stroke-linecap="round"/><line x1="198" y1="40" x2="198" y2="110" class="ln"/><rect x="173" y="108" width="50" height="9" class="metal"/></g>
-    <g class="air">${[[186, 140], [208, 160], [190, 185], [212, 205], [184, 225], [204, 240], [196, 128]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" class="cold" style="--sq:${((252 - y) * .55).toFixed(1)}px"/>`).join('')}</g>
-    <text x="246" y="150" class="k">push</text><line x1="252" y1="160" x2="252" y2="206" class="ln2" marker-end="url(#t1ah)"/></g>
-  <g data-at="1"><rect x="173" y="196" width="50" height="58" fill="url(#t1glow)" class="glo"/>
-    <path d="M152 222q-8-12 0-24t0-24M244 222q8-12 0-24t0-24" class="hot" style="fill:none;stroke:var(--temp-3);stroke-width:2.5"/><text x="96" y="236" class="hot">hot</text></g>
-  <g data-at="2"><text x="300" y="72" class="big">?</text><text x="282" y="104" class="k">no flame</text></g>`,
-  { defs: '<linearGradient id="t1glow" x1="0" y1="1" x2="0" y2="0"><stop offset="0" style="stop-color:var(--temp-3)"/><stop offset="1" style="stop-color:var(--temp-3);stop-opacity:0"/></linearGradient>',
-    css: `.pst{animation:t1pst 3.6s ease-in-out infinite}.air circle{animation:t1air 3.6s ease-in-out infinite}.glo{animation:t1glo 3.6s ease-in-out infinite}
-  @keyframes t1pst{0%,100%{transform:translateY(0)}50%{transform:translateY(74px)}}@keyframes t1air{0%,100%{transform:none}50%{transform:translateY(var(--sq))}}@keyframes t1glo{0%,8%,100%{opacity:.6}56%{opacity:1}}
-  @media (prefers-reduced-motion:reduce){.pst,.air circle,.glo{animation:none}.pst{transform:translateY(37px)}.air circle{transform:translateY(calc(var(--sq) / 2))}}html.rm .pst{transform:translateY(37px)}html.rm .air circle{transform:translateY(calc(var(--sq) / 2))}` });
+/* PUMP (owner-approved 2026-12-22; style: soft metal, rubber and glass, one light from the upper left). The home's opening
+   picture and step 1, a slow stroke that repeats: down, the air under the piston is squeezed, warms and glows; up, it spreads and
+   cools. The word beside it follows the air: "cold" while it is blue, "hot" while it is warm. Sentence 0: the handle strokes.
+   1: the glow and the word. 2: the question, and "no flame". */
+{ const g = window.JetPics.metal;
+let s = 7; const R = () => (s = (s * 16807) % 2147483647) / 2147483647;
+const S = 95, B = 268, H0 = 122, H1 = H0 - S;                       // stroke, barrel floor, gas height before and after
+const mol = Array.from({ length: 17 }, (_, i) => { const u = (i + .6) / 17.4, x = 118 + ((i * .618 + .3) % 1) * 44 + R() * 2 - 1, y = B - 5 - u * (H0 - 11);
+  const dy = (u * (H0 - 11)) * (1 - (H1 - 9) / (H0 - 11)); return `<g class="sq" style="--d:${dy.toFixed(1)}px"><circle class="mo" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.3" style="--jx:${(R() * 9 - 4.5).toFixed(1)}px;--jy:${(R() * 5 - 2.5).toFixed(1)}px;animation-duration:3.6s,${(.55 + R() * .5).toFixed(2)}s"/></g>`; }).join('');
+const cx = 352, cy = 186, sp = Array.from({ length: 24 }, (_, i) => { const a = i * Math.PI / 12, b = a + (i % 2 ? .42 : -.42); return `<line x1="${(cx + 9 * Math.cos(b)).toFixed(1)}" y1="${(cy + 9 * Math.sin(b)).toFixed(1)}" x2="${(cx + 65 * Math.cos(a)).toFixed(1)}" y2="${(cy + 65 * Math.sin(a)).toFixed(1)}"/>`; }).join('');
+const tread = Array.from({ length: 60 }, (_, i) => { const a = i * Math.PI / 30; return `<line x1="${(cx + 83 * Math.cos(a)).toFixed(1)}" y1="${(cy + 83 * Math.sin(a)).toFixed(1)}" x2="${(cx + 87 * Math.cos(a + .03)).toFixed(1)}" y2="${(cy + 87 * Math.sin(a + .03)).toFixed(1)}"/>`; }).join('');
+const CSS = `svg.t1p.t1p text{font:500 19px var(--f-ui);fill:var(--ink)}svg.t1p.t1p text.k{fill:${g(81)}}svg.t1p.t1p text.hot{fill:var(--temp-3);font-weight:600}svg.t1p.t1p text.wc{fill:var(--temp-1);font-weight:600;animation:t1pwc 3.6s linear infinite}svg.t1p.t1p text.wh{animation:t1pwh 3.6s linear infinite}@keyframes t1pwc{0%,20%{opacity:1}25%,71%{opacity:0}76%,100%{opacity:1}}@keyframes t1pwh{0%,25%{opacity:0}30%,62%{opacity:1}67%,100%{opacity:0}}svg.t1p.t1p text.big{font:700 40px var(--f-ui)}
+/* each part's own style is its still picture (reduced motion): the piston pushed down, the air squeezed, warm and "hot" */
+svg.t1p.t1p :is(.pst,.sq,.gas,.mo,.halo,.arr){animation:3.6s linear infinite}svg.t1p.t1p .pst{transform:translateY(${S}px);animation-name:t1pst}svg.t1p.t1p .sq{transform:translateY(var(--d));animation-name:t1psq}svg.t1p.t1p .gas{transform:scaleY(${(H1 / H0).toFixed(4)});transform-origin:0 268px;fill:var(--temp-3);fill-opacity:.62;animation-name:t1pgas}svg.t1p.t1p .mo{fill:var(--temp-6);animation-name:t1pmo,t1pji;animation-timing-function:linear,ease-in-out;animation-direction:normal,alternate}svg.t1p.t1p .halo{animation-name:t1pha}svg.t1p.t1p .arr{animation-name:t1parr}svg.t1p.t1p text.wc{opacity:0}
+@keyframes t1pst{0%{transform:none;animation-timing-function:cubic-bezier(.5,0,.3,1)}40%,54%{transform:translateY(${S}px);animation-timing-function:cubic-bezier(.45,0,.4,1)}96%,100%{transform:none}}
+@keyframes t1psq{0%{transform:none;animation-timing-function:cubic-bezier(.5,0,.3,1)}40%,54%{transform:translateY(var(--d));animation-timing-function:cubic-bezier(.45,0,.4,1)}96%,100%{transform:none}}
+@keyframes t1pgas{0%{transform:none;fill:var(--temp-1);fill-opacity:.3;animation-timing-function:cubic-bezier(.5,0,.3,1)}40%,54%{transform:scaleY(${(H1 / H0).toFixed(4)});fill:var(--temp-3);fill-opacity:.62;animation-timing-function:cubic-bezier(.45,0,.4,1)}96%,100%{transform:none;fill:var(--temp-1);fill-opacity:.3}}
+@keyframes t1pmo{0%,8%{fill:var(--temp-1)}22%{fill:var(--temp-2)}30%,62%{fill:var(--temp-6)}72%{fill:var(--temp-2)}96%,100%{fill:var(--temp-1)}}
+@keyframes t1pji{from{translate:calc(var(--jx)*-1) calc(var(--jy)*-1)}to{translate:var(--jx) var(--jy)}}
+@keyframes t1pha{0%,12%{opacity:.18}42%,56%{opacity:1}100%{opacity:.18}}@keyframes t1parr{0%,62%,100%{opacity:.45}8%,40%{opacity:1}}
+@media (prefers-reduced-motion:reduce){svg.t1p.t1p *{animation:none!important}}html.rm svg.t1p.t1p *{animation:none!important}`;
+P.pump = `<svg class="t1p" viewBox="0 0 460 300" role="img" aria-label="A bicycle pump connected to a tyre. The piston pushes down; the air under it is squeezed into the bottom of the barrel, which glows warm. No flame anywhere.">
+<defs>
+<linearGradient id="t1pme" x1="0" x2="1"><stop offset="0" stop-color="${g(37)}"/><stop offset=".28" stop-color="${g(95)}"/><stop offset=".5" stop-color="${g(69)}"/><stop offset="1" stop-color="${g(23)}"/></linearGradient>
+<linearGradient id="t1pmv" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${g(89)}"/><stop offset=".45" stop-color="${g(58)}"/><stop offset="1" stop-color="${g(23)}"/></linearGradient>
+<linearGradient id="t1pru" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${g(35)}"/><stop offset=".5" stop-color="${g(16)}"/><stop offset="1" stop-color="${g(8)}"/></linearGradient>
+<linearGradient id="t1pgl" x1="0" x2="1"><stop offset="0" stop-color="${g(100)}" stop-opacity=".38"/><stop offset=".16" stop-color="${g(100)}" stop-opacity=".07"/><stop offset=".8" stop-color="${g(100)}" stop-opacity=".03"/><stop offset="1" stop-color="${g(100)}" stop-opacity=".24"/></linearGradient>
+<radialGradient id="t1pha"><stop offset="0" stop-color="var(--temp-3)" stop-opacity=".6"/><stop offset=".5" stop-color="var(--temp-3)" stop-opacity=".17"/><stop offset="1" stop-color="var(--temp-3)" stop-opacity="0"/></radialGradient>
+<radialGradient id="t1pfl"><stop offset="0" stop-color="${g(14)}"/><stop offset="1" stop-color="${g(14)}" stop-opacity="0"/></radialGradient>
+<radialGradient id="t1pty"><stop offset=".78" stop-color="${g(7)}"/><stop offset=".89" stop-color="${g(30)}"/><stop offset="1" stop-color="${g(10)}"/></radialGradient>
+<clipPath id="t1pin"><rect x="110" y="131" width="60" height="137" rx="3"/></clipPath>
+<marker id="t1par" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L10 5L0 10z" fill="var(--ink)"/></marker></defs><style>${CSS}</style><rect width="460" height="300" fill="none"/>
+<ellipse cx="238" cy="284" rx="214" ry="15" fill="url(#t1pfl)"/>
+<g class="wheel"><circle cx="${cx}" cy="${cy}" r="77" fill="none" stroke="url(#t1pty)" stroke-width="20"/><g stroke="${g(45)}" stroke-width="1.6" opacity=".7">${tread}</g>
+<circle cx="${cx}" cy="${cy}" r="66" fill="none" stroke="url(#t1pmv)" stroke-width="5"/><g stroke="${g(73)}" stroke-width="1" opacity=".75">${sp}</g><circle cx="${cx}" cy="${cy}" r="10" fill="url(#t1pmv)"/><circle cx="${cx}" cy="${cy}" r="4" fill="${g(8)}"/></g>
+<path d="M172 262C205 262 214 283 244 279S274 236 301 217" fill="none" stroke="${g(7)}" stroke-width="9" stroke-linecap="round"/><path d="M172 262C205 262 214 283 244 279S274 236 301 217" fill="none" stroke="${g(35)}" stroke-width="6" stroke-linecap="round"/><path d="M172 260.500C205 260.500 214 281.500 244 277.500S273 234.500 300 215.500" fill="none" stroke="${g(65)}" stroke-width="1.200" opacity=".7"/>
+<g transform="translate(303 215) rotate(-34)"><rect x="-6" y="-5" width="17" height="10" rx="2.500" fill="url(#t1pmv)"/><rect x="11" y="-2.500" width="7" height="5" fill="${g(82)}"/></g>
+<g data-at="1"><ellipse class="halo" cx="140" cy="246" rx="84" ry="54" fill="url(#t1pha)"/></g>
+<g clip-path="url(#t1pin)"><rect x="110" y="131" width="60" height="137" fill="${g(3)}"/><rect class="gas" x="110" y="146" width="60" height="122"/>${mol}</g>
+<g data-at="0"><g class="pst"><rect x="136.500" y="24" width="7" height="116" fill="url(#t1pme)"/><g><rect x="110.500" y="136" width="59" height="10" rx="2" fill="url(#t1pme)"/><rect x="110" y="139.500" width="60" height="3" fill="${g(8)}"/></g>
+<rect x="96" y="17" width="88" height="8" rx="4" fill="url(#t1pmv)"/><rect x="84" y="14" width="34" height="14" rx="7" fill="url(#t1pru)" stroke="${g(45)}" stroke-width=".8"/><rect x="162" y="14" width="34" height="14" rx="7" fill="url(#t1pru)" stroke="${g(45)}" stroke-width=".8"/></g></g>
+<rect x="107" y="131" width="66" height="138" rx="4" data-obj="barrel" fill="url(#t1pgl)" stroke="${g(100)}" stroke-opacity=".55" stroke-width="1.500"/><rect x="113" y="136" width="4" height="126" rx="2" fill="${g(100)}" opacity=".2"/>
+<rect x="102" y="123" width="76" height="11" rx="3" fill="url(#t1pme)"/><rect x="102" y="265" width="76" height="11" rx="3" fill="url(#t1pme)"/><path d="M84 284q2-9 18-9h76q16 0 18 9z" fill="url(#t1pmv)"/>
+<g data-at="0"><text x="24" y="44" class="k" data-by="stroke">push</text><line class="arr" data-obj="stroke" x1="46" y1="56" x2="46" y2="104" stroke="var(--ink)" stroke-width="3" marker-end="url(#t1par)"/></g>
+<g data-at="1"><text x="86" y="250" text-anchor="end" class="wc" data-by="barrel">cold</text><text x="86" y="250" text-anchor="end" class="hot wh" data-by="barrel">hot</text></g>
+<g data-at="2"><text x="246" y="64" class="big">?</text><text x="280" y="59" class="k">no flame</text></g></svg>`; }
 
 /* ENGINE. ESN 011's core, cut along its axis (upper half: the passage the core air takes), not to scale. Sentence 0: the
    compressor, combustor and turbine. 1: the test stand, at take-off power. 2: the probe behind the last compressor blade.
