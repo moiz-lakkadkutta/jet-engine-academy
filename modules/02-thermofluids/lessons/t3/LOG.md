@@ -128,6 +128,12 @@ Listening time is an estimate: 528 spoken words at about 138 words a minute is j
 - Rows 5 and 48 of panel round 2 are solved by #85, looked at in the browser.
 - Open until the new Watch layout for phones is merged here, then look again: at 360x640 a line runs through "288 K" in step 14, and the curve touches the "0" of "cp axis does not start at 0" in step 15. Not redrawn, because that layout changes the picture's size.
 
+### Full run (23 Dec, evening)
+
+- Main merged twice (b2c9f503, then 1054122b with shared update 7).
+- layout.mjs L11 failed: on short phones the answer boxes of steps 7, 8, 9, 13 and 15 were out of view. The story line now moves below the answer box (t2's pattern, pics/common.js), and the given numbers of steps 9 and 15 are chips. Step 15 asks for "3 figures" inside the empty box. New wording for the wording review: the questions of steps 9 and 15.
+- Still open at 360x640, step 15, while the question is open: the curve touches the "0" of "cp axis does not start at 0". Look again when shared update 8 gives the picture more room.
+
 ## Kit change requests
 
 1. JetRef has no booster-exit (station 25) entries. The Do's 378 K and 233 kPa are typed in calc.js as assumptions and refereed against the model.
