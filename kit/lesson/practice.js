@@ -398,6 +398,10 @@ function item(el, id, stage, done, meta, opts = {}) {
   };
   wireRow(el);
   const activeInput = () => el.querySelector('.blank input:not(:disabled), form.final input');
+  /* where "Use as answer" goes: the open box the learner was in last, or else the first empty one */
+  let lastBox = null; const BOX = '.blank input, form.final input', inBox = e => { if (e.target.matches(BOX)) lastBox = e.target; };
+  ['focusin', 'input'].forEach(t => $('.item').addEventListener(t, inBox));
+  const useBox = () => { const open = [...el.querySelectorAll(BOX)].filter(x => !x.disabled && x.offsetParent); return open.includes(lastBox) ? lastBox : open.find(x => !x.value.trim()) || open[0]; };
   const padEl = $('.pad'), calcEl = $('.calc'), hintsEl = $('.hints');
   LP.escClose(el);
   el.querySelectorAll('.tool').forEach(t => t.onclick = () => {
@@ -406,7 +410,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     if (k === 'sol') { st.sol = true; say(`<strong>Worked solution below.</strong>${opts.review ? ' Read it, then practise this skill again from the link at the end of the review.' : ''}`, true); end(false); const h = $('.solh'); if (h) { h.focus({ preventScroll: true }); h.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } return; }   /* focus goes to the solution it announced */
     const p = k === 'pad' ? padEl : calcEl, open = p.hidden;
     p.hidden = !open; t.setAttribute('aria-expanded', String(open));
-    if (open) { k === 'pad' ? LP.padPanel(p, st) : LP.calcPanel(p, st, { vals }, activeInput(), activeInput); const x = p.querySelector(k === 'calc' ? 'input' : 'textarea'); if (getComputedStyle(p).position === 'fixed') { x.focus({ preventScroll: true }); seeAll(el, activeInput()); } else focusIn(x); }   /* a calculator that stands on the stage (unit.css) leaves the sheet to the question */
+    if (open) { k === 'pad' ? LP.padPanel(p, st) : LP.calcPanel(p, st, { vals }, null, useBox); const x = p.querySelector(k === 'calc' ? 'input' : 'textarea'); if (getComputedStyle(p).position === 'fixed') { x.focus({ preventScroll: true }); seeAll(el, activeInput()); } else focusIn(x); }   /* a calculator that stands on the stage (unit.css) leaves the sheet to the question */
     $('.panels').classList.toggle('two', !padEl.hidden && !calcEl.hidden);
   });
   // a new item: its top comes into view and focus goes to the first answer box
@@ -414,7 +418,7 @@ function item(el, id, stage, done, meta, opts = {}) {
   el.dataset.started = '1';
   el.querySelectorAll('.chain input, form.final input').forEach(x => x.setAttribute('aria-describedby', qid));   // each box is read with its question
   if (toQuestion(el)) return go;
-  const ai = activeInput(); if (ai) { ai.focus({ preventScroll: true }); if (!settle(el) && !openTop(el, ai) && ai.getBoundingClientRect().bottom > innerHeight - 8) ai.scrollIntoView({ block: 'end', behavior: 'auto' }); }   // the focused box is on screen
+  const ai = activeInput(); if (ai) { ai.focus({ preventScroll: true }); lastBox = null;   /* the page's own focus, not the learner's choice */ if (!settle(el) && !openTop(el, ai) && ai.getBoundingClientRect().bottom > innerHeight - 8) ai.scrollIntoView({ block: 'end', behavior: 'auto' }); }   // the focused box is on screen
   return go;
 }
 
