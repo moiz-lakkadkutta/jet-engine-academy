@@ -52,6 +52,7 @@ Merged main 32d15f9 (the player update). Changed for it:
 - test/exam-stage-allow.json: 21 names, those that a fresh run asks for.
 - Not used: `method` for skill 6. The built-in line fits, and it would be new wording.
 - Steps 1, 2, 3, 4, 10, 11 and 14 have a phone drawing (picNarrow). At 360 x 640 with captions a picture gets 73 to 113 px of height, and the labels, kept at 14 px, lay on the shapes. No shared check catches a label on a shape that is not tagged.
+- Steps 1 and 2 share one phone picture with two arrangements (tall: the home's; short: labels above the streams). CSS picks one by the window's height, so a turned phone changes at once; choosing it in JavaScript kept the old one until the next step (layout L9).
 
 ## Last referee and copy review (on 003ed50)
 
