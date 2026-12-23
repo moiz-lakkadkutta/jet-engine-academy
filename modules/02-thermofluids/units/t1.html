@@ -281,7 +281,7 @@ html.theme-dark{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-
   .end{width:100%;max-width:720px}
   .end h2{font-family:var(--f-serif);font-weight:400;font-size:var(--fs-display);margin:0 0 var(--sp-3)}
   .end ol{color:var(--ink-2);line-height:1.6}
-  .end .srcs{font-size:var(--fs-min);color:var(--ink-3);line-height:1.5}
+  .end .srcs{font-size:var(--fs-min);color:var(--ink-2);line-height:1.5}
   .end a.btn{display:inline-flex;align-items:center;text-decoration:none}
   .ask .choices.lines button{font-family:var(--f-mono);font-size:16px}
   header a{color:var(--ink-3);font-size:var(--fs-min);text-decoration:none}
@@ -364,7 +364,7 @@ html.theme-dark{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-
   header .linkish,header .keylink{background:none;border:0;padding:0;font:inherit;font-size:var(--fs-min);color:var(--ink-2);text-decoration:underline;cursor:pointer;margin-right:var(--sp-3)}
   header .keylink[hidden]{display:none}
   .tk .sb{font-size:.58em;vertical-align:-.28em;font-family:var(--f-ui);font-style:normal;margin-left:.04em}
-  .end .transcript .more{color:var(--ink-3)}
+  .end .transcript .more{color:var(--ink-2)}
   a:focus-visible,summary:focus-visible,.linkish:focus-visible{outline:none;box-shadow:var(--focus-ring);border-radius:4px}
   .ask .tool[aria-expanded="true"]:focus-visible,.item .tool[aria-expanded="true"]:focus-visible{box-shadow:var(--focus-ring),inset 0 0 0 1px var(--accent)}
   .ask .tool,.item .tool{border-color:var(--s-ink-3)}
@@ -3035,6 +3035,7 @@ function calcEval(src, ans, vars, known) {
   let raw = LP.joinGroups(src).replace(/[\u202f\u00a0]/g, ' ');
   let bad;
   if ((bad = raw.match(/\d\s+\d/))) throw Error('Remove the space inside the number (type 1000, not 1 000)');
+  if ((bad = raw.match(/\d[\d.,]*(?:\s+,\s*|,\s+)\d[\d.,]*/))) throw Error(`“${bad[0]}”: use a point for decimals, and no commas`);
   if ((bad = raw.match(/\d*\.\d*\.\d*/))) throw Error(`“${bad[0]}” has two decimal points`);
   raw = raw.replace(/(?<![\d.,])\d{1,3}(?:,\d{3})+\.\d+/g, m => m.replace(/,/g, ''));
 
@@ -3258,6 +3259,28 @@ LP.formulaHint = (src, ask) => {
 
 
 
+
+
+
+LP.UNFINISHED = 'Equal to the answer, but not finished. Simplify it further.';
+LP.unfinished = (src, own, vars) => {
+  if (typeof own !== 'function') return null;
+  let r; try { r = own(normFormula(bigT(String(src).split('=').pop().trim(), vars))); } catch (e) { return null; }
+  return r === true ? LP.UNFINISHED : typeof r === 'string' && r ? esc(r) : null;
+};
+
+
+
+
+LP.countVar = (src, name, vars) => {
+  const n = normFormula(name), both = Object.keys(vars || {}).some(v => v !== n && v.toLowerCase() === n.toLowerCase());
+  return (String(src).match(new RegExp(`(?<![\\p{L}\\p{M}_])${n.replace(/[^\p{L}\p{N}_]/gu, '\\$&')}(?![\\p{L}\\p{M}\\p{N}_])`, both ? 'gu' : 'giu')) || []).length;
+};
+
+
+
+
+
 LP.isSoft = t => !!(t[2] && t[2].soft);
 LP.trapWindow = (t, tol) => { const a = Math.abs(t[0]); return Math.max(a * 0.01, t[2] && t[2].diff ? tol : Math.min(tol, Math.max(a * 0.18, 1e-9))); };
 LP.nearestTrap = (v, traps, tol) => { let best = null, bd = Infinity; for (const t of traps || []) { const d = Math.abs(v - t[0]); if (d <= LP.trapWindow(t, tol) && d < bd) { best = t; bd = d; } } return best; };
@@ -3288,7 +3311,9 @@ function padPanel(el, st) {
   el.querySelector('[data-a=clear]').onclick = () => { st.strokes.length = 0; st.text = ''; ta.value = ''; draw(); };
   requestAnimationFrame(fit);
 }
-function calcPanel(el, st, a, answerIn) {
+
+function calcPanel(el, st, a, answerIn, next) {
+  const free = x => !!x && x.isConnected && !x.disabled, into = () => free(answerIn) ? answerIn : [next && next()].find(free);
   const K = ['7', '8', '9', '÷', '⌫', '4', '5', '6', '×', 'C', '1', '2', '3', '−', '(', '0', '.', 'Ans', '+', ')', 'sin', 'cos', 'tan', 'π', '√', 'sin⁻¹', 'cos⁻¹', 'tan⁻¹', '^', 'ln', 'log', '='];
   const chips = (a.vals || []).map(([n, v, u]) => `<button class="mini" data-v="${v}" title="Insert ${esc(n)}">${n} = ${LP.f(v, Math.min(3, (String(+(+v).toPrecision(6)).split('.')[1] || '').length))} ${u}</button>`).join('');
   const KN = { '⌫': 'delete last', 'C': 'clear', '√': 'square root', '−': 'minus', '×': 'times', '÷': 'divide by', '^': 'to the power of', 'sin⁻¹': 'inverse sine', 'cos⁻¹': 'inverse cosine', 'tan⁻¹': 'inverse tangent', 'π': 'pi', 'Ans': 'previous answer', '=': 'equals', '(': 'open bracket', ')': 'close bracket', '.': 'decimal point', '+': 'plus' };
@@ -3297,8 +3322,8 @@ function calcPanel(el, st, a, answerIn) {
   if (touch) inp.setAttribute('inputmode', 'none');
   const put = t => { const a0 = inp.selectionStart ?? inp.value.length, b0 = inp.selectionEnd ?? a0; inp.value = inp.value.slice(0, a0) + t + inp.value.slice(b0); inp.setSelectionRange(a0 + t.length, a0 + t.length); st.calc = inp.value; if (!touch) inp.focus(); };
   const run = () => {
-    try { const v = calcEval(inp.value, calcAns, null, (a.vals || []).map(x => +x[1])); if (!Number.isFinite(v)) throw Error(/\/\s*0(?![\d.])|÷\s*0(?![\d.])/.test(inp.value) ? 'Cannot divide by 0' : 'No answer: the result is too large or not a number'); if (Math.abs(v) > 1e15 && /tan/.test(inp.value)) throw Error('tan(90°) has no value'); calcAns = v; out.innerHTML = `= <strong>${fmtCalc(v)}</strong> <button class="mini" data-use>Use as answer</button>`;
-      out.querySelector('[data-use]').onclick = () => { if (answerIn) { answerIn.value = String(+v.toPrecision(6)); answerIn.focus({ preventScroll: true }); answerIn.scrollIntoView({ block: 'center', behavior: 'auto' }); } }; }
+    try { const v = calcEval(inp.value, calcAns, null, (a.vals || []).map(x => +x[1])); if (!Number.isFinite(v)) throw Error(/\/\s*0(?![\d.])|÷\s*0(?![\d.])/.test(inp.value) ? 'Cannot divide by 0' : 'No answer: the result is too large or not a number'); if (Math.abs(v) > 1e15 && /tan/.test(inp.value)) throw Error('tan(90°) has no value'); calcAns = v; out.innerHTML = `= <strong>${fmtCalc(v)}</strong> <button class="mini" data-use${into() ? '' : ' hidden'}>Use as answer</button>`;
+      out.querySelector('[data-use]').onclick = () => { const box = into(); if (box) { box.value = String(+v.toPrecision(6)); box.focus({ preventScroll: true }); box.scrollIntoView({ block: 'center', behavior: 'auto' }); } }; }
     catch (err) { out.textContent = err.message; }
   };
   if (st.calc) try { run(); } catch (e) {}
@@ -3851,6 +3876,7 @@ function start() {
       if (!src) return soft('Type a formula first.');
       let ok = false;
       try { ok = LP.formulaMatch(src, a.expr, a.vars); } catch (err) { const bn = LP.bracketNote(src); if (bn) return soft(`${bn} Not counted as wrong.`); return soft((LP.formulaHint(src, { text: a.q, vars: a.vars, formulaHint: a.formulaHint }) || (/Unknown symbol/.test(err.message) ? `${err.message}. Use only ${Object.keys(a.vars).map(LP.prettyVar).join(', ')}, π, numbers, + − × ÷ ^ √ and brackets.` : `${err.message}.`)) + ' Not counted as wrong.'); }
+      const un = ok && LP.unfinished(src, a.unfinished, a.vars); if (un) { st.uns = (st.uns || 0) + 1; if (st.uns >= 3) askEl.querySelector('[data-t=sol]').hidden = false; soft(un); return numIn.focus({ preventScroll: true }); }
       if (ok) return finish(true, ok === 'loose' ? 'Right. ' + LP.LOOSE : 'Right.');
       const trap = (a.traps || []).find(([t]) => { try { return sameFormula(src, t, a.vars); } catch (err) { return false; } });
       if (trap && /^Brackets:/.test(trap[1])) return soft(`${trap[1]} Not counted as wrong: add the brackets and check again.`);
@@ -3860,7 +3886,8 @@ function start() {
     };
     else askEl.querySelector('form').onsubmit = e => {
       e.preventDefault();
-      const raw = LP.joinGroups(numIn.value), rd = LP.read(raw, a.num, a.tol, x => LP.nearestTrap(a.absOK ? Math.abs(x) : x, a.traps, a.tol));
+      const raw = LP.joinGroups(numIn.value); if (st.noted && !fb.hidden && st.noted[0] === raw && st.noted[1] === fb.innerHTML) return;
+      const rd = LP.read(raw, a.num, a.tol, x => LP.nearestTrap(a.absOK ? Math.abs(x) : x, a.traps, a.tol));
       if (rd.ask) return soft(rd.ask + ' This one is not marked wrong.');
       const v = a.absOK ? Math.abs(rd.v) : rd.v, tail = LP.typedUnit(raw), numPart = tail && LP.unitDims(tail) ? raw.slice(0, raw.lastIndexOf(tail)) : raw;
       if (/\d\s*[*×x\/÷+^]\s*[\d(]/.test(numPart) || /√|sqrt|[()]/.test(numPart)) return soft('Type the number, not the calculation: work it out on the scratch pad first. Not counted as wrong.');
@@ -3869,7 +3896,7 @@ function start() {
       if (uc && uc.ask) return soft(uc.ask + ' Not counted as wrong.');
       if (uc && uc.wrong) { numIn.setAttribute('aria-invalid', 'true'); const uk = 'U:' + tail.replace(/\s+/g, ''); if (st.lastKey === uk) return nudge(`<strong>Same unit as before.</strong> ${uc.wrong} Not counted again: change it, then check.`); st.lastKey = uk; st.lastV = null; st.tries++; nudge(uc.wrong + ' Try again.'); if (st.tries >= 2) askEl.querySelector('[data-t=sol]').hidden = false; return; }
       const sfN = LP.sigFigs(raw);
-      const close = () => { numIn.removeAttribute('aria-invalid'); soft('<strong>Close: that is the answer rounded.</strong> Give at least 3 significant figures, and keep full precision until the last step. This one is not marked wrong.'); fb.tabIndex = -1; fb.focus({ preventScroll: true }); };
+      const close = () => { numIn.removeAttribute('aria-invalid'); soft('<strong>Close: that is the answer rounded.</strong> Give at least 3 significant figures, and keep full precision until the last step. This one is not marked wrong.'); numIn.focus({ preventScroll: true }); numIn.select(); st.noted = [raw, fb.innerHTML]; };
       if (sfN < 3 && Math.abs(v - a.num) > 1e-9 * Math.abs(a.num) && (LP.isRounding(v, a.num) || LP.fewFigures(raw, v, a.num))) return close();
       if (Math.abs(v - a.num) <= a.tol) { numIn.removeAttribute('aria-invalid'); return finish(true, 'Right.'); }
       const trap = LP.nearestTrap(v, a.traps, a.tol);
@@ -4160,9 +4187,13 @@ const wrap = k => { const g = k.gen; k.gen = (r, o) => { let p, forms = 1; for (
   if (p.ans !== undefined) { p.tol = Math.max(p.tol, sf3(p.ans) * 1.001); if (p.traps) p.traps = p.traps.filter(([t]) => Math.abs(t - p.ans) > p.tol); } return p; }; };
 
 
+
+
+const HERE = (window.JET_UNIT && window.JET_UNIT.id) || (/\/lessons\/([a-z]\d+)\/[^/]*$/.exec((window.location && window.location.pathname) || '') || [])[1];
+const home = id => { const u = id.split('.')[0], U = (window.JetCourse && window.JetCourse.UNITS) || {}; return u !== HERE && Object.prototype.hasOwnProperty.call(U, u) ? U[u].page : undefined; };
 const add = defs => { for (const [id, k] of Object.entries(defs)) {
   if (Object.prototype.hasOwnProperty.call(S, id)) throw new Error(`JetSkills: skill id "${id}" is registered twice (ids are unique across every skills file)`);
-  if (k.back && window.JetLessonPaths) k.back = window.JetLessonPaths.href(k.back);
+  if (window.JetLessonPaths) { const to = k.back || home(id); if (to) k.back = window.JetLessonPaths.href(to); }
   wrap(k); S[id] = k; } };
 
 window.JetSkillsRT = Object.freeze({
@@ -4616,7 +4647,7 @@ const showFb = (fb, box) => requestAnimationFrame(() => { const sc = fb.closest(
   let dy = Math.max(0, r.bottom - (S.bottom - 16 - foot)); if (b.top - dy < lo) dy = b.top - lo; if (Math.abs(dy) > 1) sc.scrollBy({ top: dy, behavior: 'auto' }); });
 
 
-const toQuestion = el => { const q = document.documentElement.classList.contains('u-short') && el.querySelector('.item > .ctx'), sc = q && q.closest('.u-scroll'); if (!sc) return false;
+const toQuestion = (el, always) => { const q = (always || document.documentElement.classList.contains('u-short')) && el.querySelector('.item > .ctx'), sc = q && q.closest('.u-scroll'); if (!sc) return false;
   const seg = sc.querySelector('.u-seg:not([hidden])'); q.tabIndex = -1; q.focus({ preventScroll: true });
   sc.scrollTop += q.getBoundingClientRect().top - sc.getBoundingClientRect().top - (seg ? seg.offsetHeight : 0) - 8; return true; };
 
@@ -4630,6 +4661,11 @@ const settle = el => { const it = el.matches('.item') ? el : el.querySelector('.
     sc.scrollTop = Math.min(cap, k === ends.length - 1 ? Math.max(base, need) : Math.max(0, need)); };
   place(); if (sc.settled) sc.settled(); const ro = new ResizeObserver(() => { if (it.isConnected && it.offsetParent) place(); else stop(); }), EV = ['wheel', 'touchstart', 'pointerdown', 'keydown', 'input', 'resize'], stop = () => { ro.disconnect(); EV.forEach(e => removeEventListener(e, stop, true)); window.visualViewport?.removeEventListener('resize', stop); sc.settled = null; }; sc.settled = stop;
   ro.observe(sc); EV.forEach(e => addEventListener(e, stop, { capture: true, passive: true })); window.visualViewport?.addEventListener('resize', stop); return true; };
+
+
+const openTop = (el, box) => { const q = el.querySelector('.item > .ctx'), sc = q && q.closest('.u-scroll'); if (!sc) return false;
+  const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), most = q.getBoundingClientRect().top - S.top - (seg ? seg.offsetHeight : 0) - 8, least = box.getBoundingClientRect().bottom - Math.min(S.bottom, innerHeight) + 8;
+  if (least > most) return toQuestion(el, true); sc.scrollTop += Math.min(most, Math.max(least, 0)); return true; };
 
 const seeAll = (el, box) => { const q = el.querySelector('.item > .ctx'), sc = q && q.closest('.u-scroll'); if (!sc) return; const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), lo = S.top + (seg ? seg.offsetHeight : 0) + 8, up = q.getBoundingClientRect().top - lo;
   if (up < 0 && (!box || box.getBoundingClientRect().bottom - up < S.bottom - 8)) sc.scrollTop += up; };
@@ -4697,7 +4733,7 @@ function item(el, id, stage, done, meta, opts = {}) {
   const BACK = 'The steps are back: check each one to find the mistake.';
   const noBack = () => { const p = $('.stepsback'); if (p) { p.remove(); const v = el.querySelector('.vh'); if (v.textContent === BACK) v.textContent = ''; } };
   const say = (html, bad, keep) => {
-    noBack();
+    noBack(); $('.judge > .fb')?.remove();
     const a0 = document.activeElement, a = a0 && el.contains(a0) ? (a0.matches('input') ? a0 : a0.closest('form')?.querySelector('input')) : null, box = a ? a.closest('.chain li, form.final') : null;
     if (a) { if (bad) a.setAttribute('aria-invalid', 'true'); else a.removeAttribute('aria-invalid'); }
     const jb = a0 && el.contains(a0) ? a0.closest('.judge') : null;
@@ -4716,7 +4752,7 @@ function item(el, id, stage, done, meta, opts = {}) {
   };
   let over = false;
   const end = ok => {
-    if (over) return; over = true; catchUp();
+    if (over) return; over = true; catchUp(); noUse();
     el.querySelectorAll('input, form button, .how, .markall').forEach(x => { x.disabled = true; });
     el.querySelectorAll('.judge button').forEach(x => x.setAttribute('aria-disabled', 'true'));
     solution(); go.hidden = false; ['[data-t=hint]', '[data-t=sol]', '.prec', '.hints'].forEach(q => { const x = $(q); if (x) x.hidden = true; });
@@ -4730,7 +4766,8 @@ function item(el, id, stage, done, meta, opts = {}) {
   };
   const learnOnly = !formula && stage === 0;
   const rightWhy = () => '<strong>' + (learnOnly ? (st.wrong || st.hints || st.closes || st.few ? 'Right.</strong>' : 'Right on the first try.</strong>') : st.hints || st.sol ? (st.wrong ? 'Right, with a hint and on a later try.</strong>' : 'Right, with a hint.</strong>') : st.wrong ? 'Right, on a later try.</strong>' : st.closes >= 2 ? 'Right.</strong> After two close notes this does not count as clean.' : st.closes || st.few ? 'Right.</strong> Your near answer was not counted as wrong.' : 'Right on the first try.</strong>');
-  const wrong = msg => { st.wrong++; say(`<strong>Not yet.</strong> ${msg} Try again.${st.wrong >= 2 ? ' A worked solution is available below.' : ''}`, true); if (st.wrong >= 2) $('[data-t=sol]').hidden = false; };
+  const SOLB = ' A worked solution is available below.';
+  const wrong = msg => { st.wrong++; say(`<strong>Not yet.</strong> ${msg} Try again.${st.wrong >= 2 ? SOLB : ''}`, true); if (st.wrong >= 2) $('[data-t=sol]').hidden = false; };
   const CLOSE = 'Close: that is the answer rounded. Give at least 3 significant figures, and keep full precision until the last step.';
 
   const FEW = (raw, n) => `Close: ${String(raw).trim()} gives only ${n} significant figure${n === 1 ? '' : 's'}. Give at least 3, rounded from your working, and keep full precision until the last step.`;
@@ -4782,9 +4819,16 @@ function item(el, id, stage, done, meta, opts = {}) {
     return { msg: chain && !keyOnly ? 'Check this step’s calculation.' : 'Check your working.' };
   };
   const miss = (m, val, box = 'f') => { if (val != null) val = LP.joinGroups(val); if (!m.close && !m.empty && val != null) { const num = parseFloat(String(val).replace(/[,\s]/g, '')), key = box + '|' + (m.trap || m.unit ? 'T:' + m.msg : isFinite(num) ? 'N:' + num : String(val).trim()), lw = st.lastWrong || '', ln = lw.startsWith(box + '|N:') ? +lw.slice(String(box).length + 3) : NaN, near = !m.trap && !m.unit && isFinite(num) && isFinite(ln) && Math.abs(num - ln) <= 0.005 * Math.abs(ln); if (st.lastWrong === key || near) return say(`<strong>${m.trap || m.unit ? 'Same mistake as before' : 'Same value as before'}.</strong> ${m.msg} Not counted again: change it, then check.`, true); st.lastWrong = key; } if (val != null) m.val = parseFloat(String(val).replace(/[,\s]/g, '')); return miss0(m); };
-  const miss0 = m => m.empty ? say(m.msg, false, true) : m.close ? (m.free ? st.few = true : (st.closes = (st.closes || 0) + ((m.near ? m.near === 'same' : m.msg === st.lastClose || (m.val != null && m.val === st.lastCloseV)) ? 0 : 1), st.lastClose = m.msg, st.lastCloseV = m.val), say(`${m.msg} ${st.closes === 2 && !m.free && !learnOnly ? `This is the second close note, so this answer will not count as clean. Type ${m.cut ? 'the rounded value' : 'a corrected value'} to go on.` : `Not counted as wrong: ${m.cut ? 'type the rounded value' : 'type a corrected value'} to go on.`}`, false), fb.tabIndex = -1, fb.focus({ preventScroll: true })) : wrong(m.msg);
+  const miss0 = m => m.empty ? say(m.msg, false, true) : m.close ? (m.free ? st.few = true : (st.closes = (st.closes || 0) + ((m.near ? m.near === 'same' : m.msg === st.lastClose || (m.val != null && m.val === st.lastCloseV)) ? 0 : 1), st.lastClose = m.msg, st.lastCloseV = m.val), say(`${m.msg} ${st.closes === 2 && !m.free && !learnOnly ? `This is the second close note, so this answer will not count as clean. Type ${m.cut ? 'the rounded value' : 'a corrected value'} to go on.` : `Not counted as wrong: ${m.cut ? 'type the rounded value' : 'type a corrected value'} to go on.`}`, false, true), noted()) : wrong(m.msg);
 
+
+  const typedNow = () => [...el.querySelectorAll('.chain li.blank input, form.final input')].map(x => x.value.trim()).join('|');
+  const noted = () => { const a = document.activeElement; if (el.contains(a) && a.matches('form input')) a.select(); st.noted = [typedNow(), fb.innerHTML]; };
+  const same = () => !!st.noted && !fb.hidden && st.noted[0] === typedNow() && st.noted[1] === fb.innerHTML;
+
+  const noUse = () => { const u = $('.panel.calc [data-use]'); if (u) u.hidden = true; };
   const verdictThen = () => {
+    noUse();
     fb.hidden = true; const mk = el.querySelector('.markall'); if (mk) mk.hidden = true;
     const J = P.judge ? [].concat(P.judge) : [];
     if (!J.length) { say(rightWhy()); return end(true); }
@@ -4796,7 +4840,6 @@ function item(el, id, stage, done, meta, opts = {}) {
     j.querySelectorAll('.jq').forEach(box => box.querySelectorAll('button').forEach(b => b.onclick = () => {
       const q = J[+box.dataset.n];
       if (b.getAttribute('aria-disabled') === 'true') return;
-      j.querySelector(':scope > .fb')?.remove();
       if (+b.dataset.j === q.ans) {
         box.querySelectorAll('button').forEach(x => { x.setAttribute('aria-disabled', 'true'); x.setAttribute('aria-pressed', String(x === b)); }); b.classList.add('chosen'); left--;
         if (!left) { say(st.wrong || st.hints || st.closes || st.few ? rightWhy() : `<strong>Right, ${J.length > 1 ? 'numbers and verdicts' : 'number and verdict'}.</strong>`); return end(true); }
@@ -4815,6 +4858,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     e.preventDefault(); const src = $('form.final input').value.trim(); if (!src) return;
     let ok; try { ok = LP.formulaMatch(src, P.expr, P.vars); } catch (err) { const bal = (src.match(/\(/g) || []).length - (src.match(/\)/g) || []).length, open = []; [...src].forEach((c, k) => { if (c === '(') open.push(k); else if (c === ')') open.pop(); }); const rt = open.some(k => /(?:√|sqrt)\s*$/.test(src.slice(0, k)));
       return say(`<strong>${esc(LP.formulaHint(src, { text: `${P.ask} ${P.ctx}`, vars: P.vars, formulaHint: P.formulaHint || S.formulaHint }) || (bal > 0 ? `${bal === 1 ? 'One ( is' : bal + ' ( are'} not closed: close every bracket you open${rt ? `, also the one after ${/sqrt/.test(src) ? 'sqrt' : '√'}` : ''}.` : bal < 0 ? `There ${bal === -1 ? 'is one )' : 'are ' + -bal + ' )'} more than (: remove ${bal === -1 ? 'it' : 'them'}, or add the ( ${bal === -1 ? 'it closes' : 'they close'}.` : rt && /\)/.test(err.message) && /(?:√|sqrt)\s*[^(\s]/.test(src) ? `${/sqrt/.test(src) ? 'sqrt' : '√'} covers only what comes right after it: write ${/sqrt/.test(src) ? 'sqrt' : '√'}( … ) around everything under the root.` : err.message + '.'))}</strong>${!/Unknown symbol/.test(err.message) ? '' : ` Use only ${Object.keys(P.vars).map(LP.prettyVar).join(', ')}, π, numbers, + − × ÷ ^ √ and brackets.`} Not counted as wrong.`, false); }
+    const un = ok && LP.unfinished(src, P.unfinished ?? S.unfinished, P.vars); if (un) { st.uns = (st.uns || 0) + 1; if (st.uns >= 3) $('[data-t=sol]').hidden = false; $('form.final input').focus({ preventScroll: true }); return say(un + (st.uns >= 3 ? SOLB : ''), false, true); }
     if (ok) { say(rightWhy() + (ok === 'loose' ? ' ' + LP.LOOSE : '') + LP.vTip(src, P.vars)); return end(true); }
     const t = (P.traps || []).find(([f]) => { try { return LP.sameFormula(src, f, P.vars); } catch (err) { return false; } });
     const F = '(?:[^\\s+\\-−*×/÷()=^]+(?:\\^\\S+)?|\\([^()]*\\))', srcN = src.replace(/÷/g, '/').replace(/×/g, '*'), br = srcN.replace(new RegExp(`/\\s*(${F}(?:\\s*[*×·]?\\s*${F})+)`), (m, d) => /^[^\s+\-−*×/÷()=^]$/.test(d) ? m : `/(${d})`);
@@ -4837,7 +4881,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     wrong(t ? t[1] : /tan\s*(?:⁻¹|-1|\^\s*-\s*1)|atan|asin|acos/.test(src) && /^tan/.test(P.ask) ? 'The box asks for tan β itself, not the angle: leave out tan⁻¹.' : lineMiss(P, S));
   };
   else if (solo) $('form.final').onsubmit = e => {
-    e.preventDefault();
+    e.preventDefault(); if (same()) return;
     const inp = $('form.final input'), raw = inp.value, seen = new Set((P.traps || []).map(t => t[1])), m = judgeNum(raw, P.ans, P.tol, lone ? [...(P.traps || []), ...(P.steps[n - 1].traps || []).filter(t => !seen.has(t[1]))] : P.traps, P.unit, true);
     if (!m) return verdictThen();
 
@@ -4849,13 +4893,13 @@ function item(el, id, stage, done, meta, opts = {}) {
   };
 
   const stepsBack = find => {
-    const form = $('form.final'), inp = form.querySelector('input'), a0 = document.activeElement, val = inp.value;
+    const form = $('form.final'), inp = form.querySelector('input'), val = inp.value, kept = same();
     form.insertAdjacentHTML('beforebegin', `<ol class="chain">${rows}</ol>`); chain = true; $('.item').classList.add('many');
     const li = $('.chain').lastElementChild, box = li.querySelector('input'); inp.setAttribute('aria-label', box.getAttribute('aria-label')); box.replaceWith(inp); form.remove(); li.append(fb); inp.value = val;
     if (find) { fb.insertAdjacentHTML('afterend', `<p class="stepsback">${BACK}</p>`); el.querySelector('.vh').textContent = BACK; }
     el.querySelectorAll('.chain input').forEach(x => { if (x !== inp) x.setAttribute('aria-describedby', qid); });
     wireSteps(); wireRow($('.chain'));
-    if (a0 === fb) fb.focus({ preventScroll: true }); else { inp.focus({ preventScroll: true }); inp.select(); }
+    inp.focus({ preventScroll: true }); inp.select(); if (kept) { noted(); st.notedAt = inp; }
 
     const sc = fb.closest('.u-scroll'); if (!sc) return showFb(fb, inp.closest('form'));
     const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), up = S.top + (seg ? seg.offsetHeight : 0) + 12 - $('.chain').getBoundingClientRect().top, foot = ($('.stepsback') || fb).getBoundingClientRect().bottom - (Math.min(S.bottom, innerHeight) - 16);
@@ -4878,21 +4922,23 @@ function item(el, id, stage, done, meta, opts = {}) {
   };
   const close = li => { const s = P.steps[+li.dataset.i]; li.classList.replace('blank', 'done'); li.querySelector('.sh').innerHTML = s.show; li.querySelector('form').outerHTML = `<span class="val">= ${vu(s)}</span>`; };
   if (keyOnly) $('.markall').onclick = () => {
+    if (same()) return;
     const forms = [...el.querySelectorAll('.chain li.blank form')], res = forms.map(f => [f.closest('li').querySelector('.lab').textContent.replace(/:$/, ''), checkStep(f, true)]);
     const bad = res.filter(([, m]) => m && !m.empty), empty = res.filter(([, m]) => m && m.empty);
     el.querySelectorAll('.stepfb').forEach(x => x.remove());
     const first = bad.findIndex(([, m]) => m.trap);
     if (first >= 0) { const named = new Set(); bad.forEach(([, m]) => { if (!m.trap) return; if (named.has(m.msg)) m.msg = 'This follows from the mistake above: correct that box first, then calculate this one again.'; else named.add(m.msg); }); bad.forEach(([, m], j) => { if (j > first && !m.trap && !m.close && !m.unit) m.msg = 'This may follow from the mistake above: correct that box first, then calculate this one again.'; }); }
     forms.forEach((f, j) => { const m = res[j][1]; if (m && !m.empty) { const n = document.createElement('p'); n.className = 'stepfb'; n.id = 'sf' + j + Math.random().toString(36).slice(2, 6); n.textContent = m.msg.replace(/<[^>]+>/g, ''); f.after(n); f.querySelector('input').setAttribute('aria-describedby', n.id); } });
-    if (empty.length && !bad.length) return say(`Fill in every box first: ${empty.map(([l]) => l).join(', ')}.`, false, true);
-    if (bad.length) { if (bad.every(([, m]) => m.close)) { const free = bad.every(([, m]) => m.free); if (free) st.few = true; else st.closes = (st.closes || 0) + 1; say(`<strong>Close.</strong> The note under ${bad.length === 1 ? 'that box' : 'each of those ' + bad.length + ' boxes'} says what to fix. ${st.closes === 2 && !free ? `This is the second close note, so this answer will not count as clean. Correct ${bad.length === 1 ? 'it' : 'them'} and mark again.` : `Not counted as wrong: correct ${bad.length === 1 ? 'it' : 'them'} and mark again.`}`, false); } else { const sig = forms.map((f, j) => { const m = res[j][1], t = LP.joinGroups(f.querySelector('input').value), v = parseFloat(t.replace(/[,\s]/g, '')); return !m || m.empty || m.close ? '' : m.trap ? 'T' + j + m.msg : 'N' + j + (isFinite(v) ? v.toPrecision(3) : t); }).join('|'); const again = st.lastMark === sig; st.lastMark = sig; if (!again) st.wrong++; bad.sort((a, b) => (a[1].close ? 1 : 0) - (b[1].close ? 1 : 0)); say(`<strong>${again ? 'Same answers as before.' : 'Not yet.'}</strong>${again ? ' Not counted again: change a box, then mark again.' : ''}<br>${bad.map(([l, m]) => `<strong>${l}:</strong> ${m.msg}`).join('<br>')}<br>${bad.length === 1 ? 'Correct that box and mark again.' : 'Correct those boxes and mark again.'}${st.wrong >= 2 ? ' A worked solution is available below.' : ''}`, true); if (st.wrong >= 2) $('[data-t=sol]').hidden = false; } focusIn(el.querySelector('.chain li.blank input')); return; }
+    if (empty.length && !bad.length) { el.querySelector('.chain li.blank input').focus({ preventScroll: true });    return say(`Fill in every box first: ${empty.map(([l]) => l).join(', ')}.`, false, true); }
+    if (bad.length) { if (bad.every(([, m]) => m.close)) { const free = bad.every(([, m]) => m.free); if (free) st.few = true; else st.closes = (st.closes || 0) + 1; say(`<strong>Close.</strong> The note under ${bad.length === 1 ? 'that box' : 'each of those ' + bad.length + ' boxes'} says what to fix. ${st.closes === 2 && !free ? `This is the second close note, so this answer will not count as clean. Correct ${bad.length === 1 ? 'it' : 'them'} and mark again.` : `Not counted as wrong: correct ${bad.length === 1 ? 'it' : 'them'} and mark again.`}`, false); noted(); } else { const sig = forms.map((f, j) => { const m = res[j][1], t = LP.joinGroups(f.querySelector('input').value), v = parseFloat(t.replace(/[,\s]/g, '')); return !m || m.empty || m.close ? '' : m.trap ? 'T' + j + m.msg : 'N' + j + (isFinite(v) ? v.toPrecision(3) : t); }).join('|'); const again = st.lastMark === sig; st.lastMark = sig; if (!again) st.wrong++; bad.sort((a, b) => (a[1].close ? 1 : 0) - (b[1].close ? 1 : 0)); say(`<strong>${again ? 'Same answers as before.' : 'Not yet.'}</strong>${again ? ' Not counted again: change a box, then mark again.' : ''}<br>${bad.map(([l, m]) => `<strong>${l}:</strong> ${m.msg}`).join('<br>')}<br>${bad.length === 1 ? 'Correct that box and mark again.' : 'Correct those boxes and mark again.'}${st.wrong >= 2 ? ' A worked solution is available below.' : ''}`, true); if (st.wrong >= 2) $('[data-t=sol]').hidden = false; } focusIn(el.querySelector('.chain li.blank input')); return; }
     if (!el.querySelector('.chain li.blank')) verdictThen();
   };
   el.querySelectorAll('.chain .blank form').forEach(f => f.onsubmit = e => {
     e.preventDefault();
     if (keyOnly) return $('.markall').click();
+    const at = f.querySelector('input'); if (st.notedAt === at && same()) return;
     const li = f.closest('li'), i = +li.dataset.i;
-    if (checkStep(f)) return;
+    if (checkStep(f)) { st.notedAt = at; return; }
     noBack(); fb.hidden = true; fb.innerHTML = ''; el.querySelector('.vh').textContent = `${P.steps[i].label}: right.`;
     if (lone && i === n - 1) el.querySelectorAll('.chain li.blank').forEach(close);
     if (!el.querySelector('.chain li.blank')) return verdictThen();
@@ -4911,6 +4957,10 @@ function item(el, id, stage, done, meta, opts = {}) {
   };
   wireRow(el);
   const activeInput = () => el.querySelector('.blank input:not(:disabled), form.final input');
+
+  let lastBox = null; const BOX = '.blank input, form.final input', inBox = e => { if (e.target.matches(BOX)) lastBox = e.target; };
+  ['focusin', 'input'].forEach(t => $('.item').addEventListener(t, inBox));
+  const useBox = () => { const open = [...el.querySelectorAll(BOX)].filter(x => !x.disabled && x.offsetParent); return open.includes(lastBox) ? lastBox : open.find(x => !x.value.trim()) || open[0]; };
   const padEl = $('.pad'), calcEl = $('.calc'), hintsEl = $('.hints');
   LP.escClose(el);
   el.querySelectorAll('.tool').forEach(t => t.onclick = () => {
@@ -4919,7 +4969,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     if (k === 'sol') { st.sol = true; say(`<strong>Worked solution below.</strong>${opts.review ? ' Read it, then practise this skill again from the link at the end of the review.' : ''}`, true); end(false); const h = $('.solh'); if (h) { h.focus({ preventScroll: true }); h.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } return; }
     const p = k === 'pad' ? padEl : calcEl, open = p.hidden;
     p.hidden = !open; t.setAttribute('aria-expanded', String(open));
-    if (open) { k === 'pad' ? LP.padPanel(p, st) : LP.calcPanel(p, st, { vals }, activeInput()); const x = p.querySelector(k === 'calc' ? 'input' : 'textarea'); if (getComputedStyle(p).position === 'fixed') { x.focus({ preventScroll: true }); seeAll(el, activeInput()); } else focusIn(x); }
+    if (open) { k === 'pad' ? LP.padPanel(p, st) : LP.calcPanel(p, st, { vals }, null, useBox); const x = p.querySelector(k === 'calc' ? 'input' : 'textarea'); if (getComputedStyle(p).position === 'fixed') { x.focus({ preventScroll: true }); seeAll(el, activeInput()); } else focusIn(x); }
     $('.panels').classList.toggle('two', !padEl.hidden && !calcEl.hidden);
   });
 
@@ -4927,7 +4977,7 @@ function item(el, id, stage, done, meta, opts = {}) {
   el.dataset.started = '1';
   el.querySelectorAll('.chain input, form.final input').forEach(x => x.setAttribute('aria-describedby', qid));
   if (toQuestion(el)) return go;
-  const ai = activeInput(); if (ai) { ai.focus({ preventScroll: true }); if (!settle(el) && ai.getBoundingClientRect().bottom > innerHeight - 8) ai.scrollIntoView({ block: 'end', behavior: 'auto' }); }
+  const ai = activeInput(); if (ai) { ai.focus({ preventScroll: true }); lastBox = null;    if (!settle(el) && !openTop(el, ai) && ai.getBoundingClientRect().bottom > innerHeight - 8) ai.scrollIntoView({ block: 'end', behavior: 'auto' }); }
   return go;
 }
 
@@ -5437,7 +5487,12 @@ const engineCut = (o = {}) => {
 
   const at = a => { const s = Math.max(0, Math.sin(a * Math.PI / 180));
     return [r1(-Math.atan(.95 * s) * 180 / Math.PI), +Math.cos(a * Math.PI / 180).toFixed(3)]; };
-  const blades = [-1, 9, 0, 8, 1, 7, 2, 6, 3, 5, 4].map(i => { const [a, b] = at(i * 20), [c, d] = at(i * 20 + 20); return `<use href="#${p}bd" class="${p}b" style="--a:${a}deg;--b:${b};--c:${c}deg;--d:${d}${i < 0 ? ';--e:0' : i > 8 ? ';--f:0' : ''}"/>`; }).join('');
+
+
+  const FLAT = .02, turns = [], blades = [-1, 9, 0, 8, 1, 7, 2, 6, 3, 5, 4].map(i => { const [a, b] = at(i * 20), [c, d] = at(i * 20 + 20), z = b * d < 0;
+    if (z) { const s = Math.sign(b), k = h => (b - h) / (b - d), key = (t, h, ex = '') => `${+(100 * t).toFixed(2)}%{transform:skewY(${r1(lerp([[0, a], [1, c]], t))}deg) scaleY(${h})${ex}}`;
+      turns.push(`.${p}b:where([data-turn="${i}"]){animation-name:${p}b${i}}@keyframes ${p}b${i}{${key(0, b)}${key(k(s * FLAT), s * FLAT, ';animation-timing-function:step-end')}${key(k(0), -s * FLAT, ';animation-timing-function:step-end')}${key(k(-s * FLAT), -s * FLAT)}${key(1, d)}}`); }
+    return `<use href="#${p}bd" class="${p}b"${z ? ` data-turn="${i}"` : ''} style="--a:${a}deg;--b:${b};--c:${c}deg;--d:${d}${i < 0 ? ';--e:0' : i > 8 ? ';--f:0' : ''}"/>`; }).join('');
   const sil = 'M4-25Q-1-52 5-80.5H26Q30-52 29-25V25Q30 52 26 80.5H5Q-1 52 4 25Z';
   const fan = `${path('M3-25H32V25H3Z', `fill="${u('hb')}"`)}<path d="M3-25H32V25H3Z" fill="${metal(0)}" opacity=".45"/><g class="bl" transform="translate(15 0)">${blades}</g>${tint ? path(sil, `fill="${tint}" opacity=".3"`) : ''}${path(sil, `fill="${u('fs')}"`)}`;
   const spinner = path('M-31 0Q-27-19 5-25V25Q-27 19-31 0Z', `fill="${u('sp')}"`) + path('M-22-5Q-12-15-3-9', `fill="none" stroke="${metal(100)}" stroke-width="1.5" stroke-linecap="round" opacity=".7"`);
@@ -5448,7 +5503,7 @@ const engineCut = (o = {}) => {
     + path(`M${P(s, -62, 79)}C${P(s, -62, 85)} ${P(s, -52, 90)} ${P(s, -44, 92)}L${P(s, -44, 75)}Q${P(s, -60, 73)} ${P(s, -62, 79)}Z`, `fill="${s < 0 ? metal(100) : metal(73)}"`));
   return { defs: `${defs}<path id="${p}bd" d="M-11-24C-16-45-15-65-10-80H10C14-62 15-42 13-24Z" fill="${u('bl')}" stroke="${metal(8)}" stroke-width="1" vector-effect="non-scaling-stroke"/>`,
     wall, core: drum + gas + rows + comb + cowl + ogv, front: fan + spinner + nac,
-    css: `.${p}b{transform:skewY(var(--a)) scaleY(var(--b));opacity:var(--e,1);animation:${p}b ${spin} linear infinite}@keyframes ${p}b{from{transform:skewY(var(--a)) scaleY(var(--b));opacity:var(--e,1)}to{transform:skewY(var(--c)) scaleY(var(--d));opacity:var(--f,1)}}` };
+    css: `.${p}b{transform:skewY(var(--a)) scaleY(var(--b));opacity:var(--e,1);animation:${p}b ${spin} linear infinite}@keyframes ${p}b{from{transform:skewY(var(--a)) scaleY(var(--b));opacity:var(--e,1)}to{transform:skewY(var(--c)) scaleY(var(--d));opacity:var(--f,1)}}${turns.join('')}` };
 };
 
 
@@ -6085,7 +6140,7 @@ html.rm .pic svg .lp-hi{filter:none}
 .u-seg[hidden]{display:none}
 .u-seg a{display:flex;align-items:center;justify-content:center;gap:6px;min-height:var(--ctl-h);padding:0 var(--sp-1);border-radius:var(--r-s);color:var(--s-ink-2);text-decoration:none;font-size:var(--fs-min);font-weight:500;white-space:nowrap;position:relative}
 .u-seg a:hover{background:var(--tile);color:var(--s-ink)}
-.u-seg a .n{font-family:var(--f-mono);font-size:var(--fs-min);color:var(--s-ink-3)}
+.u-seg a .n{font-family:var(--f-mono);font-size:var(--fs-min);color:var(--s-ink-2)}
 .u-seg a.done .n{color:var(--s-ink);font-family:var(--f-ui)}
 .u-seg a[aria-current="page"]{color:var(--s-ink);font-weight:600}
 .u-seg a[aria-current="page"]::after{content:"";position:absolute;left:var(--sp-2);right:var(--sp-2);bottom:2px;height:2px;border-radius:1px;background:var(--accent)}
@@ -6105,12 +6160,12 @@ html.rm .pic svg .lp-hi{filter:none}
 .u-plist li{border-bottom:var(--s-border)}
 .u-prow{display:grid;grid-template-columns:2.25em 1fr auto;align-items:center;gap:var(--sp-2);min-height:56px;padding:var(--sp-2) var(--sp-1);color:var(--s-ink);text-decoration:none;border-radius:var(--r-s)}
 .u-prow:hover{background:var(--tile)}
-.u-prow .n{font-family:var(--f-mono);font-size:var(--fs-min);color:var(--s-ink-3);text-align:center}
+.u-prow .n{font-family:var(--f-mono);font-size:var(--fs-min);color:var(--s-ink-2);text-align:center}
 .u-prow .t{display:grid;gap:1px;min-width:0}
 .u-prow .nm{font-weight:500}
 .u-prow .nx{display:inline-block;margin-left:var(--sp-2);padding:0 var(--sp-2);border-radius:var(--r-pill);border:1px solid var(--s-ink);font-size:var(--fs-min);font-weight:600;line-height:1.5}
 .u-prow .sl{font-size:var(--fs-min);color:var(--s-ink-2)}
-.u-prow .cv{color:var(--s-ink-3);font-size:20px;padding-right:var(--sp-1)}
+.u-prow .cv{color:var(--s-ink-2);font-size:20px;padding-right:var(--sp-1)}
 .u-prow[aria-current="step"] .n{color:var(--s-ink);font-weight:600}
 li:has(> .u-prow .n:not(:empty)) .u-prow .n{}
 .u-dis{margin-top:var(--sp-6)}
@@ -6139,6 +6194,7 @@ li:has(> .u-prow .n:not(:empty)) .u-prow .n{}
 .u-page #gate .skills{display:grid;gap:var(--sp-2);margin:var(--sp-3) 0;padding:0;list-style:none}
 .u-page #gate .skills li{display:grid;gap:2px;font-size:var(--fs-min);margin:0}
 .u-page #gate .skills li span:first-child{color:var(--s-ink);font-weight:500}
+.u-page #gate .skills li .st{color:var(--s-ink-2)}
 .u-page #gate .mini-link{min-height:var(--ctl-h);background:none;border:none;color:var(--s-ink-2);text-decoration:underline;cursor:pointer;font:inherit;font-size:var(--fs-min);padding:0}
 
 .u-page .endsc{display:grid;gap:var(--sp-3);justify-items:start;margin-bottom:var(--sp-2)}
@@ -6194,7 +6250,7 @@ li:has(> .u-prow .n:not(:empty)) .u-prow .n{}
 .u-lesson .row #again{order:7}
 .u-lesson .row label:has(#voice){order:8}
 .u-lesson .row label:has(#auto){order:9;display:inline-flex}
-.u-lesson .row .keys-hint{order:11;flex-basis:100%;display:block;font-size:var(--fs-min);color:var(--s-ink-3)}
+.u-lesson .row .keys-hint{order:11;flex-basis:100%;display:block;font-size:var(--fs-min);color:var(--s-ink-2)}
 .u-lesson .row #prev,.u-lesson .row #next{width:var(--ctl-h);padding:0;font-size:20px}
 .u-lesson .row #play{font-size:var(--fs-body)}
 .u-lesson .row #again{font-size:var(--fs-min)}
@@ -6224,7 +6280,7 @@ li:has(> .u-prow .n:not(:empty)) .u-prow .n{}
 .u-pbody{color:var(--s-ink-2);line-height:1.6}
 .u-pbody h3{font-size:var(--fs-body);color:var(--s-ink);margin:var(--sp-5) 0 var(--sp-2)}
 .u-pbody .q{padding-left:var(--sp-3);border-left:2px solid var(--s-line)}
-.u-pbody .more,.u-pbody .srcs{color:var(--s-ink-3);font-size:var(--fs-min)}
+.u-pbody .more,.u-pbody .srcs{color:var(--s-ink-2);font-size:var(--fs-min)}
 .u-pbody dl{display:grid;gap:var(--sp-1);margin:0;font-size:var(--fs-min)}
 .u-pbody dt{color:var(--s-ink);font-weight:600;margin-top:var(--sp-2)}
 .u-pbody dd{margin:0}
@@ -6297,7 +6353,7 @@ body[data-route="do"]:not(.u-model) .u-stagecap{position:absolute;width:1px;heig
 .u-opts > label:has(#rate){min-height:var(--ctl-h);display:inline-flex;align-items:center;gap:6px;padding:0 var(--sp-2) 0 var(--sp-3);border-radius:var(--r-pill);border:var(--s-border);background:var(--surface);font-size:var(--fs-min);color:var(--s-ink-2);cursor:pointer}
 .u-opts > label:has(#rate):hover{background:var(--tile)}
 .u-opts select{min-height:36px;border:0;background:none;color:var(--s-ink);font:inherit;font-size:var(--fs-min);font-weight:600;padding:0 2px;cursor:pointer;font-variant-numeric:tabular-nums}
-.u-opts .keys-hint{flex-basis:100%;font-size:var(--fs-min);color:var(--s-ink-3)}
+.u-opts .keys-hint{flex-basis:100%;font-size:var(--fs-min);color:var(--s-ink-2)}
 
 .u-page .u-toggle{min-height:var(--ctl-h);padding:0 var(--sp-3);font-size:var(--fs-min);font-weight:500;color:var(--s-ink-2);gap:6px}
 .u-page .u-toggle::before{content:"";display:inline-block;width:14px;height:14px;border-radius:50%;border:1.5px solid var(--s-ink-3);box-sizing:border-box;flex:none}

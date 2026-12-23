@@ -58,6 +58,7 @@ function calcEval(src, ans, vars, known) {
   let raw = LP.joinGroups(src).replace(/[\u202f\u00a0]/g, ' ');   // 1 000 is read as the answer boxes read it
   let bad;
   if ((bad = raw.match(/\d\s+\d/))) throw Error('Remove the space inside the number (type 1000, not 1 000)');
+  if ((bad = raw.match(/\d[\d.,]*(?:\s+,\s*|,\s+)\d[\d.,]*/))) throw Error(`“${bad[0]}”: use a point for decimals, and no commas`);   // 1000, 500 was 1000 × 500
   if ((bad = raw.match(/\d*\.\d*\.\d*/))) throw Error(`“${bad[0]}” has two decimal points`);
   raw = raw.replace(/(?<![\d.,])\d{1,3}(?:,\d{3})+\.\d+/g, m => m.replace(/,/g, ''));   // 1,004.5: the point decides, the commas are thousands
   // "d,ddd": a decimal point elsewhere in the line makes dd,ddd thousands; otherwise ask
@@ -276,6 +277,28 @@ LP.formulaHint = (src, ask) => {
   if (/P\s*\/\s*ṁ/.test(ask.text || '') && !('m' in vars) && /ṁ|mdot|\bm\b/.test(rhs)) return 'Your expression for P/ṁ should not contain ṁ: ṁ cancels when you divide the power by ṁ. Check also that ω and both r × Vθ terms are still there.';
   return null;
 };
+/* a note for a formula whose value is right but which is not finished, where the question says simplify or cancel.
+   `unfinished` is the ask's (Watch), or the item's or else the skill's (practice), own: a function of what was typed, asked only when
+   formulaMatch says the value is right. It gets what formulaMatch compares: the part after the last "=", with a small t2 read as T2 where the
+   question has T2, after LP.normFormula. So ₀ is 0, ² is ^2 and × is *; capitals, spaces, − and ÷ are as typed. It returns true for the
+   note below, a string (plain text) for another note, or anything else: the answer is right. A function that fails counts as no note.
+   The note is free: no miss, no clean first try used up, and the box stays open. From the third note on one problem the worked
+   solution is offered, as after two misses: opening it counts as it always does, leaving it closed costs nothing. `unfinished: false` on an item turns
+   the skill's off. Without the option nothing changes. kit/lesson/test/unfinished.mjs */
+LP.UNFINISHED = 'Equal to the answer, but not finished. Simplify it further.';
+LP.unfinished = (src, own, vars) => {
+  if (typeof own !== 'function') return null;
+  let r; try { r = own(normFormula(bigT(String(src).split('=').pop().trim(), vars))); } catch (e) { return null; }
+  return r === true ? LP.UNFINISHED : typeof r === 'string' && r ? esc(r) : null;
+};
+/* how often a letter stands in a formula after LP.normFormula, for a unit's `unfinished`: LP.countVar('(Vj−V0)/vj', 'Vj') is 2. The whole
+   name only: V is not in Vj, k not in kPa, V0 not in V02; names typed with nothing between them (kH) are not taken apart. Capitals don't
+   matter, as in formulaMatch, unless vars (the question's own) has both, as m and M. (Vj − V0)^2 holds Vj once: the unit's function
+   looks at powers, and decides the limit */
+LP.countVar = (src, name, vars) => {
+  const n = normFormula(name), both = Object.keys(vars || {}).some(v => v !== n && v.toLowerCase() === n.toLowerCase());
+  return (String(src).match(new RegExp(`(?<![\\p{L}\\p{M}_])${n.replace(/[^\p{L}\p{N}_]/gu, '\\$&')}(?![\\p{L}\\p{M}\\p{N}_])`, both ? 'gu' : 'giu')) || []).length;
+};
 /* trap matching: the nearest trap whose window holds the value. The window is the answer's tolerance, but at least 1 % and at most 18 % of
    the trap's own value: the slip 1.45 beside an answer of 1,740 ± 8.7 does not answer for everything from 0 to 10.
    [value, message, { diff: true }]: the slip is a small difference of two large numbers, which 3-figure working can miss by more than its
@@ -311,7 +334,9 @@ function padPanel(el, st) {
   el.querySelector('[data-a=clear]').onclick = () => { st.strokes.length = 0; st.text = ''; ta.value = ''; draw(); };
   requestAnimationFrame(fit);
 }
-function calcPanel(el, st, a, answerIn) {
+/* answerIn: the box "Use as answer" fills; next(): the box to fill once that one is answered. With none open there is no such button */
+function calcPanel(el, st, a, answerIn, next) {
+  const free = x => !!x && x.isConnected && !x.disabled, into = () => free(answerIn) ? answerIn : [next && next()].find(free);
   const K = ['7', '8', '9', '÷', '⌫', '4', '5', '6', '×', 'C', '1', '2', '3', '−', '(', '0', '.', 'Ans', '+', ')', 'sin', 'cos', 'tan', 'π', '√', 'sin⁻¹', 'cos⁻¹', 'tan⁻¹', '^', 'ln', 'log', '='];
   const chips = (a.vals || []).map(([n, v, u]) => `<button class="mini" data-v="${v}" title="Insert ${esc(n)}">${n} = ${LP.f(v, Math.min(3, (String(+(+v).toPrecision(6)).split('.')[1] || '').length))} ${u}</button>`).join('');
   const KN = { '⌫': 'delete last', 'C': 'clear', '√': 'square root', '−': 'minus', '×': 'times', '÷': 'divide by', '^': 'to the power of', 'sin⁻¹': 'inverse sine', 'cos⁻¹': 'inverse cosine', 'tan⁻¹': 'inverse tangent', 'π': 'pi', 'Ans': 'previous answer', '=': 'equals', '(': 'open bracket', ')': 'close bracket', '.': 'decimal point', '+': 'plus' };
@@ -320,8 +345,8 @@ function calcPanel(el, st, a, answerIn) {
   if (touch) inp.setAttribute('inputmode', 'none');   // on a phone the keys are the keyboard: tapping them must not open the system one
   const put = t => { const a0 = inp.selectionStart ?? inp.value.length, b0 = inp.selectionEnd ?? a0; inp.value = inp.value.slice(0, a0) + t + inp.value.slice(b0); inp.setSelectionRange(a0 + t.length, a0 + t.length); st.calc = inp.value; if (!touch) inp.focus(); };
   const run = () => {
-    try { const v = calcEval(inp.value, calcAns, null, (a.vals || []).map(x => +x[1])); if (!Number.isFinite(v)) throw Error(/\/\s*0(?![\d.])|÷\s*0(?![\d.])/.test(inp.value) ? 'Cannot divide by 0' : 'No answer: the result is too large or not a number'); if (Math.abs(v) > 1e15 && /tan/.test(inp.value)) throw Error('tan(90°) has no value'); calcAns = v; out.innerHTML = `= <strong>${fmtCalc(v)}</strong> <button class="mini" data-use>Use as answer</button>`;
-      out.querySelector('[data-use]').onclick = () => { if (answerIn) { answerIn.value = String(+v.toPrecision(6)); answerIn.focus({ preventScroll: true }); answerIn.scrollIntoView({ block: 'center', behavior: 'auto' }); } }; }
+    try { const v = calcEval(inp.value, calcAns, null, (a.vals || []).map(x => +x[1])); if (!Number.isFinite(v)) throw Error(/\/\s*0(?![\d.])|÷\s*0(?![\d.])/.test(inp.value) ? 'Cannot divide by 0' : 'No answer: the result is too large or not a number'); if (Math.abs(v) > 1e15 && /tan/.test(inp.value)) throw Error('tan(90°) has no value'); calcAns = v; out.innerHTML = `= <strong>${fmtCalc(v)}</strong> <button class="mini" data-use${into() ? '' : ' hidden'}>Use as answer</button>`;
+      out.querySelector('[data-use]').onclick = () => { const box = into(); if (box) { box.value = String(+v.toPrecision(6)); box.focus({ preventScroll: true }); box.scrollIntoView({ block: 'center', behavior: 'auto' }); } }; }
     catch (err) { out.textContent = err.message; }
   };
   if (st.calc) try { run(); } catch (e) {}   // reopened: the result is shown again with its expression
@@ -874,6 +899,7 @@ function start() {
       if (!src) return soft('Type a formula first.');
       let ok = false;
       try { ok = LP.formulaMatch(src, a.expr, a.vars); } catch (err) { const bn = LP.bracketNote(src); if (bn) return soft(`${bn} Not counted as wrong.`); return soft((LP.formulaHint(src, { text: a.q, vars: a.vars, formulaHint: a.formulaHint }) || (/Unknown symbol/.test(err.message) ? `${err.message}. Use only ${Object.keys(a.vars).map(LP.prettyVar).join(', ')}, π, numbers, + − × ÷ ^ √ and brackets.` : `${err.message}.`)) + ' Not counted as wrong.'); }   /* it could not be read: a free note, as in practice */
+      const un = ok && LP.unfinished(src, a.unfinished, a.vars); if (un) { st.uns = (st.uns || 0) + 1; if (st.uns >= 3) askEl.querySelector('[data-t=sol]').hidden = false; soft(un); return numIn.focus({ preventScroll: true }); }   /* free, and the focus stays in the box: the note is a live region */
       if (ok) return finish(true, ok === 'loose' ? 'Right. ' + LP.LOOSE : 'Right.');
       const trap = (a.traps || []).find(([t]) => { try { return sameFormula(src, t, a.vars); } catch (err) { return false; } });
       if (trap && /^Brackets:/.test(trap[1])) return soft(`${trap[1]} Not counted as wrong: add the brackets and check again.`);   /* notation: the same free nudge as in practice */
@@ -883,7 +909,8 @@ function start() {
     };
     else askEl.querySelector('form').onsubmit = e => {
       e.preventDefault();
-      const raw = LP.joinGroups(numIn.value), rd = LP.read(raw, a.num, a.tol, x => LP.nearestTrap(a.absOK ? Math.abs(x) : x, a.traps, a.tol));
+      const raw = LP.joinGroups(numIn.value); if (st.noted && !fb.hidden && st.noted[0] === raw && st.noted[1] === fb.innerHTML) return;   /* Enter again on the same value: the note stands */
+      const rd = LP.read(raw, a.num, a.tol, x => LP.nearestTrap(a.absOK ? Math.abs(x) : x, a.traps, a.tol));
       if (rd.ask) return soft(rd.ask + ' This one is not marked wrong.');
       const v = a.absOK ? Math.abs(rd.v) : rd.v, tail = LP.typedUnit(raw), numPart = tail && LP.unitDims(tail) ? raw.slice(0, raw.lastIndexOf(tail)) : raw;   /* the number without a readable unit: J/(kg·K) is not a calculation */
       if (/\d\s*[*×x\/÷+^]\s*[\d(]/.test(numPart) || /√|sqrt|[()]/.test(numPart)) return soft('Type the number, not the calculation: work it out on the scratch pad first. Not counted as wrong.');
@@ -892,7 +919,7 @@ function start() {
       if (uc && uc.ask) return soft(uc.ask + ' Not counted as wrong.');
       if (uc && uc.wrong) { numIn.setAttribute('aria-invalid', 'true'); const uk = 'U:' + tail.replace(/\s+/g, ''); if (st.lastKey === uk) return nudge(`<strong>Same unit as before.</strong> ${uc.wrong} Not counted again: change it, then check.`); st.lastKey = uk; st.lastV = null; st.tries++; nudge(uc.wrong + ' Try again.'); if (st.tries >= 2) askEl.querySelector('[data-t=sol]').hidden = false; return; }
       const sfN = LP.sigFigs(raw);   /* figures typed: 9.50 has 3 */
-      const close = () => { numIn.removeAttribute('aria-invalid'); soft('<strong>Close: that is the answer rounded.</strong> Give at least 3 significant figures, and keep full precision until the last step. This one is not marked wrong.'); fb.tabIndex = -1; fb.focus({ preventScroll: true }); };   /* focus goes to the note, so a screen reader reads it and a second Enter does not type on */
+      const close = () => { numIn.removeAttribute('aria-invalid'); soft('<strong>Close: that is the answer rounded.</strong> Give at least 3 significant figures, and keep full precision until the last step. This one is not marked wrong.'); numIn.focus({ preventScroll: true }); numIn.select(); st.noted = [raw, fb.innerHTML]; };   /* the focus stays in the box: the note is a live region, and the corrected value is typed over the old one */
       if (sfN < 3 && Math.abs(v - a.num) > 1e-9 * Math.abs(a.num) && (LP.isRounding(v, a.num) || LP.fewFigures(raw, v, a.num))) return close();
       if (Math.abs(v - a.num) <= a.tol) { numIn.removeAttribute('aria-invalid'); return finish(true, 'Right.'); }
       const trap = LP.nearestTrap(v, a.traps, a.tol);
