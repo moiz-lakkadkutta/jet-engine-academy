@@ -452,6 +452,7 @@ const PLACE = 'jet-lesson-place';
 const savedPlace = () => { try { const o = JSON.parse(sget(PLACE) || '{}'); return o && typeof o[U.id] === 'number' ? o[U.id] : null; } catch (e) { return null; } };
 const savePlace = i => { if (!storageOK) return; try { const o = JSON.parse(sget(PLACE) || '{}') || {}; o[U.id] = i; sset(PLACE, JSON.stringify(o)); } catch (e) {} };
 let stepAt = null;   // the step last shown: the player's first step on load, and a part opened again, are not a move
+const chapName = b => `Chapter ${b.ch + 1} of ${L.chapters.length} · ${L.chapters[b.ch]}`;
 if (L) L.onStep = (i, ended, n) => {
   const at = ended ? n : i, moved = stepAt !== null && at !== stepAt; stepAt = at;
   if (moved && route() === 'watch') { savePlace(at); hideResume(); }
@@ -460,7 +461,7 @@ if (L) L.onStep = (i, ended, n) => {
   ccSync();
   const ch = $('#u-chap'), b = L.steps[i];
   if (ended || !b) ch.hidden = true;
-  else { ch.hidden = route() !== 'watch'; ch.textContent = `Chapter ${b.ch + 1} of ${L.chapters.length} · ${L.chapters[b.ch]}`; }
+  else { ch.hidden = route() !== 'watch'; ch.textContent = chapName(b); }
   const c = $('.u-cap'); if (c) c.hidden = !!ended;
   if (route() === 'watch') { const card = $('.u-lesson .card:not([hidden])'); if (card && !ended) requestAnimationFrame(() => card.scrollIntoView({ block: phone() ? 'start' : 'nearest', behavior: RM() ? 'auto' : 'smooth' }));
     if (!card && !ended && !b.ask) requestAnimationFrame(() => requestAnimationFrame(rowInView));
@@ -695,12 +696,13 @@ const capNow = r => [window.__lesson ? __lesson.idx() : 0, innerWidth, phone() ?
    set at the body size, so it shows whole */
 function capPlain(c, plate) { c.style.maxHeight = plate.style.marginTop = ''; plate.classList.remove('u-cut', 'u-full'); c.classList.remove('u-fit'); const all = () => Math.round(c.scrollHeight / capRows(c).lh);
   if (!phone() && all() > capRows(c).base) c.classList.add('u-fit'); return { ...capRows(c), all: all() }; }
-function capRoom(r, hasPic) { const c = $('#cap'), plate = c && c.closest('.u-cap'), pic = $('.pic', ws); capKey = ''; capSlot = 0; if (!plate || !pic) return;
+function capRoom(r, hasPic, b = window.__lesson && L.steps[__lesson.idx()]) { const c = $('#cap'), plate = c && c.closest('.u-cap'), pic = $('.pic', ws), ch = $('#u-chap'), chOff = ch.hidden; capKey = ''; capSlot = 0; if (!plate || !pic) return;
+  if (b) { ch.hidden = false; ch.textContent = chapName(b); }   // the chapter's name takes its line in every step, also where it is not shown yet
   const off = pic.hidden, high = root.style.getPropertyValue('--u-stage-h'); if (hasPic) pic.hidden = false;
   if (phone() && !kb()) root.style.setProperty('--u-stage-h', Math.round(isLean(r) ? leanPx() : vh() * .5) + 'px');   // the step's own height, also while the sheet is down or up
   if (plate.getClientRects().length) { const { lh, base, all } = capPlain(c, plate), now = Math.min(all, base), m = $('#u-meter'), free = (m ? m.offsetHeight + 8 : 0) - capBoard + (hasPic ? pic.clientHeight - PICMIN() : ws.clientHeight - [...ws.children].reduce((n, e) => n + (e.offsetHeight || 0), 0) - 24);   // the voice's loading bar goes in a moment; the board may still grow while the line is said
     capSlot = (now + Math.max(0, Math.min(all - now, Math.floor(free / lh)))) * lh; capKey = capNow(r); }
-  pic.hidden = off; root.style.setProperty('--u-stage-h', high); }
+  ch.hidden = chOff; pic.hidden = off; root.style.setProperty('--u-stage-h', high); }
 function capFit(said = capSaid, r) { const c = $('#cap'), plate = c && c.closest('.u-cap'); if (!plate || !capBtn) return; capSaid = said; if (c.textContent !== capText) capOpen = false; capText = c.textContent;
   if (!plate.getClientRects().length) { capKey = ''; return; }
   const pic = $('.pic', ws), v = pic && !pic.hidden && $('svg', pic); if (capKey !== capNow(r)) { const h = v && v.clientHeight; capRoom(r, !!v); capKey = capKey || '-'; if (v) requestAnimationFrame(() => { if (v.isConnected && Math.abs(v.clientHeight - h) > 1) refit(); }); }
@@ -716,7 +718,7 @@ D.addEventListener('jet:lesson-mount', () => { const c = $('#cap'), plate = c &&
   capBtn = D.createElement('button'); capBtn.type = 'button'; capBtn.className = 'u-capall'; capBtn.hidden = true; capBtn.setAttribute('aria-label', 'Show all the text'); capBtn.setAttribute('aria-expanded', 'false'); capBtn.setAttribute('aria-controls', 'cap'); plate.append(capBtn);
   const turn = v => { capOpen = v; capFit(); c.scrollTop = 0; const on = capSaid && $('.s.on', c); if (on) c.scrollTop = Math.max(0, on.offsetTop - c.offsetTop); };
   capBtn.onclick = () => turn(!capOpen); plate.addEventListener('keydown', e => { if (e.key === 'Escape' && capOpen) { e.stopPropagation(); capBtn.focus({ preventScroll: true }); turn(false); } });
-  L.capRoom = (b, board) => { capOpen = false; capBoard = board; const k = capNow(); if (k !== capKey) capRoom(undefined, !!(b.pic || b.picNarrow)); }; L.capFit = said => capFit(said);
+  L.capRoom = (b, board) => { capOpen = false; capBoard = board; const k = capNow(); if (k !== capKey) capRoom(undefined, !!(b.pic || b.picNarrow), b); }; L.capFit = said => capFit(said);
   addEventListener('resize', () => requestAnimationFrame(() => { if (current === 'watch') capFit(); })); if (D.fonts) D.fonts.ready.then(() => { capKey = ''; capFit(); }); });
 
 /* progress changes: the parts, the home and the course events */
