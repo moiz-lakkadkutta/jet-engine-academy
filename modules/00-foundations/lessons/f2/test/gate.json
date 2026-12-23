@@ -1,0 +1,23 @@
+{
+  "tests": [
+    {"run":"copy-complete.mjs"},
+    {"run":"cues.mjs"},
+    {"run":"graph.mjs"},
+    {"run":"keyboard.mjs","args":["--width","{width}"]},
+    {"run":"keyboard.mjs","args":["--width","{width}","--built"]},
+    {"run":"keys.mjs"},
+    {"run":"ladder.mjs"},
+    {"run":"method.mjs"},
+    {"run":"referee.mjs"},
+    {"run":"routes.mjs"},
+    {"run":"skills.mjs"},
+    {"run":"stage.mjs"},
+    {"run":"sums.mjs"}
+  ],
+  "helpers": {
+    "serve.mjs": "the page server and page opener the tests share",
+    "frames.mjs": "takes pictures for a design review; checks nothing",
+    "copy.mjs": "writes copy.md, the list of the lesson's words; checks nothing",
+    "practice-texts.mjs": "collects the practice texts for copy.mjs and copy-complete.mjs; checks nothing itself"
+  }
+}
