@@ -43,7 +43,7 @@ Panel round 1, findings marked shared (the ratings in `panel.md` stay as they ar
 
 Panel round 2, decisions:
 
-- `unfinished` does not count letters or powers. It works the typed formula out at Vj = V₀ and at Vj = −V₀, and a 0 ÷ 0 there means that something with Vj still cancels. So a finished form with a power, or with Vj two or three times, passes. Let through on purpose: only V₀ or a lone Vj cancels, for example `2*V0^2/(V0*(Vj+V0))`. All forms are in `test/unit-page.mjs`. The check through the page waits for the player's option and is printed as WAIT, not counted.
+- `unfinished` does not count letters or powers. It works the typed formula out at Vj = V₀ and at Vj = −V₀, and a 0 ÷ 0 there means that something with Vj still cancels. So a finished form with a power, or with Vj two or three times, passes. Let through on purpose: only V₀ or a lone Vj cancels, for example `2*V0^2/(V0*(Vj+V0))`. All forms are in `test/unit-page.mjs`. Main (ab2b08e) has the player's option, so the same test also types them on the page.
 - Do's hand steps now follow from the figures on the page: 237.2 → 320.9 m/s → 478.5 kg/s → 310.3 cm. From unrounded values it is 321.0 and 478.3, and the same 310.3 cm and 311 cm. `test/referee.mjs` checks both.
 - `subs.js` draws Vj, Vb, Vc, ṁc, ηp … with subscripts, in one place for the page and the lesson. The words stay plain, so names for screen readers and typed answers are not touched. The formula box's own keys and names keep plain letters.
 - The easiest cancelling formula (2V₀/(Vj + V₀) with Vj = kV₀) comes first after the opening rearrangements. The other formulas follow in random order.
@@ -52,3 +52,7 @@ Panel round 2, decisions:
 - #24: the exam-depth time is an estimate from a count, not from a person: 6 questions a skill with no mistakes, at 5 to 10 minutes each.
 - #11: the prediction's label names the target, so it can be read on a short phone where the task text is cut.
 - #8: after the last question the reply stays at the top. On a short phone the next button is below it; it has the focus.
+- After main ab2b08e. Do's replies: measured by hand on the built page at six sizes, 46 opened with the start out of view (hints, a free note, right answers mostly on phones). Now one function, `into`, places every reply; `test/replies.mjs` checks each at six sizes. On a short phone the next box can be below the reply: it has the focus.
+- Worked steps for the wake and the two-jet power showed a sum in watts and asked for MW or kW. They now show the division too.
+- The two buttons on Do's end card touched when they wrapped; 8 px between them now.
+- “wake” was hidden in Watch steps 8 and 9 at 360 × 640 and 320 × 640: Vj moved left to make room.

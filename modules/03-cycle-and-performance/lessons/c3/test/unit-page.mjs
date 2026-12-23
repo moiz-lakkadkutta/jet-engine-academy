@@ -3,6 +3,7 @@
 import { chromium } from '../../../../../tools/qa/node_modules/playwright/index.mjs';
 import { routes } from './routes.mjs';
 import { marking } from './marking.mjs';
+import { replies } from './replies.mjs';
 const page = new URL('../index.html', import.meta.url).href;
 let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
 // the lessons gate (tools/qa/qa.mjs lessons --viewport 390|1280) passes QA_VIEWPORT; on a failure the page is saved in QA_ARTIFACTS
@@ -128,8 +129,23 @@ ok(fs.n === 12 && !fs.bad.length, `12 formulas, each right answer accepted and e
   ok(await pg.evaluate(() => ['', '(', 'Vj +', 'm*(Vj-V0)', 'sqrt(Vj)', '5', '2*V0/(Vj+V0', 'V0//Vj'].every(s => window.C3Unfinished(s) === false)), 'unfinished: a text it cannot read is never called unfinished');
   const items = await pg.evaluate(() => { const y = new Set(), n = new Set(); for (let i = 0; i < 400; i++) { const p = JetSkills['c3.derive'].gen(Math.random, { solo: true }); (typeof p.unfinished === 'function' ? y : n).add(p.expr); } return { y: [...y].sort(), n: n.size }; });
   ok(items.y.join() === '(Vj - V0)/(2*V0),(Vj - V0)/(Vj + V0)' && items.n === 10, `unfinished: on two of the 12 formulas (${items.y.join(' ; ')})`);
-  /* through the page: the player has no such option yet. Printed, not counted, until it has */
-  console.log('WAIT waiting for the player option `unfinished`: the free note through the page (Watch step 10 and two Practise formulas) is not tested'); }
+  /* through the page: Watch step 10 and both Practise formulas. Until the player has the option this is reported as waiting, never as passed */
+  const has = /\bunfinished\b/.test(await (await import('node:fs/promises')).readFile(new URL('../../../../../kit/lesson/practice.js', import.meta.url), 'utf8')), c2 = await b.newContext({ viewport: VP }), p2 = await c2.newPage(), res = [];
+  const type = async (sel, t) => { await p2.fill(sel, t); await p2.press(sel, 'Enter'); await p2.waitForTimeout(60); };
+  await p2.goto(new URL('../watch.html?mute=1', import.meta.url).href); await p2.waitForFunction(() => window.__lesson); await p2.evaluate(() => window.__lesson.go(9)); await p2.waitForTimeout(200);
+  const W = '2*V0/(Vj+V0)', free = r => r.note && !r.bad && r.open && !/^Right/.test(r.t), look = () => p2.evaluate(() => { const e = document.querySelector('.ask .fb'), x = document.querySelector('.ask input'); return { t: e.hidden ? '' : e.innerText.trim(), note: e.classList.contains('note'), bad: e.classList.contains('bad'), open: !!x && !x.disabled, sol: !!document.querySelector('.ask [data-t=sol]:not([hidden])') }; });
+  for (const [i, t] of UN[W].entries()) { await type('.ask input', t); const r = await look(); res.push([`Watch: ${t}`, free(r) && r.sol === i >= 2, r]); }
+  await type('.ask input', FIN[W][0]); { const r = await look(); res.push([`Watch, then ${FIN[W][0]}`, /^Right/.test(r.t), r]); }
+  for (const ex of ['(Vj - V0)/(2*V0)', '(Vj - V0)/(Vj + V0)']) { const put = async () => { await p2.goto(page); await p2.evaluate(() => { sessionStorage.clear(); localStorage.clear(); localStorage.setItem('jet-course-skills', JSON.stringify({ v: 1, skills: { 'c3.derive': { stage: 2, streak: 0, right: 2, tries: 2, mastered: false, box: -1, due: 0, seen: ['m:solve', 'm:sub', 'm:eff'] } }, done: {} })); }); await p2.goto('about:blank'); await p2.goto(page); await p2.evaluate(ex => { const s = JetSkills['c3.derive'], g = s.gen; s.gen = (r, o) => { let p; for (let i = 0; i < 4000 && !(p && p.expr === ex); i++) p = g(r, { ...o, solo: true }); return p; }; const m = document.querySelector('#practise .mount'); m.innerHTML = ''; JetPractice.ladder(m, ['c3.derive']); }, ex); await p2.waitForTimeout(150); };
+    const box = '#practise form.final input', see = () => p2.evaluate(() => { const v = e => e && e.getClientRects().length > 0, e = [...document.querySelectorAll('#practise .item .fb')].filter(v).pop(), x = document.querySelector('#practise form.final input'), s = JetPractice.skill('c3.derive'); return { t: e ? e.innerText.trim() : '', note: !!e && e.classList.contains('note'), bad: !!e && e.classList.contains('bad'), open: !!x && !x.disabled, sol: v(document.querySelector('#practise [data-t=sol]')), n: [s.tries || 0, s.streak || 0].join() }; });
+    await put(); const n0 = (await see()).n;
+    for (const [i, t] of UN[ex].entries()) { await type(box, t); const r = await see(); res.push([`Practise: ${t}`, free(r) && r.n === n0 && r.sol === i >= 2, r]); }
+    await type(box, FIN[ex][0]); { const r = await see(); res.push([`Practise, then ${FIN[ex][0]}, a clean first try`, /^Right/.test(r.t) && r.n.split(',')[1] === '1', r]); }
+    for (const t of FIN[ex].slice(1, 6)) { await put(); await type(box, t); const r = await see(); res.push([`Practise: ${t}`, /^Right/.test(r.t), r]); } }
+  const no = res.filter(x => !x[1]).map(x => `${x[0]} → ${JSON.stringify(x[2]).slice(0, 200)}`);
+  if (has) ok(!no.length, `unfinished on the page: ${res.length} answers typed; each unfinished one gets a free note, the third offers the worked solution, and a finished one is right` + (no.length ? ` (${no.length}): ` + no.slice(0, 4).join(' ; ') : '')); else console.log('WAIT unfinished on the page: waiting for the player option'); await c2.close(); }
+// every reply in Do opens with its start in view (test/replies.mjs), and the end card's two buttons stand apart
+{ const r = await replies(b, page); ok(!r.bad.length, `Do: the start of each reply is in view, ${r.n} replies at six sizes` + (r.bad.length ? ` (${r.bad.length}): ` + r.bad.slice(0, 6).join(' ; ') : '')); ok(r.gap >= 6, `Do: the two buttons at the end are ${r.gap.toFixed(1)} px apart`); }
 // every taught route is accepted and every trap refused, in every variant (test/routes.mjs)
 const rt = await pg.evaluate(routes, 2000); console.log(`     ${rt.problems} problems in ${rt.variants} variants: ${rt.routes} routes typed (${rt.three} from 3-figure values, ${rt.told} of them told to keep 4, ${rt.held} not told, want few: a free note comes first; ${rt.close} boxes get the free close note), ${rt.steps} guided boxes, ${rt.traps} traps, ${rt.raw} problems as generated`);
 ok(rt.variants === 38 && rt.exam === 2000, 'every variant was drawn'); ok(!rt.bad.length, 'every taught route is accepted and every trap refused' + (rt.bad.length ? ` (${rt.bad.length}): ` + rt.bad.join('; ') : ''));

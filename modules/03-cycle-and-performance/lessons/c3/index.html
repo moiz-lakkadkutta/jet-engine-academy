@@ -64,6 +64,7 @@
   .hand .choices{display:grid;gap:8px;margin-block:8px}
   .item.design :is(.hand-row,.final){display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2)}.item.design :is(.hand-row,.final) label{flex:0 0 100%}   /* the words on their own line: the box, its unit and the buttons stay together */
   @media (max-width:600px){.item.design .hand-row input{width:5.5em;min-width:0}.item.design .hand-row .btn{padding-inline:var(--sp-4);min-width:0}}
+  :is(.endcard,.doneall) p:has(> .btn + .btn){display:flex;flex-wrap:wrap;gap:var(--sp-2)}   /* two buttons never touch, also when they wrap */
   main a[href="#deep"]:not(.btn){color:inherit}   /* not the browser's blue, which cannot be read on the dark page */
   .item.design details.more{margin-top:var(--sp-2)}.item.design details.more summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;text-decoration:underline}.item.design details.more ul{margin:0;padding-left:1.2em;display:grid;gap:var(--sp-2)}
   .item.design .givens{list-style:none;display:flex;flex-wrap:wrap;gap:var(--sp-1) var(--sp-4);margin:0 0 var(--sp-2);padding:0;font-size:var(--fs-min);line-height:1.5;color:var(--s-ink-2,var(--ink-2))}.item.design .givens strong{color:var(--s-ink,var(--ink));font-weight:600}

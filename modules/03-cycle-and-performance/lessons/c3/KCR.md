@@ -41,7 +41,7 @@ From panel round 1 (2026-12-23, on c06bea2). “#” is the finding's number in 
 
 From panel round 2 (2026-12-23, on 9e4b0f6). “#” is the finding's number in `panel.md`. None is worked round in c3.
 
-36. **c3-KCR-36 · #1 (High), shared: a formula with the right value but not cancelled is accepted.** P6 typed `(Vj-V0)*V0/(0.5*(Vj-V0)*(Vj+V0))` in Watch (now step 10) and `0.5*(Vj-V0)^2/((Vj-V0)*V0)` on “Wake ÷ thrust power”; both got “Right”. Agreed: an option `unfinished` on an ask or an item, a function of the typed text after `LP.normFormula`. When the value is equal and it returns true, the learner gets a free note and nothing counts. c3's function is ready (`window.C3Unfinished` in `skills.js`) and set on the three questions that say cancel or simplify. It does nothing until the player reads it. The words are the owner's.
+36. **DONE in main (ab2b08e) · c3-KCR-36 · #1 (High), shared: a formula with the right value but not cancelled is accepted.** P6 typed `(Vj-V0)*V0/(0.5*(Vj-V0)*(Vj+V0))` in Watch (now step 10) and `0.5*(Vj-V0)^2/((Vj-V0)*V0)` on “Wake ÷ thrust power”; both got “Right”. The player now has the option `unfinished`, and c3's function (`window.C3Unfinished` in `skills.js`) is set on the three questions that say cancel or simplify. `test/unit-page.mjs` types the forms on the page. The shared sentence of the note still needs the owner's OK.
 37. **c3-KCR-37 · #5, #28: a way to stop.** “One skill is enough for today”, but the mastered screen offers only “Next skill” and “Skip to the design task” (`practice.js` 470). Add “Stop here for today”, which says that progress is saved and what comes back tomorrow.
 38. **c3-KCR-38 · #19: mastery by one type.** Three clean answers on your own can all be of one type; the other types count when they were clean once with help. Ask for at least two types on your own.
 39. **c3-KCR-39 · #25, #55: an open problem is lost.** A reload, or a change of skill and back, draws a new problem. Keep the open problem, its numbers and its finished boxes.
@@ -49,7 +49,7 @@ From panel round 2 (2026-12-23, on 9e4b0f6). “#” is the finding's number in 
 41. **c3-KCR-41 · #35: the reason for a wrong choice is dropped on the last try.** `player.js` 869: `finish(false, 'Not quite.')` never shows `whyNot[j]`. c3 has a reason for that choice (V₀ stands inside a sum). c3 also says it in the general answer now.
 42. **c3-KCR-42 · #36: the bracket tip names U.** `LP.LOOSE` (`player.js` 265) is a fixed text, “write ÷(2U)”. Use the letters the learner typed.
 43. **For c1 · c3-KCR-43 · #42: “V₀ = 0= 0 m/s”.** The working in `c1.net` ends in “V₀ = 0”, and the page adds “= 0 m/s” after it. The same text is in c1's rocket problem.
-44. **c3-KCR-44 · #45: inactive tab numbers, 4.25 : 1 in the light theme.** A fix is announced (BRIEF.md 05:25).
+44. **DONE in main (ab2b08e) · c3-KCR-44 · #45: inactive tab numbers, 4.25 : 1 in the light theme.** A fix is announced (BRIEF.md 05:25).
 45. **c3-KCR-45 · #56: the button “Next skill: …” is cut off at both ends** at 1280 × 800. Let `.go` wrap.
 
 Named again by round 2, still open above: #7, #10 → KCR-26; #9, #33 → KCR-14 and 22; #17 → KCR-24 and 11; #18 → KCR-13; #43 → KCR-28 and 12; #44 → KCR-30; #46, #50, #57 → KCR-23; #54 → KCR-21. New content, left open: #47 and #49.
