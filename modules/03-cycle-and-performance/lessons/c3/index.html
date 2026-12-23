@@ -68,7 +68,6 @@
   main a[href="#deep"]:not(.btn){color:inherit}   /* not the browser's blue, which cannot be read on the dark page */
   .item.design details.more{margin-top:var(--sp-2)}.item.design details.more summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;text-decoration:underline}.item.design details.more ul{margin:0;padding-left:1.2em;display:grid;gap:var(--sp-2)}
   .item.design .givens{list-style:none;display:flex;flex-wrap:wrap;gap:var(--sp-1) var(--sp-4);margin:0 0 var(--sp-2);padding:0;font-size:var(--fs-min);line-height:1.5;color:var(--s-ink-2,var(--ink-2))}.item.design .givens strong{color:var(--s-ink,var(--ink));font-weight:600}
-  /* the optional fifth row of the unit home: the look of the other rows (kit/lesson/unit.css), as in c4, with its own class because the home counts its rows against the four parts */
   .mini-link{min-height:44px;background:none;border:none;padding-inline:0;color:var(--ink-3);text-decoration:underline;cursor:pointer;font:inherit;font-size:var(--fs-min)}
 </style>
 <script src="../../../../kit/story/story.js"></script><script src="../../../../kit/course/concepts.js"></script><script src="../../../../kit/course/course.js"></script>
@@ -226,7 +225,6 @@
   // two clicks to reset, no browser dialog
   let armed = false; const confirmReset = () => { if (armed) return true; armed = true; const b = $('#reset'), t = b.textContent; b.setAttribute('aria-live', 'polite'); b.textContent = 'Click again to wipe all progress'; b.addEventListener('blur', () => { armed = false; b.textContent = t; }, { once: true }); return false; };   // leaving the button disarms it
   P.on(status); status();
-  /* the built page draws a row for each of its four parts; the optional fifth is added here (c3-KCR-16: the player should do it) */
 
   $('#v19e').textContent = f(M.V19e); $('#vb1').textContent = f(M.V19e); $('#vc1').textContent = f(M.A.V9); $('#vr1').textContent = f(M.V19e / M.A.V9, 2); $('#tof').textContent = f(M.TO.F, 1); $('#tow').textContent = f(M.TO.Wf, 3); $('#toq').textContent = f(M.TO.Q); $('#spth').textContent = f(M.F / M.W2); $('#bpr').textContent = f(M.BPR, 1); $('#onepct').textContent = f(100 * M.one.eta, 1); $('#twopct').textContent = f(100 * M.pr, 1);
   const startBtn = (sel, label, fn) => { const m = $(sel + ' .mount'); if (!m) return; m.innerHTML = `<button class="btn primary">${label}</button>`; m.firstChild.onclick = () => fn(m); };
