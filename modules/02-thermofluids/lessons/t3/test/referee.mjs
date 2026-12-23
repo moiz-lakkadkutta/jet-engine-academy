@@ -38,6 +38,7 @@ for (const [n, lo, hi] of [['compressor', [285, 305], [760, 920]], ['air heater'
 /* panel round 1 */
 claim('Do: inlet area at a set Mach number goes with √T ÷ p, smallest at 2 rows', [0, 1, 2, 3, 4, 5, 6, 7, 8].reduce((b, n) => Math.sqrt(T.coolT(n)) / T.coolP(n) < Math.sqrt(T.coolT(b)) / T.coolP(b) ? n : b, 0) === 2, [1, 2, 3].map(n => (Math.sqrt(T.coolT(n)) / T.coolP(n)).toFixed(4)).join(', '));
 claim('"the air piles up in front of it, and that gains more than the slower fan loses"', T.ram * T.N > T.left && T.share > T.left, `${(T.ram / T.left).toFixed(2)} × ${T.N.toFixed(2)} is above 1`);
+claim('those two effects give about 35 %, below the real share', Math.round(100 * T.ramN) === 35 && T.share > T.ramN, `${(100 * T.ramN).toFixed(1)} and ${(100 * T.share).toFixed(1)} %`);
 claim('the temperature in kelvin falls by about a quarter, the pressure by more', Math.abs(1 - T.Tc / T.A.TSL - 0.25) < 0.02 && 1 - T.pr > 0.7, `${(100 * (1 - T.Tc / T.A.TSL)).toFixed(1)} % and ${(100 * (1 - T.pr)).toFixed(1)} %`);
 row('exam depth: Ru ÷ M for air', 8314 / 28.97, T.R, 0.0005, 'JetRef'); row('exam depth: cp at the middle temperature', T.A.CPMID, cpM((T.A.TSL + T.T3) / 2), 0.0002);
 claim('exam depth: cp at the middle is a little too low, the average of the ends a little too high', T.wMid < T.A.WX && T.w > T.A.WX && T.A.WX - T.wMid < 4 && T.w - T.A.WX < 6, `${T.wMid.toFixed(1)}, ${T.A.WX}, ${T.w.toFixed(1)}`);

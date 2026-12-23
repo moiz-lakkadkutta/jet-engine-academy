@@ -94,9 +94,9 @@
   <section class="part" id="do"><h2>4 · Do: how much cooler is too much?</h2><p class="why">Choose an air cooler for a ground version of ESN 011. Predict first, then explore a live model. To pass, also check one cooler by hand. About 8 min. Only here for the story? Explore the model, and skip the numbers. For exams, go on to the optional <a href="#deep">exam depth part</a>.</p><div class="mount"></div></section>
 
   <section class="part" id="deep"><h2>5 · Going further: exam depth <span class="opt">optional</span></h2><p class="why">Optional, and not needed to master the unit. Two exam questions, each from a gas’s molar mass to the power of a compressor. About 20 min. Four short notes first.</p>
-    <p class="why"><strong>Energy in a steady flow.</strong> For each kilogram, heat in + work in = the rise in cp × T + the rise in V² ÷ 2. Put the two rises together with the total temperature, Tt = T + V² ÷ (2cp). With no heat in or out, the work is cp × (Tt₂ − Tt₁). At low speeds Tt and T are almost the same.</p>
-    <p class="why"><strong>What cv and cp measure.</strong> The energy inside the gas, u, follows du = cv dT. Add the push, pv, and you have the enthalpy, h = u + pv, with dh = cp dT. For an ideal gas pv = RT, so dh = du + R dT, and cp = cv + R.</p>
-    <p class="why"><strong>Why γ differs.</strong> Each way a molecule can store energy, a degree of freedom, adds R ÷ 2 to cv. With n of them, γ = 1 + 2 ÷ n. Single atoms have 3, so helium has 1.67. Cold air’s molecules have 5, so air has 1.4. Hot ones also vibrate, so γ falls. γ sets how much a gas warms in a squeeze with no losses: T₂/T₁ = (p₂/p₁)<sup>(γ − 1)/γ</sup>. Unit c2 teaches that.</p>
+    <p class="why"><strong>Energy in a steady flow.</strong> For each kilogram, heat in + work in = the rise in cp × T + the rise in V² ÷ 2, with a mean cp, and height left out. Put the two rises together with the total temperature, Tt = T + V² ÷ (2cp). With no heat in or out, the work is cp × (Tt₂ − Tt₁). At low speeds Tt and T are almost the same.</p>
+    <p class="why"><strong>What cv and cp measure.</strong> Take one kilogram of an ideal gas, with volume v. The energy inside it, u, follows du = cv dT. Add the push, pv, and you have the enthalpy, h = u + pv, with dh = cp dT. Because pv = RT, dh = du + R dT, and so cp = cv + R.</p>
+    <p class="why"><strong>Why γ differs.</strong> Each way a molecule can move or spin, a degree of freedom, adds R ÷ 2 to cv. With n of them, γ = 1 + 2 ÷ n. Single atoms have 3, so helium has 1.67. Cold air’s molecules have 5, so air has 1.4. Hot ones also vibrate, which adds up to R more, so γ falls. γ sets how much a gas warms in a squeeze with no losses and no heat in or out: T₂/T₁ = (p₂/p₁)<sup>(γ − 1)/γ</sup>. Unit c2 teaches that.</p>
     <p class="why"><strong>Mean cp, three ways.</strong> <span id="deepcp"></span></p>
     <div class="mount"></div></section>
 
@@ -157,7 +157,7 @@
       <li>ESN 011’s numbers come from the course reference engine, JetRef (take-off and cruise: air taken in, fan speed; cruise altitude and Mach number; take-off compressor exit temperature). They are computed from it, never typed in.</li>
       <li>Outside air: the International Standard Atmosphere. The density at cruise agrees with the course engine model.</li>
       <li>cp of hot air and of burnt gas: the course engine model. The average of the two end values is within 1 % of the exact mean over the ranges used here.</li>
-      <li>Real air against the gas law: <i>Perry’s Chemical Engineers’ Handbook</i>, 6th ed., p. 3-162, as given in Wikipedia, “Compressibility factor”. Nitrogen and helium: NIST Chemistry WebBook. Both read 22 December 2026.</li>
+      <li>Real air against the gas law: <i>Perry’s Chemical Engineers’ Handbook</i>, 6th ed., p. 3-162, as given in Wikipedia, “Compressibility factor”. Nitrogen, helium, methane and carbon dioxide: NIST Chemistry WebBook. Both read 22 December 2026.</li>
       <li>Cabin pressure: US rule 14 CFR 25.841(a) allows a cabin altitude of at most 8,000 ft in normal flight. Aircraft tyres are set cold: Bridgestone, <i>Aircraft tires: care and maintenance</i>. Both read 22 December 2026.</li>
       <li>The design task’s air is ESN 011’s at the exit of its booster at take-off, rounded: <span id="srcex"></span>. What each row of tubes does is an assumption for the task.</li>
     </ul>
@@ -169,7 +169,7 @@
       <dt>Volume, V</dt><dd>the space the gas fills, m³. 1,000 litres (L) = 1 m³.</dd>
       <dt>Temperature, T</dt><dd>always in kelvin (K) in these formulas. K = °C + 273.15.</dd>
       <dt>Mass, m</dt><dd>kilograms of gas. It stays the same in a sealed space. After a number, m is also the metre.</dd>
-      <dt>Gas constant, R</dt><dd>one number for each gas, J/(kg·K). Air 287.05, nitrogen 296.8, helium 2,077. From the molar mass M in kg/kmol: R = Ru ÷ M, with Ru = 8,314 J/(kmol·K).</dd>
+      <dt>Gas constant, R</dt><dd>one number for each gas, J/(kg·K). Air 287.05, nitrogen 296.8, helium 2,077. From the molar mass M in kg/kmol: R = Ru ÷ M, with Ru = 8,314 J/(kmol·K). For air this gives 286.99, 0.02 % below the course’s 287.05.</dd>
       <dt>Density, ρ (rho)</dt><dd>the mass in each cubic metre, kg/m³.</dd>
       <dt>Ideal gas</dt><dd>a gas that follows pV = mRT. Air is very close to one in most of an engine.</dd>
       <dt>1, 2</dt><dd>before and after, or one place and another: p₁, V₁, T₁ and p₂, V₂, T₂. Type them as p1, T1, p2, T2.</dd>
@@ -196,9 +196,7 @@
   const DEEP = ['t3.exam'];
   const $ = s => document.querySelector(s);
   $('#lede').innerHTML = `At take-off the jet engine ESN 011 takes in ${f(T.Wto)} kg of air every second. At cruise it gets only ${f(T.Wcr)} kg, with the same fan. The gas law tells you where the rest went, and how many kilograms are in any space. Then you find what it costs to heat them. Work through the four parts in order. For engineering students there is also an optional <a href="#deep">exam depth part</a>.`;
-  $('#deepcp').textContent = `Take ESN 011’s core compressors, from ${f(T.A.TSL)} to ${f(T.T3)} K. The average of the two end values gives ${f(T.w)} kJ/kg, a little too high. cp at the middle temperature gives ${f(T.wMid)}, a little too low. Tables of h have the climb built in: ${f(T.A.WX)}, the exact answer. Use tables if your exam gives them.`;
-  /* t1's skill has no link back to its lesson yet (kit change request 5), and this page promises one */
-  if (!SK['t1.work'].back) SK['t1.work'].back = JetLessonPaths.href('modules/02-thermofluids/lessons/t1/index.html');
+  $('#deepcp').textContent = `Take ESN 011’s core compressors, from ${f(T.A.TSL, 2)} to ${f(T.T3, 1)} K. The average of the two end values gives ${f(T.w)} kJ/kg, a little too high. cp at the middle temperature gives ${f(T.wMid)}, a little too low. Tables of h have the climb built in: ${f(T.A.WX)}, the exact answer. Use tables if your exam gives them.`;
   $('#srcex').textContent = `${f(T.A.TIN)} K and ${f(T.A.PIN)} kPa`;
 
   // when mastered skills next come back, in words: "tomorrow, 3 skills"
@@ -308,7 +306,7 @@
       if (v !== Math.round(v)) return no('Tubes come in whole rows: type a whole number.');
       if (v < 0 || v > HI) return no(`The cooler has room for 0 to ${HI} rows. Predict again.`);
       pred = v; lock(q('form.predict')); handAt = T.handAt(v); const h = handAt, H = T.hand(h), say = (q, m) => Object.entries(q.wrong).map(([k, x]) => [x, m[k]]);
-      const why = v === h ? `Work out your own cooler, with ${rw(h)}.` : v === 0 ? 'With no rows nothing changes, so check 1 row instead.' : v - h === 1 && h < 5 ? `Check ${rw(h)}, one fewer than you chose: then the model can show you if your last row was worth adding.` : `Check ${rw(h)} instead of ${rw(v)}: after ${rw(h)} the air is only ${f(H.T - TO, 1)} degrees warmer than the outside air, so more rows hardly cool it.`;
+      const why = v === h ? `Work out your own cooler, with ${rw(h)}.` : v === 0 ? 'With no rows nothing changes, so check 1 row instead.' : v - h === 1 && h < 5 ? `Check ${rw(h)}, one fewer than you chose: then the model can show you if your last row was worth adding.` : `Check ${rw(h)} instead of ${rw(v)}: after ${rw(h)} the air is less than ${f(Math.ceil(H.T - TO))} degrees warmer than the outside air, so more rows hardly cool it.`;
       no(`<p><strong>Prediction saved: ${rw(v)}.</strong> ${v === h ? 'The model starts there.' : `The model starts at ${rw(h)}, the cooler you will check.`} Move the slider and watch the temperature and the pressure.</p>`);
       q('.hand').innerHTML = `<h3>To pass: check one cooler by hand</h3><p class="ctx">${why} With the slider at ${rw(h)}, the model shows the air’s temperature and pressure. <span class="covers">The densities open when you are done.</span></p>`;
       hand({ id: 'dens', title: 'First, the density', label: `With ${rw(h)} the air leaves at ${f(H.T, 1)} K and ${f(H.p)} kPa. For air, R = ${f(R, 2)} J/(kg·K). How dense is it? Keep 4 figures, because the next step uses this number.`, unit: 'kg/m³', v: H.rho.v, tol: H.rho.tol, vals: [['p', H.p, 'kPa'], ['R', R, 'J/(kg·K)'], ['T', H.T, 'K']],

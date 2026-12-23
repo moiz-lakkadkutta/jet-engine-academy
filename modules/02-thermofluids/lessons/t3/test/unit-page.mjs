@@ -31,7 +31,6 @@ ok((await pg.innerText('#do .mount')).length > 40, 'the design task opens');
 // exam depth: optional, reached from the top of the page, from the Do's text and from its end; not part of mastery
 ok(await pg.locator('#lede a[href="#deep"]').count() === 1 && await pg.locator('#do .why a[href="#deep"]').count() === 1, 'exam depth is linked from the top of the page and from the Do');
 await pg.click('#deep .mount button'); ok(await pg.locator('#deep .mount input').count() > 0, 'exam depth starts'); ok(!/molar mass to power/i.test(await pg.innerText('#gate')), 'exam depth is not in the mastery list');
-ok(await pg.evaluate(() => /lessons\/t1\/index\.html$/.test(JetSkills['t1.work'].back)), 'the check’s second skill has a link back to its lesson');
 
 // the key opens from #key
 await pg.goto(page + '#key');

@@ -58,8 +58,8 @@ P.effects = svg('effects', 460, 250, `Bars for density, as a share of the runway
   ${at(5, `<rect x="${(4 + T.left * k1).toFixed(1)}" y="215" width="${((T.share - T.left) * k1).toFixed(1)}" height="18" class="dash"/>${tx(140, 232, `the engine gets ${f(T.share, 2)}`, 'k')}`)}`);
 
 /* END. Back to the bag and the two cubic metres, with the lines to keep below. */
-const small = (x, n) => `${cube(x, 42, 70, 16)}${gas(x, 42, 70, 70, n, 3.5)}`;
-P.end = svg('end', 460, 250, 'The swollen bag, and two boxes of one cubic metre. The one on the runway is full of molecules. The one at cruise holds about a third as many. Below: mass is pressure times volume over R T. Density is pressure over R T. cp minus cv is R.', `
-  ${at(0, `${bag(8, 74, 130, 60)}${inBag(8, 74, 130, 60)}${tx(73, 146, 'your bag', 'k', 'middle')}${small(196, FULL)}${tx(235, 146, 'runway', 'k', 'middle')}${small(340, THIN)}${tx(379, 146, 'cruise', 'k', 'middle')}`)}
-  ${at(1, `${tx(2, 196, 'm = pV ÷ (RT)', 'mid')}${tx(240, 196, 'ρ = p ÷ (RT)', 'mid')}`)}${at(2, tx(2, 238, 'cp − cv = R', 'mid'))}`);
+const small = (x, n) => `${cube(x, 18, 62, 14)}${gas(x, 18, 62, 62, n, 3.5)}`;
+P.end = svg('end', 460, 190, 'The swollen bag, and two boxes of one cubic metre. The one on the runway is full of molecules. The one at cruise holds about a third as many. Below: mass is pressure times volume over R T. Density is pressure over R T. cp minus cv is R.', `
+  ${at(0, `${bag(8, 48, 130, 54)}${inBag(8, 48, 130, 54)}${tx(73, 104, 'your bag', 'k', 'middle')}${small(204, FULL)}${tx(242, 104, 'runway', 'k', 'middle')}${small(352, THIN)}${tx(390, 104, 'cruise', 'k', 'middle')}`)}
+  ${at(1, `${tx(2, 144, 'm = pV ÷ (RT)', 'mid')}${tx(262, 144, 'ρ = p ÷ (RT)', 'mid')}`)}${at(2, tx(2, 182, 'cp − cv = R', 'mid'))}`);
 })();

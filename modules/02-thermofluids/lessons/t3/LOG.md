@@ -103,13 +103,17 @@ Listening time is an estimate: 528 spoken words at about 138 words a minute is j
 - "Divide by 1,000, not by cp" is not a named mistake in the total temperature: cp is close to 1,000, so it gives the right number.
 - Tolerance of t3.gamma:2 and t3.meancp:2 is 0.7 %. Working to 3 figures needs at most 0.53 % and 0.65 % of it.
 
+## Referee, second report (49f30c6): 0 High, 2 Medium, 11 Low, all fixed
+
+- The test bed's air has the room's total pressure, 96 to 101 kPa; the static pressure follows from the speed. Four more slips have their own message. Every number drawn is rounded, so none prints as 0.10500000000000001.
+
 ## Kit change requests
 
 1. JetRef has no booster-exit (station 25) entries. The Do's 378 K and 233 kPa are typed in calc.js as assumptions and refereed against the model.
 2. check.mjs's MODEL has no cruise entries, so the unit referees its numbers in test/referee.mjs.
 3. JetPractice.design() words its slider and prediction for a speed; this unit runs its own flow, like t1 and t2.
 4. The module page 02 says air at 40 bar and 900 K is within about 1 % of the gas law. Published values give about 1.3 to 1.5 %.
-5. t1's skills have no link back to their lesson (`back` in t1/skills.js). The check's end screen promises one. This page adds it for t1.work until t1 does.
+5. t1's skills have no link back to their lesson (`back` in t1/skills.js). The check's end screen promises one (#30). The conductor fixes it in the shared code.
 6. Panel #1, #35: finished guided problems leave the circles empty. A learner who had finished six problems saw 0 of 6 mastered. Wanted: a count that moves with every finished problem.
 7. Panel #7, the tester's words: "Start the unit opens a Review of a km/h conversion and a turbocharger work sum before any story, and I could not do the second one; the crisp bag hook is lost at once". Wanted: "Open on Watch for first-time learners, or offer 'Story first' beside the check".
 8. Shared causes, checked in the code: captions show 2 to 4 lines on phones (unit.css, --capl; #15, #20, #32); 2-figure answers must be typed again (LP.fewFigures; #12) while 300 for 298.8 counts as 3 figures (#39); the pinned answer row covers the question (#16); no h3 for skill, problem or Watch question (#21); units are printed beside every box (#23); "right on a later try" also for a problem opened with the worked solution (practice.js, check; #29); opening pictures loop with no pause button (#47); the step number's colour (unit.css, .u-seg a .n; #48).

@@ -42,6 +42,6 @@ const handAt = n => n === 0 ? 1 : n === best ? best - 1 : n > 5 ? 5 : n;
 const hand = n => { const p = coolP(n), T = gaugeT(n), d = rhoOf(p * 1000, T), q = d / rho(0); return { n, p, T,
   rho: { v: d, tol: d * 0.006, wrong: { kpa: d / 1000, celsius: rhoOf(p * 1000, T - K0), nocool: rhoOf(p * 1000, A_.TIN), nodrop: rhoOf(A_.PIN * 1000, T), outside: rhoOf(p * 1000, A_.TOUT), before: rho(0), flip: 1 / d } },
   ratio: { v: q, tol: q * 0.008, wrong: { flip: 1 / q, gain: q - 1, percent: 100 * (q - 1), diff: d - rho(0) } } }; };
-window.T3 = { A: A_, tyreAbs: A_.TYRE + A_.PSL / 1000, K0, R, cp, rhoOf, isaT, isaP, alt, altKm: alt / 1000, T0, p0, TcC: T0 - K0, drop: A_.TSL - T0, rho0, Tc, pc, rhoC, pr, cold, left, Wto, Wcr, share: Wcr / Wto, N, M, ram,
+window.T3 = { A: A_, tyreAbs: A_.TYRE + A_.PSL / 1000, K0, R, cp, rhoOf, isaT, isaP, alt, altKm: alt / 1000, T0, p0, TcC: T0 - K0, drop: A_.TSL - T0, rho0, Tc, pc, rhoC, pr, cold, left, Wto, Wcr, share: Wcr / Wto, N, M, ram, ramN: ram * N,
   pslk: A_.PSL / 1000, pcab, grow, cv, gam, cvHe, gamHe, T3, T3C: T3 - K0, cpc, cph, cpm, dT, w, w1, wMid, over: 100 * (w / w1 - 1), climb: 100 * (A_.WX / w1 - 1), coolT, coolP, rho, rows, best, gain: rho(best) / rho(0), gaugeT, handAt, hand };
 })();

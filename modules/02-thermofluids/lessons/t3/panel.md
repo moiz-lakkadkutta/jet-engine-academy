@@ -127,7 +127,7 @@ Written by `node tools/panel.mjs --unit t3` (docs/lessons/testing/personas.md, "
 
 ### Status of round 1’s findings
 
-47 fixed · 1 part fixed · 13 shared (kit or another unit; LOG.md, “Kit change requests”). The wording still needs the owner.
+46 fixed · 1 part fixed · 13 shared (kit or another unit; LOG.md, “Kit change requests”) · 1 for the owner. The wording still needs the owner.
 
 | # | Status | What was done, or why not |
 |---|---|---|
@@ -137,7 +137,7 @@ Written by `node tools/panel.mjs --unit t3` (docs/lessons/testing/personas.md, "
 | 4 | fixed | Step 1 ends in a question. Step 3’s choices and feedback say only that the air is different. Step 8 is the first place that says less dense. |
 | 5 | fixed | R = Ru ÷ M is in Symbols, with Ru. Both exam-depth problems start from the molar mass. |
 | 6 | fixed | New optional exam depth part: one skill, two problem types, each from molar mass to R, density, cp and power. Not part of mastery. |
-| 7 | shared | The shared page opens on Review. Kit request 7, with the tester’s words. |
+| 7 | owner | The shared page opens on Review. Whether the story comes first is the owner’s decision. Kit request 7. |
 | 8 | fixed | See 2. Step 11 now says why: the engine squeezes the air next, and that heats it. |
 | 9 | fixed | See 4. |
 | 10 | fixed | J/(kg·K) under both values. |
@@ -160,7 +160,7 @@ Written by `node tools/panel.mjs --unit t3` (docs/lessons/testing/personas.md, "
 | 27 | fixed | The steady-flow energy equation and total temperature are in the exam-depth notes. Step 11’s slower text points there. |
 | 28 | fixed | Degrees of freedom, and T₂/T₁ for a squeeze with no losses, are in the exam-depth notes, with a pointer to c2. |
 | 29 | shared | The sentence is in practice.js (check). |
-| 30 | fixed | Cause: t1’s skills file gives no link back to its lesson. This page now adds it. Request 5 asks t1 to do so. |
+| 30 | shared | Cause: t1’s skills have no `back` field. The conductor fixes it in the shared code. |
 | 31 | fixed | See 4. |
 | 32 | shared | See 15. |
 | 33 | fixed | The change in the box’s size is drawn three times too large, and the picture says so. |
