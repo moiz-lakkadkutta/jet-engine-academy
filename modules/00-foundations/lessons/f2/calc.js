@@ -22,15 +22,16 @@ const A_ = {                          // declared assumptions (plan v2 rule 10)
 const Wto = R('esn011.takeoff.Wf'), Wcr = R('esn011.cruise.Wf'), M0 = R('esn011.cruise.M'), ALT = R('esn011.cruise.alt');
 const c = (A_.A - A_.W_END) / (2 * A_.T_CL);          // kg/s²: fuel burned in the climb, m = A t − c t²
 const tC = A_.T_TO + A_.T_CL;                         // s: the climb ends
-/* fuel flow and fuel burned at time t (s) since the start of the take-off run */
+/* fuel flow and fuel burned at time t (s) since the start of the take-off */
 const flow = t => t < A_.T_TO ? Wto : t < tC ? A_.A - 2 * c * (t - A_.T_TO) : Wcr;
+const cP = +c.toFixed(7);                              // c as the page prints it: every printed line uses this value
 const climb = t => A_.A * t - c * t * t;              // kg burned t seconds into the climb
 const mTO = Wto * A_.T_TO, mCL = (A_.A + A_.W_END) / 2 * A_.T_CL;
 const burned = t => t <= A_.T_TO ? Wto * t : t <= tC ? mTO + climb(t - A_.T_TO) : mTO + mCL + Wcr * (t - tC);
 const left = t => A_.FUEL - burned(t);
 /* chapter 0: two readings, four hours apart */
 const b4 = burned(A_.READ), avg4 = b4 / A_.READ, share4 = left(A_.READ) / A_.FUEL, times = Wto / avg4;
-/* chapter 1: two readings close together in the take-off run, then the climb: the average over a shorter and shorter interval */
+/* chapter 1: two readings close together at take-off, then the climb: the average over a shorter and shorter interval */
 const ra = 20, rb = 60, La = left(ra), Lb = left(rb), dL = La - Lb;
 const P0 = 300;                                        // s into the climb: the moment the tangent is drawn at
 const chord = d => (climb(P0 + d) - climb(P0)) / d;    // kg/s: the average over the next d seconds
@@ -68,6 +69,6 @@ H.kmOut = rd(1000 * H.W / H.Vout, 3); H.kmHome = rd(1000 * H.W / H.Vhome, 3); H.
 H.left = A_.FUEL - H.used; H.home0 = rd(A_.D_CL * H.kmHome, 0); H.free = H.left - A_.RES - H.home0;                   // d: free to burn
 H.km = rd(H.free / H.both, 0); H.min = rd(H.km * 1000 / H.Vout / 60, 1); H.T = rd(tC / 60 + H.min, 1);                // e: the last safe minute
 
-window.F2 = { A: A_, Wto, Wcr, M0, ALT, c, tC, flow, climb, burned, left, mTO, mCL, b4, avg4, share4, times, ra, rb, La, Lb, dL,
+window.F2 = { A: A_, Wto, Wcr, M0, ALT, c, cP, tC, flow, climb, burned, left, mTO, mCL, b4, avg4, share4, times, ra, rb, La, Lb, dL,
   P0, T1, T2, LENS, chord, DS, AV, wP, curve, cut, mCV, NS, SL, H, tCR, mCR, T0, V0, kgkm, Vout, Vhome, kmOut, kmHome, trip, latest, Q };
 })();

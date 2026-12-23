@@ -2,7 +2,7 @@
 // page: Review, one Practise problem and the design task. Only Tab, Shift+Tab, Enter, typing and the slider's arrow keys; no mouse, no script focus.
 //   node modules/00-foundations/lessons/f2/test/keyboard.mjs [--width 390] [--built]
 // --built: the same run on the page tools/build-units.mjs makes (built in memory), the one a learner opens
-import { serve, open, chromium, UNIT } from './serve.mjs';
+import { serve, open, chromium, UNIT, handValues } from './serve.mjs';
 const wi = process.argv.indexOf('--width'), W = wi > 0 ? +process.argv[wi + 1] : 1280;
 const srv = await serve(), BASE = `http://127.0.0.1:${srv.address().port}/`;
 let fails = 0; const ok = (c, m) => { console.log((c ? 'ok   ' : 'FAIL ') + m); if (!c) fails++; };
@@ -51,7 +51,7 @@ try {
     await page.keyboard.press('Enter'); await page.waitForTimeout(200); } else ok(await tabTo(page, () => document.activeElement.matches('#dpred')), 'Tab reaches the prediction box');
   ok(await page.evaluate(() => document.activeElement.matches('#do form.predict input')), 'focus lands in the prediction box');
   await page.keyboard.type('240'); await page.keyboard.press('Enter'); await page.waitForTimeout(200);
-  const hands = await page.evaluate(() => [F2.H.left, F2.H.kmOut, F2.H.kmHome].map(v => String(+v.toPrecision(5))));
+  const hands = (await handValues(page)).map(String); ok(hands.length === 6, 'six hand steps');
   for (const [i, v] of hands.entries()) { ok(await page.evaluate(i => document.activeElement.id === `dhand${i}`, i), `focus lands in hand step ${i + 1}`); await page.keyboard.type(v); await page.keyboard.press('Enter'); await page.waitForTimeout(200); }
   ok(await page.evaluate(() => document.activeElement.matches('#do input[type=range]')), 'focus moves to the slider');
   const target = await page.evaluate(() => F2.Q.T_ANS), cur = await page.evaluate(() => +document.querySelector('#do input[type=range]').value);
@@ -59,7 +59,7 @@ try {
   ok(await page.evaluate(t => +document.querySelector('#do input[type=range]').value === t, target), `arrow keys move the slider to minute ${target}`);
   ok(await tabTo(page, () => document.activeElement.matches('#do form.final input')), 'Tab reaches the answer box');
   await page.keyboard.type(String(target)); await page.keyboard.press('Enter'); await page.waitForTimeout(300);
-  ok(await page.evaluate(() => document.activeElement.matches('#do .whyq button')), 'focus moves to the explain question');
+  ok(await page.evaluate(() => document.activeElement.id === 'dfb' && document.activeElement.getBoundingClientRect().top >= 0 && document.activeElement.getBoundingClientRect().top < innerHeight), 'focus moves to the verdict, and it is on the screen');
   ok(await tabTo(page, () => document.activeElement.matches('#do .whyq button[data-k="1"]'), null, 6), 'the right reason is reachable by keys');
   await page.keyboard.press('Enter'); await page.waitForTimeout(300);
   ok(await page.evaluate(() => JetPractice.state().done['f2.design'] === true), 'design task passed by keys');

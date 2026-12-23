@@ -8,7 +8,9 @@ const FLOW = (x, y, r, value, cls) => ({ x, y, r, min: 0, max: 3, major: [[0, '0
 
 /* step 1 · the hook. 0: on the runway, the tank full. 1: four hours on, at cruise, the needle has swung to half.
    2: how fast at take-off? the flow gauge has no needle, only a question mark. */
-const t1 = TANK(102, 208, 76, 1, 'tk'), half = ang(t1, F.share4), f1 = { ...FLOW(338, 208, 76), bare: true };
+const t1 = TANK(102, 208, 76, 1, 'tk'), half = ang(t1, F.share4), f1 = { ...FLOW(338, 208, 76), bare: true }, f9 = { ...FLOW(338, 208, 76, F.Wto, ''), bare: true };
+/* on the Watch's end screen the page shows this picture again: the learner has found the flow, so the meter has its needle and its number (.e1), not the "?" (.e0) */
+const END = '.u-part[data-part="watch"]:not([hidden]) .end:not([hidden])';
 /* the picture's own loop, with or without a voice: cloud streaks drift back past the aircraft, which rides very gently, and
    fuel runs through the pipe from the tank to the flow meter. Each part repeats exactly (a dash pattern moved by whole
    periods), so there is no seam; stopped, it is a whole picture. The meter has no needle: the loop gives no flow away. */
@@ -21,8 +23,8 @@ P.hook = svg(W, 318, `An airliner leaves the runway with its tank gauge full, ${
   <g class="pl"><g class="ride" data-obj="aircraft">${plane(.98)}</g></g>
   ${G(`<g class="t4">${tag(T(220, 116, '4 hours later', 'n b', 'middle'), 'by', 'aircraft')}</g>`, 1, 1, ' class="s1"')}
   <g data-obj="tank">${tag(dial(t1), 'on', 'tank')}</g><g class="t0">${tag(T(102, 310, KG(F.A.FUEL), 'mid', 'middle'), 'by', 'tank')}</g>`
-  + G(`<path d="M182 208H258" class="pipe"/><path d="M182 208H258" class="fuel"/><g data-obj="flow">${dial(f1)}<text x="338" y="228" text-anchor="middle" class="qm" data-on="flow">?</text></g>${tag(T(338, 310, 'flow at take-off', 'k', 'middle'), 'by', 'flow')}`, 2),
-  { css: `${DIALCSS}svg.f2p .pl{transform:translate(92px,82px);transition:transform 2.6s cubic-bezier(.4,0,.2,1)}svg.f2p:has(.s1.at) .pl{transform:translate(220px,46px)}svg.f2p:has(.s1.at) .nd.tk{--a:${r1(half)}deg !important}svg.f2p .t4{opacity:0}svg.f2p:has(.s1.at) .t4{opacity:1;transition:opacity .8s 1.2s}svg.f2p:has(.s1.at) .t0{opacity:0;transition:opacity .4s}svg.f2p text.qm,.pic svg.f2p text.qm{font:600 58px var(--f-mono,monospace)}
+  + G(`<path d="M182 208H258" class="pipe"/><path d="M182 208H258" class="fuel"/><g data-obj="flow">${dial(f1)}<text x="338" y="228" text-anchor="middle" class="qm e0" data-on="flow">?</text></g><g class="e1">${dial(f9)}</g><g class="e0">${tag(T(338, 310, 'flow at take-off', 'k', 'middle'), 'by', 'flow')}</g><g class="e1">${tag(T(338, 310, `${f(F.Wto, 3)} kg/s`, 'n b', 'middle'), 'by', 'flow')}</g>`, 2),
+  { css: `${DIALCSS}svg.f2p .e1{display:none}body:has(${END}) svg.f2p .e1{display:inline}body:has(${END}) svg.f2p .e0{display:none}svg.f2p .pl{transform:translate(92px,82px);transition:transform 2.6s cubic-bezier(.4,0,.2,1)}svg.f2p:has(.s1.at) .pl{transform:translate(220px,46px)}svg.f2p:has(.s1.at) .nd.tk{--a:${r1(half)}deg !important}svg.f2p .t4{opacity:0}svg.f2p:has(.s1.at) .t4{opacity:1;transition:opacity .8s 1.2s}svg.f2p:has(.s1.at) .t0{opacity:0;transition:opacity .4s}svg.f2p text.qm,.pic svg.f2p text.qm{font:600 58px var(--f-mono,monospace)}
 svg.f2p .wisp{fill:none;stroke:var(--tri-2,var(--ink-2));stroke-width:2.5;opacity:.6;stroke-dashoffset:var(--o)}svg.f2p .pipe{fill:none;stroke:var(--tri-2,var(--ink-2));stroke-width:14}svg.f2p .fuel{fill:none;stroke:var(--stage-raise,var(--tile));stroke-width:9;stroke-dasharray:12 7}
 @media (prefers-reduced-motion:no-preference){svg.f2p .wisp{animation:f2wisp 18s linear infinite}svg.f2p .fuel{animation:f2fuel 1.9s linear infinite}svg.f2p .ride{animation:f2ride 8s ease-in-out infinite}}
 @keyframes f2wisp{from{stroke-dashoffset:var(--o)}to{stroke-dashoffset:calc(var(--o) + var(--w))}}@keyframes f2fuel{from{stroke-dashoffset:0}to{stroke-dashoffset:-38px}}@keyframes f2ride{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}` });
@@ -36,8 +38,8 @@ P.guess = svg(W, 300, `The tank gauge at half after four hours: ${KG(F.b4)} burn
 
 /* the end · the loop. 0: slope, tank → flow. 1: area, flow → tank. */
 const e1 = { ...TANK(66, 106, 56, F.share4, ''), bare: true }, e2 = { ...FLOW(264, 106, 56, F.Wto, ''), bare: true };   // no numerals: the end card is about the two arrows
-P.end = svg(330, 212, `The two gauges joined by two arrows. The slope of the tank's curve gives the flow, ${f(F.Wto, 3)} kg/s at take-off. The area under the flow's curve gives the fuel burned: half the tank.`,
-  `${dial(e1)}${dial(e2)}${T(66, 146, 'tank', 'k', 'middle')}${T(264, 146, 'flow', 'k', 'middle')}`
+P.end = svg(330, 234, `The two gauges joined by two arrows. The slope of the tank's curve gives the flow, ${f(F.Wto, 3)} kg/s at take-off. The area under the flow's curve gives the fuel burned: half the tank.`,
+  `${dial(e1)}${dial(e2)}${T(66, 146, 'tank', 'k', 'middle')}${T(264, 146, 'flow', 'k', 'middle')}${T(264, 224, `${f(F.Wto, 3)} kg/s`, 'n b', 'middle')}`
   + G(`<path d="M86 42C124 14 206 14 242 40" class="tg" marker-end="url(#f2ah)"/>${T(165, 46, 'slope', 'n b', 'middle')}`, 0, 0)
   + G(`<path d="M244 170C206 198 124 198 88 172" class="tg" marker-end="url(#f2ah)"/>${T(165, 180, 'area', 'n b', 'middle')}`, 1), { css: DIALCSS });
 })();

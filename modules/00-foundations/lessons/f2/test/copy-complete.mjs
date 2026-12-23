@@ -19,6 +19,6 @@ const runs = [...new Set([...body.matchAll(/\p{L}[\p{L}’]*(?:,? \p{L}[\p{L}’
 ok(runs.length > 60, `only ${runs.length} runs of words read from index.html`); ok(!gone.length, `index.html: ${gone.length} of ${runs.length} runs of words are not in copy.md: ${gone.join(' / ')}`);
 /* lesson.js needs the player to run: its texts are read from the source, with the numbers it fills in left open */
 const lesson = readFileSync(new URL('../lesson.js', import.meta.url), 'utf8'), steps = new Set(rows.map(r => /^Watch step (\d+)$/.exec(r[1])).filter(Boolean).map(m => +m[1])), count = (w, what) => rows.filter(r => r[1] === `Watch step ${w}` && r[2] === what).length, sum = what => [...steps].reduce((a, i) => a + count(i, what), 0), inSrc = re => [...lesson.matchAll(re)].length;
-ok(steps.size === 17 && [...steps].every(i => count(i, 'narration') === 1), `the Watch's 17 narrations are listed (${sum('narration')})`);
+ok(steps.size === 18 && [...steps].every(i => count(i, 'narration') === 1), `the Watch's 18 narrations are listed (${sum('narration')})`);
 for (const [what, re] of [['explained again', /^\s*more:/gm], ['board', /^\s*eq:/gm], ['question', /\bask:\s*\{/g], ['answer box', /\bplaceholder:/g], ['answer feedback', /\bwhy:/g]]) ok(sum(what) === inSrc(re), `the Watch: ${inSrc(re)} × ${what} in lesson.js, ${sum(what)} in copy.md`);
 console.log(fails ? `f2 copy: ${fails} failed of ${n}` : `f2 copy: all ${n} passed; ${runs.length} runs of words in index.html`); process.exit(fails ? 1 : 0);

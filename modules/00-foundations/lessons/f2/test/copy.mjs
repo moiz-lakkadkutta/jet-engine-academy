@@ -3,11 +3,14 @@
 // Watch: every step's narration, "explained again", question, choices, hints, feedback and the end card; picture
 // descriptions; the unit page's text; the Do, played through every kind of answer; and, for practice, every wording of every
 // problem type. Numbers are filled in, as the learner sees them. test/copy-complete.mjs checks that nothing is missing.
-import { execFileSync } from 'node:child_process'; import { serve, open, chromium, UNIT, handWork } from './serve.mjs';
+import { execFileSync } from 'node:child_process'; import { serve, open, chromium, UNIT, handWork, handValues } from './serve.mjs';
 import { skills, rng, cell, norm } from './practice-texts.mjs';
 const srv = await serve(), BASE = `http://127.0.0.1:${srv.address().port}/`, b = await chromium.launch();
 /* what changed since the version the testers read, for the owner: every row of that copy.md whose words are gone, and every new one */
-const CHANGED_SINCE = '1ca6c1a', NOTE = `The Do has three hand steps and a worked solution, two practice types read a graph, five practice types are gone, and f2.derive has method lines of its own.`;
+const CHANGED_SINCE = '1ca6c1a', NOTE = `The Do is worked by hand in six steps (an area, a slope, two costs, the free fuel, the minute), and the model checks the minute. The power rule has two steps in the Watch, and “between two times” is a question. Two practice types read a graph, five practice types are gone, and f2.derive has a third type and method lines of its own.`;
+const handHints = async (page, slips, vals, tell, look) => { for (const [i, list] of slips.entries()) { const type = async v => { await page.fill(`#dhand${i}`, String(v)); await page.press(`#dhand${i}`, 'Enter'); }; await page.locator('#do .hand .hint').nth(i).click(); tell('The Do', `hand step ${i + 1}, hint`, await look()); await type('soon'); tell('The Do', `hand step ${i + 1}, words typed`, await look());
+  for (const v of [...list.map(x => +x.toPrecision(5)), 0.0123]) { await type(v); tell('The Do', `hand step ${i + 1}, answer “${v}”`, await look()); }
+  await page.click('#do .hand .show'); tell('The Do', `hand step ${i + 1}, shown`, await look()); await type(vals[i]); tell('The Do', `hand step ${i + 1}, right`, await look()); } };
 const rows = []; const row = (where, what, text) => { if (cell(text)) rows.push(`| ${where} | ${what} | ${cell(text)} |`); };
 try {
   const { page } = await open(b, BASE, UNIT + 'watch.html?mute'); await page.waitForFunction(() => window.__lesson);
@@ -37,12 +40,12 @@ try {
   for (const [pred, answers] of [[ANS + 2, ['soon', '3', '25', '100', ANS - 1, ANS + 1, ANS + 12, HALF, '290', '900']], [ANS - 60, []], [ANS + 60, []], [238, []], [NORES, []], [HALF, []]]) {
     await u.page.evaluate(([ids, all]) => { localStorage.clear(); if (all) localStorage.setItem('jet-course-skills', JSON.stringify({ v: 1, done: {}, skills: Object.fromEntries(ids.map(i => [i, { stage: 2, streak: 3, right: 3, tries: 3, mastered: true, box: 1, due: Date.now() + 9e8, seen: [] }])) })); }, [IDS, pred === HALF]);   // the last one with every skill mastered: the other end card
     await u.page.goto('about:blank'); await u.page.goto(BASE + UNIT + 'index.html'); await u.page.waitForTimeout(400); await u.page.click('#do .mount button'); tell('The Do', 'task', await look()); await u.page.click('#do [data-t=first]'); tell('The Do', 'first step', await look()); await u.page.click('#do [data-t=calc]'); tell('The Do', 'calculator, the task’s values', await look()); await u.page.click('#do [data-t=calc]');
-    await u.page.fill('#dpred', 'soon'); await u.page.press('#dpred', 'Enter'); tell('The Do', 'prediction', await look()); await u.page.fill('#dpred', String(pred)); await u.page.press('#dpred', 'Enter'); await u.page.waitForTimeout(100); tell('The Do', `prediction ${pred} saved`, await look());
+    await u.page.fill('#dpred', 'soon'); await u.page.press('#dpred', 'Enter'); tell('The Do', 'prediction', await look()); await u.page.fill('#dpred', '4'); await u.page.press('#dpred', 'Enter'); tell('The Do', 'prediction “4”', await look()); await u.page.fill('#dpred', String(pred)); await u.page.press('#dpred', 'Enter'); await u.page.waitForTimeout(100); tell('The Do', `prediction ${pred} saved`, await look());
     if (answers.length) { /* the hand steps: the hint, every named slip, a value with no name, the step shown, then the right value */
-      const slips = await u.page.evaluate(() => { const { H, A, kgkm, Vout, Vhome, Wcr } = F2, w = (V, o) => [o, kgkm, 1000 * Wcr / V / 1000, V / Wcr, V * Wcr, V / Wcr / 1000]; return [[H.used, H.left - A.RES, A.FUEL, A.FUEL + H.used], w(Vout, H.kmHome), w(Vhome, H.kmOut)]; });
-      for (const [i, list] of slips.entries()) { const type = async v => { await u.page.fill(`#dhand${i}`, String(v)); await u.page.press(`#dhand${i}`, 'Enter'); }; await u.page.locator('#do .hand .hint').nth(i).click(); tell('The Do', `hand step ${i + 1}, hint`, await look()); await type('soon'); tell('The Do', `hand step ${i + 1}, words typed`, await look());
-        for (const v of [...list.map(x => +x.toPrecision(5)), 0.0123]) { await type(v); tell('The Do', `hand step ${i + 1}, answer “${v}”`, await look()); }
-        await u.page.click('#do .hand .show'); tell('The Do', `hand step ${i + 1}, shown`, await look()); await type(+(await u.page.evaluate(i => [F2.H.left, F2.H.kmOut, F2.H.kmHome][i], i)).toPrecision(5)); tell('The Do', `hand step ${i + 1}, right`, await look()); } }
+      const vals = await handValues(u.page), slips = await u.page.evaluate(() => { const { H, A, kgkm, tC } = F2, k = tC / 60, w = (V, v, o) => [o, kgkm, v / 1000, V / H.W, V * H.W, V / H.W / 1000], late = (c, V) => k + H.free / c * 1000 / V / 60, dt = H.C2 - H.C1, mid = (A.A + A.W_END) / 2; return [
+        [H.mCL, H.mTO, A.A * A.T_CL + H.mTO, A.W_END * A.T_CL + H.mTO, 2 * H.mCL + H.mTO, H.Wto * tC, mid * tC + H.mTO, mid * tC, H.used / 60, A.FUEL - H.used], [H.dm, H.dm / dt * 60, dt / H.dm, H.r2 / H.C2, H.r1 / H.C1, H.dm / H.C2, (H.r1 + H.r2) / dt], w(H.Vout, H.kmOut, H.kmHome), w(H.Vhome, H.kmHome, H.kmOut),
+        [H.free + A.RES, H.free + H.home0, H.left, H.left - A.RES - A.D_CL * H.kmOut, H.left - A.RES - A.D_CL * H.both, H.free + H.used, H.left - A.RES + H.home0], [H.min, late(H.kmOut, H.Vout), late(H.both, H.Vhome), k + H.free / 2 / H.W / 60, H.km, H.min * 60, F2.Q.T_ANS + 1, F2.Q.T_ANS - 1]]; });
+      await handHints(u.page, slips, vals, tell, look); }
     else await handWork(u.page);
     for (const a of answers) { await u.page.fill('#dans', String(a)); await u.page.press('#dans', 'Enter'); await u.page.waitForTimeout(750); tell('The Do', `answer “${a}”`, await look()); }
     await u.page.fill('#dans', pred === 238 ? '214.6' : String(ANS)); await u.page.press('#dans', 'Enter'); await u.page.waitForTimeout(750); tell('The Do', `answer ${ANS}, prediction ${pred}`, await look());

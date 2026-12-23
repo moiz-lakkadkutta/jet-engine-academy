@@ -41,18 +41,23 @@ ok(s.tries === 2 && s.counted === 1 && s.clean === 1, `guided clean answer count
 await pg.click('#do .mount button');
 await pg.fill('#do form.predict input', 'half'); await pg.click('#do form.predict button');
 ok(await pg.locator('#do .model').isHidden(), 'words are not a prediction: the model stays closed');
+await pg.fill('#do form.predict input', '4'); await pg.click('#do form.predict button'); ok(/still climbing/.test(await pg.innerText('#do .fbp')) && await pg.locator('#dpred').isEnabled() && await pg.locator('#do .hand form').count() === 0, 'a prediction of 4 gets a reminder and is not saved');
 await pg.fill('#do form.predict input', '4 h'); await pg.click('#do form.predict button');
 ok(await pg.locator('#do .model').isHidden() && /240 min/.test(await pg.innerText('#do .fbp')) && await pg.locator('#do .hand form').count() === 1, 'a prediction of 4 h is read as 240 min; the model stays closed and the first hand step opens');
-// the hand steps: a slip is named, the next step waits, a second miss offers the step worked, and only the third right value opens the model
-const H = await pg.evaluate(() => ({ ...F2.H, still: F2.kgkm, V: F2.Vout, W: F2.Wcr })), hand = async (i, v) => { await pg.fill(`#dhand${i}`, String(v)); await pg.press(`#dhand${i}`, 'Enter'); return pg.innerText(`#dhand${i}f`); }, open = () => pg.locator('#do .hand form').count();
-ok(/Not yet.*burned in the climb/.test(await hand(0, 2049)) && await open() === 1 && await pg.getAttribute('#dhand0', 'aria-invalid') === 'true', 'hand step 1: the fuel burned, typed for the fuel left, is named');
-ok(/Not yet.*reserve away too/.test(await hand(0, 16651)) && await pg.locator('#do .hand .show').isVisible(), 'hand step 1: the reserve taken off is named, and the second miss offers the step');
-await pg.click('#do .hand .show'); ok(/^Worked: 20,200 kg − 2,049 kg = 18,151 kg/.test(await pg.innerText('#dhand0f')) && await open() === 1, 'hand step 1: shown worked, but still to be typed');
-ok(/^Right.*18,151 kg/.test(await hand(0, '18151 kg')) && await open() === 2 && await pg.locator('#dhand0').isDisabled(), 'hand step 1: right, with its unit typed, opens step 2');
-ok(/speed home/.test(await hand(1, H.kmHome.toFixed(3))) && /no wind/.test(await hand(1, H.still.toFixed(3))) && /one metre/.test(await hand(1, (H.kmOut / 1000).toPrecision(4))) && /metres for each kilogram/.test(await hand(1, (H.V / H.W).toFixed(1))), 'hand step 2: the speed home, no wind, per metre and upside down are each named');
-ok(/Not yet|kg\/km/.test(await hand(1, '2.346 kg/m')) && await open() === 2, 'hand step 2: the right number with a wrong unit does not pass');
-await hand(1, H.kmOut.toFixed(3)); ok(await open() === 3 && /way out again/.test(await hand(2, H.kmOut.toFixed(3))) && await pg.locator('#do .model').isHidden(), 'hand step 3: the way out again is named, and the model is still closed');
-ok(/^Right/.test(await hand(2, H.kmHome.toFixed(3))) && await pg.locator('#do .model').isVisible() && await pg.locator('#do .solved').isHidden(), 'the third right value opens the model; the worked solution waits');
+// the hand steps: a slip is named, the next step waits, a second miss offers the step worked, and only the sixth right value opens the model
+const H = await pg.evaluate(() => ({ ...F2.H, still: F2.kgkm })), hand = async (i, v) => { await pg.fill(`#dhand${i}`, String(v)); await pg.press(`#dhand${i}`, 'Enter'); return pg.innerText(`#dhand${i}f`); }, open = () => pg.locator('#do .hand form').count(), named = async (i, list) => { for (const [v, re] of list) { const t = await hand(i, v); if (!/^Not yet/.test(t) || !re.test(t)) return `${v}: ${t}`; } return ''; };
+const slips = async (i, list) => { const bad = await named(i, list); ok(!bad && await open() === i + 1, `hand step ${i + 1}: ${list.length} slips are named, and the next step waits${bad ? ': ' + bad : ''}`); };
+{ const given = (await pg.innerText('#do .item')).replace(/,/g, ''); ok(!/\b(2049|1740|309|0\.6153|2\.347|2\.900?|15897|214)\b/.test(given), 'the task gives neither the climb burn nor the cruise flow'); }
+await slips(0, [[1740, /climb alone/], [309, /take-off alone/], [2709, /first flow all the way/], [3789, /Halve the sum/], [3400, /take-off flow all the way/], [2223, /counts from take-off/], [18151, /fuel left/]]);
+ok(await pg.getAttribute('#dhand0', 'aria-invalid') === 'true' && await pg.locator('#do .hand .show').isVisible(), 'the second miss offers the step'); await pg.click('#do .hand .show'); ok(/^Worked: .*= 2,049 kg/.test(await pg.innerText('#dhand0f')) && await open() === 1, 'hand step 1: shown worked, but still to be typed');
+ok(/^Right.*2,049 kg/.test(await hand(0, '2049 kg')) && await open() === 2 && await pg.locator('#dhand0').isDisabled(), 'hand step 1: right, with its unit typed, opens step 2');
+await slips(1, [[2215, /in kilograms/], [36.92, /each second|per minute/], [1.625, /Wrong way up/], [0.4307, /one reading/], [0.3692, /between the readings/]]); await hand(1, 0.6153);
+await slips(2, [[H.kmHome, /speed home/], [H.still.toFixed(3), /no wind/], [(H.kmOut / 1000).toPrecision(4), /one metre/], [(H.Vout / H.W).toFixed(1), /metres for each kilogram/]]);
+ok(/Not yet|kg\/km/.test(await hand(2, '2.347 kg/m')) && await open() === 3, 'hand step 3: the right number with a wrong unit does not pass'); await hand(2, H.kmOut);
+await slips(3, [[H.kmOut, /way out again/]]); await hand(3, H.kmHome);
+await slips(4, [[17397, /left out the reserve/], [16651, /left out the last 260 km/], [18151, /left at minute 22/], [16041, /coming home/], [15287, /paid for already/], [17946, /burned by minute 22 too/]]); await hand(4, 15897);
+await slips(5, [[192.6, /Add the first 22 min/], [452.5, /only for the way out/], [260, /speed going out/], [237.3, /shares the fuel equally/], [3030, /distance, in kilometres/], [215, /One minute too late: round down/], [213, /too early/]]);
+ok(await pg.locator('#do .model').isHidden(), 'the model is still closed'); ok(/^Right.*last whole minute is 214/.test(await hand(5, '3:34')) && await pg.locator('#do .model').isVisible() && await pg.locator('#do .solved').isHidden(), 'the sixth right value, typed as 3:34, opens the model; the worked solution waits');
 const scan = await pg.evaluate(() => { const r = document.querySelector('#dsl'), out = []; for (let v = +r.min; v <= +r.max; v++) { r.value = v; r.dispatchEvent(new Event('input', { bubbles: true }));
   const c = [...document.querySelectorAll('#do .dread .rd')], svg = document.querySelector('#do .dpic svg'), land = F2.trip(v).land;
   out.push({ v, ok: c.at(-1).classList.contains('ok'), want: land >= F2.A.RES, dry: /dry/.test(svg.textContent) === (land < 0), nan: /NaN|undefined/.test(svg.outerHTML + document.querySelector('#do .dread').textContent),
@@ -62,11 +67,11 @@ ok(scan.every(x => x.inside), 'Do: every label stays inside the picture ' + scan
 const ANS = await pg.evaluate(() => F2.Q.T_ANS); ok(scan.filter(x => x.ok).at(-1).v === ANS, `Do: the last minute the model passes is the answer, ${ANS}`);
 const answer = async v => { await pg.fill('#do form.final input', String(v)); await pg.click('#do form.final button'); return pg.innerText('#dfb'); };
 ok(/Not yet.*dry before home.*Half the fuel/.test(await answer(240)), 'half a tank is named as too late');
-ok(/Not yet.*1,4\d\d kg: \d\d kg short.*So close.*keep at least 4 figures/.test(await answer(ANS + 1)), 'one minute late: says how little it misses by');
+ok(/Not yet.*1,4\d\d kg: \d\d kg short.*One minute too late: round down/.test(await answer(ANS + 1)), 'one minute late: says how little it misses by');
 ok(/Not yet.*safe.*more than the reserve/.test(await answer(ANS - 30)), 'too early: safe, but not the last');
 ok(/still climbing/.test(await answer(3)), 'an answer in hours is caught');
 ok(/^Right: 214 min/.test(await answer('3:34')) , 'the right minute passes, typed as 3:34, and its words bring no tick of their own (stage.mjs counts the drawn one)');
-{ const t = (await pg.innerText('#do .solved')).replace(/\s+/g, ' '); ok(/18,151 kg/.test(t) && /15,897 kg/.test(t) && /5\.246 kg\/km/.test(t) && /192\.6 min/.test(t) && /214\.6 min\. The last whole minute is 214\./.test(t) && /Does it make sense\?/.test(t), 'afterwards the whole solution is worked by hand, with a sense check'); }
+{ const t = (await pg.innerText('#do .solved')).replace(/\s+/g, ' '); ok(/2,049 kg/.test(t) && /0\.6153 kg\/s/.test(t) && /15,897 kg/.test(t) && /5\.247 kg\/km/.test(t) && /192\.6 min/.test(t) && /214\.6 min\. The last whole minute is 214\./.test(t) && /Does it make sense\?/.test(t), 'afterwards the whole solution is worked by hand, with a sense check'); }
 await pg.click('#do .whyq button[data-k="0"]'); ok(/Not that one/.test(await pg.innerText('#do .fbw')), 'explain: a wrong reason is answered');
 await pg.click('#do .whyq button[data-k="1"]');
 ok(await pg.evaluate(() => JetPractice.state().done['f2.design'] === true), 'design task recorded as passed');
@@ -77,7 +82,7 @@ const wide = await pg.evaluate(() => document.documentElement.scrollWidth - inne
 await pg.evaluate(() => { const s = JetPractice.state(); localStorage.setItem('jet-course-skills', JSON.stringify({ v: 1, skills: s.skills, done: { 'f2.design': true } })); }); await pg.goto('about:blank'); await pg.goto(page);
 ok(/passed/.test(await pg.innerText('#parts')), 'a pass saved before the hand steps still counts'); await pg.click('#do .mount button');
 await pg.click('#do [data-t=calc]'); await pg.click('#do [data-t=pad]'); ok(await pg.locator('#do .panel.calc input').first().isVisible() && await pg.locator('#do .panel.pad textarea').isVisible(), 'calculator and scratch pad open before the prediction');
-await pg.click('#do [data-t=first]'); { const t = await pg.innerText('#do .first'); ok(/Start with what is left/.test(t) && !/\b(214|18,151|2\.3\d|2\.9\d*)\b/.test(t), 'the first step is offered at the prediction, with no value given away'); }
+await pg.click('#do [data-t=first]'); { const t = await pg.innerText('#do .first'); ok(/area under the flow line/.test(t) && !/\b(214|2,049|2\.3\d|2\.9\d*)\b/.test(t), 'the first step is offered at the prediction, with no value given away'); }
 await pg.fill('#dpred', '238'); await pg.press('#dpred', 'Enter'); await handWork(pg); { const t = await answer('214.6'); ok(/^Right: 214 min.*214\.6 min is right too; the last whole minute is 214/.test(t) && /answer with no wind/.test(t), '214.6 passes and is explained; the no-wind prediction, 238, is named'); }
 
 // the key opens from #key

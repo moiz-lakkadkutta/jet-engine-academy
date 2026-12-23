@@ -1,5 +1,5 @@
 // How long Practise is: a learner who gets every problem right first time, from the first worked example until all six skills are
-// mastered. The page prints that number of problems ("At least 44 problems"), so it must stay true. It also proves that every type of
+// mastered. The page prints that number of problems ("At least 45 problems"), so it must stay true. It also proves that every type of
 // problem comes up, and that a graph problem can be solved from what its graph shows.
 //   node modules/00-foundations/lessons/f2/test/ladder.mjs
 import { readFileSync } from 'node:fs'; import { serve, open, chromium, UNIT } from './serve.mjs';
@@ -15,5 +15,5 @@ for (let run = 0; run < 4; run++) { const { page, errors, ctx } = await open(b, 
   counts.push(n); if (errors.length) ok(false, errors.join('; ')); await ctx.close(); }
 await b.close(); srv.close();
 ok(said > 40 && Math.min(...counts) >= said && Math.max(...counts) <= said + 3, `every answer right first time: ${counts.join(', ')} problems to master all six; the page says at least ${said}`);
-ok(types.size === 21, `${types.size} types of problem came up`); ok(graphs > 8 && seenG === graphs, `${seenG} of ${graphs} graph problems show their graph, and their words give none of its readings`);
+ok(types.size === 22, `${types.size} types of problem came up`); ok(graphs > 8 && seenG === graphs, `${seenG} of ${graphs} graph problems show their graph, and their words give none of its readings`);
 console.log(fails ? `f2 ladder: ${fails} failed` : 'f2 ladder: all passed'); process.exit(fails ? 1 : 0);
