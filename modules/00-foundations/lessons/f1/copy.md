@@ -104,7 +104,7 @@ Generated from the unit as built: the Watch from lesson.js (numbers as the learn
 | Unit page | text | About 4 min to listen, about 10 with the questions. You redo the fuel sum that went wrong in 1983, convert ESN 011’s fuel flow, turn a formula round and find the angle the air meets the fan tip. |
 | Unit page | text | ▶ Watch: Every number carries its unit |
 | Unit page | text | 2 · Practise |
-| Unit page | text | Four skills. Each starts as a worked example, then guided (formula skills: with the first step shown), then on your own. Three clean answers on your own master a skill, with every type of problem in it done clean once (a right answer on a later try, or with a hint, does not add to the count). Fresh numbers and different machines every time. About 20 to 30 min in total: your progress saves, so stop whenever you like. |
+| Unit page | text | Four missions, one for each skill. Three right answers finish a mission and build a part of ESN 011. Your progress saves, so stop whenever you like. |
 | Unit page | text | Start practising |
 | Unit page | text | 3 · Do: refuel the 767 right |
 | Unit page | text | Work it out first, by hand, then test it on a live model of the aircraft’s tanks. About 5 min. |
@@ -253,6 +253,12 @@ Generated from the unit as built: the Watch from lesson.js (numbers as the learn
 
 | Where | What | Text |
 |---|---|---|
+| Practise, missions | header | Right answers: 1 of 3 |
+| Practise, missions | after a right answer | That is 1 of 3. |
+| Practise, missions | after an opened solution | The count stays at 1 of 3. An answer you work out yourself adds one. |
+| Practise, missions | after the third | Mission finished: you built the combustor. To master the skill, practise more, now or another day. |
+| Practise, missions | buttons after the third | Next mission: Turn the formula round · Practise more until it sticks · See your engine (when all six are done) |
+| Home | all six missions, not mastered | Every mission is finished. To master the unit, practise more until it sticks. |
 | Practise, angles | labels in the triangle | Cx · U · W₁ · β · air, as the blade sees it · across · current · her real path · angle · airspeed · crosswind · over the ground · drift · along the runway · wind · level · climb · flight path · opposite · adjacent · long side · not to scale |
 | Practise, angles | example before the first sin problem | A quick example first: sin. A 10 m ramp rises at 30°. How high is its end? You know the long side and the angle. You want the side across from the angle, the opposite one. sin = opposite ÷ long side, so opposite = long side × sin. 10 m × sin 30° = 10 m × 0.5 = 5 m. |
 | Practise, angles | example before the first Pythagoras problem | A quick example first: Pythagoras. You walk 4 m east, then 3 m north. How far are you from the start, in a straight line? The two sides meet at a right angle, so you can’t just add them: 4 + 3 = 7 m is the way you walked. Square each side, then add: 4² + 3² = 16 + 9 = 25. Take the square root: √25 = 5 m. Speeds at right angles work the same way. |

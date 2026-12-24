@@ -9,15 +9,16 @@ const K = window.JetSkillsRT;
 const { PI, sig, sigz, pick, cycle, span, deg, rel } = K;
 const S = {};
 const LB = 2.2046, NLBF = 4.4482;   // the factors as shown, so every worked line reproduces its result
-/* o.first asks twice: for the worked example, then for the first guided problem. two: the type of each, never the same one twice in a row, and
-   for f1.factor not the kg/s to lb/h that Watch has just done */
-const pv = (key, a, o, two = [0, 1]) => { if (o && o.first) { const J = window.JetPractice, i = two[J && J.skill(key).stage >= 1 ? 1 : 0]; K.LASTV = key + ':' + i; K.LASTN = a.length; return a[i]; } return cycle(key, a); };
+/* a running mission (fun/short.js) says which type comes next: three types, easy to harder, and for f1.factor not first the kg/s to lb/h that
+   Watch has just done. Otherwise the worked example takes the first, and the rest come round in a cycle */
+const pv = (key, a, o) => { const f = window.F1Short ? window.F1Short.kind(key, a) : -1, i = f >= 0 ? f : o && o.first ? 0 : -1; if (i < 0) return cycle(key, a);
+  if (f >= 0) K.bags[key] = []; K.LASTV = key + ':' + i; K.LASTN = a.length; return a[i]; };
 const rad = x => x * PI / 180;
 
 S['f1.factor'] = {
   title: 'Convert with unit factors', unit: 'f1',
   gen(r, o) {
-    const k = pv('f1.factor', ['fuel', 'thrust', 'uplift'], o, [1, 2]);
+    const k = pv('f1.factor', ['fuel', 'thrust', 'uplift'], o);
     if (k === 'fuel') {
       const AL = { what: 'An airliner engine at take-off', lo: 1.6, hi: 3.4 }, m = o && o.first ? AL : pick(r, [AL, { what: 'A turboprop engine in cruise', lo: 0.09, hi: 0.15 }, { what: 'A business-jet engine in cruise', lo: 0.06, hi: 0.2 }, { what: 'A helicopter engine in a hover', lo: 0.05, hi: 0.2 }]);
       const w = span(r, m.lo, m.hi, m.hi > 1 ? 0.001 : 0.0001), h = w * 3600, lb = h * LB;

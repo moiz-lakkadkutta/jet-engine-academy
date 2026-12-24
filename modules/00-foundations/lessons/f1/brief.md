@@ -55,7 +55,7 @@ A simulator deck does not fit: no simulator shows a refuel or a unit conversion,
 
 **L1–2**: calculate by hand, with units and a sense check. The exit task (§9's "your turn"): convert ESN 011's
 take-off fuel flow from kg/s to lb/h, then find the fan tip's inlet angle; plus the Do. Mastery: the four skills
-(three clean answers on your own each, every type clean once) and the Do.
+(three clean answers on your own each, every type clean once) and the Do. In the sample a mission is finished after three right answers in its skill, of three types (`fun/short.js`); mastery keeps this rule and is the extra.
 
 ## Unit page
 

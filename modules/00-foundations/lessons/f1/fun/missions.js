@@ -16,7 +16,7 @@ const M = [
 ];
 const P = () => window.JetPractice;
 const has = m => { const done = P().state().done || {}; if (m.key === 'watch' || m.key === 'design') return !!done[`${U}.${m.key}`] || !!done[`${U}.mastered`];
-  const s = P().skill(m.key); return !!s.mastered || s.last === 'faded' || !!done[`${U}.mastered`]; };
+  const s = P().skill(m.key); return !!s.mastered || s.last === 'faded' || window.F1Short.finished(m.key) || !!done[`${U}.mastered`]; };
 const earned = () => M.filter(has);
 
 /* ---- the engine: every part as a blueprint line, and in metal of its own colour once it is built ---- */
@@ -45,7 +45,7 @@ const ICON = { compressor: 'M4 5L20 8V16L4 19ZM8 6V18M12 7V17M16 7.500V16.500', 
 const icon = (m, on) => `<span class="fun-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="${on && /combustor|fan/.test(m.part) ? `var(${m.c})` : 'none'}" stroke="var(${on ? m.c : '--fun-plan'})" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${ICON[m.part]}"/></svg></span>`;
 
 /* ---- on the home: the engine's card, and each mission in the row of its part ---- */
-const said = n => n === M.length ? ['ESN 011 is complete', 'Every part of it stands on something you can do.'] : n ? [`${n} of ${M.length} parts built`, 'Every mission you finish builds one more.'] : ['Build ESN 011', 'Six missions. Each one you finish builds a part of this jet engine.'];
+const said = n => n === M.length ? ['ESN 011 is complete', P().state().done[`${U}.mastered`] || window.JetUnit.status().all ? 'Every part of it stands on something you can do.' : 'Every mission is finished. To master the unit, practise more until it sticks.'] : n ? [`${n} of ${M.length} parts built`, 'Every mission you finish builds one more.'] : ['Build ESN 011', 'Six missions. Each one you finish builds a part of this jet engine.'];
 function dress(home) {
   const list = home.querySelector('.u-plist'); if (!list || home.querySelector('.fun-card, .fun-ms')) return;
   const got = earned(), n = got.length, [h, sub] = said(n);

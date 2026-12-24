@@ -36,6 +36,8 @@ body.u-page .btn.primary:hover{background:var(--fun-go-hover)}
 /* Practise says what the open skill builds, on the heading's own line, so the question stands no lower */
 .u-page section.part:has(> .fun-now){position:relative}
 .fun-now{position:absolute;top:0;right:0;height:30px;display:flex;align-items:center;gap:6px;margin:0;font-size:var(--fs-min);line-height:1.2;font-weight:600;color:var(--s-fun-part)}
+.item.fun-short .meta :is(.streaklab,.streak,.todo),.item.fun-short .fb .note:not(.fun-note){display:none}
+.item .fun-n{color:var(--s-ink-2)}.item .fun-n b{color:var(--s-ink)}
 .fun-now.got{color:var(--s-fun-done)}
 .fun-now .fun-ic{width:30px;height:30px}.fun-now .fun-ic svg{width:19px;height:19px}
 
