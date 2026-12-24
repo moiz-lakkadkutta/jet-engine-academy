@@ -53,7 +53,7 @@ const BEFORE = [
   [/<[^>]+>/g, ''], [/\bkJ\/\(kg[·⋅]K\)/g, 'kilojoules per kilogram kelvin'], [/\bJ\/\(kg[·⋅]K\)/g, 'joules per kilogram kelvin'], [/\bg\/\(kN[·⋅]s\)/g, 'grams per kilonewton second'], [/\bmg\/\(N[·⋅]s\)/g, 'milligrams per newton second'], [/\blb\/\(lbf[·⋅]h\)/g, 'pounds per hour per pound-force'],
   [/\bMJ\/kg\b/g, 'megajoules per kilogram'], [/\bkJ\/s\b/g, 'kilojoules per second'], [/\bJ\/s\b/g, 'joules per second'], [/\bkJ\/K\b/g, 'kilojoules per kelvin'], [/\bJ\/K\b/g, 'joules per kelvin'], [/\bkW\/K\b/g, 'kilowatts per kelvin'], [/\bW\/K\b/g, 'watts per kelvin'], [/\bkg\/m³/g, 'kilograms per cubic metre'], [/\bN\/m²/g, 'newtons per square metre'], [/\bN\/\(kg\/s\)/g, 'newtons per kilogram per second'], [/\bm³\/s\b/g, 'cubic metres per second'], [/\brad\/s\b/g, 'radians per second'], [/\brev\/min\b/g, 'revolutions per minute'], [/\brev\/s\b/g, 'revolutions per second'], [/\bL\/h\b/g, 'litres per hour'],
   [/\bN[·⋅]m\b/g, 'newton metres'], [/m²\/s²/g, 'metres squared per second squared'], [/m\/s²/g, 'metres per second squared'], [/(\d) ?m²/g, '$1 square metres'], [/(\d) ?m³/g, '$1 cubic metres'], [/\bJ\/kJ\b/g, 'joules per kilojoule'], [/\bMJ\b/g, 'megajoules'], [/\bkJ\b(?!\/)/g, 'kilojoules'], [/\bkPa\b/g, 'kilopascals'], [/\bMPa\b/g, 'megapascals'], [/(\d) Pa\b/g, '$1 pascals'], [/(\d) K\b(?!\/)/g, '$1 kelvin'], [/(\d) N\b(?!\/)/g, '$1 newtons'], [/(\d) J\b(?!\/)/g, '$1 joules'], [/(\d) W\b(?!\/)/g, '$1 watts'],
-  [/\b(each|every|per|a|one) kg\b/g, '$1 kilogram'], [/\b(each|every|per|a|one) lb\b/g, '$1 pound'], [/(\d) %/g, '$1 percent'],
+  [/\b(each|every|per|a|one) kg\/s\b/g, '$1 kilogram per second'], [/\b(each|every|per|a|one) lb\/h\b/g, '$1 pound per hour'], [/\b(each|every|per|a|one) kg\b(?!\/)/g, '$1 kilogram'], [/\b(each|every|per|a|one) lb\b(?!\/)/g, '$1 pound'], [/(\d) %/g, '$1 percent'],
   [/√\s*\(/g, 'the square root of ('], [/√/g, 'the square root of '], [/²/g, ' squared'], [/³/g, ' cubed'], [/⁻¹/g, ' to the power minus 1'], [/½/g, 'one half '],
   [/ΔT\b/g, 'delta T'], [/Δ(?!h₀)/g, 'delta '], [/γ/g, 'gamma'], [/η/g, 'eta'], [/τ/g, 'tau'], [/λ/g, 'lambda'], [/μ/g, 'mu'], [/ε/g, 'epsilon'], [/ψ(?=[A-Z])/g, 'psi '], [/≈/g, ' is about '], [/≤/g, ' is at most '], [/≥/g, ' is at least ']
 ];
@@ -250,8 +250,8 @@ LP.read = (raw, ans, tol, slip) => {
     if (slip && slip(main)) { const p = String(+good.toPrecision(10)), m = String(+main.toPrecision(10)); return { ask: `“${t.replace(/[<>&]/g, '')}” reads as ${m}. If you meant ${p}, type ${p}.` }; }
     return { v: good };
   }
-  /* "20.089" for 20,089: a point between groups of three, as some countries write it. Asked about, free, never guessed. A named slip keeps its name (150.794 for 150,794 J is kJ) */
-  if (slip && /(?:^|[^\d.,])\d{1,3}\.\d{3}(?![\d.,])/.test(t) && ok(main * 1000) && !slip(main)) { const p = String(+(main * 1000).toPrecision(10)), m = /\d{1,3}\.\d{3}/.exec(t)[0]; return { ask: `“${t.replace(/[<>&]/g, '')}” reads as ${main < 0 ? '−' : ''}${m}. If you meant ${p}, type ${p}.`, free: true }; }
+  /* "20.089" for 20,089: a point between groups of three, as some countries write it. Asked about, free, never guessed. A named slip keeps its name (150.794 for 150,794 J is kJ). A group before the point never starts with 0: 0.438 for 438 is a slip of 1,000 */
+  if (slip && /(?:^|[^\d.,])[1-9]\d{0,2}\.\d{3}(?![\d.,])/.test(t) && ok(main * 1000) && !slip(main)) { const p = String(+(main * 1000).toPrecision(10)), m = /\d{1,3}\.\d{3}/.exec(t)[0]; return { ask: `“${t.replace(/[<>&]/g, '')}” reads as ${main < 0 ? '−' : ''}${m}. If you meant ${p}, type ${p}.`, free: true }; }
   return { v: slip && !slip(main) ? (alt.find(slip) ?? main) : main };
 };
 /* formula check: same value as the model formula at 6 random points (relative 1e-6) */

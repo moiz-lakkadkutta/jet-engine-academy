@@ -2854,7 +2854,7 @@ const BEFORE = [
   [/<[^>]+>/g, ''], [/\bkJ\/\(kg[·⋅]K\)/g, 'kilojoules per kilogram kelvin'], [/\bJ\/\(kg[·⋅]K\)/g, 'joules per kilogram kelvin'], [/\bg\/\(kN[·⋅]s\)/g, 'grams per kilonewton second'], [/\bmg\/\(N[·⋅]s\)/g, 'milligrams per newton second'], [/\blb\/\(lbf[·⋅]h\)/g, 'pounds per hour per pound-force'],
   [/\bMJ\/kg\b/g, 'megajoules per kilogram'], [/\bkJ\/s\b/g, 'kilojoules per second'], [/\bJ\/s\b/g, 'joules per second'], [/\bkJ\/K\b/g, 'kilojoules per kelvin'], [/\bJ\/K\b/g, 'joules per kelvin'], [/\bkW\/K\b/g, 'kilowatts per kelvin'], [/\bW\/K\b/g, 'watts per kelvin'], [/\bkg\/m³/g, 'kilograms per cubic metre'], [/\bN\/m²/g, 'newtons per square metre'], [/\bN\/\(kg\/s\)/g, 'newtons per kilogram per second'], [/\bm³\/s\b/g, 'cubic metres per second'], [/\brad\/s\b/g, 'radians per second'], [/\brev\/min\b/g, 'revolutions per minute'], [/\brev\/s\b/g, 'revolutions per second'], [/\bL\/h\b/g, 'litres per hour'],
   [/\bN[·⋅]m\b/g, 'newton metres'], [/m²\/s²/g, 'metres squared per second squared'], [/m\/s²/g, 'metres per second squared'], [/(\d) ?m²/g, '$1 square metres'], [/(\d) ?m³/g, '$1 cubic metres'], [/\bJ\/kJ\b/g, 'joules per kilojoule'], [/\bMJ\b/g, 'megajoules'], [/\bkJ\b(?!\/)/g, 'kilojoules'], [/\bkPa\b/g, 'kilopascals'], [/\bMPa\b/g, 'megapascals'], [/(\d) Pa\b/g, '$1 pascals'], [/(\d) K\b(?!\/)/g, '$1 kelvin'], [/(\d) N\b(?!\/)/g, '$1 newtons'], [/(\d) J\b(?!\/)/g, '$1 joules'], [/(\d) W\b(?!\/)/g, '$1 watts'],
-  [/\b(each|every|per|a|one) kg\b/g, '$1 kilogram'], [/\b(each|every|per|a|one) lb\b/g, '$1 pound'], [/(\d) %/g, '$1 percent'],
+  [/\b(each|every|per|a|one) kg\/s\b/g, '$1 kilogram per second'], [/\b(each|every|per|a|one) lb\/h\b/g, '$1 pound per hour'], [/\b(each|every|per|a|one) kg\b(?!\/)/g, '$1 kilogram'], [/\b(each|every|per|a|one) lb\b(?!\/)/g, '$1 pound'], [/(\d) %/g, '$1 percent'],
   [/√\s*\(/g, 'the square root of ('], [/√/g, 'the square root of '], [/²/g, ' squared'], [/³/g, ' cubed'], [/⁻¹/g, ' to the power minus 1'], [/½/g, 'one half '],
   [/ΔT\b/g, 'delta T'], [/Δ(?!h₀)/g, 'delta '], [/γ/g, 'gamma'], [/η/g, 'eta'], [/τ/g, 'tau'], [/λ/g, 'lambda'], [/μ/g, 'mu'], [/ε/g, 'epsilon'], [/ψ(?=[A-Z])/g, 'psi '], [/≈/g, ' is about '], [/≤/g, ' is at most '], [/≥/g, ' is at least ']
 ];
@@ -3052,7 +3052,7 @@ LP.read = (raw, ans, tol, slip) => {
     return { v: good };
   }
 
-  if (slip && /(?:^|[^\d.,])\d{1,3}\.\d{3}(?![\d.,])/.test(t) && ok(main * 1000) && !slip(main)) { const p = String(+(main * 1000).toPrecision(10)), m = /\d{1,3}\.\d{3}/.exec(t)[0]; return { ask: `“${t.replace(/[<>&]/g, '')}” reads as ${main < 0 ? '−' : ''}${m}. If you meant ${p}, type ${p}.`, free: true }; }
+  if (slip && /(?:^|[^\d.,])[1-9]\d{0,2}\.\d{3}(?![\d.,])/.test(t) && ok(main * 1000) && !slip(main)) { const p = String(+(main * 1000).toPrecision(10)), m = /\d{1,3}\.\d{3}/.exec(t)[0]; return { ask: `“${t.replace(/[<>&]/g, '')}” reads as ${main < 0 ? '−' : ''}${m}. If you meant ${p}, type ${p}.`, free: true }; }
   return { v: slip && !slip(main) ? (alt.find(slip) ?? main) : main };
 };
 
@@ -4625,10 +4625,11 @@ const NUM = { 2: 'two', 4: 'four' };
 
 
 
+
 const unit3 = v => 10 ** (Math.floor(Math.log10(v)) - 2);
 const lim = (T, n, F, sec) => { const top = T * 1e6 / (n * F * sec), u = unit3(top), ans = +(Math.floor(top / u) * u).toFixed(6), part = (top - ans) / u; if (part < 0.51 || part > 0.64 || p4(top) > top) return null;
   const by = c => [c(T * 1e6 / (n * sec)) / F, c(T * 1e6 / sec) / c(n * F), c(c(T * 1e6 / sec) / n) / F, 1e6 * T / c(n * F * sec), 1000 * c(1000 * T / (n * sec)) / F], w = [...by(p4), ...by(p3)].flatMap(v => [v, p4(v)]);
-  return [...by(p4).flatMap(v => [v, p4(v)]), ...by(p5)].every(v => v <= top + 1e-9 && v >= 2 * ans - top) && w.every(v => v <= top + 1e-9 || v > ans + u * 0.75) ? { top, ans, tol: top - ans + 9e-7 } : null; };
+  return [...by(p4).flatMap(v => [v, p4(v)]), ...by(p5)].every(v => v <= top + 1e-9 && v >= 2 * ans - top) && w.every(v => v <= top + 1e-9 || v > ans + u * 0.75) ? { top, ans, tol: 2 * (top - ans) + 9e-7 } : null; };
 S['c4.trip'] = {
   title: 'Fuel for a flight', unit: 'c4',
   gen(r, o) {
@@ -4646,14 +4647,14 @@ S['c4.trip'] = {
         ask: 'Fuel saved on each flight', ans, unit: 'kg', tol: rel(ans, 0.008), via: c => [c(c(kgs) * sec) * pc / 100, c(C * pc / 100) * n * F * sec / 1000],
         traps: [[1000 * t, 'That is all the fuel for the flight. The question asks how much is saved.'], [ans / n, `That is for one engine. The aircraft has ${NUM[n]}.`], [1000 * t - ans, 'That is what the new engines burn. The question asks for the saving.'], [ans * 100, 'Percent means out of 100: divide by 100.'], [ans / 1000, 'That is in tonnes. The question asks for kilograms.'], [ans / 60, 'Turn hours into seconds: × 3,600.'], [ans / 3600, 'TSFC counts seconds: turn hours into seconds, × 3,600.']],
         hints: ['First all the fuel for the flight: TSFC × thrust × engines × seconds.', `The same thrust with ${sig(pc)} % less fuel for each kilonewton: save ${sig(pc)} % of it.`], sense: `The whole flight burns ${sig(t, 3)} tonnes now. In real life the saving is a little more: the aircraft does not have to carry that fuel.` }; }
-    if (m === 'limit') { const T = p3(t), { top, ans, tol } = cap, over = 'That is just over the limit: with that TSFC the flight burns more fuel than allowed. A limit is rounded down.';
-      return { m: 'limit', ctx: `${plane} and must cruise for ${hours()} on at most ${sig(T)} tonnes of fuel. ${each}. What is the highest TSFC its engines may have, in ${TU}? Give 3 figures that keep within the limit. ${note}`,
+    if (m === 'limit') { const T = p3(t), { top, tol } = cap;
+      return { m: 'limit', ctx: `${plane} and must cruise for ${hours()} on at most ${sig(T)} tonnes of fuel. ${each}. What is the highest TSFC its engines may have, in ${TU}? ${note}`,
         givens: [['fuel limit', T, 't'], ['engines', n, ''], ['net thrust, each', F, 'kN'], ['time', h, 'h']],
         steps: [{ label: 'Fuel each second, one engine', show: `${sig(T)} t × 1,000,000 ÷ (${n} × ${sig(sec, 6)} s)`, v: T * 1e6 / (n * sec), unit: 'g/s', via: c => [c(T * 1e6 / sec) / n, c(T * 1e6 / n) / sec], traps: [[T * 1e6 / sec, `That is for ${n === 2 ? 'both' : 'all four'} engines. Divide by ${n}.`], [T * 1e3 / (n * sec), 'That is in kg/s. This box asks for g/s.']] },
-          { label: 'TSFC = fuel each second ÷ net thrust, rounded down', show: `${sig(T * 1e6 / (n * sec))} g/s ÷ ${sig(F)} kN is ${sig(top)}. Rounded down:`, v: ans, unit: TU, tol }],
-        ask: 'Highest TSFC', ans, unit: TU, tol,
-        traps: [[ans + unit3(ans), over], [top * n, `That treats the aircraft as if it had one engine. It has ${NUM[n]}: divide by ${n}.`], [top * 3600, 'TSFC counts seconds: turn hours into seconds, × 3,600.'], [top * 60, 'That uses minutes. An hour has 3,600 seconds.'], [top / 1000, 'That is in kilograms. The question asks for grams: × 1,000.'], [top * F, 'That is the fuel each second for one engine, in grams. Divide it by the thrust.']],
-        hints: ['Rearrange the formula: TSFC = fuel ÷ (thrust × engines × seconds). 1 tonne is 1,000,000 g.', 'Your result is a limit, so round it down: rounded up, the flight burns too much.'], sense: `With one more figure, it is ${sig(top)}. An airline can turn its fuel limit into a number the engine maker must meet.` }; }
+          { label: 'TSFC = fuel each second ÷ net thrust', show: `${sig(T * 1e6 / (n * sec))} g/s ÷ ${sig(F)} kN`, v: top, unit: TU, tol }],
+        ask: 'Highest TSFC', limit: 'max', ans: top, unit: TU, tol,
+        traps: [[top * n, `That treats the aircraft as if it had one engine. It has ${NUM[n]}: divide by ${n}.`], [top * 3600, 'TSFC counts seconds: turn hours into seconds, × 3,600.'], [top * 60, 'That uses minutes. An hour has 3,600 seconds.'], [top / 1000, 'That is in kilograms. The question asks for grams: × 1,000.'], [top * F, 'That is the fuel each second for one engine, in grams. Divide it by the thrust.']],
+        hints: ['Rearrange the formula: TSFC = fuel ÷ (thrust × engines × seconds). 1 tonne is 1,000,000 g.', 'Your result is a limit, so round it down: rounded up, the flight burns too much.'], sense: `An airline can turn its fuel limit into a number the engine maker must meet.` }; }
     return { m: 'trip', ctx: `${plane} and cruises for ${hours()}. ${each}, at a TSFC of ${sig(C)} ${TU}. How many tonnes of fuel does it burn at cruise? ${note}`,
       givens: [['engines', n, ''], ['net thrust, each', F, 'kN'], ['TSFC', C, TU], ['time', h, 'h']],
       steps: [s1, { label: 'Fuel for the flight, in tonnes', show: `${sig(kgs)} kg/s × ${sig(h)} × 3,600 s ÷ 1,000`, v: t, unit: 't', via: c => [c(kgs) * sec / 1000], traps: [[kgs * h, 'Turn the hours into seconds too: × 3,600. Then ÷ 1,000 for tonnes.']] }],
@@ -5012,6 +5013,7 @@ const focusIn = x => { if (!x) return; x.focus({ preventScroll: true }); request
 function item(el, id, stage, done, meta, opts = {}) {
   const S = SK[id], formula = S.kind === 'formula', P = opts.P || fresh(S, id, { first: !formula && (stage < 1 || (stage === 1 && !opts.newKind && !((ST.skills[id] || {}).guided))), solo: stage >= 2, proof: stage === 1 }, []);
   remember(id, P.variant, P.nForms);
+  const qid = `q-${id.replace(/\W/g, '')}`, told = formula ? qid : `${qid} ${qid}p`;
   if (stage === 0 && ST.skills[id]) { ST.skills[id].w0 = P.variant; ST.skills[id].wm = P.m; }
   window.__practice = { id, P, stage };
   const multi = !formula && stage >= 2 && !!P.multi;
@@ -5047,13 +5049,13 @@ function item(el, id, stage, done, meta, opts = {}) {
     <p class="meta">${meta || ''}<span class="stage s${Math.min(stage, 2)}">${stageName}</span></p>
     ${stage === 0 && S.intro ? `<p class="intro">${S.intro}</p>` : ''}
     ${ex ? `<div class="worked"><p class="kick">Worked example: a different formula, the same method</p><p>${ex.ctx}</p><ol>${(ex.work || [ex.show]).map(w => `<li>${w}</li>`).join('')}</ol><p class="how">${howLine(ex, S)}</p></div><p class="kick">Your turn</p>` : ''}
-    <p class="ctx" role="heading" aria-level="3" id="q-${id.replace(/\W/g, '')}">${P.ctx}</p><p class="vh" aria-live="polite"></p><p class="vh notes" aria-live="polite"></p>
+    <p class="ctx" role="heading" aria-level="3" id="${qid}">${P.ctx}</p><p class="vh" aria-live="polite"></p><p class="vh notes" aria-live="polite"></p>
     ${vals.length ? `<ul class="givens">${vals.map(([k, v, u, f]) => `<li>${k} = <strong>${f ?? sig(v, 5)}</strong> ${u}</li>`).join('')}</ul>` : ''}
     ${S.pic && P.tri ? `<div class="pic">${S.pic(P)}</div>` : ''}
     ${chain ? `<ol class="chain">${rows}</ol>${keyOnly ? '<button class="btn primary markall" type="button">Mark my answers</button><p class="marknote">Work on paper or the scratch pad. All boxes are marked together; you can correct any that are wrong.</p>' : ''}`
       : formula ? `${start}<form class="num-row formula final"><label>${P.ask}</label> <input spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="Your formula for ${esc(P.ask.replace(/\s*=\s*$/, ''))}"> <button class="btn primary" type="submit">Check</button></form>${LP.formulaHelp(P.vars, `${P.ctx} ${P.ask}`)}`
       : `<form class="num-row final"><label>${P.ask} =</label> <input inputmode="decimal" aria-label="${esc(P.ask)}${P.unit && !P.unit.startsWith('(') ? ' in ' + esc(P.unit) : ''}">${pm(P.ans < 0 || P.absOK, esc(P.ask))} <span>${P.unit}</span> <button class="btn primary" type="submit">Check</button></form>`}
-    ${formula ? '' : `<p class="prec">${P.whole ? WHOLE.line : P.limit ? LP.LIMIT[P.limit].line : 'Give 3 significant figures; keep full precision, or at least 4 figures, until the last step. If you give fewer, you get a free reminder, not a miss.'}</p>`}
+    ${formula ? '' : `<p class="prec" id="${qid}p">${P.whole ? WHOLE.line : P.limit ? LP.LIMIT[P.limit].line : 'Give 3 significant figures; keep full precision, or at least 4 figures, until the last step. If you give fewer, you get a free reminder, not a miss.'}</p>`}
     <div class="judge" hidden></div>
     <p class="fb" hidden></p>
     <button class="btn primary go" hidden>Next problem</button>
@@ -5249,7 +5251,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     form.insertAdjacentHTML('beforebegin', `<ol class="chain">${rows}</ol>`); chain = true; $('.item').classList.add('many');
     const li = $('.chain').lastElementChild, box = li.querySelector('input'); inp.setAttribute('aria-label', box.getAttribute('aria-label')); box.replaceWith(inp); form.remove(); li.append(fb); inp.value = val;
     if (find) { fb.insertAdjacentHTML('afterend', `<p class="stepsback">${BACK}</p>`); el.querySelector('.vh').textContent = BACK; }
-    el.querySelectorAll('.chain input').forEach(x => { if (x !== inp) x.setAttribute('aria-describedby', qid); });
+    el.querySelectorAll('.chain input').forEach(x => { if (x !== inp) x.setAttribute('aria-describedby', told); });
     wireSteps(); wireRow($('.chain'));
     inp.focus({ preventScroll: true }); inp.select(); if (kept) { noted(); st.notedAt = inp; }
 
@@ -5302,7 +5304,6 @@ function item(el, id, stage, done, meta, opts = {}) {
   });
   };
   if (chain) wireSteps();
-  const qid = `q-${id.replace(/\W/g, '')}`;
   const wireRow = root => {
   root.querySelectorAll('.pm').forEach(b => b.onclick = () => { const inp = b.parentElement.querySelector('input'); inp.value = /^\s*[-−]/.test(inp.value) ? inp.value.replace(/^\s*[-−]/, '') : '-' + inp.value; inp.focus(); });
   root.querySelectorAll('.how').forEach(b => b.onclick = () => { st.hints++; const i = +b.dataset.how, sh = b.parentElement; sh.innerHTML = P.steps[i].show; sh.id = sh.id || `sh${i}-${Math.random().toString(36).slice(2, 6)}`; const inp = el.querySelector(`.chain li[data-i="${i}"] input`); if (inp) { inp.setAttribute('aria-describedby', `${inp.getAttribute('aria-describedby') || ''} ${sh.id}`.trim()); inp.focus(); } });
@@ -5326,7 +5327,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     $('.panels').classList.toggle('two', !padEl.hidden && !calcEl.hidden);
   });
 
-  el.querySelectorAll('.chain input, form.final input').forEach(x => x.setAttribute('aria-describedby', qid));
+  el.querySelectorAll('.chain input, form.final input').forEach(x => x.setAttribute('aria-describedby', told));
   go.show = () => {
   window.__practice = { id, P, stage };
   el.scrollIntoView({ block: 'start', behavior: 'auto' });
@@ -5390,7 +5391,7 @@ function ladder(el, ids, opts = {}) {
   const kept = {}; let now1 = null;
   const mark = id => { const s = sk(id); return [s.tries, s.right, s.stage, s.streak, s.mastered].join(); };
   const keep = () => { const it = el.querySelector('.item'); if (now1 && it && now1.go.open()) kept[now1.id] = { ...now1, it }; now1 = null; };
-  const back = id => { const k = kept[id]; delete kept[id]; catchUp(); if (!k || k.at !== mark(id)) return false; el.replaceChildren(k.it); el.querySelector('.skillnav')?.remove(); now1 = k; addNav(id); k.go.show(); return true; };
+  const back = id => { const k = kept[id]; delete kept[id]; catchUp(); if (!k || k.at !== mark(id)) return false; el.replaceChildren(k.it); el.querySelector('.skillnav')?.remove(); now1 = k; addNav(id); k.go.show(); const c = k.it.querySelector('.calc:not([hidden])'); if (c && getComputedStyle(c).position !== 'fixed') { el.closest('.u-scroll')?.settled?.(); c.querySelector('input').focus({ preventScroll: true }); requestAnimationFrame(() => LP.seePanel(c)); } return true; };
   const run = () => {
     const id = cur && (!sk(cur).mastered || cur === extraId) ? cur : ids.find(i => !sk(i).mastered && sk(i).last === 'faded') || ids.find(i => !sk(i).mastered);
     if (!id) { const nx = typeof opts.next === 'function' ? opts.next() : opts.next; el.innerHTML = `<div class="item doneall"><p class="ctx"><strong>All ${ids.length} skills ${opts.name ? 'in ' + opts.name + ' ' : ''}mastered.</strong> Each one comes back for review after 1, 3, 10, 30 and 60 days. To practise one again now, choose it below: it stays mastered.</p>${nx ? `<p>${[].concat(nx).map((x, j) => `<a class="btn${j ? '' : ' primary'}" href="${x.href}">${x.label}</a>`).join(' ')}</p>` : ''}</div>`; addNav(null); el.querySelector('a.btn')?.focus({ preventScroll: true }); opts.onDone?.(); return; }
@@ -7689,7 +7690,7 @@ function nextReview() {
 
 
 const practised = () => (U.skills || []).some(id => P.skill(id).tries > 0);
-const typesDone = () => (U.skills || []).map(id => P.types(id)).filter(t => t.all > 1).reduce((a, t) => ({ done: a.done + t.done, all: a.all + t.all }), { done: 0, all: 0 });
+const typesDone = () => (U.skills || []).map(id => { const t = P.types(id); return P.skill(id).mastered ? { ...t, done: t.all } : t; }).filter(t => t.all > 1).reduce((a, t) => ({ done: a.done + t.done, all: a.all + t.all }), { done: 0, all: 0 });
 const lineHTML = (k, s) => { const t = typesDone(), w = partLine(k, s); return k === 'practise' && w.endsWith('mastered') && !s.done.practise && t.all ? `<span class="two"><span>${esc(w)}</span><span><span class="dot"> · </span>${t.done} of ${t.all} problem types done</span></span>` : esc(w); };
 function partLine(k, s) {
   const t = minutes(k), dot = t ? ' · ' + t : '';
@@ -8491,7 +8492,7 @@ function touches(svg) {
 function fitPicture() {
   if (!phone() || !work() || !ownPic || kb() || vh() < 600) { if (!ownPic) { tight = false; tightKey = ''; } return; }
   const svg = $('svg', fig); if (!svg) return; const key = [svg.getAttribute('aria-label'), svg.textContent, innerWidth, innerHeight, D.fonts ? D.fonts.status : ''].join('|'); if (key === tightKey) return; tightKey = key;
-  const was = root.style.getPropertyValue('--u-stage-h'); root.style.setProperty('--u-stage-h', vh() - barH() - PICH() + 'px'); floorText(); tight = touches(svg); root.style.setProperty('--u-stage-h', was); stageH(snapPx(snap)); floorText();
+  const was = root.style.getPropertyValue('--u-stage-h'); root.style.setProperty('--u-stage-h', vh() - barH() - PICH() + 'px'); floorText(); tight = touches(svg) && !(current === 'deep' && $('.dpic', SEC.deep)); root.style.setProperty('--u-stage-h', was); stageH(snapPx(snap)); floorText();
 }
 if (D.fonts) D.fonts.ready.then(() => fitSheet());
 function fitSheet() { body.classList.toggle('u-nopic', work() && !ownPic); fitPicture(); sayHandle(); if (!phone() || !openSnap || !work() || kb()) return; const v = !calcUp && ownPic && !tight && vh() >= 600 ? 'half' : 'full'; if (v !== snap || snapPx(v) !== Math.round(sheet.offsetHeight)) setSnap(v); }

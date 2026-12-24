@@ -63,7 +63,7 @@ function nextReview() {
 /* Practise on the home: from the first finished problem, or once Watch is done, how many skills are mastered and how many types of problem are done.
    Each half stays whole; where the second goes to a line of its own the dot before it is out of sight, but still in the text */
 const practised = () => (U.skills || []).some(id => P.skill(id).tries > 0);
-const typesDone = () => (U.skills || []).map(id => P.types(id)).filter(t => t.all > 1).reduce((a, t) => ({ done: a.done + t.done, all: a.all + t.all }), { done: 0, all: 0 });
+const typesDone = () => (U.skills || []).map(id => { const t = P.types(id); return P.skill(id).mastered ? { ...t, done: t.all } : t; }).filter(t => t.all > 1).reduce((a, t) => ({ done: a.done + t.done, all: a.all + t.all }), { done: 0, all: 0 });
 const lineHTML = (k, s) => { const t = typesDone(), w = partLine(k, s); return k === 'practise' && w.endsWith('mastered') && !s.done.practise && t.all ? `<span class="two"><span>${esc(w)}</span><span><span class="dot"> · </span>${t.done} of ${t.all} problem types done</span></span>` : esc(w); };
 function partLine(k, s) {
   const t = minutes(k), dot = t ? ' · ' + t : '';
@@ -865,7 +865,7 @@ function touches(svg) {
 function fitPicture() {
   if (!phone() || !work() || !ownPic || kb() || vh() < 600) { if (!ownPic) { tight = false; tightKey = ''; } return; }
   const svg = $('svg', fig); if (!svg) return; const key = [svg.getAttribute('aria-label'), svg.textContent, innerWidth, innerHeight, D.fonts ? D.fonts.status : ''].join('|'); if (key === tightKey) return; tightKey = key;
-  const was = root.style.getPropertyValue('--u-stage-h'); root.style.setProperty('--u-stage-h', vh() - barH() - PICH() + 'px'); floorText(); tight = touches(svg); root.style.setProperty('--u-stage-h', was); stageH(snapPx(snap)); floorText();
+  const was = root.style.getPropertyValue('--u-stage-h'); root.style.setProperty('--u-stage-h', vh() - barH() - PICH() + 'px'); floorText(); tight = touches(svg) && !(current === 'deep' && $('.dpic', SEC.deep)); root.style.setProperty('--u-stage-h', was); stageH(snapPx(snap)); floorText();
 }
 if (D.fonts) D.fonts.ready.then(() => fitSheet());   // the labels' widths change with the page's fonts
 function fitSheet() { body.classList.toggle('u-nopic', work() && !ownPic); fitPicture(); sayHandle(); if (!phone() || !openSnap || !work() || kb()) return; const v = !calcUp && ownPic && !tight && vh() >= 600 ? 'half' : 'full'; if (v !== snap || snapPx(v) !== Math.round(sheet.offsetHeight)) setSnap(v); }
