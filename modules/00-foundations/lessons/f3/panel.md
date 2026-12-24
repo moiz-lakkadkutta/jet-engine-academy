@@ -140,3 +140,155 @@ Written by `node tools/panel.mjs --unit f3` (docs/lessons/testing/personas.md, "
 | P3 | 8 | 4 | 7 | 5 | 8 | complete | 1 | $1.34 | `ef58d73ef5b1` |
 | P10 | 8 | 5 | 5 | 4 | 6 | complete | 1 | $1.01 | `592a59860c5c` |
 | novice | 7 | 7 | 6 | 5 | 8 | complete | 1 | $1.45 | `11e7f887454f` |
+
+## Round 2 · attempt 1 · FAIL
+
+- Date: 2026-12-24 · model: opus · prompt hash: `4029e6ba658d` · cost this run: $21.72
+- Panel: P1 P2 P4 P5 P6 P3 P10, and the learning gate (novice: P1, cold)
+- Page: built, modules/00-foundations/units/f3.html (ec4c479c4af0)
+- Counts toward the 3-round cap: yes
+
+### Findings (one row per finding, most severe first)
+
+| # | Severity | Persona | Step | What | Fix | Outcome |
+|---|---|---|---|---|---|---|
+| 1 | High | P1 | Practise skill 5, find s | The taught method is to try values of s, but sensible tries (2, then 3, on the way to 4) are marked "Not yet" and a later try is not clean, so the type must be repeated; the Do logs the same tries without calling them wrong | Use the Do's try log here: list each s with its two factors and do not count tries in the search as misses | Open. |
+| 2 | Medium | P1 | Watch step 11, factor test | The new word "factor" and the test are introduced and asked in the same step, with two rows, two divisions and a decision and no example first | Show one push tested with numbers first, then ask for [2, 1] | Open. |
+| 3 | Medium | P1 | Watch steps 15 and 16, the search | The table shows factors 6 and 9, then 10 and 7.7, without the sums, and the learner never tries an s in Watch | Show 4 + 2 × 1 = 6 and (2 + 7 × 1) ÷ 1 = 9 on the picture, and let the learner choose the next s | Open. |
+| 4 | Medium | P1 | Watch step 8, the matrix | The 2 in the top row is never linked to the soft strut in the main narration; only the optional text says it would be zero with two equal struts | Say in the main narration that with two equal struts this 2 would be zero | Open. |
+| 5 | Medium | P1 | Practise, all skills | At least 43 problems with no mistakes, up to five status lines above each problem, and matrix numbers shown three times, so the answer box sits at the bottom of a 1280×800 screen | Fold the status into one line and drop the number chips when the matrix is already shown | Partly shared, row 47 (how many problems). The status lines and the matrix numbers shown three times: open. |
+| 6 | Medium | P2 | Practise, all skills, progress counter | "At least N more problems" is wrong after a slip: skill 2 said 3 after problems 4, 5 and 6, and skill 6 went up from 5 to 6 after a finished problem | Count the guided repeats that are owed, so the number falls by one with each clean problem, and explain any rise | Shared, row 103. |
+| 7 | Medium | P2 | Practise, all skills, length | The counters start at 7, 7, 8, 8, 7 and 6, so at least 43 problems with no mistakes, and one slip on a new type adds a guided repeat; an impatient student stops after skill 2 | Add a fast track: a first-try clean answer on a new type skips its guided round or counts towards the three | Shared, row 47. |
+| 8 | Medium | P2 | Watch, captions on a phone | Stepping with the next button, 13 of 18 captions are cut at three lines; step 11 hides the equal-factors rule that its question needs | Show the full caption when not playing, or shorten the text on question steps so the rule is visible | Shared, row 12: the approved caption box was in the tested page; on phones long texts still open with a button. |
+| 9 | Medium | P4 | Practise skill 3, power from parts (truck on a ramp, winch on a slope) | The force points 18 to 28 degrees steeper than the slope, so the rope pulls into the ground; the first problem has force [7.9, 4.6] kN at 30 degrees on a 9 degree ramp | Point the rope along the slope or slightly above it, or use a case where the force really is steeper, such as weight | Open. |
+| 10 | Medium | P4 | Do, One sensor, one place | The task says a sensor reads only the movement along its own line, but the learner only turns the push and never works out a sensor reading; "at right angles it sees only 2" holds only if the push turns too | Add a sensor angle and show its reading as movement dot sensor direction, and state that the push may come from any direction | Open. |
+| 11 | Medium | P4 | Watch steps 15 and 16, Practise skill 5, Do step 3 | Directions are found only by trying tidy values of s; the characteristic equation is optional text and the principal-axis formula is absent, so the method does not suit a real support matrix | Add an optional exact route with tan 2θ = 2b/(a − d) and one problem whose s is not a tidy number | Open. |
+| 12 | Medium | P5 | Do, hand steps 1 to 5 | Focus jumps to a box named only "1. Its factor across =" while the instruction "Start with the push [1, 1] kN" is not in its label, description or a live region, so a screen-reader user is not told which push is meant | Add each step's lead paragraph to the input's aria-describedby, or name the push in the label | Open. |
+| 13 | Medium | P5 | Practise, skill 5 (matrix pictures) | The picture's text alternative says "The matrix 3.6, 2.1, 2.1, 7.1000000000000005" while the picture shows 7.1, and it does not say which numbers form which row | Format matrix numbers in the text alternative as in the drawing, and use the "top row, second row" wording | Open. |
+| 14 | Medium | P5 | Watch, all narrated steps at 200% zoom | When stepping without Play, the caption shows only two lines cut mid-sentence; "Show all the text" is eight Shift+Tabs back from Next and closes again on the next step | Keep the caption open once the learner opens it, and add a keyboard shortcut for it | Shared, row 12. |
+| 15 | Medium | P5 | Do, after the final why question | Focus moves to "Back to Practise" about 1,100 px below the visible area, past the worked solution, so no focus ring is visible | Move focus to the "Yes" feedback or the worked solution heading, and let the learner tab on to the link | Open. |
+| 16 | Medium | P6 | Do, steps 4 and 5 | The page prints the second direction ("Swap the two parts and change one sign: [0.5, −1]. Twice that is [1, −2]") and says the bigger factor is the softest, so the learner only computes; I passed with 0 of 6 skills mastered | Ask the learner to type the second direction and to choose which factor is softest, and keep the current text as hints | Open. |
+| 17 | Medium | P6 | Do, live model | The model opens only after step 5 confirms 26.6°, so the learner types 27 without using the slider and discovers nothing | Open the model after the prediction, or have the learner test their own angle on it before the page confirms the answer | Open. |
+| 18 | Medium | P6 | Watch, steps 15 and 16 | The [1, s] search, the hardest exit skill, is only shown (s = 1, 3, then 2) with no question, and Practise then starts this type guided with no worked example | Pause after s = 1 or s = 3 and ask whether to push down more or less, or which s to try next | Open. |
+| 19 | Medium | P6 | Practise, f3.eig, find s | After a wrong s on your own, the feedback gives both factors and the direction to move, so a learner can finish by guessing whole numbers without calculating | On the first miss ask the learner to work out the two factors for their own s, and show the values only after a second miss | Open. |
+| 20 | Medium | P6 | Practise, f3.mat, push straight down | Typing 0, the unit's target misconception, gets "Your answer is much too small" before the useful message | Leave a zero answer out of the "much too small" prefix and start with "It does not simply move the way you push it" | Open. |
+| 21 | Medium | P3 | Practise skill 5 and Watch step 16 | The characteristic equation appears only in optional Explain again text and one notation row; practice finds s by trial, and the question says s is a whole number or 1 divided by one, so guessing works and it does not resemble an exam problem | Add an optional Exam depth section with problems that solve det(A − λI) = 0 for both factors and directions, with answers that are not neat | Open. |
+| 22 | Medium | P3 | Practise skill 2, fan and turbine problems | Blade problems ask only for the size of the relative velocity; the angle is asked only for rain, and the flow always comes already split into axial and swirl parts | Ask for the relative flow angle on a fan or turbine blade, and add a type that starts from a speed and a swirl angle | Open. |
+| 23 | Medium | P3 | Watch step 17 and Do step 5 | The claim that the bigger factor is the direction of most movement is asserted without a reason, although the design task depends on it | Say at the ellipse in Watch step 10 that its long axis is the bigger factor and its short axis the smaller one, and add a short proof in the optional text | Open. |
+| 24 | Medium | P10 | Do, live model | The shaft and sensor from the opening picture disappear and the model shows only a circle, an ellipse and two arrows, so the learner never sees the sensor being placed (d0.png, d2.png, d3.png) | Keep the shaft, struts and a movable sensor in the live model and show what the sensor reads at its angle | Open. |
+| 25 | Medium | P10 | Practise skill 4, sheared panel type | A rubber engine mount has a corner at [820, 590] mm and shears by 0.28, about 165 mm sideways, which no engineer would believe | Use a believable mount size of tens of millimetres with a small shear, or keep large sizes for a sheet or panel | Open. |
+| 26 | Medium | P10 | Practise skill 3, truck problems | A truck tows an aircraft on a taxiway by a rope 38° off the motion, and an engine stand is pulled down a ramp at 4 m/s (about 14 km/h); both look like bad practice | Use a winch or tug case where an angled rope is normal, and keep engine stand speeds at walking pace or below | Open. |
+| 27 | Medium | P10 | Do, feedback on the prediction | A 0° guess gives 6.32 against 7.00 µm/kN, only about 10% less, but the feedback says just "27° away", so the job value of the calculation is unclear | Say what the predicted angle would give compared with the best and worst angles, and point out that the worst is near 117° | Open. |
+| 28 | Medium | P10 | Watch step 7, power | Force [4, 3] kN times velocity [20, 10] m/s is shown as bare numbers with no machine named or drawn (w6.png) | Name and draw one object, such as a tug pulling an engine stand or gas pushing a turbine blade, with believable numbers | Open. |
+| 29 | Medium | P10 | Watch step 5, wind at the blade | Only bare arrows are drawn, with no fan or blade, and the link from N1 to the 249.5 m/s blade speed is only in the optional slower explanation (w4.png) | Add a small fan blade outline at mid-span and say in the main narration that the blade speed comes from N1 and radius | Open. |
+| 30 | Medium | P10 | Practise skills 4 and 5, picture panel | The large panel repeats the matrix and push already in the question instead of showing the support or mount (s4.png, s5.png) | Draw the support with the push arrow and the two gauges beside the matrix | Open. |
+| 31 | Medium | novice | Watch steps 15 and 16 | The search for s is only shown (1, 3, then 2) with no question, and the rule for which way to change s is only under Explain again, slower; I then missed the first search in Practise | Ask the learner to choose the next s after s = 1, and put the rule in the main caption | Open. |
+| 32 | Medium | novice | Practise skill 5, find s, guided step 3 | The fixed answer bar covers the two factors just worked out in steps 1 and 2, which are needed to choose s (p35b.png) | Scroll so the earlier results stay visible, or repeat both factors inside step 3 | Shared, row 14. |
+| 33 | Medium | novice | Practise skill 2, rain angle | The narration never covers this type, and the picture shows only the two speeds, not the angle or the rain as the rider sees it, so I turned the tangent upside down | Draw the seen-rain arrow and mark the angle from straight down on the guided problem | Open. |
+| 34 | Medium | novice | Practise, whole part | It took 48 problems to master six skills, which is tiring for a short attention span even with the stopping points | Shorten the route to the Do, for example by making skill 6 optional before the design task | Shared, row 47. |
+| 35 | Low | P1 | Practise skill 1, total of two forces | Both arrows are drawn from the same point although Watch teaches nose to tail, and the total is not drawn after a right answer | Draw the arrows nose to tail and show the total arrow after the answer | Open. |
+| 36 | Low | P1 | Do, steps 1 to 5 | The picture stays still while the learner searches, so the tries for s are never seen as arrows | Draw the push and movement arrows for each s the learner tries | Open. |
+| 37 | Low | P2 | Watch step 4, expanded caption | Opening the full text covers the result label √(4² + 3²) = 5 kN in the picture | Move or shrink the picture when the caption opens, or let the caption grow over the sheet | Shared, row 12: the approved box opens over the picture. |
+| 38 | Low | P2 | Practise skills 1 and 6, Watch step 12, feedback | Likely slips get generic replies: −99.9 from a calculator in radians, √(u²+v²) when the square is asked, and 7 typed for a + b | Add traps: check that the calculator is in degrees; that is the size, the question asks for its square; right number, now write it in letters | Open. |
+| 39 | Low | P2 | Practise skill 3, significant figures | With data such as 0.19 m/s, 0.63 and 8.3 are sent back for a third figure, which clashes with the A-level habit of matching the data | Accept an exact or correctly rounded 2-figure value in middle steps, or say once why this course always uses 3 | Shared, row 64. |
+| 40 | Low | P2 | Watch step 16, Practise skill 5 and Do, search for s | The exact method, setting the two factors equal to get a quadratic, is only in the optional slower explanation, though an A-level student can solve it at once | Add one optional line in the skill 5 hint or the Do worked solution: or set the factors equal and solve the quadratic | Open. |
+| 41 | Low | P2 | Do, model and final answer | Step 5 already gives 26.6° and the slider prints "hardly turned, and softest", so the last question has nothing left to find | Hide the verdict until the answer is checked, or ask how much a sensor at the predicted angle would miss | Open. |
+| 42 | Low | P4 | Watch step 17 picture | The caption and arrows say 45 degrees along the soft strut, but the struts are drawn at 50 degrees, so the movement arrow leaves the spring | Draw both struts at 45 degrees in P.fix, with equal across and down lengths | Open. |
+| 43 | Low | P4 | Do, final angle | Typing 26 is accepted as "Right: 27° to the nearest degree", though the answer is 26.57 degrees | Accept 26 with a rounding note, or ask for the angle within 1 degree | Open. |
+| 44 | Low | P4 | Unit page and Watch sources | The Semenov and Nikhamkin paper is cited with two of its four authors and without its subtitle | Cite Semenov, Nikhamkin, Sazhenkov and Semenova with the full title | Open. |
+| 45 | Low | P5 | Practise, skills 1 to 3 (arrow pictures) | Text alternatives such as "The arrows in this problem: force; velocity." give no direction or angle | Add each arrow's direction or parts to the text alternative | Open. |
+| 46 | Low | P5 | Watch, step 12 | Typing 7 for a + b, after the caption says a stands for 5 and b for 2, gets only "Check it line by line on the scratch pad" | Add a reply for 7 that says to keep the letters a and b | Open. |
+| 47 | Low | P6 | Practise, f3.derive, first item | The opening worked example solves a = (g + h)/2, which is also in the skill's own question pool, and it is harder than the question that follows | Use an example that is never asked, and of equal or lower difficulty | Open. |
+| 48 | Low | P6 | Watch, step 7 (power) | The voice says only the part of the force along the motion gives power, but the picture shows only a table of sums | Draw the force and velocity arrows with the part along the motion marked beside the sums | Open. |
+| 49 | Low | P3 | Practise skill 3 | Negative dot products such as drag power appear only in optional Watch text; every practice answer is positive, so sign errors are never tested | Add a drag or braking type with a negative power and a trap for the lost sign | Open. |
+| 50 | Low | P3 | Practise skills 4 and 5 | The notation table says stiffness is the inverse of the flexibility matrix, but no problem inverts a 2 × 2 or checks factors with the trace or determinant | Add one optional inverse problem and a trace check in the sense check | Open. |
+| 51 | Low | P3 | Practise, start of each skill | A revising student must do at least 7 or so problems a skill from a worked example, and in skill 5 the worked and first guided problems both used the push [1, 4] | Offer a test-out route straight to on your own, and vary the push between the worked and guided problems | Partly shared, row 47 (no way to skip ahead). The push [1, 4] twice in skill 5: open. |
+| 52 | Low | P10 | Do, sensor description | The vibration sensor is said to read the shaft's movement along its line and is drawn floating beside the shaft, while engine vibration pickups are usually accelerometers bolted to a case or frame | Say which kind of sensor this is and what it is mounted on, and add one line on how a real engine pickup differs | Open. |
+| 53 | Low | P10 | Watch step 9, down gauge question | Answering 50, the reading from the first jack test, gets "Close: that is the answer rounded" although the answer is 52 | Add a trap for 50 that says this is the reading for 10 kN straight down | Open. |
+| 54 | Low | novice | Practise skill 6, repeated problem | The page said at least 1 more problem, I answered it clean, and it did not count because I had missed that problem before | Do not serve a missed problem as the last one, or say before the answer that it will not count | Shared, row 58. |
+| 55 | Low | novice | Do, after hand step 5 | The model appears at 90 degrees with no instruction beside it on what to do | Add one line: turn the push to your angle and see if the two arrows line up | Open. |
+| 56 | Low | novice | Practise, end of skill 6 | With every skill mastered, the main button still says Next problem, and the design task link comes only after pressing it | Make the main button say Next: the design task | Shared, row 104. |
+
+### Learning gate (novice: P1, no prior context, Watch to Do)
+
+- Status: complete · exit task completed: **yes**
+- First-try results:
+  - Review 1, crosswind \| wrong \| 13.2 m/s, used cos instead of sin
+  - Review 2, turn a formula round \| right \| (V-u)/a
+  - Review 3, fuel to add \| right \| 35323 L
+  - Watch step 2, guess \| right \| one strut is softer
+  - Watch step 5, wind at the blade \| right \| 304.3 m/s
+  - Watch step 9, down gauge \| right \| 52 µm
+  - Watch step 11, two factors \| right \| 6 and 9, turned
+  - Watch step 12, letters \| right \| a+b
+  - Skill 1, part up, worked example \| right \| 57.58 kN
+  - Skill 1, part up, guided \| right \| 72.22 kN
+  - Skill 1, two tugs, guided \| right \| 311.5, 218.3, 529.8 kN
+  - Skill 1, mount total, guided \| right \| 61, 79, 99.81 kN
+  - Skill 1, two winches \| right \| 6.026 kN
+  - Skill 1, mount total \| right \| 148.7 kN
+  - Skill 1, two trucks \| right \| 72.41 kN
+  - Skill 2, wind felt, worked example \| right \| 258.1 m/s
+  - Skill 2, wind felt, guided \| right \| 254.6 m/s
+  - Skill 2, rain angle, guided \| wrong \| tangent 0.7191, ratio upside down
+  - Skill 2, steam on blade, guided \| right \| 175 then 189.6 m/s
+  - Skill 2, rain angle again, guided \| right \| 1.443 then 55.27 degrees
+  - Skill 2, turbocharger gas \| right \| 195.6 m/s
+  - Skill 2, cyclist rain angle \| right \| 31.30 degrees
+  - Skill 2, turbocharger gas again \| right \| 263.8 m/s
+  - Skill 3, power, worked example \| right \| 23.31 kW
+  - Skill 3, power, guided \| right \| 44, 4.134, 48.13 kW
+  - Skill 3, weight along path, guided \| right \| 50.38 kN
+  - Skill 3, truck pull power, guided \| right \| 29.41 kN then 76.47 kW
+  - Skill 3, turbine blade power, guided \| right \| 123.1 kW
+  - Skill 3, weight along path \| right \| 56.48 kN
+  - Skill 3, truck pull power \| right \| 93.43 kW
+  - Skill 3, turbine blade power \| right \| 338.6 kW
+  - Skill 4, movement down, worked example \| right \| 86.9 µm
+  - Skill 4, movement down, guided \| right \| 35, 36, 71 µm
+  - Skill 4, rubber mount, guided \| right \| 193 mm
+  - Skill 4, movement across, guided \| right \| 5.95 µm
+  - Skill 4, size of movement, guided \| right \| 52.6, 87.65, 102.2 µm
+  - Skill 4, rubber mount \| right \| 388.8 mm
+  - Skill 4, movement across \| right \| 3.2 µm
+  - Skill 4, size of movement \| right \| 27.10 µm
+  - Skill 5, is it turned, worked example \| right \| 12.6, not turned
+  - Skill 5, is it turned, guided \| right \| 11.3 and 11.3, not turned
+  - Skill 5, find s, guided \| wrong \| 15.4 and 7.9 right, then guessed s = 0.5 instead of 0.25
+  - Skill 5, second direction, guided \| right \| 1.3 then 1.3
+  - Skill 5, find s again, guided \| right \| 3.9, 9.9, s = 4
+  - Skill 5, second direction \| right \| 1.6 µm/kN
+  - Skill 5, find s \| right \| 0.25
+  - Skill 5, second direction with 3 across \| wrong \| 9.6, forgot to divide by 3
+  - Skill 5, find s, last one \| right \| 2
+  - Skill 6, push across p \| right \| (m-bq)/a, after typing it without brackets first, which was not counted as wrong
+  - Skill 6, movement down D \| right \| cp+dq
+  - Skill 6, square of total size Q \| wrong \| a^2+c^2+b^2, squared before adding
+  - Skill 6, movement across A \| right \| 2a+b
+  - Skill 6, blade wind squared Q \| right \| u^2+v^2
+  - Skill 6, write b using g and a \| right \| g-a
+  - Skill 6, square of total size again \| right \| (a+c)^2+b^2, but it did not count
+  - Skill 6, top part T \| right \| a-b
+  - Do step 1, factor across \| right \| 8
+  - Do step 2, factor down \| right \| 5
+  - Do step 3, search for s \| right \| s = 0.5, factors 7 and 7
+  - Do step 4, second factor \| right \| 2
+  - Do step 5, angle \| right \| 27 degrees
+  - Do, softest angle on the model \| right \| 27 degrees
+  - Do, why the arrows line up \| right \| the two factors are equal there
+- Stuck points:
+  - Practise skill 2, rain angle \| Did not know which speed goes on top of the tangent; the wrong-answer message said to swap the numbers, and that fixed it
+  - Practise skill 5, first search for s \| Did not know which s to try next and guessed 0.5; the message gave both factors and said use less push down, I opened hint 1, then tried 0.25
+
+### Scores (1–10) and cost
+
+| Persona | Clarity | Depth | Engagement | Come back | Trust | Status | Attempts | Cost | Prompt hash |
+|---|---|---|---|---|---|---|---|---|---|
+| P1 | 7 | 8 | 7 | 8 | 9 | complete | 1 | $3.27 | `8d020f946579` |
+| P2 | 8 | 8 | 7 | 6 | 9 | complete | 1 | $3.30 | `52d3e5d67b28` |
+| P4 | 8 | 6 | 7 | 6 | 7 | complete | 1 | $2.17 | `b6ce7c0c7f7e` |
+| P5 | 7 | 8 | 7 | 7 | 8 | complete | 1 | $2.45 | `99116ae719e1` |
+| P6 | 8 | 8 | 7 | 7 | 9 | complete | 1 | $2.40 | `b6191e000c4d` |
+| P3 | 9 | 6 | 8 | 7 | 9 | complete | 1 | $2.51 | `907883d0f853` |
+| P10 | 8 | 6 | 6 | 5 | 6 | complete | 1 | $1.93 | `ffe4abbbf810` |
+| novice | 8 | 8 | 7 | 7 | 9 | complete | 1 | $3.70 | `dc4def94d0f2` |
