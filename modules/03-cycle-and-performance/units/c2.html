@@ -6684,6 +6684,7 @@ body.u-page{display:block;height:100%;overflow:hidden;margin:0;background:var(--
   .u-sheet{position:fixed;left:0;right:0;bottom:0;height:var(--u-sheet-h,50vh);max-height:calc(100dvh - var(--bar-h));border-left:0;border-top:var(--s-border);border-radius:var(--r-l) var(--r-l) 0 0;box-shadow:0 -8px 32px rgba(0,0,0,.35),0 50vh 0 0 var(--sheet)}
   .u-sheet.u-drag{transition:none}
   .u-handle{display:grid;place-items:center;flex:none;width:var(--ctl-h);height:var(--ctl-h);margin:-4px auto -8px;border:0;background:none;cursor:grab;touch-action:none;border-radius:var(--r-s)}
+  .u-handle::before{content:"";position:absolute;top:0;bottom:8px;left:calc(var(--ctl-h) / 2 - 50vw);right:calc(var(--ctl-h) / 2 - 50vw)}
   .u-handle span{display:block;width:36px;height:4px;border-radius:2px;background:var(--s-ink-3)}
   .u-scroll{padding:var(--sp-2) var(--sp-4) var(--sp-6)}
   .u-panel{left:0;width:auto;border-left:0;box-shadow:none}
@@ -8297,15 +8298,39 @@ const snapPx = v => v === 'peek' ? 120 : v === 'half' ? Math.round(isLean() ? le
 $('#u-handle').onclick = () => { openSnap = raised = false; const i = SNAPS.indexOf(snap); let n; if (cycleUp) { n = i + 1; if (n >= SNAPS.length) { n = 1; cycleUp = false; } } else { n = i - 1; if (n < 0) { n = 1; cycleUp = true; } } if (snap === 'full' && !cycleUp) n = 1; setSnap(SNAPS[n], true); if (SNAPS[n] === 'full') cycleUp = false; if (SNAPS[n] === 'peek') cycleUp = true; };
 $('#u-handle').addEventListener('pointerdown', e => e.preventDefault());
 
+const grab = () => { const h = innerHeight - sheet.getBoundingClientRect().top; if (snapAnim) { snapAnim.onfinish = null; snapAnim.cancel(); snapAnim = null; root.style.setProperty('--u-sheet-h', h + 'px'); } return h; };
+const follow = v => { const h = Math.max(120, Math.min(vh() - barH(), v)); if (sheet.dataset.snap === 'peek' && h > 150) sheet.dataset.snap = 'half'; root.style.setProperty('--u-sheet-h', h + 'px'); stageH(h); return h; };
+
 { const hd = $('#u-handle'); let y0 = 0, h0 = 0, t0 = 0, moved = false;
   hd.addEventListener('click', e => { if (moved && e.detail) e.stopImmediatePropagation(); moved = false; }, true);
-  hd.addEventListener('pointerdown', e => { moved = false; if (!phone()) return; setSnap(snap); y0 = e.clientY; h0 = sheet.getBoundingClientRect().height; t0 = performance.now(); hd.setPointerCapture(e.pointerId); sheet.classList.add('u-drag'); });
-  hd.addEventListener('pointermove', e => { if (!hd.hasPointerCapture(e.pointerId)) return; const dy = e.clientY - y0; if (Math.abs(dy) > 4) { moved = true; raised = false; } const h = Math.max(120, Math.min(vh() - barH(), h0 - dy)); if (moved && sheet.dataset.snap === 'peek' && h > 150) sheet.dataset.snap = 'half'; root.style.setProperty('--u-sheet-h', h + 'px'); stageH(h); });
+  hd.addEventListener('pointerdown', e => { moved = false; if (!phone()) return; h0 = grab(); y0 = e.clientY; t0 = performance.now(); hd.setPointerCapture(e.pointerId); sheet.classList.add('u-drag'); });
+  hd.addEventListener('pointermove', e => { if (!hd.hasPointerCapture(e.pointerId)) return; const dy = e.clientY - y0; if (Math.abs(dy) > 4) { moved = true; raised = false; } if (moved) follow(h0 - dy); });
   const end = e => { if (!hd.hasPointerCapture(e.pointerId)) return; hd.releasePointerCapture(e.pointerId); sheet.classList.remove('u-drag'); if (!moved) { if (Math.abs(snapPx(snap) - sheet.offsetHeight) > 1) setSnap(snap, true); return; } openSnap = false;
     const h = sheet.getBoundingClientRect().height, v = (e.clientY - y0) / Math.max(1, performance.now() - t0);
     const pick = v > 0.8 ? 'peek' : v < -0.8 ? 'full' : SNAPS.map(k => [k, Math.abs(snapPx(k) - h)]).sort((a, b) => a[1] - b[1])[0][0];
     setSnap(pick, true); };
   hd.addEventListener('pointerup', end); hd.addEventListener('pointercancel', end); }
+
+
+
+
+{ let f = null, run = 0;
+  const own = (t, up) => { if (t.closest('input[type=range],canvas,textarea,select,#u-handle') || t === D.activeElement && t.matches('input')) return true;
+    for (let e = t; e && e !== scroller && e !== sheet; e = e.parentElement) if (e.scrollHeight > e.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(e).overflowY) && (up ? e.scrollTop + e.clientHeight < e.scrollHeight - 1 : e.scrollTop > 0)) return true; return false; };
+  const draw = () => { f.raf = 0; const max = vh() - barH(), h = f.h0 + f.dy; f.h = follow(h); scroller.scrollTop = f.s0 + Math.max(0, h - max); };
+  const drop = v => { const g = f; f = null; if (!g || !g.mine) return; if (g.raf) { cancelAnimationFrame(g.raf); f = g; draw(); f = null; } sheet.classList.remove('u-drag');
+    const d = g.h - g.h0, to = v > .3 ? 1 : v < -.3 ? -1 : Math.abs(d) > 24 ? Math.sign(d) : 0, near = K => K.sort((a, b) => Math.abs(snapPx(a) - g.h) - Math.abs(snapPx(b) - g.h))[0];
+    setSnap(near(SNAPS.filter(k => (snapPx(k) - g.h0) * to > 1)) || near([...SNAPS]), true);
+    if (v > .1 && g.h0 + g.dy > vh() - barH()) { let y = scroller.scrollTop, t = performance.now(), at = y; const go = n => { run = 0; if (Math.abs(scroller.scrollTop - at) > 1) return;
+      const dt = Math.min(40, n - t); t = n; v *= Math.exp(-dt / 325); y += v * dt; scroller.scrollTop = y; at = scroller.scrollTop; if (v > .03 && !RM() && y - at < 2) run = requestAnimationFrame(go); }; run = requestAnimationFrame(go); } };
+  sheet.addEventListener('touchstart', e => { cancelAnimationFrame(run); run = 0; if (e.touches.length > 1) { drop(0); return; } const p = e.touches[0]; f = phone() ? { t: e.target, x: p.clientX, y: p.clientY } : null; }, { passive: true });
+  sheet.addEventListener('touchmove', e => { if (!f) return; const p = e.touches[0];
+    if (!f.mine) { const dx = Math.abs(p.clientX - f.x), dy = f.y - p.clientY, rise = dy > 0; if (!dx && !dy) return;
+      if (!e.cancelable || dx >= Math.abs(dy) || kb() || raised || vv && vv.scale > 1.05 || !getSelection().isCollapsed || (rise ? sheet.offsetHeight >= vh() - barH() - 1 : snap === 'peek' || scroller.scrollTop > 0) || own(f.t, rise)) { f = null; return; }
+      openSnap = calcUp = false; Object.assign(f, { mine: true, y: p.clientY, dy: 0, h0: grab(), s0: scroller.scrollTop, at: [] }); f.h = f.h0; sheet.classList.add('u-drag'); ['touchend', 'touchcancel'].forEach(n => f.t.addEventListener(n, lift, { once: true })); }
+    e.preventDefault(); f.dy = f.y - p.clientY; const now = performance.now(); f.at = f.at.filter(a => now - a[0] < 100); f.at.push([now, f.dy]); if (!f.raf) f.raf = requestAnimationFrame(draw); }, { passive: false });
+  const lift = e => { if (e.touches.length) return; if (!f) return; const a = f.at || [], n = a.length; drop(n > 1 && performance.now() - a[n - 1][0] < 80 ? (a[n - 1][1] - a[0][1]) / Math.max(1, a[n - 1][0] - a[0][0]) : 0); };
+  sheet.addEventListener('touchend', lift); sheet.addEventListener('touchcancel', lift); }
 
 
 const PICH = () => Math.round(Math.min(180, vh() * .2));

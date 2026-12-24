@@ -28,6 +28,7 @@
     13. kit/lesson/test/caption.mjs     the Watch's caption box shows its whole text, at rest or opened, and never moves the picture (browser)
     14. kit/lesson/test/visible.mjs     what a learner must see and reach: focus, reasons, calculator, sense check, long questions (browser)
     15. kit/lesson/test/home.mjs        the unit's home: a row for every part, Exam depth too, and times that agree with the parts (browser)
+    16. kit/lesson/test/swipe.mjs       a real finger on a phone: a swipe on the sheet's text raises it, then scrolls, then lowers it (browser)
    then lists the steps that are still manual. Browser jobs retry once; a second failure prints the log path and the
    artefact folder (QA_ARTIFACTS: a test may write its trace and screenshots there). The viewport reaches the browser
    tests as QA_VIEWPORT (390 → 390×844, 1280 → 1280×800): the unit page runs at that size, and cues.mjs opens every page at
@@ -114,6 +115,7 @@ export async function run(ARG = {}) {
   for (const d of units) if (built.some(u => u.unit === name(d))) job(`${name(d)} contrast of the small text`, 'kit/lesson/test/contrast.mjs', { browser: true, args: [name(d)] });
   for (const d of units) if (built.some(u => u.unit === name(d))) job(`${name(d)} typing with a phone's keyboard open`, 'kit/lesson/test/keyboard.mjs', { browser: true, args: [name(d)] });
   for (const d of units) if (built.some(u => u.unit === name(d))) job(`${name(d)} progress circles and rings`, 'kit/lesson/test/marks.mjs', { browser: true, args: [name(d)] });
+  for (const d of units) if (built.some(u => u.unit === name(d))) job(`${name(d)} swipes on the sheet`, 'kit/lesson/test/swipe.mjs', { browser: true, args: [name(d)] });
   for (const d of units) if (built.some(u => u.unit === name(d))) job(`${name(d)} the caption box`, 'kit/lesson/test/caption.mjs', { browser: true, args: [name(d)] });
   for (const d of units) if (built.some(u => u.unit === name(d))) job(`${name(d)} what a learner must see and reach`, 'kit/lesson/test/visible.mjs', { browser: true, args: [name(d)] });
   for (const d of units) if (built.some(u => u.unit === name(d))) job(`${name(d)} the home keeps its promises`, 'kit/lesson/test/home.mjs', { browser: true, args: [name(d)] });
