@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>f3 · Push it down, it moves to the side · unit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../../kit/ui/tokens.css">
+<script src="../../../../kit/lesson/paths.js"></script>
+<script>JetLessonPaths.loadRuntime('player.css');</script>
+<style>
+  body{display:block}
+  .wrap{max-width:880px;margin:0 auto;padding:var(--sp-5) var(--sp-4) var(--sp-6)}
+  .top{display:flex;align-items:baseline;gap:var(--sp-3);flex-wrap:wrap}
+  .top h1{font-family:var(--f-serif);font-weight:400;font-size:var(--fs-display);margin:0;flex:1}
+  .top a{color:var(--ink-2);display:inline-flex;align-items:center;min-height:44px}
+  .uid{font-family:var(--f-mono);font-size:.8em;letter-spacing:.02em}
+  .lede{color:var(--ink-2);line-height:1.55;margin:var(--sp-3) 0 var(--sp-4)}
+  .due{display:block;padding:var(--sp-3) var(--sp-4);border-radius:var(--r-m);border:1px solid var(--accent);color:var(--ink);text-decoration:none;margin-bottom:var(--sp-4)}
+  .due[hidden]{display:none}
+  #do .whyq .fbw{scroll-margin:84px 0 16px}
+  ol.parts{list-style:none;padding:0;margin:0 0 var(--sp-5);display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2)}
+  ol.parts a{display:block;padding:var(--sp-2) var(--sp-3);border-radius:var(--r-m);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:var(--fs-min);line-height:1.35}
+  ol.parts a b{display:block;font-size:var(--fs-body)}
+  ol.parts a.ok{border-color:var(--accent);background:var(--stage-raise)}
+  ol.parts a.ok b::after{content:" ✓";color:var(--accent-text)}
+  @media (max-width:600px){ol.parts{grid-template-columns:1fr 1fr}}
+  section.part{margin:var(--sp-6) 0;scroll-margin-top:var(--sp-4)}
+  section.part h2{font-size:var(--fs-h3);font-weight:600;margin:0 0 var(--sp-1)}
+  section.part .why{color:var(--ink-2);margin:0 0 var(--sp-3);font-size:var(--fs-body);line-height:1.5}
+  .mount{display:flex;justify-content:center}
+  .gate{color:var(--ink-2);line-height:1.55;border-top:1px solid var(--line);padding-top:var(--sp-4)}
+  .gate:focus{outline:none;box-shadow:var(--focus-ring);border-radius:6px;padding-left:var(--sp-3);padding-right:var(--sp-3)}   /* reached by a link: focus shows */
+  .gate .gh{font-size:var(--fs-h3);font-weight:600;margin:0 0 var(--sp-2);color:var(--ink)}   /* the same rank as the other sections */
+  .gate .skills{display:grid;gap:6px;margin:var(--sp-3) 0;padding:0;list-style:none}
+  .gate .skills li{display:flex;gap:var(--sp-3);font-size:var(--fs-body)}
+  @media (max-width:700px){.gate .skills li{flex-direction:column;gap:2px}.gate .skills li .st{color:var(--ink-3)}}
+  .gate .skills li span:first-child{flex:1}
+  .opt{font-size:var(--fs-min);font-weight:400;color:var(--ink-3);border:1px solid var(--line);border-radius:var(--r-pill);padding:0 var(--sp-2);margin-left:var(--sp-2)}
+  .key{margin:var(--sp-5) 0;color:var(--ink-2);line-height:1.5}
+  .key summary{cursor:pointer;color:var(--ink);font-weight:600}
+  .key dl{display:grid;grid-template-columns:9em 1fr;gap:var(--sp-2) var(--sp-3);margin:var(--sp-3) 0 0;font-size:var(--fs-min)}
+  .key dt{color:var(--ink);font-weight:600}.key dd{margin:0}
+  @media (max-width:600px){.key dl{grid-template-columns:1fr}.key dd{margin-bottom:var(--sp-2)}}
+  .key ol{margin:var(--sp-3) 0;padding-left:1.4em;font-size:var(--fs-body)}.key ol li{margin-bottom:var(--sp-2)}
+  .key h3{font-size:var(--fs-body);color:var(--ink);margin:var(--sp-4) 0 var(--sp-2)}
+  .key .tw{overflow-x:auto}
+  .key table{border-collapse:collapse;font-size:var(--fs-min);min-width:100%}
+  .key th,.key td{text-align:left;padding:var(--sp-1) var(--sp-3) var(--sp-1) 0;border-bottom:1px solid var(--line);vertical-align:top}
+  .key th{color:var(--ink);font-weight:600}
+  .gate .res{margin:var(--sp-3) 0}
+  .mini-link{min-height:44px;background:none;border:none;color:var(--ink-3);text-decoration:underline;cursor:pointer;font:inherit;font-size:var(--fs-min)}
+  @media (max-width:600px){.item.design .slider{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2)}.item.design .slider>*{order:1}.item.design .slider label{grid-column:1/-1;order:0}.item.design .slider input[type=range]{grid-column:1/-1;order:5}.item.design .slider output{grid-column:1/-1;order:6}.item.design .slider .live{grid-column:1/-1;order:7}}
+  .item.design .hv{margin:var(--sp-3) 0 var(--sp-4)}.item.design .hv label{flex-basis:100%}.item.design .hv .choices{display:flex;flex-wrap:wrap;gap:var(--sp-2)}
+  .facts{padding-left:1.3em;margin:var(--sp-2) 0;line-height:1.55}.facts li{margin-bottom:var(--sp-1)}
+</style>
+<script src="../../../../kit/story/story.js"></script><script src="../../../../kit/course/concepts.js"></script><script src="../../../../kit/course/course.js"></script>
+<script src="../../../../kit/reference/reference.js"></script>
+<script>JetLessonPaths.loadRuntime('player.js', 'skills-runtime.js'); JetLessonPaths.loadUnit('modules/00-foundations/lessons/f1/skills.js');</script>
+<script src="skills.js"></script>
+<script>JetLessonPaths.loadRuntime('practice.js');</script>
+<script src="calc.js"></script>
+<script src="../../../../kit/ui/temp.js"></script><script src="../../../../kit/lesson/pics.js"></script>
+<script src="pics/common.js"></script><script src="pics/machine.js"></script>
+</head>
+<body>
+<a class="skip" href="#parts">Skip to the unit’s parts</a>
+<main class="wrap" id="main">
+  <div class="top"><h1><span class="uid">f3</span> · Push it down, it moves to the side</h1><a data-unit-href="docs/lessons/index.html">All units</a></div>
+  <p class="lede" id="lede"></p>
+  <a class="due" id="due" data-unit-href="docs/lessons/review/index.html" hidden></a>
+  <ol class="parts" id="parts"></ol>
+
+  <section class="part" id="check"><h2>1 · Check what you already know</h2><p class="why">Three questions from f1, on your own: an angle from two sides, turning a formula round, and unit factors. About 4 min. If you miss one, you get a link to the lesson that teaches it.</p><div class="mount"></div></section>
+  <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">About 10 min with the questions; 4 min to listen. You find the wind at a fan blade, read a support’s table, then test a push and search for one that is not turned.</p><div class="mount"><a class="btn primary" href="watch.html">▶ Watch: Push it down, it moves to the side</a></div></section>
+  <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">About 60 to 80 min in all, roughly 10 min a skill if you make few mistakes. Six skills. Each starts as a worked example, then guided, then on your own; three clean answers on your own master it. Fresh numbers every time. Your progress is saved after every problem.</p><p class="why"><strong>A good goal for today:</strong> skill 1, about 10 min. A good place to stop is after skill 2: you can then add arrows and find the wind on a blade. Skills 3 to 5 lead to the sensor in the Do. Skill 6 does the same work in letters.</p><div class="mount"></div></section>
+  <section class="part" id="do"><h2>4 · Do: One sensor, one place</h2><p class="why">A new support, and one vibration sensor. At which angle does the shaft move most? Predict first. Then search for the answer by hand in five steps, and check it on a live model. About 12 min.</p><div class="mount"></div></section>
+
+  <section class="gate" id="gate" aria-labelledby="gh"></section>
+  <details class="key" id="outcomes"><summary>Learning outcomes, textbook chapters and notation</summary>
+    <h3>When you master this unit, you can</h3>
+    <ol>
+      <li>Split a force or a wind into two parts, and add arrows part by part. <span class="opt">Split arrows into parts and add them</span></li>
+      <li>Find the wind that a moving blade feels, and the angle of rain seen by a cyclist. <span class="opt">Velocity seen from a moving blade or rider</span></li>
+      <li>Find how much of one arrow lies along another. Multiply by the other’s size to get the dot product, such as a force’s power. <span class="opt">The part along an arrow, the dot product and power</span></li>
+      <li>Put a push through a 2 × 2 matrix and read what comes out, one row at a time. <span class="opt">Put an arrow through a 2 × 2 matrix</span></li>
+      <li>Test whether a matrix turns a push, and search for the directions that a symmetric matrix does not turn. <span class="opt">Find the directions that are not turned</span></li>
+      <li>Write parts, dot products, rows and factors in letters. <span class="opt">Work with arrows in letters</span></li>
+      <li>Find the softest direction of a support, where one sensor sees the most movement. <span class="opt">Design task</span></li>
+    </ol>
+    <p>How mastery is shown: every skill needs three clean answers on your own (right on the first try, with no hints and no worked solution), on fresh numbers, with every type of problem in it done clean once, plus the design task. Mastered skills come back for review after 1, 3, 10, 30 and 60 days.</p>
+
+    <h3>Where this is in the textbooks</h3>
+    <div class="tw"><table>
+      <thead><tr><th scope="col">Topic</th><th scope="col">Strang, <i>Introduction to Linear Algebra</i>, 5th ed.</th><th scope="col"><i>University Physics Volume 1</i>, OpenStax (free online)</th></tr></thead>
+      <tbody>
+        <tr><td>Arrows, parts, adding</td><td>ch. 1</td><td>ch. 2</td></tr>
+        <tr><td>Velocity seen from a moving blade or rider</td><td></td><td>ch. 4</td></tr>
+        <tr><td>Dot product; power</td><td>ch. 1</td><td>ch. 2 and 7</td></tr>
+        <tr><td>Matrix times arrow</td><td>ch. 1 and 2</td><td></td></tr>
+        <tr><td>Eigenvectors and eigenvalues</td><td>ch. 6</td><td></td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>The same thing, written in different ways</h3>
+    <div class="tw"><table>
+      <thead><tr><th scope="col">Idea</th><th scope="col">This course</th><th scope="col">You may also see</th></tr></thead>
+      <tbody>
+        <tr><td>An arrow</td><td>[across, down]</td><td>a vector: a bold letter, or a letter with an arrow over it</td></tr>
+        <tr><td>Down is positive</td><td>down counts as plus here, because the jack pushes down</td><td>many books count up as plus</td></tr>
+        <tr><td>Direction that is not turned</td><td>eigenvector</td><td>principal direction; in vibration, later, a mode</td></tr>
+        <tr><td>Finding that direction</td><td>search for equal factors</td><td>solve the characteristic equation, det(A − λI) = 0</td></tr>
+        <tr><td>The wind that a blade feels</td><td>air − blade</td><td>relative velocity: W = C − U, in a velocity triangle</td></tr>
+        <tr><td>A support’s table, in µm/kN</td><td>matrix</td><td>flexibility or compliance matrix; its inverse is the stiffness matrix</td></tr>
+        <tr><td>One part of an arrow</td><td>part</td><td>component</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>What is simplified here</h3>
+    <ul>
+      <li>The supports’ numbers are made up for teaching. No public source gives a real bearing support’s movement for each kilonewton.</li>
+      <li>The pushes are slow, and the shaft does not turn. A spinning or vibrating shaft needs more than this.</li>
+      <li>The movements are small, so twice the push gives twice the movement. The pictures draw them far larger than life.</li>
+      <li>Everything is flat: across and down only. A real support also moves along the shaft.</li>
+      <li>The rig is a simple stand-in. In a real engine, a stiff frame inside the engine holds the bearing.</li>
+      <li>Here the sensor should see the most movement. A real sensor’s angle depends on what it must find, and on access, heat and cables. One study of engine rotor supports suggests 45° between the soft and the stiff direction, to detect that a support is softer one way.</li>
+      <li>Two directions at right angles belong to symmetric matrices. Other matrices may have one such direction, two that are not at right angles, or none.</li>
+    </ul>
+
+    <h3>Sources</h3>
+    <ul>
+      <li>ESN 011’s numbers come from the course’s reference engine.</li>
+      <li>S. V. Semenov, M. Sh. Nikhamkin, N. A. Sazhenkov and I. V. Semenova, “Condition Monitoring of Aircraft Engine Rotor System with Stiffness Anisotropy of Rotor Supports. Comparative Analysis of Accelerometers Mounting Schemes”, in <i>Advances in Condition Monitoring of Machinery in Non-Stationary Operations</i>, Springer, 2016, pp. 463–471, doi 10.1007/978-3-319-20463-5_35 (abstract).</li>
+      <li>G. Strang, <i>Introduction to Linear Algebra</i>, 5th ed., Wellesley-Cambridge Press, 2016.</li>
+      <li><i>University Physics Volume 1</i>, OpenStax, 2016.</li>
+    </ul>
+  </details>
+  <details class="key" id="key"><summary>Symbols and words used in this unit</summary>
+    <dl>
+      <dt>Arrow (vector)</dt><dd>something with a size and a direction: a push, a speed, a movement. Written [across, down].</dd>
+      <dt>Velocity</dt><dd>a speed with its direction, so an arrow.</dd>
+      <dt>Part (component)</dt><dd>how much of an arrow points across, or down.</dd>
+      <dt>Minus sign in an arrow</dt><dd>the other way: [1, −1] is one across and one up.</dd>
+      <dt>Angle</dt><dd>measured from straight across, turning towards straight down, unless the question says something else.</dd>
+      <dt>cos, sin</dt><dd>in a right triangle: the side next to the angle, or opposite it, divided by the long side.</dd>
+      <dt>Part of a along b</dt><dd>the size of a × the cosine of the angle between a and b. It has the unit of a.</dd>
+      <dt>Dot product, a dot b</dt><dd>the part of a along b × the size of b. The same number comes from across × across + down × down.</dd>
+      <dt>Matrix</dt><dd>a table of numbers that turns one arrow into another. Each row gives one part of what comes out.</dd>
+      <dt>Eigenvector</dt><dd>a direction that the matrix does not turn.</dd>
+      <dt>Eigenvalue, factor</dt><dd>how many times larger an eigenvector comes out.</dd>
+      <dt>µm</dt><dd>micrometre: a thousandth of a millimetre.</dd>
+      <dt>µm/kN</dt><dd>how far a support moves for each kilonewton of push. A large number means a soft support.</dd>
+      <dt>kt</dt><dd>knots, the speed unit of pilots, about 0.51 m/s.</dd>
+      <dt>Strut</dt><dd>a straight bar that holds something up.</dd>
+      <dt>Letters in the formulas</dt><dd>a, b, c, d are numbers in an arrow or a matrix; each problem says which. F is a force, P a power, Q a size squared, u and v speeds, p and q pushes, g and h factors.</dd>
+      <dt>Clean answer</dt><dd>right on the first try, with no hints and no worked solution. Three clean answers on your own, with every type of problem in the skill done clean once, master a skill.</dd>
+      <dt>ISA</dt><dd>International Standard Atmosphere, sea level 288.15 K, 101,325 Pa.</dd>
+    </dl>
+  </details>
+
+</main>
+<script>
+(function () {
+  const P = window.JetPractice, SK = window.JetSkills, M = window.F3, PIC = window.F3P, f = window.LP.f;
+  const PRE = ['f1.angle','f1.solve','f1.factor'], SKILLS = ['f3.add','f3.rel','f3.dot','f3.mat','f3.eig','f3.derive'];
+  const $ = s => document.querySelector(s);
+  $('#lede').textContent = `A jack pushes ESN 011’s fan shaft straight down with ${f(M.A.PUSH)} kN. The shaft moves ${f(M.down[1])} µm down, and also ${f(M.down[0])} µm across. Here you learn why, and how to find a push that moves it exactly the way you push.`;
+
+  // when mastered skills next come back, in words: "tomorrow, 3 skills"
+  const nextReview = () => { const ds = Object.values(P.state().skills).filter(s => s.mastered && s.due).map(s => Math.max(1, Math.round((s.due - Date.now()) / 864e5))); if (!ds.length) return ''; const d = Math.min(...ds), n = ds.filter(x => x === d).length; return `${d === 1 ? 'tomorrow' : 'in ' + d + ' days'}, ${n} skill${n > 1 ? 's' : ''}`; };
+  // the learner's record, in numbers; the clean share leaves out worked examples (their steps are shown)
+  const results = () => {
+    const ss = SKILLS.map(id => P.skill(id)), sum = k => ss.reduce((a, s) => a + (s[k] || 0), 0);
+    const t = sum('tries'), r = sum('right'), n = sum('counted'), c = sum('clean');
+    if (!t) return '';
+    return `<p class="res"><strong>Your results:</strong> ${t} answer${t > 1 ? 's' : ''}, ${r} right in the end. ${n ? `Outside the worked examples, ${c} of ${n} clean (right on the first try, with no hint and no worked solution): ${Math.round(100 * c / n)} %.` : ''}</p>`;
+  };
+  const status = () => {
+    const st = P.state(), m = SKILLS.filter(id => P.skill(id).mastered).length;
+    const parts = [...(PRE.length ? [['check', 'Check', st.done['f3.check'], st.done['f3.check'] ? 'done' : 'earlier skills']] : []), ['watch', 'Watch', st.done['f3.watch'], st.done['f3.watch'] ? 'watched' : '≈ 10 min'], ['practise', 'Practise', m === SKILLS.length, `${m} of ${SKILLS.length} mastered`], ['do', 'Do', st.done['f3.design'], st.done['f3.design'] ? 'passed' : 'design task']];
+    $('#parts').innerHTML = parts.map(([id, t, ok, sub], i) => `<li><a href="#${id}" class="${ok ? 'ok' : ''}"><b>${i + 1} · ${t}</b>${sub}</a></li>`).join('');
+    const due = P.due().length, nr = nextReview();
+    $('#due').hidden = !due && !nr; $('#due').innerHTML = due ? `<strong>${due} to review today</strong>: skills you mastered earlier, mixed. About ${Math.max(2, due)} min ›` : `<strong>Next review: ${nr}</strong>. Come back then: the review page will be ready ›`;
+    const all = m === SKILLS.length && st.done['f3.design'];
+    if (all && !st.done['f3.mastered']) P.mark('f3.mastered');
+    $('#gate').innerHTML = `<h2 class="gh" id="gh">Your progress</h2><p><strong>${all ? 'Unit mastered.' : 'To master this unit'}</strong> ${all ? 'Every skill now comes back for review after 1, 3, 10, 30 and 60 days.' : 'get each skill right three times on your own (right on the first try, no help), with every type of problem in it done clean once, and pass the design task.'}</p>
+      <ul class="skills">${SKILLS.map(id => { const s = P.skill(id); return `<li><span>${P.ring(id)}${SK[id].title}<span class="vh">: </span></span><span class="st">${s.mastered ? 'mastered ✓' : ['worked example', SK[id].kind === 'formula' ? 'first step shown' : 'guided', 'on your own'][Math.min(s.stage, 2)] + ` · <span role="img" aria-label="${s.streak} of 3 clean answers on your own">${'●'.repeat(s.streak)}${'○'.repeat(3 - s.streak)}</span>`}${s.counted ? ` · ${s.clean || 0} of ${s.counted} clean` : ''}</span></li>`; }).join('')}<li><span>Design task</span><span>${st.done['f3.design'] ? 'passed ✓' : 'not yet'}</span></li></ul>${results()}
+      <button class="mini-link" id="reset">Reset my progress for all units</button>`;
+    $('#reset').onclick = () => { if (confirmReset()) { P.reset(); location.reload(); } };
+  };
+  // two clicks to reset, no browser dialog
+  let armed = false; const confirmReset = () => { if (armed) return true; armed = true; $('#reset').textContent = 'Click again to wipe all progress'; return false; };
+  P.on(status); status();
+
+  let doEnd = null;
+  const startBtn = (sel, label, fn) => { const m = $(sel + ' .mount'); if (!m) return; m.innerHTML = `<button class="btn primary">${label}</button>`; m.firstChild.onclick = () => fn(m); };
+  const st0 = P.state().done;
+  if (PRE.length) startBtn('#check', st0['f3.check'] ? 'Check done ✓ · take it again' : 'Start the check', m => P.check(m, PRE, { key: 'f3.check' }));
+  const mm = SKILLS.filter(id => P.skill(id).mastered).length;
+  startBtn('#practise', mm === SKILLS.length ? 'All mastered ✓ · practise again' : mm ? `Continue practising (${mm} of ${SKILLS.length} mastered)` : 'Start practising', m => P.ladder(m, SKILLS, { next: () => P.state().done['f3.design'] ? { href: '#gate', label: 'Unit mastered: see your progress ›' } : { href: '#do', label: 'Next: the design task ›' } }));
+  // a link to a part puts focus in it: its first live control, so the next Tab is there
+  addEventListener('hashchange', () => { if (!/^#(practise|do|gate|check)$/.test(location.hash)) return; const sec = $(location.hash); if (!sec) return; if (location.hash === '#gate') { sec.tabIndex = -1; sec.focus(); return; } const t = ['.endcard a', '.mount .go:not([hidden])', '.mount input:not(:disabled)', '.mount a.btn', '.mount button:not(:disabled)'].map(q => sec.querySelector(q)).find(Boolean); if (t) t.focus(); });
+  // the Symbols link in the lesson header opens the key
+  const openKey = () => { if (location.hash === '#key') { $('#key').open = true; $('#key summary').focus(); } };
+  addEventListener('hashchange', openKey); openKey();
+
+  /* ---------- Do: one sensor, one place. A unit-local design task (the shared design() words its feedback for speeds).
+     Right: within Q.TOL degrees of the softest direction, pushed either way along that line (calc.js). ---------- */
+  const Q = M.Q, S = M.A.DO, esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const START = 90, MAX = 179, line = v => ((v % 180) + 180) % 180, off = (v, t) => { const d = Math.abs(line(v) - line(t)); return Math.min(d, 180 - d); };
+  const right = v => off(v, Q.best) <= Q.TOL, stiff = v => off(v, Q.best + 90) <= Q.TOL;
+  const model = d => { const { size, turn } = M.move(d), ok = right(d), gap = f(Math.abs(turn), 1);
+    return { size, turn, ok, svg: PIC.sweep(d), short: ok ? '✓ hardly turned, and softest' : stiff(d) ? '✗ hardly turned, but stiffest' : `✗ turned by ${gap}°`, says: `moves ${f(size, 2)} µm for each kN, ${gap}° away from the push`,
+      rows: [['Movement for each kN', f(size, 2), 'µm'], ['Angle between push and movement', gap, '°', ok]] }; };
+  const degrees = raw => { const m = String(raw).replace(/[−–]/g, '-').match(/-?\d+(?:[.,]\d+)?/); return m ? +m[0].replace(',', '.') : NaN; };
+  /* worked by hand, in order, one idea a step: a value (lab, v), or the learner's own search (reply: what a try gives). then: said after a right answer only. Numbers: calc.js (F3.H).
+     Step 3: the learner chooses a first s (3a), works out both of its factors (3b, 3c), and only then does the page do the sums (3d). `my.s` is
+     that first s; its texts and values are getters, because they follow it */
+  const H = M.H, neg = v => String(v).replace('-', '−'), br = v => v.map(neg).join(', '), U = 'µm/kN', [K1, K2] = H.kFirst, [B1, B2] = H.outB, two = v => neg(+v.toFixed(2));
+  const DIV = 'Factor = movement ÷ push, for the same part.', half = v => neg(+v.toPrecision(4));
+  const across = s => `${S[0]} + ${S[1]} × ${half(s)} = ${two(H.k(s)[0])}`, downK = s => `(${S[2]} + ${S[3]} × ${half(s)}) ÷ ${half(s)} = ${two(H.k(s)[1])}`;
+  const tryS = s => { if (s === 0) return `With s = 0 the push goes straight across, but the shaft also moves ${S[2]} µm down. So this push is turned. Use more push down.`;
+    const [x, y] = H.k(s); if (s < 0) return Math.abs(x - y) < 0.02 ? `The push [1, ${half(s)}] is not turned either. But it is the other direction, which comes next. Now find the one between 0 and 1.` : 'A negative s pushes up. Try an s between 0 and 1 first.';
+    return `s = ${half(s)}. Across: ${across(s)}. Down: ${downK(s)}. ${x > y ? 'Across is bigger, so push down less: a smaller s.' : 'Down is bigger, so push down more: a bigger s.'}`; };
+  const my = { s: 0.3 }, mine = L => L.filter(([t], i) => L.findIndex(x => Math.abs(x[0] - t) < 1e-9) === i), apart = (L, v, tol) => mine(L).filter(([t]) => Math.abs(t - v) > 2 * tol), near1 = v => Math.max(0.05, 0.006 * v);
+  const goOn = s => { const [x, y] = H.k(s); return Math.abs(s - H.s) <= 0.005 ? `The two factors are equal, so the push [1, ${H.s}] is not turned. You found it.` : `The two factors are different, so this push is turned. ${x > y ? 'Across is bigger, so push down less: a smaller s.' : 'Down is bigger, so push down more: a bigger s.'}`; };
+  const HAND = [
+    { lead: `Start with the push [${br(H.first)}] kN, which points at 45°.`, lab: '1. Its factor across =', v: K1, unit: U, tol: 0.05, hints: ['Movement across uses the top row: first number × push across, plus second number × push down.', DIV],
+      how: `(${S[0]} × ${H.first[0]} + ${S[1]} × ${H.first[1]}) ÷ ${H.first[0]} = ${K1} ${U}.`,
+      traps: [[S[0], 'That is the first number only. Add the second number × the push down.'], [S[1], 'That is the second number only. Add the first number × the push across.'], [K2, 'That is the factor down: the second row. Across uses the top row.'], [S[0] * S[1], 'Multiply each number by its part of the push, then add.']] },
+    { lab: '2. Its factor down =', v: K2, unit: U, tol: 0.05, hints: ['Movement down uses the second row.', DIV],
+      how: `(${S[2]} × ${H.first[0]} + ${S[3]} × ${H.first[1]}) ÷ ${H.first[1]} = ${K2} ${U}.`, then: 'The two factors are different, so this push is turned. Across is bigger, so push down less.',
+      traps: [[S[2], 'That is the first number only. Add the second number × the push down.'], [S[3], 'That is the second number only. Add the first number × the push across.'], [K1, 'That is the factor across: the top row. Down uses the second row.'], [S[2] * S[3], 'Multiply each number by its part of the push, then add.']] },
+    { lead: 'Now search. Push 1 across and s down: [1, s] kN. Which s makes the two factors equal? Choose a first s between 0 and 1.', lab: '3a. My first s =', get v() { return my.s; }, unit: '', tol: 0, choose: true, hints: ['Any s from 0.1 to 0.9 is a good start.'], how: 'Any s from 0.1 to 0.9 will do, for example s = 0.3.', traps: [],
+      reply: s => s === 1 ? 'With s = 1 you have the push of steps 1 and 2. Across was bigger, so push down less: an s below 1.' : s > 1 ? 'At s = 1 across was bigger, so push down less: an s below 1.' : s > 0 ? 'That is hardly any push down. Start with an s from 0.1 to 0.9.' : 'The push must point down too. Start with an s from 0.1 to 0.9.' },
+    { get lead() { return `Your push is [1, ${half(my.s)}] kN. Work out its two factors.`; }, lab: '3b. Its factor across =', get v() { return H.k(my.s)[0]; }, unit: U, get tol() { return near1(this.v); }, dp: 2, hints: [`Movement across uses the top row: ${S[0]} × 1 + ${S[1]} × s.`, 'Divide it by the push across, which is 1.'], get how() { return `${across(my.s)} ${U}.`; },
+      get traps() { return apart([[S[0], 'That is the first number only. Add the second number × the push down.'], [S[1] * my.s, 'That is the second number’s part only. Add the first number × the push across.'], [H.k(my.s)[1], 'That is the factor down: the second row. Across uses the top row.'], [K1, 'That is the factor for s = 1. Use your own s.'], [S[0] * my.s + S[1], 'The first number goes with the push across, 1. The second goes with the push down, s.']], this.v, this.tol); } },
+    { lab: '3c. Its factor down =', get v() { return H.k(my.s)[1]; }, unit: U, get tol() { return near1(this.v); }, dp: 2, hints: [`Movement down uses the second row: ${S[2]} × 1 + ${S[3]} × s.`, 'Divide it by the push down, which is s.'], get how() { return `${downK(my.s)} ${U}.`; }, get then() { return goOn(my.s); },
+      get traps() { return apart([[S[2] + S[3] * my.s, 'That is the movement down. Divide it by the push down, your s.'], [H.k(my.s)[0], 'That is the factor across: the top row. Down uses the second row.'], [K2, 'That is the factor for s = 1. Use your own s.'], [S[3], 'That is the second number only. Add the first number × the push across, then divide by s.'], [(S[2] * my.s + S[3]) / my.s, 'The first number goes with the push across, 1. The second goes with the push down, s.']], this.v, this.tol); } },
+    { lead: 'Now choose your next s. From here on, the page works out both factors for you. Go on until they are equal.', lab: '3d. Try s =', v: H.s, unit: '', tol: 0.005, dp: 1, search: true, reply: tryS, hints: ['Factor across = 6 + 2 × s. Factor down = (2 + 3 × s) ÷ s.'.replace('6 + 2', `${S[0]} + ${S[1]}`).replace('2 + 3', `${S[2]} + ${S[3]}`), 'Try the middle first. Then halve the part that is left.'],
+      how: `across, ${across(H.s)}. Down, ${downK(H.s)}. They are equal at s = ${H.s}.`, then: `So the push [1, ${H.s}] is not turned. Its factor is ${H.kA} ${U}.`, traps: [] },
+    { lead: `The matrix is symmetric: the ${S[1]} appears twice. So the second direction is at right angles to [1, ${H.s}]. Swap the two parts and change one sign: [${H.s}, −1]. Twice that is [${br(H.b)}].`, lab: `4. Factor of the push [${br(H.b)}] kN =`, v: H.kB, unit: U, tol: 0.05, hints: [`Movement across: first number × ${H.b[0]}, plus second number × (${neg(H.b[1])}).`, `Then divide by the push across, ${H.b[0]} kN.`],
+      how: `(${S[0]} × ${H.b[0]} + ${S[1]} × (${neg(H.b[1])})) ÷ ${H.b[0]} = ${H.kB} ${U}.`, then: `Down agrees: ${neg(B2)} ÷ (${neg(H.b[1])}) = ${B2 / H.b[1]}.`,
+      traps: [[B2, `That is the movement down. A factor is a movement divided by the same part of the push, as in ${neg(B2)} ÷ (${neg(H.b[1])}).`], [-B2, `That is the movement down, without its sign. A factor is a movement divided by the same part of the push, as in ${neg(B2)} ÷ (${neg(H.b[1])}).`], [-H.kB, `Minus divided by minus is plus: look again at ${neg(B2)} ÷ (${neg(H.b[1])}).`], [S[0] * H.b[0] - S[1] * H.b[1], `The push down is ${neg(H.b[1])}, so its part is taken away.`], [H.kA, `That is the factor of the push [1, ${H.s}].`], [S[0], 'That is the first number only. Use the second number × the push down too.']] },
+    { lead: `The two factors are ${H.kA} and ${H.kB}. The push with the bigger factor points along the softest direction: the shaft moves most that way.`, lab: '5. Angle of the softest push, from straight across =', v: H.at, dp: 1, unit: '°', tol: 0.5, hints: [`Which push has the factor ${H.kA}? Tangent = its part down ÷ its part across.`, 'Undo the tangent with tan⁻¹, as in f1.'],
+      how: `tan⁻¹(${H.s} ÷ 1) = ${f(H.at, 1)}°.`,
+      traps: [[90 - H.at, 'That is the angle from straight down. Measure from straight across: part down ÷ part across.'], [H.s, `That is the tangent, ${H.s}. Undo it with tan⁻¹, with the calculator in degrees.`], [H.atB, 'That is the push with the smaller factor: the stiffest direction.'], [180 + H.atB, 'That is the push with the smaller factor: the stiffest direction.'], [45, `That is the angle of the push [${br(H.first)}]. This push is [1, ${H.s}].`], [Math.floor(H.at), 'Nearly. Work it out again, and round only at the end.']] }];
+  const SOLVED = `<h4 class="solh">Worked solution</h4><ol>
+      <li>Push [${br(H.first)}] kN. Factor across: (${S[0]} × 1 + ${S[1]} × 1) ÷ 1 = ${K1}. Factor down: (${S[2]} × 1 + ${S[3]} × 1) ÷ 1 = ${K2}. They are different, so this push is turned.</li>
+      <li>Across is bigger, so push down less: s is between 0 and 1.</li>
+      <li>Try s = 0.25. Across: ${across(0.25)}. Down: ${downK(0.25)}. Down is bigger, so push down more.</li>
+      <li>Try s = ${H.s}. Across: ${across(H.s)}. Down: ${downK(H.s)}. They are equal: the push [1, ${H.s}] is not turned.</li>
+      <li>The matrix is symmetric, so the second direction is at right angles: [${br(H.b)}]. Its factor is (${S[0]} × ${H.b[0]} + ${S[1]} × (${neg(H.b[1])})) ÷ ${H.b[0]} = ${H.kB}.</li>
+      <li>${H.kA} is larger than ${H.kB}, so the push [1, ${H.s}] points along the softest direction.</li>
+      <li>Its angle is tan⁻¹(${H.s} ÷ 1) = ${f(H.at, 1)}°, which is ${Q.ANS}° to the nearest degree.</li></ol>
+      <p><strong>Does it make sense?</strong> A push straight across moves the shaft ${S[0]} µm across for each kN. A push straight down moves it only ${S[3]} µm down. So the softest direction must be nearer to straight across than to straight down, and ${Q.ANS}° is.</p>
+      <p><strong>On the job:</strong> push along ${Q.ANS}°, and a sensor on that line sees ${H.kA} µm for each kN. Push at right angles to that, and a sensor on the new line sees only ${H.kB}. This is a slow, simplified test. On a real engine, the sensor is usually an accelerometer fixed to the casing. It feels the casing shake, and does not see the shaft itself. Its angle also depends on what it must find.</p>`;
+  window.F3DO = { HAND, SOLVED };   // for the tests and the copy sheet
+  const doTask = el => {
+    el.innerHTML = `<div class="item design">
+      <div class="dpic before">${PIC.place}</div>
+      <p class="ctx">Another bearing on the test stand has a different support. You have one vibration sensor, and one place to put it. It is a small probe fixed to the test stand, beside the shaft. It reads only the shaft’s movement along its own line. So at the wrong angle, it can miss most of the movement.</p>
+      <ul class="ctx facts">
+        <li>The support’s matrix, in µm for each kN: top row ${S[0]}, ${S[1]}; second row ${S[2]}, ${S[3]}.</li>
+        <li>The push always has the same size, but it can point at any angle. You choose the angle.</li>
+        <li>Angles start at straight across (0°) and turn towards straight down (90°).</li>
+      </ul>
+      <p class="ctx"><strong>At which angle does the shaft move most, to the nearest whole degree?</strong></p>
+      <p class="ctx">Predict first: your best estimate is fine. Then work it out by hand, and check it on the model.</p>
+            <form class="num-row predict"><label for="dpred">Your prediction</label> <input id="dpred" inputmode="decimal" autocomplete="off" aria-describedby="dfbp"> <span>°</span> <button class="btn primary" type="submit">Save my prediction</button></form>
+      <p class="fbp" id="dfbp" aria-live="polite"></p>
+      <div class="hand" hidden></div>
+      <div class="row2 tools"><button type="button" class="tool" data-t="pad" aria-expanded="false">✎ Scratch pad</button><button type="button" class="tool" data-t="calc" aria-expanded="false">Calculator</button></div>
+      <div class="panels"><div class="panel pad" hidden></div><div class="panel calc" hidden></div></div>
+      <div class="model" hidden>
+        <p class="ctx" id="dhow">Slide the push to the angle you found. Do the two arrows lie on one line there? Does any other angle move the shaft more?</p>
+        <div class="slider"><label for="dsl">Push at</label> <button type="button" class="mini" data-d="-10" aria-label="10 degrees less">−10</button><button type="button" class="mini" data-d="-1" aria-label="1 degree less">−1</button><input id="dsl" type="range" min="0" max="${MAX}" step="1" value="${START}" aria-describedby="dhow"><button type="button" class="mini" data-d="1" aria-label="1 degree more">+1</button><button type="button" class="mini" data-d="10" aria-label="10 degrees more">+10</button> <output for="dsl" aria-live="off"></output><span class="live" aria-hidden="true"></span></div>
+        <div class="dz"><div class="dpic"></div><div class="dread"></div></div>
+        <p class="sum" aria-live="polite"></p>
+        <form class="num-row final"><label for="dans">Softest angle =</label> <input id="dans" inputmode="decimal" autocomplete="off" aria-describedby="dfb"> <span>°</span> <button class="btn primary" type="submit">Check</button></form>
+        <p class="fb" id="dfb" role="status" hidden></p>
+        <div class="whyq" hidden></div>
+        <div class="solution" hidden></div>
+      </div></div>`;
+    const q = s => el.querySelector(s), live = q('.model .dpic'), rng = q('#dsl'), out = q('output'), fb = q('.fb');
+    let pred = null, sumT = 0;
+    const draw = () => { const d = +rng.value, m = model(d); out.textContent = `${d}°`; rng.setAttribute('aria-valuetext', `${d} degrees: ${m.says}`); q('.live').textContent = m.short;
+      live.innerHTML = m.svg; q('.dread').innerHTML = m.rows.map(([k, v, u, ok]) => `<div class="rd ${ok === undefined ? '' : ok ? 'ok' : 'no'}"><span>${k}</span><strong>${v}</strong> ${u}</div>`).join('');
+      clearTimeout(sumT); sumT = setTimeout(() => { if (document.activeElement !== rng) q('.sum').textContent = `Push at ${d}°: the shaft ${m.says}.`; }, 600); };
+    q('form.predict').onsubmit = e => { e.preventDefault(); const v = degrees(q('#dpred').value);
+      if (!Number.isFinite(v)) { q('.fbp').textContent = 'Type a number of degrees first: your best estimate is fine.'; return; }
+      pred = v; q('form.predict').querySelectorAll('input, button').forEach(x => { x.disabled = true; });
+      q('.fbp').innerHTML = `<strong>Prediction saved: ${f(v)}°.</strong> It is not marked: you compare it with the answer at the end.`;
+      byHand(); };
+    /* the calculator and the scratch pad, from the prediction to the end */
+    const st = { strokes: [], text: '', calc: '' }, box = () => [...el.querySelectorAll('form input:not(:disabled):not([type=range])')].find(x => !x.closest('[hidden]')), LP = window.LP;
+    const vals = [['top row, first number', S[0], 'µm/kN'], ['top row, second number', S[1], 'µm/kN'], ['second row, first number', S[2], 'µm/kN'], ['second row, second number', S[3], 'µm/kN']];
+    LP.escClose(el);
+    const calc = () => LP.calcPanel(q('.calc'), st, { vals }, box());
+    el.querySelectorAll('.tool').forEach(t => t.onclick = () => { const pad = t.dataset.t === 'pad', p = q(pad ? '.pad' : '.calc'), open = p.hidden; p.hidden = !open; t.setAttribute('aria-expanded', String(open));
+      if (open) { pad ? LP.padPanel(p, st) : calc(); const x = p.querySelector(pad ? 'textarea' : 'input'); x.focus({ preventScroll: true }); if (getComputedStyle(p).position !== 'fixed') x.scrollIntoView({ block: 'center' }); }
+      q('.panels').classList.toggle('two', !q('.pad').hidden && !q('.calc').hidden); });
+    /* the hand-worked values, one at a time; the model opens after the last */
+    const byHand = () => { const h = q('.hand'); h.hidden = false;
+      h.innerHTML = `<p class="ctx"><strong>Now work it out by hand.</strong> A push is written [across, down]. The model opens after step 5.</p>`;
+      next(0); };
+    const next = i => { if (HAND[i] && HAND[i].search && Math.abs(my.s - H.s) <= HAND[i].tol) i++;   // the first s was already the right one
+      if (i === HAND.length) { q('.dpic.before').remove(); q('.model').hidden = false; draw(); q('.fbp').innerHTML += ' Your hand-worked angle is below.'; if (!q('.calc').hidden) calc(); rng.focus(); return; }
+      const s = HAND[i], li = document.createElement('div'); let miss = 0, hint = 0, last = null; li.className = 'hv'; q('.hand').append(li);
+      let told = i; while (!HAND[told].lead) told--;   // the sentence that names the push: this step's own, or the last one said (steps 2 and 3c go on with the same push)
+      li.innerHTML = `${s.lead ? `<p class="ctx" id="dhl${i}">${s.lead}</p>` : ''}<form class="num-row"><label for="dh${i}">${s.lab}</label> <input id="dh${i}" inputmode="${s.v < 0 ? 'text' : 'decimal'}" autocomplete="off" aria-describedby="dhl${told} dhf${i}"> <span>${s.unit}</span> <button class="btn primary" type="submit">Check</button></form><div class="row2"><button type="button" class="tool" data-h>Hint 1 of ${s.hints.length}</button><button type="button" class="tool show" hidden>Show me this step</button></div><ol class="hints" hidden aria-live="polite"></ol>${s.search ? '<ol class="tries" hidden aria-label="Your tries"></ol>' : ''}<p class="fb fbs" id="dhf${i}" role="status" hidden></p>`;
+      const g = x => li.querySelector(x), inp = g('input'), say = (t, k = '') => { const b = g('.fb'); b.hidden = false; b.className = `fb fbs ${k}`; b.innerHTML = t;   // the mark (✗, ✓ or ≈) comes from the class (kit/lesson/unit.css)
+        b.scrollIntoView({ block: 'nearest' }); };
+      const free = t => { say(t + ' Not counted as wrong.'); inp.focus(); };
+      const close = () => { li.classList.add('done'); inp.value = s.choose ? half(s.v) : f(s.v, s.dp || 0); inp.removeAttribute('aria-invalid'); g('form').querySelectorAll('input, button').forEach(x => { x.disabled = true; }); g('form .btn').hidden = true; if (g('.tries')) g('.tries').hidden = !g('.tries').children.length; g('.row2').remove(); g('.hints').remove(); say(s.choose ? `<strong>Your push:</strong> [1, ${half(s.v)}] kN.` : `<strong>Right:</strong> ${s.how}${s.then ? ' ' + s.then : ''}`, 'ok'); next(i + 1); };
+      const tried = v => { const [x, y] = H.k(v), o = g('.tries'), l = document.createElement('li'); l.textContent = `s = ${half(v)}: ${two(x)} across, ${two(y)} down`; o.append(l); o.hidden = false; }; if (s.search) tried(my.s);   // the learner's own first try heads the list
+      g('[data-h]').onclick = e => { const o = g('.hints'); hint++; o.hidden = false; o.innerHTML = s.hints.slice(0, hint).map(x => `<li>${x}</li>`).join(''); e.target.textContent = hint >= s.hints.length ? 'No more hints' : `Hint ${hint + 1} of ${s.hints.length}`; if (hint >= s.hints.length) { e.target.disabled = true; inp.focus(); } };
+      g('.show').onclick = () => { say(`<strong>This is how:</strong> ${s.how} Type the result to go on.`); inp.value = ''; inp.removeAttribute('aria-invalid'); inp.focus(); };
+      inp.oninput = () => inp.removeAttribute('aria-invalid');
+      g('form').onsubmit = e => { e.preventDefault(); const raw = inp.value, slip = x => LP.nearestTrap(x, s.traps, s.tol), rd = LP.read(raw, s.v, s.tol, slip), tail = LP.typedUnit(raw);
+        if (rd.ask) return free(rd.ask);
+        if (/\d\s*[*×x\/÷+^]\s*[\d(]|√|sqrt|[()]/.test(tail && LP.unitDims(tail) ? raw.slice(0, raw.lastIndexOf(tail)) : raw)) return free('Type the number, not the calculation: the calculator can work it out.');
+        if (!Number.isFinite(rd.v)) return free('Type a number first.');
+        const uc = LP.unitCheck(raw, s.unit); if (uc && uc.ask) return free(uc.ask);
+        if (s.choose) { if (rd.v >= 0.1 && rd.v < 1) { my.s = rd.v; return close(); } if (last !== raw.trim()) { last = raw.trim(); miss++; } else miss = Math.max(miss, 2); if (miss >= 2) g('.show').hidden = false; say(`<strong>Choose another s.</strong> ${s.reply(rd.v)} Not counted as wrong.`); inp.focus(); inp.select(); return; }
+        if (!(uc && uc.wrong)) { if (Math.abs(rd.v - s.v) <= s.tol) return close(); const few = s.dp && !s.search && LP.fewFigures(raw, rd.v, s.v); if (few) return free(few); }
+        if (s.search) { if (last !== raw.trim()) { last = raw.trim(); miss++; if (rd.v > 0) tried(rd.v); } else miss = Math.max(miss, 2); if (miss >= 2) g('.show').hidden = false; say(`<strong>Not equal yet.</strong> ${s.reply(rd.v)}`); inp.focus(); inp.select(); return; }
+        inp.setAttribute('aria-invalid', 'true'); const t = slip(rd.v), why = uc && uc.wrong ? uc.wrong : t ? t[1] : `Check your working on the scratch pad. ${s.hints[0]}`;
+        if (last === raw.trim()) { g('.show').hidden = false; say('<strong>Same value as before.</strong> ' + why + ' Not counted again: change it, then check.', 'bad'); inp.focus(); inp.select(); return; }
+        last = raw.trim(); miss++; if (miss >= 2) g('.show').hidden = false; say(`<strong>Not yet.</strong> ${why}`, 'bad'); inp.focus(); inp.select(); };
+      if (!q('.calc').hidden) calc(); inp.focus(); li.scrollIntoView({ block: 'nearest' }); };
+    rng.oninput = draw; live.model = { at: PIC.sweep, min: 0, max: MAX };   // a unit page frames its stage for the whole range (kit/lesson/unit.js)
+    el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { rng.value = Math.min(MAX, Math.max(0, +rng.value + +b.dataset.d)); draw(); });
+    q('form.final').onsubmit = e => { e.preventDefault(); const inp = q('#dans'), v = degrees(inp.value); fb.hidden = false; fb.className = 'fb'; requestAnimationFrame(() => { if (!fb.classList.contains('ok')) fb.scrollIntoView({ block: 'nearest' }); });   // the message, on screen; its mark (✗, ✓ or ≈) comes from the class, as in the steps by hand
+      if (!Number.isFinite(v)) { fb.textContent = 'Type a number of degrees first.'; return; }
+      const d = Math.min(MAX, Math.round(line(v)) % 180), m = model(d), at = `At ${d}°`, typed = String(v).replace('-', '−'), same = Math.abs(v - d) > 0.5 ? ` (${typed}° is on the same line as ${d}°)` : '';
+      rng.value = right(v) ? Q.ANS : d; draw();   // the picture and the verdict show the push the feedback is about
+      if (!right(v)) { inp.setAttribute('aria-invalid', 'true'); fb.classList.add('bad');
+        fb.innerHTML = '<strong>Not yet.</strong> ' + (stiff(v) ? `${at}${same} the support hardly turns the push. But the shaft moves only ${f(m.size, 2)} µm for each kN: this is the stiffest direction. Look for the other one.`
+          : off(v, 90 - Q.best) <= Q.TOL ? `${at}${same} the movement is ${f(Math.abs(m.turn), 1)}° away from the push. Did you measure from straight down? Measure from straight across.`
+          : off(v, -Q.best) <= Q.TOL ? Math.sin(v * Math.PI / 180) < 0 ? `At ${typed}° the push points across and up. That is the same line as ${d}°. Angles here turn towards straight down.` : `${at}${same} the push points back and down. Start from straight across, and turn towards straight down by less than 90°.`
+          : off(v, Q.best) <= 6 ? `So close. ${at}${same} the movement is still ${f(Math.abs(m.turn), 1)}° away from the push. Turn the push until the two arrows lie on one line.`
+          : `${at}${same} the shaft moves ${f(m.size, 2)} µm for each kN, ${f(Math.abs(m.turn), 1)}° away from the push. Turn the push towards the movement, and it moves more.`); inp.focus(); inp.select(); return; }
+      inp.removeAttribute('aria-invalid'); fb.classList.add('ok');
+      const miss = off(pred, Q.best), worst = Q.best + 90, whole = Math.round(line(v)) === Q.ANS;   // whole: the angle asked for; else it is within Q.TOL, and the reply says how it was rounded
+      fb.innerHTML = `<strong>${whole ? `Right: ${Q.ANS}° to the nearest degree.` : `Right: within ${Q.TOL}° of the softest angle.`}</strong> ${whole ? '' : `That angle is ${f(Q.best, 1)}°, so ${Q.ANS}° to the nearest degree. `}${Math.abs(line(v) - v) > 0.5 ? 'Your angle is the same line, pushed the other way. ' : ''}Check it with the push [1, ${H.s}]: the matrix gives [${M.mul(S, H.a).join(', ')}], which is ${f(Q.big)} times [1, ${H.s}]. ${miss <= 3 ? `Your prediction, ${f(pred)}°, was within 3°: well judged.` : `Your prediction was ${f(pred)}°, ${f(miss)}° away.`} At ${f(pred)}° the shaft moves ${f(M.move(pred).size, 2)} µm for each kN. The best angle gives ${f(Q.big, 2)}, and the worst, ${f(worst)}°, gives ${f(Q.small, 2)}.`;
+      q('form.final').querySelectorAll('input, button').forEach(x => { x.disabled = true; });
+      const ex = { q: 'Why do the two arrows lie on one line at the softest angle?', ans: 1,
+        choices: ['The first number of the top row and the last number of the second row are equal', 'The factor across and the factor down are equal there', 'A symmetric matrix never turns a push'],
+        whyNot: [`They are ${S[0]} and ${S[3]}: not equal. Look at the two factors of this push.`, '', `It does turn most pushes. Straight down, the movement is ${f(Math.abs(M.move(90).turn), 1)}° away from the push.`] };
+      const w = q('.whyq'); w.hidden = false;
+      w.innerHTML = `<p id="whyq"><strong>${ex.q}</strong></p><div class="choices judge" role="group" aria-labelledby="whyq">${ex.choices.map((t, k) => `<button type="button" data-k="${k}">${esc(t)}</button>`).join('')}</div><p class="fbw" role="status"></p>`;
+      const told = (t, k) => { const o = w.querySelector('.fbw'); o.className = `fbw fb ${k}`; o.innerHTML = t; requestAnimationFrame(() => o.scrollIntoView({ block: 'nearest' })); };   // the reply, whole and on screen
+      w.querySelectorAll('button').forEach(b => b.onclick = () => {
+        if (b.getAttribute('aria-disabled') === 'true') return;
+        if (+b.dataset.k !== ex.ans) { b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); b.tabIndex = -1; w.querySelector('button:not([aria-disabled])')?.focus(); told(`<strong>Not that one.</strong> ${ex.whyNot[+b.dataset.k]}`, 'bad'); return; }
+        w.querySelectorAll('button').forEach(x => { x.setAttribute('aria-disabled', 'true'); x.setAttribute('aria-pressed', String(x === b)); if (x !== b) x.tabIndex = -1; }); b.classList.add('chosen');
+        told(`<strong>Yes.</strong> Both parts grow by the same factor, so the direction stays the same: it is an eigenvector. This support has two such directions, at right angles. Their factors are ${f(Q.big)} and ${f(Q.small)} µm for each kN. The push with the larger factor points along the softest direction, so the sensor goes on that line.`, 'ok');
+        P.mark('f3.design');
+        const ec = document.createElement('div'); ec.className = 'endcard'; ec.innerHTML = doEnd(); const so = q('.solution'); so.innerHTML = SOLVED; so.hidden = false; so.after(ec);
+        const o = w.querySelector('.fbw'); o.removeAttribute('role'); o.tabIndex = -1; o.focus({ preventScroll: true });   // the focus goes to the reply, so it is read once; Tab goes on to the way back, after the worked solution
+      });
+      w.querySelector('button').focus({ preventScroll: true });
+      requestAnimationFrame(() => { w.scrollIntoView({ block: 'nearest' }); fb.scrollIntoView({ block: 'nearest' }); });   // the question, and above all the verdict's first line
+    };
+    q('#dpred').focus();
+  };
+  doEnd = () => { const ms = SKILLS.filter(id => P.skill(id).mastered).length, nr = nextReview(); return `<p role="status"><strong>Design task passed ✓</strong> ${ms === SKILLS.length ? `All ${SKILLS.length} skills are mastered too: the unit is mastered.` : `Still to master in Practise: ${SKILLS.length - ms} of ${SKILLS.length} skills.`}${nr ? ` Next review: ${nr}.` : ''}</p><p><a class="btn primary" href="${ms === SKILLS.length ? '#gate' : '#practise'}">${ms === SKILLS.length ? 'See your progress ›' : 'Back to Practise ›'}</a></p>`; };
+  P.on(() => { const ec = $('#do .endcard'); if (ec && !ec.contains(document.activeElement)) ec.innerHTML = doEnd(); });
+  startBtn('#do', st0['f3.design'] ? 'Design task passed ✓ · open it again' : 'Open the design task', doTask);
+  if (location.hash === '#practise') $('#practise .mount button').click();
+})();
+</script>
+</body>
+</html>

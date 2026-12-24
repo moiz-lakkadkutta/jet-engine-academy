@@ -1,0 +1,79 @@
+# f3 · brief: "Push it down, it moves sideways"
+
+Unit id `f3` · module `00-foundations` · exit level **L2**. Re-cut of the topic bank row f3 (narrated-lessons §9): Vectors & linear algebra. Knowledge tree `f3`, prerequisite f2.
+
+## Story
+
+- **Chapter:** Ch 1 · Foundations · *The Engine Asks* · role **Apprentice** (`design/story.md` §5).
+- **Act beat:** Act I, one of ESN 011's thirteen questions: "Push me straight down and I also move sideways. Why, and is there a way to push so that I move straight?" The third tool: arrows, and the machines that turn them.
+- **Callbacks:** f1 found the size and angle of the wind at the fan tip from two sides of a triangle. Here the same wind comes from subtracting two arrows, at mid-span. Forward link: Structures (Ch 10) uses the same favourite directions for a spinning shaft and a vibrating blade.
+
+## Hook
+
+ESN 011 is on the stand, not running. A jack pushes its fan shaft straight down with 10 kN, and two dial gauges read the movement: 50 µm down, and 20 µm sideways. Nothing pushed it sideways. Where did that come from, and which way must the jack push so that the shaft moves exactly the way it is pushed? The calculation answers it: the support turns the push arrow into the movement arrow like a machine, a 2 × 2 matrix, and that machine has two directions it does not turn.
+
+## Watch (≤ 4 min to listen, about 10 with the questions)
+
+| Ch | Steps | What happens |
+|---|---|---|
+| 0 · The stubborn shaft | hook, guess | Jack, shaft, two dial gauges; guess where the sideways movement comes from (never marked) |
+| 1 · Arrows | 3 | An arrow is its parts; adding is nose to tail; the wind a blade feels = air − blade, at mid-span (number ask) |
+| 2 · A machine for arrows | 4 | How much of one arrow lies along another (the dot product, power as force · velocity); the support as a 2 × 2 table, one row per gauge, each row a dot product; push down and sideways together (number ask) |
+| 3 · Favourite directions | 3 | Turn the push right round the circle: the movement traces an ellipse and lines up with the push twice; the learner shows that (1, 1) comes out as (a + b) times itself (formula ask); eigenvector and eigenvalue get their names; recap |
+
+Every number from calc.js (JetRef + declared assumptions). Spoken sentences ≤ 20 words, `data-at` / `data-hi` cues on every picture.
+
+## Skills (6)
+
+| Id | Kind | Skill | Machines (rule 7) |
+|---|---|---|---|
+| `f3.add` | number | Split arrows into parts and add them | engine thrust in a climb, mount forces, crosswind landing, two tow ropes |
+| `f3.rel` | number | Velocity seen from a moving part | fan at mid-span, propeller, wind turbine, cyclist in rain, turbine blade |
+| `f3.dot` | number | How much of one arrow lies along another | power from force and velocity, drag along the flight path, blade force along its motion |
+| `f3.mat` | number | Put an arrow through a 2 × 2 matrix | bearing support, engine axes to ground axes, a sheared panel |
+| `f3.eig` | number | Favourite directions and their factors | bearing support, two coupled blades, a stretched panel |
+| `f3.derive` | formula | Work with arrows in letters | components, relative speed, matrix rows, factors of a symmetric 2 × 2 |
+
+### Taught before tested
+
+Each skill uses only what the Watch voice or picture teaches (optional text doesn't count). Two places need care:
+
+- **f3.eig:** the Watch shows (1, 1) on a table with equal numbers on the diagonal. So the skill keeps to such tables, where the favourite directions are (1, 1) and (1, −1), or gives a direction and asks for its factor. No characteristic equation unless the Watch teaches it. The Do's 6, 2 / 2, 3 table is found by turning the push, not by algebra; the feedback checks the answer by putting (2, 1) through the table: (14, 7), 7 times itself.
+- **f3.mat, engine axes to ground axes:** only if the Watch shows that turning an arrow is also a table. Otherwise drop that machine.
+
+Wrong belief to ask for first and test again in Practise: "it moves the way you push it". The Practise case also gives a number the learner doesn't need.
+
+## Do: design task "One sensor, one place"
+
+Predict, then test on a live model: a second engine's shaft support has the table 6, 2 / 2, 3 µm per kN, which is not the same both ways. You may fit one vibration sensor on the casing. At which angle does the shaft move most for the same push? A slider for the push direction (1° steps), the push arrow, the movement arrow and the ellipse it traces, the movement per kN, and the angle between the two arrows. The answer is 27° from horizontal, where push and movement line up (the factor is 7). The why: along a favourite direction the support doesn't turn the push, and the one with the biggest factor is the softest.
+
+**Deck:** none (no simulator shows a support's stiffness as a table).
+
+## Exit level
+
+L2: split, add and subtract arrows by hand, put an arrow through a 2 × 2 matrix, and find the direction that a symmetric matrix does not turn, with units and a sense check.
+
+## Review
+
+`f1.angle`, `f1.solve`, `f1.units`
+
+## Personas
+
+Core P1, P2, P4, P5, P6, plus:
+
+- **P3** second-year aerospace undergraduate: rigour against a first linear algebra course (Strang), and whether eigenvectors come from an idea and not a recipe.
+- **P10** licensed aircraft maintenance engineer: do the jack, the dial gauges and the sensor look like a shop, and is it worth the maths?
+
+## Numbers (declared assumptions, beyond JetRef)
+
+- Support flexibility 5, 2 / 2, 5 µm per kN: two struts at 45° to the axes, one softer than the other. Its favourite directions are the two struts, with factors 7 and 3 µm per kN (stiffness 143 and 333 kN/mm, the usual size for a large fan's bearing support; the builder finds a source or says "illustrative").
+- Mid-span wind: blade speed from JetRef (fanD, fanHubTip, N1) and the same fan-face axial speed as f1's calc.
+- Simplifications to state on the page: slow pushes only (no spinning, no vibration yet), small movements, and a flat two-direction picture of the support. Sensor places on a real engine are also set by access, heat and cables.
+
+## Pictures
+
+- `rig.js` (hook): the shaft end in its support with two struts, the jack, the two dial gauges. Its loop: the jack presses slowly and lets go; the shaft slides down and sideways and both needles follow (the movement is drawn much larger than life, and says so).
+- `arrows.js`: arrows nose to tail; the wind at the blade.
+- `machine.js`: the table as two dials fed by one arrow; the push circle and the movement ellipse.
+
+**New pics primitives:** none
