@@ -7863,8 +7863,9 @@ matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', figLoo
 
 
 let figT = 0;
-addEventListener('resize', () => { cancelAnimationFrame(figT); figT = requestAnimationFrame(() => { const svg = $('svg', fig); if (!svg || fig.hidden || !fig.dataset.src || !fig.clientWidth) return;
-  const b = svg.getBBox(), k = [svg.clientWidth, b.width, b.height].map(Math.round).join(); if (k !== figKey) { figKey = k; bare(svg); settle(svg); } }); });
+function reframe() { const svg = $('svg', fig); if (!svg || fig.hidden || !fig.dataset.src || !fig.clientWidth) return;
+  const b = svg.getBBox(), k = [svg.clientWidth, b.width, b.height].map(Math.round).join(); if (k !== figKey) { figKey = k; bare(svg); settle(svg); } }
+addEventListener('resize', () => { cancelAnimationFrame(figT); figT = requestAnimationFrame(reframe); });
 
 
 const bare = svg => $$('text', svg).forEach(t => { t.style.removeProperty('font-size'); delete t.dataset.fs0; if (t.dataset.uy) { t.style.removeProperty(t.dataset.uy === 't' ? 'translate' : 'transform'); delete t.dataset.uy; } });
@@ -7957,7 +7958,7 @@ D.addEventListener('jet:lesson-mount', () => {
   root.appendChild(opts);
   ['header', 'nav.chapters'].forEach(q => { const e = $(':scope > ' + q, root); if (e) root.appendChild(e); });
   if (ctl) root.prepend(ctl);
-  setTimeout(() => fig.classList.add('pic'), 0);
+  setTimeout(() => { fig.classList.add('pic'); reframe(); }, 0);
   { const card = $(':scope > .card', root) || $('.card', root); if (card && ctl) ctl.after(card); }
   watchMounted = true;
 });
