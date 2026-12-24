@@ -10,7 +10,7 @@ Unit **f1**, concept "Algebra, trigonometry & units" (module 00, concept `#f1`).
   (traveller line 1, "Toolkit issued"). The device is "ESN 011 asks: …".
 - **Hook (the stake, and the hook is the calculation):** on ESN 011's test stand the fuel meter reads kilograms per
   second, the fuel truck counts litres and the flight planner counts pounds. In 1983 that mix stopped both engines of
-  Air Canada Flight 143, a new Boeing 767, at 41,000 ft: the crew turned litres into "kilograms" with a pounds-per-litre
+  Air Canada Flight 143, a new Boeing 767, minutes after it started down from 41,000 ft (report, pp. 27 and 28): the crew turned litres into "kilograms" with a pounds-per-litre
   factor. The learner guesses the litres to add, then **redoes the fuel sum** with units written on every line, and sees
   the one line where the 1983 sum went wrong. Source: Final Report of the Board of Inquiry into Air Canada Flight 143,
   Boeing 767 C-GAUN, Gimli, 23 July 1983 (Lockwood, 1985). The Mars Climate Orbiter (1999) is cut from the narration:

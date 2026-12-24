@@ -23,5 +23,13 @@ for (const id of ['f1.factor', 'f1.solve', 'f1.spin', 'f1.angle']) {
   for (const [k, v] of Object.entries(kinds)) ok(v.long > 0, `${id}: type ${k} has only short problems (${v.all} drawn), so it can never be finished`);
   ok(Object.keys(kinds).length >= 2, `${id}: at least two types`);
 }
+/* an airliner fan's N1 stays where a real one runs: every fan has its own 100 % rpm, which fits its diameter (before, every fan had the
+   GEnx-1B's 2,560 rpm, and a small fan showed up to 214 %). Real fans: CFM56-7B 5,175 rpm at 1.55 m, highest N1 104 %; GEnx-1B 2,560 rpm at
+   2.82 m; so the tip at 100 % moves at 420 and 378 m/s */
+{ const num = (re, t) => Number((re.exec(t) || [])[1]?.replace(/,/g, '')); let n = 0, lo = 1e9, hi = 0, bad = 0;
+  for (let i = 0; i < 9000; i++) { const p = ctx.JetSkills['f1.spin'].gen(mul(i + 1), { type: 'tip' }), pct = num(/N1 = ([\d.,]+) %/, p.ctx); if (!pct) continue; n++;
+    const D = num(/fan ([\d.]+) m across/, p.ctx), full = num(/100 % N1 is ([\d,]+) rpm/, p.ctx), tip = Math.PI * D * full / 60, v = Math.PI * D * full * pct / 100 / 60; lo = Math.min(lo, pct); hi = Math.max(hi, pct);
+    if (!(pct >= 75 && pct <= 104 && tip >= 365 && tip <= 435 && Math.abs(v / p.ans - 1) < 0.001 && Math.abs(p.givens[0][1] - pct) < 1e-9)) { if (!bad++) console.log(`     first: ${p.ctx} (tip at 100 %: ${tip.toFixed(0)} m/s, answer ${p.ans})`); } }
+  ok(n >= 300, `the N1 question came up often enough (${n})`); ok(!bad, `N1 of an airliner fan: ${bad} of ${n} problems outside a real fan's range (${lo} to ${hi} %)`); }
 ok(seen.sense >= 100, `the sense lines about 45° were checked on enough problems (${seen.sense})`); ok(seen.wind >= 100, `the crosswind was checked on enough problems (${seen.wind})`);
 console.log(`f1 skills: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

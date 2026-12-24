@@ -14,7 +14,8 @@ const A_ = {                         // declared assumptions (plan v2 rule 10)
 };
 /* Air Canada Flight 143, Boeing 767 C-GAUN, 23 July 1983. Final Report of the Board of Inquiry (Lockwood, 1985). */
 const G = {
-  year: 1983, flight: 143, type: 767, alt: 41000, people: 69,
+  year: 1983, flight: 143, type: 767, alt: 41000, people: 69,      // alt: the cruise, where the first warning came and the captain started down
+  altOut: 35000,                     // where they were when the second engine had stopped (the report, pp. 27 and 28), ft
   onL: 7682,                         // dipstick reading before the refuel, litres
   needKg: 22300,                     // fuel the flight plan needed, kg
   rho: 0.803,                        // the jet fuel's density that day, kg/L

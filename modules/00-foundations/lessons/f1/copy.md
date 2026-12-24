@@ -20,7 +20,7 @@ Generated from the unit as built: the Watch from lesson.js (numbers as the learn
 | Watch | tag | f1 · Watch · about 4 min to listen, about 10 with the questions |
 | Watch | chapters | 41,000 ft · Units are letters · Turn it round · The angle |
 | Watch 1 (ch. 1) | voice | On ESN 011's test stand, the fuel meter reads kilograms per second. The fuel truck counts litres, and the flight plan counts pounds. In 1983, a mix like that stopped both engines of a Boeing 767 at 41,000 feet. Nobody forgot the fuel. Someone did a sum with the wrong unit. |
-| Watch 1 (ch. 1) | Explain again | Air Canada Flight 143 was a new Boeing 767, flying from Montreal to Edmonton by way of Ottawa, with 69 people on board. Over northern Ontario, at 41,000 feet, the left engine stopped, then the right. The tanks were nearly empty. The fuel had been loaded carefully. The mistake was in one conversion factor, worked out on the ramp at Montreal before take-off. |
+| Watch 1 (ch. 1) | Explain again | Air Canada Flight 143 was a new Boeing 767, flying from Montreal to Edmonton by way of Ottawa, with 69 people on board. Over northern Ontario, at 41,000 feet, a warning showed low fuel pressure, and the captain started down towards Winnipeg. Within minutes the left engine stopped, then the right: by then they were at 35,000 feet. The tanks were nearly empty. The fuel had been loaded carefully. The mistake was in one conversion factor, worked out on the ramp at Montreal before take-off. |
 | Watch 2 (ch. 1) | voice | The fuel gauges had failed, so the tanks were measured by hand, with dripsticks: 7,682 litres. The flight plan needed 22,300 kilograms. Guess: how many litres should the truck add? |
 | Watch 2 (ch. 1) | guess | On board: 7,682 L. The plan needs 22,300 kg. About how many litres should the truck add? |
 | Watch 2 (ch. 1) | choices | About 5,000 L / About 15,000 L / About 20,000 L |
@@ -69,7 +69,7 @@ Generated from the unit as built: the Watch from lesson.js (numbers as the learn
 | Watch 11 (ch. 3) | voice | Check it by its units. Sixty is seconds per minute, v is metres per second, and D is metres. Seconds cancel seconds, metres cancel metres, and per minute is left. For ESN 011, 2,600 rpm puts the tip at 383.9 metres per second. That is faster than sound travels in the still air outside. |
 | Watch 11 (ch. 3) | Explain again | A units check catches most mistakes. Forget the 60 and the units catch it: per second is left, not per minute. But use 2πD in place of πD and the units still pass, while the size is twice too small: so do both checks, units and size. ESN 011's tip at 383.9 m/s is faster than sound in the still air outside, 340.3 m/s at 288.15 K, As the blade sees it the air is faster still, 421.6 m/s, and at the fan face the air is colder, so sound is slower there: the blade tips run supersonic, and their shock waves are the buzz-saw sound of a big fan at take-off. |
 | Watch 12 (ch. 4) | voice | At the tip, the blade sweeps across the air at 383.9 metres per second. The air flows in along the axis at 174.2 metres per second. Seen from the blade, the air arrives at a slant: the long side of a right triangle. From here on, the tip speed is called U. |
-| Watch 12 (ch. 4) | Explain again | Unit m1 works out that axial speed, and builds the full velocity triangles. Walk forward through rain that falls straight down: to you, it comes at your face at a slant. Here the air comes straight along the axis, and the blade moves across it. Add the two at right angles, and the slanted arrow is the air as the blade sees it, W₁. Its angle from the axis is β. |
+| Watch 12 (ch. 4) | Explain again | Unit m1 works out that axial speed, and builds the full velocity triangles. Walk forward through rain that falls straight down: to you, it comes at your face at a slant. Here the air comes straight along the axis, and the blade moves across it. So the blade also feels a wind against its own movement, as fast as it moves: W₁ is the air’s velocity minus the blade’s. In the picture it is the slanted arrow, the long side. Its angle from the axis is β. |
 | Watch 13 (ch. 4) | voice | In a right triangle, the ratio of two sides fixes the angle. The side opposite β is U, and the side next to it is Cx. Opposite over adjacent is the tangent. Metres per second over metres per second: the units cancel to a pure number. Your turn: find β. |
 | Watch 13 (ch. 4) | question | U is 383.9 m/s and Cx is 174.2 m/s. At what angle β from the axis does the air meet the tip, as the blade sees it? |
 | Watch 13 (ch. 4) | hint 1 | tan β = opposite ÷ adjacent = U ÷ Cx. |
@@ -92,7 +92,7 @@ Generated from the unit as built: the Watch from lesson.js (numbers as the learn
 | Unit page | text | UNIT F1 · FOUNDATIONS |
 | Unit page | text | f1 · Every number carries its unit |
 | Unit page | text | ‹ Foundations |
-| Unit page | text | In 1983, one wrong unit emptied a Boeing 767’s tanks at 41,000 ft. Here you pick up the first tools: units, formulas turned round and triangles. |
+| Unit page | text | In 1983, one wrong unit left a Boeing 767 without fuel, high over Canada. Here you pick up the first tools: units, formulas turned round and triangles. |
 | Unit page | text | Start the unit: Watch › |
 | Unit page | text | 1 · Watch |
 | Unit page | text | ≈ 10 min · up next |

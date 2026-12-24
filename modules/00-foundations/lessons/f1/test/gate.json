@@ -4,7 +4,8 @@
     {"run": "missions.mjs"},
     {"run": "open.mjs", "args": ["--width", "{width}"]},
     {"run": "fan3d.mjs"},
-    {"run": "skills.mjs"}
+    {"run": "skills.mjs"},
+    {"run": "pics.mjs"}
   ],
   "helpers": {
     "frames.mjs": "takes pictures for a design review; checks nothing"
