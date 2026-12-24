@@ -49,7 +49,7 @@ Limits: W₂/W₁ of at least 0.72, and a relative Mach number of at most 0.90 a
 
 ## Exit level
 
-L3: from the total work, shaft speed, radius and loading, find the number of stages and the first and last stage pressure ratios by hand, then check a design by hand and trade φ against stage count within two limits.
+L3: from the total work, shaft speed, radius and loading, find the number of stages by hand, then check a design by hand and trade φ against stage count within two limits. (The first and last stage pressure ratios are practised in `m3.stage`, one at a time; the design task does not ask for them.)
 
 ## Review
 

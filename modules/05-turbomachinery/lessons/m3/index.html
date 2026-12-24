@@ -38,6 +38,7 @@
   .item.design form.two{display:grid;grid-template-columns:auto auto minmax(max-content,1fr);gap:var(--sp-2) var(--sp-3);align-items:center;margin:var(--sp-3) 0}.item.design form.two input{width:6em}.item.design form.two .btn{grid-column:1/-1;justify-self:start}
   .item.design .hand h3{margin:var(--sp-4) 0 var(--sp-2);font:600 var(--fs-body,1rem)/1.4 var(--f-ui)}.item.design .hand .choices{display:grid;gap:8px;margin-block:8px}.item.design .hand .fbs:empty{display:none}.item.design .tools{margin:var(--sp-3) 0 0}.item.design .model{margin-top:var(--sp-3)}.item.design .mini.show{display:block;margin-top:var(--sp-2);padding-inline:var(--sp-3)}
   .item.design input[type=range]{accent-color:var(--s-ink)}
+  .u-page .item.design .slider .mini{white-space:nowrap;padding-inline:2px}.item.design .assume summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
   .item.design .slider{position:static;background:transparent}
   @media (max-width:600px){.item.design .stg .lab{flex-basis:100%}.item.design form.two{gap:var(--sp-2)}}
   @media (max-width:600px){ol.parts{grid-template-columns:1fr 1fr}}
@@ -150,7 +151,7 @@
       <dt>Cx</dt><dd>axial speed: the part of the air’s speed along the shaft, m/s.</dd>
       <dt>Swirl</dt><dd>the part of the air’s speed that goes round, the way the blades move. Relative swirl is the same part as the moving blade sees it.</dd>
       <dt>De Haller’s rule</dt><dd>keep W₂/W₁ at 0.72 or more, or the flow is likely to break away from the blade.</dd>
-      <dt>Break away</dt><dd>the flow leaves the blade’s surface. Books call it separation. When it spreads through a compressor, that is stall. When the whole flow turns back, that is surge.</dd>
+      <dt>Break away</dt><dd>the flow leaves the blade’s surface. Books call it separation. When it spreads through a compressor, that is stall. When the whole flow turns back, that is surge. Unit m4, which is planned, is about both.</dd>
       <dt>Mach number</dt><dd>speed divided by the speed of sound. Here W₁ is the speed.</dd>
       <dt>Tt₁, Tt₂; Pt₁, Pt₂</dt><dd>total temperature (K) and total pressure, going in and coming out. In a formula question, T₁ stands for Tt₁.</dd>
       <dt>Total, static</dt><dd>static pressure and temperature are those of the moving air itself. Totals include the energy of its speed.</dd>
@@ -227,7 +228,8 @@
       rows: [['Loading ψ', f(s.psi, 3), ''], [`W₂/W₁, at least ${f(A.DH_MIN, 2)}`, PIC.ratio(s), s.okD ? '✓' : '✗ too low', s.okD], [`Mach number, at most ${f(A.M_MAX, 2)}`, PIC.mach(s), s.okM ? '✓' : '✗ too high', s.okM]] }; };
   /* short, so that on a phone the first button is on the screen when the task opens; the rest is under the form */
   const brief = `A later version of this engine asks more of the compressor: <strong>${f(A.NEW_DH / 1000)} kJ/kg</strong>, not ${f(A.HPC_DH / 1000, 1)}. That is about 10 % more. W₂/W₁ must be at least <strong>${f(A.DH_MIN, 2)}</strong>, and the Mach number at most <strong>${f(A.M_MAX, 2)}</strong>. You may choose any φ from ${p2(LO)} to ${p2(HI)}. What is the fewest stages?`;
-  const more = `We invented the 10 % for this task. It is not a fact about ESN 011. The shaft speed, the mean radius and the air at the inlet stay as in the lesson. We assume equal work and the same axial speed in every stage, and a reaction of one half. The Mach number is for the first moving blades, at the mean radius. Vanes in front of them already turn the air the way the blades move, which lowers the speed the blades see. De Haller’s limit is a rule of thumb from tests. The Mach limit is our choice. Fewer stages make the engine shorter and lighter.`;
+  const more = `We invented the 10 % for this task. It is not a fact about ESN 011.`;
+  const assume = `The shaft speed, the mean radius and the air at the inlet stay as in the lesson. We assume equal work and the same axial speed in every stage, and a reaction of one half. Both limits are checked at the middle of the blade; its root and tip need a check of their own. The Mach number is for the first moving blades. Vanes in front of them already turn the air the way the blades move, which lowers the speed the blades see. De Haller’s limit is a rule of thumb from tests. The Mach limit is our choice. Fewer stages make the engine shorter and lighter. With more work, the pressure ratio and the exit temperature rise too; this task leaves them out.`;
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const read = raw => { const r = LP.nums(raw); return r.length ? r[0] : NaN; };
   const badN = v => !Number.isFinite(v) ? 'Type the number of stages first.' : v < 1 || v > 99 || v !== Math.round(v) ? 'The number of stages is a whole number, for example 14.' : '';
@@ -245,16 +247,17 @@
       <p class="ctx">${brief}</p>
       <form class="predict two"><label for="dpn">My prediction =</label> <input id="dpn" inputmode="numeric" aria-describedby="dfbp"> <span>stages</span><button class="btn primary" type="submit">Save my prediction</button></form>
       <p class="ctx more">${more}</p>
+      <details class="assume"><summary>What we assume</summary><p class="ctx">${assume}</p></details>
       <div class="fbp" id="dfbp" aria-live="polite"></div>
       <div class="tools" hidden><button type="button" class="tool" data-t="pad" aria-expanded="false">✎ Scratch pad</button> <button type="button" class="tool" data-t="calc" aria-expanded="false">Calculator</button></div><div class="panels"><div class="panel pad" hidden></div><div class="panel calc" hidden></div></div>
       <div class="hand"></div>
       <div class="model" hidden>
-        <p class="concl"><strong>Below ${f(A.DH_MIN, 2)}: the flow is likely to break away.</strong> So change the stages, φ or both.</p>
+        <p class="concl"><strong>Below ${f(A.DH_MIN, 2)}: the flow is likely to break away.</strong> Now find the fewest stages, with any φ.</p>
         <div class="stg" role="group" aria-labelledby="dstl"><span class="lab" id="dstl">Number of stages</span>${Array.from({ length: M.NMAX - M.NMIN + 1 }, (_, i) => M.NMIN + i).map(n => `<button type="button" data-n="${n}" aria-pressed="false">${n}</button>`).join('')}</div>
-        <div class="slider top"><label for="dsl">Flow coefficient φ</label> <button type="button" class="mini" data-d="-5" aria-label="0.05 lower">−.05</button><button type="button" class="mini" data-d="-1" aria-label="0.01 lower">−.01</button><input id="dsl" type="range" min="${LO}" max="${HI}" step="1" value="${Math.round(A.PHI * 100)}"><button type="button" class="mini" data-d="1" aria-label="0.01 higher">+.01</button><button type="button" class="mini" data-d="5" aria-label="0.05 higher">+.05</button> <output for="dsl"></output><span class="live" aria-hidden="true"></span></div>
+        <div class="slider top"><label for="dsl">Flow coefficient φ</label> <button type="button" class="mini" data-d="-5" aria-label="0.05 lower">−0.05</button><button type="button" class="mini" data-d="-1" aria-label="0.01 lower">−0.01</button><input id="dsl" type="range" min="${LO}" max="${HI}" step="1" value="${Math.round(A.PHI * 100)}"><button type="button" class="mini" data-d="1" aria-label="0.01 higher">+0.01</button><button type="button" class="mini" data-d="5" aria-label="0.05 higher">+0.05</button> <output for="dsl"></output><span class="live" aria-hidden="true"></span></div>
         <div class="dz"><div class="dpic"></div><div class="dread"></div></div>
         <p class="sum"></p><p class="vh say" aria-live="polite"></p>
-        <form class="final two"><label for="dap">Lowest φ that works with <span class="fn"></span> stages =</label> <input id="dap" inputmode="decimal" autocomplete="off" aria-describedby="dfb"> <span></span><button class="btn primary" type="submit">Check my design</button></form>
+        <form class="final two"><label for="dap">Lowest φ for my design of <span class="fn"></span> stages =</label> <input id="dap" inputmode="decimal" autocomplete="off" aria-describedby="dfb"> <span></span><button class="btn primary" type="submit">Check my design</button></form>
         <p class="fb" id="dfb" hidden aria-live="polite"></p>
         <div class="whyq" hidden></div>
       </div></div>`;
@@ -318,8 +321,10 @@
       /* the unit page's shell marks a form's boxes in a timer set before this one */
       const no = t => { fb.classList.add('bad'); fb.innerHTML = t; setTimeout(() => { box.setAttribute('aria-invalid', 'true'); box.focus({ preventScroll: true }); }, 0); near(fb); };
       if (msg) return no(msg);
-      rng.value = p; draw(); const s = M.task(a, p / 100), need = a < BN ? M.needs(a) : 0, as = read(rr) > 1 ? `We read ${esc(rr.trim())} as φ = ${p2(p)}. ` : '';   // the picture and the read-out go to the numbers the feedback talks about
-      if (a < BN) { const z = need && M.task(a, need / 100); return no(`<strong>Not yet.</strong> ${as}${z ? `With ${f(a)} stages, the air stays on the blades only from φ = ${p2(need)} up. There the Mach number is already ${PIC.mach(z)}, over the limit. What would a higher φ do to it? So what else can you change?` : `With ${f(a)} stages, no φ in this model keeps to both limits. Give each stage less to do.`}`); }
+      rng.value = p; draw(); const s = M.task(a, p / 100), as = read(rr) > 1 ? `We read ${esc(rr.trim())} as φ = ${p2(p)}. ` : '';   // the picture and the read-out go to the numbers the feedback talks about
+      /* too few stages: only what fails at the φ typed; why no φ can save them is the closing question */
+      if (a < BN) { const bad = [!s.okD && `W₂/W₁ is ${PIC.ratio(s)}, below ${f(A.DH_MIN, 2)}`, !s.okM && `the Mach number is ${PIC.mach(s)}, over ${f(A.M_MAX, 2)}`].filter(Boolean).join(', and ');
+        return no(`<strong>Not yet.</strong> ${as}With ${f(a)} stages at φ = ${p2(p)}, ${bad}. Move φ and watch both limits. Does any φ work with ${f(a)} stages? If not, what else can you change?`); }
       if (!s.okD) return no(`<strong>Not yet.</strong> ${as}At φ = ${p2(p)} the air slows too much: W₂/W₁ is ${PIC.ratio(s)}, below ${f(A.DH_MIN, 2)}. Which way must φ go, so that the air loses a smaller share of its speed?`);
       if (!s.okM) return no(`<strong>Not yet.</strong> ${as}At φ = ${p2(p)} the Mach number is ${PIC.mach(s)}, over the limit of ${f(A.M_MAX, 2)}. The air meets the blade too fast. Which way must φ go?`);
       if (a > BN) return no(`<strong>Not yet.</strong> ${as}That keeps to both limits. But each extra stage makes the engine longer and heavier. Can you do it with fewer?`);

@@ -18,3 +18,11 @@
 - Design round 2: `m3.count` has its own sketch (`P.many`), because the opening picture's "11 stages" was the answer in 12.9 % of its problems. The sketch says "one stage", not ψU²: on the learner's own problems the relation is only in the hints. In `m3.height`, 11 mm is the answer in 0.9 % of problems; it is a length beside a stage count, so the opening picture stays there. No other skill's answer equals a number in its picture.
 - Watch step 4 had 102 words, several ideas and no question. It is now two steps: de Haller's rule, with its own picture (`P.rule`), and the two speeds, with a question. The question uses a loading of 0.5 (`A.TRY`), because this lesson's own 0.37 gives 0.72, the limit the step before has just named. The Watch has 15 steps and one number question more.
 - Tester round 1 (Sonnet): 0 Blocker, 11 High, 31 Medium, 20 Low. What became of each finding stands in bold in `panel.md`. The picture of step 12 now shows the real rises, 50 K in the first stage and 45 K in the last (`stages[i].dT`): the rule with cool air's cp gives 50 K for both. The pressure ratios stay as they were, because the referee compares them with the model's real cp and they agree within 0.2 %.
+- Tester round 2 (Opus): 0 Blocker, 8 High, 32 Medium, 18 Low. What became of each finding stands in bold in `panel.md`.
+- Changed after round 2, so no tester has seen it:
+  - The Watch has 16 steps. The two speeds are two questions: step 5 asks for W₁/U, step 6 for W₂/W₁. Notes above that name step 5 or a later step use the old numbers (now one higher).
+  - Step 10 asks for the stage count with the choices 10, 11 and 12. The player calls a typed 10 "close" when the answer is 11 (m3-KCR-13).
+  - `m3.count` is judged as a whole number. `m3.height` names both slips that give 1,000 times too much. A root that covers only the top of a fraction gets a free bracket note.
+  - Do: too few stages gets the limit that fails at the typed φ, no longer φ 0.58; the closing question asks why. The assumptions are folded; the φ buttons read 0.05 and 0.01.
+  - Step 13: a note under the bars. "Explain again" of steps 4 and 11: the check is for mid-blade; the turbine's larger radius.
+  - The exit level no longer names the first and last stage's pressure ratios: the design task does not ask for them. The symbols list says that unit m4 is about stall and surge.

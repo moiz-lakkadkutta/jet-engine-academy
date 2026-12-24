@@ -1,4 +1,4 @@
-/* m3 pictures · the Watch's chapters 1 to 3: P.hill (the passage), P.rule (de Haller), P.limit (two speeds), P.trade (what φ does), P.step, P.stair,
+/* m3 pictures · the Watch's chapters 1 to 3: P.hill (the passage), P.rule (de Haller), P.speed and P.limit (two speeds), P.trade (what φ does), P.step, P.stair,
    P.count, P.why (energy for each kilogram, one scale), P.squeeze, P.ratios, P.back (the rule backwards) and P.blades. */
 (function () {
 'use strict';
@@ -20,14 +20,16 @@ const M = window.M3, P = window.M3P, { txt, arr, cue, svg, f, r1, q1, q0, pair, 
   P.rule = svg(640, 254, `The air’s speed as the moving blade sees it: a longer arrow W₁ going in and a shorter arrow W₂ coming out, from one point. A dashed arc marks ${f(k * 100)} percent of W₁. W₂ just reaches it: it may not be shorter.`,
     `${cue(1, `${arr(x, y, p.X, p.a, { q: 'rel' })}${arr(x, y, p.X, p.b, { q: 'rel' })}${txt(p.X + 16, p.a + 12, 'W₁ going in', 'b', { q: 'rel' })}${txt(p.X + 16, p.b + 8, 'W₂ coming out', 'b', { q: 'rel' })}`)}
      ${cue(2, `<path d="M${at(up + .12)}A${r1(R)} ${r1(R)} 0 0 1 ${at(.02)}" class="dash"/>${txt(x + R * Math.cos(up) - 26, y - R * Math.sin(up) - 14, `${f(k * 100)} %`, 'b', end)}`)}`); }
-/* LIMIT. The two speeds at φ 0.55 and the loading the learner tries, to scale. 0: W. 1: φ. 2, 3: the other sides. Answered: the ratio. */
-{ const s = 230, x = 160, y = 206, p = pair(x, y, s, A.PHI, A.TRY), X = p.X, side = (k, a) => `<path d="M${r1(X + k)} ${r1(a)}V${y}M${r1(X + k - 6)} ${r1(a)}h12M${r1(X + k - 6)} ${y}h12" class="ln2"/>`, d = f(M.deH(A.PHI, A.TRY), 2),
+/* SPEED, then LIMIT: the two speeds at φ 0.55 and the loading the learner tries, to scale. SPEED, 0: W₁. 1: φ. 2: the other side. Answered: W₁/U.
+   LIMIT opens on that triangle. 0: W₂. 1: its other side. Answered: the ratio. */
+{ const s = 230, x = 160, y = 206, p = pair(x, y, s, A.PHI, A.TRY), X = p.X, side = (k, a) => `<path d="M${r1(X + k)} ${r1(a)}V${y}M${r1(X + k - 6)} ${r1(a)}h12M${r1(X + k - 6)} ${y}h12" class="ln2"/>`, d = f(M.deH(A.PHI, A.TRY), 2), w = f(M.w1(A.PHI, A.TRY), 2),
+  w1 = `${arr(x, y, X, p.a, { q: 'rel' })}${txt(X + 16, p.a + 12, 'W₁', 'b', { q: 'rel' })}`, ax = `${arr(x, y, X, y, { q: 'axial' })}${txt(x + 10, y + 36, `φ = ${f(A.PHI, 2)}`, 'b', { q: 'axial' })}`, sideIn = side(72, p.a) + txt(X + 92, p.a + 22, 'in: (1 + ψ)/2'), load = txt(14, 52, `loading ψ = ${f(A.TRY, 1)}`),
+  L1 = `The air’s speed as the moving blade sees it, going in, W₁, divided by the blade speed. Along the shaft it has φ, here ${f(A.PHI, 2)}. The other side is half of 1 plus ψ, with a loading ψ of ${f(A.TRY, 1)}.`,
   L = `The air’s speed as the moving blade sees it, going in, W₁, and coming out, W₂, both divided by the blade speed and drawn from one point. Along the shaft both have φ, here ${f(A.PHI, 2)}. The other side is half of 1 plus ψ going in and half of 1 minus ψ coming out, with a loading ψ of ${f(A.TRY, 1)}.`;
+  P.speed = svg(640, 254, L1, `${cue(0, w1)}${cue(1, ax)}${cue(2, sideIn)}${load}${q1(txt(X + 118, 112, `W₁/U = ${w}`, 'b'))}`, { cls: 'fr ans', done: `${L1} W₁/U is ${w}.` });
   P.limit = svg(640, 254, L,
-    `${cue(0, `${arr(x, y, X, p.a, { q: 'rel' })}${arr(x, y, X, p.b, { q: 'rel' })}${txt(X + 16, p.a + 12, 'W₁', 'b', { q: 'rel' })}${txt(X + 16, p.b + 8, 'W₂', 'b', { q: 'rel' })}`)}
-     ${cue(1, `${arr(x, y, X, y, { q: 'axial' })}${txt(x + 10, y + 36, `φ = ${f(A.PHI, 2)}`, 'b', { q: 'axial' })}`)}
-     ${cue(2, side(72, p.a) + txt(X + 92, p.a + 22, 'in: (1 + ψ)/2'))}${cue(3, side(96, p.b) + txt(X + 118, (p.b + y) / 2 + 8, 'out: (1 − ψ)/2'))}
-     ${txt(14, 52, `loading ψ = ${f(A.TRY, 1)}`)}${q1(txt(X + 118, 112, `W₂/W₁ = ${d}`, 'b'))}`, { cls: 'fr ans', done: `${L} W₂/W₁ is ${d}, below the limit of ${f(A.DH_MIN, 2)}.` }); }
+    `${w1}${ax}${sideIn}${cue(0, `${arr(x, y, X, p.b, { q: 'rel' })}${txt(X + 16, p.b + 8, 'W₂', 'b', { q: 'rel' })}`)}${cue(1, side(96, p.b) + txt(X + 118, (p.b + y) / 2 + 8, 'out: (1 − ψ)/2'))}
+     ${load}${q1(txt(X + 118, 112, `W₂/W₁ = ${d}`, 'b'))}`, { cls: 'fr ans', done: `${L} W₂/W₁ is ${d}, below the limit of ${f(A.DH_MIN, 2)}.` }); }
 /* TRADE. The same loading at a low and at a high φ, one scale, with a row for each limit. 0: both. 1: W₂/W₁. 2: Mach. 3: its limit. */
 { const s = 170, y = 158, xa = 240, xb = 408, d = p => M.deH(p, A.PSI), m = p => M.mach(p, A.PSI), v = b => b ? '✓' : '✗', cx = (x, p) => x + p * s / 2;
   const one = (x, phi) => `${pair(x, y, s, phi, A.PSI).h}${txt(cx(x, phi), y + 32, `φ = ${f(phi, 2)}`, 'b', { q: 'axial', anchor: 'middle' })}`, val = (x, p, yy, t) => txt(cx(x, p) + 16, yy, t, '', end), mark = (x, p, yy, b) => txt(cx(x, p) + 32, yy, v(b), 'b'), W = pair(xa, y, s, A.LOW, A.PSI);
@@ -65,9 +67,9 @@ const air = (x, y, w, T, d, s) => `<rect x="${x}" y="${r1(y - (T + d) * s)}" wid
   /* RATIOS. Left: the same work on cool and on hot air, with the real rises. Right: what it makes of the pressure. 0: the first stage. 1: the last one's air. 2: its ratio. 3: all. */
   const yb = 222, k = 280, st = .19, x = i => 296 + i * 30, B = i => { const h = (M.stages[i].r - 1) * k; return `<rect x="${x(i)}" y="${r1(yb - h)}" width="20" height="${r1(h)}" class="${i === 10 || i === 0 ? 'solid' : 'soft'}"/>`; };
   const warm = (xx, o, name) => `${air(xx, yb, 58, o.T, o.dT, st)}${txt(xx + 29, yb - (o.T + o.dT) * st - 9, `+${f(o.dT)} K`, '', mid)}${txt(xx + 29, yb + 28, name, 'k', mid)}${txt(xx + 29, yb + 58, `${f(o.T, 1)} K`, 'b', mid)}`;
-  P.ratios = svg(640, 288, `On the left, the air that enters the first stage, at ${f(M.first.T, 1)} K, and the last, at ${f(M.last.T, 1)} K. Both do the same work. The first warms its air by ${f(M.first.dT)} K, the last by ${f(M.last.dT)} K, a much smaller part of its temperature. On the right, the pressure ratio of each of the ${f(M.N)} stages, as bars that start at 1. The first makes ${f(M.first.r, 2)} and the last only ${f(M.last.r, 2)}. Multiplied together they make about ${f(M.total)}.`,
+  P.ratios = svg(640, 322, `On the left, the air that enters the first stage, at ${f(M.first.T, 1)} K, and the last, at ${f(M.last.T, 1)} K. Both do the same work. The first warms its air by ${f(M.first.dT)} K, the last by ${f(M.last.dT)} K, a much smaller part of its temperature. On the right, the pressure ratio of each of the ${f(M.N)} stages, as bars that start at 1. The first makes ${f(M.first.r, 2)} and the last only ${f(M.last.r, 2)}. Multiplied together they make about ${f(M.total)}.`,
     `${cue(0, `<path d="M14 ${yb}H252M286 ${yb}H628" class="ln2"/>${warm(36, M.first, 'first')}${B(0)}${txt(x(0), yb - (M.first.r - 1) * k - 10, f(M.first.r, 2), 'b')}${txt(x(0), yb + 28, 'first', 'k')}`)}
-     ${cue(1, `${warm(164, M.last, 'last')}${txt(x(10) + 20, yb + 28, 'last', 'k', end)}`)}${cue(2, `${B(10)}${txt(x(10) + 22, yb - (M.last.r - 1) * k - 10, f(M.last.r, 2), 'b', end)}`)}${cue(3, `${M.stages.slice(1, 10).map((_, i) => B(i + 1)).join('')}${txt(626, 40, `multiplied: about ${f(M.total)}`, 'b', end)}`)}`, { css: RISE }); }
+     ${cue(1, `${warm(164, M.last, 'last')}${txt(14, yb + 94, 'hot air warms less for the same work')}${txt(x(10) + 20, yb + 28, 'last', 'k', end)}`)}${cue(2, `${B(10)}${txt(x(10) + 22, yb - (M.last.r - 1) * k - 10, f(M.last.r, 2), 'b', end)}`)}${cue(3, `${M.stages.slice(1, 10).map((_, i) => B(i + 1)).join('')}${txt(626, 40, `multiplied: about ${f(M.total)}`, 'b', end)}`)}`, { css: RISE }); }
 /* BACK. The invented compressor. 0: pressure ratio known. 5: the exit temperature. */
 { const E = M.ex, s = 0.26, y = 226, col = (x, T) => `${air(x, y, 72, T, 0, s)}${txt(x + 36, y - T * s - 14, `${f(T)} K`, 'b', mid)}`;
   P.back = svg(460, 266, `A small compressor. Air comes in at ${f(E.T)} K, the pressure ratio is ${f(E.pr)}, the temperature ratio is ${f(E.ratio, 2)}, and the air leaves at ${f(E.out)} K.`,
