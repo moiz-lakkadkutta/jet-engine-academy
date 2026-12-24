@@ -63,7 +63,7 @@ function stage(h, sub) {
   box.innerHTML = `${engine({ fresh: fresh && fresh.key })}<div><p class="fun-h">${h}</p><p class="fun-sub">${sub}</p></div>`;
 }
 /* a mission opens its part; a skill's mission opens Practise at that skill, through the skill's own button there */
-D.addEventListener('click', e => { if (e.target.closest?.('.fun-again')) return window.F1Open.play(); const b = e.target.closest?.('.fun-mi[data-m]'); if (!b) return; const m = M[+b.dataset.m]; if (m.key === 'watch' && !earned().length && window.F1Open && !window.F1Open.seen()) addEventListener('hashchange', () => window.F1Open.play(), { once: true });   // the first mission opens as the first button does
+D.addEventListener('click', e => { if (e.target.closest?.('.fun-again')) return window.F1Open.play(); const b = e.target.closest?.('.fun-mi[data-m]'); if (!b) return; const m = M[+b.dataset.m]; if (m.key === 'watch' && !earned().length && window.F1Open && !window.F1Open.seen()) { window.F1Open.arm(); addEventListener('hashchange', () => window.F1Open.play(), { once: true }); }   // the first mission opens as the first button does
   location.hash = '#' + m.where; if (m.where !== 'practise') return;
   let k = 0; const go = () => { const s = D.querySelector(`.u-part[data-part="practise"] .skillnav button[data-s="${m.key}"]`), first = D.querySelector('.u-part[data-part="practise"] .mount > button'); if (s) { if (!window.__practice || window.__practice.id !== m.key) s.click(); } else { if (first && k === 0) first.click(); if (k++ < 20) setTimeout(go, 50); } }; setTimeout(go, 0); });
 

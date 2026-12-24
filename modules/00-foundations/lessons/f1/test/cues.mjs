@@ -2,8 +2,9 @@
 // sentences) and check at each sentence that exactly the parts cued up to it are drawn (data-at), and that each
 // sentence's data-hi parts are highlighted while it is on. Also: reduced motion still builds sentence by sentence.
 // Adapted from kit/lesson/test/cues.mjs for this unit.
-//   node modules/00-foundations/lessons/f1/test/cues.mjs [base URL, default: the files of this repo] [words: only the check of the words and clips]
+//   node modules/00-foundations/lessons/f1/test/cues.mjs [base URL, default: the files of this repo] [words: only the check of the words, the clips and the parts | parts: print the parts]
 import { chromium } from '../../../../../tools/qa/node_modules/playwright/index.mjs';
+import { readFileSync } from 'node:fs';
 const BASE = process.argv[2] || new URL('../../../../../', import.meta.url).href, U = BASE + 'modules/00-foundations/lessons/f1/watch.html?mute';
 let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL ' + m); } };
 const b = await chromium.launch(), errs = [];
@@ -12,10 +13,17 @@ const AT = { 1: ['Meet', 'The fuel truck', 'In 1983', 'Its tanks', 'All from'], 
   5: ['Okay, that sum', 'The dripsticks', 'Litres cancel', 'How many litres'], 6: ['Now the sum', 'Their factor', 'Write the units', 'They took off', 'But the captain'], 7: ['Our own engine', 'At take-off', 'A flight planner', 'So chain'],
   8: ['Now a formula', 'In one turn', 'N turns per minute', 'So the tip speed'], 9: ['Say a blade maker', 'How fast', 'An equation', 'So undo'], 11: ['Is it right', 'Sixty is', 'Seconds cancel', '2,600 rpm', 'Faster than sound'],
   12: ['Hop on', 'The air flows', 'So to you', 'From here on'], 13: ['How steep', 'Opposite β', 'Opposite over', 'Metres per second over', 'Your turn'], 14: ['Why do', 'The axial speed', 'Every slice', 'Now practise'] };
+/* what each picture and board shows at which sentence: a part's sentence number(s), then its first words (a figure is #) or its shape. Read off the lesson as reviewed on
+   24 Dec 2026; a part that comes a sentence early or late differs here. After a wanted change: node cues.mjs <base> parts prints the new lists */
+const PARTS = process.argv[3] === 'parts' ? [] : JSON.parse(readFileSync(new URL('./cue-parts.json', import.meta.url), 'utf8'));
+const parts = pg => pg.evaluate(() => { const fig = t => t.replace(/\s+/g, ' ').trim().replace(/\d[\d,.]*/g, '#').slice(0, 40), list = s => { if (typeof s !== 'string') return []; const d = document.createElement('div'); d.innerHTML = s; const o = {};
+    for (const e of d.querySelectorAll('[data-at],[data-hi]')) { const k = `${e.dataset.at ?? '-'}/${e.dataset.hi ?? '-'} ${fig(e.textContent) || [...e.children].map(x => x.tagName).slice(0, 4).join('+') || e.tagName}`; o[k] = (o[k] || 0) + 1; } return Object.entries(o).map(([k, n]) => n > 1 ? `${k} x${n}` : k); };
+  return LESSON.steps.map(s => ({ pic: list(s.pic), narrow: list(s.picNarrow), eq: Object.entries(s.eqAt || {}).map(([k, v]) => `${k} ${fig(JSON.stringify(v)).replace(/["[\]{}]/g, '')}`) })); });
 const words = async () => { const pg = await b.newPage(); await pg.goto(U); await pg.waitForFunction(() => window.LESSON && window.LESSON_VOICE);
   const S = await pg.evaluate(() => LESSON.steps.map(s => ({ say: s.say, p: LP.sentences(s.say), moves: s.moves, t: LESSON_VOICE.clips[s.say]?.t }))), V = await pg.evaluate(() => [LESSON_VOICE.voice, Object.keys(LESSON_VOICE.clips).length]);
   S.forEach((s, i) => { const at = AT[i + 1] || []; at.forEach((w, n) => { const k = s.moves ? s.moves[n] : n; ok(s.p[k]?.startsWith(w), `step ${i + 1}: move ${n} happens at "${s.p[k]}", not at "${w}"`); });
     ok(s.t && s.t.length === s.p.length && s.t.every((x, k) => !k || x > s.t[k - 1]), `step ${i + 1}: a recorded clip with a start for each of its ${s.p.length} sentences`); ok(!/[[\]]/.test(s.say), `step ${i + 1}: a word for the voice only stands in the caption`); });
+  (await parts(pg)).forEach((x, i) => { for (const k of ['pic', 'narrow', 'eq']) { const w = PARTS[i][k], g = x[k]; ok(JSON.stringify(w) === JSON.stringify(g), `step ${i + 1} ${k}: a part comes at another sentence: ${g.filter(q => !w.includes(q)).join(' | ')} instead of ${w.filter(q => !g.includes(q)).join(' | ')}`); } });
   ok(V[0] === 'Hope' && V[1] === S.length, `one voice, Hope, and no clip too many (${V})`); await pg.close(); };
 const run = async (reduce, only) => {
   const ctx = await b.newContext({ viewport: { width: 1280, height: 860 }, reducedMotion: reduce ? 'reduce' : 'no-preference' });
@@ -44,6 +52,7 @@ const run = async (reduce, only) => {
   }
   await ctx.close();
 };
+if (process.argv[3] === 'parts') { const pg = await b.newPage(); await pg.goto(U); await pg.waitForFunction(() => window.LESSON && window.LP); console.log('[\n' + (await parts(pg)).map(x => JSON.stringify(x)).join(',\n') + '\n]'); await b.close(); process.exit(0); }
 await words();
 if (process.argv[3] !== 'words') { await run(false); await run(true, [5, 12]); }
 await b.close();

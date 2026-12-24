@@ -60,7 +60,7 @@ const CSS = `
 .f3d-view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:inherit}
 .f3d :is(button,input,.f3d-view):focus-visible,.f3d-open:focus-visible{outline:3px solid var(--focus);outline-offset:-1px}
 .f3d-lost{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:var(--sp-3);background:var(--stage)}
-.f3d-hint{margin:0;text-align:center;font-size:14px;color:var(--ink-2);padding:0 var(--sp-3)}
+.f3d-say{display:grid;align-items:center;min-height:42px;text-align:center;padding:0 var(--sp-3)}.f3d-say p{margin:0;font-size:15px}.f3d-hint{color:var(--ink-2)}
 .f3d-turn{display:flex;justify-content:center;gap:6px;padding:var(--sp-2) var(--sp-3)}
 .f3d-low{width:100%;max-width:620px;margin:0 auto;box-sizing:border-box;padding:var(--sp-2) var(--sp-4) var(--sp-4);display:grid;gap:var(--sp-2)}
 .f3d-num{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 var(--sp-4);margin:0}
@@ -71,8 +71,10 @@ const CSS = `
 .f3d-blade{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);min-height:var(--ctl-h)}
 .f3d-blade button{flex:none}
 @media (max-width:599.98px){.f3d{width:100%}.f3d-open{padding:0 10px;gap:6px;font-size:14px;right:var(--sp-2)}}
-@media (min-width:1100px){.f3d{display:grid;grid-template:auto minmax(240px,1fr) auto auto / minmax(0,1fr) 300px;grid-template-areas:"top top" "view low" "hint low" "turn low"}.f3d-top{grid-area:top}.f3d-view{grid-area:view}.f3d-hint{grid-area:hint}.f3d-turn{grid-area:turn;padding-bottom:var(--sp-4)}.f3d-low{grid-area:low;align-self:center}}
-@media (max-height:520px){.f3d-view{flex-basis:200px;min-height:200px}}`;
+@media (min-width:1100px){.f3d{display:grid;grid-template:auto minmax(240px,1fr) auto auto / minmax(0,1fr) 300px;grid-template-areas:"top top" "view low" "hint low" "turn low"}.f3d-top{grid-area:top}.f3d-view{grid-area:view}.f3d-say{grid-area:hint}.f3d-turn{grid-area:turn;padding-bottom:var(--sp-4)}.f3d-low{grid-area:low;align-self:center}}
+@media (max-height:670px){.f3d-view{flex-basis:220px;min-height:220px}}
+@media (max-height:520px){.f3d-view{flex-basis:200px;min-height:200px}}
+@media (max-height:380px){.f3d-view{flex-basis:150px;min-height:150px}}`;
 const I = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
 const TURNS = [['left', 'Turn left', 'M15 5l-7 7 7 7', 'ArrowLeft'], ['right', 'Turn right', 'M9 5l7 7-7 7', 'ArrowRight'], ['up', 'Tip up', 'M5 15l7-7 7 7', 'ArrowUp'], ['down', 'Tip down', 'M5 9l7 7 7-7', 'ArrowDown'],
   ['out', 'Zoom out', 'M5 12h14', '-'], ['in', 'Zoom in', 'M5 12h14M12 5v14', '+'], ['reset', 'Back to the first view', 'M4 5v5h5M4.6 10A8 8 0 1 1 4 13', 'Home']];
@@ -138,7 +140,9 @@ function words() {
   $('.f3d-snd').innerHTML = rpm === 0 ? 'The fan stands still.' : fast ? `<b>Faster than sound</b> in the still air outside (${f(F.a0, 1)} m/s).` : `Slower than sound (${f(F.a0, 1)} m/s). Can you make the tip beat it?`;
   $('input').setAttribute('aria-valuetext', `${f(rpm)} rpm, tip speed ${f(u, 1)} metres per second, ${fast ? 'faster' : 'slower'} than sound`);
   const at = $('.f3d-at');
-  at.textContent = blade == null ? 'Tap a blade to follow its tip.' : `Blade ${blade + 1} of ${F.blades}: tip ${f(u, 1)} m/s.` + (tapR ? ` Where you tapped, ${f(tapR, 2)}\u00a0m from the middle: ${f(speedAt(tapR, rpm), 1)}\u00a0m/s.` : '');
+  /* the answer to a tap stands right under the fan, where a small phone shows it, in the place of the hint; what the hint said goes on below */
+  $('.f3d-hint').hidden = blade != null; $('.f3d-more').textContent = `${blade == null ? '' : 'Drag to turn, pinch to zoom, double tap to reset. '}Drawn ${SLOW} times slower than life.`;
+  at.textContent = blade == null ? '' : `Blade ${blade + 1} of ${F.blades}: tip ${f(u, 1)} m/s.` + (tapR ? ` Where you tapped, ${f(tapR, 2)}\u00a0m from the middle: ${f(speedAt(tapR, rpm), 1)}\u00a0m/s.` : '');
 }
 function choose(i, r) {
   blade = i; tapR = r == null ? null : r; words(); if (!G) return;
@@ -179,11 +183,11 @@ function make() {
   box = D.createElement('section'); box.className = 'f3d'; box.id = 'f3d'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-labelledby', 'f3d-h');
   box.innerHTML = `<div class="f3d-top"><h2 id="f3d-h" tabindex="-1">ESN 011’s fan</h2><button type="button" class="ic f3d-x" aria-label="Close the 3D fan">${I('M6 6l12 12M18 6L6 18')}</button></div>
   <div class="f3d-view" tabindex="0" role="application" aria-label="3D fan. Arrow keys turn it, plus and minus zoom, Home goes back to the first view."><div class="f3d-lost" hidden><p>The 3D view stopped.</p><button type="button">Reload view</button></div></div>
-  <p class="f3d-hint">Drag to turn, pinch to zoom, double tap to reset. Drawn ${SLOW} times slower than life.</p>
+  <div class="f3d-say"><p class="f3d-hint">Tap a blade to follow its tip. Drag to turn, pinch to zoom, double tap to reset.</p><p class="f3d-at" role="status"></p></div>
   <div class="f3d-turn" role="group" aria-label="Turn and zoom">${TURNS.map(([id, name, d]) => `<button type="button" class="ic" data-t="${id}" aria-label="${name}">${I(d)}</button>`).join('')}</div>
   <div class="f3d-low"><p class="f3d-num"><span>Tip speed</span><b class="f3d-u"></b></p><p class="f3d-sum"></p>
   <div><label for="f3d-r"><span>Fan speed N</span><span class="f3d-n"></span></label><input id="f3d-r" type="range" min="${RPM.min}" max="${RPM.max}" step="${RPM.step}" value="${rpm}"></div>
-  <p class="f3d-snd"></p><div class="f3d-blade"><p class="f3d-at" role="status"></p></div>
+  <p class="f3d-snd"></p><div class="f3d-blade"><p class="f3d-more"></p></div>
   <div class="f3d-blade"><button type="button" class="f3d-next">Next blade</button><button type="button" class="f3d-spin">${I('')}<span></span></button></div></div>`;
   main.append(box); view = $('.f3d-view'); hands();
   $('.f3d-x').onclick = () => close(true);

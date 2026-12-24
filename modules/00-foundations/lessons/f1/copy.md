@@ -243,7 +243,7 @@ Generated from the unit as built: the Watch from lesson.js (numbers as the learn
 
 | Where | What | Text |
 |---|---|---|
-| Opening | spoken and on screen (the owner's words) | It’s 1983. A brand-new airliner is cruising at 41,000 feet. Then one engine goes quiet. And then, the other one. Nobody forgot the fuel. Somebody got one little sum wrong. Let’s find that mistake together. And then, let’s try the same trick on our own jet engine. |
+| Opening | spoken and on screen (the owner's words) | Okay, so... picture this. It’s 1983. Brand-new plane, 41,000 feet up. And one engine just... stops. Okay. Not great. And then the OTHER one stops. Everybody got out fine, by the way. But here’s the crazy part: nobody forgot the fuel! Somebody just... mixed up two units. One tiny little sum. So... wanna find the mistake with me? Come on. And then we’ll try the same trick on our own jet engine. |
 | Opening | on screen, from the second engine to the sum | All 69 people landed safely. |
 | Opening | labels in the pictures | 1983 · 41,000 ft · stopped · FUEL · Fuel sheet · in the tanks 7,682 L · needed 22,300 kg · add ? L · ESN 011 · cold in · hot out |
 | Opening | card | Meet ESN 011. This is ESN 011, the airliner engine you help to build and test in this course. At the end of this lesson you can work out the fuel an airliner needs, and how fast the tips of ESN 011’s fan move. |

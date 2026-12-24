@@ -11,6 +11,9 @@
 import { readFileSync } from 'node:fs'; import { chromium } from '../../../../../tools/qa/node_modules/playwright/index.mjs';
 const HTML = readFileSync(new URL('../../../units/f1.html', import.meta.url), 'utf8'), W = +(process.env.QA_VIEWPORT || 1280), H = W < 600 ? 844 : 800;
 const KEYS = { watch: 'compressor', 'f1.factor': 'combustor', 'f1.solve': 'turbine', 'f1.spin': 'fan', 'f1.angle': 'guide vanes', design: 'outer case' };
+/* each mission says what its own part of the lesson makes you able to do */
+const SAYS = { watch: ['Find the 1983 mistake', 'You can find the wrong unit in a sum.'], 'f1.factor': ['Give it the right fuel', 'You can turn any fuel number into the unit you need.'], 'f1.solve': ['Turn the formula round', 'You can get any letter of a formula on its own.'],
+  'f1.spin': ['Find how fast it may spin', 'You can work out a blade tip’s speed, and its limit.'], 'f1.angle': ['Aim the blades', 'You can find the angle at which the air meets a blade.'], design: ['Refuel the 767 right', 'You put the right fuel in an airliner’s tanks.'] };
 const b = await chromium.launch();
 const open = async (html, hash = '', o = {}) => { const c = await b.newContext({ viewport: { width: W, height: H }, hasTouch: W < 600, reducedMotion: 'reduce', colorScheme: 'dark', ...o }), p = await c.newPage(); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
   await c.route(/^http/, r => r.request().url().startsWith('http://f1.test/') ? r.fulfill({ contentType: 'text/html', body: html }) : r.abort()); await p.goto('http://f1.test/f1.html' + hash); await p.waitForFunction(() => window.F1Fun && document.querySelector('#u-home .fun-ms'), null, { timeout: 15000 }); await p.waitForTimeout(200); return p; };
@@ -32,6 +35,9 @@ async function judge(html, all = true) { const bad = []; let n = 0; const ok = (
   p = await open(html); await earn(p, ['f1.solve'], 'faded'); s = await see(p); ok(same(s.got, ['turbine']), `2 a skill that has faded keeps its part (${s.got})`); await p.context().close();
   p = await open(html); await earn(p, Object.keys(KEYS)); s = await see(p); ok(s.metal === 6 && s.plan === 0 && s.air > 0 && s.got.length === 6, `2 all six: the whole engine, and it runs (${JSON.stringify(s)})`);
   ok(await p.evaluate(() => { const e = [...document.querySelectorAll('.fun-stage *,.fun-toast *')]; return e.every(x => !x.getAnimations().some(a => a.playState === 'running')); }), '6 with reduced motion nothing moves'); await p.context().close();
+  /* 2: the praise belongs to the mission: in its row on the home, and in the word that tells it */
+  p = await open(html); await earn(p, Object.keys(KEYS)); const praise = await p.evaluate(() => [...document.querySelectorAll('#u-home .fun-mi.got')].map(e => { const m = F1Fun.missions[+e.dataset.m]; F1Fun.toast(m); return { key: m.key, name: e.querySelector('.fun-t').textContent, row: e.querySelector('.fun-p').textContent, told: document.querySelector('.fun-toast .fun-l').textContent }; }));
+  for (const [k, [name, can]] of Object.entries(SAYS)) { const x = praise.find(q => q.key === k); ok(x && x.name === name && x.row === `✓ You built the ${KEYS[k]}. ${can}` && x.told === can, `2 ${k} is praised for its own skill (${JSON.stringify(x)})`); } await p.context().close();
   /* 3: nothing stored changes, and a mission opens its skill */
   p = await open(html); const mem = () => p.evaluate(() => JSON.stringify(JetPractice.state().done) + JSON.stringify(JetPractice.state().skills)); const m0 = await mem(); await p.evaluate(() => { F1Fun.engine(); F1Fun.earned(); F1Fun.toast(F1Fun.missions[1]); }); ok(await mem() === m0, '3 showing the missions changes what is stored');
   for (const [i, id] of [[3, 'f1.spin'], [1, 'f1.factor']]) { await p.evaluate(() => { location.hash = ''; }); await p.waitForTimeout(120); await p.locator('.fun-mi[data-m="' + i + '"]').evaluate(e => { e.focus(); }); await p.keyboard.press('Enter'); await p.waitForTimeout(500); const r = await p.evaluate(() => ({ at: document.body.dataset.route, id: window.__practice && __practice.id, says: document.querySelector('.fun-now')?.textContent || '' }));
@@ -55,6 +61,7 @@ const plants = [
   ['a faded skill loses its part', "|| s.last === 'faded'", '', /^2 a skill that has faded/],
   ['a part that is never drawn in metal', "k => M.findIndex(m => m.key === k)", "k => Math.max(0, M.findIndex(m => m.key === k && k !== 'design'))", /^[12] /],
   ['the wrong part for a skill', "'watch', part: 'compressor'", "'watch', part: 'turbine'", /^2 watch builds/],
+  ['praise for another skill', "can: 'You can get any letter of a formula on its own.'", "can: 'You can find the angle at which the air meets a blade.'", /^2 f1\.solve is praised/],
   ['a mission that opens Practise only', 'if (!window.__practice || window.__practice.id !== m.key) s.click();', '', /^3 the mission/],
   ['a word that takes the focus', 'live.firstChild.onclick', 'live.firstChild.focus(); live.firstChild.onclick', /^4 a new part/],
   ['a word over the Watch\'s last picture', 'if (!busy()) return toast(m);', 'return toast(m);', /^4 in the Watch/],

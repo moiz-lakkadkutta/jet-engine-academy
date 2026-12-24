@@ -13,6 +13,7 @@ const PLANTS = {
   scroll: ['touch-action:none;user-select:none', 'touch-action:auto;user-select:none'],   // the page takes the finger from the fan
   pinch: ['gap() / was', 'was / gap()'],
   runs: ['if (moving()) raf = requestAnimationFrame(frame); else tPrev = 0;', 'raf = requestAnimationFrame(frame);'],
+  below: ['.f3d-say{display:grid', '.f3d-say{order:9;display:grid'],   // the answer to a tap at the foot of the panel
   nogl: ['if (!webgl()) return false;', '']
 };
 const plant = process.argv.includes('--plant') ? process.argv[process.argv.indexOf('--plant') + 1] : '';
@@ -96,8 +97,14 @@ const noGL = async () => { const pg = await open({ init: () => { const g = HTMLC
   ok(!await pg.locator('.f3d-open:visible').count() && await pg.locator('#u-ws .pic svg').count() === 1 && !pg.asked.length, 'no WebGL: the drawing as before, no button, three.js not asked for'); await pg.context().close(); };
 const noNet = async () => { const pg = await open({ cdn: false }); for (let i = 0; i < 100 && !pg.asked.length; i++) await pg.waitForTimeout(100); await pg.waitForTimeout(800); ok(pg.asked.length > 0 && !await pg.locator('.f3d-open:visible').count() && await pg.locator('#u-ws .pic svg').count() === 1, 'three.js does not come: the drawing as before, no button'); await pg.context().close(); };
 const calm = async () => { const pg = await open({ reducedMotion: 'reduce' }); await three(pg); await pg.click('.f3d-open'); await drawn(pg); await pg.waitForTimeout(400); const s = await S(pg); ok(!s.running && s.angle === 0, 'reduced motion: the fan stands still until Spin is pressed'); await pg.context().close(); };
+/* the answer to a tap is on a small phone's screen, under the fan, without scrolling; the fan keeps its size and place; what the hint said stays readable below */
+const small = async () => { for (const [w, h] of phone ? [[360, 640], [390, 664], [664, 320]] : []) { const pg = await open({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true }), at = `${w}x${h}: `; await three(pg); await pg.click('.f3d-open'); await drawn(pg, 2);
+  const box = s => pg.evaluate(s => { const e = document.querySelector(s), r = e.getBoundingClientRect(); return { top: r.top, end: r.bottom, h: r.height, text: e.textContent, over: innerHeight - r.bottom, hit: r.height ? e.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)) : false }; }, s);
+  const v = await box('.f3d-view'), hint = await box('.f3d-hint'); ok(/Tap a blade/.test(hint.text) && hint.hit && hint.over >= 0, at + 'before a tap the hint says that a blade can be tapped'); const r = await pg.locator('.f3d-view').boundingBox(); await pg.touchscreen.tap(r.x + r.width / 2, r.y + r.height * .2); await pg.waitForTimeout(300);
+  const a = await box('.f3d-at'), z = await box('.f3d-view'), m = await box('.f3d-more'); ok(/^Blade \d+ of 18: tip/.test(a.text) && a.hit && a.over >= 0 && a.top - z.end < 24, at + `the answer to a tap stands under the fan, on the screen (${Math.round(a.top)} to ${Math.round(a.end)} of ${h}: "${a.text}")`);
+  ok(z.top === v.top && z.h === v.h, at + 'the fan does not jump when it answers'); ok(/Drag to turn, pinch to zoom, double tap to reset/.test(m.text) && /60 times slower/.test(m.text), at + 'how to turn it stays readable below'); await pg.context().close(); } };
 const step = (n, f) => f().catch(e => ok(false, n + ' stopped: ' + e.message.split('\n')[0]));
-await Promise.all([step('the way through', main), step('no WebGL', noGL), step('no three.js', noNet), step('reduced motion', calm)]);
+await Promise.all([step('the way through', main), step('no WebGL', noGL), step('no three.js', noNet), step('reduced motion', calm), step('a small phone', small)]);
 await b.close();
 ok(!errs.length, 'no page errors: ' + errs.join('; '));
 console.log(fails ? `fan3d: ${fails} failed` : 'fan3d: all passed'); process.exitCode = fails ? 1 : 0;
