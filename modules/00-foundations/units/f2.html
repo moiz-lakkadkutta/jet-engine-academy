@@ -4035,6 +4035,9 @@ function start() {
     setVoice: v => { VO = v; clips = playable(v); voiceWait = false; if (!synth && !muted) { $('#voice').disabled = !clips; $('#voice').checked = !!clips; $('#voice').dispatchEvent(new Event('change')); } syncPlay(); },
     replay: () => { playing = true; go_(idx); }, lineMode,
 
+
+    askBack: () => { const st = work[idx], h = askEl.querySelector('h2'), go = askEl.querySelector('.go'), fb = askEl.querySelector('.fb'); if (ended || askEl.hidden || !h) return;
+      if (st && st.done && go && fb) reveal(LP.readFirst(fb, [go]) ? fb : go, fb); else reveal(askEl.querySelector('.row2') || askEl.querySelector('form, .choices') || askEl, h); },
     show: () => { wake(picEl.querySelector('svg')); if (!talking()) idle(); } };
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else queueMicrotask(start);
@@ -8433,19 +8436,22 @@ let snapAnim = null;
 const sayHandle = () => $('#u-handle').setAttribute('aria-label', `Sheet ${snap === 'half' && small() ? 'below the picture' : `at ${snap === 'peek' ? 'peek' : snap === 'half' ? 'half height' : 'full height'}`}. Press to change`);
 const root = D.documentElement;
 const stageH = h => root.style.setProperty('--u-stage-h', Math.min(h, snapPx('half')) + 'px');
+
+
+const landed = from => { if (from === 'full' && snap === 'half' && phone() && current === 'watch' && !kb() && window.__lesson && __lesson.askBack) __lesson.askBack(); };
 function setSnap(v, glide) {
   const cur = innerHeight - sheet.getBoundingClientRect().top, h1 = snapPx(raised ? 'full' : v), move = glide && phone() && !RM() && Math.abs(h1 - cur) > 1 && sheet.animate;
   if (snapAnim) { snapAnim.onfinish = null; snapAnim.cancel(); snapAnim = null; }
-  snap = v; if (v === 'peek') peekBar();
+  const from = snap; snap = v; if (v === 'peek') peekBar();
   sayHandle();
   const f = move ? stageFirst() : null, flip = leanClass(); stageH(h1); if (flip) refit(); if (f && !flip) stagePlay(f); else if (f) f.svg.animate([{ opacity: .3 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });
  
   const settle = () => { sheet.dataset.snap = v; root.style.setProperty('--u-sheet-h', h1 + 'px'); };
-  if (!move) { settle(); return; }
+  if (!move) { settle(); landed(from); return; }
   const down = h1 < cur; if (down) root.style.setProperty('--u-sheet-h', cur + 'px'); else settle();
   const t = parseFloat(getComputedStyle(root).getPropertyValue('--t-sheet')) || 420;
   const a = snapAnim = sheet.animate([{ transform: `translateY(${down ? 0 : h1 - cur}px)` }, { transform: `translateY(${down ? cur - h1 : 0}px)` }], { duration: t, easing: 'cubic-bezier(.2,.8,.2,1)', id: 'u-snap', fill: 'both' });
-  a.onfinish = () => { if (snapAnim !== a) return; snapAnim = null; if (down) settle(); a.cancel(); };
+  a.onfinish = () => { if (snapAnim !== a) return; snapAnim = null; if (down) settle(); a.cancel(); landed(from); };
 }
 
 const vv = window.visualViewport;
@@ -8473,7 +8479,9 @@ const refit = () => { const v = $('.pic > svg', ws); if (!v || ws.hidden) return
 
 
 
-if (L) L.room = byItself => { const had = brief; settleBrief(); if (!had && !brief || current !== 'watch') return false; const cls = () => ['u-lean', 'u-asks'].map(c => root.classList.contains(c)).join(), want = () => [isLean(), isAsk()].join(), was = cls(), drag = sheet.classList.contains('u-drag');
+if (L) L.room = byItself => { const had = brief; settleBrief(); if (current !== 'watch') return false;
+  if (!had && !brief) { if (phone() && snap === 'full' && !byItself && !kb() && !sheet.classList.contains('u-drag')) setSnap('half', true); return false; }
+  const cls = () => ['u-lean', 'u-asks'].map(c => root.classList.contains(c)).join(), want = () => [isLean(), isAsk()].join(), was = cls(), drag = sheet.classList.contains('u-drag');
   if (drag || kb() || snap === 'peek' || snap === 'full' && byItself) { if (leanClass()) refit(); if (!drag && !kb()) stageH(snapPx(snap)); return was !== want(); }
   if (snap !== 'half' || Math.abs(snapPx('half') - parseFloat(root.style.getPropertyValue('--u-sheet-h'))) > 1 || snapAnim) setSnap('half', true); leanClass(); return was !== want(); };
 

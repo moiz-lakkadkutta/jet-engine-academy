@@ -2,6 +2,7 @@
 // Pythagoras, never the same type of problem twice in a row for a learner who gets them right, a named reply for adding two speeds, and a Do
 // that cannot be passed by reading the model.   node modules/00-foundations/lessons/f1/test/practise.mjs [--no-plants]
 // A mission takes three right answers of three types: a miss costs nothing, a jump or an opened solution does not count, old progress is kept.
+// Opened directly or reloaded, Practise is the same: its first problem is drawn before the unit page is built round it.
 // The page is built in memory from the sources, so it is never a stale one. No sound. Each planted fault must be caught.
 import { chromium } from '../../../../../tools/qa/node_modules/playwright/index.mjs';
 import { buildUnit } from '../../../../../tools/build-units.mjs';
@@ -44,6 +45,11 @@ const parts = {
       (async () => { const p = await open(html, 'practise'); await sol(p); let a = await S(p); ok(a.right === 0 && a.n === 'Right answers: 0 of 3' && /stays at 0 of 3/.test(a.note), `mission: an opened solution does not count (${JSON.stringify(a)})`); await next(p);
         await p.click('.skillnav button[data-s="f1.spin"]'); await p.click('.skillnav button[data-s="f1.factor"]'); await p.waitForTimeout(80); a = await S(p); ok(a.id === 'f1.factor' && a.right === 0 && a.n === 'Right answers: 0 of 3', `mission: a jump does not count (${JSON.stringify(a)})`);
         await solve(p); await next(p); await sol(p); a = await S(p); ok(a.right === 1 && a.n === 'Right answers: 1 of 3', `mission: a solution takes nothing back (${a.n})`); await p.context().close(); })(),
+      /* Practise opened directly at #practise (a link), then reloaded after each right answer: the mission's own header, count and ways on every time */
+      (async () => { const p = await open(html, 'practise'); const fresh = async how => { if (how === 'link') { await p.goto('about:blank'); await p.goto(URL_ + '#practise'); } else await p.reload(); await p.waitForFunction(() => window.JetPractice && document.body.dataset.route === 'practise'); await p.waitForTimeout(200); const s = p.locator('[data-part=practise] .mount > button'); if (await s.count()) await s.click(); };
+        const kinds = []; for (let i = 0; i < 3; i++) { await fresh(i ? 'reload' : 'link'); const a = await S(p), tag = `mission, ${i ? 'reloaded' : 'opened directly'}, answer ${i + 1}`; ok(a.id === 'f1.factor' && a.n === `Right answers: ${i} of 3` && !a.rules.length, `${tag}: the mission's header, no rules (${JSON.stringify(a)})`);
+          kinds.push((await solve(p)).kind); const z = await S(p); ok(z.right === i + 1 && z.n === `Right answers: ${i + 1} of 3` && (i < 2 ? z.note === `That is ${i + 1} of 3.` && !z.more : /^Mission finished/.test(z.note) && z.more === 1 && z.go.startsWith('Next mission: ')), `${tag}: is counted and said (${JSON.stringify(z)})`); }
+        ok(new Set(kinds).size === 3, `mission, reloaded: three types (${kinds})`); await fresh('reload'); const e = await S(p); ok(e.id === 'f1.solve' && e.n === 'Right answers: 0 of 3', `mission, reloaded when finished: opens the next one (${JSON.stringify(e)})`); ok(!p.errs.length, `mission, reloaded: no script error ${p.errs[0] || ''}`); await p.context().close(); })(),
       /* an old learner: every stored field stays, five right answers are a finished mission, two are two of three; Practise opens at the first mission not finished */
       (async () => { const p = await open(html, 'practise', () => { Object.assign(JetPractice.skill('f1.factor'), { stage: 2, streak: 2, right: 5, tries: 6, guided: 1, seen: ['f1.factor:0', 'f1.factor:1'], cleanK: ['f1.factor:0', 'f1.factor:1'] }); Object.assign(JetPractice.skill('f1.solve'), { stage: 1, right: 2, tries: 2 }); window.__was = JSON.stringify(JetPractice.skill('f1.factor')); JetPractice.mark('f1.watch'); }), a = await S(p);
         ok(a.id === 'f1.solve' && a.n === 'Right answers: 2 of 3', `mission, old progress: opens at the first one not finished, two of three (${JSON.stringify(a)})`); ok(a.got.includes('f1.factor') && await p.evaluate(() => { const w = JSON.parse(window.__was), n = JetPractice.skill('f1.factor'); return Object.keys(w).every(k => k === 'recent' || JSON.stringify(w[k]) === JSON.stringify(n[k])); }), 'mission, old progress: the stored record is as it was, and counts');
@@ -88,6 +94,7 @@ const PLANTS = process.argv.includes('--no-plants') ? [] : [
   ['an opened solution counts', 'short', () => put('right = id => Math.min(NEED, sk(id).right || 0)', 'right = id => Math.min(NEED, sk(id).tries || 0)'), /an opened solution does not count/],
   ['one type all three times', 'short', () => put('const k = ORDER[id][right(id)];', 'const k = ORDER[id][0];'), /three types/],
   ['the rules are back above the problem', 'short', () => put('.item.fun-short .meta :is(.streaklab,.streak,.todo),', ''), /no rules/],
+  ['opened directly, the old rules are back', 'short', () => put("D.querySelector('#practise .item')", "D.querySelector('.u-part[data-part=\"practise\"] .item')"), /^mission, (opened directly|reloaded)/],
   ['the home sends a finished learner back to Practise', 'short', () => put("a.href = '#do';", ''), /^home: finished/],
   ['any prediction passes', 'design', () => put('if (near) show(); else hand(', 'show(); if (0) hand('), /before the model/]
 ];

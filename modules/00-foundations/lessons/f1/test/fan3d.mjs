@@ -16,6 +16,7 @@ const PLANTS = {
   runs: ['if (moving()) raf = requestAnimationFrame(frame); else tPrev = 0;', 'raf = requestAnimationFrame(frame);'],
   below: ['.f3d-say{display:grid', '.f3d-say{position:fixed;bottom:0;display:grid'],   // the answer to a tap at the foot of the panel
   angle: ['Math.atan(U / F.Cx)', 'Math.atan(F.Cx / U)'],   // measured from the wrong side
+  arrow: ['[P1, foot], [O, P1]]', '[foot, P1], [O, P1]]'],   // U drawn against the blade's movement
   last: ['P.fan, P.units, P.end', 'P.fan, P.units'],   // no 3D at the step on twist
   away: ['.f3d-fix{position:sticky', '.f3d-fix{position:static'],   // the fan scrolls out of sight
   nogl: ['if (!webgl()) return false;', '']
@@ -115,7 +116,11 @@ const twist = async () => { const pg = await open({ step: 14 }); await three(pg)
   /* the air's speed along the axis: W2 through the fan's ring, the standard day's air slowed to it (cp 1005, γ 1.4, R 287.05: read to 0.5 m/s) */
   const rt = R('design.fanD') / 2, rh = rt * R('design.fanHubTip'), N1 = R('takeoff.N1'), A = Math.PI * (rt * rt - rh * rh); let Cx = 150; for (let i = 0; i < 80; i++) Cx = R('takeoff.W2') / (101325 / 287.05 / 288.15 * (1 - Cx * Cx / 2010 / 288.15) ** 2.5 * A);
   for (const t of [0, 50, 100]) { await pg.locator('#f3d-t').fill(String(t)); const r = rh + t / 100 * (rt - rh), U = 2 * Math.PI * r * N1 / 60, b = Math.atan2(U, Cx) * 180 / Math.PI, says = parseFloat(await pg.innerText('.f3d-b')), key = (await pg.innerText('.f3d-key')).match(/[\d.]+(?= m\/s)/g).map(Number);
-    ok(near(says, b, .11) && near(key[0], Cx, .5) && near(key[1], U, .06) && near(key[2], Math.hypot(U, Cx), .5), `${r.toFixed(2)} m out: the air at ${says}°, worked ${b.toFixed(1)}; speeds ${key.join(', ')}`); }
+    ok(near(says, b, .11) && near(key[0], Cx, .5) && near(key[1], U, .06) && near(key[2], Math.hypot(U, Cx), .5), `${r.toFixed(2)} m out: the air at ${says}°, worked ${b.toFixed(1)}; speeds ${key.join(', ')}`);
+    /* the arrows as they stand in the scene, x along the axis from the nose back, z out along the blade. The fan's angle grows about +x (turnRate), so a blade out along +z moves to -y */
+    await pg.waitForTimeout(150); const { arrows, turns } = await pg.evaluate(() => ({ arrows: window.F1Fan3D.state().arrows, turns: window.F1Fan3D.turnRate(1000) > 0 })), d = arrows.map(([a, z]) => z.map((v, i) => v - a[i])), k = d[0][0] / Cx, is = (v, w) => v.every((x, i) => near(x, w[i] * k, .004)), meets = (a, z) => a.every((x, i) => near(x, z[i], .004));
+    ok(k > 0 && is(d[0], [Cx, 0, 0]), `${r.toFixed(2)} m out: Cx points along the axis, from the nose back (${d[0].map(x => x.toFixed(2))})`); ok(turns && is(d[1], [0, -U, 0]), `${r.toFixed(2)} m out: U points the way the blade moves (${d[1].map(x => x.toFixed(2))})`);
+    ok(is(d[2], [Cx, U, 0]) && meets(arrows[2][1], arrows[1][0]) && meets(arrows[1][1], arrows[0][1]) && meets(arrows[2][0], arrows[0][0]), `${r.toFixed(2)} m out: W₁ is the air less the blade: W₁, then U, ends where Cx ends`); }
   await pg.waitForTimeout(400); const L = await pg.evaluate(() => { const v = document.querySelector('.f3d-view').getBoundingClientRect(); return [...document.querySelectorAll('.f3d-l')].map(e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, in: r.left >= v.left && r.right <= v.right && r.top >= v.top && r.bottom <= v.bottom }; }); });
   ok(L.length === 3 && L.every(l => l.in) && L[2].x < L[1].x && L[0].y > L[1].y && L[0].y > L[2].y, 'the three arrows are named in view: W₁ left, U right, Cx at the foot, as in the lesson');
   await pg.waitForFunction(() => !window.F1Fan3D.state().running, null, { timeout: 15000 }).catch(() => {}); s = await S(pg); await pg.waitForTimeout(500); ok(!s.running && (await S(pg)).frames === s.frames, 'the one blade stands still: nothing is drawn');

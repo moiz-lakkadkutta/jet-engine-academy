@@ -790,19 +790,22 @@ let snapAnim = null;
 const sayHandle = () => $('#u-handle').setAttribute('aria-label', `Sheet ${snap === 'half' && small() ? 'below the picture' : `at ${snap === 'peek' ? 'peek' : snap === 'half' ? 'half height' : 'full height'}`}. Press to change`);
 const root = D.documentElement;
 const stageH = h => root.style.setProperty('--u-stage-h', Math.min(h, snapPx('half')) + 'px');
+/* down from full height on a question of the Watch: at half height a finger only raises the sheet, so the page itself brings the question and its answer
+   back beside the picture, once the sheet is there */
+const landed = from => { if (from === 'full' && snap === 'half' && phone() && current === 'watch' && !kb() && window.__lesson && __lesson.askBack) __lesson.askBack(); };
 function setSnap(v, glide) {
   const cur = innerHeight - sheet.getBoundingClientRect().top, h1 = snapPx(raised ? 'full' : v), move = glide && phone() && !RM() && Math.abs(h1 - cur) > 1 && sheet.animate;
   if (snapAnim) { snapAnim.onfinish = null; snapAnim.cancel(); snapAnim = null; }
-  snap = v; if (v === 'peek') peekBar();
+  const from = snap; snap = v; if (v === 'peek') peekBar();
   sayHandle();
   const f = move ? stageFirst() : null, flip = leanClass(); stageH(h1); if (flip) refit(); if (f && !flip) stagePlay(f); else if (f) f.svg.animate([{ opacity: .3 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });   // one picture arranged for another room: it settles in, it is not stretched into place
  
   const settle = () => { sheet.dataset.snap = v; root.style.setProperty('--u-sheet-h', h1 + 'px'); };
-  if (!move) { settle(); return; }
+  if (!move) { settle(); landed(from); return; }
   const down = h1 < cur; if (down) root.style.setProperty('--u-sheet-h', cur + 'px'); else settle();
   const t = parseFloat(getComputedStyle(root).getPropertyValue('--t-sheet')) || 420;
   const a = snapAnim = sheet.animate([{ transform: `translateY(${down ? 0 : h1 - cur}px)` }, { transform: `translateY(${down ? cur - h1 : 0}px)` }], { duration: t, easing: 'cubic-bezier(.2,.8,.2,1)', id: 'u-snap', fill: 'both' });
-  a.onfinish = () => { if (snapAnim !== a) return; snapAnim = null; if (down) settle(); a.cancel(); };
+  a.onfinish = () => { if (snapAnim !== a) return; snapAnim = null; if (down) settle(); a.cancel(); landed(from); };
 }
 /* the room there is: the window, less an on-screen keyboard that lies over the page (iPhone, and Android by default) */
 const vv = window.visualViewport;
@@ -830,7 +833,9 @@ const refit = () => { const v = $('.pic > svg', ws); if (!v || ws.hidden) return
 /* a new step, before the player draws it: the sheet takes the step's height first, so the picture is framed and labelled once, for the room it
    gets. A sheet the learner has raised or lowered stays as it is until they change the step themselves (at peek they go on at peek), and
    nothing moves under a finger on the handle or an open keyboard: it settles when they let go */
-if (L) L.room = byItself => { const had = brief; settleBrief(); if (!had && !brief || current !== 'watch') return false; const cls = () => ['u-lean', 'u-asks'].map(c => root.classList.contains(c)).join(), want = () => [isLean(), isAsk()].join(), was = cls(), drag = sheet.classList.contains('u-drag');
+if (L) L.room = byItself => { const had = brief; settleBrief(); if (current !== 'watch') return false;
+  if (!had && !brief) { if (phone() && snap === 'full' && !byItself && !kb() && !sheet.classList.contains('u-drag')) setSnap('half', true); return false; }   // a tall phone: the learner's next step starts beside its picture too
+  const cls = () => ['u-lean', 'u-asks'].map(c => root.classList.contains(c)).join(), want = () => [isLean(), isAsk()].join(), was = cls(), drag = sheet.classList.contains('u-drag');
   if (drag || kb() || snap === 'peek' || snap === 'full' && byItself) { if (leanClass()) refit(); if (!drag && !kb()) stageH(snapPx(snap)); return was !== want(); }
   if (snap !== 'half' || Math.abs(snapPx('half') - parseFloat(root.style.getPropertyValue('--u-sheet-h'))) > 1 || snapAnim) setSnap('half', true); leanClass(); return was !== want(); };   // true: the picture's room has changed
 /* the calculator on a phone: where half height is too low for it, the sheet goes to full height while it is open, and back when it is closed, the

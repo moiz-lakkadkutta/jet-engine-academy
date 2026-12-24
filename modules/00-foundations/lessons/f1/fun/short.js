@@ -18,7 +18,8 @@ const draws = e => e.target.closest?.('[data-part="practise"] :is(.go, .skillnav
 D.addEventListener('click', e => { if (draws(e)) { drawing = true; setTimeout(() => { drawing = false; }, 0); } }, true);
 D.addEventListener('click', () => { drawing = false; });
 
-const item = () => D.querySelector('.u-part[data-part="practise"] .item'), missions = () => window.F1Fun.missions;
+/* #practise, not .u-part: opened directly (a reload, a link), Practise draws its first problem before unit.js wraps it */
+const item = () => D.querySelector('#practise .item'), missions = () => window.F1Fun.missions;
 const count = id => `Right answers: <b>${right(id)} of ${NEED}</b>`;
 /* the header of a running mission: its count, and none of the rules of mastery (look.css, .fun-short) */
 function head() { const it = item(), id = window.__practice && window.__practice.id, meta = it && it.querySelector('.meta'); if (!meta || it.classList.contains('fun-short') || !running(id)) return;
