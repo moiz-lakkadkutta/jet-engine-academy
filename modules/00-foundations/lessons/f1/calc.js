@@ -36,6 +36,10 @@ Q.addFirst = Math.ceil(Q.addL / Q.STEP) * Q.STEP;   // the least uplift on the s
 Q.wAddL = (Q.needKg - Q.onL * G.wrong) / G.wrong;   // what the 1983 method would add today
 Q.start = Math.round(Q.wAddL / Q.STEP) * Q.STEP;     // the slider starts there, on its 10 L steps
 Q.wLoadedKg = (Q.onL + Q.start) * Q.rho;
+/* a prediction this close passes the Do (0.5 %: room for 3-figure working). Any other is followed by a second aircraft, without the model */
+Q.near = 0.005;
+const Q2 = { onL: 3150, needKg: 9400, rho: 0.812 };
+Q2.onKg = Q2.onL * Q2.rho; Q2.moreKg = Q2.needKg - Q2.onKg; Q2.addL = Q2.moreKg / Q2.rho;
 
 /* ESN 011 at take-off */
 const D = R('esn011.design.fanD'), N1 = R('esn011.takeoff.N1'), W = R('esn011.takeoff.W2'), HT = R('esn011.design.fanHubTip');
@@ -56,5 +60,5 @@ const a0 = Math.sqrt(g * Rg * A_.T0);   // speed of sound in the still air outsi
 const ratio = U / Cx, b1 = deg(Math.atan(ratio)), W1 = Math.hypot(U, Cx);
 const Uh = PI * 2 * rh * nps, bh = deg(Math.atan(Uh / Cx));
 
-window.F1 = { A: A_, G, Q, blades, N100, N1pct, D, N1, W, HT, Wf, WfH, WfLb, rt, rh, lap, nps, U, Cx, a0, ratio, b1, W1, Uh, bh };
+window.F1 = { A: A_, G, Q, Q2, blades, N100, N1pct, D, N1, W, HT, Wf, WfH, WfLb, rt, rh, lap, nps, U, Cx, a0, ratio, b1, W1, Uh, bh };
 })();

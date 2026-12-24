@@ -23,5 +23,7 @@ for (const id of ['f1.factor', 'f1.solve', 'f1.spin', 'f1.angle']) {
   for (const [k, v] of Object.entries(kinds)) ok(v.long > 0, `${id}: type ${k} has only short problems (${v.all} drawn), so it can never be finished`);
   ok(Object.keys(kinds).length >= 2, `${id}: at least two types`);
 }
+/* every story of f1.angle can be drawn: the climb never came up while its angles were so small that sin and tan gave one answer */
+{ const n = {}; for (let i = 0; i < 1000; i++) { const p = ctx.JetSkills['f1.angle'].gen(mul(i + 1), { solo: true }); n[p.fig.t] = (n[p.fig.t] || 0) + 1; } for (const t of ['fan', 'swim', 'drift', 'cross', 'climb']) ok(n[t] >= 50, `f1.angle: the ${t} problem comes up (${n[t] || 0} of 1000)`); }
 ok(seen.sense >= 100, `the sense lines about 45° were checked on enough problems (${seen.sense})`); ok(seen.wind >= 100, `the crosswind was checked on enough problems (${seen.wind})`);
 console.log(`f1 skills: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

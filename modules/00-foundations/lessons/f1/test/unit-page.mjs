@@ -58,6 +58,10 @@ await pg.keyboard.type(String(G.addFirst - 100)); await pg.keyboard.press('Enter
 ok((await pg.innerText('#dfb')).includes('short of the plan'), 'too little: named as short of the plan');
 await pg.keyboard.press('ControlOrMeta+A'); await pg.keyboard.type(String(G.addFirst)); await pg.keyboard.press('Enter');
 ok((await pg.innerText('#dfb')).startsWith('✓ Right.'), 'the least uplift is accepted: ' + G.addFirst);
+/* the prediction was 20,000 L, not close: a second aircraft comes first, without the model */
+ok(await pg.evaluate(() => document.activeElement.id === 'dans2') && !await pg.locator('.whyq').isVisible(), 'a prediction that was not close leads to a second aircraft, focus in its box');
+const G2 = await pg.evaluate(() => F1.Q2); await pg.keyboard.type(String(Math.round(G2.addL))); await pg.keyboard.press('Enter');
+ok((await pg.innerText('#dfb2')).startsWith('✓ Right'), 'the second aircraft, by hand: ' + Math.round(G2.addL));
 ok(await tabTo(pg, '.whyq button[data-k="1"]'), 'keyboard: reach the right explanation');
 await pg.keyboard.press('Enter');
 ok(await pg.evaluate(() => JetPractice.state().done['f1.design'] === true), 'design task passed, by keyboard alone');

@@ -40,11 +40,15 @@ by continuity exactly as m1's calc does; U, Cx and β₁ are refereed against th
 | `f1.spin` | Tip speed and rpm, both ways | number | tip speed from rpm; highest rpm for a tip limit; diameter for a target tip speed | fans, turbocharger wheels, wind turbines, grinding wheels |
 | `f1.angle` | Angles from two sides | number | angle from two perpendicular speeds (tan⁻¹); one side from an angle (sin/cos); the long side (Pythagoras) | fan tip, crosswind on a runway, a swimmer in a river, a climb |
 
+In the sample (24 Dec 2026) each angle problem has its own labelled triangle, and a short example stands before the first
+problem that needs sin or Pythagoras (`pics/practise.js`). The worked example and the first guided problem are never of one type.
+
 ## Do (in-page): "Refuel Flight 143 right"
 
 A live model of the 767's tanks: a slider for litres to add (10 L steps). It shows the litres on board, their mass at
 0.803 kg/L, the plan's 22,300 kg, and a ghost bar of what the 1983 sum (× 1.77) claimed. Predict by hand first, then find
 the **least fuel that meets the plan** (20,090 L in 10 L steps). The explain question: why the 1.77 sum looked fine.
+In the sample a prediction within 0.5 % passes the sum; after any other, a second aircraft comes without the model (calc.js `Q2`).
 A simulator deck does not fit: no simulator shows a refuel or a unit conversion, so the Do stays in the unit page.
 
 ## Exit level

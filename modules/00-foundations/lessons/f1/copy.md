@@ -107,7 +107,7 @@ Generated from the unit as built: the Watch from lesson.js (numbers as the learn
 | Unit page | text | Four skills. Each starts as a worked example, then guided (formula skills: with the first step shown), then on your own. Three clean answers on your own master a skill, with every type of problem in it done clean once (a right answer on a later try, or with a hint, does not add to the count). Fresh numbers and different machines every time. About 20 to 30 min in total: your progress saves, so stop whenever you like. |
 | Unit page | text | Start practising |
 | Unit page | text | 3 · Do: refuel the 767 right |
-| Unit page | text | Predict first, by hand, then test it on a live model of the aircraft’s tanks. About 5 min. |
+| Unit page | text | Work it out first, by hand, then test it on a live model of the aircraft’s tanks. About 5 min. |
 | Unit page | text | Open the design task |
 | Unit page | text | Your progress |
 | Unit page | text | To master this unit get each skill right three times on your own (right on the first try, no help), with every type of problem in it done clean once, and pass the design task. |
@@ -198,11 +198,11 @@ Generated from the unit as built: the Watch from lesson.js (numbers as the learn
 | Unit page | text | International Standard Atmosphere: at sea level 288.15 K and 101,325 Pa. |
 | Do | text | Montreal, today: a Boeing 767 like Flight 143, before take-off. The dripsticks show 6,240 L in the tanks. The flight plan needs 21,800 kg of fuel. The delivery note gives today’s fuel a density of 0.795 kg/L. The fuel truck counts litres. |
 | Do | text | What is the least fuel, in litres, the truck must add so the tanks hold the plan’s 21,800 kg? The model moves in 10 L steps: give the least that meets the plan. |
-| Do | text | Predict first: work it out on paper with units on every line. Then test it on the model. |
+| Do | text | Predict first: work it out on paper with units on every line. Then test it on the model. If your prediction is close, that passes the sum. If not, you get a second aircraft at the end, without the model. |
 | Do | text | Your prediction of the litres to add = |
 | Do | text | L |
 | Do | text | Save my prediction |
-| Do | text | Prediction saved: 15,560 L. It is not marked: you compare it with the answer at the end. Now move the slider and watch the real mass against the plan. The −1,000 and +1,000 buttons move it fast; −10 and +10 step it exactly. |
+| Do | text | Prediction saved: 15,560 L. You compare it with the answer at the end. Now move the slider and watch the real mass against the plan. The −1,000 and +1,000 buttons move it fast; −10 and +10 step it exactly. |
 | Do | text | Litres to add |
 | Do | text | −1,000 |
 | Do | text | −10 |
@@ -248,3 +248,16 @@ Generated from the unit as built: the Watch from lesson.js (numbers as the learn
 | Opening | labels in the pictures | 1983 · 41,000 ft · stopped · FUEL · Fuel sheet · in the tanks 7,682 L · needed 22,300 kg · add ? L · ESN 011 · cold in · hot out |
 | Opening | card | Meet ESN 011. This is ESN 011, the airliner engine you help to build and test in this course. At the end of this lesson you can work out the fuel an airliner needs, and how fast the tips of ESN 011’s fan move. |
 | Opening | buttons | Pause / Play · Skip · Let’s go · See it again |
+
+## Practise and the end of the Do (sample "fun to learn", 2026-12-24)
+
+| Where | What | Text |
+|---|---|---|
+| Practise, angles | labels in the triangle | Cx · U · W₁ · β · air, as the blade sees it · across · current · her real path · angle · airspeed · crosswind · over the ground · drift · along the runway · wind · level · climb · flight path · opposite · adjacent · long side · not to scale |
+| Practise, angles | example before the first sin problem | A quick example first: sin. A 10 m ramp rises at 30°. How high is its end? You know the long side and the angle. You want the side across from the angle, the opposite one. sin = opposite ÷ long side, so opposite = long side × sin. 10 m × sin 30° = 10 m × 0.5 = 5 m. |
+| Practise, angles | example before the first Pythagoras problem | A quick example first: Pythagoras. You walk 4 m east, then 3 m north. How far are you from the start, in a straight line? The two sides meet at a right angle, so you can’t just add them: 4 + 3 = 7 m is the way you walked. Square each side, then add: 4² + 3² = 16 + 9 = 25. Take the square root: √25 = 5 m. Speeds at right angles work the same way. |
+| Practise, angles | reply to adding the speeds, in each box | You added the two speeds. They are at right angles, so square each one first, then add the squares. · At right angles they do not simply add: take the square root of the line above. · At right angles they do not simply add: the long side is √(a² + b²). |
+| Practise, angles | the climb | A fighter jet climbs at 150 m/s along a path tilted 25° above the horizontal. How fast does it gain height? |
+| Do, after a prediction that was not close | second aircraft | Now one on paper, without the model. On the next stand, a smaller airliner has 3,150 L in its tanks. Its plan needs 9,400 kg. Its fuel has a density of 0.812 kg/L. How many litres must the truck add? |
+| Do, second aircraft | after two misses | Three lines do it: litres on board × density = kilograms on board. The plan minus that = kilograms still needed. Divide by the density = litres to add. |
+| Do, second aircraft | right | Right, and without the model. 3,150 L × 0.812 kg/L = 2,557.8 kg on board. 9,400 kg − 2,557.8 kg = 6,842.2 kg still needed. 6,842.2 kg ÷ 0.812 kg/L = 8,426 L. |
