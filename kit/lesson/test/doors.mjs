@@ -29,7 +29,7 @@ const b = await chromium.launch(), DAY = 864e5;
 async function doors(u, w, [mode, from, site]) {
   const id = u.unit, X = J.UNITS[id], tag = `${id} ${mode} @${w}:`, mod = J.page(J.concept(id).module), own = X.skills[0], authored = u.src + '/index.html', errs = [];
   const c = await b.newContext({ viewport: { width: w, height: w === 390 ? 844 : 800 }, reducedMotion: 'reduce' });
-  await c.route(/^https:\/\/(fonts\.|cdn\.jsdelivr\.net\/)/, r => r.abort());   // no 3D: the modules show their flat stage, and the test needs no network
+  await c.route(url => /^https?:/.test(url.href) && ![from, site].some(s => url.href.startsWith(s)), r => r.abort());   // nothing from the network: no 3D (the modules show their flat stage), no fonts, and no visit counter on the hub, whose silent site would hold a page's load for 30 s, and which would count each test as a visit
   if (mode === 'hosted') for (const base of [from, site]) await c.route(url => url.href.startsWith(base), r => { const f = fileOf(new URL(r.request().url()).href.slice(base.length).split(/[?#]/)[0]); return f ? r.fulfill({ path: f, contentType: TYPES[path.extname(f)] }) : r.fulfill({ status: 404, body: '' }); });
   const p = await c.newPage(); p.on('pageerror', e => errs.push(e.message));
   const go = async (pg, url) => { await pg.goto('about:blank'); await pg.goto(url); await pg.waitForTimeout(250); };

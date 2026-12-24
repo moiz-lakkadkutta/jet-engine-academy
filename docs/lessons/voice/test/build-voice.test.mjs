@@ -37,7 +37,7 @@ function fakeFetch(plan) {
   f.calls = [];
   return f;
 }
-const fakeFfmpeg = { available: () => true, encode: (buf, out) => writeFileSync(out, buf), duration: () => 2 };
+const fakeFfmpeg = { available: () => true, encode: (buf, out) => writeFileSync(out, buf), duration: () => 2, level: file => Buffer.concat([Buffer.from('levelled:'), readFileSync(file)]) };
 
 const tmp = mkdtempSync(join(tmpdir(), 'build-voice-test-'));
 let n = 0;
@@ -156,6 +156,15 @@ try {
     writeFileSync(dir + metas[0], '{"t":[0,1.2');   // a write cut off half way
     const t2 = await run({ plan: [200], steps: 2, dir });
     ok(t2.r.ok && t2.fetch.calls.length === 1 && JSON.parse(readFileSync(dir + metas[0], 'utf8')).t.length === 2, 'k: the torn .json is a cache miss: 1 clip made again, 1 hit', JSON.stringify(t2.r) + ' ' + t2.errs.join(' | ')); }
+
+  // (l) voice.js carries the levelled clip, the cache keeps the recording, and a clip that cannot be levelled stops the build
+  { const t = await run({ plan: [200], steps: 1 }), clip = t.voiceJs && Object.values(JSON.parse(t.voiceJs.match(/LESSON_VOICE = ([\s\S]*);\n$/)[1]).clips)[0];
+    ok(clip && Buffer.from(clip.a, 'base64').toString().startsWith('levelled:fake-mp3:'), 'l: voice.js has the levelled clip');
+    ok(readFileSync(t.dir + readdirSync(t.dir).find(f => f.endsWith('.webm')), 'utf8').startsWith('fake-mp3:'), 'l: the cached clip stays as recorded');
+    const t2 = await run({ steps: 1, dir: t.dir, ffmpeg: { ...fakeFfmpeg, level: () => { throw Error('too quiet'); } } });
+    ok(t2.r.code === 'LEVEL' && t2.r.exit === 1 && t2.fetch.calls.length === 0 && one(t2.errs, 'LEVEL'), 'l: → LEVEL, nothing paid for again', t2.errs.join(' | '));
+    const t3 = await run({ steps: 1, dir: t.dir, ffmpeg: { ...fakeFfmpeg, available: () => false } });
+    ok(t3.r.code === 'NO_FFMPEG', 'l: every clip cached but no ffmpeg → NO_FFMPEG', JSON.stringify(t3.r)); }
 
   // (h) the dummy key never appears in anything printed, though a response echoed it; it was sent only as the header
   ok(!allOut.some(l => l.includes(KEY)), 'h: key never printed', allOut.find(l => l.includes(KEY)));
