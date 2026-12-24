@@ -23,7 +23,8 @@ const A_ = {                         // declared assumptions (plan v2 rule 10)
   /* invented for the design task: a later engine that asks about 10 % more work of the same compressor */
   NEW_DH: 610000,                    // J/kg
   LOW: 0.45, HIGH: 0.65,             // the two flow coefficients compared in the φ step
-  TRY: 0.5                           // the loading the learner tries on de Haller's rule in the Watch: too much
+  TRY: 0.5,                          // the loading the learner tries on de Haller's rule in the Watch: too much
+  TRY2: 0.4                          // the next one its reply tries: still a little too much
 };
 const cp = REF('const.cp_cold'), g = REF('const.gamma_cold'), Rg = REF('const.R'), EX = g / (g - 1);   // 3.5
 const N2 = REF('esn011.takeoff.N2'), PR = REF('esn011.takeoff.PRhpc'), P3 = REF('esn011.takeoff.P3') * 1000, T3 = REF('esn011.takeoff.T3'), eta = REF('esn011.design.eHPC');
@@ -44,6 +45,7 @@ const stage = (n, phi, dh = A_.HPC_DH) => { const psi = dh / (n * U2), d = deH(p
 const one = A_.PSI * U2, x = A_.HPC_DH / one, N = Math.ceil(x), S = stage(N, A_.PHI), dh1 = A_.HPC_DH / N;
 /* the eleven stages: pressure ratio, inlet pressure, static density at the rotor inlet, blade height */
 const stages = (() => { let P = P25; return A_.T_IN.map(T => { const r = pr(dh1, T), V1 = U * S.w2, Ts = T - V1 * V1 / (2 * cp), rho = P / (Rg * T) * Math.pow(Ts / T, 1 / (g - 1)), area = W25 / (rho * A_.PHI * U), o = { T, P, r, Ts, rho, area, h: area / (2 * PI * A_.RM) }; P *= r; return o; }); })();
+stages.forEach((s, i) => { s.dT = (A_.T_IN[i + 1] || T3) - s.T; });   // the rise with air's real cp: smaller in hot air
 const first = stages[0], last = stages[N - 1], total = stages.reduce((a, s) => a * s.r, 1);
 /* the worked example of the "backwards" step, and the same rule on ESN 011's own compressor: too hot, because hot air's cp is higher */
 const rise = (T, p, e) => T * (Math.pow(p, 1 / (EX * e)) - 1), ex = { T: A_.EX_T, pr: A_.EX_PR, eta: A_.EX_ETA, rise: rise(A_.EX_T, A_.EX_PR, A_.EX_ETA) }; ex.out = ex.T + ex.rise; ex.pow = 1 / (EX * ex.eta); ex.ratio = ex.out / ex.T;
