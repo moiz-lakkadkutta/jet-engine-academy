@@ -30,9 +30,10 @@ D.addEventListener('jet:item', head);
 /* the problem is over: the count moves, and after the third there are two ways on */
 function over() { const it = item(), id = it && it.dataset.id, go = it && it.querySelector(':scope > .go'); if (!go || !it.classList.contains('fun-short') || (sk(id).tries || 0) <= +it.dataset.tries) return; it.dataset.tries = Infinity;
   queueMicrotask(() => { const n = right(id), fb = it.querySelector('.fb'), gave = !it.querySelector('.fb .fun-note') && window.__practice.id === id; if (!gave) return;
-    it.querySelector('.fun-n').innerHTML = count(id); const m = missions().find(x => x.key === id), done = finished(id), solved = n > +(it.dataset.n || 0);
-    fb.insertAdjacentHTML('beforeend', ` <span class="note fun-note">${done ? `<strong>Mission finished: you built the ${m.part}.</strong> To master the skill, practise more, now or another day.` : solved ? `That is ${n} of ${NEED}.` : `The count stays at ${n} of ${NEED}. An answer you work out yourself adds one.`}</span>`);
-    if (!done) return; const run = go.onclick, next = after(m); go.textContent = next ? `Next mission: ${next.name}` : 'See your engine';
+    it.querySelector('.fun-n').innerHTML = count(id); const m = missions().find(x => x.key === id), done = finished(id), whole = sk(id).mastered, solved = n > +(it.dataset.n || 0);
+    fb.insertAdjacentHTML('beforeend', ` <span class="note fun-note">${done ? `<strong>Mission finished: you built the ${m.part}.</strong>${whole ? '' : ' To master the skill, practise more, now or another day.'}` : solved ? `That is ${n} of ${NEED}.` : `The count stays at ${n} of ${NEED}. An answer you work out yourself adds one.`}</span>`);
+    if (!done || whole) return;   /* mastered by the same answer: the page's own ending for a mastered skill is the true one */
+    const run = go.onclick, next = after(m); go.textContent = next ? `Next mission: ${next.name}` : 'See your engine';
     go.onclick = () => { const b = next && it.querySelector(`.skillnav button[data-s="${next.key}"]`); if (b) b.click(); else location.hash = next ? '#' + next.where : ''; };
     go.insertAdjacentHTML('afterend', '<button type="button" class="btn stopnow fun-more">Practise more until it sticks</button>'); go.nextElementSibling.onclick = run; }); }
 /* the next mission not done yet: the ones after this, then the ones before it */

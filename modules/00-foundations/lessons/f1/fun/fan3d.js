@@ -286,6 +286,6 @@ function start() {
   addEventListener('hashchange', sync); sync();
 }
 root.F1Fan3D = { ...PURE, open, close, state: () => ({ open: isOpen(), twist, at, v: { ...v }, rpm, angle, spin, blade, tapR, frames, running: !!raf, ms: ms.slice(), dpr: dog && dog.dpr, tris: G ? G.r.info.render.triangles : 0, calls: G ? G.r.info.render.calls : 0,
-  arrows: G && twist ? G.arrows.map(g => [g.position, g.localToWorld(new G.T3.Vector3(0, g.userData.tip.position.y + .06, 0))].map(p => p.toArray())) : null })   /* foot and point of Cx, U, W₁, as drawn */ };
+  arrows: G && twist ? G.arrows.map(g => g.updateMatrixWorld() || [g.position, g.localToWorld(new G.T3.Vector3(0, g.userData.tip.position.y + .06, 0))].map(p => p.toArray())) : null })   /* foot and point of Cx, U, W₁, as drawn */ };
 if (D.readyState === 'complete') start(); else addEventListener('load', () => setTimeout(start, 0));
 })(typeof window !== 'undefined' ? window : globalThis);
