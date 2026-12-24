@@ -7900,7 +7900,8 @@ const follow = v => { const h = Math.max(120, Math.min(vh() - barH(), v)); if (s
   const drop = v => { const g = f; f = null; if (!g || !g.mine) return; if (g.raf) { cancelAnimationFrame(g.raf); f = g; draw(); f = null; } sheet.classList.remove('u-drag');
     const d = g.h - g.h0, to = v > .3 ? 1 : v < -.3 ? -1 : Math.abs(d) > 24 ? Math.sign(d) : 0, near = K => K.sort((a, b) => Math.abs(snapPx(a) - g.h) - Math.abs(snapPx(b) - g.h))[0];
     setSnap(near(SNAPS.filter(k => (snapPx(k) - g.h0) * to > 1)) || near([...SNAPS]), true);
-    if (v > .1 && g.h0 + g.dy > vh() - barH()) { let y = scroller.scrollTop, t = performance.now(); const go = n => { const dt = Math.min(40, n - t); t = n; v *= Math.exp(-dt / 325); y += v * dt; scroller.scrollTop = y; run = v > .03 && !RM() ? requestAnimationFrame(go) : 0; }; run = requestAnimationFrame(go); } };
+    if (v > .1 && g.h0 + g.dy > vh() - barH()) { let y = scroller.scrollTop, t = performance.now(), at = y; const go = n => { run = 0; if (Math.abs(scroller.scrollTop - at) > 1) return;
+      const dt = Math.min(40, n - t); t = n; v *= Math.exp(-dt / 325); y += v * dt; scroller.scrollTop = y; at = scroller.scrollTop; if (v > .03 && !RM() && y - at < 2) run = requestAnimationFrame(go); }; run = requestAnimationFrame(go); } };
   sheet.addEventListener('touchstart', e => { cancelAnimationFrame(run); run = 0; if (e.touches.length > 1) { drop(0); return; } const p = e.touches[0]; f = phone() ? { t: e.target, x: p.clientX, y: p.clientY } : null; }, { passive: true });
   sheet.addEventListener('touchmove', e => { if (!f) return; const p = e.touches[0];
     if (!f.mine) { const dx = Math.abs(p.clientX - f.x), dy = f.y - p.clientY, rise = dy > 0; if (!dx && !dy) return;
