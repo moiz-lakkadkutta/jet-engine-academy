@@ -69,7 +69,8 @@ D.addEventListener('click', e => { if (e.target.closest?.('.fun-again')) return 
 
 /* ---- in Practise: the engine so far, small, beside the heading, with the part the open skill builds; where the stage would only
    show the flight again, the engine stands there large (look.css, body.fun-prac) ---- */
-function big() { const f = D.getElementById('u-fig'), hook = window.LESSON?.steps.find(b => b.pic)?.pic, on = D.body.dataset.route === 'practise' && !!f && f.dataset.src === hook; D.body.classList.toggle('fun-prac', on); if (f) on ? f.setAttribute('aria-hidden', 'true') : f.removeAttribute('aria-hidden'); if (on) stage(...said(earned().length)); }
+function big() { const f = D.getElementById('u-fig'), hook = window.LESSON?.steps.find(b => b.pic)?.pic, on = D.body.dataset.route === 'practise' && !!f && f.dataset.src === hook; D.body.classList.toggle('fun-prac', on); if (f) on ? f.setAttribute('aria-hidden', 'true') : f.removeAttribute('aria-hidden'); if (on) stage(...said(earned().length));
+  const st = f && f.parentElement; if (on && box && st.firstElementChild !== box) st.prepend(box); else if (!on && box && box.nextElementSibling) box.parentElement.append(box); }   // the picture in sight stands first on the stage
 function builds() { const id = window.__practice && window.__practice.id, m = M.find(x => x.key === id), sec = D.querySelector('.u-part[data-part="practise"] section.part, section.part#practise'); if (!m || !sec) return;
   let p = sec.querySelector('.fun-now'); if (!p) { p = D.createElement('p'); p.className = 'fun-now'; const h = sec.querySelector('h2'); if (!h) return; h.after(p); }
   const on = has(m), all = earned().map(x => x.key).join(), html = `<span class="fun-mini" aria-hidden="true">${engine({ next: m.key })}</span><span>${on ? '✓ ' : 'Builds the '}${m.part}${on ? ' built' : ''}</span>`; p.classList.toggle('got', on); if (p.dataset.k !== m.key + all) { p.dataset.k = m.key + all; p.innerHTML = html; } }
