@@ -47,7 +47,7 @@ body.u-page .fun-again{width:100%;margin-top:var(--sp-3)}
 .fun-ms{list-style:none;margin:0 0 var(--sp-3);padding:0 0 0 calc(var(--sp-6) + var(--sp-2));display:grid;gap:var(--sp-1)}
 .u-page .u-plist .fun-ms li{border:0;padding:0;margin:0}
 .fun-mi{display:flex;align-items:center;gap:var(--sp-3);width:100%;min-height:52px;padding:var(--sp-2) var(--sp-3);border:var(--s-border);border-radius:var(--r-m);background:var(--surface);color:var(--s-ink);font:inherit;text-align:left;text-decoration:none;cursor:pointer}
-button.fun-mi:hover{background:var(--tile)}
+@media (hover:hover){button.fun-mi:hover{background:var(--tile)}}   /* a finger that swiped over one leaves no tint */
 .fun-mi .fun-t{display:block;font-weight:600;line-height:1.3}.fun-mi .fun-p{display:block;font-size:var(--fs-min);line-height:1.35;color:var(--s-ink-2)}
 .fun-mi .fun-p b{font-weight:600;color:var(--s-fun-part)}.fun-mi.got .fun-p b{color:var(--s-fun-done)}
 .fun-ic{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--fun-sky);box-shadow:inset 0 0 0 1.5px var(--fun-plan)}
