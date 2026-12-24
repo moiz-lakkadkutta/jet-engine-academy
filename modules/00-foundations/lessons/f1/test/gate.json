@@ -2,7 +2,8 @@
   "tests": [
     {"run": "cues.mjs"},
     {"run": "missions.mjs"},
-    {"run": "skills.mjs"}
+    {"run": "skills.mjs"},
+    {"run": "open.mjs", "args": ["--width", "{width}"]}
   ],
   "helpers": {
     "frames.mjs": "takes pictures for a design review; checks nothing"

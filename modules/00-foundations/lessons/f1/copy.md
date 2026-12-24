@@ -238,3 +238,13 @@ Generated from the unit as built: the Watch from lesson.js (numbers as the learn
 | Do | feedback, right | ✓ Right. Your prediction was 15,560 L, 5,621 L too little. That is 21,800 kg − 6,240 L: kilograms minus litres. Turn the litres into kilograms first. |
 | Do | why-question, wrong pick | Not that one. The dripsticks’ 6,240 L is right: you used it too. |
 | Do | why-question, right pick | Yes. 6,240 L × 1.77 = 11,045: pounds, read as kilograms. That makes the tanks look far fuller, so 6,076 L seems enough. With 6,080 L added they would really hold 9,794 kg, 45 % of the plan, much as in 1983, when the tanks held 45 %. Written with units, the line reads “lb”, and the sum stops there. |
+
+## The opening (fun/open.js, sample "fun to learn", 2026-12-24)
+
+| Where | What | Text |
+|---|---|---|
+| Opening | spoken and on screen (the owner's words) | It’s 1983. A brand-new airliner is cruising at 41,000 feet. Then one engine goes quiet. And then, the other one. Nobody forgot the fuel. Somebody got one little sum wrong. Let’s find that mistake together. And then, let’s try the same trick on our own jet engine. |
+| Opening | on screen, from the second engine to the sum | All 69 people landed safely. |
+| Opening | labels in the pictures | 1983 · 41,000 ft · stopped · FUEL · Fuel sheet · in the tanks 7,682 L · needed 22,300 kg · add ? L · ESN 011 · cold in · hot out |
+| Opening | card | Meet ESN 011. This is ESN 011, the airliner engine you help to build and test in this course. At the end of this lesson you can work out the fuel an airliner needs, and how fast the tips of ESN 011’s fan move. |
+| Opening | buttons | Pause / Play · Skip · Let’s go · See it again |
