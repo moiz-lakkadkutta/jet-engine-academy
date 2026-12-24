@@ -14,10 +14,10 @@ const PLANTS = {
   scroll: ['touch-action:none;user-select:none', 'touch-action:auto;user-select:none'],   // the page takes the finger from the fan
   pinch: ['gap() / was', 'was / gap()'],
   runs: ['if (moving()) raf = requestAnimationFrame(frame); else tPrev = 0;', 'raf = requestAnimationFrame(frame);'],
-  below: ['.f3d-say{display:grid', '.f3d-say{order:9;display:grid'],   // the answer to a tap at the foot of the panel
+  below: ['.f3d-say{display:grid', '.f3d-say{position:fixed;bottom:0;display:grid'],   // the answer to a tap at the foot of the panel
   angle: ['Math.atan(U / F.Cx)', 'Math.atan(F.Cx / U)'],   // measured from the wrong side
   last: ['P.fan, P.units, P.end', 'P.fan, P.units'],   // no 3D at the step on twist
-  away: ['position:sticky;top:0;z-index:1', 'position:static;top:0;z-index:1'],   // the fan scrolls out of sight
+  away: ['.f3d-fix{position:sticky', '.f3d-fix{position:static'],   // the fan scrolls out of sight
   nogl: ['if (!webgl()) return false;', '']
 };
 const plant = process.argv.includes('--plant') ? process.argv[process.argv.indexOf('--plant') + 1] : '';
@@ -118,7 +118,7 @@ const twist = async () => { const pg = await open({ step: 14 }); await three(pg)
     ok(near(says, b, .11) && near(key[0], Cx, .5) && near(key[1], U, .06) && near(key[2], Math.hypot(U, Cx), .5), `${r.toFixed(2)} m out: the air at ${says}°, worked ${b.toFixed(1)}; speeds ${key.join(', ')}`); }
   await pg.waitForTimeout(400); const L = await pg.evaluate(() => { const v = document.querySelector('.f3d-view').getBoundingClientRect(); return [...document.querySelectorAll('.f3d-l')].map(e => { const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2, in: r.left >= v.left && r.right <= v.right && r.top >= v.top && r.bottom <= v.bottom }; }); });
   ok(L.length === 3 && L.every(l => l.in) && L[2].x < L[1].x && L[0].y > L[1].y && L[0].y > L[2].y, 'the three arrows are named in view: W₁ left, U right, Cx at the foot, as in the lesson');
-  await pg.waitForTimeout(300); s = await S(pg); await pg.waitForTimeout(300); ok(!s.running && (await S(pg)).frames === s.frames, 'the one blade stands still: nothing is drawn');
+  await pg.waitForFunction(() => !window.F1Fan3D.state().running, null, { timeout: 15000 }).catch(() => {}); s = await S(pg); await pg.waitForTimeout(500); ok(!s.running && (await S(pg)).frames === s.frames, 'the one blade stands still: nothing is drawn');
   await pg.click('.f3d-hub'); ok((await S(pg)).at === 0, 'Hub goes to the hub'); await pg.click('.f3d-tip'); ok((await S(pg)).at === 1, 'Tip goes to the tip'); await pg.click('[data-t=in]'); await pg.click('[data-t=reset]'); ok(JSON.stringify((await S(pg)).v) === JSON.stringify(s.v), 'reset goes back to this view, not the fan\'s');
   const p = await pg.evaluate(() => { const r = document.querySelector('.f3d-view').getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; }); let hit = 1; for (let i = 2; i < 9 && hit === 1; i++) for (let j = 2; j < 9 && hit === 1; j++) { await pg.mouse.click(p.x + p.w * i / 10, p.y + p.h * j / 10); await pg.waitForTimeout(340); hit = (await S(pg)).at; }
   ok(hit < 1 && hit >= 0, `a tap on the blade cuts it there (${hit})`);
