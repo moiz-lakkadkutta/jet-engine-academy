@@ -297,10 +297,10 @@ for (const u of units) {
   const [st2, sh2, cls] = await bg();
   ok(st1 === st2 && sh1 !== sh2 && /theme-dark/.test(cls), `${tag} the theme changes the sheet, not the stage (${sh1} -> ${sh2})`);
   /* routes */
-  /* a unit with an opening (window.F1Open): it lies over part 1. A learner's two taps, Skip and the card's button, must leave the page as if there were none */
-  if (await pg.evaluate(() => !!window.F1Open)) { ok(await pg.locator('.f1o').isVisible(), `${tag} the first "Start the unit" shows the opening`); await pg.click('.f1o .o-skip'); await pg.click('.f1o .o-go'); await pg.waitForTimeout(100); ok(!await pg.locator('.f1o').count(), `${tag} two taps leave the opening`); }
   const n0 = await pg.evaluate(() => history.length);
   await pg.click('#u-primary'); await pg.waitForTimeout(300);
+  /* a unit with an opening (window.F1Open): it lies over part 1. A learner's two taps, Skip and the card's button, must leave the page as if there were none */
+  if (await pg.evaluate(() => !!window.F1Open)) { ok(await pg.locator('.f1o').isVisible(), `${tag} the first "Start the unit" shows the opening`); await pg.click('.f1o .o-skip'); await pg.click('.f1o .o-go'); await pg.waitForTimeout(100); ok(!await pg.locator('.f1o').count(), `${tag} two taps leave the opening`); }
   ok(await pg.evaluate(() => location.hash.startsWith('#' + JetUnit.parts()[0])), `${tag} "Start the unit" opens part 1`);
   for (const [i, r] of parts.entries()) {
     if (i) { await pg.click(`#u-seg a[data-part="${r}"]`); await pg.waitForTimeout(250); }
