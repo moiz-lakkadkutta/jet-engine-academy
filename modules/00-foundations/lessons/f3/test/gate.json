@@ -1,0 +1,19 @@
+{
+  "tests": [
+    {"run":"copy-check.mjs"},
+    {"run":"cues.mjs"},
+    {"run":"keyboard.mjs","args":["--width","{width}"]},
+    {"run":"keyboard.mjs","args":["--width","{width}","--built"]},
+    {"run":"keys.mjs"},
+    {"run":"phones.mjs"},
+    {"run":"referee.mjs"},
+    {"run":"routes.mjs"},
+    {"run":"stage.mjs"}
+  ],
+  "helpers": {
+    "serve.mjs": "the page server and page opener the tests share",
+    "frames.mjs": "takes pictures for a design review; checks nothing",
+    "copy.mjs": "writes copy.md, the list of the lesson's words; checks nothing",
+    "do.mjs": "run by unit-page.mjs, phones.mjs and copy.mjs"
+  }
+}
