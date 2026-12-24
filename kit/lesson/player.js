@@ -46,10 +46,26 @@ const SPEAK = [
   [/(\w)\/(\w)/g, '$1 over $2'], [/ {2,}/g, ' ']
 ];
 const spoken = t => SPEAK.reduce((s, [a, b]) => s.replace(a, b), t);
+/* what the browser's own voice says (Explain again, replies, a line without a recording) and what the symbol keys are called: SPEAK with the units and
+   signs it lacks. A table of its own, because the name of every recorded clip is made from SPEAK's words (docs/lessons/voice/build-voice.mjs): a rule
+   added to SPEAK would orphan the recordings. BEFORE holds whole units, longest first, and signs SPEAK would tear apart; AFTER holds what is left */
+const BEFORE = [
+  [/<[^>]+>/g, ''], [/\bkJ\/\(kg[·⋅]K\)/g, 'kilojoules per kilogram kelvin'], [/\bJ\/\(kg[·⋅]K\)/g, 'joules per kilogram kelvin'], [/\bg\/\(kN[·⋅]s\)/g, 'grams per kilonewton second'], [/\bmg\/\(N[·⋅]s\)/g, 'milligrams per newton second'], [/\blb\/\(lbf[·⋅]h\)/g, 'pounds per hour per pound-force'],
+  [/\bMJ\/kg\b/g, 'megajoules per kilogram'], [/\bkJ\/s\b/g, 'kilojoules per second'], [/\bJ\/s\b/g, 'joules per second'], [/\bkJ\/K\b/g, 'kilojoules per kelvin'], [/\bJ\/K\b/g, 'joules per kelvin'], [/\bkW\/K\b/g, 'kilowatts per kelvin'], [/\bW\/K\b/g, 'watts per kelvin'], [/\bkg\/m³/g, 'kilograms per cubic metre'], [/\bN\/m²/g, 'newtons per square metre'], [/\bN\/\(kg\/s\)/g, 'newtons per kilogram per second'], [/\bm³\/s\b/g, 'cubic metres per second'], [/\brad\/s\b/g, 'radians per second'], [/\brev\/min\b/g, 'revolutions per minute'], [/\brev\/s\b/g, 'revolutions per second'], [/\bL\/h\b/g, 'litres per hour'],
+  [/\bN[·⋅]m\b/g, 'newton metres'], [/m²\/s²/g, 'metres squared per second squared'], [/m\/s²/g, 'metres per second squared'], [/(\d) ?m²/g, '$1 square metres'], [/(\d) ?m³/g, '$1 cubic metres'], [/\bJ\/kJ\b/g, 'joules per kilojoule'], [/\bMJ\b/g, 'megajoules'], [/\bkJ\b(?!\/)/g, 'kilojoules'], [/\bkPa\b/g, 'kilopascals'], [/\bMPa\b/g, 'megapascals'], [/(\d) Pa\b/g, '$1 pascals'], [/(\d) K\b(?!\/)/g, '$1 kelvin'], [/(\d) N\b(?!\/)/g, '$1 newtons'], [/(\d) J\b(?!\/)/g, '$1 joules'], [/(\d) W\b(?!\/)/g, '$1 watts'],
+  [/\b(each|every|per|a|one) kg\/s\b/g, '$1 kilogram per second'], [/\b(each|every|per|a|one) lb\/h\b/g, '$1 pound per hour'], [/\b(each|every|per|a|one) kg\b(?!\/)/g, '$1 kilogram'], [/\b(each|every|per|a|one) lb\b(?!\/)/g, '$1 pound'], [/(\d) %/g, '$1 percent'],
+  [/√\s*\(/g, 'the square root of ('], [/√/g, 'the square root of '], [/²/g, ' squared'], [/³/g, ' cubed'], [/⁻¹/g, ' to the power minus 1'], [/½/g, 'one half '],
+  [/ΔT\b/g, 'delta T'], [/Δ(?!h₀)/g, 'delta '], [/γ/g, 'gamma'], [/η/g, 'eta'], [/τ/g, 'tau'], [/λ/g, 'lambda'], [/μ/g, 'mu'], [/ε/g, 'epsilon'], [/ψ(?=[A-Z])/g, 'psi '], [/≈/g, ' is about '], [/≤/g, ' is at most '], [/≥/g, ' is at least ']
+];
+const AFTER = [
+  [/\b(gamma|eta|tau|psi|phi|omega|theta|rho|sigma|beta|alpha) \( ?\1 ?\)/g, '$1'], [/₄/g, ' 4 '], [/₅/g, ' 5 '], [/₆/g, ' 6 '], [/₇/g, ' 7 '], [/₈/g, ' 8 '], [/₉/g, ' 9 '], [/\s*[·⋅]\s*/g, ' times '], [/−/g, ' minus '], [/\^/g, ' to the power '],
+  [/([\w)])\s*\/\s*(?=[\w(])/g, '$1 over '], [/ +([,.;:!?)])/g, '$1'], [/\( +/g, '('], [/ {2,}/g, ' ']
+];
+const aloud = t => AFTER.reduce((s, [a, b]) => s.replace(a, b), spoken(BEFORE.reduce((s, [a, b]) => s.replace(a, b), String(t))));
 const sentences = t => t.split(/(?<=[.!?])\s+(?=[A-Z0-9"'(])/).map(x => x.trim()).filter(Boolean);
 /* a board term as a screen reader says it: no markup */
 LP.boardText = t => t.replace(/<sup>(.*?)<\/sup>/g, ' to the power $1').replace(/<sub>(.*?)<\/sub>/g, ' $1').replace(/<\/?[a-z][^>]*>/gi, '');
-LP.spoken = spoken; LP.sentences = sentences;   // check.mjs counts a step's sentences against its picture cues; docs/lessons/voice/build-voice.mjs makes one clip per spoken sentence
+LP.aloud = aloud; LP.spoken = spoken; LP.sentences = sentences;   // check.mjs counts a step's sentences against its picture cues; docs/lessons/voice/build-voice.mjs makes one clip per spoken sentence
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 /* ---------- calculator: recursive-descent parser, never eval; trig in degrees ---------- */
@@ -113,7 +129,11 @@ LP.calcEval = calcEval;
    live region of its own, which stands in the page, empty, from the moment the question is drawn. The message box itself is not live; when it has the focus it is read for that */
 LP.liveNote = (fb, region) => new MutationObserver(() => { region.textContent = fb.hidden || document.activeElement === fb ? '' : fb.innerText.trim(); }).observe(fb, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden'] });
 /* a drawing's viewBox cropped to what is drawn (plus a margin): the same picture, larger labels */
-LP.crop = svg => { if (!svg || !svg.getBBox) return; try { const b = svg.getBBox(); if (b.width > 40 && b.height > 40) svg.setAttribute('viewBox', `${(b.x - 12).toFixed(1)} ${(b.y - 12).toFixed(1)} ${(b.width + 24).toFixed(1)} ${(b.height + 24).toFixed(1)}`); } catch (e) { /* not rendered */ } };
+/* the drawing's box, always measured at one size: a browser rounds a text's height at the size it is shown, so the same picture measured in a
+   higher or a lower stage comes out up to 1 % different, and a step would depend on the way that led to it */
+LP.box = svg => { const S = svg.style, had = svg.getAttribute('style'), v = svg.getAttribute('viewBox'); for (const [k, x] of [['width', '1000px'], ['height', '1000px'], ['max-width', 'none'], ['max-height', 'none'], ['min-width', '0'], ['min-height', '0'], ['flex', 'none']]) S.setProperty(k, x, 'important');
+  svg.setAttribute('viewBox', '0 0 500 500'); try { return svg.getBBox(); } finally { if (v === null) svg.removeAttribute('viewBox'); else svg.setAttribute('viewBox', v); if (had === null) svg.removeAttribute('style'); else svg.setAttribute('style', had); } };
+LP.crop = svg => { if (!svg || !svg.getBBox) return; try { const b = LP.box(svg); if (b.width > 40 && b.height > 40) svg.setAttribute('viewBox', `${(b.x - 12).toFixed(1)} ${(b.y - 12).toFixed(1)} ${(b.width + 24).toFixed(1)} ${(b.height + 24).toFixed(1)}`); } catch (e) { /* not rendered */ } };
 /* a typed number: 1,234.5 and 1 234,5 and 110,6 all read the way the learner meant; units after the number are ignored */
 /* "≈ 31", "about 31", "approx. 31": the number after the word (K3) */
 LP.approx = t => String(t).trim().replace(/^(?:[≈~∼]|about|approx(?:\.|imately)?|roughly|around)\s*/i, '').trim();
@@ -205,7 +225,18 @@ LP.lastZero = ans => /\.\d*0$/.test((+ans).toPrecision(3)) ? ' If the last figur
 LP.fewFigures = (raw, v, ans) => { const n = LP.roundedTo(raw, v, ans); if (!n || n > 2 || Math.abs(v - ans) <= 1e-9 * Math.abs(ans)) return null;   /* 0.24 for 0.3 × 0.8 is exact */
   const t = LP.joinGroups(raw).trim(), z = /[.,]/.test(LP.approx(t.split(/[=≈]/).pop())) ? '' : (t.match(/0+(?=\D*$)/) || [''])[0], s = n > 1 ? 's' : '';
   return z ? `Close: ${esc(t)} is the answer rounded to ${n} significant figure${s}: the ${z.length > 1 ? 'zeros only hold' : 'zero only holds'} the place. Give at least 3, rounded from your working.` : `Close: ${esc(t)} gives only ${n} significant figure${s}. Give at least 3, rounded from your working, and keep full precision until the last step.${LP.lastZero(ans)}`; };
-/* how a typed number is read: a point is always a decimal point, "1,234" is a thousands comma, "33,7" a decimal comma.
+/* a highest value ('max') is rounded down and a lowest one ('min') up, so that it keeps its limit: v at n figures. past: the other way */
+/* `limit: 'max'` or `'min'` on a number problem that asks for the highest or lowest value allowed. Rounded the usual way, about half of such
+   answers break the limit they come from. So the line under the box says which way to round, the answer is printed rounded that way, and
+   nothing past the limit is right. A value only rounded the other way gets a free note; any other value past the limit is a miss (a note in a
+   box after other boxes, where rounded values may have been carried on). kit/lesson/test/rules.mjs */
+LP.LIMIT = {
+  max: { line: 'Give 3 significant figures, rounded down, so that the highest value stays within the limit; keep full precision, or at least 4 figures, until the last step. If you give fewer, you get a free reminder, not a miss.', round: 'rounded down', other: 'is rounded up, and that goes past the limit. Round a highest value down.', past: 'That is above the highest value allowed.' },
+  min: { line: 'Give 3 significant figures, rounded up, so that the lowest value is still enough; keep full precision, or at least 4 figures, until the last step. If you give fewer, you get a free reminder, not a miss.', round: 'rounded up', other: 'is rounded down, and that is not enough. Round a lowest value up.', past: 'That is below the lowest value allowed.' } };
+/* its two notes, with the typed text made safe for the page */
+for (const L of Object.values(LP.LIMIT)) Object.assign(L, { few: (raw, n) => `Close: ${esc(String(raw).trim())} is the answer rounded to ${n} significant figure${n === 1 ? '' : 's'}. Give at least 3, ${L.round}, and keep full precision until the last step.`, no: raw => `Close: ${esc(String(raw).trim())} ${L.other}` });
+LP.limitTo = (v, lim, n, past) => { if (!v || !Number.isFinite(v)) return v; const p = 10 ** (Math.floor(Math.log10(Math.abs(v)) + 1e-12) - n + 1), x = v / p; return +(((lim === 'max') !== !!past ? Math.floor(x + 1e-9) : Math.ceil(x - 1e-9)) * p).toPrecision(12); };
+/* how a typed number is read: a point is always a decimal point ("1.234" is asked about when 1,234 is right), "1,234" is a thousands comma, "33,7" a decimal comma.
    When the usual reading is wrong but another reading is right: if the usual reading is a known slip, ask (no guessing either way);
    otherwise take the reading the learner meant. Returns { v } or { ask } */
 LP.read = (raw, ans, tol, slip) => {
@@ -219,6 +250,8 @@ LP.read = (raw, ans, tol, slip) => {
     if (slip && slip(main)) { const p = String(+good.toPrecision(10)), m = String(+main.toPrecision(10)); return { ask: `“${t.replace(/[<>&]/g, '')}” reads as ${m}. If you meant ${p}, type ${p}.` }; }
     return { v: good };
   }
+  /* "20.089" for 20,089: a point between groups of three, as some countries write it. Asked about, free, never guessed. A named slip keeps its name (150.794 for 150,794 J is kJ). A group before the point never starts with 0: 0.438 for 438 is a slip of 1,000 */
+  if (slip && /(?:^|[^\d.,])[1-9]\d{0,2}\.\d{3}(?![\d.,])/.test(t) && ok(main * 1000) && !slip(main)) { const p = String(+(main * 1000).toPrecision(10)), m = /\d{1,3}\.\d{3}/.exec(t)[0]; return { ask: `“${t.replace(/[<>&]/g, '')}” reads as ${main < 0 ? '−' : ''}${m}. If you meant ${p}, type ${p}.`, free: true }; }
   return { v: slip && !slip(main) ? (alt.find(slip) ?? main) : main };
 };
 /* formula check: same value as the model formula at 6 random points (relative 1e-6) */
@@ -226,7 +259,7 @@ const SUB = '₀₁₂₃₄₅₆₇₈₉';
 /* what a learner types → the variable names: ω → w, Vθ₂ → V2, r₂ → r2, Δh₀ → dh, · → * */
 const normFormula = t => String(t).replace(/(\d),(\d)/g, '$1.$2').replace(/:/g, '/').replace(/\s+[x×]\s+|(?<=[\d)])\s*x\s*(?=[\d(a-zA-Zω])/g, '*')
   .replace(/[₀-₉]/g, c => String(SUB.indexOf(c))).replace(/tan\s*\(\s*(?:α|alpha|a)\s*(\d)\s*\)/gi, 'ta$1').replace(/tan\s*(?:α|alpha)\s*(\d)/gi, 'ta$1').replace(/tan\s*\(\s*(?:β|beta|b)\s*(\d)\s*\)/gi, 't$1').replace(/tan\s*(?:β|beta|b)\s*(\d)/gi, 't$1').replace(/φ|phi/gi, 'phi').replace(/ψ|psi/gi, 'psi').replace(/omega/gi, 'w').replace(/theta/gi, 'θ').replace(/delta ?h0?/gi, 'dh').replace(/\b[dD]h0\b/g, 'dh').replace(/Δh0?/g, 'dh').replace(/[ωΩ]/g, 'w')
-  .replace(/[Vv]_?θ_?(\d)/g, 'V$1').replace(/(?<![A-Za-z])Vt(\d)(?!\d)/g, 'V$1').replace(/[Ww]_?θ_?(\d)/g, 'Wt$1').replace(/([A-Za-z])_(\d)/g, '$1$2').replace(/[·⋅]/g, '*').replace(/²/g, '^2');
+  .replace(/[Vv]_?θ_?(\d)/g, 'V$1').replace(/(?<![A-Za-z])Vt(\d)(?!\d)/g, 'V$1').replace(/[Ww]_?θ_?(\d)/g, 'Wt$1').replace(/([A-Za-z])_(\d)/g, '$1$2').replace(/[·⋅]/g, '*').replace(/²/g, '^2').replace(/³/g, '^3');
 const PRETTY = { phi: 'φ', psi: 'ψ', t1: 'tan β₁', t2: 'tan β₂', t3: 'tan β₃', ta1: 'tan α₁', ta2: 'tan α₂', Wt1: 'Wθ₁', Wt2: 'Wθ₂', Wt3: 'Wθ₃', w: 'ω', r1: 'r₁', r2: 'r₂', V1: 'Vθ₁', V2: 'Vθ₂', V3: 'Vθ₃', U1: 'U₁', U2: 'U₂', dh: 'Δh₀' };
 LP.prettyVar = v => PRETTY[v] || String(v).replace(/(\d)$/, d => SUB[+d]);   // W1 → W₁
 /* the formula answer box: names to use, and keys for them. The keys are the question's own variables, in the order the question
@@ -236,14 +269,16 @@ const keyVars = (vars, text) => { const flat = x => String(x).replace(/<[^>]+>/g
   const at = v => { if (k < 0 && /^a$/i.test(v)) return 1e9;   /* "a" and "A" are words too: only the list after "using" is sure */ const n = [flat(LP.prettyVar(v)), v, ...(v === 'm' ? ['ṁ'] : v === 'rho' ? ['ρ'] : [])].map(x => t.search(new RegExp(`(?<![A-Za-zθṁ])${x.replace(/[^\p{L}\p{N} ]/gu, '\\$&')}(?![A-Za-zθ0-9])`, 'u'))).filter(x => x >= 0); return n.length ? Math.min(...n) : 1e9; };
   return Object.keys(vars).map((v, n) => [at(v), n, v]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]); };
 LP.andList = a => a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`;
-LP.formulaHelp = (vars, text) => `<div class="symkeys" role="group" aria-label="Symbol keys">${[...keyVars(vars, text).map(v => LP.prettyVar(v)).filter(v => !/^pi$/i.test(v)).map(v => [v, spoken(v).trim()]), ...(/\bln\b/.test(text || '') ? [['ln', 'natural log']] : []), ...Object.entries(SIGNS)].map(([k, say]) => `<button type="button" class="mini" data-sym="${esc(k)}" aria-label="${esc(say)}">${esc(k)}</button>`).join('')}</div><p class="vars">Use ${LP.andList(keyVars(vars, text).map(v => `<code>${LP.prettyVar(v)}</code>`))}, with π (or pi) and numbers. ${Object.keys(vars).some(v => LP.prettyVar(v) !== v) ? `Plain letters work too: ${keyVars(vars, text).map(v => `<code>${/^Vθ/.test(LP.prettyVar(v)) ? 'Vt' + v[1] : v}</code>`).join(' ')}.` : ''}</p>`;   // Vt2 for Vθ₂: V2 would read as the absolute speed V₂
+LP.formulaHelp = (vars, text) => `<div class="symkeys" role="group" aria-label="Symbol keys">${[...keyVars(vars, text).map(v => LP.prettyVar(v)).filter(v => !/^pi$/i.test(v)).map(v => [v, aloud(v).trim()]), ...(/\bln\b/.test(text || '') ? [['ln', 'natural log']] : []), ...Object.entries(SIGNS)].map(([k, say]) => `<button type="button" class="mini" data-sym="${esc(k)}" aria-label="${esc(say)}">${esc(k)}</button>`).join('')}</div><p class="vars">Use ${LP.andList(keyVars(vars, text).map(v => `<code>${LP.prettyVar(v)}</code>`))}, with π (or pi) and numbers. ${Object.keys(vars).some(v => LP.prettyVar(v) !== v) ? `Plain letters work too: ${keyVars(vars, text).map(v => `<code>${/^Vθ/.test(LP.prettyVar(v)) ? 'Vt' + v[1] : v}</code>`).join(' ')}.` : ''}</p>`;   // Vt2 for Vθ₂: V2 would read as the absolute speed V₂
 LP.bindSymkeys = (root, input) => root.querySelectorAll('[data-sym]').forEach(b => b.onclick = () => {
   const t = b.dataset.sym, a = input.selectionStart ?? input.value.length, z = input.selectionEnd ?? a;
   input.value = input.value.slice(0, a) + t + input.value.slice(z); input.setSelectionRange(a + t.length, a + t.length); input.focus();
 });
 LP.normFormula = normFormula;
 /* a small t2, t₂ or t_2 is the temperature T₂ where the question has temperatures T₁, T₂ … and no tan β of its own (phones type small letters here); a typed tan β₂ stays itself */
-const bigT = (src, vars) => { const n = Object.keys(vars || {}); return n.some(v => /^T\d$/.test(v)) && !n.some(v => /^t\d$/.test(v)) ? String(src).replace(/(?<![A-Za-z])t_?([0-9₀-₉])(?![0-9₀-₉])/g, 'T$1') : src; };
+/* and, by the question's own names too: vt2, VT2 or v_t2 is the swirl Vθ₂ where the question has that swirl (and no T₂ it could mean); η or eta is n where the question has n */
+const bigT = (src, vars) => { const n = Object.keys(vars || {}); src = String(src).replace(/(?<![A-Za-z])[Vv]_?[Tt]_?([0-9₀-₉])(?![0-9₀-₉])/g, (m, d) => { const k = SUB.includes(d) ? SUB.indexOf(d) : d; return n.includes('V' + k) && !n.includes('T' + k) ? 'Vθ' + k : m; }); if (n.includes('n')) src = src.replace(/η|(?<![A-Za-z])eta(?![a-z])/gi, 'n');
+  return n.some(v => /^T\d$/.test(v)) && !n.some(v => /^t\d$/.test(v)) ? String(src).replace(/(?<![A-Za-z])t_?([0-9₀-₉])(?![0-9₀-₉])/g, 'T$1') : src; };
 /* the points a formula is tested at: each variable spread over its own range [lo, hi] */
 LP.testValues = (vars, n) => [...Array(n).keys()].map(i => Object.fromEntries(Object.entries(vars).map(([k, [lo, hi]], j) => [k, lo + (hi - lo) * (((Math.sin(i * 12.9898 + j * 78.233) * 43758.5453) % 1 + 1) % 1)])));
 function sameFormula(a, b, vars) {
@@ -322,7 +357,17 @@ LP.escClose = root => root.addEventListener('keydown', e => {
   const p = e.target.closest('.panel'); if (!p || p.hidden) return;
   const b = root.querySelector(`.tool[data-t="${p.classList.contains('pad') ? 'pad' : 'calc'}"]`); if (b) { b.click(); b.focus(); }
 });
+/* a calculator that stands on the stage leaves the sheet to the question: shown from its first line, when it and the box being answered fit there together */
+LP.seeAll = (q, box) => { const sc = q && q.closest('.u-scroll'); if (!sc) return; const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), lo = S.top + (seg ? seg.offsetHeight : 0) + 8, up = q.getBoundingClientRect().top - lo;
+  if (up < 0 && (!box || box.getBoundingClientRect().bottom - up < S.bottom - 8)) sc.scrollTop += up; };
 LP.calcPanel = calcPanel;
+/* a phone's width, where the sheet is too low for a question and everything under it: hints open under the question, and the calculator has its values above its keys */
+LP.phone = () => matchMedia('(max-width:599.98px)').matches;
+/* a reply too long for the room above the buttons that stick to the sheet's foot: the reply takes the focus, so Enter never goes on past unread text,
+   and in a window under 760 px high the buttons wait after it (.u-read, unit.css): in a higher one there is room to read above them, and they stay
+   in view. Tab goes on to them. False, and nothing changes, where it fits */
+LP.readFirst = (fb, btns) => { const sc = fb.closest('.u-scroll'); if (!sc || !fb.offsetParent) return false; const seg = sc.querySelector('.u-seg:not([hidden])'), foot = btns.filter(b => b.offsetParent).reduce((h, b) => h + b.offsetHeight + 12, 0), long = fb.offsetHeight > sc.clientHeight - (seg ? seg.offsetHeight : 0) - foot - 28;
+  fb.parentElement.classList.toggle('u-read', long && innerHeight < 760); if (long) { fb.tabIndex = -1; fb.focus({ preventScroll: true }); } return long; };
 function padPanel(el, st) {
   el.innerHTML = `<h3>Scratch pad</h3><canvas aria-label="Scratch pad: draw your working"></canvas><textarea aria-label="Type your working" placeholder="Or type your working here">${esc(st.text || '')}</textarea><div class="pbar"><button class="mini" data-a="undo" aria-label="Undo last stroke">Undo</button><button class="mini" data-a="clear" aria-label="Clear the scratch pad">Clear</button></div>`;
   const cv = el.querySelector('canvas'), ta = el.querySelector('textarea'), ctx = cv.getContext('2d');
@@ -339,13 +384,22 @@ function padPanel(el, st) {
   el.querySelector('[data-a=clear]').onclick = () => { st.strokes.length = 0; st.text = ''; ta.value = ''; draw(); };
   requestAnimationFrame(fit);
 }
-/* answerIn: the box "Use as answer" fills; next(): the box to fill once that one is answered. With none open there is no such button */
+/* an opened pad or calculator on a unit page, inside its sheet: the calculator from its box down to its = key (the pad whole), or from the top where
+   that is too much. A phone's sheet that is too low for the calculator goes to full height while it is open (tall, unit.js). One that stands on
+   the stage (unit.css) moves nothing */
+LP.seePanel = (p, again) => { const sc = p.closest('.u-scroll'); if (!sc || getComputedStyle(p).position === 'fixed') return; const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), lo = S.top + (seg ? seg.offsetHeight : 0) + 8, hi = S.bottom - 12, box = e => e.getBoundingClientRect(), eq = p.querySelector('.eqk'), top = box(eq ? p.querySelector('input') : p).top, end = box(eq || p).bottom;
+  if (eq && !again && end - top > hi - lo && sc.tall) { sc.tall(true); return LP.seePanel(p, true); }
+  /* still too high: the values go in one row that slides sideways, so that they, the box and the = key are in view together */
+  const chips = p.querySelector('.chips:not(.slide)'); if (eq && chips && end - top > hi - lo) { chips.classList.add('slide'); return LP.seePanel(p, true); }
+  const dy = Math.min(Math.max(0, end - hi), top - lo) || (top < lo ? top - lo : 0); if (Math.abs(dy) > 1) sc.scrollBy({ top: dy, behavior: 'auto' }); };
+/* a.vals: [name, value, unit, text]: the text is the value as the question prints it, so the two never differ. answerIn: the box "Use as answer" fills; next(): the box to fill once that one is answered. With none open there is no such button */
 function calcPanel(el, st, a, answerIn, next) {
   const free = x => !!x && x.isConnected && !x.disabled, into = () => free(answerIn) ? answerIn : [next && next()].find(free);
   const K = ['7', '8', '9', '÷', '⌫', '4', '5', '6', '×', 'C', '1', '2', '3', '−', '(', '0', '.', 'Ans', '+', ')', 'sin', 'cos', 'tan', 'π', '√', 'sin⁻¹', 'cos⁻¹', 'tan⁻¹', '^', 'ln', 'log', '='];
-  const chips = (a.vals || []).map(([n, v, u]) => `<button class="mini" data-v="${v}" title="Insert ${esc(n)}">${n} = ${LP.f(v, Math.min(3, (String(+(+v).toPrecision(6)).split('.')[1] || '').length))} ${u}</button>`).join('');
+  const chips = (a.vals || []).map(([n, v, u, f]) => `<button class="mini" data-v="${v}" title="Insert ${esc(n)}">${n} = ${f ?? LP.f(v, Math.min(3, (String(+(+v).toPrecision(6)).split('.')[1] || '').length))} ${u}</button>`).join('');
   const KN = { '⌫': 'delete last', 'C': 'clear', '√': 'square root', '−': 'minus', '×': 'times', '÷': 'divide by', '^': 'to the power of', 'sin⁻¹': 'inverse sine', 'cos⁻¹': 'inverse cosine', 'tan⁻¹': 'inverse tangent', 'π': 'pi', 'Ans': 'previous answer', '=': 'equals', '(': 'open bracket', ')': 'close bracket', '.': 'decimal point', '+': 'plus' };
-  el.innerHTML = `<h3>Calculator</h3><input aria-label="Calculator expression" value="${esc(st.calc || '')}" spellcheck="false" autocomplete="off"><div class="out" aria-live="polite"></div><div class="keys">${K.map(k => `<button class="${k === '=' ? 'eqk' : ''}" data-k="${k}"${KN[k] ? ` aria-label="${KN[k]}"` : ''}>${k}</button>`).join('')}</div>${chips ? `<div class="chips">${chips}</div>` : ''}`;
+  el.innerHTML = `<h3>Calculator</h3><input aria-label="Calculator expression" value="${esc(st.calc || '')}" spellcheck="false" autocomplete="off"><div class="out" aria-live="polite"></div><div class="keys">${K.map(k => `<button class="${k === '=' ? 'eqk' : ''}" data-k="${k}"${KN[k] ? ` aria-label="${KN[k]}"` : ''}>${k}</button>`).join('')}</div>`;
+  if (chips) el.querySelector(LP.phone() ? '.out' : '.keys').insertAdjacentHTML('afterend', `<div class="chips">${chips}</div>`);   // on a phone above the keys: the question's numbers are in view while typing
   const inp = el.querySelector('input'), out = el.querySelector('.out'), touch = matchMedia('(pointer: coarse)').matches;
   if (touch) inp.setAttribute('inputmode', 'none');   // on a phone the keys are the keyboard: tapping them must not open the system one
   const put = t => { const a0 = inp.selectionStart ?? inp.value.length, b0 = inp.selectionEnd ?? a0; inp.value = inp.value.slice(0, a0) + t + inp.value.slice(b0); inp.setSelectionRange(a0 + t.length, a0 + t.length); st.calc = inp.value; if (!touch) inp.focus(); };
@@ -441,6 +495,12 @@ function start() {
   const eqFor = (b, on) => { if (!b.eqAt || on < 0) return eqEnd(b); const ks = Object.keys(b.eqAt).map(Number).sort((x, y) => y - x), k = ks.find(n => n <= on); return k === undefined || k === ks[0] ? (eqEnd(b) === b.eqDone ? b.eqDone : k === undefined ? b.eq : b.eqAt[k]) : b.eqAt[k]; };
   let eqShown = null;
   const BGO = 200, BMO = 750;   // the board's beats: old terms out, then the kept terms slide
+  const eqHTML = ([l, r]) => r ? `<span class="side">${l.map(item).join('')}</span>${tok('eq|=|o')}<span class="side">${r.map(item).join('')}</span>` : `<span class="side">${l.map(item).join('')}</span>`;
+  const eqSize = (q, box) => { q.style.fontSize = ''; const w = box.clientWidth - 16, sw = q.scrollWidth; if (sw > w && w > 0) q.style.fontSize = (parseFloat(getComputedStyle(q).fontSize) * w / sw).toFixed(1) + 'px'; };   // a long equation shrinks to fit its board, never cut
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { if (eqEl.firstChild && !boardEl.classList.contains('off')) eqSize(eqEl, boardEl); });   // sized before its font was there, it stayed too small
+  /* how much higher than now the board gets while this step's line is said (eqAt), measured on a hidden copy: the caption box leaves room for it */
+  const eqGrows = b => { if (!b.eqAt) return 0; const now = boardEl.offsetHeight, c = boardEl.cloneNode(true), q = c.querySelector('#eq'); c.classList.remove('off'); c.style.cssText = `position:absolute;visibility:hidden;width:${boardEl.parentNode.clientWidth}px`; boardEl.after(c); let h = 0;
+    for (const e of new Set([eqEnd(b), ...Object.values(b.eqAt)])) if (e) { q.innerHTML = eqHTML(e); eqSize(q, c); h = Math.max(h, c.offsetHeight + (now ? 0 : 12)); } c.remove(); return Math.max(0, h - now); };
   function renderEq(b, e = eqFor(b, playing ? 0 : -1)) {   // a step that starts playing opens on its sentence-0 board
     eqShown = e;
     if (!e) { boardEl.classList.add('off'); eqEl.innerHTML = ''; eqEl.removeAttribute('aria-label'); return; }
@@ -449,11 +509,11 @@ function start() {
     ghostEl.style.fontSize = getComputedStyle(eqEl).fontSize;   // the old terms fade at the size they were drawn (a long board shrinks to fit)
     eqEl.querySelectorAll('[data-k]').forEach(el => old.set(el.dataset.k, { el, r: el.getBoundingClientRect() }));
     const [Lf, Rt] = e;
-    eqEl.innerHTML = Rt ? `<span class="side">${Lf.map(item).join('')}</span>${tok('eq|=|o')}<span class="side">${Rt.map(item).join('')}</span>` : `<span class="side">${Lf.map(item).join('')}</span>`;
+    eqEl.innerHTML = eqHTML(e);
     eqEl.setAttribute('aria-label', Rt ? `${Lf.map(plain).join(' ')} = ${Rt.map(plain).join(' ')}` : Lf.map(plain).join(' '));
     (b.hl || []).forEach(k => eqEl.querySelector(`[data-k="${k}"]`)?.classList.add('hl'));
     (b.st || []).forEach(k => eqEl.querySelector(`[data-k="${k}"]`)?.classList.add('st'));
-    eqEl.style.fontSize = ''; { const w = boardEl.clientWidth - 16, sw = eqEl.scrollWidth; if (sw > w && w > 0) eqEl.style.fontSize = (parseFloat(getComputedStyle(eqEl).fontSize) * w / sw).toFixed(1) + 'px'; }   // a long equation shrinks to fit its board, never cut: before the terms are measured, so a slide ends where the term stays
+    eqSize(eqEl, boardEl);   // before the terms are measured, so a slide ends where the term stays
     /* three beats, so no two terms ever pass through each other: the old terms with no place on the new board fade out where
        they stand (BGO); then the terms that stay slide to their new places (BMO); then the new terms fade in at theirs, once
        the sliding terms are mostly past (at once when nothing slides) */
@@ -608,7 +668,7 @@ function start() {
     cardEl.innerHTML = `${c.kick ? `<p class="kick">${c.kick}</p>` : ''}${c.title ? `<h2${ROOT ? ' aria-level="3"' : ''}>${c.title}</h2>` : ''}${c.big ? `<div class="big">${c.big}</div>` : ''}${c.body ? `<p>${c.body}</p>` : ''}${c.src ? `<p class="src">Source: ${c.src}</p>` : ''}${c.cta ? `<p><a class="btn primary" href="${c.cta.href}">${c.cta.label}</a></p>` : ''}`;
   }
   const capOn = () => $('#cc').checked || !$('#voice').checked;
-  function renderCaption(text, on = -1, tail = false) { cap.parentElement.classList.toggle('quiet', !capOn()); cap.innerHTML = sentences(text).map((s, i) => `<span class="s${i === on ? ' on' : ''}">${s}</span>`).join(' '); scrollCap(tail); capEdge(); hiQ.clear(); cuePic(text, on); cueEq(text, on); hiBoard(); cueLoops(text, on); }
+  function renderCaption(text, on = -1, tail = false) { cap.parentElement.classList.toggle('quiet', !capOn()); cap.innerHTML = sentences(text).map((s, i) => `<span class="s${i === on ? ' on' : ''}">${s}</span>`).join(' '); if (L.capFit) L.capFit(on >= 0); scrollCap(tail); capEdge(); hiQ.clear(); cuePic(text, on); cueEq(text, on); hiBoard(); cueLoops(text, on); }
   /* the caption box holds three lines (player.css) and scrolls inside itself: the sentence being spoken in the middle of it
      (its start at the top when it is longer than the box); the whole line, or none spoken, from the top */
   const scrollCap = tail => { const s = cap.querySelector('.s.on') || (tail ? cap.lastElementChild : null);   // the line has ended (tail): its last sentence stays in view if (cap.scrollHeight <= cap.clientHeight + 1) return;
@@ -759,7 +819,7 @@ function start() {
       if (i >= parts.length) { renderCaption(text, -1, true); return done(); }
       renderCaption(text, i);
       const part = parts[i++];
-      if ($('#voice').checked && !$('#voice').disabled && synth) synthSay(spoken(part), next, slow);
+      if ($('#voice').checked && !$('#voice').disabled && synth) synthSay(aloud(part), next, slow);
       else timer = setTimeout(next, Math.max(1400, part.split(/\s+/).length / (2.7 * rate() * slow) * 1000));
     };
     const rec = clips && slow === 1 && clips[text];
@@ -853,8 +913,9 @@ function start() {
     if (Math.abs(to - scrollY) > 0.5) scrollTo({ top: to, behavior: reduce ? 'auto' : 'smooth' });
     return true;
   };
+  const lower = () => { const sc = ROOT && ROOT.closest('.u-scroll'); if (sc && sc.tall) sc.tall(false); };   // the sheet that rose for the calculator
   function renderAsk(b, i) {
-    askReveal = null; askEl.classList.remove('dstack'); askEl.style.removeProperty('--doneroom'); askEl.scrollTop = 0;
+    askReveal = null; lower(); askEl.classList.remove('dstack'); askEl.style.removeProperty('--doneroom'); askEl.scrollTop = 0;
     if (!b.ask) { askEl.hidden = true; askEl.innerHTML = ''; askEl.classList.remove('wide'); return; }
     askEl.classList.toggle('back', !!(work[i] && work[i].done));   // back on an answered question: Continue waits after the explanation (unit.css)
     const a = b.ask, st = work[i] || (work[i] = { strokes: [], text: '', calc: '', tries: 0, hints: 0 });
@@ -879,28 +940,33 @@ function start() {
     if (ROOT && a.expr) askEl.querySelector('form').after(fb);   // under the box it is about, as in Practise: below the key pad it would land off a phone's screen
     fb.id = 'askfb' + i; if (numIn) numIn.setAttribute('aria-describedby', 'askq askfb' + i);   // the feedback is read with the box
     if (a.expr) LP.bindSymkeys(askEl, numIn);
-    const show = () => (st.done && fitDone()) || reveal(go.hidden ? fb : go, fb);   // answered on a phone: the picture back in view (fitDone)
+    const show = () => (st.done && fitDone()) || (st.done && LP.readFirst(fb, [go]) ? reveal(fb, fb) : reveal(go.hidden ? fb : go, fb));   // answered on a phone: the picture back in view (fitDone)
+    /* Watch grades nothing: the worked solution is on offer after the first miss (Practise: after the second) */
+    const SOLB = ' A worked solution is available below.', offer = () => { askEl.querySelector('[data-t=sol]').hidden = false; };
     const voiced = t => { if ($('#voice').checked && !$('#voice').disabled && synth) speak(t, () => {}); };   // with the voice off the feedback box says it once, not the caption too
-    const finish = (ok, lead, info) => { st.done = true; if (fb.nextElementSibling !== go) go.before(fb); askEl.querySelector('.keyhint')?.remove(); replay.hidden = false; picAlt(); if (b.eqDone && eqShown !== b.eqDone) renderEq(b, b.eqDone); syncPlay(); if (numIn) st.typed = numIn.value; fb.hidden = false; go.hidden = false; fb.classList.toggle('bad', !ok); fb.classList.toggle('ok', !!ok && !info); fb.classList.toggle('info', !!info); st.info = !!info; fb.classList.remove('note'); fb.innerHTML = `<strong>${lead}</strong> ${a.why}`; st.fb = fb.innerHTML; st.ok = ok; voiced(lead + ' ' + a.why); askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-disabled', 'true')); go.focus({ preventScroll: true }); show(); };
+    /* what was wrong with choice j, in the unit's own words; nothing when `why` already opens on it */
+    const wrongly = j => { const t = (a.whyNot && a.whyNot[j]) || '', flat = x => String(x).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').toLowerCase(), head = flat(t).split(' ').slice(0, 4).join(' '); return t && !flat(a.why).includes(head) ? t + ' ' : ''; };
+    const finish = (ok, lead, info, own = '') => { st.done = true; lower();   /* the answer lands in the picture: no calculator over it */ if (fb.nextElementSibling !== go) go.before(fb); askEl.querySelector('.keyhint')?.remove(); replay.hidden = false; picAlt(); if (b.eqDone && eqShown !== b.eqDone) renderEq(b, b.eqDone); syncPlay(); if (numIn) st.typed = numIn.value; fb.hidden = false; go.hidden = false; fb.classList.toggle('bad', !ok); fb.classList.toggle('ok', !!ok && !info); fb.classList.toggle('info', !!info); st.info = !!info; fb.classList.remove('note'); fb.innerHTML = `<strong>${lead}</strong> ${own}${a.why}`; st.fb = fb.innerHTML; st.ok = ok; voiced(lead + ' ' + own + a.why); askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-disabled', 'true')); go.focus({ preventScroll: true }); show(); };
+    /* the second miss: the right choice says so, by a ✓ and its weight, never by a colour of its own (§13) */
+    const markRight = () => { const c = !st.ok && !a.guess && askEl.querySelector(`.choices button[data-j="${a.ans}"]`); if (c && !c.classList.contains('right')) { c.classList.add('right'); c.insertAdjacentHTML('beforeend', '<span class="vh">, the right answer</span>'); } };
     const lowest = () => { const r2 = askEl.querySelector('.row2'); return r2 && r2.getBoundingClientRect().bottom > fb.getBoundingClientRect().bottom ? r2 : fb; };
-    /* a wrong choice: the note and the next choice, which has the focus, on screen together. Where they don't fit, the note has the focus,
-       so Enter never picks an answer that is out of sight, and Tab goes on to that choice */
-    const choice = next => { const sc = ROOT.closest('.u-scroll'), seg = sc.querySelector('.u-seg:not([hidden])'); if (fb.getBoundingClientRect().bottom - next.getBoundingClientRect().top <= sc.clientHeight - (seg ? seg.offsetHeight : 0) - 28) return reveal(fb, next);
+    /* a wrong choice keeps the focus, so a second Enter does nothing (the choice is closed); Tab and Shift+Tab go on to the open ones. The note and that
+       choice are on screen together. Where they don't fit, the note has the focus, and Tab goes on to the next open choice */
+    const choice = (btn, next) => { const sc = ROOT.closest('.u-scroll'), seg = sc.querySelector('.u-seg:not([hidden])'); if (fb.getBoundingClientRect().bottom - btn.getBoundingClientRect().top <= sc.clientHeight - (seg ? seg.offsetHeight : 0) - 28) return reveal(fb, btn);
       fb.tabIndex = -1; fb.focus({ preventScroll: true }); reveal(fb, fb); fb.onkeydown = e => { if (e.key !== 'Tab' || e.shiftKey || st.done || !next.isConnected) return; e.preventDefault(); next.focus({ preventScroll: true }); reveal(next); }; };
-    const nudge = (msg, next) => { if (numIn && document.activeElement === numIn) numIn.select();   /* the next try replaces the last */
-      fb.hidden = false; fb.classList.remove('note'); fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> ${msg}`; voiced('Not yet. ' + msg.replace(/<[^>]+>/g, '')); if (ROOT && next && ROOT.closest('.u-scroll')) return choice(next); reveal(ROOT ? fb : lowest(), (ROOT && askEl.querySelector('form')) || fb); };   // on a unit page the answer box stays in view above its feedback
+    const nudge = (msg, btn, next) => { if (numIn && document.activeElement === numIn) numIn.select();   /* the next try replaces the last */
+      fb.hidden = false; fb.classList.remove('note'); fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> ${msg}`; voiced('Not yet. ' + msg.replace(/<[^>]+>/g, '')); if (ROOT && next && ROOT.closest('.u-scroll')) return choice(btn, next); reveal(ROOT ? fb : lowest(), (ROOT && askEl.querySelector('form')) || fb); };   // on a unit page the answer box stays in view above its feedback
     const soft = msg => { fb.hidden = false; fb.classList.remove('bad'); fb.classList.add('note'); fb.innerHTML = msg; voiced(msg.replace(/<[^>]+>/g, '')); if (ROOT && !st.done && askEl.querySelector('form')) reveal(fb, askEl.querySelector('form')); else show(); };
     if (a.choices) askEl.querySelectorAll('.choices button').forEach(btn => btn.onclick = () => {
-      if (st.done) return;   // answered: the choice and its highlight stay as they were
+      if (st.done || btn.getAttribute('aria-disabled') === 'true') return;   // answered, or a choice already refused: the choices and the highlight stay as they were
       askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-pressed', 'false'));
       btn.setAttribute('aria-pressed', 'true');
       const j = +btn.dataset.j; st.pick = j;
-      if (a.guess) return finish(true, j === a.ans ? 'Your guess was right.' : `Your guess: ${btn.textContent}. Here is what actually happens.`, j !== a.ans);   // a guess that missed is a note, never a ✓ (§13)
+      if (a.guess) return finish(true, j === a.ans ? 'Your guess was right.' : `Your guess: ${btn.textContent}. Here is what actually happens.`, j !== a.ans, j === a.ans ? '' : wrongly(j));   // a guess that missed is a note, never a ✓ (§13)
       if (j === a.ans) return finish(true, 'Right.');
       st.tries++;
-      if (btn.getAttribute('aria-disabled') === 'true') return;
-      if (st.tries < 2) { btn.setAttribute('aria-disabled', 'true'); btn.classList.add('off'); btn.removeAttribute('aria-pressed'); btn.tabIndex = -1; const next = askEl.querySelector('.choices button:not([aria-disabled])'); next?.focus(ROOT ? { preventScroll: true } : {}); return nudge(`${(a.whyNot && a.whyNot[j]) || 'That is not it.'} Try once more.`, next); }
-      finish(false, 'Not quite.');
+      if (st.tries < 2) { btn.setAttribute('aria-disabled', 'true'); btn.classList.add('off'); btn.removeAttribute('aria-pressed'); btn.tabIndex = -1; const next = askEl.querySelector('.choices button:not([aria-disabled])'); return nudge(`${(a.whyNot && a.whyNot[j]) || 'That is not it.'} Try once more.`, btn, next); }
+      finish(false, 'Not quite.', false, wrongly(j)); markRight();
     });
     else if (a.expr) askEl.querySelector('form').onsubmit = e => {
       e.preventDefault();
@@ -913,8 +979,7 @@ function start() {
       const trap = (a.traps || []).find(([t]) => { try { return sameFormula(src, t, a.vars); } catch (err) { return false; } });
       if (trap && /^Brackets:/.test(trap[1])) return soft(`${trap[1]} Not counted as wrong: add the brackets and check again.`);   /* notation: the same free nudge as in practice */
       st.tries++;
-      nudge((trap ? trap[1] : 'Check it line by line on the scratch pad.') + ' Try again.');
-      if (st.tries >= 2) askEl.querySelector('[data-t=sol]').hidden = false;
+      offer(); nudge((trap ? trap[1] : 'Check it line by line on the scratch pad.') + ' Try again.' + SOLB);
     };
     else askEl.querySelector('form').onsubmit = e => {
       e.preventDefault();
@@ -926,9 +991,11 @@ function start() {
       if (!Number.isFinite(v)) return soft('Type a number first.');
       const uc = LP.unitCheck(raw, a.unit);   /* a typed unit is read: another unit is a mistake, named; text that is no unit is a free note */
       if (uc && uc.ask) return soft(uc.ask + ' Not counted as wrong.');
-      if (uc && uc.wrong) { numIn.setAttribute('aria-invalid', 'true'); const uk = 'U:' + tail.replace(/\s+/g, ''); if (st.lastKey === uk) return nudge(`<strong>Same unit as before.</strong> ${uc.wrong} Not counted again: change it, then check.`); st.lastKey = uk; st.lastV = null; st.tries++; nudge(uc.wrong + ' Try again.'); if (st.tries >= 2) askEl.querySelector('[data-t=sol]').hidden = false; return; }
+      if (uc && uc.wrong) { numIn.setAttribute('aria-invalid', 'true'); const uk = 'U:' + tail.replace(/\s+/g, ''); if (st.lastKey === uk) return nudge(`<strong>Same unit as before.</strong> ${uc.wrong} Not counted again: change it, then check.`); st.lastKey = uk; st.lastV = null; st.tries++; offer(); nudge(uc.wrong + ' Try again.' + SOLB); return; }
       const sfN = LP.sigFigs(raw);   /* figures typed: 9.50 has 3 */
       const close = () => { numIn.removeAttribute('aria-invalid'); soft('<strong>Close: that is the answer rounded.</strong> Give at least 3 significant figures, and keep full precision until the last step.' + (sfN < 3 ? LP.lastZero(a.num) : '') + ' This one is not marked wrong.'); numIn.focus({ preventScroll: true }); numIn.select(); st.noted = [raw, fb.innerHTML]; };   /* the focus stays in the box: the note is a live region, and the corrected value is typed over the old one */
+      /* Watch: the answer rounded correctly to 2 figures counts, and the page shows it with 3 (Practise asks for 3) */
+      if (sfN === 2 && Math.abs(v - a.num) > 1e-9 * Math.abs(a.num) && LP.roundedTo(raw, v, a.num) === 2) { numIn.removeAttribute('aria-invalid'); const t = (+a.num).toPrecision(3); return finish(true, `Right. To 3 figures it is ${Math.abs(a.num) >= 1000 || /e/.test(t) ? (+t).toLocaleString('en-GB') : t.replace('-', '−')}.`); }
       if (sfN < 3 && Math.abs(v - a.num) > 1e-9 * Math.abs(a.num) && (LP.isRounding(v, a.num) || LP.fewFigures(raw, v, a.num))) return close();
       if (Math.abs(v - a.num) <= a.tol) { numIn.removeAttribute('aria-invalid'); return finish(true, 'Right.'); }
       const trap = LP.nearestTrap(v, a.traps, a.tol);
@@ -938,13 +1005,13 @@ function start() {
       if (st.lastKey === key || near) return nudge(`<strong>${trap ? 'Same mistake as before' : 'Same value as before'}.</strong> ${trap ? trap[1] : 'Check your working on the scratch pad.'} Not counted again: change it, then check.`);
       st.lastKey = key; st.lastV = trap ? null : v;
       st.tries++;
-      nudge((trap ? trap[1] : 'Check your working on the scratch pad.') + ' Try again.');
-      if (st.tries >= 2) askEl.querySelector('[data-t=sol]').hidden = false;
+      offer(); nudge((trap ? trap[1] : 'Check your working on the scratch pad.') + ' Try again.' + SOLB);
     };
     go.onclick = () => { playing = true; syncPlay(); go_(i + 1); };
     if (st.done && st.fb) {   // back on an answered question: the answer, its explanation and Continue, as they were
       fb.hidden = false; fb.innerHTML = st.fb; fb.classList.toggle('bad', !st.ok); fb.classList.toggle('ok', !!st.ok && !st.info); fb.classList.toggle('info', !!st.info); go.hidden = false; replay.hidden = false;
       askEl.querySelectorAll('.choices button').forEach(x => { x.setAttribute('aria-disabled', 'true'); x.setAttribute('aria-pressed', String(+x.dataset.j === st.pick)); });
+      if (a.choices) markRight();
       if (numIn && st.typed !== undefined) numIn.value = st.typed;   // the answer you typed, back in its box
     }
     LP.liveNote(fb, askEl.querySelector('.notes'));   // after an old answer is put back: that is not news
@@ -960,17 +1027,20 @@ function start() {
     LP.escClose(askEl);
     const panels = askEl.querySelector('.panels'), padEl = askEl.querySelector('.pad'), calcEl = askEl.querySelector('.calc'), hintsEl = askEl.querySelector('.hints');
     const layout = () => { const n = !padEl.hidden + !calcEl.hidden; panels.classList.toggle('two', n === 2); askEl.classList.toggle('wide', n > 0); if (n) askEl.classList.remove('dstack'); };
-    const showHints = () => { hintsEl.hidden = st.hints === 0; hintsEl.innerHTML = a.hints.slice(0, st.hints).map(h => `<li>${h}</li>`).join(''); const hb = askEl.querySelector('[data-t=hint]'); if (hb) { hb.textContent = st.hints >= a.hints.length ? 'No more hints' : `Hint ${st.hints + 1} of ${a.hints.length}`; if (st.hints >= a.hints.length) { hb.setAttribute('aria-disabled', 'true'); hb.classList.add('off'); } } };   // stays focusable: the keyboard user is not dropped to the page
+    const showHints = () => { if (ROOT) (LP.phone() ? askEl.querySelector('h2') : askEl.querySelector('.row2')).after(hintsEl);   /* on a phone right under the question: below the tools it pushed the question out of view */ hintsEl.hidden = st.hints === 0; hintsEl.innerHTML = a.hints.slice(0, st.hints).map(h => `<li>${h}</li>`).join(''); const hb = askEl.querySelector('[data-t=hint]'); if (hb) { hb.textContent = st.hints >= a.hints.length ? 'No more hints' : `Hint ${st.hints + 1} of ${a.hints.length}`; if (st.hints >= a.hints.length) { hb.setAttribute('aria-disabled', 'true'); hb.classList.add('off'); } } };   // stays focusable: the keyboard user is not dropped to the page
     if (a.hints) showHints();
     askEl.querySelectorAll('.tool').forEach(t => t.onclick = () => {
       const k = t.dataset.t;
-      if (k === 'hint') { if (st.hints >= a.hints.length) return; st.hints++; showHints(); reveal(hintsEl, hintsEl); return; }
+      if (k === 'hint') { if (st.hints >= a.hints.length) return; st.hints++; showHints(); reveal(hintsEl, ROOT && LP.phone() ? askEl.querySelector('h2') : hintsEl); return; }
       if (k === 'sol') { finish(false, 'Worked solution.'); return; }
       const el = k === 'pad' ? padEl : calcEl, open = el.hidden;
       el.hidden = !open; t.setAttribute('aria-expanded', String(open));
       if (open) (k === 'pad' ? padPanel(el, st) : calcPanel(el, st, a, numIn));
       layout();
       if (open && k === 'calc') el.querySelector('input').focus({ preventScroll: true });
+      if (k === 'calc' && !open) lower();
+      if (open && getComputedStyle(el).position === 'fixed') { LP.seeAll(askEl.querySelector('h2'), askEl.querySelector('form input')); if (ROOT) return; }
+      if (ROOT && open) return requestAnimationFrame(() => LP.seePanel(el));
       if (open) requestAnimationFrame(() => {   // keep the whole panel above the sticky control bar
         const bar = document.querySelector('.controls').offsetHeight + 16, fits = el.offsetHeight < innerHeight - bar - 16;
         const r = (fits ? el : el.querySelector('input, canvas')).getBoundingClientRect();
@@ -991,7 +1061,9 @@ function start() {
       <details class="transcript"><summary>Full transcript</summary>${CH.map((c, k) => `<h3${ROOT ? ' aria-level="4"' : ''}>${k + 1} · ${c}</h3>${B.filter(b => b.ch === k).map(b => `<p>${b.say}</p>${b.more ? `<p class="more"><strong>Explained again:</strong> ${b.more}</p>` : ''}${b.ask ? `<p class="q"><strong>Question.</strong> ${b.ask.q}${b.ask.choices ? ' (' + b.ask.choices.join(' / ') + ')' : ''}</p><p class="q"><strong>Answer.</strong> ${b.ask.why}</p>` : ''}`).join('')}`).join('')}</details>
       ${(L.sources || []).length ? `<p class="srcs"><strong>Sources.</strong> ${L.sources.join(' · ')}</p>` : ''}`;
     cap.textContent = L.next ? `Next lesson: ${L.next.title}.` : '';
-    const nx = endEl.querySelector('a.btn'); if (nx) { nx.focus({ preventScroll: true }); reveal(nx, endEl.querySelector('h2')); }
+    const nx = endEl.querySelector('a.btn'); if (nx) { const h = endEl.querySelector('h2'), sc = ROOT && ROOT.closest('.u-scroll'), seg = sc && sc.querySelector('.u-seg:not([hidden])');
+      /* the heading and the button, which has the focus, on screen together; a window too low for both starts at the heading: the focus is never on a button out of view */
+      const f = sc && nx.getBoundingClientRect().bottom - h.getBoundingClientRect().top > sc.clientHeight - (seg ? seg.offsetHeight : 0) - 28 ? h : nx; if (f === h) h.tabIndex = -1; f.focus({ preventScroll: true }); reveal(f, h); }
   }
 
   let endMarked = false; const markEnd = () => { if (!endMarked && L.onEnd) { endMarked = true; L.onEnd(); } };
@@ -1054,7 +1126,9 @@ function start() {
     idx = Math.max(0, i);
     const b = B[idx];
     const moved = focusAsk, roomy = !!L.room && !same && L.room(byItself);   // a unit page's stage takes this step's size before its picture is drawn; true: it changed, so the picture appears in its new place
-    renderCard(b); renderEq(b); renderScale(b); renderPic(b); renderAsk(b, idx); picAlt();
+    renderCard(b); renderEq(b); renderScale(b); if (L.capRoom) { cap.innerHTML = sentences(b.say).map(s => `<span class="s">${s}</span>`).join(' '); L.capRoom(b, eqGrows(b)); }   /* a unit page's caption box takes its room for the whole step here, before the picture is drawn into what is left */
+    renderPic(b); if (L.capRoom) L.capRoom(b, eqGrows(b), true);   /* again with the new picture in: a lesson may give the board its height by the picture shown */
+    renderAsk(b, idx); picAlt();
     try { const h = ROOT ? stepHash(idx + 1) : `#step=${idx + 1}`; if (h && location.hash !== h) history.replaceState(history.state, '', location.pathname + location.search + h); } catch (e) { /* a page that cannot rewrite its address */ }   // the address follows the step: a reload comes back here
     focusAsk = true;
     if (idx === B.length - 1) markEnd();

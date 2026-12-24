@@ -169,7 +169,7 @@ html.theme-dark{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-
   .tk{display:inline-block;position:relative;transition:color var(--t-med)}
   .tk.v{font-style:italic}
   .tk.o{color:var(--ink-2)}
-  .tk.u{font-family:var(--f-mono);font-size:.5em;color:var(--ink-2)}
+  .tk.u{font-family:var(--f-mono);font-size:max(.5em,14px);color:var(--ink-2)}
   .tk.n{font-family:var(--f-mono);font-size:.62em}
   .tk.hl{text-shadow:0 0 .35em color-mix(in srgb,currentColor 60%,transparent)}
   .tk.hl::after{content:"";position:absolute;left:0;right:0;bottom:-.12em;height:2px;background:currentColor}
@@ -578,6 +578,16 @@ header .hkeys{display:none;font-size:var(--fs-min);color:var(--ink-3)}
 .pic:has(~ :is(.ask,#u-mirror) .go:not([hidden])) svg .q1{visibility:visible}
 
 @media (forced-colors:active){:focus-visible{outline:3px solid Highlight!important;outline-offset:2px}}
+
+
+.pmarks{display:inline-flex;flex-wrap:wrap;gap:3px;margin:0 6px 0 2px;vertical-align:-2px}
+.pm{width:13px;height:13px;box-sizing:border-box;border:2px solid var(--s-ink);border-radius:50%}
+.pm.half{background:linear-gradient(90deg,var(--s-ink) 50%,transparent 50%)}
+.item .meta .todo:not(.solved),.item .meta:has(.pmarks) > span:first-child{flex-basis:100%}
+.pring{position:relative;display:inline-grid;place-items:center;flex:none;width:18px;height:18px;border-radius:50%;background:conic-gradient(var(--ink) calc(var(--p)*1turn),color-mix(in srgb,var(--ink) 38%,var(--stage)) 0);font:700 12px/1 var(--f-ui);color:var(--stage);vertical-align:middle}
+.pring.full{background:var(--ink)}
+.pring:not(.full)::after{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--stage)}
+.gate .pring{margin:-2px 6px 0 0}
 </style>
 <style data-src="modules/02-thermofluids/lessons/t3/index.html">
   body{display:block}
@@ -1616,8 +1626,9 @@ header .hkeys{display:none;font-size:var(--fs-min);color:var(--ink-3)}
   const UNITS = Object.freeze({
 
 
+
     f1: Object.freeze({ id: 'f1', title: 'Every number carries its unit', minutes: 30, skills: Object.freeze(['f1.angle', 'f1.factor', 'f1.solve', 'f1.spin']),
-      deep: Object.freeze(['f1.tip', 'f1.rel', 'f1.units', 'f1.rpm']), gate: Object.freeze([]),
+      deep: Object.freeze([]), old: Object.freeze(['f1.tip', 'f1.rel', 'f1.units', 'f1.rpm']), gate: Object.freeze([]),
       page: 'modules/00-foundations/units/f1.html' }),
     m1: Object.freeze({ id: 'm1', title: 'One equation runs every fan', minutes: 40, skills: Object.freeze(['m1.euler', 'm1.tri', 'm1.derive', 'm1.pr', 'm1.dh', 'm1.cont']),
       deep: Object.freeze(['m1.stage', 'm1.derive2', 'm1.turb', 'm1.inv', 'm1.exam']), gate: Object.freeze(['m1.design']),
@@ -1667,8 +1678,9 @@ header .hkeys{display:none;font-size:var(--fs-min);color:var(--ink-3)}
   const SKILL_RE = /^[a-z][a-z0-9]{0,7}\.[a-z][a-zA-Z0-9-]{0,31}$/;
   const DONE_RE = /^[a-z][a-z0-9.-]{0,40}$/;
   const SKILL_UNIT = Object.create(null);
-  Object.keys(UNITS).forEach(u => { const x = UNITS[u]; x.skills.concat(x.deep).forEach(s => { SKILL_UNIT[s] = u; }); });
+  Object.keys(UNITS).forEach(u => { const x = UNITS[u]; x.skills.concat(x.deep, x.old || []).forEach(s => { SKILL_UNIT[s] = u; }); });
   const unitOfSkill = id => SKILL_UNIT[id] || null;
+  const isOld = id => { const u = UNITS[SKILL_UNIT[id]]; return !!(u && u.old && u.old.includes(id)); };
 
   const NUM = ['stage', 'streak', 'box', 'due', 'right', 'tries'];
   function goodRecord(r) {
@@ -2010,7 +2022,7 @@ header .hkeys{display:none;font-size:var(--fs-min);color:var(--ink-3)}
       const mastered = u.skills.filter(s => rec(s) && rec(s).mastered === true).length;
       const due = all.filter(s => rec(s) && rec(s).mastered === true && (rec(s).due || 0) <= t).length;
       const later = all.map(rec).filter(r => r && r.mastered === true && (r.due || 0) > t).map(r => r.due).sort((a, b) => a - b);
-      const started = all.some(rec) || Object.keys(st.done).some(k => k.indexOf(id + '.') === 0);
+      const started = all.concat(u.old || []).some(rec) || Object.keys(st.done).some(k => k.indexOf(id + '.') === 0);
       const gates = u.gate.every(k => st.done[k] === true);
       const state = mastered === u.skills.length && gates ? 'done' : started ? 'in-progress' : 'not-started';
       const c = CONCEPT[id];
@@ -2023,7 +2035,7 @@ header .hkeys{display:none;font-size:var(--fs-min);color:var(--ink-3)}
       const units = Object.keys(UNITS).map(id => unitStatus(id, st));
       const due = units.filter(x => x.due > 0);
 
-      const any = Object.keys(st.skills).some(s => { const r = st.skills[s]; return r.unit && (r.mastered === true || (typeof r.box === 'number' && r.box >= 0)); });
+      const any = Object.keys(st.skills).some(s => { const r = st.skills[s]; return r.unit && !isOld(s) && (r.mastered === true || (typeof r.box === 'number' && r.box >= 0)); });
       return { total: due.reduce((n, x) => n + x.due, 0), units: due, anyMastered: any };
     }
 
@@ -2055,7 +2067,7 @@ header .hkeys{display:none;font-size:var(--fs-min);color:var(--ink-3)}
     page: info, prev, next, related, acts, migrated: id => MIGRATED.has(id),
     concept: id => CONCEPT[id] || null, moduleConcepts: k => (MODULE[k] || []).slice(), MODULE_KEYS,
     encode, parse, parseFragment, readCode, create, temporary,
-    UNITS, SKILL_RENAMES, REVIEW_PAGE, unitOfSkill, fingerprint, units: () => Object.keys(UNITS)
+    UNITS, SKILL_RENAMES, REVIEW_PAGE, unitOfSkill, isOld, fingerprint, units: () => Object.keys(UNITS)
   };
 
   const inst = create();
@@ -3058,10 +3070,26 @@ const SPEAK = [
   [/(\w)\/(\w)/g, '$1 over $2'], [/ {2,}/g, ' ']
 ];
 const spoken = t => SPEAK.reduce((s, [a, b]) => s.replace(a, b), t);
+
+
+
+const BEFORE = [
+  [/<[^>]+>/g, ''], [/\bkJ\/\(kg[·⋅]K\)/g, 'kilojoules per kilogram kelvin'], [/\bJ\/\(kg[·⋅]K\)/g, 'joules per kilogram kelvin'], [/\bg\/\(kN[·⋅]s\)/g, 'grams per kilonewton second'], [/\bmg\/\(N[·⋅]s\)/g, 'milligrams per newton second'], [/\blb\/\(lbf[·⋅]h\)/g, 'pounds per hour per pound-force'],
+  [/\bMJ\/kg\b/g, 'megajoules per kilogram'], [/\bkJ\/s\b/g, 'kilojoules per second'], [/\bJ\/s\b/g, 'joules per second'], [/\bkJ\/K\b/g, 'kilojoules per kelvin'], [/\bJ\/K\b/g, 'joules per kelvin'], [/\bkW\/K\b/g, 'kilowatts per kelvin'], [/\bW\/K\b/g, 'watts per kelvin'], [/\bkg\/m³/g, 'kilograms per cubic metre'], [/\bN\/m²/g, 'newtons per square metre'], [/\bN\/\(kg\/s\)/g, 'newtons per kilogram per second'], [/\bm³\/s\b/g, 'cubic metres per second'], [/\brad\/s\b/g, 'radians per second'], [/\brev\/min\b/g, 'revolutions per minute'], [/\brev\/s\b/g, 'revolutions per second'], [/\bL\/h\b/g, 'litres per hour'],
+  [/\bN[·⋅]m\b/g, 'newton metres'], [/m²\/s²/g, 'metres squared per second squared'], [/m\/s²/g, 'metres per second squared'], [/(\d) ?m²/g, '$1 square metres'], [/(\d) ?m³/g, '$1 cubic metres'], [/\bJ\/kJ\b/g, 'joules per kilojoule'], [/\bMJ\b/g, 'megajoules'], [/\bkJ\b(?!\/)/g, 'kilojoules'], [/\bkPa\b/g, 'kilopascals'], [/\bMPa\b/g, 'megapascals'], [/(\d) Pa\b/g, '$1 pascals'], [/(\d) K\b(?!\/)/g, '$1 kelvin'], [/(\d) N\b(?!\/)/g, '$1 newtons'], [/(\d) J\b(?!\/)/g, '$1 joules'], [/(\d) W\b(?!\/)/g, '$1 watts'],
+  [/\b(each|every|per|a|one) kg\/s\b/g, '$1 kilogram per second'], [/\b(each|every|per|a|one) lb\/h\b/g, '$1 pound per hour'], [/\b(each|every|per|a|one) kg\b(?!\/)/g, '$1 kilogram'], [/\b(each|every|per|a|one) lb\b(?!\/)/g, '$1 pound'], [/(\d) %/g, '$1 percent'],
+  [/√\s*\(/g, 'the square root of ('], [/√/g, 'the square root of '], [/²/g, ' squared'], [/³/g, ' cubed'], [/⁻¹/g, ' to the power minus 1'], [/½/g, 'one half '],
+  [/ΔT\b/g, 'delta T'], [/Δ(?!h₀)/g, 'delta '], [/γ/g, 'gamma'], [/η/g, 'eta'], [/τ/g, 'tau'], [/λ/g, 'lambda'], [/μ/g, 'mu'], [/ε/g, 'epsilon'], [/ψ(?=[A-Z])/g, 'psi '], [/≈/g, ' is about '], [/≤/g, ' is at most '], [/≥/g, ' is at least ']
+];
+const AFTER = [
+  [/\b(gamma|eta|tau|psi|phi|omega|theta|rho|sigma|beta|alpha) \( ?\1 ?\)/g, '$1'], [/₄/g, ' 4 '], [/₅/g, ' 5 '], [/₆/g, ' 6 '], [/₇/g, ' 7 '], [/₈/g, ' 8 '], [/₉/g, ' 9 '], [/\s*[·⋅]\s*/g, ' times '], [/−/g, ' minus '], [/\^/g, ' to the power '],
+  [/([\w)])\s*\/\s*(?=[\w(])/g, '$1 over '], [/ +([,.;:!?)])/g, '$1'], [/\( +/g, '('], [/ {2,}/g, ' ']
+];
+const aloud = t => AFTER.reduce((s, [a, b]) => s.replace(a, b), spoken(BEFORE.reduce((s, [a, b]) => s.replace(a, b), String(t))));
 const sentences = t => t.split(/(?<=[.!?])\s+(?=[A-Z0-9"'(])/).map(x => x.trim()).filter(Boolean);
 
 LP.boardText = t => t.replace(/<sup>(.*?)<\/sup>/g, ' to the power $1').replace(/<sub>(.*?)<\/sub>/g, ' $1').replace(/<\/?[a-z][^>]*>/gi, '');
-LP.spoken = spoken; LP.sentences = sentences;
+LP.aloud = aloud; LP.spoken = spoken; LP.sentences = sentences;
 const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 
 
@@ -3125,7 +3153,11 @@ LP.calcEval = calcEval;
 
 LP.liveNote = (fb, region) => new MutationObserver(() => { region.textContent = fb.hidden || document.activeElement === fb ? '' : fb.innerText.trim(); }).observe(fb, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden'] });
 
-LP.crop = svg => { if (!svg || !svg.getBBox) return; try { const b = svg.getBBox(); if (b.width > 40 && b.height > 40) svg.setAttribute('viewBox', `${(b.x - 12).toFixed(1)} ${(b.y - 12).toFixed(1)} ${(b.width + 24).toFixed(1)} ${(b.height + 24).toFixed(1)}`); } catch (e) {  } };
+
+
+LP.box = svg => { const S = svg.style, had = svg.getAttribute('style'), v = svg.getAttribute('viewBox'); for (const [k, x] of [['width', '1000px'], ['height', '1000px'], ['max-width', 'none'], ['max-height', 'none'], ['min-width', '0'], ['min-height', '0'], ['flex', 'none']]) S.setProperty(k, x, 'important');
+  svg.setAttribute('viewBox', '0 0 500 500'); try { return svg.getBBox(); } finally { if (v === null) svg.removeAttribute('viewBox'); else svg.setAttribute('viewBox', v); if (had === null) svg.removeAttribute('style'); else svg.setAttribute('style', had); } };
+LP.crop = svg => { if (!svg || !svg.getBBox) return; try { const b = LP.box(svg); if (b.width > 40 && b.height > 40) svg.setAttribute('viewBox', `${(b.x - 12).toFixed(1)} ${(b.y - 12).toFixed(1)} ${(b.width + 24).toFixed(1)} ${(b.height + 24).toFixed(1)}`); } catch (e) {  } };
 
 
 LP.approx = t => String(t).trim().replace(/^(?:[≈~∼]|about|approx(?:\.|imately)?|roughly|around)\s*/i, '').trim();
@@ -3220,6 +3252,17 @@ LP.fewFigures = (raw, v, ans) => { const n = LP.roundedTo(raw, v, ans); if (!n |
 
 
 
+
+
+LP.LIMIT = {
+  max: { line: 'Give 3 significant figures, rounded down, so that the highest value stays within the limit; keep full precision, or at least 4 figures, until the last step. If you give fewer, you get a free reminder, not a miss.', round: 'rounded down', other: 'is rounded up, and that goes past the limit. Round a highest value down.', past: 'That is above the highest value allowed.' },
+  min: { line: 'Give 3 significant figures, rounded up, so that the lowest value is still enough; keep full precision, or at least 4 figures, until the last step. If you give fewer, you get a free reminder, not a miss.', round: 'rounded up', other: 'is rounded down, and that is not enough. Round a lowest value up.', past: 'That is below the lowest value allowed.' } };
+
+for (const L of Object.values(LP.LIMIT)) Object.assign(L, { few: (raw, n) => `Close: ${esc(String(raw).trim())} is the answer rounded to ${n} significant figure${n === 1 ? '' : 's'}. Give at least 3, ${L.round}, and keep full precision until the last step.`, no: raw => `Close: ${esc(String(raw).trim())} ${L.other}` });
+LP.limitTo = (v, lim, n, past) => { if (!v || !Number.isFinite(v)) return v; const p = 10 ** (Math.floor(Math.log10(Math.abs(v)) + 1e-12) - n + 1), x = v / p; return +(((lim === 'max') !== !!past ? Math.floor(x + 1e-9) : Math.ceil(x - 1e-9)) * p).toPrecision(12); };
+
+
+
 LP.read = (raw, ans, tol, slip) => {
   const r = LP.nums(raw); if (!r.length) return { v: NaN };
   const t = String(raw).trim(), commaOnly = t.includes(',') && !t.includes('.');
@@ -3231,6 +3274,8 @@ LP.read = (raw, ans, tol, slip) => {
     if (slip && slip(main)) { const p = String(+good.toPrecision(10)), m = String(+main.toPrecision(10)); return { ask: `“${t.replace(/[<>&]/g, '')}” reads as ${m}. If you meant ${p}, type ${p}.` }; }
     return { v: good };
   }
+
+  if (slip && /(?:^|[^\d.,])[1-9]\d{0,2}\.\d{3}(?![\d.,])/.test(t) && ok(main * 1000) && !slip(main)) { const p = String(+(main * 1000).toPrecision(10)), m = /\d{1,3}\.\d{3}/.exec(t)[0]; return { ask: `“${t.replace(/[<>&]/g, '')}” reads as ${main < 0 ? '−' : ''}${m}. If you meant ${p}, type ${p}.`, free: true }; }
   return { v: slip && !slip(main) ? (alt.find(slip) ?? main) : main };
 };
 
@@ -3238,7 +3283,7 @@ const SUB = '₀₁₂₃₄₅₆₇₈₉';
 
 const normFormula = t => String(t).replace(/(\d),(\d)/g, '$1.$2').replace(/:/g, '/').replace(/\s+[x×]\s+|(?<=[\d)])\s*x\s*(?=[\d(a-zA-Zω])/g, '*')
   .replace(/[₀-₉]/g, c => String(SUB.indexOf(c))).replace(/tan\s*\(\s*(?:α|alpha|a)\s*(\d)\s*\)/gi, 'ta$1').replace(/tan\s*(?:α|alpha)\s*(\d)/gi, 'ta$1').replace(/tan\s*\(\s*(?:β|beta|b)\s*(\d)\s*\)/gi, 't$1').replace(/tan\s*(?:β|beta|b)\s*(\d)/gi, 't$1').replace(/φ|phi/gi, 'phi').replace(/ψ|psi/gi, 'psi').replace(/omega/gi, 'w').replace(/theta/gi, 'θ').replace(/delta ?h0?/gi, 'dh').replace(/\b[dD]h0\b/g, 'dh').replace(/Δh0?/g, 'dh').replace(/[ωΩ]/g, 'w')
-  .replace(/[Vv]_?θ_?(\d)/g, 'V$1').replace(/(?<![A-Za-z])Vt(\d)(?!\d)/g, 'V$1').replace(/[Ww]_?θ_?(\d)/g, 'Wt$1').replace(/([A-Za-z])_(\d)/g, '$1$2').replace(/[·⋅]/g, '*').replace(/²/g, '^2');
+  .replace(/[Vv]_?θ_?(\d)/g, 'V$1').replace(/(?<![A-Za-z])Vt(\d)(?!\d)/g, 'V$1').replace(/[Ww]_?θ_?(\d)/g, 'Wt$1').replace(/([A-Za-z])_(\d)/g, '$1$2').replace(/[·⋅]/g, '*').replace(/²/g, '^2').replace(/³/g, '^3');
 const PRETTY = { phi: 'φ', psi: 'ψ', t1: 'tan β₁', t2: 'tan β₂', t3: 'tan β₃', ta1: 'tan α₁', ta2: 'tan α₂', Wt1: 'Wθ₁', Wt2: 'Wθ₂', Wt3: 'Wθ₃', w: 'ω', r1: 'r₁', r2: 'r₂', V1: 'Vθ₁', V2: 'Vθ₂', V3: 'Vθ₃', U1: 'U₁', U2: 'U₂', dh: 'Δh₀' };
 LP.prettyVar = v => PRETTY[v] || String(v).replace(/(\d)$/, d => SUB[+d]);
 
@@ -3248,14 +3293,16 @@ const keyVars = (vars, text) => { const flat = x => String(x).replace(/<[^>]+>/g
   const at = v => { if (k < 0 && /^a$/i.test(v)) return 1e9;    const n = [flat(LP.prettyVar(v)), v, ...(v === 'm' ? ['ṁ'] : v === 'rho' ? ['ρ'] : [])].map(x => t.search(new RegExp(`(?<![A-Za-zθṁ])${x.replace(/[^\p{L}\p{N} ]/gu, '\\$&')}(?![A-Za-zθ0-9])`, 'u'))).filter(x => x >= 0); return n.length ? Math.min(...n) : 1e9; };
   return Object.keys(vars).map((v, n) => [at(v), n, v]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]); };
 LP.andList = a => a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`;
-LP.formulaHelp = (vars, text) => `<div class="symkeys" role="group" aria-label="Symbol keys">${[...keyVars(vars, text).map(v => LP.prettyVar(v)).filter(v => !/^pi$/i.test(v)).map(v => [v, spoken(v).trim()]), ...(/\bln\b/.test(text || '') ? [['ln', 'natural log']] : []), ...Object.entries(SIGNS)].map(([k, say]) => `<button type="button" class="mini" data-sym="${esc(k)}" aria-label="${esc(say)}">${esc(k)}</button>`).join('')}</div><p class="vars">Use ${LP.andList(keyVars(vars, text).map(v => `<code>${LP.prettyVar(v)}</code>`))}, with π (or pi) and numbers. ${Object.keys(vars).some(v => LP.prettyVar(v) !== v) ? `Plain letters work too: ${keyVars(vars, text).map(v => `<code>${/^Vθ/.test(LP.prettyVar(v)) ? 'Vt' + v[1] : v}</code>`).join(' ')}.` : ''}</p>`;
+LP.formulaHelp = (vars, text) => `<div class="symkeys" role="group" aria-label="Symbol keys">${[...keyVars(vars, text).map(v => LP.prettyVar(v)).filter(v => !/^pi$/i.test(v)).map(v => [v, aloud(v).trim()]), ...(/\bln\b/.test(text || '') ? [['ln', 'natural log']] : []), ...Object.entries(SIGNS)].map(([k, say]) => `<button type="button" class="mini" data-sym="${esc(k)}" aria-label="${esc(say)}">${esc(k)}</button>`).join('')}</div><p class="vars">Use ${LP.andList(keyVars(vars, text).map(v => `<code>${LP.prettyVar(v)}</code>`))}, with π (or pi) and numbers. ${Object.keys(vars).some(v => LP.prettyVar(v) !== v) ? `Plain letters work too: ${keyVars(vars, text).map(v => `<code>${/^Vθ/.test(LP.prettyVar(v)) ? 'Vt' + v[1] : v}</code>`).join(' ')}.` : ''}</p>`;
 LP.bindSymkeys = (root, input) => root.querySelectorAll('[data-sym]').forEach(b => b.onclick = () => {
   const t = b.dataset.sym, a = input.selectionStart ?? input.value.length, z = input.selectionEnd ?? a;
   input.value = input.value.slice(0, a) + t + input.value.slice(z); input.setSelectionRange(a + t.length, a + t.length); input.focus();
 });
 LP.normFormula = normFormula;
 
-const bigT = (src, vars) => { const n = Object.keys(vars || {}); return n.some(v => /^T\d$/.test(v)) && !n.some(v => /^t\d$/.test(v)) ? String(src).replace(/(?<![A-Za-z])t_?([0-9₀-₉])(?![0-9₀-₉])/g, 'T$1') : src; };
+
+const bigT = (src, vars) => { const n = Object.keys(vars || {}); src = String(src).replace(/(?<![A-Za-z])[Vv]_?[Tt]_?([0-9₀-₉])(?![0-9₀-₉])/g, (m, d) => { const k = SUB.includes(d) ? SUB.indexOf(d) : d; return n.includes('V' + k) && !n.includes('T' + k) ? 'Vθ' + k : m; }); if (n.includes('n')) src = src.replace(/η|(?<![A-Za-z])eta(?![a-z])/gi, 'n');
+  return n.some(v => /^T\d$/.test(v)) && !n.some(v => /^t\d$/.test(v)) ? String(src).replace(/(?<![A-Za-z])t_?([0-9₀-₉])(?![0-9₀-₉])/g, 'T$1') : src; };
 
 LP.testValues = (vars, n) => [...Array(n).keys()].map(i => Object.fromEntries(Object.entries(vars).map(([k, [lo, hi]], j) => [k, lo + (hi - lo) * (((Math.sin(i * 12.9898 + j * 78.233) * 43758.5453) % 1 + 1) % 1)])));
 function sameFormula(a, b, vars) {
@@ -3334,7 +3381,17 @@ LP.escClose = root => root.addEventListener('keydown', e => {
   const p = e.target.closest('.panel'); if (!p || p.hidden) return;
   const b = root.querySelector(`.tool[data-t="${p.classList.contains('pad') ? 'pad' : 'calc'}"]`); if (b) { b.click(); b.focus(); }
 });
+
+LP.seeAll = (q, box) => { const sc = q && q.closest('.u-scroll'); if (!sc) return; const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), lo = S.top + (seg ? seg.offsetHeight : 0) + 8, up = q.getBoundingClientRect().top - lo;
+  if (up < 0 && (!box || box.getBoundingClientRect().bottom - up < S.bottom - 8)) sc.scrollTop += up; };
 LP.calcPanel = calcPanel;
+
+LP.phone = () => matchMedia('(max-width:599.98px)').matches;
+
+
+
+LP.readFirst = (fb, btns) => { const sc = fb.closest('.u-scroll'); if (!sc || !fb.offsetParent) return false; const seg = sc.querySelector('.u-seg:not([hidden])'), foot = btns.filter(b => b.offsetParent).reduce((h, b) => h + b.offsetHeight + 12, 0), long = fb.offsetHeight > sc.clientHeight - (seg ? seg.offsetHeight : 0) - foot - 28;
+  fb.parentElement.classList.toggle('u-read', long && innerHeight < 760); if (long) { fb.tabIndex = -1; fb.focus({ preventScroll: true }); } return long; };
 function padPanel(el, st) {
   el.innerHTML = `<h3>Scratch pad</h3><canvas aria-label="Scratch pad: draw your working"></canvas><textarea aria-label="Type your working" placeholder="Or type your working here">${esc(st.text || '')}</textarea><div class="pbar"><button class="mini" data-a="undo" aria-label="Undo last stroke">Undo</button><button class="mini" data-a="clear" aria-label="Clear the scratch pad">Clear</button></div>`;
   const cv = el.querySelector('canvas'), ta = el.querySelector('textarea'), ctx = cv.getContext('2d');
@@ -3352,12 +3409,21 @@ function padPanel(el, st) {
   requestAnimationFrame(fit);
 }
 
+
+
+LP.seePanel = (p, again) => { const sc = p.closest('.u-scroll'); if (!sc || getComputedStyle(p).position === 'fixed') return; const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), lo = S.top + (seg ? seg.offsetHeight : 0) + 8, hi = S.bottom - 12, box = e => e.getBoundingClientRect(), eq = p.querySelector('.eqk'), top = box(eq ? p.querySelector('input') : p).top, end = box(eq || p).bottom;
+  if (eq && !again && end - top > hi - lo && sc.tall) { sc.tall(true); return LP.seePanel(p, true); }
+
+  const chips = p.querySelector('.chips:not(.slide)'); if (eq && chips && end - top > hi - lo) { chips.classList.add('slide'); return LP.seePanel(p, true); }
+  const dy = Math.min(Math.max(0, end - hi), top - lo) || (top < lo ? top - lo : 0); if (Math.abs(dy) > 1) sc.scrollBy({ top: dy, behavior: 'auto' }); };
+
 function calcPanel(el, st, a, answerIn, next) {
   const free = x => !!x && x.isConnected && !x.disabled, into = () => free(answerIn) ? answerIn : [next && next()].find(free);
   const K = ['7', '8', '9', '÷', '⌫', '4', '5', '6', '×', 'C', '1', '2', '3', '−', '(', '0', '.', 'Ans', '+', ')', 'sin', 'cos', 'tan', 'π', '√', 'sin⁻¹', 'cos⁻¹', 'tan⁻¹', '^', 'ln', 'log', '='];
-  const chips = (a.vals || []).map(([n, v, u]) => `<button class="mini" data-v="${v}" title="Insert ${esc(n)}">${n} = ${LP.f(v, Math.min(3, (String(+(+v).toPrecision(6)).split('.')[1] || '').length))} ${u}</button>`).join('');
+  const chips = (a.vals || []).map(([n, v, u, f]) => `<button class="mini" data-v="${v}" title="Insert ${esc(n)}">${n} = ${f ?? LP.f(v, Math.min(3, (String(+(+v).toPrecision(6)).split('.')[1] || '').length))} ${u}</button>`).join('');
   const KN = { '⌫': 'delete last', 'C': 'clear', '√': 'square root', '−': 'minus', '×': 'times', '÷': 'divide by', '^': 'to the power of', 'sin⁻¹': 'inverse sine', 'cos⁻¹': 'inverse cosine', 'tan⁻¹': 'inverse tangent', 'π': 'pi', 'Ans': 'previous answer', '=': 'equals', '(': 'open bracket', ')': 'close bracket', '.': 'decimal point', '+': 'plus' };
-  el.innerHTML = `<h3>Calculator</h3><input aria-label="Calculator expression" value="${esc(st.calc || '')}" spellcheck="false" autocomplete="off"><div class="out" aria-live="polite"></div><div class="keys">${K.map(k => `<button class="${k === '=' ? 'eqk' : ''}" data-k="${k}"${KN[k] ? ` aria-label="${KN[k]}"` : ''}>${k}</button>`).join('')}</div>${chips ? `<div class="chips">${chips}</div>` : ''}`;
+  el.innerHTML = `<h3>Calculator</h3><input aria-label="Calculator expression" value="${esc(st.calc || '')}" spellcheck="false" autocomplete="off"><div class="out" aria-live="polite"></div><div class="keys">${K.map(k => `<button class="${k === '=' ? 'eqk' : ''}" data-k="${k}"${KN[k] ? ` aria-label="${KN[k]}"` : ''}>${k}</button>`).join('')}</div>`;
+  if (chips) el.querySelector(LP.phone() ? '.out' : '.keys').insertAdjacentHTML('afterend', `<div class="chips">${chips}</div>`);
   const inp = el.querySelector('input'), out = el.querySelector('.out'), touch = matchMedia('(pointer: coarse)').matches;
   if (touch) inp.setAttribute('inputmode', 'none');
   const put = t => { const a0 = inp.selectionStart ?? inp.value.length, b0 = inp.selectionEnd ?? a0; inp.value = inp.value.slice(0, a0) + t + inp.value.slice(b0); inp.setSelectionRange(a0 + t.length, a0 + t.length); st.calc = inp.value; if (!touch) inp.focus(); };
@@ -3453,6 +3519,12 @@ function start() {
   const eqFor = (b, on) => { if (!b.eqAt || on < 0) return eqEnd(b); const ks = Object.keys(b.eqAt).map(Number).sort((x, y) => y - x), k = ks.find(n => n <= on); return k === undefined || k === ks[0] ? (eqEnd(b) === b.eqDone ? b.eqDone : k === undefined ? b.eq : b.eqAt[k]) : b.eqAt[k]; };
   let eqShown = null;
   const BGO = 200, BMO = 750;
+  const eqHTML = ([l, r]) => r ? `<span class="side">${l.map(item).join('')}</span>${tok('eq|=|o')}<span class="side">${r.map(item).join('')}</span>` : `<span class="side">${l.map(item).join('')}</span>`;
+  const eqSize = (q, box) => { q.style.fontSize = ''; const w = box.clientWidth - 16, sw = q.scrollWidth; if (sw > w && w > 0) q.style.fontSize = (parseFloat(getComputedStyle(q).fontSize) * w / sw).toFixed(1) + 'px'; };
+  if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener('loadingdone', () => { if (eqEl.firstChild && !boardEl.classList.contains('off')) eqSize(eqEl, boardEl); });
+
+  const eqGrows = b => { if (!b.eqAt) return 0; const now = boardEl.offsetHeight, c = boardEl.cloneNode(true), q = c.querySelector('#eq'); c.classList.remove('off'); c.style.cssText = `position:absolute;visibility:hidden;width:${boardEl.parentNode.clientWidth}px`; boardEl.after(c); let h = 0;
+    for (const e of new Set([eqEnd(b), ...Object.values(b.eqAt)])) if (e) { q.innerHTML = eqHTML(e); eqSize(q, c); h = Math.max(h, c.offsetHeight + (now ? 0 : 12)); } c.remove(); return Math.max(0, h - now); };
   function renderEq(b, e = eqFor(b, playing ? 0 : -1)) {
     eqShown = e;
     if (!e) { boardEl.classList.add('off'); eqEl.innerHTML = ''; eqEl.removeAttribute('aria-label'); return; }
@@ -3461,11 +3533,11 @@ function start() {
     ghostEl.style.fontSize = getComputedStyle(eqEl).fontSize;
     eqEl.querySelectorAll('[data-k]').forEach(el => old.set(el.dataset.k, { el, r: el.getBoundingClientRect() }));
     const [Lf, Rt] = e;
-    eqEl.innerHTML = Rt ? `<span class="side">${Lf.map(item).join('')}</span>${tok('eq|=|o')}<span class="side">${Rt.map(item).join('')}</span>` : `<span class="side">${Lf.map(item).join('')}</span>`;
+    eqEl.innerHTML = eqHTML(e);
     eqEl.setAttribute('aria-label', Rt ? `${Lf.map(plain).join(' ')} = ${Rt.map(plain).join(' ')}` : Lf.map(plain).join(' '));
     (b.hl || []).forEach(k => eqEl.querySelector(`[data-k="${k}"]`)?.classList.add('hl'));
     (b.st || []).forEach(k => eqEl.querySelector(`[data-k="${k}"]`)?.classList.add('st'));
-    eqEl.style.fontSize = ''; { const w = boardEl.clientWidth - 16, sw = eqEl.scrollWidth; if (sw > w && w > 0) eqEl.style.fontSize = (parseFloat(getComputedStyle(eqEl).fontSize) * w / sw).toFixed(1) + 'px'; }
+    eqSize(eqEl, boardEl);
 
 
 
@@ -3620,7 +3692,7 @@ function start() {
     cardEl.innerHTML = `${c.kick ? `<p class="kick">${c.kick}</p>` : ''}${c.title ? `<h2${ROOT ? ' aria-level="3"' : ''}>${c.title}</h2>` : ''}${c.big ? `<div class="big">${c.big}</div>` : ''}${c.body ? `<p>${c.body}</p>` : ''}${c.src ? `<p class="src">Source: ${c.src}</p>` : ''}${c.cta ? `<p><a class="btn primary" href="${c.cta.href}">${c.cta.label}</a></p>` : ''}`;
   }
   const capOn = () => $('#cc').checked || !$('#voice').checked;
-  function renderCaption(text, on = -1, tail = false) { cap.parentElement.classList.toggle('quiet', !capOn()); cap.innerHTML = sentences(text).map((s, i) => `<span class="s${i === on ? ' on' : ''}">${s}</span>`).join(' '); scrollCap(tail); capEdge(); hiQ.clear(); cuePic(text, on); cueEq(text, on); hiBoard(); cueLoops(text, on); }
+  function renderCaption(text, on = -1, tail = false) { cap.parentElement.classList.toggle('quiet', !capOn()); cap.innerHTML = sentences(text).map((s, i) => `<span class="s${i === on ? ' on' : ''}">${s}</span>`).join(' '); if (L.capFit) L.capFit(on >= 0); scrollCap(tail); capEdge(); hiQ.clear(); cuePic(text, on); cueEq(text, on); hiBoard(); cueLoops(text, on); }
 
 
   const scrollCap = tail => { const s = cap.querySelector('.s.on') || (tail ? cap.lastElementChild : null);
@@ -3771,7 +3843,7 @@ function start() {
       if (i >= parts.length) { renderCaption(text, -1, true); return done(); }
       renderCaption(text, i);
       const part = parts[i++];
-      if ($('#voice').checked && !$('#voice').disabled && synth) synthSay(spoken(part), next, slow);
+      if ($('#voice').checked && !$('#voice').disabled && synth) synthSay(aloud(part), next, slow);
       else timer = setTimeout(next, Math.max(1400, part.split(/\s+/).length / (2.7 * rate() * slow) * 1000));
     };
     const rec = clips && slow === 1 && clips[text];
@@ -3865,8 +3937,9 @@ function start() {
     if (Math.abs(to - scrollY) > 0.5) scrollTo({ top: to, behavior: reduce ? 'auto' : 'smooth' });
     return true;
   };
+  const lower = () => { const sc = ROOT && ROOT.closest('.u-scroll'); if (sc && sc.tall) sc.tall(false); };
   function renderAsk(b, i) {
-    askReveal = null; askEl.classList.remove('dstack'); askEl.style.removeProperty('--doneroom'); askEl.scrollTop = 0;
+    askReveal = null; lower(); askEl.classList.remove('dstack'); askEl.style.removeProperty('--doneroom'); askEl.scrollTop = 0;
     if (!b.ask) { askEl.hidden = true; askEl.innerHTML = ''; askEl.classList.remove('wide'); return; }
     askEl.classList.toggle('back', !!(work[i] && work[i].done));
     const a = b.ask, st = work[i] || (work[i] = { strokes: [], text: '', calc: '', tries: 0, hints: 0 });
@@ -3891,28 +3964,33 @@ function start() {
     if (ROOT && a.expr) askEl.querySelector('form').after(fb);
     fb.id = 'askfb' + i; if (numIn) numIn.setAttribute('aria-describedby', 'askq askfb' + i);
     if (a.expr) LP.bindSymkeys(askEl, numIn);
-    const show = () => (st.done && fitDone()) || reveal(go.hidden ? fb : go, fb);
+    const show = () => (st.done && fitDone()) || (st.done && LP.readFirst(fb, [go]) ? reveal(fb, fb) : reveal(go.hidden ? fb : go, fb));
+
+    const SOLB = ' A worked solution is available below.', offer = () => { askEl.querySelector('[data-t=sol]').hidden = false; };
     const voiced = t => { if ($('#voice').checked && !$('#voice').disabled && synth) speak(t, () => {}); };
-    const finish = (ok, lead, info) => { st.done = true; if (fb.nextElementSibling !== go) go.before(fb); askEl.querySelector('.keyhint')?.remove(); replay.hidden = false; picAlt(); if (b.eqDone && eqShown !== b.eqDone) renderEq(b, b.eqDone); syncPlay(); if (numIn) st.typed = numIn.value; fb.hidden = false; go.hidden = false; fb.classList.toggle('bad', !ok); fb.classList.toggle('ok', !!ok && !info); fb.classList.toggle('info', !!info); st.info = !!info; fb.classList.remove('note'); fb.innerHTML = `<strong>${lead}</strong> ${a.why}`; st.fb = fb.innerHTML; st.ok = ok; voiced(lead + ' ' + a.why); askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-disabled', 'true')); go.focus({ preventScroll: true }); show(); };
+
+    const wrongly = j => { const t = (a.whyNot && a.whyNot[j]) || '', flat = x => String(x).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').toLowerCase(), head = flat(t).split(' ').slice(0, 4).join(' '); return t && !flat(a.why).includes(head) ? t + ' ' : ''; };
+    const finish = (ok, lead, info, own = '') => { st.done = true; lower();    if (fb.nextElementSibling !== go) go.before(fb); askEl.querySelector('.keyhint')?.remove(); replay.hidden = false; picAlt(); if (b.eqDone && eqShown !== b.eqDone) renderEq(b, b.eqDone); syncPlay(); if (numIn) st.typed = numIn.value; fb.hidden = false; go.hidden = false; fb.classList.toggle('bad', !ok); fb.classList.toggle('ok', !!ok && !info); fb.classList.toggle('info', !!info); st.info = !!info; fb.classList.remove('note'); fb.innerHTML = `<strong>${lead}</strong> ${own}${a.why}`; st.fb = fb.innerHTML; st.ok = ok; voiced(lead + ' ' + own + a.why); askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-disabled', 'true')); go.focus({ preventScroll: true }); show(); };
+
+    const markRight = () => { const c = !st.ok && !a.guess && askEl.querySelector(`.choices button[data-j="${a.ans}"]`); if (c && !c.classList.contains('right')) { c.classList.add('right'); c.insertAdjacentHTML('beforeend', '<span class="vh">, the right answer</span>'); } };
     const lowest = () => { const r2 = askEl.querySelector('.row2'); return r2 && r2.getBoundingClientRect().bottom > fb.getBoundingClientRect().bottom ? r2 : fb; };
 
 
-    const choice = next => { const sc = ROOT.closest('.u-scroll'), seg = sc.querySelector('.u-seg:not([hidden])'); if (fb.getBoundingClientRect().bottom - next.getBoundingClientRect().top <= sc.clientHeight - (seg ? seg.offsetHeight : 0) - 28) return reveal(fb, next);
+    const choice = (btn, next) => { const sc = ROOT.closest('.u-scroll'), seg = sc.querySelector('.u-seg:not([hidden])'); if (fb.getBoundingClientRect().bottom - btn.getBoundingClientRect().top <= sc.clientHeight - (seg ? seg.offsetHeight : 0) - 28) return reveal(fb, btn);
       fb.tabIndex = -1; fb.focus({ preventScroll: true }); reveal(fb, fb); fb.onkeydown = e => { if (e.key !== 'Tab' || e.shiftKey || st.done || !next.isConnected) return; e.preventDefault(); next.focus({ preventScroll: true }); reveal(next); }; };
-    const nudge = (msg, next) => { if (numIn && document.activeElement === numIn) numIn.select();
-      fb.hidden = false; fb.classList.remove('note'); fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> ${msg}`; voiced('Not yet. ' + msg.replace(/<[^>]+>/g, '')); if (ROOT && next && ROOT.closest('.u-scroll')) return choice(next); reveal(ROOT ? fb : lowest(), (ROOT && askEl.querySelector('form')) || fb); };
+    const nudge = (msg, btn, next) => { if (numIn && document.activeElement === numIn) numIn.select();
+      fb.hidden = false; fb.classList.remove('note'); fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> ${msg}`; voiced('Not yet. ' + msg.replace(/<[^>]+>/g, '')); if (ROOT && next && ROOT.closest('.u-scroll')) return choice(btn, next); reveal(ROOT ? fb : lowest(), (ROOT && askEl.querySelector('form')) || fb); };
     const soft = msg => { fb.hidden = false; fb.classList.remove('bad'); fb.classList.add('note'); fb.innerHTML = msg; voiced(msg.replace(/<[^>]+>/g, '')); if (ROOT && !st.done && askEl.querySelector('form')) reveal(fb, askEl.querySelector('form')); else show(); };
     if (a.choices) askEl.querySelectorAll('.choices button').forEach(btn => btn.onclick = () => {
-      if (st.done) return;
+      if (st.done || btn.getAttribute('aria-disabled') === 'true') return;
       askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-pressed', 'false'));
       btn.setAttribute('aria-pressed', 'true');
       const j = +btn.dataset.j; st.pick = j;
-      if (a.guess) return finish(true, j === a.ans ? 'Your guess was right.' : `Your guess: ${btn.textContent}. Here is what actually happens.`, j !== a.ans);
+      if (a.guess) return finish(true, j === a.ans ? 'Your guess was right.' : `Your guess: ${btn.textContent}. Here is what actually happens.`, j !== a.ans, j === a.ans ? '' : wrongly(j));
       if (j === a.ans) return finish(true, 'Right.');
       st.tries++;
-      if (btn.getAttribute('aria-disabled') === 'true') return;
-      if (st.tries < 2) { btn.setAttribute('aria-disabled', 'true'); btn.classList.add('off'); btn.removeAttribute('aria-pressed'); btn.tabIndex = -1; const next = askEl.querySelector('.choices button:not([aria-disabled])'); next?.focus(ROOT ? { preventScroll: true } : {}); return nudge(`${(a.whyNot && a.whyNot[j]) || 'That is not it.'} Try once more.`, next); }
-      finish(false, 'Not quite.');
+      if (st.tries < 2) { btn.setAttribute('aria-disabled', 'true'); btn.classList.add('off'); btn.removeAttribute('aria-pressed'); btn.tabIndex = -1; const next = askEl.querySelector('.choices button:not([aria-disabled])'); return nudge(`${(a.whyNot && a.whyNot[j]) || 'That is not it.'} Try once more.`, btn, next); }
+      finish(false, 'Not quite.', false, wrongly(j)); markRight();
     });
     else if (a.expr) askEl.querySelector('form').onsubmit = e => {
       e.preventDefault();
@@ -3925,8 +4003,7 @@ function start() {
       const trap = (a.traps || []).find(([t]) => { try { return sameFormula(src, t, a.vars); } catch (err) { return false; } });
       if (trap && /^Brackets:/.test(trap[1])) return soft(`${trap[1]} Not counted as wrong: add the brackets and check again.`);
       st.tries++;
-      nudge((trap ? trap[1] : 'Check it line by line on the scratch pad.') + ' Try again.');
-      if (st.tries >= 2) askEl.querySelector('[data-t=sol]').hidden = false;
+      offer(); nudge((trap ? trap[1] : 'Check it line by line on the scratch pad.') + ' Try again.' + SOLB);
     };
     else askEl.querySelector('form').onsubmit = e => {
       e.preventDefault();
@@ -3938,9 +4015,11 @@ function start() {
       if (!Number.isFinite(v)) return soft('Type a number first.');
       const uc = LP.unitCheck(raw, a.unit);
       if (uc && uc.ask) return soft(uc.ask + ' Not counted as wrong.');
-      if (uc && uc.wrong) { numIn.setAttribute('aria-invalid', 'true'); const uk = 'U:' + tail.replace(/\s+/g, ''); if (st.lastKey === uk) return nudge(`<strong>Same unit as before.</strong> ${uc.wrong} Not counted again: change it, then check.`); st.lastKey = uk; st.lastV = null; st.tries++; nudge(uc.wrong + ' Try again.'); if (st.tries >= 2) askEl.querySelector('[data-t=sol]').hidden = false; return; }
+      if (uc && uc.wrong) { numIn.setAttribute('aria-invalid', 'true'); const uk = 'U:' + tail.replace(/\s+/g, ''); if (st.lastKey === uk) return nudge(`<strong>Same unit as before.</strong> ${uc.wrong} Not counted again: change it, then check.`); st.lastKey = uk; st.lastV = null; st.tries++; offer(); nudge(uc.wrong + ' Try again.' + SOLB); return; }
       const sfN = LP.sigFigs(raw);
       const close = () => { numIn.removeAttribute('aria-invalid'); soft('<strong>Close: that is the answer rounded.</strong> Give at least 3 significant figures, and keep full precision until the last step.' + (sfN < 3 ? LP.lastZero(a.num) : '') + ' This one is not marked wrong.'); numIn.focus({ preventScroll: true }); numIn.select(); st.noted = [raw, fb.innerHTML]; };
+
+      if (sfN === 2 && Math.abs(v - a.num) > 1e-9 * Math.abs(a.num) && LP.roundedTo(raw, v, a.num) === 2) { numIn.removeAttribute('aria-invalid'); const t = (+a.num).toPrecision(3); return finish(true, `Right. To 3 figures it is ${Math.abs(a.num) >= 1000 || /e/.test(t) ? (+t).toLocaleString('en-GB') : t.replace('-', '−')}.`); }
       if (sfN < 3 && Math.abs(v - a.num) > 1e-9 * Math.abs(a.num) && (LP.isRounding(v, a.num) || LP.fewFigures(raw, v, a.num))) return close();
       if (Math.abs(v - a.num) <= a.tol) { numIn.removeAttribute('aria-invalid'); return finish(true, 'Right.'); }
       const trap = LP.nearestTrap(v, a.traps, a.tol);
@@ -3950,13 +4029,13 @@ function start() {
       if (st.lastKey === key || near) return nudge(`<strong>${trap ? 'Same mistake as before' : 'Same value as before'}.</strong> ${trap ? trap[1] : 'Check your working on the scratch pad.'} Not counted again: change it, then check.`);
       st.lastKey = key; st.lastV = trap ? null : v;
       st.tries++;
-      nudge((trap ? trap[1] : 'Check your working on the scratch pad.') + ' Try again.');
-      if (st.tries >= 2) askEl.querySelector('[data-t=sol]').hidden = false;
+      offer(); nudge((trap ? trap[1] : 'Check your working on the scratch pad.') + ' Try again.' + SOLB);
     };
     go.onclick = () => { playing = true; syncPlay(); go_(i + 1); };
     if (st.done && st.fb) {
       fb.hidden = false; fb.innerHTML = st.fb; fb.classList.toggle('bad', !st.ok); fb.classList.toggle('ok', !!st.ok && !st.info); fb.classList.toggle('info', !!st.info); go.hidden = false; replay.hidden = false;
       askEl.querySelectorAll('.choices button').forEach(x => { x.setAttribute('aria-disabled', 'true'); x.setAttribute('aria-pressed', String(+x.dataset.j === st.pick)); });
+      if (a.choices) markRight();
       if (numIn && st.typed !== undefined) numIn.value = st.typed;
     }
     LP.liveNote(fb, askEl.querySelector('.notes'));
@@ -3972,17 +4051,20 @@ function start() {
     LP.escClose(askEl);
     const panels = askEl.querySelector('.panels'), padEl = askEl.querySelector('.pad'), calcEl = askEl.querySelector('.calc'), hintsEl = askEl.querySelector('.hints');
     const layout = () => { const n = !padEl.hidden + !calcEl.hidden; panels.classList.toggle('two', n === 2); askEl.classList.toggle('wide', n > 0); if (n) askEl.classList.remove('dstack'); };
-    const showHints = () => { hintsEl.hidden = st.hints === 0; hintsEl.innerHTML = a.hints.slice(0, st.hints).map(h => `<li>${h}</li>`).join(''); const hb = askEl.querySelector('[data-t=hint]'); if (hb) { hb.textContent = st.hints >= a.hints.length ? 'No more hints' : `Hint ${st.hints + 1} of ${a.hints.length}`; if (st.hints >= a.hints.length) { hb.setAttribute('aria-disabled', 'true'); hb.classList.add('off'); } } };
+    const showHints = () => { if (ROOT) (LP.phone() ? askEl.querySelector('h2') : askEl.querySelector('.row2')).after(hintsEl);    hintsEl.hidden = st.hints === 0; hintsEl.innerHTML = a.hints.slice(0, st.hints).map(h => `<li>${h}</li>`).join(''); const hb = askEl.querySelector('[data-t=hint]'); if (hb) { hb.textContent = st.hints >= a.hints.length ? 'No more hints' : `Hint ${st.hints + 1} of ${a.hints.length}`; if (st.hints >= a.hints.length) { hb.setAttribute('aria-disabled', 'true'); hb.classList.add('off'); } } };
     if (a.hints) showHints();
     askEl.querySelectorAll('.tool').forEach(t => t.onclick = () => {
       const k = t.dataset.t;
-      if (k === 'hint') { if (st.hints >= a.hints.length) return; st.hints++; showHints(); reveal(hintsEl, hintsEl); return; }
+      if (k === 'hint') { if (st.hints >= a.hints.length) return; st.hints++; showHints(); reveal(hintsEl, ROOT && LP.phone() ? askEl.querySelector('h2') : hintsEl); return; }
       if (k === 'sol') { finish(false, 'Worked solution.'); return; }
       const el = k === 'pad' ? padEl : calcEl, open = el.hidden;
       el.hidden = !open; t.setAttribute('aria-expanded', String(open));
       if (open) (k === 'pad' ? padPanel(el, st) : calcPanel(el, st, a, numIn));
       layout();
       if (open && k === 'calc') el.querySelector('input').focus({ preventScroll: true });
+      if (k === 'calc' && !open) lower();
+      if (open && getComputedStyle(el).position === 'fixed') { LP.seeAll(askEl.querySelector('h2'), askEl.querySelector('form input')); if (ROOT) return; }
+      if (ROOT && open) return requestAnimationFrame(() => LP.seePanel(el));
       if (open) requestAnimationFrame(() => {
         const bar = document.querySelector('.controls').offsetHeight + 16, fits = el.offsetHeight < innerHeight - bar - 16;
         const r = (fits ? el : el.querySelector('input, canvas')).getBoundingClientRect();
@@ -4003,7 +4085,9 @@ function start() {
       <details class="transcript"><summary>Full transcript</summary>${CH.map((c, k) => `<h3${ROOT ? ' aria-level="4"' : ''}>${k + 1} · ${c}</h3>${B.filter(b => b.ch === k).map(b => `<p>${b.say}</p>${b.more ? `<p class="more"><strong>Explained again:</strong> ${b.more}</p>` : ''}${b.ask ? `<p class="q"><strong>Question.</strong> ${b.ask.q}${b.ask.choices ? ' (' + b.ask.choices.join(' / ') + ')' : ''}</p><p class="q"><strong>Answer.</strong> ${b.ask.why}</p>` : ''}`).join('')}`).join('')}</details>
       ${(L.sources || []).length ? `<p class="srcs"><strong>Sources.</strong> ${L.sources.join(' · ')}</p>` : ''}`;
     cap.textContent = L.next ? `Next lesson: ${L.next.title}.` : '';
-    const nx = endEl.querySelector('a.btn'); if (nx) { nx.focus({ preventScroll: true }); reveal(nx, endEl.querySelector('h2')); }
+    const nx = endEl.querySelector('a.btn'); if (nx) { const h = endEl.querySelector('h2'), sc = ROOT && ROOT.closest('.u-scroll'), seg = sc && sc.querySelector('.u-seg:not([hidden])');
+
+      const f = sc && nx.getBoundingClientRect().bottom - h.getBoundingClientRect().top > sc.clientHeight - (seg ? seg.offsetHeight : 0) - 28 ? h : nx; if (f === h) h.tabIndex = -1; f.focus({ preventScroll: true }); reveal(f, h); }
   }
 
   let endMarked = false; const markEnd = () => { if (!endMarked && L.onEnd) { endMarked = true; L.onEnd(); } };
@@ -4066,7 +4150,9 @@ function start() {
     idx = Math.max(0, i);
     const b = B[idx];
     const moved = focusAsk, roomy = !!L.room && !same && L.room(byItself);
-    renderCard(b); renderEq(b); renderScale(b); renderPic(b); renderAsk(b, idx); picAlt();
+    renderCard(b); renderEq(b); renderScale(b); if (L.capRoom) { cap.innerHTML = sentences(b.say).map(s => `<span class="s">${s}</span>`).join(' '); L.capRoom(b, eqGrows(b)); }
+    renderPic(b); if (L.capRoom) L.capRoom(b, eqGrows(b), true);
+    renderAsk(b, idx); picAlt();
     try { const h = ROOT ? stepHash(idx + 1) : `#step=${idx + 1}`; if (h && location.hash !== h) history.replaceState(history.state, '', location.pathname + location.search + h); } catch (e) {  }
     focusAsk = true;
     if (idx === B.length - 1) markEnd();
@@ -4202,7 +4288,9 @@ const PI = Math.PI;
 const cp = LP.ref('const.cp_cold'), gam = LP.ref('const.gamma_cold');
 
 const sigz = (v, n = 3) => { if (!Number.isFinite(v)) return '–'; const t = Math.abs(v).toPrecision(n); return Math.abs(v) >= 1000 || /e/.test(t) ? sig(v, n) : (v < 0 ? '−' : '') + t; };
-const sig = (v, n = 4) => { if (!Number.isFinite(v)) return '–'; if (v === 0) return '0'; const d = Math.max(0, Math.min(6, n - 1 - Math.floor(Math.log10(Math.abs(v))))); return (v < 0 ? '−' : '') + Math.abs(v).toLocaleString('en-GB', { maximumFractionDigits: d }); };
+
+const FMT = [], fmt = d => FMT[d] || (FMT[d] = new Intl.NumberFormat('en-GB', { maximumFractionDigits: d }));
+const sig = (v, n = 4) => { if (!Number.isFinite(v)) return '–'; if (v === 0) return '0'; const d = Math.max(0, Math.min(6, n - 1 - Math.floor(Math.log10(Math.abs(v))))); return (v < 0 ? '−' : '') + fmt(d).format(Math.abs(v)); };
 const pick = (r, a) => a[Math.floor(r() * a.length)];
 
 const bags = {};
@@ -4584,9 +4672,6 @@ S['t1.derive'] = {
     ], o);
   }
 };
-
-
-for (const id of ['t1.work', 't1.dT', 't1.power', 't1.sfee']) { const gen = S[id].gen; S[id].gen = (r, o) => { const p = gen(r, o); p.ctx += ' Keep at least 4 figures until the end.'; return p; }; }
 
 K.add(S);
 
@@ -4975,6 +5060,8 @@ const now = () => Date.now() + (+(location.hash.match(/days=(-?\d+)/) || [])[1] 
 const store = () => (window.JetCourse && window.JetCourse.skills) || null;
 const load = () => { if (store()) return store().load(); try { return Object.assign({ skills: {}, done: {} }, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { return { skills: {}, done: {} }; } };
 const save = (s, opts) => { if (store()) { store().save(s, opts); return; } try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {  } };
+
+const saved = () => !!(window.JetCourse && window.JetCourse.store && window.JetCourse.store.ok);
 let ST = load();
 const sk = id => ST.skills[id] || (ST.skills[id] = { stage: 0, streak: 0, mastered: false, box: -1, due: 0, right: 0, tries: 0 });
 const listeners = new Set();
@@ -4991,11 +5078,23 @@ const mustKinds = id => ALLK[id] || (ALLK[id] = (() => { const k = new Set(), S 
   return [...k]; })());
 const kindsAll = (id, s) => [...new Set([...mustKinds(id), ...(s.seen || []), ...(s.owed || [])])].filter(k => k !== 'one');
 const todoText = (id, s) => { const all = kindsAll(id, s).length, left = stillToDo(id, s).length; return all > 1 && !s.mastered ? `Types of problem done: ${all - left} of ${all}` : ''; };
+
+const todoMarks = (id, s) => { const t = todoText(id, s); if (!t) return ''; const all = kindsAll(id, s).length, left = stillToDo(id, s).length; return t.replace(': ', `: <span class="pmarks" aria-hidden="true">${'<i class="pm half"></i>'.repeat(all - left)}${'<i class="pm"></i>'.repeat(left)}</span>`); };
+
+const ring = id => { const s = sk(id), all = kindsAll(id, s).length, n = all > 1 ? all : 0, p = s.mastered ? 1 : ((n && all - stillToDo(id, s).length) + s.streak) / (n + NEED); return `<i class="pring${s.mastered ? ' full' : ''}" style="--p:${+p.toFixed(3)}" aria-hidden="true">${s.mastered ? '✓' : ''}</i>`; };
 const solvedText = s => `Problems finished: ${s.tries || 0}`;
+
+
+
+const left = (id, s) => { if (s.mastered) return 0; const has = k => (s.cleanK || []).includes(k), met = k => (s.seen || []).includes(k) || (s.owed || []).includes(k), all = kindsAll(id, s), first = s.stage < 1 ? 2 : s.stage < 2 ? 1 : 0, back = s.stage === 1 && (s.owed || []).length ? 1 : 0;
+  const unmet = all.filter(k => !has(k) && !met(k)).length - (back ? 0 : SK[id].kind === 'formula' ? first : Math.min(first, 1)), owed = all.filter(k => !has(k) && met(k)).length - back; return first + Math.max(0, unmet) + Math.max(NEED - s.streak, owed); };
+
+const showLeft = (el, id) => { const n = left(id, sk(id)), at = el.querySelector('.meta .solved'); let e = el.querySelector('.meta .more'); if (!at) return; if (!e) { e = document.createElement('span'); e.className = 'todo more'; at.after(e); } e.hidden = !n; e.textContent = n ? `At least ${n} more problem${n > 1 ? 's' : ''}` : ''; };
 const stillToDo = (id, s) => [...new Set([...mustKinds(id), ...(s.seen || []), ...(s.owed || [])])].filter(k => k !== 'one' && !(s.cleanK || []).includes(k));
 const seed = () => (Math.random() * 2 ** 31) | 0;
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const STAGE = ['Worked example', 'Guided', 'On your own'];
+const SHOWN = 'its first step or its method shown';
 const dots = n => `<span aria-hidden="true">${'●'.repeat(n)}${'○'.repeat(NEED - n)}</span> ${n} of ${NEED}`;
 
 
@@ -5022,7 +5121,7 @@ const vu = s => ((s.tol4 || (s.unit === '' && Math.abs(s.v) < 3 && Math.abs(s.v 
 
 
 
-const WHOLE = { line: 'Give the final answer as a whole number; keep full precision until the last step.', note: 'The answer must be a whole number.' };
+const WHOLE = { line: 'Give the final answer as a whole number; keep full precision, or at least 4 figures, until the last step.', note: 'The answer must be a whole number.' };
 
 const pm = (on, lab, dis) => on ? `<button type="button" class="mini pm" aria-label="Change the sign of ${lab}"${dis ? ' disabled' : ''}>±</button>` : '';
 
@@ -5038,13 +5137,16 @@ const remember = (id, v, forms) => { const n = Math.max(1, Math.min(6, (forms ||
 
 
 
-const showFb = (fb, box) => requestAnimationFrame(() => { const sc = fb.closest('.u-scroll'); if (!sc || !box) { fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
-  const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), lo = S.top + (seg ? seg.offsetHeight : 0) + 12, r = fb.getBoundingClientRect(), it = fb.closest('.item'), at = box.querySelector('input:not(:disabled)') ? box.closest('li.blank') || box : fb, p0 = at.style.position;
+const showFb = (fb, box) => requestAnimationFrame(() => { if (box && !box.isConnected) box = document.activeElement;
+  const sc = fb.closest('.u-scroll'); if (!sc || !box) { fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); return; }
+  const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), lo = S.top + (seg ? seg.offsetHeight : 0) + 12, r = fb.getBoundingClientRect(), it = fb.closest('.item'), at = box.matches('input') || box.querySelector('input:not(:disabled)') ? box.closest('li.blank') || box : fb, p0 = at.style.position;
   at.style.position = 'static'; const b = at.getBoundingClientRect(); at.style.position = p0; const foot = [...(it ? it.querySelectorAll(':scope > :is(.go, .skipdo)') : [])].filter(e => e.offsetParent).reduce((h, e) => h + e.offsetHeight + 12, 0);
   let dy = Math.max(0, r.bottom - (S.bottom - 16 - foot)); if (b.top - dy < lo) dy = b.top - lo; if (Math.abs(dy) > 1) sc.scrollBy({ top: dy, behavior: 'auto' }); });
 
 
 const toQuestion = (el, always) => { const q = (always || document.documentElement.classList.contains('u-short')) && el.querySelector('.item > .ctx'), sc = q && q.closest('.u-scroll'); if (!sc) return false;
+
+  const ex = !always && q.closest('.item').matches('.first') && el.querySelector('.item > .worked > .kick'); if (ex) { ex.tabIndex = -1; ex.focus({ preventScroll: true }); hold(q.closest('.item'), sc, () => { const g = sc.querySelector('.u-seg:not([hidden])'); sc.scrollTop += ex.getBoundingClientRect().top - sc.getBoundingClientRect().top - (g ? g.offsetHeight : 0) - 8; }); return true; }
   const seg = sc.querySelector('.u-seg:not([hidden])'), it = q.closest('.item'), name = it.querySelector(':scope > .meta'), top = e => e.getBoundingClientRect().top; q.tabIndex = -1; q.focus({ preventScroll: true });
 
   hold(it, sc, () => { const lo = top(sc) + (seg ? seg.offsetHeight : 0) + 8, from = name && name.offsetParent && q.getBoundingClientRect().bottom - top(name) <= Math.min(sc.getBoundingClientRect().bottom, innerHeight) - 8 - lo ? name : q; sc.scrollTop += top(from) - lo; }); return true; };
@@ -5054,27 +5156,32 @@ const hold = (it, sc, place) => { place(); if (sc.settled) sc.settled(); const r
 
 
 
+
+
 const settle = el => { const it = el.matches('.item') ? el : el.querySelector('.item'), sc = it && it.closest('.u-scroll'), q = it && it.querySelector(':scope > .ctx'); if (!sc || !q || !q.offsetParent || document.documentElement.classList.contains('u-short')) return false;
   const row = [...it.querySelectorAll(':scope > form.num-row, li.blank')].find(e => e.offsetParent && e.querySelector('input:not(:disabled)') && getComputedStyle(e).position === 'sticky'); if (!row) return false;
-  const seg = sc.querySelector('.u-seg:not([hidden])'), base = sc.scrollTop, place = () => { const S = sc.getBoundingClientRect(), lo = S.top + (seg ? seg.offsetHeight : 0) + 8, hi = Math.min(S.bottom, innerHeight) - row.offsetHeight - 6, y = v => v - S.top + sc.scrollTop, box = e => e.getBoundingClientRect();
+  const seg = sc.querySelector('.u-seg:not([hidden])'), base = sc.scrollTop, place = () => { it.classList.remove('u-long'); const rowH = row.offsetHeight,
+    S = sc.getBoundingClientRect(), lo = S.top + (seg ? seg.offsetHeight : 0) + 8, hi = Math.min(S.bottom, innerHeight) - rowH - 6, y = v => v - S.top + sc.scrollTop, box = e => e.getBoundingClientRect();
     const parts = [...it.querySelectorAll(':scope > :is(.ctx, .givens, .how, .start), .chain > li.done')].filter(e => e.offsetParent && !(e.compareDocumentPosition(q) & 4)), ends = parts.map(e => y(box(e).bottom) - (hi - S.top)), cap = Math.max(0, y(box(q).top) - (lo - S.top)), must = parts.filter(e => e.matches('.ctx, .givens')).length;
+    const long = box(parts[parts.length - 1]).bottom - box(q).top > hi - lo; it.classList.toggle('u-long', long); if (long) { sc.scrollTop += box(q).top - lo;
+      const to = row.querySelector('input:not(:disabled)'), at = to && box(to).bottom <= Math.min(S.bottom, innerHeight) ? to : q; if (at === q) { q.tabIndex = -1; q.onkeydown = e => { if (e.key !== 'Tab' || e.shiftKey || !to || !to.isConnected || to.disabled) return; e.preventDefault(); to.focus({ preventScroll: true }); row.scrollIntoView({ block: 'nearest' }); }; }
+      if (document.activeElement !== at) at.focus({ preventScroll: true }); return; }
     let k = ends.length - 1; while (k >= must && ends[k] > cap) k--; const need = k < 0 ? 0 : ends[k];
     sc.scrollTop = Math.min(cap, k === ends.length - 1 ? Math.max(base, need) : Math.max(0, need)); };
   hold(it, sc, place); return true; };
 
 
 const openTop = (el, box) => { const q = el.querySelector('.item > .ctx'), sc = q && q.closest('.u-scroll'); if (!sc) return false;
-  const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), most = q.getBoundingClientRect().top - S.top - (seg ? seg.offsetHeight : 0) - 8, least = box.getBoundingClientRect().bottom - Math.min(S.bottom, innerHeight) + 8;
-  if (least > most) return toQuestion(el, true); sc.scrollTop += Math.min(most, Math.max(least, 0)); return true; };
-
-const seeAll = (el, box) => { const q = el.querySelector('.item > .ctx'), sc = q && q.closest('.u-scroll'); if (!sc) return; const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), lo = S.top + (seg ? seg.offsetHeight : 0) + 8, up = q.getBoundingClientRect().top - lo;
-  if (up < 0 && (!box || box.getBoundingClientRect().bottom - up < S.bottom - 8)) sc.scrollTop += up; };
+  const seg = sc.querySelector('.u-seg:not([hidden])'), base = sc.scrollTop, ends = () => { const S = sc.getBoundingClientRect(); return [q.getBoundingClientRect().top - S.top - (seg ? seg.offsetHeight : 0) - 8 + sc.scrollTop, box.getBoundingClientRect().bottom - Math.min(S.bottom, innerHeight) + 8 + sc.scrollTop]; }, apart = () => { const [most, least] = ends(); return least > most; };
+  if (apart()) return toQuestion(el, true);
+  hold(q.closest('.item'), sc, () => { if (apart()) { toQuestion(el, true); return; } const [most, least] = ends(); sc.scrollTop = Math.min(most, Math.max(least, base)); }); return true; };
 const focusIn = x => { if (!x) return; x.focus({ preventScroll: true }); requestAnimationFrame(() => x.scrollIntoView({ block: 'center', behavior: 'auto' })); };
 
 
 function item(el, id, stage, done, meta, opts = {}) {
   const S = SK[id], formula = S.kind === 'formula', P = opts.P || fresh(S, id, { first: !formula && (stage < 1 || (stage === 1 && !opts.newKind && !((ST.skills[id] || {}).guided))), solo: stage >= 2, proof: stage === 1 }, []);
   remember(id, P.variant, P.nForms);
+  const qid = `q-${id.replace(/\W/g, '')}`, told = formula ? qid : `${qid} ${qid}p`;
   if (stage === 0 && ST.skills[id]) { ST.skills[id].w0 = P.variant; ST.skills[id].wm = P.m; }
   window.__practice = { id, P, stage };
   const multi = !formula && stage >= 2 && !!P.multi;
@@ -5085,7 +5192,7 @@ function item(el, id, stage, done, meta, opts = {}) {
   const hideHow = chain && stage >= 1;
   const st = { strokes: [], text: '', calc: '', hints: 0, wrong: 0, sol: false };
   const vals = (P.givens || []).map(([k, v, u, f]) => [k, v, u, f]);
-  const isWhole = i => !!(P.steps[i].whole || P.whole && i === n - 1), val = s => isWhole(P.steps.indexOf(s)) ? sigk(Math.round(s.v), 1) + (s.unit ? ' ' + s.unit : '') : vu(s);
+  const isWhole = i => !!(P.steps[i].whole || P.whole && i === n - 1), val = s => isWhole(P.steps.indexOf(s)) ? sigk(Math.round(s.v), 1) + (s.unit ? ' ' + s.unit : '') : vu(P.limit && P.steps.indexOf(s) === n - 1 ? { ...s, v: LP.limitTo(s.v, P.limit, 4) } : s);
   const lab = s => `${esc(s.label)}${s.unit ? ' in ' + esc(s.unit) : ''}`;
   const live = i => multi || i === filled;
   const stepRow = (s, i) => keyOnly && !s.key ? '' : i < filled
@@ -5097,24 +5204,26 @@ function item(el, id, stage, done, meta, opts = {}) {
 
   let ex = null; if (formula && stage === 0) for (let i = 0; i < 30; i++) { ex = fresh(S, id, {}, [P.variant]); if (!P.m || ex.m === P.m) break; }
   if (ex) { remember(id, ex.variant); if (ST.skills[id]) ST.skills[id].wx = ex.variant; }
-  const restate = !!P.work?.[0] && P.ctx.includes(P.work[0]);
-  const start = formula && stage < 2 && P.work ? `${stage > 0 && (opts.newKind || restate || (stage === 1 && P.m !== (ST.skills[id] || {}).wm)) ? `<p class="how">${howLine(P, S)}</p>` : ''}${restate ? '' : `<p class="start">Start from: ${P.work[0]}</p>`}` : '';
-  const fl = 'first step shown';
+  const first = P.start || P.work?.[0];
+  const restate = !!first && P.ctx.includes(first);
+  const start = formula && stage < 2 && first ? `${stage > 0 && (opts.newKind || restate || (stage === 1 && P.m !== (ST.skills[id] || {}).wm)) ? `<p class="how">${howLine(P, S)}</p>` : ''}${restate ? '' : `<p class="start">Start from: ${first}</p>`}` : '';
+  const fl = restate ? 'method shown' : 'first step shown';
   const nf = x => x.replace(/[^A-Za-z0-9θα-ωΔ₀-₉²³=+\-−×÷/*^()√]/g, '').replace(/and/g, '');
-  const given = formula && stage < 2 && !restate && P.work ? P.work[0].split(/,?\s+and\s+|;\s*/).map(nf).filter(x => x.includes('=')) : [];
+  const given = formula && stage < 2 && !restate && first ? first.split(/,?\s+and\s+|;\s*/).map(nf).filter(x => x.includes('=')) : [];
   const HINTS = (formula && stage < 2 && !restate && P.hints1 ? P.hints1 : P.hints || []).map(h => given.length ? h.split(/(?<=\.)\s+/).filter(t => !given.every(g => nf(t).includes(g))).join(' ') : h).filter(h => h.trim());
   const back = opts.same ? 'Same type again' : 'Back to an earlier type', stageName = opts.repeat ? `${back}: on your own` : opts.owed ? (formula ? `${back}: ${fl}` : `${back}: guided`) : formula && opts.newKind ? `New type of problem: ${fl}` : formula ? ['Formula · worked example first', `Formula · ${fl}`, 'Formula · on your own'][Math.min(stage, 2)] : keyOnly ? 'Exam: the results only, marked together' : opts.newKind ? 'New type of problem: guided first' : STAGE[Math.min(stage, 2)];
-  el.innerHTML = `<div class="item${keyOnly && n > 1 ? ' many' : ''}">
+  el.closest('.u-scroll')?.tall?.(false);
+  el.innerHTML = `<div class="item${keyOnly && n > 1 ? ' many' : ''}${stage === 0 && !(ST.skills[id] || {}).tries ? ' first' : ''}">
     <p class="meta">${meta || ''}<span class="stage s${Math.min(stage, 2)}">${stageName}</span></p>
     ${stage === 0 && S.intro ? `<p class="intro">${S.intro}</p>` : ''}
     ${ex ? `<div class="worked"><p class="kick">Worked example: a different formula, the same method</p><p>${ex.ctx}</p><ol>${(ex.work || [ex.show]).map(w => `<li>${w}</li>`).join('')}</ol><p class="how">${howLine(ex, S)}</p></div><p class="kick">Your turn</p>` : ''}
-    <p class="ctx" role="heading" aria-level="3" id="q-${id.replace(/\W/g, '')}">${P.ctx}</p><p class="vh" aria-live="polite"></p><p class="vh notes" aria-live="polite"></p>
+    <p class="ctx" role="heading" aria-level="3" id="${qid}">${P.ctx}</p><p class="vh" aria-live="polite"></p><p class="vh notes" aria-live="polite"></p>
     ${vals.length ? `<ul class="givens">${vals.map(([k, v, u, f]) => `<li>${k} = <strong>${f ?? sig(v, 5)}</strong> ${u}</li>`).join('')}</ul>` : ''}
     ${S.pic && P.tri ? `<div class="pic">${S.pic(P)}</div>` : ''}
     ${chain ? `<ol class="chain">${rows}</ol>${keyOnly ? '<button class="btn primary markall" type="button">Mark my answers</button><p class="marknote">Work on paper or the scratch pad. All boxes are marked together; you can correct any that are wrong.</p>' : ''}`
       : formula ? `${start}<form class="num-row formula final"><label>${P.ask}</label> <input spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="Your formula for ${esc(P.ask.replace(/\s*=\s*$/, ''))}"> <button class="btn primary" type="submit">Check</button></form>${LP.formulaHelp(P.vars, `${P.ctx} ${P.ask}`)}`
       : `<form class="num-row final"><label>${P.ask} =</label> <input inputmode="decimal" aria-label="${esc(P.ask)}${P.unit && !P.unit.startsWith('(') ? ' in ' + esc(P.unit) : ''}">${pm(P.ans < 0 || P.absOK, esc(P.ask))} <span>${P.unit}</span> <button class="btn primary" type="submit">Check</button></form>`}
-    ${formula ? '' : `<p class="prec">${P.whole ? WHOLE.line : 'Give 3 significant figures; keep full precision until the last step. If you give fewer, you get a free reminder, not a miss.'}</p>`}
+    ${formula ? '' : `<p class="prec" id="${qid}p">${P.whole ? WHOLE.line : P.limit ? LP.LIMIT[P.limit].line : 'Give 3 significant figures; keep full precision, or at least 4 figures, until the last step. If you give fewer, you get a free reminder, not a miss.'}</p>`}
     <div class="judge" hidden></div>
     <p class="fb" hidden></p>
     <button class="btn primary go" hidden>Next problem</button>
@@ -5151,18 +5260,19 @@ function item(el, id, stage, done, meta, opts = {}) {
     box.innerHTML = formula ? `<h4 class="solh" tabindex="-1">Worked solution</h4><ol>${(P.work || []).map(w => `<li>${w}</li>`).join('')}</ol>${showRest ? `<p>${showRest}</p>` : ''}`
       : `<h4 class="solh" tabindex="-1">Worked solution</h4><ol class="chain">${P.steps.map(s => `<li class="done"><span class="lab">${s.label}<span class="vh">:</span></span><span class="sh">${s.show}</span><span class="val">= ${val(s)}</span></li>`).join('')}</ol><p class="sense"><strong>Sense check.</strong> ${P.sense}</p>`;
   };
-  let over = false;
+  let over = false; go.open = () => !over;
   const end = ok => {
-    if (over) return; over = true; catchUp(); noUse();
+    if (over) return; over = true; catchUp(); noUse(); el.closest('.u-scroll')?.tall?.(false);
     el.querySelectorAll('input, form button, .how, .markall').forEach(x => { x.disabled = true; });
     el.querySelectorAll('.judge button').forEach(x => x.setAttribute('aria-disabled', 'true'));
     solution(); go.hidden = false; ['[data-t=hint]', '[data-t=sol]', '.prec', '.hints'].forEach(q => { const x = $(q); if (x) x.hidden = true; });
     if (stage === 1) { const z = ST.skills[id]; if (z) z.guided = (z.guided || 0) + 1; }
     const note = done({ ok, closes: st.closes || 0, clean: ok && st.hints === 0 && st.wrong === 0 && !st.sol && (st.closes || 0) < 2, stage: Math.min(stage, 2), sol: st.sol, retries: st.wrong, hints: st.hints, intro: !!opts.newKind, shown: restate, owed: !!opts.owed, variant: P.variant, kind: P.kind, easy: !!P.easy });
     go.before(fb);
-    if (st.sol) go.before($('.solution'));
+    if (st.sol || !$('.solution .solh')) go.before($('.solution'));
     if (note) fb.insertAdjacentHTML('beforeend', ` <span class="note">${note}</span>`);
     fb.id = fb.id || 'fb' + Math.random().toString(36).slice(2, 8); go.setAttribute('aria-describedby', fb.id);
+    if (!st.sol && LP.readFirst(fb, [...el.querySelectorAll('.item > :is(.go, .skipdo, .stopnow)')])) return;
     go.focus({ preventScroll: true }); requestAnimationFrame(() => go.scrollIntoView({ block: 'nearest', behavior: 'smooth' }));
   };
   const learnOnly = !formula && stage === 0;
@@ -5187,7 +5297,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     const slip = x => LP.nearestTrap(x, own, tol) || LP.nearestTrap(x, gen, tol);
 
     const rd = LP.read(raw, ans, tol, x => slip((final && P.absOK) ? Math.abs(x) : x));
-    if (rd.ask) return { msg: rd.ask, close: true };
+    if (rd.ask) return { msg: rd.ask, close: true, ...(rd.free ? { free: true } : {}) };
     const vv = (final && P.absOK) ? Math.abs(rd.v) : rd.v;
     if (whole) { const w = Number.isInteger(vv), a = Math.round(ans); if (vv === a) return null;
       const pool = l => l.filter(t => w ? Math.abs(vv - t[0]) < 0.5 : !Number.isInteger(t[0])), t = LP.nearestTrap(vv, pool(own), tol) || LP.nearestTrap(vv, pool(gen), tol);
@@ -5202,6 +5312,12 @@ function item(el, id, stage, done, meta, opts = {}) {
     const fx3 = () => { const t = ans.toPrecision(3); return /e/.test(t) ? String(+t) : t; };
 
     const asTyped = () => LP.roundedTo(raw, vv, ans) > 0 || sfTyped > 3 && Math.abs(vv - +ans.toPrecision(Math.min(sfTyped, 15))) <= 1e-9 * Math.abs(ans);
+    if (final && P.limit) { const L = LP.LIMIT[P.limit], at = (k, past) => Math.abs(vv - LP.limitTo(ans, P.limit, k, past)) <= 1e-9 * Math.abs(ans), any = (ks, past) => ks.find(k => at(k, past)), over = P.limit === 'max' ? vv - ans : ans - vv, exact = Math.abs(vv - ans) <= 1e-9 * Math.abs(ans);
+      const few = sfTyped < 3 && (ok(vv) || at(3)) ? (Math.abs(ans - +ans.toPrecision(Math.max(1, sfTyped))) > 1e-9 * Math.abs(ans) ? sfTyped : 0) : exact || any([3, 4, 5, 6]) || any([3, 4, 5, 6], true) ? 0 : any([2]) || any([2], true) || LP.roundedTo(raw, vv, ans) % 3;
+      if (few) return { msg: L.few(raw, few), close: true, free: LP.sigFigs(raw) < 3 };
+      if (over <= 1e-5 * Math.abs(ans) && (ok(vv) || at(3))) return null;
+      if (over > 0 && any([3, 4, 5, 6], true)) return { msg: L.no(raw), close: true, free: true };
+      if (over > 0 && ok(vv)) return chain && P.steps.length > 1 ? { msg: `${L.past} If you used rounded values from the boxes above, use their full values (the calculator keeps them; Ans is the last result).`, close: true, free: true } : { msg: `${L.past} Keep full precision until the last step.`, close: true, free: true }; }
     if (ok(vv) && sfTyped < 3 && Math.abs(ans - +ans.toPrecision(Math.max(1, sfTyped))) > 1e-9 * Math.abs(ans) && Math.abs(ans) >= 1e-9) return { msg: FEW(raw, sfTyped) + LP.lastZero(ans), close: true, free: asTyped() };
 
     const needDp = () => { for (let d = 0; d <= 6; d++) if (Math.abs(+ans.toFixed(d) - ans) <= tol) return d; return 6; };
@@ -5221,7 +5337,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     if (LP.isRounding(vv, ans)) return rounded();
     if (chain && P.steps && P.steps.length && P.steps[0].v !== ans && Math.abs(vv - ans) <= Math.abs(ans) * 0.01) return { msg: 'Close, but not a rounding of the answer. If you used rounded values from the boxes above, use their full values (the calculator keeps them; Ans is the last result); otherwise check this step.', close: true };
     { const s = LP.nearestTrap(vv, (traps || []).filter(LP.isSoft), tol); if (s) return { msg: s[1] }; }
-    if (Math.abs(vv - ans) <= Math.abs(ans) * 0.03) return { msg: chain && P.steps && P.steps.length && P.steps[0].v !== ans ? 'Near, but not a rounding of the answer: look for a small mistake in this step.' : 'Near, but not a rounding of the answer: look for a small mistake in the calculation.' };
+    if (Math.abs(vv - ans) <= Math.abs(ans) * 0.03) return { msg: chain && P.steps && P.steps.length && P.steps[0].v !== ans ? 'Near, but not a rounding of the answer. Check the method of this step first, then the calculation.' : 'Near, but not a rounding of the answer. Check the method first, then the calculation.' };
     return { msg: chain && !keyOnly ? 'Check this step’s calculation.' : 'Check your working.' };
   };
   const miss = (m, val, box = 'f') => { if (val != null) val = LP.joinGroups(val); if (!m.close && !m.empty && val != null) { const num = parseFloat(String(val).replace(/[,\s]/g, '')), key = box + '|' + (m.trap || m.unit ? 'T:' + m.msg : isFinite(num) ? 'N:' + num : String(val).trim()), lw = st.lastWrong || '', ln = lw.startsWith(box + '|N:') ? +lw.slice(String(box).length + 3) : NaN, near = !m.trap && !m.unit && !(box === 'f' ? P.whole : isWhole(box)) && isFinite(num) && isFinite(ln) && Math.abs(num - ln) <= 0.005 * Math.abs(ln); if (st.lastWrong === key || near) return say(`<strong>${m.trap || m.unit ? 'Same mistake as before' : 'Same value as before'}.</strong> ${m.msg} Not counted again: change it, then check.`, true); st.lastWrong = key; } if (val != null) m.val = parseFloat(String(val).replace(/[,\s]/g, '')); return miss0(m); };
@@ -5252,7 +5368,7 @@ function item(el, id, stage, done, meta, opts = {}) {
         say('<strong>Right.</strong> Now the next verdict.'); focusIn(j.querySelector('.jq button:not([aria-disabled])'));
         return;
       }
-      st.wrong++; b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); b.tabIndex = -1; b.closest('.jq, .judge')?.querySelector('button:not([aria-disabled])')?.focus(); say(`<strong>Not that verdict.</strong> ${q.hint || 'Compare your number with 0.72: at or above passes, below fails.'}`, true);
+      st.wrong++; b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); b.tabIndex = -1; say(`<strong>Not that verdict.</strong> ${q.hint || 'Compare your number with 0.72: at or above passes, below fails.'}`, true);
     }));
     j.querySelector('button').focus({ preventScroll: true });
 
@@ -5303,7 +5419,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     form.insertAdjacentHTML('beforebegin', `<ol class="chain">${rows}</ol>`); chain = true; $('.item').classList.add('many');
     const li = $('.chain').lastElementChild, box = li.querySelector('input'); inp.setAttribute('aria-label', box.getAttribute('aria-label')); box.replaceWith(inp); form.remove(); li.append(fb); inp.value = val;
     if (find) { fb.insertAdjacentHTML('afterend', `<p class="stepsback">${BACK}</p>`); el.querySelector('.vh').textContent = BACK; }
-    el.querySelectorAll('.chain input').forEach(x => { if (x !== inp) x.setAttribute('aria-describedby', qid); });
+    el.querySelectorAll('.chain input').forEach(x => { if (x !== inp) x.setAttribute('aria-describedby', told); });
     wireSteps(); wireRow($('.chain'));
     inp.focus({ preventScroll: true }); inp.select(); if (kept) { noted(); st.notedAt = inp; }
 
@@ -5356,7 +5472,6 @@ function item(el, id, stage, done, meta, opts = {}) {
   });
   };
   if (chain) wireSteps();
-  const qid = `q-${id.replace(/\W/g, '')}`;
   const wireRow = root => {
   root.querySelectorAll('.pm').forEach(b => b.onclick = () => { const inp = b.parentElement.querySelector('input'); inp.value = /^\s*[-−]/.test(inp.value) ? inp.value.replace(/^\s*[-−]/, '') : '-' + inp.value; inp.focus(); });
   root.querySelectorAll('.how').forEach(b => b.onclick = () => { st.hints++; const i = +b.dataset.how, sh = b.parentElement; sh.innerHTML = P.steps[i].show; sh.id = sh.id || `sh${i}-${Math.random().toString(36).slice(2, 6)}`; const inp = el.querySelector(`.chain li[data-i="${i}"] input`); if (inp) { inp.setAttribute('aria-describedby', `${inp.getAttribute('aria-describedby') || ''} ${sh.id}`.trim()); inp.focus(); } });
@@ -5371,20 +5486,25 @@ function item(el, id, stage, done, meta, opts = {}) {
   LP.escClose(el);
   el.querySelectorAll('.tool').forEach(t => t.onclick = () => {
     const k = t.dataset.t;
-    if (k === 'hint') { st.hints++; hintsEl.hidden = false; hintsEl.innerHTML = HINTS.slice(0, st.hints).map(h => `<li>${h}</li>`).join(''); t.textContent = st.hints >= HINTS.length ? 'No more hints' : `Hint ${st.hints + 1} of ${HINTS.length}`; if (st.hints >= HINTS.length) { t.disabled = true; const li = hintsEl.lastElementChild; li.tabIndex = -1; li.focus({ preventScroll: true }); }    requestAnimationFrame(() => hintsEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' })); return; }
+    if (k === 'hint') { st.hints++; if (el.closest('.u-scroll') && LP.phone()) ($('.givens') || $('.ctx')).after(hintsEl);    hintsEl.hidden = false; hintsEl.innerHTML = HINTS.slice(0, st.hints).map(h => `<li>${h}</li>`).join(''); t.textContent = st.hints >= HINTS.length ? 'No more hints' : `Hint ${st.hints + 1} of ${HINTS.length}`; if (st.hints >= HINTS.length) { t.disabled = true; const li = hintsEl.lastElementChild; li.tabIndex = -1; li.focus({ preventScroll: true }); }    requestAnimationFrame(() => hintsEl.scrollIntoView({ block: 'nearest', behavior: 'smooth' })); return; }
     if (k === 'sol') { st.sol = true; say(`<strong>Worked solution below.</strong>${opts.review ? ' Read it, then practise this skill again from the link at the end of the review.' : ''}`, true); end(false); const h = $('.solh'); if (h) { h.focus({ preventScroll: true }); h.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); } return; }
     const p = k === 'pad' ? padEl : calcEl, open = p.hidden;
     p.hidden = !open; t.setAttribute('aria-expanded', String(open));
-    if (open) { k === 'pad' ? LP.padPanel(p, st) : LP.calcPanel(p, st, { vals }, null, useBox); const x = p.querySelector(k === 'calc' ? 'input' : 'textarea'); if (getComputedStyle(p).position === 'fixed') { x.focus({ preventScroll: true }); seeAll(el, activeInput()); } else focusIn(x); }
+    if (!open && k === 'calc') el.closest('.u-scroll')?.tall?.(false);
+    if (open) { k === 'pad' ? LP.padPanel(p, st) : LP.calcPanel(p, st, { vals: vals.map(([k, v, u, f]) => [k, v, u, f ?? sig(v, 5)]) }, null, useBox); const x = p.querySelector(k === 'calc' ? 'input' : 'textarea'); if (getComputedStyle(p).position === 'fixed') { x.focus({ preventScroll: true }); LP.seeAll(el.querySelector('.item > .ctx'), activeInput()); } else if (k === 'calc' && p.closest('.u-scroll')) { x.focus({ preventScroll: true }); requestAnimationFrame(() => LP.seePanel(p)); } else focusIn(x); }
     $('.panels').classList.toggle('two', !padEl.hidden && !calcEl.hidden);
   });
 
+  el.querySelectorAll('.chain input, form.final input').forEach(x => x.setAttribute('aria-describedby', told));
+  go.show = () => {
+  window.__practice = { id, P, stage };
   el.scrollIntoView({ block: 'start', behavior: 'auto' });
   el.dataset.started = '1';
-  el.querySelectorAll('.chain input, form.final input').forEach(x => x.setAttribute('aria-describedby', qid));
   document.dispatchEvent(new CustomEvent('jet:item'));
-  if (toQuestion(el)) return go;
-  const ai = activeInput(); if (ai) { ai.focus({ preventScroll: true }); lastBox = null;    if (!settle(el) && !openTop(el, ai) && ai.getBoundingClientRect().bottom > innerHeight - 8) ai.scrollIntoView({ block: 'end', behavior: 'auto' }); }
+  if (toQuestion(el)) return;
+  const ai = activeInput() || $('.judge button:not([aria-disabled])'); if (ai) { ai.focus({ preventScroll: true }); lastBox = null;    if (!settle(el) && !openTop(el, ai) && ai.getBoundingClientRect().bottom > innerHeight - 8) ai.scrollIntoView({ block: 'end', behavior: 'auto' }); }
+  };
+  go.show();
   return go;
 }
 
@@ -5397,7 +5517,7 @@ function grade(id, r, inReview) {
   if (!(SK[id].kind !== 'formula' && r.stage === 0 && !inReview)) { s.counted = (s.counted || 0) + 1; if (r.clean) s.clean = (s.clean || 0) + 1; }
   const formula = SK[id].kind === 'formula';
   let note = '';
-  const faded = () => `This skill goes back to ${formula ? 'formulas with the first step shown' : 'guided practice'} for a few problems. That is how review works: it finds what has faded.`;
+  const faded = () => `This skill goes back to ${formula ? 'formulas with the first step or the method shown' : 'guided practice'} for a few problems. That is how review works: it finds what has faded.`;
   if (inReview === 'extra' || other) changed();
   if (other && !s.mastered) return faded();
   if (inReview === 'extra') return `Extra practice: this skill stays mastered, and its review date does not change.${r.clean ? ' That was a clean answer.' : ''}`;
@@ -5408,11 +5528,11 @@ function grade(id, r, inReview) {
     s.due = now() + GAPS[Math.max(0, s.box)] * DAY;
   } else if (r.intro) {
     if (r.clean && !r.owed && r.kind && !r.easy) { s.cleanK = s.cleanK || []; if (!s.cleanK.includes(r.kind)) s.cleanK.push(r.kind); }
-    note = r.clean && r.easy ? 'Clean. This was a short problem, so it does not finish this type: you still need one clean answer on a longer problem of this type.' : r.clean ? `Clean, so this type of problem is done. It ${formula ? 'had its first step shown' : 'was guided'}, so it does not add to the count of clean answers on your own.${r.newDone && !stillToDo(id, s).length && !s.mastered ? ` Every type of problem is now done. After ${NEED - s.streak} more clean answer${NEED - s.streak === 1 ? '' : 's'} on your own, the skill is mastered.` : ''}` : `${r.owed ? 'Not yet clean.' : 'That type was new.'} It comes back ${formula ? 'with its first step shown' : 'guided'}: answer it clean (right on the first try, no help) to finish this type.${r.owed ? '' : ' The skill cannot be mastered before that.'}`; }
+    note = r.clean && r.easy ? 'Clean. This was a short problem, so it does not finish this type: you still need one clean answer on a longer problem of this type.' : r.clean ? `Clean, so this type of problem is done. It ${formula ? `had its ${r.shown ? 'method' : 'first step'} shown` : 'was guided'}, so it does not add to the count of clean answers on your own.${r.newDone && !stillToDo(id, s).length && !s.mastered ? ` Every type of problem is now done. After ${NEED - s.streak} more clean answer${NEED - s.streak === 1 ? '' : 's'} on your own, the skill is mastered.` : ''}` : `${r.owed ? 'Not yet clean.' : 'That type was new.'} It comes back ${formula ? `with ${SHOWN}` : 'guided'}: answer it clean (right on the first try, no help) to finish this type.${r.owed ? '' : ' The skill cannot be mastered before that.'}`; }
   else if (r.stage === 0) { if (r.ok) { s.stage = Math.max(1, s.stage); note = formula ? `${r.clean && r.newDone ? 'Clean, so this type of problem is done. ' : r.clean && r.easy ? 'This was a short problem, so it does not finish this type: you still need one clean answer on a longer problem of this type. ' : r.clean ? '' : 'You have met this type of problem; it needs one clean answer later. '}Next one: its first step is shown (the first line, or the method), the rest is yours.` : 'Next one: guided. The step names show the plan; “Show how” shows a step if you need it.'; } }
   else if (r.stage === 1) {
-    if (r.clean) { s.stage = 2; if (!r.owed && r.kind && r.kind !== 'one' && !r.easy) { s.cleanK = s.cleanK || []; if (!s.cleanK.includes(r.kind)) s.cleanK.push(r.kind); } const unmet = kindsAll(id, s).some(k => !(s.seen || []).includes(k)); note = r.owed && r.easy ? 'Clean. This was a short problem, so it does not finish this type: you still need one clean answer on a longer problem of this type.' : r.owed ? `Clean, so this type of problem is done. Next: problems on your own${unmet ? `; when a new type of problem appears, you first do it once ${formula ? 'with its first step shown' : 'guided'}` : ''}.` : kindsAll(id, s).length <= 1 ? 'Clean. From now on you work on your own: three clean answers on your own master the skill.' : `Clean, so this type of problem is done. From now on you work on your own${unmet ? `; when a new type of problem appears, you first do it once ${formula ? 'with its first step shown' : 'guided'}` : ''}. Three clean answers on your own, with every type done clean once, master the skill.`; }
-    else note = r.ok ? `Not clean yet: you ${[r.retries ? 'needed more than one try' : '', r.hints ? 'used a hint' : '', r.sol ? 'opened the worked solution' : '', r.closes >= 2 ? 'had two close notes' : ''].filter(Boolean).join(' and ') || 'did not answer it cleanly'}.${r.undone ? ' ' + 'This type of problem is no longer done: it comes back, so you can solve it cleanly once more.' : ''} One more ${formula ? 'problem with its first step shown' : 'guided problem'}; when you get one right on the first try with no help, you move on to problems on your own.` : 'Another guided problem next.';
+    if (r.clean) { s.stage = 2; if (!r.owed && r.kind && r.kind !== 'one' && !r.easy) { s.cleanK = s.cleanK || []; if (!s.cleanK.includes(r.kind)) s.cleanK.push(r.kind); } const unmet = kindsAll(id, s).some(k => !(s.seen || []).includes(k)); note = r.owed && r.easy ? 'Clean. This was a short problem, so it does not finish this type: you still need one clean answer on a longer problem of this type.' : r.owed ? `Clean, so this type of problem is done. Next: problems on your own${unmet ? `; when a new type of problem appears, you first do it once ${formula ? `with ${SHOWN}` : 'guided'}` : ''}.` : kindsAll(id, s).length <= 1 ? 'Clean. From now on you work on your own: three clean answers on your own master the skill.' : `Clean, so this type of problem is done. From now on you work on your own${unmet ? `; when a new type of problem appears, you first do it once ${formula ? `with ${SHOWN}` : 'guided'}` : ''}. Three clean answers on your own, with every type done clean once, master the skill.`; }
+    else note = r.ok ? `Not clean yet: you ${[r.retries ? 'needed more than one try' : '', r.hints ? 'used a hint' : '', r.sol ? 'opened the worked solution' : '', r.closes >= 2 ? 'had two close notes' : ''].filter(Boolean).join(' and ') || 'did not answer it cleanly'}.${r.undone ? ' ' + 'This type of problem is no longer done: it comes back, so you can solve it cleanly once more.' : ''} One more ${formula ? `problem with ${SHOWN}` : 'guided problem'}; when you get one right on the first try with no help, you move on to problems on your own.` : 'Another guided problem next.';
   }
   else if (r.clean && r.wasMissed) note = `Clean. You had missed this problem before, so this shows the fix, but it does not add to the count: a fresh one will. The count stays at ${dots(s.streak)}.`;
   else if (r.clean && r.easy) note = `This was a short problem, so it does not add to the count. The count stays at ${dots(s.streak)}.`;
@@ -5425,7 +5545,7 @@ function grade(id, r, inReview) {
     else note = `${dots(s.streak)} clean answers.${r.newDone ? (missing.length ? ' This type of problem is now done.' : ` Every type of problem is now done. After ${NEED - s.streak} more clean answer${NEED - s.streak === 1 ? '' : 's'} on your own, the skill is mastered.`) : ''}`;
   }
   else if (r.ok) note = `The count stays at ${dots(s.streak)}. Only a clean answer (right on the first try, no help) adds one. ${r.kept ? 'This type of problem stays done.' : r.undone ? 'This type of problem is no longer done: it comes back, so you can solve it cleanly once more.' : (kindsAll(id, s).length <= 1 ? '' : 'This type comes back, so you can solve it cleanly once more.')}`;
-  else { s.streak = 0; s.stage = 1; note = `${r.undone ? 'Because you used the worked solution, this type of problem is no longer done. ' : ''}The next one ${formula ? 'has its first step shown' : 'is guided'} again, then back on your own.`; }
+  else { s.streak = 0; s.stage = 1; note = `${r.undone ? 'Because you used the worked solution, this type of problem is no longer done. ' : ''}The next one ${formula ? `has ${SHOWN}` : 'is guided'} again, then back on your own.`; }
   changed();
   return note;
 }
@@ -5433,12 +5553,19 @@ function grade(id, r, inReview) {
 function ladder(el, ids, opts = {}) {
   let extraId = null;
   let cur = null;
+
+
+
+  const kept = {}; let now1 = null;
+  const mark = id => { const s = sk(id); return [s.tries, s.right, s.stage, s.streak, s.mastered].join(); };
+  const keep = () => { const it = el.querySelector('.item'); if (now1 && it && now1.go.open()) kept[now1.id] = { ...now1, it }; now1 = null; };
+  const back = id => { const k = kept[id]; delete kept[id]; catchUp(); if (!k || k.at !== mark(id)) return false; el.replaceChildren(k.it); el.querySelector('.skillnav')?.remove(); now1 = k; addNav(id); k.go.show(); const c = k.it.querySelector('.calc:not([hidden])'); if (c && getComputedStyle(c).position !== 'fixed') { el.closest('.u-scroll')?.settled?.(); c.querySelector('input').focus({ preventScroll: true }); requestAnimationFrame(() => LP.seePanel(c)); } return true; };
   const run = () => {
     const id = cur && (!sk(cur).mastered || cur === extraId) ? cur : ids.find(i => !sk(i).mastered && sk(i).last === 'faded') || ids.find(i => !sk(i).mastered);
     if (!id) { const nx = typeof opts.next === 'function' ? opts.next() : opts.next; el.innerHTML = `<div class="item doneall"><p class="ctx"><strong>All ${ids.length} skills ${opts.name ? 'in ' + opts.name + ' ' : ''}mastered.</strong> Each one comes back for review after 1, 3, 10, 30 and 60 days. To practise one again now, choose it below: it stays mastered.</p>${nx ? `<p>${[].concat(nx).map((x, j) => `<a class="btn${j ? '' : ' primary'}" href="${x.href}">${x.label}</a>`).join(' ')}</p>` : ''}</div>`; addNav(null); el.querySelector('a.btn')?.focus({ preventScroll: true }); opts.onDone?.(); return; }
-    cur = id;
+    cur = id; if (back(id)) return;
     const s = sk(id), k = ids.indexOf(id);
-    const meta = `<span>Skill ${k + 1} of ${ids.length}: <strong role="heading" aria-level="3">${SK[id].title}</strong></span><span class="streaklab" aria-hidden="true">Clean on your own:</span><span class="streak" role="img" aria-label="${s.streak} of ${NEED} clean answers on your own" title="Clean answers on your own">${'●'.repeat(s.streak)}${'○'.repeat(NEED - s.streak)}</span><span class="todo"${todoText(id, s) ? '' : ' hidden'}>${todoText(id, s)}</span><span class="todo solved"${s.tries ? '' : ' hidden'}>${solvedText(s)}</span>`;
+    const meta = `<span>Skill ${k + 1} of ${ids.length}: <strong role="heading" aria-level="3">${SK[id].title}</strong></span><span class="streaklab" aria-hidden="true">Clean on your own:</span><span class="streak" role="img" aria-label="${s.streak} of ${NEED} clean answers on your own" title="Clean answers on your own">${'●'.repeat(s.streak)}${'○'.repeat(NEED - s.streak)}</span><span class="todo"${todoText(id, s) ? '' : ' hidden'}>${todoMarks(id, s)}</span><span class="todo solved"${s.tries ? '' : ' hidden'}>${solvedText(s)}</span>`;
 
     const S = SK[id], formula = S.kind === 'formula';
     let P0 = null, newKind = false;
@@ -5448,11 +5575,12 @@ function ladder(el, ids, opts = {}) {
       if (r.kind && r.kind !== 'one' && extraId !== id && (r.intro || r.stage >= 1 || (formula && r.stage === 0 && r.clean))) {    const zs = sk(id); zs.seen = zs.seen || []; zs.owed = zs.owed || []; zs.cleanK = zs.cleanK || []; if (!r.intro || r.clean) { if (!zs.seen.includes(r.kind)) zs.seen.push(r.kind); }
         if (r.clean && !r.easy) { r.newDone = !zs.cleanK.includes(r.kind); if (r.newDone) zs.cleanK.push(r.kind); zs.owed = zs.owed.filter(k => k !== r.kind); }
         else if (!r.clean) { zs.missV = [...(zs.missV || []).filter(v => v !== r.variant), r.variant].slice(-6); r.kept = r.ok && zs.cleanK.includes(r.kind); r.undone = !r.kept && zs.cleanK.includes(r.kind); if (!r.kept) { if (!zs.owed.includes(r.kind)) zs.owed.push(r.kind); zs.cleanK = zs.cleanK.filter(k => k !== r.kind); } } }
-      const had = sk(id).mastered, note = grade(id, r, extraId === id ? 'extra' : false); const z = sk(id);
+      const had = sk(id).mastered; let note = grade(id, r, extraId === id ? 'extra' : false); const z = sk(id); showLeft(el, id);
       if (z.mastered && !had) { const nx = ids.find(i => !sk(i).mastered && sk(i).last === 'faded') || ids.find(i => !sk(i).mastered), g = el.querySelector('.item > .go');
-        if (nx) { g.textContent = `Next skill: ${SK[nx].short || SK[nx].title.replace(/ \(.*\)$/, '')}`; if (!SK[ids[0]].depth && document.getElementById('do')) g.insertAdjacentHTML('afterend', '<a class="btn skipdo" href="#do">Skip to the design task</a>'); } }
-      const sp = el.querySelector('.streak'), td = el.querySelector('.todo'); if (sp) { sp.textContent = '●'.repeat(z.streak) + '○'.repeat(NEED - z.streak); sp.setAttribute('aria-label', `${z.streak} of ${NEED} clean answers on your own`); } if (td) { const t = todoText(id, z); td.textContent = t; td.hidden = !t; } const sv = el.querySelector('.solved'); if (sv) { sv.textContent = solvedText(z); sv.hidden = false; } return note; }, meta, { P: P0, newKind, owed: !!P0 && (newKind || s.stage === 1) && (s.owed || []).includes(P0.kind), same: !!P0 && LASTK[id] === P0.kind, repeat: !!P0 && !newKind && s.stage >= 2 && (s.owed || []).includes(P0.kind) });
-    addNav(id);
+        if (nx) { g.textContent = `Next skill: ${SK[nx].short || SK[nx].title.replace(/ \(.*\)$/, '')}`; if (!SK[ids[0]].depth && document.getElementById('do')) g.insertAdjacentHTML('afterend', '<a class="btn skipdo" href="#do">Skip to the design task</a>'); }
+        if (saved()) { note += ' This is a good place to stop for today: your progress is saved.'; g.insertAdjacentHTML('afterend', '<a class="btn stopnow" href="#">Stop for today</a>'); } }
+      const sp = el.querySelector('.streak'), td = el.querySelector('.todo'); if (sp) { sp.textContent = '●'.repeat(z.streak) + '○'.repeat(NEED - z.streak); sp.setAttribute('aria-label', `${z.streak} of ${NEED} clean answers on your own`); } if (td) { const t = todoText(id, z); td.innerHTML = todoMarks(id, z); td.hidden = !t; } const sv = el.querySelector('.solved'); if (sv) { sv.textContent = solvedText(z); sv.hidden = false; } return note; }, meta, { P: P0, newKind, owed: !!P0 && (newKind || s.stage === 1) && (s.owed || []).includes(P0.kind), same: !!P0 && LASTK[id] === P0.kind, repeat: !!P0 && !newKind && s.stage >= 2 && (s.owed || []).includes(P0.kind) });
+    now1 = { id, go, at: mark(id) }; addNav(id); showLeft(el, id);
     go.onclick = run;
   };
 
@@ -5460,23 +5588,25 @@ function ladder(el, ids, opts = {}) {
     const nav = document.createElement('nav'); nav.className = 'skillnav'; nav.setAttribute('aria-label', SK[ids[0]].depth ? 'Choose an exam-depth skill' : 'Choose a skill');
     nav.innerHTML = `<span>Jump to skill:</span>${ids.map((x, j) => `<button type="button" data-s="${x}" aria-current="${x === id}" aria-label="Skill ${j + 1}: ${esc(SK[x].title)}${sk(x).mastered ? ', mastered' : ''}" title="${esc(SK[x].title)}">${SK[ids[0]].depth ? 'Exam ' : ''}${j + 1} · ${esc(SK[x].short || SK[x].title.replace(/ \(.*\)$/, ''))}${sk(x).mastered ? ' ✓' : ''}</button>`).join('')}`;
     el.querySelector('.item').appendChild(nav);
-    nav.querySelectorAll('button').forEach(b => b.onclick = () => { cur = b.dataset.s; extraId = sk(cur).mastered ? cur : null; run(); });
+    nav.querySelectorAll('button').forEach(b => b.onclick = () => { keep(); cur = b.dataset.s; extraId = sk(cur).mastered ? cur : null; run(); });
   };
   run();
 }
 
 
+const isOld = id => !!(window.JetCourse && window.JetCourse.isOld && window.JetCourse.isOld(id)), asks = id => !!SK[id] && !isOld(id);
 
-const nextReview = ids => { const ds = Object.entries(ST.skills).filter(([id, s]) => SK[id] && (!ids || ids.includes(id)) && s.mastered && s.due).map(([, s]) => Math.max(1, Math.round((s.due - now()) / DAY))); if (!ds.length) return null; const d = Math.min(...ds), n = ds.filter(x => x === d).length; return { days: d, n, text: `${d === 1 ? 'tomorrow' : 'in ' + d + ' days'}, ${n} skill${n > 1 ? 's' : ''}` }; };
 
-const dueAll = () => Object.keys(ST.skills).filter(id => (SK[id] || (window.JetCourse && window.JetCourse.unitOfSkill(id))) && ST.skills[id].mastered && (ST.skills[id].due || 0) <= now());
-const dueList = () => Object.keys(ST.skills).filter(id => SK[id] && ST.skills[id].mastered && ST.skills[id].due <= now());
+const nextReview = ids => { const ds = Object.entries(ST.skills).filter(([id, s]) => asks(id) && (!ids || ids.includes(id)) && s.mastered && s.due).map(([, s]) => Math.max(1, Math.round((s.due - now()) / DAY))); if (!ds.length) return null; const d = Math.min(...ds), n = ds.filter(x => x === d).length; return { days: d, n, text: `${d === 1 ? 'tomorrow' : 'in ' + d + ' days'}, ${n} skill${n > 1 ? 's' : ''}` }; };
+
+const dueAll = () => Object.keys(ST.skills).filter(id => (SK[id] || (window.JetCourse && window.JetCourse.unitOfSkill(id))) && !isOld(id) && ST.skills[id].mastered && (ST.skills[id].due || 0) <= now());
+const dueList = () => Object.keys(ST.skills).filter(id => asks(id) && ST.skills[id].mastered && ST.skills[id].due <= now());
 function review(el, opts = {}) {
   const q = shuffle(dueList()).slice(0, opts.max || 8); let k = 0;
   const log = [];
   const run = () => {
     if (k >= q.length) {
-      const next = Object.values(ST.skills).filter(s => s.mastered).map(s => s.due).sort((a, b) => a - b)[0];
+      const next = Object.entries(ST.skills).filter(([id, s]) => s.mastered && !isOld(id)).map(([, s]) => s.due).sort((a, b) => a - b)[0];
       const faded = log.filter(([, r]) => r === 'faded').map(([id]) => id), held = log.filter(([, r]) => r === 'held').map(([id]) => SK[id].title), helped = log.filter(([, r]) => r === 'helped').map(([id]) => SK[id].title);
       const unitLink = id => opts.units && opts.units[SK[id].unit] ? `<a href="${opts.units[SK[id].unit]}">${SK[id].title}</a> (${SK[id].unit})` : SK[id].title;
       el.innerHTML = `<div class="item doneall"><p class="ctx" tabindex="-1">${q.length ? `<strong>Review done: ${q.length} item${q.length > 1 ? 's' : ''}.</strong> ${held.length ? `Still remembered, right on the first try: ${held.join(', ')}. ` : ''}${helped.length ? `Right on the second try, back tomorrow: ${helped.join(', ')}. ` : ''}${faded.length ? `Faded, back to practice with help: ${faded.map(unitLink).join(', ')}. ` : ''}` : '<strong>Nothing due.</strong> '}${next ? `Next review in ${days(Math.max(1, Math.round((next - now()) / DAY)))}.` : 'Master a skill and it will come back here.'}</p>${faded.length && opts.units && opts.units[SK[faded[0]].unit] ? `<p><a class="btn primary" href="${opts.units[SK[faded[0]].unit]}">Practise ${SK[faded[0]].title} now ›</a></p>` : ''}${opts.back ? `<p><a class="btn" href="${opts.back.href}">${opts.back.label}</a></p>` : ''}</div>`;
@@ -5565,7 +5695,7 @@ function design(el, c) {
       w.innerHTML = `<p id="whyq"><strong>${c.explain.q}</strong></p><div class="choices judge" role="group" aria-labelledby="whyq">${c.explain.choices.map((t, k) => `<button type="button" data-k="${k}">${t}</button>`).join('')}</div><p class="fbw" aria-live="polite"></p>`;
       w.querySelectorAll('button').forEach(b => b.onclick = () => {
         if (b.getAttribute('aria-disabled') === 'true') return;
-        if (+b.dataset.k !== c.explain.ans) { b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); b.tabIndex = -1; w.querySelector('button:not([aria-disabled])')?.focus(); w.querySelector('.fbw').className = 'fbw fb bad'; w.querySelector('.fbw').innerHTML = `<strong>Not that one.</strong> ${(c.explain.whyNot || [])[+b.dataset.k] || ''}`; return; }
+        if (+b.dataset.k !== c.explain.ans) { b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); b.tabIndex = -1; w.querySelector('.fbw').className = 'fbw fb bad'; w.querySelector('.fbw').innerHTML = `<strong>Not that one.</strong> ${(c.explain.whyNot || [])[+b.dataset.k] || ''}`; requestAnimationFrame(() => w.querySelector('.fbw').scrollIntoView({ block: 'nearest', behavior: 'auto' })); return; }
         w.querySelectorAll('button').forEach(x => { x.setAttribute('aria-disabled', 'true'); x.setAttribute('aria-pressed', String(x === b)); if (x !== b) x.tabIndex = -1; }); b.classList.add('chosen');
         const off2 = pred - c.answer;
         w.querySelector('.fbw').className = 'fbw fb ok'; w.querySelector('.fbw').innerHTML = `<strong>Yes.</strong>${Math.abs(off2) > 50 ? ' ' + (off2 < 0 ? (c.predictLow || '') : (c.predictHigh || '')) : ''}<br><br>${c.why}`;
@@ -5598,7 +5728,7 @@ document.addEventListener('click', e => {
 
 window.JetPractice = { toQuestion, settle,
   ladder, review, check, design,
-  state: () => ST, skill: sk, due: dueAll, nextReview, types: id => { const s = sk(id), all = kindsAll(id, s).length; return { all, done: all - stillToDo(id, s).length }; }, on: f => listeners.add(f),
+  state: () => ST, skill: sk, ring, due: dueAll, nextReview, types: id => { const s = sk(id), all = kindsAll(id, s).length; return { all, done: all - stillToDo(id, s).length }; }, on: f => listeners.add(f),
   mark: k => { ST.done[k] = true; changed(); },
   reset: resetAll
 };
@@ -6484,6 +6614,8 @@ html.rm .pic svg .lp-hi{filter:none}
 .u-h1:focus{outline:none}
 .u-hook{margin:0 0 var(--sp-5);color:var(--s-ink-2);line-height:1.6}
 .u-faded{margin:0 0 var(--sp-3)}
+.u-story{margin:var(--sp-1) 0 0;font-size:var(--fs-min);color:var(--s-ink-2);text-align:center}
+.u-story a{display:inline-flex;align-items:center;min-height:44px;color:var(--s-ink)}
 .u-due{margin:var(--sp-4) 0 0;padding:var(--sp-3) var(--sp-4);border-radius:var(--r-m);background:var(--tile);font-size:var(--fs-min);line-height:1.45}
 .u-due a{color:var(--s-ink)}
 .u-plist{list-style:none;margin:var(--sp-5) 0 0;padding:0;border-top:var(--s-border)}
@@ -6707,6 +6839,7 @@ body[data-route="do"]:not(.u-model) .u-stagecap{position:absolute;width:1px;heig
 
 .u-prow{min-height:56px;padding:4px var(--sp-1);line-height:1.35}
 .u-prow .t{gap:2px}
+.u-plist > li:last-child > .u-prow{scroll-margin-bottom:var(--sp-4)}
 .u-prow .n:not(:empty){font-variant-numeric:tabular-nums}
 .u-plist li:has(.vh) .u-prow .n{color:var(--s-ink);font-family:var(--f-ui);font-weight:700;font-size:var(--fs-body)}
 
@@ -6799,8 +6932,18 @@ body:has(#u-resume:not([hidden])) .u-lesson .row #play{background:var(--surface)
 .u-snotes:empty{display:none}
 
 .u-cap{position:relative}
-.u-cap:has(p.down)::after{content:"";position:absolute;right:12px;bottom:14px;width:11px;height:11px;box-sizing:border-box;border:solid var(--ink);border-width:0 3px 3px 0;transform:rotate(45deg)}
-.u-cap:has(p.down){padding-right:calc(var(--sp-6) + var(--sp-2))}
+.u-cap.u-cut{padding-right:52px}
+.u-capall{position:absolute;right:3px;bottom:3px;width:46px;height:46px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer}
+.u-capall[hidden]{display:none}
+.u-capall::before{content:"";position:absolute;inset:6px;border-radius:50%;border:1px solid var(--ink-2);background:var(--stage-raise);transition:background var(--t-fast) var(--ease-out)}
+.u-capall:hover::before{background:var(--stage-glow)}
+.u-cap.u-cut::after{content:"";position:absolute;right:20px;bottom:23px;width:11px;height:11px;box-sizing:border-box;border:solid var(--ink);border-width:0 3px 3px 0;transform:rotate(45deg);pointer-events:none}
+.u-cap.u-full{z-index:3;background:linear-gradient(var(--ctl),var(--ctl)),var(--stage)}
+.u-cap.u-full::after{bottom:18px;transform:rotate(225deg)}
+.u-page .u-capall:focus-visible{border-radius:50%}
+.u-cap.u-long p{scrollbar-width:auto}
+.u-cap.u-long p::-webkit-scrollbar{display:block;width:6px}
+.u-cap.u-long p::-webkit-scrollbar-thumb{background:var(--ink-2);border-radius:3px}
 
 .u-page .item .fb,.u-page .ask .fb{scroll-margin:84px 0 var(--sp-4)}
 .u-page .item .fbw:empty{display:none}
@@ -6854,7 +6997,8 @@ body:has(#u-resume:not([hidden])) .u-lesson .row #play{background:var(--surface)
 .u-page .ask{--go-bg:var(--surface)}
 .u-page :is(.ask,.item) > .go:not([hidden]):focus-visible{box-shadow:var(--focus-ring),0 0 0 var(--sp-3) var(--go-bg,var(--sheet))}
 
-html:not(.u-short) .u-page .item > form.num-row:is(.final,.predict):has(input:not(:disabled)){position:sticky;bottom:calc(-1 * var(--sp-6));z-index:1;background:var(--sheet);border-top:var(--s-border);margin-inline:calc(-1 * var(--sp-5));padding:var(--sp-3) var(--sp-5)}
+.u-page .item > .go{white-space:normal;text-wrap:balance;padding-block:var(--sp-2)}
+html:not(.u-short) .u-page .item:not(.u-long) > form.num-row:is(.final,.predict):has(input:not(:disabled)){position:sticky;bottom:calc(-1 * var(--sp-6));z-index:1;background:var(--sheet);border-top:var(--s-border);margin-inline:calc(-1 * var(--sp-5));padding:var(--sp-3) var(--sp-5)}
 
 .u-page .item > form.num-row:is(.final,.predict):has(input:not(:disabled)){box-shadow:0 var(--sp-2) 0 var(--sheet)}
 .u-page .item > form.num-row.predict input{flex:1 1 5em;width:5em;min-width:0}
@@ -6879,8 +7023,8 @@ html:not(.u-short) .u-page .item > form.num-row:is(.final,.predict):has(input:no
 .u-page .item:not(:has(.markall),.many) > .chain:has(> .blank input:not(:disabled)){display:contents}
 .u-page .item:not(:has(.markall),.many) > .chain:has(> .blank input:not(:disabled)) > li{list-style:none;margin:0 0 var(--sp-2);padding-left:1.4em;text-indent:-1.4em}
 .u-page .item:not(:has(.markall),.many) > .chain:has(> .blank input:not(:disabled)) > li > *{text-indent:0}
-html:not(.u-short) .u-page .item:not(:has(.markall),.many) > .chain > li.blank:has(input:not(:disabled)):not(:has(.fb:not([hidden]))){position:sticky;bottom:calc(-1 * var(--sp-6));z-index:1;background:var(--sheet);border-top:var(--s-border);margin:var(--sp-2) calc(-1 * var(--sp-5)) 0;padding:var(--sp-2) var(--sp-5) var(--sp-3) calc(var(--sp-5) + 1.4em)}
-@media (max-width:599.98px){html:not(.u-short) .u-page .item:not(:has(.markall),.many) > .chain > li.blank:has(input:not(:disabled)):not(:has(.fb:not([hidden]))){margin-inline:calc(-1 * var(--sp-4));padding:var(--sp-2) var(--sp-4) var(--sp-2) calc(var(--sp-4) + 1.4em)}}
+html:not(.u-short) .u-page .item:not(:has(.markall),.many,.u-long) > .chain > li.blank:has(input:not(:disabled)):not(:has(.fb:not([hidden]))){position:sticky;bottom:calc(-1 * var(--sp-6));z-index:1;background:var(--sheet);border-top:var(--s-border);margin:var(--sp-2) calc(-1 * var(--sp-5)) 0;padding:var(--sp-2) var(--sp-5) var(--sp-3) calc(var(--sp-5) + 1.4em)}
+@media (max-width:599.98px){html:not(.u-short) .u-page .item:not(:has(.markall),.many,.u-long) > .chain > li.blank:has(input:not(:disabled)):not(:has(.fb:not([hidden]))){margin-inline:calc(-1 * var(--sp-4));padding:var(--sp-2) var(--sp-4) var(--sp-2) calc(var(--sp-4) + 1.4em)}}
 .u-page .item:not(:has(.markall),.many) > .chain:has(> .blank input:not(:disabled)) > li:nth-child(1) > .lab::before{content:"1. ";display:inline-block;width:1.4em}
 .u-page .item:not(:has(.markall),.many) > .chain:has(> .blank input:not(:disabled)) > li:nth-child(2) > .lab::before{content:"2. ";display:inline-block;width:1.4em}
 .u-page .item:not(:has(.markall),.many) > .chain:has(> .blank input:not(:disabled)) > li:nth-child(3) > .lab::before{content:"3. ";display:inline-block;width:1.4em}
@@ -6900,8 +7044,11 @@ html:not(.u-short) .u-page .item:not(:has(.markall),.many) > .chain > li.blank:h
 .u-page .item.design .rd.no{box-shadow:inset 0 0 0 2px var(--s-ink);font-weight:600}
 
 
-.u-page .item > .skipdo{display:flex;width:100%;margin-top:var(--sp-3);position:sticky;bottom:calc(var(--sp-3) - var(--sp-6));z-index:1}
-.u-page .item:has(> .skipdo) > .go:not([hidden]){bottom:calc(var(--sp-3) - var(--sp-6) + var(--ctl-h) + var(--sp-3));box-shadow:0 0 0 var(--sp-3) var(--sheet),0 calc(var(--ctl-h) + var(--sp-3)) 0 var(--sp-3) var(--sheet)}
+.u-page .item > :is(.skipdo,.stopnow){display:flex;width:100%;margin-top:var(--sp-3);position:sticky;bottom:calc(var(--sp-3) - var(--sp-6) + var(--u-under,0) * (var(--ctl-h) + var(--sp-3)));z-index:1;box-shadow:0 0 0 var(--sp-3) var(--sheet)}
+.u-page .item > :is(.skipdo,.stopnow):focus-visible{box-shadow:var(--focus-ring),0 0 0 var(--sp-3) var(--sheet)}
+.u-page .item:has(> .skipdo) > .stopnow,.u-page .item:has(> :is(.skipdo,.stopnow)) > .go{--u-under:1}
+.u-page .item:has(> .skipdo):has(> .stopnow) > .go{--u-under:2}
+.u-page .item:has(> :is(.skipdo,.stopnow)) > .go:not([hidden]){bottom:calc(var(--sp-3) - var(--sp-6) + var(--u-under) * (var(--ctl-h) + var(--sp-3)))}
 
 @media (max-width:599.98px){.u-page .ask.back > .go:not([hidden]){position:static}}
 
@@ -6932,6 +7079,14 @@ html:not(.u-short) .u-page .item:not(:has(.markall),.many) > .chain > li.blank:h
 
 
 @media (max-width:599.98px){
+  .u-asks .u-page .u-chap{display:none}
+  .u-asks .u-page .u-stage{padding-top:var(--sp-2);padding-bottom:calc(var(--r-l) + var(--sp-2))}
+  .u-asks .u-page .u-watchstage{gap:var(--sp-1)}
+  .u-asks body.u-page:has(#voice) .u-cap p{--capl:2;min-height:0}
+  .u-asks .u-page .u-cap{margin-top:var(--sp-1);padding-block:var(--sp-1)}
+}
+
+@media (max-width:599.98px){
   .u-brief .u-page section.part#watch:not([hidden]){display:flex;flex-direction:column}
   .u-brief #watch > .u-lesson{display:contents}
   .u-brief #watch > .u-lesson > *{margin-top:var(--sp-3)}
@@ -6943,6 +7098,39 @@ html:not(.u-short) .u-page .item:not(:has(.markall),.many) > .chain > li.blank:h
   .u-brief #watch > .u-lesson > .u-opts{order:5}
   .u-brief #watch > .u-lesson > header{order:6}
   .u-brief #watch > .u-lesson > nav.chapters{order:7}
+}
+
+
+.u-page .prings{display:flex;gap:6px;margin-top:4px}
+
+.u-prow .sl:has(> .two){overflow:hidden}
+.u-prow .two{display:flex;flex-wrap:wrap;margin-left:-1em}
+.u-prow .two > span:first-child{padding-left:1em}
+.u-prow .two .dot{display:inline-block;width:1em;text-align:center;white-space:pre}
+
+
+.u-page .u-read > :is(.go:not([hidden]),.skipdo,.stopnow){position:static}
+
+html:not(.u-short) .u-page .item.u-long:not(:has(.markall),.many) > .chain > li.blank:has(input:not(:disabled)):not(:has(.fb:not([hidden]))),
+html:not(.u-short) .u-page .item.u-long > form.num-row:is(.final,.predict):has(input:not(:disabled)){position:static}
+
+@media (max-width:599.98px) and (max-height:759.98px){html:not(.u-short) .u-page .item:not(.u-long) > form.num-row.predict:has(input:not(:disabled)){position:static}}
+.u-page .item > .worked > .kick:focus{outline:none;box-shadow:none}
+
+.u-page .ask .choices button.right{font-weight:700}
+.u-page .ask .choices button.right::before{content:"✓ "}
+
+@media (max-width:599.98px){.u-page .calc .chips{display:flex;margin:var(--sp-2) 0}}
+
+.u-page .calc .chips.slide{display:flex;width:0;min-width:100%;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+.u-page .calc .chips.slide .mini{flex:none;white-space:nowrap}
+
+
+
+html.u-short .u-cap p{--capl:2}
+@media (min-width:480px){
+html.u-short .u-seg{position:relative;height:0;padding-block:0;border-bottom:0;margin-bottom:calc(var(--ctl-h) + 2 * var(--sp-3) + var(--sp-4))}
+html.u-short .u-seg > a{margin-top:var(--sp-3)}
 }
 </style>
 </head>
@@ -7087,7 +7275,7 @@ html:not(.u-short) .u-page .item:not(:has(.markall),.many) > .chain > li.blank:h
     if (all && !st.done['t3.mastered']) P.mark('t3.mastered');
     const faded = st.done['t3.mastered'] && !all && SKILLS.some(id => P.skill(id).last === 'faded');
     $('#gate').innerHTML = `<h2 class="gh" id="gh">Your progress</h2><p><strong>${all ? 'Unit mastered.' : faded ? 'Unit mastered earlier; some skills have faded.' : 'To master this unit'}</strong> ${all ? 'Every skill now comes back for review after 1, 3, 10, 30 and 60 days.' : faded ? 'In review you did not get them right on your own. A few problems with help on each bring them back.' : 'get each skill right three times on your own (right on the first try, no help), with every type of problem in it done clean once, and pass the design task.'}</p>
-      <ul class="skills">${SKILLS.map(id => { const s = P.skill(id); return `<li><span>${SK[id].title}<span class="vh">: </span></span><span class="st">${s.mastered ? 'mastered ✓' : ['worked example', SK[id].kind === 'formula' ? 'first step shown' : 'guided', 'on your own'][Math.min(s.stage, 2)] + ` · <span role="img" aria-label="${s.streak} of 3 clean answers on your own">${'●'.repeat(s.streak)}${'○'.repeat(3 - s.streak)}</span>${(t => s.mastered ? '' : t.all > 1 ? ` · ${t.done} of ${t.all} types` : ' · one type')(P.types(id))}`}${s.counted ? ` · ${s.clean || 0} of ${s.counted} clean` : ''}</span></li>`; }).join('')}<li><span>Design task</span><span>${st.done['t3.design'] ? 'passed ✓' : 'not yet'}</span></li></ul>
+      <ul class="skills">${SKILLS.map(id => { const s = P.skill(id); return `<li><span>${P.ring(id)}${SK[id].title}<span class="vh">: </span></span><span class="st">${s.mastered ? 'mastered ✓' : ['worked example', SK[id].kind === 'formula' ? 'first step shown' : 'guided', 'on your own'][Math.min(s.stage, 2)] + ` · <span role="img" aria-label="${s.streak} of 3 clean answers on your own">${'●'.repeat(s.streak)}${'○'.repeat(3 - s.streak)}</span>${(t => s.mastered ? '' : t.all > 1 ? ` · ${t.done} of ${t.all} types` : ' · one type')(P.types(id))}`}${s.counted ? ` · ${s.clean || 0} of ${s.counted} clean` : ''}</span></li>`; }).join('')}<li><span>Design task</span><span>${st.done['t3.design'] ? 'passed ✓' : 'not yet'}</span></li></ul>
       ${results()}
       <button class="mini-link" id="reset">Reset my progress for all units</button>`;
     $('#reset').onclick = () => { if (confirmReset()) { P.reset(); location.reload(); } };
@@ -7288,11 +7476,16 @@ function nextReview() {
   if (!ds.length) return ''; const d = Math.min(...ds), n = ds.filter(x => x === d).length;
   return `${d === 1 ? 'tomorrow' : 'in ' + d + ' days'}, ${n} skill${n > 1 ? 's' : ''}`;
 }
+
+
+const practised = () => (U.skills || []).some(id => P.skill(id).tries > 0);
+const typesDone = () => (U.skills || []).map(id => { const t = P.types(id); return P.skill(id).mastered ? { ...t, done: t.all } : t; }).filter(t => t.all > 1).reduce((a, t) => ({ done: a.done + t.done, all: a.all + t.all }), { done: 0, all: 0 });
+const lineHTML = (k, s) => { const t = typesDone(), w = partLine(k, s); return k === 'practise' && w.endsWith('mastered') && !s.done.practise && t.all ? `<span class="two"><span>${esc(w)}</span><span><span class="dot"> · </span>${t.done} of ${t.all} problem types done</span></span>` : esc(w); };
 function partLine(k, s) {
   const t = minutes(k), dot = t ? ' · ' + t : '';
   if (k === 'review') return s.done.review ? 'Done' : `${(U.pre || []).length} question${(U.pre || []).length === 1 ? '' : 's'}${preFrom ? ' from ' + preFrom : ''}${dot}`;
   if (k === 'watch') return s.done.watch ? 'Watched' : `${L && L.chapters ? L.chapters.length + ' chapters' : 'The narrated lesson'}${dot}`;
-  if (k === 'practise') return s.mastered || s.started && s.done.watch ? `${s.mastered} of ${s.of} skills mastered` : `${s.of} skills${dot}`;
+  if (k === 'practise') return s.mastered || practised() || s.done.watch ? `${s.mastered} of ${s.of} skills mastered` : `${s.of} skills${dot}`;
   if (k === 'do') return s.done.do ? 'Passed' : doTitle() + dot;
   return '';
 }
@@ -7461,7 +7654,7 @@ addEventListener('resize', () => { cancelAnimationFrame(figT); figT = requestAni
   const b = svg.getBBox(), k = [svg.clientWidth, b.width, b.height].map(Math.round).join(); if (k !== figKey) { figKey = k; bare(svg); settle(svg); } }); });
 
 
-const bare = svg => $$('text', svg).forEach(t => { t.style.removeProperty('font-size'); delete t.dataset.fs0; if (t.dataset.uy) { t.style.removeProperty('transform'); delete t.dataset.uy; } });
+const bare = svg => $$('text', svg).forEach(t => { t.style.removeProperty('font-size'); delete t.dataset.fs0; if (t.dataset.uy) { t.style.removeProperty(t.dataset.uy === 't' ? 'translate' : 'transform'); delete t.dataset.uy; } });
 if (window.LP) LP.bare = bare;
 function settle(svg) {
   const run = () => { if (!svg.isConnected) return;
@@ -7596,9 +7789,10 @@ function glideZoom(svg) {
 
 
 const seen = e => { let o = 1; for (let p = e; p && p !== stage && o > .05; p = p.parentElement) o *= +getComputedStyle(p).opacity; return o > .05; };
+const MUST = /[\d₀-₉↑↓←→?]|^\s*\S{1,2}\s*$/;
 function declutter(svg, zoom) {
   $$('.u-off', svg).forEach(e => e.classList.remove('u-off'));
-  const T = $$('text', svg).filter(t => t.textContent.trim() && !t.closest('defs')); T.forEach(t => { if (t.dataset.uy) { t.style.removeProperty('transform'); delete t.dataset.uy; } });
+  const T = $$('text', svg).filter(t => t.textContent.trim() && !t.closest('defs')); T.forEach(t => { if (t.dataset.uy) { t.style.removeProperty(t.dataset.uy === 't' ? 'translate' : 'transform'); delete t.dataset.uy; } });
   if (zoom !== 1) return;
   const at = (t, k) => t.getAttribute(k), groups = [];
   T.forEach(t => { if (t.closest('[data-at]:not(.at)') || getComputedStyle(t).visibility === 'hidden' || !t.getClientRects().length || !seen(t)) return;
@@ -7608,30 +7802,51 @@ function declutter(svg, zoom) {
 
   const rc = e => e.getBoundingClientRect(); for (let i = 1; i < groups.length; i++) { const p = groups[i - 1], g = groups[i]; if (g.t.length > 1 || p.t.length > 1 && !p.row) continue; const a = rc(p.t[p.t.length - 1]), b = rc(g.t[0]), gap = b.left - a.right, back = rc(p.t[0]).left - b.right;
     if (at(p.t[p.t.length - 1], 'y') === at(g.t[0], 'y') && Math.abs(a.bottom - b.bottom) < .25 * a.height && (gap > -1 && gap < .6 * a.height || back > -1 && back < .6 * a.height)) { p.t.push(g.t[0]); p.row = true; p.dy = 0; groups.splice(i--, 1); } }
-  const move = (g, dx, dy) => g.t.forEach((t, i) => { const y = dy + (g.dy > .1 ? (i - (g.t.length - 1) / 2) * g.dy : 0); if (Math.abs(dx) < .05 && Math.abs(y) < .05) return; t.style.transform = `translate(${dx.toFixed(1)}px,${y.toFixed(1)}px)`; t.dataset.uy = '1'; });
-  groups.forEach(g => { g.fly = g.t.some(t => $('.fly', t.parentNode)); g.by = g.t.some(t => t.dataset.by); g.fix = g.fly || g.t.some(t => t.dataset.on || t.hasAttribute('transform') || getComputedStyle(t).transform !== 'none'); if (!g.fix) move(g, 0, 0); });
+  const move = (g, dx, dy) => g.t.forEach((t, i) => { const y = dy + (g.dy > .1 ? (i - (g.t.length - 1) / 2) * g.dy : 0); if (Math.abs(dx) < .05 && Math.abs(y) < .05) return; if (g.tr) { t.style.translate = `${dx.toFixed(1)}px ${dy.toFixed(1)}px`; t.dataset.uy = 't'; return; }    t.style.transform = `translate(${dx.toFixed(1)}px,${y.toFixed(1)}px)`; t.dataset.uy = '1'; });
+  groups.forEach(g => { g.fly = g.t.some(t => $('.fly', t.parentNode)); g.by = g.t.some(t => t.dataset.by); g.fix = g.fly || g.t.some(t => t.dataset.on || t.hasAttribute('transform') || getComputedStyle(t).transform !== 'none'); g.tr = g.fix && !g.fly && !g.t.some(t => t.dataset.on); if (!g.fix) move(g, 0, 0); });
   const box = e => { const r = e.getBoundingClientRect(), p = r.height * .1; return { l: r.left, r: r.right, t: r.top + p, b: r.bottom - p }; };
   const kept = $$('foreignObject > div', svg).filter(d => !d.closest('[data-at]:not(.at)')).map(d => { const r = d.getBoundingClientRect(), f = parseFloat(getComputedStyle(d).fontSize) * (r.width / (d.offsetWidth || 1)), w = Math.min(r.width, f * .62 * 7.2); return { l: r.right - w, r: r.right, t: r.top + r.height * .1, b: r.bottom - r.height * .1 }; });
   const pts = inkPoints(svg), R0 = svg.getBoundingClientRect(), F = getComputedStyle(svg).overflow === 'visible' ? svg.parentElement.getBoundingClientRect() : R0;
   const cut = b => b.l < F.left - 1 || b.r > F.right + 1 || b.t < F.top - 1 || b.b > F.bottom + 1;
-  const over = b => kept.some(k => Math.min(b.r, k.r) - Math.max(b.l, k.l) > -3 && Math.min(b.b, k.b) - Math.max(b.t, k.t) > 1);
+  const over = b => kept.some(k => Math.min(b.r, k.r) - Math.max(b.l, k.l) > -3 && Math.min(b.b, k.b) - Math.max(b.t, k.t) > Math.max(1, .06 * (b.b - b.t)));
   const near8 = (b, y) => kept.some(k => k.y !== y && Math.min(b.r, k.r) - Math.max(b.l, k.l) > -8 && Math.min(b.b, k.b) - Math.max(b.t, k.t) > .4 * (b.b - b.t));
+  const mid = (b, dx, dy) => [(Math.min(...b.map(q => q.l)) + Math.max(...b.map(q => q.r))) / 2 + dx, (b[0].t + b[b.length - 1].b) / 2 + dy], far = (p, q) => Math.hypot(p[0] - q[0], p[1] - q[1]);
   const live = !!svg.closest('.u-fig');
-  groups.forEach(g => { g.b = g.t.map(box); g.w = Math.max(...g.b.map(b => b.r - b.l)); });
-  groups.sort((a, b) => (b.fs0 > 30) - (a.fs0 > 30) || a.w - b.w).forEach(g => {
-    const m = g.t[0].getCTM(), k = m ? Math.hypot(m.a, m.b) : 0, h = g.b[0].b - g.b[0].t, bad = g.b.some(b => over(b) || cut(b)), near = pts.filter(p => p[0] > Math.min(...g.b.map(b => b.l)) - 2.4 * h && p[0] < Math.max(...g.b.map(b => b.r)) + 2.4 * h && p[1] > g.b[0].t - 2.2 * h && p[1] < g.b[g.b.length - 1].b + 2.2 * h);
+  const out = g => g.t[0].classList.contains('u-off');
+
+  const wrong = (g, c, hard) => { const own = far(c, g.at); return groups.some(o => o !== g && (hard && far(c, o.at) < own || g.must && o.must && o.in && !out(o) && o.x0 === g.x0 && Math.abs(o.at[1] - g.at[1]) > 2 && (mid(o.b, 0, 0)[1] - c[1]) * (o.at[1] - g.at[1]) <= 0)); };
+  groups.forEach(g => { g.b = g.t.map(box); g.w = Math.max(...g.b.map(b => b.r - b.l)); g.must = g.t.some(t => MUST.test(t.textContent)); g.at = mid(g.b, 0, 0); g.x0 = at(g.t[0], 'x') + at(g.t[0], 'text-anchor') + (g.tr ? g.t[0].getAttribute('transform') : ''); });
+
+
+  const kept0 = kept.length, first = g => (g.must ? (g.fix ? 2 : 1) : 0);
+  const place = hard => groups.sort((a, b) => (hard ? first(b) - first(a) || (b.up || 0) - (a.up || 0) : 0) || (b.fs0 > 30) - (a.fs0 > 30) || a.w - b.w).forEach(g => {
+    const m = g.t[0].getCTM(), k = m ? Math.hypot(m.a, m.b) : 0, h = g.b[0].b - g.b[0].t, bad = g.b.some(b => over(b) || cut(b)), nr = (hard && g.must ? 4.6 : 2.4) * h, near = pts.filter(p => p[0] > Math.min(...g.b.map(b => b.l)) - nr && p[0] < Math.max(...g.b.map(b => b.r)) + nr && p[1] > g.b[0].t - nr && p[1] < g.b[g.b.length - 1].b + nr);
     const ink = (dx, dy) => near.reduce((n, p) => n + (g.b.some(b => p[0] > b.l + dx && p[0] < b.r + dx && p[1] > b.t + dy && p[1] < b.b + dy) ? p[2] : 0), 0);
     const i0 = ink(0, 0), y0 = at(g.t[0], 'y'), tight = !g.row && g.b.some(b => near8(b, y0));
-    if (!g.fix && (!g.by || bad && !live && zoom === 1 && g.t.some(t => t.style.fontSize)) && k && Math.abs(m.b) < .01 && (bad || tight || i0 >= 4 && !g.row)) {
-      const reach = !bad ? 1.3 : live || g.w < 4 * h ? 2.2 : 1.35; let best = bad ? null : { s: i0 * 2 + (tight ? 16 : 0), dx: 0, dy: 0 };
+    if ((!g.fix || hard && g.must && g.tr) && (!g.by || bad && !live && zoom === 1 && g.t.some(t => t.style.fontSize)) && k && Math.abs(m.b) < .01 && (bad || tight || i0 >= 4 && !g.row)) {
+      const reach = !bad ? 1.3 : hard && g.must ? 4.4 : live || g.w < 4 * h ? 2.2 : 1.35; let best = bad ? null : { s: i0 * 2 + (tight ? 16 : 0), dx: 0, dy: 0 };
       for (let y = -reach; y <= reach + .01; y += .22) for (let x = -reach; x <= reach + .01; x += .22) { const dx = x * h, dy = y * h, d = Math.hypot(dx, dy * 1.15), s0 = d * .4; if (best && s0 >= best.s) continue;
         if (g.b.some(b => { const c = { l: b.l + dx, r: b.r + dx, t: b.t + dy, b: b.b + dy }; return over(c) || cut(c); })) continue;
+        if (wrong(g, mid(g.b, dx, dy), hard)) continue;
         const s = s0 + ink(dx, dy) * 2 + (g.b.some(b => near8({ l: b.l + dx, r: b.r + dx, t: b.t + dy, b: b.b + dy }, y0)) ? 16 : 0); if (!best || s < best.s) best = { s, dx, dy }; }
-      if (best && bad && !live && best.s - 16 * g.b.some(b => near8({ l: b.l + best.dx, r: b.r + best.dx, t: b.t + best.dy, b: b.b + best.dy }, y0)) > h * 2.4) best = null;
+      if (best && bad && !live && !(hard && g.must) && best.s - 16 * g.b.some(b => near8({ l: b.l + best.dx, r: b.r + best.dx, t: b.t + best.dy, b: b.b + best.dy }, y0)) > h * 2.4) best = null;
       if (best && (best.dx || best.dy)) { move(g, best.dx / k, best.dy / k); g.b = g.t.map(box); }
     }
-    if (!live && !g.fly && g.b.some(over)) g.t.forEach(t => { t.classList.add('u-off'); const p = t.previousElementSibling; if (p && p.matches('line.ld, line.lead')) p.classList.add('u-off'); });
+    g.in = true; if (!live && !g.fly && g.b.some(over)) g.t.forEach(t => { t.classList.add('u-off'); const p = t.previousElementSibling; if (p && p.matches('line.ld, line.lead')) p.classList.add('u-off'); });
     else kept.push(...g.b.map((b, i) => ({ ...b, y: at(g.t[i], 'y') }))); });
+  const lost = () => groups.filter(g => g.must && out(g)).length, again = hard => { kept.length = kept0; $$('.u-off', svg).forEach(e => e.classList.remove('u-off'));
+    groups.forEach(g => { if (g.tr) g.t.forEach(t => { t.style.translate = ''; }); if (!g.fix) { g.t.forEach(t => { t.style.transform = ''; }); move(g, 0, 0); } g.b = g.t.map(box); g.in = false; }); place(hard); return lost(); };
+  place(false); if (live || !lost()) return;
+
+  const tries = () => { groups.forEach(g => { g.up = 0; }); let n = again(true), best = n, up = groups.map(g => [g, 0]);
+    for (let i = 0; n && i < 20; i++) { groups.forEach(g => { if (g.must && out(g)) g.up++; }); const was = groups.map(g => [g, g.up]); n = again(true); if (n < best) { best = n; up = was; } }
+    if (n > best) { up.forEach(([g, u]) => { g.up = u; }); n = again(true); } return n; };
+  if (!tries()) return;
+
+  const two = groups.filter(g => g.must && out(g) && g.t.length > 1 && !g.row && !g.t.every(t => MUST.test(t.textContent))); if (!two.length) return;
+  const sized = g => { g.b = g.t.map(box); g.w = Math.max(...g.b.map(b => b.r - b.l)); g.at = mid(g.b, 0, 0); };
+  two.forEach(g => { const words = g.t.filter(t => !MUST.test(t.textContent)); g.t = g.t.filter(t => !words.includes(t)); g.dy = 0; sized(g); words.forEach(t => { const w = { ...g, t: [t], must: false }; sized(w); groups.push(w); }); });
+  tries();
 }
 
 function inkPoints(svg) {
@@ -7680,6 +7895,7 @@ const PLACE = 'jet-lesson-place';
 const savedPlace = () => { try { const o = JSON.parse(sget(PLACE) || '{}'); return o && typeof o[U.id] === 'number' ? o[U.id] : null; } catch (e) { return null; } };
 const savePlace = i => { if (!storageOK) return; try { const o = JSON.parse(sget(PLACE) || '{}') || {}; o[U.id] = i; sset(PLACE, JSON.stringify(o)); } catch (e) {} };
 let stepAt = null;
+const chapName = b => `Chapter ${b.ch + 1} of ${L.chapters.length} · ${L.chapters[b.ch]}`;
 if (L) L.onStep = (i, ended, n) => {
   const at = ended ? n : i, moved = stepAt !== null && at !== stepAt; stepAt = at;
   if (moved && route() === 'watch') { savePlace(at); hideResume(); }
@@ -7688,7 +7904,7 @@ if (L) L.onStep = (i, ended, n) => {
   ccSync();
   const ch = $('#u-chap'), b = L.steps[i];
   if (ended || !b) ch.hidden = true;
-  else { ch.hidden = route() !== 'watch'; ch.textContent = `Chapter ${b.ch + 1} of ${L.chapters.length} · ${L.chapters[b.ch]}`; }
+  else { ch.hidden = route() !== 'watch'; ch.textContent = chapName(b); }
   const c = $('.u-cap'); if (c) c.hidden = !!ended;
   if (route() === 'watch') { const card = $('.u-lesson .card:not([hidden])'); if (card && !ended) requestAnimationFrame(() => card.scrollIntoView({ block: phone() ? 'start' : 'nearest', behavior: RM() ? 'auto' : 'smooth' }));
     if (!card && !ended && !b.ask) requestAnimationFrame(() => requestAnimationFrame(rowInView));
@@ -7786,12 +8002,15 @@ function renderHome() {
     top = `<p class="u-eyebrow">Unit ${esc(U.id)} · ${esc(U.module.short)}</p><h1 class="u-h1 serif" id="u-h">${esc(U.title)}</h1>
       ${s.faded ? '<p class="u-faded"><strong>Unit mastered earlier; some skills have faded.</strong></p>' : ''}
       <p class="u-hook">${lede ? lede.innerHTML : ''}</p>
-      <a class="btn primary wide" id="u-primary" href="${esc(pr.href)}">${esc(pr.label)}</a>`;
+      <a class="btn primary wide" id="u-primary" href="${esc(pr.href)}">${esc(pr.label)}</a>${!s.started && !s.faded && PARTS[0] === 'review' ? '<p class="u-story">Here for the story? <a href="#watch">Go straight to Watch.</a></p>' : ''}`;
   }
   const rows = PARTS.map((k, i) => { const done = s.done[k], nxt = !s.all && k === (s.started ? s.next : PARTS[0]);
-    return `<li><a class="u-prow" href="#${k}"${nxt ? ' aria-current="step"' : ''}><span class="n" aria-hidden="true">${done ? '✓' : i + 1}</span><span class="t"><span class="nm">${NAMES[k]}${done ? '<span class="vh">, done</span>' : ''}${nxt ? ' <span class="nx">Up next</span>' : ''}</span><span class="sl">${esc(partLine(k, s))}</span></span><span class="cv" aria-hidden="true">›</span></a></li>`; }).join('');
+    return `<li><a class="u-prow" href="#${k}"${nxt ? ' aria-current="step"' : ''}><span class="n" aria-hidden="true">${done ? '✓' : i + 1}</span><span class="t"><span class="nm">${NAMES[k]}${done ? '<span class="vh">, done</span>' : ''}${nxt ? ' <span class="nx">Up next</span>' : ''}</span><span class="sl">${lineHTML(k, s)}</span>${k === 'practise' && !done && practised() ? `<span class="prings">${U.skills.map(P.ring).join('')}</span>` : ''}</span><span class="cv" aria-hidden="true">›</span></a></li>`; }).join('');
+
+  const deepOk = (U.deep || []).length > 0 && U.deep.every(id => P.skill(id).mastered);
+  const deepRow = SEC.deep ? `<li><a class="u-prow" href="#deep"><span class="n" aria-hidden="true">${deepOk ? '✓' : PARTS.length + 1}</span><span class="t"><span class="nm">${NAMES.deep}${deepOk ? '<span class="vh">, done</span>' : ''}</span><span class="sl">Optional, for engineering students</span></span><span class="cv" aria-hidden="true">›</span></a></li>` : '';
   const dueRow = due && !due.hidden && storageOK && !(s.all && !dueN) && !s.faded ? `<p class="u-due"><a href="${esc(due.getAttribute('href'))}">${due.innerHTML}</a></p>` : '';
-  home.innerHTML = `${top}${dueRow}<h2 class="vh">Parts of the unit</h2><ol class="u-plist">${rows}</ol><div class="u-dis" id="u-dis"></div>`;
+  home.innerHTML = `${top}${dueRow}<h2 class="vh">Parts of the unit</h2><ol class="u-plist">${rows}${deepRow}</ol><div class="u-dis" id="u-dis"></div>`;
 
   const dis = $('#u-dis');
   [$('#outcomes'), keyEl].filter(Boolean).forEach(d => { d.classList.add('dis'); dis.appendChild(d); });
@@ -7848,7 +8067,7 @@ function apply(fromNav) {
   body.dataset.route = r;
 
   $('#u-resume').hidden = true;
-  if (r === 'watch') { mirror('watch'); ws.hidden = false; fig.hidden = true; cap.textContent = ''; const wsvg = $('.pic svg', ws); if (wsvg && window.LP && LP.crop) requestAnimationFrame(() => { bare(wsvg); atRest(wsvg, () => LP.crop(wsvg)); floorText(); }); const ch = $('#u-chap'); if (window.__lesson && !__lesson.ended()) ch.hidden = false; if (window.__lesson) L.onStep(__lesson.idx(), __lesson.ended(), L.steps.length);
+  if (r === 'watch') { mirror('watch'); ws.hidden = false; fig.hidden = true; cap.textContent = ''; capFit(false, r); const wsvg = $('.pic svg', ws); if (wsvg && window.LP && LP.crop) requestAnimationFrame(() => { bare(wsvg); atRest(wsvg, () => LP.crop(wsvg)); floorText(); }); const ch = $('#u-chap'); if (window.__lesson && !__lesson.ended()) ch.hidden = false; if (window.__lesson) L.onStep(__lesson.idx(), __lesson.ended(), L.steps.length);
     if (was && wsvg) {
       wsvg.getAnimations({ subtree: true }).forEach(a => { const t = a.effect && a.effect.getComputedTiming(); try { if (t && Number.isFinite(t.endTime)) a.finish(); } catch (e) {} });
       bare(wsvg); if (window.LP && LP.crop) atRest(wsvg, () => LP.crop(wsvg)); floorText();
@@ -7862,7 +8081,8 @@ function apply(fromNav) {
 
 
   scroller.scrollTop = 0;
-  const top = () => { scroller.scrollTop = 0; if (!fromNav && (r === 'home' || r === 'watch')) return; const h = r === 'home' ? $('#u-h') : $('.u-ph', SEC[r]);
+  const top = () => { scroller.scrollTop = 0; if (r === 'watch' && !$('#u-resume').hidden) return;
+    if (!fromNav && (r === 'home' || r === 'watch')) return; const h = r === 'home' ? $('#u-h') : $('.u-ph', SEC[r]);
     if ((r === 'practise' || r === 'review') && P.toQuestion(SEC[r])) return;
     if (h) { if (!h.hasAttribute('tabindex')) h.tabIndex = -1; h.focus({ preventScroll: true }); }
     if (r === 'practise' || r === 'review' || r === 'deep') P.settle(SEC[r]); };
@@ -7872,8 +8092,9 @@ function apply(fromNav) {
   if (fromNav && !RM() && current !== r) { const el = r === 'home' ? home : holder[r]; el.animate([{ opacity: .6 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' });
     if (stageKey() !== key0 && !was) $$(':scope > :is(.u-fig, .u-watchstage)', stage).forEach(x => x.animate([{ opacity: .6 }, { opacity: 1 }], { duration: 160, easing: 'ease-out' })); }
   current = r; lastStatus = s;
-  if (r === 'practise' || r === 'review') openSnap = true; else if (phone() && (snap === 'full' || snap === 'peek' && fromNav || snap === 'half' && Math.abs(snapPx('half') - sheet.offsetHeight) > 1)) setSnap('half', snap === 'peek');
+  calcUp = false; if (r === 'practise' || r === 'review' || r === 'deep') openSnap = true; else if (phone() && (snap === 'full' || snap === 'peek' && fromNav || snap === 'half' && Math.abs(snapPx('half') - sheet.offsetHeight) > 1)) setSnap('half', snap === 'peek');
   fitSheet();
+  if (r === 'watch') capFit(false, r);
 }
 addEventListener('hashchange', () => { const r = route(); if (r !== current || location.hash === '#gate') { if (location.hash === '#gate') { history.replaceState(null, '', location.pathname + location.search); } apply(true); } });
 
@@ -7901,7 +8122,7 @@ sheet.addEventListener('input', e => { if (e.target.matches('input') && e.target
 
 new MutationObserver(ms => { const m = ms.find(m => m.target.matches('.item > .go') && !m.target.hidden && m.target.offsetParent); if (!m) return; const go = m.target;
   requestAnimationFrame(() => requestAnimationFrame(() => { const fb = $$('.fb', go.closest('.item')).find(e => e.offsetParent && e.textContent.trim()); if (!fb) return;
-    const S = scroller.getBoundingClientRect(), r = fb.getBoundingClientRect(), lo = S.top + seg.offsetHeight + 12, hi = S.bottom - go.offsetHeight - 32, dy = r.bottom > hi ? Math.min(r.bottom - hi, r.top - lo) : r.top < lo ? r.top - lo : 0;
+    const S = scroller.getBoundingClientRect(), sense = $('.solution:not([hidden]) > .sense:only-child', go.closest('.item')), r = { top: fb.getBoundingClientRect().top, bottom: (sense || fb).getBoundingClientRect().bottom }, lo = S.top + seg.offsetHeight + 12, hi = S.bottom - [...go.parentElement.querySelectorAll(':scope > :is(.go,.stopnow,.skipdo)')].reduce((h, e) => h + (e.offsetParent ? e.offsetHeight + 8 : 0), 0) - 24, dy = r.bottom > hi ? Math.min(r.bottom - hi, r.top - lo) : r.top < lo ? r.top - lo : 0;
     if (Math.abs(dy) > 1) scroller.scrollBy({ top: dy, behavior: RM() ? 'auto' : 'smooth' }); })); }).observe(sheet, { subtree: true, attributes: true, attributeFilter: ['hidden'] });
 if (holder.do) {
   const own = f => (f.matches('.final') ? $('.fb', f.closest('.item')) : f.nextElementSibling && f.nextElementSibling.matches('[aria-live]') ? f.nextElementSibling : null);
@@ -7913,8 +8134,42 @@ if (holder.do) {
   new MutationObserver(look).observe(holder.do, { subtree: true, childList: true });
 }
 
-D.addEventListener('jet:lesson-mount', () => { const c = $('#cap'); if (!c) return;
-  new MutationObserver(() => { c.classList.remove('u-fit'); if (!phone() && c.scrollHeight > c.clientHeight + 1) c.classList.add('u-fit'); c.dispatchEvent(new Event('scroll')); }).observe(c, { childList: true }); });
+
+
+const PICMIN = () => (!phone() ? 300 : brief ? 150 : 200);
+let capKey = '', capSlot = 0, capBoard = 0, capOpen = false, capSaid = false, capText = '', capBtn = null;
+const capRows = c => ({ lh: parseFloat(getComputedStyle(c).lineHeight) || 24, base: parseFloat(getComputedStyle(c).getPropertyValue('--capl')) || 3 });
+const capNow = r => [window.__lesson ? __lesson.idx() : 0, stage.clientWidth, phone() ? '' : innerHeight, brief, isLean(r), $('#voice').checked && !$('#voice').disabled].join();
+
+
+function capPlain(c, plate) { c.style.maxHeight = plate.style.marginTop = ''; plate.classList.remove('u-cut', 'u-full'); c.classList.remove('u-fit'); const all = () => Math.round(c.scrollHeight / capRows(c).lh);
+  if (!phone() && all() > capRows(c).base) c.classList.add('u-fit'); return { ...capRows(c), all: all() }; }
+function capRoom(r, hasPic, b = window.__lesson && L.steps[__lesson.idx()]) { const c = $('#cap'), plate = c && c.closest('.u-cap'), pic = $('.pic', ws), ch = $('#u-chap'), chOff = ch.hidden; capKey = ''; capSlot = 0; if (!plate || !pic) return;
+  if (b) { ch.hidden = false; ch.textContent = chapName(b); }
+  const off = pic.hidden, high = root.style.getPropertyValue('--u-stage-h'); if (hasPic) pic.hidden = false;
+  if (phone() && !kb()) root.style.setProperty('--u-stage-h', Math.round(isLean(r) ? leanPx() : vh() * .5) + 'px');
+  if (plate.getClientRects().length) { const { lh, base, all } = capPlain(c, plate), now = Math.min(all, base), m = $('#u-meter'), free = (m ? m.offsetHeight + 8 : 0) - capBoard + (hasPic ? pic.clientHeight - PICMIN() : ws.clientHeight - [...ws.children].reduce((n, e) => n + (e.offsetHeight || 0), 0) - 24);
+    capSlot = (now + Math.max(0, Math.min(all - now, Math.floor(free / lh)))) * lh; capKey = capNow(r); }
+  ch.hidden = chOff; pic.hidden = off; root.style.setProperty('--u-stage-h', high); }
+function capFit(said = capSaid, r) { const c = $('#cap'), plate = c && c.closest('.u-cap'); if (!plate || !capBtn) return; capSaid = said; if (c.textContent !== capText) capOpen = false; capText = c.textContent;
+  if (!plate.getClientRects().length) { capKey = ''; return; }
+  const pic = $('.pic', ws), v = pic && !pic.hidden && $('svg', pic); if (capKey !== capNow(r)) { const h = v && v.clientHeight; capRoom(r, !!v); capKey = capKey || '-'; if (v) requestAnimationFrame(() => { if (v.isConnected && Math.abs(v.clientHeight - h) > 1) refit(); }); }
+  const { lh, base, all } = capPlain(c, plate), most = Math.max(1, Math.floor((said ? base * lh : Math.max(capSlot, base * lh)) / lh + .01)), more = all > most; plate.classList.toggle('u-cut', more); capOpen = capOpen && more;
+  let rows = Math.min(all, most), over = false; const gap = parseFloat(getComputedStyle(plate).marginTop) || 0;
+  if (capOpen) { const chap = $('#u-chap'), S = stage.getBoundingClientRect(), top = !chap.hidden ? chap.getBoundingClientRect().bottom - S.top + 4 : 8, foot = parseFloat(getComputedStyle(stage).paddingBottom), pads = plate.offsetHeight - c.offsetHeight;
+    const need = Math.round(c.scrollHeight / lh), fits = t => Math.floor((stage.clientHeight - foot - t - pads) / lh); rows = Math.max(rows, Math.min(need, fits(fits(top) < need ? 8 : top))); over = fits(top) < need; }
+  c.style.maxHeight = rows * lh + 'px'; plate.style.marginTop = gap + Math.max(capSlot, Math.min(all, most) * lh) - rows * lh + 'px';
+  plate.classList.toggle('u-full', capOpen); $('#u-chap').style.visibility = over ? 'hidden' : ''; capBtn.setAttribute('aria-expanded', String(capOpen)); const long = capOpen && c.scrollHeight > c.clientHeight + 1; plate.classList.toggle('u-long', long); c.tabIndex = long ? 0 : -1;
+  if (!more && capBtn.hidden === false && D.activeElement === capBtn) $('#next').focus({ preventScroll: true }); capBtn.hidden = !more; c.dispatchEvent(new Event('scroll')); }
+D.addEventListener('jet:lesson-mount', () => { const c = $('#cap'), plate = c && c.closest('.u-cap'); if (!plate) return;
+  c.setAttribute('role', 'group'); c.setAttribute('aria-label', 'Captions');
+  capBtn = D.createElement('button'); capBtn.type = 'button'; capBtn.className = 'u-capall'; capBtn.hidden = true; capBtn.setAttribute('aria-label', 'Show all the text'); capBtn.setAttribute('aria-expanded', 'false'); capBtn.setAttribute('aria-controls', 'cap'); plate.append(capBtn);
+  const turn = v => { capOpen = v; capFit(); c.scrollTop = 0; const on = capSaid && $('.s.on', c); if (on) c.scrollTop = Math.max(0, on.offsetTop - c.offsetTop); };
+  capBtn.onclick = () => turn(!capOpen); plate.addEventListener('keydown', e => { if (e.key === 'Escape' && capOpen) { e.stopPropagation(); capBtn.focus({ preventScroll: true }); turn(false); } });
+  L.capRoom = (b, board, drawn) => { capOpen = false; capBoard = board; const was = capSlot; if (drawn || capNow() !== capKey) capRoom(undefined, !!(b.pic || b.picNarrow), b); capFit(false); const v = $('.pic > svg', ws);
+    if (drawn && v && (capSlot !== was || v === refitted.v && Math.abs(v.clientHeight - refitted.h) > 1)) refit(); };
+  L.capFit = said => capFit(said);
+  addEventListener('resize', () => requestAnimationFrame(() => { if (current === 'watch') capFit(); })); if (D.fonts) D.fonts.ready.then(() => { capKey = ''; capFit(); }); });
 
 
 const fired = new Set();
@@ -7940,7 +8195,7 @@ function peekBar() {
 }
 new MutationObserver(() => { if (snap === 'peek') peekBar(); }).observe($('#u-host'), { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'disabled'] });
 const SNAPS = ['peek', 'half', 'full'];
-let snap = 'half', cycleUp = true, openSnap = false, ownPic = false, raised = false;
+let snap = 'half', cycleUp = true, openSnap = false, ownPic = false, raised = false, calcUp = false;
 
 
 
@@ -7980,15 +8235,23 @@ const settleBrief = () => { const a = D.activeElement, now = performance.now(); 
 sheet.addEventListener('focusout', e => { if (e.target.matches('input')) typed = performance.now(); });
 settleBrief();
 const isLean = (r = current || route()) => { const p = window.__lesson, b = L && L.steps[p ? p.idx() : 0]; return brief && r === 'watch' && !!b && !(p && p.ended()) && !b.ask && !b.card; };
-const leanClass = r => { const v = isLean(r), was = root.classList.contains('u-lean'); root.classList.toggle('u-lean', v); return v !== was; };
+
+
+const isAsk = (r = current || route()) => { const p = window.__lesson, b = L && L.steps[p ? p.idx() : 0]; return brief && r === 'watch' && !!b && !(p && p.ended()) && !!b.ask; };
+const leanClass = r => { const v = isLean(r), a = isAsk(r), C = root.classList, moved = v !== C.contains('u-lean') || a !== C.contains('u-asks'); C.toggle('u-lean', v); C.toggle('u-asks', a); return moved; };
 const leanPx = () => { const row = $('.u-lesson .controls .row', SEC.watch); return Math.min(vh() * .5, scroller.offsetTop + (seg.offsetHeight || 53) + (row && row.offsetHeight || 44) + 24); };
-const refit = () => { const v = $('.pic > svg', ws); if (!v || ws.hidden) return; bare(v); if (window.LP && LP.crop) atRest(v, () => LP.crop(v)); floorText(); };
+let refitted = {};
+const refit = () => { const v = $('.pic > svg', ws); if (!v || ws.hidden) return; refitted = { v, h: v.clientHeight }; bare(v); if (window.LP && LP.crop) atRest(v, () => LP.crop(v)); floorText(); };
 
 
 
-if (L) L.room = byItself => { const had = brief; settleBrief(); if (!had && !brief || current !== 'watch') return false; const was = root.classList.contains('u-lean'), drag = sheet.classList.contains('u-drag');
-  if (drag || kb() || snap === 'peek' || snap === 'full' && byItself) { if (leanClass()) refit(); if (!drag && !kb()) stageH(snapPx(snap)); return was !== isLean(); }
-  if (snap !== 'half' || Math.abs(snapPx('half') - parseFloat(root.style.getPropertyValue('--u-sheet-h'))) > 1 || snapAnim) setSnap('half', true); return was !== isLean(); };
+if (L) L.room = byItself => { const had = brief; settleBrief(); if (!had && !brief || current !== 'watch') return false; const cls = () => ['u-lean', 'u-asks'].map(c => root.classList.contains(c)).join(), want = () => [isLean(), isAsk()].join(), was = cls(), drag = sheet.classList.contains('u-drag');
+  if (drag || kb() || snap === 'peek' || snap === 'full' && byItself) { if (leanClass()) refit(); if (!drag && !kb()) stageH(snapPx(snap)); return was !== want(); }
+  if (snap !== 'half' || Math.abs(snapPx('half') - parseFloat(root.style.getPropertyValue('--u-sheet-h'))) > 1 || snapAnim) setSnap('half', true); leanClass(); return was !== want(); };
+
+
+
+scroller.tall = on => { if (on && phone() && snap === 'half') { calcUp = true; setSnap('full', true); } else if (!on && calcUp) { calcUp = false; if (snap === 'full') setSnap('half', true); } };
 const snapPx = v => v === 'peek' ? 120 : v === 'half' ? Math.round(isLean() ? leanPx() : small() ? vh() - barH() - PICH() : vh() * 0.5) : Math.round(vh() - barH());
 $('#u-handle').onclick = () => { openSnap = raised = false; const i = SNAPS.indexOf(snap); let n; if (cycleUp) { n = i + 1; if (n >= SNAPS.length) { n = 1; cycleUp = false; } } else { n = i - 1; if (n < 0) { n = 1; cycleUp = true; } } if (snap === 'full' && !cycleUp) n = 1; setSnap(SNAPS[n], true); if (SNAPS[n] === 'full') cycleUp = false; if (SNAPS[n] === 'peek') cycleUp = true; };
 $('#u-handle').addEventListener('pointerdown', e => e.preventDefault());
@@ -8005,7 +8268,7 @@ $('#u-handle').addEventListener('pointerdown', e => e.preventDefault());
 
 
 const PICH = () => Math.round(Math.min(180, vh() * .2));
-const work = () => { const r = current || route(); return r === 'practise' || r === 'review'; };
+const work = () => { const r = current || route(); return r === 'practise' || r === 'review' || r === 'deep'; };
 const small = () => work() && ownPic && !tight && !kb();
 
 
@@ -8018,10 +8281,10 @@ function touches(svg) {
 function fitPicture() {
   if (!phone() || !work() || !ownPic || kb() || vh() < 600) { if (!ownPic) { tight = false; tightKey = ''; } return; }
   const svg = $('svg', fig); if (!svg) return; const key = [svg.getAttribute('aria-label'), svg.textContent, innerWidth, innerHeight, D.fonts ? D.fonts.status : ''].join('|'); if (key === tightKey) return; tightKey = key;
-  const was = root.style.getPropertyValue('--u-stage-h'); root.style.setProperty('--u-stage-h', vh() - barH() - PICH() + 'px'); floorText(); tight = touches(svg); root.style.setProperty('--u-stage-h', was); stageH(snapPx(snap)); floorText();
+  const was = root.style.getPropertyValue('--u-stage-h'); root.style.setProperty('--u-stage-h', vh() - barH() - PICH() + 'px'); floorText(); tight = touches(svg) && !(current === 'deep' && $('.dpic', SEC.deep)); root.style.setProperty('--u-stage-h', was); stageH(snapPx(snap)); floorText();
 }
 if (D.fonts) D.fonts.ready.then(() => fitSheet());
-function fitSheet() { body.classList.toggle('u-nopic', work() && !ownPic); fitPicture(); sayHandle(); if (!phone() || !openSnap || !work() || kb()) return; const v = ownPic && !tight && vh() >= 600 ? 'half' : 'full'; if (v !== snap || snapPx(v) !== Math.round(sheet.offsetHeight)) setSnap(v); }
+function fitSheet() { body.classList.toggle('u-nopic', work() && !ownPic); fitPicture(); sayHandle(); if (!phone() || !openSnap || !work() || kb()) return; const v = !calcUp && ownPic && !tight && vh() >= 600 ? 'half' : 'full'; if (v !== snap || snapPx(v) !== Math.round(sheet.offsetHeight)) setSnap(v); }
 
 
 const boxNow = () => { const i = D.activeElement; return i && i.matches('input:not([type=range]):not([type=checkbox]):not([type=radio]):not(:disabled)') && sheet.contains(i) ? i : null; };

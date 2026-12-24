@@ -42,8 +42,11 @@ const PLAIN = P => { const T = [...(P.traps || []), ...(P.steps[P.steps.length -
    <unit folder>/test/exam-stage-allow.json, as { "<check>": { "<type>": "<reason>" } }. A name that is not needed any more fails too.
    kinds() counts over one fixed series, the same in every run: 1500 problems of a skill, and as many again (10 times at most) while a
    type's share is still too near the 1 in 20 to tell (3 standard errors: 18 of 375 was 4.8 %, where 20,000 draws give 7.8 %). 'both' needs a name of its own only where 'one' and 'near' need none */
-const HAS = { one: p => !!ONE(p.ans, p.tol), near: p => NEAR(p).length >= 2, both: p => !!ONE(p.ans, p.tol) && NEAR(p).length >= 2, trap: p => (p.traps || []).some(t => !(t[2] && t[2].soft) && Math.abs(t[0] - p.ans) > .05 * Math.abs(p.ans)) };
-const LIB = `const ONE = ${ONE}, NEAR = ${NEAR}, PLAIN = ${PLAIN}, HAS = { ${Object.entries({ ...HAS, plain: p => PLAIN(p).length >= 2 }).map(([k, f]) => `${k}: ${f}`).join(', ')} }; HAS`;   // plain: 'near' without the unit's soft messages, wanted by check 8 and never asked of a unit
+/* the answer cut off at the first of 3 and 2 figures that is not close enough to be right and is no rounding to 1 figure, which is another note. What the end of check 4 types */
+const CUT = (a, tol) => { const c = [3, 2].map(k => { const p = 10 ** (Math.floor(Math.log10(Math.abs(a))) - k + 1); return [Math.trunc(a / p) * p, Math.round(a / p) * p]; }).filter(([t, r]) => Math.abs(t - a) > tol && Math.abs(t - r) > 1e-9).map(([t]) => t)[0]; return c && +c.toPrecision(3) !== +a.toPrecision(1) ? String(+c.toPrecision(3)) : ''; };
+/* 'cut' is asked of a type only where 'near' runs, and needs a name only where not one problem has it (answers such as 0.25, 2 and 3): else problems are drawn until one does */
+const HAS = { cut: p => !!CUT(p.ans, p.tol), one: p => !!ONE(p.ans, p.tol), near: p => NEAR(p).length >= 2, both: p => !!ONE(p.ans, p.tol) && NEAR(p).length >= 2, trap: p => (p.traps || []).some(t => !(t[2] && t[2].soft) && Math.abs(t[0] - p.ans) > .05 * Math.abs(p.ans)) };
+const LIB = `const ONE = ${ONE}, CUT = ${CUT}, NEAR = ${NEAR}, PLAIN = ${PLAIN}, HAS = { ${Object.entries({ ...HAS, plain: p => PLAIN(p).length >= 2 }).map(([k, f]) => `${k}: ${f}`).join(', ')} }; HAS`;   // plain: 'near' without the unit's soft messages, wanted by check 8 and never asked of a unit
 async function open(u, id, kind, w, old, need = [], stage = 2, h = w < 600 ? 844 : 800) {
   const ctx = await b.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce', hasTouch: w < 600 }), pg = await ctx.newPage(), errs = [];
   pg.on('pageerror', e => errs.push(e.message)); await ctx.route(/^(https?|wss?):/, r => r.abort());
@@ -65,7 +68,7 @@ const SEE = () => { const it = [...document.querySelectorAll('.item')].find(e =>
 const typed = v => String(+(+v).toPrecision(7));
 
 /* 8: the sentence that says why the steps are there (owner, 2026-12-22): after a miss that brings them back, seen once and announced
-   once, under the feedback and never in its place. A second near value brings them back too, and its note says there is a small mistake
+   once, under the feedback and never in its place. A second near value brings them back too, and its note says to check the method, then the calculation
    to look for: the sentence fits. A second note on how the answer is written (cut off) has no mistake in the steps to find: no sentence */
 const BACK = 'The steps are back: check each one to find the mistake.';
 async function sentence(u, k, w, h, theme, first) {
@@ -95,14 +98,14 @@ async function sentence(u, k, w, h, theme, first) {
   if (!can('near')) return;
   /* a second near value also brings the steps back, and is no miss */
   o = await at(); const [v, soft] = await o.pg.evaluate(([lib, near]) => { const P = window.__practice.P, T = [...(P.traps || []), ...P.steps[P.steps.length - 1].traps || []].filter(t => window.LP.isSoft(t)); eval(`${lib}; window.__vals = ${near}(P)`); return [window.__vals, T.map(t => t[1])]; }, [LIB.replace(/; HAS$/, ''), plainly ? 'PLAIN' : 'NEAR']); s = await o.send(v[0]); if (s.boxes === 1) s = await o.send(v[1]);
-  ok(s.boxes === s.n && !s.bad && (/look for a small mistake/.test(s.fb) || !plainly && soft.some(m => s.fb.includes(plain(m)))) && s.seen === 1 && s.exact && s.said === 1 && !s.twice && s.below && s.clear && s.boxClear, `${tag} a second near value brings the steps back, with the sentence once under its note (${s.boxes} of ${s.n} boxes; ${why(s)}; on screen ${s.clear}, the answer box ${s.boxClear}; "${s.fb.slice(0, 90)}")`);
+  ok(s.boxes === s.n && !s.bad && (/Check the method/.test(s.fb) || !plainly && soft.some(m => s.fb.includes(plain(m)))) && s.seen === 1 && s.exact && s.said === 1 && !s.twice && s.below && s.clear && s.boxClear, `${tag} a second near value brings the steps back, with the sentence once under its note (${s.boxes} of ${s.n} boxes; ${why(s)}; on screen ${s.clear}, the answer box ${s.boxClear}; "${s.fb.slice(0, 90)}")`);
   if (SHOTS && first) await o.pg.screenshot({ path: `${SHOTS}/${u.unit}-${w}x${h}-${theme}-near.png` });
   await o.x.ctx.close();
   if (theme === 'dark') return;   // the rest does not depend on the theme
-  /* a near value, then the answer cut off, at the first of 3 and 2 figures that is not close enough to be right and is no
-     rounding to 1 figure, which is another note. About 1 problem in 6 has one: drawn again until then */
-  let cut = false; for (let i = 0; i < 60 && !cut; i++) { o = await at(); const q = await o.look(), c = [3, 2].map(k => { const p = 10 ** (Math.floor(Math.log10(Math.abs(q.ans))) - k + 1); return [Math.trunc(q.ans / p) * p, Math.round(q.ans / p) * p]; }).filter(([t, r]) => Math.abs(t - q.ans) > q.tol && Math.abs(t - r) > 1e-9).map(([t]) => t)[0], n = await o.pg.evaluate(near => eval(near)(window.__practice.P), String(NEAR));
-    if (c && +c.toPrecision(3) !== +q.ans.toPrecision(1)) { await o.send(n[0]); s = await o.send(String(+c.toPrecision(3))); cut = /cut off/.test(s.fb); } await o.x.ctx.close(); }
+  /* a near value, then the answer cut off. About 1 problem in 6 has one: drawn again until then */
+  if (!k.has.cut) return;   // allowed() has failed the unit unless it names the type
+  let cut = false; for (let i = 0; i < 60 && !cut; i++) { o = await at(); const q = await o.look(), c = CUT(q.ans, q.tol), n = await o.pg.evaluate(near => eval(near)(window.__practice.P), String(NEAR));
+    if (c) { await o.send(n[0]); s = await o.send(c); cut = /cut off/.test(s.fb); } await o.x.ctx.close(); }
   ok(cut && s.boxes === s.n && !s.bad && !s.seen && !s.said, `${tag} the answer cut off, as the second note, brings the steps back without the sentence (drawn ${cut}; ${s.boxes} of ${s.n} boxes; ${why(s)}; "${s.fb.slice(0, 90)}")`);
 }
 { const todo = []; for (const u of units) { const K = await kinds(u), many = K.filter(k => k.multi && !k.keys), single = K.find(k => !k.multi && k.n === 1);
@@ -247,14 +250,14 @@ async function near(u, k, w) {
 { const pg = await b.newPage(); try { await pg.route(/^(https?|wss?):/, r => r.abort()); await pg.goto('file://' + ROOT + 'kit/lesson/test/fixture/j-practice.html');
     await pg.evaluate(() => window.play({ multi: true, steps: [['First', 85.2], ['Second', 12.7], ['Last', 57.4321]].map(([label, v]) => ({ label, show: 'x', v, unit: 'K' })), ask: 'T', ans: 57.4321, unit: 'K', tol: .05, traps: [[57, 'Keep at least 4 figures until the last step.', { soft: true }]] }, 2));
     const at = []; for (const v of ['57.815', '57.213']) { await pg.locator('.item form.num-row input:visible').last().fill(v); await pg.locator('.item form.num-row input:visible').last().press('Enter'); await pg.waitForTimeout(60); at.push(await pg.evaluate(t => ({ boxes: [...document.querySelectorAll('.item form.num-row input')].filter(e => e.offsetParent && !e.closest('.panel')).length, fb: document.querySelector('.item .fb').textContent, bad: document.querySelector('.item .fb').classList.contains('bad'), back: [...document.querySelectorAll('.item .stepsback')].filter(e => e.offsetParent && e.textContent === t).length }), BACK)); }
-    const [p, q] = at; ok(p.boxes === 1 && !p.bad && !p.back && /look for a small mistake/.test(p.fb), `a fixed problem: the first near value gets the player's note and brings no steps back (${JSON.stringify(p)})`);
+    const [p, q] = at; ok(p.boxes === 1 && !p.bad && !p.back && /Check the method/.test(p.fb), `a fixed problem: the first near value gets the player's note and brings no steps back (${JSON.stringify(p)})`);
     ok(q.boxes === 3 && !q.bad && q.back === 1 && /^Keep at least 4 figures until the last step\./.test(q.fb) && /second close note/.test(q.fb), `a fixed problem: the unit's soft message answers the second near value, and the steps come back with the sentence (${JSON.stringify(q)})`); } catch (e) { ok(false, `a fixed problem with a soft message: ${String(e.message).split('\n')[0]}`); } await pg.close(); }
 
 /* the types a unit exempts from a check, against what its problems give; the exemptions that stand are printed */
-const FEWEST = { one: 'a 1-figure rounding near the answer', near: 'two values within 1 % of the answer that are not right', both: 'such a rounding and such values together', trap: 'a named mistake far from the answer' };
+const FEWEST = { cut: 'an answer that can be cut off at 2 or 3 figures', one: 'a 1-figure rounding near the answer', near: 'two values within 1 % of the answer that are not right', both: 'such a rounding and such values together', trap: 'a named mistake far from the answer' };
 function allowed(u, K) {
   const file = `${u.src}/test/exam-stage-allow.json`, A = existsSync(ROOT + file) ? JSON.parse(readFileSync(ROOT + file, 'utf8')) : {}, used = [], L = K.filter(k => !k.keys);
-  const needs = (k, h) => !k.can.includes(h) && (h !== 'both' || (k.can.includes('one') && k.can.includes('near')));
+  const needs = (k, h) => h === 'cut' ? k.can.includes('near') && !k.has.cut : !k.can.includes(h) && (h !== 'both' || (k.can.includes('one') && k.can.includes('near')));
   for (const k of L) for (const h of Object.keys(HAS)) if (needs(k, h)) { const why = (A[h] || {})[k.kind]; if (why) used.push(`${k.kind} ${h}: ${why}`);
     ok(!!why, `${u.unit} ${k.kind}: only ${k.has[h]} of ${k.seen} problems have ${FEWEST[h]}, so the '${h}' check cannot run. Was a tolerance loosened? If it is meant, name the type under "${h}" in ${file}, with the reason`); }
   for (const [h, types] of Object.entries(A)) for (const [kind, why] of Object.entries(types)) { const k = L.find(x => x.kind === kind);
@@ -265,7 +268,7 @@ function allowed(u, K) {
 /* a unit whose problems have none of this says so in the last line. Two ways to know that they were found: every number skill of its registry entry
    gave problems with steps (the formula skills give none), and its skills.js names no such problem either */
 const none = []; for (const u of units) { const K = await kinds(u); if (K.some(k => k.multi || k.judge || k.n === 1)) continue;
-  const { default: C } = await import(ROOT + 'kit/course/course.js'), src = readFileSync(`${ROOT}${u.src}/skills.js`, 'utf8'), R = C.UNITS[u.unit], ids = R ? [...R.skills, ...R.deep] : [] /* not the gate: a design task is a done mark, never a drawn problem */, seen = [...new Set(K.map(k => k.id))], formulas = (src.match(/\bkind: *'formula'/g) || []).length, named = src.match(/\b(multi|judge)\b *[:=,}]/g) || [];
+  const { default: C } = await import(ROOT + 'kit/course/course.js'), src = readFileSync(`${ROOT}${u.src}/skills.js`, 'utf8'), R = C.UNITS[u.unit], ids = R ? [...R.skills, ...R.deep, ...R.old || []] : [] /* not the gate: a design task is a done mark, never a drawn problem */, seen = [...new Set(K.map(k => k.id))], formulas = (src.match(/\bkind: *'formula'/g) || []).length, named = src.match(/\b(multi|judge)\b *[:=,}]/g) || [];
   ok(seen.length > 0 && seen.every(i => ids.includes(i)) && seen.length + formulas === ids.length && !named.length, `${u.unit}: none of its problems has several steps to one answer or a verdict, but were they all found? ${seen.length} number skills drawn and ${formulas} formula skills, of ${ids.length} registered; skills.js names ${named.join(' ') || 'none'}`);
   none.push(`${u.unit}: no problem of this kind, nothing tested (${K.reduce((n, k) => n + k.seen, 0)} problems of ${K.length} types in ${seen.length} skills counted)`); }
 const jobs = [], list = [];

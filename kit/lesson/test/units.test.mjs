@@ -1,11 +1,11 @@
 /* Every shared test that takes unit names refuses one it cannot test: node kit/lesson/test/units.test.mjs
    Each is run with zz9, a unit that does not exist, and with c1 and zz9: it must name zz9, say that nothing was tested, and exit 1.
-   Every test in this folder is run; pics.test.mjs takes no arguments, and fails here if it starts to read them. No browser is needed: the name is refused first.
+   Every test in this folder is run; a file named *.test.mjs takes no arguments, and fails here if it starts to read them. No browser is needed: the name is refused first.
    Also: the parts of stage-page.mjs. The gate starts each of them once, and a part nobody knows is refused.
    Last line: "units: N passed, M failed". */
 import { spawn } from 'node:child_process'; import { mkdtempSync, mkdirSync, copyFileSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from 'node:fs'; import { tmpdir } from 'node:os'; import { join } from 'node:path'; import { fileURLToPath } from 'node:url';
 const HERE = fileURLToPath(new URL('./', import.meta.url)), ROOT = join(HERE, '../../..');
-const TESTS = readdirSync(HERE).filter(f => f.endsWith('.mjs') && !['units.mjs', 'units.test.mjs', 'pics.test.mjs'].includes(f)).map(f => f.slice(0, -4)).sort();   // every test of the folder, so that a new one is not forgotten
+const TESTS = readdirSync(HERE).filter(f => f.endsWith('.mjs') && f !== 'units.mjs' && !f.endsWith('.test.mjs')).map(f => f.slice(0, -4)).sort();   // every test of the folder, so that a new one is not forgotten
 let passes = 0, fails = 0; const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL ' + m); } };
 /* a test that takes the name runs on for minutes: 20 s is plenty for a refusal, and too short for a pass */
 const run = (file, args) => new Promise(res => { let out = ''; const c = spawn(process.execPath, [file, ...args], { cwd: ROOT, timeout: 20000, killSignal: 'SIGTERM' }); c.stdout.on('data', d => out += d); c.stderr.on('data', d => out += d); c.on('close', code => res({ code, out: out.trim() })); });

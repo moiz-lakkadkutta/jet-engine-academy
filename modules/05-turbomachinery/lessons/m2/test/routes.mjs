@@ -4,7 +4,7 @@
 //      learner's own rounded value from the box before. Each result is also tried as typed to 3 figures.
 //   2. the right value typed to 3 figures is accepted in every box.
 //   3. no named mistake is accepted, equals the right value, or gets another mistake's reply.
-//   4. every problem of two or more steps asks for 4 figures in its text; every variant comes round.
+//   4. no question says how many figures to keep (the line under the answer box does); every variant comes round.
 //   5. a temperature the learner does not need is in every "swirl" problem of m2.psi, whose reply names it.
 //   6. m2.derive: other correct ways to write each formula are accepted, every trap formula is refused.
 //   7. the Watch's number questions and the Do: no mistake gives the accepted answer.
@@ -84,7 +84,7 @@ for (const id of IDS) for (let i = 1; i <= N; i++) {
   p.givens.forEach(([l, v]) => { if (Math.abs(sf(v, 4) - v) > 1e-9 * Math.max(1, Math.abs(v))) put(bad.hidden, `${V}: ${l} = ${v}`); });
   p.traps.filter(t => !LP.isSoft(t)).forEach(([t, m]) => { if (Math.abs(t - p.ans) <= p.tol) put(bad.shown, `${V}: ${m}`); for (const k of [3, 4]) { const h = LP.nearestTrap(sf(t, k), p.traps.filter(t => !LP.isSoft(t)), p.tol); if (!h || h[1] !== m) put(bad.reply, `${V}: "${m}" typed as ${sf(t, k)} gets "${h && h[1]}"`); } });
   [[p.ans, p.tol, 'answer'], ...p.steps.map((s, j) => [s.v, tolOf(p, j), `box ${j + 1}`])].forEach(([v, tol, w]) => { boxes++; if (!(Math.abs(sf(v, 3) - v) <= tol)) put(bad.three, `${V} ${w}: ${v} ± ${tol}`); });
-  if (p.steps.length > 1 !== /Keep at least 4 figures until the last step\.$/.test(p.ctx)) put(bad.keep, `${V}: ${p.ctx}`);
+  if (/\bfigures\b|full precision/.test(p.ctx)) put(bad.keep, `${V}: ${p.ctx}`);
   if (id === 'm2.psi' && p.m === 'swirl' && !(p.givens.some(([l]) => /temperature/.test(l)) && /You did not need the [\d,]+ K/.test(p.sense) && p.traps.some(([, m]) => /uses the temperature/.test(m)))) put(bad.temp, V);
   for (const [name, c] of [['full', full], ['4 figures', v => sf(v, 4)], ['3 figures', v => sf(v, 3)]]) { const R = ROUTES[id](p, c); if (R.steps.length !== p.steps.length) throw Error(`${V}: ${R.steps.length} steps in the route, ${p.steps.length} in the problem`);
     const see = (o, v, tol, w) => { for (const [n, x] of Object.entries(o)) for (const typed of [x, sf(x, 3)]) { const k = `${V} ${w}, ${n}, ${name}${typed === x ? '' : ', typed to 3'}`; count[k] = (count[k] || 0) + 1; if (!(Math.abs(typed - v) <= tol)) { if (id === 'm2.exam' && name === '3 figures' && w !== 'box 13' && w === 'answer') { exam3.n++; const h = LP.nearestTrap(typed, p.traps, p.tol); if (h) exam3.said++; else put(exam3.none, `${typed} for ${v}: ${n}`); } (miss[k] ||= { n: 0, eg: `${typed} for ${v} ± ${tol}` }).n++; } } };
@@ -94,12 +94,12 @@ const list = a => a.length ? '\n       ' + a.join('\n       ') + (a.more ? `\n  
 console.log(`${draws} raw draws and as many finished problems, ${boxes} boxes, ${Object.keys(count).length} route, box and rounding combinations`);
 ok(!exactM.length, `every route passes with full and 4-figure values${list(exactM.slice(0, 12).map(m => `${m.k}: ${m.n}/${count[m.k]}, ${m.eg}`))}`);
 ok(!looseM.some(m => m.share >= 0.01), `every route misses under 1 % with 3-figure values (worst ${(worst * 100).toFixed(2)} %)${list(looseM.filter(m => m.share >= 0.01).slice(0, 20).map(m => `${m.k}: ${(100 * m.share).toFixed(1)} %, ${m.eg}`))}`);
-console.log(`       m2.exam, pressure ratio only: 3-figure working misses up to ${(100 * Math.max(0, ...examM.map(m => m.share))).toFixed(0)} % of draws; the question asks for 4 figures`);
+console.log(`       m2.exam, pressure ratio only: 3-figure working misses up to ${(100 * Math.max(0, ...examM.map(m => m.share))).toFixed(0)} % of draws; the line under the answer box asks for at least 4 figures`);
 ok(exam3.said >= 0.95 * exam3.n, `m2.exam: a pressure ratio missed by 3-figure working gets a reply that names it: ${exam3.said} of ${exam3.n}${list(exam3.none)}`);
 ok(!bad.three.length, `the right value to 3 figures is accepted in every box${list(bad.three)}`);
 ok(!bad.exact.length, `raw output: no mistake equals the right value${list(bad.exact)}`); ok(!bad.near.length, `raw output: no mistake lies inside a tolerance${list(bad.near)}`); ok(!bad.shown.length, `finished problems: no mistake is accepted${list(bad.shown)}`);
 ok(!bad.reply.length, `each mistake gets its own reply${list(bad.reply)}`); ok(!bad.hidden.length, `the printed numbers hide no digits${list(bad.hidden)}`);
-ok(!bad.keep.length, `every problem of two or more steps asks for 4 figures, and no other${list(bad.keep)}`); ok(!bad.temp.length, `m2.psi: every swirl problem gives a temperature that is not needed, and says so${list(bad.temp)}`);
+ok(!bad.keep.length, `no question says how many figures to keep: the line under the answer box does${list(bad.keep)}`); ok(!bad.temp.length, `m2.psi: every swirl problem gives a temperature that is not needed, and says so${list(bad.temp)}`);
 const WANT = { 'm2.phi': 7, 'm2.psi': 7, 'm2.react': 5, 'm2.angles': 6, 'm2.size': 5, 'm2.eff': 3, 'm2.exam': 2 }; ok(IDS.every(id => variants[id].size === WANT[id]), `every variant comes round: ${IDS.map(id => `${id} ${variants[id].size}`).join(', ')}`);
 
 /* other correct ways to write each formula, as learners write them */

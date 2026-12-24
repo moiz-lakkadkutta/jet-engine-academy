@@ -25,8 +25,7 @@ const sound = p => (!p.within || (p.ans >= p.within[0] && p.ans <= p.within[1]))
    q, the way that value is written: 4 figures, or as many more as the line needs for its own printed result, at most 6; a draw that needs more is redrawn. */
 const whole = v => Math.abs(v) >= 10 && Math.abs(v - Math.round(v)) < 1e-9, last = v => (whole(v) ? 1 : 10 ** -Math.max(0, Math.min(6, 3 - Math.floor(Math.log10(Math.abs(v)))))), gives = (x, v) => Math.abs(x - +sig(v, whole(v) ? 12 : 4).replace(/,/g, '')) <= (whole(v) ? 0.4999 : 0.5001) * last(v);   // last: one step of the last digit printed
 const written = s => { if (typeof s.show !== 'function') return true; const { show, work } = s; let n = 4; while (n < 7 && !gives(work(v => +sig(v, n).replace(/,/g, '')), s.v)) n++; s.show = show(v => sig(v, n)); delete s.work; return n < 7; };
-const FOUR = ' Keep at least 4 figures until the last step.';
-const drawn = (key, kinds, make) => (r, o) => { const k = pv(key, kinds, o); let p; for (let n = 0; n < 500; n++) { p = make(k, r, o); if (p.steps.map(written).every(Boolean) && sound(p)) break; } if (p.steps.length > 1) p.ctx += FOUR; return p; };
+const drawn = (key, kinds, make) => (r, o) => { const k = pv(key, kinds, o); let p; for (let n = 0; n < 500; n++) { p = make(k, r, o); if (p.steps.map(written).every(Boolean) && sound(p)) break; } return p; };
 const an = (r, o, list) => (o && o.first ? list[0] : pick(r, list));
 
 /* ---------- 1 · average rate from two readings ---------- */

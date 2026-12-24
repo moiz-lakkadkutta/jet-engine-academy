@@ -892,14 +892,15 @@ html.theme-dark{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-
   /* ---------------------------------------------------------------- lesson units (the deep path for one concept) */
   /* A unit's id is its concept's id (m1 teaches concept m1). Its skills are "<unit>.<name>" (frozen, docs/lessons/
      skill-ids.json; kit/course/test.js checks this table against it). skills: the ones that master the unit; deep:
-     optional depth, counted for review only; gate: practice "done" keys the unit also needs (m1's design task).
+     optional depth, counted for review only; old: ids that no unit practises any more; gate: practice "done" keys the unit also needs (m1's design task).
      page: the page learners open, from the repository root: the built page, modules/NN/units/<unit>.html. The unit's folder
      (its authored page and its sources) is "src" in tools/pages.json "units". */
   const UNITS = Object.freeze({
     /* f1 v2 (#50) masters on its 4 ids; the 4 prototype ids (docs/lessons/foundations/skills.js) stay frozen and may sit in
-       a learner's stored progress, so f1 keeps them as deep: still owned, still counted to review, never needed for done. */
+       a learner's stored progress, so f1 keeps them as old: still owned, but never asked in Review or counted to review, since no
+       page can practise them after a miss (the owner, 23 December 2026). The checks of t1, c1, c2 and m1 still ask them. */
     f1: Object.freeze({ id: 'f1', title: 'Every number carries its unit', minutes: 30, skills: Object.freeze(['f1.angle', 'f1.factor', 'f1.solve', 'f1.spin']),
-      deep: Object.freeze(['f1.tip', 'f1.rel', 'f1.units', 'f1.rpm']), gate: Object.freeze([]),
+      deep: Object.freeze([]), old: Object.freeze(['f1.tip', 'f1.rel', 'f1.units', 'f1.rpm']), gate: Object.freeze([]),
       page: 'modules/00-foundations/units/f1.html' }),
     m1: Object.freeze({ id: 'm1', title: 'One equation runs every fan', minutes: 40, skills: Object.freeze(['m1.euler', 'm1.tri', 'm1.derive', 'm1.pr', 'm1.dh', 'm1.cont']),
       deep: Object.freeze(['m1.stage', 'm1.derive2', 'm1.turb', 'm1.inv', 'm1.exam']), gate: Object.freeze(['m1.design']),
@@ -949,8 +950,9 @@ html.theme-dark{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-
   const SKILL_RE = /^[a-z][a-z0-9]{0,7}\.[a-z][a-zA-Z0-9-]{0,31}$/;
   const DONE_RE = /^[a-z][a-z0-9.-]{0,40}$/;
   const SKILL_UNIT = Object.create(null);
-  Object.keys(UNITS).forEach(u => { const x = UNITS[u]; x.skills.concat(x.deep).forEach(s => { SKILL_UNIT[s] = u; }); });
+  Object.keys(UNITS).forEach(u => { const x = UNITS[u]; x.skills.concat(x.deep, x.old || []).forEach(s => { SKILL_UNIT[s] = u; }); });
   const unitOfSkill = id => SKILL_UNIT[id] || null;
+  const isOld = id => { const u = UNITS[SKILL_UNIT[id]]; return !!(u && u.old && u.old.includes(id)); };   // left out of Review and its counts, everywhere
   /* a stored skill record: an object whose numbers are finite and whose flags are flags. Anything else is corrupt. */
   const NUM = ['stage', 'streak', 'box', 'due', 'right', 'tries'];
   function goodRecord(r) {
@@ -1283,7 +1285,7 @@ html.theme-dark{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-
     const skillState = () => { const r = readState(store.get(KEYS.skills)); return r.ok ? r.state : blank(); };
 
     /* one unit: { unit, title, concept, minutes, state: 'not-started' | 'in-progress' | 'done', mastered, of, due, nextDue } (null for an unknown unit).
-       done: every one of its skills mastered and every gate passed. due: its skills (deep ones too) mastered and due now. */
+       done: every one of its skills mastered and every gate passed. due: its skills (deep ones too, old ones not) mastered and due now. */
     function unitStatus(id, st0) {
       const u = UNITS[id]; if (!u) return null;
       const st = st0 || (migrate(), skillState()), t = now();
@@ -1292,7 +1294,7 @@ html.theme-dark{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-
       const mastered = u.skills.filter(s => rec(s) && rec(s).mastered === true).length;
       const due = all.filter(s => rec(s) && rec(s).mastered === true && (rec(s).due || 0) <= t).length;
       const later = all.map(rec).filter(r => r && r.mastered === true && (r.due || 0) > t).map(r => r.due).sort((a, b) => a - b);
-      const started = all.some(rec) || Object.keys(st.done).some(k => k.indexOf(id + '.') === 0);
+      const started = all.concat(u.old || []).some(rec) || Object.keys(st.done).some(k => k.indexOf(id + '.') === 0);
       const gates = u.gate.every(k => st.done[k] === true);
       const state = mastered === u.skills.length && gates ? 'done' : started ? 'in-progress' : 'not-started';
       const c = CONCEPT[id];
@@ -1305,7 +1307,7 @@ html.theme-dark{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-
       const units = Object.keys(UNITS).map(id => unitStatus(id, st));
       const due = units.filter(x => x.due > 0);
       /* ever mastered: mastered now, or faded in review (mastered false, box 0 or more; never mastered is box -1) */
-      const any = Object.keys(st.skills).some(s => { const r = st.skills[s]; return r.unit && (r.mastered === true || (typeof r.box === 'number' && r.box >= 0)); });
+      const any = Object.keys(st.skills).some(s => { const r = st.skills[s]; return r.unit && !isOld(s) && (r.mastered === true || (typeof r.box === 'number' && r.box >= 0)); });
       return { total: due.reduce((n, x) => n + x.due, 0), units: due, anyMastered: any };
     }
     /* link from page fromId to a unit's page (hash: '#review' and the like), carrying progress */
@@ -1337,7 +1339,7 @@ html.theme-dark{--s-q-blade:#56b4e9;--s-q-swirl:#e47fbd;--s-q-axial:#2bc49a;--s-
     page: info, prev, next, related, acts, migrated: id => MIGRATED.has(id),
     concept: id => CONCEPT[id] || null, moduleConcepts: k => (MODULE[k] || []).slice(), MODULE_KEYS,
     encode, parse, parseFragment, readCode, create, temporary,
-    UNITS, SKILL_RENAMES, REVIEW_PAGE, unitOfSkill, fingerprint, units: () => Object.keys(UNITS)
+    UNITS, SKILL_RENAMES, REVIEW_PAGE, unitOfSkill, isOld, fingerprint, units: () => Object.keys(UNITS)
   };
   /* the page's own instance; in a browser it merges the page's fragment at load (coursebar.js calls arrive()) */
   const inst = create();

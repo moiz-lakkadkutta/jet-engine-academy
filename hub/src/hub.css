@@ -58,6 +58,15 @@ a.row-title{text-decoration:underline;text-underline-offset:3px;min-height:var(-
 .meter-fill{display:block;height:100%;background:var(--s-ink-2)}
 .row-count{font-family:var(--f-mono);font-size:var(--fs-min);font-variant-numeric:tabular-nums;color:var(--s-ink-2);min-width:4.5ch;text-align:right}
 .row-later{font-size:var(--fs-min);color:var(--s-ink-3);font-style:italic}
+.row-ready{font-size:var(--fs-min);color:var(--s-ink-2)}
+/* a chapter's live lesson units: the row's last line, across its whole width */
+.units{list-style:none;flex:1 0 100%;margin:0;padding:0}
+.units li{border-top:var(--s-border)}
+.unit{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:0 var(--sp-4);min-height:var(--ctl-h);padding:var(--sp-2) 0;text-decoration:none}
+.unit-id{font-family:var(--f-mono);font-size:var(--fs-min);color:var(--s-ink-2)}
+.unit-title{font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.unit-state{font-size:var(--fs-min);color:var(--s-ink-2)}
+@media (max-width:599.98px){.unit{grid-template-columns:auto 1fr}.unit-title{grid-column:1/-1;grid-row:1}}
 
 .lines{list-style:none;margin:0 0 var(--sp-6);padding:0;background:var(--surface);border:var(--s-border);border-radius:var(--r-m)}
 .line{display:grid;grid-template-columns:24px 1fr auto;align-items:center;gap:var(--sp-3);padding:var(--sp-2) var(--sp-4);min-height:var(--ctl-h)}

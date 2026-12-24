@@ -999,7 +999,7 @@ No heat engine working between these two temperatures can do better. Engineers c
 - Unit mastered earlier; some skills have faded.
 - To master this unit
 - Every skill now comes back for review after 1, 3, 10, 30 and 60 days.
-- Review found them rusty. A few problems with help on each bring them back.
+- In review you did not get them right on your own. A few problems with help on each bring them back.
 - get each skill right three times on your own (right on the first try, no help), with every type of problem in it done clean once, and pass the design task.
 - mastered ✓
 - worked example

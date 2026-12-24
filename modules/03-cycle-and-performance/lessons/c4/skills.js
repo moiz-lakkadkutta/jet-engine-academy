@@ -124,13 +124,14 @@ const PL = {
   four: { name: 'A large aircraft', n: 4, F: [45, 60], h: [8, 13], C: [15.2, 17.6] }
 };
 const NUM = { 2: 'two', 4: 'four' };
-/* A highest TSFC is a limit: it is rounded down, and no value above it is right. The answer is the limit cut to 3 figures, and what is
-   accepted reaches from there up to the limit itself and no further. The runtime always accepts half a unit of the third figure, so the
+/* A highest TSFC is a limit (limit: 'max', kit/lesson/player.js LP.LIMIT): the page rounds it down, and no value above it is right. What is
+   accepted reaches up to the limit itself and no further, and down to a little under the limit cut to 3 figures (as far below that value as
+   the limit is above it), so that working with 3-figure values still counts. The page takes no other rounding, so the
    draw keeps limits a little over half a unit up (where ordinary rounding goes over), and every taught route, to 3, 4 or 5 figures, stays under. */
 const unit3 = v => 10 ** (Math.floor(Math.log10(v)) - 2);
 const lim = (T, n, F, sec) => { const top = T * 1e6 / (n * F * sec), u = unit3(top), ans = +(Math.floor(top / u) * u).toFixed(6), part = (top - ans) / u; if (part < 0.51 || part > 0.64 || p4(top) > top) return null;
   const by = c => [c(T * 1e6 / (n * sec)) / F, c(T * 1e6 / sec) / c(n * F), c(c(T * 1e6 / sec) / n) / F, 1e6 * T / c(n * F * sec), 1000 * c(1000 * T / (n * sec)) / F], w = [...by(p4), ...by(p3)].flatMap(v => [v, p4(v)]);
-  return [...by(p4).flatMap(v => [v, p4(v)]), ...by(p5)].every(v => v <= top + 1e-9 && v >= 2 * ans - top) && w.every(v => v <= top + 1e-9 || v > ans + u * 0.75) ? { top, ans, tol: top - ans + 9e-7 } : null; };
+  return [...by(p4).flatMap(v => [v, p4(v)]), ...by(p5)].every(v => v <= top + 1e-9 && v >= 2 * ans - top) && w.every(v => v <= top + 1e-9 || v > ans + u * 0.75) ? { top, ans, tol: 2 * (top - ans) + 9e-7 } : null; };
 S['c4.trip'] = {
   title: 'Fuel for a flight', unit: 'c4',
   gen(r, o) {
@@ -148,14 +149,14 @@ S['c4.trip'] = {
         ask: 'Fuel saved on each flight', ans, unit: 'kg', tol: rel(ans, 0.008), via: c => [c(c(kgs) * sec) * pc / 100, c(C * pc / 100) * n * F * sec / 1000],
         traps: [[1000 * t, 'That is all the fuel for the flight. The question asks how much is saved.'], [ans / n, `That is for one engine. The aircraft has ${NUM[n]}.`], [1000 * t - ans, 'That is what the new engines burn. The question asks for the saving.'], [ans * 100, 'Percent means out of 100: divide by 100.'], [ans / 1000, 'That is in tonnes. The question asks for kilograms.'], [ans / 60, 'Turn hours into seconds: × 3,600.'], [ans / 3600, 'TSFC counts seconds: turn hours into seconds, × 3,600.']],
         hints: ['First all the fuel for the flight: TSFC × thrust × engines × seconds.', `The same thrust with ${sig(pc)} % less fuel for each kilonewton: save ${sig(pc)} % of it.`], sense: `The whole flight burns ${sig(t, 3)} tonnes now. In real life the saving is a little more: the aircraft does not have to carry that fuel.` }; }
-    if (m === 'limit') { const T = p3(t), { top, ans, tol } = cap, over = 'That is just over the limit: with that TSFC the flight burns more fuel than allowed. A limit is rounded down.';
-      return { m: 'limit', ctx: `${plane} and must cruise for ${hours()} on at most ${sig(T)} tonnes of fuel. ${each}. What is the highest TSFC its engines may have, in ${TU}? Give 3 figures that keep within the limit. ${note}`,
+    if (m === 'limit') { const T = p3(t), { top, tol } = cap;
+      return { m: 'limit', ctx: `${plane} and must cruise for ${hours()} on at most ${sig(T)} tonnes of fuel. ${each}. What is the highest TSFC its engines may have, in ${TU}? ${note}`,
         givens: [['fuel limit', T, 't'], ['engines', n, ''], ['net thrust, each', F, 'kN'], ['time', h, 'h']],
         steps: [{ label: 'Fuel each second, one engine', show: `${sig(T)} t × 1,000,000 ÷ (${n} × ${sig(sec, 6)} s)`, v: T * 1e6 / (n * sec), unit: 'g/s', via: c => [c(T * 1e6 / sec) / n, c(T * 1e6 / n) / sec], traps: [[T * 1e6 / sec, `That is for ${n === 2 ? 'both' : 'all four'} engines. Divide by ${n}.`], [T * 1e3 / (n * sec), 'That is in kg/s. This box asks for g/s.']] },
-          { label: 'TSFC = fuel each second ÷ net thrust, rounded down', show: `${sig(T * 1e6 / (n * sec))} g/s ÷ ${sig(F)} kN is ${sig(top)}. Rounded down:`, v: ans, unit: TU, tol }],
-        ask: 'Highest TSFC', ans, unit: TU, tol,
-        traps: [[ans + unit3(ans), over], [top * n, `That treats the aircraft as if it had one engine. It has ${NUM[n]}: divide by ${n}.`], [top * 3600, 'TSFC counts seconds: turn hours into seconds, × 3,600.'], [top * 60, 'That uses minutes. An hour has 3,600 seconds.'], [top / 1000, 'That is in kilograms. The question asks for grams: × 1,000.'], [top * F, 'That is the fuel each second for one engine, in grams. Divide it by the thrust.']],
-        hints: ['Rearrange the formula: TSFC = fuel ÷ (thrust × engines × seconds). 1 tonne is 1,000,000 g.', 'Your result is a limit, so round it down: rounded up, the flight burns too much.'], sense: `With one more figure, it is ${sig(top)}. An airline can turn its fuel limit into a number the engine maker must meet.` }; }
+          { label: 'TSFC = fuel each second ÷ net thrust', show: `${sig(T * 1e6 / (n * sec))} g/s ÷ ${sig(F)} kN`, v: top, unit: TU, tol }],
+        ask: 'Highest TSFC', limit: 'max', ans: top, unit: TU, tol,
+        traps: [[top * n, `That treats the aircraft as if it had one engine. It has ${NUM[n]}: divide by ${n}.`], [top * 3600, 'TSFC counts seconds: turn hours into seconds, × 3,600.'], [top * 60, 'That uses minutes. An hour has 3,600 seconds.'], [top / 1000, 'That is in kilograms. The question asks for grams: × 1,000.'], [top * F, 'That is the fuel each second for one engine, in grams. Divide it by the thrust.']],
+        hints: ['Rearrange the formula: TSFC = fuel ÷ (thrust × engines × seconds). 1 tonne is 1,000,000 g.', 'Your result is a limit, so round it down: rounded up, the flight burns too much.'], sense: `An airline can turn its fuel limit into a number the engine maker must meet.` }; }
     return { m: 'trip', ctx: `${plane} and cruises for ${hours()}. ${each}, at a TSFC of ${sig(C)} ${TU}. How many tonnes of fuel does it burn at cruise? ${note}`,
       givens: [['engines', n, ''], ['net thrust, each', F, 'kN'], ['TSFC', C, TU], ['time', h, 'h']],
       steps: [s1, { label: 'Fuel for the flight, in tonnes', show: `${sig(kgs)} kg/s × ${sig(h)} × 3,600 s ÷ 1,000`, v: t, unit: 't', via: c => [c(kgs) * sec / 1000], traps: [[kgs * h, 'Turn the hours into seconds too: × 3,600. Then ÷ 1,000 for tonnes.']] }],
