@@ -31,20 +31,19 @@ const gen = S.gen; S.gen = (r, o) => { const p = gen(r, o); if (p.fig) p.tri = t
 /* the two methods Watch does not show, each once with easy numbers of its own */
 const EX = {
   'f1.angle:1': ['A quick example first: sin', { t: ['', 'height', 'ramp', ''], a: 10 * Math.cos(rad(30)), b: 10 * Math.sin(rad(30)), ang: 30, un: ' m' }, 'A 10 m ramp rises at 30°. How high is its end?',
-    ['You know the long side and the angle. You want the side across from the angle, the opposite one.', 'sin = opposite ÷ long side, so opposite = long side × sin.', '10 m × sin 30° = 10 m × 0.5 = <strong>5 m</strong>.']],
+    ['You know the long side and the angle. You want the side across from the angle, the opposite one.', 'sin = opposite ÷ long side, so opposite = long side × sin.', '10 m × sin 30° = 10 m × 0.5 = <strong>5 m</strong>.'], 'sin'],
   'f1.angle:2': ['A quick example first: Pythagoras', { t: ['', '', 'straight line', ''], a: 4, b: 3, ang: 36.87, un: ' m', plain: true }, 'You walk 4 m east, then 3 m north. How far are you from the start, in a straight line?',
-    ['The two sides meet at a right angle, so you can’t just add them: 4 + 3 = 7 m is the way you walked.', 'Square each side, then add: 4² + 3² = 16 + 9 = 25.', 'Take the square root: √25 = <strong>5 m</strong>. Speeds at right angles work the same way.']]
+    ['The two sides meet at a right angle, so you can’t just add them: 4 + 3 = 7 m is the way you walked.', 'Square each side, then add: 4² + 3² = 16 + 9 = 25.', 'Take the square root: √25 = <strong>5 m</strong>. Speeds at right angles work the same way.'], 'Pythagoras']
 };
 document.addEventListener('jet:item', () => {
   const N = window.__practice || {}, ex = N.id === 'f1.angle' && N.stage === 1 && EX[N.P.variant], it = document.querySelector('#practise .item'), q = it && it.querySelector(':scope > .ctx');
   if (!ex || !q || it.querySelector('.f1ex') || (window.JetPractice.skill(N.id).cleanK || []).includes(N.P.kind)) return;
   q.insertAdjacentHTML('beforebegin', `<div class="worked f1ex"><p class="kick" tabindex="-1">${ex[0]}</p><p>${ex[2]}</p><div class="expic">${tri(ex[1], true)}</div><ol>${ex[3].map(l => `<li>${l}</li>`).join('')}</ol></div><p class="kick">Your turn</p>`);
   window.LP.crop(it.querySelector('.expic svg'));
-  /* the problem opens at its example, not past it */
-  const k = it.querySelector('.f1ex > .kick'), place = () => { const sc = it.closest('.u-scroll'); if (!sc || !k.isConnected) return; if (sc.settled) sc.settled();
+  /* a phone opens at the question (the course's rule), so a line under it leads up to the example */
+  const g = it.querySelector(':scope > .givens') || q, k = it.querySelector('.f1ex > .kick'); g.insertAdjacentHTML('afterend', `<p class="how f1up"><button type="button" class="mini-link">New here: ${ex[4]}. See the example above</button></p>`);
+  it.querySelector('.f1up button').onclick = () => { const sc = it.closest('.u-scroll'); if (sc && sc.settled) sc.settled(); k.focus({ preventScroll: true }); if (!sc) return k.scrollIntoView();
     const seg = sc.querySelector('.u-seg:not([hidden])'); sc.scrollTop += k.getBoundingClientRect().top - sc.getBoundingClientRect().top - (seg ? seg.offsetHeight : 0) - 24; };
-  requestAnimationFrame(() => { k.focus({ preventScroll: true }); place(); });
-  [150, 400].forEach(t => setTimeout(() => { if (document.activeElement === k) place(); }, t));   // the sheet settles to its height meanwhile
 });
 window.F1T = { tri };
 })();

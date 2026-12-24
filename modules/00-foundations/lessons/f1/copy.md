@@ -198,7 +198,7 @@ Generated from the unit as built: the Watch from lesson.js (numbers as the learn
 | Unit page | text | International Standard Atmosphere: at sea level 288.15 K and 101,325 Pa. |
 | Do | text | Montreal, today: a Boeing 767 like Flight 143, before take-off. The dripsticks show 6,240 L in the tanks. The flight plan needs 21,800 kg of fuel. The delivery note gives today’s fuel a density of 0.795 kg/L. The fuel truck counts litres. |
 | Do | text | What is the least fuel, in litres, the truck must add so the tanks hold the plan’s 21,800 kg? The model moves in 10 L steps: give the least that meets the plan. |
-| Do | text | Predict first: work it out on paper with units on every line. Then test it on the model. If your prediction is close, that passes the sum. If not, you get a second aircraft at the end, without the model. |
+| Do | text | Predict first: work it out on paper with units on every line. Then test it on the model. If your prediction is not close, you do the sum in three lines first. |
 | Do | text | Your prediction of the litres to add = |
 | Do | text | L |
 | Do | text | Save my prediction |
@@ -258,6 +258,9 @@ Generated from the unit as built: the Watch from lesson.js (numbers as the learn
 | Practise, angles | example before the first Pythagoras problem | A quick example first: Pythagoras. You walk 4 m east, then 3 m north. How far are you from the start, in a straight line? The two sides meet at a right angle, so you can’t just add them: 4 + 3 = 7 m is the way you walked. Square each side, then add: 4² + 3² = 16 + 9 = 25. Take the square root: √25 = 5 m. Speeds at right angles work the same way. |
 | Practise, angles | reply to adding the speeds, in each box | You added the two speeds. They are at right angles, so square each one first, then add the squares. · At right angles they do not simply add: take the square root of the line above. · At right angles they do not simply add: the long side is √(a² + b²). |
 | Practise, angles | the climb | A fighter jet climbs at 150 m/s along a path tilted 25° above the horizontal. How fast does it gain height? |
-| Do, after a prediction that was not close | second aircraft | Now one on paper, without the model. On the next stand, a smaller airliner has 3,150 L in its tanks. Its plan needs 9,400 kg. Its fuel has a density of 0.812 kg/L. How many litres must the truck add? |
-| Do, second aircraft | after two misses | Three lines do it: litres on board × density = kilograms on board. The plan minus that = kilograms still needed. Divide by the density = litres to add. |
-| Do, second aircraft | right | Right, and without the model. 3,150 L × 0.812 kg/L = 2,557.8 kg on board. 9,400 kg − 2,557.8 kg = 6,842.2 kg still needed. 6,842.2 kg ÷ 0.812 kg/L = 8,426 L. |
+| Practise, angles | under the question, when there is an example | New here: sin. See the example above · New here: Pythagoras. See the example above |
+| Do | after a prediction that was not close | That is not close yet. Do the sum in three lines, with units, and the model opens. |
+| Do | the three lines | 1. On board, in kilograms · 2. Still needed, in kilograms · 3. To add, in litres |
+| Do | each line right | 6,240 L × 0.795 kg/L = 4,960.8 kg · 21,800 kg − 4,960.8 kg = 16,839.2 kg · 16,839.2 kg ÷ 0.795 kg/L = 21,181 L |
+| Do | after two misses in a line | Show me this step |
+| Do | after the third line | You have done the sum by hand. Now move the slider and watch the real mass against the plan. |

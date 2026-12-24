@@ -50,7 +50,9 @@ ok(await tabTo(pg, '#do .mount button'), 'keyboard: reach "Open the design task"
 await pg.keyboard.press('Enter');
 ok(await pg.evaluate(() => document.activeElement.id === 'dpred'), 'focus lands in the prediction box');
 await pg.keyboard.type('20000'); await pg.keyboard.press('Enter');
-ok(await pg.evaluate(() => document.activeElement.id === 'dsl'), 'focus lands on the slider after the prediction');
+/* 20,000 L is not close: the sum in three lines comes first */
+for (const [i, v] of [G.onKg, G.moreKg, G.addL].entries()) { ok(await pg.evaluate(i => document.activeElement.id === 'dh' + i, i), `focus lands in line ${i + 1} of the sum`); await pg.keyboard.type(String(+v.toPrecision(5))); await pg.keyboard.press('Enter'); }
+ok(await pg.evaluate(() => document.activeElement.id === 'dsl'), 'focus lands on the slider after the sum');
 for (let i = 0; i < 3; i++) await pg.keyboard.press('ArrowRight');
 ok((await pg.textContent('#do output')).includes('L'), 'the slider moves by keyboard: ' + await pg.textContent('#do output'));
 ok(await tabTo(pg, '#dans'), 'keyboard: reach the answer box');
@@ -58,10 +60,6 @@ await pg.keyboard.type(String(G.addFirst - 100)); await pg.keyboard.press('Enter
 ok((await pg.innerText('#dfb')).includes('short of the plan'), 'too little: named as short of the plan');
 await pg.keyboard.press('ControlOrMeta+A'); await pg.keyboard.type(String(G.addFirst)); await pg.keyboard.press('Enter');
 ok((await pg.innerText('#dfb')).startsWith('✓ Right.'), 'the least uplift is accepted: ' + G.addFirst);
-/* the prediction was 20,000 L, not close: a second aircraft comes first, without the model */
-ok(await pg.evaluate(() => document.activeElement.id === 'dans2') && !await pg.locator('.whyq').isVisible(), 'a prediction that was not close leads to a second aircraft, focus in its box');
-const G2 = await pg.evaluate(() => F1.Q2); await pg.keyboard.type(String(Math.round(G2.addL))); await pg.keyboard.press('Enter');
-ok((await pg.innerText('#dfb2')).startsWith('✓ Right'), 'the second aircraft, by hand: ' + Math.round(G2.addL));
 ok(await tabTo(pg, '.whyq button[data-k="1"]'), 'keyboard: reach the right explanation');
 await pg.keyboard.press('Enter');
 ok(await pg.evaluate(() => JetPractice.state().done['f1.design'] === true), 'design task passed, by keyboard alone');

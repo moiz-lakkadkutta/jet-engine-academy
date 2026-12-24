@@ -48,7 +48,7 @@ problem that needs sin or Pythagoras (`pics/practise.js`). The worked example an
 A live model of the 767's tanks: a slider for litres to add (10 L steps). It shows the litres on board, their mass at
 0.803 kg/L, the plan's 22,300 kg, and a ghost bar of what the 1983 sum (× 1.77) claimed. Predict by hand first, then find
 the **least fuel that meets the plan** (20,090 L in 10 L steps). The explain question: why the 1.77 sum looked fine.
-In the sample a prediction within 0.5 % passes the sum; after any other, a second aircraft comes without the model (calc.js `Q2`).
+In the sample a prediction within 0.5 % opens the model at once; any other is followed by the sum in three typed lines first.
 A simulator deck does not fit: no simulator shows a refuel or a unit conversion, so the Do stays in the unit page.
 
 ## Exit level
