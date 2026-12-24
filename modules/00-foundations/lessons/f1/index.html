@@ -58,6 +58,12 @@
   .mini-link{min-height:44px;padding:0;background:none;border:none;color:var(--ink-3);text-decoration:underline;cursor:pointer;font:inherit;font-size:var(--fs-min)}
   /* the Do's tank picture */
   .tank text{font:15px var(--f-ui);fill:var(--ink)}.tank .k{fill:var(--ink-2)}.tank .bar{fill:var(--s-q-axial)}.tank .ghost{fill:none;stroke:var(--ink-2);stroke-width:2;stroke-dasharray:6 5}.tank .need{stroke:var(--ink);stroke-width:2.5;stroke-dasharray:2 4}.tank .now{fill:var(--s-q-axial);opacity:.45}
+  /* Practise, skill 4: the asked side's value comes when the problem is over */
+  svg .pans{visibility:hidden}body:has(#practise .item > .go:not([hidden])) svg .pans{visibility:visible}body:has(#practise .item > .go:not([hidden])) svg text:has(.pq){visibility:hidden}
+  .f1ex .kick:focus{outline:none}
+  .hand .fbs{margin:var(--sp-1) 0 var(--sp-2);line-height:1.5}.hand .show{min-height:44px;margin-bottom:var(--sp-2)}
+  .expic svg{display:block;width:min(100%,250px);height:auto;margin:var(--sp-2) 0}
+  .expic svg text{font:23px var(--f-ui);fill:var(--s-ink)}.expic svg .k{fill:var(--s-ink-2)}.expic svg .ln{stroke:var(--s-ink);stroke-width:2;fill:none}
 </style>
 <script src="../../../../kit/story/story.js"></script><script src="../../../../kit/course/concepts.js"></script><script src="../../../../kit/course/course.js"></script>
 <script src="../../../../kit/reference/reference.js"></script>
@@ -66,6 +72,9 @@
 <script>JetLessonPaths.loadRuntime('practice.js');</script>
 <script src="calc.js"></script>
 <script src="../../../../kit/lesson/pics.js"></script>
+<script src="pics/common.js"></script>
+<script src="pics/practise.js"></script>
+<script src="fun/short.js"></script>
 <script src="fun/missions.js"></script>
 <link rel="stylesheet" href="fun/look.css">
 <script src="fun/open-voice.js"></script>
@@ -82,8 +91,8 @@
   <ol class="parts" id="parts"></ol>
 
   <section class="part" id="watch"><h2>1 · Watch</h2><p class="why">About 4 min to listen, about 10 with the questions. You redo the fuel sum that went wrong in 1983, convert ESN 011’s fuel flow, turn a formula round and find the angle the air meets the fan tip.</p><div class="mount"><a class="btn" href="watch.html">▶ Watch: Every number carries its unit</a></div></section>
-  <section class="part" id="practise"><h2>2 · Practise</h2><p class="why">Four skills. Each starts as a worked example, then guided (formula skills: with the first step shown), then on your own. Three clean answers on your own master a skill, with every type of problem in it done clean once (a right answer on a later try, or with a hint, does not add to the count). Fresh numbers and different machines every time. About 20 to 30 min in total: your progress saves, so stop whenever you like.</p><div class="mount"></div></section>
-  <section class="part" id="do"><h2>3 · Do: refuel the 767 right</h2><p class="why">Predict first, by hand, then test it on a live model of the aircraft’s tanks. About 5 min.</p><div class="mount"></div></section>
+  <section class="part" id="practise"><h2>2 · Practise</h2><p class="why">Four missions, one for each skill. Three right answers finish a mission and build a part of ESN 011. Your progress saves, so stop whenever you like.</p><div class="mount"></div></section>
+  <section class="part" id="do"><h2>3 · Do: refuel the 767 right</h2><p class="why">Work it out first, by hand, then test it on a live model of the aircraft’s tanks. About 5 min.</p><div class="mount"></div></section>
 
   <section class="gate" id="gate" aria-labelledby="gh"></section>
   <details class="key" id="outcomes"><summary>Learning outcomes, textbook chapters and notation</summary>
@@ -221,9 +230,10 @@
     el.innerHTML = `<div class="item design">
       <p class="ctx">Montreal, today: a Boeing ${G.type} like Flight ${G.flight}, before take-off. The dripsticks show <strong>${f(Q.onL)} L</strong> in the tanks. The flight plan needs <strong>${f(Q.needKg)} kg</strong> of fuel. The delivery note gives today’s fuel a density of <strong>${f(Q.rho, 3)} kg/L</strong>. The fuel truck counts litres.</p>
       <p class="ctx"><strong>What is the least fuel, in litres, the truck must add so the tanks hold the plan’s ${f(Q.needKg)} kg?</strong> The model moves in ${STEP} L steps: give the least that meets the plan.</p>
-      <p class="ctx">Predict first: work it out on paper with units on every line. Then test it on the model.</p>
+      <p class="ctx">Predict first: work it out on paper with units on every line. Then test it on the model. If your prediction is not close, you do the sum in three lines first.</p>
       <form class="num-row predict"><label for="dpred">Your prediction of the litres to add =</label> <input id="dpred" inputmode="decimal" aria-describedby="dfbp"> <span>L</span> <button class="btn primary" type="submit">Save my prediction</button></form>
       <p class="fbp" id="dfbp" aria-live="polite"></p>
+      <div class="hand" hidden></div>
       <div class="model" hidden>
         <div class="slider"><label for="dsl">Litres to add</label> <button type="button" class="mini" data-d="-100" aria-label="${f(100 * STEP)} litres less">−${f(100 * STEP)}</button><button type="button" class="mini" data-d="-1" aria-label="${STEP} litres less">−${STEP}</button><input id="dsl" type="range" min="0" max="${MAXL}" step="${STEP}" value="${Q.start}"><button type="button" class="mini" data-d="1" aria-label="${STEP} litres more">+${STEP}</button><button type="button" class="mini" data-d="100" aria-label="${f(100 * STEP)} litres more">+${f(100 * STEP)}</button> <output for="dsl"></output><span class="live" aria-hidden="true"></span></div>
         <p class="ctx">The slider starts at what the ${G.year} method would add today, ${f(Q.wAddL)} L, rounded to its ${STEP} L steps: ${f(Q.start)} L.</p>
@@ -243,8 +253,24 @@
     q('form.predict').onsubmit = e => { e.preventDefault(); const v = num(q('#dpred').value);
       if (!Number.isFinite(v)) { q('.fbp').textContent = 'Type a number first: your best estimate is fine.'; return; }
       pred = v; q('form.predict').querySelectorAll('input, button').forEach(x => { x.disabled = true; });
-      q('.fbp').innerHTML = `<strong>Prediction saved: ${f(v)} L.</strong> It is not marked: you compare it with the answer at the end. Now move the slider and watch the real mass against the plan. The −${f(100 * STEP)} and +${f(100 * STEP)} buttons move it fast; −${STEP} and +${STEP} step it exactly.`;
-      q('.model').hidden = false; draw(); rng.focus(); };
+      const near = Math.abs(v - Q.addL) <= Q.near * Q.addL, how = `Now move the slider and watch the real mass against the plan. The −${f(100 * STEP)} and +${f(100 * STEP)} buttons move it fast; −${STEP} and +${STEP} step it exactly.`;
+      const show = () => { q('.model').hidden = false; draw(); rng.focus(); };
+      q('.fbp').innerHTML = `<strong>Prediction saved: ${f(v)} L.</strong> ${near ? `You compare it with the answer at the end. ${how}` : 'That is not close yet. Do the sum in three lines, with units, and the model opens.'}`;
+      if (near) show(); else hand(() => { q('.fbp').innerHTML = `<strong>Prediction: ${f(v)} L.</strong> You have done the sum by hand. ${how}`; show(); }); };
+    /* a prediction that was not close: the sum comes before the model, so the slider only confirms it. Each slip has its name, and after two misses a step can be shown */
+    const hand = then => { const box = q('.hand'); box.hidden = false;
+      const S3 = [['On board, in kilograms', Q.onKg, 'kg', `${f(Q.onL)} L × ${f(Q.rho, 3)} kg/L = ${f(Q.onKg, 1)} kg`, [[Q.onL / Q.rho, 'Multiply: L × kg/L, so litres cancel and kilograms are left.'], [Q.onL * G.wrong, `That is the ${G.year} mistake: ${f(G.wrong, 2)} is pounds per litre. Use the density in kg/L.`]]],
+        ['Still needed, in kilograms', Q.moreKg, 'kg', `${f(Q.needKg)} kg − ${f(Q.onKg, 1)} kg = ${f(Q.moreKg, 1)} kg`, [[Q.needKg - Q.onL, 'That is kilograms minus litres. Take away the kilograms on board.'], [Q.needKg + Q.onKg, 'Take away what is on board already.']]],
+        ['To add, in litres', Q.addL, 'L', `${f(Q.moreKg, 1)} kg ÷ ${f(Q.rho, 3)} kg/L = ${f(Q.addL)} L`, [[Q.moreKg * Q.rho, 'Divide: kg ÷ (kg/L), so kilograms cancel and litres are left.'], [Q.moreKg, 'That is still kilograms. The truck counts litres: divide by the density.'], [Q.needKg / Q.rho, `That fills the plan from empty: the tanks already hold ${f(Q.onL)} L.`]]]];
+      const step = i => { if (i === S3.length) return then(); const [name, val, un, line, slips] = S3[i], d = document.createElement('div'); let miss = 0;
+        d.innerHTML = `<form class="num-row"><label for="dh${i}">${i + 1}. ${name} =</label> <input id="dh${i}" inputmode="decimal" aria-describedby="dhf${i}"> <span>${un}</span> <button class="btn primary" type="submit">Check</button></form><p class="fbs" id="dhf${i}" role="status"></p><button type="button" class="btn show" hidden>Show me this step</button>`; box.append(d);
+        const inp = d.querySelector('input'), say = d.querySelector('.fbs'), sh = d.querySelector('.show');
+        sh.onclick = () => { say.className = 'fbs fb'; say.innerHTML = `${line}. Type the result to go on.`; inp.focus(); inp.select(); };
+        d.querySelector('form').onsubmit = e => { e.preventDefault(); const v = num(inp.value); if (!Number.isFinite(v)) { say.className = 'fbs'; say.textContent = 'Type a number first.'; return; }
+          if (Math.abs(v - val) > Q.near * val) { const t = slips.find(([x]) => Math.abs(v - x) <= Q.near * x); inp.setAttribute('aria-invalid', 'true'); say.className = 'fbs fb bad'; say.innerHTML = `<strong>Not yet.</strong> ${t ? t[1] : 'Check this line and its units.'}`; sh.hidden = ++miss < 2; inp.focus(); inp.select(); (sh.hidden ? say : sh).scrollIntoView({ block: 'nearest' }); return; }
+          inp.removeAttribute('aria-invalid'); d.querySelectorAll('input, button').forEach(x => { x.disabled = true; }); sh.hidden = true; say.className = 'fbs fb ok'; say.innerHTML = line; step(i + 1); };
+        inp.focus(); d.scrollIntoView({ block: 'nearest' }); };
+      step(0); };
     q('.dpic').innerHTML = model(+rng.value, true).svg;   // the stage shows the tanks from the start, no mass before the prediction
     rng.oninput = () => draw(); q('.dpic').model = { at: x => model(x).svg, min: +rng.min, max: +rng.max };   // a unit page frames its stage for the whole range (kit/lesson/unit.js)
     el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { rng.value = Math.min(MAXL, Math.max(0, +rng.value + b.dataset.d * STEP)); draw(); });
@@ -255,7 +281,7 @@
         fb.innerHTML = v < lo ? `<strong>✗ Not yet.</strong> With ${f(v)} L added the tanks would hold ${f((Q.onL + v) * Q.rho, Q.needKg - (Q.onL + v) * Q.rho < 1 ? 1 : 0)} kg: ${f(Q.needKg - (Q.onL + v) * Q.rho, 1)} kg short of the plan’s ${f(Q.needKg)} kg. ${v > lo - STEP ? `So close: the truck meters in ${STEP} L steps, so round up to the next ${STEP} L.` : 'Add more.'}` : `<strong>✗ Not yet.</strong> That meets the plan, but less will do.${Math.abs(v - Q.needKg / Q.rho) <= 50 ? ` That fills the plan from empty: the tanks already hold ${f(Q.onL)} L.` : ''} Find the least, to the nearest ${STEP} L above the exact sum.`; { const a = Math.min(999999, Math.max(0, v)); rng.value = a; draw(a); } inp.focus(); return; }   // the picture shows the litres the text is about
       inp.removeAttribute('aria-invalid'); fb.classList.remove('bad'); fb.classList.add('good');
       const off = pred - Q.addL, naive = Math.abs(pred - (Q.needKg - Q.onL)) <= 50, empty = Math.abs(pred - Q.needKg / Q.rho) <= 50;
-      fb.innerHTML = `<strong>✓ Right.</strong> ${Math.abs(off) <= 50 ? `Your prediction, ${f(pred)} L, was within 50 L: well worked.` : `Your prediction was ${f(pred)} L, ${f(Math.abs(off))} L ${off > 0 ? 'too much' : 'too little'}.${naive ? ` That is ${f(Q.needKg)} kg − ${f(Q.onL)} L: kilograms minus litres. Turn the litres into kilograms first.` : empty ? ' That fills the plan from empty: take off what is on board first.' : ''}`}`;
+      fb.innerHTML = `<strong>✓ Right.</strong> ${Math.abs(off) <= Q.near * Q.addL ? `Your prediction, ${f(pred)} L, was within ${f(Math.ceil(Q.near * Q.addL))} L: well worked.` : `Your prediction was ${f(pred)} L, ${f(Math.abs(off))} L ${off > 0 ? 'too much' : 'too little'}.${naive ? ` That is ${f(Q.needKg)} kg − ${f(Q.onL)} L: kilograms minus litres. Turn the litres into kilograms first.` : empty ? ' That fills the plan from empty: take off what is on board first.' : ''}`}`;
       rng.value = Q.addFirst; draw(); q('form.final').querySelectorAll('input, button').forEach(x => { x.disabled = true; });
       const ex = { q: `The ${G.year} method would add only ${f(Q.wAddL)} L today. Why does it look right on paper?`, ans: 1,
         choices: ['The dripsticks are misread, so the litres on board come out wrong', `${f(G.wrong, 2)} is pounds per litre, so its “kilograms” are really pounds`, 'The fuel is denser today, so each litre weighs more than planned'],
