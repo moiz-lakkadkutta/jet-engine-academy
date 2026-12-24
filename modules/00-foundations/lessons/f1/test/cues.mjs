@@ -20,11 +20,12 @@ const parts = pg => pg.evaluate(() => { const fig = t => t.replace(/\s+/g, ' ').
     for (const e of d.querySelectorAll('[data-at],[data-hi]')) { const k = `${e.dataset.at ?? '-'}/${e.dataset.hi ?? '-'} ${fig(e.textContent) || [...e.children].map(x => x.tagName).slice(0, 4).join('+') || e.tagName}`; o[k] = (o[k] || 0) + 1; } return Object.entries(o).map(([k, n]) => n > 1 ? `${k} x${n}` : k); };
   return LESSON.steps.map(s => ({ pic: list(s.pic), narrow: list(s.picNarrow), eq: Object.entries(s.eqAt || {}).map(([k, v]) => `${k} ${fig(JSON.stringify(v)).replace(/["[\]{}]/g, '')}`) })); });
 const words = async () => { const pg = await b.newPage(); await pg.goto(U); await pg.waitForFunction(() => window.LESSON && window.LESSON_VOICE);
-  const S = await pg.evaluate(() => LESSON.steps.map(s => ({ say: s.say, p: LP.sentences(s.say), moves: s.moves, t: LESSON_VOICE.clips[s.say]?.t }))), V = await pg.evaluate(() => [LESSON_VOICE.voice, Object.keys(LESSON_VOICE.clips).length]);
+  const S = await pg.evaluate(() => LESSON.steps.map(s => ({ find: s.find, wait: !!LESSON_VOICE.clips[s.find], say: s.say, p: LP.sentences(s.say), moves: s.moves, t: LESSON_VOICE.clips[s.say]?.t }))), V = await pg.evaluate(() => [LESSON_VOICE.voice, Object.keys(LESSON_VOICE.clips).length]);
   S.forEach((s, i) => { const at = AT[i + 1] || []; at.forEach((w, n) => { const k = s.moves ? s.moves[n] : n; ok(s.p[k]?.startsWith(w), `step ${i + 1}: move ${n} happens at "${s.p[k]}", not at "${w}"`); });
     ok(s.t && s.t.length === s.p.length && s.t.every((x, k) => !k || x > s.t[k - 1]), `step ${i + 1}: a recorded clip with a start for each of its ${s.p.length} sentences`); ok(!/[[\]]/.test(s.say), `step ${i + 1}: a word for the voice only stands in the caption`); });
   (await parts(pg)).forEach((x, i) => { for (const k of ['pic', 'narrow', 'eq']) { const w = PARTS[i][k], g = x[k]; ok(JSON.stringify(w) === JSON.stringify(g), `step ${i + 1} ${k}: a part comes at another sentence: ${g.filter(q => !w.includes(q)).join(' | ')} instead of ${w.filter(q => !g.includes(q)).join(' | ')}`); } });
-  ok(V[0] === 'Hope' && V[1] === S.length, `one voice, Hope, and no clip too many (${V})`); await pg.close(); };
+  const W = S.filter(s => s.find); ok(W.length === 1 && W.every(s => s.wait), 'the prompt before the tap has its clip of silence');
+  ok(V[0] === 'Hope' && V[1] === S.length + W.length, `one voice, Hope, and no clip too many (${V})`); await pg.close(); };
 const run = async (reduce, only) => {
   const ctx = await b.newContext({ viewport: { width: 1280, height: 860 }, reducedMotion: reduce ? 'reduce' : 'no-preference' });
   await ctx.route(u => /fonts\.(googleapis|gstatic)/.test(u.href), r => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));

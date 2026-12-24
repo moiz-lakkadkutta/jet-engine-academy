@@ -54,8 +54,8 @@ const CSS = `.f1o{${TOKENS};position:fixed;inset:0;z-index:9000;display:grid;gri
 .f1o .o-on{opacity:0;transition:opacity .5s}
 .m-year:not(.m-alt) .k-year,.m-alt .k-alt,.m-off1 .k-off1,.m-off2 .k-off2,.m-units .k-units,.m-ring .k-ring,.m-lens .k-lens{opacity:1}
 .f1o .k-run{transition:opacity .9s}.m-off1 .e1 .k-run,.m-off2 .e2 .k-run{opacity:0}
-/* the second engine stopped on the way down */
-.m-alt.m-off2 .k-alt{opacity:0}
+/* both engines stopped on the way down, not at the height of the cruise */
+.m-alt.m-off1 .k-alt{opacity:0}
 .f1o .k-plane{transition:transform 2.4s ease-in-out}.m-off2 .k-plane{transform:translateY(16px) rotate(-3deg)}
 .f1o .k-lens{transform:translate(70px,40px);transition:opacity .4s,transform 1.4s ease-out}.m-lens .k-lens{transform:none}
 .f1o .a{animation-play-state:running}.f1o .cl{animation:o-cloud 9s linear infinite;animation-delay:calc(var(--i)*-1.5s);transform-origin:200px 222px}

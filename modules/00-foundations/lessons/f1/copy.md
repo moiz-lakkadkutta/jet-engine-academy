@@ -42,7 +42,7 @@ Generated from the unit as built: the Watch from lesson.js (numbers as the learn
 | Watch 5 (ch. 2) | answer explained | 7,682 L × 0.803 kg/L = 6,168.6 kg on board. 22,300 kg − 6,168.6 kg = 16,131.4 kg still needed. 16,131.4 kg ÷ 0.803 kg/L = 20,088.9 L, about 20,089 L. Sense check: fuel is lighter than water, so there are more litres than kilograms. |
 | Watch 6 (ch. 2) | question, before the voice | This is the 1983 sum. Tap the first line that is wrong. |
 | Watch 6 (ch. 2) | lines | 7,682 L × 1.77 kg/L = 13,597 kg on board / 22,300 kg − 13,597 kg = 8,703 kg to add / 8,703 kg ÷ 1.77 kg/L = 4,917 L to add |
-| Watch 6 (ch. 2) | caption until the tap | Your turn first: tap a line. Then you hear the answer. |
+| Watch 6 (ch. 2) | caption until the tap | Your turn first: tap a line. Then comes the answer. |
 | Watch 6 (ch. 2) | hints | Hold each line against your own sum in the step before. / In your sum, one litre of this fuel had a mass of 0.803 kg. |
 | Watch 6 (ch. 2) | wrong line 2 | Kilograms minus kilograms: this line is sound. But is 13,597 kg right? |
 | Watch 6 (ch. 2) | wrong line 3 | Kilograms ÷ (kg/L) does leave litres. But this 1.77 was used once before. |
@@ -252,6 +252,6 @@ Generated from the unit as built: the Watch from lesson.js (numbers as the learn
 |---|---|---|
 | Opening | spoken and on screen (the owner's words) | Okay, so... picture this. It’s 1983. Brand-new plane, 41,000 feet up. And one engine just... stops. Okay. Not great. And then the OTHER one stops. Everybody got out fine, by the way. But here’s the crazy part: nobody forgot the fuel! Somebody just... mixed up two units. One tiny little sum. So... wanna find the mistake with me? Come on. And then we’ll try the same trick on our own jet engine. |
 | Opening | on screen, from the second engine to the sum | All 69 people landed safely. |
-| Opening | labels in the pictures | 1983 · 41,000 ft · stopped · FUEL · Fuel sheet · in the tanks 7,682 L · needed 22,300 kg · add ? L · ESN 011 · cold in · hot out |
+| Opening | labels in the pictures | 1983 · 41,000 ft (until the first engine stops) · stopped · FUEL · Fuel sheet · in the tanks 7,682 L · needed 22,300 kg · add ? L · ESN 011 · cold in · hot out |
 | Opening | card | Meet ESN 011. This is ESN 011, the airliner engine you help to build and test in this course. At the end you can do four things: change one unit into another, turn a formula round, work out how fast the tips of its fan move, and find the angle at which the air meets them. |
 | Opening | buttons | Pause / Play · Skip · Let’s go · See it again |

@@ -44,7 +44,7 @@ const B = [
   say: `Okay, that sum again, with a unit on every line. The dripsticks gave litres. The density turns them into kilograms. Litres cancel litres... so ${f(G.onKg)} kilograms are on board. How many litres must the truck add?`,
   moves: [0, 1, 3, 4] },
 /* the learner finds the wrong line first; what is said (and "Explain again") waits for that tap: fun/find.js */
-{ ch: 1, pic: P.wrong, find: true,
+{ ch: 1, pic: P.wrong, find: 'Your turn first: tap a line. Then comes the answer.',
   eq: [['a|litres added|u'], [`n|${f(G.wAddL)} L|n`]], eqDone: [['w|1983 factor|u'], [`f|${f(G.wrong, 2)} lb/L|n`]],
   ask: { q: `This is the ${G.year} sum. Tap the first line that is wrong.`, lines: true, ans: 0,
     choices: [`${f(G.onL)} L × ${f(G.wrong, 2)} kg/L = ${f(G.wOnKg)} kg on board`, `${f(G.needKg)} kg − ${f(G.wOnKg)} kg = ${f(G.wMoreKg)} kg to add`, `${f(G.wMoreKg)} kg ÷ ${f(G.wrong, 2)} kg/L = ${f(G.wAddL)} L to add`],
