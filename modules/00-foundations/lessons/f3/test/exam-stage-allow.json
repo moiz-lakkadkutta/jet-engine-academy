@@ -1,5 +1,8 @@
 {
   "one": {
     "f3.eig:1": "The answer is exactly 0.25, 0.5, 2, 3 or 4 and is right to within 0.5 %, so its 1-figure rounding is the answer itself or more than 2 % away."
+  },
+  "cut": {
+    "f3.eig:1": "The answer is exactly 0.25, 0.5, 2, 3 or 4: it has no more figures to cut off."
   }
 }

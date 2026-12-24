@@ -157,5 +157,7 @@ Settled on main 32d15f9: `method` and `methodMiss` (f3.derive gives one pair for
 - f3.eig, "the second factor": the push down can now be −1 too, so the answer is no longer always the first row's number divided by 1.
 - f3.eig, "find s": right within 0.5 %, no longer 1 %. The exemption "near" in `test/exam-stage-allow.json` is gone; "one" stays.
 - Do: the reply to each reason of the last question comes whole on screen. New check in `phones.mjs`, at 390x664, 390x844 and 1280x800; it failed 9 of 9 before the reply had its margin.
+- f3.eig, "find s": named under "cut" in `test/exam-stage-allow.json`, because 0.25, 0.5, 2, 3 and 4 have no figures to cut off.
+- On update 8 as merged (269bbb0c): the gate 43 of 43 at 390 and 1280, at the first try; all of the lesson's own tests passed.
 - routes.mjs: 1,352,559 right and 846,851 wrong answers typed, 0 judged wrongly.
 - Still open, for the batch after round 2: the other findings of the design and wording reviews.
