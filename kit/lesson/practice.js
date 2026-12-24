@@ -149,6 +149,7 @@ const focusIn = x => { if (!x) return; x.focus({ preventScroll: true }); request
 function item(el, id, stage, done, meta, opts = {}) {
   const S = SK[id], formula = S.kind === 'formula', P = opts.P || fresh(S, id, { first: !formula && (stage < 1 || (stage === 1 && !opts.newKind && !((ST.skills[id] || {}).guided))), solo: stage >= 2, proof: stage === 1 }, []);   // the worked example is the first machine; guided items already meet the others
   remember(id, P.variant, P.nForms);
+  const qid = `q-${id.replace(/\W/g, '')}`, told = formula ? qid : `${qid} ${qid}p`;   /* what each box is read with: the question, and the line about figures */
   if (stage === 0 && ST.skills[id]) { ST.skills[id].w0 = P.variant; ST.skills[id].wm = P.m; }
   window.__practice = { id, P, stage };   // for the browser checks
   const multi = !formula && stage >= 2 && !!P.multi;
@@ -184,13 +185,13 @@ function item(el, id, stage, done, meta, opts = {}) {
     <p class="meta">${meta || ''}<span class="stage s${Math.min(stage, 2)}">${stageName}</span></p>
     ${stage === 0 && S.intro ? `<p class="intro">${S.intro}</p>` : ''}
     ${ex ? `<div class="worked"><p class="kick">Worked example: a different formula, the same method</p><p>${ex.ctx}</p><ol>${(ex.work || [ex.show]).map(w => `<li>${w}</li>`).join('')}</ol><p class="how">${howLine(ex, S)}</p></div><p class="kick">Your turn</p>` : ''}
-    <p class="ctx" role="heading" aria-level="3" id="q-${id.replace(/\W/g, '')}">${P.ctx}</p><p class="vh" aria-live="polite"></p><p class="vh notes" aria-live="polite"></p>
+    <p class="ctx" role="heading" aria-level="3" id="${qid}">${P.ctx}</p><p class="vh" aria-live="polite"></p><p class="vh notes" aria-live="polite"></p>
     ${vals.length ? `<ul class="givens">${vals.map(([k, v, u, f]) => `<li>${k} = <strong>${f ?? sig(v, 5)}</strong> ${u}</li>`).join('')}</ul>` : ''}
     ${S.pic && P.tri ? `<div class="pic">${S.pic(P)}</div>` : ''}
     ${chain ? `<ol class="chain">${rows}</ol>${keyOnly ? '<button class="btn primary markall" type="button">Mark my answers</button><p class="marknote">Work on paper or the scratch pad. All boxes are marked together; you can correct any that are wrong.</p>' : ''}`
       : formula ? `${start}<form class="num-row formula final"><label>${P.ask}</label> <input spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="Your formula for ${esc(P.ask.replace(/\s*=\s*$/, ''))}"> <button class="btn primary" type="submit">Check</button></form>${LP.formulaHelp(P.vars, `${P.ctx} ${P.ask}`)}`
       : `<form class="num-row final"><label>${P.ask} =</label> <input inputmode="decimal" aria-label="${esc(P.ask)}${P.unit && !P.unit.startsWith('(') ? ' in ' + esc(P.unit) : ''}">${pm(P.ans < 0 || P.absOK, esc(P.ask))} <span>${P.unit}</span> <button class="btn primary" type="submit">Check</button></form>`}
-    ${formula ? '' : `<p class="prec">${P.whole ? WHOLE.line : P.limit ? LP.LIMIT[P.limit].line : 'Give 3 significant figures; keep full precision, or at least 4 figures, until the last step. If you give fewer, you get a free reminder, not a miss.'}</p>`}
+    ${formula ? '' : `<p class="prec" id="${qid}p">${P.whole ? WHOLE.line : P.limit ? LP.LIMIT[P.limit].line : 'Give 3 significant figures; keep full precision, or at least 4 figures, until the last step. If you give fewer, you get a free reminder, not a miss.'}</p>`}
     <div class="judge" hidden></div>
     <p class="fb" hidden></p>
     <button class="btn primary go" hidden>Next problem</button>
@@ -386,7 +387,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     form.insertAdjacentHTML('beforebegin', `<ol class="chain">${rows}</ol>`); chain = true; $('.item').classList.add('many');
     const li = $('.chain').lastElementChild, box = li.querySelector('input'); inp.setAttribute('aria-label', box.getAttribute('aria-label')); box.replaceWith(inp); form.remove(); li.append(fb); inp.value = val;
     if (find) { fb.insertAdjacentHTML('afterend', `<p class="stepsback">${BACK}</p>`); el.querySelector('.vh').textContent = BACK; }   // find: there is a mistake to find. Not after a note on rounding: the steps are right, and only the writing is not
-    el.querySelectorAll('.chain input').forEach(x => { if (x !== inp) x.setAttribute('aria-describedby', qid); });
+    el.querySelectorAll('.chain input').forEach(x => { if (x !== inp) x.setAttribute('aria-describedby', told); });
     wireSteps(); wireRow($('.chain'));
     inp.focus({ preventScroll: true }); inp.select(); if (kept) { noted(); st.notedAt = inp; }   /* the new boxes are empty: the close note still stands for what is typed */
     /* the message at the foot of what is on screen, so the steps that came back show above it, from the first where they fit */
@@ -439,7 +440,6 @@ function item(el, id, stage, done, meta, opts = {}) {
   });
   };
   if (chain) wireSteps();
-  const qid = `q-${id.replace(/\W/g, '')}`;
   const wireRow = root => {
   root.querySelectorAll('.pm').forEach(b => b.onclick = () => { const inp = b.parentElement.querySelector('input'); inp.value = /^\s*[-−]/.test(inp.value) ? inp.value.replace(/^\s*[-−]/, '') : '-' + inp.value; inp.focus(); });
   root.querySelectorAll('.how').forEach(b => b.onclick = () => { st.hints++; const i = +b.dataset.how, sh = b.parentElement; sh.innerHTML = P.steps[i].show; sh.id = sh.id || `sh${i}-${Math.random().toString(36).slice(2, 6)}`; const inp = el.querySelector(`.chain li[data-i="${i}"] input`); if (inp) { inp.setAttribute('aria-describedby', `${inp.getAttribute('aria-describedby') || ''} ${sh.id}`.trim()); inp.focus(); } });   /* the working just shown is read with its box */
@@ -463,7 +463,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     $('.panels').classList.toggle('two', !padEl.hidden && !calcEl.hidden);
   });
   // a new item, or one the learner comes back to: its top comes into view and focus goes to the first answer box
-  el.querySelectorAll('.chain input, form.final input').forEach(x => x.setAttribute('aria-describedby', qid));   // each box is read with its question
+  el.querySelectorAll('.chain input, form.final input').forEach(x => x.setAttribute('aria-describedby', told));   // each box is read with its question and the line about figures
   go.show = () => {
   window.__practice = { id, P, stage };
   el.scrollIntoView({ block: 'start', behavior: 'auto' });
@@ -527,7 +527,7 @@ function ladder(el, ids, opts = {}) {
   const kept = {}; let now1 = null;
   const mark = id => { const s = sk(id); return [s.tries, s.right, s.stage, s.streak, s.mastered].join(); };
   const keep = () => { const it = el.querySelector('.item'); if (now1 && it && now1.go.open()) kept[now1.id] = { ...now1, it }; now1 = null; };
-  const back = id => { const k = kept[id]; delete kept[id]; catchUp(); if (!k || k.at !== mark(id)) return false; el.replaceChildren(k.it); el.querySelector('.skillnav')?.remove(); now1 = k; addNav(id); k.go.show(); return true; };
+  const back = id => { const k = kept[id]; delete kept[id]; catchUp(); if (!k || k.at !== mark(id)) return false; el.replaceChildren(k.it); el.querySelector('.skillnav')?.remove(); now1 = k; addNav(id); k.go.show(); const c = k.it.querySelector('.calc:not([hidden])'); if (c && getComputedStyle(c).position !== 'fixed') { el.closest('.u-scroll')?.settled?.(); c.querySelector('input').focus({ preventScroll: true }); requestAnimationFrame(() => LP.seePanel(c)); } return true; };   /* a calculator left open has its box and its = key in view again, as when it was opened: the page no longer holds the question in place */
   const run = () => {
     const id = cur && (!sk(cur).mastered || cur === extraId) ? cur : ids.find(i => !sk(i).mastered && sk(i).last === 'faded') || ids.find(i => !sk(i).mastered);
     if (!id) { const nx = typeof opts.next === 'function' ? opts.next() : opts.next; el.innerHTML = `<div class="item doneall"><p class="ctx"><strong>All ${ids.length} skills ${opts.name ? 'in ' + opts.name + ' ' : ''}mastered.</strong> Each one comes back for review after 1, 3, 10, 30 and 60 days. To practise one again now, choose it below: it stays mastered.</p>${nx ? `<p>${[].concat(nx).map((x, j) => `<a class="btn${j ? '' : ' primary'}" href="${x.href}">${x.label}</a>`).join(' ')}</p>` : ''}</div>`; addNav(null); el.querySelector('a.btn')?.focus({ preventScroll: true }); opts.onDone?.(); return; }

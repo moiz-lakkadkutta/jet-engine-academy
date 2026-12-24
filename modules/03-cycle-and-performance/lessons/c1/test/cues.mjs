@@ -2,7 +2,7 @@
 //   node modules/03-cycle-and-performance/lessons/c1/test/cues.mjs
 // (a) every data-at part of every step's own picture is hidden before its sentence and shown at it (?mute paces the captions);
 // (l) every question step at 1280×800 shows the picture, board and question above the bar, and at 390 the question heading;
-// (m) every picture text is at least 14 px at 390 px; (p) Tab from the question reaches the answer; no page errors.
+// (m) every picture text on the built page is at least 14 px on phones; (p) Tab from the question reaches the answer; no page errors.
 import { serve, open, chromium, UNIT } from './serve.mjs';
 const srv = await serve(), BASE = `http://127.0.0.1:${srv.address().port}/`, W = UNIT + 'watch.html?mute';
 let pass = 0, fail = 0; const ok = (n, c, info = '') => { if (c) pass++; else { fail++; console.log(`FAIL ${n}${info ? ': ' + info : ''}`); } };
@@ -55,16 +55,19 @@ try {
     }
   }
 
-  /* (m) picture text at 390 px */
-  { const { page, ctx } = await open(browser, BASE, W, { width: 390, height: 844 }); await page.waitForFunction(() => window.__lesson);
-    const n = await page.evaluate(() => window.__lesson.B.length), small = [];
-    for (let i = 1; i <= n; i++) {
-      await page.evaluate(i => window.__lesson.go(i - 1), i); await page.waitForTimeout(1100);
-      const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (wide > 1) small.push(`step ${i}: the page is ${wide} px wider than the screen`);
-      small.push(...(await page.$$eval('.pic svg text', (ts, i) => ts.filter(t => t.textContent.trim() && t.getBBox().width > 0).map(t => { const m = t.getScreenCTM(), px = parseFloat(getComputedStyle(t).fontSize) * Math.hypot(m.a, m.b); return px < 14 ? `step ${i} "${t.textContent.trim().slice(0, 24)}" ${px.toFixed(1)} px` : null; }).filter(Boolean), i)));
-    }
-    ok('m: every c1 picture text is at least 14 px at 390 px, and no step is wider than the screen', !small.length, small.join('; '));
-    await ctx.close(); }
+  /* (m) picture text on phones, on the built page: that is the one learners get, and it draws the pictures larger there than watch.html does */
+  { const small = [];
+    for (const [width, height] of [[390, 844], [390, 664], [375, 667], [360, 640]]) {
+      const at = `${width}x${height}`, { page, ctx } = await open(browser, BASE, 'modules/03-cycle-and-performance/units/c1.html?mute=1#watch', { width, height }); await page.waitForFunction(() => window.__lesson);
+      const n = await page.evaluate(() => window.__lesson.B.length); let texts = 0;
+      for (let i = 1; i <= n; i++) {
+        await page.evaluate(i => window.__lesson.go(i - 1), i); await page.waitForTimeout(1100);
+        const wide = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (wide > 1) small.push(`${at} step ${i}: the page is ${wide} px wider than the screen`);
+        const px = await page.$$eval('.pic svg text', ts => ts.filter(t => t.textContent.trim() && t.getBBox().width > 0).map(t => { const m = t.getScreenCTM(); return [t.textContent.trim().slice(0, 24), parseFloat(getComputedStyle(t).fontSize) * Math.hypot(m.a, m.b)]; }));
+        texts += px.length; small.push(...px.filter(([, s]) => s < 13.99).map(([t, s]) => `${at} step ${i} "${t}" ${s.toFixed(3)} px`));   // the page sets 14 and rounds the scale: 13.998 is seen
+      }
+      if (texts < n) small.push(`${at}: only ${texts} picture texts seen in ${n} steps`); await ctx.close(); }
+    ok('m: every c1 picture text is at least 14 px on four phone sizes, and no step is wider than the screen', !small.length, small.join('; ')); }
 
   /* (p) keyboard: Tab from the question reaches the answer (the guess, the formula and a number step) */
   for (const [n, w] of [[2, 390], [4, 390], [7, 1280], [4, 1280]]) {
