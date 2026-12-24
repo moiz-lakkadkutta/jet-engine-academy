@@ -1,7 +1,7 @@
 // The f3 unit page: outcomes, textbook chapters, the key, the learner's results and the one-sensor design task.
 //   node modules/00-foundations/lessons/f3/test/unit-page.mjs           (the lessons gate runs it: node tools/qa/qa.mjs lessons --unit f3)
 // Loads the page by file URL (no server). The lessons gate passes QA_VIEWPORT; on a failure the page is saved in QA_ARTIFACTS.
-import { byHand, sums, boxed } from './do.mjs';
+import { byHand, sums } from './do.mjs';
 import { readFileSync } from 'node:fs';
 import { chromium } from '../../../../../tools/qa/node_modules/playwright/index.mjs';
 const page = new URL('../index.html', import.meta.url).href;
@@ -70,13 +70,15 @@ const scan = await pg.evaluate(() => { const r = document.querySelector('#dsl'),
   out.push({ v, ok: document.querySelector('#do .live').textContent.startsWith('✓'), size: +document.querySelector('#do .dread strong').textContent, want: Math.sqrt(x * x + y * y), nan: /NaN|undefined/.test(svg.outerHTML + document.querySelector('#do .dread').textContent), inside: [...svg.querySelectorAll('text')].every(t => { const b = t.getBBox(); return b.x >= -1 && b.x + b.width <= 441; }) }); } return out; });
 ok(scan.length === 180 && scan.every(x => Math.abs(x.size - x.want) <= 0.0051 && !x.nan && x.inside), `Do: the movement is right and drawn inside the picture at all ${scan.length} angles`);
 ok(scan.filter(x => x.ok).map(x => x.v).join() === '26,27', `Do: the model shows ✓ only at the softest angles: ${scan.filter(x => x.ok).map(x => x.v)}`);
+/* the box is the kit's, and no sign is typed into the text. This page is not built, so it lacks the style that draws ✓ or ✗: phones.mjs looks at the drawn sign on the built page */
+const boxed = (pg, sel, kind) => pg.evaluate(([sel, kind]) => { const e = document.querySelector(sel); return [e.matches(`.fb.${kind}`) ? '' : `its class is "${e.className}"`, /[✓✗≈]/.test(e.textContent.trim()[0]) ? 'a sign is typed into the text' : ''].filter(Boolean); }, [sel, kind]);
 const answer = async v => { await pg.fill('#do form.final input', String(v)); await pg.click('#do form.final button'); return pg.innerText('#dfb'); };
 ok(/Not yet.*stiffest direction/.test(await answer(117)), 'the other favourite direction is named as the stiffest');
 ok(/Not yet.*21\.8|Not yet.*33\.7|Not yet.*away from the push/.test(await answer(90)), 'straight down: says how far the movement is from the push');
-ok(/measure from straight down/.test(await answer(63)), '63°, measured from straight down, is named'); ok(/^Not yet. At −27° the push points across and up/.test(await answer(-27)), '−27° is named as across and up'); { const b = await boxed(pg, '#dfb', 'bad'); ok(!b.length, `a wrong angle: the box draws ✗: ${b}`); } { const t = await answer(153); ok(/Not yet. At 153° the push points back and down/.test(t) && !/across and up/.test(t), '153° is named as back and down: ' + t); }
+ok(/measure from straight down/.test(await answer(63)), '63°, measured from straight down, is named'); ok(/^Not yet. At −27° the push points across and up/.test(await answer(-27)), '−27° is named as across and up'); { const b = await boxed(pg, '#dfb', 'bad'); ok(!b.length, `a wrong angle: the box for a wrong answer: ${b}`); } { const t = await answer(153); ok(/Not yet. At 153° the push points back and down/.test(t) && !/across and up/.test(t), '153° is named as back and down: ' + t); }
 ok(/So close/.test(await answer(30)), '30° is called close'); ok(/Not yet/.test(await answer(45)), '45°, the Watch’s answer, is not the answer here');
 await pg.evaluate(() => { window.__fresh = document.querySelector('#do .mount').innerHTML.length; });
-ok(/^Right: 27°.*other way/s.test(await answer(207)), '207°, the same line pushed the other way, passes'); { const b = await boxed(pg, '#dfb', 'ok'); ok(!b.length, `a right angle: the box draws ✓: ${b}`); }
+ok(/^Right: 27°.*other way/s.test(await answer(207)), '207°, the same line pushed the other way, passes'); { const b = await boxed(pg, '#dfb', 'ok'); ok(!b.length, `a right angle: the box for a right answer: ${b}`); }
 await pg.click('#do .whyq button[data-k="0"]'); ok(/Not that one/.test(await pg.innerText('#do .fbw')), 'explain: a wrong reason is answered');
 await pg.click('#do .whyq button[data-k="1"]'); ok(await pg.evaluate(() => JetPractice.state().done['f3.design'] === true), 'design task recorded as passed'); { const s = await pg.innerText('#do .solution'); ok(/Worked solution/.test(s) && /27° to the nearest degree/.test(s) && /Does it make sense/.test(s), 'a worked solution with a sense check follows'); } ok((await pg.innerText('#parts')).includes('passed'), 'the parts list shows Do passed');
 for (const v of ['27', '26', '26.6', '26.57°', '206.6']) { await pg.reload(); ok(/passed ✓/.test(await pg.innerText('#do .mount button')) && (await pg.innerText('#parts')).includes('passed'), 'the saved pass loads'); await pg.click('#do .mount button'); await pg.fill('#do form.predict input', '45'); await pg.click('#do form.predict button'); await byHand(pg); { const t = await answer(v), b = await boxed(pg, '#dfb', 'ok'); ok(/^Right/.test(t) && !b.length, `${v} passes: ${b}`); } }

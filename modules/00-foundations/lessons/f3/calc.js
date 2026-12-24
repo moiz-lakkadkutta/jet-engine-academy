@@ -12,7 +12,7 @@ const A_ = {                         // declared assumptions (plan v2 rule 10)
   S_PER_MIN: 60,
   SUP: [5, 2, 2, 5],                 // the lesson's support, µm for each kN: across row, then down row (illustrative)
   TEST: [2, 1],                      // the push the learner tests in the Watch, kN
-  FIND: [4, 2, 2, 7], TRY: [1, 3, 2], NEXT: [0.5, 2, 4],   // the Watch's search: another support, µm for each kN (illustrative), the pushes [1, s] it tries, and the learner's choices for the last
+  FIND: [4.5, 2, 2, 7.5], TRY: [1, 3, 2], NEXT: [0.5, 2, 4],   // the Watch's search: another support, µm for each kN (illustrative), the pushes [1, s] it tries, and the learner's choices for the last
   DO: [6, 2, 2, 3],                  // the Do's support, µm for each kN (illustrative)
   PUSH: 10,                          // the jack's push, kN
   MIX: [4, 10],                      // the push of the number question, kN [across, down]: the hook's push down, and some across. Not [6, 8]: 50, the hook's reading, is 52 rounded, so the player could not name that slip
