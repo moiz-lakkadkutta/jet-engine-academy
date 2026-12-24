@@ -1,6 +1,7 @@
 {
   "tests": [
     {"run": "cues.mjs"},
+    {"run": "fan3d.mjs"},
     {"run": "skills.mjs"}
   ],
   "helpers": {
