@@ -656,8 +656,8 @@ html:not(.u-short) .u-page .item.u-long > form.num-row:is(.final,.predict):has(i
 .u-page .ask .choices button.right::before{content:"✓ "}
 /* a phone's calculator: its values stand above the keys, side by side */
 @media (max-width:599.98px){.u-page .calc .chips{display:flex;margin:var(--sp-2) 0}}
-/* no room for all of them over the keys (player.js seePanel): one row, moved sideways; the one cut off at the edge shows that there is more */
-.u-page .calc .chips.slide{display:flex;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+/* no room for all of them over the keys (player.js seePanel): one row, moved sideways (width 0: it never widens the calculator); the one cut off at the edge shows that there is more */
+.u-page .calc .chips.slide{display:flex;width:0;min-width:100%;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
 .u-page .calc .chips.slide .mini{flex:none;white-space:nowrap}
 /* a low window (unit.js, u-short): two lines of caption, so the picture gets the third; and the parts control scrolls away with the page. It has no
    height of its own there (its links stand in the margin it keeps), because everything that measures what covers the sheet's top reads its height.
