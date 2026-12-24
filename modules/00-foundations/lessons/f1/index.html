@@ -265,10 +265,10 @@
       const step = i => { if (i === S3.length) return then(); const [name, val, un, line, slips] = S3[i], d = document.createElement('div'); let miss = 0;
         d.innerHTML = `<form class="num-row"><label for="dh${i}">${i + 1}. ${name} =</label> <input id="dh${i}" inputmode="decimal" aria-describedby="dhf${i}"> <span>${un}</span> <button class="btn primary" type="submit">Check</button></form><p class="fbs" id="dhf${i}" role="status"></p><button type="button" class="btn show" hidden>Show me this step</button>`; box.append(d);
         const inp = d.querySelector('input'), say = d.querySelector('.fbs'), sh = d.querySelector('.show');
-        sh.onclick = () => { say.innerHTML = `${line}. Type the result to go on.`; inp.focus(); inp.select(); };
-        d.querySelector('form').onsubmit = e => { e.preventDefault(); const v = num(inp.value); if (!Number.isFinite(v)) { say.textContent = 'Type a number first.'; return; }
-          if (Math.abs(v - val) > Q.near * val) { const t = slips.find(([x]) => Math.abs(v - x) <= Q.near * x); inp.setAttribute('aria-invalid', 'true'); say.innerHTML = `<strong>✗ Not yet.</strong> ${t ? t[1] : 'Check this line and its units.'}`; sh.hidden = ++miss < 2; inp.focus(); inp.select(); (sh.hidden ? say : sh).scrollIntoView({ block: 'nearest' }); return; }
-          inp.removeAttribute('aria-invalid'); d.querySelectorAll('input, button').forEach(x => { x.disabled = true; }); sh.hidden = true; say.innerHTML = `<strong>✓</strong> ${line}`; step(i + 1); };
+        sh.onclick = () => { say.className = 'fbs fb'; say.innerHTML = `${line}. Type the result to go on.`; inp.focus(); inp.select(); };
+        d.querySelector('form').onsubmit = e => { e.preventDefault(); const v = num(inp.value); if (!Number.isFinite(v)) { say.className = 'fbs'; say.textContent = 'Type a number first.'; return; }
+          if (Math.abs(v - val) > Q.near * val) { const t = slips.find(([x]) => Math.abs(v - x) <= Q.near * x); inp.setAttribute('aria-invalid', 'true'); say.className = 'fbs fb bad'; say.innerHTML = `<strong>Not yet.</strong> ${t ? t[1] : 'Check this line and its units.'}`; sh.hidden = ++miss < 2; inp.focus(); inp.select(); (sh.hidden ? say : sh).scrollIntoView({ block: 'nearest' }); return; }
+          inp.removeAttribute('aria-invalid'); d.querySelectorAll('input, button').forEach(x => { x.disabled = true; }); sh.hidden = true; say.className = 'fbs fb ok'; say.innerHTML = line; step(i + 1); };
         inp.focus(); d.scrollIntoView({ block: 'nearest' }); };
       step(0); };
     q('.dpic').innerHTML = model(+rng.value, true).svg;   // the stage shows the tanks from the start, no mass before the prediction
