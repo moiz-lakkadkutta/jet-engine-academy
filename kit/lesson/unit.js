@@ -234,8 +234,9 @@ matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', figLoo
 /* a resize may change the column's width and, with it, how a picture arranges itself (m1's opening picture): framed again when either
    does. The Watch's picture is the player's (player.js, DOCK) */
 let figT = 0;
-addEventListener('resize', () => { cancelAnimationFrame(figT); figT = requestAnimationFrame(() => { const svg = $('svg', fig); if (!svg || fig.hidden || !fig.dataset.src || !fig.clientWidth) return;
-  const b = svg.getBBox(), k = [svg.clientWidth, b.width, b.height].map(Math.round).join(); if (k !== figKey) { figKey = k; bare(svg); settle(svg); } }); });
+function reframe() { const svg = $('svg', fig); if (!svg || fig.hidden || !fig.dataset.src || !fig.clientWidth) return;
+  const b = svg.getBBox(), k = [svg.clientWidth, b.width, b.height].map(Math.round).join(); if (k !== figKey) { figKey = k; bare(svg); settle(svg); } }
+addEventListener('resize', () => { cancelAnimationFrame(figT); figT = requestAnimationFrame(reframe); });
 /* the labels as drawn, before a picture is framed in a stage of another size: sizes and shifts worked out for the old one would widen
    the frame (Watch opened from Review), and a layout for another width may draw them at another size */
 const bare = svg => $$('text', svg).forEach(t => { t.style.removeProperty('font-size'); delete t.dataset.fs0; if (t.dataset.uy) { t.style.removeProperty(t.dataset.uy === 't' ? 'translate' : 'transform'); delete t.dataset.uy; } });
@@ -328,7 +329,7 @@ D.addEventListener('jet:lesson-mount', () => {
   root.appendChild(opts);
   ['header', 'nav.chapters'].forEach(q => { const e = $(':scope > ' + q, root); if (e) root.appendChild(e); });
   if (ctl) root.prepend(ctl);
-  setTimeout(() => fig.classList.add('pic'), 0);   // after the player has found its own .pic: the pictures' styles are written for ".pic svg"
+  setTimeout(() => { fig.classList.add('pic'); reframe(); }, 0);   // after the player has found its own .pic: the pictures' styles are written for ".pic svg", and may choose another drawing (f1's narrow one): framed again at once
   { const card = $(':scope > .card', root) || $('.card', root); if (card && ctl) ctl.after(card); }
   watchMounted = true;
 });

@@ -274,6 +274,9 @@ async function belongs(u) {
     if (hook && !(q && q.tags)) bad.push(`${r} at ${w}x${h}: the opening picture carries no tags`); else if (q) { n.push(q.tags); if (q.out.length) bad.push(`${r} at ${w}x${h}: ${q.out.join(', ')}`); }
     if (SHOTS) await pg.screenshot({ path: `${SHOTS}/${u.unit}-${w}x${h}-belongs-${r.slice(1)}.png` });
     if (hook && !caught && q && q.tags) caught = await strays(pg, true); await pg.close(); }
+  /* a slow computer: every timer of 0 ms comes 700 ms late, after the picture has been framed; the picture must be framed again for the drawing it then shows */
+  { const pg = await b.newPage({ viewport: { width: 900, height: 800 }, reducedMotion: 'reduce' }); await pg.addInitScript(() => { const st = window.setTimeout; window.setTimeout = (f, ms, ...a) => st(f, ms || 700, ...a); }); await pg.goto('file://' + ROOT + u.out + '#practise'); await pg.waitForTimeout(2200);
+    const q = await strays(pg); if (q && !q.hidden && q.out.length) bad.push(`#practise at 900x800 with late timers: ${q.out.join(', ')}`); await pg.close(); }
   ok(!bad.length, `${u.unit} L10: in a narrow column and a low window every label stays with the thing it names (${bad.join('; ') || n.join(' ') + ' tagged labels'})`);
   /* Watch opened from Review or Practise, whose column is narrow (on an upright phone: whose sheet is higher), draws its picture as large and in the
      same frame as Watch opened on its own does: the numbers are the frame, then the picture's width and height */

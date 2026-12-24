@@ -36,7 +36,7 @@ try {
 
   // Review, then the first Practise problem, by keys. The page names the problem on screen in window.__practice. The built page opens a part by itself.
   await goTo(page, 'check');
-  const answer = async () => { const t = await page.evaluate(() => { const p = window.__practice.P; return p.expr || String(+(+p.ans).toPrecision(5)); }); await page.keyboard.type(t); await page.keyboard.press('Enter'); await page.waitForTimeout(250); };
+  const answer = async () => { const t = await page.evaluate(() => { const p = window.__practice.P; return p.expr || String(p.limit ? LP.limitTo(+p.ans, p.limit, 5) : +(+p.ans).toPrecision(5)); });   /* a highest or lowest value is rounded to the safe side, as the page asks: rounded past the limit it is no answer */ await page.keyboard.type(t); await page.keyboard.press('Enter'); await page.waitForTimeout(250); };
   if (!BUILT) { ok(await tabTo(page, () => document.activeElement.matches('#check .mount button')), 'Tab reaches "Start the check"'); await page.keyboard.press('Enter'); await page.waitForTimeout(250); }
   for (let i = 0; i < 3; i++) { ok(await tabTo(page, () => document.activeElement.matches('#check .mount input:not(:disabled)')), `Review ${i + 1}: Tab reaches the answer box`); await answer();
     ok(await tabTo(page, () => document.activeElement.matches('#check .mount .go:not([hidden])')), `Review ${i + 1}: right, and Tab reaches the way on`); await page.keyboard.press('Enter'); await page.waitForTimeout(250); }
