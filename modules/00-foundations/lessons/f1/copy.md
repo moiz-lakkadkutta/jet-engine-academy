@@ -19,8 +19,8 @@ Generated from the unit as built: the Watch from lesson.js (numbers as the learn
 | Watch | title | Every number carries its unit |
 | Watch | tag | f1 · Watch · about 4 min to listen, about 10 with the questions |
 | Watch | chapters | 41,000 ft · Units are letters · Turn it round · The angle |
-| Watch 1 (ch. 1) | voice | On ESN 011's test stand, the fuel meter reads kilograms per second. The fuel truck counts litres, and the flight plan counts pounds. In 1983, a mix like that stopped both engines of a Boeing 767 at 41,000 feet. Nobody forgot the fuel. Someone did a sum with the wrong unit. |
-| Watch 1 (ch. 1) | Explain again | Air Canada Flight 143 was a new Boeing 767, flying from Montreal to Edmonton by way of Ottawa, with 69 people on board. Over northern Ontario, at 41,000 feet, a warning showed low fuel pressure, and the captain started down towards Winnipeg. Within minutes the left engine stopped, then the right: by then they were at 35,000 feet. The tanks were nearly empty. The fuel had been loaded carefully. The mistake was in one conversion factor, worked out on the ramp at Montreal before take-off. |
+| Watch 1 (ch. 1) | voice | Meet our jet engine, ESN 011, on its test stand. Its fuel meter reads kilograms per second. The fuel truck counts litres. And many pilots think in pounds. In 1983, a Boeing 767 ran dry, high in the sky. First one engine stopped... then the other. All from one mixed-up unit. |
+| Watch 1 (ch. 1) | Explain again | Air Canada Flight 143 was a new Boeing 767, flying from Montreal to Edmonton by way of Ottawa, with 69 people on board. Over northern Ontario, at 41,000 feet, a warning showed low fuel pressure, and the captain started down towards Winnipeg. Within minutes the left engine stopped, then the right: by then they were at 35,000 feet. The tanks had run dry. The fuel had been loaded carefully. The mistake was in one conversion factor, worked out on the ramp at Montreal before take-off. |
 | Watch 2 (ch. 1) | voice | The fuel gauges had failed, so the tanks were measured by hand, with dripsticks: 7,682 litres. The flight plan needed 22,300 kilograms. Guess: how many litres should the truck add? |
 | Watch 2 (ch. 1) | guess | On board: 7,682 L. The plan needs 22,300 kg. About how many litres should the truck add? |
 | Watch 2 (ch. 1) | choices | About 5,000 L / About 15,000 L / About 20,000 L |
@@ -40,6 +40,13 @@ Generated from the unit as built: the Watch from lesson.js (numbers as the learn
 | Watch 5 (ch. 2) | wrong-answer message | Kilograms minus litres: the units do not match, so the subtraction means nothing. Turn the litres into kilograms first. |
 | Watch 5 (ch. 2) | wrong-answer message | That is what is already on board, in kilograms. Now the kilograms still needed, then turn them into litres. |
 | Watch 5 (ch. 2) | answer explained | 7,682 L × 0.803 kg/L = 6,168.6 kg on board. 22,300 kg − 6,168.6 kg = 16,131.4 kg still needed. 16,131.4 kg ÷ 0.803 kg/L = 20,088.9 L, about 20,089 L. Sense check: fuel is lighter than water, so there are more litres than kilograms. |
+| Watch 6 (ch. 2) | question, before the voice | This is the 1983 sum. Tap the first line that is wrong. |
+| Watch 6 (ch. 2) | lines | 7,682 L × 1.77 kg/L = 13,597 kg on board / 22,300 kg − 13,597 kg = 8,703 kg to add / 8,703 kg ÷ 1.77 kg/L = 4,917 L to add |
+| Watch 6 (ch. 2) | caption until the tap | Your turn first: tap a line. Then comes the answer. |
+| Watch 6 (ch. 2) | hints | Hold each line against your own sum in the step before. / In your sum, one litre of this fuel had a mass of 0.803 kg. |
+| Watch 6 (ch. 2) | wrong line 2 | Kilograms minus kilograms: this line is sound. But is 13,597 kg right? |
+| Watch 6 (ch. 2) | wrong line 3 | Kilograms ÷ (kg/L) does leave litres. But this 1.77 was used once before. |
+| Watch 6 (ch. 2) | right line | One litre of this fuel is 0.803 kg. 1.77 is the same litre in pounds: lb/L, read as kg/L. |
 | Watch 6 (ch. 2) | voice | Here is the 1983 sum. The factor used was 1.77: that is pounds per litre, not kilograms. Write the units, and the line says pounds where kilograms should be. They took off with 10,117 kilograms, less than half the plan. The captain glided the 767 to an old airbase at Gimli, and everyone survived. |
 | Watch 6 (ch. 2) | Explain again | The 767 was one of the first aircraft in its airline to use metric units. The fuel gauges had been deferred as unserviceable, so the load was worked out by hand, and the factor everyone used, 1.77, was the familiar pounds-per-litre one. 7,682 L × 1.77 gave 13,597, which really was pounds. Read as kilograms, it made the tanks look more than half full, so they added only 4,917 L. Every step after that line was done carefully, and every step was wrong. In 1999, NASA lost the Mars Climate Orbiter the same way: one team's software gave pound-force seconds, and the other read them as newton seconds. |
 | Watch 7 (ch. 2) | voice | Back to ESN 011. At take-off it burns 2.576 kilograms of fuel every second. A flight planner wants pounds per hour. Chain two factors, each equal to one, so the unwanted units cancel. Your turn. |
@@ -245,8 +252,8 @@ Generated from the unit as built: the Watch from lesson.js (numbers as the learn
 |---|---|---|
 | Opening | spoken and on screen (the owner's words) | Okay, so... picture this. It’s 1983. Brand-new plane, 41,000 feet up. And one engine just... stops. Okay. Not great. And then the OTHER one stops. Everybody got out fine, by the way. But here’s the crazy part: nobody forgot the fuel! Somebody just... mixed up two units. One tiny little sum. So... wanna find the mistake with me? Come on. And then we’ll try the same trick on our own jet engine. |
 | Opening | on screen, from the second engine to the sum | All 69 people landed safely. |
-| Opening | labels in the pictures | 1983 · 41,000 ft · stopped · FUEL · Fuel sheet · in the tanks 7,682 L · needed 22,300 kg · add ? L · ESN 011 · cold in · hot out |
-| Opening | card | Meet ESN 011. This is ESN 011, the airliner engine you help to build and test in this course. At the end of this lesson you can work out the fuel an airliner needs, and how fast the tips of ESN 011’s fan move. |
+| Opening | labels in the pictures | 1983 · 41,000 ft (until the first engine stops) · stopped · FUEL · Fuel sheet · in the tanks 7,682 L · needed 22,300 kg · add ? L · ESN 011 · cold in · hot out |
+| Opening | card | Meet ESN 011. This is ESN 011, the airliner engine you help to build and test in this course. At the end you can do four things: change one unit into another, turn a formula round, work out how fast the tips of its fan move, and find the angle at which the air meets them. |
 | Opening | buttons | Pause / Play · Skip · Let’s go · See it again |
 
 ## Practise and the end of the Do (sample "fun to learn", 2026-12-24)

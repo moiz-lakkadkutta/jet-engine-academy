@@ -9,7 +9,7 @@ Unit **f1**, concept "Algebra, trigonometry & units" (module 00, concept `#f1`).
 - **Act beat:** the first of ESN 011's thirteen questions, the first tool handed to the apprentice
   (traveller line 1, "Toolkit issued"). The device is "ESN 011 asks: …".
 - **Hook (the stake, and the hook is the calculation):** on ESN 011's test stand the fuel meter reads kilograms per
-  second, the fuel truck counts litres and the flight planner counts pounds. In 1983 that mix stopped both engines of
+  second, the fuel truck counts litres and many pilots think in pounds. In 1983 such a mix stopped both engines of
   Air Canada Flight 143, a new Boeing 767, minutes after it started down from 41,000 ft (report, pp. 27 and 28): the crew turned litres into "kilograms" with a pounds-per-litre
   factor. The learner guesses the litres to add, then **redoes the fuel sum** with units written on every line, and sees
   the one line where the 1983 sum went wrong. Source: Final Report of the Board of Inquiry into Air Canada Flight 143,
@@ -24,7 +24,7 @@ Unit **f1**, concept "Algebra, trigonometry & units" (module 00, concept `#f1`).
 | Ch | Steps | What happens | The learner produces |
 |---|---|---|---|
 | 0 · 41,000 ft | 2 | ESN 011's three meters, three units; Flight 143's dipstick (7,682 L) and plan (22,300 kg) | **guess** the litres to add |
-| 1 · Units are letters | 5 | a unit cancels like x/x; 1 kg = 2.2046 lb as a fraction equal to 1 (a level balance); the Gimli sum right; the 1.77 lb/L line; ESN 011's take-off fuel flow | **number**: litres to add; **number**: ESN 011's 2.576 kg/s in lb/h (exit task, part 1) |
+| 1 · Units are letters | 5 | a unit cancels like x/x; 1 kg = 2.2046 lb as a fraction equal to 1 (a level balance); the Gimli sum right; the 1.77 lb/L line, which the learner finds before it is explained; ESN 011's take-off fuel flow | **number**: litres to add; **number**: ESN 011's 2.576 kg/s in lb/h (exit task, part 1) |
 | 2 · Turn it round | 4 | tip speed v = πDN/60 from one lap; the blade maker's limit wants N; undo in reverse order on both sides; the units check leaves "per minute" | **formula**: solve v = πDN/60 for N |
 | 3 · The angle | 3 | at the tip, the blade crosses the air at U while it flows in at Cx; tan = opposite ÷ adjacent, the units cancel; why blades twist; link to m1 for the full velocity triangles (taught there, not here) | **number**: the tip inlet angle β₁ (exit task, part 2) |
 

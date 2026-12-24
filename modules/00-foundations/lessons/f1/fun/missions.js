@@ -15,7 +15,7 @@ const M = [
   { key: 'design', where: 'do', part: 'outer case', c: '--fun-case', layer: 'front', box: [[-66, -100, 176, -73], [-66, 73, 176, 100]], name: 'Refuel the 767 right', can: 'You put the right fuel in an airliner’s tanks.' }
 ];
 const P = () => window.JetPractice;
-const has = m => { const done = P().state().done || {}; if (m.key === 'watch' || m.key === 'design') return !!done[`${U}.${m.key}`] || !!done[`${U}.mastered`];
+const has = m => { const done = P().state().done || {}; if (m.key === 'watch' || m.key === 'design') return !!done[`${U}.${m.key === 'watch' ? 'find' : m.key}`] || !!done[`${U}.mastered`];
   const s = P().skill(m.key); return !!s.mastered || s.last === 'faded' || window.F1Short.finished(m.key) || !!done[`${U}.mastered`]; };
 const earned = () => M.filter(has);
 
@@ -85,9 +85,9 @@ function toast(m) {
   live.firstChild.onclick = () => { live.innerHTML = ''; }; off = setTimeout(() => { live.innerHTML = ''; }, 6000);
 }
 
-/* the Watch counts as seen when its last step begins: the word waits until that step has ended, or the learner has left it */
+/* in the Watch the word waits: for the answer to end at the step where the mistake is found (fun/find.js), else for the end of the Watch, or until the learner leaves it */
 let hold = 0;
-const tell = m => { clearInterval(hold); const busy = () => D.body.dataset.route === 'watch' && window.__lesson && !window.__lesson.ended(); if (!busy()) return toast(m); hold = setInterval(() => { if (!busy()) { clearInterval(hold); toast(m); } }, 400); };
+const tell = m => { clearInterval(hold); const busy = () => D.body.dataset.route === 'watch' && window.__lesson && !window.__lesson.ended() && !(window.F1Find && window.F1Find.told()); if (!busy()) return toast(m); hold = setInterval(() => { if (!busy()) { clearInterval(hold); toast(m); } }, 400); };
 
 function start() {
   const home = D.getElementById('u-home'); if (!home || !P() || !window.JetPics) return false;
