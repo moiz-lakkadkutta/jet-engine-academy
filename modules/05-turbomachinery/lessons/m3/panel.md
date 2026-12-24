@@ -129,3 +129,162 @@ In bold, added after the round: what became of each finding. The ratings are the
 | P3 | 8 | 4 | 7 | 6 | 7 | complete | 1 | $0.92 | `d31b2da700f9` |
 | P10 | 6 | 7 | 6 | 5 | 8 | complete | 1 | $0.83 | `c05b50733a75` |
 | novice | 6 | 7 | 7 | 6 | 8 | complete | 1 | $1.37 | `04f3a8a2f5ce` |
+
+## Round 2 · attempt 1 · FAIL
+
+- Date: 2026-12-24 · model: opus · prompt hash: `9eb6ac22161d` · cost this run: $20.91
+- Panel: P1 P2 P4 P5 P6 P3 P10, and the learning gate (novice: P1, cold)
+- Page: built, modules/05-turbomachinery/units/m3.html (734970e9c07e)
+- Counts toward the 3-round cap: yes
+
+### Findings (one row per finding, most severe first)
+
+| # | Severity | Persona | Step | What | Fix |
+|---|---|---|---|---|---|
+| 1 | High | P1 | Watch step 5 | One screen brings in φ, half of 1 plus or minus ψ, reaction one half, division by U and Pythagoras, then asks for a two-root calculation; where the halves come from is only at the end of Explain again, and a wrong 0.24 got only "Check your working" | Split it into two steps: show where the two sides come from and ask for W₁/U, then ask for W₂/U and the ratio |
+| 2 | High | P2 | Watch step 9, number of whole stages | Typing 10, the tempting rounded-down answer to 10.7, gets "Close: that is the answer rounded. Give at least 3 significant figures" and is not marked wrong, although the answer is 11; only 10.0 reaches the "Round up" reply | Treat this ask as a whole-number answer as Practise does, and check named mistakes before the rounding note so that 10 always gets "Round up" |
+| 3 | High | P4 | Watch step 9 and Practise skill 1 (m3.count) | Typing 10 stages when the answer is 11 or 12 gets "Close: that is the answer rounded. Give at least 3 significant figures", not marked wrong; the prepared "Round up" message never shows, and the practice box asks for 3 significant figures on a stage count | Set whole: true on m3.count and its last step as m2 does, and make the Watch question judge whole numbers exactly so the round-up message appears |
+| 4 | High | P5 | Watch step 9 and Practise m3.count | Rounding 10.7 down to 10 when the answer is 11 gets "Close: that is the answer rounded. Give at least 3 significant figures" instead of the "Round up" reply, and in Practise the problem still counts as clean (w9ten.png, p5ten.png) | Skip the rounding and significant-figure checks for whole-number answers so the round-down trap fires first |
+| 5 | High | P6 | Watch step 9, count the stages | Typing 10, the classic round-down mistake, gets "Close: that is the answer rounded. Give at least 3 significant figures" and is not marked wrong; the authored "Round up" reply appears only for 10.0 | Treat whole-number answers as whole in the Watch, as Practise does, and check named mistakes before the rounding note |
+| 6 | High | P3 | Practise and Do | No exam-length problem: each Practise item asks for one result, the unit has no Exam depth section, and the Do task never asks for the first and last stage pressure ratios named in the exit level | Add an optional Exam depth question on one machine: temperature rise, work, stage count, de Haller check, first and last stage ratios, blade height |
+| 7 | High | P10 | Practise, skill 1 (number of stages) | Typing 10 when the answer is 12 (and again when it was 11) gives "Close: 10 is the answer rounded to 1 significant figure... Give at least 3", so a wrong stage count is called close and the round-down mistake is not corrected (p_ten.png) | Turn off the significant-figure check for whole-number answers, use the "Round up" reply, and hide the "Give 3 significant figures" note there |
+| 8 | High | P10 | Watch step 3 and whole unit, link to hardware | Stall and surge are never spoken and appear only in the symbols list; dirt, nicks and variable stator vanes are only in "Explain again"; borescope limits, blending and tip clearance are absent, so a practitioner gets little reason to care | Say in the spoken line of step 3 that engineers call this stall, and surge when the whole flow turns back, and that nicked or dirty blades get there sooner |
+| 9 | Medium | P1 | Practise, time estimate | The skill counters add up to at least 39 problems with no slips, many with three or four steps, against a stated 35 to 50 min, so a rusty learner overruns and feels slow | Give an honest range, show time per skill, and suggest one or two skills per sitting at the start |
+| 10 | Medium | P1 | Practise skill 6, second problem | The formula skill jumps from one division to the full pressure ratio (1 + ψU²/(cp T₁))^(3.5η), with only "Work: ψU²" as a start and the 3.5 left to memory | Put the simpler T₁ and ΔT version first, and remind the learner of the 3.5η power in the first-step-shown problem |
+| 11 | Medium | P1 | Watch steps 12 to 14 | Three steps in a row ask nothing, while two of them bring in new formulas (the backwards pressure rule and blade height), so attention drifts before they are practised | Add one quick question, such as whether the last blades are taller or shorter and why, or a one-line calculation |
+| 12 | Medium | P1 | Do, opening screen | Eleven sentences of assumptions sit under the prediction box and stay there through every later step | Keep one line and fold the rest under "Assumptions" |
+| 13 | Medium | P1 | Practise skills 2 and 5 | Pressure ratio and blade height problems show the opening engine picture, which does not help with the problem | Show the temperature bars for skill 2 and the ring with r and blade height for skill 5 |
+| 14 | Medium | P2 | Practise, Blade height from continuity (answer in metres, pressure in kPa) | Typing the correct height in millimetres (87.4 for 0.0874 m) gets "Use Pa for the pressure", which blames a step that may be right | When both slips give the same factor of 1,000, name both: check that the height is in metres and the pressure in Pa |
+| 15 | Medium | P2 | Practise, Derive and rearrange stage relations | √Δh₀/nψ typed for √(Δh₀/(nψ)) counts as a miss with only "Check it line by line on the scratch pad", while sqrt(dh/n*psi) gets a free bracket note | Recognise a root that should cover the whole fraction and give the same free bracket note |
+| 16 | Medium | P2 | Watch step 5, W₂/W₁ from φ and ψ | φ, ψ, reaction, the two halves and Pythagoras arrive in one step; the phone caption is cut after three lines, opening it covers the triangle, and the reason for the halves is only in "Explain again, slower" | Split the step in two, build the triangle first and then ask for the ratio, and keep the caption clear of the triangle |
+| 17 | Medium | P2 | Practise, all six skills | Three clean answers plus every problem type for six skills feels like a slog on a phone; a slip leaves the count at 0 of 3 and "At least 6 more problems" shows from the start | Offer a short route of one clean answer per skill before the Do task, and leave full mastery for later reviews |
+| 18 | Medium | P4 | Watch step 10 | The 5.5 to 1 stage ratio is explained by loading alone, but 1.47 / 0.36 is only about 4.1; most of the rest is the turbine's larger mean radius (0.41 m against 0.34 m, U² 1.45 times larger), which neither the narration nor Explain again mentions | Add one sentence saying the turbine blades also move faster because they sit at a larger radius, with 4.1 and 1.45 in Explain again |
+| 19 | Medium | P5 | Practise m3.count, answer box | The line under a "how many stages" box says "Give 3 significant figures" and the worked answer reads "8.000 stages" (p1b.png, p2.png) | For count answers show "Give a whole number" and print 8 stages |
+| 20 | Medium | P5 | Watch step 2 and Do choice questions, focus order | Focus jumps onto the first answer button instead of the question, so a second Enter submits a wrong answer; on the last Do question that button is partly below the screen (w2.png, do4.png, do8.png) | Move focus to the question heading and scroll the question and choices into view |
+| 21 | Medium | P5 | Watch captions at 200% zoom | The caption box shows two lines of up to seven, and expanding it covers the W₂/W₁ and Mach rows of the picture (w6cap.png) | Let captions grow below the picture or put the full step text in the right-hand column |
+| 22 | Medium | P5 | Do, φ step buttons at 200% zoom | The labels −.05, −.01, +.01 and +.05 break mid-number, showing "−.0" above "5" (do10.png) | Stop the labels wrapping and write 0.05 in full, using two rows of buttons if needed |
+| 23 | Medium | P5 | Unit page picture, motion | Fifteen endless animations run on the unit page and no pause or stop button was found | Add a visible pause-motion button or stop the loops after 5 seconds |
+| 24 | Medium | P6 | Unit page and Watch steps 1 to 9 | The intro says the compressor needs 11 stages and the picture is labelled 11 stages, so the learner can answer the main question without calculating | Hide the count until step 9, for example "many stages" or "? stages" |
+| 25 | Medium | P6 | Watch step 5, de Haller's limit | The learner tests only a loading of 0.5; the feedback then states the key limit of about 0.37, so the number that sets the stage count is never produced by the learner | Ask the learner to try a second loading or choose the highest one that passes before showing 0.37 |
+| 26 | Medium | P6 | Do, feedback on 11 stages | The reply says 11 stages need φ = 0.58 where Mach is already 0.908, which answers the later question on why a higher φ cannot save eleven stages | First ask the learner to raise φ and watch both limits; give the numbers only after a second miss |
+| 27 | Medium | P6 | Do, final design | The hand steps cover only the failing 11-stage design; 12 stages at φ = 0.54 can be found by trial with live ticks, and Mach is never worked by hand | Ask for W₂/W₁ of the chosen design by hand before accepting it, and show how Mach follows from W₁ |
+| 28 | Medium | P3 | Practise, m3.derive | The skill called Derive is mostly rearranging; no item derives swirl R ± ψ/2 from the velocity triangles or the 3.5η power from the definition of polytropic efficiency, and the Watch only states them | Add two show-that derivations, or put both proofs in Explain again and rename the skill |
+| 29 | Medium | P3 | Do, Mach limit | The Mach number decides the answer (11 stages fail at 0.908 against 0.90) but the unit gives no static temperature, speed of sound or formula, so it cannot be checked by hand | Show T₁ = Tt₁ − V₁²/(2cp), a = √(γRT₁) and M = W₁/a with this design's numbers, and add one hand step for it |
+| 30 | Medium | P3 | Watch step 12 | The picture shows +45 K at 854.5 K beside a ratio of 1.20, but 45 K in the rule just taught gives about 1.17; the reason is only in Explain again | Put a short note on the picture that the rule uses 50 K with cool-air cp, or show the rule's own rise |
+| 31 | Medium | P3 | Watch step 11 and skill m3.poly | Polytropic efficiency is used throughout but never related to the overall isentropic efficiency of the whole compressor, a standard multistage exam question | Add one worked conversion for the pressure ratio of 17.3 and one practice type |
+| 32 | Medium | P3 | Skill m3.limit | Reaction is one half in every number problem; only one formula item keeps R general, so other reactions are not practised with numbers | Add a problem type with a given R, using R + ψ/2 and R − ψ/2 |
+| 33 | Medium | P10 | Watch step 5 (W₂/W₁ question) | A double square-root formula in φ and ψ comes one step after the 72 percent rule and a number is asked at once, with the worked case only in "Explain again" (w5.png) | Show one triangle with real speeds in m/s first, then the formula, and offer the worked case beside the question |
+| 34 | Medium | P10 | Practise, all skills | The problems seen and the skill wording are all design-office cases and none starts from a worn, dirty or damaged compressor | Reword one existing problem type around a shop case, such as a measured stage on a worn compressor with lower efficiency |
+| 35 | Medium | P10 | Practise, skill 6 (derive and rearrange) | Mastering the unit requires typing algebra for four types of formula, far from a maintenance engineer's work | Make the hardest rearrangements optional for mastery or add more scaffolding |
+| 36 | Medium | P10 | Review, check 3 (de Haller) | A miss on a multi-step velocity-triangle problem says only "Not yet. Check your working" plus a link to m1 | Show the first step or name the likely slip after the first miss |
+| 37 | Medium | novice | Practise, all six skills | Mastery took 48 problems in one repeated pattern, 12 of them in skill 6, where two correct answers did not raise the count; tiring for a short attention span | Split Practise into two sittings with a clear stop after skill 3, and shorten the formula skill |
+| 38 | Medium | novice | Watch step 5 | One caption brings in φ, ψ, a reaction of one half and Pythagoras, then asks for a two-root calculation; φ and ψ come from unit m2 and nothing points to the slower worked case | Split into two steps, or show the worked case before the question |
+| 39 | Medium | novice | Review, checks 2 and 3 | Hints lean on memory: "as before" and "the swirl the work needs (Euler)" never state swirl = work ÷ blade speed, so a rusty learner cannot start | State the missing rule in words and symbols in the last hint |
+| 40 | Medium | novice | Do | The design task never asks for the first and last stage pressure ratios, though the exit task includes them | Add two short boxes for the first and last stage pressure ratios of the chosen design |
+| 41 | Low | P1 | Review question 3 | Leaving out the axial speed (0.516) got only "Check your working" | Add a named reply: both speeds also have the axial part |
+| 42 | Low | P1 | Do, live model | The answer box asks for the "Lowest φ that works with 11 stages" although no φ works with 11, and the aim of fewest stages is not repeated beside the controls | Repeat the aim there and word the box as "Lowest φ for my design" |
+| 43 | Low | P1 | Practise skill 1 | A whole-number answer is shown as "9.000 stages" in the solution, and the note under the box asks for 3 significant figures | Show "9 stages" and hide the figures note for whole-number answers |
+| 44 | Low | P2 | Practise, Number of stages from the total work | "Give 3 significant figures" is printed under a box that wants a whole number of stages | Replace it with "Give a whole number" for this skill |
+| 45 | Low | P2 | Do, Check my design with 11 stages | The reply to a wrong φ already says 11 stages need φ = 0.58 where Mach is 0.908, which gives away the final "why can't eleven work" question | Say only which limit fails at the φ typed, and keep the 0.58 and 0.908 for the final explanation |
+| 46 | Low | P4 | Watch step 4 and Do | De Haller's rule is applied only at mean radius without saying so, while the Mach limit has a mid-blade caveat; a free-vortex estimate puts the first stator hub near 0.67, below 0.72 | Say the check is for mid-blade and that the hub and tip need their own check |
+| 47 | Low | P4 | Do | The task raises the work to 610 kJ/kg but never says the pressure ratio and exit temperature rise too (I estimate about 21 and 950 K) | Add one line giving the new pressure ratio and exit temperature from the engine model |
+| 48 | Low | P4 | Review question 1 | The title says "Axial speed from continuity" but the question asks for mass flow | Rename it to "Mass flow and axial speed from continuity" |
+| 49 | Low | P5 | Watch step 15, focus visibility | Focus moves to "Start practising" at y 457 to 501 in a 450 px high window, so the focus ring is off the screen (w15.png) | Scroll the focused button fully into view |
+| 50 | Low | P5 | Unit page, textbook tables at 200% zoom | The Saravanamuttoo column is cut off at the right edge with no sign that the table scrolls (table.png) | Stack the table as a list at this width or show a scroll cue |
+| 51 | Low | P5 | Practise and Watch, input labels | Accessible names read oddly, such as "Number of stages in stages" and "Your answer in (ratio, no unit)" | Use "Number of stages" and "Your answer, a ratio with no unit" |
+| 52 | Low | P6 | Practise skill 1 | "Give 3 significant figures" appears under an answer box that needs a whole number of stages | Replace it with "Give a whole number" when the only box left is a stage count |
+| 53 | Low | P6 | Practise skill 6, first step shown | For the cp × ΔT stage-count problem, "Start from: Total work: cp ΔT" repeats the question, so the support adds nothing | Show the work of one stage, ψU², as the first step |
+| 54 | Low | P3 | Unit page notes and Watch step 4 | The work done factor and diffusion factor are named but have no formula or number, although textbook stage-count problems often include the work done factor | Give one line with each formula and show how a work done factor changes the stage count |
+| 55 | Low | P3 | Practise, m3.count | The note says to give 3 significant figures for a whole number of stages, and a finished step reads 8.648, rounded up = 9.000 stages | For stage counts, ask for a whole number and print 9 stages |
+| 56 | Low | P10 | Watch step 3 picture | The passage between two blades is drawn as two straight walls, so it does not look like the gap between two aerofoils (w3.png) | Draw or briefly fade in two blade sections around the passage |
+| 57 | Low | novice | Practise, skills 2 and 6 | The large picture is the general engine cutaway, not a picture of the problem, unlike the staircase in skill 1 | Reuse the Watch pictures: temperature bars, speed triangle, ring of blades |
+| 58 | Low | novice | Do, opening | A long paragraph of assumptions sits between the prediction and the first hand calculation | Fold it under a "What we assume" link |
+
+### Learning gate (novice: P1, no prior context, Watch to Do)
+
+- Status: complete · exit task completed: **yes**
+- First-try results:
+  - Review 1, axial speed \| wrong \| 152, used the whole disc and forgot the hub
+  - Review 2, exit pressure \| right \| 55.6 kPa, after two hints
+  - Review 3, de Haller number \| right \| 0.701 and fails, after two hints
+  - Watch step 2, guess \| wrong \| the blades would break
+  - Watch step 5, W₂/W₁ \| wrong \| 0.422, forgot the square roots
+  - Watch step 7, work of one stage \| wrong \| 51699, gave J/kg instead of kJ/kg
+  - Watch step 8, formula for n \| wrong \| dh/psi*U^2, missing brackets, not counted as wrong by the page
+  - Watch step 9, number of stages \| wrong \| 10.7, did not round up
+  - Watch step 11, first stage pressure ratio \| wrong \| 1.55, left out the efficiency
+  - Skill 1 problem 1, worked \| right \| 8 stages
+  - Skill 1 problem 2, guided \| right \| 47.15, 12.64, 13 stages
+  - Skill 1 problem 3, own \| right \| 16 stages
+  - Skill 1 problem 4, guided from rpm \| wrong \| blade speed 24542, forgot to divide by 60
+  - Skill 1 problem 5, guided from rpm \| right \| 381.1, 53.73, 9.622, 10 stages
+  - Skill 1 problem 6, own \| right \| 4 stages
+  - Skill 1 problem 7, own \| right \| 17 stages
+  - Skill 2 problem 1, worked \| right \| 1.452
+  - Skill 2 problem 2, guided \| right \| 36.34, 1.1059, 1.354
+  - Skill 2 problem 3, own \| right \| 1.20
+  - Skill 2 problem 4, guided shared work \| right \| 43.5, 43.31, 1.1259, 1.441
+  - Skill 2 problem 5, guided test rig \| right \| 27, 1.0897, 1.307
+  - Skill 2 problem 6, own \| right \| 1.576
+  - Skill 2 problem 7, own \| right \| 1.176
+  - Skill 3 problem 1, worked \| right \| 0.743, keeps to the rule
+  - Skill 3 problem 2, guided \| right \| 0.7836, keeps to the rule
+  - Skill 3 problem 3, own \| right \| 0.751, keeps to the rule
+  - Skill 3 problem 4, guided from total work \| right \| 0.792, keeps to the rule
+  - Skill 3 problem 5, own \| wrong \| 0.697, arithmetic slip, then 0.691
+  - Skill 3 problem 6, own \| right \| 0.761, keeps to the rule
+  - Skill 3 problem 7, own \| right \| 0.668, breaks the rule
+  - Skill 4 problem 1, worked \| right \| 239.9 K
+  - Skill 4 problem 2, guided \| right \| 314.2 K
+  - Skill 4 problem 3, guided work \| right \| 349.0 kJ/kg
+  - Skill 4 problem 4, own \| wrong \| 733, gave the exit temperature, not the rise
+  - Skill 4 problem 5, own \| right \| 83.6 K
+  - Skill 4 problem 6, guided exit temperature \| right \| 599.1 K
+  - Skill 4 problem 7, own \| right \| 211.34 kJ/kg
+  - Skill 4 problem 8, own \| right \| 401.47 K
+  - Skill 5 problem 1, worked \| right \| 0.0869 m
+  - Skill 5 problem 2, guided \| right \| 0.2240 m² and 0.09634 m
+  - Skill 5 problem 3, own \| wrong \| 0.01476, gave metres instead of millimetres
+  - Skill 5 problem 4, guided from pressure \| right \| 15.11, 0.02781, 12.65 mm
+  - Skill 5 problem 5, own \| right \| 0.1422 m
+  - Skill 5 problem 6, own \| right \| 15.3 mm
+  - Skill 5 problem 7, own \| right \| 15.5 mm
+  - Skill 6 problem 1, height without density \| wrong \| put the density upside down
+  - Skill 6 problem 2, height \| right \| m/(2πrρCx)
+  - Skill 6 problem 3, blade speed \| wrong \| dh/(nψ), forgot the square root
+  - Skill 6 problem 4, loading \| right \| dh/(nU²)
+  - Skill 6 problem 5, W₂/U \| right \| √(φ² + ((1−ψ)/2)²)
+  - Skill 6 problem 6, pressure ratio \| wrong \| left out the 1 +
+  - Skill 6 problem 7, blade speed on my own \| right \| √(dh/(nψ))
+  - Skill 6 problem 8, pressure ratio from the rise \| right \| (1 + dT/T₁)^(3.5η)
+  - Skill 6 problem 9, height on my own \| right \| m/(2πrρCx)
+  - Skill 6 problem 10, pressure ratio on my own \| right \| (1 + ψU²/(cpT₁))^(3.5η)
+  - Skill 6 problem 11, W₂/U on my own \| right \| √(φ² + ((1−ψ)/2)²)
+  - Skill 6 problem 12, blade speed on my own \| right \| √(dh/(nψ))
+  - Do, prediction \| right \| 12 stages
+  - Do, work of one stage \| right \| 55.45 kJ/kg
+  - Do, loading \| wrong \| 0.000397, used kJ instead of J
+  - Do, W₁/U \| right \| 0.8890
+  - Do, W₂/U \| right \| 0.6273
+  - Do, W₂/W₁ \| right \| 0.7056
+  - Do, de Haller's rule \| right \| no, below 0.72
+  - Do, final design \| right \| 12 stages, lowest φ 0.54
+  - Do, why not eleven stages \| right \| the air would meet the first blades too fast
+- Stuck points:
+  - Review 2 \| Did not know the rule from work to pressure; the first hint said "as before", the second gave the formula and got me through
+  - Review 3 \| Did not know how to get the swirl; the hints named Euler but not the rule, so I needed knowledge from outside the hints (swirl = work ÷ blade speed)
+  - Watch step 5 \| Too many symbols at once; the feedback "Take the square root of each sum" and hint 1 got me through
+  - Skill 6 problem 1 \| Turned the density fraction upside down; the feedback "it goes below the line" and one hint fixed it
+
+### Scores (1–10) and cost
+
+| Persona | Clarity | Depth | Engagement | Come back | Trust | Status | Attempts | Cost | Prompt hash |
+|---|---|---|---|---|---|---|---|---|---|
+| P1 | 7 | 9 | 7 | 7 | 9 | complete | 1 | $2.55 | `4b711299c0d0` |
+| P2 | 7 | 8 | 6 | 6 | 6 | complete | 1 | $2.55 | `115bb34d23ec` |
+| P4 | 9 | 8 | 8 | 8 | 8 | complete | 1 | $2.78 | `418922e83391` |
+| P5 | 7 | 8 | 7 | 7 | 6 | complete | 1 | $2.84 | `528ee3de1c76` |
+| P6 | 8 | 8 | 7 | 8 | 7 | complete | 1 | $2.42 | `572dd859fc47` |
+| P3 | 8 | 5 | 7 | 6 | 8 | complete | 1 | $2.07 | `e015d88ed9ce` |
+| P10 | 6 | 7 | 6 | 5 | 8 | complete | 1 | $1.92 | `bea176ddc285` |
+| novice | 7 | 9 | 7 | 7 | 9 | complete | 1 | $3.77 | `faf0bc172c77` |
