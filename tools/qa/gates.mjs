@@ -1,12 +1,13 @@
 #!/usr/bin/env node
 /* The lessons gate of several units at once: every test once for each input it reads, side by side.
-     node tools/qa/gates.mjs --units m1,c2|all [--viewports 390,1280] [--jobs 4] [--reuse] [--list] [--json <file>]
+     node tools/qa/gates.mjs --units m1,c2|all [--viewports 390,1280] [--jobs 4] [--reuse] [--own] [--list] [--json <file>]
    The tests come from tools/qa/lessons.mjs (run with `collect`), so a test added there runs here too. Two jobs are the same run when file and
    arguments are equal and the viewport is too, or the test cannot see it: neither the test's file nor any file it imports mentions
    QA_VIEWPORT or hands its whole environment on. If that cannot be read from the source, the test runs once for each viewport.
    A test's exit code decides. A browser test that fails runs once more, to tell a flicker from a fault: passed only on the retry is NOT passed.
    --reuse skips a test that passed before, at the first try, with exactly the same inputs (lib/passed.mjs). Every skipped test is listed at the
    end with the reason. A test whose inputs are not known for certain always runs. Without --reuse every test runs.
+   --own runs only the lessons' own tests, those of <lesson>/test/gate.json (lib/own-tests.mjs). That is a part of the gate, not the gate.
    Heavy jobs share the Mac: each test takes a slot of its own through $SWARM_SLOT (default ~/jet/swarm/slot.sh, where it exists; "none" =
    without). Waiting for one counts in a test's seconds, and its line says so.
    Last line: "gates: N tests for M gate entries, P passed, F failed, S s". Exit 1 on a failure, 2 on a bad argument, 3 without a browser. */
@@ -36,7 +37,8 @@ export function seesViewport(file, seen = new Set()) {
 export async function plan(units, vps) {
   const entries = [], runs = new Map();
   for (const unit of units) for (const viewport of vps) { const collect = []; await run({ unit, viewport, collect }); entries.push(...collect.map(e => ({ ...e, unit }))); }
-  for (const e of entries) { if (!e.missing && e.sees === undefined) e.sees = seesViewport(e.file);
+  for (const e of entries) { if (!e.missing && e.sees === undefined) { e.sees = seesViewport(e.file); if (e.sees === null && e.own && !e.browser) e.sees = false; }   // no browser, no window: once is enough, and lib/joined.mjs fails it if it asks for the size after all
+   
     const key = JSON.stringify(e.missing ? ['missing', e.missing] : [e.file, e.args, e.sees === false ? 'any' : e.vp]);
     if (!runs.has(key)) runs.set(key, { ...e, key, covers: [] }); runs.get(key).covers.push(`${e.unit}@${e.vp}`); }
   return { entries, runs: [...runs.values()] };
@@ -50,16 +52,16 @@ export const verdict = (code, tries) => code !== 0 ? 'failed' : tries > 1 ? 'ret
 
 const last = out => out.trim().split('\n').filter(l => !/^REPORT /.test(l)).pop() || '';
 async function main(argv) {
-  const A = { units: null, viewports: '390,1280', jobs: '4', reuse: false, list: false, json: null };
-  for (let i = 0; i < argv.length; i++) { const k = argv[i].replace(/^--/, ''); if (!argv[i].startsWith('--') || !(k in A)) return bad(`unknown argument ${argv[i]}`); if (k === 'list' || k === 'reuse') A[k] = true; else if (argv[i + 1] === undefined || argv[i + 1].startsWith('--')) return bad(`--${k} needs a value`); else A[k] = argv[++i]; }
+  const A = { units: null, viewports: '390,1280', jobs: '4', reuse: false, own: false, list: false, json: null };
+  for (let i = 0; i < argv.length; i++) { const k = argv[i].replace(/^--/, ''); if (!argv[i].startsWith('--') || !(k in A)) return bad(`unknown argument ${argv[i]}`); if (k === 'list' || k === 'reuse' || k === 'own') A[k] = true; else if (argv[i + 1] === undefined || argv[i + 1].startsWith('--')) return bad(`--${k} needs a value`); else A[k] = argv[++i]; }
   function bad(m) { console.error(`QA_BAD_ARG: ${m}. Fix: node tools/qa/gates.mjs --units m1,c2|all [--viewports 390,1280] [--jobs 4]`); process.exitCode = 2; }
   const name = d => d.split('/').filter(Boolean).pop(), all = [...legacyUnits(), ...moduleUnits()].map(name);
   if (!A.units) return bad('--units is missing'); const units = A.units === 'all' ? all : [...new Set(A.units.split(',').filter(Boolean))], vps = [...new Set(A.viewports.split(',').filter(Boolean))], jobs = +A.jobs;
   const no = units.filter(u => !all.includes(u)); if (!units.length || no.length) return bad(`no unit ${no.join(', ') || 'named'} (there are ${all.join(', ')})`);
   if (!vps.length || vps.some(v => !['390', '1280'].includes(v))) return bad(`--viewports ${A.viewports}: only 390 and 1280`);
   if (!Number.isInteger(jobs) || jobs < 1 || jobs > 8) return bad(`--jobs ${A.jobs}: a whole number from 1 to 8`);
-  const P = await plan(units, vps), missing = await browserMissing(); if (missing) console.error(noBrowserLine(missing));
-  console.log(`gates: ${units.join(', ')} at ${vps.join(' and ')}: ${P.entries.length} gate entries, ${P.runs.length} different tests`);
+  const P = await plan(units, vps); if (A.own) { P.entries = P.entries.filter(e => e.own); P.runs = P.runs.filter(r => r.own); } const missing = await browserMissing(); if (missing) console.error(noBrowserLine(missing));
+  console.log(`gates: ${units.join(', ')} at ${vps.join(' and ')}: ${P.entries.length} gate entries, ${P.runs.length} different tests${A.own ? ' (only the lessons\' own tests, not the whole gate)' : ''}`);
   if (A.reuse && !A.list) { const t = spawnSync(process.execPath, [ROOT + 'tools/qa/test/passed.test.mjs'], { encoding: 'utf8', env: { ...process.env, NODE_OPTIONS: '' } }); if (t.status !== 0) { A.reuse = false; console.log('--reuse is OFF: its self-test (tools/qa/test/passed.test.mjs) fails here, so every test runs\n' + (t.stdout || '').split('\n').filter(l => /^FAIL/.test(l)).join('\n')); } }
   const show = r => `${r.missing || r.file}${r.args?.length ? ' ' + r.args.join(' ') : ''}${r.sees === false ? '' : ' @' + r.vp}`;
   if (A.list) { P.runs.forEach(r => console.log(`  ${show(r).padEnd(78)} covers ${r.covers.join(' ')}`)); return; }
@@ -84,7 +86,7 @@ async function main(argv) {
     if (!ok) { const log = path.join(art, show(r).replace(/[^a-z0-9]+/gi, '-') + '.log'); fs.writeFileSync(log, x.out); x.out.split('\n').filter(l => /^FAIL/.test(l)).slice(0, 20).forEach(l => console.log('      ' + l)); console.log(`      for ${r.covers.join(' ')} · log: ${log}`); } } }));
   const F = results.filter(r => !r.ok).length, R = results.filter(r => r.reused).length; if (A.json) fs.writeFileSync(A.json, JSON.stringify({ units, vps, jobs, results }, null, 1)); if (!F) fs.rmSync(art, { recursive: true, force: true });
   if (R) { console.log(`\nskipped: ${R} tests`); for (const r of results.filter(r => r.reused)) console.log(`  ${r.test}: passed ${r.reused.slice(0, 16).replace('T', ' ')} UTC, and none of the ${r.inputs} things it looked at has changed · for ${r.covers.join(' ')}`); }
-  console.log(`\ngates: ${results.length} tests for ${P.entries.length} gate entries, ${results.length - F} passed, ${F} failed, ${R ? `${R} of them NOT RUN (unchanged since they passed), ` : ''}${((Date.now() - T0) / 1000).toFixed(0)} s`);
+  console.log(`\ngates${A.own ? ' (own tests only)' : ''}: ${results.length} tests for ${P.entries.length} gate entries, ${results.length - F} passed, ${F} failed, ${R ? `${R} of them NOT RUN (unchanged since they passed), ` : ''}${((Date.now() - T0) / 1000).toFixed(0)} s`);
   process.exitCode = missing ? NO_BROWSER_EXIT : F ? 1 : 0;
 }
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) await main(process.argv.slice(2));
