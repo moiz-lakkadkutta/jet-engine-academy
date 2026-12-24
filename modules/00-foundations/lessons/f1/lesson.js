@@ -105,7 +105,8 @@ const B = [
 /* Hope's texts (24 Dec 2026) have more and shorter sentences than the ones the pictures were drawn for. moves[n] is the sentence at which a picture's or
    a board's old move n happens now, so no drawing had to change. Without moves the numbers are the same. */
 const moved = (pic, m) => typeof pic === 'string' ? pic.replace(/(data-[a-z]+=")(\d+)(")/g, (_, a, n, z) => { if (m[n] === undefined) throw Error(`f1: no place for move ${n}`); return a + m[n] + z; }) : pic;
-B.forEach(b => { if (!b.moves) return; for (const k of ['pic', 'picNarrow']) if (b[k]) b[k] = moved(b[k], b.moves); if (b.eqAt) b.eqAt = Object.fromEntries(Object.entries(b.eqAt).map(([n, e]) => [b.moves[n], e])); });
+B.forEach(b => { if (!b.moves) return; b.drawn = b.pic;   // the picture as drawn: fun/fan3d.js knows its steps by it
+  for (const k of ['pic', 'picNarrow']) if (b[k]) b[k] = moved(b[k], b.moves); if (b.eqAt) b.eqAt = Object.fromEntries(Object.entries(b.eqAt).map(([n, e]) => [b.moves[n], e])); });
 
 window.LESSON = {
   id: 'f1-watch', v: 2, title: 'Every number carries its unit', tag: 'f1 · Watch · about 4 min to listen, about 10 with the questions',

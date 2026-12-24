@@ -6288,7 +6288,8 @@ const B = [
 
 
 const moved = (pic, m) => typeof pic === 'string' ? pic.replace(/(data-[a-z]+=")(\d+)(")/g, (_, a, n, z) => { if (m[n] === undefined) throw Error(`f1: no place for move ${n}`); return a + m[n] + z; }) : pic;
-B.forEach(b => { if (!b.moves) return; for (const k of ['pic', 'picNarrow']) if (b[k]) b[k] = moved(b[k], b.moves); if (b.eqAt) b.eqAt = Object.fromEntries(Object.entries(b.eqAt).map(([n, e]) => [b.moves[n], e])); });
+B.forEach(b => { if (!b.moves) return; b.drawn = b.pic;
+  for (const k of ['pic', 'picNarrow']) if (b[k]) b[k] = moved(b[k], b.moves); if (b.eqAt) b.eqAt = Object.fromEntries(Object.entries(b.eqAt).map(([n, e]) => [b.moves[n], e])); });
 
 window.LESSON = {
   id: 'f1-watch', v: 2, title: 'Every number carries its unit', tag: 'f1 · Watch · about 4 min to listen, about 10 with the questions',
@@ -7159,7 +7160,7 @@ function open() {
 function close(back) { if (!isOpen()) return; box.hidden = true; stop(); cover(); if (back && openB && !openB.hidden) openB.focus({ preventScroll: true }); }
 
 
-const here = () => { const l = root.__lesson; if (!l || l.ended() || D.body.dataset.route !== 'watch') return false; const p = (l.B[l.idx()] || {}).pic; return p === P.fan || p === P.units; };
+const here = () => { const l = root.__lesson; if (!l || l.ended() || D.body.dataset.route !== 'watch') return false; const b = l.B[l.idx()] || {}, p = b.drawn || b.pic; return p === P.fan || p === P.units; };
 function sync() {
   const h = here(); if (!h) { if (openB) openB.hidden = true; close(false); return; }
   ready().then(ok => { if (!ok || !here()) return; if (openB === null) return;

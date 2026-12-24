@@ -208,7 +208,7 @@ function open() {
 function close(back) { if (!isOpen()) return; box.hidden = true; stop(); cover(); if (back && openB && !openB.hidden) openB.focus({ preventScroll: true }); }
 
 /* ---------- which step: the button follows the picture ---------- */
-const here = () => { const l = root.__lesson; if (!l || l.ended() || D.body.dataset.route !== 'watch') return false; const p = (l.B[l.idx()] || {}).pic; return p === P.fan || p === P.units; };
+const here = () => { const l = root.__lesson; if (!l || l.ended() || D.body.dataset.route !== 'watch') return false; const b = l.B[l.idx()] || {}, p = b.drawn || b.pic; return p === P.fan || p === P.units; };
 function sync() {
   const h = here(); if (!h) { if (openB) openB.hidden = true; close(false); return; }
   ready().then(ok => { if (!ok || !here()) return; if (openB === null) return;
