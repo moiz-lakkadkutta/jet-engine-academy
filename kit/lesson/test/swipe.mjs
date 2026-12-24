@@ -2,7 +2,7 @@
      node kit/lesson/test/swipe.mjs [unit ...]
    At 360x640 and 390x844, in Watch, Practise and Do:
    1  a swipe up on the sheet's text raises the sheet under the finger, no frame jumps, and the text scrolls only once the sheet is at full height
-   2  one long swipe goes on into the text; at full height a swipe scrolls it; a swipe down goes back through the text first and then lowers the sheet
+   2  one long swipe goes on into the text, and what runs on after it gives way to the page's own scrolling; at full height a swipe scrolls it; a swipe down goes back through the text first and then lowers the sheet
    3  a short swipe is enough, up and down; at peek a swipe up brings the sheet back; a finger that takes a moving sheet makes no jump
    4  sideways, two fingers, a slider, the drawing pad, the box being typed in and an open keyboard: the sheet stays where it is
    5  after a swipe a tap still counts, Enter on the handle still changes the sheet, and the handle can be dragged from anywhere in its strip
@@ -36,6 +36,7 @@ for (const { unit: id, out } of units) {
     const room = () => p.evaluate(() => { const s = document.querySelector('#u-scroll'); return s.scrollHeight - s.clientHeight; });
     let a = await t.set('half'), [x, y] = await t.spot(.9); const more = t.full - a.h + 60;
     r = await t.swipe(x, y, -Math.min(more, y - 4), { n: 16 }); const can = Math.min(more, y - 4) > t.full - a.h + 30 && await room() > 40; ok(r.end.snap === 'full' && (!can || r.end.y > 20), m + 'one long swipe raises the sheet and goes on into the text', r.end);
+    a = await t.set('half'); [x, y] = await t.spot(.9); if (can) { await t.T('touchStart', [x, y]); for (let i = 1; i <= 8; i++) { await t.T('touchMove', [x, y - i * Math.min(more, y - 4) / 8]); await p.waitForTimeout(12); } await t.T('touchEnd'); await p.waitForTimeout(40); await p.evaluate(() => { document.querySelector('#u-scroll').scrollTop = 0; }); await p.waitForTimeout(500); const e = await t.st(); ok(e.y < 2, m + 'text that runs on after a swipe stops when the page scrolls it itself (a new step)', e); }
     a = await t.set('full'); if (await room() > 80) { [x, y] = await t.spot(.8); r = await t.swipe(x, y, -200); ok(r.end.snap === 'full' && r.end.y > 40, m + 'at full height a swipe scrolls the text', r.end);
       const from = r.end.y; [x, y] = await t.spot(.2); r = await t.swipe(x, y, 40); ok(r.end.snap === 'full' && r.end.y < from, m + 'a swipe down goes back through the text first', { from, end: r.end }); }
     a = await t.set('full'); [x, y] = await t.spot(.2); r = await t.swipe(x, y, 45, { n: 5 }); ok(r.end.snap === 'half' && r.end.h < a.h, m + 'a short swipe down at the top of the text lowers the sheet one step', r.end);
