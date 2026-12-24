@@ -1237,6 +1237,9 @@ function start() {
     setVoice: v => { VO = v; clips = playable(v); voiceWait = false; if (!synth && !muted) { $('#voice').disabled = !clips; $('#voice').checked = !!clips; $('#voice').dispatchEvent(new Event('change')); } syncPlay(); },
     replay: () => { playing = true; go_(idx); }, lineMode,
     /* the unit page shows the Watch: the picture's loops run as after any render, and stop a few seconds later unless Play is pressed */
+    /* the sheet has come down over a question: its words and its answer (once answered: the reply) are in view again, as on arrival */
+    askBack: () => { const st = work[idx], h = askEl.querySelector('h2'), go = askEl.querySelector('.go'), fb = askEl.querySelector('.fb'); if (ended || askEl.hidden || !h) return;
+      if (st && st.done && go && fb) reveal(LP.readFirst(fb, [go]) ? fb : go, fb); else reveal(askEl.querySelector('.row2') || askEl.querySelector('form, .choices') || askEl, h); },
     show: () => { wake(picEl.querySelector('svg')); if (!talking()) idle(); } };
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else queueMicrotask(start);
