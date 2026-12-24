@@ -125,12 +125,13 @@ const PL = {
 };
 const NUM = { 2: 'two', 4: 'four' };
 /* A highest TSFC is a limit (limit: 'max', kit/lesson/player.js LP.LIMIT): the page rounds it down, and no value above it is right. What is
-   accepted reaches from the limit cut to 3 figures up to the limit itself and no further. The page takes no other rounding, so the
+   accepted reaches up to the limit itself and no further, and down to a little under the limit cut to 3 figures (as far below that value as
+   the limit is above it), so that working with 3-figure values still counts. The page takes no other rounding, so the
    draw keeps limits a little over half a unit up (where ordinary rounding goes over), and every taught route, to 3, 4 or 5 figures, stays under. */
 const unit3 = v => 10 ** (Math.floor(Math.log10(v)) - 2);
 const lim = (T, n, F, sec) => { const top = T * 1e6 / (n * F * sec), u = unit3(top), ans = +(Math.floor(top / u) * u).toFixed(6), part = (top - ans) / u; if (part < 0.51 || part > 0.64 || p4(top) > top) return null;
   const by = c => [c(T * 1e6 / (n * sec)) / F, c(T * 1e6 / sec) / c(n * F), c(c(T * 1e6 / sec) / n) / F, 1e6 * T / c(n * F * sec), 1000 * c(1000 * T / (n * sec)) / F], w = [...by(p4), ...by(p3)].flatMap(v => [v, p4(v)]);
-  return [...by(p4).flatMap(v => [v, p4(v)]), ...by(p5)].every(v => v <= top + 1e-9 && v >= 2 * ans - top) && w.every(v => v <= top + 1e-9 || v > ans + u * 0.75) ? { top, ans, tol: top - ans + 9e-7 } : null; };
+  return [...by(p4).flatMap(v => [v, p4(v)]), ...by(p5)].every(v => v <= top + 1e-9 && v >= 2 * ans - top) && w.every(v => v <= top + 1e-9 || v > ans + u * 0.75) ? { top, ans, tol: 2 * (top - ans) + 9e-7 } : null; };
 S['c4.trip'] = {
   title: 'Fuel for a flight', unit: 'c4',
   gen(r, o) {
