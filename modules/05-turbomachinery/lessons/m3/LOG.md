@@ -13,6 +13,7 @@
 - GEnx-1B: "The 10-stage high pressure compressor", EASA type-certificate data sheet IM.E.102, issue 12, 25 February 2026.
 - Reviews of 916ff6b (referee, copy, design). Spoken length with every number said in full: 630 words, 3.94 minutes at 160 words a minute. Whole compressors in practice do at most 650 kJ/kg, 500 in a power station. The tolerance of `m3.stage` is at least 0.0075; no named mistake falls inside it on raw draws.
 - The Mach number at the blade tips, about 1.1, is an estimate: `tipMach` in `calc.js` assumes that swirl × radius is the same at every radius.
-- The phone gives a Watch picture 358 px by 141 to 187 px, so the pictures of steps 3, 4, 5, 9, 11 and 13 are wide (about 2.2 to 1).
-- Step 9 shows the turbine's loading as 1.47, while the voice says "about 1.5": 1.5 is also the rounded answer of the next question.
+- The phone gives a Watch picture 358 px by 141 to 187 px, so the pictures of steps 3, 4, 5, 6, 10, 12 and 14 are wide (about 2.2 to 1).
+- Step 10 shows the turbine's loading as 1.47, while the voice says "about 1.5": 1.5 is also the rounded answer of the next question.
 - Design round 2: `m3.count` has its own sketch (`P.many`), because the opening picture's "11 stages" was the answer in 12.9 % of its problems. The sketch says "one stage", not ψU²: on the learner's own problems the relation is only in the hints. In `m3.height`, 11 mm is the answer in 0.9 % of problems; it is a length beside a stage count, so the opening picture stays there. No other skill's answer equals a number in its picture.
+- Watch step 4 had 102 words, several ideas and no question. It is now two steps: de Haller's rule, with its own picture (`P.rule`), and the two speeds, with a question. The question uses a loading of 0.5 (`A.TRY`), because this lesson's own 0.37 gives 0.72, the limit the step before has just named. The Watch has 15 steps and one number question more.

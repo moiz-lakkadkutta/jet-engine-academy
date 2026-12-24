@@ -22,7 +22,8 @@ const A_ = {                         // declared assumptions (plan v2 rule 10)
   EX_T: 300, EX_PR: 8, EX_ETA: 0.9,
   /* invented for the design task: a later engine that asks about 10 % more work of the same compressor */
   NEW_DH: 610000,                    // J/kg
-  LOW: 0.45, HIGH: 0.65              // the two flow coefficients compared in the φ step
+  LOW: 0.45, HIGH: 0.65,             // the two flow coefficients compared in the φ step
+  TRY: 0.5                           // the loading the learner tries on de Haller's rule in the Watch: too much
 };
 const cp = REF('const.cp_cold'), g = REF('const.gamma_cold'), Rg = REF('const.R'), EX = g / (g - 1);   // 3.5
 const N2 = REF('esn011.takeoff.N2'), PR = REF('esn011.takeoff.PRhpc'), P3 = REF('esn011.takeoff.P3') * 1000, T3 = REF('esn011.takeoff.T3'), eta = REF('esn011.design.eHPC');

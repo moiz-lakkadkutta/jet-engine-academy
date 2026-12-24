@@ -1,4 +1,4 @@
-/* m3 pictures · the Watch's chapters 1 to 3: P.hill (the passage), P.limit (two speeds), P.trade (what φ does), P.step, P.stair,
+/* m3 pictures · the Watch's chapters 1 to 3: P.hill (the passage), P.rule (de Haller), P.limit (two speeds), P.trade (what φ does), P.step, P.stair,
    P.count, P.why (energy for each kilogram, one scale), P.squeeze, P.ratios, P.back (the rule backwards) and P.blades. */
 (function () {
 'use strict';
@@ -15,14 +15,19 @@ const M = window.M3, P = window.M3P, { txt, arr, cue, svg, f, r1, q1, q0, pair, 
      ${cue(4, `<path d="${up}" class="slow swap"/><g class="lift">${arr(590, 176, 462, 180)}</g>`)}
      ${cue(5, `<g class="lift">${txt(436, 158, 'breaks away', 'b')}</g>`)}`,
     { css: `${TURNS} .held{display:none}@supports (d:path("M0 0")){${TURNS} .held{display:inline;d:path("${up}")}.swap{display:none}}@media (prefers-reduced-motion:no-preference){${TURNS} .held{transition:d 1s ease-in-out}${TURNS} .lift{animation:m3in .5s ease-out .5s both}}@keyframes m3in{from{opacity:0}to{opacity:1}}` }); }
-/* LIMIT. The two speeds of the design at φ 0.55 and the loading allowed there, to scale. 1: W. 4: φ. 5: the other sides.
-   6, 7: their sizes. 9: the result, a loading of 0.37. */
-{ const s = 230, x = 160, y = 206, p = pair(x, y, s, A.PHI, A.PSI), X = p.X, side = (k, a) => `<path d="M${r1(X + k)} ${r1(a)}V${y}M${r1(X + k - 6)} ${r1(a)}h12M${r1(X + k - 6)} ${y}h12" class="ln2"/>`;
-  P.limit = svg(640, 254, `The air’s speed as the moving blade sees it, going in, W₁, and coming out, W₂, both divided by the blade speed and drawn from one point. Along the shaft both have φ, here ${f(A.PHI, 2)}. The other side is half of 1 plus ψ going in and half of 1 minus ψ coming out. W₂ is ${f(A.DH_MIN * 100)} percent of W₁ here, the limit. That allows a loading ψ of ${f(A.PSI, 2)}.`,
-    `${cue(1, `${arr(x, y, X, p.a, { q: 'rel' })}${arr(x, y, X, p.b, { q: 'rel' })}${txt(x + 46, y - 92, 'W₁', 'b', { q: 'rel', anchor: 'end' })}${txt(x + 93, y - 18, 'W₂', 'b', { q: 'rel' })}`)}
-     ${cue(4, `${arr(x, y, X, y, { q: 'axial' })}<g class="phi">${txt(x + 10, y + 36, 'φ', 'b', { q: 'axial' })}</g>`)}${cue(9, txt(x + 10, y + 36, `φ = ${f(A.PHI, 2)}`, 'b', { q: 'axial' }))}
-     ${cue(5, side(20, p.a) + side(44, p.b))}${cue(6, txt(X + 40, p.a + 22, 'in: (1 + ψ)/2'))}${cue(7, txt(X + 66, (p.b + y) / 2 + 8, 'out: (1 − ψ)/2'))}
-     ${cue(9, txt(14, 52, `ψ = ${f(A.PSI, 2)}`, 'big'))}`, { cls: 'fr', css: 'svg:has([data-at="9"].at) .phi{display:none}' }); }
+/* RULE. The two speeds from one point. 1: W₁ and W₂. 2: the arc at 72 percent of W₁; W₂ may not end inside it. */
+{ const s = 230, x = 160, y = 206, p = pair(x, y, s, A.PHI, A.PSI), k = A.DH_MIN, R = k * Math.hypot(p.X - x, y - p.a), at = d => `${r1(x + R * Math.cos(d))} ${r1(y - R * Math.sin(d))}`, up = Math.atan2(y - p.a, p.X - x);
+  P.rule = svg(640, 254, `The air’s speed as the moving blade sees it: a longer arrow W₁ going in and a shorter arrow W₂ coming out, from one point. A dashed arc marks ${f(k * 100)} percent of W₁. W₂ just reaches it: it may not be shorter.`,
+    `${cue(1, `${arr(x, y, p.X, p.a, { q: 'rel' })}${arr(x, y, p.X, p.b, { q: 'rel' })}${txt(p.X + 16, p.a + 12, 'W₁ going in', 'b', { q: 'rel' })}${txt(p.X + 16, p.b + 8, 'W₂ coming out', 'b', { q: 'rel' })}`)}
+     ${cue(2, `<path d="M${at(up + .12)}A${r1(R)} ${r1(R)} 0 0 1 ${at(.02)}" class="dash"/>${txt(x + R * Math.cos(up) - 26, y - R * Math.sin(up) - 14, `${f(k * 100)} %`, 'b', end)}`)}`); }
+/* LIMIT. The two speeds at φ 0.55 and the loading the learner tries, to scale. 0: W. 1: φ. 2, 3: the other sides. Answered: the ratio. */
+{ const s = 230, x = 160, y = 206, p = pair(x, y, s, A.PHI, A.TRY), X = p.X, side = (k, a) => `<path d="M${r1(X + k)} ${r1(a)}V${y}M${r1(X + k - 6)} ${r1(a)}h12M${r1(X + k - 6)} ${y}h12" class="ln2"/>`, d = f(M.deH(A.PHI, A.TRY), 2),
+  L = `The air’s speed as the moving blade sees it, going in, W₁, and coming out, W₂, both divided by the blade speed and drawn from one point. Along the shaft both have φ, here ${f(A.PHI, 2)}. The other side is half of 1 plus ψ going in and half of 1 minus ψ coming out, with a loading ψ of ${f(A.TRY, 1)}.`;
+  P.limit = svg(640, 254, L,
+    `${cue(0, `${arr(x, y, X, p.a, { q: 'rel' })}${arr(x, y, X, p.b, { q: 'rel' })}${txt(X + 12, p.a + 12, 'W₁', 'b', { q: 'rel' })}${txt(X + 12, p.b + 8, 'W₂', 'b', { q: 'rel' })}`)}
+     ${cue(1, `${arr(x, y, X, y, { q: 'axial' })}${txt(x + 10, y + 36, `φ = ${f(A.PHI, 2)}`, 'b', { q: 'axial' })}`)}
+     ${cue(2, side(66, p.a) + txt(X + 86, p.a + 22, 'in: (1 + ψ)/2'))}${cue(3, side(90, p.b) + txt(X + 112, (p.b + y) / 2 + 8, 'out: (1 − ψ)/2'))}
+     ${txt(14, 52, `ψ = ${f(A.TRY, 1)}`, 'big')}${q1(txt(X + 112, 112, `W₂/W₁ = ${d}`, 'b'))}`, { cls: 'fr ans', done: `${L} W₂/W₁ is ${d}, below the limit of ${f(A.DH_MIN, 2)}.` }); }
 /* TRADE. The same loading at a low and at a high φ, one scale, with a row for each limit. 0: both. 1: W₂/W₁. 2: Mach. 3: its limit. */
 { const s = 170, y = 158, xa = 240, xb = 408, d = p => M.deH(p, A.PSI), m = p => M.mach(p, A.PSI), v = b => b ? '✓' : '✗', cx = (x, p) => x + p * s / 2;
   const one = (x, phi) => `${pair(x, y, s, phi, A.PSI).h}${txt(cx(x, phi), y + 32, `φ = ${f(phi, 2)}`, 'b', { q: 'axial', anchor: 'middle' })}`, val = (x, p, yy, t) => txt(cx(x, p) + 16, yy, t, '', end), mark = (x, p, yy, b) => txt(cx(x, p) + 32, yy, v(b), 'b'), W = pair(xa, y, s, A.LOW, A.PSI);
