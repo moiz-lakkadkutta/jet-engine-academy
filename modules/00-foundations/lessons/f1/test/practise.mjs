@@ -55,7 +55,7 @@ const parts = {
     ]); },
   /* every story has its own triangle, on the stage: the sides it gives, the one it asks as "?", and the value only when it is over */
   async pictures(html, ok) { await Promise.all([['fan', 0, 'β'], ['swim', 0, 'angle'], ['drift', 0, 'drift'], ['cross', 1, 'crosswind'], ['climb', 1, 'climb'], ['fan', 2, 'W₁'], ['swim', 2, 'her real path']].map(async ([t, k, asked]) => {
-    const p = await open(html, 'practise', `${masteredBut('f1.angle')} { const S = JetSkills['f1.angle'], g = S.gen; S.gen = (r, o) => { let q; for (let i = 0; i < 900; i++) { q = g(r, { ...o, first: false }); if (q.variant === 'f1.angle:${k}' && q.fig.t === '${t}') break; } return q; };
+    const p = await open(html, 'practise', `${masteredBut('f1.angle')} { const S = JetSkills['f1.angle'], g = S.gen; S.gen = (r, o) => { let q; for (let i = 0; i < 150; i++) { q = g(r, { ...o, first: false }); if (q.variant === 'f1.angle:${k}' && q.fig.t === '${t}') break; } return q; };
       Object.assign(JetPractice.skill('f1.angle'), { stage: 2, tries: 3, right: 3, guided: 1, seen: [0, 1, 2].map(i => 'f1.angle:' + i) }); }`), n = await now(p), a = await tri(p) || { label: '', words: [] }, w = a.words.join(' | ');
     ok(n.t === t && n.v === 'f1.angle:' + k, `${t} ${k}: the problem can be drawn (${n.t} ${n.v})`); ok(/^Right triangle/.test(a.label) && a.words.includes(`${asked} = ?`), `${t} ${k}: its triangle is on the stage and asks for ${asked} (${w})`);
     const f = x => new Intl.NumberFormat('en-GB', { maximumSignificantDigits: 4 }).format(x), W = Math.hypot(n.fig.a, n.fig.b), given = k === 1 ? [f(W) + ' m/s', f(n.fig.ang) + '°'] : [f(n.fig.a) + ' m/s', f(n.fig.b) + ' m/s'];
@@ -81,7 +81,7 @@ const PLANTS = process.argv.includes('--no-plants') ? [] : [
   ['the first two problems are of one type', 'order', () => put("'f1.spin': [0, 1, 2]", "'f1.spin': [0, 0, 2]"), /same type twice/],
   ['skill 1 opens with kg/s to lb/h', 'order', () => put("'f1.factor': [1, 0, 2]", "'f1.factor': [0, 1, 2]"), /does not open with/],
   ['no example before sin', 'order', () => put("'f1.angle:1': ['A quick", "'f1.angle:9': ['A quick"), /an example stands/],
-  ['the climb is thrown away again', 'pictures', () => put('g = span(r, 15, 40, 1)', 'g = span(r, 3, 8, 0.1)'), /climb 1: the problem can be drawn/],
+  ['the climb is thrown away again', 'pictures', () => put('g = span(r, 15, 40, 1)', 'g = span(r, 3, 7, 0.1)'), /climb 1: the problem can be drawn/],
   ['the answer shows at once', 'pictures', () => put('svg .pans{visibility:hidden}', 'svg .pans{visibility:visible}'), /./, true],
   ['the triangle is gone', 'pictures', () => put('if (p.fig) p.tri = true;', ''), /its triangle is on the stage/],
   ['a miss costs a right answer', 'short', () => put('right = id => Math.min(NEED, sk(id).right || 0)', 'right = id => Math.min(NEED, sk(id).clean || 0)'), /a miss in each: after answer/],
