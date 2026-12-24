@@ -4246,8 +4246,9 @@ S['f1.spin'] = {
       { what: 'a wind-turbine rotor', D: [80, 170, 0.5], v: [60, 90], q: 0.5 },
       { what: 'a core compressor’s first rotor', D: [0.5, 0.9, 0.005], v: [300, 450], q: 100 }]);
     const D = span(r, ...m.D), N = Math.max(m.q, Math.round(span(r, m.v[0], m.v[1], 1) * 60 / (PI * D) / m.q) * m.q), lap = PI * D, n = N / 60, v = lap * n;
-    const N100 = window.LP.ref('genx_1b67_p2.limit.N1_100');
-    if (k === 'tip' && m.what === 'an airliner fan' && !(o && o.first) && r() < 0.5) { const pct = Math.round(N / N100 * 1000) / 10, Np = pct / 100 * N100, np = Np / 60, vp = lap * np;
+    if (k === 'tip' && m.what === 'an airliner fan' && !(o && o.first) && r() < 0.5) {
+
+      const N100 = Math.round(span(r, 370, 430, 1) * 60 / (PI * D) / 10) * 10, pct = Number(span(r, 80, 104, 0.1).toPrecision(3)), Np = pct / 100 * N100, np = Np / 60, vp = lap * np;
       return { ctx: `The flight deck shows N1 = ${sig(pct, 3)} % for an airliner fan ${sig(D)} m across. On this engine, 100 % N1 is ${sig(N100)} rpm. How fast does the fan tip move?`,
         givens: [['N1', pct, '%'], ['100 % N1', N100, 'rpm'], ['diameter D', D, 'm']],
         steps: [{ label: 'Speed in rpm', show: `${sig(pct, 3)} % × ${sig(N100)} rpm ÷ 100`, v: Np, unit: 'rpm', traps: [[pct * N100, 'A percentage is per hundred: divide by 100.']] },

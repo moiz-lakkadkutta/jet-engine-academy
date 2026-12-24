@@ -1,7 +1,8 @@
 {
   "tests": [
     {"run": "cues.mjs"},
-    {"run": "skills.mjs"}
+    {"run": "skills.mjs"},
+    {"run": "pics.mjs"}
   ],
   "helpers": {
     "frames.mjs": "takes pictures for a design review; checks nothing"

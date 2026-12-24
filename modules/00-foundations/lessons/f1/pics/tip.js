@@ -62,10 +62,10 @@ P.tri2 = tri({ hi: { U: 1, Cx: 1 }, names: 1, tan: 3 });
    their angles. 1: the blade's sections from hub to tip, each set at its own angle. */
 const s2 = 150 / 470, mini = (x0, Ub, b, lab, k) => { const c = x0 + F.Cx * s2, oy = 230, u = oy - Ub * s2, a = b * Math.PI / 180;
   return `<line x1="${x0}" y1="${oy}" x2="${c}" y2="${oy}" stroke="var(--q-axial)" stroke-width="3" marker-end="url(#f1ah)"/><line x1="${c}" y1="${u}" x2="${c}" y2="${oy}" stroke="var(--q-blade)" stroke-width="3" marker-end="url(#f1ah)"/><line x1="${x0}" y1="${oy}" x2="${c}" y2="${u}" stroke="var(--q-rel)" stroke-width="3" marker-end="url(#f1ah)"/><path d="M${x0 + 28} ${oy}A28 28 0 0 0 ${(x0 + 28 * Math.cos(a)).toFixed(1)} ${(oy - 28 * Math.sin(a)).toFixed(1)}" class="ln"/>${T(x0, 256, `${lab} ${f(b, 1)}°`, 'n')}`; };
-const slices = [0, 0.25, 0.5, 0.75, 1].map(t => { const rr = F.rh + t * (F.rt - F.rh), b = Math.atan(F.Cx === 0 ? 0 : (F.U * rr / F.rt) / F.Cx), y = 216 - t * 170, L = 34;
-  return `<line x1="${(390 - L * Math.cos(b)).toFixed(1)}" y1="${(y + L * Math.sin(b) * 0.35).toFixed(1)}" x2="${(390 + L * Math.cos(b)).toFixed(1)}" y2="${(y - L * Math.sin(b) * 0.35).toFixed(1)}" stroke="var(--tri-1,var(--ink))" stroke-width="5" stroke-linecap="round"/>`; }).join('');
+const slices = [0, 0.25, 0.5, 0.75, 1].map(t => { const rr = F.rh + t * (F.rt - F.rh), b = Math.atan(F.Cx === 0 ? 0 : (F.U * rr / F.rt) / F.Cx), y = 214 - t * 166, L = 30;   // the angles are drawn true: test/pics.mjs
+  return `<line x1="${(390 - L * Math.cos(b)).toFixed(1)}" y1="${(y + L * Math.sin(b)).toFixed(1)}" x2="${(390 + L * Math.cos(b)).toFixed(1)}" y2="${(y - L * Math.sin(b)).toFixed(1)}" stroke="var(--tri-1,var(--ink))" stroke-width="5" stroke-linecap="round"/>`; }).join('');
 P.end = svg(W, H, `Near the hub the blade moves at ${f(F.Uh, 1)} m/s and meets the air at ${f(F.bh, 1)}°; at the tip, ${f(F.b1, 1)}°. So the blade's sections twist from hub to tip.`,
   G(`${mini(20, F.Uh, F.bh, 'hub', 'h')}${mini(140, F.U, F.b1, 'tip', 't')}`, 0)
-  + G(`<line x1="390" y1="236" x2="390" y2="30" class="ax"/>${slices}${T(312, 250, 'hub', 'n')}${T(312, 30, 'tip', 'n')}${T(296, 140, 'twist', 'a')}`, 1)
-  + G(T(20, 22, 'same axial speed, hub and tip', 'n'), 0));
+  + G(`<line x1="390" y1="236" x2="390" y2="30" class="ax"/>${slices}${T(296, 250, 'hub', 'n')}${T(296, 30, 'tip', 'n')}${T(278, 140, 'twist', 'a')}`, 1)
+  + G(T(20, 22, 'same axial speed', 'n'), 0));
 })();
