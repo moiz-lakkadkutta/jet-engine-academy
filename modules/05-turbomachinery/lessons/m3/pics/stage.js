@@ -24,10 +24,10 @@ const M = window.M3, P = window.M3P, { txt, arr, cue, svg, f, r1, q1, q0, pair, 
 { const s = 230, x = 160, y = 206, p = pair(x, y, s, A.PHI, A.TRY), X = p.X, side = (k, a) => `<path d="M${r1(X + k)} ${r1(a)}V${y}M${r1(X + k - 6)} ${r1(a)}h12M${r1(X + k - 6)} ${y}h12" class="ln2"/>`, d = f(M.deH(A.PHI, A.TRY), 2),
   L = `The air’s speed as the moving blade sees it, going in, W₁, and coming out, W₂, both divided by the blade speed and drawn from one point. Along the shaft both have φ, here ${f(A.PHI, 2)}. The other side is half of 1 plus ψ going in and half of 1 minus ψ coming out, with a loading ψ of ${f(A.TRY, 1)}.`;
   P.limit = svg(640, 254, L,
-    `${cue(0, `${arr(x, y, X, p.a, { q: 'rel' })}${arr(x, y, X, p.b, { q: 'rel' })}${txt(X + 12, p.a + 12, 'W₁', 'b', { q: 'rel' })}${txt(X + 12, p.b + 8, 'W₂', 'b', { q: 'rel' })}`)}
+    `${cue(0, `${arr(x, y, X, p.a, { q: 'rel' })}${arr(x, y, X, p.b, { q: 'rel' })}${txt(X + 16, p.a + 12, 'W₁', 'b', { q: 'rel' })}${txt(X + 16, p.b + 8, 'W₂', 'b', { q: 'rel' })}`)}
      ${cue(1, `${arr(x, y, X, y, { q: 'axial' })}${txt(x + 10, y + 36, `φ = ${f(A.PHI, 2)}`, 'b', { q: 'axial' })}`)}
-     ${cue(2, side(66, p.a) + txt(X + 86, p.a + 22, 'in: (1 + ψ)/2'))}${cue(3, side(90, p.b) + txt(X + 112, (p.b + y) / 2 + 8, 'out: (1 − ψ)/2'))}
-     ${txt(14, 52, `ψ = ${f(A.TRY, 1)}`, 'big')}${q1(txt(X + 112, 112, `W₂/W₁ = ${d}`, 'b'))}`, { cls: 'fr ans', done: `${L} W₂/W₁ is ${d}, below the limit of ${f(A.DH_MIN, 2)}.` }); }
+     ${cue(2, side(72, p.a) + txt(X + 92, p.a + 22, 'in: (1 + ψ)/2'))}${cue(3, side(96, p.b) + txt(X + 118, (p.b + y) / 2 + 8, 'out: (1 − ψ)/2'))}
+     ${txt(14, 52, `ψ = ${f(A.TRY, 1)}`, 'big')}${q1(txt(X + 118, 112, `W₂/W₁ = ${d}`, 'b'))}`, { cls: 'fr ans', done: `${L} W₂/W₁ is ${d}, below the limit of ${f(A.DH_MIN, 2)}.` }); }
 /* TRADE. The same loading at a low and at a high φ, one scale, with a row for each limit. 0: both. 1: W₂/W₁. 2: Mach. 3: its limit. */
 { const s = 170, y = 158, xa = 240, xb = 408, d = p => M.deH(p, A.PSI), m = p => M.mach(p, A.PSI), v = b => b ? '✓' : '✗', cx = (x, p) => x + p * s / 2;
   const one = (x, phi) => `${pair(x, y, s, phi, A.PSI).h}${txt(cx(x, phi), y + 32, `φ = ${f(phi, 2)}`, 'b', { q: 'axial', anchor: 'middle' })}`, val = (x, p, yy, t) => txt(cx(x, p) + 16, yy, t, '', end), mark = (x, p, yy, b) => txt(cx(x, p) + 32, yy, v(b), 'b'), W = pair(xa, y, s, A.LOW, A.PSI);
