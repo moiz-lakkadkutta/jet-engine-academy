@@ -40,6 +40,9 @@ async function judge(html, all = true) { const bad = []; let n = 0; const ok = (
   await p.locator('.u-part[data-part="practise"] .item input:not([disabled])').first().focus(); await earn(p, ['f1.angle']); const t = await p.evaluate(() => { const l = document.querySelector('.fun-toast'); return { role: l?.getAttribute('role'), n: l?.children.length, text: l?.innerText.replace(/\s+/g, ' ') || '', focus: document.activeElement.tagName }; });
   ok(t.role === 'status' && t.n === 1 && /You built the guide vanes!/.test(t.text) && t.focus === 'INPUT', `4 a new part is told, and the focus stays in the box (${JSON.stringify(t)})`);
   await p.locator('.fun-toast button').click(); await earn(p, ['f1.angle']); ok(await p.evaluate(() => !document.querySelector('.fun-toast').children.length), '4 a tap puts it away, and the same part is not told twice');
+  /* the Watch: nothing over its last picture; the word comes when that step has ended or the learner leaves */
+  await p.evaluate(() => { location.hash = '#watch'; }); await p.waitForTimeout(300); await p.evaluate(() => __lesson.go(LESSON.steps.length - 1)); await p.waitForTimeout(700); const w = () => p.evaluate(() => document.querySelector('.fun-toast').innerText); const w0 = await w(); await p.evaluate(() => { location.hash = ''; }); await p.waitForTimeout(700); const w1 = await w();
+  ok(!w0 && /compressor/.test(w1), `4 in the Watch the word waits for the end ("${w0}", then "${w1.replace(/\s+/g, ' ')}")`);
   ok(!p.errs.length, 'script error: ' + p.errs[0]); await p.context().close(); return { bad, n }; }
 
 let pass = 0, fail = 0; const own = await judge(HTML); pass += own.n - own.bad.length; for (const m of own.bad) { fail++; console.log(`FAIL f1 at ${W}: ${m}`); }
@@ -49,6 +52,7 @@ const plants = [
   ['the wrong part for a skill', "'watch', part: 'compressor'", "'watch', part: 'turbine'", /^2 watch builds/],
   ['a mission that opens Practise only', 'if (!window.__practice || window.__practice.id !== m.key) s.click();', '', /^3 the mission/],
   ['a word that takes the focus', 'live.firstChild.onclick', 'live.firstChild.focus(); live.firstChild.onclick', /^4 a new part/],
+  ['a word over the Watch\'s last picture', 'if (!busy()) return toast(m);', 'return toast(m);', /^4 in the Watch/],
   ['the part\'s name on a line of its own', '.fun-now{position:absolute', '.fun-now{position:static', /^5 the question/]
 ];
 await Promise.all([0, 1].map(async () => { while (plants.length) { const [what, a, z, says] = plants.shift(); if (HTML.split(a).length !== 2) { fail++; console.log(`FAIL planted: "${what}" finds its place ${HTML.split(a).length - 1} times`); continue; }

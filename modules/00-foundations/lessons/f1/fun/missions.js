@@ -79,11 +79,15 @@ function toast(m) {
   live.firstChild.onclick = () => { live.innerHTML = ''; }; off = setTimeout(() => { live.innerHTML = ''; }, 6000);
 }
 
+/* the Watch counts as seen when its last step begins: the word waits until that step has ended, or the learner has left it */
+let hold = 0;
+const tell = m => { clearInterval(hold); const busy = () => D.body.dataset.route === 'watch' && window.__lesson && !window.__lesson.ended(); if (!busy()) return toast(m); hold = setInterval(() => { if (!busy()) { clearInterval(hold); toast(m); } }, 400); };
+
 function start() {
   const home = D.getElementById('u-home'); if (!home || !P() || !window.JetPics) return false;
   let before = new Set(earned().map(m => m.key)); dress(home);
   new MutationObserver(() => dress(home)).observe(home, { childList: true });
-  P().on(() => { const got = earned(), fresh = got.filter(m => !before.has(m.key)); before = new Set(got.map(m => m.key)); builds(); if (fresh.length) toast(fresh[fresh.length - 1]); });
+  P().on(() => { const got = earned(), fresh = got.filter(m => !before.has(m.key)); before = new Set(got.map(m => m.key)); builds(); if (fresh.length) tell(fresh[fresh.length - 1]); });
   return true;
 }
 window.F1Fun = { missions: M, earned, engine, toast };

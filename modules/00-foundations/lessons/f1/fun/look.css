@@ -21,6 +21,7 @@ html body.u-page{--sheet:#f3f8fe;--tile:#e4eef9;--s-line:#cfdded;--s-ink-3:#5c66
 html.theme-dark body.u-page{--sheet:#101b2e;--surface:#172640;--tile:#1c2c47;--s-line:#30466a;--s-ink-2:#b6c1d2;--s-ink-3:#a0acbf}
 .u-page .u-stage{background:radial-gradient(120% 70% at 78% 0,var(--fun-sky-3) 0,transparent 62%),linear-gradient(to top,color-mix(in srgb,var(--fun-dusk) 60%,var(--fun-sky)) 0,var(--fun-sky) 38%)}
 body.u-page .btn.primary,body.u-page .btn.primary:hover{background:var(--fun-go);border-color:var(--fun-go);color:var(--fun-on-go);opacity:1}
+body.u-page .u-lesson > .card a.btn.primary,body.u-page .u-lesson .card a.btn.primary{color:var(--fun-on-go)}
 body.u-page .btn.primary:hover{background:var(--fun-go-hover)}
 
 /* the lesson's one idea in one colour: a unit is gold wherever it stands in a sum, and the stroke that cancels it is coral */
