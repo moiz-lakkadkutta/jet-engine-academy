@@ -7,6 +7,8 @@
    5  Practise names the part its open skill builds, and the question stands no lower for it
    6  every mission can be reached and pressed by keyboard, is 44 px high, and its words pass 4.5:1 in both themes; with reduced motion nothing moves
    7  the first mission begins with the opening (fun/open.js), and the home shows it again on request
+   8  Practise shows the engine as far as it is built, small beside the heading and large where the stage only had the flight;
+      the word that a part is built covers no tab of the lesson, at seven sizes, and shows the engine with that part
    Then it plants a fault for each and fails if it misses one. Last line: "f1 missions: N passed, M failed". */
 import { readFileSync } from 'node:fs'; import { chromium } from '../../../../../tools/qa/node_modules/playwright/index.mjs';
 const HTML = readFileSync(new URL('../../../units/f1.html', import.meta.url), 'utf8'), W = +(process.env.QA_VIEWPORT || 1280), H = W < 600 ? 844 : 800;
@@ -40,7 +42,7 @@ async function judge(html, all = true) { const bad = []; let n = 0; const ok = (
   for (const [k, [name, can]] of Object.entries(SAYS)) { const x = praise.find(q => q.key === k); ok(x && x.name === name && x.row === `✓ You built the ${KEYS[k]}. ${can}` && x.told === can, `2 ${k} is praised for its own skill (${JSON.stringify(x)})`); } await p.context().close();
   /* 3: nothing stored changes, and a mission opens its skill */
   p = await open(html); const mem = () => p.evaluate(() => JSON.stringify(JetPractice.state().done) + JSON.stringify(JetPractice.state().skills)); const m0 = await mem(); await p.evaluate(() => { F1Fun.engine(); F1Fun.earned(); F1Fun.toast(F1Fun.missions[1]); }); ok(await mem() === m0, '3 showing the missions changes what is stored');
-  for (const [i, id] of [[3, 'f1.spin'], [1, 'f1.factor']]) { await p.evaluate(() => { location.hash = ''; }); await p.waitForTimeout(120); await p.locator('.fun-mi[data-m="' + i + '"]').evaluate(e => { e.focus(); }); await p.keyboard.press('Enter'); await p.waitForTimeout(500); const r = await p.evaluate(() => ({ at: document.body.dataset.route, id: window.__practice && __practice.id, says: document.querySelector('.fun-now')?.textContent || '' }));
+  for (const [i, id] of [[3, 'f1.spin'], [1, 'f1.factor']]) { await p.evaluate(() => { location.hash = ''; }); await p.waitForTimeout(120); await p.locator('.fun-mi[data-m="' + i + '"]').evaluate(e => { e.focus(); }); await p.keyboard.press('Enter'); await p.waitForTimeout(500); const r = await p.evaluate(() => ({ at: document.body.dataset.route, id: window.__practice && __practice.id, says: document.querySelector('.fun-now')?.innerText.trim() || '' }));
     ok(r.at === 'practise' && r.id === id, `3 the mission of ${id} opens it (${JSON.stringify(r)})`); ok(r.says === `Builds the ${KEYS[id]}`, `5 Practise names the part of ${id} (${r.says})`); if (!all) break; }
   const low = await p.evaluate(() => { const y = () => document.querySelector('.u-part[data-part="practise"] .item .ctx').getBoundingClientRect().top, a = y(), e = document.querySelector('.fun-now'); if (!e) return 99; e.style.display = 'none'; const z = y(); e.style.display = ''; return a - z; }); ok(Math.abs(low) < 1, `5 the question stands ${low} px lower for the part's name`);
   /* 4: told once, no focus taken, gone on a tap */
@@ -51,6 +53,16 @@ async function judge(html, all = true) { const bad = []; let n = 0; const ok = (
   await p.evaluate(() => { location.hash = '#watch'; }); await p.waitForTimeout(300); await p.evaluate(() => __lesson.go(LESSON.steps.length - 1)); await p.waitForTimeout(700); const w = () => p.evaluate(() => document.querySelector('.fun-toast').innerText); const w0 = await w(); await p.evaluate(() => { location.hash = ''; }); await p.waitForTimeout(700); const w1 = await w();
   ok(!w0 && /compressor/.test(w1), `4 in the Watch the word waits for the end ("${w0}", then "${w1.replace(/\s+/g, ' ')}")`);
   ok(!p.errs.length, 'script error: ' + p.errs[0]); await p.context().close(); 
+  /* 8: the engine in Practise, and the word clear of the tabs */
+  p = await open(html); await p.evaluate(() => { location.hash = '#practise'; }); await p.waitForTimeout(300); await p.evaluate(() => document.querySelector('.u-part[data-part="practise"] .mount > button')?.click()); await p.waitForTimeout(250);
+  const eng = q => p.evaluate(q => { const e = document.querySelector(q), r = e && e.getBoundingClientRect(); return e && r.width > 0 && getComputedStyle(e).visibility !== 'hidden' ? { metal: e.querySelectorAll(':scope > g').length, plan: e.querySelectorAll('.fun-bp').length, next: e.querySelectorAll('.fun-bp.next').length, w: Math.round(r.width) } : null; }, q);
+  let e0 = await eng('.fun-now .fun-eng'); ok(e0 && e0.metal === 0 && e0.plan === 6 && e0.next === 1 && e0.w >= 60, `8 Practise shows the blueprint, with the part this skill builds (${JSON.stringify(e0)})`);
+  await earn(p, ['f1.solve', 'f1.angle']); await p.waitForTimeout(100); e0 = await eng('.fun-now .fun-eng'); ok(e0 && e0.metal === 2 && e0.plan === 4, `8 and it grows while practising (${JSON.stringify(e0)})`);
+  const word = await eng('.fun-toast .fun-eng'); ok(word && word.metal === 2, `8 the word shows the engine too (${JSON.stringify(word)})`);
+  if (W >= 600) { e0 = await eng('.fun-stage .fun-eng'); ok(e0 && e0.metal === 2 && e0.w > 200, `8 the stage beside Practise shows it large, not the flight (${JSON.stringify(e0)})`); }
+  for (const [w, h] of all ? [[360, 640], [390, 664], [390, 844], [640, 400], [700, 900], [900, 700], [1280, 800]] : [[W, H]]) for (const at of ['practise', 'do']) { await p.setViewportSize({ width: w, height: h }); await p.evaluate(a => { location.hash = '#' + a; }, at); await p.waitForTimeout(200);
+    const over = await p.evaluate(() => { document.querySelectorAll('*').forEach(e => { if (e.scrollTop) e.scrollTop = 0; }); const clip = document.querySelector('.u-scroll').getBoundingClientRect().top;   /* the part of a tab one can see: a short screen hides its top edge behind the course bar */ return F1Fun.missions.filter(m => { F1Fun.toast(m); const t = document.querySelector('.fun-toast button').getBoundingClientRect(); return [...document.querySelectorAll('#u-seg a')].some(a => { const r = a.getBoundingClientRect(); return r.width && r.left < t.right && r.right > t.left && Math.max(r.top, clip) < t.bottom && r.bottom > t.top; }) || t.height < 40 || t.left < 0 || t.right > innerWidth; }).map(m => m.part); }); ok(!over.length, `8 at ${w}x${h} in ${at} no word covers a tab (${over.join(', ')})`); }
+  ok(!p.errs.length, 'script error: ' + p.errs[0]); await p.context().close();
   /* 7: the opening and the missions, joined */
   p = await open(html); const lies = () => p.locator('.f1o').isVisible(), again = p.locator('.fun-again'); ok(!await again.count(), '7 a new visitor is not offered the opening "again"'); await p.locator('.fun-mi[data-m="0"]').evaluate(e => e.click()); await p.waitForTimeout(400); ok(await lies(), '7 the first mission begins with the opening');
   if (await lies()) { await p.click('.f1o .o-skip'); await p.click('.f1o .o-go'); await p.waitForTimeout(200); ok(!await lies() && await p.evaluate(() => document.body.dataset.route) === 'watch', '7 and leads to the Watch'); }
@@ -67,6 +79,8 @@ const plants = [
   ['a word over the Watch\'s last picture', 'if (!busy()) return toast(m);', 'return toast(m);', /^4 in the Watch/],
   ['a first mission without the opening', "if (m.key === 'watch' && !earned().length", "if (m.key === 'never'", /^7 the first mission/],
   ['a button that shows no opening', 'return window.F1Open.play();', 'return;', /^7 the home shows/],
+  ['a word over the tabs', '.fun-toast{position:fixed;z-index:var(--z-dialog);top:calc(3px', '.fun-toast{position:fixed;z-index:var(--z-dialog);top:calc(40px', /^8 at/],
+  ['an engine that does not grow in Practise', 'if (p.dataset.k !== m.key + all)', 'if (!p.dataset.k)', /^8 and it grows/],
   ['the part\'s name on a line of its own', '.fun-now{position:absolute', '.fun-now{position:static', /^5 the question/]
 ];
 await Promise.all([0, 1].map(async () => { while (plants.length) { const [what, a, z, says] = plants.shift(); if (HTML.split(a).length !== 2) { fail++; console.log(`FAIL planted: "${what}" finds its place ${HTML.split(a).length - 1} times`); continue; }

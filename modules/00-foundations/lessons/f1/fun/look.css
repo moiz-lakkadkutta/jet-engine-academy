@@ -39,7 +39,9 @@ body.u-page .btn.primary:hover{background:var(--fun-go-hover)}
 .item.fun-short .meta :is(.streaklab,.streak,.todo),.item.fun-short .fb .note:not(.fun-note){display:none}
 .item .fun-n{color:var(--s-ink-2)}.item .fun-n b{color:var(--s-ink)}
 .fun-now.got{color:var(--s-fun-done)}
-.fun-now .fun-ic{width:30px;height:30px}.fun-now .fun-ic svg{width:19px;height:19px}
+.fun-mini{flex:none}.fun-mini .fun-eng{display:block;height:44px;aspect-ratio:366/204}.fun-mini .fun-bp{stroke-width:4;stroke-dasharray:none}
+.fun-now .fun-mini{margin:-7px 0;padding:2px 4px;border-radius:var(--r-s);background:var(--fun-sky);--stage:var(--fun-sky);--stage-raise:var(--fun-sky-2);--stage-glow:var(--fun-sky-3);--ink:#f4f1ea;--ink-2:#c9ced4;--ink-3:#a0acbf}.fun-now .fun-eng{height:40px}
+.fun-eng .fun-bp.next{stroke:var(--fun-c);fill:color-mix(in srgb,var(--fun-c) 45%,transparent)}
 
 /* ---- missions on the home (fun/missions.js) ---- */
 .fun-card{margin:var(--sp-4) 0 0;padding:var(--sp-3) var(--sp-4);border-radius:var(--r-l);background:var(--fun-sky);background-image:linear-gradient(115deg,var(--fun-sky-3),var(--fun-sky) 70%);color:var(--ink);--ink:#f4f1ea;--stage:var(--fun-sky)}
@@ -58,8 +60,8 @@ body.u-page .fun-again{width:100%;margin-top:var(--sp-3)}
 
 /* ---- ESN 011 on the stage of the home, once a part is built ---- */
 .fun-stage{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-2);padding:var(--sp-3) var(--sp-4);text-align:center;pointer-events:none}
-body.fun-on[data-route="home"] .fun-stage{display:flex}
-body.fun-on[data-route="home"] #u-fig{visibility:hidden}
+body:is(.fun-on[data-route="home"],.fun-prac) .fun-stage{display:flex}
+body.fun-on[data-route="home"] #u-fig{visibility:hidden}body.fun-prac #u-fig{opacity:0}
 .fun-stage svg{width:100%;max-width:900px;min-height:0;flex:0 1 auto;max-height:72%}
 .fun-stage p{margin:0;color:var(--ink)}.fun-stage .fun-h{font-weight:600;font-size:var(--fs-h3)}.fun-stage .fun-sub{color:#dbe6f5}
 
@@ -73,10 +75,12 @@ body.fun-on[data-route="home"] #u-fig{visibility:hidden}
 @keyframes fun-in{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
 
 /* ---- a part is built: a short word at the top, never over an answer, never needed ---- */
-.fun-toast{position:fixed;z-index:var(--z-dialog);top:calc(var(--sp-2) + env(safe-area-inset-top,0px));left:50%;translate:-50% 0;width:min(420px,calc(100vw - 2*var(--sp-3)));pointer-events:none}
-.fun-toast button{pointer-events:auto;display:flex;align-items:center;gap:var(--sp-3);width:100%;padding:var(--sp-3) var(--sp-4);border-radius:var(--r-l);border:2px solid var(--fun-c,var(--fun-go));background:var(--fun-sky-2);color:#f4f1ea;font:inherit;text-align:left;cursor:pointer;box-shadow:var(--shadow-pop);animation:fun-drop .5s var(--ease-out) both}
-.fun-toast .fun-ic{width:44px;height:44px}.fun-toast .fun-ic svg{width:30px;height:30px}
-.fun-toast strong{display:block}.fun-toast .fun-l{font-size:var(--fs-min);line-height:1.4}
+.fun-toast{position:fixed;z-index:var(--z-dialog);top:calc(3px + env(safe-area-inset-top,0px));left:50%;translate:-50% 0;width:min(420px,calc(100vw - 2*var(--sp-3)));pointer-events:none}
+.fun-toast button{pointer-events:auto;display:flex;align-items:center;gap:10px;width:100%;padding:4px 10px;border-radius:var(--r-m);border:2px solid var(--fun-c,var(--fun-go));background:var(--fun-sky-2);color:#f4f1ea;font:inherit;text-align:left;cursor:pointer;box-shadow:var(--shadow-pop);animation:fun-drop .5s var(--ease-out) both}
+.fun-toast .fun-eng{height:42px}
+.fun-toast strong{display:block;line-height:1.25}.fun-toast .fun-l{display:block;font-size:var(--fs-min);line-height:1.25}
+@media (min-width:600px){.fun-toast{width:min(520px,calc(100vw - 2*var(--sp-3)))}.fun-toast button{padding:0 10px}.fun-toast .fun-eng{height:38px}}
+@media (max-width:340px){.fun-toast .fun-l{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
 @keyframes fun-drop{from{opacity:0;transform:translateY(-24px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.fun-toast button,.fun-eng *{animation:none!important}}
 html.rm .fun-toast button,html.rm .fun-eng *{animation:none!important}
