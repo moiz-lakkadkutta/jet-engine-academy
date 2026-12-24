@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- built by tools/build-units.mjs from modules/00-foundations/lessons/f1/ (index.html, watch.html, voice.js); inlined: kit/ui/tokens.css, kit/lesson/player.css, kit/story/story.js, kit/course/concepts.js, kit/course/course.js, kit/reference/reference.js, kit/lesson/player.js, kit/lesson/skills-runtime.js, docs/lessons/foundations/skills.js, modules/00-foundations/lessons/f1/skills.js, kit/lesson/practice.js, modules/00-foundations/lessons/f1/calc.js, modules/00-foundations/lessons/f1/pics/common.js, modules/00-foundations/lessons/f1/pics/opening.js, modules/00-foundations/lessons/f1/pics/story.js, modules/00-foundations/lessons/f1/pics/tip.js, modules/00-foundations/lessons/f1/lesson.js, kit/ui/theme.js, kit/lesson/unit.css, kit/fonts/inter-tight.woff2, kit/fonts/instrument-serif.woff2, kit/fonts/jetbrains-mono.woff2, kit/fonts/fonts.json. Edit the sources, not this file. -->
+<!-- built by tools/build-units.mjs from modules/00-foundations/lessons/f1/ (index.html, watch.html, voice.js); inlined: kit/ui/tokens.css, kit/lesson/player.css, kit/story/story.js, kit/course/concepts.js, kit/course/course.js, kit/reference/reference.js, kit/lesson/player.js, kit/lesson/skills-runtime.js, docs/lessons/foundations/skills.js, modules/00-foundations/lessons/f1/skills.js, kit/lesson/practice.js, modules/00-foundations/lessons/f1/calc.js, kit/lesson/pics.js, modules/00-foundations/lessons/f1/fun/missions.js, modules/00-foundations/lessons/f1/fun/look.css, modules/00-foundations/lessons/f1/fun/open.js, modules/00-foundations/lessons/f1/pics/common.js, modules/00-foundations/lessons/f1/pics/opening.js, modules/00-foundations/lessons/f1/pics/story.js, modules/00-foundations/lessons/f1/pics/tip.js, modules/00-foundations/lessons/f1/lesson.js, kit/3d/geom.js, kit/3d/stage.js, modules/00-foundations/lessons/f1/fun/fan3d.js, kit/ui/theme.js, kit/lesson/unit.css, kit/fonts/inter-tight.woff2, kit/fonts/instrument-serif.woff2, kit/fonts/jetbrains-mono.woff2, kit/fonts/fonts.json. Edit the sources, not this file. -->
 <html lang="en">
 <head>
 <script>(function(){var d=document.documentElement,m=/(?:^#|[&,;])theme[=-](light|dark)\b/.exec(location.hash),t=m&&m[1];if(!t)try{t=localStorage.getItem('jet-theme')}catch(e){}if(t==='light'||t==='dark')d.classList.add('theme-'+t)})();</script>
@@ -5225,6 +5225,694 @@ const Uh = PI * 2 * rh * nps, bh = deg(Math.atan(Uh / Cx));
 window.F1 = { A: A_, G, Q, blades, N100, N1pct, D, N1, W, HT, Wf, WfH, WfLb, rt, rh, lap, nps, U, Cx, a0, ratio, b1, W1, Uh, bh };
 })();
 </script>
+<script data-src="kit/lesson/pics.js">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+(function (root, factory) {
+  const api = factory(root);
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.JetPics = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (root) {
+'use strict';
+const PI = Math.PI, RAD = PI / 180;
+const r1 = v => +v.toFixed(1), f1 = v => (+v).toFixed(1);
+const pt = ([x, y]) => `${r1(x)} ${r1(y)}`;
+const attr = (n, v) => v == null || v === '' ? '' : ` ${n}="${v}"`;
+const cues = o => attr('data-at', o.at) + attr('data-hi', o.hi);
+
+const partCue = (o, part) => ({ at: o.at != null && typeof o.at === 'object' ? o.at[part] : undefined, hi: o.hi != null && typeof o.hi === 'object' ? o.hi[part] : undefined });
+const wholeCue = o => ({ at: typeof o.at === 'object' ? undefined : o.at, hi: typeof o.hi === 'object' ? undefined : o.hi });
+const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
+
+
+
+
+
+const AHEAD = 6, ASTROKE = 3;
+const ARROWM = (id, head = AHEAD) => `<marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="${head}" markerHeight="${head}" orient="auto-start-reverse"><path d="M0 0L10 5L0 10z" fill="context-stroke"/></marker>`;
+const ARROW = (id, head) => `<defs>${ARROWM(id, head)}</defs>`;
+
+
+const PICSTYLE = `text{font:18px var(--f-ui);paint-order:stroke;stroke:var(--stage,var(--surface));stroke-width:5px;stroke-linejoin:round}.k{fill:var(--tri-2,var(--ink-2))}line.k,path.k,circle.k{stroke:var(--tri-2,var(--ink-2));fill:none}.a{stroke:var(--accent);fill:var(--tri-a,var(--accent-text))}.n{stroke:var(--tri-1,var(--ink));fill:var(--tri-1,var(--ink))}path.a,line.a,path.n,line.n{fill:none}text.a,text.k,text.n{stroke:var(--stage,var(--surface))}.case{fill:none;stroke:var(--tri-2,var(--ink-2));stroke-width:3}.hub{fill:var(--stage,var(--surface));stroke:var(--tri-2,var(--ink-2));stroke-width:2}.air{fill:var(--accent);opacity:.6}.ax{stroke:var(--tri-l,var(--line));stroke-dasharray:4 5;stroke-width:1.5}`;
+
+
+const PARTSTYLE = `[data-q=blade]{--q:var(--q-blade)}[data-q=swirl]{--q:var(--q-swirl)}[data-q=axial]{--q:var(--q-axial)}[data-q=rel]{--q:var(--q-rel)}:is(line,path)[data-q],[data-q] :is(line,path){stroke:var(--q);fill:none}:is(text,tspan)[data-q],[data-q] :is(text,tspan){fill:var(--q)}circle[data-q]{fill:var(--q)}.jp-tri line{stroke-width:3}.arc{fill:none;stroke:var(--tri-2,var(--ink-2));stroke-width:2}.arc[data-q]{stroke:var(--q)}.bl path{fill:var(--tri-3,var(--ink-3));fill-opacity:.4;stroke:var(--tri-2,var(--ink-2));stroke-opacity:.55;stroke-width:1.5;stroke-linejoin:round;vector-effect:non-scaling-stroke}`;
+
+
+const REVEAL = 'q1', ASKED = 'q0', ANSWERED = '.pic:has(~ .ask .go:not([hidden]))';
+const revealed = h => `<g class="${REVEAL}">${h}</g>`;
+const asked = h => `<g class="${ASKED}">${h}</g>`;
+
+
+const revealCss = (scope, name = 'jpswell') => { const DONE = `${ANSWERED} ${scope}`;
+  return `${scope} .${REVEAL}{display:none}${DONE} .${ASKED}{display:none}${DONE} .${REVEAL}{display:inline}
+@media (prefers-reduced-motion:no-preference){${DONE} .${REVEAL}{animation:${name} .9s cubic-bezier(.3,1.6,.5,1) both;transform-box:fill-box;transform-origin:0 50%}}
+@keyframes ${name}{0%{opacity:0;transform:scale(.4)}60%{opacity:1;transform:scale(1.25)}100%{transform:scale(1)}}`; };
+
+
+const cue = (h, o = {}) => o.at == null && o.hi == null && !o.cls ? h : `<g${attr('class', o.cls)}${cues(o)}>${h}</g>`;
+const vec = (p1, p2, o = {}) => `<line${attr('data-k', o.k)}${attr('data-q', o.q)}${attr('class', o.cls)}${cues(o)} x1="${r1(p1[0])}" y1="${r1(p1[1])}" x2="${r1(p2[0])}" y2="${r1(p2[1])}" marker-end="url(#${o.marker || 'jpah'})"${o.ex || ''}/>`;
+const label = (x, y, text, o = {}) => `<text${attr('data-k', o.k)}${attr('data-q', o.q)}${cues(o)} x="${r1(x)}" y="${r1(y)}"${attr('text-anchor', o.anchor)}${attr('class', o.cls)}${o.ex || ''}>${text}</text>`;
+
+
+const angle = (v, r, a0, a1, o = {}) => { const p = (a, rr = r) => [v[0] + rr * Math.cos(a * RAD), v[1] + rr * Math.sin(a * RAD)], m = o.lp || p((a0 + a1) / 2, r + 13);
+  return `<path${attr('data-k', o.k)}${attr('data-q', o.q)}${cues(o)} class="arc" d="M${pt(p(a0))}A${r} ${r} 0 0 ${a1 > a0 ? 1 : 0} ${pt(p(a1))}"/>${label(m[0], m[1] + 6, o.label == null ? '' : o.label, { k: o.k ? o.k + 't' : undefined, q: o.q, ex: ' text-anchor="middle"' })}`; };
+
+
+
+
+
+
+const triGeom = o => { const LE = o.le, TE = o.te || o.le, Cx = o.Cx, s = o.s;
+  const q = [LE[0] - Cx * s, LE[1]], qu = [q[0], LE[1] + o.U * s], ex = TE[0] + Cx * s;
+  return { q, qu, ex, h: [ex, TE[1] - o.Wt * s], k: [ex, TE[1] + o.Vt * s], a2: Math.atan(o.Vt / Cx) / RAD }; };
+
+
+
+const triangle = (o = {}) => {
+  const U = o.U, Cx = o.Cx, Vt = o.Vt || 0, Wt = U - Vt, s = o.s || 120 / Math.max(U, Cx), le = o.le || [Cx * s + 40, (o.exit ? Wt * s : 0) + 30], te = o.te || [le[0] + (o.chord || 60), le[1]];
+  const G = triGeom({ le, te, Cx, s, U, Vt, Wt }), mk = o.marker || 'jpah', T = Object.assign({ Cx: 'Cx', U: 'U', W1: 'W₁', W2: 'W₂', Wt: 'Wθ₂', Vt: 'Vθ₂', V2: 'V₂' }, o.text || {});
+  const P = (k, h) => cue(h, partCue(o, k));
+  const b1 = Math.atan(U / Cx) / RAD, b2 = Math.atan(Wt / Cx) / RAD;
+  const inlet = `<line class="ax" x1="${r1(G.q[0] - 8)}" y1="${r1(le[1])}" x2="${r1(le[0] + 4)}" y2="${r1(le[1])}"/>`
+    + P('Cx', vec(G.q, le, { q: 'axial', marker: mk, ex: ` stroke-width="${ASTROKE}"` }) + label(G.q[0] - 8, le[1] - 8, T.Cx, { q: 'axial', anchor: 'end' }))
+    + P('U', vec(G.q, G.qu, { q: 'blade', marker: mk, ex: ` stroke-width="${ASTROKE}"` }) + label(G.q[0] - 8, (le[1] + G.qu[1]) / 2 + 6, T.U, { q: 'blade', anchor: 'end' }))
+    + P('W1', vec(G.qu, le, { q: 'rel', marker: mk, ex: ` stroke-width="${ASTROKE}"` }) + angle(le, 26, 180, 180 - b1, { q: 'rel', label: 'β₁' }) + label(G.qu[0] + 10, G.qu[1] + 22, T.W1, { q: 'rel' }));
+  const exit = !o.exit ? '' : `<line class="ax" x1="${r1(te[0] - 4)}" y1="${r1(te[1])}" x2="${r1(G.ex + 14)}" y2="${r1(te[1])}"/>`
+    + P('W2', vec(te, G.h, { q: 'rel', marker: mk, ex: ` stroke-width="${ASTROKE}"` }) + angle(te, 24, 0, -b2, { q: 'rel', label: 'β₂', lp: [te[0] + 34, te[1] - 10] }) + label(G.ex + 12, G.h[1] + 6, T.W2, { q: 'rel' }))
+    + P('Wt', vec([G.ex, te[1]], G.h, { q: 'rel', marker: mk, ex: ` stroke-width="${ASTROKE}"` }) + label(G.ex + 12, (te[1] + G.h[1]) / 2 + 6, T.Wt, { q: 'rel' }))
+    + P('Vt', vec([G.ex, te[1]], G.k, { q: 'swirl', marker: mk, ex: ` stroke-width="${ASTROKE}"` }) + label(G.ex + 12, G.k[1] + 6, T.Vt, { q: 'swirl' }))
+    + P('V2', vec(te, G.k, { cls: 'n', marker: mk, ex: ` stroke-width="${ASTROKE}"` }) + angle(te, 26, 0, G.a2, { label: '' }) + label(te[0] + 6, G.k[1] + 26, T.V2, { cls: 'n' }));
+  return cue(`<g class="jp-tri">${inlet}${exit}</g>`, wholeCue(o));
+};
+
+
+
+
+
+
+
+
+const gauge = (o = {}) => {
+  const GC = o.c || [60, 60], GR = o.r || 48, min = o.min == null ? .6 : o.min, max = o.max == null ? 1 : o.max, lim = o.limit;
+  const K = Object.assign({ needle: 'needle', zone: 'gzone', lim: 'glim', text: ['glimt', 'glimv'], read: 'gread' }, o.keys || {});
+  const gA = r => 180 + (r - min) / (max - min) * 180, gP = (r, rr) => [GC[0] + rr * Math.cos(gA(r) * RAD), GC[1] + rr * Math.sin(gA(r) * RAD)];
+  const ticks = o.ticks || [.25, .5, .75].map(t => min + (max - min) * t);
+  const GREAD = o.readPos || [GC[0], GC[1] + 34], GLT = gP(lim == null ? min : lim, GR + 8), lines = o.text || [];
+  const xy = (a, b, p) => `${a}="${r1(p[0])}" ${b}="${r1(p[1])}"`;
+  const readText = o.readText == null ? (o.value == null ? '' : o.value.toFixed(2)) : o.readText;
+  const limit = lim == null ? '' : `
+  <g${attr('data-at', o.limAt)}${attr('data-hi', o.hi)}><path data-k="${K.zone}" class="gzone" d="M${pt(gP(min, GR))}A${GR} ${GR} 0 0 1 ${pt(gP(lim, GR))}"/><line data-k="${K.lim}" class="glim" ${xy('x1', 'y1', gP(lim, GR - 12))} ${xy('x2', 'y2', GLT)}/>
+  ${lines.map((t, i) => label(o.limitX == null ? 4 : o.limitX, r1(GLT[1] - (14 + 24 * (lines.length - 1 - i))), t, { k: K.text[i], ex: ' class="lim"' })).join('')}</g>`;
+  return `<g${cues(o)}><path class="gtrack" d="M${pt(gP(min, GR))}A${GR} ${GR} 0 0 1 ${pt(gP(max, GR))}"/>
+  ${ticks.map(r => `<line class="gtick" ${xy('x1', 'y1', gP(r, GR - 6))} ${xy('x2', 'y2', gP(r, GR + 4))}/>`).join('')}
+  <text x="${r1(gP(max, GR)[0] + 8)}" y="${GC[1] - 4}" class="cap">${o.maxLabel == null ? max : o.maxLabel}</text>
+  <g data-k="${K.needle}" transform="rotate(${r1(gA(o.value == null ? min : o.value))} ${GC[0]} ${GC[1]})"><g class="${o.needle || ''}" style="transform-origin:${GC[0]}px ${GC[1]}px"><line class="gneedle" x1="${GC[0]}" y1="${GC[1]}" x2="${GC[0] + GR - 4}" y2="${GC[1]}"/></g></g><circle cx="${GC[0]}" cy="${GC[1]}" r="4" class="ghub"/>
+  ${o.read || `<g class="rd"${attr('data-at', o.readAt)}>${label(GREAD[0], GREAD[1], readText, { k: K.read, ex: ' text-anchor="middle"' })}</g>`}</g>${limit}`;
+};
+
+const gaugeAngle = (v, o = {}) => { const min = o.min == null ? .6 : o.min, max = o.max == null ? 1 : o.max; return 180 + (v - min) / (max - min) * 180; };
+
+
+const gaugeCss = scope => `${scope} .gtrack{fill:none;stroke:var(--ink-3);stroke-width:6}${scope} .gtick{stroke:var(--ink-3);stroke-width:2}${scope} .gneedle{stroke:var(--ink);stroke-width:3.5;stroke-linecap:round}${scope} .ghub{fill:var(--ink)}${scope} .gzone{fill:none;stroke:var(--jp-warn,var(--ink-2));stroke-width:6;opacity:.5}${scope} .glim{stroke:var(--jp-warn,var(--ink-2));stroke-width:4}${scope} text.lim{fill:var(--jp-warn,var(--ink-2))}${scope} .cap,${scope} .rd text{fill:var(--ink-2)}`;
+
+
+
+
+
+
+
+const counter = (o = {}) => {
+  const p = o.prefix || 'jpc', d = o.decimals == null ? 1 : o.decimals, S = 10 ** d, N = Math.round(o.value * S);
+  const spelt = d === 0 ? `${N}` : `${Math.floor(N / S)}.${String(N % S).padStart(d, '0')}`;
+  const h = spelt === String(o.text) ? `<foreignObject x="${o.x}" y="${o.y}" width="${o.w}" height="${o.h}"><div xmlns="http://www.w3.org/1999/xhtml" class="${p}mw" style="--${p}to:${N}"></div></foreignObject>`
+    : (o.fallback || `<text x="${r1(o.x + o.w)}" y="${r1(o.y + o.h - 6)}" text-anchor="end" class="n">${esc(o.text)}${o.unit ? ' ' + o.unit : ''}</text>`);
+  return cue(h, o);
+};
+const counterProps = (prefix = 'jpc') => ['n', 'i', 'd'].map(c => `@property --${prefix}${c}{syntax:'&lt;integer>';inherits:false;initial-value:0}`).join('');
+const counterCss = (o = {}) => {
+  const p = o.prefix || 'jpc', d = o.decimals == null ? 1 : o.decimals, S = 10 ** d, unit = o.unit ? ` "\\a0${o.unit}"` : '';
+  const head = `.${p}mw{font:${o.font || '600 38px/44px var(--f-mono,var(--f-ui))'};color:${o.color || 'var(--tri-1,var(--ink))'};text-align:${o.align || 'right'};white-space:nowrap;--${p}n:var(--${p}to);`
+    + (d === 0 ? `counter-reset:${p}n var(--${p}n)}` : `--${p}i:calc((var(--${p}n) - ${S / 2}) / ${S});--${p}d:calc(var(--${p}n) - var(--${p}i) * ${S});counter-reset:${p}i var(--${p}i) ${p}d var(--${p}d)}`);
+  const after = `.${p}mw::after{content:${d === 0 ? `counter(${p}n)` : `counter(${p}i) "." counter(${p}d${d === 2 ? ', decimal-leading-zero' : ''})`}${unit}}`;
+  return `${head}${o.sep || ''}${after}.at .${p}mw{animation:${p}count ${o.dur || '2.4s'} cubic-bezier(.2,.75,.3,1) ${o.delay || '.25s'} backwards}@keyframes ${p}count{from{--${p}n:0}}`;
+};
+
+
+
+
+
+const spin = (dur, h, cls = '') => `<g${cls ? ` class="${cls}"` : ''}><animateTransform attributeName="transform" type="rotate" from="0 0 0" to="360 0 0" dur="${f1(dur)}s" repeatCount="indefinite"/>${h}</g>`;
+const fanBlades = (o = {}) => { const R = o.r, RH = o.rh, n = o.n || 18;
+  return Array.from({ length: n }, (_, i) => { const a = i * 2 * PI / n, S = (r, b) => `${f1(r * Math.cos(b))} ${f1(-r * Math.sin(b))}`, m = (RH + R) / 2;
+    return `<path d="M${S(RH, a)}Q${S(m, a - .10)} ${S(R - 2, a - .30)}L${S(R - 2, a - .04)}Q${S(m, a + .14)} ${S(RH, a + .17)}Z"/>`; }).join(''); };
+
+
+
+const fan = (o = {}) => { const R = o.r, blades = fanBlades(o);
+  const h = `<g${attr('data-k', o.keyT)} transform="translate(${o.x || 0} ${o.y || 0})"><g${attr('data-k', o.keyS)} transform="scale(${o.s == null ? 1 : o.s})">
+  <circle r="${R + 4}" class="case" vector-effect="non-scaling-stroke"/>${o.turn ? spin(o.turn, blades, 'bl') : `<g class="bl">${blades}</g>`}
+  ${o.inner || ''}
+  <circle r="${f1(o.rh)}" class="hub" vector-effect="non-scaling-stroke"/></g></g>`;
+  return cue(h, o); };
+
+
+
+
+const lerp = (tab, x) => { for (let i = 1; i < tab.length; i++) if (x <= tab[i][0]) { const [x0, y0] = tab[i - 1], [x1, y1] = tab[i]; return y0 + (y1 - y0) * (x - x0) / (x1 - x0); } return tab[tab.length - 1][1]; };
+const polyline = pts => pts.map(([x, y], i) => `${i ? 'L' : 'M'}${r1(x)} ${r1(y)}`).join('');
+const side = ax => { const P = (s, x, r) => `${r1(x)} ${r1(ax - s * r)}`;
+  const D = (s, ...a) => a.map(v => typeof v === 'string' ? v : P(s, v[0], v[1])).join(' ');
+  return { pt: P, D, both: (...a) => [1, -1].map(s => D(s, ...a)).join('') }; };
+
+
+const duct = (o = {}) => { const S = side(o.ax), halves = o.half ? [1] : [1, -1];
+  const wall = tab => halves.map(s => S.D(s, 'M', ...tab.flatMap((p, i) => i ? ['L', p] : [p]))).join(' ');
+  const band = !o.fill ? '' : `<path d="${halves.map(s => S.D(s, 'M', ...o.outer.flatMap((p, i) => i ? ['L', p] : [p]), ...[...o.inner].reverse().flatMap(p => ['L', p]), 'Z')).join(' ')}" class="${o.bandCls || 'air'}"/>`;
+  return cue(`<g class="jp-duct">${band}<path d="${[o.outer, o.inner].filter(Boolean).map(wall).join(' ')}" class="${o.cls || 'case'}"/></g>`, o); };
+
+
+const arrow = (p1, p2, o) => vec(p1, p2, { cls: o.cls || 'n', marker: o.marker, ex: ` stroke-width="${ASTROKE}"` });
+
+
+
+
+
+
+
+
+
+const metal = v => `color-mix(in srgb,var(--tri-1,var(--ink)) ${v}%,var(--stage,var(--surface)))`;
+const ENGINE = {
+  Ro: [[34, 41], [44, 40], [80, 33], [88, 31], [140, 27], [146, 31], [170, 31], [175, 29], [186, 29], [222, 39], [242, 31]],
+  Ri: [[34, 27], [80, 25], [88, 22], [140, 21.5], [146, 20], [170, 20], [186, 21], [222, 23], [242, 19]],
+  Rc: [[34, 42], [50, 49], [80, 54.5], [115, 56], [150, 54], [172, 51], [242, 32]],
+  Rn: [[-30, 75], [0, 81], [60, 81], [130, 80.5], [170, 78]],
+  OGV: 112
+};
+const engineCut = (o = {}) => {
+  const { p, spin = '.5s', tint = '' } = o, { Ro, Ri, Rc, OGV } = ENGINE;
+  if (!p) throw new Error('JetPics.engineCut needs o.p, the unit\'s id prefix');
+  const both = f => f(-1) + f(1), u = k => `url(#${p}${k})`, P = (s, x, r) => `${r1(x)} ${r1(s * r)}`, path = (d, a) => `<path d="${d}" ${a}/>`;
+  const pts = (s, t) => t.map(([x, r]) => 'L' + P(s, x, r)).join('');
+  const cyl = (id, r) => `<linearGradient id="${p}${id}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${-r}" y2="${r}"><stop offset="0" stop-color="${metal(45)}"/><stop offset=".25" stop-color="${metal(95)}"/><stop offset=".55" stop-color="${metal(58)}"/><stop offset="1" stop-color="${metal(16)}"/></linearGradient>`;
+  const v = (id, y1, y2, ...c) => `<linearGradient id="${p}${id}" gradientUnits="userSpaceOnUse" x1="0" x2="0" y1="${y1}" y2="${y2}">${c.map((k, i) => `<stop offset="${r1(i / (c.length - 1) * 100) / 100}" stop-color="${k}"/>`).join('')}</linearGradient>`;
+  const defs = cyl('hb', 26) + cyl('sp', 25) + v('nt', -97, -76, metal(95), metal(69), metal(30)) + v('nb', 76, 97, metal(58), metal(37), metal(16))
+    + v('ct', -56, -28, metal(82), metal(45), metal(23)) + v('cb', 28, 56, metal(45), metal(30), metal(14)) + v('wl', -81, 81, metal(3), metal(10), metal(16), metal(7))
+    + `<linearGradient id="${p}bl" x1="0" x2="1"><stop offset="0" stop-color="${metal(100)}"/><stop offset=".1" stop-color="${metal(73)}"/><stop offset=".45" stop-color="${metal(45)}"/><stop offset="1" stop-color="${metal(16)}"/></linearGradient>`
+    + `<linearGradient id="${p}fs" x1="0" x2="0" y1="0" y2="1"><stop offset=".45" stop-color="${metal(0)}" stop-opacity="0"/><stop offset="1" stop-color="${metal(0)}" stop-opacity=".6"/></linearGradient>`
+    + `<radialGradient id="${p}fl"><stop offset="0" stop-color="var(--temp-6)"/><stop offset=".45" stop-color="var(--temp-5)"/><stop offset="1" stop-color="var(--temp-4)"/></radialGradient><radialGradient id="${p}gw"><stop offset="0" stop-color="var(--temp-4)" stop-opacity=".55"/><stop offset="1" stop-color="var(--temp-4)" stop-opacity="0"/></radialGradient>`;
+
+  const wall = path(`M-56-77L-30-75L0-81L130-80.5L170-78V78L130 80.5L0 81L-30 75L-56 77Q-64 0-56-77Z`, `fill="${u('wl')}"`) + `<path d="M-30-75V75M46-81V81M138-80V80" stroke="${metal(30)}" stroke-width=".8" opacity=".6"/>`;
+
+  const drum = path(`M20-26L34-27${pts(-1, Ri.slice(1))}Q262-12 288 0Q262 12 242 19${pts(1, Ri.slice(1, -1).reverse())}L34 27L20 26Z`, `fill="${u('hb')}"`) + `<path d="M80-25V25M144-20V20M188-21V21M242-19V19" stroke="${metal(8)}" stroke-width="1" opacity=".55"/>`;
+  const gas = both(s => path(`M${P(s, 34, 41)}${pts(s, Ro.slice(1))}${pts(s, [...Ri].reverse())}Z`, `fill="${metal(3)}"`));
+  const row = (x, w, f, c) => `<path${c ? ` class="${c}"` : ''} d="${both(s => `M${P(s, x, lerp(Ri, x))}L${P(s, x + .6, lerp(Ro, x))}L${P(s, x + w, lerp(Ro, x + w))}L${P(s, x + w - .6, lerp(Ri, x + w))}Z`)}" fill="${f}"/>`;
+  const rows = [42, 50, 58, 66, 74].map((x, i) => row(x, 4.5, i % 2 ? metal(37) : metal(82))).join('') + [90, 96, 102, 108, 114, 120, 126, 132].map((x, i) => row(x, 3.6, i % 2 ? metal(37) : metal(82))).join('')
+    + row(173, 4, metal(58)) + row(180, 5, 'var(--temp-4)') + [191, 198, 205, 212, 219].map((x, i) => row(x, 4.5, i % 2 ? metal(58) : 'var(--temp-3)', i % 2 ? '' : p + 'lp')).join('');
+  const comb = both(s => `<ellipse cx="157" cy="${s * 25.5}" rx="26" ry="17" fill="${u('gw')}"/><rect x="146" y="${s * 25.5 - 5}" width="24" height="10" rx="5" fill="${metal(16)}" stroke="${metal(73)}" stroke-width=".9"/><ellipse cx="159" cy="${s * 25.5}" rx="9" ry="3.4" fill="${u('fl')}"/>`);
+  const cowl = both(s => { const d = `M${P(s, 34, 41.5)}Q${P(s, 52, 55)} ${P(s, 110, 56)}Q${P(s, 170, 55)} ${P(s, 242, 32)}${pts(s, [...Ro].reverse())}Z`;
+    return path(d, `fill="${u(s < 0 ? 'ct' : 'cb')}" stroke="${metal(8)}" stroke-width=".6"`) + path(`M${P(s, 62, 46)}Q${P(s, 90, 51)} ${P(s, 130, 50)}Q${P(s, 170, 48)} ${P(s, 212, 41)}L${P(s, 184, 34)}L${P(s, 96, 36)}Z`, `fill="${metal(8)}" opacity=".5"`); });
+  const ogv = both(s => path(`M${P(s, OGV, lerp(Rc, OGV) - .5)}L${P(s, OGV - 3, 80.8)}L${P(s, OGV + 6, 80.8)}L${P(s, OGV + 11, lerp(Rc, OGV + 11) - .5)}Z`, `fill="${s < 0 ? metal(73) : metal(45)}"`) + `<path d="M${P(s, OGV + 1.5, 56)}L${P(s, OGV - 1.5, 80)}" stroke="${metal(95)}" stroke-width="1" opacity=".7"/>`);
+
+
+  const at = a => { const s = Math.max(0, Math.sin(a * Math.PI / 180));
+    return [r1(-Math.atan(.95 * s) * 180 / Math.PI), +Math.cos(a * Math.PI / 180).toFixed(3)]; };
+
+
+  const FLAT = .02, turns = [], blades = [-1, 9, 0, 8, 1, 7, 2, 6, 3, 5, 4].map(i => { const [a, b] = at(i * 20), [c, d] = at(i * 20 + 20), z = b * d < 0;
+    if (z) { const s = Math.sign(b), k = h => (b - h) / (b - d), key = (t, h, ex = '') => `${+(100 * t).toFixed(2)}%{transform:skewY(${r1(lerp([[0, a], [1, c]], t))}deg) scaleY(${h})${ex}}`;
+      turns.push(`.${p}b:where([data-turn="${i}"]){animation-name:${p}b${i}}@keyframes ${p}b${i}{${key(0, b)}${key(k(s * FLAT), s * FLAT, ';animation-timing-function:step-end')}${key(k(0), -s * FLAT, ';animation-timing-function:step-end')}${key(k(-s * FLAT), -s * FLAT)}${key(1, d)}}`); }
+    return `<use href="#${p}bd" class="${p}b"${z ? ` data-turn="${i}"` : ''} style="--a:${a}deg;--b:${b};--c:${c}deg;--d:${d}${i < 0 ? ';--e:0' : i > 8 ? ';--f:0' : ''}"/>`; }).join('');
+  const sil = 'M4-25Q-1-52 5-80.5H26Q30-52 29-25V25Q30 52 26 80.5H5Q-1 52 4 25Z';
+  const fan = `${path('M3-25H32V25H3Z', `fill="${u('hb')}"`)}<path d="M3-25H32V25H3Z" fill="${metal(0)}" opacity=".45"/><g class="bl" transform="translate(15 0)">${blades}</g>${tint ? path(sil, `fill="${tint}" opacity=".3"`) : ''}${path(sil, `fill="${u('fs')}"`)}`;
+  const spinner = path('M-31 0Q-27-19 5-25V25Q-27 19-31 0Z', `fill="${u('sp')}"`) + path('M-22-5Q-12-15-3-9', `fill="none" stroke="${metal(100)}" stroke-width="1.5" stroke-linecap="round" opacity=".7"`);
+
+  const nac = both(s => path(`M${P(s, -62, 79)}C${P(s, -62, 88)} ${P(s, -30, 97)} ${P(s, 14, 97)}C${P(s, 70, 97)} ${P(s, 130, 90)} ${P(s, 172, 78.5)}L${P(s, 130, 80.5)}L${P(s, 0, 81)}Q${P(s, -14, 76)} ${P(s, -32, 75)}Q${P(s, -60, 73)} ${P(s, -62, 79)}Z`, `fill="${u(s < 0 ? 'nt' : 'nb')}"`)
+    + path(`M${P(s, -42, 80)}Q${P(s, -20, 93.5)} ${P(s, 14, 93.5)}Q${P(s, 76, 93.5)} ${P(s, 138, 83)}L${P(s, 44, 84)}L${P(s, -2, 84)}Q${P(s, -20, 79)} ${P(s, -42, 80)}Z`, `fill="${metal(8)}" opacity=".72"`)
+    + `<path d="M${P(s, -20, 80)}V${s * 91}M${P(s, 48, 84)}V${s * 92.5}M${P(s, 84, 84)}V${s * 90}" stroke="${metal(58)}" stroke-width="1.2" opacity=".7"/>` + `<rect x="-3" y="${s < 0 ? -88 : 81}" width="40" height="7" rx="1.5" fill="${metal(58)}"/>`
+    + path(`M${P(s, -62, 79)}C${P(s, -62, 85)} ${P(s, -52, 90)} ${P(s, -44, 92)}L${P(s, -44, 75)}Q${P(s, -60, 73)} ${P(s, -62, 79)}Z`, `fill="${s < 0 ? metal(100) : metal(73)}"`));
+  return { defs: `${defs}<path id="${p}bd" d="M-11-24C-16-45-15-65-10-80H10C14-62 15-42 13-24Z" fill="${u('bl')}" stroke="${metal(8)}" stroke-width="1" vector-effect="non-scaling-stroke"/>`,
+    wall, core: drum + gas + rows + comb + cowl + ogv, front: fan + spinner + nac,
+    css: `.${p}b{transform:skewY(var(--a)) scaleY(var(--b));opacity:var(--e,1);animation:${p}b ${spin} linear infinite}@keyframes ${p}b{from{transform:skewY(var(--a)) scaleY(var(--b));opacity:var(--e,1)}to{transform:skewY(var(--c)) scaleY(var(--d));opacity:var(--f,1)}}${turns.join('')}` };
+};
+
+
+
+
+
+const streams = (o = {}) => {
+  const x = o.x || 0, y = o.y || 0, w = o.w || 360, h = o.h || 160, ax = y + h / 2, v0 = o.v0 || 0, v19 = o.v19 || 0, v9 = o.v9 || 0;
+  const s = o.s || .24 * w / Math.max(v0, v19, v9, 1e-9), T = Object.assign({ v0: 'V₀', v19: 'V₁₉', v9: 'V₉' }, o.text || {}), P = (k, hh) => cue(hh, partCue(o, k));
+  const RN = .42 * h, RC = .2 * h, x0 = x + .2 * w, xN = x + .47 * w, xC = x + .56 * w, S = side(ax);
+  const nac = S.both('M', [x0, RN + 6], 'L', [xN, RN - 4], 'L', [xN, RN - 8], 'L', [x0 + 8, RN - 2], 'Z');
+  const core = S.both('M', [x0 + 22, 0], 'L', [x0 + 22, RC - 6], 'Q', [x0 + 40, RC + 2], [xN - 10, RC + 2], 'L', [xC, RC - 8], 'L', [xC, 0]);
+  const yB = ax - (RN + RC) / 2, yC = ax - RC / 2, yI = ax - RN / 2;
+  const a = (k, x1, yy, v, up) => P(k, (v > 0 ? arrow([x1, yy], [x1 + v * s, yy], o) : '') + (up ? label(x1, yy - 12, T[k], { cls: 'k' }) : label(x1 + v * s + 8, yy + 6, T[k], { cls: 'k' })));
+  return cue(`<g class="jp-streams"><line class="ax" x1="${r1(x)}" y1="${r1(ax)}" x2="${r1(x + w)}" y2="${r1(ax)}"/>`
+    + P('engine', `<path d="${nac}" class="k"/><path d="${core}" class="k"/>`)
+    + a('v0', Math.max(x, x0 - 6 - v0 * s), yI, Math.min(v0, (x0 - 6 - x) / s), true)
+    + a('v19', xN + 4, yB, v19) + a('v9', xC + 4, yC, v9) + '</g>', wholeCue(o));
+};
+
+
+
+
+const cvBox = (o = {}) => {
+  const x = o.x || 0, y = o.y || 0, w = o.w || 200, h = o.h || 140, L = o.len || 56, ins = o.ins || [], outs = o.outs || [];
+  const rows = (n, i) => y + h * (i + 1) / (n + 1);
+  const side1 = (list, isIn) => list.map((it, i) => { const yy = rows(list.length, i), x1 = isIn ? x - L : x + w, x2 = isIn ? x : x + w + L;
+    return cue(arrow([x1, yy], [x2, yy], o) + label(isIn ? x1 - 6 : x2 + 8, yy + 6, it.label, { cls: 'k', anchor: isIn ? 'end' : undefined }), it); }).join('');
+  const vert = (it, top) => { if (!it) return ''; const cx = x + w / 2, edge = top ? y : y + h, far = top ? y - L : y + h + L, inward = it.dir !== 'out';
+    const p1 = [cx, inward ? far : edge], p2 = [cx, inward ? edge : far];
+    return cue(arrow(p1, p2, o) + label(cx + 10, (top ? far : far) + (top ? 16 : -6), it.label, { cls: 'k' }), it); };
+  return cue(`<g class="jp-cv"><path d="M${r1(x)} ${r1(y)}h${r1(w)}v${r1(h)}h${r1(-w)}Z" class="k" stroke-dasharray="7 5" stroke-width="2"/>`
+    + (o.title ? label(x + w / 2, y + h / 2 + 6, o.title, { cls: 'k', anchor: 'middle' }) : '')
+    + side1(ins, true) + side1(outs, false) + vert(o.work, true) + vert(o.heat, false) + '</g>', o);
+};
+
+
+
+
+const nozzleExit = (o = {}) => {
+  const x = o.x || 160, y = o.y || 90, h = o.h || 100, pe = o.pe || 0, pa = o.pa || 0, s = o.s || 60 / Math.max(pe, pa, 1e-9);
+  const T = Object.assign({ pe: 'pₑ', pa: 'p₀', plane: 'exit plane' }, o.text || {}), P = (k, hh) => cue(hh, partCue(o, k)), S = side(y), r = h / 2;
+  const walls = S.both('M', [x - 110, r + 26], 'Q', [x - 50, r + 4], [x, r]);
+  const rowsY = [y - r / 2, y + r / 2];
+  const pr = (k, dir, v) => P(k, rowsY.map(yy => v > 0 ? arrow([x + dir * (v * s + 4), yy], [x + dir * 4, yy], o) : '').join('')
+    + label(x + dir * (v * s / 2 + 4), rowsY[0] - 10, T[k], { cls: 'k', anchor: 'middle' }));
+  return cue(`<g class="jp-nozzle">` + P('nozzle', `<path d="${walls}" class="case"/><line class="ax" x1="${r1(x)}" y1="${r1(y - r - 14)}" x2="${r1(x)}" y2="${r1(y + r + 14)}"/>${label(x, y + r + 34, T.plane, { cls: 'k', anchor: 'middle' })}`)
+    + pr('pe', -1, pe) + pr('pa', 1, pa) + '</g>', wholeCue(o));
+};
+
+
+
+
+
+
+
+const thermometer = (o = {}) => {
+  const J = o.JetTemp || root.JetTemp;
+  if (!J || typeof J.css !== 'function') throw new Error('JetPics.thermometer needs JetTemp: load kit/ui/temp.js before kit/lesson/pics.js');
+  const x = o.x || 30, y = o.y || 20, H = o.h || 160, w = o.w || 14, unit = o.unit === 'C' ? 'C' : 'K', id = o.id || 'jptg';
+  const min = o.min == null ? J.MIN : o.min, max = o.max == null ? J.MAX : o.max, T = +o.T;
+  const fill = J.css(T), at = K => y + H * (1 - Math.min(1, Math.max(0, (K - min) / (max - min)))), top = at(T), br = w * .9, bc = [x + w / 2, y + H + br - 2];
+  const m = J.legendModel({ min, max, unit, ticks: o.ticks });
+  const stops = [min, ...J.ANCHORS.map(a => a.K).filter(K => K > min && K < max), max].map(K => `<stop offset="${r1(100 * (K - min) / (max - min))}%" style="stop-color:${J.css(K)}"/>`).join('');
+  const sx = x + w + 8;
+  const ticks = m.ticks.map(t => { const ty = at(t.K); return `<line class="k" x1="${r1(sx + 6)}" y1="${r1(ty)}" x2="${r1(sx + 12)}" y2="${r1(ty)}" stroke-width="1.5"/>${label(sx + 16, ty + 6, t.primary, { cls: 'k' })}`; }).join('');
+  const text = o.text == null ? J.fmt(T, unit) : o.text;
+  return cue(`<g class="jp-thermo" role="img" aria-label="${esc(`${text}. ${m.aria}`)}"><defs><linearGradient id="${id}" x1="0" y1="1" x2="0" y2="0">${stops}</linearGradient></defs>`
+    + `<rect x="${r1(sx)}" y="${r1(y)}" width="6" height="${r1(H)}" style="fill:url(#${id})"/>${ticks}`
+    + `<path d="M${r1(x)} ${r1(y + w / 2)}A${r1(w / 2)} ${r1(w / 2)} 0 0 1 ${r1(x + w)} ${r1(y + w / 2)}V${r1(y + H)}" class="k" stroke-width="2"/><path d="M${r1(x)} ${r1(y + w / 2)}V${r1(y + H)}" class="k" stroke-width="2"/>`
+    + `<rect class="jp-col" x="${r1(x + 3)}" y="${r1(top)}" width="${r1(w - 6)}" height="${r1(y + H + 2 - top)}" style="fill:${fill}"/>`
+    + `<circle class="jp-bulb" cx="${r1(bc[0])}" cy="${r1(bc[1])}" r="${r1(br)}" style="fill:${fill}"/><circle cx="${r1(bc[0])}" cy="${r1(bc[1])}" r="${r1(br)}" class="k" stroke-width="2"/>`
+    + `${label(x - 8, top + 6, text, { cls: 'n', anchor: 'end' })}</g>`, o);
+};
+
+
+const svg = (body, o = {}) => { const vb = Array.isArray(o.viewBox) ? o.viewBox.join(' ') : o.viewBox || '0 0 400 300';
+  return `<svg viewBox="${vb}"${attr('class', o.cls)} role="img" aria-label="${esc(o.label || '')}">${ARROW(o.marker || 'jpah')}<style>${PICSTYLE}${PARTSTYLE}${o.style || ''}</style>${body}</svg>`; };
+
+return Object.freeze({
+  AHEAD, ASTROKE, ARROWM, ARROW, PICSTYLE, PARTSTYLE,
+  REVEAL, ASKED, ANSWERED, revealed, asked, revealCss,
+  r1, f1, cue, vec, label, angle,
+  triGeom, triangle, gauge, gaugeAngle, gaugeCss,
+  counter, counterProps, counterCss,
+  spin, fanBlades, fan,
+  lerp, polyline, side, duct, metal, ENGINE, engineCut,
+  streams, cvBox, nozzleExit, thermometer, svg
+});
+});
+</script>
+<script data-src="modules/00-foundations/lessons/f1/fun/missions.js">
+
+
+
+
+(function () {
+'use strict';
+const D = document, U = 'f1';
+
+const M = [
+  { key: 'watch', where: 'watch', part: 'compressor', c: '--fun-comp', layer: 'core', box: [[34, -57, 145, 57]], name: 'Find the 1983 mistake', can: 'You can find the wrong unit in a sum.' },
+  { key: 'f1.factor', where: 'practise', part: 'combustor', c: '--fun-comb', layer: 'core', box: [[145, -56, 172, 56]], name: 'Give it the right fuel', can: 'You can turn any fuel number into the unit you need.' },
+  { key: 'f1.solve', where: 'practise', part: 'turbine', c: '--fun-turb', layer: 'core', box: [[172, -54, 292, 54]], name: 'Turn the formula round', can: 'You can get any letter of a formula on its own.' },
+  { key: 'f1.spin', where: 'practise', part: 'fan', c: '--fun-fan', layer: 'front', box: [[-34, -81, 34, 81]], name: 'Find how fast it may spin', can: 'You can work out a blade tip’s speed, and its limit.' },
+  { key: 'f1.angle', where: 'practise', part: 'guide vanes', c: '--fun-vanes', layer: 'core', box: [[104, -81, 126, -55], [104, 55, 126, 81]], name: 'Aim the blades', can: 'You can find the angle at which the air meets a blade.' },
+  { key: 'design', where: 'do', part: 'outer case', c: '--fun-case', layer: 'front', box: [[-66, -100, 176, -73], [-66, 73, 176, 100]], name: 'Refuel the 767 right', can: 'You put the right fuel in an airliner’s tanks.' }
+];
+const P = () => window.JetPractice;
+const has = m => { const done = P().state().done || {}; if (m.key === 'watch' || m.key === 'design') return !!done[`${U}.${m.key}`] || !!done[`${U}.mastered`];
+  const s = P().skill(m.key); return !!s.mastered || s.last === 'faded' || !!done[`${U}.mastered`]; };
+const earned = () => M.filter(has);
+
+
+const LINE = {
+  'outer case': 'M-62-79C-62-88-30-97 14-97C70-97 130-90 172-78.5L130-80.5L0-81Q-14-76-32-75Q-60-73-62-79ZM-62 79C-62 88-30 97 14 97C70 97 130 90 172 78.5L130 80.5L0 81Q-14 76-32 75Q-60 73-62 79Z',
+  fan: 'M-31 0Q-27-19 4-25Q-1-52 5-80.5H26Q30-52 29-25V25Q30 52 26 80.5H5Q-1 52 4 25Q-27 19-31 0Z', compressor: 'M36-42Q52-55 110-56L143-55V55L110 56Q52 55 36 42Z',
+  combustor: 'M147-54.500H170V54.500H147Z', turbine: 'M174-53Q206-46 242-32V-19Q262-12 288 0Q262 12 242 19V32Q206 46 174 53Z', 'guide vanes': 'M112-55L109-80H119L123-55ZM112 55L109 80H119L123 55Z'
+};
+let nth = 0;
+function engine(o = {}) {
+  const got = o.got || earned().map(m => m.key), on = m => got.includes(m.key), all = got.length === M.length, id = 'fe' + (++nth); let defs = '', css = '', body = '';
+  const metalOf = (m, i) => { const p = id + 'abcdef'[i], e = window.JetPics.engineCut({ p, spin: '.6s' }); if (m.layer === 'front') css += e.css;
+    defs += `<clipPath id="${p}k">${m.part === 'fan' ? `<path d="${LINE.fan}"/>` : m.box.map(([a, b, c, d]) => `<rect x="${a}" y="${b}" width="${c - a}" height="${d - b}"/>`).join('')}</clipPath>`;
+    return `<g style="--tri-1:var(${m.c})"${o.fresh === m.key ? ' class="fun-new"' : ''}><defs>${e.defs}</defs><g clip-path="url(#${p}k)">${e[m.layer]}</g></g>`; };
+  const order = ['watch', 'f1.factor', 'f1.solve', 'f1.angle', 'f1.spin', 'design'].map(k => M.findIndex(m => m.key === k));
+  for (const i of order) if (!on(M[i])) body += `<path class="fun-bp" d="${LINE[M[i].part]}"/>`;
+  for (const i of order) if (on(M[i])) body += metalOf(M[i], i);
+
+  const air = all ? [['M-104-46H-68', '--temp-1'], ['M-104 0H-68', '--temp-1'], ['M-104 46H-68', '--temp-1'], ['M182-66H262', '--temp-2'], ['M182 66H262', '--temp-2'], ['M250-26H300', '--temp-4'], ['M250 26H300', '--temp-4']].map(([d, c]) => `<path class="fun-air" d="${d}" style="stroke:var(${c})"/>`).join('') : '';
+  const names = M.filter(on).map(m => m.part), label = all ? 'ESN 011, complete and running: cold air goes in at the front, hot gas comes out at the back.' : `ESN 011, cut open. ${names.length ? 'Built: ' + names.join(', ') + '. ' : ''}Still a blueprint: ${M.filter(m => !on(m)).map(m => m.part).join(', ')}.`;
+  return `<svg class="fun-eng${all ? '' : ' still-fan'}" viewBox="${all ? '-108 -102 412 204' : '-70 -102 366 204'}" role="img" aria-label="${label}"><defs>${defs}</defs><style>${css}${all ? '' : `[class^="${id}"][class$="b"]{animation:none!important}`}</style>${body}${air}</svg>`;
+}
+
+const ICON = { compressor: 'M4 5L20 8V16L4 19ZM8 6V18M12 7V17M16 7.500V16.500', combustor: 'M12 3C15 8 18 10 18 14.500A6 6 0 0 1 6 14.500C6 12 8 11 9 8C10.500 9 11 10 11 11.500C12 9 12.500 6 12 3Z', turbine: 'M4 9L15 5V19L4 15ZM15 9L21 12L15 15M8 8V16M11.500 6.500V17.500',
+  fan: 'M12 12C9 8 9 4 12 3C15 4 15 8 12 12C16 9 20 9 21 12C20 15 16 15 12 12C15 16 15 20 12 21C9 20 9 16 12 12C8 15 4 15 3 12C4 9 8 9 12 12Z', 'guide vanes': 'M5 4C9 8 9 16 5 20M11 4C15 8 15 16 11 20M17 4C21 8 21 16 17 20', 'outer case': 'M3 8C5 4 13 3 21 6M3 16C5 20 13 21 21 18M3 8V16' };
+const icon = (m, on) => `<span class="fun-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="${on && /combustor|fan/.test(m.part) ? `var(${m.c})` : 'none'}" stroke="var(${on ? m.c : '--fun-plan'})" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${ICON[m.part]}"/></svg></span>`;
+
+
+const said = n => n === M.length ? ['ESN 011 is complete', 'Every part of it stands on something you can do.'] : n ? [`${n} of ${M.length} parts built`, 'Every mission you finish builds one more.'] : ['Build ESN 011', 'Six missions. Each one you finish builds a part of this jet engine.'];
+function dress(home) {
+  const list = home.querySelector('.u-plist'); if (!list || home.querySelector('.fun-card, .fun-ms')) return;
+  const got = earned(), n = got.length, [h, sub] = said(n);
+  D.body.classList.toggle('fun-on', n > 0);
+  if (n) stage(h, sub); else list.insertAdjacentHTML('beforebegin', `<div class="fun-card"><p class="fun-h">${h}</p>${engine({ got: [] })}<p class="fun-sub">${sub}</p></div>`);
+
+  if (window.F1Open && (n || window.F1Open.seen())) list.insertAdjacentHTML('beforebegin', '<button type="button" class="btn fun-again">See the opening again</button>');
+  for (const where of ['watch', 'practise', 'do']) { const li = list.querySelector(`a.u-prow[href="#${where}"]`)?.closest('li'); if (!li) continue;
+    li.insertAdjacentHTML('beforeend', `<ul class="fun-ms" aria-label="${where === 'practise' ? 'Missions' : 'Mission'} in this part">${M.map((m, i) => m.where !== where ? '' : `<li><button type="button" class="fun-mi${has(m) ? ' got' : ''}" data-m="${i}" style="--fun-c:var(${m.c})">${icon(m, has(m))}<span><span class="fun-t">${m.name}</span><span class="fun-p">${has(m) ? `<b>✓ You built the ${m.part}.</b> ${m.can}` : `Builds the <b>${m.part}</b>`}</span></span></button></li>`).join('')}</ul>`); }
+}
+let box = null, lastStage = '';
+function stage(h, sub) {
+  const st = D.getElementById('u-stage'); if (!st) return; if (!box) { box = D.createElement('div'); box.className = 'fun-stage'; st.append(box); }
+  const key = earned().map(m => m.key).join(); if (key === lastStage) return; const was = lastStage.split(','), fresh = lastStage && earned().find(m => !was.includes(m.key)); lastStage = key;
+  box.innerHTML = `${engine({ fresh: fresh && fresh.key })}<div><p class="fun-h">${h}</p><p class="fun-sub">${sub}</p></div>`;
+}
+
+D.addEventListener('click', e => { if (e.target.closest?.('.fun-again')) return window.F1Open.play(); const b = e.target.closest?.('.fun-mi[data-m]'); if (!b) return; const m = M[+b.dataset.m]; if (m.key === 'watch' && !earned().length && window.F1Open && !window.F1Open.seen()) addEventListener('hashchange', () => window.F1Open.play(), { once: true });
+  location.hash = '#' + m.where; if (m.where !== 'practise') return;
+  let k = 0; const go = () => { const s = D.querySelector(`.u-part[data-part="practise"] .skillnav button[data-s="${m.key}"]`), first = D.querySelector('.u-part[data-part="practise"] .mount > button'); if (s) { if (!window.__practice || window.__practice.id !== m.key) s.click(); } else { if (first && k === 0) first.click(); if (k++ < 20) setTimeout(go, 50); } }; setTimeout(go, 0); });
+
+
+function builds() { const id = window.__practice && window.__practice.id, m = M.find(x => x.key === id), sec = D.querySelector('.u-part[data-part="practise"] section.part, section.part#practise'); if (!m || !sec) return;
+  let p = sec.querySelector('.fun-now'); if (!p) { p = D.createElement('p'); p.className = 'fun-now'; const h = sec.querySelector('h2'); if (!h) return; h.after(p); }
+  const on = has(m), html = `${icon(m, on)}<span>${on ? '✓ ' : 'Builds the '}${m.part}${on ? ' built' : ''}</span>`; p.classList.toggle('got', on); if (p.dataset.k !== m.key + on) { p.dataset.k = m.key + on; p.innerHTML = html; } }
+D.addEventListener('jet:item', builds);
+
+
+let live = null, off = 0;
+function toast(m) {
+  if (!live) { live = D.createElement('div'); live.className = 'fun-toast'; live.setAttribute('role', 'status'); D.body.append(live); }
+  const all = earned().length === M.length; clearTimeout(off);
+  live.innerHTML = `<button type="button" tabindex="-1" style="--fun-c:var(${m.c})">${icon(m, true)}<span><strong>${all ? 'ESN 011 is complete!' : `You built the ${m.part}!`}</strong><span class="fun-l">${m.can}</span></span></button>`;
+  live.firstChild.onclick = () => { live.innerHTML = ''; }; off = setTimeout(() => { live.innerHTML = ''; }, 6000);
+}
+
+
+let hold = 0;
+const tell = m => { clearInterval(hold); const busy = () => D.body.dataset.route === 'watch' && window.__lesson && !window.__lesson.ended(); if (!busy()) return toast(m); hold = setInterval(() => { if (!busy()) { clearInterval(hold); toast(m); } }, 400); };
+
+function start() {
+  const home = D.getElementById('u-home'); if (!home || !P() || !window.JetPics) return false;
+  let before = new Set(earned().map(m => m.key)); dress(home);
+  new MutationObserver(() => dress(home)).observe(home, { childList: true });
+  P().on(() => { const got = earned(), fresh = got.filter(m => !before.has(m.key)); before = new Set(got.map(m => m.key)); builds(); if (fresh.length) tell(fresh[fresh.length - 1]); });
+  return true;
+}
+window.F1Fun = { missions: M, earned, engine, toast };
+if (!start()) { const w = new MutationObserver(() => { if (start()) w.disconnect(); }); w.observe(D.documentElement, { childList: true, subtree: true }); }
+})();
+</script>
+<style data-src="modules/00-foundations/lessons/f1/fun/look.css">
+
+
+
+:root{
+  --fun-sky:#0b1526;--fun-sky-2:#14233b;--fun-sky-3:#2a4a78;--fun-dusk:#5a2f22;
+  --fun-go:#ffb443;--fun-go-hover:#ffc466;--fun-on-go:#1a0b03;
+  --fun-unit:#ffd27a;--fun-cut:#ff8f73;
+  --fun-plan:#8fbcf0;
+  --fun-fan:#6db8ff;--fun-vanes:#5fd6c0;--fun-comp:#a9c8f2;--fun-comb:#ff9a4a;--fun-turb:#ffc861;--fun-case:#dfe9f7;
+  --fun-plane:#dbe9ff;--fun-tail:#ff7d5c;--fun-truck:#ffc02e;--fun-cab:#ff7d5c;--fun-meter:#7ad7c4;--fun-paper:#fff0cf;--fun-cloud:#a9c8f2;
+  --s-fun-done:#0b6b52;--s-fun-part:#0d5fae;
+}
+@media (prefers-color-scheme:dark){:root{--s-fun-done:#6fe0b8;--s-fun-part:#8fc4ff}}
+html.theme-light{--s-fun-done:#0b6b52;--s-fun-part:#0d5fae}
+html.theme-dark{--s-fun-done:#6fe0b8;--s-fun-part:#8fc4ff}
+
+
+body.u-page{--stage:var(--fun-sky);--stage-raise:var(--fun-sky-2);--stage-glow:var(--fun-sky-3)}
+html body.u-page{--sheet:#f3f8fe;--tile:#e4eef9;--s-line:#cfdded;--s-ink-3:#5c6675}
+@media (prefers-color-scheme:dark){html:not(.theme-light) body.u-page{--sheet:#101b2e;--surface:#172640;--tile:#1c2c47;--s-line:#30466a;--s-ink-2:#b6c1d2;--s-ink-3:#a0acbf}}
+html.theme-dark body.u-page{--sheet:#101b2e;--surface:#172640;--tile:#1c2c47;--s-line:#30466a;--s-ink-2:#b6c1d2;--s-ink-3:#a0acbf}
+.u-page .u-stage{background:radial-gradient(120% 70% at 78% 0,var(--fun-sky-3) 0,transparent 62%),linear-gradient(to top,color-mix(in srgb,var(--fun-dusk) 60%,var(--fun-sky)) 0,var(--fun-sky) 38%)}
+body.u-page .btn.primary,body.u-page .btn.primary:hover{background:var(--fun-go);border-color:var(--fun-go);color:var(--fun-on-go);opacity:1}
+body.u-page .u-lesson > .card a.btn.primary,body.u-page .u-lesson .card a.btn.primary{color:var(--fun-on-go)}
+body.u-page .btn.primary:hover{background:var(--fun-go-hover)}
+
+
+.u-page .u-stage .pic svg text.u.m{fill:var(--fun-unit)}
+.u-page .u-stage .pic svg .cut{stroke:var(--fun-cut)}
+
+
+.u-page .u-stage .pic svg .bar{fill:var(--fun-truck);opacity:1}
+
+.u-page .pring{--ink:var(--s-fun-done)}
+.u-page .tank .bar,.u-page .tank .now{fill:var(--fun-truck)}
+
+.u-page section.part:has(> .fun-now){position:relative}
+.fun-now{position:absolute;top:0;right:0;height:30px;display:flex;align-items:center;gap:6px;margin:0;font-size:var(--fs-min);line-height:1.2;font-weight:600;color:var(--s-fun-part)}
+.fun-now.got{color:var(--s-fun-done)}
+.fun-now .fun-ic{width:30px;height:30px}.fun-now .fun-ic svg{width:19px;height:19px}
+
+
+.fun-card{margin:var(--sp-4) 0 0;padding:var(--sp-3) var(--sp-4);border-radius:var(--r-l);background:var(--fun-sky);background-image:linear-gradient(115deg,var(--fun-sky-3),var(--fun-sky) 70%);color:var(--ink);--ink:#f4f1ea;--stage:var(--fun-sky)}
+.fun-card p{margin:0}.fun-card .fun-h{font-weight:600}.fun-card .fun-sub{font-size:var(--fs-min);line-height:1.4;color:#dbe6f5}
+.fun-card svg{display:block;width:100%;max-height:150px;margin:var(--sp-1) 0}
+body.u-page .fun-again{width:100%;margin-top:var(--sp-3)}
+.fun-ms{list-style:none;margin:0 0 var(--sp-3);padding:0 0 0 calc(var(--sp-6) + var(--sp-2));display:grid;gap:var(--sp-1)}
+.u-page .u-plist .fun-ms li{border:0;padding:0;margin:0}
+.fun-mi{display:flex;align-items:center;gap:var(--sp-3);width:100%;min-height:52px;padding:var(--sp-2) var(--sp-3);border:var(--s-border);border-radius:var(--r-m);background:var(--surface);color:var(--s-ink);font:inherit;text-align:left;text-decoration:none;cursor:pointer}
+button.fun-mi:hover{background:var(--tile)}
+.fun-mi .fun-t{display:block;font-weight:600;line-height:1.3}.fun-mi .fun-p{display:block;font-size:var(--fs-min);line-height:1.35;color:var(--s-ink-2)}
+.fun-mi .fun-p b{font-weight:600;color:var(--s-fun-part)}.fun-mi.got .fun-p b{color:var(--s-fun-done)}
+.fun-ic{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--fun-sky);box-shadow:inset 0 0 0 1.5px var(--fun-plan)}
+.fun-ic svg{width:22px;height:22px;display:block}
+.fun-mi.got .fun-ic{box-shadow:inset 0 0 0 2px var(--fun-c)}
+
+
+.fun-stage{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-2);padding:var(--sp-3) var(--sp-4);text-align:center;pointer-events:none}
+body.fun-on[data-route="home"] .fun-stage{display:flex}
+body.fun-on[data-route="home"] #u-fig{visibility:hidden}
+.fun-stage svg{width:100%;max-width:900px;min-height:0;flex:0 1 auto;max-height:72%}
+.fun-stage p{margin:0;color:var(--ink)}.fun-stage .fun-h{font-weight:600;font-size:var(--fs-h3)}.fun-stage .fun-sub{color:#dbe6f5}
+
+
+.fun-eng .fun-bp{fill:color-mix(in srgb,var(--fun-plan) 7%,transparent);stroke:var(--fun-plan);stroke-width:1.4;stroke-dasharray:5 4;stroke-linejoin:round}
+.fun-eng .fun-bp.on{stroke-dasharray:none}
+.fun-eng.still *{animation:none!important}
+.fun-eng .fun-air{fill:none;stroke-width:3;stroke-linecap:round;stroke-dasharray:14 12;animation:fun-air 1.1s linear infinite}
+@keyframes fun-air{to{stroke-dashoffset:-26}}
+.fun-eng .fun-new{animation:fun-in .9s var(--ease-out) both}
+@keyframes fun-in{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+
+
+.fun-toast{position:fixed;z-index:var(--z-dialog);top:calc(var(--sp-2) + env(safe-area-inset-top,0px));left:50%;translate:-50% 0;width:min(420px,calc(100vw - 2*var(--sp-3)));pointer-events:none}
+.fun-toast button{pointer-events:auto;display:flex;align-items:center;gap:var(--sp-3);width:100%;padding:var(--sp-3) var(--sp-4);border-radius:var(--r-l);border:2px solid var(--fun-c,var(--fun-go));background:var(--fun-sky-2);color:#f4f1ea;font:inherit;text-align:left;cursor:pointer;box-shadow:var(--shadow-pop);animation:fun-drop .5s var(--ease-out) both}
+.fun-toast .fun-ic{width:44px;height:44px}.fun-toast .fun-ic svg{width:30px;height:30px}
+.fun-toast strong{display:block}.fun-toast .fun-l{font-size:var(--fs-min);line-height:1.4}
+@keyframes fun-drop{from{opacity:0;transform:translateY(-24px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.fun-toast button,.fun-eng *{animation:none!important}}
+html.rm .fun-toast button,html.rm .fun-eng *{animation:none!important}
+
+body .f1o .o-go{background:var(--fun-go);border-color:var(--fun-go);color:var(--fun-on-go)}
+</style>
+<script data-src="modules/00-foundations/lessons/f1/fun/open.js">
+
+
+
+
+
+
+
+
+
+(function () {
+'use strict';
+const F = window.F1, G = F.G, D = document, n = v => window.LP.f(v), KEY = 'jet-f1-opening';
+const LINES = [
+  { t: 0, scene: 'fly', say: `It’s ${G.year}.` },
+  { t: 1.3, scene: 'fly', say: `A brand-new airliner is cruising at ${n(G.alt)} feet.` },
+  { t: 4.6, scene: 'fly', say: 'Then one engine goes quiet.' },
+  { t: 6.6, scene: 'fly', say: 'And then, the other one.' },
+  { t: 8.8, scene: 'sum', say: 'Nobody forgot the fuel.' },
+  { t: 10.5, scene: 'sum', say: 'Somebody got one little sum wrong.' },
+  { t: 12.8, scene: 'sum', say: 'Let’s find that mistake together.' },
+  { t: 14.7, scene: 'esn', say: 'And then, let’s try the same trick on our own jet engine.' }];
+const END = 18.6, SAFE = { from: 3, to: 5, text: `All ${G.people} people landed safely.` };
+const CARD = { title: 'Meet ESN 011', who: 'This is ESN 011, the airliner engine you help to build and test in this course.', can: 'At the end of this lesson you can work out the fuel an airliner needs, and how fast the tips of ESN 011’s fan move.' };
+
+
+const TOKENS = `--f1o-top:var(--fun-sky,#0b1526);--f1o-high:var(--fun-sky-3,#2a4a78);--f1o-low:#a4503f;--f1o-sun:var(--fun-go,#ffb443);--f1o-text:#fff8ec;
+--f1o-cold:var(--temp-1);--f1o-cool:var(--temp-2);--f1o-hot:var(--temp-4);--f1o-white-hot:var(--temp-5);
+--f1o-metal-1:var(--fun-case,#dfe9f7);--f1o-metal-2:#a9b6cc;--f1o-metal-3:#5b6b8a;--f1o-metal-4:#1a2944;--f1o-paper:var(--fun-paper,#fff0cf);--f1o-ink:#232a45;--f1o-pen:#b93a00;--f1o-truck:var(--fun-truck,#ffc02e);--f1o-truck-2:#b97a00;--f1o-cab:var(--fun-cab,#ff7d5c);--f1o-tail:var(--fun-tail,#ff7d5c);--f1o-port:#ff5a4e;--f1o-star:#3ddc84`;
+
+const CSS = `.f1o{${TOKENS};position:fixed;inset:0;z-index:9000;display:grid;grid-template-rows:auto minmax(0,1fr) auto;color:var(--f1o-text);font-family:var(--f-ui);background:linear-gradient(var(--f1o-top),var(--f1o-high) 27%,var(--f1o-low) 48%,var(--f1o-high) 70%,var(--f1o-top));padding:max(8px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));overflow:auto;overscroll-behavior:contain;outline:none}
+.f1o .o-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:48px;position:relative;z-index:2}
+.f1o button{font:600 16px var(--f-ui);min-height:44px;border-radius:999px;cursor:pointer;color:var(--f1o-text);background:color-mix(in srgb,var(--f1o-top) 72%,transparent);border:1px solid color-mix(in srgb,var(--f1o-text) 55%,transparent);padding:0 18px}
+.f1o button:focus-visible{outline:none;box-shadow:0 0 0 2px var(--f1o-top),0 0 0 5px var(--f1o-text)}
+.f1o .o-go{background:var(--f1o-text);color:var(--f1o-ink);border-color:var(--f1o-text);min-height:52px;font-size:17px;width:100%}
+.f1o .o-stage{position:relative;min-height:0}.f1o .o-stage svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;opacity:0;visibility:hidden;transition:opacity .5s,visibility 0s .5s}
+.f1o[data-scene=fly] .s-fly,.f1o[data-scene=sum] .s-sum,.f1o[data-scene=esn] .s-esn{opacity:1;visibility:visible;transition:opacity .5s}
+.f1o svg text{font:600 17.8px var(--f-ui);fill:var(--f1o-text);paint-order:stroke;stroke:var(--f1o-top);stroke-width:4px;stroke-linejoin:round}
+.f1o svg text.w{fill:var(--f1o-ink);stroke:none}
+.f1o .o-words{max-width:34em;margin:0 auto;width:100%;text-align:center;position:relative;z-index:2}
+.f1o .o-say{font:400 30px/1.18 var(--f-serif);margin:0;min-height:3.6em;display:flex;align-items:center;justify-content:center;text-wrap:balance}
+.f1o .o-say span{animation:o-in .45s both}
+.f1o .o-safe{margin:0 auto 8px;min-height:36px;font-size:16px;font-weight:600}.f1o .o-safe span{display:inline-block;padding:7px 14px;border-radius:999px;background:var(--f1o-top);border:1px solid var(--f1o-star);animation:o-in .45s both}
+.f1o .o-safe span::before{content:"✓ ";color:var(--f1o-star)}
+.f1o .o-line{height:4px;border-radius:2px;background:color-mix(in srgb,var(--f1o-text) 28%,transparent);overflow:hidden;margin-top:8px}.f1o .o-line i{display:block;height:100%;background:var(--f1o-sun);transform-origin:0 50%;transform:scaleX(0)}
+.f1o .o-card{display:none;text-align:left}.f1o.o-end .o-card{display:block}.f1o.o-end :is(.o-say,.o-safe,.o-line,.o-pause,.o-skip){display:none}
+.f1o .o-card h2{font:400 32px/1.1 var(--f-serif);margin:0 0 8px;outline:none}.f1o .o-card p{font-size:17px;line-height:1.45;margin:0 0 10px}.f1o .o-again{width:100%;margin-top:10px}
+.f1o .o-on{opacity:0;transition:opacity .5s}
+.f1o:is([data-at="1"],[data-at="2"],[data-at="3"]) .k-alt,.f1o:is([data-at="2"],[data-at="3"]) .k-off1,.f1o[data-at="3"] .k-off2,.f1o:is([data-at="5"],[data-at="6"]) .k-ring,.f1o[data-at="6"] .k-lens{opacity:1}
+.f1o .k-year{transition:opacity .5s}.f1o:not([data-at="0"]) .k-year{opacity:0}
+.f1o .k-run{transition:opacity .9s}.f1o:is([data-at="2"],[data-at="3"]) .e1 .k-run,.f1o[data-at="3"] .e2 .k-run{opacity:0}
+.f1o .k-plane{transition:transform 2.4s ease-in-out}.f1o[data-at="3"] .k-plane{transform:translateY(16px) rotate(-3deg)}
+.f1o .k-lens{transform:translate(70px,40px);transition:opacity .4s,transform 1.4s ease-out}.f1o[data-at="6"] .k-lens{transform:none}
+.f1o .a{animation-play-state:running}.f1o .cl{animation:o-cloud 9s linear infinite;animation-delay:calc(var(--i)*-1.5s);transform-origin:200px 222px}
+.f1o .bob{animation:o-bob 3.6s ease-in-out infinite alternate}.f1o .glow{animation:o-glow 1.4s ease-in-out infinite alternate}
+.f1o .spin{animation:o-spin 2.6s linear infinite}.f1o .in{animation:o-air 2s linear infinite;animation-delay:calc(var(--i)*-.66s)}.f1o .out{animation:o-jet 1.5s linear infinite;animation-delay:calc(var(--i)*-.5s)}
+@keyframes o-in{from{opacity:0;transform:translateY(8px)}}@keyframes o-cloud{0%{transform:scale(.12);opacity:0}15%{opacity:.75}75%{opacity:.75}100%{transform:scale(2.1);opacity:0}}
+@keyframes o-bob{from{transform:translateY(-3px)}to{transform:translateY(3px)}}@keyframes o-glow{from{opacity:.75}to{opacity:1}}@keyframes o-spin{to{transform:rotate(360deg)}}
+@keyframes o-air{from{transform:translateX(-34px);opacity:0}40%{opacity:1}to{transform:translateX(14px);opacity:0}}@keyframes o-jet{from{transform:translateX(-10px);opacity:0}35%{opacity:1}to{transform:translateX(40px);opacity:0}}
+.f1o.o-hold *{animation-play-state:paused!important}
+@media (min-width:700px){.f1o .o-say{font-size:40px;min-height:2.5em}.f1o .o-card{max-width:30em;margin:0 auto}}
+@media (max-height:700px) and (max-width:699px){.f1o .o-say{font-size:26px;min-height:2.5em}.f1o .o-card h2{font-size:28px}.f1o .o-card p{font-size:16px;line-height:1.38;margin-bottom:8px}}
+@media (max-height:480px) and (min-width:560px){.f1o{grid-template-rows:auto minmax(0,1fr);grid-template-columns:1fr 1fr;column-gap:20px}.f1o .o-bar{grid-column:1/3}.f1o .hz{display:none}.f1o .o-words{align-self:center}.f1o .o-say{font-size:26px;min-height:3.6em}.f1o .o-card h2{font-size:26px}.f1o .o-card p{font-size:16px;line-height:1.35;margin-bottom:6px}.f1o .o-go{min-height:44px}.f1o .o-again{margin-top:6px}}
+@media (prefers-reduced-motion:reduce){.f1o *{animation:none!important;transition:none!important}.f1o .cl{transform:scale(calc(.5 + var(--i)*.24));opacity:.6}.f1o .in,.f1o .out{opacity:1}}html.rm .f1o *{animation:none!important;transition:none!important}`;
+
+
+const lin = (id, stops, a = 'x1="0" x2="0" y1="0" y2="1"') => `<linearGradient id="f1o-${id}" ${a}>${stops.map(([o, c, op]) => `<stop offset="${o}" stop-color="var(--f1o-${c})"${op == null ? '' : ` stop-opacity="${op}"`}/>`).join('')}</linearGradient>`;
+const rad = (id, stops) => lin(id, stops, '').replace(/linear/g, 'radial'), ACROSS = 'x1="0" x2="1" y1="0" y2="0"';
+const svg = (cls, label, body) => `<svg class="${cls}" viewBox="0 0 400 340" role="img" aria-label="${label}">${body}</svg>`;
+
+
+const cloud = i => { const [x, y, s] = [[60, 250, 1], [345, 262, .9], [150, 292, 1.1], [270, 246, .7], [-10, 300, 1.2], [420, 300, 1.2]][i]; return `<g class="cl" style="--i:${i}"><path transform="translate(${x} ${y}) scale(${s})" d="M-40 10A10 10 0 0 1-33-6A15 15 0 0 1-10-13A20 20 0 0 1 20-10A12 12 0 0 1 42 10Z" fill="url(#f1o-cl)"/></g>`; };
+const engine = (x, c) => `<g class="${c}"><g class="k-run"><path d="M${x - 6} 22L${x + (x < 0 ? -46 : -14)} 168H${x + (x < 0 ? 14 : 46)}L${x + 6} 22Z" fill="url(#f1o-tr)"/></g><path d="M${x - 3} 4H${x + 3}V14H${x - 3}Z" fill="var(--f1o-metal-3)"/><circle cx="${x}" cy="20" r="12" fill="var(--f1o-tail)"/><circle cx="${x}" cy="20" r="8.5" fill="var(--f1o-metal-4)"/><g class="k-run"><circle class="glow" cx="${x}" cy="20" r="19" fill="url(#f1o-gl)"/><circle cx="${x}" cy="20" r="7" fill="var(--f1o-white-hot)"/></g></g>`;
+const half = s => `<g transform="scale(${s} 1)"><path d="M14 2L166-24L167-20L16 14Z" fill="url(#f1o-wg)"/><path d="M16 14L167-20L166-18L16 17Z" fill="var(--f1o-metal-4)"/><path d="M8-12L65-20L66-17L9-5Z" fill="url(#f1o-wg)"/></g>`;
+const FLY = svg('s-fly', `An airliner from behind, flying into a low sun above the clouds. First its left engine stops glowing, then the right one.`,
+  `<defs>${lin('cl', [[0, 'text', .7], [1, 'low', .1]])}${lin('tr', [[0, 'sun', .75], [.25, 'text', .4], [1, 'text', 0]])}${lin('bd', [[0, 'metal-1'], [.5, 'metal-2'], [1, 'metal-3']])}${lin('wg', [[0, 'metal-2'], [1, 'metal-1']], ACROSS)}${rad('gl', [[0, 'white-hot', .95], [.4, 'hot', .65], [1, 'hot', 0]])}${rad('sn', [[0, 'white-hot', 1], [.16, 'sun', .8], [1, 'sun', 0]])}</defs>
+<circle cx="200" cy="222" r="150" fill="url(#f1o-sn)"/><path class="hz" d="M-400 222H800" stroke="var(--f1o-sun)" stroke-width="1.5" opacity=".7"/>${[0, 1, 2, 3, 4, 5].map(cloud).join('')}
+<g transform="translate(200 142)"><g class="k-plane"><g class="bob">${engine(-55, 'e1')}${engine(55, 'e2')}${half(1)}${half(-1)}<path d="M-3.5-16L-1.5-80H1.5L3.5-16Z" fill="var(--f1o-tail)"/><circle r="18" fill="url(#f1o-bd)"/><circle r="6" cy="-1" fill="var(--f1o-metal-3)"/><circle cx="-166" cy="-22" r="3" fill="var(--f1o-port)"/><circle cx="166" cy="-22" r="3" fill="var(--f1o-star)"/></g></g></g>
+<text class="k-year" x="200" y="34" text-anchor="middle" style="font:400 54px var(--f-serif)">${G.year}</text><text class="o-on k-alt" x="200" y="28" text-anchor="middle" style="font-size:20px">${n(G.alt)} ft</text>
+<text class="o-on k-off1" x="104" y="206" text-anchor="middle">stopped</text><text class="o-on k-off2" x="296" y="206" text-anchor="middle">stopped</text>`);
+
+
+const row = (y, a, b) => `<text x="22" y="${y}" class="w">${a}</text><text x="196" y="${y}" class="w" text-anchor="end">${b}</text>`;
+const SUM = svg('s-sum', `A fuel truck, and the fuel sheet: in the tanks ${n(G.onL)} L, needed ${n(G.needKg)} kg, add: a question mark. A magnifying glass moves over it.`,
+  `<defs>${lin('tk', [[0, 'metal-1'], [.45, 'truck'], [1, 'truck-2']])}${lin('gs', [[0, 'cool', .35], [1, 'text', .12]])}</defs><ellipse cx="200" cy="300" rx="190" ry="10" fill="var(--f1o-top)" opacity=".5"/>
+<g transform="translate(16 214)"><rect x="0" y="66" width="164" height="9" fill="var(--f1o-metal-4)"/><rect width="116" height="66" y="4" rx="28" fill="url(#f1o-tk)"/><path d="M122 70V22Q122 14 130 14H144Q152 14 154 21L164 46V70Z" fill="var(--f1o-cab)"/><path d="M131 23H143L151 45H131Z" fill="var(--f1o-top)"/><text x="58" y="45" text-anchor="middle" class="w">FUEL</text>${[24, 50, 142].map(x => `<circle cx="${x}" cy="78" r="14" fill="var(--f1o-metal-4)"/><circle cx="${x}" cy="78" r="6" fill="var(--f1o-metal-2)"/>`).join('')}</g>
+<g transform="translate(164 2) rotate(3)"><rect width="218" height="196" rx="10" fill="var(--f1o-paper)"/><rect x="78" y="-9" width="62" height="20" rx="6" fill="var(--f1o-metal-3)"/><g><text x="22" y="38" class="w">Fuel sheet</text><path d="M22 49H196" stroke="var(--f1o-ink)" stroke-width="1.5"/>${row(79, 'in the tanks', `${n(G.onL)} L`)}${row(109, 'needed', `${n(G.needKg)} kg`)}<path d="M22 123H196" stroke="var(--f1o-ink)" stroke-width="1.5"/>${row(160, 'add', '? L')}</g>
+<path class="o-on k-ring" transform="translate(5 -28)" d="M150 184C148 164 204 158 208 180C211 204 156 208 150 184C149 176 158 167 172 165" fill="none" stroke="var(--f1o-pen)" stroke-width="4" stroke-linecap="round"/></g>
+<g class="o-on k-lens"><g transform="translate(-10 -56)"><circle cx="355" cy="226" r="31" fill="url(#f1o-gs)" stroke="var(--f1o-metal-1)" stroke-width="7"/><path d="M332 249L304 280" stroke="var(--f1o-metal-3)" stroke-width="15" stroke-linecap="round"/><path d="M332 249L304 280" stroke="var(--f1o-sun)" stroke-width="7" stroke-linecap="round"/></g></g>`);
+
+
+const blade = i => `<path transform="rotate(${360 * i / F.blades})" d="M-3-24C-10-44-9-66 1-84L13-81C5-64 4-44 6-23Z" fill="url(#f1o-fb)"/>`;
+const arrow = (x, y, c, k, i) => `<g class="${c}" style="--i:${i}"><path d="M${x} ${y}h26m-9-7l9 7l-9 7" fill="none" stroke="var(--f1o-${k})" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+const ESN = svg('s-esn', 'ESN 011, a big airliner engine on its test stand: the fan turns, cold air goes in at the front and hot gas comes out at the back.',
+  `<defs>${lin('fb', [[0, 'cool'], [1, 'cold']])}${lin('nc', [[0, 'metal-1'], [.3, 'metal-2'], [1, 'metal-4']])}${lin('cr', [[0, 'metal-2'], [1, 'hot']], ACROSS)}${lin('pl', [[0, 'white-hot', .95], [.35, 'hot', .7], [1, 'hot', 0]], ACROSS)}${lin('by', [[0, 'cool', .5], [1, 'cool', 0]], ACROSS)}</defs>
+<path d="M168-900H250V84H176Z" fill="var(--f1o-metal-4)" stroke="var(--f1o-metal-3)" stroke-width="2"/>
+<path d="M282 112L400 100V240L282 228Z" fill="url(#f1o-by)"/><path class="glow" d="M318 146L420 138V202L318 194Z" fill="url(#f1o-pl)"/>
+<path d="M270 122C296 126 312 138 322 146V194C312 202 296 214 270 218Z" fill="url(#f1o-cr)"/><path d="M322 154L350 170L322 186Z" fill="var(--f1o-metal-3)"/>
+<path d="M106 72C180 66 244 82 286 110V230C244 258 180 274 106 268Z" fill="url(#f1o-nc)"/><text x="213" y="160" text-anchor="middle" class="w" style="font-size:20px">ESN 011</text>
+<ellipse cx="106" cy="170" rx="42" ry="98" fill="var(--f1o-metal-1)"/><ellipse cx="106" cy="170" rx="37" ry="88" fill="var(--f1o-top)"/><g transform="translate(106 170) scale(.42 1)"><g class="spin">${Array.from({ length: F.blades }, (_, i) => blade(i)).join('')}<circle r="26" fill="var(--f1o-metal-3)"/><path d="M2 5C-13 6-17-12-3-17C9-20 19-10 16 2" fill="none" stroke="var(--f1o-metal-1)" stroke-width="5" stroke-linecap="round"/></g></g>
+${arrow(20, 118, 'in', 'cool', 0)}${arrow(12, 170, 'in', 'cool', 1)}${arrow(20, 222, 'in', 'cool', 2)}${arrow(356, 170, 'out', 'white-hot', 0)}
+<text x="36" y="272" text-anchor="middle">cold in</text><text x="360" y="272" text-anchor="middle">hot out</text>`);
+
+
+let live = null;
+const seen = () => { try { return !!localStorage.getItem(KEY); } catch (e) { return live !== null; } };
+function play(done) {
+  if (live && live.el.isConnected) return live;
+  const V = window.F1_OPEN_VOICE, T = V && V.t && V.t.length === LINES.length ? V.t : LINES.map(l => l.t), end = V && V.end || END;
+  const back = D.activeElement, el = D.createElement('div'), off = [...D.body.children].filter(e => !e.inert && !/^(SCRIPT|STYLE)$/.test(e.tagName));
+  el.className = 'f1o'; el.tabIndex = -1; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'The opening');
+  el.innerHTML = `<style>${CSS}</style><div class="o-bar"><button type="button" class="o-pause">Pause</button><button type="button" class="o-skip">Skip</button></div><div class="o-stage">${FLY}${SUM}${ESN}</div>
+<div class="o-words"><p class="o-safe" role="status"></p><p class="o-say" aria-live="polite"></p><div class="o-line" aria-hidden="true"><i></i></div><div class="o-card"><h2 tabindex="-1">${CARD.title}</h2><p>${CARD.who}</p><p>${CARD.can}</p><button type="button" class="o-go">Let’s go</button><button type="button" class="o-again">See it again</button></div></div>`;
+  D.body.appendChild(el); off.forEach(e => { e.inert = true; }); const over = D.documentElement.style.overflow; D.documentElement.style.overflow = 'hidden';
+  const $ = s => el.querySelector(s), bar = $('.o-line i'), pause = $('.o-pause');
+  let audio = null, at = -1, clock = 0, last = 0, held = false, over_ = false, raf = 0;
+  if (V && V.a && !/[?&]mute\b/.test(location.search)) { audio = new Audio(`data:${V.mime};base64,${V.a}`); audio.onerror = () => { audio = null; }; }
+  const show = i => { at = i; el.dataset.at = i; el.dataset.scene = LINES[i].scene; $('.o-say').innerHTML = `<span>${LINES[i].say}</span>`; const s = $('.o-safe'), on = i >= SAFE.from && i <= SAFE.to; if (on !== !!s.firstChild) s.innerHTML = on ? `<span>${SAFE.text}</span>` : ''; };
+  const card = () => { if (over_) return; over_ = true; cancelAnimationFrame(raf); if (audio) audio.pause(); el.classList.remove('o-hold'); el.dataset.at = LINES.length; el.dataset.scene = 'esn'; el.classList.add('o-end'); try { localStorage.setItem(KEY, '1'); } catch (e) {} $('.o-card h2').focus({ preventScroll: true }); };
+  const tick = now => { if (audio && !audio.paused) clock = audio.currentTime; else if (!audio) clock += Math.min(.25, (now - last) / 1000); last = now;
+    let i = 0; while (i + 1 < T.length && clock >= T[i + 1]) i++; if (i !== at) show(i); bar.style.transform = `scaleX(${Math.min(1, clock / end)})`;
+    if (clock >= end || audio && audio.ended) return card(); raf = requestAnimationFrame(tick); };
+  const run = () => { held = false; el.classList.remove('o-hold'); pause.textContent = 'Pause'; last = performance.now(); if (audio) { const p = audio.play(); if (p) p.catch(() => { audio = null; }); } raf = requestAnimationFrame(tick); };
+  const hold = () => { if (held || over_) return; held = true; cancelAnimationFrame(raf); if (audio) audio.pause(); el.classList.add('o-hold'); pause.textContent = 'Play'; };
+  const start = () => { over_ = false; at = -1; clock = 0; if (audio) audio.currentTime = 0; el.classList.remove('o-end'); show(0); run(); };
+  const hid = () => { if (D.hidden) hold(); };
+  const close = () => { cancelAnimationFrame(raf); if (audio) audio.pause(); removeEventListener('hashchange', left); D.removeEventListener('visibilitychange', hid); el.remove(); off.forEach(e => { e.inert = false; }); D.documentElement.style.overflow = over; };
+  const go = () => { close(); if (done) return done(); const h = [...D.querySelectorAll('.u-part:not([hidden]) :is(.u-ph,h2)')].find(e => e.offsetParent); (h || back).focus({ preventScroll: true }); };
+  const left = () => { if (location.hash !== '#watch') close(); };
+  pause.onclick = () => held ? run() : hold(); $('.o-skip').onclick = card; $('.o-go').onclick = go; $('.o-again').onclick = () => { start(); el.focus({ preventScroll: true }); };
+  el.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Escape') { e.preventDefault(); if (over_) go(); else card(); } });
+  D.addEventListener('visibilitychange', hid); setTimeout(() => addEventListener('hashchange', left), 0);
+  start(); el.focus({ preventScroll: true }); return live = { el, close, card };
+}
+
+D.addEventListener('click', e => { const a = e.target.closest && e.target.closest('#u-primary'); if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || a.textContent.trim() !== 'Start the unit' || seen()) return; addEventListener('hashchange', () => play(), { once: true }); });
+window.F1Open = { play, seen, LINES, END, KEY };
+})();
+</script>
 <script data-src="modules/00-foundations/lessons/f1/pics/common.js">
 
 
@@ -5281,7 +5969,8 @@ Object.assign(P, { T, TM, G, frac, chain, svg, f });
 'use strict';
 const F = window.F1, G0 = F.G, P = window.F1P, { f } = P;
 
-const g = v => `color-mix(in srgb,var(--tri-1,var(--ink)) ${v}%,var(--stage,var(--surface)))`;
+
+const g = (v, c) => `color-mix(in srgb,${c ? `var(${c},var(--tri-1,var(--ink)))` : 'var(--tri-1,var(--ink))'} ${v}%,var(--stage,var(--surface)))`;
 const r1 = v => +v.toFixed(1), EL = 26 * Math.PI / 180, M = 6.7, X = x => r1((24 - x) * M), Y = (y, z) => r1((-z * Math.cos(EL) + y * Math.sin(EL)) * M);
 const pg = a => 'M' + a.map(([x, y, z]) => `${X(x)} ${Y(y, z)}`).join('L') + 'Z', mir = a => a.map(([x, y, z]) => [x, -y, z]);
 const le = y => 17 + (y - 2.4) * .68, te = y => y < 8 ? 28.2 + (y - 2.4) * .1 : 28.8 + (y - 8) * .315, wz = y => -1.6 + (y - 2.4) * .105 + Math.max(0, y - 6) ** 2 * .004, at = (y, c) => [le(y) + (te(y) - le(y)) * c, y, wz(y)];
@@ -5301,24 +5990,25 @@ svg.f1n.f1n .f1f{animation:f1f 9s linear infinite;animation-delay:calc(var(--i)*
 @media (prefers-reduced-motion:reduce){svg.f1n.f1n *{animation:none!important}}html.rm svg.f1n.f1n *{animation:none!important}`;
 const DEFS = `<defs><linearGradient id="f1b" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${g(89)}"/><stop offset=".22" stop-color="${g(100)}"/><stop offset=".55" stop-color="${g(69)}"/><stop offset="1" stop-color="${g(23)}"/></linearGradient>
 <linearGradient id="f1w" x1="0" x2="1" y1="1" y2="0"><stop offset="0" stop-color="${g(89)}"/><stop offset=".6" stop-color="${g(58)}"/><stop offset="1" stop-color="${g(45)}"/></linearGradient><linearGradient id="f1t" x1="0" x2="1"><stop offset="0" stop-color="${g(89)}"/><stop offset="1" stop-color="${g(45)}"/></linearGradient>
-<linearGradient id="f1d" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${g(35)}"/><stop offset=".5" stop-color="${g(16)}"/><stop offset="1" stop-color="${g(8)}"/></linearGradient><linearGradient id="f1pp" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="${g(100)}"/><stop offset="1" stop-color="${g(82)}"/></linearGradient>
-<linearGradient id="f1g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${g(73)}" stop-opacity=".55"/><stop offset=".6" stop-color="${g(58)}" stop-opacity=".25"/><stop offset="1" stop-color="${g(45)}" stop-opacity="0"/></linearGradient><radialGradient id="f1fl"><stop offset="0" stop-color="${g(14)}"/><stop offset="1" stop-color="${g(14)}" stop-opacity="0"/></radialGradient>
+<linearGradient id="f1d" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${g(35)}"/><stop offset=".5" stop-color="${g(16)}"/><stop offset="1" stop-color="${g(8)}"/></linearGradient><linearGradient id="f1pp" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="${g(100, '--fun-paper')}"/><stop offset="1" stop-color="${g(82, '--fun-paper')}"/></linearGradient>
+<linearGradient id="f1g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${g(73, '--fun-cloud')}" stop-opacity=".55"/><stop offset=".6" stop-color="${g(58, '--fun-cloud')}" stop-opacity=".25"/><stop offset="1" stop-color="${g(45, '--fun-cloud')}" stop-opacity="0"/></linearGradient><radialGradient id="f1fl"><stop offset="0" stop-color="${g(14)}"/><stop offset="1" stop-color="${g(14)}" stop-opacity="0"/></radialGradient>
+<linearGradient id="f1bp" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${g(89, '--fun-plane')}"/><stop offset=".22" stop-color="${g(100, '--fun-plane')}"/><stop offset=".55" stop-color="${g(69, '--fun-plane')}"/><stop offset="1" stop-color="${g(23, '--fun-plane')}"/></linearGradient><linearGradient id="f1wp" x1="0" x2="1" y1="1" y2="0"><stop offset="0" stop-color="${g(89, '--fun-plane')}"/><stop offset=".6" stop-color="${g(58, '--fun-plane')}"/><stop offset="1" stop-color="${g(45, '--fun-plane')}"/></linearGradient><linearGradient id="f1tl" x1="0" x2="1"><stop offset="0" stop-color="${g(89, '--fun-tail')}"/><stop offset="1" stop-color="${g(45, '--fun-tail')}"/></linearGradient><linearGradient id="f1be" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${g(89, '--fun-tail')}"/><stop offset=".22" stop-color="${g(100, '--fun-tail')}"/><stop offset=".55" stop-color="${g(69, '--fun-tail')}"/><stop offset="1" stop-color="${g(23, '--fun-tail')}"/></linearGradient><linearGradient id="f1bt" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${g(89, '--fun-truck')}"/><stop offset=".22" stop-color="${g(100, '--fun-truck')}"/><stop offset=".55" stop-color="${g(69, '--fun-truck')}"/><stop offset="1" stop-color="${g(23, '--fun-truck')}"/></linearGradient><linearGradient id="f1tc" x1="0" x2="1"><stop offset="0" stop-color="${g(89, '--fun-cab')}"/><stop offset="1" stop-color="${g(45, '--fun-cab')}"/></linearGradient><linearGradient id="f1bm" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="${g(89, '--fun-meter')}"/><stop offset=".22" stop-color="${g(100, '--fun-meter')}"/><stop offset=".55" stop-color="${g(69, '--fun-meter')}"/><stop offset="1" stop-color="${g(23, '--fun-meter')}"/></linearGradient>
 <path id="f1c" d="M-64 14A11 11 0 0 1-54-4A17 17 0 0 1-27-16A25 25 0 0 1 17-19A17 17 0 0 1 42-7A12 12 0 0 1 62 14Z" fill="url(#f1g)"/></defs>`;
 const SKY = `<g class="mc">${cloud(86, .8, 0, 'f1f', '330px,8px')}${cloud(108, .6, 1, 'f1f', '96px,-6px')}${cloud(94, .7, 2, 'f1f', '215px,0px')}</g>
 <g transform="translate(222 104)" data-obj="aircraft"><g class="f1a">
-<path d="${pg(mir(wing))}" fill="${g(45)}"/><path d="${pg(mir(stab))}" fill="${g(45)}"/>
-<path d="M${X(35.5)} ${Y(0, 2.3)}L${X(38.5)} ${Y(0, 3.4)}L${X(44.8)} ${Y(0, 11.2)}L${X(48.4)} ${Y(0, 11.2)}L${X(46)} ${Y(0, 1.6)}Z" fill="url(#f1t)"/><path d="${ln([42.6, 0, 3], [47.2, 0, 11])}" stroke="${g(23)}" stroke-width=".9" fill="none"/>
-<path d="M${X(0)} 4C${X(.6)} -3 ${X(2.6)} -11 ${X(5.6)} -15.5C${X(7)} -17.5 ${X(9)} -18 ${X(12)} -18H${X(34)}C${X(40)} -18 ${X(45)} -15 ${X(47.6)} -9C${X(47.8)} -7 ${X(47.2)} -6 ${X(46)} -4.5C${X(41)} 4 ${X(36)} 17 ${X(29)} 18H${X(8)}C${X(3.6)} 17.5 ${X(.4)} 11 ${X(0)} 4Z" fill="url(#f1b)"/>
+<path d="${pg(mir(wing))}" fill="${g(45, '--fun-plane')}"/><path d="${pg(mir(stab))}" fill="${g(45, '--fun-plane')}"/>
+<path d="M${X(35.5)} ${Y(0, 2.3)}L${X(38.5)} ${Y(0, 3.4)}L${X(44.8)} ${Y(0, 11.2)}L${X(48.4)} ${Y(0, 11.2)}L${X(46)} ${Y(0, 1.6)}Z" fill="url(#f1tl)"/><path d="${ln([42.6, 0, 3], [47.2, 0, 11])}" stroke="${g(23)}" stroke-width=".9" fill="none"/>
+<path d="M${X(0)} 4C${X(.6)} -3 ${X(2.6)} -11 ${X(5.6)} -15.5C${X(7)} -17.5 ${X(9)} -18 ${X(12)} -18H${X(34)}C${X(40)} -18 ${X(45)} -15 ${X(47.6)} -9C${X(47.8)} -7 ${X(47.2)} -6 ${X(46)} -4.5C${X(41)} 4 ${X(36)} 17 ${X(29)} 18H${X(8)}C${X(3.6)} 17.5 ${X(.4)} 11 ${X(0)} 4Z" fill="url(#f1bp)"/>
 <path d="M${X(1)} 3H${X(44)}" stroke="${g(37)}" stroke-width="2.2" opacity=".55"/><g fill="${g(8)}">${wins}<path d="M${X(2.5)} -7.5L${X(3.7)} -12.5L${X(5.9)} -12.5L${X(5.7)} -7.8Z"/></g><path d="M${X(6.6)} -9.5h-4.6v13h4.6zM${X(38.6)} -9.5h-4.2v12h4.2z" fill="none" stroke="${g(37)}" stroke-width=".7"/>
-<path d="${pg(stab)}" fill="url(#f1w)"/>
+<path d="${pg(stab)}" fill="url(#f1wp)"/>
 <path d="${ln([19.6, 7.9, -1.5], [16.8, 7.9, -1.9], [23, 7.9, -2.6], [26, 7.9, -1.2])}Z" fill="${g(37)}"/>
-<g transform="translate(${X(19)} ${Y(7.9, -3)})"><path d="M20-10.5C12-12.5-4-11.5-14-8L-15 7C-4 11.5 12 12.5 20 10.5Z" fill="url(#f1b)"/><path d="M-14-6.5L-24-4V3.5L-15 6Z" fill="${g(37)}"/><path d="M-24-2L-31 0L-24 2Z" fill="${g(58)}"/><ellipse cx="20" rx="3.2" ry="10.5" fill="${g(95)}"/><ellipse cx="20.4" rx="2.2" ry="8.5" fill="${g(3)}"/><path d="M4-12V12" stroke="${g(37)}" stroke-width=".8"/></g>
-<path d="${pg(wing)}" fill="url(#f1w)" stroke="${g(23)}" stroke-width=".5"/><path d="${ln(at(4, .8), at(8, .8), at(21, .78))}" stroke="${g(23)}" stroke-width=".8" fill="none"/>
+<g transform="translate(${X(19)} ${Y(7.9, -3)})"><path d="M20-10.5C12-12.5-4-11.5-14-8L-15 7C-4 11.5 12 12.5 20 10.5Z" fill="url(#f1be)"/><path d="M-14-6.5L-24-4V3.5L-15 6Z" fill="${g(37)}"/><path d="M-24-2L-31 0L-24 2Z" fill="${g(58)}"/><ellipse cx="20" rx="3.2" ry="10.5" fill="${g(95)}"/><ellipse cx="20.4" rx="2.2" ry="8.5" fill="${g(3)}"/><path d="M4-12V12" stroke="${g(37)}" stroke-width=".8"/></g>
+<path d="${pg(wing)}" fill="url(#f1wp)" stroke="${g(23)}" stroke-width=".5"/><path d="${ln(at(4, .8), at(8, .8), at(21, .78))}" stroke="${g(23)}" stroke-width=".8" fill="none"/>
 <g data-at="3"><path d="${pg(tank)}" fill="${g(3)}" stroke="${g(100)}" stroke-width=".9" stroke-linejoin="round"/><path d="${ribs}" stroke="${g(58)}" stroke-width="1"/></g>
 </g></g>
 <g class="mc">${cloud(158, 1.05, 0, 'f1r', '300px,6px')}${cloud(166, .8, 1, 'f1r', '110px,-8px')}</g>`;
-const METER = `<rect width="126" height="84" rx="12" fill="url(#f1b)"/><rect x="5" y="5" width="116" height="74" rx="8" fill="url(#f1d)"/><rect x="13" y="13" width="100" height="58" rx="4" fill="${g(0)}" stroke="${g(37)}"/><path d="M14 14H112L82 70H14Z" fill="${g(100)}" opacity=".05"/><text x="63" y="38" text-anchor="middle" class="d" data-on="meter">${f(F.Wf, 3)}</text><g data-hi="4"><text x="63" y="62" text-anchor="middle" class="u" data-on="meter">kg/s</text></g>`;
-const TRUCK = `<path d="M4 66H146V74H4Z" fill="${g(23)}"/><rect y="12" width="106" height="54" rx="22" fill="url(#f1b)" data-obj="tank"/><path d="M16 14V64M91 14V64" stroke="${g(37)}" stroke-width="1.2" opacity=".7"/><rect x="40" y="7" width="26" height="6" rx="2" fill="${g(58)}"/><path d="M112 66V28Q112 22 118 22H134Q139 22 141 27L148 46V66Z" fill="url(#f1t)"/><path d="M120 28H133Q136 28 137 31L142 44H120Z" fill="${g(8)}"/><path d="M123 29H130L124 43H120V32Z" fill="${g(100)}" opacity=".18"/><rect x="143" y="54" width="6" height="5" rx="1" fill="${g(100)}"/>${[20, 42, 130].map(x => `<circle cx="${x}" cy="74" r="10.5" fill="${g(8)}" stroke="${g(35)}" stroke-width="2"/><circle cx="${x}" cy="74" r="4.5" fill="${g(73)}"/>`).join('')}<g data-hi="4"><text x="53" y="46" text-anchor="middle" class="i" data-on="tank">litres, L</text></g>`;
+const METER = `<rect width="126" height="84" rx="12" fill="url(#f1bm)"/><rect x="5" y="5" width="116" height="74" rx="8" fill="url(#f1d)"/><rect x="13" y="13" width="100" height="58" rx="4" fill="${g(0)}" stroke="${g(37)}"/><path d="M14 14H112L82 70H14Z" fill="${g(100)}" opacity=".05"/><text x="63" y="38" text-anchor="middle" class="d" data-on="meter">${f(F.Wf, 3)}</text><g data-hi="4"><text x="63" y="62" text-anchor="middle" class="u" data-on="meter">kg/s</text></g>`;
+const TRUCK = `<path d="M4 66H146V74H4Z" fill="${g(23)}"/><rect y="12" width="106" height="54" rx="22" fill="url(#f1bt)" data-obj="tank"/><path d="M16 14V64M91 14V64" stroke="${g(37)}" stroke-width="1.2" opacity=".7"/><rect x="40" y="7" width="26" height="6" rx="2" fill="${g(58)}"/><path d="M112 66V28Q112 22 118 22H134Q139 22 141 27L148 46V66Z" fill="url(#f1tc)"/><path d="M120 28H133Q136 28 137 31L142 44H120Z" fill="${g(8)}"/><path d="M123 29H130L124 43H120V32Z" fill="${g(100)}" opacity=".18"/><rect x="143" y="54" width="6" height="5" rx="1" fill="${g(100)}"/>${[20, 42, 130].map(x => `<circle cx="${x}" cy="74" r="10.5" fill="${g(8)}" stroke="${g(35)}" stroke-width="2"/><circle cx="${x}" cy="74" r="4.5" fill="${g(73)}"/>`).join('')}<g data-hi="4"><text x="53" y="46" text-anchor="middle" class="i" data-on="tank">litres, L</text></g>`;
 const PLAN = `<rect width="118" height="90" rx="6" fill="url(#f1d)" stroke="${g(37)}"/><path d="M8 10H110V84H8Z" fill="url(#f1pp)" data-obj="sheet"/><rect x="40" y="-5" width="38" height="13" rx="4" fill="url(#f1b)"/><path d="M18 24H76M18 34H98M18 70H88" stroke="${g(58)}" stroke-width="2.5" stroke-linecap="round" opacity=".6"/><g data-hi="4"><text x="59" y="58" text-anchor="middle" class="i one" data-on="sheet">pounds, lb</text><text x="59" y="46" text-anchor="middle" class="i duo" display="none" data-on="sheet">pounds, <tspan x="59" dy="26">lb</tspan></text></g>`;
 const LABEL = `Flight ${G0.flight}, a Boeing ${G0.type} at ${f(G0.alt)} ft in ${G0.year}: both engines stopped, the tanks empty, and it glides down through the clouds. Below, three readings in three units: ESN 011's fuel meter reads ${f(F.Wf, 3)} kg/s; a fuel truck counts litres, a flight plan pounds.`, W3 = [`Flight ${G0.flight} · ${G0.year}`, `${f(G0.alt)} ft`];
 
@@ -5432,7 +6122,7 @@ const W = 460, H = 260;
 const cx = 120, cy = 116, r = 98;
 P.fan = svg(W, H, `ESN 011's fan, ${f(F.D, 2)} m across. One lap of the tip is π × D = ${f(F.lap, 2)} m; at ${f(F.N1)} rpm that is ${f(F.nps, 1)} laps each second.`,
   `<style>.spin{animation:f1spin 2.4s linear infinite;transform-origin:${cx}px ${cy}px;transform-box:view-box}@keyframes f1spin{to{transform:rotate(360deg)}}@media (prefers-reduced-motion:reduce){.spin{animation:none}}</style>`
-  + G(`<circle cx="${cx}" cy="${cy}" r="${r}" class="ln"/><circle cx="${cx}" cy="${cy}" r="${r * F.HT}" class="box"/>${[...Array(F.blades)].map((_, i) => { const a = i * 2 * Math.PI / F.blades; return `<line x1="${(cx + r * F.HT * Math.cos(a)).toFixed(1)}" y1="${(cy + r * F.HT * Math.sin(a)).toFixed(1)}" x2="${(cx + (r - 4) * Math.cos(a + .3)).toFixed(1)}" y2="${(cy + (r - 4) * Math.sin(a + .3)).toFixed(1)}" class="ln" style="stroke-width:5;stroke-linecap:round"/>`; }).join('')}<circle cx="${cx}" cy="${cy}" r="${r * F.HT * 0.6}" fill="var(--ink-2)" opacity=".5"/>
+  + G(`<circle cx="${cx}" cy="${cy}" r="${r}" class="ln"/><circle cx="${cx}" cy="${cy}" r="${r * F.HT}" class="box"/>${[...Array(F.blades)].map((_, i) => { const a = i * 2 * Math.PI / F.blades; return `<line x1="${(cx + r * F.HT * Math.cos(a)).toFixed(1)}" y1="${(cy + r * F.HT * Math.sin(a)).toFixed(1)}" x2="${(cx + (r - 4) * Math.cos(a + .3)).toFixed(1)}" y2="${(cy + (r - 4) * Math.sin(a + .3)).toFixed(1)}" class="ln" style="stroke-width:5;stroke-linecap:round;stroke:var(--fun-fan,var(--tri-1,var(--ink)))"/>`; }).join('')}<circle cx="${cx}" cy="${cy}" r="${r * F.HT * 0.6}" fill="var(--ink-2)" opacity=".5"/>
     <line x1="${cx - r}" y1="${cy + r + 14}" x2="${cx + r}" y2="${cy + r + 14}" class="ln" marker-end="url(#f1ah)" marker-start="url(#f1ah)"/>${T(cx, cy + r + 40, `D ${f(F.D, 2)} m`, "k sm", "middle")}`, 0)
   + G(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="var(--tri-1,var(--ink))" stroke-width="3"/><g class="spin"><circle cx="${cx + r}" cy="${cy}" r="7" fill="var(--q-blade)"/></g>${T(256, 50, 'one lap = πD', 'n')}${T(256, 76, `= ${f(F.lap, 2)} m`, 'a')}`, 1, 1)
   + G(`${T(256, 120, `${f(F.N1)} laps a minute`, 'n sm')}${T(256, 144, `÷ ${F.A.S_PER_MIN} s/min = ${f(F.nps, 1)} a second`, 'n sm')}${T(256, 168, `flight deck: N1 ≈ ${f(F.N1pct)} %`, 'k sm')}`, 2)
@@ -5483,7 +6173,7 @@ P.tri2 = tri({ hi: { U: 1, Cx: 1 }, names: 1, tan: 3 });
 const s2 = 150 / 470, mini = (x0, Ub, b, lab, k) => { const c = x0 + F.Cx * s2, oy = 230, u = oy - Ub * s2, a = b * Math.PI / 180;
   return `<line x1="${x0}" y1="${oy}" x2="${c}" y2="${oy}" stroke="var(--q-axial)" stroke-width="3" marker-end="url(#f1ah)"/><line x1="${c}" y1="${u}" x2="${c}" y2="${oy}" stroke="var(--q-blade)" stroke-width="3" marker-end="url(#f1ah)"/><line x1="${x0}" y1="${oy}" x2="${c}" y2="${u}" stroke="var(--q-rel)" stroke-width="3" marker-end="url(#f1ah)"/><path d="M${x0 + 28} ${oy}A28 28 0 0 0 ${(x0 + 28 * Math.cos(a)).toFixed(1)} ${(oy - 28 * Math.sin(a)).toFixed(1)}" class="ln"/>${T(x0, 256, `${lab} ${f(b, 1)}°`, 'n')}`; };
 const slices = [0, 0.25, 0.5, 0.75, 1].map(t => { const rr = F.rh + t * (F.rt - F.rh), b = Math.atan(F.Cx === 0 ? 0 : (F.U * rr / F.rt) / F.Cx), y = 216 - t * 170, L = 34;
-  return `<line x1="${(390 - L * Math.cos(b)).toFixed(1)}" y1="${(y + L * Math.sin(b) * 0.35).toFixed(1)}" x2="${(390 + L * Math.cos(b)).toFixed(1)}" y2="${(y - L * Math.sin(b) * 0.35).toFixed(1)}" stroke="var(--tri-1,var(--ink))" stroke-width="5" stroke-linecap="round"/>`; }).join('');
+  return `<line x1="${(390 - L * Math.cos(b)).toFixed(1)}" y1="${(y + L * Math.sin(b) * 0.35).toFixed(1)}" x2="${(390 + L * Math.cos(b)).toFixed(1)}" y2="${(y - L * Math.sin(b) * 0.35).toFixed(1)}" stroke="var(--fun-fan,var(--tri-1,var(--ink)))" stroke-width="5" stroke-linecap="round"/>`; }).join('');
 P.end = svg(W, H, `Near the hub the blade moves at ${f(F.Uh, 1)} m/s and meets the air at ${f(F.bh, 1)}°; at the tip, ${f(F.b1, 1)}°. So the blade's sections twist from hub to tip.`,
   G(`${mini(20, F.Uh, F.bh, 'hub', 'h')}${mini(140, F.U, F.b1, 'tip', 't')}`, 0)
   + G(`<line x1="390" y1="236" x2="390" y2="30" class="ax"/>${slices}${T(312, 250, 'hub', 'n')}${T(312, 30, 'tip', 'n')}${T(296, 140, 'twist', 'a')}`, 1)
@@ -5600,6 +6290,878 @@ window.LESSON = {
   referee: [['U', 'fan.Utip', 0.001], ['Cx', 'fan.Cx', 0.01], ['b1', 'fan.beta1', 0.01], ['W1', 'fan.W1', 0.01]]
 };
 })();
+</script>
+<script data-src="kit/3d/geom.js">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.JetGeom = api;
+  if (typeof require === 'function' && typeof module === 'object' && require.main === module) {
+    const r = api.selfTest(); process.exitCode = r.fail.length ? 1 : 0;
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+  const VERSION = '1.0.0';
+  const DEG = Math.PI / 180;
+  const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+
+
+  function crPiece(P) {
+    if (P.length < 3) return P.map(p => p.slice());
+    const out = [], n = P.length;
+    const get = i => i < 0 ? [2 * P[0][0] - P[1][0], 2 * P[0][1] - P[1][1]] : i >= n ? [2 * P[n - 1][0] - P[n - 2][0], 2 * P[n - 1][1] - P[n - 2][1]] : P[i];
+    const tj = (ti, a, b) => ti + Math.pow(Math.hypot(b[0] - a[0], b[1] - a[1]) || 1e-6, 0.5);
+    for (let i = 0; i < n - 1; i++) {
+      const p0 = get(i - 1), p1 = P[i], p2 = P[i + 1], p3 = get(i + 2);
+      const t0 = 0, t1 = tj(t0, p0, p1), t2 = tj(t1, p1, p2), t3 = tj(t2, p2, p3);
+      for (let s = 0; s < 6; s++) {
+        const t = t1 + (t2 - t1) * s / 6;
+        const L = (a, b, ta, tb) => [((tb - t) * a[0] + (t - ta) * b[0]) / (tb - ta), ((tb - t) * a[1] + (t - ta) * b[1]) / (tb - ta)];
+        const A1 = L(p0, p1, t0, t1), A2 = L(p1, p2, t1, t2), A3 = L(p2, p3, t2, t3);
+        const B1 = L(A1, A2, t0, t2), B2 = L(A2, A3, t1, t3);
+        out.push(L(B1, B2, t1, t2));
+      }
+    }
+    out.push(P[n - 1].slice());
+    return out;
+  }
+  function smoothLine(P, corners) {
+    corners = corners || [];
+    const cut = [0];
+    P.forEach((p, i) => { if (i > 0 && i < P.length - 1 && corners.some(c => Math.abs(c - p[0]) < 1e-6)) cut.push(i); });
+    cut.push(P.length - 1);
+    let out = [];
+    for (let k = 0; k < cut.length - 1; k++) {
+      const piece = crPiece(P.slice(cut[k], cut[k + 1] + 1));
+      out = out.concat(k ? piece.slice(1) : piece);
+    }
+    return out;
+  }
+
+
+  function radiusAt(line, x) {
+    const n = line.length;
+    if (x <= line[0][0]) return line[0][1];
+    if (x >= line[n - 1][0]) return line[n - 1][1];
+    let lo = 0, hi = n - 1;
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (line[m][0] <= x) lo = m; else hi = m; }
+    const a = line[lo], b = line[hi], dx = b[0] - a[0];
+    return dx < 1e-9 ? Math.max(a[1], b[1]) : a[1] + (b[1] - a[1]) * (x - a[0]) / dx;
+  }
+  function sliceLine(line, x0, x1) {
+    const out = [[x0, radiusAt(line, x0)]];
+    line.forEach(p => { if (p[0] > x0 + 1e-6 && p[0] < x1 - 1e-6) out.push(p.slice()); });
+    out.push([x1, radiusAt(line, x1)]);
+    return out;
+  }
+
+  function simplify(P, tol) {
+    if (P.length < 3) return P;
+    const keep = new Array(P.length).fill(false); keep[0] = keep[P.length - 1] = true;
+    (function rec(a, b) {
+      let md = 0, mi = -1; const [x0, y0] = P[a], [x1, y1] = P[b]; const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy) || 1e-9;
+      for (let i = a + 1; i < b; i++) { const d = Math.abs(dy * P[i][0] - dx * P[i][1] + x1 * y0 - y1 * x0) / len; if (d > md) { md = d; mi = i; } }
+      if (md > tol) { keep[mi] = true; rec(a, mi); rec(mi, b); }
+    })(0, P.length - 1);
+    return P.filter((p, i) => keep[i]);
+  }
+  function simplifyClosed(P, tol) {
+    let k = 1, md = 0; P.forEach((p, i) => { const d = Math.hypot(p[0] - P[0][0], p[1] - P[0][1]); if (d > md) { md = d; k = i; } });
+    const a = simplify(P.slice(0, k + 1), tol), b = simplify(P.slice(k).concat([P[0]]), tol);
+    return a.concat(b.slice(1, -1));
+  }
+  const signedArea = P => { let a = 0; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; a += p[0] * q[1] - q[0] * p[1]; } return a / 2; };
+
+
+
+  function offsetLoop(line, th, side) {
+    const n = line.length, off = [];
+    const segN = i => { const dx = line[i + 1][0] - line[i][0], dr = line[i + 1][1] - line[i][1], l = Math.hypot(dx, dr) || 1e-9; return [-dr / l, dx / l]; };
+    for (let i = 0; i < n; i++) {
+      let nx, nr;
+      if (i === 0) [nx, nr] = segN(0); else if (i === n - 1) [nx, nr] = segN(n - 2);
+      else {
+        const a = segN(i - 1), b = segN(i); nx = a[0] + b[0]; nr = a[1] + b[1]; const l = Math.hypot(nx, nr) || 1e-9; nx /= l; nr /= l;
+        const c = Math.max(0.5, nx * b[0] + nr * b[1]); nx /= c; nr /= c;
+      }
+      off.push([line[i][0] + nx * th * side, Math.max(0, line[i][1] + nr * th * side)]);
+    }
+    let pts = line.map(p => p.slice()).concat(off.slice().reverse());
+    let tags = [];
+    for (let i = 0; i < n - 1; i++) tags.push('a');
+    tags.push('e');
+    for (let i = 0; i < n - 1; i++) tags.push('b');
+    tags.push('e');
+    if (signedArea(pts) < 0) { pts = pts.reverse(); const t = tags.slice(0, -1).reverse(); t.push(tags[tags.length - 1]); tags = t; }
+    return { pts, tags, base: line, off };
+  }
+
+  function bandLoop(lower, upper) {
+    const up = upper.slice(); if (Math.hypot(up[0][0] - lower[0][0], up[0][1] - lower[0][1]) < 1e-9) up.shift();
+    const pts = lower.map(p => p.slice()).concat(up.reverse().map(p => p.slice()));
+    const tags = pts.map((p, i) => i < lower.length - 1 ? 'a' : 'b');
+    return { pts, tags };
+  }
+
+  function axisLoop(line) {
+    const pts = [[line[0][0], 0]].concat(line.filter(p => true).map(p => p.slice()));
+    if (line[line.length - 1][1] > 1e-6) pts.push([line[line.length - 1][0], 0]);
+    const tags = pts.map(() => 'a');
+    return { pts: signedArea(pts) < 0 ? pts.reverse() : pts, tags };
+  }
+  const rectLoop = (x0, x1, r0, r1) => ({ pts: [[x0, r0], [x1, r0], [x1, r1], [x0, r1]], tags: ['a', 'e', 'b', 'e'] });
+
+
+  function section(chord, staggerDeg, camberDeg, tc, n) {
+    const m = 0.5 * Math.tan(camberDeg * Math.PI / 180 / 4);
+    const up = [], lo = [], us = [];
+    for (let k = 0; k <= n; k++) {
+      const u = (1 - Math.cos(Math.PI * k / n)) / 2;
+      const yc = 4 * m * u * (1 - u);
+      const yt = 5 * tc * (0.2969 * Math.sqrt(u) - 0.1260 * u - 0.3516 * u * u + 0.2843 * u * u * u - 0.1036 * u * u * u * u);
+      up.push([u, yc + yt]); lo.push([u, yc - yt]); us.push(u);
+    }
+    const s = staggerDeg * Math.PI / 180, cs = Math.cos(s), sn = Math.sin(s);
+    const loop = [], uu = [];
+    const put = (p, u) => { const x = p[0] - 0.5, y = p[1]; loop.push([chord * (x * cs - y * sn), chord * (x * sn + y * cs)]); uu.push(u); };
+    for (let k = 0; k <= n; k++) put(up[k], us[k]);
+    for (let k = n - 1; k >= 1; k--) put(lo[k], us[k]);
+    return { loop, u: uu, n };
+  }
+  const quad3 = (h, m, t, s) => h * (2 * s - 1) * (s - 1) + m * 4 * s * (1 - s) + t * s * (2 * s - 1);
+
+  function spanAt(a, s) {
+    if (a.length === 3) return quad3(a[0], a[1], a[2], s);
+    const n = a.length - 1, u = clamp(s, 0, 1) * n, i = Math.min(n - 1, Math.floor(u)), t = u - i;
+    const p0 = a[Math.max(0, i - 1)], p1 = a[i], p2 = a[i + 1], p3 = a[Math.min(n, i + 2)];
+    return 0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t * t * t);
+  }
+
+
+
+  function loftBlade(P, J, n, opts) {
+    opts = opts || {};
+    const pos = [], idx = [], lead = [];
+    const rings = [];
+    for (let j = 0; j < J; j++) {
+      const s = j / (J - 1);
+      const q = k => spanAt(P[k], s);
+      const sec = section(q('chord'), q('stagger'), q('camber'), q('tc'), n);
+      const span = P.radius ? q('radius') : s;
+      const sw = P.sweep ? q('sweep') : 0, ln = P.lean ? q('lean') : 0;
+      const ring = [];
+      sec.loop.forEach((p, k) => {
+        let a = p[0] + sw + (opts.x || 0), b = p[1] + ln, y = span, z = b;
+        if (opts.wrap) { y = span * Math.cos(b / span); z = span * Math.sin(b / span); }
+        ring.push(pos.length / 3); pos.push(a, y, z); lead.push(sec.u[k] < 0.08 ? 1 : 0);
+      });
+      rings.push(ring);
+    }
+    const M = rings[0].length;
+    for (let j = 0; j < J - 1; j++) for (let k = 0; k < M; k++) {
+      const a = rings[j][k], b = rings[j][(k + 1) % M], c = rings[j + 1][(k + 1) % M], d = rings[j + 1][k];
+      idx.push(a, d, b, b, d, c);
+    }
+
+    const cap = (ring, flip) => {
+      const base = pos.length / 3;
+      ring.forEach(i => { pos.push(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]); lead.push(lead[i]); });
+      const U = k => base + k, Lo = k => k === 0 ? base : k === n ? base + n : base + 2 * n - k;
+      for (let k = 0; k < n; k++) {
+        const t1 = [U(k), U(k + 1), Lo(k + 1)], t2 = [U(k), Lo(k + 1), Lo(k)];
+        [t1, t2].forEach(t => { if (t[0] === t[1] || t[1] === t[2] || t[0] === t[2]) return; if (flip) idx.push(t[0], t[2], t[1]); else idx.push(t[0], t[1], t[2]); });
+      }
+    };
+    cap(rings[J - 1], false);
+    if (opts.rootCap !== false) cap(rings[0], true);
+    return { pos, idx, lead };
+  }
+
+
+
+
+
+
+
+  function revolveArrays(loop, p0, p1, segs, o, triangulate) {
+    o = o || {};
+    const pts = loop.pts, tags = loop.tags || pts.map(() => 'a'), N = pts.length;
+    const full = (p1 - p0) >= 359.999;
+    const ns = Math.max(2, Math.ceil(segs * (p1 - p0) / 360));
+    const A0 = p0 * DEG, dA = (p1 - p0) * DEG / ns;
+    const B = [0, 1, 2].map(() => ({ pos: [], nor: [], uv: [], col: [], idx: [] }));
+    const en = [];
+    for (let i = 0; i < N; i++) { const a = pts[i], b = pts[(i + 1) % N]; const dx = b[0] - a[0], dr = b[1] - a[1], l = Math.hypot(dx, dr) || 1e-9; en.push([dr / l, -dx / l]); }
+    const cosLim = Math.cos(40 * DEG);
+    const vn = (i, e) => { const a = en[(i - 1 + N) % N], b = en[i]; if (a[0] * b[0] + a[1] * b[1] > cosLim) { const x = a[0] + b[0], y = a[1] + b[1], l = Math.hypot(x, y) || 1; return [x / l, y / l]; } return en[e]; };
+    const cfn = o.colorFn;
+    for (let i = 0; i < N; i++) {
+      const j = (i + 1) % N, pa = pts[i], pb = pts[j];
+      if (pa[1] < 1e-6 && pb[1] < 1e-6) continue;
+      if (Math.hypot(pb[0] - pa[0], pb[1] - pa[1]) < 1e-7) continue;
+      const na = vn(i, i), nb = (() => { const a = en[i], b = en[j]; if (a[0] * b[0] + a[1] * b[1] > cosLim) { const x = a[0] + b[0], y = a[1] + b[1], l = Math.hypot(x, y) || 1; return [x / l, y / l]; } return en[i]; })();
+      const bk = B[(o.gasTag && tags[i] === o.gasTag) ? 2 : 0];
+      const base = bk.pos.length / 3;
+      const ca = cfn ? cfn(pa[0]) : null, cb = cfn ? cfn(pb[0]) : null;
+      for (let k = 0; k <= ns; k++) {
+        const ph = A0 + k * dA, c = Math.cos(ph), s = Math.sin(ph);
+        bk.pos.push(pa[0], pa[1] * c, pa[1] * s, pb[0], pb[1] * c, pb[1] * s);
+        bk.nor.push(na[0], na[1] * c, na[1] * s, nb[0], nb[1] * c, nb[1] * s);
+        bk.uv.push(pa[0] * 3, ph * Math.max(pa[1], .05) * 3, pb[0] * 3, ph * Math.max(pb[1], .05) * 3);
+        if (ca) bk.col.push(ca.r, ca.g, ca.b, cb.r, cb.g, cb.b); else bk.col.push(1, 1, 1, 1, 1, 1);
+      }
+
+      const ph = A0 + dA * .5, c = Math.cos(ph), s = Math.sin(ph);
+      const want = [en[i][0], en[i][1] * c, en[i][1] * s];
+      const P = q => [bk.pos[q * 3], bk.pos[q * 3 + 1], bk.pos[q * 3 + 2]];
+      const triN = (a, b, d) => { const A = P(a), Bv = P(b), C = P(d); const u = [Bv[0] - A[0], Bv[1] - A[1], Bv[2] - A[2]], v = [C[0] - A[0], C[1] - A[1], C[2] - A[2]]; return [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; };
+      const a0 = base, b0 = base + 1, a1 = base + 2, b1 = base + 3;
+      const n1 = triN(a0, b0, b1), n2 = triN(a0, b1, a1);
+      const m1 = Math.hypot(...n1), m2 = Math.hypot(...n2);
+      const nn = m1 > m2 ? n1 : n2;
+      const flip = (nn[0] * want[0] + nn[1] * want[1] + nn[2] * want[2]) < 0;
+      const degA = pa[1] < 1e-6, degB = pb[1] < 1e-6;
+      for (let k = 0; k < ns; k++) {
+        const A = base + 2 * k, Bq = A + 1, A2 = A + 2, B2 = A + 3;
+        if (!degB) flip ? bk.idx.push(A, B2, Bq) : bk.idx.push(A, Bq, B2);
+        if (!degA) flip ? bk.idx.push(A, A2, B2) : bk.idx.push(A, B2, A2);
+      }
+    }
+    if (!full) {
+      if (typeof triangulate !== 'function') throw new Error('JetGeom.revolveArrays: a part turn needs a triangulate(contour) function');
+      const faces = triangulate(pts.map(p => [p[0], p[1]]));
+      [[p0, 1], [p1, -1]].forEach(([pd, sg]) => {
+        const ph = pd * DEG, c = Math.cos(ph), s = Math.sin(ph);
+        const nrm = [0, s * sg, -c * sg];
+        const bk = B[1], base = bk.pos.length / 3;
+        pts.forEach(p => { bk.pos.push(p[0], p[1] * c, p[1] * s); bk.nor.push(nrm[0], nrm[1], nrm[2]); bk.uv.push(p[0], p[1]); const cc = cfn ? cfn(p[0]) : null; cc ? bk.col.push(cc.r, cc.g, cc.b) : bk.col.push(1, 1, 1); });
+        faces.forEach(f => {
+          const A = [pts[f[0]][0], pts[f[0]][1] * c, pts[f[0]][1] * s], Bp = [pts[f[1]][0], pts[f[1]][1] * c, pts[f[1]][1] * s], C = [pts[f[2]][0], pts[f[2]][1] * c, pts[f[2]][1] * s];
+          const u = [Bp[0] - A[0], Bp[1] - A[1], Bp[2] - A[2]], v = [C[0] - A[0], C[1] - A[1], C[2] - A[2]];
+          const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+          if (n[0] * nrm[0] + n[1] * nrm[1] + n[2] * nrm[2] < 0) bk.idx.push(base + f[0], base + f[2], base + f[1]); else bk.idx.push(base + f[0], base + f[1], base + f[2]);
+        });
+      });
+    }
+    return B;
+  }
+
+
+  function selfTest(log) {
+    const pass = [], fail = [];
+    const ok = (name, c, info) => (c ? pass : fail).push(name + (c || info == null ? '' : '  (' + info + ')'));
+    const deepFrozenCopy = v => JSON.parse(JSON.stringify(v));
+    const line = [[-3.2, .7], [-2.9, .7], [-2.3, .7], [-2.1, .62], [-1.9, .52], [-1.4, .58], [-.15, .68], [.05, .46], [.85, .46], [1, .62]];
+    const before = deepFrozenCopy(line);
+    const sm = smoothLine(line, [-.15, .05, .85]);
+    ok('smoothLine keeps the end points', sm[0][0] === line[0][0] && sm[sm.length - 1][0] === 1);
+    ok('smoothLine keeps the corners sharp', [-.15, .05, .85].every(x => sm.some(p => Math.abs(p[0] - x) < 1e-12)));
+
+    ok('smoothLine: 6 samples per segment, short pieces kept', sm.length === (6 * 6 + 1) + 1 + 1 + 1, sm.length);
+    ok('smoothLine does not change its input', JSON.stringify(line) === JSON.stringify(before));
+    ok('radiusAt interpolates and clamps', Math.abs(radiusAt(line, -2.2) - .66) < 1e-12 && radiusAt(line, -9) === .7 && radiusAt(line, 9) === .62);
+    ok('radiusAt at a vertical step takes the larger radius', radiusAt([[0, 1], [0, 2], [1, 2]], 0) === 1 && radiusAt([[0, 1], [1e-12, 2], [1, 2]], 5e-13) === 2);
+    const sl = sliceLine(line, -2.2, 0);
+    ok('sliceLine starts and ends on the cut', sl[0][0] === -2.2 && sl[sl.length - 1][0] === 0);
+    const ol = offsetLoop(sm, .03, 1);
+    ok('offsetLoop is closed and counter-clockwise', ol.pts.length === 2 * sm.length && signedArea(ol.pts) > 0);
+    ok('offsetLoop tags: one per edge, two end caps', ol.tags.length === ol.pts.length && ol.tags.filter(t => t === 'e').length === 2);
+    const ax = axisLoop(line);
+    ok('axisLoop is counter-clockwise and reaches the axis', signedArea(ax.pts) > 0 && ax.pts.filter(p => p[1] === 0).length === 2);
+    const rl = rectLoop(0, 1, .2, .3);
+    ok('rectLoop area', Math.abs(Math.abs(signedArea(rl.pts)) - .1) < 1e-12);
+    ok('simplify keeps ends and drops collinear points', simplify([[0, 0], [1, 0], [2, 0], [3, 1]], 1e-6).length === 3);
+    const sec = section(1, 30, 20, .1, 8);
+    ok('section: 2n points, chord 1 at stagger 30', sec.loop.length === 16 && Math.abs(Math.hypot(sec.loop[8][0] - sec.loop[0][0], sec.loop[8][1] - sec.loop[0][1]) - 1) < 2e-3);
+    ok('spanAt: 3 stations is the quadratic through them', [0, .5, 1].every((s, i) => Math.abs(spanAt([1, 3, 2], s) - [1, 3, 2][i]) < 1e-12));
+    ok('spanAt: 5 stations pass through the stations', [0, .25, .5, .75, 1].every((s, i) => Math.abs(spanAt([1, 2, 4, 3, 5], s) - [1, 2, 4, 3, 5][i]) < 1e-12));
+    const fam = { chord: [1, 1, 1], stagger: [30, 41, 52], camber: [30, 21, 12], tc: [.08, .06, .04] };
+    const bl = loftBlade(fam, 4, 6, { rootCap: false });
+    ok('loftBlade: vertex and index counts', bl.pos.length === 3 * (4 * 12 + 12) && bl.idx.length === 6 * 12 * 3 + 3 * 2 * 6 - 6 && bl.lead.length === bl.pos.length / 3, bl.pos.length + '/' + bl.idx.length);
+    ok('loftBlade: every index is a vertex', bl.idx.every(i => i >= 0 && i < bl.pos.length / 3));
+    const B = revolveArrays(ol, 0, 360, 32, { gasTag: 'a' });
+    ok('revolveArrays: full turn has no end caps', B[1].pos.length === 0 && B[0].pos.length > 0 && B[2].pos.length > 0);
+    ok('revolveArrays: normals are unit length', B[0].nor.every((v, i, a) => i % 3 || Math.abs(Math.hypot(a[i], a[i + 1], a[i + 2]) - 1) < 1e-9));
+    let threw = false; try { revolveArrays(ol, 0, 180, 32, {}); } catch (e) { threw = true; }
+    ok('revolveArrays: a part turn without a triangulator says so', threw);
+    const fan = c => { const f = []; for (let i = 1; i < c.length - 1; i++) f.push([0, i, i + 1]); return f; };
+    const H = revolveArrays(rectLoop(0, 1, .2, .3), 0, 90, 32, {}, fan);
+    ok('revolveArrays: a quarter turn has two end caps of 2 triangles', H[1].idx.length === 12 && H[0].idx.length === 4 * 8 * 6, H[0].idx.length);
+    const again = revolveArrays(ol, 0, 360, 32, { gasTag: 'a' });
+    ok('revolveArrays is deterministic', JSON.stringify(again) === JSON.stringify(B));
+    if (log !== false && typeof console !== 'undefined') {
+      pass.forEach(x => console.log('  ok   ' + x)); fail.forEach(x => console.log('  FAIL ' + x));
+      console.log('JetGeom ' + VERSION + ': ' + pass.length + ' passed, ' + fail.length + ' failed');
+    }
+    return { pass, fail };
+  }
+
+  return Object.freeze({
+    VERSION, DEG,
+    crPiece, smoothLine, radiusAt, sliceLine, simplify, simplifyClosed, signedArea,
+    offsetLoop, bandLoop, axisLoop, rectLoop,
+    section, aerofoil: section, quad3, spanAt, loftBlade, revolveArrays,
+    selfTest
+  });
+});
+</script>
+<script data-src="kit/3d/stage.js">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+(function (root, factory) {
+  const geom = (typeof module === 'object' && module.exports && typeof require === 'function') ? require('./geom.js') : root.JetGeom;
+  const api = factory(root, geom);
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.Jet3D = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (root, JetGeom) {
+  'use strict';
+  const VERSION = '1.0.0';
+  const DEG = Math.PI / 180;
+  const DEFAULTS = Object.freeze({ fov: 30, exposure: 1.05, envBlur: 0.04, clear: 0x0c0f14, polarMin: 38, polarMax: 122, dprDesktop: 2, dprPhone: 1.5, dampingFactor: 0.08, rotateSpeed: 0.6 });
+
+  let lib = null;
+
+  const three = () => { const T = lib || root.THREE; if (!T) throw new Error('Jet3D: three.js is not loaded'); return T; };
+  function use(T) { lib = T; return api; }
+  const col = hex => new (three().Color)(hex);
+
+
+
+  function revolveSolid(loop, p0, p1, segs, o) {
+    const T3 = three();
+    const tri = contour => T3.ShapeUtils.triangulateShape(contour.map(p => new T3.Vector2(p[0], p[1])), []);
+    return packBuckets(JetGeom.revolveArrays(loop, p0, p1, segs, o, tri));
+  }
+  function packBuckets(B) {
+    const T3 = three();
+    const g = new T3.BufferGeometry();
+    const pos = [], nor = [], uv = [], cl = [], idx = [];
+    let off = 0; const groups = [];
+    B.forEach((b, m) => {
+      const vb = pos.length / 3;
+      pos.push(...b.pos); nor.push(...b.nor); uv.push(...b.uv); cl.push(...b.col);
+      if (b.idx.length) { groups.push([idx.length, b.idx.length, m]); for (let i = 0; i < b.idx.length; i++) idx.push(b.idx[i] + vb); }
+    });
+    g.setAttribute('position', new T3.Float32BufferAttribute(pos, 3));
+    g.setAttribute('normal', new T3.Float32BufferAttribute(nor, 3));
+    g.setAttribute('uv', new T3.Float32BufferAttribute(uv, 2));
+    g.setAttribute('color', new T3.Float32BufferAttribute(cl, 3));
+    g.setIndex(pos.length / 3 > 65535 ? new T3.Uint32BufferAttribute(idx, 1) : new T3.Uint16BufferAttribute(idx, 1));
+    groups.forEach(([s, c, m]) => g.addGroup(s, c, m));
+    g.computeBoundingSphere(); g.computeBoundingBox();
+    return g;
+  }
+
+  function mergeByMaterial(items) {
+    const T3 = three();
+    const byMat = new Map();
+    items.forEach(({ geo, mats }) => geo.groups.forEach(gr => {
+      const m = mats[gr.materialIndex] || mats[0];
+      if (!byMat.has(m)) byMat.set(m, []);
+      byMat.get(m).push([geo, gr.start, gr.count]);
+    }));
+    const pos = [], nor = [], uv = [], cl = [], idx = [], groups = [], mats = [];
+    const vbase = new Map();
+    items.forEach(({ geo }) => {
+      vbase.set(geo, pos.length / 3);
+      const a = geo.attributes;
+      pos.push(...a.position.array); nor.push(...a.normal.array); uv.push(...a.uv.array); cl.push(...a.color.array);
+    });
+    byMat.forEach((list, m) => {
+      const s = idx.length;
+      list.forEach(([geo, st, cnt]) => { const ix = geo.index.array, vb = vbase.get(geo); for (let i = st; i < st + cnt; i++) idx.push(ix[i] + vb); });
+      groups.push([s, idx.length - s, mats.length]); mats.push(m);
+    });
+    const g = new T3.BufferGeometry();
+    g.setAttribute('position', new T3.Float32BufferAttribute(pos, 3));
+    g.setAttribute('normal', new T3.Float32BufferAttribute(nor, 3));
+    g.setAttribute('uv', new T3.Float32BufferAttribute(uv, 2));
+    g.setAttribute('color', new T3.Float32BufferAttribute(cl, 3));
+    g.setIndex(pos.length / 3 > 65535 ? new T3.Uint32BufferAttribute(idx, 1) : new T3.Uint16BufferAttribute(idx, 1));
+    groups.forEach(([s, c, m]) => g.addGroup(s, c, m));
+    g.computeBoundingSphere(); g.computeBoundingBox();
+    items.forEach(({ geo }) => geo.dispose());
+    return { geo: g, mats };
+  }
+  function concatGeos(list) {
+    const T3 = three();
+    const pos = [], nor = [], idx = []; let vb = 0;
+    list.forEach(g => { const p = g.attributes.position.array, nn = g.attributes.normal.array; pos.push(...p); nor.push(...nn); const n = p.length / 3; if (g.index) { const ix = g.index.array; for (let i = 0; i < ix.length; i++) idx.push(ix[i] + vb); } else for (let i = 0; i < n; i++) idx.push(vb + i); vb += n; g.dispose(); });
+    const out = new T3.BufferGeometry(); out.setAttribute('position', new T3.Float32BufferAttribute(pos, 3)); out.setAttribute('normal', new T3.Float32BufferAttribute(nor, 3)); out.setIndex(idx); out.computeBoundingSphere(); return out;
+  }
+
+  function bladeGeo(arr, withLead) {
+    const T3 = three();
+    const g = new T3.BufferGeometry();
+    g.setAttribute('position', new T3.Float32BufferAttribute(arr.pos, 3));
+    g.setIndex(arr.idx);
+    if (withLead) {
+      const tiC = col('#8f969e'), le = col('#c9ced4'); const c = [];
+      arr.lead.forEach(v => { const k = v ? le : tiC; c.push(k.r, k.g, k.b); });
+      g.setAttribute('color', new T3.Float32BufferAttribute(c, 3));
+    }
+    g.computeVertexNormals(); g.computeBoundingSphere();
+    return g;
+  }
+
+
+  function canvasTex(w, h, draw, srgb) {
+    const T3 = three();
+    const c = root.document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext && c.getContext('2d');
+    if (x) { try { draw(x, w, h); } catch (e) {} }
+    const t = new T3.CanvasTexture(c);
+    if (srgb) t.encoding = T3.sRGBEncoding;
+    return t;
+  }
+  function dotTex() {
+    const T3 = three();
+    const t = canvasTex(64, 64, (x, w, h) => { x.fillStyle = '#3a3f46'; x.fillRect(0, 0, w, h); x.fillStyle = '#1e2126'; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { x.beginPath(); x.arc(8 + i * 16 + (j % 2) * 8, 8 + j * 16, 3.2, 0, 7); x.fill(); } }, true);
+    t.wrapS = t.wrapT = T3.RepeatWrapping; t.repeat.set(4, 4); return t;
+  }
+  function spiralTex() {
+    const t = canvasTex(256, 256, (x, w, h) => {
+      x.fillStyle = '#22262c'; x.fillRect(0, 0, w, h);
+
+      x.strokeStyle = '#f4f1ea'; x.lineWidth = 18; x.lineCap = 'round';
+      x.beginPath(); for (let i = 0; i <= 60; i++) { const k = i / 60; x.lineTo(k * w, ((k * 1.5) % 1) * h); if (((k * 1.5) % 1) > .97) { x.stroke(); x.beginPath(); } } x.stroke();
+    }, true);
+    return t;
+  }
+
+
+
+
+  const MATDEF = Object.freeze({
+    paint: { c: '#e9e6df', m: 0, r: .42, phys: 1, cc: .6, ccr: .25 },
+    paintSatin: { c: '#e9e6df', m: 0, r: .55, phys: 1, cc: .3, ccr: .4 },
+    alu: { c: '#dfe3e8', m: 1, r: .12, env: 1.0 },
+    ti: { c: '#8f969e', m: 1, r: .34, env: 1.1 },
+    steel: { c: '#7c838b', m: 1, r: .40 },
+    nickel: { c: '#6e6a66', m: 1, r: .48 },
+    nickelT: { c: '#ffffff', m: 1, r: .48, vc: 1 },
+    linerGas: { c: '#2a2e34', m: 0, r: .85, map: 'dots' },
+    composite: { c: '#ffffff', m: 0, r: .5, map: 'spiral' },
+    liner: { c: '#3a2a22', m: .6, r: .6, e: '#ff5a1f', ek: 2.6 },
+    cold: { c: '#3c6ea8', m: 0, r: .6 }, amber: { c: '#c9963a', m: 0, r: .6 }, red: { c: '#c4472b', m: 0, r: .6 },
+    fadec: { c: '#1d2126', m: .3, r: .55 },
+    bolt: { c: '#b9bec5', m: 1, r: .25 },
+    groove: { c: '#5d6066', m: 0, r: .6 },
+    harness: { c: '#2b3036', m: .2, r: .5 },
+    status: { c: '#123322', m: 0, r: .4, e: '#6cffb0', ek: 1.6 },
+    fan: { c: '#ffffff', m: 1, r: .34, vc: 1, env: 1.1 },
+    bladeC: { c: '#8f969e', m: 1, r: .36 },
+    bladeS: { c: '#7c838b', m: 1, r: .42 },
+    hpt: { c: '#6e6a66', m: 1, r: .45, e: '#ff3d00', ek: .9 },
+    lpt: { c: '#6e6a66', m: 1, r: .48, e: '#ff3d00', ek: .18 },
+    dmetal: { c: '#aab1b9', m: 1, r: .3 },
+    dhole: { c: '#15110f', m: 0, r: .9 }
+  });
+
+
+  function materials(defs, opts) {
+    defs = defs || MATDEF; opts = opts || {};
+    const cache = new Map(), tex = {};
+    function make(key, part, role, heatT, spool, grp) {
+      const T3 = three();
+      const ck = [key, part, role, spool || '', heatT == null ? '' : Math.round(heatT * 3), grp || ''].join('|');
+      if (cache.has(ck)) return cache.get(ck);
+      const d = defs[key];
+      const P = { color: col(d.c), metalness: d.m, roughness: d.r, side: T3.FrontSide };
+      const m = d.phys ? new T3.MeshPhysicalMaterial(Object.assign(P, { clearcoat: d.cc, clearcoatRoughness: d.ccr })) : new T3.MeshStandardMaterial(P);
+      if (d.vc) m.vertexColors = true;
+      if (d.map === 'dots') { tex.dots = tex.dots || dotTex(); m.map = tex.dots; m.roughnessMap = tex.dots; }
+      if (d.map === 'spiral') { tex.spiral = tex.spiral || spiralTex(); m.map = tex.spiral; }
+      m.envMapIntensity = (d.env || 0.9);
+      const rec = { m, key, part, role, grp: grp || null, spool: spool || null, base: m.color.clone(), baseM: d.m, baseR: d.r, env: m.envMapIntensity, e: d.e ? col(d.e) : null, ek: d.ek || 0, heatT: heatT == null ? .1 : heatT, k: { dim: 1, heat: 0, hov: 0, tint: 0, fade: 1 } };
+      m.userData.rec = rec;
+      if (opts.onMake) opts.onMake(rec);
+      cache.set(ck, m);
+      return m;
+    }
+    return { make, cache, tex, defs, clear: () => cache.clear() };
+  }
+
+
+
+  const createGL = () => ({ r: null, composer: null, bloom: null, final: null, pmrem: null, ok: false, lost: false });
+
+  const FinalShader = Object.freeze({
+    uniforms: { tDiffuse: { value: null }, uRes: { value: null }, uCenter: { value: null }, uFrame: { value: 0 }, uGrain: { value: 1 } },
+    vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+    fragmentShader: `uniform sampler2D tDiffuse;uniform vec2 uRes;uniform vec2 uCenter;uniform float uFrame;uniform float uGrain;varying vec2 vUv;
+vec3 aces(vec3 x){return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.0,1.0);}
+vec3 toSRGB(vec3 c){vec3 lo=c*12.92;vec3 hi=1.055*pow(max(c,vec3(0.0)),vec3(1.0/2.4))-0.055;return mix(lo,hi,step(vec3(0.0031308),c));}
+void main(){vec3 c=texture2D(tDiffuse,vUv).rgb*1.05;c=aces(c);
+ float hd=0.5*length(uRes);float d=length(gl_FragCoord.xy-uCenter)/hd;c*=1.0-0.22*smoothstep(0.55,1.05,d);
+ float n=fract(sin(dot(gl_FragCoord.xy+vec2(uFrame*0.618,uFrame*0.377),vec2(12.9898,78.233)))*43758.5453);
+ c*=1.0+(n-0.5)*0.024*uGrain;
+ gl_FragColor=vec4(toSRGB(c),1.0);}`
+  });
+
+
+  function makeRenderer(GL, canvas, tier, opts) {
+    const T3 = three(); opts = opts || {};
+    const useComposer = tier !== 'low' && T3.EffectComposer && T3.RenderPass && T3.UnrealBloomPass && T3.ShaderPass;
+    const r = new T3.WebGLRenderer({ canvas, antialias: !useComposer, alpha: false, powerPreference: 'high-performance' });
+    r.outputEncoding = T3.sRGBEncoding;
+    r.physicallyCorrectLights = false;
+    r.setClearColor(opts.clear != null ? opts.clear : DEFAULTS.clear, 1);
+    GL.r = r;
+    GL.isGL2 = !!(r.capabilities && r.capabilities.isWebGL2);
+    return { r, useComposer };
+  }
+
+  function toneMap(r, exposure) { const T3 = three(); r.toneMapping = T3.ACESFilmicToneMapping; r.toneMappingExposure = exposure != null ? exposure : DEFAULTS.exposure; }
+
+
+  function setupComposer(GL, scene, cam, tierName, w, h, dpr, opts) {
+    const T3 = three(); opts = opts || {};
+    disposeComposer(GL);
+    const r = GL.r;
+    let type = T3.HalfFloatType;
+    if (!GL.isGL2 && !(r.extensions.has('OES_texture_half_float') && r.extensions.has('EXT_color_buffer_half_float'))) type = T3.UnsignedByteType;
+    if (GL.isGL2 && !r.extensions.has('EXT_color_buffer_float') && !r.extensions.has('EXT_color_buffer_half_float')) type = T3.UnsignedByteType;
+    const rt = new T3.WebGLRenderTarget(Math.round(w * dpr), Math.round(h * dpr), { type, samples: GL.isGL2 ? 4 : 0 });
+    const c = new T3.EffectComposer(r, rt);
+    c.addPass(new T3.RenderPass(scene, cam));
+    const div = tierName === 'high' ? 2 : 4;
+    const bloom = new T3.UnrealBloomPass(new T3.Vector2(Math.round(w * dpr / div), Math.round(h * dpr / div)), tierName === 'high' ? .55 : .45, .65, .92);
+    c.addPass(bloom);
+    const fin = new T3.ShaderPass(opts.final || FinalShader);
+    fin.uniforms.uRes.value = new T3.Vector2(w * dpr, h * dpr); fin.uniforms.uCenter.value = new T3.Vector2(w * dpr / 2, h * dpr / 2);
+    c.addPass(fin);
+    r.toneMapping = T3.NoToneMapping;
+    GL.composer = c; GL.bloom = bloom; GL.final = fin; GL.bloomDiv = div; GL.finalShader = opts.final || FinalShader;
+  }
+  function disposeComposer(GL) {
+    if (!GL.composer) return;
+    try { GL.composer.renderTarget1.dispose(); GL.composer.renderTarget2.dispose(); GL.bloom.dispose && GL.bloom.dispose(); } catch (e) {}
+    GL.composer = null; GL.bloom = null; GL.final = null;
+    if (GL.r) toneMap(GL.r);
+  }
+
+
+
+  function checkShaders(GL, cam, list) {
+    const T3 = three();
+    const r = GL.r; if (!r || !r.info || !r.info.programs) return [];
+    const bad = [];
+    const test = (mat, geo, inst, name) => {
+      const before = r.info.programs.length;
+      const sc = new T3.Scene();
+      const m = inst ? new T3.InstancedMesh(geo, mat, 1) : new T3.Mesh(geo, mat);
+      sc.add(m);
+      try { r.compile(sc, cam); } catch (e) { bad.push(name); return false; }
+      const progs = r.info.programs.slice(before);
+      const fail = progs.some(p => p.diagnostics && p.diagnostics.runnable === false);
+      if (fail) bad.push(name);
+      return !fail;
+    };
+    (list || []).forEach(([n, mesh, inst]) => {
+      if (!mesh) return;
+      if (!test(mesh.material, mesh.geometry, inst, n)) { mesh.visible = false; mesh.userData.broken = true; }
+    });
+    if (GL.final) {
+      const FS = GL.finalShader || FinalShader;
+      const pm = new T3.ShaderMaterial({ uniforms: T3.UniformsUtils.clone(FS.uniforms), vertexShader: FS.vertexShader, fragmentShader: FS.fragmentShader });
+      if (!test(pm, new T3.PlaneGeometry(1, 1), 0, 'final')) disposeComposer(GL);
+    }
+    return bad;
+  }
+
+
+  function environment(r, scene, opts) {
+    const T3 = three(); opts = opts || {};
+    try {
+      const pm = new T3.PMREMGenerator(r);
+      const tex = pm.fromScene(new T3.RoomEnvironment(), opts.blur != null ? opts.blur : DEFAULTS.envBlur).texture;
+      scene.environment = tex;
+      if (opts.gl) opts.gl.pmrem = pm; else pm.dispose();
+      return tex;
+    } catch (e) { if (opts.onError) opts.onError(e); return null; }
+  }
+
+  const api = Object.freeze({
+    VERSION, DEG, DEFAULTS, use, three,
+    revolveSolid, packBuckets, mergeByMaterial, concatGeos, bladeGeo,
+    canvasTex, dotTex, spiralTex, MATDEF, materials,
+    createGL, FinalShader, makeRenderer, toneMap, setupComposer, disposeComposer, checkShaders, environment
+  });
+  return api;
+});
+</script>
+<script data-src="modules/00-foundations/lessons/f1/fun/fan3d.js">
+
+
+
+
+
+
+
+
+
+
+(function (root) {
+'use strict';
+const F = root.F1, TAU = Math.PI * 2, DEG = Math.PI / 180;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+
+const SLOW = 60;
+const POLAR = [38, 122], ZOOM = [1, 4], HOME = { az: -62, pol: 78, zoom: 1 };
+const RPM = { min: 0, max: F.N1, step: 20, start: Math.round(F.N1 / 40) * 20 };
+const speedAt = (r, rpm) => TAU * r * rpm / F.A.S_PER_MIN;
+const tipAt = rpm => speedAt(F.rt, rpm);
+const turnRate = rpm => TAU * rpm / F.A.S_PER_MIN / SLOW;
+const orbit = (v, daz, dpol) => ({ ...v, az: ((v.az + daz + 180) % 360 + 360) % 360 - 180, pol: clamp(v.pol + dpol, POLAR[0], POLAR[1]) });
+const zoomBy = (v, k) => ({ ...v, zoom: clamp(v.zoom * k, ZOOM[0], ZOOM[1]) });
+
+const keyView = (v, key) => ({ ArrowLeft: () => orbit(v, 5, 0), ArrowRight: () => orbit(v, -5, 0), ArrowUp: () => orbit(v, 0, 5), ArrowDown: () => orbit(v, 0, -5),
+  '+': () => zoomBy(v, 1.25), '=': () => zoomBy(v, 1.25), '-': () => zoomBy(v, 1 / 1.25), Home: () => ({ ...HOME }), 0: () => ({ ...HOME }) }[key] || (() => null))();
+
+const watchdog = (s, ms, cap) => { s = ms > 33 ? { ...s, slow: s.slow + 1, fast: 0 } : ms < 20 ? { ...s, slow: 0, fast: s.fast + 1 } : { ...s, slow: 0, fast: 0 };
+  if (s.slow >= 30) return { dpr: Math.max(1, s.dpr - .25), slow: 0, fast: 0 };
+  if (s.fast >= 120) return { dpr: Math.min(cap, s.dpr + .25), slow: 0, fast: 0 }; return s; };
+
+const S = F.rt / 1.985, k = a => a.map(x => x * S);
+const BLADE = { radius: [0, .25, .5, .75, 1].map(t => F.rh * .97 + t * (F.rt - F.rh * .97)), chord: k([.46, .58, .66, .70, .66]), stagger: [16, 30, 44, 55, 63],
+  camber: [42, 28, 16, 8, 3], tc: [.10, .07, .05, .035, .025], sweep: k([0, -.035, -.06, -.02, .10]), lean: k([0, .02, .05, .09, .15]) };
+const PURE = { SLOW, POLAR, ZOOM, HOME, RPM, speedAt, tipAt, turnRate, orbit, zoomBy, keyView, watchdog, BLADE };
+if (typeof document === 'undefined') { root.F1Fan3D = PURE; return; }
+
+
+const D = document, LP = root.LP, f = LP.f, P = root.F1P, CDN = 'https://cdn.jsdelivr.net/npm/three@0.147.0/';
+const LIBS = [['build/three.min.js', 'sha384-vV17nr/rMaJqmeZkFUzXLpHdQ+ME5QHKdydaqqN+3Ga39RJlNrTatJxHwGV4ml2C'],
+  ['examples/js/environments/RoomEnvironment.js', 'sha384-NG9Vjao8FDKsRPhzsQGvMRSCrkgzJlysZlYZ69P52mH1tEpkurCHq0M8jbSP7/gl']];
+const script = ([path, integrity]) => new Promise((res, rej) => { const s = D.createElement('script'); s.src = CDN + path; s.integrity = integrity; s.crossOrigin = 'anonymous'; s.onload = res; s.onerror = () => { s.remove(); rej(new Error('three.js did not load')); }; D.head.append(s); });
+const webgl = () => { try { const g = D.createElement('canvas').getContext('webgl2'); if (!g) return false; const x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return true; } catch (e) { return false; } };
+let asked = null;
+const ready = () => asked = asked || (async () => { if (!webgl()) return false; try { if (!root.THREE) await script(LIBS[0]); if (!root.THREE.RoomEnvironment) await script(LIBS[1]); return true; } catch (e) { asked = null; return false; } })();
+
+
+const CSS = `
+.f3d-open{position:absolute;top:var(--sp-2);right:var(--sp-3);z-index:var(--z-hint);display:inline-flex;align-items:center;gap:var(--sp-2);min-height:var(--ctl-h);padding:0 var(--sp-3);border-radius:var(--r-pill);border:1px solid var(--fun-fan,var(--ink-2));background:var(--stage-raise);color:var(--ink);font:500 15px var(--f-ui);cursor:pointer}
+.f3d-open[hidden],.f3d[hidden],.f3d [hidden]{display:none}
+.f3d-open svg,.f3d svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.f3d{position:absolute;top:0;left:0;bottom:0;width:calc(100% - var(--u-sheet-w));z-index:var(--z-panel);display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;background:var(--stage);color:var(--ink);font:16px/1.4 var(--f-ui)}
+.f3d-top{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);padding:var(--sp-2) var(--sp-3) 0 var(--sp-4)}
+.f3d h2{margin:0;font:600 18px/1.3 var(--f-ui);color:var(--ink)}
+.f3d button{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);min-width:var(--ctl-h);min-height:var(--ctl-h);padding:0 var(--sp-3);border-radius:var(--r-pill);border:1px solid var(--ink-2);background:transparent;color:var(--ink);font:500 15px var(--f-ui);cursor:pointer;touch-action:manipulation}
+.f3d button.ic{padding:0}
+.f3d-view{position:relative;flex:1 0 240px;min-height:240px;margin:var(--sp-1) var(--sp-3);border-radius:var(--r-m);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.f3d-view:active{cursor:grabbing}
+.f3d-view canvas{position:absolute;inset:0;width:100%;height:100%;display:block;border-radius:inherit}
+.f3d :is(button,input,.f3d-view):focus-visible,.f3d-open:focus-visible{outline:3px solid var(--focus);outline-offset:-1px}
+.f3d-lost{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:var(--sp-3);background:var(--stage)}
+.f3d-hint{margin:0;text-align:center;font-size:14px;color:var(--ink-2);padding:0 var(--sp-3)}
+.f3d-turn{display:flex;justify-content:center;gap:6px;padding:var(--sp-2) var(--sp-3)}
+.f3d-low{width:100%;max-width:620px;margin:0 auto;box-sizing:border-box;padding:var(--sp-2) var(--sp-4) var(--sp-4);display:grid;gap:var(--sp-2)}
+.f3d-num{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:0 var(--sp-4);margin:0}
+.f3d-num b{font:500 26px/1.2 var(--f-mono);color:var(--q-blade)}
+.f3d-low p{margin:0}.f3d-sum,.f3d-snd{color:var(--ink-2);font-size:15px}.f3d-snd b{color:var(--ink);font-weight:600}
+.f3d-low label{display:flex;justify-content:space-between;font-weight:500}
+.f3d-low input{width:100%;height:var(--ctl-h);margin:0;accent-color:var(--q-blade);cursor:pointer;touch-action:pan-y}
+.f3d-blade{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-3);min-height:var(--ctl-h)}
+.f3d-blade button{flex:none}
+@media (max-width:599.98px){.f3d{width:100%}.f3d-open{padding:0 10px;gap:6px;font-size:14px;right:var(--sp-2)}}
+@media (min-width:1100px){.f3d{display:grid;grid-template:auto minmax(240px,1fr) auto auto / minmax(0,1fr) 300px;grid-template-areas:"top top" "view low" "hint low" "turn low"}.f3d-top{grid-area:top}.f3d-view{grid-area:view}.f3d-hint{grid-area:hint}.f3d-turn{grid-area:turn;padding-bottom:var(--sp-4)}.f3d-low{grid-area:low;align-self:center}}
+@media (max-height:520px){.f3d-view{flex-basis:200px;min-height:200px}}`;
+const I = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+const TURNS = [['left', 'Turn left', 'M15 5l-7 7 7 7', 'ArrowLeft'], ['right', 'Turn right', 'M9 5l7 7-7 7', 'ArrowRight'], ['up', 'Tip up', 'M5 15l7-7 7 7', 'ArrowUp'], ['down', 'Tip down', 'M5 9l7 7 7-7', 'ArrowDown'],
+  ['out', 'Zoom out', 'M5 12h14', '-'], ['in', 'Zoom in', 'M5 12h14M12 5v14', '+'], ['reset', 'Back to the first view', 'M4 5v5h5M4.6 10A8 8 0 1 1 4 13', 'Home']];
+const RM = () => matchMedia('(prefers-reduced-motion:reduce)').matches || D.documentElement.classList.contains('rm');
+const phone = () => matchMedia('(max-width:599.98px)').matches;
+
+let main, openB, box, view, canvas, G = null, v = { ...HOME }, rpm = RPM.start, angle = 0, spin = true, blade = null, tapR = null, raf = 0, tPrev = 0, dirty = true, seen = true, dog = null, ms = [];
+const $ = s => box.querySelector(s), isOpen = () => !!box && !box.hidden;
+
+
+function build() {
+  const T3 = root.THREE, J = root.Jet3D, JG = root.JetGeom;
+  canvas = D.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true'); view.prepend(canvas);
+  const GL = J.createGL(), { r } = J.makeRenderer(GL, canvas, 'low'); J.toneMap(r); r.setClearColor(new T3.Color(getComputedStyle(box).backgroundColor), 1);
+  const scene = new T3.Scene(), cam = new T3.PerspectiveCamera(J.DEFAULTS.fov, 1, .1, 60), rotor = new T3.Group();
+  J.environment(r, scene);
+  const key = new T3.DirectionalLight(0xfff4e6, .9); key.position.set(-6, 8, 7); const rim = new T3.DirectionalLight(0xa9c8ff, .7); rim.position.set(6, 4, -8);
+  scene.add(key, rim, new T3.HemisphereLight(0xcfd8e6, 0x1a1410, .35), rotor);
+  const lib = J.materials({ ...J.MATDEF, fan: { ...J.MATDEF.fan, env: .55 }, nose: { c: '#22262c', m: 0, r: .5, env: .5 } }), geo = J.bladeGeo(JG.loftBlade(BLADE, 15, 14, { wrap: true }), true);
+  const blades = new T3.InstancedMesh(geo, lib.make('fan', 'fan', 'rotor'), F.blades), m = new T3.Matrix4(), tint = getComputedStyle(D.body).getPropertyValue('--fun-fan').trim(), plain = new T3.Color(1, 1, 1); if (tint) plain.lerp(new T3.Color(tint), 1).multiplyScalar(1.35);
+  for (let i = 0; i < F.blades; i++) { blades.setMatrixAt(i, m.makeRotationX(TAU * i / F.blades)); blades.setColorAt(i, plain); }
+
+  const x0 = -.27 * S, x1 = .27 * S, nose = [[-.94, 0], [-.89, .10], [-.74, .27], [-.54, .42], [-.34, .52], [-.27, .55]].map(([x, y]) => [x * S, y / .55 * F.rh * .9]);
+  const solid = (line, mat) => rotor.add(new T3.Mesh(J.revolveSolid(JG.axisLoop(line), 0, 360, 72, {}), lib.make(mat, 'fan', 'rotor')));
+  const skin = JG.smoothLine(nose, []); solid(skin, 'nose'); solid([[x0, F.rh * .9], [x1, F.rh * 1.02]], 'ti');
+  rotor.add(blades);
+
+  const swirl = [...Array(41)].map((_, i) => { const t = i / 40, x = nose[0][0] + (nose[5][0] - nose[0][0]) * (.06 + .8 * t), y = JG.radiusAt(skin, x) + .004, a = -t * TAU * .8; return new T3.Vector3(x, y * Math.cos(a), y * Math.sin(a)); });
+  rotor.add(new T3.Mesh(new T3.TubeGeometry(new T3.CatmullRomCurve3(swirl), 80, .016, 8), new T3.MeshStandardMaterial({ color: 0xf4f1ea, roughness: .5, envMapIntensity: .5 })));
+
+  const css = getComputedStyle(D.documentElement), q = new T3.Color(css.getPropertyValue('--q-blade').trim() || '#56b4e9'), on = new T3.Color(css.getPropertyValue('--accent').trim() || '#ff4f00').multiplyScalar(1.5);
+  const lap = new T3.Mesh(new T3.TorusGeometry(F.rt * 1.012, .006, 8, 160), new T3.MeshBasicMaterial({ color: 0xc9ced4 })); lap.rotation.y = Math.PI / 2; scene.add(lap);
+  const dot = new T3.Mesh(new T3.SphereGeometry(.05, 20, 14), new T3.MeshBasicMaterial({ color: q })); dot.visible = false; rotor.add(dot);
+  G = { GL, r, scene, cam, rotor, blades, dot, on, plain, ray: new T3.Raycaster(), T3 };
+  canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (G && G.r === r) { stop(); $('.f3d-lost').hidden = false; } });
+  dog = { dpr: cap(), slow: 0, fast: 0 }; choose(blade, tapR); size();
+}
+function drop() { if (!G) return; stop(); const g = G; G = null; g.scene.traverse(o => { if (o.geometry) o.geometry.dispose(); if (o.material) [].concat(o.material).forEach(m => m.dispose()); }); g.r.dispose(); canvas.remove(); }
+const cap = () => Math.min(root.devicePixelRatio || 1, phone() ? root.Jet3D.DEFAULTS.dprPhone : root.Jet3D.DEFAULTS.dprDesktop);
+function size() { if (!G) return; const w = view.clientWidth, h = view.clientHeight; if (!w || !h) return; G.r.setPixelRatio(dog.dpr); G.r.setSize(w, h, false); G.cam.aspect = w / h; ask(); }
+function place() {
+  const c = G.cam, half = Math.tan(root.Jet3D.DEFAULTS.fov / 2 * DEG), dist = F.rt * 1.14 / Math.sin(Math.atan(half * Math.min(1, c.aspect)));
+  const a = v.az * DEG, p = v.pol * DEG; c.position.set(dist * Math.sin(p) * Math.sin(a), dist * Math.cos(p), dist * Math.sin(p) * Math.cos(a)); c.lookAt(0, 0, 0); c.zoom = v.zoom; c.updateProjectionMatrix();
+}
+const moving = () => spin && rpm > 0;
+function frame(t) {
+  raf = 0; if (!G || !isOpen() || D.hidden || !seen) return;
+  const dt = tPrev ? t - tPrev : 0; tPrev = t;
+  if (moving()) angle = (angle + turnRate(rpm) * Math.min(dt, 100) / 1000) % TAU;
+  if (moving() && dt) { ms.push(dt); if (ms.length > 240) ms.shift(); const was = dog.dpr; dog = watchdog(dog, dt, cap()); if (dog.dpr !== was) { console.info('f1 fan: pixel ratio ' + dog.dpr); G.r.setPixelRatio(dog.dpr); G.r.setSize(view.clientWidth, view.clientHeight, false); } }
+  G.rotor.rotation.x = -angle; place(); G.r.render(G.scene, G.cam); dirty = false; frames++;
+  if (moving()) raf = requestAnimationFrame(frame); else tPrev = 0;
+}
+let frames = 0;
+const ask = () => { dirty = true; if (!raf && G && isOpen() && !D.hidden && seen) raf = requestAnimationFrame(frame); };
+const stop = () => { if (raf) cancelAnimationFrame(raf); raf = 0; tPrev = 0; };
+
+
+function words() {
+  const u = tipAt(rpm), fast = u > F.a0;
+  $('.f3d-u').textContent = `${f(u, 1)} m/s`; $('.f3d-n').textContent = `${f(rpm)} rpm`;
+  $('.f3d-sum').textContent = `πD × N ÷ 60 = ${f(F.lap, 2)} m × ${f(rpm)} ÷ ${F.A.S_PER_MIN}`;
+  $('.f3d-snd').innerHTML = rpm === 0 ? 'The fan stands still.' : fast ? `<b>Faster than sound</b> in the still air outside (${f(F.a0, 1)} m/s).` : `Slower than sound (${f(F.a0, 1)} m/s). Can you make the tip beat it?`;
+  $('input').setAttribute('aria-valuetext', `${f(rpm)} rpm, tip speed ${f(u, 1)} metres per second, ${fast ? 'faster' : 'slower'} than sound`);
+  const at = $('.f3d-at');
+  at.textContent = blade == null ? 'Tap a blade to follow its tip.' : `Blade ${blade + 1} of ${F.blades}: tip ${f(u, 1)} m/s.` + (tapR ? ` Where you tapped, ${f(tapR, 2)}\u00a0m from the middle: ${f(speedAt(tapR, rpm), 1)}\u00a0m/s.` : '');
+}
+function choose(i, r) {
+  blade = i; tapR = r == null ? null : r; words(); if (!G) return;
+  for (let j = 0; j < F.blades; j++) G.blades.setColorAt(j, j === i ? G.on : G.plain); G.blades.instanceColor.needsUpdate = true;
+  G.dot.visible = i != null; if (i != null) { const a = TAU * i / F.blades + BLADE.lean[4] / F.rt; G.dot.position.set(BLADE.sweep[4], F.rt * Math.cos(a), F.rt * Math.sin(a)); } ask();
+}
+function tapAt(x, y) {
+  const b = view.getBoundingClientRect(), { T3, ray } = G; place(); G.cam.updateMatrixWorld(); G.rotor.updateMatrixWorld();
+  ray.setFromCamera(new T3.Vector2((x - b.left) / b.width * 2 - 1, 1 - (y - b.top) / b.height * 2), G.cam);
+  const hit = ray.intersectObject(G.rotor, true).find(h => h.object !== G.dot); if (!hit || hit.object !== G.blades) return;
+  choose(hit.instanceId, clamp(Math.hypot(hit.point.y, hit.point.z), F.rh, F.rt));
+}
+const look = n => { if (n) { v = n; ask(); } };
+const spinSync = () => { const b = $('.f3d-spin'); b.querySelector('span').textContent = spin ? 'Stop' : 'Spin'; b.querySelector('path').setAttribute('d', spin ? 'M8 5v14M16 5v14' : 'M8 5l11 7-11 7z'); };
+
+
+function hands() {
+  const on = new Map(); let start = null, moved = false, lastTap = null;
+  const gap = () => { const [a, b] = [...on.values()]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; };
+  view.addEventListener('pointerdown', e => { if (e.button || e.target.closest('button')) return; try { view.setPointerCapture(e.pointerId); } catch (x) {} on.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (on.size === 1) { start = { x: e.clientX, y: e.clientY }; moved = false; } else moved = true; });
+  view.addEventListener('pointermove', e => { const p = on.get(e.pointerId); if (!p) return; const n = { x: e.clientX, y: e.clientY };
+    if (on.size === 2) { const was = gap(); on.set(e.pointerId, n); look(zoomBy(v, gap() / was)); return; }
+    if (!moved && Math.hypot(n.x - start.x, n.y - start.y) < 8) return;
+    const k = 200 / Math.max(260, view.clientHeight) / v.zoom; moved = true; on.set(e.pointerId, n); look(orbit(v, -(n.x - p.x) * k, -(n.y - p.y) * k)); });
+  const up = e => { if (!on.delete(e.pointerId)) return; if (e.type !== 'pointerup' || moved || on.size || !G) return;
+    const n = { x: e.clientX, y: e.clientY, t: e.timeStamp };
+    if (lastTap && n.t - lastTap.t < 320 && Math.hypot(n.x - lastTap.x, n.y - lastTap.y) < 28) { lastTap = null; look({ ...HOME }); return; }
+    lastTap = n; tapAt(n.x, n.y); };
+  view.addEventListener('pointerup', up); view.addEventListener('pointercancel', up);
+  view.addEventListener('wheel', e => { if (!e.ctrlKey && D.activeElement !== view) return; e.preventDefault(); look(zoomBy(v, Math.exp(-e.deltaY * .003))); }, { passive: false });
+  view.addEventListener('gesturestart', e => e.preventDefault());
+  view.addEventListener('keydown', e => { if (e.target !== view || e.ctrlKey || e.metaKey || e.altKey) return; const n = keyView(v, e.key); if (n) { e.preventDefault(); look(n); } });
+}
+
+
+function make() {
+  box = D.createElement('section'); box.className = 'f3d'; box.id = 'f3d'; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-labelledby', 'f3d-h');
+  box.innerHTML = `<div class="f3d-top"><h2 id="f3d-h" tabindex="-1">ESN 011’s fan</h2><button type="button" class="ic f3d-x" aria-label="Close the 3D fan">${I('M6 6l12 12M18 6L6 18')}</button></div>
+  <div class="f3d-view" tabindex="0" role="application" aria-label="3D fan. Arrow keys turn it, plus and minus zoom, Home goes back to the first view."><div class="f3d-lost" hidden><p>The 3D view stopped.</p><button type="button">Reload view</button></div></div>
+  <p class="f3d-hint">Drag to turn, pinch to zoom, double tap to reset. Drawn ${SLOW} times slower than life.</p>
+  <div class="f3d-turn" role="group" aria-label="Turn and zoom">${TURNS.map(([id, name, d]) => `<button type="button" class="ic" data-t="${id}" aria-label="${name}">${I(d)}</button>`).join('')}</div>
+  <div class="f3d-low"><p class="f3d-num"><span>Tip speed</span><b class="f3d-u"></b></p><p class="f3d-sum"></p>
+  <div><label for="f3d-r"><span>Fan speed N</span><span class="f3d-n"></span></label><input id="f3d-r" type="range" min="${RPM.min}" max="${RPM.max}" step="${RPM.step}" value="${rpm}"></div>
+  <p class="f3d-snd"></p><div class="f3d-blade"><p class="f3d-at" role="status"></p></div>
+  <div class="f3d-blade"><button type="button" class="f3d-next">Next blade</button><button type="button" class="f3d-spin">${I('')}<span></span></button></div></div>`;
+  main.append(box); view = $('.f3d-view'); hands();
+  $('.f3d-x').onclick = () => close(true);
+  box.querySelectorAll('[data-t]').forEach(b => { const key = TURNS.find(t => t[0] === b.dataset.t)[3]; b.onclick = () => { let n = v; for (let i = 0; i < (key.startsWith('Arrow') ? 3 : 1); i++) n = keyView(n, key); look(n); }; });
+  $('input').oninput = e => { rpm = +e.target.value; words(); ask(); };
+  $('.f3d-next').onclick = () => choose(blade == null ? 0 : (blade + 1) % F.blades);
+  $('.f3d-spin').onclick = () => { spin = !spin; tPrev = 0; spinSync(); ask(); };
+  $('.f3d-lost button').onclick = () => { drop(); $('.f3d-lost').hidden = true; build(); view.focus({ preventScroll: true }); };
+  box.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); } });
+  new ResizeObserver(() => { cover(); size(); }).observe(view);
+  new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; if (seen) ask(); else stop(); }).observe(view);
+  D.addEventListener('visibilitychange', () => { if (D.hidden) stop(); else ask(); });
+}
+
+const cover = () => { const o = isOpen(); D.getElementById('u-stage').inert = o; D.getElementById('u-sheet').inert = o && phone(); };
+function open() {
+  if (!box) make(); if (root.__lesson) root.__lesson.pause();
+  box.hidden = false; spin = !RM(); spinSync(); words(); cover();
+  try { if (!G) build(); else size(); } catch (e) { drop(); close(true); openB.remove(); openB = null; return; }
+  $('#f3d-h').focus({ preventScroll: true });
+}
+function close(back) { if (!isOpen()) return; box.hidden = true; stop(); cover(); if (back && openB && !openB.hidden) openB.focus({ preventScroll: true }); }
+
+
+const here = () => { const l = root.__lesson; if (!l || l.ended() || D.body.dataset.route !== 'watch') return false; const p = (l.B[l.idx()] || {}).pic; return p === P.fan || p === P.units; };
+function sync() {
+  const h = here(); if (!h) { if (openB) openB.hidden = true; close(false); return; }
+  ready().then(ok => { if (!ok || !here()) return; if (openB === null) return;
+    if (!openB) { openB = D.createElement('button'); openB.type = 'button'; openB.className = 'f3d-open'; openB.setAttribute('aria-haspopup', 'dialog'); openB.innerHTML = I('M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5') + 'Open in 3D'; openB.onclick = open; D.getElementById('u-stage').append(openB); }
+    openB.hidden = false; });
+}
+function start() {
+  main = D.getElementById('u-main'); if (!main || !root.Jet3D || !root.JetGeom) return;
+  const st = D.createElement('style'); st.textContent = CSS; D.head.append(st);
+  const pic = D.querySelector('#u-ws .pic'); if (!pic) return;
+  new MutationObserver(sync).observe(pic, { childList: true, attributes: true, attributeFilter: ['hidden'] });
+  new MutationObserver(sync).observe(D.body, { attributes: true, attributeFilter: ['data-route'] });
+  addEventListener('hashchange', sync); sync();
+}
+root.F1Fan3D = { ...PURE, open, close, state: () => ({ open: isOpen(), v: { ...v }, rpm, angle, spin, blade, tapR, frames, running: !!raf, ms: ms.slice(), dpr: dog && dog.dpr, tris: G ? G.r.info.render.triangles : 0, calls: G ? G.r.info.render.calls : 0 }) };
+if (D.readyState === 'complete') start(); else addEventListener('load', () => setTimeout(start, 0));
+})(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script data-src="modules/00-foundations/lessons/f1/watch.html">window.LESSON.onEnd = () => window.JetPractice.mark('f1.watch');</script>
 <style data-src="kit/lesson/unit.css">

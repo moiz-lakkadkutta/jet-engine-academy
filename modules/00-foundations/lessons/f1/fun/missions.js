@@ -51,6 +51,8 @@ function dress(home) {
   const got = earned(), n = got.length, [h, sub] = said(n);
   D.body.classList.toggle('fun-on', n > 0);
   if (n) stage(h, sub); else list.insertAdjacentHTML('beforebegin', `<div class="fun-card"><p class="fun-h">${h}</p>${engine({ got: [] })}<p class="fun-sub">${sub}</p></div>`);
+  /* the opening (fun/open.js) once more, for whoever has seen it or is past it */
+  if (window.F1Open && (n || window.F1Open.seen())) list.insertAdjacentHTML('beforebegin', '<button type="button" class="btn fun-again">See the opening again</button>');
   for (const where of ['watch', 'practise', 'do']) { const li = list.querySelector(`a.u-prow[href="#${where}"]`)?.closest('li'); if (!li) continue;
     li.insertAdjacentHTML('beforeend', `<ul class="fun-ms" aria-label="${where === 'practise' ? 'Missions' : 'Mission'} in this part">${M.map((m, i) => m.where !== where ? '' : `<li><button type="button" class="fun-mi${has(m) ? ' got' : ''}" data-m="${i}" style="--fun-c:var(${m.c})">${icon(m, has(m))}<span><span class="fun-t">${m.name}</span><span class="fun-p">${has(m) ? `<b>✓ You built the ${m.part}.</b> ${m.can}` : `Builds the <b>${m.part}</b>`}</span></span></button></li>`).join('')}</ul>`); }
 }
@@ -61,7 +63,8 @@ function stage(h, sub) {
   box.innerHTML = `${engine({ fresh: fresh && fresh.key })}<div><p class="fun-h">${h}</p><p class="fun-sub">${sub}</p></div>`;
 }
 /* a mission opens its part; a skill's mission opens Practise at that skill, through the skill's own button there */
-D.addEventListener('click', e => { const b = e.target.closest?.('.fun-mi[data-m]'); if (!b) return; const m = M[+b.dataset.m]; location.hash = '#' + m.where; if (m.where !== 'practise') return;
+D.addEventListener('click', e => { if (e.target.closest?.('.fun-again')) return window.F1Open.play(); const b = e.target.closest?.('.fun-mi[data-m]'); if (!b) return; const m = M[+b.dataset.m]; if (m.key === 'watch' && !earned().length && window.F1Open && !window.F1Open.seen()) addEventListener('hashchange', () => window.F1Open.play(), { once: true });   // the first mission opens as the first button does
+  location.hash = '#' + m.where; if (m.where !== 'practise') return;
   let k = 0; const go = () => { const s = D.querySelector(`.u-part[data-part="practise"] .skillnav button[data-s="${m.key}"]`), first = D.querySelector('.u-part[data-part="practise"] .mount > button'); if (s) { if (!window.__practice || window.__practice.id !== m.key) s.click(); } else { if (first && k === 0) first.click(); if (k++ < 20) setTimeout(go, 50); } }; setTimeout(go, 0); });
 
 /* ---- in Practise: what the open skill builds ---- */

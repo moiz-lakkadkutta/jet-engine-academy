@@ -43,6 +43,7 @@ body.u-page .btn.primary:hover{background:var(--fun-go-hover)}
 .fun-card{margin:var(--sp-4) 0 0;padding:var(--sp-3) var(--sp-4);border-radius:var(--r-l);background:var(--fun-sky);background-image:linear-gradient(115deg,var(--fun-sky-3),var(--fun-sky) 70%);color:var(--ink);--ink:#f4f1ea;--stage:var(--fun-sky)}
 .fun-card p{margin:0}.fun-card .fun-h{font-weight:600}.fun-card .fun-sub{font-size:var(--fs-min);line-height:1.4;color:#dbe6f5}
 .fun-card svg{display:block;width:100%;max-height:150px;margin:var(--sp-1) 0}
+body.u-page .fun-again{width:100%;margin-top:var(--sp-3)}
 .fun-ms{list-style:none;margin:0 0 var(--sp-3);padding:0 0 0 calc(var(--sp-6) + var(--sp-2));display:grid;gap:var(--sp-1)}
 .u-page .u-plist .fun-ms li{border:0;padding:0;margin:0}
 .fun-mi{display:flex;align-items:center;gap:var(--sp-3);width:100%;min-height:52px;padding:var(--sp-2) var(--sp-3);border:var(--s-border);border-radius:var(--r-m);background:var(--surface);color:var(--s-ink);font:inherit;text-align:left;text-decoration:none;cursor:pointer}
@@ -77,3 +78,5 @@ body.fun-on[data-route="home"] #u-fig{visibility:hidden}
 @keyframes fun-drop{from{opacity:0;transform:translateY(-24px)}to{opacity:1;transform:none}}
 @media (prefers-reduced-motion:reduce){.fun-toast button,.fun-eng *{animation:none!important}}
 html.rm .fun-toast button,html.rm .fun-eng *{animation:none!important}
+/* the opening's one button to press next is the page's gold one */
+body .f1o .o-go{background:var(--fun-go);border-color:var(--fun-go);color:var(--fun-on-go)}

@@ -92,7 +92,7 @@ function build() {
   const key = new T3.DirectionalLight(0xfff4e6, .9); key.position.set(-6, 8, 7); const rim = new T3.DirectionalLight(0xa9c8ff, .7); rim.position.set(6, 4, -8);
   scene.add(key, rim, new T3.HemisphereLight(0xcfd8e6, 0x1a1410, .35), rotor);
   const lib = J.materials({ ...J.MATDEF, fan: { ...J.MATDEF.fan, env: .55 }, nose: { c: '#22262c', m: 0, r: .5, env: .5 } }), geo = J.bladeGeo(JG.loftBlade(BLADE, 15, 14, { wrap: true }), true);
-  const blades = new T3.InstancedMesh(geo, lib.make('fan', 'fan', 'rotor'), F.blades), m = new T3.Matrix4(), tint = getComputedStyle(D.body).getPropertyValue('--fun-fan').trim(), plain = new T3.Color(1, 1, 1); if (tint) plain.lerp(new T3.Color(tint), .5);   // the f1 look's blue for the fan, when the page has it
+  const blades = new T3.InstancedMesh(geo, lib.make('fan', 'fan', 'rotor'), F.blades), m = new T3.Matrix4(), tint = getComputedStyle(D.body).getPropertyValue('--fun-fan').trim(), plain = new T3.Color(1, 1, 1); if (tint) plain.lerp(new T3.Color(tint), 1).multiplyScalar(1.35);   // the f1 look's blue for the fan, when the page has it
   for (let i = 0; i < F.blades; i++) { blades.setMatrixAt(i, m.makeRotationX(TAU * i / F.blades)); blades.setColorAt(i, plain); }
   /* the nose and the disc the blades stand on: the tree's nose line, brought to f1's hub radius */
   const x0 = -.27 * S, x1 = .27 * S, nose = [[-.94, 0], [-.89, .10], [-.74, .27], [-.54, .42], [-.34, .52], [-.27, .55]].map(([x, y]) => [x * S, y / .55 * F.rh * .9]);
