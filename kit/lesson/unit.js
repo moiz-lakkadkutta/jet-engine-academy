@@ -790,19 +790,22 @@ let snapAnim = null;
 const sayHandle = () => $('#u-handle').setAttribute('aria-label', `Sheet ${snap === 'half' && small() ? 'below the picture' : `at ${snap === 'peek' ? 'peek' : snap === 'half' ? 'half height' : 'full height'}`}. Press to change`);
 const root = D.documentElement;
 const stageH = h => root.style.setProperty('--u-stage-h', Math.min(h, snapPx('half')) + 'px');
+/* down from full height on a question of the Watch: at half height a finger only raises the sheet, so the page itself brings the question and its answer
+   back beside the picture, once the sheet is there */
+const landed = from => { if (from === 'full' && snap === 'half' && phone() && current === 'watch' && !kb() && window.__lesson && __lesson.askBack) __lesson.askBack(); };
 function setSnap(v, glide) {
   const cur = innerHeight - sheet.getBoundingClientRect().top, h1 = snapPx(raised ? 'full' : v), move = glide && phone() && !RM() && Math.abs(h1 - cur) > 1 && sheet.animate;
   if (snapAnim) { snapAnim.onfinish = null; snapAnim.cancel(); snapAnim = null; }
-  snap = v; if (v === 'peek') peekBar();
+  const from = snap; snap = v; if (v === 'peek') peekBar();
   sayHandle();
   const f = move ? stageFirst() : null, flip = leanClass(); stageH(h1); if (flip) refit(); if (f && !flip) stagePlay(f); else if (f) f.svg.animate([{ opacity: .3 }, { opacity: 1 }], { duration: 240, easing: 'ease-out' });   // one picture arranged for another room: it settles in, it is not stretched into place
  
   const settle = () => { sheet.dataset.snap = v; root.style.setProperty('--u-sheet-h', h1 + 'px'); };
-  if (!move) { settle(); return; }
+  if (!move) { settle(); landed(from); return; }
   const down = h1 < cur; if (down) root.style.setProperty('--u-sheet-h', cur + 'px'); else settle();
   const t = parseFloat(getComputedStyle(root).getPropertyValue('--t-sheet')) || 420;
   const a = snapAnim = sheet.animate([{ transform: `translateY(${down ? 0 : h1 - cur}px)` }, { transform: `translateY(${down ? cur - h1 : 0}px)` }], { duration: t, easing: 'cubic-bezier(.2,.8,.2,1)', id: 'u-snap', fill: 'both' });
-  a.onfinish = () => { if (snapAnim !== a) return; snapAnim = null; if (down) settle(); a.cancel(); };
+  a.onfinish = () => { if (snapAnim !== a) return; snapAnim = null; if (down) settle(); a.cancel(); landed(from); };
 }
 /* the room there is: the window, less an on-screen keyboard that lies over the page (iPhone, and Android by default) */
 const vv = window.visualViewport;
@@ -830,7 +833,9 @@ const refit = () => { const v = $('.pic > svg', ws); if (!v || ws.hidden) return
 /* a new step, before the player draws it: the sheet takes the step's height first, so the picture is framed and labelled once, for the room it
    gets. A sheet the learner has raised or lowered stays as it is until they change the step themselves (at peek they go on at peek), and
    nothing moves under a finger on the handle or an open keyboard: it settles when they let go */
-if (L) L.room = byItself => { const had = brief; settleBrief(); if (!had && !brief || current !== 'watch') return false; const cls = () => ['u-lean', 'u-asks'].map(c => root.classList.contains(c)).join(), want = () => [isLean(), isAsk()].join(), was = cls(), drag = sheet.classList.contains('u-drag');
+if (L) L.room = byItself => { const had = brief; settleBrief(); if (current !== 'watch') return false;
+  if (!had && !brief) { if (phone() && snap === 'full' && !byItself && !kb() && !sheet.classList.contains('u-drag')) setSnap('half', true); return false; }   // a tall phone: the learner's next step starts beside its picture too
+  const cls = () => ['u-lean', 'u-asks'].map(c => root.classList.contains(c)).join(), want = () => [isLean(), isAsk()].join(), was = cls(), drag = sheet.classList.contains('u-drag');
   if (drag || kb() || snap === 'peek' || snap === 'full' && byItself) { if (leanClass()) refit(); if (!drag && !kb()) stageH(snapPx(snap)); return was !== want(); }
   if (snap !== 'half' || Math.abs(snapPx('half') - parseFloat(root.style.getPropertyValue('--u-sheet-h'))) > 1 || snapAnim) setSnap('half', true); leanClass(); return was !== want(); };   // true: the picture's room has changed
 /* the calculator on a phone: where half height is too low for it, the sheet goes to full height while it is open, and back when it is closed, the
@@ -840,16 +845,40 @@ scroller.tall = on => { if (on && phone() && snap === 'half') { calcUp = true; s
 const snapPx = v => v === 'peek' ? 120 : v === 'half' ? Math.round(isLean() ? leanPx() : small() ? vh() - barH() - PICH() : vh() * 0.5) : Math.round(vh() - barH());
 $('#u-handle').onclick = () => { openSnap = raised = false; const i = SNAPS.indexOf(snap); let n; if (cycleUp) { n = i + 1; if (n >= SNAPS.length) { n = 1; cycleUp = false; } } else { n = i - 1; if (n < 0) { n = 1; cycleUp = true; } } if (snap === 'full' && !cycleUp) n = 1; setSnap(SNAPS[n], true); if (SNAPS[n] === 'full') cycleUp = false; if (SNAPS[n] === 'peek') cycleUp = true; };
 $('#u-handle').addEventListener('pointerdown', e => e.preventDefault());
+/* a finger takes the sheet where it stands, also in the middle of a movement, and moves it: never a jump under the finger */
+const grab = () => { const h = innerHeight - sheet.getBoundingClientRect().top; if (snapAnim) { snapAnim.onfinish = null; snapAnim.cancel(); snapAnim = null; root.style.setProperty('--u-sheet-h', h + 'px'); } return h; };
+const follow = v => { const h = Math.max(120, Math.min(vh() - barH(), v)); if (sheet.dataset.snap === 'peek' && h > 150) sheet.dataset.snap = 'half'; root.style.setProperty('--u-sheet-h', h + 'px'); stageH(h); return h; };
 /* drag the handle: the sheet follows the finger, then settles on the nearest snap point; a quick swipe down goes to peek */
 { const hd = $('#u-handle'); let y0 = 0, h0 = 0, t0 = 0, moved = false;
   hd.addEventListener('click', e => { if (moved && e.detail) e.stopImmediatePropagation(); moved = false; }, true);   // a mouse drag ends in a click, a touch drag does not: the mark goes with the next press
-  hd.addEventListener('pointerdown', e => { moved = false; if (!phone()) return; setSnap(snap); y0 = e.clientY; h0 = sheet.getBoundingClientRect().height; t0 = performance.now(); hd.setPointerCapture(e.pointerId); sheet.classList.add('u-drag'); });
-  hd.addEventListener('pointermove', e => { if (!hd.hasPointerCapture(e.pointerId)) return; const dy = e.clientY - y0; if (Math.abs(dy) > 4) { moved = true; raised = false; } const h = Math.max(120, Math.min(vh() - barH(), h0 - dy)); if (moved && sheet.dataset.snap === 'peek' && h > 150) sheet.dataset.snap = 'half'; root.style.setProperty('--u-sheet-h', h + 'px'); stageH(h); });
+  hd.addEventListener('pointerdown', e => { moved = false; if (!phone()) return; h0 = grab(); y0 = e.clientY; t0 = performance.now(); hd.setPointerCapture(e.pointerId); sheet.classList.add('u-drag'); });
+  hd.addEventListener('pointermove', e => { if (!hd.hasPointerCapture(e.pointerId)) return; const dy = e.clientY - y0; if (Math.abs(dy) > 4) { moved = true; raised = false; } if (moved) follow(h0 - dy); });
   const end = e => { if (!hd.hasPointerCapture(e.pointerId)) return; hd.releasePointerCapture(e.pointerId); sheet.classList.remove('u-drag'); if (!moved) { if (Math.abs(snapPx(snap) - sheet.offsetHeight) > 1) setSnap(snap, true); return; } openSnap = false;   // a finger that only rested there: a question may have come meanwhile
     const h = sheet.getBoundingClientRect().height, v = (e.clientY - y0) / Math.max(1, performance.now() - t0);
     const pick = v > 0.8 ? 'peek' : v < -0.8 ? 'full' : SNAPS.map(k => [k, Math.abs(snapPx(k) - h)]).sort((a, b) => a[1] - b[1])[0][0];
     setSnap(pick, true); };
   hd.addEventListener('pointerup', end); hd.addEventListener('pointercancel', end); }
+/* a finger on the sheet itself (a phone): a swipe up raises the sheet first and then scrolls its text, in one movement; a swipe down with the text at
+   its top lowers it. It goes at least one snap point in the finger's direction, so a short swipe is enough. The first movement decides whose it is:
+   sideways, on a slider, a drawing pad or the box being typed in, in a list that scrolls by itself, with two fingers, on a zoomed page, with text
+   selected or with the keyboard open, it stays the browser's own */
+{ let f = null, run = 0;   // f: this finger; run: the text runs on after a swipe that ended in it
+  const own = (t, up) => { if (t.closest('input[type=range],canvas,textarea,select,#u-handle') || t === D.activeElement && t.matches('input')) return true;
+    for (let e = t; e && e !== scroller && e !== sheet; e = e.parentElement) if (e.scrollHeight > e.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(e).overflowY) && (up ? e.scrollTop + e.clientHeight < e.scrollHeight - 1 : e.scrollTop > 0)) return true; return false; };
+  const draw = () => { f.raf = 0; const max = vh() - barH(), h = f.h0 + f.dy; f.h = follow(h); scroller.scrollTop = f.s0 + Math.max(0, h - max); };
+  const drop = v => { const g = f; f = null; if (!g || !g.mine) return; if (g.raf) { cancelAnimationFrame(g.raf); f = g; draw(); f = null; } sheet.classList.remove('u-drag');
+    const d = g.h - g.h0, to = v > .3 ? 1 : v < -.3 ? -1 : Math.abs(d) > 24 ? Math.sign(d) : 0, near = K => K.sort((a, b) => Math.abs(snapPx(a) - g.h) - Math.abs(snapPx(b) - g.h))[0];
+    setSnap(near(SNAPS.filter(k => (snapPx(k) - g.h0) * to > 1)) || near([...SNAPS]), true);
+    if (v > .1 && g.h0 + g.dy > vh() - barH()) { let y = scroller.scrollTop, t = performance.now(), at = y; const go = n => { run = 0; if (Math.abs(scroller.scrollTop - at) > 1) return;   // the page has moved the text itself (a new step, a reply): that counts
+      const dt = Math.min(40, n - t); t = n; v *= Math.exp(-dt / 325); y += v * dt; scroller.scrollTop = y; at = scroller.scrollTop; if (v > .03 && !RM() && y - at < 2) run = requestAnimationFrame(go); }; run = requestAnimationFrame(go); } };
+  sheet.addEventListener('touchstart', e => { cancelAnimationFrame(run); run = 0; if (e.touches.length > 1) { drop(0); return; } const p = e.touches[0]; f = phone() ? { t: e.target, x: p.clientX, y: p.clientY } : null; }, { passive: true });
+  sheet.addEventListener('touchmove', e => { if (!f) return; const p = e.touches[0];
+    if (!f.mine) { const dx = Math.abs(p.clientX - f.x), dy = f.y - p.clientY, rise = dy > 0; if (!dx && !dy) return;
+      if (!e.cancelable || dx >= Math.abs(dy) || kb() || raised || vv && vv.scale > 1.05 || !getSelection().isCollapsed || (rise ? sheet.offsetHeight >= vh() - barH() - 1 : snap === 'peek' || scroller.scrollTop > 0) || own(f.t, rise)) { f = null; return; }
+      openSnap = calcUp = false; Object.assign(f, { mine: true, y: p.clientY, dy: 0, h0: grab(), s0: scroller.scrollTop, at: [] }); f.h = f.h0; sheet.classList.add('u-drag'); ['touchend', 'touchcancel'].forEach(n => f.t.addEventListener(n, lift, { once: true })); }   // on the touched thing too: a step that changes meanwhile takes it off the page, and its end never reaches the sheet
+    e.preventDefault(); f.dy = f.y - p.clientY; const now = performance.now(); f.at = f.at.filter(a => now - a[0] < 100); f.at.push([now, f.dy]); if (!f.raf) f.raf = requestAnimationFrame(draw); }, { passive: false });
+  const lift = e => { if (e.touches.length) return; if (!f) return; const a = f.at || [], n = a.length; drop(n > 1 && performance.now() - a[n - 1][0] < 80 ? (a[n - 1][1] - a[0][1]) / Math.max(1, a[n - 1][0] - a[0][0]) : 0); };
+  sheet.addEventListener('touchend', lift); sheet.addEventListener('touchcancel', lift); }
 /* Practise, Review and exam depth on a phone open so the question can be read: under a small picture when the problem has one of its own,
    else (the unit's hook, or no room for both) at full height. The handle still sets any height, until the next part opens */
 const PICH = () => Math.round(Math.min(180, vh() * .2));
