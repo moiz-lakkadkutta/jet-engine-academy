@@ -38,6 +38,8 @@ const steps = [
      union merge, deck pass-through, storage fallback, migrated pages carry the course bar */
   ['JetCourse concepts.js vs tree.json', ['tools/course.mjs', '--check'], { counted: true }],
   ['JetCourse registry, links and progress code', ['kit/course/test.js'], { counted: true }],
+  /* the hub (hub/src): where the main button leads each kind of visitor, and a link to every live unit in JetCourse.UNITS */
+  ['Course hub: main button, a link to every live unit', ['hub/test/hub.test.js'], { counted: true }],
   ['continuity rules self-test', ['tools/continuity.mjs', '--self-test'], { counted: true }],
   ['continuity (no drift growth)', ['tools/continuity.mjs']],
   ['engine simulator core (source)', ['simulator/core/src/engine-sim.js']],
@@ -100,10 +102,13 @@ const steps = [
   /* P1b: the unit factory in a temp copy of the repo (its scaffold must pass check.mjs), the fail-closed persona
      panel runner and the voice build's retry, quota and resume rules, all with fakes: no agent, no API call */
   ['lesson pictures library (JetPics)', ['kit/lesson/test/pics.test.mjs'], { counted: true }],
+  ['numbers a problem shows (sig)', ['kit/lesson/test/sig.test.mjs'], { counted: true }],
   ['lesson slips and method lines', ['kit/lesson/test/slips.mjs'], { counted: true }],
   ['typed numbers with spaces', ['kit/lesson/test/typed.mjs'], { counted: true }],
   ['lesson tests refuse an unregistered unit', ['kit/lesson/test/units.test.mjs'], { counted: true }],
   ['near values are only near values', ['kit/lesson/test/near.mjs'], { counted: true }],
+  ['typed formulas and a unit\'s own first line', ['kit/lesson/test/formula.test.mjs'], { counted: true }],
+  ['what the browser\'s voice says', ['kit/lesson/test/spoken.mjs'], { counted: true }],
   ['unit factory self-test (new-unit.mjs)', ['tools/new-unit.mjs', '--self-test'], { counted: true }],
   ['persona panel runner self-test', ['tools/panel.mjs', '--self-test'], { counted: true }],
   ['voice build: retry, quota, resume (fake fetch)', ['docs/lessons/voice/test/build-voice.test.mjs'], { counted: true }]

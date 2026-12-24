@@ -21,11 +21,10 @@ const rpmFor = (U, r, s = 10) => rnd(U * 60 / (2 * PI * r), s);
       or in any step box; also while two different mistakes give the same number, so that the reply names the right one.
       The runtime skips a mistake that equals the answer exactly, so this is done here. The variant is chosen once, before
       the draws, so every variant still comes round.
-   2. A problem of two or more steps tells the learner, before the first answer, to keep 4 figures.
+   2. How many figures to keep stands in the line under every answer box (practice.js), so no question says it.
    3. A compressor whose rotor slows the flow below de Haller's limit is drawn again (problems that give the axial speed).
    4. The relation itself is printed only in the worked and the guided problem (`solo` is false). On the learner's own problem
       it is one of the hints. */
-const KEEP = ' Keep at least 4 figures until the last step.';
 const half3 = v => v === 0 ? 0 : 0.5 * 10 ** (Math.floor(Math.log10(Math.abs(v))) - 2);   // half a unit in the third figure
 const stepTol = s => s.tol ? s.tol : s.unit === '°' ? 0.2 : Math.max(Math.abs(s.v) * 0.01, 1e-9);   // the player's, for a step box
 const HALLER = 0.72, slows = (b1, b2) => Math.cos(b1 * PI / 180) / Math.cos(b2 * PI / 180);   // a compressor rotor's speed out over speed in, as the blade sees it (the de Haller number)
@@ -36,7 +35,7 @@ const muddled = p => {
   const T = 1.5 * Math.max(p.tol, half3(p.ans) * 1.001);   // the runtime's own tolerance, and the margin it keeps
   return hit(p.traps, p.ans, T) || twins(p.traps) || p.steps.some((s, i) => hit(s.traps, s.v, i === p.steps.length - 1 ? T : 1.2 * stepTol(s)) || twins(s.traps));
 };
-const problems = (key, kinds, make) => (r, o) => { const k = pv(key, kinds, o); let p; for (let n = 0; n < 400; n++) { p = make(k, r, !!(o && (o.solo || o.review))); if (!muddled(p)) break; } if (p.steps.length > 1) p.ctx += KEEP; return p; };
+const problems = (key, kinds, make) => (r, o) => { const k = pv(key, kinds, o); let p; for (let n = 0; n < 400; n++) { p = make(k, r, !!(o && (o.solo || o.review))); if (!muddled(p)) break; } return p; };
 
 /* slips that several skills name: the tangent typed as the angle, and R typed in percent (soft: the right idea in another form) */
 const tanT = t => [t, 'That is the tangent. The tan⁻¹ key turns it into the angle, in degrees.'];

@@ -58,7 +58,7 @@ for (const id of ['f2.rate', 'f2.slope', 'f2.area', 'f2.integ', 'f2.chain']) {
       for (const [tn, y] of Object.entries(TYPED)) { traps++; if (Math.abs(y(t) - p.ans) <= tol) bad(`wrong method accepted: ${key} · ${m}`, `${t} typed ${tn} for ${p.ans} ± ${tol} · ${p.ctx}`); }
       /* and it is named: typed to 4 figures, the page's own search gives this message, or another trap of the same value */
       const h = own.LP.nearestTrap(s(4)(t), p.traps, tol); if (!h || (h[1] !== m && Math.abs(h[0] - t) > 0.002 * Math.abs(t))) bad(`slip not named: ${key} · ${m}`, `${t}: ${h && h[1]} · ${p.ctx}`); }
-    if (p.steps.length > 1 && !/Keep at least 4 figures/.test(p.ctx)) bad(`${key} does not say to keep 4 figures`, p.ctx);
+    if (/\bfigures\b|full precision/.test(p.ctx)) bad(`${key} says how many figures to keep: the line under the answer box does`, p.ctx);
   }
   /* as served: no trap lost on the way, every variant comes up in own work and counts toward mastery */
   const count = {}; for (let i = 0; i < 2000; i++) { RT.LASTV = null; const p = raw[id].gen(r, { solo: true }); count[RT.LASTV] = (count[RT.LASTV] || new Set()).add(p.traps.length); }

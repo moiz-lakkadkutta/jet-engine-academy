@@ -96,7 +96,7 @@ const B = [
   tone: ['calm', null, null, null, 'encouraging'],
   say: 'Run the power rule backwards. The power goes up by one, then divide by the new power. So t becomes t squared over two. And b becomes b × t. Your turn: the crew open the throttle, and the flow rises. Add it up.',
   more: 'Why divide by two? Draw the rate W = t: a straight line that is t high after t seconds. The area under it is half of a square with sides t, so t²/2. The same rule turns t² into t³/3. Check any answer by taking its slope: the slope of t²/2 is t, and the slope of t³/3 is t². A number in front stays in front. This works both ways because slope and area undo each other.' },
-{ ch: 2, pic: P.between,
+{ ch: 2, pic: P.between, picNarrow: P.betweenSide,
   eq: [['b|between|v'], ['d|later − earlier|v']],
   eqAt: { 0: [['m|burned|v'], ['f|a × t − c × t²|v']], 2: [['b|between|v'], ['d|later − earlier|v']] },
   ask: { q: `Up to ${min(F.T2)} minutes, the climb burns ${f(A.A, 1)} × ${f(F.T2)} − ${f(F.cP, 7)} × ${f(F.T2)}² = ${f(F.climb(F.T2))} kg. How much does it burn between ${min(F.T1)} and ${min(F.T2)} minutes?`, num: F.climb(F.T2) - F.climb(F.T1), tol: 0.01 * (F.climb(F.T2) - F.climb(F.T1)), unit: 'kg', placeholder: 'e.g. 1200',

@@ -213,7 +213,7 @@ S['t2.ceiling'] = {
       return fit({ ctx: `A geothermal power plant takes heat from hot water at ${sig(h)} °C and gives its waste heat to air at ${sig(c)} °C. At best, what percentage of the heat could become work?`,
         givens: [['hot', h, '°C'], ['cold', c, '°C']],
         steps: [{ label: 'Share that must leave, in %', show: `Tc ÷ Th = ${sig(L, 5)} K ÷ ${sig(H, 5)} K, in %`, v: 100 - v, unit: '%', tol: tc(100 - v), traps: [[100 * c / h, CELS], [(100 - v) / 100, P100]] }, { label: 'Largest share that can become work, in %', show: `100 − ${sig(100 - v)}`, v, unit: '%', tol: rel(v, 0.01) }],
-        ask: 'Largest share that can become work', ans: v, unit: '%', tol: rel(v, 0.01), traps: [[100 * (1 - c / h), CELS], [100 - v, 'That is the share that must leave. The rest can become work.'], [100 * (h - c) / L, 'Divide the difference by the hot temperature, not the cold one.'], [v / 100, P100]],
+        ask: 'Largest share that can become work', limit: 'max', ans: v, unit: '%', tol: rel(v, 0.01), traps: [[100 * (1 - c / h), CELS], [100 - v, 'That is the share that must leave. The rest can become work.'], [100 * (h - c) / L, 'Divide the difference by the hot temperature, not the cold one.'], [v / 100, P100]],
         hints: [H1, H2], sense: 'About 23 to 43 %. A real plant wins less: every part of it makes entropy. The water also cools as it gives up its heat, so the true limit is lower.' },
         q => { const s = [q(L / H), q(q(L) / q(H))].map(z => 100 * z); return [s, [...s.map(z => 100 - z), 100 * q((h - c) / H), 100 * q((h - c) / q(H))]]; });
     }
@@ -233,7 +233,7 @@ S['t2.ceiling'] = {
       return fit({ ctx: `A truck’s exhaust supplies ${sig(Q)} kW of heat at ${sig(h)} °C to a small second engine, which gives its waste heat to the air at ${sig(c)} °C. Treat the exhaust as heat at one steady temperature. What is the least heat the second engine must throw away?`,
         givens: [['heat in', Q, 'kW'], ['hot', h, '°C'], ['cold', c, '°C']],
         steps: [{ label: 'Share that must leave, between 0 and 1', show: `Tc ÷ Th = ${sig(tk, 5)} K ÷ ${sig(th, 5)} K`, v: s, unit: '', tol: tc(s), traps: [[c / h, CELS], [100 * s, PC]] }, { label: 'Least heat out', show: `${sig(Q)} kW × ${sig(s)}`, v, unit: 'kW', tol: rel(v, 0.006) }],
-        ask: 'Least heat out', ans: v, unit: 'kW', tol: rel(v, 0.006), traps: [[Q * c / h, CELS], [Q - v, 'That is the most work. The question asks for the heat that must leave.'], [Q * th / tk, 'Turn the ratio over: the share that must leave is cold ÷ hot, less than 1.']],
+        ask: 'Least heat out', limit: 'min', ans: v, unit: 'kW', tol: rel(v, 0.006), traps: [[Q * c / h, CELS], [Q - v, 'That is the most work. The question asks for the heat that must leave.'], [Q * th / tk, 'Turn the ratio over: the share that must leave is cold ÷ hot, less than 1.']],
         hints: [H1, H2], sense: 'Between a third and a half of the heat must go, about 36 to 150 kW, even from a perfect engine. Real exhaust cools as it gives up its heat, so more must go: the design task shows why.' },
         q => { const z = [q(s), q(q(tk) / q(th))]; return [z, [...z.map(y => Q * y), q(Q / th) * tk, q(Q / q(th)) * q(tk), ...z.map(y => Q - q(Q * q(1 - y)))]]; });
     }
@@ -241,7 +241,7 @@ S['t2.ceiling'] = {
     return fit({ ctx: steam ? `A steam power station takes in ${sig(Q)} MW of heat, with steam at ${sig(h)} °C, and gives its waste heat to a river at ${sig(c)} °C. What is the most work it could deliver?` : `A jet engine burns fuel worth ${sig(Q)} MW. The mixed gas enters its turbine at ${sig(h)} K: take that as the hot side. The air outside is at ${sig(c)} K. What is the most work the second law allows from that heat?`,
       givens: [['heat in', Q, 'MW'], [steam ? 'hot' : 'gas entering the turbine', h, u], ['cold', c, u]],
       steps: [{ label: 'Ceiling, between 0 and 1', show: `1 − Tc ÷ Th = 1 − ${sig(tk, 5)} ÷ ${sig(th, 5)}`, v: share, unit: '', tol: tc(share), traps: [...(steam ? [[1 - c / h, CELS]] : []), [tk / th, 'That is the share that must leave. Subtract it from 1.'], [100 * share, PC]] }, { label: 'Most work', show: `${sig(Q)} MW × ${sig(share)}`, v, unit: 'MW', tol: rel(v, 0.006) }],
-      ask: 'Most work', ans: v, unit: 'MW', tol: rel(v, 0.006),
+      ask: 'Most work', limit: 'max', ans: v, unit: 'MW', tol: rel(v, 0.006),
       traps: [[Q - v, 'That is the least heat that must leave. The rest can become work.'], ...(steam ? [[Q * (1 - c / h), CELS]] : []), [Q * tk / (th - tk), 'You divided by the difference, Th − Tc. The share is 1 − Tc/Th.']],
       hints: [H1, H2], sense: steam ? 'The ceiling is about 60 to 68 % of the heat. One of the best real ones turns 46 % of its fuel’s energy into electricity. Most of the heat goes into water and steam that are cooler than this, so the true limit is lower.' : 'The ceiling is about 79 to 87 % of the heat. Real engines stay far below: most of their heat goes into cooler gas, and every part makes entropy.' },
       q => { const y = [q(tk / th), q(q(tk) / q(th))], z = [...y.map(e => q(1 - e)), q((th - tk) / th), q((th - tk) / q(th))]; return [z, [...z.map(e => Q * e), ...y.map(e => Q - q(Q * e))]]; });

@@ -245,6 +245,29 @@ for (const u of units) {
   { ({ ctx, pg, errs } = await open(u, '#practise', { rm: true })); await pg.waitForTimeout(300); if (id !== 't1') skip('D5 in Practise', "t1's own machine pictures"); const p5 = await pg.evaluate(() => { const S = JetSkills[JetUnit.skills ? JetUnit.skills[0] : Object.keys(JetSkills)[0]], s = document.querySelector('.u-fig svg, #u-fig svg'); return { t: s ? [...s.querySelectorAll('text')].map(e => e.textContent).join(' ') : '', own: !!(document.querySelector('.u-part[data-part="practise"] .item') || {}).stagePic }; });
     if (/t1\.html$/.test(u.out)) ok(p5.own && /work w/.test(p5.t) && !/\d/.test(p5.t), `${tag} D5: Practise shows the problem's machine, labels only (${JSON.stringify(p5)})`); await ctx.close(); }
   };
+  /* the home's two extra ways in: the story line (a unit that opens on Review, before it is started) and the exam depth row (a unit that has
+     that part). The page is opened with progress of its own each time. Runs in the part `page` */
+  const homeWays = async () => { const deep = await pg.evaluate(() => !!document.querySelector('#deep')), S = i => ({ [i]: { stage: 2, streak: 3, mastered: true, box: 1, due: Date.now() + 9e8, right: 3, tries: 3 } }), all = a => Object.assign({}, ...a.map(S));
+    ok(deep === (J.deep || []).length > 0, `${tag} home: a unit has an exam depth part when it has exam depth skills (${deep}, ${(J.deep || []).length})`);
+    const see = st => pgHome(st, async p => p.evaluate(() => { const l = document.querySelector('.u-story'), a = l && l.querySelector('a'), d = document.querySelector('.u-prow[href="#deep"]'), seen = e => !!e && !!e.offsetParent, pr = document.querySelector('#u-primary');
+      return { story: seen(l) ? l.innerText.trim() : '', to: a ? a.getAttribute('href') : '', tap: a ? Math.round(a.getBoundingClientRect().height) : 0, under: !!l && !!pr && pr.nextElementSibling === l, primary: pr ? pr.innerText.trim() : '', deep: seen(d), last: !!d && !d.parentElement.nextElementSibling, name: d ? d.textContent.replace(/\s+/g, ' ').trim() : '', mark: d ? d.querySelector('.n').textContent : '', cur: !!d && d.hasAttribute('aria-current'), rows: document.querySelectorAll('.u-prow').length }; }));
+    const fresh = await see(null), begun = await see({ skills: {}, done: { [parts[0] === 'review' ? id + '.check' : id + '.watch']: true } });
+    if (parts[0] === 'review') { ok(fresh.story === 'Here for the story? Go straight to Watch.' && fresh.to === '#watch' && fresh.under && fresh.primary === 'Start the unit', `${tag} home: the story line is right under Start the unit and leads to Watch (${JSON.stringify(fresh)})`);
+      ok(fresh.tap >= 44, `${tag} home: the story line's link is 44 px high to a finger (${fresh.tap})`); }
+    else ok(!fresh.story, `${tag} home: no story line in a unit that opens on Watch`);
+    ok(!begun.story, `${tag} home: the story line goes once the unit is started (${begun.story})`);
+    ok(fresh.rows === parts.length + (deep ? 1 : 0), `${tag} home: a row for each part, and one for exam depth only where there is one (${fresh.rows})`);
+    if (!deep) return; if (!fresh.deep) return ok(false, `${tag} home: exam depth has no row, so nothing more of it is tested`);
+    ok(fresh.deep && fresh.last && fresh.mark === String(parts.length + 1) && /Exam depth/.test(fresh.name) && /Optional, for engineering students/.test(fresh.name) && !/done/.test(fresh.name) && !fresh.cur, `${tag} home: exam depth is the last row, open from the start and marked optional (${JSON.stringify(fresh)})`);
+    const most = await see({ skills: all(J.deep.slice(1)), done: {} }), done = await see({ skills: all(J.deep), done: {} }), unit = await see({ skills: all(J.skills), done: { [id + '.check']: true, [id + '.watch']: true, [id + '.design']: true } });
+    ok(most.mark !== '✓' && !/, done/.test(most.name), `${tag} home: exam depth is not done while one of its skills is open (${most.name})`);
+    ok(done.mark === '✓' && /Exam depth, done/.test(done.name), `${tag} home: exam depth done shows ✓ and says so to a screen reader (${done.name})`);
+    ok(unit.deep && unit.mark !== '✓' && !unit.cur, `${tag} home: a mastered unit still has the open exam depth row (${unit.name})`);
+    await pgHome(null, async p => { await p.focus('.u-prow[href="#deep"]'); await p.waitForTimeout(150); const r = await p.evaluate(() => { const b = document.activeElement.getBoundingClientRect(), s = document.querySelector('#u-scroll').getBoundingClientRect(), at = document.elementFromPoint(b.left + b.width / 2, b.bottom - 4); return { gap: Math.round(Math.min(s.bottom, innerHeight) - b.bottom), hit: document.activeElement.contains(at) }; });
+      ok(r.gap >= 8 && r.hit, `${tag} home: the exam depth row with the focus is clear of the foot of the sheet (${JSON.stringify(r)})`);
+      await p.keyboard.press('Enter'); await p.waitForTimeout(500); const at = await p.evaluate(() => ({ route: document.body.dataset.route, open: !!document.querySelector('.u-part[data-part="deep"]:not([hidden])') || !document.querySelector('#deep').closest('[hidden]') })); ok(at.route === 'deep' && at.open, `${tag} home: the exam depth row opens exam depth (${JSON.stringify(at)})`); });
+  };
+  const pgHome = async (state, fn) => { const o = await open(u, '', { rm: true, ...(state ? { init: `try { localStorage.setItem('jet-course-skills', JSON.stringify(${JSON.stringify({ v: 1, ...state })})); } catch (e) {}` } : {}) }); try { return await fn(o.pg); } finally { await o.ctx.close(); } };
   /* where the learner is, and where to press: used by two parts */
   const place = () => pg.evaluate(i => { try { return JSON.parse(localStorage.getItem('jet-lesson-place') || '{}')[i] ?? null; } catch (e) { return null; } }, id);
   const at = () => pg.evaluate(() => __lesson.idx() + (__lesson.ended() ? 1 : 0));
@@ -262,7 +285,7 @@ for (const u of units) {
   ok(back.text.includes(J.module.short) && back.label.includes(J.module.short) && (!J.concept || back.label.includes(J.concept.name)), `${tag} Back reads "‹ ${J.module.short}" and its label names the concept (${back.label})`);
   ok(await pg.locator('#u-sheet .btn.primary:visible').count() === 1, `${tag} home has one primary action`);
   ok(/^(Start the unit|Continue: )/.test((await pg.locator('#u-primary').innerText()).trim()), `${tag} the primary reads "Start the unit"`);
-  ok(await pg.locator('.u-prow').count() === parts.length && parts.length >= 3, `${tag} a row per part (${parts.length})`);
+  ok(await pg.locator('.u-prow:not([href="#deep"])').count() === parts.length && parts.length >= 3, `${tag} a row per part (${parts.length})`); await homeWays();
   if (parts.includes('review')) { const t = await pg.locator('.u-prow[href="#review"] .sl').innerText(), n = J.pre.length; ok(t.startsWith(`${n} question${n === 1 ? '' : 's'} from `), `${tag} the Review row counts its questions in good grammar (${t})`); }
   ok(await pg.locator('#u-home details:not([open])').count() >= 2, `${tag} the disclosures start closed`);
   /* the theme: the sheet follows it, the stage never does */
