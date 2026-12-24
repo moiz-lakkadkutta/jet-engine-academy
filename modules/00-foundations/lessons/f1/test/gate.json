@@ -2,8 +2,9 @@
   "tests": [
     {"run": "cues.mjs"},
     {"run": "missions.mjs"},
-    {"run": "skills.mjs"},
-    {"run": "open.mjs", "args": ["--width", "{width}"]}
+    {"run": "open.mjs", "args": ["--width", "{width}"]},
+    {"run": "fan3d.mjs"},
+    {"run": "skills.mjs"}
   ],
   "helpers": {
     "frames.mjs": "takes pictures for a design review; checks nothing"
