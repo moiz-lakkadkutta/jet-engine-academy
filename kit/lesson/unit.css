@@ -73,6 +73,7 @@ body.u-page{display:block;height:100%;overflow:hidden;margin:0;background:var(--
   .u-sheet{position:fixed;left:0;right:0;bottom:0;height:var(--u-sheet-h,50vh);max-height:calc(100dvh - var(--bar-h));border-left:0;border-top:var(--s-border);border-radius:var(--r-l) var(--r-l) 0 0;box-shadow:0 -8px 32px rgba(0,0,0,.35),0 50vh 0 0 var(--sheet)}
   .u-sheet.u-drag{transition:none}
   .u-handle{display:grid;place-items:center;flex:none;width:var(--ctl-h);height:var(--ctl-h);margin:-4px auto -8px;border:0;background:none;cursor:grab;touch-action:none;border-radius:var(--r-s)}
+  .u-handle::before{content:"";position:absolute;top:0;bottom:8px;left:calc(var(--ctl-h) / 2 - 50vw);right:calc(var(--ctl-h) / 2 - 50vw)}   /* the whole strip above the tabs takes the finger, not the bar's own 44 px alone */
   .u-handle span{display:block;width:36px;height:4px;border-radius:2px;background:var(--s-ink-3)}
   .u-scroll{padding:var(--sp-2) var(--sp-4) var(--sp-6)}
   .u-panel{left:0;width:auto;border-left:0;box-shadow:none}
