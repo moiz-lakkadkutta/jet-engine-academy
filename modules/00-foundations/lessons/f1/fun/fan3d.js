@@ -168,6 +168,7 @@ function hands() {
     if (lastTap && n.t - lastTap.t < 320 && Math.hypot(n.x - lastTap.x, n.y - lastTap.y) < 28) { lastTap = null; look({ ...HOME }); return; }
     lastTap = n; tapAt(n.x, n.y); };
   view.addEventListener('pointerup', up); view.addEventListener('pointercancel', up);
+  view.addEventListener('dblclick', e => { if (e.target.closest('button') || !G) return; lastTap = null; look({ ...HOME }); });   // Safari on a phone sends a quick double tap as one touch and this
   view.addEventListener('wheel', e => { if (!e.ctrlKey && D.activeElement !== view) return; e.preventDefault(); look(zoomBy(v, Math.exp(-e.deltaY * .003))); }, { passive: false });   // a plain wheel scrolls, until the fan is chosen
   view.addEventListener('gesturestart', e => e.preventDefault());   // Safari's own page zoom
   view.addEventListener('keydown', e => { if (e.target !== view || e.ctrlKey || e.metaKey || e.altKey) return; const n = keyView(v, e.key); if (n) { e.preventDefault(); look(n); } });

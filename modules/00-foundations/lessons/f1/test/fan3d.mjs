@@ -75,6 +75,7 @@ const main = async () => {
   await pg.click('.f3d-next'); ok((await S(pg)).blade === (s.blade + 1) % 18, 'Next blade does the same without a tap');
   await pg.click('[data-t=in]'); await pg.click('[data-t=left]'); await pg.click('[data-t=up]'); const u = await S(pg); ok(u.v.zoom > 1 && u.v.az > s.v.az && u.v.pol > s.v.pol, 'buttons zoom, and turn the way a finger does');
   await pg.waitForTimeout(400); await pg.mouse.dblclick(X, Y - q * .3); ok(JSON.stringify((await S(pg)).v) === JSON.stringify(s.v), 'a double tap goes back to the first view');
+  await pg.click('[data-t=in]'); await pg.locator('.f3d-view').dispatchEvent('dblclick'); ok(JSON.stringify((await S(pg)).v) === JSON.stringify(s.v), 'Safari on a phone sends one touch and a dblclick for a double tap: that goes back too');
   await pg.focus('.f3d-view'); for (const k of ['ArrowRight', 'ArrowRight', 'ArrowDown', '+']) await pg.keyboard.press(k); const w = await S(pg); ok(near(w.v.az, s.v.az - 10, 1e-6) && near(w.v.pol, s.v.pol - 5, 1e-6) && w.v.zoom === 1.25, 'arrow keys turn 5° each, + zooms');
   ok(await pg.evaluate(() => __lesson.idx()) === 7, 'and the arrow keys did not change the step'); await pg.keyboard.press('Home');
   if (phone) { const c = await pg.context().newCDPSession(pg), touch = (type, d) => c.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: X - d, y: Y, id: 1 }, { x: X + d, y: Y, id: 2 }] });
