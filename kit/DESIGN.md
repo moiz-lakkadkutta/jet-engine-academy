@@ -541,7 +541,7 @@ The ladder and its counting are m1's (`practice.js`). This section fixes how eac
 | 2 right figures | Practise: a free note. Watch: "Right. To 3 figures it is 93.7." | as Close; as Right | Watch goes on |
 | Skill mastered | "Skill mastered." plus when it comes back for review | ✓, `--tile` | "Next skill: <name>" as the primary, then "Stop for today" (to the unit's home) and "Skip to the design task" as secondaries. "This is a good place to stop for today: your progress is saved." stands in the reply. Both it and "Stop for today" show only when progress can be saved |
 
-- Hint, Scratch pad and Calculator are quiet secondary buttons, and they hide once the problem is answered. On a phone the sheet goes to full height while the calculator is open, where its box and its = key need it, and back after. On a phone the hints open right under the question, and the calculator's values stand above its keys.
+- Hint, Scratch pad and Calculator are quiet secondary buttons, and they hide once the problem is answered. On a phone the sheet goes to full height while the calculator is open, where its box and its = key need it, and back after. On a phone the hints open right under the question, and the calculator's values stand above its keys: in one row that slides sideways where they, its box and its = key would not all fit.
 - Another skill's button keeps the open problem as it stands (boxes done, misses, hints, scratch pad) and its own button brings it back, until the page closes.
 - "At least N more problems" stands beside the skill's count until it is mastered. N is what clean answers alone would take: it is never too many, and clean answers never raise it.
 - After a second wrong choice the right one carries a ✓ and bold text, never a colour of its own.

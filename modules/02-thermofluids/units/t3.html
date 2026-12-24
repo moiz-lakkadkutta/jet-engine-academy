@@ -3413,6 +3413,8 @@ function padPanel(el, st) {
 
 LP.seePanel = (p, again) => { const sc = p.closest('.u-scroll'); if (!sc || getComputedStyle(p).position === 'fixed') return; const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), lo = S.top + (seg ? seg.offsetHeight : 0) + 8, hi = S.bottom - 12, box = e => e.getBoundingClientRect(), eq = p.querySelector('.eqk'), top = box(eq ? p.querySelector('input') : p).top, end = box(eq || p).bottom;
   if (eq && !again && end - top > hi - lo && sc.tall) { sc.tall(true); return LP.seePanel(p, true); }
+
+  const chips = p.querySelector('.chips:not(.slide)'); if (eq && chips && end - top > hi - lo) { chips.classList.add('slide'); return LP.seePanel(p, true); }
   const dy = Math.min(Math.max(0, end - hi), top - lo) || (top < lo ? top - lo : 0); if (Math.abs(dy) > 1) sc.scrollBy({ top: dy, behavior: 'auto' }); };
 
 function calcPanel(el, st, a, answerIn, next) {
@@ -5158,7 +5160,8 @@ const hold = (it, sc, place) => { place(); if (sc.settled) sc.settled(); const r
 
 const settle = el => { const it = el.matches('.item') ? el : el.querySelector('.item'), sc = it && it.closest('.u-scroll'), q = it && it.querySelector(':scope > .ctx'); if (!sc || !q || !q.offsetParent || document.documentElement.classList.contains('u-short')) return false;
   const row = [...it.querySelectorAll(':scope > form.num-row, li.blank')].find(e => e.offsetParent && e.querySelector('input:not(:disabled)') && getComputedStyle(e).position === 'sticky'); if (!row) return false;
-  const seg = sc.querySelector('.u-seg:not([hidden])'), base = sc.scrollTop, rowH = row.offsetHeight, place = () => { const S = sc.getBoundingClientRect(), lo = S.top + (seg ? seg.offsetHeight : 0) + 8, hi = Math.min(S.bottom, innerHeight) - rowH - 6, y = v => v - S.top + sc.scrollTop, box = e => e.getBoundingClientRect();
+  const seg = sc.querySelector('.u-seg:not([hidden])'), base = sc.scrollTop, place = () => { it.classList.remove('u-long'); const rowH = row.offsetHeight,
+    S = sc.getBoundingClientRect(), lo = S.top + (seg ? seg.offsetHeight : 0) + 8, hi = Math.min(S.bottom, innerHeight) - rowH - 6, y = v => v - S.top + sc.scrollTop, box = e => e.getBoundingClientRect();
     const parts = [...it.querySelectorAll(':scope > :is(.ctx, .givens, .how, .start), .chain > li.done')].filter(e => e.offsetParent && !(e.compareDocumentPosition(q) & 4)), ends = parts.map(e => y(box(e).bottom) - (hi - S.top)), cap = Math.max(0, y(box(q).top) - (lo - S.top)), must = parts.filter(e => e.matches('.ctx, .givens')).length;
     const long = box(parts[parts.length - 1]).bottom - box(q).top > hi - lo; it.classList.toggle('u-long', long); if (long) { sc.scrollTop += box(q).top - lo;
       const to = row.querySelector('input:not(:disabled)'), at = to && box(to).bottom <= Math.min(S.bottom, innerHeight) ? to : q; if (at === q) { q.tabIndex = -1; q.onkeydown = e => { if (e.key !== 'Tab' || e.shiftKey || !to || !to.isConnected || to.disabled) return; e.preventDefault(); to.focus({ preventScroll: true }); row.scrollIntoView({ block: 'nearest' }); }; }
@@ -7111,13 +7114,16 @@ html:not(.u-short) .u-page .item:not(:has(.markall),.many,.u-long) > .chain > li
 html:not(.u-short) .u-page .item.u-long:not(:has(.markall),.many) > .chain > li.blank:has(input:not(:disabled)):not(:has(.fb:not([hidden]))),
 html:not(.u-short) .u-page .item.u-long > form.num-row:is(.final,.predict):has(input:not(:disabled)){position:static}
 
-@media (max-width:599.98px) and (max-height:759.98px){html:not(.u-short) .u-page .item > form.num-row.predict:has(input:not(:disabled)){position:static}}
+@media (max-width:599.98px) and (max-height:759.98px){html:not(.u-short) .u-page .item:not(.u-long) > form.num-row.predict:has(input:not(:disabled)){position:static}}
 .u-page .item > .worked > .kick:focus{outline:none;box-shadow:none}
 
 .u-page .ask .choices button.right{font-weight:700}
 .u-page .ask .choices button.right::before{content:"✓ "}
 
 @media (max-width:599.98px){.u-page .calc .chips{display:flex;margin:var(--sp-2) 0}}
+
+.u-page .calc .chips.slide{display:flex;flex-wrap:nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
+.u-page .calc .chips.slide .mini{flex:none;white-space:nowrap}
 
 
 

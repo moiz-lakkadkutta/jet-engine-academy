@@ -389,6 +389,8 @@ function padPanel(el, st) {
    the stage (unit.css) moves nothing */
 LP.seePanel = (p, again) => { const sc = p.closest('.u-scroll'); if (!sc || getComputedStyle(p).position === 'fixed') return; const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), lo = S.top + (seg ? seg.offsetHeight : 0) + 8, hi = S.bottom - 12, box = e => e.getBoundingClientRect(), eq = p.querySelector('.eqk'), top = box(eq ? p.querySelector('input') : p).top, end = box(eq || p).bottom;
   if (eq && !again && end - top > hi - lo && sc.tall) { sc.tall(true); return LP.seePanel(p, true); }
+  /* still too high: the values go in one row that slides sideways, so that they, the box and the = key are in view together */
+  const chips = p.querySelector('.chips:not(.slide)'); if (eq && chips && end - top > hi - lo) { chips.classList.add('slide'); return LP.seePanel(p, true); }
   const dy = Math.min(Math.max(0, end - hi), top - lo) || (top < lo ? top - lo : 0); if (Math.abs(dy) > 1) sc.scrollBy({ top: dy, behavior: 'auto' }); };
 /* a.vals: [name, value, unit, text]: the text is the value as the question prints it, so the two never differ. answerIn: the box "Use as answer" fills; next(): the box to fill once that one is answered. With none open there is no such button */
 function calcPanel(el, st, a, answerIn, next) {
