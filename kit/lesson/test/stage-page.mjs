@@ -1,5 +1,9 @@
 // The built unit page, the "Stage" page (kit/DESIGN.md §13), in Chromium: every unit page in tools/pages.json "units".
-//   node kit/lesson/test/stage-page.mjs [unit ...]      (QA_VIEWPORT=390|1280, default 1280)
+//   node kit/lesson/test/stage-page.mjs [unit ...] [--part page|moves|picture|design]      (QA_VIEWPORT=390|1280, default 1280)
+// Without --part every check runs, one after another. The gate starts the four parts as four programs, each in a slot of its own
+// (STAGE_PARTS in units.mjs, read by tools/qa/lessons.mjs). No part needs another. A check that stands in no part fails, so the parts together are always the whole test:
+//   page: the home, routes, the Watch, Practise, Do        moves: changes of part, clicks, the saved place, the notes, every end button
+//   picture: the opening picture and its movement           design: the final design list, D1 to D13
 // Run by the lessons gate (node tools/qa/qa.mjs lessons --unit <id> --viewport 390|1280) for each unit that has a page.
 // Checks: nothing loads from the network; the course bar (Back to the module concept, the hub, the theme); home (one
 // primary action, a row per part); the routes (#review #watch #practise #do, unknown -> home, a history entry each,
@@ -11,12 +15,17 @@ import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const reg = JSON.parse(readFileSync(ROOT + 'tools/pages.json', 'utf8'));
-const want = process.argv.slice(2);
-const units = (await import('./units.mjs')).pick(want);
+const { pick, STAGE_PARTS: NAMES } = await import('./units.mjs'), argv = process.argv.slice(2);
+const at0 = argv.indexOf('--part'), only = at0 < 0 ? process.env.STAGE_ONLY || '' : argv.splice(at0, 2)[1] || '?';   // STAGE_ONLY=design: the older way to ask for that part
+if (only && !NAMES.includes(only)) { console.log(`FAIL no part named ${only}: nothing was tested (${NAMES.join(', ')})`); process.exit(1); }
+const want = argv;
+const units = pick(want);
 const W = process.env.QA_VIEWPORT || '1280', VP = { 390: { width: 390, height: 844 }, 1280: { width: 1280, height: 800 } }[W];
-let fails = 0, passes = 0; const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL ' + m); } };
+let fails = 0, passes = 0, now = ''; const ok = (c, m) => { if (!now) { fails++; console.log('FAIL this check stands in no part, so it would run in all or in none: ' + m); } else if (c) passes++; else { fails++; console.log('FAIL ' + m); } };
 const PARTS = { review: 'Review', watch: 'Watch', practise: 'Practise', do: 'Do' };
 const b = await chromium.launch();
+/* runs its checks when the whole test or this part was asked for */
+const part = async (name, run) => { if (!NAMES.includes(name)) throw Error(`no part named ${name}`); if (only && only !== name) return; now = name; await run(); now = ''; };
 
 /* four wrong values for the answer box on screen (i: the step it is in, or none for the final box), from the problem's own right answer. Each is
    a plain miss: at least 5 % and three tolerances away from every right value of the problem and every named slip, and from the slips that any
@@ -131,7 +140,6 @@ for (const u of units) {
   /* what this unit has: a check that does not apply is named with its reason, never passed over in silence */
   const skip = (what, why) => console.log(`NOTE ${tag} skipped: ${what} (${why})`);
   const recorded = existsSync(ROOT + u.src + '/voice.js');   // read from the unit's folder, so a page built without its voice fails
-  ok(recorded === await pg.evaluate(() => !!(window.JET_UNIT.voice || document.querySelector('#u-voice'))), `${tag} the page carries a recorded voice when its unit has one (${recorded})`);
   /* a form with more than one box (m2: stages and radius): the last one is the slider's own, the others take the middle of the model's other choices */
   const fillAll = async (form, v) => { const B = pg.locator(form + ' input'), n = await B.count(); if (n > 1) { const g = pg.locator('#do .stg button'), m = Math.ceil(await g.count() / 2) || 1; for (let k = 0; k < n - 1; k++) await B.nth(k).fill(String(fillAll.other || m)); } await B.nth(n - 1).fill(String(v)); return B.nth(n - 1); };
   /* hand steps between Do's prediction and its live model (.hand: numbers and verdicts, one after another). Each number is missed twice,
@@ -145,7 +153,6 @@ for (const u of units) {
       else if (await pg.locator(VERDICT).count()) { for (let k = 0; k < 6; k++) { const left = pg.locator(VERDICT), was = await pg.locator('#do .hand > *').count(); if (!await left.count()) break; await left.first().click(); await pg.waitForTimeout(120); if (await open() || await pg.locator('#do .hand > *').count() > was) break; } }
       else return [n, await open(), 'no step to answer']; }
     return [n, await open(), '']; };
-  /* the design list on its own (STAGE_ONLY=design, for work on it); the gate runs everything */
   const design = async () => {
   /* ---- the final design list (D1 to D13) ---- */
   const stageNow = () => pg.evaluate(() => { const eq = document.querySelector('#eq'), svg = [...document.querySelectorAll('#u-ws .pic svg')].find(e => e.getClientRects().length), vis = e => { for (let p = e; p && p.nodeType === 1; p = p.parentElement) { const c = getComputedStyle(p); if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity < .05) return false; } return true; };
@@ -238,7 +245,13 @@ for (const u of units) {
   { ({ ctx, pg, errs } = await open(u, '#practise', { rm: true })); await pg.waitForTimeout(300); if (id !== 't1') skip('D5 in Practise', "t1's own machine pictures"); const p5 = await pg.evaluate(() => { const S = JetSkills[JetUnit.skills ? JetUnit.skills[0] : Object.keys(JetSkills)[0]], s = document.querySelector('.u-fig svg, #u-fig svg'); return { t: s ? [...s.querySelectorAll('text')].map(e => e.textContent).join(' ') : '', own: !!(document.querySelector('.u-part[data-part="practise"] .item') || {}).stagePic }; });
     if (/t1\.html$/.test(u.out)) ok(p5.own && /work w/.test(p5.t) && !/\d/.test(p5.t), `${tag} D5: Practise shows the problem's machine, labels only (${JSON.stringify(p5)})`); await ctx.close(); }
   };
-  if (process.env.STAGE_ONLY === 'design') { await ctx.close(); await design(); continue; }
+  /* where the learner is, and where to press: used by two parts */
+  const place = () => pg.evaluate(i => { try { return JSON.parse(localStorage.getItem('jet-lesson-place') || '{}')[i] ?? null; } catch (e) { return null; } }, id);
+  const at = () => pg.evaluate(() => __lesson.idx() + (__lesson.ended() ? 1 : 0));
+  const spot = async sel => { const q = await pg.locator(sel).first().boundingBox(); return [q.x + q.width / 2, q.y + q.height / 2]; };
+  if (only && only !== 'page') await ctx.close();   // the page part goes on with the page just opened
+  await part('page', async () => {
+  ok(recorded === await pg.evaluate(() => !!(window.JET_UNIT.voice || document.querySelector('#u-voice'))), `${tag} the page carries a recorded voice when its unit has one (${recorded})`);
   ok(net.length === 0, `${tag} nothing from the network (${net.slice(0, 3).join(', ')})`);
   ok(await pg.evaluate(() => [...document.styleSheets].every(s => !s.href) && !document.querySelector('link[href*="googleapis"]')), `${tag} no stylesheet links: the fonts are embedded`);
   ok(await pg.evaluate(async () => { await document.fonts.ready; return ['400 16px "Inter Tight"', '400 16px "Instrument Serif"', '400 16px "JetBrains Mono"'].every(f => document.fonts.check(f)); }), `${tag} the three faces load from data: URLs`);
@@ -433,6 +446,9 @@ for (const u of units) {
   ok(rd.n > 1 && !rd.bad.length, `${tag} Do: the slider's label, value and verdict are whole and apart over the whole range (${rd.n} values, longest "${rd.long}", ${rd.bad.length} bad: ${rd.bad.slice(0, 3).join('; ')})`);
   await ctx.close();
 
+  });
+
+  await part('moves', async () => {
   /* ---- the long morph (m1 step 7 to 8): the picture has words on it in every frame ---- */
   if (id !== 'm1') skip('the long morph', 'm1 steps 7 to 8 only'); else { ({ ctx, pg, errs } = await open(u, '#watch'));
     const mo = await pg.evaluate(async () => { const op = e => { let o = 1; for (let p = e; p; p = p.parentElement) o *= +getComputedStyle(p).opacity; return o; }, wait = ms => new Promise(r => setTimeout(r, ms)); __lesson.go(6); await wait(1500); __lesson.go(7); let lo = 99, at = 0, dark = 0, last = performance.now(); const t0 = last;
@@ -456,9 +472,6 @@ for (const u of units) {
   }
 
   /* ---- a double click on Continue goes on by one step: the second click never lands on what the new layout put there ---- */
-  const place = () => pg.evaluate(i => { try { return JSON.parse(localStorage.getItem('jet-lesson-place') || '{}')[i] ?? null; } catch (e) { return null; } }, id);
-  const at = () => pg.evaluate(() => __lesson.idx() + (__lesson.ended() ? 1 : 0));
-  const spot = async sel => { const q = await pg.locator(sel).first().boundingBox(); return [q.x + q.width / 2, q.y + q.height / 2]; };
   ({ ctx, pg, errs } = await open(u, '#home'));
   await ctx.close();
   const dbl = [];
@@ -530,6 +543,9 @@ for (const u of units) {
     const snap = () => pg.evaluate(() => document.querySelector('#u-sheet').dataset.snap), s1 = await snap(), [x2, y2] = await spot('#u-handle'); await pg.touchscreen.tap(x2, y2); await pg.waitForTimeout(700); const s2 = await snap();
     ok(s1 === 'full' && s2 === 'half', `${tag} after a drag, one tap on the handle moves the sheet (${s1} -> ${s2})`); await ctx.close(); }
 
+  });
+
+  await part('picture', async () => {
   /* ---- the home picture: whole from the first frame; its own loops run, only on the home, never with reduced motion ---- */
   const shot = async () => { const a = await pg.locator('#u-fig').screenshot(); return a.toString('base64'); };
   const pics = async gap => { const a = await shot(); await pg.waitForTimeout(gap); return a !== await shot(); };
@@ -585,6 +601,9 @@ for (const u of units) {
   await pg.click('#next'); await pg.waitForTimeout(250); await seg('practise'); await seg('watch'); ok(!await card(), `${tag} after a step of the learner's own, the resume card is not offered again`);
   await ctx.close();
 
+  });
+
+  await part('moves', async () => {
   /* ---- every end button of Review, Practise and Do lands on its part, or on a page that exists ---- */
   const dead = [], went = [];
   for (const [r, state] of [['review', 0], ['practise', 0], ['practise', 1], ['do', 0], ['do', 1]].filter(([r]) => parts.includes(r))) {
@@ -625,12 +644,16 @@ for (const u of units) {
     await ctx.close(); }
   ok(!dead.length && went.length >= parts.length - 1, `${tag} every end button lands (${went.join(', ')}${dead.length ? '; DEAD: ' + dead.join('; ') : ''})`);
 
-  await design();
+  });
 
+  await part('design', design);
+
+  await part('moves', async () => {
   /* ---- the authored Watch page: a question passed over gets the note's dashed edge there too ---- */
   { const c = await b.newContext({ viewport: VP }); await c.route(/^https?:/, r => r.abort()); const p = await c.newPage(); await p.goto('file://' + ROOT + u.out.replace(/units\/([^/]+)\.html$/, 'lessons/$1/watch.html') + `#step=${asks[0].i + 1}`); await p.waitForTimeout(600); await p.click('#next'); await p.waitForTimeout(200);
     const n = await p.evaluate(() => { const f = document.querySelector('.ask .fb'), s = getComputedStyle(f); return [f.textContent.slice(0, 22), s.borderTopStyle, parseFloat(s.borderTopWidth), getComputedStyle(f, '::before').content]; }); ok(/^Try to answer/.test(n[0]) && n[1] === 'dashed' && n[2] >= 1 && /≈/.test(n[3]), `${tag} the authored Watch page shows a note as a note (${n})`); await c.close(); }
+  });
 }
 await b.close();
-console.log(`stage page: ${units.length} unit(s) at ${W}: ${passes} passed, ${fails} failed`);
+console.log(`stage page${only ? ', part ' + only : ''}: ${units.length} unit(s) at ${W}: ${passes} passed, ${fails} failed`);
 process.exitCode = fails ? 1 : 0;
