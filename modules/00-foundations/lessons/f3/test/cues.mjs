@@ -67,13 +67,13 @@ try {
     await ctx.close(); }
 
   /* (p) keyboard: Tab from the question reaches the answer (the guess, the formula and the number steps) */
-  for (const [n, w] of [[2, 390], [5, 390], [9, 390], [9, 1280], [11, 390], [11, 1280], [12, 1280]]) {
+  for (const [n, w] of [[2, 390], [5, 390], [9, 390], [9, 1280], [11, 390], [11, 1280], [12, 1280], [16, 390], [16, 1280]]) {
     const { page, ctx } = await open(browser, BASE, W.replace('?mute', `?mute#step=${n - 1}`), { width: w, height: w < 1024 ? 844 : 800 }); await page.waitForFunction(() => window.__lesson);
     if (n === 12) { await page.click('.ask .choices button[data-j="1"]'); await page.waitForTimeout(400); }   /* the step before it is a question: answer it, then go on */
     await page.click('#next'); await page.waitForTimeout(1200); ok(await page.evaluate(() => __lesson.idx()) === n - 1, `p: Next reaches step ${n} at ${w}`); await page.focus('#askq');
     const seq = [];
     for (let i = 0; i < 2; i++) { await page.keyboard.press('Tab'); seq.push(await page.evaluate(() => { const e = document.activeElement; return e.id === 'numIn' ? 'input' : e.matches('.ask form button[type=submit]') ? 'check' : e.matches('.ask .choices button') ? 'choice' + e.dataset.j : e.matches('.ask input') ? 'input' : e.id || e.tagName; })); }
-    ok(`p: step ${n} at ${w}: Tab from the question reaches the answer`, n === 2 || n === 11 ? seq.join() === 'choice0,choice1' : seq[0] === 'input', seq.join());
+    ok(`p: step ${n} at ${w}: Tab from the question reaches the answer`, [2, 11, 16].includes(n) ? seq.join() === 'choice0,choice1' : seq[0] === 'input', seq.join());
     await ctx.close(); }
 } finally { await browser.close(); srv.close(); }
 console.log(`f3 cues: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

@@ -50,9 +50,11 @@ P.guess = svg(440, 230, 'The push points straight down. The movement points down
   + now(T(372, 100, '?', 'n b')) + done(T(220, 222, 'one strut is softer', 'n b', 'middle')), { done: 'The push points straight down and the movement leans across, because one strut is softer than the other.' });
 
 /* the answer to the hook: the push along the soft strut. The same rig, simplified: struts as lines, two arrows on one line */
+/* both struts at 45°; the soft one is a coil along its own line, from the bearing (210, 110) to the floor (330, 230) */
+const coil = Array.from({ length: 14 }, (_, i) => { const u = i < 1 ? 24 : i > 12 ? 170 : 34 + (i - 1) * 11.2, w = i < 1 || i > 12 ? 0 : i % 2 ? 11 : -11; return `${i ? 'L' : 'M'}${P.r1(210 + (u + w) * Math.SQRT1_2)} ${P.r1(110 + (u - w) * Math.SQRT1_2)}`; }).join('');
 P.fix = svg(440, 280, 'The jack now pushes at 45 degrees, along the soft strut. The movement points along the same line.',
-  `${L(210, 110, 110, 230, 'ax', ' style="stroke-width:12"')}<path d="M210 110L230 134L218 146L250 158L238 170L270 182L258 194L290 206L310 230" class="cv"/>${L(90, 236, 330, 236, 'ax')}<circle cx="210" cy="110" r="24" class="box"/>`
-  + G(A(122, 22, [66, 66]) + T(112, 50, 'push', 'n', 'end'), 0, 0) + G(A(210, 110, [92, 92]) + T(318, 180, 'movement', 'n'), 1, 1)
+  `${L(210, 110, 90, 230, 'ax', ' style="stroke-width:12"')}<path d="${coil}" class="cv"/>${L(70, 236, 350, 236, 'ax')}<circle cx="210" cy="110" r="24" class="box"/>`
+  + G(A(122, 22, [66, 66]) + T(112, 50, 'push', 'n', 'end'), 0, 0) + G(A(244, 108, [76, 76]) + T(304, 134, 'movement', 'n'), 1, 1)
   + G(T(210, 268, `${F.sup.big} µm for each kN`, 'n b', 'middle'), 2, 2));
 /* the end card: the two arrows on one line */
 P.end = svg(330, 190, 'The push and the movement on one line: the support does not turn this push.',

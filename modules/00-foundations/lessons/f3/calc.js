@@ -12,11 +12,11 @@ const A_ = {                         // declared assumptions (plan v2 rule 10)
   S_PER_MIN: 60,
   SUP: [5, 2, 2, 5],                 // the lesson's support, µm for each kN: across row, then down row (illustrative)
   TEST: [2, 1],                      // the push the learner tests in the Watch, kN
-  FIND: [4, 2, 2, 7], TRY: [1, 3, 2],   // the Watch's search: another support, µm for each kN (illustrative), and the pushes [1, s] it tries
+  FIND: [4, 2, 2, 7], TRY: [1, 3, 2], NEXT: [0.5, 2, 4],   // the Watch's search: another support, µm for each kN (illustrative), the pushes [1, s] it tries, and the learner's choices for the last
   DO: [6, 2, 2, 3],                  // the Do's support, µm for each kN (illustrative)
   PUSH: 10,                          // the jack's push, kN
-  MIX: [6, 8],                       // the push of the number question, kN [across, down]
-  F: [4, 3], V: [20, 10]             // the dot-product example: force in kN, velocity in m/s, [across, down]
+  MIX: [4, 10],                      // the push of the number question, kN [across, down]: the hook's push down, and some across. Not [6, 8]: 50, the hook's reading, is 52 rounded, so the player could not name that slip
+  F: [30, 40], V: [0.2, 0.1]         // the dot-product example, illustrative: a jack pushes a landing gear leg down; force in kN, velocity in m/s, [across, down]
 };
 const mul = (m, v) => [m[0] * v[0] + m[1] * v[1], m[2] * v[0] + m[3] * v[1]], dot = (a, b) => a[0] * b[0] + a[1] * b[1], size = v => Math.hypot(v[0], v[1]);
 const dir = d => [Math.cos(rad(d)), Math.sin(rad(d))], angle = v => deg(Math.atan2(v[1], v[0]));
@@ -25,7 +25,7 @@ const favourite = m => { const h = (m[0] + m[3]) / 2, s = Math.hypot((m[0] - m[3
 
 /* the hook: straight down with the jack */
 const down = mul(A_.SUP, [0, A_.PUSH]), sup = favourite(A_.SUP);
-const mix = mul(A_.SUP, A_.MIX), power = dot(A_.F, A_.V);
+const mix = mul(A_.SUP, A_.MIX), mixDown = mix[1] / A_.MIX[1], power = dot(A_.F, A_.V);
 /* the struts: along each, stiffness is one over the factor */
 const kSoft = 1000 / sup.big, kStiff = 1000 / sup.small;   // kN/mm
 
@@ -50,5 +50,5 @@ const test = { p: A_.TEST, out: mul(A_.SUP, A_.TEST), k: factors(A_.SUP, A_.TEST
 const H = { first: [1, 1], s: 0.5, b: [1, -2] };
 H.a = [1, H.s]; H.kFirst = factors(A_.DO, H.first); H.k = s => factors(A_.DO, [1, s]); H.kA = H.k(H.s)[0]; H.outB = mul(A_.DO, H.b); H.kB = factors(A_.DO, H.b)[0]; H.at = angle(H.a); H.atB = angle(H.b);
 
-window.F3 = { A: A_, mul, dot, size, dir, angle, favourite, down, sup, mix, power, kSoft, kStiff, D, HT, N1, W, rt, rh, rm, U, Cx, Wrel, beta, move, factors, test, find, Q, H };
+window.F3 = { A: A_, mul, dot, size, dir, angle, favourite, down, sup, mix, mixDown, power, kSoft, kStiff, D, HT, N1, W, rt, rh, rm, U, Cx, Wrel, beta, move, factors, test, find, Q, H };
 })();

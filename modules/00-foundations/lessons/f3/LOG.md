@@ -160,4 +160,16 @@ Settled on main 32d15f9: `method` and `methodMiss` (f3.derive gives one pair for
 - f3.eig, "find s": named under "cut" in `test/exam-stage-allow.json`, because 0.25, 0.5, 2, 3 and 4 have no figures to cut off.
 - On update 8 as merged (269bbb0c): the gate 43 of 43 at 390 and 1280, at the first try; all of the lesson's own tests passed.
 - routes.mjs: 1,352,559 right and 846,851 wrong answers typed, 0 judged wrongly.
-- Still open, for the batch after round 2: the other findings of the design and wording reviews.
+
+## After tester round 2: one batch, nothing added
+
+What happened to each finding is in `panel.md`, column Outcome. The main changes:
+
+- **Watch, step 16 is now a question.** The rule of the search is spoken: across bigger, push down less; down bigger, push down more. The learner chooses the next s. Step 15 shows the sums for s = 1. The exact method is in the optional text.
+- **Practise, "find s":** the question asks to try values on the scratch pad and to type only the s whose two factors come out equal. The reply to a wrong s gives the rule, not the two factors. A wrong s that is typed still counts as a miss: the shared player has no other way.
+- **Numbers that fit the machine:** ropes lie 10° to 13° above the slope, a rubber mount is 20 to 90 mm, engines are dragged at walking pace.
+- **Step 7** has a drawn landing gear leg, **step 5** a small fan. The leg's numbers are examples, declared in `calc.js`. The fan has 18 blades, the GEnx number in the reference data.
+- **Step 9** pushes with [4, 10] kN, not [6, 8]: 50, the reading of step 1, is 52 rounded, so that slip could not be named.
+- **Do:** after the last question the focus goes to the reply, not to the link far below. The reply compares the prediction with the best and the worst angle.
+- **Watch: 589 words (592 before), 18 steps.** At the speed of the voices recorded so far (127 to 144 words a minute) that is about 4.1 to 4.6 minutes, a little over the 4 minutes of the rule. f2 has 605 words and m2 626.
+- **Tests that follow these changes:** `stage.mjs` (all 18 steps; a whole number is looked for as a number, and the player's own "Step 8" button does not count as the answer 8), `cues.mjs` (step 16), `unit-page.mjs` (the ✓ or ✗ that the reply box draws, no longer a typed one), `keyboard.mjs` (the reply first, then the link), `routes.mjs` (the new machines; one allowance: "1/8 is 0.125" may stand in the question, and it is never the answer).

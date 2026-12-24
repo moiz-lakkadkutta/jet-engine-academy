@@ -20,7 +20,7 @@
   .lede{color:var(--ink-2);line-height:1.55;margin:var(--sp-3) 0 var(--sp-4)}
   .due{display:block;padding:var(--sp-3) var(--sp-4);border-radius:var(--r-m);border:1px solid var(--accent);color:var(--ink);text-decoration:none;margin-bottom:var(--sp-4)}
   .due[hidden]{display:none}
-  #do .whyq .fbw{scroll-margin:140px 0 16px}
+  #do .whyq .fbw{scroll-margin:84px 0 16px}
   ol.parts{list-style:none;padding:0;margin:0 0 var(--sp-5);display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2)}
   ol.parts a{display:block;padding:var(--sp-2) var(--sp-3);border-radius:var(--r-m);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:var(--fs-min);line-height:1.35}
   ol.parts a b{display:block;font-size:var(--fs-body)}
@@ -83,7 +83,7 @@
     <h3>When you master this unit, you can</h3>
     <ol>
       <li>Split a force or a wind into two parts, and add arrows part by part. <span class="opt">Split arrows into parts and add them</span></li>
-      <li>Find the wind that a moving blade feels, and the angle of rain seen by a cyclist. <span class="opt">Velocity seen from a moving part</span></li>
+      <li>Find the wind that a moving blade feels, and the angle of rain seen by a cyclist. <span class="opt">Velocity seen from a moving blade or rider</span></li>
       <li>Find how much of one arrow lies along another. Multiply by the other’s size to get the dot product, such as a force’s power. <span class="opt">The part along an arrow, the dot product and power</span></li>
       <li>Put a push through a 2 × 2 matrix and read what comes out, one row at a time. <span class="opt">Put an arrow through a 2 × 2 matrix</span></li>
       <li>Test whether a matrix turns a push, and search for the directions that a symmetric matrix does not turn. <span class="opt">Find the directions that are not turned</span></li>
@@ -97,7 +97,7 @@
       <thead><tr><th scope="col">Topic</th><th scope="col">Strang, <i>Introduction to Linear Algebra</i>, 5th ed.</th><th scope="col"><i>University Physics Volume 1</i>, OpenStax (free online)</th></tr></thead>
       <tbody>
         <tr><td>Arrows, parts, adding</td><td>ch. 1</td><td>ch. 2</td></tr>
-        <tr><td>Velocity seen from a moving part</td><td></td><td>ch. 4</td></tr>
+        <tr><td>Velocity seen from a moving blade or rider</td><td></td><td>ch. 4</td></tr>
         <tr><td>Dot product; power</td><td>ch. 1</td><td>ch. 2 and 7</td></tr>
         <tr><td>Matrix times arrow</td><td>ch. 1 and 2</td><td></td></tr>
         <tr><td>Eigenvectors and eigenvalues</td><td>ch. 6</td><td></td></tr>
@@ -131,8 +131,8 @@
 
     <h3>Sources</h3>
     <ul>
-      <li>ESN 011’s numbers come from the course reference engine, JetRef. ESN 011’s numbers on this page and in the lesson are computed from it, never typed in.</li>
-      <li>S. V. Semenov and M. Sh. Nikhamkin, “Condition Monitoring of Aircraft Engine Rotor System with Stiffness Anisotropy of Rotor Supports”, Springer, 2016, doi 10.1007/978-3-319-20463-5_35 (abstract).</li>
+      <li>ESN 011’s numbers come from the course’s reference engine.</li>
+      <li>S. V. Semenov, M. Sh. Nikhamkin, N. A. Sazhenkov and I. V. Semenova, “Condition Monitoring of Aircraft Engine Rotor System with Stiffness Anisotropy of Rotor Supports. Comparative Analysis of Accelerometers Mounting Schemes”, in <i>Advances in Condition Monitoring of Machinery in Non-Stationary Operations</i>, Springer, 2016, pp. 463–471, doi 10.1007/978-3-319-20463-5_35 (abstract).</li>
       <li>G. Strang, <i>Introduction to Linear Algebra</i>, 5th ed., Wellesley-Cambridge Press, 2016.</li>
       <li><i>University Physics Volume 1</i>, OpenStax, 2016.</li>
     </ul>
@@ -140,6 +140,7 @@
   <details class="key" id="key"><summary>Symbols and words used in this unit</summary>
     <dl>
       <dt>Arrow (vector)</dt><dd>something with a size and a direction: a push, a speed, a movement. Written [across, down].</dd>
+      <dt>Velocity</dt><dd>a speed with its direction, so an arrow.</dd>
       <dt>Part (component)</dt><dd>how much of an arrow points across, or down.</dd>
       <dt>Minus sign in an arrow</dt><dd>the other way: [1, −1] is one across and one up.</dd>
       <dt>Angle</dt><dd>measured from straight across, turning towards straight down, unless the question says something else.</dd>
@@ -151,6 +152,7 @@
       <dt>Eigenvalue, factor</dt><dd>how many times larger an eigenvector comes out.</dd>
       <dt>µm</dt><dd>micrometre: a thousandth of a millimetre.</dd>
       <dt>µm/kN</dt><dd>how far a support moves for each kilonewton of push. A large number means a soft support.</dd>
+      <dt>kt</dt><dd>knots, the speed unit of pilots, about 0.51 m/s.</dd>
       <dt>Strut</dt><dd>a straight bar that holds something up.</dd>
       <dt>Letters in the formulas</dt><dd>a, b, c, d are numbers in an arrow or a matrix; each problem says which. F is a force, P a power, Q a size squared, u and v speeds, p and q pushes, g and h factors.</dd>
       <dt>Clean answer</dt><dd>right on the first try, with no hints and no worked solution. Three clean answers on your own, with every type of problem in the skill done clean once, master a skill.</dd>
@@ -164,7 +166,7 @@
   const P = window.JetPractice, SK = window.JetSkills, M = window.F3, PIC = window.F3P, f = window.LP.f;
   const PRE = ['f1.angle','f1.solve','f1.factor'], SKILLS = ['f3.add','f3.rel','f3.dot','f3.mat','f3.eig','f3.derive'];
   const $ = s => document.querySelector(s);
-  $('#lede').textContent = `A jack pushes ESN 011’s fan shaft straight down with ${f(M.A.PUSH)} kN. The shaft moves ${f(M.down[1])} µm down, and also ${f(M.down[0])} µm across. Here you learn why, and how to find the push that moves it straight.`;
+  $('#lede').textContent = `A jack pushes ESN 011’s fan shaft straight down with ${f(M.A.PUSH)} kN. The shaft moves ${f(M.down[1])} µm down, and also ${f(M.down[0])} µm across. Here you learn why, and how to find a push that moves it exactly the way you push.`;
 
   // when mastered skills next come back, in words: "tomorrow, 3 skills"
   const nextReview = () => { const ds = Object.values(P.state().skills).filter(s => s.mastered && s.due).map(s => Math.max(1, Math.round((s.due - Date.now()) / 864e5))); if (!ds.length) return ''; const d = Math.min(...ds), n = ds.filter(x => x === d).length; return `${d === 1 ? 'tomorrow' : 'in ' + d + ' days'}, ${n} skill${n > 1 ? 's' : ''}`; };
@@ -242,7 +244,7 @@
     { lead: `The matrix is symmetric: the ${S[1]} appears twice. So the second direction is at right angles to [1, ${H.s}]. Swap the two parts and change one sign: [${H.s}, −1]. Twice that is [${br(H.b)}].`, lab: `4. Factor of the push [${br(H.b)}] kN =`, v: H.kB, unit: U, tol: 0.05, hints: [`Movement across: first number × ${H.b[0]}, plus second number × (${neg(H.b[1])}).`, `Then divide by the push across, ${H.b[0]} kN.`],
       how: `(${S[0]} × ${H.b[0]} + ${S[1]} × (${neg(H.b[1])})) ÷ ${H.b[0]} = ${H.kB} ${U}.`, then: `Down agrees: ${neg(B2)} ÷ (${neg(H.b[1])}) = ${B2 / H.b[1]}.`,
       traps: [[B2, `That is the movement down. A factor is a movement divided by the same part of the push, as in ${neg(B2)} ÷ (${neg(H.b[1])}).`], [-B2, `That is the movement down, without its sign. A factor is a movement divided by the same part of the push, as in ${neg(B2)} ÷ (${neg(H.b[1])}).`], [-H.kB, `Minus divided by minus is plus: look again at ${neg(B2)} ÷ (${neg(H.b[1])}).`], [S[0] * H.b[0] - S[1] * H.b[1], `The push down is ${neg(H.b[1])}, so its part is taken away.`], [H.kA, `That is the factor of the push [1, ${H.s}].`], [S[0], 'That is the first number only. Use the second number × the push down too.']] },
-    { lead: `The two factors are ${H.kA} and ${H.kB}. The bigger factor is the softest direction: the shaft moves most that way.`, lab: '5. Angle of the softest push, from straight across =', v: H.at, dp: 1, unit: '°', tol: 0.5, hints: [`Which push has the factor ${H.kA}? Tangent = its part down ÷ its part across.`, 'Undo the tangent with tan⁻¹, as in f1.'],
+    { lead: `The two factors are ${H.kA} and ${H.kB}. The push with the bigger factor points along the softest direction: the shaft moves most that way.`, lab: '5. Angle of the softest push, from straight across =', v: H.at, dp: 1, unit: '°', tol: 0.5, hints: [`Which push has the factor ${H.kA}? Tangent = its part down ÷ its part across.`, 'Undo the tangent with tan⁻¹, as in f1.'],
       how: `tan⁻¹(${H.s} ÷ 1) = ${f(H.at, 1)}°.`,
       traps: [[90 - H.at, 'That is the angle from straight down. Measure from straight across: part down ÷ part across.'], [H.s, `That is the tangent, ${H.s}. Undo it with tan⁻¹, with the calculator in degrees.`], [H.atB, 'That is the push with the smaller factor: the stiffest direction.'], [180 + H.atB, 'That is the push with the smaller factor: the stiffest direction.'], [45, `That is the angle of the push [${br(H.first)}]. This push is [1, ${H.s}].`], [Math.floor(H.at), 'Nearly. Work it out again, and round only at the end.']] }];
   const SOLVED = `<h4 class="solh">Worked solution</h4><ol>
@@ -251,18 +253,18 @@
       <li>Try s = 0.25. Across: ${across(0.25)}. Down: ${downK(0.25)}. Down is bigger, so push down more.</li>
       <li>Try s = ${H.s}. Across: ${across(H.s)}. Down: ${downK(H.s)}. They are equal: the push [1, ${H.s}] is not turned.</li>
       <li>The matrix is symmetric, so the second direction is at right angles: [${br(H.b)}]. Its factor is (${S[0]} × ${H.b[0]} + ${S[1]} × (${neg(H.b[1])})) ÷ ${H.b[0]} = ${H.kB}.</li>
-      <li>${H.kA} is larger than ${H.kB}, so [1, ${H.s}] is the softest direction.</li>
+      <li>${H.kA} is larger than ${H.kB}, so the push [1, ${H.s}] points along the softest direction.</li>
       <li>Its angle is tan⁻¹(${H.s} ÷ 1) = ${f(H.at, 1)}°, which is ${Q.ANS}° to the nearest degree.</li></ol>
       <p><strong>Does it make sense?</strong> A push straight across moves the shaft ${S[0]} µm across for each kN. A push straight down moves it only ${S[3]} µm down. So the softest direction must be nearer to straight across than to straight down, and ${Q.ANS}° is.</p>
-      <p><strong>On the job:</strong> a sensor at ${Q.ANS}° sees ${H.kA} µm for each kN. At right angles to that, it sees only ${H.kB} for the same size of push. This is a slow, simplified test: a real sensor’s angle also depends on what it must find.</p>`;
+      <p><strong>On the job:</strong> push along ${Q.ANS}°, and a sensor on that line sees ${H.kA} µm for each kN. Push at right angles to that, and a sensor on the new line sees only ${H.kB}. This is a slow, simplified test. On a real engine, the sensor is usually an accelerometer fixed to the casing. It feels the casing shake, and does not see the shaft itself. Its angle also depends on what it must find.</p>`;
   window.F3DO = { HAND, SOLVED };   // for the tests and the copy sheet
   const doTask = el => {
     el.innerHTML = `<div class="item design">
       <div class="dpic before">${PIC.place}</div>
-      <p class="ctx">Another bearing on the test stand has a different support. You have one vibration sensor, and one place to put it. A sensor reads only the movement along its own line. So at the wrong angle, it can miss most of the movement.</p>
+      <p class="ctx">Another bearing on the test stand has a different support. You have one vibration sensor, and one place to put it. It is a small probe fixed to the test stand, beside the shaft. It reads only the shaft’s movement along its own line. So at the wrong angle, it can miss most of the movement.</p>
       <ul class="ctx facts">
         <li>The support’s matrix, in µm for each kN: top row ${S[0]}, ${S[1]}; second row ${S[2]}, ${S[3]}.</li>
-        <li>The push always has the same size. You choose its angle.</li>
+        <li>The push always has the same size, but it can point at any angle. You choose the angle.</li>
         <li>Angles start at straight across (0°) and turn towards straight down (90°).</li>
       </ul>
       <p class="ctx"><strong>At which angle does the shaft move most, to the nearest whole degree?</strong></p>
@@ -273,7 +275,8 @@
       <div class="row2 tools"><button type="button" class="tool" data-t="pad" aria-expanded="false">✎ Scratch pad</button><button type="button" class="tool" data-t="calc" aria-expanded="false">Calculator</button></div>
       <div class="panels"><div class="panel pad" hidden></div><div class="panel calc" hidden></div></div>
       <div class="model" hidden>
-        <div class="slider"><label for="dsl">Push at</label> <button type="button" class="mini" data-d="-10" aria-label="10 degrees less">−10</button><button type="button" class="mini" data-d="-1" aria-label="1 degree less">−1</button><input id="dsl" type="range" min="0" max="${MAX}" step="1" value="${START}"><button type="button" class="mini" data-d="1" aria-label="1 degree more">+1</button><button type="button" class="mini" data-d="10" aria-label="10 degrees more">+10</button> <output for="dsl" aria-live="off"></output><span class="live" aria-hidden="true"></span></div>
+        <p class="ctx" id="dhow">Slide the push to the angle you found. Do the two arrows lie on one line there? Does any other angle move the shaft more?</p>
+        <div class="slider"><label for="dsl">Push at</label> <button type="button" class="mini" data-d="-10" aria-label="10 degrees less">−10</button><button type="button" class="mini" data-d="-1" aria-label="1 degree less">−1</button><input id="dsl" type="range" min="0" max="${MAX}" step="1" value="${START}" aria-describedby="dhow"><button type="button" class="mini" data-d="1" aria-label="1 degree more">+1</button><button type="button" class="mini" data-d="10" aria-label="10 degrees more">+10</button> <output for="dsl" aria-live="off"></output><span class="live" aria-hidden="true"></span></div>
         <div class="dz"><div class="dpic"></div><div class="dread"></div></div>
         <p class="sum" aria-live="polite"></p>
         <form class="num-row final"><label for="dans">Softest angle =</label> <input id="dans" inputmode="decimal" autocomplete="off" aria-describedby="dfb"> <span>°</span> <button class="btn primary" type="submit">Check</button></form>
@@ -304,9 +307,10 @@
       h.innerHTML = `<p class="ctx"><strong>Now work it out by hand.</strong> A push is written [across, down]. The model opens after step 5.</p>`;
       next(0); };
     const next = i => { if (HAND[i] && HAND[i].search && Math.abs(my.s - H.s) <= HAND[i].tol) i++;   // the first s was already the right one
-      if (i === HAND.length) { q('.dpic.before').remove(); q('.model').hidden = false; draw(); q('.fbp').innerHTML += ' Your hand-worked angle is below. Turn the push on the model to check it.'; if (!q('.calc').hidden) calc(); rng.focus(); return; }
+      if (i === HAND.length) { q('.dpic.before').remove(); q('.model').hidden = false; draw(); q('.fbp').innerHTML += ' Your hand-worked angle is below.'; if (!q('.calc').hidden) calc(); rng.focus(); return; }
       const s = HAND[i], li = document.createElement('div'); let miss = 0, hint = 0, last = null; li.className = 'hv'; q('.hand').append(li);
-      li.innerHTML = `${s.lead ? `<p class="ctx">${s.lead}</p>` : ''}<form class="num-row"><label for="dh${i}">${s.lab}</label> <input id="dh${i}" inputmode="${s.v < 0 ? 'text' : 'decimal'}" autocomplete="off" aria-describedby="dhf${i}"> <span>${s.unit}</span> <button class="btn primary" type="submit">Check</button></form><div class="row2"><button type="button" class="tool" data-h>Hint 1 of ${s.hints.length}</button><button type="button" class="tool show" hidden>Show me this step</button></div><ol class="hints" hidden aria-live="polite"></ol>${s.search ? '<ol class="tries" hidden aria-label="Your tries"></ol>' : ''}<p class="fb fbs" id="dhf${i}" role="status" hidden></p>`;
+      let told = i; while (!HAND[told].lead) told--;   // the sentence that names the push: this step's own, or the last one said (steps 2 and 3c go on with the same push)
+      li.innerHTML = `${s.lead ? `<p class="ctx" id="dhl${i}">${s.lead}</p>` : ''}<form class="num-row"><label for="dh${i}">${s.lab}</label> <input id="dh${i}" inputmode="${s.v < 0 ? 'text' : 'decimal'}" autocomplete="off" aria-describedby="dhl${told} dhf${i}"> <span>${s.unit}</span> <button class="btn primary" type="submit">Check</button></form><div class="row2"><button type="button" class="tool" data-h>Hint 1 of ${s.hints.length}</button><button type="button" class="tool show" hidden>Show me this step</button></div><ol class="hints" hidden aria-live="polite"></ol>${s.search ? '<ol class="tries" hidden aria-label="Your tries"></ol>' : ''}<p class="fb fbs" id="dhf${i}" role="status" hidden></p>`;
       const g = x => li.querySelector(x), inp = g('input'), say = (t, k = '') => { const b = g('.fb'); b.hidden = false; b.className = `fb fbs ${k}`; b.innerHTML = t;   // the mark (✗, ✓ or ≈) comes from the class (kit/lesson/unit.css)
         b.scrollIntoView({ block: 'nearest' }); };
       const free = t => { say(t + ' Not counted as wrong.'); inp.focus(); };
@@ -329,35 +333,37 @@
       if (!q('.calc').hidden) calc(); inp.focus(); li.scrollIntoView({ block: 'nearest' }); };
     rng.oninput = draw; live.model = { at: PIC.sweep, min: 0, max: MAX };   // a unit page frames its stage for the whole range (kit/lesson/unit.js)
     el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { rng.value = Math.min(MAX, Math.max(0, +rng.value + +b.dataset.d)); draw(); });
-    q('form.final').onsubmit = e => { e.preventDefault(); const inp = q('#dans'), v = degrees(inp.value); fb.hidden = false; requestAnimationFrame(() => { if (!fb.classList.contains('good')) fb.scrollIntoView({ block: 'nearest' }); });   // the message, on screen
-      if (!Number.isFinite(v)) { fb.classList.add('bad'); fb.textContent = 'Type a number of degrees first.'; return; }
+    q('form.final').onsubmit = e => { e.preventDefault(); const inp = q('#dans'), v = degrees(inp.value); fb.hidden = false; fb.className = 'fb'; requestAnimationFrame(() => { if (!fb.classList.contains('ok')) fb.scrollIntoView({ block: 'nearest' }); });   // the message, on screen; its mark (✗, ✓ or ≈) comes from the class, as in the steps by hand
+      if (!Number.isFinite(v)) { fb.textContent = 'Type a number of degrees first.'; return; }
       const d = Math.min(MAX, Math.round(line(v)) % 180), m = model(d), at = `At ${d}°`, typed = String(v).replace('-', '−'), same = Math.abs(v - d) > 0.5 ? ` (${typed}° is on the same line as ${d}°)` : '';
       rng.value = right(v) ? Q.ANS : d; draw();   // the picture and the verdict show the push the feedback is about
       if (!right(v)) { inp.setAttribute('aria-invalid', 'true'); fb.classList.add('bad');
-        fb.innerHTML = '<strong>✗ Not yet.</strong> ' + (stiff(v) ? `${at}${same} the support hardly turns the push. But the shaft moves only ${f(m.size, 2)} µm for each kN: this is the stiffest direction. Look for the other one.`
+        fb.innerHTML = '<strong>Not yet.</strong> ' + (stiff(v) ? `${at}${same} the support hardly turns the push. But the shaft moves only ${f(m.size, 2)} µm for each kN: this is the stiffest direction. Look for the other one.`
           : off(v, 90 - Q.best) <= Q.TOL ? `${at}${same} the movement is ${f(Math.abs(m.turn), 1)}° away from the push. Did you measure from straight down? Measure from straight across.`
           : off(v, -Q.best) <= Q.TOL ? Math.sin(v * Math.PI / 180) < 0 ? `At ${typed}° the push points across and up. That is the same line as ${d}°. Angles here turn towards straight down.` : `${at}${same} the push points back and down. Start from straight across, and turn towards straight down by less than 90°.`
           : off(v, Q.best) <= 6 ? `So close. ${at}${same} the movement is still ${f(Math.abs(m.turn), 1)}° away from the push. Turn the push until the two arrows lie on one line.`
           : `${at}${same} the shaft moves ${f(m.size, 2)} µm for each kN, ${f(Math.abs(m.turn), 1)}° away from the push. Turn the push towards the movement, and it moves more.`); inp.focus(); inp.select(); return; }
-      inp.removeAttribute('aria-invalid'); fb.classList.remove('bad'); fb.classList.add('good');
-      const miss = off(pred, Q.best);
-      fb.innerHTML = `<strong>✓ Right: ${Q.ANS}° to the nearest degree.</strong> The shaft moves ${f(Q.big, 2)} µm for each kN. ${Math.abs(line(v) - v) > 0.5 ? 'Your angle is the same line, pushed the other way. ' : ''}Check it with the push [1, ${H.s}]: the matrix gives [${M.mul(S, H.a).join(', ')}], which is ${f(Q.big)} times [1, ${H.s}]. ${miss <= 3 ? `Your prediction, ${f(pred)}°, was within 3°: well judged.` : `Your prediction was ${f(pred)}°, ${f(miss)}° away.`}`;
+      inp.removeAttribute('aria-invalid'); fb.classList.add('ok');
+      const miss = off(pred, Q.best), worst = Q.best + 90, whole = Math.round(line(v)) === Q.ANS;   // whole: the angle asked for; else it is within Q.TOL, and the reply says how it was rounded
+      fb.innerHTML = `<strong>${whole ? `Right: ${Q.ANS}° to the nearest degree.` : `Right: within ${Q.TOL}° of the softest angle.`}</strong> ${whole ? '' : `That angle is ${f(Q.best, 1)}°, so ${Q.ANS}° to the nearest degree. `}${Math.abs(line(v) - v) > 0.5 ? 'Your angle is the same line, pushed the other way. ' : ''}Check it with the push [1, ${H.s}]: the matrix gives [${M.mul(S, H.a).join(', ')}], which is ${f(Q.big)} times [1, ${H.s}]. ${miss <= 3 ? `Your prediction, ${f(pred)}°, was within 3°: well judged.` : `Your prediction was ${f(pred)}°, ${f(miss)}° away.`} At ${f(pred)}° the shaft moves ${f(M.move(pred).size, 2)} µm for each kN. The best angle gives ${f(Q.big, 2)}, and the worst, ${f(worst)}°, gives ${f(Q.small, 2)}.`;
       q('form.final').querySelectorAll('input, button').forEach(x => { x.disabled = true; });
       const ex = { q: 'Why do the two arrows lie on one line at the softest angle?', ans: 1,
-        choices: ['The two numbers on the diagonal of the matrix are equal', 'The factor across and the factor down are equal there', 'A symmetric matrix never turns a push'],
+        choices: ['The first number of the top row and the last number of the second row are equal', 'The factor across and the factor down are equal there', 'A symmetric matrix never turns a push'],
         whyNot: [`They are ${S[0]} and ${S[3]}: not equal. Look at the two factors of this push.`, '', `It does turn most pushes. Straight down, the movement is ${f(Math.abs(M.move(90).turn), 1)}° away from the push.`] };
       const w = q('.whyq'); w.hidden = false;
       w.innerHTML = `<p id="whyq"><strong>${ex.q}</strong></p><div class="choices judge" role="group" aria-labelledby="whyq">${ex.choices.map((t, k) => `<button type="button" data-k="${k}">${esc(t)}</button>`).join('')}</div><p class="fbw" role="status"></p>`;
-      const told = t => { const o = w.querySelector('.fbw'); o.innerHTML = t; requestAnimationFrame(() => o.scrollIntoView({ block: 'nearest' })); };   // the reply, whole and on screen
+      const told = (t, k) => { const o = w.querySelector('.fbw'); o.className = `fbw fb ${k}`; o.innerHTML = t; requestAnimationFrame(() => o.scrollIntoView({ block: 'nearest' })); };   // the reply, whole and on screen
       w.querySelectorAll('button').forEach(b => b.onclick = () => {
         if (b.getAttribute('aria-disabled') === 'true') return;
-        if (+b.dataset.k !== ex.ans) { b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); b.tabIndex = -1; w.querySelector('button:not([aria-disabled])')?.focus(); told(`<strong>Not that one.</strong> ${ex.whyNot[+b.dataset.k]}`); return; }
+        if (+b.dataset.k !== ex.ans) { b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); b.tabIndex = -1; w.querySelector('button:not([aria-disabled])')?.focus(); told(`<strong>Not that one.</strong> ${ex.whyNot[+b.dataset.k]}`, 'bad'); return; }
         w.querySelectorAll('button').forEach(x => { x.setAttribute('aria-disabled', 'true'); x.setAttribute('aria-pressed', String(x === b)); if (x !== b) x.tabIndex = -1; }); b.classList.add('chosen');
-        told(`<strong>Yes.</strong> Both parts grow by the same factor, so the direction stays the same: it is an eigenvector. This support has two such directions, at right angles. Their factors are ${f(Q.big)} and ${f(Q.small)} µm for each kN. The larger factor is the softest direction, so the sensor goes there.`);
+        told(`<strong>Yes.</strong> Both parts grow by the same factor, so the direction stays the same: it is an eigenvector. This support has two such directions, at right angles. Their factors are ${f(Q.big)} and ${f(Q.small)} µm for each kN. The push with the larger factor points along the softest direction, so the sensor goes on that line.`, 'ok');
         P.mark('f3.design');
-        const ec = document.createElement('div'); ec.className = 'endcard'; ec.innerHTML = doEnd(); const so = q('.solution'); so.innerHTML = SOLVED; so.hidden = false; so.after(ec); const a = ec.querySelector('a'); if (a) setTimeout(() => a.focus({ preventScroll: true }), 50);
+        const ec = document.createElement('div'); ec.className = 'endcard'; ec.innerHTML = doEnd(); const so = q('.solution'); so.innerHTML = SOLVED; so.hidden = false; so.after(ec);
+        const o = w.querySelector('.fbw'); o.removeAttribute('role'); o.tabIndex = -1; o.focus({ preventScroll: true });   // the focus goes to the reply, so it is read once; Tab goes on to the way back, after the worked solution
       });
-      w.querySelector('button').focus();
+      w.querySelector('button').focus({ preventScroll: true });
+      requestAnimationFrame(() => { w.scrollIntoView({ block: 'nearest' }); fb.scrollIntoView({ block: 'nearest' }); });   // the question, and above all the verdict's first line
     };
     q('#dpred').focus();
   };

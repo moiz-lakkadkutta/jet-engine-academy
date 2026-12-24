@@ -63,6 +63,7 @@ try {
   ok(await tabTo(page, () => document.activeElement.matches('#do .whyq button[data-k="1"]'), null, 6), 'the right reason is reachable by keys');
   await page.keyboard.press('Enter'); await page.waitForTimeout(300);
   ok(await page.evaluate(() => JetPractice.state().done['f3.design'] === true), 'design task passed by keys');
-  ok(await page.evaluate(() => document.activeElement.matches('#do .endcard a')), 'focus moves to the way on');
+  ok(await page.evaluate(() => { const e = document.activeElement, b = e.getBoundingClientRect(); return e.matches('#do .whyq .fbw') && b.top >= 0 && b.bottom <= innerHeight; }), 'focus moves to the reply, on screen');
+  await page.keyboard.press('Tab'); ok(await page.evaluate(() => document.activeElement.matches('#do .endcard a')), 'one Tab from the reply reaches the way on');
 } finally { await browser.close(); srv.close(); }
 console.log(fails ? `keyboard: ${fails} failed` : 'keyboard: all passed'); process.exit(fails ? 1 : 0);
