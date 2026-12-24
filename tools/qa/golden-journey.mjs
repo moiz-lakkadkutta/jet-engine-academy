@@ -88,6 +88,7 @@ const seed = async (pg, storage) => {
 
 try {
   const ctx = await browser.newContext({ viewport: VPS[vpName] });
+  await ctx.route(u => /^https?:/.test(u.href) && !u.href.startsWith(ORIGIN), r => r.abort());   // nothing from the network: the hub's visit counter would hold the page's load when its site is silent, and count each test as a visit
   await ctx.clock.setFixedTime(T0);
   const pg = await ctx.newPage(), errs = [];
   pg.on('pageerror', e => errs.push(e.message));
