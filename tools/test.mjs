@@ -111,7 +111,9 @@ const steps = [
   ['what the browser\'s voice says', ['kit/lesson/test/spoken.mjs'], { counted: true }],
   ['unit factory self-test (new-unit.mjs)', ['tools/new-unit.mjs', '--self-test'], { counted: true }],
   ['persona panel runner self-test', ['tools/panel.mjs', '--self-test'], { counted: true }],
-  ['voice build: retry, quota, resume (fake fetch)', ['docs/lessons/voice/test/build-voice.test.mjs'], { counted: true }]
+  ['voice build: retry, quota, resume (fake fetch)', ['docs/lessons/voice/test/build-voice.test.mjs'], { counted: true }],
+  /* measures every recorded clip with ffmpeg (needed on the machine): -17 to -15 LUFS, peak at most -1 dB */
+  ['recorded lessons: how loud they are', ['docs/lessons/voice/test/loudness.test.mjs'], { counted: true }]
 ];
 const A = options(process.argv.slice(2));
 if (A.bad) { console.error(`QA_BAD_ARG: ${A.bad}. Fix: node tools/test.mjs [--jobs 1..8] [--reuse]`); process.exitCode = 2; }
