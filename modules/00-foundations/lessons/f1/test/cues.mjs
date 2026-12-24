@@ -2,9 +2,9 @@
 // sentences) and check at each sentence that exactly the parts cued up to it are drawn (data-at), and that each
 // sentence's data-hi parts are highlighted while it is on. Also: reduced motion still builds sentence by sentence.
 // Adapted from kit/lesson/test/cues.mjs for this unit.
-//   node modules/00-foundations/lessons/f1/test/cues.mjs [base URL, default http://127.0.0.1:8791/]
+//   node modules/00-foundations/lessons/f1/test/cues.mjs [base URL, default: the files of this repo]
 import { chromium } from '../../../../../tools/qa/node_modules/playwright/index.mjs';
-const BASE = process.argv[2] || 'http://127.0.0.1:8791/', U = BASE + 'modules/00-foundations/lessons/f1/watch.html?mute';
+const BASE = process.argv[2] || new URL('../../../../../', import.meta.url).href, U = BASE + 'modules/00-foundations/lessons/f1/watch.html?mute';
 let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL ' + m); } };
 const b = await chromium.launch(), errs = [];
 const run = async (reduce, only) => {
@@ -17,8 +17,7 @@ const run = async (reduce, only) => {
     if (!steps[i].pic || (only && !only.includes(i + 1))) continue;
     await pg.evaluate(n => { location.hash = '#step=' + n; }, i + 1); await pg.waitForTimeout(250);
     await pg.evaluate(() => { const v = document.getElementById('voice'); if (v) v.checked = false; });
-    const playBtn = () => pg.locator('button', { hasText: /^(▶|↺)/ }).first();
-    await playBtn().click();
+    await pg.click('#play');
     for (let k = 0; k < steps[i].n; k++) {
       const seen = await pg.waitForFunction(k => { const s = document.querySelectorAll('#cap .s'); return s[k] && s[k].classList.contains('on'); }, k, { timeout: 15000 }).then(() => true, () => false);
       ok(seen, `${reduce ? 'reduced ' : ''}step ${i + 1}: sentence ${k} came on`); if (!seen) break;
