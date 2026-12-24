@@ -1,0 +1,19 @@
+{
+  "tests": [
+    {"run": "cp.mjs"},
+    {"run": "cues.mjs"},
+    {"run": "hand.mjs"},
+    {"run": "home.mjs"},
+    {"run": "keys.mjs"},
+    {"run": "labels.mjs"},
+    {"run": "loop.mjs"},
+    {"run": "referee.mjs"},
+    {"run": "routes.mjs"},
+    {"run": "stage.mjs"},
+    {"run": "traps.mjs"}
+  ],
+  "helpers": {
+    "serve.mjs": "the page server and page opener the tests share",
+    "frames.mjs": "takes pictures for a design review; checks nothing"
+  }
+}
