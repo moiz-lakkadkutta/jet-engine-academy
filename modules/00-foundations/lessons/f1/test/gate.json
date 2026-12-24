@@ -1,6 +1,7 @@
 {
   "tests": [
     {"run": "cues.mjs"},
+    {"run": "missions.mjs"},
     {"run": "skills.mjs"}
   ],
   "helpers": {

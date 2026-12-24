@@ -27,7 +27,9 @@ body.u-page .btn.primary:hover{background:var(--fun-go-hover)}
 .u-page .u-stage .pic svg text.u.m{fill:var(--fun-unit)}
 .u-page .u-stage .pic svg .cut{stroke:var(--fun-cut)}
 
-/* what is done, in green with its tick; the fuel in the tanks, gold as on the truck */
+/* fuel is gold, on the truck, in the tanks and in the sums' bars */
+.u-page .u-stage .pic svg .bar{fill:var(--fun-truck);opacity:1}
+/* what is done, in green with its tick */
 .u-page .pring{--ink:var(--s-fun-done)}
 .u-page .tank .bar,.u-page .tank .now{fill:var(--fun-truck)}
 /* Practise says what the open skill builds, on the heading's own line, so the question stands no lower */
