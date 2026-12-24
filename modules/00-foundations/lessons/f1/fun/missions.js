@@ -32,7 +32,7 @@ function engine(o = {}) {
     defs += `<clipPath id="${p}k">${m.part === 'fan' ? `<path d="${LINE.fan}"/>` : m.box.map(([a, b, c, d]) => `<rect x="${a}" y="${b}" width="${c - a}" height="${d - b}"/>`).join('')}</clipPath>`;
     return `<g style="--tri-1:var(${m.c})"${o.fresh === m.key ? ' class="fun-new"' : ''}><defs>${e.defs}</defs><g clip-path="url(#${p}k)">${e[m.layer]}</g></g>`; };
   const order = ['watch', 'f1.factor', 'f1.solve', 'f1.angle', 'f1.spin', 'design'].map(k => M.findIndex(m => m.key === k));
-  for (const i of order) if (!on(M[i])) body += `<path class="fun-bp" d="${LINE[M[i].part]}"/>`;
+  for (const i of order) if (!on(M[i])) body += `<path class="fun-bp${o.next === M[i].key ? ' next' : ''}" style="--fun-c:var(${M[i].c})" d="${LINE[M[i].part]}"/>`;
   for (const i of order) if (on(M[i])) body += metalOf(M[i], i);
   /* the whole engine runs: cold air in, warm air past the core, hot gas out */
   const air = all ? [['M-104-46H-68', '--temp-1'], ['M-104 0H-68', '--temp-1'], ['M-104 46H-68', '--temp-1'], ['M182-66H262', '--temp-2'], ['M182 66H262', '--temp-2'], ['M250-26H300', '--temp-4'], ['M250 26H300', '--temp-4']].map(([d, c]) => `<path class="fun-air" d="${d}" style="stroke:var(${c})"/>`).join('') : '';
@@ -56,10 +56,10 @@ function dress(home) {
   for (const where of ['watch', 'practise', 'do']) { const li = list.querySelector(`a.u-prow[href="#${where}"]`)?.closest('li'); if (!li) continue;
     li.insertAdjacentHTML('beforeend', `<ul class="fun-ms" aria-label="${where === 'practise' ? 'Missions' : 'Mission'} in this part">${M.map((m, i) => m.where !== where ? '' : `<li><button type="button" class="fun-mi${has(m) ? ' got' : ''}" data-m="${i}" style="--fun-c:var(${m.c})">${icon(m, has(m))}<span><span class="fun-t">${m.name}</span><span class="fun-p">${has(m) ? `<b>✓ You built the ${m.part}.</b> ${m.can}` : `Builds the <b>${m.part}</b>`}</span></span></button></li>`).join('')}</ul>`); }
 }
-let box = null, lastStage = '';
+let box = null, lastStage = null;
 function stage(h, sub) {
   const st = D.getElementById('u-stage'); if (!st) return; if (!box) { box = D.createElement('div'); box.className = 'fun-stage'; st.append(box); }
-  const key = earned().map(m => m.key).join(); if (key === lastStage) return; const was = lastStage.split(','), fresh = lastStage && earned().find(m => !was.includes(m.key)); lastStage = key;
+  const key = earned().map(m => m.key).join(); if (key === lastStage) return; const was = (lastStage || '').split(','), fresh = lastStage && earned().find(m => !was.includes(m.key)); lastStage = key;
   box.innerHTML = `${engine({ fresh: fresh && fresh.key })}<div><p class="fun-h">${h}</p><p class="fun-sub">${sub}</p></div>`;
 }
 /* a mission opens its part; a skill's mission opens Practise at that skill, through the skill's own button there */
@@ -67,18 +67,20 @@ D.addEventListener('click', e => { if (e.target.closest?.('.fun-again')) return 
   location.hash = '#' + m.where; if (m.where !== 'practise') return;
   let k = 0; const go = () => { const s = D.querySelector(`.u-part[data-part="practise"] .skillnav button[data-s="${m.key}"]`), first = D.querySelector('.u-part[data-part="practise"] .mount > button'); if (s) { if (!window.__practice || window.__practice.id !== m.key) s.click(); } else { if (first && k === 0) first.click(); if (k++ < 20) setTimeout(go, 50); } }; setTimeout(go, 0); });
 
-/* ---- in Practise: what the open skill builds ---- */
+/* ---- in Practise: the engine so far, small, beside the heading, with the part the open skill builds; where the stage would only
+   show the flight again, the engine stands there large (look.css, body.fun-prac) ---- */
+function big() { const f = D.getElementById('u-fig'), hook = window.LESSON?.steps.find(b => b.pic)?.pic, on = D.body.dataset.route === 'practise' && !!f && f.dataset.src === hook; D.body.classList.toggle('fun-prac', on); if (f) on ? f.setAttribute('aria-hidden', 'true') : f.removeAttribute('aria-hidden'); if (on) stage(...said(earned().length)); }
 function builds() { const id = window.__practice && window.__practice.id, m = M.find(x => x.key === id), sec = D.querySelector('.u-part[data-part="practise"] section.part, section.part#practise'); if (!m || !sec) return;
   let p = sec.querySelector('.fun-now'); if (!p) { p = D.createElement('p'); p.className = 'fun-now'; const h = sec.querySelector('h2'); if (!h) return; h.after(p); }
-  const on = has(m), html = `${icon(m, on)}<span>${on ? '✓ ' : 'Builds the '}${m.part}${on ? ' built' : ''}</span>`; p.classList.toggle('got', on); if (p.dataset.k !== m.key + on) { p.dataset.k = m.key + on; p.innerHTML = html; } }
+  const on = has(m), all = earned().map(x => x.key).join(), html = `<span class="fun-mini" aria-hidden="true">${engine({ next: m.key })}</span><span>${on ? '✓ ' : 'Builds the '}${m.part}${on ? ' built' : ''}</span>`; p.classList.toggle('got', on); if (p.dataset.k !== m.key + all) { p.dataset.k = m.key + all; p.innerHTML = html; } }
 D.addEventListener('jet:item', builds);
 
-/* ---- a part is built: one short word. It takes no focus and covers no answer; a tap or 6 seconds puts it away, and the home keeps it ---- */
+/* ---- a part is built: one short word. It takes no focus and covers no answer and no tab: it lies over the course bar; a tap or 6 seconds puts it away, and the home keeps it ---- */
 let live = null, off = 0;
 function toast(m) {
   if (!live) { live = D.createElement('div'); live.className = 'fun-toast'; live.setAttribute('role', 'status'); D.body.append(live); }
   const all = earned().length === M.length; clearTimeout(off);
-  live.innerHTML = `<button type="button" tabindex="-1" style="--fun-c:var(${m.c})">${icon(m, true)}<span><strong>${all ? 'ESN 011 is complete!' : `You built the ${m.part}!`}</strong><span class="fun-l">${m.can}</span></span></button>`;
+  live.innerHTML = `<button type="button" tabindex="-1" style="--fun-c:var(${m.c})"><span class="fun-mini" aria-hidden="true">${engine({ fresh: m.key })}</span><span><strong>${all ? 'ESN 011 is complete!' : `You built the ${m.part}!`}</strong><span class="fun-l">${m.can}</span></span></button>`;
   live.firstChild.onclick = () => { live.innerHTML = ''; }; off = setTimeout(() => { live.innerHTML = ''; }, 6000);
 }
 
@@ -90,7 +92,8 @@ function start() {
   const home = D.getElementById('u-home'); if (!home || !P() || !window.JetPics) return false;
   let before = new Set(earned().map(m => m.key)); dress(home);
   new MutationObserver(() => dress(home)).observe(home, { childList: true });
-  P().on(() => { const got = earned(), fresh = got.filter(m => !before.has(m.key)); before = new Set(got.map(m => m.key)); builds(); if (fresh.length) tell(fresh[fresh.length - 1]); });
+  const sf = D.getElementById('u-fig'); if (sf) new MutationObserver(big).observe(sf, { childList: true, attributes: true, attributeFilter: ['data-src'] }); new MutationObserver(big).observe(D.body, { attributes: true, attributeFilter: ['data-route'] });
+  P().on(() => { const got = earned(), fresh = got.filter(m => !before.has(m.key)); before = new Set(got.map(m => m.key)); builds(); big(); if (fresh.length) tell(fresh[fresh.length - 1]); });
   return true;
 }
 window.F1Fun = { missions: M, earned, engine, toast };
