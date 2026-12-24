@@ -19,7 +19,9 @@ export const marking = (N = 200, skillsFile = new URL('../skills.js', import.met
   for (const id of ['c4.tsfc', 'c4.specific', 'c4.trip', 'c4.link', 'c4.exam', 'c4.range']) for (const o of [{ solo: true }, {}]) for (let i = 1; i <= N * 14; i++) { const p = ctx.JetSkills[id].gen(rng(i * 7919), o), c = V[p.variant] = V[p.variant] || { bad: 0, ex: '' }; T.problems++;
     const wrong = x => { c.bad++; T.bad++; c.ex = c.ex || x; }; if ([p, ...p.steps].some(x => (x.traps || []).some(t => /at least 4 figures/.test(t[1])))) wrong('carries the keep-4 message');
     for (const [k, a, w] of [[null, p.ans, null], ...p.steps.map((x, k) => [k, x.v, box(p, k)])]) { const at = k == null ? 'answer' : 'box ' + (k + 1);
-      for (const n of [12, 4, 3]) { const t = n > 4 ? String(+a.toPrecision(12)) : a.toPrecision(n); if (/e/.test(t)) continue; T.right++; const m = ctx.judge(p, t, w); if (m) wrong(`${at} ${a}, typed ${t}: ${m.msg.slice(0, 60)}`); }
+      const lim = p.limit && (!w || w.last);   /* a limit is right rounded down, and only so: rounded up it gets the note that says why */
+      if (lim) for (const n of [4, 3]) { const t = ctx.LP.limitTo(a, p.limit, n, true).toPrecision(n), m = ctx.judge(p, t, w); if (+t > a && !(m && m.close && m.free && /is rounded up, and that goes past the limit/.test(m.msg))) wrong(`${at} ${a}: ${t}, past the limit, got "${m ? m.msg.slice(0, 60) : 'right'}"`); }
+      for (const n of [12, 4, 3]) { const t = n > 4 ? String(+a.toPrecision(12)) : lim ? ctx.LP.limitTo(a, p.limit, n).toPrecision(n) : a.toPrecision(n); if (/e/.test(t)) continue; T.right++; const m = ctx.judge(p, t, w); if (m) wrong(`${at} ${a}, typed ${t}: ${m.msg.slice(0, 60)}`); }
       for (const [x] of w ? w.pool : p.traps) { if (x <= 0 || !plain(x)) continue; const t = String(+x.toPrecision(5)); if (/e/.test(t)) continue; T.slips++; const m = ctx.judge(p, t, w); if (!m) wrong(`${at} ${a}: the mistake ${t} is marked right`); else if (!m.trap && !m.close && !m.unit) wrong(`${at} ${a}: the mistake ${t} is not named: ${m.msg.slice(0, 60)}`); } } }
   return { ...T, variants: V };
 };
