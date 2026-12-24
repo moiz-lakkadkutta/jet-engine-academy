@@ -500,9 +500,13 @@ for (const u of units) {
   ({ ctx, pg, errs } = await open(u, '#home'));
   await ctx.close();
   const dbl = [];
-  for (const [k, a] of asks.entries()) { ({ ctx, pg, errs } = await open(u, `#watch&step=${a.i + 1}`)); await answer(a);
-    const [x, y] = await spot('[data-lesson-root] .ask .go'), next = asks.find(n => n.i === a.i + 1);
-    await pg.mouse.click(x, y); await pg.waitForTimeout(120); await pg.mouse.click(x, y); if (k === 0) { await pg.waitForTimeout(250); await pg.mouse.click(x, y); }   // a third click, more than 400 ms after the first
+  /* the page drops a click for 400 ms after the one before it, and lets a later one work. On a busy computer the test's own clicks can come later than that: then the
+     try says nothing, and the question is opened again. Six late tries are a failure, never a pass */
+  for (const [k, a] of asks.entries()) { let next, late = 0;
+    for (let tries = 1; ; tries++) { ({ ctx, pg, errs } = await open(u, `#watch&step=${a.i + 1}`)); await answer(a);
+      const [x, y] = await spot('[data-lesson-root] .ask .go'); next = asks.find(n => n.i === a.i + 1); await pg.evaluate(() => { window.__ups = []; addEventListener('mouseup', e => __ups.push(e.timeStamp), true); });
+      await pg.mouse.click(x, y); await pg.waitForTimeout(120); await pg.mouse.click(x, y); if (k === 0) { await pg.waitForTimeout(250); await pg.mouse.click(x, y); }   // a third click, more than 400 ms after the first
+      late = await pg.evaluate(() => Math.max(...__ups.slice(1).map((t, i) => t - __ups[i]))); if (late < 400) break; if (tries === 6) { dbl.push(`step ${a.i + 1}: this computer is too slow to judge, ${Math.round(late)} ms between two clicks`); break; } await ctx.close(); }
     await pg.waitForTimeout(400);
     const z = await at(), hash = await pg.evaluate(() => location.hash), touched = next && await pg.locator('[data-lesson-root] .ask .go').isVisible();
     if (z !== a.i + 1 || !hash.startsWith('#watch') || touched) dbl.push(`step ${a.i + 1} -> ${z + 1} ${hash}${touched ? ' answered' : ''}`);
