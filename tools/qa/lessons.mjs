@@ -9,6 +9,8 @@
      3c. kit/lesson/test/whole.mjs             an answer that is a whole number (whole: true) (browser)
      3d. kit/lesson/test/rules.mjs             the owner's six rules: limits, Watch's worked solution, the kept problem, 20.089, 2 figures, old skills (browser)
      4. <unit>/test/unit-page.mjs              the unit page in Chromium (browser; required for units under modules/)
+     4b. every other test in <unit>/test/      as the unit's test/gate.json lists them, with their options (lib/own-tests.mjs);
+                                               check.mjs fails on a test that is in no list
      5. kit/lesson/test/stage-page.mjs  the built unit page, modules/NN/units/<unit>.html (kit/DESIGN.md §13), for
                                                each unit with an entry in tools/pages.json "units" (browser). Four jobs, one for each of
                                                its parts (--part), so that gates.mjs can run them side by side
@@ -25,6 +27,7 @@
     12. kit/lesson/test/marks.mjs       the circles for problem types and the rings for skills show what JetPractice counts (browser)
     13. kit/lesson/test/caption.mjs     the Watch's caption box shows its whole text, at rest or opened, and never moves the picture (browser)
     14. kit/lesson/test/visible.mjs     what a learner must see and reach: focus, reasons, calculator, sense check, long questions (browser)
+    15. kit/lesson/test/home.mjs        the unit's home: a row for every part, Exam depth too, and times that agree with the parts (browser)
    then lists the steps that are still manual. Browser jobs retry once; a second failure prints the log path and the
    artefact folder (QA_ARTIFACTS: a test may write its trace and screenshots there). The viewport reaches the browser
    tests as QA_VIEWPORT (390 → 390×844, 1280 → 1280×800): the unit page runs at that size, and cues.mjs opens every page at
@@ -40,6 +43,7 @@ import { ROOT, moduleUnits, legacyUnits } from '../../kit/lesson/paths.mjs';
 import { STAGE_PARTS } from '../../kit/lesson/test/units.mjs';
 import { MANUAL } from '../../docs/lessons/check-m1c.mjs';
 import { NO_BROWSER_EXIT, noBrowserLine } from './lib/no-browser.mjs';
+import { ownTests } from './lib/own-tests.mjs';
 
 const QA = path.dirname(fileURLToPath(import.meta.url));
 
@@ -64,8 +68,8 @@ export async function run(ARG = {}) {
 
   const art = ARG.collect ? '' : fs.mkdtempSync(path.join(os.tmpdir(), `qa-lessons-${want}-`));
   let pass = 0, fail = 0;
-  const job = (label, file, { browser = false, args = [] } = {}) => {
-    if (ARG.collect) { ARG.collect.push({ label, file, browser, args, vp, units: units.map(name) }); return; }   // tools/qa/gates.mjs reads the list of tests here
+  const job = (label, file, { browser = false, args = [], own = false } = {}) => {
+    if (ARG.collect) { ARG.collect.push({ label, file, browser, args, own, vp, units: units.map(name) }); return; }   // tools/qa/gates.mjs reads the list of tests here
     if (browser && missing) { fail++; console.log(`FAIL  ${label.padEnd(44)} QA_NO_BROWSER: not run`); return; }
     const env = { ...process.env, QA_VIEWPORT: vp, QA_ARTIFACTS: art };
     let r, tries = 0;
@@ -92,6 +96,7 @@ export async function run(ARG = {}) {
     if (fs.existsSync(path.join(ROOT, d, 'test/unit-page.mjs'))) job(`${name(d)} unit page`, d + 'test/unit-page.mjs', { browser: true });
     else if (d.startsWith('modules/')) { if (ARG.collect) { ARG.collect.push({ label: `${name(d)} unit page`, missing: `${d}test/unit-page.mjs`, vp, units: [name(d)] }); continue; } fail++; console.log(`FAIL  ${(name(d) + ' unit page').padEnd(44)} QA_NO_UNIT_TEST: ${d}test/unit-page.mjs is missing. Fix: add the unit-page test (m1's is the template)`); }
   }
+  for (const d of units) for (const t of ownTests(d, vp).runs) job(`${name(d)} own test: ${[t.file.split('/test/')[1], ...t.args].join(' ')}`, t.file, { browser: t.browser, args: t.args, own: true });
   /* the golden journey joins the gate when it has nothing pending (golden-journey.mjs IN_GATE, switched with UNIT after P2a) */
   const GJ = await import('./golden-journey-config.mjs');
   if (GJ.IN_GATE) job('golden journey', 'tools/qa/golden-journey.mjs', { browser: true });
@@ -111,6 +116,7 @@ export async function run(ARG = {}) {
   for (const d of units) if (built.some(u => u.unit === name(d))) job(`${name(d)} progress circles and rings`, 'kit/lesson/test/marks.mjs', { browser: true, args: [name(d)] });
   for (const d of units) if (built.some(u => u.unit === name(d))) job(`${name(d)} the caption box`, 'kit/lesson/test/caption.mjs', { browser: true, args: [name(d)] });
   for (const d of units) if (built.some(u => u.unit === name(d))) job(`${name(d)} what a learner must see and reach`, 'kit/lesson/test/visible.mjs', { browser: true, args: [name(d)] });
+  for (const d of units) if (built.some(u => u.unit === name(d))) job(`${name(d)} the home keeps its promises`, 'kit/lesson/test/home.mjs', { browser: true, args: [name(d)] });
   if (ARG.collect) return;
   console.log('\nstill manual for ' + units.map(name).join(', ') + ' (not counted above):');
   MANUAL.forEach((m, i) => console.log(`  ${i + 1}. ${m}`));

@@ -1,0 +1,11 @@
+{
+  "tests": [
+    {"run": "cues.mjs"},
+    {"run": "referee.mjs"},
+    {"run": "skills.mjs"}
+  ],
+  "helpers": {
+    "serve.mjs": "the page server and page opener the tests share",
+    "frames.mjs": "takes pictures for a design review; checks nothing"
+  }
+}
