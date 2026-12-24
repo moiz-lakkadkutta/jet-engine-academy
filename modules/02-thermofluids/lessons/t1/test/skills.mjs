@@ -16,8 +16,7 @@ const r = (v, n) => +v.toPrecision(n), G = p => p.givens.map(g => g[1]);
 const draws = (v, n, o = {}) => { const S = ctx.JetSkills[v.split(':')[0]], out = []; for (let i = 1; out.length < n && i < n * 30; i++) { const p = S.gen(rng(i * 7919), o); if (p.variant === v) out.push(p); } return out; };
 const pct = (ps, f) => +(100 * ps.filter(f).length / ps.length).toFixed(1);
 const right = (p, x) => Math.abs(x - p.ans) <= p.tol;
-const KEEP = 'Keep at least 4 figures until the end.';
-const says = ids => { for (const id of ids) { let n = 0, bad = 0; for (let i = 1; i <= 60; i++) for (const o of [{}, { first: true }]) { const p = ctx.JetSkills[id].gen(rng(i * 104729), o); n++; if (!p.ctx.endsWith(' ' + KEEP) || p.ctx.split(KEEP).length !== 2) bad++; } ok(!bad, `${id}: every problem ends "${KEEP}" (${bad} of ${n} do not)`); } };
+const says = ids => { for (const id of ids) { let n = 0, bad = 0; for (let i = 1; i <= 60; i++) for (const o of [{}, { first: true }]) { const p = ctx.JetSkills[id].gen(rng(i * 104729), o); n++; if (/\b(?:figures|precision)\b/.test(p.ctx)) bad++; } ok(!bad, `${id}: no question says how many figures to keep: the line under the box says it, once (${bad} of ${n} do)`); } };
 says(['t1.work', 't1.dT', 't1.power', 't1.sfee']);
 { /* exit temperature of a turbocharger: 4 figures kept on the way pass; cp taken as 1 kJ/(kg·K), 0.4 % off, does not */
   const ps = draws('t1.dT:2', 1000), slip = p => { const [w, T] = G(p); return T + w; };
@@ -43,7 +42,7 @@ says(['t1.work', 't1.dT', 't1.power', 't1.sfee']);
      page's own code (practice.js), alone and box by box: the rounded values themselves, every named slip in full and rounded (also
      where it fits the rounding too), the right answer cut short, and every 3-figure value within 3 % */
   const src = readFileSync(ROOT + 'kit/lesson/practice.js', 'utf8'), cut = (a, b) => { const i = src.indexOf(a), j = src.indexOf(b, i); if (i < 0 || j < 0) throw new Error('practice.js: no ' + a); return src.slice(i, j); };
-  vm.runInContext(`const esc = t => String(t); ${cut('const USES =', '/* items recently')}; window.judge = (P, i, raw, multi) => { const chain = i !== null, keyOnly = multi && P.steps.some(x => x.key), n = P.steps.length; ${cut('  const CLOSE =', '  const miss =')} ${cut('  const stepTol =', '  const checkStep')}
+  vm.runInContext(`const esc = t => String(t); ${cut('const USES =', '/* items recently')}; window.judge = (P, i, raw, multi) => { const chain = i !== null, keyOnly = multi && P.steps.some(x => x.key), n = P.steps.length; ${cut('  const isWhole =', ', val =')}; ${cut('  const CLOSE =', '  const miss =')} ${cut('  const stepTol =', '  const checkStep')}
     if (!chain) return judgeNum(raw, P.ans, P.tol, P.traps, P.unit, true); const s = P.steps[i], last = i === n - 1, inp = { value: raw }; ${cut('    const upNamed =', '    if (m && !m.empty')} return m; };`, ctx);
   const KEEP3 = 'That is what 3-figure values along the way can give. Keep at least 4 figures until the last step.', isK = t => t[1] === KEEP3, hard = ts => (ts || []).filter(t => !isK(t));
   const bare = p => ({ ...p, traps: hard(p.traps), steps: p.steps.map(x => ({ ...x, traps: hard(x.traps) })) }), typed = (x, n) => { const s = x.toPrecision(n); return s.includes('e') ? String(+s) : s; };

@@ -2,6 +2,8 @@
 /* Browser test of the picture cue contract (player.js, the comment above cuePic): node kit/lesson/test/cues.mjs
    Serves the repo, opens fixture/watch.html (and m1, f1-1) in headless Chromium with ?mute, so the silent caption timer
    paces the sentences (at least 1.4 s each); the test waits on the caption's current sentence (#cap .s.on).
+   Each part below opens a page of its own and shares nothing with the others, so SIDE of them run at once, in one browser: most of a
+   part's time is waiting for the caption timer. A new check goes inside a part (or in a new one), never between two.
    Exits non-zero on any failure and prints "cues: N passed, M failed". */
 import http from 'node:http';
 import fs from 'node:fs';
@@ -23,6 +25,8 @@ const FIX = 'kit/lesson/test/fixture/watch.html?mute';
 let pass = 0, fail = 0;
 const ok = (name, cond, info = '') => { if (cond) pass++; else { fail++; console.log(`FAIL ${name}${info ? ': ' + info : ''}`); } };
 const browser = await chromium.launch({ headless: true });
+/* part(run) keeps a part for the end of the file, where they start in this order. A part that throws fails on its own, with its line; the others go on */
+const SIDE = 4, parts = [], part = run => parts.push({ run, line: new Error().stack.split('\n')[2].match(/:(\d+):\d+\)?$/)?.[1] });
 try {
 
 /* the default viewport follows the lessons gate (tools/qa/qa.mjs lessons --viewport 390|1280 sets QA_VIEWPORT); a check that
@@ -45,7 +49,7 @@ const hasMorph = page => page.$$eval('.pic svg animate.lp-mo, .pic svg animateTr
 const ariaEq = page => page.$eval('#eq', e => e.getAttribute('aria-label'));
 
 /* (a) a data-at part is hidden before its sentence and shown at it */
-{ const { page, ctx } = await open(FIX);
+part(async () => { const { page, ctx } = await open(FIX);
   await page.click('#play'); await sentence(page, 0);
   ok('a: cue1 hidden at sentence 0', !(await shown(page, '.cue1')));
   ok('a: cue2 hidden at sentence 0', !(await shown(page, '.cue2')));
@@ -57,13 +61,13 @@ const ariaEq = page => page.$eval('#eq', e => e.getAttribute('aria-label'));
   /* (b) paused or unplayed shows every part */
   await page.click('#play');   // pause
   ok('b: paused step shows every part', await page.$$eval('.pic [data-at]', a => a.every(e => e.classList.contains('at'))));
-  await ctx.close(); }
-{ const { page, ctx } = await open(FIX);
+  await ctx.close(); });
+part(async () => { const { page, ctx } = await open(FIX);
   ok('b: unplayed step shows every part', await page.$$eval('.pic [data-at]', a => a.length > 0 && a.every(e => e.classList.contains('at'))));
-  await ctx.close(); }
+  await ctx.close(); });
 
 /* (c) Next from i to i+1 on the same stage morphs; (h) the clock runs after the step change */
-{ const { page, ctx } = await open(FIX);
+part(async () => { const { page, ctx } = await open(FIX);
   await settle(page);
   const samples = page.evaluate(() => new Promise(res => {   // sample the arm's x2 (and the curve, dot) on every frame for 1 s from the click
     const out = [], t0 = performance.now();
@@ -81,24 +85,24 @@ const ariaEq = page => page.$eval('#eq', e => e.getAttribute('aria-label'));
   ok('c: the unmatched new part is there', await page.$$eval('.pic .onlyB', a => a.length === 1));
   ok('c: the morph cleaned up after itself', (await hasMorph(page)) === 0);
   ok('h: SMIL clock runs after a morph', await page.$eval('.pic svg', s => !s.animationsPaused()));
-  await ctx.close(); }
+  await ctx.close(); });
 
 /* (d) a jump of 2 (a step chip, then #step=) does not morph and renders the end state */
-{ const { page, ctx } = await open(FIX);
+part(async () => { const { page, ctx } = await open(FIX);
   await page.click('.track button:nth-child(3)');
   ok('d: chip jump lands on step 3', (await step(page)) === 3);
   ok('d: chip jump does not morph', (await hasMorph(page)) === 0);
   ok('d: chip jump renders the end state', await page.$eval('.pic svg [data-k="arm"]', l => l.x2.animVal.value === 340));
   ok('d: chip jump keeps no ghost', await page.$$eval('.pic .onlyA', a => a.length === 0));
-  await ctx.close(); }
-{ const { page, ctx } = await open(FIX.replace('?mute', '?mute#step=3'));
+  await ctx.close(); });
+part(async () => { const { page, ctx } = await open(FIX.replace('?mute', '?mute#step=3'));
   ok('d: #step=3 renders the end state', (await step(page)) === 3 && (await hasMorph(page)) === 0 && await page.$eval('.pic svg [data-k="arm"]', l => l.x2.animVal.value === 340));
   await page.click('.track button:nth-child(1)');   // back by 2: a cut
   ok('d: back by 2 does not morph', (await hasMorph(page)) === 0 && await page.$eval('.pic svg [data-k="arm"]', l => l.x2.animVal.value === 120));
-  await ctx.close(); }
+  await ctx.close(); });
 
 /* (e) morphed parts keep .at through sentence 0 of the new step; new cued parts still build */
-{ const { page, ctx } = await open(FIX);
+part(async () => { const { page, ctx } = await open(FIX);
   await page.click('#play'); await sentence(page, 0);
   const lost = page.evaluate(() => new Promise(res => {   // watch the arm from the moment the new picture is in
     let seen = false; const mo = new MutationObserver(() => { const a = document.querySelector('.pic svg[aria-label="fixture rig B"] [data-k="arm"]'); if (a && !a.classList.contains('at')) seen = true; });
@@ -110,12 +114,12 @@ const ariaEq = page => page.$eval('#eq', e => e.getAttribute('aria-label'));
   ok('e: the arm never blinked out', !(await lost));
   await sentence(page, 1);
   ok('e: cue1 builds at sentence 1', await shown(page, '.cue1'));
-  await ctx.close(); }
+  await ctx.close(); });
 
 /* (f) reduced motion (round 4, S1: the contract changed from "the end state at once"): the build still follows the voice,
    sentence by sentence, but each part arrives at once (no fade, no growing arrow), nothing in the picture runs, the board
    follows eqAt (without moving), and a step change cuts (no morph). Paused: everything shows */
-{ const { page, ctx } = await open(FIX.replace('?mute', '?mute#step=2'), { reduce: true });
+part(async () => { const { page, ctx } = await open(FIX.replace('?mute', '?mute#step=2'), { reduce: true });
   await page.click('#play'); await sentence(page, 0);
   ok('f: playing, a cued part waits for its sentence (cue1 hidden at sentence 0)', !(await shown(page, '.cue1')) && !(await shown(page, '.cue2')));
   await page.click('#next'); await sentence(page, 0);
@@ -133,10 +137,10 @@ const ariaEq = page => page.$eval('#eq', e => e.getAttribute('aria-label'));
   ok('f: no running animations in .pic at sentence 2', await page.$eval('.pic', p => p.getAnimations({ subtree: true }).filter(a => a.playState === 'running').length === 0));
   await page.click('#play');   // pause
   ok('f: paused, every part shows and the board is step.eq', await page.$$eval('.pic [data-at]', a => a.every(e => e.classList.contains('at'))) && (await ariaEq(page)) === 'P = T × ω');
-  await ctx.close(); }
+  await ctx.close(); });
 
 /* (g) eqAt: sentence 0 shows eqAt[0], sentence 2 eqAt[2]; not playing shows step.eq */
-{ const { page, ctx } = await open(FIX.replace('?mute', '?mute#step=3'));
+part(async () => { const { page, ctx } = await open(FIX.replace('?mute', '?mute#step=3'));
   ok('g: not playing shows step.eq', (await ariaEq(page)) === 'P = T × ω');
   await page.click('#play'); await sentence(page, 0);
   ok('g: sentence 0 shows eqAt[0]', (await ariaEq(page)) === 'P = ?', await ariaEq(page));
@@ -148,17 +152,17 @@ const ariaEq = page => page.$eval('#eq', e => e.getAttribute('aria-label'));
   ok('g: Explain again shows step.eq', (await ariaEq(page)) === 'P = T × ω', await ariaEq(page));
   await page.click('#play'); await sentence(page, 0); await page.click('#play');   // play, then pause
   ok('g: paused shows step.eq', (await ariaEq(page)) === 'P = T × ω');
-  await ctx.close(); }
+  await ctx.close(); });
 
 /* (h) after a step change the loops run again (same picture: the svg is kept, its clock was paused) */
-{ const { page, ctx } = await open(FIX.replace('?mute', '?mute#step=5'));
+part(async () => { const { page, ctx } = await open(FIX.replace('?mute', '?mute#step=5'));
   await page.$eval('.pic svg', s => { s.pauseAnimations(); s.querySelector('.spin').style.animationPlayState = 'paused'; });
   ok('h: (setup) paused', await page.$eval('.pic svg', s => s.animationsPaused()));
   await page.click('#next');
   ok('h: step 6 keeps the same picture', (await step(page)) === 6);
   ok('h: SMIL clock unpaused on the step', await page.$eval('.pic svg', s => !s.animationsPaused()));
   ok('h: CSS loop running on the step', await page.$eval('.pic svg .spin', e => e.getAnimations().some(a => a.playState === 'running')));
-  await ctx.close(); }
+  await ctx.close(); });
 
 /* (j) a highlight swells: the part's stroke widens and comes back (no opacity blink), it glows in its own colour, and the
    board's term for the same quantity (data-q) swells at the same moment; reduced motion: a still outline instead */
@@ -174,7 +178,7 @@ const swellRun = (page, n, sel) => page.evaluate(([n, sel]) => new Promise(res =
       if (performance.now() - t0 < 900) requestAnimationFrame(f); else res(out); };
     f(); };
   wait(); }), [n, sel]);
-{ const { page, ctx } = await open(FIX.replace('?mute', '?mute#step=7'));
+part(async () => { const { page, ctx } = await open(FIX.replace('?mute', '?mute#step=7'));
   ok('j: (setup) the board tags Vθ₂ as swirl and U as blade', await page.$$eval('#eq .tk[data-q]', a => a.map(e => e.dataset.q).join() === 'blade,swirl'));
   await page.click('#play');
   const s = await swellRun(page, 1, '.hiq'), mx = Math.max(...s.map(x => x.sw));
@@ -188,14 +192,14 @@ const swellRun = (page, n, sel) => page.evaluate(([n, sel]) => new Promise(res =
   ok('j: a part with no data-q swells too', Math.max(...r.map(x => x.sw)) > 3 * 1.6);
   ok('j: ...and glows in its own stroke colour', r.some(x => x.filter.includes(x.stroke)), `${r[10].filter} vs ${r[10].stroke}`);
   ok('j: ...and no board term swells', r.every(x => x.swirl === 1 && x.blade === 1));
-  await ctx.close(); }
-{ const { page, ctx } = await open(FIX.replace('?mute', '?mute#step=7'), { reduce: true });
+  await ctx.close(); });
+part(async () => { const { page, ctx } = await open(FIX.replace('?mute', '?mute#step=7'), { reduce: true });
   await page.click('#play'); await sentence(page, 1);
   ok('j: reduced motion: a still outline on the part', await page.$eval('.pic .hiq', e => e.classList.contains('lp-hi') && e.getAnimations().length === 0 && getComputedStyle(e).strokeWidth === '4px'));
   ok('j: reduced motion: the board term underlined, not swelled', await page.$eval('#eq .tk[data-q="swirl"]', e => e.classList.contains('lp-hi') && e.getAnimations().length === 0));
   await sentence(page, 2);
   ok('j: reduced motion: the outline moves on with the sentence', await page.$eval('.pic svg', s => !s.querySelector('.hiq').classList.contains('lp-hi') && s.querySelector('.hip').classList.contains('lp-hi')));
-  await ctx.close(); }
+  await ctx.close(); });
 
 /* (k) idle pause (R8): the loops stop 4 s after the line ends, 4 s after a render that is never played, and while the
    tab is hidden; any step change, and coming back to a tab where they ran, starts them again */
@@ -204,7 +208,7 @@ const running = async page => { const l = await loops(page); return l.smil && l.
 const stopped = async page => { const l = await loops(page); return !l.smil && !l.css; };
 const vis = (page, v) => page.evaluate(v => { if (!window.__visHook) { window.__visHook = 1; Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => window.__vis || 'visible' }); Object.defineProperty(document, 'hidden', { configurable: true, get: () => window.__vis === 'hidden' }); }
   window.__vis = v; document.dispatchEvent(new Event('visibilitychange')); }, v);
-{ const { page, ctx } = await open(FIX.replace('?mute', '?mute#step=5'));
+part(async () => { const { page, ctx } = await open(FIX.replace('?mute', '?mute#step=5'));
   await page.waitForTimeout(3000);
   ok('k: never played: loops still run at 3 s', await running(page));
   await page.waitForTimeout(1800);
@@ -223,14 +227,14 @@ const vis = (page, v) => page.evaluate(v => { if (!window.__visHook) { window.__
   ok('k: paused while the tab is hidden', await stopped(page), JSON.stringify(await loops(page)));
   await vis(page, 'visible');
   ok('k: running again when the tab shows', await running(page));
-  await ctx.close(); }
-{ const { page, ctx } = await open(FIX.replace('?mute', '?mute#step=6'));
+  await ctx.close(); });
+part(async () => { const { page, ctx } = await open(FIX.replace('?mute', '?mute#step=6'));
   await page.waitForTimeout(4800);
   await vis(page, 'hidden'); await vis(page, 'visible');
   ok('k: loops idle before the tab hid stay paused when it shows', await stopped(page), JSON.stringify(await loops(page)));
   await page.click('#prev');
   ok('k: resumed on Prev', (await step(page)) === 5 && await running(page));
-  await ctx.close(); }
+  await ctx.close(); });
 
 /* (l) an ask step at 1280×800 docks the question beside the picture: the picture, the board and the whole question card
    are on screen together, above the control bar (on arrival by ›, and opened at the step). A phone keeps the stack: the
@@ -243,7 +247,7 @@ const onScreen = page => page.evaluate(() => {
     if (r.top < -0.5 || r.left < -0.5 || r.right > innerWidth + 0.5 || r.bottom > bar + 0.5) bad.push(`${name} ${[r.left, r.top, r.right, r.bottom].map(Math.round)} (bar ${Math.round(bar)})`); };
   box('.pic svg', 'picture'); box('#eq', 'board'); box('.ask', 'question');
   return bad; });
-for (const n of [2, 5, 9, 11, 13]) {
+for (const n of [2, 5, 9, 11, 13]) part(async () => {
   for (const how of ['next', 'open']) {
     const { page, ctx } = await open(M1.replace('?mute', `?mute#step=${how === 'next' ? n - 1 : n}`), { width: 1280, height: 800 });
     if (how === 'next') await page.click('#next');
@@ -263,11 +267,11 @@ for (const n of [2, 5, 9, 11, 13]) {
     else { ok(`l: m1 step ${n} at 390 (next): at least half the picture on screen above the question`, seen >= 0.5, seen.toFixed(2)); console.log(`REPORT l: m1 step ${n} at 390 (next): ${Math.round(seen * 100)} % of the picture on screen`); }
     await ctx.close();
   }
-}
+});
 
 /* (n) sentence 0 starts the build again with a style flush between dropping .at and adding it back, so a CSS animation keyed
    on .at (pics/hook.js's counter) starts again: on Play, and on Play again after a pause */
-{ const { page, ctx } = await open(FIX.replace('?mute', '?mute#step=8'));
+part(async () => { const { page, ctx } = await open(FIX.replace('?mute', '?mute#step=8'));
   const t = () => page.$eval('.pic svg .rise', e => { const a = e.getAnimations().find(x => x.animationName === 'fxrise'); return a ? a.currentTime : -1; });
   await page.waitForTimeout(1500);
   ok('n: (setup) the .at animation runs on the unplayed step', (await t()) > 1300, String(await t()));
@@ -277,12 +281,12 @@ for (const n of [2, 5, 9, 11, 13]) {
   await page.click('#play'); await sentence(page, 0);
   ok('n: Play again: it starts again once more', (await t()) >= 0 && (await t()) < 800, String(await t()));
   ok('n: the sentence-1 part waits again', !(await shown(page, '.cueR')));
-  await ctx.close(); }
+  await ctx.close(); });
 
 /* (o) the docked question at a desktop: answering m1 step 13 (the payoff runs in the picture once Continue shows) keeps the
    picture on screen; feedback, hints and Continue scroll inside the card, never the page. At 1280×800 and at 1024×600,
    where the card is taller than the room (a hint, a wrong try, then the right answer) */
-for (const [w, h, fuss] of [[1280, 800, false], [1280, 800, true], [1024, 600, true]]) {
+for (const [w, h, fuss] of [[1280, 800, false], [1280, 800, true], [1024, 600, true]]) part(async () => {
   const { page, ctx } = await open(M1.replace('?mute', '?mute#step=12'), { width: w, height: h });
   await page.click('#next'); await page.waitForTimeout(1200);
   const ans = await page.evaluate(() => window.__lesson.B[12].ask.ans), y0 = await page.evaluate(() => scrollY);
@@ -295,11 +299,11 @@ for (const [w, h, fuss] of [[1280, 800, false], [1280, 800, true], [1024, 600, t
   ok(`o: m1 step 13 at ${tag}: the picture stays inside the viewport, above the bar`, r.inView, JSON.stringify(r));
   ok(`o: m1 step 13 at ${tag}: the page did not scroll`, r.y === y0, `${y0} -> ${r.y}`);
   ok(`o: m1 step 13 at ${tag}: Continue is in view in the card`, r.go, JSON.stringify(r));
-  await ctx.close(); }
+  await ctx.close(); });
 
 /* (p) keyboard and screen reader: on a phone, arriving by › focuses the question (#askq) without scrolling; Tab goes on to
    the answer box and Check (a formula step) or the first choice. At a desktop, Tab from the question reaches them too */
-for (const [n, w, h] of [[5, 390, 844], [13, 390, 844], [5, 1280, 800], [13, 1280, 800]]) {
+for (const [n, w, h] of [[5, 390, 844], [13, 390, 844], [5, 1280, 800], [13, 1280, 800]]) part(async () => {
   const { page, ctx } = await open(M1.replace('?mute', `?mute#step=${n - 1}`), { width: w, height: h });
   await page.click('#next'); await page.waitForTimeout(1200);
   if (w < 1024) ok(`p: m1 step ${n} at ${w}: #askq has focus on arrival`, await page.evaluate(() => document.activeElement && document.activeElement.id === 'askq'), await page.evaluate(() => document.activeElement && (document.activeElement.id || document.activeElement.tagName)));
@@ -311,12 +315,12 @@ for (const [n, w, h] of [[5, 390, 844], [13, 390, 844], [5, 1280, 800], [13, 128
   const seq = [];
   for (let i = 0; i < 2; i++) { await page.keyboard.press('Tab'); seq.push(await page.evaluate(() => { const e = document.activeElement; return e.id === 'numIn' ? 'input' : e.matches('.ask form button[type=submit]') ? 'check' : e.matches('.ask .choices button') ? 'choice' + e.dataset.j : e.id || e.tagName; })); }
   ok(`p: m1 step ${n} at ${w}: Tab from the question reaches the answer`, n === 5 ? seq.join() === 'input,check' : seq.join() === 'choice0,choice1', seq.join());
-  await ctx.close(); }
+  await ctx.close(); });
 
 /* (m) R7: picture text at 390 px is at least 14 px as rendered (font-size × the text's screen scale), every m1 step.
    Measured once the picture has settled (1.1 s, or the picture's own data-mo + 350 ms: after the morph and viewBox glide), so a glide in progress does not
    count. The picture lanes have landed, so this now fails the run (it was report-only until then). */
-{ const { page, ctx } = await open(M1, { width: 390, height: 844 });
+part(async () => { const { page, ctx } = await open(M1, { width: 390, height: 844 });
   const n = await page.evaluate(() => window.__lesson.B.length), small = [];
   for (let i = 1; i <= n; i++) {
     await page.evaluate(i => window.__lesson.go(i - 1), i);
@@ -326,12 +330,12 @@ for (const [n, w, h] of [[5, 390, 844], [13, 390, 844], [5, 1280, 800], [13, 128
       return px < 14 ? `step ${i} "${t.textContent.trim().slice(0, 24)}" ${px.toFixed(1)} px` : null; }).filter(Boolean), i)));
   }
   ok('m: R7 every m1 picture text is at least 14 px at 390 px', !small.length, small.join('; '));
-  await ctx.close(); }
+  await ctx.close(); });
 
 /* (q) board colours (gate 3, lane F1): a board term is drawn in its quantity's picture colour (--q-*), a product in its
    velocity's (r₂Vθ₂ swirl, ωr₂ blade), anything else in the ink; the "now" highlight (.hl) keeps the term's colour and adds
    an underline and a glow in it */
-{ const { page, ctx } = await open(FIX.replace('?mute', '?mute#step=9'));
+part(async () => { const { page, ctx } = await open(FIX.replace('?mute', '?mute#step=9'));
   const c = await page.evaluate(() => { const col = v => { const d = document.createElement('span'); d.style.color = v; document.querySelector('#eq').appendChild(d); const x = getComputedStyle(d).color; d.remove(); return x; };
     const t = k => { const e = document.querySelector(`#eq .tk[data-k="${k}"]`), cs = getComputedStyle(e); return { c: cs.color, q: e.dataset.q || '', u: getComputedStyle(e, '::after').backgroundColor, sh: cs.textShadow, hl: e.classList.contains('hl') }; };
     return { blade: col('var(--q-blade)'), swirl: col('var(--q-swirl)'), axial: col('var(--q-axial)'), rel: col('var(--q-rel)'), ink: col('var(--ink)'), accent: col('var(--accent-text)'),
@@ -344,12 +348,12 @@ for (const [n, w, h] of [[5, 390, 844], [13, 390, 844], [5, 1280, 800], [13, 128
   ok('q: the highlighted r₂Vθ₂ keeps --q-swirl, never the accent', c.V.hl && c.V.c === c.swirl && c.V.c !== c.accent, JSON.stringify(c.V));
   ok('q: ...with an underline in its own colour and a glow', c.V.u === c.swirl && c.V.sh !== 'none', JSON.stringify(c.V));
   ok('q: the highlighted Δh₀ (no quantity) keeps the ink, underlined in it', c.dh.hl && c.dh.c === c.ink && c.dh.u === c.ink && c.dh.sh !== 'none', JSON.stringify(c.dh));
-  await ctx.close(); }
+  await ctx.close(); });
 
 /* (r) a long caption never covers the picture: at m1 step 12's last sentence (six sentences) the whole picture and the board
    are on screen above the control bar, at 1280×800 and at 390×844, arrived at by › and opened at its link and played (the
    header still on screen), and the sentence being spoken is in view in the caption */
-await Promise.all([[1280, 800, 'next'], [1280, 800, 'open'], [390, 844, 'next'], [390, 844, 'open']].map(async ([w, h, how]) => {
+for (const [w, h, how] of [[1280, 800, 'next'], [1280, 800, 'open'], [390, 844, 'next'], [390, 844, 'open']]) part(async () => {
   const { page, ctx } = await open(M1.replace('?mute', `?mute#step=${how === 'next' ? 11 : 12}`), { width: w, height: h });
   await page.$eval('#rate', s => { s.add(new Option('test', '9')); s.value = '9'; });   // the silent timer at its 1.4 s floor per sentence
   if (how === 'next') { await page.click('#next'); if ((await step(page)) === 11) await page.click('#next'); }   // the question warns once, then skips
@@ -363,12 +367,12 @@ await Promise.all([[1280, 800, 'next'], [1280, 800, 'open'], [390, 844, 'next'],
   const tag = `${w}×${h} (${how}${how === 'open' ? ', header on screen' : ''})`;
   ok(`r: m1 step 12 at ${tag}: the whole picture and the board above the bar at the last sentence`, r.n.startsWith('12 ') && r.inside && (how === 'next' || r.header), JSON.stringify(r));
   ok(`r: m1 step 12 at ${tag}: the sentence being spoken is in view in the caption`, r.said, JSON.stringify(r));
-  await ctx.close(); }));
+  await ctx.close(); });
 
 /* (s) the stage holds still between steps: the board's top does not move from m1 step 6 to 7 (within 8 px), and when the
    question card leaves (step 2 answered, Continue) the picture glides from where it was: its first frame within 8 px of its
    old place, no frame-to-frame jump over 24 px, at 1280×800 and at 390×844 */
-for (const [w, h] of [[1280, 800], [390, 844]]) {
+for (const [w, h] of [[1280, 800], [390, 844]]) part(async () => {
   { const { page, ctx } = await open(M1.replace('?mute', '?mute#step=6'), { width: w, height: h });
     await page.click('#next'); await page.waitForTimeout(300); await page.click('#prev'); await page.waitForTimeout(1200);   // at step 6 by a step, as a viewer arrives
     const top = () => page.$eval('.board', e => Math.round(e.getBoundingClientRect().top)), t6 = await top();
@@ -386,11 +390,11 @@ for (const [w, h] of [[1280, 800], [390, 844]]) {
     ok(`s: m1 2→3 at ${w}×${h}: the picture starts where it was (x within 8 px)`, Math.abs(s[1] - s[0]) <= 8, s.slice(0, 4).map(Math.round).join());
     ok(`s: m1 2→3 at ${w}×${h}: the picture glides, never jumps (no frame over 24 px)`, jump <= 24, `largest step ${jump.toFixed(1)} px; ${s.map(Math.round).join()}`);
     await ctx.close(); }
-}
+});
 
 /* (t) a morph never double-prints: on the board (m1 7→8: the old terms fade out over 250 ms, the new ones in after them) and
    in the picture (the fixture's onlyA ghost and new onlyB part), no frame has an old and a new part both above 0.5 opacity */
-{ const { page, ctx } = await open(M1.replace('?mute', '?mute#step=7'));
+part(async () => { const { page, ctx } = await open(M1.replace('?mute', '?mute#step=7'));
   await page.waitForTimeout(600);
   const s = await page.evaluate(() => new Promise(res => {
     const out = [], t0 = performance.now(), op = e => +getComputedStyle(e).opacity;
@@ -400,8 +404,8 @@ for (const [w, h] of [[1280, 800], [390, 844]]) {
   ok('t: m1 7→8 board: the old terms do fade (setup)', s.some(x => x.old > 0.5) && s[s.length - 1].nu > 0.99, JSON.stringify(s.slice(0, 3)));
   const both = s.filter(x => x.old > 0.5 && x.nu > 0.5);
   ok('t: m1 7→8 board: never an old and a new term both above 0.5 opacity', both.length === 0, JSON.stringify(both.slice(0, 3)));
-  await ctx.close(); }
-{ const { page, ctx } = await open(FIX);
+  await ctx.close(); });
+part(async () => { const { page, ctx } = await open(FIX);
   await settle(page);
   const s = await page.evaluate(() => new Promise(res => {
     const out = [], t0 = performance.now(), op = e => { let o = 1; for (let x = e; x && x.tagName !== 'svg'; x = x.parentElement) o *= +getComputedStyle(x).opacity; return o; };
@@ -410,12 +414,12 @@ for (const [w, h] of [[1280, 800], [390, 844]]) {
   ok('t: fixture A→B picture: the ghost does fade (setup)', s.some(x => x.old > 0.5) && s[s.length - 1].nu > 0.99, JSON.stringify(s.slice(0, 3)));
   const both = s.filter(x => x.old > 0.5 && x.nu > 0.5);
   ok('t: fixture A→B picture: never the ghost and the new part both above 0.5 opacity', both.length === 0, JSON.stringify(both.slice(0, 3)));
-  await ctx.close(); }
+  await ctx.close(); });
 
 /* (u) a picture sets its own morph (lane R1's hook, player.js moOf): fixture 10→11 has data-mo 1800 and data-mo-hold 300.
    The arm and the frame hold still through the hold, the arm is still mid-tween at 900 ms, it ends exactly at 300; the new
    label waits for the last 30 %. Reduced motion ignores both: the end state at once */
-{ const { page, ctx } = await open(FIX.replace('?mute', '?mute#step=10'));
+part(async () => { const { page, ctx } = await open(FIX.replace('?mute', '?mute#step=10'));
   await settle(page);
   const s = await page.evaluate(() => new Promise(res => {
     const out = [], t0 = performance.now(), op = e => { let o = 1; for (let x = e; x && x.tagName !== 'svg'; x = x.parentElement) o *= +getComputedStyle(x).opacity; return o; };
@@ -431,17 +435,17 @@ for (const [w, h] of [[1280, 800], [390, 844]]) {
   ok('u: data-mo: the new label is still hidden at 60 % of the morph', s.filter(x => x.t < 1800 * .6).every(x => x.lab < 0.05), JSON.stringify(at(1000)));
   ok('u: data-mo: the new label is in by the end', end.lab > 0.99, JSON.stringify(end));
   ok('u: data-mo: the morph cleaned up after itself', (await hasMorph(page)) === 0);
-  await ctx.close(); }
-{ const { page, ctx } = await open(FIX.replace('?mute', '?mute#step=10'), { reduce: true });
+  await ctx.close(); });
+part(async () => { const { page, ctx } = await open(FIX.replace('?mute', '?mute#step=10'), { reduce: true });
   await page.click('#next');
   const r = await page.$eval('.pic svg', v => ({ mo: v.querySelectorAll('.lp-mo').length, x2: v.querySelector('[data-k="arm"]').x2.animVal.value, run: v.getAnimations({ subtree: true }).length }));
   ok('u: reduced motion ignores data-mo and data-mo-hold: the end state at once, nothing animating', r.mo === 0 && r.x2 === 300 && r.run === 0, JSON.stringify(r));
-  await ctx.close(); }
+  await ctx.close(); });
 
 /* (v) a fixed stage: walking m1 steps 1→14 (window.__lesson.go, as › does), the settled .pic box of neighbouring steps on the
    same data-stage moves at most 8 px (left, top and width at 1280×800; top and width at 390×844), whether or not the step
    has a board or a question card */
-for (const [w, h] of [[1280, 800], [390, 844]]) {
+for (const [w, h] of [[1280, 800], [390, 844]]) part(async () => {
   const { page, ctx } = await open(M1, { width: w, height: h });
   const n = await page.evaluate(() => window.__lesson.B.length), box = [];
   for (let i = 0; i < n; i++) {
@@ -453,12 +457,12 @@ for (const [w, h] of [[1280, 800], [390, 844]]) {
     const d = { top: b.t - a.t, width: b.w - a.w, ...(w > 1000 ? { left: b.l - a.l } : {}) };
     Object.entries(d).forEach(([k, v]) => Math.abs(v) > 8 && bad.push(`${i}→${i + 1} ${k} ${Math.round(v)} px (${a.ask ? 'ask' : ''}${a.board ? 'board' : ''}→${b.ask ? 'ask' : ''}${b.board ? 'board' : ''})`)); }
   ok(`v: m1 at ${w}×${h}: the picture holds its place and size between neighbouring steps on a stage`, box.filter(x => x.st).length > 8 && !bad.length, bad.join('; '));
-  await ctx.close(); }
+  await ctx.close(); });
 
 /* (w) a phone after answering: what the feedback points at is in the picture, so at 390×844, arrived at by › and answered
    right, at least 60 % of the .pic is on screen above the bar 1.5 s later, with the feedback's first line in view; Continue
    is reachable (in view once the card is scrolled to its end) */
-for (const n of [2, 13]) {
+for (const n of [2, 13]) part(async () => {
   const { page, ctx } = await open(M1.replace('?mute', `?mute#step=${n - 1}`), { width: 390, height: 844 });
   await page.click('#next'); await page.waitForTimeout(1200);
   const ans = await page.evaluate(n => window.__lesson.B[n - 1].ask.ans, n);
@@ -471,11 +475,11 @@ for (const n of [2, 13]) {
   const g = await page.evaluate(() => new Promise(res => { const a = document.querySelector('.ask'); a.scrollTop = a.scrollHeight; requestAnimationFrame(() => { const bar = document.querySelector('.controls').getBoundingClientRect().top, k = a.getBoundingClientRect(), c = document.querySelector('.ask .go').getBoundingClientRect();
     res({ ok: c.top >= Math.max(k.top, 0) - 0.5 && c.bottom <= Math.min(k.bottom, bar) + 0.5, go: [c.top, c.bottom].map(Math.round), card: [k.top, k.bottom].map(Math.round), bar: Math.round(bar) }); }); }));
   ok(`w: m1 step ${n} at 390 answered: Continue is reachable`, g.ok, JSON.stringify(g));
-  await ctx.close(); }
+  await ctx.close(); });
 
 /* (x) board terms never pass through each other: on m1 3→4, 4→5 and 7→8, in no frame does an old term on its way out, or a
    new term on its way in (above 0.3 opacity), overlap a kept term that is still sliding (more than 2 px from its place) */
-for (const n of [3, 4, 7]) {
+for (const n of [3, 4, 7]) part(async () => {
   const { page, ctx } = await open(M1.replace('?mute', `?mute#step=${n}`));
   await page.waitForTimeout(600);
   const r = await page.evaluate(() => new Promise(res => {
@@ -491,11 +495,11 @@ for (const n of [3, 4, 7]) {
   ok(`x: m1 ${n}→${n + 1} board (setup): old terms fade, kept terms slide, new terms come in`, r.moving > 3 && r.ghosts > 0 && r.fresh > 0, JSON.stringify({ ...r, old: r.old.length, nu: r.nu.length }));
   ok(`x: m1 ${n}→${n + 1} board: no old term above 0.3 opacity overlaps a sliding kept term`, !r.old.length, r.old.slice(0, 4).join('; '));
   ok(`x: m1 ${n}→${n + 1} board: no new term above 0.3 opacity overlaps a sliding kept term`, !r.nu.length, r.nu.slice(0, 4).join('; '));
-  await ctx.close(); }
+  await ctx.close(); });
 
 /* (y) the caption window shows where text is hidden: m1 step 12's whole caption at 390 (more lines than the window) fades at
    the bottom only; scrolled to its end, at the top only; a caption that fits has no fade */
-{ const { page, ctx } = await open(M1.replace('?mute', '?mute#step=12'), { width: 390, height: 844 });
+part(async () => { const { page, ctx } = await open(M1.replace('?mute', '?mute#step=12'), { width: 390, height: 844 });
   await page.waitForTimeout(400);
   const edge = () => page.$eval('#cap', c => ({ over: c.scrollHeight > c.clientHeight + 1, up: c.classList.contains('up'), down: c.classList.contains('down'), mask: getComputedStyle(c).maskImage || getComputedStyle(c).webkitMaskImage, mt: getComputedStyle(c).getPropertyValue('--mt').trim(), mb: getComputedStyle(c).getPropertyValue('--mb').trim() }));
   const a = await edge();
@@ -507,13 +511,13 @@ for (const n of [3, 4, 7]) {
   await page.evaluate(() => window.__lesson.go(0)); await page.waitForTimeout(300);
   const c = await edge();
   ok('y: a caption that fits has no fade', !c.over && !c.up && !c.down, JSON.stringify(c));
-  await ctx.close(); }
+  await ctx.close(); });
 
 /* (z1) round 4, S1: one stage size, whatever the scroll. On m1 steps 8-13 the picture has one size (within 8 px) whether the
    step is opened at its link and played (the page at its top), reached by › from step 1, or by window.__lesson.go; at
    1280×800 the picture fills most of the stage (at least 55 % of the width, the board and question in their own column),
    at 390×844 most of the width (at least 80 %: a phone's picture is as tall as the room under the header allows) */
-for (const [w, h] of [[1280, 800], [390, 844]]) {
+for (const [w, h] of [[1280, 800], [390, 844]]) part(async () => {
   const size = page => page.evaluate(() => { const r = document.querySelector('.pic svg').getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height) }; });
   const open1 = {}, walk = {}, jump = {};
   for (let n = 8; n <= 13; n++) { const { page, ctx } = await open(M1.replace('?mute', `?mute#step=${n}`), { width: w, height: h });
@@ -530,32 +534,32 @@ for (const [w, h] of [[1280, 800], [390, 844]]) {
   ok(`z1: m1 steps 8-13 at ${w}×${h}: one picture size, opened at the link, by › and by go()`, !bad.length, bad.join('; '));
   const small = all.filter(s => s.w < (w > 1000 ? 0.55 : 0.8) * w);
   ok(`z1: m1 steps 8-13 at ${w}×${h}: the picture is ${w > 1000 ? 'at least 55 %' : 'at least 80 %'} of the width`, !small.length, JSON.stringify(small.slice(0, 3)));
-}
+});
 
 /* (z2) a desktop stage: the picture on the left, the board in the right-hand column above the question card; the header in
    view; the same on a step with no question (m1 8) and one with a question (m1 9) */
-for (const n of [8, 9]) {
+for (const n of [8, 9]) part(async () => {
   const { page, ctx } = await open(M1.replace('?mute', `?mute#step=${n}`), { width: 1280, height: 800 });
   await page.waitForTimeout(600);
   const r = await page.evaluate(() => { const box = s => document.querySelector(s).getBoundingClientRect(), p = box('.pic svg'), b = box('.board'), k = document.querySelector('.ask'), a = k.hidden ? null : k.getBoundingClientRect();
     return { right: b.left >= p.right - 1, top: Math.abs(b.top - p.top) < 60, under: !a || (a.top >= b.bottom - 1 && Math.abs(a.left - b.left) < 30), head: document.querySelector('header').getBoundingClientRect().top >= 0 }; });
   ok(`z2: m1 step ${n} at 1280×800: the board beside the picture (right), the question under the board, the header in view`, r.right && r.top && r.under && r.head, JSON.stringify(r));
-  await ctx.close(); }
+  await ctx.close(); });
 
 /* (z3) the caption at the end of a line keeps its last sentence in view (it used to scroll back to the top): m1 step 12, six
    sentences, at 1280×800 and 390×844 */
-for (const [w, h] of [[1280, 800], [390, 844]]) {
+for (const [w, h] of [[1280, 800], [390, 844]]) part(async () => {
   const { page, ctx } = await open(M1.replace('?mute', '?mute#step=12'), { width: w, height: h });
   await page.$eval('#rate', s => { s.add(new Option('test', '9')); s.value = '9'; });
   await page.click('#play'); await page.waitForFunction(() => !/Pause/.test(document.querySelector('#play').textContent), null, { timeout: 30000 }); await page.waitForTimeout(700);
   const r = await page.$eval('#cap', c => { const l = c.lastElementChild.getBoundingClientRect(), b = c.getBoundingClientRect(); return { over: c.scrollHeight > c.clientHeight + 1, seen: l.bottom <= b.bottom + 2 && l.bottom > b.top + 2, top: c.scrollTop }; });
   ok(`z3: m1 step 12 at ${w}×${h}: (setup) the caption overflows its window`, r.over, JSON.stringify(r));
   ok(`z3: m1 step 12 at ${w}×${h}: when the line ends, its last sentence stays in view`, r.seen && r.top > 0, JSON.stringify(r));
-  await ctx.close(); }
+  await ctx.close(); });
 
 /* (z4) the Play button tells the truth: after a step's line ends it no longer says Pause (Replay); › invites the next step,
    but not on the last one; an answered question's Play goes on (as Continue), and says so */
-{ const { page, ctx } = await open(M1.replace('?mute', '?mute#step=8'));
+part(async () => { const { page, ctx } = await open(M1.replace('?mute', '?mute#step=8'));
   await page.$eval('#rate', s => { s.add(new Option('test', '9')); s.value = '9'; });
   await page.click('#play'); await page.waitForTimeout(300);
   ok('z4: (setup) Pause while the line plays', /Pause/.test(await page.textContent('#play')));
@@ -570,37 +574,37 @@ for (const [w, h] of [[1280, 800], [390, 844]]) {
   ok('z4: m1 step 13 answered: Play says Continue', /Continue/.test(await page.textContent('#play')), await page.textContent('#play'));
   await page.click('#play'); await page.waitForTimeout(300);
   ok('z4: ...and goes on to step 14', (await step(page)) === 14);
-  await ctx.close(); }
+  await ctx.close(); });
 
 /* (z5) the address follows the step (a reload comes back to it), and an address changed by hand goes to its step */
-{ const { page, ctx } = await open(M1);
+part(async () => { const { page, ctx } = await open(M1);
   await page.evaluate(() => window.__lesson.go(4)); await page.waitForTimeout(200);
   ok('z5: after go(4) the address says #step=5', await page.evaluate(() => location.hash) === '#step=5', await page.evaluate(() => location.hash));
   await page.evaluate(() => { location.hash = '#step=9'; }); await page.waitForTimeout(400);
   ok('z5: #step=9 typed: the player goes to step 9', (await step(page)) === 9);
   await page.reload(); await page.waitForFunction(() => window.__lesson); await page.waitForTimeout(300);
   ok('z5: a reload stays on step 9', (await step(page)) === 9);
-  await ctx.close(); }
+  await ctx.close(); });
 
 /* (z6) the last step's card: arriving by Continue, focus lands on its own link (Start practising), not on ›; the link stands
    clear of the words above it (at least 12 px) */
-{ const { page, ctx } = await open(M1.replace('?mute', '?mute#step=13'));
+part(async () => { const { page, ctx } = await open(M1.replace('?mute', '?mute#step=13'));
   const ans = await page.evaluate(() => window.__lesson.B[12].ask.ans);
   await page.click(`.ask .choices button[data-j="${ans}"]`); await page.waitForTimeout(300); await page.click('.ask .go'); await page.waitForTimeout(600);
   ok('z6: m1 step 14 by Continue: focus on the card\'s link', await page.evaluate(() => document.activeElement && document.activeElement.matches('.card a.btn')), await page.evaluate(() => document.activeElement && document.activeElement.outerHTML.slice(0, 60)));
   const gap = await page.evaluate(() => { const a = document.querySelector('.card a.btn').getBoundingClientRect(), p = document.querySelector('.card a.btn').closest('p').previousElementSibling.getBoundingClientRect(); return a.top - p.bottom; });
   ok('z6: the link is at least 12 px below the words above it', gap >= 12, String(gap));
-  await ctx.close(); }
+  await ctx.close(); });
 
 /* (z7) Captions is honest: with the voice off (muted), the box is ticked and cannot be cleared, and the caption shows */
-{ const { page, ctx } = await open(M1);
+part(async () => { const { page, ctx } = await open(M1);
   const r = await page.evaluate(() => ({ on: document.querySelector('#cc').checked, locked: document.querySelector('#cc').disabled, shown: getComputedStyle(document.querySelector('.caption')).display !== 'none' }));
   ok('z7: voice off: Captions ticked, locked, and the caption shows', r.on && r.locked && r.shown, JSON.stringify(r));
-  await ctx.close(); }
+  await ctx.close(); });
 
 /* (z8) step 1 builds once: on load its picture is whole and still (a build keyed on .at is held at its end); Play builds it
    from the start */
-{ const { page, ctx } = await open(M1);
+part(async () => { const { page, ctx } = await open(M1);
   await page.waitForTimeout(600);
   const r = await page.$eval('.pic svg', s => s.getAnimations({ subtree: true }).filter(a => a.animationName && Number.isFinite(a.effect.getComputedTiming().endTime)).map(a => ({ n: a.animationName, st: a.playState, end: a.currentTime >= a.effect.getComputedTiming().endTime - 2 })));
   ok('z8: m1 step 1 on load: (setup) it has a finite build animation', r.length > 0, JSON.stringify(r));
@@ -608,31 +612,31 @@ for (const [w, h] of [[1280, 800], [390, 844]]) {
   await page.click('#play'); await sentence(page, 0); await page.waitForTimeout(100);
   const t = await page.$eval('.pic svg', s => s.getAnimations({ subtree: true }).filter(a => a.animationName === 'hkcount').map(a => [a.playState, a.currentTime]));
   ok('z8: Play builds it from the start (the count runs again)', t.length > 0 && t.every(([st, c]) => st === 'running' && c < 900), JSON.stringify(t));
-  await ctx.close(); }
+  await ctx.close(); });
 
 /* (z9) the answer lands in the picture: the reward selector .pic:has(~ .ask .go:not([hidden])) matches once a question is
    answered right, on choice (fixture 12) and number steps (m1 9 and 11); the picture's aria-label is the pre-answer one
    until then, and data-label-done after */
 const reward = page => page.evaluate(() => !!document.querySelector('.pic:has(~ .ask .go:not([hidden]))'));
-for (const n of [9, 11]) {
+for (const n of [9, 11]) part(async () => {
   const { page, ctx } = await open(M1.replace('?mute', `?mute#step=${n}`));
   ok(`z9: m1 step ${n}: (setup) no reward before the answer`, !(await reward(page)));
   const v = await page.evaluate(n => window.__lesson.B[n - 1].ask.num, n);
   await page.fill('#numIn', String(v)); await page.click('.ask form button[type=submit]'); await page.waitForTimeout(300);
   ok(`z9: m1 step ${n}: answered right, the reward selector matches`, await reward(page));
-  await ctx.close(); }
-{ const { page, ctx } = await open(FIX.replace('?mute', '?mute#step=12'));
+  await ctx.close(); });
+part(async () => { const { page, ctx } = await open(FIX.replace('?mute', '?mute#step=12'));
   const lab = () => page.$eval('.pic svg', s => s.getAttribute('aria-label')), won = () => page.$eval('.pic .won', e => +getComputedStyle(e).opacity);
   ok('z9: fixture 12 before the answer: the pre-answer label, the reward hidden', (await lab()) === 'fixture answer: a wheel' && (await won()) === 0, await lab());
   await page.click('.ask .choices button[data-j="1"]'); await page.waitForTimeout(200);
   ok('z9: fixture 12 answered: data-label-done is the label, the reward shows', (await lab()) === 'fixture answer: the wheel turns right' && (await won()) === 1, await lab());
   await page.click('#prev'); await page.waitForTimeout(200); await page.click('#next'); await page.waitForTimeout(200);
   ok('z9: fixture 12 back again (answered): still the answered label', (await lab()) === 'fixture answer: the wheel turns right', await lab());
-  await ctx.close(); }
+  await ctx.close(); });
 
 /* (z10) a short screen (640×400, a laptop at 200 %): answering m1 step 13 offers "Watch it in the picture", which brings the
    whole picture on screen and plays it again (a fresh copy); the keyboard hint is in the header there, the bar's own hidden */
-{ const { page, ctx } = await open(M1.replace('?mute', '?mute#step=13'), { width: 640, height: 400 });
+part(async () => { const { page, ctx } = await open(M1.replace('?mute', '?mute#step=13'), { width: 640, height: 400 });
   ok('z10: 640×400: the keyboard hint shows in the header', await page.$eval('header .hkeys', e => getComputedStyle(e).display !== 'none' && e.getBoundingClientRect().width > 0));
   const ans = await page.evaluate(() => window.__lesson.B[12].ask.ans);
   await page.click(`.ask .choices button[data-j="${ans}"]`); await page.waitForTimeout(800);
@@ -641,29 +645,29 @@ for (const n of [9, 11]) {
   await page.click('.ask .replay'); await page.waitForTimeout(300);
   const r = await page.$eval('.pic svg', s => { const b = s.getBoundingClientRect(); return { fresh: !s.dataset.old, top: Math.round(b.top), bottom: Math.round(b.bottom), ih: innerHeight }; });
   ok('z10: ...and brings the whole picture on screen, played again', r.fresh && r.top >= 0 && r.bottom <= r.ih, JSON.stringify(r));
-  await ctx.close(); }
-{ const { page, ctx } = await open(M1.replace('?mute', '?mute#step=13'), { width: 1280, height: 800 });
+  await ctx.close(); });
+part(async () => { const { page, ctx } = await open(M1.replace('?mute', '?mute#step=13'), { width: 1280, height: 800 });
   ok('z10: 1280×800: the header hint hidden (the bar has its own), and no replay control after answering', await page.$eval('header .hkeys', e => getComputedStyle(e).display === 'none'));
   const ans = await page.evaluate(() => window.__lesson.B[12].ask.ans);
   await page.click(`.ask .choices button[data-j="${ans}"]`); await page.waitForTimeout(300);
   ok('z10: 1280×800: no "Watch it in the picture" (the picture is on screen)', await page.$eval('.ask .replay', e => getComputedStyle(e).display === 'none'));
-  await ctx.close(); }
+  await ctx.close(); });
 
 /* (z11) a step with a card AND a picture (m1 step 14: the end card over P.end) never draws one over the other, at desktop
    (card in the right-hand column) and phone (card, then picture) */
-for (const [w, h] of [[1280, 800], [390, 844]]) {
+for (const [w, h] of [[1280, 800], [390, 844]]) part(async () => {
   const { page, ctx } = await open(M1.replace('?mute', '?mute#step=14'), { width: w, height: h }); await page.waitForTimeout(600);
   const r = await page.evaluate(() => { const a = document.querySelector('main > .card:not([hidden])')?.getBoundingClientRect(), b = document.querySelector('main > .pic:not([hidden]) svg')?.getBoundingClientRect();
     return a && b ? { hit: a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1, a: [a.left, a.top, a.right, a.bottom].map(Math.round), b: [b.left, b.top, b.right, b.bottom].map(Math.round) } : null; });
   ok(`z11: ${w}×${h} step 14: the end card and the picture do not overlap`, r && !r.hit, JSON.stringify(r));
-  await ctx.close(); }
+  await ctx.close(); });
 
 /* (z12) m1 step 1 fills a wide stage (lane T1; the owner: "on the first slide itself you lost me"): at a desktop size its
    picture is at least 70 % of the picture column wide, and still is after the window is resized across the dock (a phone
    width, where it is drawn taller than wide as before, and back), with every drawn part inside the cropped frame */
 const fits = page => page.evaluate(() => { const pe = document.querySelector('main > .pic'), s = pe.querySelector('svg'), v = s.getAttribute('viewBox').split(/[\s,]+/).map(Number), b = s.getBBox();
   return { pct: Math.round(100 * s.getBoundingClientRect().width / pe.clientWidth), tall: v[3] > v[2], inside: b.x >= v[0] - .5 && b.y >= v[1] - .5 && b.x + b.width <= v[0] + v[2] + .5 && b.y + b.height <= v[1] + v[3] + .5 }; });
-for (const [w, h] of [[1280, 800], [1440, 900]]) {
+for (const [w, h] of [[1280, 800], [1440, 900]]) part(async () => {
   const { page, ctx } = await open(M1, { width: w, height: h }); await page.waitForTimeout(600);
   const r = await fits(page);
   ok(`z12: ${w}×${h} m1 step 1: the picture is at least 70 % of the column wide`, r.pct >= 70, JSON.stringify(r));
@@ -675,12 +679,12 @@ for (const [w, h] of [[1280, 800], [1440, 900]]) {
     const d = await fits(page);
     ok('z12: and back to 1280×800: every part inside the frame, at least 70 % wide', d.inside && d.pct >= 70, JSON.stringify(d));
   }
-  await ctx.close(); }
+  await ctx.close(); });
 
 /* (z13) m1 steps 4 and 7, the fan from the side (lane T2; the owner: "it is not changing direction when it is moving from
    green to pink"): upstream of the fan every moving parcel keeps its height (straight in, no swirl); past the fan each one
    spirals round the axis, so its height on the page changes as it goes (pics/side.js) */
-for (const n of [4, 7]) {
+for (const n of [4, 7]) part(async () => {
   const { page, ctx } = await open(M1.replace('?mute', `?mute#step=${n}`)); await page.waitForTimeout(400);
   await page.click('#play'); await sentence(page, 0);
   const xf = await page.$eval('.pic svg [data-k=sBl]', e => +e.getAttribute('x') + +e.getAttribute('width') / 2), tr = new Map();
@@ -694,7 +698,7 @@ for (const n of [4, 7]) {
   ok(`z13: m1 step ${n}: moving parcels in the side view`, all.length >= 3 && all.some(t => t.h), rep);
   ok(`z13: m1 step ${n}: upstream of the fan every parcel keeps its height`, all.every(t => span(t.up) < 0.5) && all.some(t => t.up.length >= 3), rep);
   ok(`z13: m1 step ${n}: past the fan every parcel's height changes (it spirals), the hero's most of all`, all.filter(t => t.dn.length >= 4).every(t => span(t.dn) > 3) && all.some(t => t.h && t.dn.length >= 4 && span(t.dn) > 15), rep);
-  await ctx.close(); }
+  await ctx.close(); });
 
 /* a close note on the value in the box `inp`, sent with Enter: the focus stays, the live region is given the note once, Enter again on
    the same value does nothing, and `right`, typed at once, replaces the old value and is right */
@@ -711,7 +715,7 @@ async function closeNote(page, inp, box, tag, right) {
 }
 
 /* (k3) the shared runtime fixes found by the f1, t1 and c1 panels (lane K3), on fixture/k3-watch.html and k3-practice.html */
-{ const { page, ctx, errors } = await open('kit/lesson/test/fixture/k3-watch.html?mute');
+part(async () => { const { page, ctx, errors } = await open('kit/lesson/test/fixture/k3-watch.html?mute');
   const submit = async v => { await page.fill('#numIn', v); await page.click('.ask form button[type=submit]'); await page.waitForTimeout(150); };
   const fb = () => page.$eval('.ask .fb', e => ({ t: e.textContent, bad: e.classList.contains('bad'), hidden: e.hidden }));
   // 1. a typed unit is read: 9.504 N where kN is asked is a named mistake, never right
@@ -739,18 +743,18 @@ async function closeNote(page, inp, box, tag, right) {
   ok('k3 7: answered, → in the question card goes on', (await step(page)) === 4, String(await step(page)));
   // 6. a close note leaves the focus in the box (owner's list, 2026-12-23): read by the live region, the corrected value typed over the old one, and the same value again does nothing
   { const n = await page.evaluate(() => { const e = document.querySelector('.ask .notes'), b = document.querySelector('.ask .fb'); return e && { t: e.textContent, seen: e.getClientRects().length, abs: getComputedStyle(e).position, box: b.getClientRects().length }; }); ok('k3 6: Watch, the region for messages is there from the start, empty and without room, and no empty message box shows', !!n && !n.t && n.seen > 0 && n.abs === 'absolute' && n.box === 0, JSON.stringify(n)); }
-  await page.fill('#numIn', '52'); for (let k = 0; k < 2; k++) { await page.click('.ask form button[type=submit]'); await page.waitForTimeout(60); } ok('k3 6: Watch, Check again on the same close value puts the focus in the box', await page.evaluate(() => document.activeElement.id === 'numIn'));
-  await submit('99');   // another message, so that 52 is new again
-  { const was = await page.evaluate(() => { const a = LESSON.steps.find(s => s.ask && s.ask.num === 51.64).ask, w = [a.num, a.tol]; a.num = 38.02; a.tol = .01; return w; }); await submit('38'); const z = (await fb()).t; await page.evaluate(([n, t]) => { const a = LESSON.steps.find(s => s.ask && s.ask.num === 38.02).ask; a.num = n; a.tol = t; }, was); await submit('99'); await submit('52'); const n = (await fb()).t; await submit('99');
-    ok('the zero: in the Watch, 38 for 38.0 says to write the last zero, and 52 for 51.7 does not', /^Close.*If the last figure is a zero, write it too\. This one is not marked wrong/.test(z) && /^Close/.test(n) && !/zero/.test(n), `${z} · ${n}`); }
-  await page.fill('#numIn', '52'); await closeNote(page, '#numIn', '.ask .fb', 'k3 6: Watch', '51.68');
+  await page.fill('#numIn', '50'); for (let k = 0; k < 2; k++) { await page.click('.ask form button[type=submit]'); await page.waitForTimeout(60); } ok('k3 6: Watch, Check again on the same close value puts the focus in the box', await page.evaluate(() => document.activeElement.id === 'numIn'));   // 50 for 51.64: one figure. Two right figures count in Watch (rules.mjs)
+  await submit('99');   // another message, so that 50 is new again
+  { const was = await page.evaluate(() => { const a = LESSON.steps.find(s => s.ask && s.ask.num === 51.64).ask, w = [a.num, a.tol]; a.num = 40.02; a.tol = .01; return w; }); await submit('40'); const z = (await fb()).t; await page.evaluate(([n, t]) => { const a = LESSON.steps.find(s => s.ask && s.ask.num === 40.02).ask; a.num = n; a.tol = t; }, was); await submit('99'); await submit('50'); const n = (await fb()).t; await submit('99');
+    ok('the zero: in the Watch, 40 for 40.0 says to write the last zero, and 50 for 51.6 does not', /^Close.*If the last figure is a zero, write it too\. This one is not marked wrong/.test(z) && /^Close/.test(n) && !/zero/.test(n), `${z} · ${n}`); }
+  await page.fill('#numIn', '50'); await closeNote(page, '#numIn', '.ask .fb', 'k3 6: Watch', '51.68');
   // 4. a unit's own picture styles win over player.css (text, and a class)
   await page.evaluate(() => window.__lesson.go(4)); await page.waitForTimeout(200);
   const ps = await page.evaluate(() => ['.plain', '.mine'].map(s => { const c = getComputedStyle(document.querySelector('.pic svg ' + s)); return [c.fontSize, c.fill, c.fontFamily]; }));
   ok('k3 4: a picture\'s own <style> wins over player.css', ps[0][0] === '22px' && ps[1][0] === '31px' && ps[1][1] === 'rgb(1, 2, 3)' && /monospace/.test(ps[1][2]), JSON.stringify(ps));
   ok('k3: Watch fixture, no page or console errors', errors.length === 0, errors.slice(0, 3).join(' | '));
-  await ctx.close(); }
-{ const PR = 'kit/lesson/test/fixture/k3-practice.html';
+  await ctx.close(); });
+part(async () => { const PR = 'kit/lesson/test/fixture/k3-practice.html';
   const openP = async q => { const ctx = await browser.newContext({ viewport: VP }); await ctx.route(u => !u.href.startsWith(BASE), r => r.abort()); const page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message)); await page.goto(BASE + PR + q); await page.waitForSelector('form.final input', { state: 'attached' }); return { page, ctx, errors }; };
   const submit = async (page, v) => { await page.fill('form.final input', v); await page.click('form.final button[type=submit]'); await page.waitForTimeout(150); };
   const fbp = page => page.$eval('.item .fb', e => ({ t: e.textContent, bad: e.classList.contains('bad') }));
@@ -777,10 +781,10 @@ async function closeNote(page, inp, box, tag, right) {
   await submit(page, 'm*(Vj - Vo)');
   f = await fbp(page);
   ok('k3 3: Practise, a thrust formula never gets m1\'s P/ṁ note, and "Vo" for V₀ is named', !/P\/ṁ/.test(f.t) && /V₀ ends in a zero, not the letter o/.test(f.t), f.t);
-  await ctx.close(); }
+  await ctx.close(); });
 
 /* (j) judging and mastery (player batch 2, lane J), through the real practice forms on fixture/j-practice.html */
-{ const { page, ctx, errors } = await (async () => { const ctx = await browser.newContext({ viewport: VP }); await ctx.route(u => !u.href.startsWith(BASE), r => r.abort()); const page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message)); await page.goto(BASE + 'kit/lesson/test/fixture/j-practice.html'); return { page, ctx, errors }; })();
+part(async () => { const { page, ctx, errors } = await (async () => { const ctx = await browser.newContext({ viewport: VP }); await ctx.route(u => !u.href.startsWith(BASE), r => r.abort()); const page = await ctx.newPage(), errors = []; page.on('pageerror', e => errors.push(e.message)); await page.goto(BASE + 'kit/lesson/test/fixture/j-practice.html'); return { page, ctx, errors }; })();
   const say = async (v, form = 'form.final') => { await page.fill(`${form} input`, v); await page.click(`${form} button[type=submit]`); await page.waitForTimeout(30); return page.evaluate(() => { const f = document.querySelector('.item .fb'), go = document.querySelector('.item > .go'); return { t: f.hidden ? '' : f.textContent.trim(), bad: f.classList.contains('bad'), over: !go.hidden }; }); };
   const step = i => `.chain li[data-i="${i}"] form`, num = (ans, x = {}) => ({ steps: [{ label: 'First', show: 'x', v: 85.2, unit: 'K' }, { label: 'Last', show: 'y', v: ans, unit: x.unit ?? 'kJ/kg' }], ask: 'w', ans, unit: 'kJ/kg', tol: Math.abs(ans) * 0.002, traps: [], ...x });
   const play = (P, stage, more) => page.evaluate(([P, s, m]) => window.play(P, s, m), [P, stage, more]);
@@ -915,10 +919,10 @@ async function closeNote(page, inp, box, tag, right) {
       const boxes = await page.$$('.chain li.blank input'), vals = ['93.3', '44.4', '60.1']; for (let i = 0; i < boxes.length; i++) await boxes[i].fill(vals[i]); if (await page.$('.markall')) await page.click('.markall'); const notes = await page.$$eval('.stepfb', e => e.map(x => x.textContent)); ok('j3: boxes marked together: a soft message is not a named mistake that later boxes follow from', notes.length === 3 && notes[0].includes(K) && notes[1].includes(K) && !/follow/.test(notes.join(' ')), JSON.stringify(notes)); }
     const n = await page.evaluate(() => { let draws = 0; const S = { 'j.soft': { title: 't', unit: 'j', gen: () => { draws++; return { ctx: '', hints: [], sense: '', ask: 'x', unit: 'K', tol: 0.1, ans: 50, steps: [{ label: 'a', show: '', v: 50, unit: 'K' }], traps: [[50.05, 'soft', { soft: true }]] }; } } }; JetSkillsRT.add(S); S['j.soft'].gen(Math.random, {}); return draws; }); ok('j3: a soft message never causes a redraw', n === 1, String(n)); }
   ok('j: no page errors', errors.length === 0, errors.slice(0, 3).join(' | '));
-  await ctx.close(); }
+  await ctx.close(); });
 
 /* (i) real lessons load clean and step through every step */
-for (const url of ['modules/05-turbomachinery/lessons/m1/watch.html?mute', 'docs/lessons/foundations/f1-1/index.html?mute']) {
+for (const url of ['modules/05-turbomachinery/lessons/m1/watch.html?mute', 'docs/lessons/foundations/f1-1/index.html?mute']) part(async () => {
   const { page, ctx, errors } = await open(url);
   const n = await page.evaluate(() => window.__lesson.B.length);
   for (let i = 1; i < n; i++) {
@@ -929,8 +933,9 @@ for (const url of ['modules/05-turbomachinery/lessons/m1/watch.html?mute', 'docs
   await page.waitForTimeout(900);
   ok(`i: ${url} no page or console errors`, errors.length === 0, errors.slice(0, 3).join(' | '));
   await ctx.close();
-}
+});
 
+await Promise.all(Array.from({ length: SIDE }, async () => { for (let p; (p = parts.shift());) await p.run().catch(e => { fail++; console.log(`FAIL (the test threw) ${String(e.message).split('\n')[0]} (the part at line ${p.line})`); }); }));
 } catch (e) { fail++; console.log('FAIL (the test threw) ' + String(e.message).split('\n')[0]); }
 await browser.close(); srv.close();
 console.log(`cues: ${pass} passed, ${fail} failed`);

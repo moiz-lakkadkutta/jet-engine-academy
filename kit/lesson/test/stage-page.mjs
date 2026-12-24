@@ -1,21 +1,31 @@
 // The built unit page, the "Stage" page (kit/DESIGN.md §13), in Chromium: every unit page in tools/pages.json "units".
-//   node kit/lesson/test/stage-page.mjs [unit ...]      (QA_VIEWPORT=390|1280, default 1280)
+//   node kit/lesson/test/stage-page.mjs [unit ...] [--part page|moves|picture|design]      (QA_VIEWPORT=390|1280, default 1280)
+// Without --part every check runs, one after another. The gate starts the four parts as four programs, each in a slot of its own
+// (STAGE_PARTS in units.mjs, read by tools/qa/lessons.mjs). No part needs another. A check that stands in no part fails, so the parts together are always the whole test:
+//   page: the home, routes, the Watch, Practise, Do        moves: changes of part, clicks, the saved place, the notes, every end button
+//   picture: the opening picture and its movement           design: the final design list, D1 to D13
 // Run by the lessons gate (node tools/qa/qa.mjs lessons --unit <id> --viewport 390|1280) for each unit that has a page.
 // Checks: nothing loads from the network; the course bar (Back to the module concept, the hub, the theme); home (one
 // primary action, a row per part); the routes (#review #watch #practise #do, unknown -> home, a history entry each,
 // the title, aria-current); the stage stays dark in the light theme; the Watch (caption on the stage, the voice loads,
 // voice-off and reduced-motion states); the jet:complete hook; 44 px targets at 390.
 import { chromium } from '../../../tools/qa/node_modules/playwright/index.mjs';
+import { spawn } from 'node:child_process';
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const reg = JSON.parse(readFileSync(ROOT + 'tools/pages.json', 'utf8'));
-const want = process.argv.slice(2);
-const units = (await import('./units.mjs')).pick(want);
+const { pick, STAGE_PARTS: NAMES } = await import('./units.mjs'), argv = process.argv.slice(2);
+const at0 = argv.indexOf('--part'), only = at0 < 0 ? process.env.STAGE_ONLY || '' : argv.splice(at0, 2)[1] || '?';   // STAGE_ONLY=design: the older way to ask for that part
+if (only && !NAMES.includes(only)) { console.log(`FAIL no part named ${only}: nothing was tested (${NAMES.join(', ')})`); process.exit(1); }
+const want = argv;
+const units = pick(want);
 const W = process.env.QA_VIEWPORT || '1280', VP = { 390: { width: 390, height: 844 }, 1280: { width: 1280, height: 800 } }[W];
-let fails = 0, passes = 0; const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL ' + m); } };
+let fails = 0, passes = 0, now = ''; const ok = (c, m) => { if (!now) { fails++; console.log('FAIL this check stands in no part, so it would run in all or in none: ' + m); } else if (c) passes++; else { fails++; console.log('FAIL ' + m); } };
 const PARTS = { review: 'Review', watch: 'Watch', practise: 'Practise', do: 'Do' };
 const b = await chromium.launch();
+/* runs its checks when the whole test or this part was asked for */
+const part = async (name, run) => { if (!NAMES.includes(name)) throw Error(`no part named ${name}`); if (only && only !== name) return; now = name; await run(); now = ''; };
 
 /* four wrong values for the answer box on screen (i: the step it is in, or none for the final box), from the problem's own right answer. Each is
    a plain miss: at least 5 % and three tolerances away from every right value of the problem and every named slip, and from the slips that any
@@ -27,22 +37,38 @@ const WRONG = (P, i) => { const S = P.steps || [], s = S[i], v = s ? s.v : P.ans
   for (let k = 0; k < 400 && out.length < 4; k++) { const x = +(base * (k % 2 ? 1.37 + .173 * k : .73 / (1 + .09 * k))).toPrecision(4), t = String(x); if (!/e/.test(t) && t.replace(/\D/g, '').replace(/^0+|0+$/g, '').length > 2 && far(x) && out.every(o => Math.abs(x - o) > .05 * Math.abs(o))) out.push(t); }
   return out; };
 
-/* a unit whose readout is marked data-verdict="prediction" gives up the check that the readout flips at the answer. In its place its own test/unit-page.mjs
-   (the lessons gate runs it) must hold four checks, named so: ok(…, 'data-verdict refused: …'), accepted, readout more, readout less. Returns what is missing */
-const MARKED = u => { const f = u.out.replace(/units\/([^/]+)\.html$/, 'lessons/$1/test/unit-page.mjs'), src = existsSync(ROOT + f) ? readFileSync(ROOT + f, 'utf8').split('\n').filter(l => !/^\s*(\/\/|\*|\/\*)/.test(l)).join('\n') : '';
-  return ['refused', 'accepted', 'readout more', 'readout less'].filter(n => !new RegExp(`\\bok\\(.*['"\`]data-verdict ${n}: `).test(src)).map(n => `do: the readout is marked data-verdict="prediction", so ${f} needs a check named "data-verdict ${n}: ..."`); };
+/* a unit whose readout is marked data-verdict="prediction" gives up the check that the readout flips at the answer. In its place its own test/unit-page.mjs must
+   hold four checks and pass them, named so: ok(…, 'data-verdict refused: …'), accepted, readout more, readout less. The file is run here and its output read
+   ("ok   data-verdict refused: …"): a name in the source alone proves nothing. It is stopped once all four are in. Returns what is missing or failed */
+const FOUR = ['refused', 'accepted', 'readout more', 'readout less'], ranMarked = new Map();
+const MARKED = u => { const f = u.out.replace(/units\/([^/]+)\.html$/, 'lessons/$1/test/unit-page.mjs');
+  if (!ranMarked.has(f)) ranMarked.set(f, new Promise(res => { if (!existsSync(ROOT + f)) return res({ out: '', how: 'there is no such file' });
+    let out = '', how = ''; const c = spawn(process.execPath, [ROOT + f], { cwd: ROOT }), t = setTimeout(() => { how = 'stopped after 8 minutes'; c.kill(); }, 480000), line = n => new RegExp(`^ok +data-verdict ${n}: `, 'm').test(out.slice(0, out.lastIndexOf('\n') + 1));
+    c.stdout.on('data', d => { out += d; if (!how && FOUR.every(line)) { how = 'all four read'; c.kill(); } }); c.stderr.resume(); c.on('error', e => { how = e.message; }); c.on('close', code => { clearTimeout(t); res({ out, how: how || `it ended with exit code ${code}` }); }); }));
+  return ranMarked.get(f).then(({ out, how }) => FOUR.flatMap(n => { const L = out.split('\n').filter(l => new RegExp(`^(ok|FAIL) +data-verdict ${n}: `).test(l)), bad = L.find(l => l.startsWith('FAIL'));
+    return bad ? [`do: ${f}: ${bad.slice(0, 160)}`] : L.length ? [] : [`do: the readout is marked data-verdict="prediction", so ${f} needs a check that prints "ok   data-verdict ${n}: ..." (${how})`]; })); };
 
 /* is the picture still? Null when it is, else what moved. For 3.5 s, every animation's clock, SMIL's, and the drawing itself (its markup) must not
    change at all, and two screenshots 1.6 s apart must be exactly equal. They are taken 1.9 s after the first look: Chrome draws paused dots
-   again once, 1.0 to 1.3 s after the pause (m3-KCR-8), and nothing has moved then */
+   again once, 1.0 to 1.3 s after the pause (m3-KCR-8), and nothing has moved then. A <canvas> is read by its own pixels, four times: on a phone the
+   question sheet covers the picture, and a screenshot shows the sheet. One that cannot be read (CANVAS below) is "not checked", which is not still */
 const STILL = async pg => { const shot = async () => (await pg.locator('#u-fig').screenshot()).toString('base64');
-  const look = () => pg.evaluate(() => { const f = document.querySelector('#u-fig'); return { clocks: JSON.stringify([f.getAnimations({ subtree: true }).map(a => [a.playState, a.currentTime]), [...f.querySelectorAll('svg')].map(s => s.getCurrentTime() * !s.animationsPaused() * !!s.querySelector('animate,animateTransform,animateMotion,set'))]), drawing: f.outerHTML }; });
-  const l0 = await look(); await pg.waitForTimeout(1900); const c = await shot(); await pg.waitForTimeout(1600); const again = c !== await shot(), l1 = await look();
-  return l0.clocks !== l1.clocks ? 'an animation clock runs' : l0.drawing !== l1.drawing ? 'the drawing changes' : again ? 'the pixels go on changing' : null; };
+  const look = () => pg.evaluate(() => { const f = document.querySelector('#u-fig'); return { canvas: window.__canvas ? __canvas(f) : [...f.querySelectorAll('canvas')].map(() => ({ no: 'the page was not opened by open()' })), clocks: JSON.stringify([f.getAnimations({ subtree: true }).map(a => [a.playState, a.currentTime]), [...f.querySelectorAll('svg')].map(s => s.getCurrentTime() * !s.animationsPaused() * !!s.querySelector('animate,animateTransform,animateMotion,set'))]), drawing: f.outerHTML }; });
+  const l0 = await look(); await pg.waitForTimeout(1900); const c = await shot(), m1 = await look(); await pg.waitForTimeout(700); const m2 = await look(); await pg.waitForTimeout(900); const again = c !== await shot(), l1 = await look(), looks = [l0, m1, m2, l1].map(l => l.canvas), no = looks.flat().find(q => q.no);
+  return l0.clocks !== l1.clocks ? 'an animation clock runs' : l0.drawing !== l1.drawing ? 'the drawing changes' : looks.some(q => JSON.stringify(q.map(x => x.px)) !== JSON.stringify(looks[0].map(x => x.px))) ? 'the pixels of a canvas change' : again ? 'the pixels go on changing' : no ? `not checked: a canvas cannot be read (${no.no})` : null; };
+
+/* put into every page before its own scripts: __canvas(root) reads the pixels of each canvas under root, or says why it cannot. A WebGL canvas is empty
+   once it has been shown, unless it keeps its drawing, so here every one is asked to keep it. An empty picture from a canvas that gives nothing back
+   (WebGPU, one handed to a worker, WebGL that did not keep its drawing) is "not checked"; a canvas nobody has drawn on is still */
+const CANVAS = () => { const kind = new WeakMap(), P = HTMLCanvasElement.prototype, get = P.getContext, off = P.transferControlToOffscreen;
+  P.getContext = function (t, o) { const gl = /webgl/.test(t), c = get.call(this, t, gl ? { ...o, preserveDrawingBuffer: true } : o); if (c) kind.set(this, gl ? (c.getContextAttributes() || {}).preserveDrawingBuffer ? 'read' : 'WebGL that does not keep its drawing' : /^(2d|bitmaprenderer)$/.test(t) ? 'read' : t); return c; };
+  if (off) P.transferControlToOffscreen = function () { kind.set(this, 'handed to a worker'); return off.call(this); };
+  window.__canvas = root => [...root.querySelectorAll('canvas')].map(c => { const k = kind.get(c); try { if (!c.width || !c.height) return { px: '' }; const t = document.createElement('canvas'); t.width = c.width; t.height = c.height; const x = get.call(t, '2d'); x.drawImage(c, 0, 0); const d = x.getImageData(0, 0, t.width, t.height).data;
+    let h = 2166136261, any = 0; for (let i = 0; i < d.length; i++) { any |= d[i]; h = Math.imul(h ^ d[i], 16777619); } return !any && k && k !== 'read' ? { no: k } : { px: `${t.width}x${t.height} ${h >>> 0}` }; } catch (e) { return { no: e.name + ': ' + e.message.slice(0, 80) }; } }); };
 
 async function open(u, hash = '', opts = {}) {
   const ctx = await b.newContext({ viewport: VP, reducedMotion: opts.rm ? 'reduce' : 'no-preference', hasTouch: !!opts.touch });
-  if (opts.init) await ctx.addInitScript(opts.init);
+  await ctx.addInitScript(CANVAS); if (opts.init) await ctx.addInitScript(opts.init);
   const net = [];
   await ctx.route(/^(https?|wss?):/, r => { net.push(r.request().url()); r.abort(); });
   const pg = await ctx.newPage(), errs = [];
@@ -59,7 +85,7 @@ const blades = (pg, fault = '') => pg.evaluate(async fault => {
   const all = () => [...document.querySelectorAll('#u-fig .bl use, #u-fig .bl line')], frame = () => new Promise(requestAnimationFrame);
   if (fault === 'none') all().forEach(e => e.remove());
   if (fault === 'slant') all().forEach(e => { if (e.tagName === 'line') { const y = e.getAttribute('y1'); e.setAttribute('y1', e.getAttribute('y2')); e.setAttribute('y2', y); } else for (const k of ['--a', '--c']) e.style.setProperty(k, -parseFloat(e.style.getPropertyValue(k)) + 'deg'); });
-  if (fault === 'up') { const g = document.querySelector('#u-fig .bl'); document.querySelector('#u-fig').getAnimations({ subtree: true }).filter(a => a.effect.target.contains(g) || g.contains(a.effect.target)).forEach(a => { a.playbackRate = -1; }); }
+  if (fault === 'up') { const g = document.querySelector('#u-fig .bl'); if (g) document.querySelector('#u-fig').getAnimations({ subtree: true }).filter(a => a.effect.target.contains(g) || g.contains(a.effect.target)).forEach(a => { a.playbackRate = -1; }); }
   await frame(); await frame();
   const L = all(), ends = L.map(e => { if (e.tagName === 'line') return ['1', '2'].map(k => [e['x' + k].baseVal.value, e['y' + k].baseVal.value]); const b = e.getBBox(); return [[b.x, b.y + b.height / 2], [b.x + b.width, b.y + b.height / 2]]; });
   const seen = e => { let o = 1; for (let p = e; p && p.nodeType === 1; p = p.parentElement) o *= +getComputedStyle(p).opacity; return o >= .5; };
@@ -70,6 +96,9 @@ const blades = (pg, fault = '') => pg.evaluate(async fault => {
     if (was) now.forEach((q, j) => { const d = q.y - was[j].y; if (q.seen && was[j].seen && Math.abs(d) > .01) d > 0 ? r.down++ : r.back++; });
     was = now; await frame(); }
   return r; }, fault);
+/* does the opening picture hold the kit's engine cut open (JetPics.engineCut, kit/lesson/pics.js)? Known by its own set of gradients, not by its blades: an
+   engine that has lost them must fail, not be skipped */
+const ENGINE = () => [...document.querySelectorAll('#u-fig svg')].some(s => { const ids = new Set([...s.querySelectorAll('linearGradient[id], radialGradient[id]')].map(e => e.id)); return [...ids].some(i => i.endsWith('hb') && ['nt', 'nb', 'ct', 'cb', 'wl', 'bl'].every(k => ids.has(i.slice(0, -2) + k))); });
 const bladesRight = r => r.n > 0 && r.least >= 5 && r.wrong === 0 && r.down > 3 * r.back;
 
 /* where the picture's looping parts stand when their loops are off (reduced motion, and any part of the page without the animation): each
@@ -111,13 +140,12 @@ for (const u of units) {
   /* what this unit has: a check that does not apply is named with its reason, never passed over in silence */
   const skip = (what, why) => console.log(`NOTE ${tag} skipped: ${what} (${why})`);
   const recorded = existsSync(ROOT + u.src + '/voice.js');   // read from the unit's folder, so a page built without its voice fails
-  ok(recorded === await pg.evaluate(() => !!(window.JET_UNIT.voice || document.querySelector('#u-voice'))), `${tag} the page carries a recorded voice when its unit has one (${recorded})`);
   /* a form with more than one box (m2: stages and radius): the last one is the slider's own, the others take the middle of the model's other choices */
   const fillAll = async (form, v) => { const B = pg.locator(form + ' input'), n = await B.count(); if (n > 1) { const g = pg.locator('#do .stg button'), m = Math.ceil(await g.count() / 2) || 1; for (let k = 0; k < n - 1; k++) await B.nth(k).fill(String(fillAll.other || m)); } await B.nth(n - 1).fill(String(v)); return B.nth(n - 1); };
   /* hand steps between Do's prediction and its live model (.hand: numbers and verdicts, one after another). Each number is missed twice,
      then the step's own "Show me this step" gives the result to type; a verdict is tried choice by choice. Returns [steps done, model open?] */
   const HAND = '#do .hand form:has(input:not(:disabled)):visible', VERDICT = '#do .hand .choices button:not([aria-disabled="true"]):visible';
-  const hands = async () => { let n = 0; const open = async () => await pg.locator('#do form.final input').last().isVisible() && !await pg.locator(HAND).count() && !await pg.locator(VERDICT).count();   // a unit may show its final box from the start (t2), so the box alone does not end the hand steps
+  const hands = async () => { let n = 0; const open = async () => await pg.locator('#do form.final input').last().isVisible() && !await pg.locator(HAND).count() && !await pg.locator(VERDICT).count() && !await pg.locator('#do .hand .choices:not(:has([aria-pressed="true"]))').count();   // a verdict that refused every choice is not answered; a unit may show its final box from the start (t2), so the box alone does not end the hand steps
     for (; n < 12 && !await open(); n++) { const f = pg.locator(HAND).first();
       if (await f.count()) { const inp = f.locator('input'); for (let k = 0; k < 2; k++) { await inp.fill('0.0123'); await inp.press('Enter'); await pg.waitForTimeout(80); } const b = pg.locator('#do .hand .show:visible'); if (!await b.count()) return [n, false, 'no "Show me this step" after two misses']; await b.first().click();
         const v = await pg.evaluate(() => { const t = [...document.querySelectorAll('#do .hand .fbs')].filter(e => e.offsetParent && e.textContent.trim()).pop().textContent.replace(/Type the result.*$/, ''), m = t.replace(/(\d),(?=\d{3})/g, '$1').match(/\d+(\.\d+)?/g); return m && m.pop(); }); if (!v) return [n, false, 'the worked step ends in no number'];
@@ -125,7 +153,6 @@ for (const u of units) {
       else if (await pg.locator(VERDICT).count()) { for (let k = 0; k < 6; k++) { const left = pg.locator(VERDICT), was = await pg.locator('#do .hand > *').count(); if (!await left.count()) break; await left.first().click(); await pg.waitForTimeout(120); if (await open() || await pg.locator('#do .hand > *').count() > was) break; } }
       else return [n, await open(), 'no step to answer']; }
     return [n, await open(), '']; };
-  /* the design list on its own (STAGE_ONLY=design, for work on it); the gate runs everything */
   const design = async () => {
   /* ---- the final design list (D1 to D13) ---- */
   const stageNow = () => pg.evaluate(() => { const eq = document.querySelector('#eq'), svg = [...document.querySelectorAll('#u-ws .pic svg')].find(e => e.getClientRects().length), vis = e => { for (let p = e; p && p.nodeType === 1; p = p.parentElement) { const c = getComputedStyle(p); if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity < .05) return false; } return true; };
@@ -136,7 +163,7 @@ for (const u of units) {
     const spoken = async () => (await cdp.send('Accessibility.getFullAXTree')).nodes.filter(n => !n.ignored && n.name && n.name.value).map(n => n.name.value);
     for (const a of asks) { await pg.evaluate(i => __lesson.go(i), a.i); await pg.waitForTimeout(450); const before = await stageNow(); if (before.q1 || before.there) bad.push(`${a.i + 1}: the picture shows its answer first`); if (before.says.length) { const tree = await spoken(); told++; for (const w of before.says) { const n = tree.find(x => x.includes(w)); if (n) bad.push(`${a.i + 1}: a screen reader is given "${w}" before the answer ("${n.slice(0, 80)}")`); } } if (!/\?/.test(before.board + before.aria) && !before.q1all && !a.done) continue; seenN++;
       await answer(a); await pg.waitForTimeout(500); const after = await stageNow(); if (/\?/.test(after.board) || /\?/.test(after.aria) || after.q0 || before.q1all && !after.q1) bad.push(`${a.i + 1}: still asks after the right answer (${JSON.stringify(after)})`);
-      if (a.done) { boards++; const want = await pg.evaluate(i => { const side = r => { const out = [], take = x => { if (typeof x === 'string') { const f = x.split('|'); if (f.length > 1) out.push(f[1]); else if (/^[=+−×÷()]$/.test(x)) out.push(x); } else if (x && typeof x === 'object') Object.values(x).forEach(take); }; take(r); return out.join(''); }; return LESSON.steps[i].eqDone.map(side).join('='); }, a.i)   /* the player sets an = between a board's sides */, flat = t => t.normalize('NFKD').replace(/[\p{M}\s]/gu, '');   /* the board sets ṁ₁₉ as an m with a dot and a <sub> */ if (flat(after.board) !== flat(want)) bad.push(`${a.i + 1}: the board is "${after.board}", not its eqDone "${want}"`); }
+      if (a.done) { boards++; const want = await pg.evaluate(i => { const side = r => { const out = [], take = x => { if (typeof x === 'string') { const f = x.split('|'); if (f.length > 1) out.push(f[1]); else if (/^[=+−×÷()]$/.test(x)) out.push(x); } else if (x && typeof x === 'object') Object.values(x).forEach(take); }; take(r); return out.join(''); }; return LESSON.steps[i].eqDone.map(side).join('='); }, a.i)   /* the player sets an = between a board's sides */, flat = t => t.normalize('NFKD').replace(/[\p{M}\s]/gu, '');   /* the board sets ṁ₁₉ as an m with a dot and a <sub> */ /* eqDone may hold <sup> and <sub>, which the player draws: the learner reads their text */ if (flat(after.board) !== flat(want.replace(/<\/?(sup|sub)>/g, ''))) bad.push(`${a.i + 1}: the board is "${after.board}", not its eqDone "${want}"`); }
       await pg.evaluate(i => __lesson.go(i - 1), a.i); await pg.waitForTimeout(250); await pg.evaluate(i => __lesson.go(i), a.i); await pg.waitForTimeout(400); const back = await stageNow(); if (back.board !== after.board || back.aria !== after.aria || back.q1 !== after.q1) bad.push(`${a.i + 1}: the answer is gone after going back (${JSON.stringify([after, back])})`);
       if (seenN === 1) { await pg.reload(); await pg.waitForTimeout(500); await pg.evaluate(i => __lesson.go(i), a.i); await pg.waitForTimeout(400); const re = await stageNow(); if (re.q1 || re.board !== before.board && re.board !== after.board) bad.push(`${a.i + 1}: after a reload the stage does not match the question (${re.board})`); } }
     ok(seenN && !bad.length, `${tag} D1: the stage resolves after a right answer, never before, on screen or in the accessibility tree (${seenN} asking steps, ${told} with an answer in the picture, ${boards} with an answered board${bad.length ? '; ' + bad.join('; ') : ''})`); await ctx.close(); }
@@ -218,7 +245,36 @@ for (const u of units) {
   { ({ ctx, pg, errs } = await open(u, '#practise', { rm: true })); await pg.waitForTimeout(300); if (id !== 't1') skip('D5 in Practise', "t1's own machine pictures"); const p5 = await pg.evaluate(() => { const S = JetSkills[JetUnit.skills ? JetUnit.skills[0] : Object.keys(JetSkills)[0]], s = document.querySelector('.u-fig svg, #u-fig svg'); return { t: s ? [...s.querySelectorAll('text')].map(e => e.textContent).join(' ') : '', own: !!(document.querySelector('.u-part[data-part="practise"] .item') || {}).stagePic }; });
     if (/t1\.html$/.test(u.out)) ok(p5.own && /work w/.test(p5.t) && !/\d/.test(p5.t), `${tag} D5: Practise shows the problem's machine, labels only (${JSON.stringify(p5)})`); await ctx.close(); }
   };
-  if (process.env.STAGE_ONLY === 'design') { await ctx.close(); await design(); continue; }
+  /* the home's two extra ways in: the story line (a unit that opens on Review, before it is started) and the exam depth row (a unit that has
+     that part). The page is opened with progress of its own each time. Runs in the part `page` */
+  const homeWays = async () => { const deep = await pg.evaluate(() => !!document.querySelector('#deep')), S = i => ({ [i]: { stage: 2, streak: 3, mastered: true, box: 1, due: Date.now() + 9e8, right: 3, tries: 3 } }), all = a => Object.assign({}, ...a.map(S));
+    ok(deep === (J.deep || []).length > 0, `${tag} home: a unit has an exam depth part when it has exam depth skills (${deep}, ${(J.deep || []).length})`);
+    const see = st => pgHome(st, async p => p.evaluate(() => { const l = document.querySelector('.u-story'), a = l && l.querySelector('a'), d = document.querySelector('.u-prow[href="#deep"]'), seen = e => !!e && !!e.offsetParent, pr = document.querySelector('#u-primary');
+      return { story: seen(l) ? l.innerText.trim() : '', to: a ? a.getAttribute('href') : '', tap: a ? Math.round(a.getBoundingClientRect().height) : 0, under: !!l && !!pr && pr.nextElementSibling === l, primary: pr ? pr.innerText.trim() : '', deep: seen(d), last: !!d && !d.parentElement.nextElementSibling, name: d ? d.textContent.replace(/\s+/g, ' ').trim() : '', mark: d ? d.querySelector('.n').textContent : '', cur: !!d && d.hasAttribute('aria-current'), rows: document.querySelectorAll('.u-prow').length }; }));
+    const fresh = await see(null), begun = await see({ skills: {}, done: { [parts[0] === 'review' ? id + '.check' : id + '.watch']: true } });
+    if (parts[0] === 'review') { ok(fresh.story === 'Here for the story? Go straight to Watch.' && fresh.to === '#watch' && fresh.under && fresh.primary === 'Start the unit', `${tag} home: the story line is right under Start the unit and leads to Watch (${JSON.stringify(fresh)})`);
+      ok(fresh.tap >= 44, `${tag} home: the story line's link is 44 px high to a finger (${fresh.tap})`); }
+    else ok(!fresh.story, `${tag} home: no story line in a unit that opens on Watch`);
+    ok(!begun.story, `${tag} home: the story line goes once the unit is started (${begun.story})`);
+    ok(fresh.rows === parts.length + (deep ? 1 : 0), `${tag} home: a row for each part, and one for exam depth only where there is one (${fresh.rows})`);
+    if (!deep) return; if (!fresh.deep) return ok(false, `${tag} home: exam depth has no row, so nothing more of it is tested`);
+    ok(fresh.deep && fresh.last && fresh.mark === String(parts.length + 1) && /Exam depth/.test(fresh.name) && /Optional, for engineering students/.test(fresh.name) && !/done/.test(fresh.name) && !fresh.cur, `${tag} home: exam depth is the last row, open from the start and marked optional (${JSON.stringify(fresh)})`);
+    const most = await see({ skills: all(J.deep.slice(1)), done: {} }), done = await see({ skills: all(J.deep), done: {} }), unit = await see({ skills: all(J.skills), done: { [id + '.check']: true, [id + '.watch']: true, [id + '.design']: true } });
+    ok(most.mark !== '✓' && !/, done/.test(most.name), `${tag} home: exam depth is not done while one of its skills is open (${most.name})`);
+    ok(done.mark === '✓' && /Exam depth, done/.test(done.name), `${tag} home: exam depth done shows ✓ and says so to a screen reader (${done.name})`);
+    ok(unit.deep && unit.mark !== '✓' && !unit.cur, `${tag} home: a mastered unit still has the open exam depth row (${unit.name})`);
+    await pgHome(null, async p => { await p.focus('.u-prow[href="#deep"]'); await p.waitForTimeout(150); const r = await p.evaluate(() => { const b = document.activeElement.getBoundingClientRect(), s = document.querySelector('#u-scroll').getBoundingClientRect(), at = document.elementFromPoint(b.left + b.width / 2, b.bottom - 4); return { gap: Math.round(Math.min(s.bottom, innerHeight) - b.bottom), hit: document.activeElement.contains(at) }; });
+      ok(r.gap >= 8 && r.hit, `${tag} home: the exam depth row with the focus is clear of the foot of the sheet (${JSON.stringify(r)})`);
+      await p.keyboard.press('Enter'); await p.waitForTimeout(500); const at = await p.evaluate(() => ({ route: document.body.dataset.route, open: !!document.querySelector('.u-part[data-part="deep"]:not([hidden])') || !document.querySelector('#deep').closest('[hidden]') })); ok(at.route === 'deep' && at.open, `${tag} home: the exam depth row opens exam depth (${JSON.stringify(at)})`); });
+  };
+  const pgHome = async (state, fn) => { const o = await open(u, '', { rm: true, ...(state ? { init: `try { localStorage.setItem('jet-course-skills', JSON.stringify(${JSON.stringify({ v: 1, ...state })})); } catch (e) {}` } : {}) }); try { return await fn(o.pg); } finally { await o.ctx.close(); } };
+  /* where the learner is, and where to press: used by two parts */
+  const place = () => pg.evaluate(i => { try { return JSON.parse(localStorage.getItem('jet-lesson-place') || '{}')[i] ?? null; } catch (e) { return null; } }, id);
+  const at = () => pg.evaluate(() => __lesson.idx() + (__lesson.ended() ? 1 : 0));
+  const spot = async sel => { const q = await pg.locator(sel).first().boundingBox(); return [q.x + q.width / 2, q.y + q.height / 2]; };
+  if (only && only !== 'page') await ctx.close();   // the page part goes on with the page just opened
+  await part('page', async () => {
+  ok(recorded === await pg.evaluate(() => !!(window.JET_UNIT.voice || document.querySelector('#u-voice'))), `${tag} the page carries a recorded voice when its unit has one (${recorded})`);
   ok(net.length === 0, `${tag} nothing from the network (${net.slice(0, 3).join(', ')})`);
   ok(await pg.evaluate(() => [...document.styleSheets].every(s => !s.href) && !document.querySelector('link[href*="googleapis"]')), `${tag} no stylesheet links: the fonts are embedded`);
   ok(await pg.evaluate(async () => { await document.fonts.ready; return ['400 16px "Inter Tight"', '400 16px "Instrument Serif"', '400 16px "JetBrains Mono"'].every(f => document.fonts.check(f)); }), `${tag} the three faces load from data: URLs`);
@@ -229,7 +285,7 @@ for (const u of units) {
   ok(back.text.includes(J.module.short) && back.label.includes(J.module.short) && (!J.concept || back.label.includes(J.concept.name)), `${tag} Back reads "‹ ${J.module.short}" and its label names the concept (${back.label})`);
   ok(await pg.locator('#u-sheet .btn.primary:visible').count() === 1, `${tag} home has one primary action`);
   ok(/^(Start the unit|Continue: )/.test((await pg.locator('#u-primary').innerText()).trim()), `${tag} the primary reads "Start the unit"`);
-  ok(await pg.locator('.u-prow').count() === parts.length && parts.length >= 3, `${tag} a row per part (${parts.length})`);
+  ok(await pg.locator('.u-prow:not([href="#deep"])').count() === parts.length && parts.length >= 3, `${tag} a row per part (${parts.length})`); await homeWays();
   if (parts.includes('review')) { const t = await pg.locator('.u-prow[href="#review"] .sl').innerText(), n = J.pre.length; ok(t.startsWith(`${n} question${n === 1 ? '' : 's'} from `), `${tag} the Review row counts its questions in good grammar (${t})`); }
   ok(await pg.locator('#u-home details:not([open])').count() >= 2, `${tag} the disclosures start closed`);
   /* the theme: the sheet follows it, the stage never does */
@@ -413,6 +469,9 @@ for (const u of units) {
   ok(rd.n > 1 && !rd.bad.length, `${tag} Do: the slider's label, value and verdict are whole and apart over the whole range (${rd.n} values, longest "${rd.long}", ${rd.bad.length} bad: ${rd.bad.slice(0, 3).join('; ')})`);
   await ctx.close();
 
+  });
+
+  await part('moves', async () => {
   /* ---- the long morph (m1 step 7 to 8): the picture has words on it in every frame ---- */
   if (id !== 'm1') skip('the long morph', 'm1 steps 7 to 8 only'); else { ({ ctx, pg, errs } = await open(u, '#watch'));
     const mo = await pg.evaluate(async () => { const op = e => { let o = 1; for (let p = e; p; p = p.parentElement) o *= +getComputedStyle(p).opacity; return o; }, wait = ms => new Promise(r => setTimeout(r, ms)); __lesson.go(6); await wait(1500); __lesson.go(7); let lo = 99, at = 0, dark = 0, last = performance.now(); const t0 = last;
@@ -436,9 +495,6 @@ for (const u of units) {
   }
 
   /* ---- a double click on Continue goes on by one step: the second click never lands on what the new layout put there ---- */
-  const place = () => pg.evaluate(i => { try { return JSON.parse(localStorage.getItem('jet-lesson-place') || '{}')[i] ?? null; } catch (e) { return null; } }, id);
-  const at = () => pg.evaluate(() => __lesson.idx() + (__lesson.ended() ? 1 : 0));
-  const spot = async sel => { const q = await pg.locator(sel).first().boundingBox(); return [q.x + q.width / 2, q.y + q.height / 2]; };
   ({ ctx, pg, errs } = await open(u, '#home'));
   await ctx.close();
   const dbl = [];
@@ -510,6 +566,9 @@ for (const u of units) {
     const snap = () => pg.evaluate(() => document.querySelector('#u-sheet').dataset.snap), s1 = await snap(), [x2, y2] = await spot('#u-handle'); await pg.touchscreen.tap(x2, y2); await pg.waitForTimeout(700); const s2 = await snap();
     ok(s1 === 'full' && s2 === 'half', `${tag} after a drag, one tap on the handle moves the sheet (${s1} -> ${s2})`); await ctx.close(); }
 
+  });
+
+  await part('picture', async () => {
   /* ---- the home picture: whole from the first frame; its own loops run, only on the home, never with reduced motion ---- */
   const shot = async () => { const a = await pg.locator('#u-fig').screenshot(); return a.toString('base64'); };
   const pics = async gap => { const a = await shot(); await pg.waitForTimeout(gap); return a !== await shot(); };
@@ -533,7 +592,7 @@ for (const u of units) {
     await pg.evaluate(() => { location.hash = ''; }); await pg.waitForTimeout(300); const h3 = await film(); ok(h3.run === h3.loops, `${tag} back on the home, it moves again (${JSON.stringify(h3)})`);
     const hide = v => pg.evaluate(v => { Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => v }); document.dispatchEvent(new Event('visibilitychange')); }, v);
     await hide('hidden'); const v1 = await film(); await hide('visible'); const v2 = await film(); ok(v1.run === 0 && v2.run === v2.loops, `${tag} a hidden tab pauses the picture, and it goes on when the tab is back (${v1.run}, ${v2.run})`); }
-  if (!['m1', 'c1'].includes(id)) skip('the fan blades', 'its opening picture has no engine cut open'); else {
+  if (!await pg.evaluate(ENGINE)) skip('the fan blades', 'its opening picture has no engine cut open'); else {
     const bl = await blades(pg); ok(bladesRight(bl), `${tag} home: the fan blades move down the page with their rear edge higher than the front, so they push the air back (${JSON.stringify(bl)})`);
     /* the check itself, on a page of its own per planted fault: each must be caught */
     for (const fault of ['slant', 'up', 'none']) { const q = await open(u), r = await blades(q.pg, fault); ok(!bladesRight(r), `${tag} the blade check catches a planted fault, ${fault} (${JSON.stringify(r)})`); await q.ctx.close(); } }
@@ -565,6 +624,9 @@ for (const u of units) {
   await pg.click('#next'); await pg.waitForTimeout(250); await seg('practise'); await seg('watch'); ok(!await card(), `${tag} after a step of the learner's own, the resume card is not offered again`);
   await ctx.close();
 
+  });
+
+  await part('moves', async () => {
   /* ---- every end button of Review, Practise and Do lands on its part, or on a page that exists ---- */
   const dead = [], went = [];
   for (const [r, state] of [['review', 0], ['practise', 0], ['practise', 1], ['do', 0], ['do', 1]].filter(([r]) => parts.includes(r))) {
@@ -589,7 +651,7 @@ for (const u of units) {
         /* .dread data-verdict="prediction": the readout compares with the learner's own prediction, so it need not flip at the answer. Only there is every slider step tried, and the mark has a price:
            no right or wrong of the readout's own, no pass on the very first step, and the unit's own test holds the verdict (MARKED) */
         const marked = await pg.locator('#do .dread[data-verdict="prediction"]').count() > 0;
-        if (marked && k === 1) for (const m of MARKED(u)) dead.push(m);
+        if (marked && k === 1) for (const m of await MARKED(u)) dead.push(m);
         if (marked && (F.length || await pg.locator('#do .dread .rd.ok, #do .dread .rd.no').count())) dead.push('do: data-verdict="prediction" is only for a readout without its own right or wrong (.rd.ok, .rd.no)');
         else if (!await passed() && await pg.locator('#do .dread[data-verdict="prediction"]').count()) { let n = 0; for (let v = lo; v <= hi + 1e-9 && !await passed(); v += step, n++) await send('form.final', +v.toFixed(6)); console.log(`NOTE ${tag} Do: the readout compares with the prediction (data-verdict), so every slider step was tried: ${await passed() ? 'passed' : 'none passed'} after ${n}`); if (n === 1 && await passed()) dead.push(`do: the first slider step, ${lo}, passes: the marking may accept anything`); } } fillAll.other = 0;
       if (!await passed()) { dead.push(`do: the task did not pass (tried ${flip})`); await ctx.close(); continue; }
@@ -605,12 +667,16 @@ for (const u of units) {
     await ctx.close(); }
   ok(!dead.length && went.length >= parts.length - 1, `${tag} every end button lands (${went.join(', ')}${dead.length ? '; DEAD: ' + dead.join('; ') : ''})`);
 
-  await design();
+  });
 
+  await part('design', design);
+
+  await part('moves', async () => {
   /* ---- the authored Watch page: a question passed over gets the note's dashed edge there too ---- */
   { const c = await b.newContext({ viewport: VP }); await c.route(/^https?:/, r => r.abort()); const p = await c.newPage(); await p.goto('file://' + ROOT + u.out.replace(/units\/([^/]+)\.html$/, 'lessons/$1/watch.html') + `#step=${asks[0].i + 1}`); await p.waitForTimeout(600); await p.click('#next'); await p.waitForTimeout(200);
     const n = await p.evaluate(() => { const f = document.querySelector('.ask .fb'), s = getComputedStyle(f); return [f.textContent.slice(0, 22), s.borderTopStyle, parseFloat(s.borderTopWidth), getComputedStyle(f, '::before').content]; }); ok(/^Try to answer/.test(n[0]) && n[1] === 'dashed' && n[2] >= 1 && /≈/.test(n[3]), `${tag} the authored Watch page shows a note as a note (${n})`); await c.close(); }
+  });
 }
 await b.close();
-console.log(`stage page: ${units.length} unit(s) at ${W}: ${passes} passed, ${fails} failed`);
+console.log(`stage page${only ? ', part ' + only : ''}: ${units.length} unit(s) at ${W}: ${passes} passed, ${fails} failed`);
 process.exitCode = fails ? 1 : 0;

@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>c3 · Where the fuel goes · unit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../../kit/ui/tokens.css">
+<script src="../../../../kit/lesson/paths.js"></script>
+<script>JetLessonPaths.loadRuntime('player.css');</script>
+<style>
+  body{display:block}
+  .wrap{max-width:880px;margin:0 auto;padding:var(--sp-5) var(--sp-4) var(--sp-6)}
+  .top{display:flex;align-items:baseline;gap:var(--sp-3);flex-wrap:wrap;align-self:stretch}
+  .top h1{font-family:var(--f-serif);font-weight:400;font-size:var(--fs-display);margin:0;flex:1}
+  .top a{color:var(--ink-2);display:inline-flex;align-items:center;min-height:44px}
+  .uid{font-family:var(--f-mono);font-size:.8em;letter-spacing:.02em}
+  .lede{color:var(--ink-2);line-height:1.55;margin:var(--sp-3) 0 var(--sp-4)}
+  .due{display:block;padding:var(--sp-3) var(--sp-4);border-radius:var(--r-m);border:1px solid var(--ink-2);color:var(--ink);text-decoration:none;margin-bottom:var(--sp-4)}
+  .due[hidden]{display:none}
+  ol.parts{list-style:none;padding:0;margin:0 0 var(--sp-5);align-self:stretch;display:grid;grid-template-columns:repeat(5,1fr);gap:var(--sp-2)}
+  ol.parts a{display:block;padding:var(--sp-2) var(--sp-3);border-radius:var(--r-m);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:var(--fs-min);line-height:1.35}
+  ol.parts a b{display:block;font-size:var(--fs-body)}
+  ol.parts a.ok{border-color:var(--ink-2);background:var(--stage-raise)}
+  ol.parts a.ok b::after{content:" ✓";color:var(--ink)}
+  @media (max-width:600px){ol.parts{grid-template-columns:1fr 1fr}}
+  section.part{margin:var(--sp-6) 0;scroll-margin-top:var(--sp-4);align-self:stretch}   /* main is a centred flex column (shared player.css): every part keeps the full width, so a short part's heading is not indented */
+  section.part h2{font-size:var(--fs-h3);font-weight:600;margin:0 0 var(--sp-1)}
+  section.part .why{color:var(--ink-2);margin:0 0 var(--sp-3);font-size:var(--fs-body);line-height:1.5}
+  .mount > .btn{text-align:center;padding:10px var(--sp-4);line-height:1.3}   /* a label that wraps on a phone keeps room inside its pill */
+  .mount{display:flex;justify-content:center}
+  .gate{color:var(--ink-2);line-height:1.55;border-top:1px solid var(--line);padding-top:var(--sp-4)}
+  .gate:focus{outline:none;box-shadow:var(--focus-ring);border-radius:6px;padding-left:var(--sp-3);padding-right:var(--sp-3)}   /* reached by a link: focus shows */
+  .gate .gh{font-size:var(--fs-h3);font-weight:600;margin:0 0 var(--sp-2);color:var(--ink)}   /* the same rank as the other sections */
+  .gate .skills{display:grid;gap:6px;margin:var(--sp-3) 0;padding:0;list-style:none}
+  .gate .skills li{display:flex;gap:var(--sp-3);font-size:var(--fs-body)}
+  @media (max-width:700px){.gate .skills li{flex-direction:column;gap:2px}.gate .skills li .st{color:var(--ink-3)}}
+  .gate .skills li span:first-child{flex:1}
+  .opt{font-size:var(--fs-min);font-weight:400;color:var(--ink-3);border:1px solid var(--line);border-radius:var(--r-pill);padding:0 var(--sp-2);margin-left:var(--sp-2)}
+  .key{margin:var(--sp-5) 0;color:var(--ink-2);line-height:1.5;align-self:stretch}
+  .key summary{cursor:pointer;color:var(--ink);font-weight:600}
+  .key dl{display:grid;grid-template-columns:9em 1fr;gap:var(--sp-2) var(--sp-3);margin:var(--sp-3) 0 0;font-size:var(--fs-min)}
+  .key dt{color:var(--ink);font-weight:600}.key dd{margin:0}
+  @media (max-width:600px){.key dl{grid-template-columns:1fr}.key dd{margin-bottom:var(--sp-2)}}
+  .key ol{margin:var(--sp-3) 0;padding-left:1.4em;font-size:var(--fs-body)}.key ol li{margin-bottom:var(--sp-2)}
+  .key h3{font-size:var(--fs-body);color:var(--ink);margin:var(--sp-4) 0 var(--sp-2)}
+  .key .tw{overflow-x:auto}
+  .key table{border-collapse:collapse;font-size:var(--fs-min);min-width:100%}
+  .key th,.key td{text-align:left;padding:var(--sp-1) var(--sp-3) var(--sp-1) 0;border-bottom:1px solid var(--line);vertical-align:top}
+  .key th{color:var(--ink);font-weight:600}
+  .gate .res{margin:var(--sp-3) 0}
+  .item.design .rd.ok,.item.design .rd.no{box-shadow:none}   /* the rows say ✓ under / ✗ over in words */
+  .item.design .dh{font:600 var(--fs-body) var(--f-ui);margin:var(--sp-4) 0 var(--sp-2);line-height:1.35}
+  .item.design .fbs:empty{display:none}
+  .item.design .choices.judge{display:grid;gap:var(--sp-2)}.item.design .choices.judge button{text-align:left}
+  .item.design .tools{margin:var(--sp-3) 0}
+  @media (max-width:600px){.item.design .slider{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2)}.item.design .slider>*{order:1}.item.design .slider label{grid-column:1/-1;order:0}.item.design .slider input[type=range]{grid-column:1/-1;order:5}.item.design .slider .live,.item.design .slider output{grid-column:1/-1;order:6}}
+  .item.design .mini{min-width:48px;min-height:44px;border-radius:var(--r-pill);border:var(--s-border);background:var(--surface);color:var(--s-ink);font:600 var(--fs-min) var(--f-ui)}
+  .item.design input[type=range]{accent-color:var(--s-ink)}
+  @media (min-width:900px){.item.design .slider{position:static;background:transparent}}
+  .item .fkey{display:block;margin-top:var(--sp-2);color:var(--s-ink-2,var(--ink-2));font-size:var(--fs-min)}
+  .hand .choices{display:grid;gap:8px;margin-block:8px}
+  .item.design :is(.hand-row,.final){display:flex;flex-wrap:wrap;align-items:center;gap:var(--sp-2)}.item.design :is(.hand-row,.final) label{flex:0 0 100%}   /* the words on their own line: the box, its unit and the buttons stay together */
+  @media (max-width:600px){.item.design .hand-row input{width:5.5em;min-width:0}.item.design .hand-row .btn{padding-inline:var(--sp-4);min-width:0}}
+  :is(.endcard,.doneall) p:has(> .btn + .btn){display:flex;flex-wrap:wrap;gap:var(--sp-2)}   /* two buttons never touch, also when they wrap */
+  main a[href="#deep"]:not(.btn){color:inherit}   /* not the browser's blue, which cannot be read on the dark page */
+  .item.design details.more{margin-top:var(--sp-2)}.item.design details.more summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;text-decoration:underline}.item.design details.more ul{margin:0;padding-left:1.2em;display:grid;gap:var(--sp-2)}
+  .item.design .givens{list-style:none;display:flex;flex-wrap:wrap;gap:var(--sp-1) var(--sp-4);margin:0 0 var(--sp-2);padding:0;font-size:var(--fs-min);line-height:1.5;color:var(--s-ink-2,var(--ink-2))}.item.design .givens strong{color:var(--s-ink,var(--ink));font-weight:600}
+  .mini-link{min-height:44px;background:none;border:none;padding-inline:0;color:var(--ink-3);text-decoration:underline;cursor:pointer;font:inherit;font-size:var(--fs-min)}
+</style>
+<script src="../../../../kit/story/story.js"></script><script src="../../../../kit/course/concepts.js"></script><script src="../../../../kit/course/course.js"></script>
+<script src="../../../../kit/reference/reference.js"></script>
+<script>JetLessonPaths.loadRuntime('player.js', 'skills-runtime.js'); JetLessonPaths.loadUnit('docs/lessons/foundations/skills.js', 'modules/03-cycle-and-performance/lessons/c1/skills.js');</script>
+<script src="skills.js"></script>
+<script>JetLessonPaths.loadRuntime('practice.js');</script>
+<script src="calc.js"></script>
+<script src="../../../../kit/ui/temp.js"></script>
+<script src="../../../../kit/lesson/pics.js"></script>
+<script src="pics/common.js"></script>
+<script src="pics/stream.js"></script>
+<script src="pics/wake.js"></script>
+<script src="pics/eta.js"></script>
+<script src="pics/short.js"></script>
+<script src="pics/do.js"></script>
+<script src="do.js"></script>
+<script src="subs.js"></script>
+</head>
+<body>
+<!-- c3 unit page, from the m1 template (tools/new-unit.mjs): Check, Watch, Practise, Do. The numbers come from calc.js. -->
+<a class="skip" href="#parts">Skip to the unit’s parts</a>
+<main class="wrap" id="main">
+  <div class="top"><h1><span class="uid">c3</span> · Where the fuel goes</h1><a data-unit-href="docs/lessons/index.html">All units</a></div>
+  <p class="lede" id="lede"></p>
+  <a class="due" id="due" data-unit-href="docs/lessons/review/index.html" hidden></a>
+  <ol class="parts" id="parts"></ol>
+
+  <section class="part" id="check"><h2>1 · Check what you already know</h2><p class="why">2 questions from earlier units, on your own. If you miss one, you get a link to the lesson that teaches it.</p><div class="mount"></div></section>
+  <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">4 min to listen, about 13 with the questions. You follow the fuel’s power through ESN 011 at cruise, find where most of it leaves, and derive why a gentle jet wastes less.</p><div class="mount"><a class="btn primary" href="watch.html">▶ Watch: Where the fuel goes</a></div></section>
+  <section class="part" id="practise"><h2>3 · Practise</h2><p class="why"><strong>One skill is enough for today.</strong> Stop after it, or at any point: your progress is saved on this device. There are 5 skills, each with about 6 to 10 problems, or more after a few mistakes. A skill starts as a worked example, then guided, then on your own. Three clean answers on your own master it. Every type of problem in the skill must also be done clean once, and a guided one counts too.</p><div class="mount"></div></section>
+  <section class="part" id="do"><h2>4 · Do: Size the fan</h2><p class="why">Predict how wide a fan must be to waste less, work out its size by hand, then check it on a live fan drawn beside ESN 011’s own. About 10 minutes.</p><div class="mount"></div></section>
+
+  <section class="part" id="deep"><h2>5 · Going further: exam depth <span class="opt">optional</span></h2><p class="why">For engineering students. Two full exam questions. The first goes from flight and two-jet data, with fuel mass and a choked bypass nozzle, to all three efficiencies. The second finds the best split of power between the two jets. Not needed to master the unit. Each skill takes at least 6 questions, and a full one takes about 5 to 10 minutes by hand. Allow about an hour and a half for both, in as many visits as you like.</p><div class="mount"></div></section>
+
+  <section class="gate" id="gate" aria-labelledby="gh"></section>
+  <details class="key" id="outcomes"><summary>Learning outcomes, textbook chapters and notation</summary>
+    <h3>When you master this unit, you can</h3>
+    <ol>
+      <li>Find the power in the fuel, the power added to the air and the thermal efficiency, from flows and speeds. <span class="opt">Fuel power and thermal efficiency</span></li>
+      <li>Find the propulsive efficiency and the power left in the wake: for one jet from its two speeds, for two jets from the powers. <span class="opt">Propulsive efficiency from the speeds</span></li>
+      <li>Find the overall efficiency, and use it to get the fuel flow or the thrust. <span class="opt">Thrust power and overall efficiency</span></li>
+      <li>Start from a target efficiency and find the jet speed, the air flow and the fan’s size. <span class="opt">Jet speed and air flow for a target</span></li>
+      <li>Rearrange and derive the efficiency formulas yourself. <span class="opt">Rearrange and derive</span></li>
+      <li>Use them together: size a fan for a target, and say what the bigger fan buys and costs. <span class="opt">Design task</span></li>
+    </ol>
+    <p><a href="#deep">Part 5, exam depth (optional)</a>, adds a turbofan with fuel mass and pressure thrust, worked from its data to the three efficiencies, and the best split of power between two jets.</p>
+    <p>How mastery is shown: every skill needs three clean answers on your own (right on the first try, with no hints and no worked solution), on fresh numbers, plus the design task. Every type of problem in the skill must also be done clean once, and a guided one counts too. Mastered skills come back for review after 1, 3, 10, 30 and 60 days.</p>
+
+    <h3>Where this is in the textbooks</h3>
+    <div class="tw"><table>
+      <thead><tr><th scope="col">Topic</th><th scope="col">Saravanamuttoo et al., Gas Turbine Theory</th><th scope="col">Cumpsty and Heyes, Jet Propulsion</th><th scope="col">Hill and Peterson, Mechanics and Thermodynamics of Propulsion</th></tr></thead>
+      <tbody>
+        <tr><td>Propulsive, thermal and overall efficiency</td><td>ch. 3, criteria of performance</td><td>ch. 3</td><td>ch. 5, thrust and efficiency</td></tr>
+        <tr><td>Why engines move more air</td><td>ch. 3, the turbofan engine</td><td>ch. 3 and the chapters on bypass ratio</td><td>ch. 5, turbofan engines</td></tr>
+        <tr><td>What the airline pays</td><td>ch. 3, specific fuel consumption</td><td>ch. 3; unit c4 of this course</td><td>ch. 5</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>If your textbook uses other symbols</h3>
+    <div class="tw"><table>
+      <thead><tr><th scope="col">Here</th><th scope="col">In textbooks</th></tr></thead>
+      <tbody>
+        <tr><td>V₀, the flight speed</td><td>Cₐ in Saravanamuttoo, u in Hill and Peterson, V in Cumpsty and Heyes.</td></tr>
+        <tr><td>Vj, the jet speed once spread out</td><td>C or u with a small j or e: the same only when the jet leaves at the outside pressure. If it leaves with pressure to spend, books call our speed the effective jet speed: very close to the fully expanded speed, but not exactly the same.</td></tr>
+        <tr><td>Propulsive efficiency ηp</td><td>Froude efficiency.</td></tr>
+        <tr><td>Thermal efficiency ηth</td><td>Saravanamuttoo calls it efficiency of energy conversion, ηe. Some books split it again, into core efficiency and transfer (or transmission) efficiency.</td></tr>
+        <tr><td>Heating value H</td><td>LHV, LCV or Q: the lower (net) heating value.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>Going further</h3>
+    <ul>
+      <li>The choked nozzle. At cruise ESN 011’s bypass jet leaves its nozzle at the speed of sound, with pressure above the outside air. It goes on speeding up behind the engine. This unit counts it at its effective speed: its whole push, momentum and pressure together, divided by its flow. That is <span id="v19e"></span> m/s. This is the usual convention, and it takes for granted that the jet loses nothing as it spreads out behind the nozzle. Using the speed at the nozzle instead makes the powers fail to add up.</li>
+      <li>Two jets. For two streams, add the powers: propulsive efficiency is total thrust power ÷ total power added. The one-jet formula with an average speed gives <span id="onepct"></span> % for ESN 011; the powers give <span id="twopct"></span> %. For the same air and thrust, one even jet always wastes the least, so designers avoid a big gap. The best bypass jet is still slower than the core jet, because moving power to the fan loses some. The rule is below.</li>
+      <li>Why one even jet is best: hold the total flow and the total thrust fixed. The wake’s power is the sum of ½ṁ(Vj − V₀)² over the jets. The thrust fixes the average speed gained, counted by mass. Any spread around that average adds to the squares, so the wake is least when every kilogram gains the same speed.</li>
+      <li>The best split, with a loss on the way to the fan: a little more power gives a jet about 1/Vj of extra push for each watt, so a slower jet gains more. Only a share ηt of the power sent to the fan reaches the bypass air, so there the extra push is ηt/Vb. The split is best when the two are equal: Vb = ηt × Vc. ESN 011’s jets leave at <span id="vb1"></span> and <span id="vc1"></span> m/s, a ratio of <span id="vr1"></span>. The exam questions here use an ηt of 0.78 to 0.88. So ESN 011’s bypass jet is a little slower than the best split for cruise alone. <a href="#deep">Part 5</a> practises this.</li>
+      <li>What “heat” holds here: everything the fuel gives that does not become motion of the air. Nearly all of it leaves as hot exhaust. Some of that was work first, turned back into heat by friction in the fan, compressors and turbines (unit c5). A tiny part is fuel that does not burn. This engine model gives no power or air to the aircraft’s own systems (power offtake and customer bleed); a real engine does.</li>
+      <li>The fuel adds a little mass to the core jet, and that is counted in ESN 011’s powers. Its own motion as it rides along with the aircraft is left out: it is less than a thousandth of the fuel’s power.</li>
+      <li>Standing still, V₀ = 0, so thrust power and propulsive efficiency are both zero, however hard the engine pushes. At take-off, before it rolls, ESN 011 makes <span id="tof"></span> kN and burns <span id="tow"></span> kg/s of fuel. That is <span id="toq"></span> MW, and none of it is thrust power. That is why engineers rate take-off by thrust, not by efficiency.</li>
+      <li>Specific thrust is the thrust from each kilogram of air a second, F ÷ ṁ. For ESN 011 at cruise it is <span id="spth"></span> N for each kg/s. A gentle jet means a low specific thrust, so a wide fan. The overall efficiency also gives the fuel for each unit of thrust, V₀ ÷ (ηo × H): unit c4 is about that number.</li>
+      <li>The airline’s number, fuel for each unit of thrust: unit c4. Where real parts lose: unit c5. A bigger fan inside a real engine cycle: unit c6.</li>
+    </ul>
+
+    <h3>Sources</h3>
+    <ul>
+      <li>ESN 011’s numbers on this page and in the lesson are computed from the course reference engine, JetRef (cruise: air flow, bypass ratio, fuel flow, net thrust; fuel heating value; fan diameter). The core jet’s speed comes from the course engine model’s cruise point. The powers and efficiencies are checked against that model.</li>
+      <li>The turbojet in the lesson is one simple jet at 600 m/s: a typical early jet airliner’s engine at cruise, not a particular one.</li>
+      <li>One jet, in the lesson’s steps 7 to 11, the problems and the design task: every kilogram leaves at one speed, already spread out to the outside pressure, and the small mass of the fuel is ignored.</li>
+      <li>The design task’s fan takes in the same air for each square metre as ESN 011’s fan does at cruise, and sends all of it out in one jet.</li>
+      <li>H. I. H. Saravanamuttoo, G. F. C. Rogers, H. Cohen, P. V. Straznicky and A. C. Nix, <i>Gas Turbine Theory</i>, 7th ed., Pearson, 2017.</li>
+      <li>N. Cumpsty and A. Heyes, <i>Jet Propulsion</i>, 3rd ed., Cambridge University Press, 2015.</li>
+      <li>P. Hill and C. Peterson, <i>Mechanics and Thermodynamics of Propulsion</i>, 2nd ed., Addison-Wesley, 1992.</li>
+    </ul>
+  </details>
+  <details class="key" id="key"><summary>Symbols and words used in this unit</summary>
+    <dl>
+      <dt>ṁ (m dot)</dt><dd>mass flow, kg/s.</dd>
+      <dt>V₀</dt><dd>the speed of the aircraft (or boat) through the air (or water), m/s. Seen from the engine, it is the speed the air arrives with.</dd>
+      <dt>Vj</dt><dd>jet speed, m/s, seen from the engine, once the jet has spread out to the outside pressure.</dd>
+      <dt>F</dt><dd>net thrust: the push on the aircraft, in newtons (N) or kilonewtons (kN).</dd>
+      <dt>H</dt><dd>heating value: the heat in 1 kg of fuel, MJ/kg.</dd>
+      <dt>MW, kW</dt><dd>megawatt, 1,000,000 joules each second; kilowatt, 1,000 joules each second.</dd>
+      <dt>Power added</dt><dd>the power in the jets’ motion minus what the air arrived with: ½ṁ(Vj² − V₀²) for each jet.</dd>
+      <dt>Thrust power</dt><dd>F × V₀: the part of the power that pushes the aircraft along.</dd>
+      <dt>Wake</dt><dd>the air left moving behind the aircraft. Its power is power added − thrust power.</dd>
+      <dt>η (eta)</dt><dd>efficiency: what you wanted ÷ what you paid.</dd>
+      <dt>ηth, thermal efficiency</dt><dd>power added ÷ fuel power: the first job, fire into moving air.</dd>
+      <dt>ηp, propulsive efficiency</dt><dd>thrust power ÷ power added: the second job, moving air into push. For one jet, 2/(1 + Vj/V₀).</dd>
+      <dt>ηo, overall efficiency</dt><dd>thrust power ÷ fuel power = ηth × ηp.</dd>
+      <dt>n, W, k, m</dt><dd>in the formula problems: an efficiency as a fraction, the fuel burned each second, the speed ratio Vj/V₀, and the mass flow ṁ. Each problem says which letters it uses.</dd>
+      <dt>Vc, Vb, ṁc, ṁb, ṁf</dt><dd>in <a href="#deep">part 5</a>: the jet speed and the air flow of the core and of the bypass duct, and the fuel flow.</dd>
+      <dt>p, p₀, A</dt><dd>in <a href="#deep">part 5</a>: the pressure where the jet leaves the nozzle, the pressure of the outside air (kPa), and the nozzle’s area (m²). (p − p₀)A is the pressure thrust.</dd>
+      <dt>ηt, transfer efficiency</dt><dd>in <a href="#deep">part 5</a>: of the power the core sends to the fan, the share that reaches the bypass air.</dd>
+      <dt>D</dt><dd>fan diameter, m or cm.</dd>
+      <dt>Bypass ratio</dt><dd>the air that goes round the core ÷ the air that goes through it. ESN 011 at cruise: <span id="bpr"></span>.</dd>
+      <dt>Choked</dt><dd>a nozzle passing all the flow it can: the jet leaves at the speed of sound, with pressure still to spend.</dd>
+      <dt>Turbojet, turbofan, turboprop</dt><dd>all the air through the core; most of the air round the core, moved by a fan; a core that turns a propeller.</dd>
+      <dt>Clean answer</dt><dd>right on the first try, with no hints and no worked solution. Three clean answers on your own master a skill. Every type of problem in the skill must also be done clean once, and a guided one counts too.</dd>
+      <dt>ISA</dt><dd>International Standard Atmosphere, sea level 288.15 K, 101,325 Pa.</dd>
+    </dl>
+  </details>
+
+</main>
+<script>
+(function () {
+  const P = window.JetPractice, SK = window.JetSkills, M = window.C3, f = window.LP.f;
+  const PRE = ['c1.net','f1.units'], SKILLS = ['c3.thermal','c3.propulsive','c3.overall','c3.size','c3.derive'], DEEP = ['c3.exam', 'c3.split'];
+  const $ = s => document.querySelector(s);
+  $('#lede').innerHTML = `At cruise, ESN 011, this course’s example engine, gets ${f(M.fuel, 1)} MW from its fuel. Only part of that ends up pushing the aircraft along. How much, where does the rest go, and how do you build an engine that wastes less? Work through the first four parts in order. <a href="#deep">Part 5, exam depth,</a> is optional.`;
+
+  // when mastered skills next come back, in words: "tomorrow, 3 skills"
+  const nextReview = () => { const ds = Object.values(P.state().skills).filter(s => s.mastered && s.due).map(s => Math.max(1, Math.round((s.due - Date.now()) / 864e5))); if (!ds.length) return ''; const d = Math.min(...ds), n = ds.filter(x => x === d).length; return `${d === 1 ? 'tomorrow' : 'in ' + d + ' days'}, ${n} skill${n > 1 ? 's' : ''}`; };
+  // the learner's record, in numbers; the clean share leaves out worked examples (their steps are shown)
+  const results = () => {
+    const ss = [...SKILLS, ...DEEP].map(id => P.skill(id)), sum = k => ss.reduce((a, s) => a + (s[k] || 0), 0);
+    const t = sum('tries'), r = sum('right'), n = sum('counted'), c = sum('clean');
+    if (!t) return '';
+    return `<p class="res"><strong>Your results:</strong> ${t} answer${t > 1 ? 's' : ''}, ${r} right in the end. ${n ? `Outside the worked examples, ${c} of ${n} clean (right on the first try, with no hint and no worked solution): ${Math.round(100 * c / n)} %.` : ''}</p>`;
+  };
+  const status = () => {
+    const st = P.state(), m = SKILLS.filter(id => P.skill(id).mastered).length;
+    const parts = [...(PRE.length ? [['check', 'Check', st.done['c3.check'], st.done['c3.check'] ? 'done' : 'earlier skills']] : []), ['watch', 'Watch', st.done['c3.watch'], st.done['c3.watch'] ? 'watched' : '≈ 4 min'], ['practise', 'Practise', m === SKILLS.length, `${m} of ${SKILLS.length} mastered`], ['do', 'Do', st.done['c3.design'], st.done['c3.design'] ? 'passed' : 'design task'], ['deep', 'Exam depth', DEEP.every(id => P.skill(id).mastered), 'optional']];
+    $('#parts').innerHTML = parts.map(([id, t, ok, sub], i) => `<li><a href="#${id}" class="${ok ? 'ok' : ''}"><b>${i + 1} · ${t}</b>${sub}</a></li>`).join('');
+    const due = P.due().length, nr = nextReview();
+    $('#due').hidden = !due && !nr; $('#due').innerHTML = due ? `<strong>${due} to review today</strong>: skills you mastered earlier, mixed. About ${Math.max(2, due)} min ›` : `<strong>Next review: ${nr}</strong>. Come back then: the review page will be ready ›`;
+    const all = m === SKILLS.length && st.done['c3.design'];
+    if (all && !st.done['c3.mastered']) P.mark('c3.mastered');
+    $('#gate').innerHTML = `<h2 class="gh" id="gh">Your progress</h2><p><strong>${all ? 'Unit mastered.' : 'To master this unit'}</strong> ${all ? 'Every skill now comes back for review after 1, 3, 10, 30 and 60 days.' : 'get each skill right three times on your own (right on the first try, no help), and pass the design task. Every type of problem in the skill must also be done clean once, and a guided one counts too.'}</p>
+      <ul class="skills">${SKILLS.map(id => { const s = P.skill(id); return `<li><span>${P.ring(id)}${SK[id].title}<span class="vh">: </span></span><span class="st">${s.mastered ? 'mastered ✓' : ['worked example', SK[id].kind === 'formula' ? 'first step shown' : 'guided', 'on your own'][Math.min(s.stage, 2)] + ` · <span role="img" aria-label="${s.streak} of 3 clean answers on your own">${'●'.repeat(s.streak)}${'○'.repeat(3 - s.streak)}</span>`}${s.counted ? ` · ${s.clean || 0} of ${s.counted} clean` : ''}</span></li>`; }).join('')}<li><span>Design task</span><span>${st.done['c3.design'] ? 'passed ✓' : 'not yet'}</span></li></ul>
+      <p>Exam depth (optional): ${DEEP.filter(id => P.skill(id).mastered).length} of ${DEEP.length} mastered.</p>${results()}
+      <button class="mini-link" id="reset">Reset my progress for all units</button>`;
+    $('#reset').onclick = () => { if (confirmReset()) { P.reset(); C3Do.forget('c3-do'); location.reload(); } };
+  };
+  // two clicks to reset, no browser dialog
+  let armed = false; const confirmReset = () => { if (armed) return true; armed = true; const b = $('#reset'), t = b.textContent; b.setAttribute('aria-live', 'polite'); b.textContent = 'Click again to wipe all progress'; b.addEventListener('blur', () => { armed = false; b.textContent = t; }, { once: true }); return false; };   // leaving the button disarms it
+  P.on(status); status();
+
+  $('#v19e').textContent = f(M.V19e); $('#vb1').textContent = f(M.V19e); $('#vc1').textContent = f(M.A.V9); $('#vr1').textContent = f(M.V19e / M.A.V9, 2); $('#tof').textContent = f(M.TO.F, 1); $('#tow').textContent = f(M.TO.Wf, 3); $('#toq').textContent = f(M.TO.Q); $('#spth').textContent = f(M.F / M.W2); $('#bpr').textContent = f(M.BPR, 1); $('#onepct').textContent = f(100 * M.one.eta, 1); $('#twopct').textContent = f(100 * M.pr, 1);
+  const startBtn = (sel, label, fn) => { const m = $(sel + ' .mount'); if (!m) return; m.innerHTML = `<button class="btn primary">${label}</button>`; m.firstChild.onclick = () => fn(m); };
+  const st0 = P.state().done;
+  if (PRE.length) startBtn('#check', st0['c3.check'] ? 'Check done ✓ · take it again' : 'Start the check', m => P.check(m, PRE, { key: 'c3.check' }));
+  const mm = SKILLS.filter(id => P.skill(id).mastered).length;
+  startBtn('#practise', mm === SKILLS.length ? 'All mastered ✓ · practise again' : mm ? `Continue practising (${mm} of ${SKILLS.length} mastered)` : 'Start practising', m => P.ladder(m, SKILLS, { next: () => P.state().done['c3.design'] ? [{ href: '#gate', label: 'Unit mastered: see your progress ›' }, { href: '#deep', label: 'Exam depth (optional) ›' }] : { href: '#do', label: 'Next: the design task ›' } }));
+  P.on(() => { const a = document.querySelector('#practise .doneall a.btn[href="#do"]'); if (a && P.state().done['c3.design']) a.parentElement.innerHTML = '<a class="btn primary" href="#gate">Unit mastered: see your progress ›</a> <a class="btn" href="#deep">Exam depth (optional) ›</a>'; });   // the card's link follows the design task even while it is open
+  startBtn('#deep', 'Start exam depth', m => P.ladder(m, DEEP, { name: 'exam depth' }));
+  // a link to a part puts focus in it: its first live control, so the next Tab is there
+  addEventListener('hashchange', () => { if (!/^#(practise|deep|do|gate|check)$/.test(location.hash)) return; const sec = $(location.hash); if (!sec) return; if (location.hash === '#gate') { sec.tabIndex = -1; sec.focus(); return; } const t = ['.endcard a', '.mount .go:not([hidden])', '.mount input:not(:disabled)', '.mount a.btn', '.mount button:not(:disabled)'].map(q => sec.querySelector(q)).find(Boolean); if (t) t.focus(); });
+  // the Symbols link in the lesson header opens the key
+  const openKey = () => { if (location.hash === '#key') { $('#key').open = true; $('#key summary').focus(); } };
+  addEventListener('hashchange', openKey); openKey();
+
+  /* the design task (do.js): the smallest whole-centimetre fan whose one jet turns at least GOAL of the added power into push */
+  const goal = f(100 * M.A.GOAL), ANS = M.ANS, row = (k, v, u, ok) => [k, v, u, ok], s1 = v => Math.round(v * 10) / 10, v0 = f(M.V0, 1), kN = f(M.F / 1000, 2), cm = v => f(v, v % 1 ? 1 : 0);
+  const pct = d => 100 * M.fanOf(d).eta, exact = v => Math.abs(v - M.dGoal) < 0.3 && v % 1 !== 0;
+  const endHTML = () => { const n = SKILLS.filter(id => P.skill(id).mastered).length, all = n === SKILLS.length; return `<p role="status">${all ? 'Every skill is mastered too: the unit is mastered.' : `You went from a target to a jet speed, an air flow and a size. ${n ? `${n} of ${SKILLS.length} skills mastered. ` : ''}A small next step: ${n ? 'one more' : 'one'} skill, about 6 to 10 problems, now or tomorrow. Your progress is saved.`}</p><p><a class="btn primary" href="${all ? '#gate' : '#practise'}">${all ? 'See your progress ›' : 'Practise one skill ›'}</a> <a class="btn" href="#deep">Exam depth (optional) ›</a></p>`; };
+  startBtn('#do', st0['c3.design'] ? 'Design task passed ✓ · open it again' : 'Open the design task', m => C3Do(m, {
+    modelHead: 'Check it on the live fan', start: ANS, check: `The fan is set to your ${ANS} cm. Go one centimetre narrower, then one wider. Then type the smallest size that is still enough.`,
+    brief: `<strong>Find the smallest fan, in whole centimetres across, that turns at least ${goal} % of its added power into push.</strong></p><p class="ctx">ESN 011’s fan is ${f(M.DD)} cm across and takes in ${f(M.W2, 1)} kg/s at cruise. Sent out in one jet, that air would turn ${f(100 * M.one.eta, 1)} % of its added power into push. The new engine must make the same thrust, ${kN} kN, at the same flight speed, ${v0} m/s. Its fan takes in the same air for each square metre, and sends all of it out in one jet that spreads out to the outside pressure. This sizes the fan for cruise only.</p><p class="ctx">Predict first: what diameter, compared with ${f(M.DD)} cm?`,
+    unit: 'cm', vals: [['thrust', M.F, 'N'], ['V₀', M.V0, 'm/s'], ['ESN 011’s air flow', M.W2, 'kg/s'], ['ESN 011’s fan', M.DD, 'cm']],
+    predict: { label: `Smallest fan that reaches ${goal} %, your prediction`, check: (v, raw) => v > 0 && v < 10 ? `“${raw}” looks like metres. Give it in centimetres: 1 m is 100 cm.` : v < M.A.D_LO ? `The model starts at ${M.A.D_LO} cm, and a fan that small does far worse than ESN 011’s. Predict a bigger one.` : v > M.A.D_HI ? `The model stops at ${M.A.D_HI} cm, and the job needs less than that. Predict a smaller one.` : '' },
+    hand: v => { const q = M.fanOf(v), k = v / M.D0, need = s1(M.mGoal), enough = s1(q.m) >= need, w = cm(v), g = M.A.GOAL;   /* the verdict and the size are judged on the figures shown (one decimal) */
+      const has = [['ESN 011’s fan', `${f(M.DD)} cm`], ['its air flow', `${f(M.W2, 1)} kg/s`]], V = ['flight speed V₀', `${v0} m/s`], air = d => f(M.flowOf(d), 1);
+      return [{ head: 'How much air does your fan take in?', given: has, label: `At ${w} cm across, with the same air for each square metre as ESN 011: ṁ&nbsp;=`, unit: 'kg/s', ans: q.m, tol: Math.max(1.2, q.m * 0.006), help: 'Air flow grows with the fan’s area, so with diameter squared. Multiply ESN 011’s air flow by (your diameter ÷ ESN 011’s)².', work: `(${w} ÷ ${f(M.DD)})² × ${f(M.W2, 1)} = ${f(k * k, 3)} × ${f(M.W2, 1)} = ${f(q.m, 1)} kg/s.`,
+          traps: [...(Math.abs(k - 1) > .015 ? [[M.W2 * k, 'Area grows with diameter squared. Square the ratio of the diameters first.'], [M.W2 / k / k, 'Turn the ratio over: a wider fan takes in more air.']] : []), [k * k, `That is how many times the air. Multiply it by ${f(M.W2, 1)} kg/s.`]], right: `${f(q.m, 1)} kg/s.` },
+        { head: `Now start from the target, ${goal} %`, given: [['target ηp', g], V], label: `At what jet speed does exactly ${goal} % push? Vj&nbsp;=`, unit: 'm/s', ans: M.VjGoal, tol: 1.6, help: 'Start from ηp = 2/(1 + Vj/V₀), so 1 + Vj/V₀ = 2/ηp.', work: `2 ÷ ${g} − 1 = ${f(2 / g - 1, 4)}, and ${v0} × ${f(2 / g - 1, 4)} = ${f(M.VjGoal, 1)} m/s.`,
+          traps: [[M.V0 * 2 / g, 'Take away 1 from 2/ηp before you multiply.'], [2 / g - 1, 'That is the ratio Vj ÷ V₀. Multiply it by V₀.'], [M.V0 / g, 'There is a 2 on top: ηp = 2/(1 + Vj/V₀).'], [M.V0 * g, 'The jet must be faster than the aircraft, or there is no push.'], [M.VjGoal - M.V0, 'That is the speed gained. Add V₀ for the jet speed.']], right: `${f(M.VjGoal, 1)} m/s, only ${f(M.VjGoal - M.V0)} m/s faster than the aircraft.` },
+        { head: 'How much air does that take?', given: [['thrust F', `${kN} kN`], ['jet speed Vj', `${f(M.VjGoal, 1)} m/s`], V], label: `At exactly that jet speed, how much air makes ${kN} kN? ṁ&nbsp;=`, unit: 'kg/s', ans: M.mGoal, tol: 5, help: 'Thrust = ṁ(Vj − V₀). Use newtons, and divide by the speed gained.', work: `${f(M.F)} N ÷ (${f(M.VjGoal, 1)} − ${v0}) m/s = ${f(M.mGoal, 1)} kg/s.`,
+          traps: [[M.F / M.VjGoal, 'Divide by the speed the air gains, Vj − V₀, not by the whole jet speed.'], [M.mGoal / 1000, 'Turn kN into N first: × 1,000.'], [M.F / M.V0, 'Divide by the speed gained, Vj − V₀.']], right: `${f(M.mGoal, 1)} kg/s. ESN 011 takes in ${f(M.W2, 1)}.` },
+        { q: `Your ${w} cm fan takes in ${f(q.m, 1)} kg/s. The target needs ${f(M.mGoal, 1)}. Is that enough?`, choices: ['No: the fan must be wider', 'Yes: a smaller fan might do too'], yes: enough ? 'Right: it is enough.' : 'Right: it is not enough.', ans: enough ? 1 : 0, whyNot: [`Compare ${f(q.m, 1)} with ${f(M.mGoal, 1)} kg/s. Is it below?`, `Compare ${f(q.m, 1)} with ${f(M.mGoal, 1)} kg/s. Is it above?`], right: `${f(q.m, 1)} kg/s is ${enough ? 'at least' : 'less than'} ${f(M.mGoal, 1)}. Now work out the smallest size that does the job.` },
+        { head: 'How wide must the fan be?', given: [['air it needs', `${f(M.mGoal, 1)} kg/s`], ...has], label: 'Work it out from the air flows. Then round up to a whole centimetre, so that the fan still does the job. D&nbsp;=', unit: 'cm', ans: ANS, tol: 0, ok: v => v === ANS,
+          help: 'Air flow grows with diameter squared. So the diameter grows with the square root of the air flow. Start from ESN 011’s fan.', work: `${f(M.DD)} × √(${f(M.mGoal, 1)} ÷ ${f(M.W2, 1)}) = ${f(M.dGoal, 1)} cm. Rounded up to a whole centimetre: ${ANS}.`,
+          note: v => v % 1 && v > M.dGoal - 1 && v < ANS ? `Your ${cm(v)} cm comes before the rounding. Give a whole number of centimetres, rounded up.` : '',
+          refuse: v => v % 1 || v < 300 || v > 325 ? '' : v < ANS ? `At ${f(v)} cm the fan takes in ${air(v)} kg/s, less than the ${f(M.mGoal, 1)} it needs. Round up, not down.` : `At ${f(v)} cm the fan does the job, but a smaller one does too.`,
+          traps: [[M.DD * M.mGoal / M.W2, 'Air flow grows with diameter squared. Take the square root of the air flow ratio first.'], [M.DD * Math.sqrt(M.W2 / M.mGoal), 'The ratio is the wrong way round: more air needs a wider fan.'], [Math.sqrt(M.mGoal / M.W2), `That is how many times as wide. Multiply ${f(M.DD)} cm by it.`], [M.mGoal / M.W2, 'That is how many times the air. Take its square root, then multiply by the old diameter.'], [M.dGoal / 100, 'That is in metres. The box wants centimetres.'], [M.DD * (M.mGoal / M.W2) ** 2, 'You squared the ratio. Going from air flow back to diameter takes the square root.']],
+          right: `${ANS} cm. The exact size is ${f(M.dGoal, 1)} cm, so ${ANS - 1} cm just misses.` }]; },
+    slider: { label: 'Fan diameter', min: M.A.D_LO, max: M.A.D_HI, step: 1, value: M.DD, unit: 'cm' },
+    model: (d, known) => { const q = M.fanOf(d), ok = q.eta >= M.A.GOAL; return { svg: C3P.doModel(d, known), short: `${f(pct(d), 2)} %: ${ok ? '✓ enough' : '✗ not enough'}`,
+      summary: `${f(pct(d), 2)} percent of the added power pushes, ${ok ? 'enough' : 'not enough'}. The fan takes in ${f(q.m)} kilograms a second.`,
+      rows: [row('Added power that pushes', f(pct(d), 2), '%', ok), row('Air flow', f(q.m), 'kg/s'), row('Jet speed', f(q.Vj), 'm/s'), row('Left in the wake', f(q.wake, 2), 'MW')] }; },
+    ask: 'Smallest fan', answer: ANS,
+    wrong: v => exact(v) ? `${f(v, 1)} cm is very close to the exact size. The task asks for whole centimetres that still do the job: ${ANS - 1} falls just short, so round up.` : v > 0 && v < 10 ? 'That looks like metres. Give it in centimetres.' : v % 1 ? 'Give a whole number of centimetres.' : v < M.dGoal ? `At ${f(v)} cm only ${f(pct(v), 2)} % pushes. The fan must be wider.` : `At ${f(v)} cm the fan does the job, with ${f(pct(v), 2)} %, but a smaller one does too.`,
+    predNote: p => { const o = Math.round((p - ANS) * 10) / 10; return `At ${ANS} cm, ${f(pct(ANS), 2)} % of the added power pushes; at ${ANS - 1} cm, ${f(pct(ANS - 1), 2)} %. ${Math.abs(o) < 1 ? 'Your prediction was right.' : `Your prediction, ${cm(p)} cm, was ${cm(Math.abs(o))} cm too ${o > 0 ? 'wide' : 'narrow'}.`}`; },
+    explain: { q: `The new fan is ${ANS - M.DD} cm wider than ESN 011’s. What does it buy, and what does it cost?`, choices: ['A harder push from each kilogram of air, for more weight and drag', 'Less power left in the wake, for more weight and drag', 'Less power left in the wake, for more heat in the exhaust'], ans: 1,
+      whyNot: ['The cost is right, but each kilogram gains less speed, so it pushes less. There are more kilograms, and that makes up for it.', '', 'The gain is right, but the heat belongs to the first job, fire into moving air. The fan changes the second job, and it costs weight and drag.'],
+      yes: 'Yes. Design task passed ✓', why: `The same thrust now needs ${f(M.saved, 1)} % less power added to the air. The price is a heavier engine, a wider casing with more drag, and less room above the runway.`,
+      more: `<ul><li><strong>Fuel:</strong> about ${f(M.saved, 1)} % less too, if the core and the turbine that drives the fan lose the same shares as before.</li><li><strong>Cruise only:</strong> this is before the added weight and drag (engineers say uninstalled). Take-off and the top of the climb also set the size of the fan and the core.</li><li><strong>Bypass ratio:</strong> with the same core, from ${f(M.BPR, 1)} to about ${f(M.bprOf(ANS))}.</li><li><strong>Where to stop:</strong> where the next centimetre costs more fuel than it saves.</li><li><strong>ESN 011 today:</strong> its two real jets give ${f(100 * M.pr, 1)} %, a little less than one even jet would.</li></ul>` },
+    store: 'c3-do', end: endHTML, done: () => P.mark('c3.design')
+  }));
+  if (location.hash === '#practise') $('#practise .mount button').click();
+})();
+</script>
+</body>
+</html>

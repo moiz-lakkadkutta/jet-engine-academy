@@ -5,7 +5,7 @@
 //      and takes the value typed to 4 decimals.
 //      The givens list prints 5 figures (practice.js), so a given may have 5.
 //   3. no named mistake is accepted, equals the right value, or gets another mistake's reply.
-//   4. every problem of two or more steps asks for 4 figures in its text; every variant comes round.
+//   4. no question says how many figures to keep (the line under the answer box does); every variant comes round.
 //   5. the turbine's power, which the learner does not need, is in every "belief" problem of m3.count, and the sense line says so.
 //   6. m3.derive: other correct ways to write each formula are accepted, every trap formula is refused.
 //   7. the Watch's number questions, and the Do's hand steps, and its answer worked by hand on both sides.
@@ -67,7 +67,7 @@ for (const id of IDS) for (let i = 1; i <= N; i++) {
   hard(p.traps).forEach(([t, m]) => { if (Math.abs(t - p.ans) <= p.tol) put(bad.shown, `${V}: ${m}`); for (const k of [3, 4]) { const h = LP.nearestTrap(sf(t, k), hard(p.traps), p.tol); if (!h || h[1] !== m) put(bad.reply, `${V}: "${m}" typed as ${sf(t, k)} gets "${h && h[1]}"`); } });
   p.steps.forEach((s, j) => { if (!!s.tol4 !== /\(4 decimals\)/.test(s.label)) put(bad.three, `${V} box ${j + 1}: needs 4 decimals and its label disagree`); });
   [[p.ans, p.tol, 'answer'], ...p.steps.map((s, j) => [s.v, tolOf(p, j), `box ${j + 1}`, s.tol4])].forEach(([v, tol, w, d4]) => { boxes++; if (!(Math.abs((d4 ? +v.toFixed(4) : sf(v, 3)) - v) <= tol)) put(bad.three, `${V} ${w}: ${v} ± ${tol}`); });
-  if (p.steps.length > 1 !== /Keep at least 4 figures until the last step\.$/.test(p.ctx)) put(bad.keep, `${V}: ${p.ctx}`);
+  if (/\b4 figures|full precision/.test(p.ctx)) put(bad.keep, `${V}: ${p.ctx}`);
   if (/MW/.test(p.ctx) !== (id === 'm3.count' && /^m3\.count:3$/.test(V)) || /MW/.test(p.ctx) && !(p.givens.some(([l]) => /turbine power/.test(l)) && /You did not need the [\d,]+ MW/.test(p.sense))) put(bad.temp, V);
   for (const [name, c] of [['full', full], ['4 figures', v => sf(v, 4)], ['3 figures', v => sf(v, 3)]]) { const R = ROUTES[id](p, c); if (R.steps.length !== p.steps.length) throw Error(`${V}: ${R.steps.length} steps in the route, ${p.steps.length} in the problem`);
     const see = (o, v, tol, w, d4) => { for (const [n, x] of Object.entries(o)) for (const typed of [x, d4 ? +x.toFixed(4) : sf(x, 3)]) { const k = `${V} ${w}, ${n}, ${name}${typed === x ? '' : ', typed as asked'}`; count[k] = (count[k] || 0) + 1; if (!(Math.abs(typed - v) <= tol)) (miss[k] ||= { n: 0, eg: `${typed} for ${v} ± ${tol}` }).n++; } };
@@ -80,7 +80,7 @@ ok(worst < 0.01, `with 3-figure working (the page asks for 4) every route misses
 ok(!bad.three.length, `the right value to 3 figures (4 decimals where the label asks) is accepted in every box${list(bad.three)}`);
 ok(!bad.exact.length, `raw output: no mistake equals the right value${list(bad.exact)}`); ok(!bad.near.length, `raw output: no mistake lies inside a tolerance${list(bad.near)}`); ok(!bad.shown.length, `finished problems: no mistake is accepted${list(bad.shown)}`);
 ok(!bad.reply.length, `each mistake gets its own reply${list(bad.reply)}`); ok(!bad.hidden.length, `the printed numbers hide no digits${list(bad.hidden)}`);
-ok(!bad.keep.length, `every problem of two or more steps asks for 4 figures, and no other${list(bad.keep)}`); ok(!bad.temp.length, `m3.count: the belief problem, and only it, gives a turbine power that is not needed, and says so${list(bad.temp)}`);
+ok(!bad.keep.length, `no question says how many figures to keep: the line under the answer box does${list(bad.keep)}`); ok(!bad.temp.length, `m3.count: the belief problem, and only it, gives a turbine power that is not needed, and says so${list(bad.temp)}`);
 ok(!bad.real.length, `no whole compressor does more work than a real one: 650 kJ/kg, 500 in a power station${list(bad.real)}`);
 const WANT = { 'm3.count': 5, 'm3.stage': 5, 'm3.limit': 5, 'm3.poly': 5, 'm3.height': 5 }; ok(IDS.every(id => variants[id].size === WANT[id]), `every variant comes round: ${IDS.map(id => `${id} ${variants[id].size}`).join(', ')}`);
 

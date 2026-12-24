@@ -65,7 +65,7 @@ const SEE = () => { const it = [...document.querySelectorAll('.item')].find(e =>
 const typed = v => String(+(+v).toPrecision(7));
 
 /* 8: the sentence that says why the steps are there (owner, 2026-12-22): after a miss that brings them back, seen once and announced
-   once, under the feedback and never in its place. A second near value brings them back too, and its note says there is a small mistake
+   once, under the feedback and never in its place. A second near value brings them back too, and its note says to check the method, then the calculation
    to look for: the sentence fits. A second note on how the answer is written (cut off) has no mistake in the steps to find: no sentence */
 const BACK = 'The steps are back: check each one to find the mistake.';
 async function sentence(u, k, w, h, theme, first) {
@@ -95,7 +95,7 @@ async function sentence(u, k, w, h, theme, first) {
   if (!can('near')) return;
   /* a second near value also brings the steps back, and is no miss */
   o = await at(); const [v, soft] = await o.pg.evaluate(([lib, near]) => { const P = window.__practice.P, T = [...(P.traps || []), ...P.steps[P.steps.length - 1].traps || []].filter(t => window.LP.isSoft(t)); eval(`${lib}; window.__vals = ${near}(P)`); return [window.__vals, T.map(t => t[1])]; }, [LIB.replace(/; HAS$/, ''), plainly ? 'PLAIN' : 'NEAR']); s = await o.send(v[0]); if (s.boxes === 1) s = await o.send(v[1]);
-  ok(s.boxes === s.n && !s.bad && (/look for a small mistake/.test(s.fb) || !plainly && soft.some(m => s.fb.includes(plain(m)))) && s.seen === 1 && s.exact && s.said === 1 && !s.twice && s.below && s.clear && s.boxClear, `${tag} a second near value brings the steps back, with the sentence once under its note (${s.boxes} of ${s.n} boxes; ${why(s)}; on screen ${s.clear}, the answer box ${s.boxClear}; "${s.fb.slice(0, 90)}")`);
+  ok(s.boxes === s.n && !s.bad && (/Check the method/.test(s.fb) || !plainly && soft.some(m => s.fb.includes(plain(m)))) && s.seen === 1 && s.exact && s.said === 1 && !s.twice && s.below && s.clear && s.boxClear, `${tag} a second near value brings the steps back, with the sentence once under its note (${s.boxes} of ${s.n} boxes; ${why(s)}; on screen ${s.clear}, the answer box ${s.boxClear}; "${s.fb.slice(0, 90)}")`);
   if (SHOTS && first) await o.pg.screenshot({ path: `${SHOTS}/${u.unit}-${w}x${h}-${theme}-near.png` });
   await o.x.ctx.close();
   if (theme === 'dark') return;   // the rest does not depend on the theme
@@ -110,16 +110,20 @@ async function sentence(u, k, w, h, theme, first) {
     if (single) todo.push([u, single, 390, 844, 'light', false]); }
   await Promise.all(Array.from({ length: 3 }, async () => { while (todo.length) { const j = todo.shift(); try { await sentence(...j); } catch (e) { ok(false, `${j[0].unit} ${j[2]} ${j[1].kind}, the sentence: ${String(e.message).split('\n')[0]}`); } } })); }
 
+/* a wrong value for a step's box: never the step's own value, nor the problem's answer (the page rightly says so when it is typed in a step's box) */
+const WRONG = (v, ans, tol) => [[1.77, 13], [1.61, 29], [2.31, 47], [2.93, 71]].map(([a, b]) => v * a + b).find(w => Math.abs(w - ans) > 5 * tol + .03 * Math.abs(ans) && Math.abs(w - v) > .1 * Math.abs(v));
+{ const v = 40, w = 40 * 1.77 + 13, far = (x, a, t) => x !== undefined && Math.abs(x - a) > 5 * t; ok(WRONG(v, 1e6, 1) === w && far(WRONG(v, w, .4), w, .4) && far(WRONG(v, w * 1.004, .4), w * 1.004, .4), `check 10's wrong value is never the answer (${WRONG(v, w, .4)} where the answer is ${w})`);
+  const own = 13 / -.77; ok(Math.abs(WRONG(own, 1e6, 1) - own) > .1 * Math.abs(own), `nor the step's own value (${WRONG(own, 1e6, 1)} for ${own.toFixed(2)})`); }
 /* 10: the steps are back and two of their boxes are filled: after a close note in one, Enter in the other marks it */
 async function other(u, k) {
   const tag = `${u.unit} 1280 ${k.kind}:`; let pair = null;
   for (const what of ['right', 'wrong', 'empty']) { let x, pg; const P = '.u-part:not([hidden]) .item ', li = i => `${P}.chain li[data-i="${i}"]`;
     for (let t = 0; t < 12; t++) { x = await open(u, k.id, k.kind, 1280, false); pg = x.pg;   /* until a problem has a step whose 2-figure rounding is outside its tolerance: inside it, it is right */
-      pair = await pg.evaluate(() => { const T = window.__practice.P.steps, V = T.map(s => s.v), i = V.findIndex((v, i) => i < V.length - 1 && Math.abs(+v.toPrecision(2) - v) > 1.05 * (T[i].tol || (T[i].tol4 ? 6e-4 : T[i].unit === '°' ? .2 : .01 * Math.abs(v))) && Math.abs(v) < 1e5 && window.LP.isRounding(+v.toPrecision(2), v)), j = V.findIndex((v, j) => j !== i && j < V.length - 1); return i < 0 ? null : { i, j: j < 0 ? V.length - 1 : j, V }; }); if (pair) break; await x.ctx.close(); }
+      pair = await pg.evaluate(() => { const T = window.__practice.P.steps, V = T.map(s => s.v), i = V.findIndex((v, i) => i < V.length - 1 && Math.abs(+v.toPrecision(2) - v) > 1.05 * (T[i].tol || (T[i].tol4 ? 6e-4 : T[i].unit === '°' ? .2 : .01 * Math.abs(v))) && Math.abs(v) < 1e5 && window.LP.isRounding(+v.toPrecision(2), v)), j = V.findIndex((v, j) => j !== i && j < V.length - 1); return i < 0 ? null : { i, j: j < 0 ? V.length - 1 : j, V, ans: window.__practice.P.ans, tol: window.__practice.P.tol }; }); if (pair) break; await x.ctx.close(); }
     if (!pair) { console.log(`  not tested: ${tag} no step has a 2-figure rounding`); return; }
-    const { i, j, V } = pair, see = () => pg.evaluate(([a, b]) => { const it = [...document.querySelectorAll('.item')].find(e => e.offsetParent), f = it.querySelector('.fb'), l = f.closest('li'), n = it.querySelector(`.chain li[data-i="${b}"]`); return { fb: f.hidden ? '' : f.textContent.trim(), at: l ? +l.dataset.i : -1, done: n.classList.contains('done') }; }, [i, j]);
+    const { i, j, V, ans, tol } = pair, see = () => pg.evaluate(([a, b]) => { const it = [...document.querySelectorAll('.item')].find(e => e.offsetParent), f = it.querySelector('.fb'), l = f.closest('li'), n = it.querySelector(`.chain li[data-i="${b}"]`); return { fb: f.hidden ? '' : f.textContent.trim(), at: l ? +l.dataset.i : -1, done: n.classList.contains('done') }; }, [i, j]);
     await pg.locator(`${P}form.final input`).fill(typed(V[V.length - 1] * 1.61 + 7)); await pg.locator(`${P}form.final input`).press('Enter'); await pg.waitForTimeout(80);
-    await pg.locator(`${li(j)} input`).fill(what === 'right' ? typed(V[j]) : what === 'wrong' ? typed(V[j] * 1.77 + 13) : ''); const near = pg.locator(`${li(i)} input`); await near.fill(String(+V[i].toPrecision(2))); await near.press('Enter'); await pg.waitForTimeout(60); const a = await see();
+    await pg.locator(`${li(j)} input`).fill(what === 'right' ? typed(V[j]) : what === 'wrong' ? typed(WRONG(V[j], ans, tol)) : ''); const near = pg.locator(`${li(i)} input`); await near.fill(String(+V[i].toPrecision(2))); await near.press('Enter'); await pg.waitForTimeout(60); const a = await see();
     await pg.locator(`${li(j)} input`).press('Enter'); await pg.waitForTimeout(60); const f = await see();
     ok(/^Close/.test(a.fb) && a.at === i && (what === 'right' ? f.done : !f.done && f.at === j && (what === 'wrong' ? /^Not yet/ : /^Type a number first/).test(f.fb)), `${tag} a close note in one step box, then Enter in another that is ${what}: it is marked (${V[i]} as ${+V[i].toPrecision(2)}: "${a.fb.slice(0, 30)}" at ${a.at}, then "${f.fb.slice(0, 40)}" at ${f.at}, done ${f.done})`); await x.ctx.close(); } }
 { const todo = []; for (const u of units) for (const k of (await kinds(u)).filter(k => k.multi && !k.keys)) todo.push([u, k]);
@@ -243,7 +247,7 @@ async function near(u, k, w) {
 { const pg = await b.newPage(); try { await pg.route(/^(https?|wss?):/, r => r.abort()); await pg.goto('file://' + ROOT + 'kit/lesson/test/fixture/j-practice.html');
     await pg.evaluate(() => window.play({ multi: true, steps: [['First', 85.2], ['Second', 12.7], ['Last', 57.4321]].map(([label, v]) => ({ label, show: 'x', v, unit: 'K' })), ask: 'T', ans: 57.4321, unit: 'K', tol: .05, traps: [[57, 'Keep at least 4 figures until the last step.', { soft: true }]] }, 2));
     const at = []; for (const v of ['57.815', '57.213']) { await pg.locator('.item form.num-row input:visible').last().fill(v); await pg.locator('.item form.num-row input:visible').last().press('Enter'); await pg.waitForTimeout(60); at.push(await pg.evaluate(t => ({ boxes: [...document.querySelectorAll('.item form.num-row input')].filter(e => e.offsetParent && !e.closest('.panel')).length, fb: document.querySelector('.item .fb').textContent, bad: document.querySelector('.item .fb').classList.contains('bad'), back: [...document.querySelectorAll('.item .stepsback')].filter(e => e.offsetParent && e.textContent === t).length }), BACK)); }
-    const [p, q] = at; ok(p.boxes === 1 && !p.bad && !p.back && /look for a small mistake/.test(p.fb), `a fixed problem: the first near value gets the player's note and brings no steps back (${JSON.stringify(p)})`);
+    const [p, q] = at; ok(p.boxes === 1 && !p.bad && !p.back && /Check the method/.test(p.fb), `a fixed problem: the first near value gets the player's note and brings no steps back (${JSON.stringify(p)})`);
     ok(q.boxes === 3 && !q.bad && q.back === 1 && /^Keep at least 4 figures until the last step\./.test(q.fb) && /second close note/.test(q.fb), `a fixed problem: the unit's soft message answers the second near value, and the steps come back with the sentence (${JSON.stringify(q)})`); } catch (e) { ok(false, `a fixed problem with a soft message: ${String(e.message).split('\n')[0]}`); } await pg.close(); }
 
 /* the types a unit exempts from a check, against what its problems give; the exemptions that stand are printed */
@@ -261,7 +265,7 @@ function allowed(u, K) {
 /* a unit whose problems have none of this says so in the last line. Two ways to know that they were found: every number skill of its registry entry
    gave problems with steps (the formula skills give none), and its skills.js names no such problem either */
 const none = []; for (const u of units) { const K = await kinds(u); if (K.some(k => k.multi || k.judge || k.n === 1)) continue;
-  const { default: C } = await import(ROOT + 'kit/course/course.js'), src = readFileSync(`${ROOT}${u.src}/skills.js`, 'utf8'), R = C.UNITS[u.unit], ids = R ? [...R.skills, ...R.deep, ...R.gate] : [], seen = [...new Set(K.map(k => k.id))], formulas = (src.match(/\bkind: *'formula'/g) || []).length, named = src.match(/\b(multi|judge)\b *[:=,}]/g) || [];
+  const { default: C } = await import(ROOT + 'kit/course/course.js'), src = readFileSync(`${ROOT}${u.src}/skills.js`, 'utf8'), R = C.UNITS[u.unit], ids = R ? [...R.skills, ...R.deep, ...R.old || []] : [] /* not the gate: a design task is a done mark, never a drawn problem */, seen = [...new Set(K.map(k => k.id))], formulas = (src.match(/\bkind: *'formula'/g) || []).length, named = src.match(/\b(multi|judge)\b *[:=,}]/g) || [];
   ok(seen.length > 0 && seen.every(i => ids.includes(i)) && seen.length + formulas === ids.length && !named.length, `${u.unit}: none of its problems has several steps to one answer or a verdict, but were they all found? ${seen.length} number skills drawn and ${formulas} formula skills, of ${ids.length} registered; skills.js names ${named.join(' ') || 'none'}`);
   none.push(`${u.unit}: no problem of this kind, nothing tested (${K.reduce((n, k) => n + k.seen, 0)} problems of ${K.length} types in ${seen.length} skills counted)`); }
 const jobs = [], list = [];

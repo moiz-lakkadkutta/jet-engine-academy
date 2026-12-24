@@ -17,10 +17,9 @@ const rpmFor = (U, r, s = 10) => rnd(U * 60 / (2 * PI * r), s);
 /* ---------- how every number problem is made, as in unit m2 (test/routes.mjs checks all of it) ----------
    1. Drawn again while a named mistake lands on the right value, or so near it that it would be marked right, in the answer or
       in any step box; also while two different mistakes give the same number, so that the reply names the right one.
-   2. A problem of two or more steps tells the learner, before the first answer, to keep 4 figures.
+   2. The question doesn't say how many figures to keep: the line under the answer box does (practice.js).
    3. The relation itself is printed only in the worked and the guided problem (`solo` is false). On the learner's own problem
       it is one of the hints. */
-const KEEP = ' Keep at least 4 figures until the last step.';
 /* 3-figure values along the way that miss the tolerance get this message (the owner's wording). It is soft: practice.js gives it only in place of
    a plain miss, so a right answer, a free note and a named mistake come first. ways: the results of 3-figure working, one for each route */
 const KEEP3 = 'That is what 3-figure values along the way can give. Keep at least 4 figures until the last step.', f3 = v => +v.toPrecision(3), f4 = v => +v.toPrecision(4);
@@ -34,7 +33,7 @@ const muddled = p => {
   const T = 1.5 * Math.max(p.tol, half3(p.ans) * 1.001);
   return hit(p.traps, p.ans, T) || twins(p.traps) || p.steps.some((s, i) => hit(s.traps, s.v, i === p.steps.length - 1 ? T : 1.2 * stepTol(s)) || twins(s.traps));
 };
-const problems = (key, kinds, make) => (r, o) => { const k = pv(key, kinds, o); let p; for (let n = 0; n < 400; n++) { p = make(k, r, !!(o && (o.solo || o.review))); if (p && !muddled(p)) break; } if (p.steps.length > 1) p.ctx += KEEP; return p; };
+const problems = (key, kinds, make) => (r, o) => { const k = pv(key, kinds, o); let p; for (let n = 0; n < 400; n++) { p = make(k, r, !!(o && (o.solo || o.review))); if (p && !muddled(p)) break; } return p; };
 /* the most work a whole compressor does on each kilogram, kJ/kg: above this the pressure ratio and the exit temperature are not those of a real machine */
 const most = igt => igt ? 500 : 650;
 const tell = (solo, t) => solo ? '' : ' ' + t;

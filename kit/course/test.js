@@ -212,7 +212,7 @@ T.ok('an oversized fragment is refused whole', Object.keys(J.parseFragment('#jp=
 
   /* the unit table agrees with the frozen skill ids and the rename map */
   const ids = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/lessons/skill-ids.json'), 'utf8')).ids;
-  const owned = J.units().flatMap(u => J.UNITS[u].skills.concat(J.UNITS[u].deep));
+  const owned = J.units().flatMap(u => J.UNITS[u].skills.concat(J.UNITS[u].deep, J.UNITS[u].old || []));
   T.ok('units: each unit has at least one skill', J.units().every(u => J.UNITS[u].skills.length > 0), J.units().filter(u => !J.UNITS[u].skills.length));
   T.ok('units: every frozen skill id belongs to exactly one unit', ids.every(id => J.unitOfSkill(id) === id.split('.')[0]) && new Set(owned).size === owned.length, ids.filter(id => !J.unitOfSkill(id)));
   T.ok('units: every unit skill is a frozen skill id', owned.every(id => ids.includes(id)), owned.filter(id => !ids.includes(id)));
@@ -220,8 +220,10 @@ T.ok('an oversized fragment is refused whole', Object.keys(J.parseFragment('#jp=
   T.ok('units: the rename map equals docs/lessons/skill-migrations.json', JSON.stringify(Object.assign({}, J.SKILL_RENAMES)) === JSON.stringify(ren));
   /* no unit half registered: each one in UNITS is built (tools/pages.json) and has its skills and its link on the
      review page (its frozen ids: above); each unit that is built or has frozen ids is in UNITS.
-     tools/new-unit.mjs puts a unit's skills and link on the review page with its skeleton, before it is in UNITS */
+     the review page's lists are written from each lesson's review.json and tools/pages.json (tools/build-review.mjs) */
   { const rev = fs.readFileSync(path.join(ROOT, J.REVIEW_PAGE), 'utf8').replace(/<!--[\s\S]*?-->/g, ''), map = (rev.match(/JetPractice\.review\([\s\S]*?units: \{([\s\S]*?)\}/) || [])[1] || '', loads = (rev.match(/loadUnit\([^)]*\)/g) || []).join();
+    const twice = l => l.filter((x, i) => l.indexOf(x) !== i), named = [...loads.matchAll(/'([^']+)'/g)].map(m => m[1]), keys = [...map.matchAll(/(\w+): JetLessonPaths/g)].map(m => m[1]);
+    T.ok('units: the review page loads each file once and links back to each unit once', twice([...named, ...keys]).length === 0, twice([...named, ...keys]));
     const links = Object.fromEntries([...map.matchAll(/(\w+): JetLessonPaths\.href\('([^']+)'\)/g)].map(m => [m[1], m[2]]));
     const built = Object.fromEntries(JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/pages.json'), 'utf8')).units.map(u => [u.unit, u])), dir = u => J.UNITS[u].page.replace(/\/units\/([^/]+)\.html$/, '/lessons/$1');   // the page learners open, and the folder it is built from
     const miss = f => J.units().filter(u => !f(u));
@@ -230,12 +232,12 @@ T.ok('an oversized fragment is refused whole', Object.keys(J.parseFragment('#jp=
     T.ok('units: the review page links back to each unit\'s Practise', miss(u => links[u] === J.UNITS[u].page + '#practise').length === 0, miss(u => links[u] === J.UNITS[u].page + '#practise'));
     const strays = [...new Set([...Object.keys(built), ...ids.map(id => id.split('.')[0])])].filter(u => !J.UNITS[u]);
     T.ok('units: every unit that is built or has frozen ids is in UNITS', strays.length === 0, strays);
-    /* a unit not registered yet has no built page: its link is its authored page until the merge (tools/new-unit.mjs --steps) */
-    const dead = Object.keys(links).filter(u => !new RegExp(J.UNITS[u] ? `/units/${u}\\.html#practise$` : `/lessons/${u}/index\\.html#practise$`).test(links[u]) || !fs.existsSync(path.join(ROOT, links[u].split('#')[0])));
+    /* a unit not registered yet has no built page, so it is not on the review page */
+    const dead = Object.keys(links).filter(u => !J.UNITS[u] || !new RegExp(`/units/${u}\\.html#practise$`).test(links[u]) || !fs.existsSync(path.join(ROOT, links[u].split('#')[0])));
     T.ok('units: every link on the review page opens that unit\'s own page, and it exists', dead.length === 0, dead); }
   T.ok('units: each unit is a concept, with a title, minutes and a page that exists', J.units().every(u => J.concept(u) && J.UNITS[u].title && J.UNITS[u].minutes > 0 && fs.existsSync(path.join(ROOT, J.UNITS[u].page))));
   T.ok('units: m1 needs its design task', J.UNITS.m1.gate.includes('m1.design') && J.UNITS.m1.skills.length === 6);
-  T.ok('units: f1 owns its 4 v2 ids and keeps the 4 prototype ids as deep, on the v2 page', J.UNITS.f1.skills.join() === 'f1.angle,f1.factor,f1.solve,f1.spin' && J.UNITS.f1.deep.join() === 'f1.tip,f1.rel,f1.units,f1.rpm' && J.UNITS.f1.page === 'modules/00-foundations/units/f1.html');
+  T.ok('units: f1 owns its 4 v2 ids and keeps the 4 prototype ids as old, on the v2 page', J.UNITS.f1.skills.join() === 'f1.angle,f1.factor,f1.solve,f1.spin' && J.UNITS.f1.deep.length === 0 && J.UNITS.f1.old.join() === 'f1.tip,f1.rel,f1.units,f1.rpm' && J.UNITS.f1.page === 'modules/00-foundations/units/f1.html');
   { const s = new Mem({ [K.skills]: JSON.stringify({ v: 1, skills: { 'f1.spin': { unit: 'f1', stage: 2, streak: 3, mastered: true, box: 1, due: NOW - 1, right: 3, tries: 3 } }, done: {} }) }), c = mk(s), st = c.unitStatus('f1');
     T.ok('f1 v2 id: f1.spin counts toward f1 (in progress, 1 of 4 mastered, 1 due)', st.state === 'in-progress' && st.mastered === 1 && st.of === 4 && st.due === 1, st);
     T.ok('f1 v2 id: f1.spin is in the review queue under f1', c.reviewQueue().total === 1 && c.reviewQueue().units[0].unit === 'f1'); }
@@ -247,9 +249,39 @@ T.ok('an oversized fragment is refused whole', Object.keys(J.parseFragment('#jp=
     const at = done => mk(new Mem({ [K.skills]: JSON.stringify({ v: 1, skills, done }) })).unitStatus('c2'), a = at({}), z = at({ 'c2.design': true });
     T.ok('c2: all 5 skills mastered without the design task is not done', a.state === 'in-progress' && a.mastered === 5 && a.of === 5, a);
     T.ok('c2: all 5 skills mastered and the design task done is done', z.state === 'done' && z.mastered === 5, z); }
-  for (const [u, sk] of [['c1', 'c1.ram'], ['t1', 't1.sfee'], ['c2', 'c2.eff']]) {
+  T.ok('units: t2 owns its 6 frozen ids on its page, its exam skills as deep, its design task as the gate', J.UNITS.t2.skills.join() === 't2.ds,t2.perfect,t2.heat,t2.ceiling,t2.lost,t2.derive' && J.UNITS.t2.deep.join() === 't2.exam' && J.UNITS.t2.gate.join() === 't2.design' && J.UNITS.t2.page === 'modules/02-thermofluids/units/t2.html');
+  { const rec = { unit: 't2', stage: 2, streak: 3, mastered: true, box: 1, due: NOW + F.DAY, right: 3, tries: 3 }, skills = Object.fromEntries(J.UNITS.t2.skills.map(id => [id, rec]));
+    const at = done => mk(new Mem({ [K.skills]: JSON.stringify({ v: 1, skills, done }) })).unitStatus('t2'), a = at({}), z = at({ 't2.design': true });
+    T.ok('t2: all 6 skills mastered without the design task is not done', a.state === 'in-progress' && a.mastered === 6 && a.of === 6, a);
+    T.ok('t2: all 6 skills mastered and the design task done is done, without its exam skills', z.state === 'done' && z.mastered === 6, z); }
+  T.ok('units: m2 owns its 6 frozen ids on its page, its exam skills as deep, its design task as the gate', J.UNITS.m2.skills.join() === 'm2.phi,m2.psi,m2.react,m2.angles,m2.size,m2.derive' && J.UNITS.m2.deep.join() === 'm2.eff,m2.exam' && J.UNITS.m2.gate.join() === 'm2.design' && J.UNITS.m2.page === 'modules/05-turbomachinery/units/m2.html');
+  { const rec = { unit: 'm2', stage: 2, streak: 3, mastered: true, box: 1, due: NOW + F.DAY, right: 3, tries: 3 }, skills = Object.fromEntries(J.UNITS.m2.skills.map(id => [id, rec]));
+    const at = done => mk(new Mem({ [K.skills]: JSON.stringify({ v: 1, skills, done }) })).unitStatus('m2'), a = at({}), z = at({ 'm2.design': true });
+    T.ok('m2: all 6 skills mastered without the design task is not done', a.state === 'in-progress' && a.mastered === 6 && a.of === 6, a);
+    T.ok('m2: all 6 skills mastered and the design task done is done, without its exam skills', z.state === 'done' && z.mastered === 6, z); }
+  T.ok('units: c3 owns its 5 frozen ids on its page, its exam skills as deep, its design task as the gate', J.UNITS.c3.skills.join() === 'c3.thermal,c3.propulsive,c3.overall,c3.size,c3.derive' && J.UNITS.c3.deep.join() === 'c3.exam,c3.split' && J.UNITS.c3.gate.join() === 'c3.design' && J.UNITS.c3.page === 'modules/03-cycle-and-performance/units/c3.html');
+  { const rec = { unit: 'c3', stage: 2, streak: 3, mastered: true, box: 1, due: NOW + F.DAY, right: 3, tries: 3 }, skills = Object.fromEntries(J.UNITS.c3.skills.map(id => [id, rec]));
+    const at = done => mk(new Mem({ [K.skills]: JSON.stringify({ v: 1, skills, done }) })).unitStatus('c3'), a = at({}), z = at({ 'c3.design': true });
+    T.ok('c3: all 5 skills mastered without the design task is not done', a.state === 'in-progress' && a.mastered === 5 && a.of === 5, a);
+    T.ok('c3: all 5 skills mastered and the design task done is done, without its exam skills', z.state === 'done' && z.mastered === 5, z); }
+  T.ok('units: c4 owns its 5 frozen ids on its page, its exam skills as deep, its design task as the gate', J.UNITS.c4.skills.join() === 'c4.tsfc,c4.specific,c4.trip,c4.link,c4.derive' && J.UNITS.c4.deep.join() === 'c4.exam,c4.range' && J.UNITS.c4.gate.join() === 'c4.design' && J.UNITS.c4.page === 'modules/03-cycle-and-performance/units/c4.html');
+  { const rec = { unit: 'c4', stage: 2, streak: 3, mastered: true, box: 1, due: NOW + F.DAY, right: 3, tries: 3 }, skills = Object.fromEntries(J.UNITS.c4.skills.map(id => [id, rec]));
+    const at = done => mk(new Mem({ [K.skills]: JSON.stringify({ v: 1, skills, done }) })).unitStatus('c4'), a = at({}), z = at({ 'c4.design': true });
+    T.ok('c4: all 5 skills mastered without the design task is not done', a.state === 'in-progress' && a.mastered === 5 && a.of === 5, a);
+    T.ok('c4: all 5 skills mastered and the design task done is done, without its exam skills', z.state === 'done' && z.mastered === 5, z); }
+  T.ok('units: f2 owns its 6 frozen ids on its page, with its design task as the gate', J.UNITS.f2.skills.join() === 'f2.rate,f2.slope,f2.area,f2.integ,f2.chain,f2.derive' && J.UNITS.f2.deep.length === 0 && J.UNITS.f2.gate.join() === 'f2.design' && J.UNITS.f2.page === 'modules/00-foundations/units/f2.html');
+  { const rec = { unit: 'f2', stage: 2, streak: 3, mastered: true, box: 1, due: NOW + F.DAY, right: 3, tries: 3 }, skills = Object.fromEntries(J.UNITS.f2.skills.map(id => [id, rec]));
+    const at = done => mk(new Mem({ [K.skills]: JSON.stringify({ v: 1, skills, done }) })).unitStatus('f2'), a = at({}), z = at({ 'f2.design': true });
+    T.ok('f2: all 6 skills mastered without the design task is not done', a.state === 'in-progress' && a.mastered === 6 && a.of === 6, a);
+    T.ok('f2: all 6 skills mastered and the design task done is done', z.state === 'done' && z.mastered === 6, z); }
+  T.ok('units: t3 owns its 6 frozen ids on its page, its exam skill as deep, its design task as the gate', J.UNITS.t3.skills.join() === 't3.mass,t3.state,t3.rho,t3.gamma,t3.meancp,t3.derive' && J.UNITS.t3.deep.join() === 't3.exam' && J.UNITS.t3.gate.join() === 't3.design' && J.UNITS.t3.page === 'modules/02-thermofluids/units/t3.html');
+  { const rec = { unit: 't3', stage: 2, streak: 3, mastered: true, box: 1, due: NOW + F.DAY, right: 3, tries: 3 }, skills = Object.fromEntries(J.UNITS.t3.skills.map(id => [id, rec]));
+    const at = done => mk(new Mem({ [K.skills]: JSON.stringify({ v: 1, skills, done }) })).unitStatus('t3'), a = at({}), z = at({ 't3.design': true });
+    T.ok('t3: all 6 skills mastered without the design task is not done', a.state === 'in-progress' && a.mastered === 6 && a.of === 6, a);
+    T.ok('t3: all 6 skills mastered and the design task done is done', z.state === 'done' && z.mastered === 6, z); }
+  for (const [u, sk, n] of [['c1', 'c1.ram', 5], ['t1', 't1.sfee', 5], ['c2', 'c2.eff', 5], ['t2', 't2.heat', 6], ['m2', 'm2.react', 6], ['c3', 'c3.overall', 5], ['c4', 'c4.trip', 5], ['f2', 'f2.slope', 6], ['t3', 't3.rho', 6]]) {
     const s = new Mem({ [K.skills]: JSON.stringify({ v: 1, skills: { [sk]: { unit: u, stage: 2, streak: 3, mastered: true, box: 1, due: NOW - 1, right: 3, tries: 3 } }, done: {} }) }), c = mk(s), st = c.unitStatus(u);
-    T.ok(u + ': a mastered, due ' + sk + ' counts toward ' + u + ' (in progress, 1 of 5 mastered, 1 due)', st.state === 'in-progress' && st.mastered === 1 && st.of === 5 && st.due === 1, st);
+    T.ok(u + ': a mastered, due ' + sk + ' counts toward ' + u + ' (in progress, 1 of ' + n + ' mastered, 1 due)', st.state === 'in-progress' && st.mastered === 1 && st.of === n && st.due === 1, st);
     T.ok(u + ': ' + sk + ' is in the review queue under ' + u, c.reviewQueue().total === 1 && c.reviewQueue().units[0].unit === u);
   }
 
@@ -261,7 +293,7 @@ T.ok('an oversized fragment is refused whole', Object.keys(J.parseFragment('#jp=
 
   /* the prototype learner: migrated once, with unit ids */
   { const s = seeded('prototype'), c = mk(s), oldText = s.getItem(K.practice), m = c.migrate(), n = newStore(s);
-    T.ok('prototype: migrated, 4 skills and 2 done flags taken', m.status === 'migrated' && m.taken === 6, m);
+    T.ok('prototype: migrated, 5 skills and 2 done flags taken', m.status === 'migrated' && m.taken === 7, m);
     T.ok('prototype: each record carries its unit id', n.skills['m1.euler'].unit === 'm1' && n.skills['f1.tip'].unit === 'f1');
     T.ok('prototype: the records are kept as they were', n.skills['m1.tri'].due === NOW + 3 * F.DAY && n.skills['m1.derive'].stage === 1 && n.done['m1.watch'] === true);
     T.ok('prototype: the old key is kept, unchanged', s.getItem(K.practice) === oldText);
@@ -272,6 +304,10 @@ T.ok('an oversized fragment is refused whole', Object.keys(J.parseFragment('#jp=
     T.ok('unitStatus m1: in progress, 2 of 6 mastered, 1 due', st.state === 'in-progress' && st.mastered === 2 && st.of === 6 && st.due === 1, st);
     T.ok('unitStatus m1: next review is m1.tri\'s date', st.nextDue === NOW + 3 * F.DAY);
     T.ok('unitStatus m1: the unit title and its concept name', st.title === 'One equation runs every fan' && st.concept === J.concept('m1').name);
+    { const f1 = c.unitStatus('f1'); T.ok('old skills: f1.tip is due in the store and never counted (f1: 1 due, f1.spin)', n.skills['f1.tip'].mastered && n.skills['f1.tip'].due <= NOW && f1.due === 1 && f1.state === 'in-progress', f1);
+      const only = new Mem({ [K.skills]: JSON.stringify({ v: 1, skills: { 'f1.tip': n.skills['f1.tip'], 'f1.rel': Object.assign({}, n.skills['f1.tip'], { due: NOW + F.DAY }) }, done: {} }) }), q0 = mk(only).reviewQueue(), s0 = mk(only).unitStatus('f1');
+      T.ok('old skills: with nothing else mastered there is no review, now or later', q0.total === 0 && q0.anyMastered === false && s0.due === 0 && s0.nextDue === null, { q0, s0 });
+      T.ok('old skills: the four of f1, and no other', ['f1.tip', 'f1.rel', 'f1.units', 'f1.rpm'].every(J.isOld) && ids.filter(J.isOld).length === 4 && !J.isOld('zz.q')); }
     const q = c.reviewQueue();
     T.ok('review queue: 2 to review, m1 then f1 (course order)', q.total === 2 && q.units.map(x => x.unit).join() === 'f1,m1', q);
     T.ok('review queue: a clock 4 days on adds m1.tri', mk(s, { now: () => NOW + 4 * F.DAY }).reviewQueue().total === 3);
@@ -310,7 +346,7 @@ T.ok('an oversized fragment is refused whole', Object.keys(J.parseFragment('#jp=
   { const s = seeded('both'), c = mk(s), m = c.migrate(), n = newStore(s);
     T.ok('both keys: the record with more answers wins (new m1.euler kept)', m.status === 'migrated' && n.skills['m1.euler'].tries === 6 && n.skills['m1.euler'].due === NOW + 3 * F.DAY);
     T.ok('both keys: a skill only the old key has is taken (f1.tip)', n.skills['f1.tip'] && n.skills['f1.tip'].unit === 'f1');
-    T.ok('both keys: 1 to review (f1.tip), m1.euler no longer due', c.reviewQueue().total === 1 && c.unitStatus('m1').due === 0);
+    T.ok('both keys: 1 to review (f1.spin; f1.tip is old), m1.euler no longer due', c.reviewQueue().total === 1 && c.unitStatus('m1').due === 0);
     const t = JSON.parse(FX.both.storage[K.skills]); t.skills['m1.tri'].tries = 4;
     const s2 = new Mem({ [K.practice]: FX.both.storage[K.practice], [K.skills]: JSON.stringify(Object.assign(t, { skills: Object.assign(t.skills, { 'm1.tri': Object.assign(t.skills['m1.tri'], { box: 4 }) }) })) });
     mk(s2).migrate();
@@ -389,10 +425,10 @@ T.ok('an oversized fragment is refused whole', Object.keys(J.parseFragment('#jp=
   { const all = JSON.parse(fs.readFileSync(path.join(ROOT, 'docs/lessons/skill-ids.json'), 'utf8')).ids;
     const rec = { stage: 2, streak: 3, mastered: true, box: 0, due: NOW - 1, right: 3, tries: 3 };
     const lost = f => all.filter(id => !f(id));
-    const migrated = id => { const s = new Mem({ [K.practice]: JSON.stringify({ skills: { [id]: rec }, done: {} }) }), c = mk(s); c.migrate(); return !!newStore(s).skills[id] && c.reviewQueue().total === 1; };
+    const migrated = id => { const s = new Mem({ [K.practice]: JSON.stringify({ skills: { [id]: rec }, done: {} }) }), c = mk(s); c.migrate(); return !!newStore(s).skills[id] && c.reviewQueue().total === (J.isOld(id) ? 0 : 1); };
     const saved = id => { const s = new Mem(), c = mk(s); c.skills.save({ skills: { [id]: rec }, done: {} }); return !!newStore(s).skills[id] && !!c.skills.load().skills[id]; };
     logs.length = 0;
-    T.ok('every frozen skill id migrates and reaches the review queue', all.length > 0 && lost(migrated).length === 0, lost(migrated));
+    T.ok('every frozen skill id migrates and reaches the review queue, the old ones all but the queue', all.length > 0 && lost(migrated).length === 0, lost(migrated));
     T.ok('every frozen skill id survives save and load', lost(saved).length === 0, lost(saved));
     T.ok('no frozen skill id is logged as corrupt', logs.length === 0, logs.slice()); }
 

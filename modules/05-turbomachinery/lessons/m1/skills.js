@@ -41,8 +41,8 @@ S['m1.euler'] = {
                 { label: 'Change in swirl', show: `${sig(V2)} − ${sig(V1)} m/s`, v: d, unit: 'm/s', traps: [[V1 + V2, 'Change means subtract: Vθ₂ − Vθ₁.'], [V2, 'You used the exit swirl alone. Work comes from the change in swirl: Vθ₂ − Vθ₁.']] },
                 { label: 'Work per kg', show: `Δh₀ = U × ΔVθ = ${sig(U)} m/s × ${sig(d)} m/s ÷ 1,000 J/kJ`, v: dh, unit: 'kJ/kg', traps: [[U * V2 / 1000, 'You used the exit swirl alone. Work comes from the change in swirl: Vθ₂ − Vθ₁.'], [U * d, 'Right number, wrong unit: m²/s² is J/kg. Divide by 1,000 for kJ/kg.']] }],
         ask: 'Work Δh₀', ans: dh, unit: 'kJ/kg', tol: rel(dh, 0.006),
-        traps: [[dh * 1000, 'Right number, wrong unit: m²/s² is J/kg. Divide by 1,000 for kJ/kg.'], [U * V2 / 1000, 'You used the exit swirl alone. Work comes from the change in swirl: Vθ₂ − Vθ₁.'], [U * (V1 + V2) / 1000, 'Change means subtract: Vθ₂ − Vθ₁.'], [dh / 2, 'Half the right value: with the radius, one revolution is 2πr; πr is half of it.'], [dh * 60, '60 times too big: rpm is per minute, so divide by 60 s/min.'], [dh / (2 * PI), 'You left out 2π: U = 2πrN/60.'], [dh * 60 / (2 * PI), 'N is in rev/min, not rad/s: ω = 2πN/60, then U = ωr.']],
-        hints: ['Euler: work per kg = U₂Vθ₂ − U₁Vθ₁. In an axial stage U₁ = U₂ = U.', 'Find U from rpm and radius, then multiply by the change in swirl. m/s × m/s = J/kg.'],
+        traps: [[dh * 1000, 'Right number, wrong unit: m²/s² is J/kg. Divide by 1,000 for kJ/kg.'], [U * V2 / 1000, 'You used the exit swirl alone. Work comes from the change in swirl: Vθ₂ − Vθ₁.'], [U * (V1 + V2) / 1000, 'Change means subtract: Vθ₂ − Vθ₁.'], [dh / 2, 'Half the right value: with the radius, one revolution is 2πr; πr is half of it.'], [dh * 60, '60 times too big: rpm is per minute, so divide by 60 s/min.'], [dh / (2 * PI), 'You left out 2π: U = 2πrN/60.'], [dh * 60 / (2 * PI), 'N is in rev/min, not rad/s: ω = 2πN/60, then U = ωr.'], [d * rm, 'You multiplied the change in swirl by the radius. Multiply it by the blade speed: U = 2πrN ÷ 60.']],
+        hints: ['Euler: work per kg = U₂Vθ₂ − U₁Vθ₁. In an axial stage U₁ = U₂ = U.', 'Find U from rpm and radius: U = 2πrN ÷ 60. Then multiply by the change in swirl. m/s × m/s = J/kg.'],
         sense: 'One axial compressor stage typically adds 15 to 45 kJ/kg; about 1 kJ/kg raises the air temperature by 1 K.' };
     }
     if (k === 'turbo') {
@@ -162,10 +162,10 @@ S['m1.dh'] = {
                 { label: 'Relative swirl out Wθ₂', show: `√(${sig(W2)}² − ${sig(Cx)}²)`, v: Wt, unit: 'm/s', traps: [[W2 - Cx, 'Subtract the squares, then take the square root.']] },
                 { label: 'Largest exit swirl Vθ₂', show: `U − Wθ₂ = ${sig(U)} − ${sig(Wt)} m/s`, v: V2, unit: 'm/s', traps: [[Wt, 'That is the relative swirl. The absolute swirl is what is left of U: U − Wθ₂.']] },
                 { label: 'Largest work Δh₀', show: `${sig(U)} m/s × ${sig(V2)} m/s ÷ 1,000 J/kJ`, v: dh, unit: 'kJ/kg' }],
-        ask: 'Largest work Δh₀', ans: dh, unit: 'kJ/kg', tol: rel(dh, 0.01),
+        ask: 'Largest work Δh₀', limit: 'max', ans: dh, unit: 'kJ/kg', tol: rel(dh, 0.01),
         traps: [[U * Wt / 1000, 'That used the relative swirl. Euler uses the absolute swirl Vθ₂ = U − Wθ₂.'], [dh * 1000, 'm²/s² is J/kg. Divide by 1,000 for kJ/kg.'], [U * (U - Math.sqrt(Math.max(0, (W1 / DHMIN) ** 2 - Cx * Cx))) / 1000, 'W₂ is the smaller speed: 0.72 × W₁, not W₁ ÷ 0.72.']],
         hints: ['Work backwards: the limit sets W₂, W₂ and Cx set the relative swirl, and U minus that is the absolute swirl.', 'W₂ = 0.72 W₁; Wθ₂ = √(W₂² − Cx²); Vθ₂ = U − Wθ₂; Δh₀ = UVθ₂.'],
-        sense: `At most ${sigz(dh, 3)} kJ/kg at this section. A faster blade raises this limit, which is why slowing a fan down eventually fails de Haller (the design task). At fan tips the relative flow is often faster than sound; there de Haller is only a first check.` };
+        sense: `At most ${sigz(LP.limitTo(dh, 'max', 3), 3)} kJ/kg at this section. A faster blade raises this limit, which is why slowing a fan down eventually fails de Haller (the design task). At fan tips the relative flow is often faster than sound; there de Haller is only a first check.` };
     }
     const fan = k === 'fan', U = fan ? span(r, 300, 470, 1) : span(r, 260, 380, 1), Cx = fan ? span(r, 150, 200, 1) : span(r, 140, 180, 1);
     let V1 = fan ? 0 : span(r, 20, 60, 1), dh = fan ? span(r, 25, 60, 0.5) : span(r, 18, 42, 0.5);
@@ -497,7 +497,7 @@ S['m1.inv'] = {
         steps: [{ label: 'Blade speed', show: `U = Δh₀ ÷ Vθ₂ = ${sig(dh)} × 1,000 J/kJ ÷ ${sig(V2)} m/s`, v: U, unit: 'm/s' },
                 { label: 'Revolutions per second', show: `${sig(U)} m/s ÷ (2π × ${sig(rt)} m)`, v: n, unit: 'rev/s' },
                 { label: 'Shaft speed', show: `${sig(n)} rev/s × 60 s/min`, v: N, unit: 'rpm' }],
-        ask: 'Lowest shaft speed N', ans: N, unit: 'rpm', tol: rel(N, 0.005),
+        ask: 'Lowest shaft speed N', limit: 'min', ans: N, unit: 'rpm', tol: rel(N, 0.005),
         traps: [[n, 'That is rev/s. Multiply by 60 s/min.'], [n * 2 * PI, 'That is ω in rad/s. For rpm: N = ω × 60 ÷ (2π).'], [N / 1000, 'The work was in kJ/kg: × 1,000 J/kJ first.'], [N / 2, 'Half the right value: one revolution is 2πr, with the radius.'], [U / rt, 'That is ω in rad/s. For rpm: N = ω × 60 ÷ (2π).']],
         hints: ['Euler with no inlet swirl: Δh₀ = U × Vθ₂. Solve for U.', 'Then N = U ÷ (2πr) × 60 s/min.'],
         sense: `U = ${sigz(U, 3)} m/s. Fan tips run at about 300 to 480 m/s.` };
@@ -591,9 +591,6 @@ S['m1.exam'] = {
   }
 };
 
-
-/* where rounding on the way costs marks, the problem says so before the first answer (owner's wording, 2026-12-22) */
-for (const id of ['m1.pr', 'm1.inv', 'm1.exam']) { const gen = S[id].gen; S[id].gen = (r, o) => { const p = gen(r, o); p.ctx += ' Keep at least 4 figures until the end.'; return p; }; }
 
 K.add(S);
 /* 3-figure values along the way that miss the tolerance: say so (c2 does the same). Wording approved by the owner 2026-12-22. One route per line, from the

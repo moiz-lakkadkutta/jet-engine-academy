@@ -6,7 +6,7 @@
      J: kit/course/course.js (for the key names and the marker's fingerprint); now: the clock, in ms.
    The prototype learner: m1 started in jet-lessons-practice (the store kit/lesson/practice.js writes):
      m1.euler mastered and due a day ago, m1.tri mastered and due in 3 days, m1.derive guided, Watch done,
-     f1.tip mastered and due now. So 2 skills are due: m1.euler and f1.tip. */
+     f1.spin and f1.tip mastered and due now. f1.tip is old (no unit practises it): never counted. So 2 skills are due: m1.euler and f1.spin. */
 'use strict';
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) module.exports = factory();
@@ -19,6 +19,7 @@
         'm1.euler': { stage: 2, streak: 3, mastered: true, box: 0, due: now - DAY, right: 5, tries: 5 },
         'm1.tri': { stage: 2, streak: 3, mastered: true, box: 1, due: now + 3 * DAY, right: 4, tries: 4 },
         'm1.derive': { stage: 1, streak: 0, mastered: false, box: -1, due: 0, right: 1, tries: 2 },
+        'f1.spin': { stage: 2, streak: 3, mastered: true, box: 2, due: now, right: 5, tries: 5 },
         'f1.tip': { stage: 2, streak: 3, mastered: true, box: 2, due: now, right: 6, tries: 6 }
       },
       done: { 'm1.watch': true, 'm1.check': true }
