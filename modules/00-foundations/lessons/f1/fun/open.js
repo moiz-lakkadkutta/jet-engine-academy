@@ -27,7 +27,7 @@ const LINES = [
   { t: 24.9, scene: 'sum', say: 'So... wanna find the mistake with me? Come on.', moves: { lens: 1.08 } },
   { t: 27.81, scene: 'esn', say: 'And then we’ll try the same trick on our own jet engine.' }];
 const END = 30.6, SAFE = { from: 5, to: 7, text: `All ${G.people} people landed safely.` };
-const CARD = { title: 'Meet ESN 011', who: 'This is ESN 011, the airliner engine you help to build and test in this course.', can: 'At the end of this lesson you can work out the fuel an airliner needs, and how fast the tips of ESN 011’s fan move.' };
+const CARD = { title: 'Meet ESN 011', who: 'This is ESN 011, the airliner engine you help to build and test in this course.', can: 'At the end you can do four things: change one unit into another, turn a formula round, work out how fast the tips of its fan move, and find the angle at which the air meets them.' };
 
 /* every colour of the opening, named once. --fun-* (fun/look.css) wins where it is set */
 const TOKENS = `--f1o-top:var(--fun-sky,#0b1526);--f1o-high:var(--fun-sky-3,#2a4a78);--f1o-low:#a4503f;--f1o-sun:var(--fun-go,#ffb443);--f1o-text:#fff8ec;
@@ -54,6 +54,8 @@ const CSS = `.f1o{${TOKENS};position:fixed;inset:0;z-index:9000;display:grid;gri
 .f1o .o-on{opacity:0;transition:opacity .5s}
 .m-year:not(.m-alt) .k-year,.m-alt .k-alt,.m-off1 .k-off1,.m-off2 .k-off2,.m-units .k-units,.m-ring .k-ring,.m-lens .k-lens{opacity:1}
 .f1o .k-run{transition:opacity .9s}.m-off1 .e1 .k-run,.m-off2 .e2 .k-run{opacity:0}
+/* the second engine stopped on the way down */
+.m-alt.m-off2 .k-alt{opacity:0}
 .f1o .k-plane{transition:transform 2.4s ease-in-out}.m-off2 .k-plane{transform:translateY(16px) rotate(-3deg)}
 .f1o .k-lens{transform:translate(70px,40px);transition:opacity .4s,transform 1.4s ease-out}.m-lens .k-lens{transform:none}
 .f1o .a{animation-play-state:running}.f1o .cl{animation:o-cloud 9s linear infinite;animation-delay:calc(var(--i)*-1.5s);transform-origin:200px 222px}

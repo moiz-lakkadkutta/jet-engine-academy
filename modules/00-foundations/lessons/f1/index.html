@@ -162,7 +162,7 @@
   const SKILLS = ['f1.factor', 'f1.solve', 'f1.spin', 'f1.angle'];
   const $ = s => document.querySelector(s);
   try { localStorage.setItem('jet-probe', '1'); localStorage.removeItem('jet-probe'); } catch (e) { const n = document.createElement('p'); n.className = 'store-note'; n.setAttribute('role', 'status'); n.innerHTML = 'Your progress can’t be saved in this browser, so it lasts until you close this page. <button type="button" class="mini-link" aria-label="Dismiss this notice">Dismiss</button>'; n.querySelector('button').onclick = () => n.remove(); document.querySelector('.wrap').prepend(n); }
-  $('#lede').textContent = `In ${G.year}, one wrong unit emptied a Boeing ${G.type}’s tanks at ${f(G.alt)} ft. Here you pick up the first tools: units, formulas turned round and triangles.`;
+  $('#lede').textContent = `In ${G.year}, one wrong unit left a Boeing ${G.type} without fuel, high over Canada. Here you pick up the first tools: units, formulas turned round and triangles.`;
 
   const nextReview = () => { const ds = Object.values(P.state().skills).filter(s => s.mastered && s.due).map(s => Math.max(1, Math.round((s.due - Date.now()) / 864e5))); if (!ds.length) return ''; const d = Math.min(...ds), n = ds.filter(x => x === d).length; return `${d === 1 ? 'tomorrow' : 'in ' + d + ' days'}, ${n} skill${n > 1 ? 's' : ''}`; };
   const results = () => {
@@ -259,7 +259,7 @@
       rng.value = Q.addFirst; draw(); q('form.final').querySelectorAll('input, button').forEach(x => { x.disabled = true; });
       const ex = { q: `The ${G.year} method would add only ${f(Q.wAddL)} L today. Why does it look right on paper?`, ans: 1,
         choices: ['The dripsticks are misread, so the litres on board come out wrong', `${f(G.wrong, 2)} is pounds per litre, so its “kilograms” are really pounds`, 'The fuel is denser today, so each litre weighs more than planned'],
-        whyNot: [`The dripsticks’ ${f(Q.onL)} L is right: you used it too.`, '', `The density is ${f(Q.rho, 3)} kg/L, from the delivery note, and the method uses no density at all. Its factor is the trouble.`] };
+        whyNot: [`The dripsticks’ ${f(Q.onL)} L is right: you used it too.`, '', `The delivery note says ${f(Q.rho, 3)} kg/L, a little less than the ${f(G.rho, 3)} kg/L of ${G.year}. The method’s ${f(G.wrong, 2)} is a density too: look at its unit.`] };
       const w = q('.whyq'); w.hidden = false;
       w.innerHTML = `<p id="whyq"><strong>${ex.q}</strong></p><div class="choices judge" role="group" aria-labelledby="whyq">${ex.choices.map((t, k) => `<button type="button" data-k="${k}">${esc(t)}</button>`).join('')}</div><p class="fbw" role="status"></p>`;
       w.querySelectorAll('button').forEach(b => b.onclick = () => {

@@ -9,9 +9,9 @@ const BASE = process.argv[2] || new URL('../../../../../', import.meta.url).href
 let pass = 0, fail = 0; const ok = (c, m) => { if (c) pass++; else { fail++; console.log('FAIL ' + m); } };
 const b = await chromium.launch(), errs = [];
 /* the words at which each move of a picture or a board happens (the script for the voice, 24 Dec 2026), and a recorded clip for every line, in one voice */
-const AT = { 1: ['Meet', 'The fuel truck', 'In 1983', 'Its tanks', 'All from'], 2: ['How much', 'The flight plan needed', 'Guess'], 3: ['A secret', 'Three litres plus', 'And litres divided'], 4: ['One kilogram', 'So those pounds', 'And multiplying'],
+const AT = { 1: ['Meet', 'The fuel truck', 'In 1983', 'First one engine', 'All from'], 2: ['How much', 'The flight plan needed', 'Guess'], 3: ['A secret', 'Three litres plus', 'And litres divided'], 4: ['One kilogram', 'So those pounds', 'And multiplying'],
   5: ['Okay, that sum', 'The dripsticks', 'Litres cancel', 'How many litres'], 6: ['Now the sum', 'Their factor', 'Write the units', 'They took off', 'But the captain'], 7: ['Our own engine', 'At take-off', 'A flight planner', 'So chain'],
-  8: ['Now a formula', 'In one turn', 'N turns per minute', 'So the tip speed'], 9: ['Say a blade maker', 'How fast', 'An equation', 'So undo'], 11: ['Is it right', 'Sixty is', 'Seconds cancel', '2,600 rpm', 'Faster than sound'],
+  8: ['Now a formula', 'In one turn', 'N turns per minute', 'So the tip speed'], 9: ['Say a blade maker', 'How fast', 'That', 'An equation', 'So undo'], 11: ['Is it right', 'Sixty is', 'Seconds cancel', '2,600 rpm', 'Faster than sound'],
   12: ['Hop on', 'The air flows', 'So to you', 'From here on'], 13: ['How steep', 'Opposite β', 'Opposite over', 'Metres per second over', 'Your turn'], 14: ['Why do', 'The axial speed', 'Every slice', 'Now practise'] };
 /* what each picture and board shows at which sentence: a part's sentence number(s), then its first words (a figure is #) or its shape. Read off the lesson as reviewed on
    24 Dec 2026; a part that comes a sentence early or late differs here. After a wanted change: node cues.mjs <base> parts prints the new lists */
@@ -30,12 +30,12 @@ const run = async (reduce, only) => {
   await ctx.route(u => /fonts\.(googleapis|gstatic)/.test(u.href), r => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
   const pg = await ctx.newPage(); pg.on('pageerror', e => errs.push(e.message));
   await pg.goto(U); await pg.waitForTimeout(300);
-  const steps = await pg.evaluate(() => LESSON.steps.map((s, i, a) => ({ pic: !!s.pic && !(i > 0 && a[i - 1].pic === s.pic), n: LP.sentences(s.say).length })));
+  const steps = await pg.evaluate(() => LESSON.steps.map((s, i, a) => ({ find: !!s.find, ans: s.ask?.ans, pic: !!s.pic && !(i > 0 && a[i - 1].pic === s.pic), n: LP.sentences(s.say).length })));
   for (let i = 0; i < steps.length; i++) {
     if (!steps[i].pic || (only && !only.includes(i + 1))) continue;
     await pg.evaluate(n => { location.hash = '#step=' + n; }, i + 1); await pg.waitForTimeout(250);
     await pg.evaluate(() => { const v = document.getElementById('voice'); if (v) v.checked = false; });
-    await pg.click('#play');
+    if (steps[i].find) await pg.click(`.ask .choices button[data-j="${steps[i].ans}"]`); else await pg.click('#play');   // a line that answers a tap is said after the tap (fun/find.js)
     for (let k = 0; k < steps[i].n; k++) {
       const seen = await pg.waitForFunction(k => { const s = document.querySelectorAll('#cap .s'); return s[k] && s[k].classList.contains('on'); }, k, { timeout: 15000 }).then(() => true, () => false);
       ok(seen, `${reduce ? 'reduced ' : ''}step ${i + 1}: sentence ${k} came on`); if (!seen) break;
