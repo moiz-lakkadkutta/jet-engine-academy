@@ -70,6 +70,8 @@ const pend = (step, what, tried, fix) => {
 
 const T0 = Date.UTC(2026, 11, 20, 9), DAY = F.DAY;
 const browser = await pw.chromium.launch();
+/* nothing from the network, in any context: the hub's visit counter would hold the page's load for 30 s when its site is silent, and count each test as a visit */
+{ const make = browser.newContext.bind(browser); browser.newContext = async o => { const c = await make(o); await c.route(u => /^https?:/.test(u.href) && !u.href.startsWith(ORIGIN), r => r.abort()); return c; }; }
 const ART = process.env.QA_ARTIFACTS || fs.mkdtempSync(path.join(os.tmpdir(), 'golden-journey-'));
 const shots = [];
 const shot = async (pg, name) => { const f = path.join(ART, `journey-${vpName}-${name}.png`); try { await pg.screenshot({ path: f, fullPage: true }); shots.push(f); } catch (e) {} };
