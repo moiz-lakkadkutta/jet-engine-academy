@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>m3 · Why a compressor needs so many stages · unit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../../kit/ui/tokens.css">
+<script src="../../../../kit/lesson/paths.js"></script>
+<script>JetLessonPaths.loadRuntime('player.css');</script>
+<style>
+  body{display:block}
+  .wrap{max-width:880px;margin:0 auto;padding:var(--sp-5) var(--sp-4) var(--sp-6)}
+  .top{display:flex;align-items:baseline;gap:var(--sp-3);flex-wrap:wrap}
+  .top h1{font-family:var(--f-serif);font-weight:400;font-size:var(--fs-display);margin:0;flex:1}
+  .top a{color:var(--ink-2);display:inline-flex;align-items:center;min-height:44px}
+  .uid{font-family:var(--f-mono);font-size:.8em;letter-spacing:.02em}
+  .lede{color:var(--ink-2);line-height:1.55;margin:var(--sp-3) 0 var(--sp-4)}
+  .due{display:block;padding:var(--sp-3) var(--sp-4);border-radius:var(--r-m);border:1px solid var(--ink-3);color:var(--ink);text-decoration:none;margin-bottom:var(--sp-4)}
+  .due[hidden]{display:none}
+  ol.parts{list-style:none;padding:0;margin:0 0 var(--sp-5);display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2)}
+  ol.parts a{display:block;padding:var(--sp-2) var(--sp-3);border-radius:var(--r-m);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:var(--fs-min);line-height:1.35}
+  ol.parts a b{display:block;font-size:var(--fs-body)}
+  ol.parts a.ok{border-color:var(--ink-2);background:var(--stage-raise)}
+  ol.parts a.ok b::after{content:" ✓"}
+  ol.parts a.next{border:2px solid var(--ink)}ol.parts a.next b::before{content:"Up next · ";font-weight:400;color:var(--ink-2)}
+  /* the Do on the sheet: status by glyph and word, never the accent (DESIGN §1, §13); two controls: stage count (buttons) and radius (slider) */
+  .item.design .why2{margin:var(--sp-2) 0 0;font-size:var(--t-sm,0.875rem);line-height:1.45}
+  .item.design .rd.ok,.item.design .rd.no{box-shadow:none}   /* the rows say ✓ / ✗ in words */
+  .item.design .mini,.item.design .stg button{min-width:48px;min-height:44px;border-radius:var(--r-pill);border:1px solid var(--s-ink-3);background:var(--surface);color:var(--s-ink);font:600 var(--fs-min) var(--f-ui);cursor:pointer}
+  /* the verdict stays in sight while the learner drags: under "Mean radius / 410 mm", above the slider (t1 and the shared page have it below the steppers) */
+  .item.design .slider.top,.u-page .item.design .slider.top{display:grid;grid-template-columns:auto auto 1fr auto auto;gap:var(--sp-2);align-items:center;grid-template-areas:"lab lab out out out" "live live live live live" "rng rng rng rng rng" "m10 m1 . p1 p10"}
+  .slider.top>label{grid-area:lab}.slider.top>output{grid-area:out;justify-self:end;text-align:right}.slider.top>.live{grid-area:live}.slider.top>input{grid-area:rng;width:100%}.slider.top>[data-d="-5"]{grid-area:m10}.slider.top>[data-d="-1"]{grid-area:m1}.slider.top>[data-d="1"]{grid-area:p1}.slider.top>[data-d="5"]{grid-area:p10}
+  .item.design .stg{display:flex;gap:var(--sp-2);align-items:center;flex-wrap:wrap;margin:0 0 var(--sp-3)}.item.design .stg .lab{font-weight:600;margin-right:var(--sp-2);flex-basis:100%}
+  .item.design .stg button{min-width:0;flex:1 1 0}.item.design .concl{margin:0 0 var(--sp-3)}@media (max-width:599.98px){.u-page .u-sheet .item.design .concl{scroll-margin-top:60px}}.item.design .fbw:empty{display:none}.item.design .fbw:focus{outline:none;box-shadow:var(--focus-ring)}.item.design .fbw p{margin:0}.item.design .fbw p+p{margin-top:var(--sp-3)}.item.design .stg button[aria-pressed=true]{background:var(--s-ink);border-color:var(--s-ink);color:var(--surface)}
+  .item.design form.two{display:grid;grid-template-columns:auto auto minmax(max-content,1fr);gap:var(--sp-2) var(--sp-3);align-items:center;margin:var(--sp-3) 0}.item.design form.two input{width:6em}.item.design form.two .btn{grid-column:1/-1;justify-self:start}
+  .item.design .hand h3{margin:var(--sp-4) 0 var(--sp-2);font:600 var(--fs-body,1rem)/1.4 var(--f-ui)}.item.design .hand .choices{display:grid;gap:8px;margin-block:8px}.item.design .hand .fbs:empty{display:none}.item.design .tools{margin:var(--sp-3) 0 0}.item.design .model{margin-top:var(--sp-3)}.item.design .mini.show{display:block;margin-top:var(--sp-2);padding-inline:var(--sp-3)}
+  .item.design input[type=range]{accent-color:var(--s-ink)}
+  .u-page .item.design .slider .mini{white-space:nowrap;padding-inline:2px}.item.design .assume summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+  .item.design .slider{position:static;background:transparent}
+  @media (max-width:600px){.item.design .stg .lab{flex-basis:100%}.item.design form.two{gap:var(--sp-2)}}
+  @media (max-width:600px){ol.parts{grid-template-columns:1fr 1fr}}
+  section.part{margin:var(--sp-6) 0;scroll-margin-top:var(--sp-4);width:100%;align-self:stretch;box-sizing:border-box}
+  ol.parts{width:100%;align-self:stretch;box-sizing:border-box}   /* one left edge for every block on the home (design review) */
+  section.part h2{font-size:var(--fs-h3);font-weight:600;margin:0 0 var(--sp-1)}
+  section.part .why{color:var(--ink-2);margin:0 0 var(--sp-3);font-size:var(--fs-body);line-height:1.5}
+  .mount{display:flex;justify-content:center}
+  .gate{color:var(--ink-2);line-height:1.55;border-top:1px solid var(--line);padding-top:var(--sp-4)}
+  .gate:focus{outline:none;box-shadow:var(--focus-ring);border-radius:6px;padding-left:var(--sp-3);padding-right:var(--sp-3)}   /* reached by a link: focus shows */
+  .gate .gh{font-size:var(--fs-h3);font-weight:600;margin:0 0 var(--sp-2);color:var(--ink)}   /* the same rank as the other sections */
+  .gate .skills{display:grid;gap:6px;margin:var(--sp-3) 0;padding:0;list-style:none}
+  .gate .skills li{display:flex;gap:var(--sp-3);font-size:var(--fs-body)}
+  @media (max-width:700px){.gate .skills li{flex-direction:column;gap:2px}.gate .skills li .st{color:var(--ink-3)}}
+  .gate .skills li span:first-child{flex:1}
+  .opt{font-size:var(--fs-min);font-weight:400;color:var(--ink-3);border:1px solid var(--line);border-radius:var(--r-pill);padding:0 var(--sp-2);margin-left:var(--sp-2)}
+  .top,.key{width:100%;align-self:stretch;box-sizing:border-box}
+  .key{margin:var(--sp-5) 0;color:var(--ink-2);line-height:1.5}
+  .key summary{cursor:pointer;color:var(--ink);font-weight:600}
+  .key dl{display:grid;grid-template-columns:9em 1fr;gap:var(--sp-2) var(--sp-3);margin:var(--sp-3) 0 0;font-size:var(--fs-min)}
+  .key dt{color:var(--ink);font-weight:600}.key dd{margin:0}
+  @media (max-width:600px){.key dl{grid-template-columns:1fr}.key dd{margin-bottom:var(--sp-2)}}
+  .key ol{margin:var(--sp-3) 0;padding-left:1.4em;font-size:var(--fs-body)}.key ol li{margin-bottom:var(--sp-2)}
+  .key h3{font-size:var(--fs-body);color:var(--ink);margin:var(--sp-4) 0 var(--sp-2)}
+  .key .tw{overflow-x:auto}
+  .key table{border-collapse:collapse;font-size:var(--fs-min);min-width:100%}
+  .key th,.key td{text-align:left;padding:var(--sp-1) var(--sp-3) var(--sp-1) 0;border-bottom:1px solid var(--line);vertical-align:top}
+  .key th{color:var(--ink);font-weight:600}
+  .gate .res{margin:var(--sp-3) 0}
+  .mini-link{min-height:44px;background:none;border:none;color:var(--ink-3);text-decoration:underline;cursor:pointer;font:inherit;font-size:var(--fs-min)}
+</style><script src="../../../../kit/ui/temp.js"></script>
+<script src="../../../../kit/story/story.js"></script><script src="../../../../kit/course/concepts.js"></script><script src="../../../../kit/course/course.js"></script>
+<script src="../../../../kit/reference/reference.js"></script>
+<script>JetLessonPaths.loadRuntime('player.js', 'skills-runtime.js'); JetLessonPaths.loadUnit('docs/lessons/foundations/skills.js', 'modules/05-turbomachinery/lessons/m1/skills.js', 'modules/05-turbomachinery/lessons/m1/calc.js');</script><!-- m1: the check's three questions, and the picture its calc.js draws for them -->
+<script src="skills.js"></script>
+<script>JetLessonPaths.loadRuntime('practice.js');</script>
+<script src="calc.js"></script>
+<script src="../../../../kit/lesson/pics.js"></script>
+<script src="pics/common.js"></script>
+<script src="pics/do.js"></script>
+</head>
+<body>
+<a class="skip" href="#parts">Skip to the unit’s parts</a>
+<main class="wrap" id="main">
+  <div class="top"><h1><span class="uid">m3</span> · Why a compressor needs so many stages</h1><a data-unit-href="docs/lessons/index.html">All units</a></div>
+  <p class="lede" id="lede"></p>
+  <a class="due" id="due" data-unit-href="docs/lessons/review/index.html" hidden></a>
+  <ol class="parts" id="parts"></ol>
+
+  <section class="part" id="check"><h2>1 · Check what you already know</h2><p class="why">3 questions from unit m1, on your own, the shortest first: mass flow through an area, pressure ratio from work, and de Haller’s ratio. About 5 min. If you miss one, you get a link to the lesson that teaches it.</p><div class="mount"></div></section>
+  <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">About 10 min with the questions, 4 of them listening. You work out what one stage may do, and how many stages the compressor needs.</p><div class="mount"><a class="btn primary" href="watch.html">▶ Watch: Why a compressor needs so many stages</a></div></section>
+  <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">Six skills. Each starts as a worked example, then guided (the formula skill: with the first step shown), then on your own. Three clean answers on your own master it, with every type of problem in the skill done clean once. Fresh numbers and different machines every time: jet engines, fans, boosters, power stations and test rigs. About 35 to 50 min in total: your progress saves, so stop whenever you like.</p><div class="mount"></div></section>
+  <section class="part" id="do"><h2>4 · Do: a compressor for 10 % more work</h2><p class="why">A later engine needs more work from the same compressor. Check the lesson’s design by hand, then find the fewest stages. About 12 min.</p><div class="mount"></div></section>
+
+  <section class="gate" id="gate" aria-labelledby="gh"></section>
+  <details class="key" id="outcomes"><summary>Learning outcomes, textbook chapters and notation</summary>
+    <h3>When you master this unit, you can</h3>
+    <ol>
+      <li>Find how many stages a compressor needs from its total work, its blade speed and the loading one stage may have. <span class="opt">Number of stages from the total work</span></li>
+      <li>Find a stage’s pressure ratio from its work, its inlet temperature and its efficiency, for a first stage and for a last one. <span class="opt">Stage pressure ratio from its work</span></li>
+      <li>Find W₂/W₁ from φ and ψ, and say whether the stage keeps to de Haller’s rule. <span class="opt">Speed ratio W₂/W₁ from φ and ψ</span></li>
+      <li>Find the temperature rise and the work of a whole compressor from its pressure ratio and efficiency. <span class="opt">Temperature rise from the pressure ratio</span></li>
+      <li>Find the height of a blade from the mass flow, the density and the axial speed. <span class="opt">Blade height from continuity</span></li>
+      <li>Derive the stage count, the pressure ratio, the speed ratio and the blade height as formulas, and rearrange them. <span class="opt">Derive and rearrange stage relations</span></li>
+      <li>Check a compressor design by hand, then choose its stage count and flow coefficient within two limits. <span class="opt">Design task</span></li>
+    </ol>
+    <p>How mastery is shown: every skill needs three clean answers on your own (right on the first try, with no hints and no worked solution), on fresh numbers, with every type of problem in it done clean once, plus the design task. Mastered skills come back for review after 1, 3, 10, 30 and 60 days.</p>
+
+    <h3>Where this is in the textbooks</h3>
+    <div class="tw"><table>
+      <thead><tr><th scope="col">Topic</th><th scope="col">Dixon &amp; Hall, <i>Fluid Mechanics and Thermodynamics of Turbomachinery</i>, 7th ed.</th><th scope="col">Saravanamuttoo et al., <i>Gas Turbine Theory</i>, 7th ed.</th></tr></thead>
+      <tbody>
+        <tr><td>Compressor stage: φ, ψ, reaction, de Haller’s ratio, diffusion factor</td><td>ch. 5</td><td>ch. 5</td></tr>
+        <tr><td>Polytropic efficiency</td><td>ch. 1</td><td>ch. 2</td></tr>
+        <tr><td>Many stages, blade height</td><td>ch. 5</td><td>ch. 5</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>The same quantity in each book</h3>
+    <div class="tw"><table>
+      <thead><tr><th scope="col">Quantity</th><th scope="col">This course</th><th scope="col">Dixon &amp; Hall</th><th scope="col">Saravanamuttoo</th></tr></thead>
+      <tbody>
+        <tr><td>Axial speed</td><td>Cx</td><td>c<sub>x</sub></td><td>C<sub>a</sub></td></tr>
+        <tr><td>Speed as the moving blade sees it</td><td>W</td><td>w</td><td>V</td></tr>
+        <tr><td>Reaction</td><td>R</td><td>R</td><td>Λ</td></tr>
+        <tr><td>Total temperature and pressure</td><td>Tt, Pt</td><td>T₀, p₀</td><td>T₀, p₀</td></tr>
+        <tr><td>Polytropic efficiency</td><td>η</td><td>η<sub>p</sub></td><td>η<sub>∞</sub></td></tr>
+      </tbody>
+    </table></div>
+    <p>Many books add a work done factor, a little below 1. It lowers the work of the later stages, because the slow air at the walls takes up part of the passage. This unit leaves it out.</p>
+
+    <h3>Sources</h3>
+    <ul>
+      <li>ESN 011’s shaft speed, mass flow, compressor pressure ratio, exit temperature and pressure, and compressor efficiency come from the course’s reference engine. The compressor’s work, its inlet temperature and each stage’s inlet temperature come from the course engine model at take-off.</li>
+      <li id="srcd"></li>
+      <li>The Mach number is for the air the first moving blades see at the mean radius. That is the coldest air in the compressor, so the speed of sound is lowest there. The tips of the blades see faster air: about Mach 1.1 in this design, by our estimate.</li>
+      <li>One value of cp, that of cool air, is used for each stage. The inlet temperature of each stage already includes the higher cp of hot air.</li>
+      <li>The GEnx-1B’s ten-stage high-pressure compressor: type-certificate data sheets IM.E.102 (EASA) and UK.TC.E.00121 (UK CAA).</li>
+    </ul>
+  </details>
+  <details class="key" id="key"><summary>Symbols and words used in this unit</summary>
+    <dl>
+      <dt>n</dt><dd>number of stages.</dd>
+      <dt>Δh₀</dt><dd>work for each kilogram of air, J/kg or kJ/kg: of one stage, or of the whole compressor where it says total.</dd>
+      <dt>U, r, N</dt><dd>blade speed (m/s) at the mean radius r (m); N is the shaft speed in rev/min (rpm). U = 2πrN/60, with π = 3.1416.</dd>
+      <dt>ψ (psi)</dt><dd>loading: Δh₀/U² of one stage. From unit m2.</dd>
+      <dt>φ (phi)</dt><dd>flow coefficient: Cx/U. From unit m2.</dd>
+      <dt>R</dt><dd>reaction: the rotor’s share of the stage’s change in static enthalpy. In this unit it is one half. In the density formula, R is the gas constant of air instead, in J/(kg·K); a formula question calls it Rg.</dd>
+      <dt>W₁, W₂</dt><dd>the air’s speed as the moving blade sees it, going into the rotor and coming out, m/s.</dd>
+      <dt>Cx</dt><dd>axial speed: the part of the air’s speed along the shaft, m/s.</dd>
+      <dt>Swirl</dt><dd>the part of the air’s speed that goes round, the way the blades move. Relative swirl is the same part as the moving blade sees it.</dd>
+      <dt>De Haller’s rule</dt><dd>keep W₂/W₁ at 0.72 or more, or the flow is likely to break away from the blade.</dd>
+      <dt>Break away</dt><dd>the flow leaves the blade’s surface. Books call it separation. When it spreads through a compressor, that is stall. When the whole flow turns back, that is surge. Unit m4, which is planned, is about both.</dd>
+      <dt>Mach number</dt><dd>speed divided by the speed of sound. Here W₁ is the speed.</dd>
+      <dt>Tt₁, Tt₂; Pt₁, Pt₂</dt><dd>total temperature (K) and total pressure, going in and coming out. In a formula question, T₁ stands for Tt₁.</dd>
+      <dt>Total, static</dt><dd>static pressure and temperature are those of the moving air itself. Totals include the energy of its speed.</dd>
+      <dt>ΔT</dt><dd>rise in total temperature, K: the work divided by cp.</dd>
+      <dt>PR</dt><dd>pressure ratio: Pt₂/Pt₁.</dd>
+      <dt>cp</dt><dd>the energy that warms 1 kg of air by 1 K, J/(kg·K).</dd>
+      <dt>η (eta)</dt><dd>polytropic efficiency: the efficiency of a very small step of the squeeze.</dd>
+      <dt>3.5</dt><dd>γ/(γ − 1) for air, with γ (gamma) = 1.4.</dd>
+      <dt>ṁ (m dot)</dt><dd>mass flow, kg/s.</dd>
+      <dt>ρ (rho)</dt><dd>density, kg/m³. ρ = P/(RT), with the static pressure P in Pa and the static temperature T in K.</dd>
+      <dt>h</dt><dd>blade height, m. A is the area of the ring the air fills: A = 2πrh.</dd>
+      <dt>Booster</dt><dd>the small compressor behind the fan, on the fan’s shaft.</dd>
+      <dt>Clean answer</dt><dd>right on the first try, with no hints and no worked solution. Three clean answers on your own, with every type of problem in the skill done clean once, master a skill.</dd>
+    </dl>
+  </details>
+
+</main>
+<script>
+(function () {
+  const P = window.JetPractice, SK = window.JetSkills, M = window.M3, PIC = window.M3P, LP = window.LP, f = LP.f, A = M.A;
+  const PRE = ['m1.cont', 'm1.pr', 'm1.dh'], SKILLS = ['m3.count', 'm3.stage', 'm3.limit', 'm3.poly', 'm3.height', 'm3.derive'];
+  const $ = s => document.querySelector(s);
+  $('#lede').textContent = `ESN 011’s high-pressure compressor puts ${f(A.HPC_DH / 1000, 1)} kJ into each kilogram of air. Two turbine stages drive it, on the same shaft. Yet the compressor this lesson designs needs ${f(M.N)} stages. What sets that number? You can work it out. Do the four parts in order.`;
+  $('#srcd').textContent = `This lesson’s own design, not facts about ESN 011: ${f(M.N)} stages, a mean radius of ${f(A.RM, 2)} m and the same axial speed in every stage, a flow coefficient of ${f(A.PHI, 2)}, a reaction of one half, equal work in every stage and a Mach number limit of ${f(A.M_MAX, 2)}. The turbine’s mean radius of ${f(A.HPT_R, 2)} m is unit m2’s. The course does not fix how many stages ESN 011 has.`;
+
+  // when mastered skills next come back, in words: "tomorrow, 3 skills"
+  const nextReview = () => { const ds = Object.values(P.state().skills).filter(s => s.mastered && s.due).map(s => Math.max(1, Math.round((s.due - Date.now()) / 864e5))); if (!ds.length) return ''; const d = Math.min(...ds), n = ds.filter(x => x === d).length; return `${d === 1 ? 'tomorrow' : 'in ' + d + ' days'}, ${n} skill${n > 1 ? 's' : ''}`; };
+  const results = () => {
+    const ss = SKILLS.map(id => P.skill(id)), sum = k => ss.reduce((a, s) => a + (s[k] || 0), 0);
+    const t = sum('tries'), r = sum('right'), n = sum('counted'), c = sum('clean');
+    if (!t) return '';
+    return `<p class="res"><strong>Your results:</strong> ${t} answer${t > 1 ? 's' : ''}, ${r} right in the end. ${n ? `Outside the worked examples, ${c} of ${n} clean (right on the first try, with no hint and no worked solution): ${Math.round(100 * c / n)} %.` : ''}</p>`;
+  };
+  const status = () => {
+    const st = P.state(), m = SKILLS.filter(id => P.skill(id).mastered).length;
+    const parts = [['check', 'Check', st.done['m3.check'], st.done['m3.check'] ? 'done' : '3 questions, 5 min'], ['watch', 'Watch', st.done['m3.watch'], st.done['m3.watch'] ? 'watched' : 'about 10 min'], ['practise', 'Practise', m === SKILLS.length, `${m} of ${SKILLS.length} mastered`], ['do', 'Do', st.done['m3.design'], st.done['m3.design'] ? 'passed' : 'design task, 12 min']];
+    const nextId = (parts.find(p => !p[2]) || [])[0];
+    /* one primary action: only the part that is up next keeps a filled button (DESIGN §4, §13) */
+    document.querySelectorAll('section.part .mount > .btn').forEach(b => b.classList.toggle('primary', b.closest('section.part').id === nextId));
+    $('#parts').innerHTML = parts.map(([id, t, ok, sub], i) => `<li><a href="#${id}" class="${ok ? 'ok' : id === nextId ? 'next' : ''}"${!ok && id === nextId ? ' aria-current="step"' : ''}><b>${i + 1} · ${t}</b>${sub}</a></li>`).join('');
+    const due = P.due().length, nr = nextReview();
+    $('#due').hidden = !due && !nr; $('#due').innerHTML = !due && !nr ? '' : due ? `<strong>${due} to review today</strong>: skills you mastered earlier, mixed. About ${Math.max(2, due)} min ›` : `<strong>Next review: ${nr}</strong>. Come back then: the review page will be ready ›`;
+    const all = m === SKILLS.length && st.done['m3.design'];
+    if (all && !st.done['m3.mastered']) P.mark('m3.mastered');
+    const faded = st.done['m3.mastered'] && !all && SKILLS.some(id => P.skill(id).last === 'faded');
+    $('#gate').innerHTML = `<h2 class="gh" id="gh">Your progress</h2><p><strong>${all ? 'Unit mastered.' : faded ? 'Unit mastered earlier; some skills have faded.' : 'To master this unit'}</strong> ${all ? 'Every skill now comes back for review after 1, 3, 10, 30 and 60 days.' : faded ? 'In review you did not get them right on your own. A few problems with help on each bring them back.' : 'get each skill right three times on your own (right on the first try, no help), with every type of problem in it done clean once, and pass the design task.'}</p>
+      <ul class="skills">${SKILLS.map(id => { const s = P.skill(id); return `<li><span>${P.ring(id)}${SK[id].title}<span class="vh">: </span></span><span class="st">${s.mastered ? 'mastered ✓' : ['worked example', SK[id].kind === 'formula' ? 'first step shown' : 'guided', 'on your own'][Math.min(s.stage, 2)] + ` · <span role="img" aria-label="${s.streak} of 3 clean answers on your own">${'●'.repeat(s.streak)}${'○'.repeat(3 - s.streak)}</span>${(t => s.mastered ? '' : t.all > 1 ? ` · ${t.done} of ${t.all} types` : ' · one type')(P.types(id))}`}${s.counted ? ` · ${s.clean || 0} of ${s.counted} clean` : ''}</span></li>`; }).join('')}<li><span>Design task</span><span>${st.done['m3.design'] ? 'passed ✓' : 'not yet'}</span></li></ul>
+      ${results()}
+      <button class="mini-link" id="reset">Reset my progress for all units</button>`;
+    $('#reset').onclick = () => { if (confirmReset()) { P.reset(); saved(null); location.reload(); } };
+  };
+  // two clicks to reset, no browser dialog
+  let armed = false; const confirmReset = () => { if (armed) return true; armed = true; $('#reset').textContent = 'Click again to wipe all progress'; return false; };
+  P.on(status); status();
+
+  const startBtn = (sel, label, fn) => { const m = $(sel + ' .mount'); m.innerHTML = `<button class="btn primary">${label}</button>`; m.firstChild.onclick = () => fn(m); };
+  const st0 = P.state().done;
+  startBtn('#check', st0['m3.check'] ? 'Check done ✓ · take it again' : 'Start the check', m => P.check(m, PRE, { key: 'm3.check', next: { href: 'watch.html', label: 'Next: the Watch ›' } }));
+  const mm = SKILLS.filter(id => P.skill(id).mastered).length;
+  startBtn('#practise', mm === SKILLS.length ? 'All mastered ✓ · practise again' : mm ? `Continue practising (${mm} of ${SKILLS.length} mastered)` : 'Start practising', m => P.ladder(m, SKILLS, { next: () => P.state().done['m3.design'] ? { href: '#gate', label: 'Unit mastered: see your progress ›' } : { href: '#do', label: 'Next: the design task ›' } }));
+  P.on(() => { const a = document.querySelector('#practise .doneall a.btn[href="#do"]'); if (a && P.state().done['m3.design']) a.parentElement.innerHTML = '<a class="btn primary" href="#gate">Unit mastered: see your progress ›</a>'; });
+  // a link to a part puts focus in it: its first live control, so the next Tab is there
+  addEventListener('hashchange', () => { if (!/^#(practise|do|gate|check)$/.test(location.hash)) return; const sec = $(location.hash); if (!sec) return; if (location.hash === '#gate') { sec.tabIndex = -1; sec.focus(); return; } const t = ['.endcard a', '.mount .go:not([hidden])', '.mount input:not(:disabled)', '.mount a.btn', '.mount button:not(:disabled)'].map(q => sec.querySelector(q)).find(Boolean); if (t) t.focus(); });
+  const openKey = () => { if (location.hash === '#key') { $('#key').open = true; $('#key summary').focus(); } };
+  addEventListener('hashchange', openKey); openKey();
+
+
+  /* 4 · Do: the design task. The runtime's JetPractice.design() has one slider, so this task runs its own copy of that flow, as
+     units t1 and m2 do, with the same classes and states, and a second control for the stage count (m3-KCR-2). */
+  const LO = M.LO, HI = M.HI, BN = M.bestN, WIN = M.win, p2 = p => f(p / 100, 2);
+  const model = (n, p) => { const s = M.task(n, p / 100), bad = [!s.okD && 'the air slows too much', !s.okM && 'the air is too fast'].filter(Boolean);
+    return { s, svg: PIC.doModel(n, p), short: s.ok ? '✓ within both limits' : `✗ ${bad.join(', and ')}`,
+      summary: `loading ${f(s.psi, 3)}; speed ratio ${PIC.ratio(s)}, ${s.okD ? 'within the limit' : 'too low'}; Mach number ${PIC.mach(s)}, ${s.okM ? 'within the limit' : 'too high'}.`,
+      rows: [['Loading ψ', f(s.psi, 3), ''], [`W₂/W₁, at least ${f(A.DH_MIN, 2)}`, PIC.ratio(s), s.okD ? '✓' : '✗ too low', s.okD], [`Mach number, at most ${f(A.M_MAX, 2)}`, PIC.mach(s), s.okM ? '✓' : '✗ too high', s.okM]] }; };
+  /* short, so that on a phone the first button is on the screen when the task opens; the rest is under the form */
+  const brief = `A later version of this engine asks more of the compressor: <strong>${f(A.NEW_DH / 1000)} kJ/kg</strong>, not ${f(A.HPC_DH / 1000, 1)}. That is about 10 % more. W₂/W₁ must be at least <strong>${f(A.DH_MIN, 2)}</strong>, and the Mach number at most <strong>${f(A.M_MAX, 2)}</strong>. You may choose any φ from ${p2(LO)} to ${p2(HI)}. What is the fewest stages?`;
+  const more = `We invented the 10 % for this task. It is not a fact about ESN 011.`;
+  const assume = `The shaft speed, the mean radius and the air at the inlet stay as in the lesson. We assume equal work and the same axial speed in every stage, and a reaction of one half. Both limits are checked at the middle of the blade; its root and tip need a check of their own. The Mach number is for the first moving blades. Vanes in front of them already turn the air the way the blades move, which lowers the speed the blades see. De Haller’s limit is a rule of thumb from tests. The Mach limit is our choice. Fewer stages make the engine shorter and lighter. With more work, the pressure ratio and the exit temperature rise too; this task leaves them out.`;
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const read = raw => { const r = LP.nums(raw); return r.length ? r[0] : NaN; };
+  const badN = v => !Number.isFinite(v) ? 'Type the number of stages first.' : v < 1 || v > 99 || v !== Math.round(v) ? 'The number of stages is a whole number, for example 14.' : '';
+  /* φ as the learner writes it: 0.52, or 52 for 52 % of the blade speed */
+  const phiOf = raw => { const v = read(raw); return v > 1 && v <= 100 ? v / 100 : v; };
+  const badP = (raw, v) => !Number.isFinite(v) ? 'Type a flow coefficient first.' : v < LO / 100 || v > HI / 100 ? `“${esc(raw.trim())}” is outside this model. Give φ between ${p2(LO)} and ${p2(HI)}.` : Math.abs(v * 100 - Math.round(v * 100)) > 1e-6 ? 'Give φ in steps of 0.01, so with 2 decimals.' : '';
+  /* a design task left half-way is kept in this browser; cleared when it is finished, and by the reset button */
+  const KEY = 'jet-m3-do', saved = v => { try { if (v === null) localStorage.removeItem(KEY); else if (v) localStorage.setItem(KEY, JSON.stringify(v)); else return JSON.parse(localStorage.getItem(KEY)); } catch (e) { /* private mode: kept for this visit only */ } };
+  let doEnd = null;
+  const endHTML = () => { const ms = SKILLS.filter(id => P.skill(id).mastered).length, nr = nextReview(); return `<p role="status"><strong>Design task passed ✓</strong> ${ms === SKILLS.length ? `All ${SKILLS.length} skills are mastered too: the unit is mastered.` : `Still to master in Practise: ${SKILLS.length - ms} of ${SKILLS.length} skills.`}${nr ? ` Next review: ${nr}.` : ''}</p><p><a class="btn primary" href="${ms === SKILLS.length ? '#gate' : '#practise'}">${ms === SKILLS.length ? 'See your progress ›' : 'Back to Practise ›'}</a></p>`; };
+  P.on(() => { const ec = $('#do .endcard'); if (ec && doEnd && !ec.contains(document.activeElement)) ec.innerHTML = doEnd(); });
+  const design = el => {
+    doEnd = endHTML; const intro = $('#do .why'); if (intro) intro.hidden = true;
+    el.innerHTML = `<div class="item design">
+      <p class="ctx">${brief}</p>
+      <form class="predict two"><label for="dpn">My prediction =</label> <input id="dpn" inputmode="numeric" aria-describedby="dfbp"> <span>stages</span><button class="btn primary" type="submit">Save my prediction</button></form>
+      <p class="ctx more">${more}</p>
+      <details class="assume"><summary>What we assume</summary><p class="ctx">${assume}</p></details>
+      <div class="fbp" id="dfbp" aria-live="polite"></div>
+      <div class="tools" hidden><button type="button" class="tool" data-t="pad" aria-expanded="false">✎ Scratch pad</button> <button type="button" class="tool" data-t="calc" aria-expanded="false">Calculator</button></div><div class="panels"><div class="panel pad" hidden></div><div class="panel calc" hidden></div></div>
+      <div class="hand"></div>
+      <div class="model" hidden>
+        <p class="concl"><strong>Below ${f(A.DH_MIN, 2)}: the flow is likely to break away.</strong> Now find the fewest stages, with any φ.</p>
+        <div class="stg" role="group" aria-labelledby="dstl"><span class="lab" id="dstl">Number of stages</span>${Array.from({ length: M.NMAX - M.NMIN + 1 }, (_, i) => M.NMIN + i).map(n => `<button type="button" data-n="${n}" aria-pressed="false">${n}</button>`).join('')}</div>
+        <div class="slider top"><label for="dsl">Flow coefficient φ</label> <button type="button" class="mini" data-d="-5" aria-label="0.05 lower">−0.05</button><button type="button" class="mini" data-d="-1" aria-label="0.01 lower">−0.01</button><input id="dsl" type="range" min="${LO}" max="${HI}" step="1" value="${Math.round(A.PHI * 100)}"><button type="button" class="mini" data-d="1" aria-label="0.01 higher">+0.01</button><button type="button" class="mini" data-d="5" aria-label="0.05 higher">+0.05</button> <output for="dsl"></output><span class="live" aria-hidden="true"></span></div>
+        <div class="dz"><div class="dpic"></div><div class="dread"></div></div>
+        <p class="sum"></p><p class="vh say" aria-live="polite"></p>
+        <form class="final two"><label for="dap">Lowest φ for my design of <span class="fn"></span> stages =</label> <input id="dap" inputmode="decimal" autocomplete="off" aria-describedby="dfb"> <span></span><button class="btn primary" type="submit">Check my design</button></form>
+        <p class="fb" id="dfb" hidden aria-live="polite"></p>
+        <div class="whyq" hidden></div>
+      </div></div>`;
+    const q = s => el.querySelector(s), rng = q('#dsl'), out = q('output'), fb = q('.fb');
+    let pred = null, sumT = 0, n = M.N;
+    const draw = () => { const x = +rng.value, m = model(n, x), head = `${n} stages, φ ${p2(x)}`;
+      out.textContent = p2(x); q('.fn').textContent = n; q('.live').textContent = m.short;
+      rng.setAttribute('aria-valuetext', `${head}: ${m.summary}`);
+      el.querySelectorAll('.stg button').forEach(b => b.setAttribute('aria-pressed', String(+b.dataset.n === n)));
+      q('.dpic').innerHTML = m.svg; q('.dread').innerHTML = m.rows.map(([k, v, u, ok]) => `<div class="rd ${ok === undefined ? '' : ok ? 'ok' : 'no'}"><span>${k}</span>${v ? `<strong>${v}</strong> ` : ''}${u}</div>`).join('');
+      const line = `${head}: ${m.summary}`; q('.sum').textContent = line;   // on the page at once; spoken once the learner stops, and not over the slider's own value
+      clearTimeout(sumT); sumT = setTimeout(() => { if (document.activeElement !== rng) q('.say').textContent = line; }, 600); };
+    const move = d => { rng.value = Math.min(HI, Math.max(LO, +rng.value + d)); draw(); };
+    rng.addEventListener('keydown', e => { if (e.key !== 'PageUp' && e.key !== 'PageDown') return; e.preventDefault(); move(e.key === 'PageUp' ? 5 : -5); });
+    rng.oninput = draw; q('.dpic').model = { at: x => model(n, x).svg, min: LO, max: HI };   // a unit page frames its stage for the whole range (kit/lesson/unit.js)
+    q('.dpic').innerHTML = PIC.doModel(0);
+    el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => move(+b.dataset.d));
+    el.querySelectorAll('.stg button').forEach(b => b.onclick = () => { n = +b.dataset.n; draw(); });
+    q('form.predict').onsubmit = e => { e.preventDefault(); const a = read(q('#dpn').value), msg = badN(a);
+      if (msg) { q('.fbp').innerHTML = msg; q('#dpn').focus({ preventScroll: true }); requestAnimationFrame(() => q('.fbp').scrollIntoView({ block: 'nearest', behavior: 'auto' })); return; }
+      pred = a; if (!(saved() || {}).pred) saved({ pred, hand: 0 }); q('form.predict').querySelectorAll('input, button').forEach(x => { x.disabled = true; });
+      q('.fbp').innerHTML = `<p><strong>Prediction saved: ${f(a)} stage${a > 1 ? 's' : ''}.</strong></p>`; q('.tools').hidden = false; hands(); };
+    /* the scratch pad and the calculator, as in Practise */
+    const pad = { strokes: [], text: '', calc: '' }, panel = k => q('.panel.' + k), vals = [['new total work', A.NEW_DH, 'J/kg'], ['shaft speed N', M.N2, 'rpm'], ['mean radius r', A.RM, 'm'], ['φ', A.PHI, '']];
+    const boxNow = () => [...el.querySelectorAll('.hand input:not(:disabled), #dap:not(:disabled)')].find(x => x.offsetParent), calc = () => { if (!panel('calc').hidden) LP.calcPanel(panel('calc'), pad, { vals }, boxNow()); };
+    LP.escClose(el);
+    el.querySelectorAll('.tool').forEach(t => { t.onclick = () => { const k = t.dataset.t, p = panel(k), on = p.hidden; p.hidden = !on; t.setAttribute('aria-expanded', String(on));
+      if (on) { if (k === 'pad') LP.padPanel(p, pad); else calc(); p.querySelector(k === 'calc' ? 'input' : 'textarea').focus(); p.scrollIntoView({ block: 'nearest', behavior: 'auto' }); } }; });
+    /* the hand steps, one after another: the lesson's own design with the new work. The model opens after the last, so nobody passes by moving the slider alone */
+    const H = M.hand, keep = o => saved({ ...(saved() || { pred }), ...o }), near = e => requestAnimationFrame(() => e.scrollIntoView({ block: 'nearest', behavior: 'auto' })), top = e => requestAnimationFrame(() => e.scrollIntoView({ block: 'start', behavior: 'auto' }));   // top: a whole reply first, then what comes after it
+    const say = (p, k, h) => { p.className = 'fbs fb' + (k ? ' ' + k : ''); p.innerHTML = h; };
+    const hands = () => { const o = saved() || {}, k = Math.min(o.hand || 0, H.length); q('.hand').innerHTML = `<p class="ctx"><strong>First, check the lesson’s design by hand.</strong> It has ${f(M.N)} equal stages, φ = ${f(A.PHI, 2)} and a reaction of one half. The total work is now ${f(A.NEW_DH / 1000)} kJ/kg. The shaft turns at ${f(M.N2)} rpm (N2), and the mean radius is ${f(A.RM, 2)} m. Keep at least 4 figures until the last step.</p>`;
+      for (let i = 0; i < k; i++) step(i, true); if (k < H.length) step(k); else open(); };
+    const next = i => { keep({ hand: i + 1 }); if (i + 1 < H.length) step(i + 1); else open(); };
+    const step = (i, done) => { const s = H[i], h = document.createElement('h3'), p = document.createElement('p'), id = 'dh-' + s.k; h.id = id + '-h'; h.textContent = s.choices ? s.q : s.head; p.className = 'fbs'; p.id = id + '-f'; p.setAttribute('aria-live', 'polite');
+      const pic = k => { q('.dpic').innerHTML = PIC.doHand(k); }; pic(done ? i + 1 : i);
+      if (s.choices) { const w = document.createElement('div'); w.className = 'choices judge'; w.setAttribute('role', 'group'); w.setAttribute('aria-labelledby', h.id); w.innerHTML = s.choices.map((t, k) => `<button type="button" data-k="${k}">${t}</button>`).join(''); q('.hand').append(h, w, p);
+        const B = [...w.querySelectorAll('button')], end = b => { B.forEach(z => { z.setAttribute('aria-disabled', 'true'); z.setAttribute('aria-pressed', String(z === b)); z.tabIndex = -1; }); b.classList.add('chosen'); say(p, 'ok', `<strong>Right.</strong> ${s.right}`); };
+        if (done) return end(B[s.ans]);
+        B.forEach(b => { b.onclick = () => { if (b.getAttribute('aria-disabled') === 'true') return;
+          if (+b.dataset.k !== s.ans) { b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); b.tabIndex = -1; say(p, 'bad', `<strong>Not that one.</strong> ${s.whyNot[+b.dataset.k]}`); B.find(z => z.getAttribute('aria-disabled') !== 'true').focus(); return near(p); }
+          end(b); pic(i + 1); next(i); }; });
+        B[0].focus({ preventScroll: true }); return near(w); }
+      const fm = document.createElement('form'); fm.className = 'num-row'; let miss = 0;
+      fm.innerHTML = `<label for="${id}">${s.label}</label> <input id="${id}" inputmode="decimal" autocomplete="off" aria-describedby="${id}-f">${s.unit ? ` <span>${s.unit}</span>` : ''} <button class="btn primary" type="submit">Check</button>`; q('.hand').append(h, fm, p); const inp = fm.querySelector('input');
+      const end = () => { fm.querySelectorAll('input, button').forEach(x => { x.disabled = true; }); inp.removeAttribute('aria-invalid'); say(p, 'ok', `<strong>Right.</strong> ${s.right}`); };
+      if (done) { inp.value = ((saved() || {}).typed || {})[s.k] || +s.v.toPrecision(4); return end(); }
+      inp.addEventListener('input', () => inp.removeAttribute('aria-invalid'));
+      const bad = () => setTimeout(() => { inp.setAttribute('aria-invalid', 'true'); inp.focus({ preventScroll: true }); inp.select(); }, 0);
+      fm.onsubmit = e => { e.preventDefault(); const raw = inp.value, uc = s.unit && LP.unitCheck ? LP.unitCheck(raw, s.unit) : null;
+        if (uc) { say(p, uc.ask ? '' : 'bad', uc.ask ? `${uc.ask} Not counted as wrong.` : `<strong>Not yet.</strong> ${uc.wrong}`); bad(); return near(p); }
+        const m = M.judge(s, raw); if (!m) { keep({ typed: { ...((saved() || {}).typed || {}), [s.k]: raw.trim() } }); end(); return next(i); }
+        if (m.note) { say(p, '', `${m.msg} Not counted as wrong.`); inp.focus({ preventScroll: true }); return near(p); }
+        miss++; say(p, 'bad', `<strong>Not yet.</strong> ${m.msg}${miss > 1 ? ' <button type="button" class="mini show">Show me this step</button>' : ''}`); bad(); near(p);
+        const b = p.querySelector('.show'); if (b) b.onclick = () => { say(p, '', `<strong>Worked:</strong> ${s.work} Type the result in the box to go on.`); inp.focus({ preventScroll: true }); inp.select(); near(p); }; };
+      calc(); setTimeout(() => inp.focus({ preventScroll: true }), 0); near(fm); };
+    /* the model opens on the design just checked by hand */
+    const open = () => { q('.model').hidden = false; n = M.N; rng.value = Math.round(A.PHI * 100); draw(); calc(); const b = q(`.stg button[data-n="${n}"]`); setTimeout(() => b.focus({ preventScroll: true }), 0); top(q('.concl')); };
+    q('form.final').onsubmit = e => { e.preventDefault(); const box = q('#dap'), rr = box.value, v = phiOf(rr), msg = badP(rr, v), p = Math.round(v * 100), a = n;
+      fb.hidden = false; fb.classList.remove('good', 'ok', 'bad');
+      /* the unit page's shell marks a form's boxes in a timer set before this one */
+      const no = t => { fb.classList.add('bad'); fb.innerHTML = t; setTimeout(() => { box.setAttribute('aria-invalid', 'true'); box.focus({ preventScroll: true }); }, 0); near(fb); };
+      if (msg) return no(msg);
+      rng.value = p; draw(); const s = M.task(a, p / 100), as = read(rr) > 1 ? `We read ${esc(rr.trim())} as φ = ${p2(p)}. ` : '';   // the picture and the read-out go to the numbers the feedback talks about
+      /* too few stages: only what fails at the φ typed; why no φ can save them is the closing question */
+      if (a < BN) { const bad = [!s.okD && `W₂/W₁ is ${PIC.ratio(s)}, below ${f(A.DH_MIN, 2)}`, !s.okM && `the Mach number is ${PIC.mach(s)}, over ${f(A.M_MAX, 2)}`].filter(Boolean).join(', and ');
+        return no(`<strong>Not yet.</strong> ${as}With ${f(a)} stages at φ = ${p2(p)}, ${bad}. Move φ and watch both limits. Does any φ work with ${f(a)} stages? If not, what else can you change?`); }
+      if (!s.okD) return no(`<strong>Not yet.</strong> ${as}At φ = ${p2(p)} the air slows too much: W₂/W₁ is ${PIC.ratio(s)}, below ${f(A.DH_MIN, 2)}. Which way must φ go, so that the air loses a smaller share of its speed?`);
+      if (!s.okM) return no(`<strong>Not yet.</strong> ${as}At φ = ${p2(p)} the Mach number is ${PIC.mach(s)}, over the limit of ${f(A.M_MAX, 2)}. The air meets the blade too fast. Which way must φ go?`);
+      if (a > BN) return no(`<strong>Not yet.</strong> ${as}That keeps to both limits. But each extra stage makes the engine longer and heavier. Can you do it with fewer?`);
+      if (p > M.best) return no(`<strong>Not yet.</strong> ${as}That keeps to both limits, with the fewest stages. But a lower φ also works. Find the lowest one.`);
+      fb.classList.add('good', 'ok'); fb.innerHTML = `<strong>Right: ${f(BN)} stages, with φ = ${p2(p)}.</strong> ${pred === BN ? 'Your prediction was right.' : pred < BN ? `You predicted ${f(pred)}. With the new work, ${pred === BN - 1 ? 'eleven' : f(pred)} stage${pred > 1 ? 's' : ''} cannot keep to both limits.` : `You predicted ${f(pred)}. More stages lower the loading, but this is the shortest design that works.`} W₂/W₁ is ${PIC.ratio(s)} and the Mach number is ${PIC.mach(s)}.`;
+      box.removeAttribute('aria-invalid'); q('form.final').querySelectorAll('input, button').forEach(x => { x.disabled = true; }); keep({ passed: p }); why(); };
+    const why = () => {
+      const w = q('.whyq'); w.hidden = false;
+      const ex = { q: 'A higher φ lets each stage do more. So why can’t a higher φ make eleven stages enough?', ans: 2,
+        choices: ['At a high φ, the air slows by a larger share', 'Eleven stages need more power from the turbine than twelve', 'The air would meet the first blades too fast'],
+        whyNot: ['The other way round: faster air loses a smaller share of its speed. What else grows when the air goes faster?', 'The total work is the same with eleven stages or twelve, so the turbine gives the same power. Look at the second limit.', ''] };
+      w.innerHTML = `<p id="whyq"><strong>${ex.q}</strong></p><div class="choices judge" role="group" aria-labelledby="whyq">${ex.choices.map((t, k) => `<button type="button" data-k="${k}">${t}</button>`).join('')}</div><div class="fbw" tabindex="-1"></div>`;   // not live: the focus goes to it, so a screen reader says it once
+      const tellW = (k, h) => { const e = w.querySelector('.fbw'); e.className = 'fbw fbs fb ' + k; e.innerHTML = h; e.focus({ preventScroll: true }); return e; };
+      w.querySelectorAll('button').forEach(b => b.onclick = () => {
+        if (b.getAttribute('aria-disabled') === 'true') return;
+        if (+b.dataset.k !== ex.ans) { b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); b.tabIndex = -1; near(tellW('bad', `<p><strong>Not that one.</strong> ${ex.whyNot[+b.dataset.k]}</p>`)); return; }
+        w.querySelectorAll('button').forEach(x => { x.setAttribute('aria-disabled', 'true'); x.setAttribute('aria-pressed', String(x === b)); if (x !== b) x.tabIndex = -1; }); b.classList.add('chosen');
+        const pt = M.needs(BN - 1), less = M.task(BN - 1, pt / 100);
+        const fw = tellW('ok', `<p><strong>Yes.</strong> Eleven stages need φ = ${p2(pt)} to keep the air on the blades. Then the first blades meet air at Mach ${PIC.mach(less)}, over our limit of ${f(A.M_MAX, 2)}. So one limit asks for more φ, the other for less, and twelve is the first count that leaves room between them. It is close: with a Mach limit of ${f(M.CLOSE, 2)}, eleven would pass.</p><p>Our Mach limit is for the middle of the blade. At the tips of this design, the air arrives at about Mach ${f(M.tipMach(BN, M.best / 100, A.NEW_DH), 1)}. That is an estimate. So even these blades need care.</p><p>Real engines can do better. The GEnx-1B’s high-pressure compressor has ten stages (EASA data sheet IM.E.102). Thin blades, shaped for air faster than sound, let the front stages run past our Mach limit. A faster blade also does more work at the same loading.</p>`);
+        P.mark('m3.design'); saved(null);
+        const e2 = document.createElement('div'); e2.className = 'endcard'; e2.innerHTML = doEnd(); w.after(e2); top(fw);   // the explanation has the focus and is read first; the way on is the next Tab
+      });
+      w.querySelector('button').focus({ preventScroll: true }); top(fb);
+    };
+    /* back after a break: the saved prediction, the hand steps already done, then the design that passed */
+    const old = saved();
+    if (old && old.pred) { q('#dpn').value = old.pred; q('form.predict').requestSubmit();
+      if (old.passed && old.hand >= H.length) { n = BN; draw(); q('#dap').value = p2(old.passed); q('form.final').requestSubmit(); } }
+    else q('#dpn').focus();
+  };
+
+  startBtn('#do', st0['m3.design'] ? 'Design task passed ✓ · open it again' : 'Open the design task', design);
+  if (location.hash === '#practise') $('#practise .mount button').click();
+})();
+</script>
+</body>
+</html>
