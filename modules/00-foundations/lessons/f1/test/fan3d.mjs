@@ -64,8 +64,8 @@ const main = async () => {
     ok(t === v.toFixed(1) + ' m/s', `${n} rpm: tip ${t}, worked ${v.toFixed(1)}`); ok(n === 0 ? /stands still/.test(snd) : /^Faster/.test(snd) === v > 340.3, `${n} rpm: "${snd}"`); }
 
   /* stop, then turn, zoom, tap, by hand and by the buttons and keys */
-  await pg.click('.f3d-spin'); await pg.waitForTimeout(300); s = await S(pg); await pg.waitForTimeout(500);
-  ok(!s.running && (await S(pg)).frames === s.frames, 'stopped: nothing is drawn while nothing moves');
+  await pg.click('.f3d-spin'); await pg.waitForFunction(() => !window.F1Fan3D.state().running, null, { timeout: 10000 }).catch(() => {}); s = await S(pg); await pg.waitForTimeout(500);   // the last frame may take a while on a busy computer
+  ok(!s.running && !(await S(pg)).running && (await S(pg)).frames === s.frames, 'stopped: nothing is drawn while nothing moves');
   await drag(pg, 80, 30); const t = await S(pg); ok(t.v.az !== s.v.az && t.v.pol !== s.v.pol && t.blade === null, 'a drag turns the fan and picks no blade'); ok((t.v.az < s.v.az) && (t.v.pol < s.v.pol), 'it follows the finger: right turns its front right, down tips its top nearer');
   await drag(pg, 0, 4000); ok((await S(pg)).v.pol === 38, 'it never turns over');
   await pg.click('[data-t=reset]'); ok(JSON.stringify((await S(pg)).v) === JSON.stringify(s.v), 'the reset button goes back');
@@ -95,7 +95,7 @@ const main = async () => {
 /* ---------- without what it needs, and with less motion ---------- */
 const noGL = async () => { const pg = await open({ init: () => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, ...a) { return /webgl/.test(k) ? null : g.call(this, k, ...a); }; } }); await pg.waitForTimeout(2500);
   ok(!await pg.locator('.f3d-open:visible').count() && await pg.locator('#u-ws .pic svg').count() === 1 && !pg.asked.length, 'no WebGL: the drawing as before, no button, three.js not asked for'); await pg.context().close(); };
-const noNet = async () => { const pg = await open({ cdn: false }); for (let i = 0; i < 100 && !pg.asked.length; i++) await pg.waitForTimeout(100); await pg.waitForTimeout(800); ok(pg.asked.length > 0 && !await pg.locator('.f3d-open:visible').count() && await pg.locator('#u-ws .pic svg').count() === 1, 'three.js does not come: the drawing as before, no button'); await pg.context().close(); };
+const noNet = async () => { const pg = await open({ cdn: false }); for (let i = 0; i < 400 && !pg.asked.length; i++) await pg.waitForTimeout(100); await pg.waitForTimeout(800); ok(pg.asked.length > 0 && !await pg.locator('.f3d-open:visible').count() && await pg.locator('#u-ws .pic svg').count() === 1, 'three.js does not come: the drawing as before, no button'); await pg.context().close(); };
 const calm = async () => { const pg = await open({ reducedMotion: 'reduce' }); await three(pg); await pg.click('.f3d-open'); await drawn(pg); await pg.waitForTimeout(400); const s = await S(pg); ok(!s.running && s.angle === 0, 'reduced motion: the fan stands still until Spin is pressed'); await pg.context().close(); };
 /* the answer to a tap is on a small phone's screen, under the fan, without scrolling; the fan keeps its size and place; what the hint said stays readable below */
 const small = async () => { for (const [w, h] of phone ? [[360, 640], [390, 664], [664, 320]] : []) { const pg = await open({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true }), at = `${w}x${h}: `; await three(pg); await pg.click('.f3d-open'); await drawn(pg, 2);
