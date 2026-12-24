@@ -4625,10 +4625,11 @@ const NUM = { 2: 'two', 4: 'four' };
 
 
 
+
 const unit3 = v => 10 ** (Math.floor(Math.log10(v)) - 2);
 const lim = (T, n, F, sec) => { const top = T * 1e6 / (n * F * sec), u = unit3(top), ans = +(Math.floor(top / u) * u).toFixed(6), part = (top - ans) / u; if (part < 0.51 || part > 0.64 || p4(top) > top) return null;
   const by = c => [c(T * 1e6 / (n * sec)) / F, c(T * 1e6 / sec) / c(n * F), c(c(T * 1e6 / sec) / n) / F, 1e6 * T / c(n * F * sec), 1000 * c(1000 * T / (n * sec)) / F], w = [...by(p4), ...by(p3)].flatMap(v => [v, p4(v)]);
-  return [...by(p4).flatMap(v => [v, p4(v)]), ...by(p5)].every(v => v <= top + 1e-9 && v >= 2 * ans - top) && w.every(v => v <= top + 1e-9 || v > ans + u * 0.75) ? { top, ans, tol: top - ans + 9e-7 } : null; };
+  return [...by(p4).flatMap(v => [v, p4(v)]), ...by(p5)].every(v => v <= top + 1e-9 && v >= 2 * ans - top) && w.every(v => v <= top + 1e-9 || v > ans + u * 0.75) ? { top, ans, tol: 2 * (top - ans) + 9e-7 } : null; };
 S['c4.trip'] = {
   title: 'Fuel for a flight', unit: 'c4',
   gen(r, o) {
