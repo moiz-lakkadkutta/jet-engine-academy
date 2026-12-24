@@ -1,7 +1,8 @@
 /* Jet Engine Academy · the course hub (hub/src → index.html at the repository root)
    Layout and states: kit/DESIGN.md §7. Data: JetStory (acts, titles, traveller lines) and JetCourse (registry,
    progress, links). During the waves the hub links only pages already in the new course (owner decision d9a);
-   every other page is listed with "Not yet in the new course" and no link. */
+   every other page is listed with "Not yet in the new course" and no link. A chapter's live lesson units
+   (JetCourse.UNITS) are linked under its row, whether its own page has moved or not. */
 (function () {
   'use strict';
   const C = window.JetCourse, S = window.JetStory, D = document;
@@ -29,18 +30,35 @@
     return a;
   }
 
-  /* ---------------------------------------------------------------- 1. the one primary action */
-  function primary(learned) {
+  /* ---------------------------------------------------------------- the live lesson units (JetCourse.UNITS) */
+  const START_UNIT = 'f1';   // where a visitor without progress begins
+  /* a chapter's live units, in concept order */
+  const unitsOf = k => C.units().map(C.concept).filter(c => c && c.module === k).sort((a, b) => a.index - b.index).map(c => c.id);
+  function unitLink(id, text, cls) {
+    const a = h('a', cls, text, { href: C.unitHref(id, 'hub'), 'data-unit': id });
+    if (C.mode() === 'hosted') { a.target = '_blank'; a.rel = 'noopener'; }
+    return a;
+  }
+  /* the unit to go on with: the first one started and not finished, else the first one not started; in course order */
+  function nextUnit() {
+    const all = S.CHAPTER_KEYS.flatMap(unitsOf).map(id => C.unitStatus(id));
+    const started = all.some(u => u.state !== 'not-started');
+    return { started, unit: all.find(u => u.state === 'in-progress') || all.find(u => u.state === 'not-started') || null };
+  }
+
+  /* ---------------------------------------------------------------- 1. the one primary action
+     Concepts learned: on to the next concept. None, but a lesson unit started: on with the units. Neither: unit f1. */
+  function primary(learned, go) {
     const slot = $('primary'); slot.textContent = '';
-    const first = learned.size === 0;
     let node = null, label;
-    if (first) {
-      label = 'Start Act I';
-      node = pageLink('F', label, 'btn-primary');
-      if (!node) {
-        const start = C.SEQUENCE.find(id => id !== 'hub' && C.migrated(id));
-        if (start) node = pageLink(start, 'Start: ' + C.page(start).short, 'btn-primary');
-      }
+    if (learned.size === 0) {
+      const u = go.started ? go.unit : C.unitStatus(START_UNIT);
+      if (u) {
+        label = !go.started ? 'Start Act I' : (u.state === 'in-progress' ? 'Continue: ' : 'Start: ') + u.title;
+        node = unitLink(u.unit, label, 'btn-primary');
+        slot.appendChild(h('p', 'where', 'Unit ' + u.unit + (go.started ? '' : ' · ' + u.title)
+          + (u.state === 'in-progress' ? ' · ' + u.mastered + ' of ' + plural(u.of, 'skill') + ' mastered' : ' · about ' + u.minutes + ' min')));
+      } else node = pageLink('tree', label = 'Open the knowledge tree', 'btn-primary');   // every live unit is mastered
     } else {
       const at = C.continueAt(learned);
       if (at) {
@@ -91,6 +109,20 @@
     n.hidden = C.store.ok || storeNoteShut;
   }
 
+  /* a chapter's live units under its row: each a link, with its state (hidden rather than wrong when storage can't be read) */
+  function unitRows(ids) {
+    const ul = h('ul', 'units');
+    ids.forEach(id => {
+      const u = C.unitStatus(id), li = h('li'), a = unitLink(id, null, 'unit');
+      a.appendChild(h('span', 'unit-id', 'Unit ' + id));
+      a.appendChild(h('span', 'unit-title', u.title));
+      a.appendChild(h('span', 'unit-state', !C.store.readable || u.state === 'not-started' ? 'About ' + u.minutes + ' min'
+        : u.state === 'done' ? '✓ Mastered' : u.mastered + ' of ' + plural(u.of, 'skill') + ' mastered'));
+      li.appendChild(a); ul.appendChild(li);
+    });
+    return ul;
+  }
+
   /* ---------------------------------------------------------------- 2. the acts */
   function acts(learned) {
     const list = $('acts'); list.textContent = '';
@@ -132,8 +164,10 @@
           bar.appendChild(fill); side.appendChild(bar);
           side.appendChild(h('span', 'row-count', pr.learned + ' / ' + pr.of, { 'aria-label': pr.learned + ' of ' + pr.of + ' concepts learned' }));
         }
-        if (!C.migrated(id)) side.appendChild(h('span', 'row-later', NOT_YET));
+        const units = ch ? unitsOf(id) : [];
+        if (!C.migrated(id)) side.appendChild(units.length ? h('span', 'row-ready', plural(units.length, 'unit') + ' ready') : h('span', 'row-later', NOT_YET));
         row.appendChild(side);
+        if (units.length) row.appendChild(unitRows(units));
         rows.appendChild(row);
       });
       li.appendChild(rows);
@@ -198,12 +232,14 @@
     (n || $('acts-h')).focus();
   }
   function render() {
-    const learned = C.learned(), k = focusKey();
-    D.documentElement.classList.toggle('first-visit', learned.size === 0);
-    primary(learned); review(); finale(learned); acts(learned); traveller(learned); storeNote();
+    const learned = C.learned(), k = focusKey(), go = nextUnit();
+    D.documentElement.classList.toggle('first-visit', learned.size === 0 && !go.started);
+    primary(learned, go); review(); finale(learned); acts(learned); traveller(learned); storeNote();
     refocus(k);
     if (window.JetReviewSheet) window.JetReviewSheet.refresh($('review'));
   }
+  /* the way to the lesson units: the list of every live unit (docs/lessons/index.html, built from JetCourse.UNITS) */
+  { const a = $('units-link'), hosted = C.mode() === 'hosted'; a.href = (hosted ? C.BASE : '') + 'docs/lessons/index.html'; if (hosted) { a.target = '_blank'; a.rel = 'noopener'; } }
   note(); render();
   window.addEventListener('jet:progress', render);
   /* another tab changed progress: concepts, the finale line, or the lesson skills (either store) */

@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>f2 · Two dials, one tank · unit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../../kit/ui/tokens.css">
+<script src="../../../../kit/lesson/paths.js"></script>
+<script>JetLessonPaths.loadRuntime('player.css');</script>
+<style>
+  body{display:block}
+  .wrap{max-width:880px;margin:0 auto;padding:var(--sp-5) var(--sp-4) var(--sp-6)}
+  .top{display:flex;align-items:baseline;gap:var(--sp-3);flex-wrap:wrap}
+  .top h1{font-family:var(--f-serif);font-weight:400;font-size:var(--fs-display);margin:0;flex:1}
+  .top a{color:var(--ink-2);display:inline-flex;align-items:center;min-height:44px}
+  .uid{font-family:var(--f-mono);font-size:.8em;letter-spacing:.02em}
+  .lede{color:var(--ink-2);line-height:1.55;margin:var(--sp-3) 0 var(--sp-4)}
+  .due{display:block;padding:var(--sp-3) var(--sp-4);border-radius:var(--r-m);border:1px solid var(--accent);color:var(--ink);text-decoration:none;margin-bottom:var(--sp-4)}
+  .due[hidden]{display:none}
+  ol.parts{list-style:none;padding:0;margin:0 0 var(--sp-5);display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2)}
+  ol.parts a{display:block;padding:var(--sp-2) var(--sp-3);border-radius:var(--r-m);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:var(--fs-min);line-height:1.35}
+  ol.parts a b{display:block;font-size:var(--fs-body)}
+  ol.parts a.ok{border-color:var(--accent);background:var(--stage-raise)}
+  ol.parts a.ok b::after{content:" ✓";color:var(--accent-text)}
+  @media (max-width:600px){ol.parts{grid-template-columns:1fr 1fr}}
+  section.part{margin:var(--sp-6) 0;scroll-margin-top:var(--sp-4)}
+  section.part h2{font-size:var(--fs-h3);font-weight:600;margin:0 0 var(--sp-1)}
+  section.part .why{color:var(--ink-2);margin:0 0 var(--sp-3);font-size:var(--fs-body);line-height:1.5}
+  .mount{display:flex;justify-content:center}
+  .gate{color:var(--ink-2);line-height:1.55;border-top:1px solid var(--line);padding-top:var(--sp-4)}
+  .gate:focus{outline:none;box-shadow:var(--focus-ring);border-radius:6px;padding-left:var(--sp-3);padding-right:var(--sp-3)}   /* reached by a link: focus shows */
+  .gate .gh{font-size:var(--fs-h3);font-weight:600;margin:0 0 var(--sp-2);color:var(--ink)}   /* the same rank as the other sections */
+  .gate .skills{display:grid;gap:6px;margin:var(--sp-3) 0;padding:0;list-style:none}
+  .gate .skills li{display:flex;gap:var(--sp-3);font-size:var(--fs-body)}
+  @media (max-width:700px){.gate .skills li{flex-direction:column;gap:2px}.gate .skills li .st{color:var(--ink-3)}}
+  .gate .skills li span:first-child{flex:1}
+  .opt{font-size:var(--fs-min);font-weight:400;color:var(--ink-3);border:1px solid var(--line);border-radius:var(--r-pill);padding:0 var(--sp-2);margin-left:var(--sp-2)}
+  .key{margin:var(--sp-5) 0;color:var(--ink-2);line-height:1.5}
+  .key summary{cursor:pointer;color:var(--ink);font-weight:600}
+  .key dl{display:grid;grid-template-columns:9em 1fr;gap:var(--sp-2) var(--sp-3);margin:var(--sp-3) 0 0;font-size:var(--fs-min)}
+  .key dt{color:var(--ink);font-weight:600}.key dd{margin:0}
+  @media (max-width:600px){.key dl{grid-template-columns:1fr}.key dd{margin-bottom:var(--sp-2)}}
+  .key ol{margin:var(--sp-3) 0;padding-left:1.4em;font-size:var(--fs-body)}.key ol li{margin-bottom:var(--sp-2)}
+  .key h3{font-size:var(--fs-body);color:var(--ink);margin:var(--sp-4) 0 var(--sp-2)}
+  .key .tw{overflow-x:auto}
+  .key table{border-collapse:collapse;font-size:var(--fs-min);min-width:100%}
+  .key th,.key td{text-align:left;padding:var(--sp-1) var(--sp-3) var(--sp-1) 0;border-bottom:1px solid var(--line);vertical-align:top}
+  .key th{color:var(--ink);font-weight:600}
+  .gate .res{margin:var(--sp-3) 0}
+  .mini-link{min-height:44px;background:none;border:none;color:var(--ink-3);text-decoration:underline;cursor:pointer;font:inherit;font-size:var(--fs-min)}
+  @media (max-width:600px){.item.design .slider{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2)}.item.design .slider>*{order:1}.item.design .slider label{grid-column:1/-1;order:0}.item.design .slider input[type=range]{grid-column:1/-1;order:5}.item.design .slider output{grid-column:1/-1;order:6}.item.design .slider .live{grid-column:1/-1;order:7}}
+  /* a graph holds values the learner must read. On a phone a full sheet, or the sheet over an open keyboard, covers the stage: then, and only then, the graph shows in the problem (LOG.md) */
+  @media (max-width:599.98px){.u-sheet:is([data-snap="full"],[style*="border-radius: 0"]) .pic.u-mirrored:has(>svg.f2g){display:block;margin:var(--sp-3) 0}.u-sheet .pic>svg.f2g{max-height:236px}}
+  .item.design .dh{font:600 var(--fs-body) var(--f-ui);margin:var(--sp-4) 0 var(--sp-2);line-height:1.35}.item.design .fbs:empty{display:none}.u-page .item.design .fbs.ok:not(.fb){position:relative;margin:var(--sp-4) 0 0;padding:var(--sp-3) var(--sp-4) var(--sp-3) calc(var(--sp-4) + 1.4em);border-radius:var(--r-m);color:var(--s-ink);background:var(--tile);border:1px solid transparent}.u-page .item.design .fbs.ok:not(.fb)::before{position:absolute;left:var(--sp-4);top:var(--sp-3);content:"✓";font-weight:600}.item.design .tools{margin:var(--sp-3) 0;display:flex;flex-wrap:wrap;gap:var(--sp-2)}.item.design .hand-row label,.item.design form.final label{flex:1 0 100%}.item.design .fb:focus{outline:none}.item.design .mini.show{display:block;margin-top:var(--sp-2)}
+  .facts{padding-left:1.3em;margin:var(--sp-2) 0;line-height:1.55}.facts li{margin-bottom:var(--sp-1)}
+</style>
+<script src="../../../../kit/story/story.js"></script><script src="../../../../kit/course/concepts.js"></script><script src="../../../../kit/course/course.js"></script>
+<script src="../../../../kit/reference/reference.js"></script>
+<script>JetLessonPaths.loadRuntime('player.js', 'skills-runtime.js'); JetLessonPaths.loadUnit('modules/00-foundations/lessons/f1/skills.js');</script>
+<script src="skills.js"></script>
+<script>JetLessonPaths.loadRuntime('practice.js');</script>
+<script src="calc.js"></script>
+<script src="../../../../kit/ui/temp.js"></script><script src="../../../../kit/lesson/pics.js"></script>
+<script src="pics/common.js"></script><script src="pics/route.js"></script>
+</head>
+<body>
+<a class="skip" href="#parts">Skip to the unit’s parts</a>
+<main class="wrap" id="main">
+  <div class="top"><h1><span class="uid">f2</span> · Two dials, one tank</h1><a data-unit-href="docs/lessons/index.html">All units</a></div>
+  <p class="lede" id="lede"></p>
+  <a class="due" id="due" data-unit-href="docs/lessons/review/index.html" hidden></a>
+  <ol class="parts" id="parts"></ol>
+
+  <section class="part" id="check"><h2>1 · Check what you already know</h2><p class="why">Three questions from f1, on your own: unit factors, turning a formula round, and tip speed from rpm. About 4 min. If you miss one, you get a link to the f1 lesson that teaches it.</p><div class="mount"></div></section>
+  <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">About 15 min with the questions; 4 min to listen. You find the take-off flow from the tank gauge, then add the flow up until the gauge reads half again.</p><div class="mount"><a class="btn primary" href="watch.html">▶ Watch: Two dials, one tank</a></div></section>
+  <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">Progress is saved; stop after any problem. About 60 to 120 min in all, 10 to 20 min a skill. Six skills. At least 45 problems in all, with fresh numbers and different machines every time. Each skill starts as a worked example, then guided (the formula skill: with the first step shown), then on your own. Three clean answers on your own master it, with every type of problem in the skill done clean once. A right answer on a later try, or with a hint, does not add to the count.</p><div class="mount"></div></section>
+  <section class="part" id="do"><h2>4 · Do: the last safe turn-back</h2><p class="why">When must the crew turn round to get home with their reserve? Predict first. Then work it out by hand, in six steps: an area, a slope, and what follows from them. A live model checks your minute. About 20 to 30 min.</p><div class="mount"></div></section>
+
+  <section class="gate" id="gate" aria-labelledby="gh"></section>
+  <details class="key" id="outcomes"><summary>Learning outcomes, textbook chapters and notation</summary>
+    <h3>When you master this unit, you can</h3>
+    <ol>
+      <li>Find the average rate between two readings: fuel flow, rotor acceleration, oil use. <span class="opt">Average rate from two readings</span></li>
+      <li>Find the rate at one moment: from a formula, with the power rule, and from a graph, with the line that touches the curve. <span class="opt">Slope at an instant with the power rule</span></li>
+      <li>Find a total from a graph of its rate, as the area under the line. <span class="opt">Add up a rate as an area</span></li>
+      <li>Find a total between two times by integrating a curve. <span class="opt">Integrate a curve between two times</span></li>
+      <li>Combine two rates, and let the units say whether to multiply or divide. <span class="opt">Chain two rates</span></li>
+      <li>Differentiate and integrate formulas in letters, with the right starting value. <span class="opt">Differentiate and integrate formulas</span></li>
+      <li>Use a rate, an area and a chain together against one limit: the last minute an aircraft can turn back and still land with its reserve. <span class="opt">Design task</span></li>
+    </ol>
+    <p>How mastery is shown: every skill needs three clean answers on your own (right on the first try, with no hints and no worked solution), on fresh numbers, with every type of problem in it done clean once, plus the design task. Mastered skills come back for review after 1, 3, 10, 30 and 60 days.</p>
+
+    <h3>Where this is in the textbooks</h3>
+    <div class="tw"><table>
+      <thead><tr><th scope="col">Topic</th><th scope="col">Stewart, <i>Calculus: Early Transcendentals</i>, 8th ed.</th><th scope="col">Strang &amp; Herman, <i>Calculus Volume 1</i>, OpenStax (free online)</th></tr></thead>
+      <tbody>
+        <tr><td>Average rate, tangent, limit</td><td>ch. 2</td><td>ch. 2 and 3</td></tr>
+        <tr><td>Power rule, chain rule</td><td>ch. 3</td><td>ch. 3</td></tr>
+        <tr><td>Area, integral, fundamental theorem</td><td>ch. 5</td><td>ch. 5</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>The same thing, written in different ways</h3>
+    <div class="tw"><table>
+      <thead><tr><th scope="col">Idea</th><th scope="col">This course</th><th scope="col">You may also see</th></tr></thead>
+      <tbody>
+        <tr><td>The rate at one moment</td><td>dm/dt</td><td>m′(t), or a dot over the letter: ṁ</td></tr>
+        <tr><td>The total from a rate</td><td>∫ W dt</td><td>the area under W</td></tr>
+        <tr><td>Fuel flow</td><td>W, or Wf</td><td>ṁ with an f below it</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>What is simplified here</h3>
+    <ul>
+      <li>The cruise flow is held constant. In a real flight it falls a little every hour, because the aircraft gets lighter as it burns fuel.</li>
+      <li>The fuel log in the Watch is imagined. A real gauge can’t show a hundredth of a kilogram. Real engines measure the flow directly, with a flow meter.</li>
+      <li>The take-off flow is held for the first two minutes, at its value for a standing start at sea level. In a real take-off the aircraft is in the air after about half a minute, and the flow changes as it speeds up and climbs.</li>
+      <li>The climb’s flow is an assumption: a straight line from 2.0 to 0.9 kg/s. It starts below the take-off flow because the crew ask for less thrust in the climb. The course engine model is only a check: its line is slightly bent, and its total fuel agrees within 3 %.</li>
+      <li>In the design task the way home is flown at cruise flow all the way. A real descent burns less, so the answer here is on the safe side.</li>
+      <li>In the design task the aircraft turns round in no time and burns nothing for it. A real turn takes about two minutes, and about <span id="turnkg"></span> kg of fuel, so a real crew would turn back about one minute earlier, at minute <span id="turnmin"></span>.</li>
+      <li>Step 13 of the Watch supposes a flow that falls in a curve, to show how slices work. That flow is imagined.</li>
+      <li>Real flight planning also covers an engine failure and a loss of cabin pressure, which can make the last safe point earlier.</li>
+    </ul>
+
+    <h3>Sources</h3>
+    <ul>
+      <li>ESN 011’s take-off and cruise fuel flow, cruise Mach number and height come from the course reference engine, JetRef. They are computed from it, never typed in.</li>
+      <li>The flight is an assumption made for this unit: the fuel at the start, the two minutes at take-off flow, the length of the climb, the climb’s flow, the wind and the reserve. It is the same flight as on the Foundations page about this topic.</li>
+      <li>J. Stewart, <i>Calculus: Early Transcendentals</i>, 8th ed., Cengage, 2015.</li>
+      <li>G. Strang and E. Herman, <i>Calculus Volume 1</i>, OpenStax, 2016.</li>
+    </ul>
+  </details>
+  <details class="key" id="key"><summary>Symbols and words used in this unit</summary>
+    <dl>
+      <dt>Rate</dt><dd>how much something changes in each second (or minute, or hour): a change divided by the time it took.</dd>
+      <dt>m, t</dt><dd>mass, kg, and time, s. In the Watch, m is the fuel burned.</dd>
+      <dt>W</dt><dd>fuel flow, or any mass flow, kg/s. W is the slope of m: W = dm/dt. Some books write ṁ (“m dot”).</dd>
+      <dt>Δ (delta)</dt><dd>“change in”. Δm is a change in mass, Δt the time it took. Δm/Δt is an average rate.</dd>
+      <dt>dm/dt</dt><dd>say “d m d t”. The rate at one moment: what Δm/Δt closes in on as Δt shrinks. It is the slope of the tangent. Another name is the derivative.</dd>
+      <dt>Tangent</dt><dd>the straight line that touches a curve at one point and has the curve’s slope there.</dd>
+      <dt>Limit</dt><dd>the number that a list of averages, or of sums, closes in on.</dd>
+      <dt>∫ (integral sign)</dt><dd>a stretched S, for sum. ∫ W dt means: add up W times a tiny bit of time, from start to end. It is the area under W.</dd>
+      <dt>Power rule</dt><dd>the slope of tⁿ is n tⁿ⁻¹. Backwards: the integral of tⁿ is tⁿ⁺¹ divided by n + 1 (for every n except −1).</dd>
+      <dt>Total between two times</dt><dd>the total up to the later time, minus the total up to the earlier time.</dd>
+      <dt>Starting value</dt><dd>what was already there at time 0. An integral gives only the change, so the starting value is put in once.</dd>
+      <dt>Letters in the formulas</dt><dd>a, b, c, k and f stand for fixed numbers; each problem says what they are. u is a starting speed, V a speed (or a volume, where the problem says so), s a distance, n and N a rotor’s speed.</dd>
+      <dt>π (pi)</dt><dd>3.1416: a circle’s length around, divided by its diameter.</dd>
+      <dt>Reserve</dt><dd>fuel that must still be in the tank on landing.</dd>
+      <dt>Point of safe return</dt><dd>the last moment a flight can turn round and still land back home with its reserve.</dd>
+      <dt>Clean answer</dt><dd>right on the first try, with no hints and no worked solution. Three clean answers on your own, with every type of problem in the skill done clean once, master a skill.</dd>
+      <dt>ISA</dt><dd>International Standard Atmosphere: the agreed “average” air. It gives the air temperature at cruise height.</dd>
+    </dl>
+  </details>
+
+</main>
+<script>
+(function () {
+  const P = window.JetPractice, SK = window.JetSkills, F = window.F2, PIC = window.F2P, f = window.LP.f;
+  const PRE = ['f1.factor','f1.solve','f1.spin'], SKILLS = ['f2.rate','f2.slope','f2.area','f2.integ','f2.chain','f2.derive'];
+  const $ = s => document.querySelector(s);
+  $('#turnkg').textContent = f(F.Q.turnKg); $('#turnmin').textContent = f(F.Q.T_TURN); $('#lede').textContent = `Engine ESN 011 starts with ${f(F.A.FUEL)} kg of fuel, and four hours later its gauge reads half. Here you learn to turn a gauge like that into a flow, and a flow back into a total.`;
+
+  // when mastered skills next come back, in words: "tomorrow, 3 skills"
+  const nextReview = () => { const ds = Object.values(P.state().skills).filter(s => s.mastered && s.due).map(s => Math.max(1, Math.round((s.due - Date.now()) / 864e5))); if (!ds.length) return ''; const d = Math.min(...ds), n = ds.filter(x => x === d).length; return `${d === 1 ? 'tomorrow' : 'in ' + d + ' days'}, ${n} skill${n > 1 ? 's' : ''}`; };
+  // the learner's record, in numbers; the clean share leaves out worked examples (their steps are shown)
+  const results = () => {
+    const ss = SKILLS.map(id => P.skill(id)), sum = k => ss.reduce((a, s) => a + (s[k] || 0), 0);
+    const t = sum('tries'), r = sum('right'), n = sum('counted'), c = sum('clean');
+    if (!t) return '';
+    return `<p class="res"><strong>Your results:</strong> ${t} answer${t > 1 ? 's' : ''}, ${r} right in the end. ${n ? `Outside the worked examples, ${c} of ${n} clean (right on the first try, with no hint and no worked solution): ${Math.round(100 * c / n)} %.` : ''}</p>`;
+  };
+  const status = () => {
+    const st = P.state(), m = SKILLS.filter(id => P.skill(id).mastered).length;
+    const parts = [...(PRE.length ? [['check', 'Check', st.done['f2.check'], st.done['f2.check'] ? 'done' : 'earlier skills']] : []), ['watch', 'Watch', st.done['f2.watch'], st.done['f2.watch'] ? 'watched' : '≈ 4 min'], ['practise', 'Practise', m === SKILLS.length, `${m} of ${SKILLS.length} mastered`], ['do', 'Do', st.done['f2.design'], st.done['f2.design'] ? 'passed' : 'design task']];
+    $('#parts').innerHTML = parts.map(([id, t, ok, sub], i) => `<li><a href="#${id}" class="${ok ? 'ok' : ''}"><b>${i + 1} · ${t}</b>${sub}</a></li>`).join('');
+    const due = P.due().length, nr = nextReview();
+    $('#due').hidden = !due && !nr; $('#due').innerHTML = due ? `<strong>${due} to review today</strong>: skills you mastered earlier, mixed. About ${Math.max(2, due)} min ›` : `<strong>Next review: ${nr}</strong>. Come back then: the review page will be ready ›`;
+    const all = m === SKILLS.length && st.done['f2.design'];
+    if (all && !st.done['f2.mastered']) P.mark('f2.mastered');
+    $('#gate').innerHTML = `<h2 class="gh" id="gh">Your progress</h2><p><strong>${all ? 'Unit mastered.' : 'To master this unit'}</strong> ${all ? 'Every skill now comes back for review after 1, 3, 10, 30 and 60 days.' : 'get each skill right three times on your own (right on the first try, no help), with every type of problem in it done clean once, and pass the design task.'}</p>
+      <ul class="skills">${SKILLS.map(id => { const s = P.skill(id); return `<li><span>${P.ring(id)}${SK[id].title}<span class="vh">: </span></span><span class="st">${s.mastered ? 'mastered ✓' : ['worked example', SK[id].kind === 'formula' ? 'first step shown' : 'guided', 'on your own'][Math.min(s.stage, 2)] + ` · <span role="img" aria-label="${s.streak} of 3 clean answers on your own">${'●'.repeat(s.streak)}${'○'.repeat(3 - s.streak)}</span>`}${s.counted ? ` · ${s.clean || 0} of ${s.counted} clean` : ''}</span></li>`; }).join('')}<li><span>Design task</span><span>${st.done['f2.design'] ? 'passed ✓' : 'not yet'}</span></li></ul>${results()}
+      <button class="mini-link" id="reset">Reset my progress for all units</button>`;
+  };
+  P.on(status); status();
+
+  let doEnd = null;
+  const startBtn = (sel, label, fn) => { const m = $(sel + ' .mount'); if (!m) return; m.innerHTML = `<button class="btn primary">${label}</button>`; m.firstChild.onclick = () => fn(m); };
+  const st0 = P.state().done;
+  if (PRE.length) startBtn('#check', st0['f2.check'] ? 'Check done ✓ · take it again' : 'Start the check', m => P.check(m, PRE, { key: 'f2.check' }));
+  const mm = SKILLS.filter(id => P.skill(id).mastered).length;
+  startBtn('#practise', mm === SKILLS.length ? 'All mastered ✓ · practise again' : mm ? `Continue practising (${mm} of ${SKILLS.length} mastered)` : 'Start practising', m => P.ladder(m, SKILLS, { next: () => P.state().done['f2.design'] ? { href: '#gate', label: 'Unit mastered: see your progress ›' } : { href: '#do', label: 'Next: the design task ›' } }));
+  // a link to a part puts focus in it: its first live control, so the next Tab is there
+  addEventListener('hashchange', () => { if (!/^#(practise|do|gate|check)$/.test(location.hash)) return; const sec = $(location.hash); if (!sec) return; if (location.hash === '#gate') { sec.tabIndex = -1; sec.focus(); return; } const t = ['.endcard a', '.mount .go:not([hidden])', '.mount input:not(:disabled)', '.mount a.btn', '.mount button:not(:disabled)'].map(q => sec.querySelector(q)).find(Boolean); if (t) t.focus(); });
+  // the Symbols link in the lesson header opens the key
+  const openKey = () => { if (location.hash === '#key') { $('#key').open = true; $('#key summary').focus(); } };
+  addEventListener('hashchange', openKey); openKey();
+
+  /* ---------- Do: the last safe turn-back. A unit-local design task (the shared design() words its feedback for speeds).
+     The answer is F.Q.T_ANS, the last whole minute whose landing fuel is at least the reserve (calc.js). ---------- */
+  const A = F.A, Q = F.Q, H = F.H, esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+  const clock = m => `${Math.floor(m / 60)} h ${Math.round(m) % 60} min`;
+  const model = T => { const t = F.trip(T), ok = t.land >= A.RES, dry = t.land < 0;
+    return { t, ok, dry, svg: PIC.route(T), short: dry ? '✗ runs dry before home' : ok ? '✓ reserve kept' : `✗ ${f(A.RES - t.land, A.RES - t.land < 10 ? 1 : 0)} kg short of the reserve`, says: dry ? 'the tank runs dry before home' : `lands with ${PIC.kg(t.land)} kg, ${ok ? 'reserve kept' : 'less than the reserve'}`,
+      /* the three masses add up to the fuel at the start as printed: the way home is shown as the remainder of the other two, at most 1 kg from its own rounding */
+      rows: [['Burned going out', f(t.out), 'kg'], ['Needed to fly home', f(dry || Math.abs(A.RES - t.land) < 10 ? t.home : A.FUEL - Math.round(t.out) - Math.round(t.land)), 'kg'], ['Fuel on landing', dry ? 'none' : PIC.kg(t.land), dry ? '' : 'kg'], [ok ? 'Reserve kept' : 'Short of the reserve by', ok ? '✓' : f(A.RES - t.land, A.RES - t.land < 10 ? 1 : 0), ok ? '' : 'kg', ok]] }; };
+  /* a time in minutes, typed as 200, 3:20 or 3 h 20 */
+  const mins = raw => { const h = String(raw).match(/^\s*(\d+)\s*(?:h(?:ours?|rs?)?|:)\s*(\d+(?:\.\d+)?)?/i); if (h) return +h[1] * 60 + (+h[2] || 0); const r = window.LP.nums(raw); return r.length ? r[0] : NaN; };
+  const doTask = el => {
+    el.innerHTML = `<div class="item design">
+      <p class="ctx">ESN 011’s aircraft flies out over an ocean with no airport ahead of it in reach. On the way out it has a tailwind of <strong>${A.WIND} m/s</strong>. If it turns back, it must fly home against that wind and still land with a reserve of <strong>${f(A.RES)} kg</strong> for this engine.</p>
+      <ul class="ctx facts">
+        <li>Fuel at the start: ${f(A.FUEL)} kg.</li>
+        <li>Fuel flow up to minute ${f(F.tC / 60)}, when the climb ends: ${f(H.Wto, 3)} kg/s for ${f(A.T_TO)} s, then a straight fall from ${f(A.A, 1)} to ${f(A.W_END, 1)} kg/s over ${f(A.T_CL)} s.</li>
+        <li>At minute ${f(F.tC / 60)} it is ${f(A.D_CL)} km from home.</li>
+        <li>From then on, out and home, the flow is steady. The crew set a fuel counter to zero at minute ${f(H.C0 / 60)}. It reads ${f(H.r1)} kg at minute ${f(H.C1 / 60)} and ${f(H.r2)} kg at minute ${f(H.C2 / 60)}.</li>
+        <li>Speed over the ground: ${f(F.Vout, 1)} m/s out, ${f(F.Vhome, 1)} m/s home.</li>
+      </ul>
+      <p class="ctx"><strong>What is the last whole minute of the flight at which it can turn back safely?</strong></p>
+      <p class="ctx">Predict first: your best estimate. Then work it out by hand in six short steps, and test your minute on a live model. Keep at least 4 figures in every step.</p>
+      <form class="num-row predict"><label for="dpred">Your prediction: turn back at minute</label> <input id="dpred" inputmode="text" autocomplete="off" aria-describedby="dfbp"> <span>min</span> <button class="btn primary" type="submit">Save my prediction</button></form>
+      <p class="fbp" id="dfbp" aria-live="polite"></p>
+      <div class="tools"><button type="button" class="tool" data-t="first">Show me a first step</button> <button type="button" class="tool" data-t="pad" aria-expanded="false">✎ Scratch pad</button> <button type="button" class="tool" data-t="calc" aria-expanded="false">Calculator</button></div>
+      <p class="fbs first" role="status"></p>
+      <div class="panels"><div class="panel pad" hidden></div><div class="panel calc" hidden></div></div>
+      <div class="hand"></div>
+      <div class="model" hidden><h3 class="dh">Test your minute on the live model</h3>
+        <div class="slider"><label for="dsl">Turn back at</label> <button type="button" class="mini" data-d="-10" aria-label="10 minutes earlier">−10</button><button type="button" class="mini" data-d="-1" aria-label="1 minute earlier">−1</button><input id="dsl" type="range" min="${Q.min}" max="${Q.max}" step="1" value="${Q.start}"><button type="button" class="mini" data-d="1" aria-label="1 minute later">+1</button><button type="button" class="mini" data-d="10" aria-label="10 minutes later">+10</button> <output for="dsl"></output><span class="live" aria-hidden="true"></span></div>
+        <p class="ctx">The slider starts at ${f(Q.start)} min, four hours: the moment the gauge reads half. Move it to your minute. Is the reserve kept? Then try one minute later.</p>
+        <div class="dz"><div class="dpic"></div><div class="dread"></div></div>
+        <p class="sum" aria-live="polite"></p>
+        <form class="num-row final"><label for="dans">Last safe whole minute =</label> <input id="dans" inputmode="text" autocomplete="off" aria-describedby="dfb"> <span>min</span> <button class="btn primary" type="submit">Check</button></form>
+        <p class="fb" id="dfb" role="status" hidden></p>
+        <div class="solved" hidden></div>
+        <div class="whyq" hidden></div>
+      </div></div>`;
+    const q = s => el.querySelector(s), rng = q('#dsl'), out = q('output'), fb = q('.fb');
+    let pred = null, sumT = 0;
+    const draw = () => { const T = +rng.value, m = model(T), txt = `${f(T)} min`; out.textContent = `${txt} · ${Math.floor(T / 60)}:${String(T % 60).padStart(2, '0')}`; rng.setAttribute('aria-valuetext', `${txt}: ${m.says}`); q('.live').textContent = m.short;
+      q('.dpic').innerHTML = m.svg; q('.dread').innerHTML = m.rows.map(([k, v, u, ok]) => `<div class="rd ${ok === undefined ? '' : ok ? 'ok' : 'no'}"><span>${k}</span><strong>${v}</strong> ${u}</div>`).join('');
+      clearTimeout(sumT); sumT = setTimeout(() => { if (document.activeElement !== rng) q('.sum').textContent = `Turn back at ${txt}: ${m.says}.`; }, 600); };
+    q('form.predict').onsubmit = e => { e.preventDefault(); const v = mins(q('#dpred').value);
+      if (!Number.isFinite(v)) { q('.fbp').textContent = 'Type a number of minutes first: your best estimate is fine.'; return; }
+      if (v < F.tC / 60) { q('.fbp').textContent = `At ${f(v)} min the climb is not over yet. Give minutes, such as 100, or hours and minutes, such as 1:40.`; q('#dpred').focus(); return; }
+      pred = v; q('form.predict').querySelectorAll('input, button').forEach(x => { x.disabled = true; });
+      q('.fbp').innerHTML = `<strong>Prediction saved: ${f(v)} min.</strong> It is not marked: you compare it with the answer at the end. Six steps lead to that minute.`;
+      q('[data-t=first]').hidden = true; say(q('.first'), '', ''); hand(0); };
+    /* the graded hand steps, one after another; the live model, with its verdicts, opens after the last */
+    const say = (p, k, h) => { p.className = `fbs${p.classList.contains('first') ? ' first' : ''}${h ? ' fb' : ''}${k ? ' ' + k : ''}`; p.innerHTML = h; };
+    q('[data-t=first]').onclick = () => say(q('.first'), '', `Follow the fuel. First, how much is burned by the end of the climb? It is the area under the flow line. Then take away the reserve, and the fuel to fly the first ${f(A.D_CL)} km home. The rest is free to burn. What does each further kilometre cost, out and back?`);
+    const st = { strokes: [], text: '', calc: '' }, box = k => q('.panel.' + k), facts = [['fuel at the start', A.FUEL, 'kg'], ['take-off flow', H.Wto, 'kg/s', f(H.Wto, 3)], ['take-off time', A.T_TO, 's'], ['climb flow, start', A.A, 'kg/s'], ['climb flow, end', A.W_END, 'kg/s'], ['climb time', A.T_CL, 's'], ['counter, first', H.r1, 'kg'], ['counter, second', H.r2, 'kg'], ['speed out', H.Vout, 'm/s', f(H.Vout, 1)], ['speed home', H.Vhome, 'm/s', f(H.Vhome, 1)], ['reserve', A.RES, 'kg'], ['first part', A.D_CL, 'km'], ['1 km', 1000, 'm']];
+    const answerIn = () => [...el.querySelectorAll('.hand input:not(:disabled), form.predict input:not(:disabled), form.final input:not(:disabled)')].find(e => e.offsetParent) || null;
+    window.LP.escClose(el);
+    el.querySelectorAll('.tool[aria-expanded]').forEach(t => { t.onclick = () => { const k = t.dataset.t, p = box(k), on = p.hidden; p.hidden = !on; t.setAttribute('aria-expanded', String(on)); if (on) { k === 'pad' ? window.LP.padPanel(p, st) : window.LP.calcPanel(p, st, { vals: facts }, answerIn()); p.querySelector(k === 'calc' ? 'input' : 'textarea').focus(); p.scrollIntoView({ block: 'nearest', behavior: 'auto' }); } }; });
+    const dt = H.C2 - H.C1, area = (A.A + A.W_END) / 2, rest = (k, V = H.Vout) => F.tC / 60 + H.free / k * 1000 / V / 60;
+    const per = (V, v) => `${f(H.W, 4)} kg/s ÷ ${f(V, 1)} m/s × 1,000 m/km = ${f(v, 3)} kg/km.`, perTraps = (V, v) => [[F.kgkm, `That is with no wind. Use the speed over the ground on the way ${V === H.Vout ? 'out' : 'home'}.`], [v / 1000, 'Far too small for a kilometre: that is about one metre’s worth. Multiply by 1,000 m/km.'], [V / H.W, 'Wrong way up: that is metres for each kilogram.'], [H.W * V, 'Divide the flow by the speed, so that the seconds cancel.'], [V / H.W / 1000, 'Wrong way up: that is kilometres for each kilogram.']];
+    const HAND = [
+      { head: `Fuel burned by minute ${f(F.tC / 60)}: an area`, label: `Burned by minute ${f(F.tC / 60)}`, unit: 'kg', ans: H.used, tol: H.used * 0.005, hint: 'The fuel burned is the area under the flow line: a rectangle for take-off, then a sloping part. For the sloping part, use the average height.', work: `Take-off: ${f(H.Wto, 3)} kg/s × ${f(A.T_TO)} s = ${f(H.mTO)} kg. Climb: (${f(A.A, 1)} + ${f(A.W_END, 1)}) kg/s ÷ 2 × ${f(A.T_CL)} s = ${f(H.mCL)} kg. Together: ${f(H.mTO)} kg + ${f(H.mCL)} kg = ${f(H.used)} kg.`,
+        traps: [[H.mCL, 'That is the climb alone. Add the take-off rectangle.'], [H.mTO, 'That is the take-off alone. Add the area under the climb’s line.'], [A.A * A.T_CL + H.mTO, 'That holds the climb’s first flow all the way. The flow falls: use the average height.'], [A.W_END * A.T_CL + H.mTO, 'That uses the climb’s lowest flow all the way. Use the average height.'], [2 * H.mCL + H.mTO, 'Halve the sum of the two flows: the average height is halfway between them.'], [H.Wto * F.tC, 'That holds the take-off flow all the way. It lasts only the first 120 s.'], [area * F.tC + H.mTO, `The climb lasts ${f(A.T_CL)} s: minute ${f(F.tC / 60)} counts from take-off.`], [area * F.tC, `The first ${f(A.T_TO)} s are at take-off flow. Add two areas: the rectangle, then the sloping part.`], [H.used / 60, 'Too small for a total in kilograms. The flow is for each second, so use the times in seconds.'], [A.FUEL - H.used, 'That is the fuel left. How much was burned?']] },
+      { head: 'Fuel flow in cruise: a slope', label: 'Flow in cruise', unit: 'kg/s', ans: H.W, tol: H.W * 0.01, hint: 'Flow = change in the counter ÷ time between the two readings, in seconds.', work: `(${f(H.r2)} − ${f(H.r1)}) kg ÷ ((${f(H.C2 / 60)} − ${f(H.C1 / 60)}) min × 60 s/min) = ${f(H.dm)} kg ÷ ${f(dt)} s = ${f(H.W, 4)} kg/s.`,
+        traps: [[H.dm, 'That is the change in the counter, in kilograms. Divide by the time between the readings.'], [H.dm / dt * 60, 'That is kilograms per minute. Divide by the time in seconds.'], [dt / H.dm, 'Wrong way up: kilograms go on top, seconds underneath.'], [H.r2 / H.C2, 'That is one reading ÷ its clock time. Use the change between the two readings, and the time between them.'], [H.r1 / H.C1, 'That is one reading ÷ its clock time. Use the change between the two readings, and the time between them.'], [H.dm / H.C2, 'Divide by the time between the readings, not by the second clock time.'], [(H.r1 + H.r2) / dt, 'Subtract the readings: you need the change.']] },
+      { head: 'Going out, with the wind', label: 'Fuel per kilometre, going out', unit: 'kg/km', ans: H.kmOut, tol: H.kmOut * 0.01, hint: 'kg/s ÷ m/s = kg/m: the seconds cancel. Then × 1,000 m/km. Which speed belongs to the way out?', work: per(H.Vout, H.kmOut),
+        traps: [[H.kmHome, 'That uses the speed home. On the way out the speed over the ground is higher.'], ...perTraps(H.Vout, H.kmOut)] },
+      { head: 'Coming home, against the wind', label: 'Fuel per kilometre, coming home', unit: 'kg/km', ans: H.kmHome, tol: H.kmHome * 0.01, hint: 'The same flow, and the speed over the ground on the way home.', work: per(H.Vhome, H.kmHome),
+        traps: [[H.kmOut, 'That is the way out again. Coming home, the speed over the ground is lower.'], ...perTraps(H.Vhome, H.kmHome)] },
+      { head: 'Fuel free to burn', ask: `After minute ${f(F.tC / 60)}, how much fuel is free for flying further out and back?`, label: 'Free to burn', unit: 'kg', ans: H.free, tol: H.free * 0.003, hint: `Start with all the fuel. Take away three things: what is burned by minute ${f(F.tC / 60)}, the reserve, and the fuel for the last ${f(A.D_CL)} km home.`, work: `The last ${f(A.D_CL)} km home: ${f(A.D_CL)} km × ${f(H.kmHome, 3)} kg/km = ${f(H.home0)} kg. Free: ${f(A.FUEL)} − ${f(H.used)} − ${f(A.RES)} − ${f(H.home0)} = ${f(H.free)} kg.`,
+        traps: [[H.free + A.RES, 'You left out the reserve. It must still be in the tank on landing, so it is not free.'], [H.free + H.home0, `You left out the last ${f(A.D_CL)} km home. That fuel is needed whenever the aircraft turns.`], [H.left, `That is what is left at minute ${f(F.tC / 60)}. Take away the reserve and the fuel for the last ${f(A.D_CL)} km home.`], [H.left - A.RES - A.D_CL * H.kmOut, `The last ${f(A.D_CL)} km are flown home, against the wind. Use the fuel per kilometre coming home.`], [H.left - A.RES - A.D_CL * H.both, `The first ${f(A.D_CL)} km out are paid for already: that fuel is part of what was burned by minute ${f(F.tC / 60)}.`], [H.free + H.used, `Take away what was burned by minute ${f(F.tC / 60)} too.`], [H.left - A.RES + H.home0, `The last ${f(A.D_CL)} km home cost fuel, so take it away.`]] },
+      { head: 'The last safe minute', label: 'Latest minute to turn back', unit: 'min', min: 1, ans: H.T, tol: 0.4, hint: `Each further kilometre is flown twice: out and home. Free fuel ÷ the cost of both gives the kilometres. Then the time to fly them out, and add the first ${f(F.tC / 60)} min.`, work: `Each further kilometre: ${f(H.kmOut, 3)} + ${f(H.kmHome, 3)} = ${f(H.both, 3)} kg/km. ${f(H.free)} kg ÷ ${f(H.both, 3)} kg/km = ${f(H.km)} km. ${f(H.km * 1000)} m ÷ ${f(H.Vout, 1)} m/s ÷ 60 s/min = ${f(H.min, 1)} min. ${f(F.tC / 60)} min + ${f(H.min, 1)} min = ${f(H.T, 1)} min. The last whole minute is ${f(Q.T_ANS)}.`,
+        traps: [[H.min, `That counts from the end of the climb. Add the first ${f(F.tC / 60)} min.`], [rest(H.kmOut), 'That pays only for the way out. Each further kilometre is also flown home: add the two costs.'], [rest(H.both, H.Vhome), 'The further kilometres are flown out first, with the wind: use the speed going out.'], [F.tC / 60 + H.free / 2 / H.W / 60, 'That shares the fuel equally between out and home. Coming home, each kilometre costs more.'], [H.km, 'That is the distance, in kilometres. How long does it take at the speed going out?'], [H.min * 60, `That is in seconds. Divide by 60, then add the first ${f(F.tC / 60)} min.`]] }];
+    const LATE = 'One minute too late: round down. The exact time comes before this minute, so here the reserve is already broken.';
+    const lock = fm => fm.querySelectorAll('input, button').forEach(x => { x.disabled = true; });
+    const hand = i => { if (i >= HAND.length) { el.querySelectorAll('.fbs').forEach(p => p.classList.remove('fb'));   // the unit page brings the task's first .fb into view after an answer: from here on that is the final answer's
+        q('.model').hidden = false; draw(); rng.focus({ preventScroll: true }); q('.model .dh').scrollIntoView({ block: 'start', behavior: 'auto' }); return; }
+      const s = HAND[i], id = 'dhand' + i, h = document.createElement('h3'), fm = document.createElement('form'), p = document.createElement('p'); let miss = 0;
+      h.className = 'dh'; h.textContent = `${i + 1} of ${HAND.length} · ${s.head}`; fm.className = 'num-row hand-row'; p.id = id + 'f'; p.className = 'fbs'; p.setAttribute('role', 'status');
+      fm.innerHTML = `<label for="${id}">${s.label}<span class="vh">, in ${s.unit}</span> =</label> <input id="${id}" inputmode="${s.min ? 'text' : 'decimal'}" autocomplete="off" aria-describedby="${id}f"> <span>${s.unit}</span> <button class="btn primary" type="submit">Check</button> <button type="button" class="tool hint">Hint</button>`;
+      q('.hand').append(h); if (s.ask) { const a = document.createElement('p'); a.className = 'ctx'; a.textContent = s.ask; q('.hand').append(a); } q('.hand').append(fm, p); const inp = fm.querySelector('input'); if (!box('calc').hidden) window.LP.calcPanel(box('calc'), st, { vals: facts }, inp);
+      fm.querySelector('.hint').onclick = () => { say(p, '', s.hint); inp.focus(); };
+      inp.oninput = () => inp.removeAttribute('aria-invalid');
+      fm.onsubmit = e => { e.preventDefault(); const raw = s.min && /\d\s*(?:h|:)/i.test(inp.value) ? String(mins(inp.value)) : inp.value, rd = window.LP.read(raw, s.ans, s.tol, x => window.LP.nearestTrap(x, s.traps, s.tol)), v = rd.v;
+        if (rd.ask) { say(p, '', rd.ask); return; } if (!Number.isFinite(v)) { say(p, '', 'Type a number first.'); return; }
+        const uc = window.LP.unitCheck(raw, s.unit), wrong = t => { miss++; inp.setAttribute('aria-invalid', 'true'); say(p, 'bad', `<strong>Not yet.</strong> ${t}${miss > 1 ? ' <button type="button" class="mini show">Show me this step</button>' : ''}`); inp.focus(); inp.select(); p.scrollIntoView({ block: 'nearest', behavior: 'auto' }); const b = p.querySelector('.show'); if (b) b.onclick = () => { say(p, '', `<strong>Worked:</strong> ${s.work} Type the result in the box to go on.`); inp.focus(); inp.select(); }; };
+        if (uc) { if (uc.ask) say(p, '', uc.ask); else wrong(uc.wrong); return; }
+        if (s.min ? v >= Q.T_ANS && v < Q.T_ANS + 1 : Math.abs(v - s.ans) <= s.tol) { inp.removeAttribute('aria-invalid'); lock(fm); say(p, 'ok', `<strong>Right.</strong> ${s.work}`); facts.push([s.label.toLowerCase(), s.ans, s.unit]); if (i === 1) q('.dpic').innerHTML = PIC.routeStart(H.W); hand(i + 1); return; }
+        if (s.min && v >= Q.T_ANS + 1 && v < Q.T_ANS + 2) { wrong(LATE); return; } if (s.min && v >= Q.T_ANS - 1 && v < Q.T_ANS) { wrong('One minute too early: a later whole minute is still safe. Keep at least 4 figures in every step.'); return; }
+        const tr = window.LP.nearestTrap(v, s.traps, s.tol); wrong(tr ? tr[1] : s.hint); };
+      inp.focus({ preventScroll: true }); fm.scrollIntoView({ block: 'nearest', behavior: 'auto' }); h.scrollIntoView({ block: 'nearest', behavior: 'auto' }); };
+    q('.dpic').innerHTML = PIC.routeStart();   // the task's own picture from the start: the route and the wind, no turn and no landing
+    rng.oninput = draw; q('.dpic').model = { at: x => model(x).svg, min: Q.min, max: Q.max };   // a unit page frames its stage for the whole range (kit/lesson/unit.js)
+    el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { rng.value = Math.min(Q.max, Math.max(Q.min, +rng.value + +b.dataset.d)); draw(); });
+    q('form.final').onsubmit = e => { e.preventDefault(); const inp = q('#dans'), v = mins(inp.value); fb.hidden = false;
+      if (!Number.isFinite(v)) { fb.classList.add('bad'); fb.textContent = 'Type a number of minutes first.'; return; }
+      if (v < Q.T_ANS || v >= Q.T_ANS + 1) { inp.setAttribute('aria-invalid', 'true'); fb.classList.add('bad');
+        const small = v < F.tC / 60, late = v >= Q.T_ANS + 1, w = Math.min(Q.max, Math.max(Q.min, Math.floor(v))), t = small ? null : F.trip(w), at = w === Math.floor(v) ? `Turning back at ${f(w)} min` : late ? `Even turning back at ${f(w)} min` : `Even at ${f(w)} min`, over = t && t.land - A.RES, miss = -over;
+        if (!small) { rng.value = w; draw(); }   // the picture and the verdict show the flight the feedback is about
+        fb.innerHTML = '<strong>Not yet.</strong> ' + (small ? `At ${f(v)} min the climb is not over yet. Give the time in minutes, such as 100, or as 1:40.`
+          : late ? (t.land < 0 ? `${at}, the tank would run dry before home.${Math.abs(v - Q.T_HALF) < 1 ? ' Half the fuel does not bring it home: the wind is now against it, and the reserve must stay in the tank.' : ''} Turn back earlier.`
+            : `${at}, it would land with ${f(t.land, miss < 10 ? 1 : 0)} kg: ${f(miss, miss < 10 ? 1 : 0)} kg short of the reserve. ${w === Q.T_ANS + 1 ? LATE : 'Turn back earlier.'}`)
+          : `${w === Math.floor(v) ? `Turning back at ${f(w)} min is safe` : `${at}, turning back is safe`}: it would land with ${f(t.land)} kg. But that is ${f(over)} kg more than the reserve, ${over < 200 ? 'enough to fly on a little longer.' : 'so it can fly on for longer.'}`); inp.focus(); return; }
+      inp.removeAttribute('aria-invalid'); fb.classList.remove('bad'); fb.classList.add('good');
+      const off = pred - Q.T_ANS, half = Math.abs(pred - Q.T_HALF) <= 1, last = F.trip(Q.T_ANS), next = F.trip(Q.T_ANS + 1);
+      fb.innerHTML = `<strong>Right: ${f(Q.T_ANS)} min, ${clock(Q.T_ANS)}.</strong> ${v % 1 ? `(The limit is about ${f(Q.TX, 1)} min. A turn after it lands under the reserve, so the last whole minute is ${f(Q.T_ANS)}.) ` : ''}It lands with ${f(last.land)} kg. One minute later, it would land with ${PIC.kg(next.land)} kg, just under the reserve. ${Math.abs(off) <= 5 ? `Your prediction, ${f(pred)} min, was within 5 minutes: well worked.` : `Your prediction was ${f(pred)} min, ${f(Math.abs(off))} min too ${off > 0 ? 'late' : 'early'}.${half ? ' That is when the gauge reads half. By then it is already too late.' : Math.abs(pred - Q.noWind) <= 1.5 ? ' That is the answer with no wind: the headwind home makes each kilometre cost more.' : Math.abs(pred - Q.noRes) <= 1.5 ? ' That is the answer with no reserve.' : ''}`}`;
+      { const w = q('.solved'); w.hidden = false; w.innerHTML = `<h3 class="dh">Worked by hand</h3><ol class="facts">${HAND.map(x => `<li><strong>${x.head}.</strong> ${x.work}</li>`).join('')}</ol><p>Does it make sense? The gauge reads half at ${f(Q.T_HALF)} min. On this flight that is too late: from there the way home takes ${f(F.trip(Q.T_HALF).home)} kg, and only ${f(A.FUEL - F.trip(Q.T_HALF).out)} kg is left, with the reserve still to keep. So the turn must come earlier, and it does.</p><p>One thing is left out: the turn itself. A real turn takes about two minutes and burns about ${f(Q.turnKg)} kg. Count it, and the last safe minute is about one minute earlier: ${f(Q.T_TURN)}.</p>`; }
+      rng.value = Q.T_ANS; draw(); q('form.final').querySelectorAll('input, button').forEach(x => { x.disabled = true; });
+      const ex = { q: 'In cruise, a kilometre home costs more fuel than a kilometre out. Why?', ans: 1,
+        choices: ['The engine burns more fuel each second when it flies into the wind', 'Against the wind, each kilometre takes more seconds at the same flow', 'The way home is longer, because the wind pushes the aircraft around'],
+        whyNot: [`The flow is the same both ways: ${f(F.Wcr, 4)} kg/s. Look at how long a kilometre takes.`, '', 'The aircraft flies back over the same ground, so the distance is the same. Look at how long a kilometre takes.'] };
+      const w = q('.whyq'), perOut = F.Wcr * 60, perHome = perOut * F.Vout / F.Vhome; w.hidden = false;
+      w.innerHTML = `<p id="whyq"><strong>${ex.q}</strong></p><div class="choices judge" role="group" aria-labelledby="whyq">${ex.choices.map((t, k) => `<button type="button" data-k="${k}">${esc(t)}</button>`).join('')}</div><p class="fbw" role="status"></p>`;
+      w.querySelectorAll('button').forEach(b => b.onclick = () => {
+        if (b.getAttribute('aria-disabled') === 'true') return;
+        if (+b.dataset.k !== ex.ans) { b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); b.tabIndex = -1; w.querySelector('button:not([aria-disabled])')?.focus(); w.querySelector('.fbw').innerHTML = `<strong>Not that one.</strong> ${ex.whyNot[+b.dataset.k]}`; w.querySelector('.fbw').scrollIntoView({ block: 'nearest', behavior: 'auto' }); return; }
+        w.querySelectorAll('button').forEach(x => { x.setAttribute('aria-disabled', 'true'); x.setAttribute('aria-pressed', String(x === b)); if (x !== b) x.tabIndex = -1; }); b.classList.add('chosen');
+        w.querySelector('.fbw').innerHTML = `<strong>Yes.</strong> The flow is the same, and each kilometre takes longer. Out: ${f(F.kmOut, 2)} kg for each kilometre. Home: ${f(F.kmHome, 2)} kg. So every minute flown out costs ${f(perOut, 1)} kg, and ${f(perHome, 1)} kg more to fly back over. With no wind, the last safe minute would be ${f(Math.floor(Q.noWind))}: still before the gauge reads half, because of the reserve. Pilots call this moment the point of safe return.`;
+        P.mark('f2.design');
+        const ec = document.createElement('div'); ec.className = 'endcard'; ec.innerHTML = doEnd(); w.after(ec); const a = ec.querySelector('a'); if (a) setTimeout(() => a.focus(), 50);
+      });
+      fb.tabIndex = -1; fb.focus();   // the verdict first: the learner reads down to the question
+    };
+    q('#dpred').focus();
+  };
+  doEnd = () => { const ms = SKILLS.filter(id => P.skill(id).mastered).length, nr = nextReview(); return `<p role="status"><strong>Design task passed ✓</strong> ${ms === SKILLS.length ? `All ${SKILLS.length} skills are mastered too: the unit is mastered.` : `Still to master in Practise: ${SKILLS.length - ms} of ${SKILLS.length} skills.`}${nr ? ` Next review: ${nr}.` : ''}</p><p><a class="btn primary" href="${ms === SKILLS.length ? '#gate' : '#practise'}">${ms === SKILLS.length ? 'See your progress ›' : 'Back to Practise ›'}</a></p>`; };
+  P.on(() => { const ec = $('#do .endcard'); if (ec && !ec.contains(document.activeElement)) ec.innerHTML = doEnd(); });
+  startBtn('#do', st0['f2.design'] ? 'Design task passed ✓ · open it again' : 'Open the design task', doTask);
+  if (location.hash === '#practise') $('#practise .mount button').click();
+})();
+</script>
+</body>
+</html>

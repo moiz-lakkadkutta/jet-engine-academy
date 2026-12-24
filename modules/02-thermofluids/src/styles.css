@@ -6,6 +6,7 @@
   --accent:#ff4f00;--accent-hover:#ff6a26;--accent-text:#ff7a3d;--on-accent:#1a0b03;
   --sheet:#f7f5f0;--surface:#fff;--tile:#efebe3;--s-ink:#16181d;--s-ink-2:#555b66;--s-ink-3:#6f7580;--s-line:#e4e0d8;--s-accent-text:#b93a00;--s-focus:#16181d;
   --ctl:#171b2299;
+  --focus:#8a63ff;   /* kit/ui/tokens.css: the course focus ring */
   --f-ui:"Inter Tight",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --f-serif:"Instrument Serif",Georgia,"Times New Roman",serif;
   --f-mono:"JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;
@@ -195,7 +196,7 @@ svg{display:block}
 #sheet h4,#focus h4{font:600 16px/22px var(--f-ui);margin:16px 0 8px}
 #sheet ul,#sheet ol{padding-left:22px;margin:0 0 14px}
 #sheet li{margin:0 0 8px}
-#sheet a:not(.btn-p):not(.btn-o):not(.lnk):not(.c-row):not(.tab){color:var(--s-accent-text);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+#sheet a:not(.btn-p):not(.btn-o):not(.lnk):not(.c-row):not(.tab):not(.ucard-b){color:var(--s-accent-text);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
 #sheet b,#sheet strong{font-weight:600}
 #sheet .lnk,#focus .lnk{color:var(--s-accent-text)}
 #sheet .btn-o,#focus .btn-o{border-color:var(--s-line);color:var(--s-ink)}

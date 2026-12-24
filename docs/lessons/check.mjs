@@ -16,13 +16,14 @@ import { readFileSync, readdirSync, existsSync, statSync, writeFileSync, realpat
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
 import { ROOT as root, LESSON_RUNTIME, PATHS_TAG, RUNTIME_SCRIPTS, PICS_SCRIPTS, moduleUnits, legacyUnits, skillFiles, unitScripts } from '../../kit/lesson/paths.mjs';
+import { REVIEW_PAGE, ENTRY, entryOf, reviewPage } from '../../tools/build-review.mjs';
 import { lessonClasses, skillClasses, unitClasses, keyOf, M1C } from './check-m1c.mjs';
 const require = createRequire(import.meta.url);
 const JetRef = require(root + 'kit/reference/reference.js');
 const Model = require(root + 'knowledge-tree/src/physics-model.js');
 const src = f => readFileSync(root + f, 'utf8');
 const playerSrc = src(RUNTIME_SCRIPTS[0]);
-const IDS_FILE = 'docs/lessons/skill-ids.json', MIGRATIONS_FILE = 'docs/lessons/skill-migrations.json', REVIEW_PAGE = 'docs/lessons/review/index.html';
+const IDS_FILE = 'docs/lessons/skill-ids.json', MIGRATIONS_FILE = 'docs/lessons/skill-migrations.json';
 let fails = 0, waived = new Set(), lessons = 0, steps = 0, asks = 0, bound = 0, refs = 0, problems = 0, links = 0;
 const v1 = [];
 
@@ -74,9 +75,9 @@ const FIX = {
   SKILL_NO_HINTS: 'every problem has ctx and hints',
   SKILL_FORMULA: 'the formula must evaluate with its vars, and no trap may equal it',
   SKILL_NO_SHOW: 'a formula problem gives show, its worked form',
-  SKILL_FIELDS: 'a numeric problem has tol > 0, unit and sense',
+  SKILL_FIELDS: 'a numeric problem has tol > 0, unit and sense, and a whole-number answer where it says whole: true',
   SKILL_LAST_STEP: 'the last step\'s value is the answer',
-  SKILL_STEP_FIELDS: 'every step has label, show and unit',
+  SKILL_STEP_FIELDS: 'every step has label, show and unit, and a whole-number value where it says whole: true',
   SKILL_TRAP_COLLIDES: 'a trap must lie outside the answer\'s tolerance',
   SKILL_VERIFY: 'the independent check (verify) and the generator disagree: one of them is wrong',
   SKILL_ANS_NOT_POSITIVE: 'answers are positive; a skill whose answer is signed lists itself in its unit\'s check-allow.json with the reason',
@@ -91,7 +92,9 @@ const FIX = {
   RUNTIME_VIA_UNIT: 'load runtime files with JetLessonPaths.loadRuntime(...) (never loadUnit or href: that gets round the resolver)',
   RUNTIME_OVERRIDE: 'no runtime override in page or runtime JS: only the QA dev server may serve another runtime',
   UNIT_NOT_SCANNED: 'a unit folder needs lesson.js and index.html, and must load; anything else belongs outside modules/NN/lessons/',
-  REVIEW_SKILLS_MISSING: `the review page (${REVIEW_PAGE}) loads every skills file with JetLessonPaths.loadUnit (conductor)`,
+  REVIEW_SKILLS_MISSING: `the review page (${REVIEW_PAGE}) loads the skills file of every published lesson: node tools/build-review.mjs`,
+  REVIEW_ENTRY: `every lesson has a ${ENTRY} that names its files for the review page: { "load": ["skills.js"] } (tools/build-review.mjs)`,
+  REVIEW_STALE: 'the review page\'s two lists are written from the lessons\' entries, never by hand: node tools/build-review.mjs',
   ALLOW_BAD: 'check-allow.json maps a known code to the unit\'s own skill ids or "step N" keys, each with a reason',
   ALLOW_STALE: 'the waiver matches no failure any more: delete it from check-allow.json (the defect it covered is fixed)',
   SYMLINK: 'no symlinks in a unit folder or the voice cache: commit the real file (a link can point anywhere, the runtime included)',
@@ -103,7 +106,7 @@ const FIX = {
 const ALLOW = {}, usedWaivers = new Set();
 /* platform codes: never waived, whatever a check-allow.json says */
 /* correctness codes too: a wrong answer, a broken value or a trap on the answer is never a design choice */
-const NO_WAIVE = ['ALLOW_BAD', 'ALLOW_STALE', 'SYMLINK', 'DOT_FOLDER', 'SKILL_BROKEN_VALUE', 'SKILL_TYPE_ALL_EASY', 'SKILL_VARIANT_UNSEEN', 'CHECK_NOT_REPEATABLE', 'RUNTIME_READER', 'SKILL_VERIFY', 'SKILL_LAST_STEP', 'SKILL_TRAP_COLLIDES', 'SKILL_FIELDS', 'SKILL_STEP_FIELDS', 'SKILL_NO_HINTS', 'SKILL_FORMULA', 'BROKEN_VALUE', 'ASK_TRAP_COLLIDES', 'UNIT_NOT_SCANNED', 'DUP_SKILL_ID', 'SKILL_ID_REMOVED', 'REVIEW_SKILLS_MISSING', 'RUNTIME_OVERRIDE', 'RUNTIME_VIA_UNIT', 'RUNTIME_DIRECT', 'PATHS_MISSING', 'LINK_UNRESOLVED', 'LESSON_LOAD', 'SKILLS_LOAD'];
+const NO_WAIVE = ['REVIEW_ENTRY', 'REVIEW_STALE', 'ALLOW_BAD', 'ALLOW_STALE', 'SYMLINK', 'DOT_FOLDER', 'SKILL_BROKEN_VALUE', 'SKILL_TYPE_ALL_EASY', 'SKILL_VARIANT_UNSEEN', 'CHECK_NOT_REPEATABLE', 'RUNTIME_READER', 'SKILL_VERIFY', 'SKILL_LAST_STEP', 'SKILL_TRAP_COLLIDES', 'SKILL_FIELDS', 'SKILL_STEP_FIELDS', 'SKILL_NO_HINTS', 'SKILL_FORMULA', 'BROKEN_VALUE', 'ASK_TRAP_COLLIDES', 'UNIT_NOT_SCANNED', 'DUP_SKILL_ID', 'SKILL_ID_REMOVED', 'REVIEW_SKILLS_MISSING', 'RUNTIME_OVERRIDE', 'RUNTIME_VIA_UNIT', 'RUNTIME_DIRECT', 'PATHS_MISSING', 'LINK_UNRESOLVED', 'LESSON_LOAD', 'SKILLS_LOAD'];
 function fail(code, w, what, value, tried) {
   if (!FIX[code]) throw new Error('check.mjs: unknown code ' + code);
   const reason = !NO_WAIVE.includes(code) && w.dir && w.id && typeof ALLOW[w.dir]?.[code]?.[w.id] === 'string' && ALLOW[w.dir][code][w.id];
@@ -331,10 +334,19 @@ let freeze = null;
   }
 }
 
-/* the review page mixes every unit's mastered skills, so it loads every skills file */
+/* the review page mixes the mastered skills of every published lesson (tools/pages.json "units") and of the older skills files, so it
+   loads each of those files. Its lists are written from each lesson's own entry, and every lesson has one, published or not */
 {
   const text = src(REVIEW_PAGE), loaded = new Set([...text.matchAll(/JetLessonPaths\.loadUnit\(([^)]*)\)/g)].flatMap(m => [...m[1].matchAll(/'([^']+)'/g)].map(a => a[1])));
-  for (const f of SKILL_FILES) if (!loaded.has(f)) fail('REVIEW_SKILLS_MISSING', { dir: dirOf(f), unit: unitName(dirOf(f)), file: REVIEW_PAGE, line: lineOf(text, text.indexOf('JetLessonPaths.loadUnit')) }, 'skills file not loaded by the review page', f, 'loadUnit addresses in ' + REVIEW_PAGE);
+  const published = new Set(readJSON('tools/pages.json').units.map(u => u.src + '/')), waiting = [];
+  for (const f of SKILL_FILES) {
+    if (MODULE_UNITS.includes(dirOf(f)) && !published.has(dirOf(f))) { waiting.push(unitName(dirOf(f))); continue; }
+    if (!loaded.has(f)) fail('REVIEW_SKILLS_MISSING', { dir: dirOf(f), unit: unitName(dirOf(f)), file: REVIEW_PAGE, line: lineOf(text, text.indexOf('JetLessonPaths.loadUnit')) }, 'skills file not loaded by the review page', f, 'loadUnit addresses in ' + REVIEW_PAGE);
+  }
+  for (const dir of MODULE_UNITS) for (const b of entryOf(dir).bad) fail('REVIEW_ENTRY', { dir, unit: unitName(dir), file: dir + ENTRY }, 'the lesson\'s entry for the review page', b, dir + ENTRY);
+  const r = reviewPage(); for (const b of r.bad.filter(b => b.startsWith(REVIEW_PAGE))) fail('REVIEW_STALE', { unit: 'review', file: REVIEW_PAGE }, 'its lists cannot be written', b, REVIEW_PAGE);
+  if (r.stale && !r.bad.length) fail('REVIEW_STALE', { unit: 'review', file: REVIEW_PAGE }, 'not what the lessons\' entries give: one is missing, doubled or wrong', REVIEW_PAGE, 'node tools/build-review.mjs --check');
+  if (waiting.length) console.log(`note: not on the review page until published (tools/pages.json): ${waiting.join(', ')}`);
 }
 
 /* waivers name a known code and the unit's own skill ids or steps, each with a reason */
@@ -414,10 +426,12 @@ for (const [dir, al] of Object.entries(ALLOW)) {
         continue;
       }
       if (!(p.tol > 0) || !p.unit || !p.sense) { if (fail('SKILL_FIELDS', w, 'tolerance, unit or sense check missing', { tol: p.tol, unit: p.unit, sense: !!p.sense }, seed)) break; }
+      if (p.whole && !Number.isInteger(p.ans)) { if (fail('SKILL_FIELDS', w, 'whole: true, but the answer is not a whole number', p.ans, seed)) break; }
       const last = p.steps[p.steps.length - 1];
       if (Math.abs(last.v - p.ans) > 1e-9 * Math.max(1, Math.abs(p.ans))) { if (fail('SKILL_LAST_STEP', w, 'last step is not the answer', { last: last.v, ans: p.ans }, seed)) break; }
       if (p.steps.some(s => !s.label || !s.show || s.unit === undefined)) { if (fail('SKILL_STEP_FIELDS', w, 'a step lacks a label, working or unit', p.steps.findIndex(s => !s.label || !s.show || s.unit === undefined) + 1, seed)) break; }
       if (p.traps.some(([t]) => Math.abs(t - p.ans) <= p.tol)) { if (fail('SKILL_TRAP_COLLIDES', w, 'trap collides with the answer', p.traps.find(([t]) => Math.abs(t - p.ans) <= p.tol), `${seed}, answer ${p.ans} ± ${p.tol}`)) break; }
+      { const i = p.steps.findIndex((s, j) => s.whole && (!Number.isInteger(s.v) || j === p.steps.length - 1 && !p.whole)); if (i >= 0 && fail('SKILL_STEP_FIELDS', w, i === p.steps.length - 1 && !p.whole ? 'whole: true on the last step: put it on the problem, so that the final box asks for a whole number too' : 'a step says whole: true, but its value is not a whole number', p.steps[i].v, seed)) break; }
       if (k.verify && Math.abs(k.verify(p) - p.ans) > p.tol) { if (fail('SKILL_VERIFY', w, 'independent check disagrees', { verify: k.verify(p), gen: p.ans }, seed)) break; }
       if (p.ans <= 0 && fail('SKILL_ANS_NOT_POSITIVE', w, 'answer not positive', p.ans, seed)) break;
       shown += p.traps.length;

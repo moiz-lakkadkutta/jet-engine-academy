@@ -55,7 +55,7 @@ Practise numbers differ from the signed table only because the draws are wider; 
 
 | Where | Old | New |
 |---|---|---|
-| Practise, every problem of t1.work, t1.dT, t1.power and t1.sfee: the last sentence of the question | (none) | "Keep at least 4 figures until the end." |
+| Practise, every problem of t1.work, t1.dT, t1.power and t1.sfee: the last sentence of the question | "Keep at least 4 figures until the end." | (none: update 8 puts it in the line under every answer box, "keep full precision, or at least 4 figures, until the last step") |
 
 ## The copy (at the freeze)
 

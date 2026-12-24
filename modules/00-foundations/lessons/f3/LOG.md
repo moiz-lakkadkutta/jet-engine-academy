@@ -149,3 +149,13 @@ Settled on main 32d15f9: `method` and `methodMiss` (f3.derive gives one pair for
 - The Do takes about 12 min: a guess, not measured.
 - The support's numbers are made up for teaching. The 60 to 80 min for Practise is an estimate from 44 problems, counted when f3.eig had 4 types.
 - The title: "sideways" is banned; the owner decides.
+
+## Before tester round 2: shared update 8 and the referee's three findings
+
+- Shared update 8 merged. The questions no longer say how many figures to keep: the line under the answer box says it. "Your progress" shows a ring for each skill. New: `review.json` (what the review page loads) and `test/gate.json` (the lesson's own tests).
+- f3.eig, "find s": the question now says that s is positive, because −1/s is not turned either. Someone who types −1/s is told that it is the other direction. It still counts as a miss: the shared player has no free note for one named value.
+- f3.eig, "the second factor": the push down can now be −1 too, so the answer is no longer always the first row's number divided by 1.
+- f3.eig, "find s": right within 0.5 %, no longer 1 %. The exemption "near" in `test/exam-stage-allow.json` is gone; "one" stays.
+- Do: the reply to each reason of the last question comes whole on screen. New check in `phones.mjs`, at 390x664, 390x844 and 1280x800; it failed 9 of 9 before the reply had its margin.
+- routes.mjs: 1,352,559 right and 846,851 wrong answers typed, 0 judged wrongly.
+- Still open, for the batch after round 2: the other findings of the design and wording reviews.

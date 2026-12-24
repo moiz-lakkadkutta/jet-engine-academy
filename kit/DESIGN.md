@@ -221,7 +221,7 @@ Designed at 390 px wide first.
 **Bottom sheet** (the pattern 13 pages already use):
 - Three snap points: **peek** 120 px (`--sheet-peek`), **half** 50 % of the viewport height, **full** up to the bottom of the course bar.
 - **Half is the default for every step.** At half on 390 × 844 the sheet is 422 px and the stage between the bar and the sheet is 370 px.
-- **Watch on a small upright phone** (under 820 px high: a phone with its browser's bars shown; `.u-brief`, and `.u-lean` on a step that asks nothing): on a step that asks nothing, half ends just under the row of Back, Play and Next (about 153 px), and the picture gets the rest: 150 px or more at 390 × 664, 130 px at 360 × 640. The progress track, the heading and the words follow below the row, one pull up. A step with a question or a card takes half the window. The height is judged when Watch opens, at each step and when the phone is turned, never in the middle of a step. The sheet moves only when the step changes, once, in `--t-sheet` (reduced motion: at once), never under a finger on the handle or an open keyboard. A height the learner chose stays until they change step; at peek they go on at peek. layout.mjs L11 checks it.
+- **Watch on a small upright phone** (under 820 px high: a phone with its browser's bars shown; `.u-brief`, and `.u-lean` on a step that asks nothing): on a step that asks nothing, half ends just under the row of Back, Play and Next (about 153 px), and the picture gets the rest: 150 px or more at 390 × 664, 130 px at 360 × 640. The progress track, the heading and the words follow below the row, one pull up. A step with a question or a card takes half the window. On a step with a question (`.u-asks`) the stage gives its picture the room of the chapter's name, the third caption line and the wide gaps: 130 px or more at 390 × 664, 120 px at 360 × 640, with every label shown (`kit/lesson/test/visible.mjs`). The height is judged when Watch opens, at each step and when the phone is turned, never in the middle of a step. The sheet moves only when the step changes, once, in `--t-sheet` (reduced motion: at once), never under a finger on the handle or an open keyboard. A height the learner chose stays until they change step; at peek they go on at peek. layout.mjs L11 checks it.
 - The sheet never covers the course bar, even at full.
 - A drag handle (a 44 × 44 px hit area around a 36 × 4 px bar) at the top. Drag or swipe between snap points; swipe down goes to peek. **The sheet is never fully hidden.** At peek it still shows the step title and the primary action.
 - Keyboard: the handle is a button; Enter or Space cycles peek → half → full → half, and its `aria-label` names the current snap point.
@@ -262,14 +262,14 @@ Floats over the stage at the top of every page, `--bar-h` high, light or dark su
 ## 7. The hub
 
 **First visit** (no learned concepts):
-1. "Start Act I" as the one primary action, above the fold.
-2. The acts overview.
+1. "Start Act I" as the one primary action, above the fold. It opens unit f1, and the line beside it names the unit and its minutes.
+2. The acts overview. Under a chapter's row, a link to each of its live lesson units (`JetCourse.UNITS`), whether the chapter's own page is in the new course or not. Under its heading, "All units": a secondary button to the list of the lesson units (docs/lessons/index.html), for first-time and returning learners alike.
 3. ESN 011's traveller, with every line unsigned.
 4. "Get news and the instructor pack": a secondary button that opens a pre-written email (`mailto:` with subject and body), with the address also shown as plain text.
 
 **Returning learner:**
-1. "Continue: <concept or step>" as the primary action, above the fold.
-2. The acts with progress.
+1. "Continue: <concept or step>" as the primary action, above the fold. Someone who has only worked in lesson units goes on with the first unit started and not finished ("Continue: <unit title>"), then with the next one not started ("Start: <unit title>").
+2. The acts with progress, and each live unit's own ("2 of 4 skills mastered", "✓ Mastered").
 3. The traveller, with signed lines.
 4. "Get news and the instructor pack": a secondary button that opens a pre-written email (`mailto:` with subject and body), with the address also shown as plain text.
 
@@ -475,11 +475,13 @@ The course bar is the section 6 bar, with the theme pre-paint snippet (section 2
 
 | State | Label | Goes to |
 |---|---|---|
-| Not started | "Start the unit" | `#review` |
+| Not started | "Start the unit"; in a unit that opens on Review, the line under it reads "Here for the story? Go straight to Watch." | `#review`; the line: `#watch` |
 | In progress | "Continue: <next part>" | the first part not done |
 | Mastered | (the end screen replaces the home; see below) | |
 
-- **Each part row** shows its number, its name and one status line: the time it takes before it is started ("Derive Euler's equation · 4 min"), and its progress after that ("2 of 6 skills mastered", "Watched", "Passed"). A done part shows ✓ and a state in words (never colour alone). The next part is marked "up next" in text, or with `aria-current="step"` and a second cue.
+- **Each part row** shows its number, its name and one status line: the time it takes before it is started ("Derive Euler's equation · 4 min"), and its progress after that ("2 of 6 skills mastered", "Watched", "Passed"). A done part shows ✓ and a state in words (never colour alone). A unit with exam depth has it as the last row, open from the start: "Exam depth", "Optional, for engineering students". It is never "Up next", does not count toward mastery, and shows ✓ and "done" when its skills are mastered. The next part is marked "up next" in text, or with `aria-current="step"` and a second cue.
+- **Practise's row** shows progress from the first finished problem, or once Watch is done: "1 of 6 skills mastered · 8 of 12 problem types done", each half whole, and no dot at a line end. Under it is one ring per skill (`JetPractice.ring(id)`, not before the first problem). When all are mastered, only the first half stays.
+- **Progress marks.** A ring fills with the types of problem done and the clean answers in a row, of all the skill needs; a mastered skill is a full disc with ✓. On the question card a half-filled circle is a type done and an empty one is a type to do. A full circle is only for a clean answer on your own. Shape carries the meaning, not colour. The marks are `aria-hidden`, because the words beside them say the same. In a unit's "Your progress", `P.ring(id)` goes before each skill's title. Test: `kit/lesson/test/marks.mjs`.
 - **Layout:** everything on the unit home is on the sheet. The primary action is a full-width button under the hook. The four parts follow as a list of 56 px rows, each with its number (or ✓), name, status line and a chevron.
 
 ### The end screen and "unit mastered"
@@ -507,7 +509,8 @@ The Watch is a picture on the page's always-dark stage (section 1), with the cap
 | Transcript | opens the full transcript, by chapter, with each step's questions. It is a panel on the sheet (section 5), never a second sheet |
 | Explain again, slower; Voice; Auto | secondary, kept from m1 |
 
-- **Captions** show the sentence being spoken in `--ink` and the rest of the line in `--ink-2`, with at most three lines in view. With the voice on, the caption is `aria-live="off"`. With the voice off, the caption is the narration, and a screen reader hears each new step.
+- **Labels in a small picture** keep a readable size and step aside, or out, where there is no room (`declutter` in unit.js). Words step out first: a figure, a symbol or an axis title stays as long as there is any place for it near its own.
+- **Captions** show the sentence being spoken in `--ink` and the rest of the line in `--ink-2`. With nothing playing, the box shows its whole text, as far as the picture keeps its floor: 150 px high on an upright phone under 820 px, 200 px on a taller one, 300 px from 600 px wide. While a line is said it shows two lines on a phone (three with the voice off) and three elsewhere, and follows the sentence. The box's room is decided once for a step, before the picture is drawn, so the picture never moves at Play or Pause; only the box's top edge does. Text still hidden: a round button, "Show all the text" (44 px or more, `aria-expanded`), opens all of it over the picture; a second press, Escape, Play or a new step closes it. The box is named "Captions"; it is a Tab stop only when the opened text is still too long and scrolls. `kit/lesson/test/caption.mjs` checks this on every step. With the voice on, the caption is `aria-live="off"`. With the voice off, the caption is the narration, and a screen reader hears each new step.
 - **Reduced motion** (OS or `#rm`): pictures never morph or glide, and a new picture cuts in at once. The **`data-at` highlight still moves with the voice**: the part being spoken gets a still outline (a dashed `--accent` ring, the one place the accent marks "the part the voice is on now") and its term is underlined. Nothing else moves.
 - **The "In the hangar" card** sits under the Watch controls (see below), at most one per step.
 
@@ -530,13 +533,20 @@ The ladder and its counting are m1's (`practice.js`). This section fixes how eac
 |---|---|---|---|
 | Right, clean | "Right on the first try." with the clean count ("2 of 3 clean answers on your own") | ✓, `--tile` | the primary becomes "Next problem" |
 | Right with help | "Right, with a hint." / "Right, with the worked solution." It doesn't count toward the three clean answers | ✓, `--tile` | "Next problem" |
-| Not yet | "Not yet." plus the named mistake, then "Try again." | ✗, a 2 px `--s-ink` border, `aria-invalid="true"` on the field | the field stays focused, and Check stays the primary |
-| Second miss | "Not yet." plus "A worked solution is available below." | as above, with the worked solution opening below in a 3 px `--s-ink-3` left rule | "Try a fresh one" |
+| Not yet | "Not yet." plus the named mistake, then "Try again." | ✗, a 2 px `--s-ink` border, `aria-invalid="true"` on the field | the field (or the refused choice) stays focused, so a second Enter answers nothing, and Check stays the primary |
+| Second miss (in Watch the first: nothing is graded there) | "Not yet." plus "A worked solution is available below." | as above, with the worked solution opening below in a 3 px `--s-ink-3` left rule | "Try a fresh one" |
 | Close (rounding) | "Close: check your rounding." "Not counted as wrong." | ≈, a dashed `--s-ink-3` border | the field stays editable |
 | Format note (brackets, units, a V2 read as Vθ₂) | names the fix, then "Not counted as wrong." | a dashed border, as for Close | the field stays editable |
-| Skill mastered | "Skill mastered." plus when it comes back for review | ✓, `--tile` | "Next skill: <name>" as the primary, plus "Skip to the design task" as a secondary |
+| A highest or lowest value (`limit`) | "Give 3 significant figures, rounded down, …" under the box. Rounded the other way: "Close: 2600 is rounded up, and that goes past the limit. Round a highest value down." Any other value just past the limit gets a free note too | the answer is printed rounded the way that keeps the limit | the field stays editable |
+| 2 right figures | Practise: a free note. Watch: "Right. To 3 figures it is 93.7." | as Close; as Right | Watch goes on |
+| Skill mastered | "Skill mastered." plus when it comes back for review | ✓, `--tile` | "Next skill: <name>" as the primary, then "Stop for today" (to the unit's home) and "Skip to the design task" as secondaries. "This is a good place to stop for today: your progress is saved." stands in the reply. Both it and "Stop for today" show only when progress can be saved |
 
-- Hint, Scratch pad and Calculator are quiet secondary buttons, and they hide once the problem is answered.
+- Hint, Scratch pad and Calculator are quiet secondary buttons, and they hide once the problem is answered. On a phone the sheet goes to full height while the calculator is open, where its box and its = key need it, and back after. On a phone the hints open right under the question, and the calculator's values stand above its keys: in one row that slides sideways where they, its box and its = key would not all fit.
+- Another skill's button keeps the open problem as it stands (boxes done, misses, hints, scratch pad) and its own button brings it back, until the page closes.
+- "At least N more problems" stands beside the skill's count until it is mastered. N is what clean answers alone would take: it is never too many, and clean answers never raise it.
+- After a second wrong choice the right one carries a ✓ and bold text, never a colour of its own.
+- A reply too long for the sheet has the focus (`LP.readFirst`). In a window under 760 px high nothing stands over it: its buttons wait below it. In a higher one they stay in view. A question too long to stand above the pinned answer row pins nothing.
+- The first problem of a formula skill opens at its worked example.
 - The skill header shows "Skill k of n", the skill name, the stage ("Worked example", "Guided", "On your own") and the clean dots, with an `aria-label` of "1 of 3 clean answers".
 
 ### The storage-off notice

@@ -157,7 +157,7 @@ S['f1.spin'] = {
         steps: [{ label: 'One lap', show: `π × ${sig(D)} m`, v: lap, unit: 'm' },
                 { label: 'Laps each second', show: `${sig(vl)} m/s ÷ ${sig(lap)} m`, v: nl, unit: 'rev/s', traps: [[lap / vl, 'Wrong way up: laps = distance ÷ lap length.']] },
                 { label: 'Laps each minute', show: `${sig(nl)} rev/s × 60 s/min`, v: Nl, unit: 'rpm' }],
-        ask: 'Highest speed N', ans: Nl, unit: 'rpm', tol: rel(Nl, 0.005),
+        ask: 'Highest speed N', limit: 'max', ans: Nl, unit: 'rpm', tol: rel(Nl, 0.005),
         traps: [[nl, 'That is laps per second. × 60 s/min for rpm.'], [Nl / 2, 'Half the answer: with the diameter, one lap is πD, not 2πD.'], [Nl * 60, 'You multiplied by 60 twice.'], [Nl * PI, 'You left out π: one lap is π × D.']],
         hints: ['N = 60v ÷ (πD): the tip-speed formula turned round.', 'How many laps of πD fit in the limit each second? Then × 60.'],
         sense: 'Check backwards: π × D × N ÷ 60 should give the limit again.' }; }

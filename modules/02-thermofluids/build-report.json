@@ -2,10 +2,10 @@
  "missing": [],
  "stubs": [],
  "sizes": {
-  "styles.css": 69956,
+  "styles.css": 70038,
   "styles-b.css": 14130,
   "styles-c.css": 11411,
-  "core.js": 118463,
+  "core.js": 118803,
   "gas.js": 22360,
   "ui.js": 12040,
   "plot.js": 20228,
@@ -28,8 +28,8 @@
   "concepts/t7.js": 39033,
   "concepts/t14.js": 37763,
   "stage3d.js": 67884,
-  "index.html": 879935,
-  "index.html.gz": 283628
+  "index.html": 929552,
+  "index.html.gz": 301554
  },
  "checks": {
   "syntax": "ok",
@@ -58,13 +58,15 @@
   "cache": 304
  },
  "minify": {
-  "js_in": 980973,
-  "js_out": 745898,
+  "js_in": 1062810,
+  "js_out": 794236,
   "module_in": 67884,
   "module_out": 42948,
-  "css_in": 95596,
-  "css_out": 88064
+  "css_in": 97227,
+  "css_out": 89343
  },
- "total": 879935,
- "warnings": []
+ "total": 929552,
+ "warnings": [
+  "index.html is 907 KB raw, over the 900 KB raw ceiling (BUILD-NOTES.md)"
+ ]
 }

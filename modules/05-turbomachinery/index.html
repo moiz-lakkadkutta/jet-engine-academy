@@ -574,8 +574,7 @@ p.tbcn{font:400 14px/20px var(--f-ui);color:var(--s-ink-2);margin:4px 0 0}
 .short .dsl .sl{margin:0}
 .short .cm{grid-template-columns:auto minmax(80px,1fr) auto minmax(0,max-content);row-gap:0}
 .short #cmi{grid-column:auto}
-
-/* the concept's unit card (kit/DESIGN.md §13, footer row): after a hairline, chip + name + one meta line, button right */
+/* Jet Engine Academy kit · course/unit-card.css: a concept's unit card (kit/course/unit-card.js; kit/DESIGN.md §13, Footer row): after a hairline, chip + name + one meta line, button right */
 .ucard{display:flex;align-items:center;justify-content:space-between;gap:12px 16px;margin:20px 0 4px;padding-top:16px;border-top:1px solid var(--s-line);max-width:68ch}
 .ucard-t{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0}
 .uchip{font:500 14px/18px var(--f-ui);border-radius:999px;padding:3px 10px;color:var(--s-ink);box-shadow:inset 0 0 0 1px var(--s-line)}
@@ -1344,14 +1343,15 @@ p.tbcn{font:400 14px/20px var(--f-ui);color:var(--s-ink-2);margin:4px 0 0}
   /* ---------------------------------------------------------------- lesson units (the deep path for one concept) */
   /* A unit's id is its concept's id (m1 teaches concept m1). Its skills are "<unit>.<name>" (frozen, docs/lessons/
      skill-ids.json; kit/course/test.js checks this table against it). skills: the ones that master the unit; deep:
-     optional depth, counted for review only; gate: practice "done" keys the unit also needs (m1's design task).
+     optional depth, counted for review only; old: ids that no unit practises any more; gate: practice "done" keys the unit also needs (m1's design task).
      page: the page learners open, from the repository root: the built page, modules/NN/units/<unit>.html. The unit's folder
      (its authored page and its sources) is "src" in tools/pages.json "units". */
   const UNITS = Object.freeze({
     /* f1 v2 (#50) masters on its 4 ids; the 4 prototype ids (docs/lessons/foundations/skills.js) stay frozen and may sit in
-       a learner's stored progress, so f1 keeps them as deep: still owned, still counted to review, never needed for done. */
+       a learner's stored progress, so f1 keeps them as old: still owned, but never asked in Review or counted to review, since no
+       page can practise them after a miss (the owner, 23 December 2026). The checks of t1, c1, c2 and m1 still ask them. */
     f1: Object.freeze({ id: 'f1', title: 'Every number carries its unit', minutes: 30, skills: Object.freeze(['f1.angle', 'f1.factor', 'f1.solve', 'f1.spin']),
-      deep: Object.freeze(['f1.tip', 'f1.rel', 'f1.units', 'f1.rpm']), gate: Object.freeze([]),
+      deep: Object.freeze([]), old: Object.freeze(['f1.tip', 'f1.rel', 'f1.units', 'f1.rpm']), gate: Object.freeze([]),
       page: 'modules/00-foundations/units/f1.html' }),
     m1: Object.freeze({ id: 'm1', title: 'One equation runs every fan', minutes: 40, skills: Object.freeze(['m1.euler', 'm1.tri', 'm1.derive', 'm1.pr', 'm1.dh', 'm1.cont']),
       deep: Object.freeze(['m1.stage', 'm1.derive2', 'm1.turb', 'm1.inv', 'm1.exam']), gate: Object.freeze(['m1.design']),
@@ -1367,7 +1367,31 @@ p.tbcn{font:400 14px/20px var(--f-ui);color:var(--s-ink-2);margin:4px 0 0}
        Practise): as few problems as c1 needs. Its page counts the unit as mastered only with the design task done: the gate */
     c2: Object.freeze({ id: 'c2', title: 'Squeeze first, then burn', minutes: 35, skills: Object.freeze(['c2.squeeze', 'c2.books', 'c2.eff', 'c2.peak', 'c2.derive']),
       deep: Object.freeze([]), gate: Object.freeze(['c2.design']),
-      page: 'modules/03-cycle-and-performance/units/c2.html' })
+      page: 'modules/03-cycle-and-performance/units/c2.html' }),
+    /* t2: title is the unit's h1; minutes the top of the "about 60 to 90 min" its page states for all six skills */
+    t2: Object.freeze({ id: 't2', title: 'Why can’t we have it all back?', minutes: 90, skills: Object.freeze(['t2.ds', 't2.perfect', 't2.heat', 't2.ceiling', 't2.lost', 't2.derive']),
+      deep: Object.freeze(['t2.exam']), gate: Object.freeze(['t2.design']),
+      page: 'modules/02-thermofluids/units/t2.html' }),
+    /* m2: title is the unit's h1; minutes the top of the "About 35 to 50 min" its page states */
+    m2: Object.freeze({ id: 'm2', title: 'Three numbers judge any stage', minutes: 50, skills: Object.freeze(['m2.phi', 'm2.psi', 'm2.react', 'm2.angles', 'm2.size', 'm2.derive']),
+      deep: Object.freeze(['m2.eff', 'm2.exam']), gate: Object.freeze(['m2.design']),
+      page: 'modules/05-turbomachinery/units/m2.html' }),
+    /* c3: title is the unit's h1. Its page states no total, so minutes is an estimate, on c2's basis (5 skills, about 6 to 10 problems each) */
+    c3: Object.freeze({ id: 'c3', title: 'Where the fuel goes', minutes: 35, skills: Object.freeze(['c3.thermal', 'c3.propulsive', 'c3.overall', 'c3.size', 'c3.derive']),
+      deep: Object.freeze(['c3.exam', 'c3.split']), gate: Object.freeze(['c3.design']),
+      page: 'modules/03-cycle-and-performance/units/c3.html' }),
+    /* c4: title is the unit's h1. Its page states no total, so minutes is an estimate, on c2's basis (5 skills, about 6 to 10 problems each) */
+    c4: Object.freeze({ id: 'c4', title: 'The number airlines buy', minutes: 35, skills: Object.freeze(['c4.tsfc', 'c4.specific', 'c4.trip', 'c4.link', 'c4.derive']),
+      deep: Object.freeze(['c4.exam', 'c4.range']), gate: Object.freeze(['c4.design']),
+      page: 'modules/03-cycle-and-performance/units/c4.html' }),
+    /* f2: title is the unit's h1; minutes the top of the "About 60 to 120 min in all" its page states for its six skills */
+    f2: Object.freeze({ id: 'f2', title: 'Two dials, one tank', minutes: 120, skills: Object.freeze(['f2.rate', 'f2.slope', 'f2.area', 'f2.integ', 'f2.chain', 'f2.derive']),
+      deep: Object.freeze([]), gate: Object.freeze(['f2.design']),
+      page: 'modules/00-foundations/units/f2.html' }),
+    /* t3: title is the unit's h1; minutes the top of the "about 60 to 90 min in all" its page states for its six skills */
+    t3: Object.freeze({ id: 't3', title: 'Where did the air go?', minutes: 90, skills: Object.freeze(['t3.mass', 't3.state', 't3.rho', 't3.gamma', 't3.meancp', 't3.derive']),
+      deep: Object.freeze(['t3.exam']), gate: Object.freeze(['t3.design']),
+      page: 'modules/02-thermofluids/units/t3.html' })
   });
   /* renamed skill ids, old -> new (docs/lessons/skill-migrations.json; the test checks they agree) */
   const SKILL_RENAMES = Object.freeze(Object.assign(Object.create(null), {}));
@@ -1377,8 +1401,9 @@ p.tbcn{font:400 14px/20px var(--f-ui);color:var(--s-ink-2);margin:4px 0 0}
   const SKILL_RE = /^[a-z][a-z0-9]{0,7}\.[a-z][a-zA-Z0-9-]{0,31}$/;
   const DONE_RE = /^[a-z][a-z0-9.-]{0,40}$/;
   const SKILL_UNIT = Object.create(null);
-  Object.keys(UNITS).forEach(u => { const x = UNITS[u]; x.skills.concat(x.deep).forEach(s => { SKILL_UNIT[s] = u; }); });
+  Object.keys(UNITS).forEach(u => { const x = UNITS[u]; x.skills.concat(x.deep, x.old || []).forEach(s => { SKILL_UNIT[s] = u; }); });
   const unitOfSkill = id => SKILL_UNIT[id] || null;
+  const isOld = id => { const u = UNITS[SKILL_UNIT[id]]; return !!(u && u.old && u.old.includes(id)); };   // left out of Review and its counts, everywhere
   /* a stored skill record: an object whose numbers are finite and whose flags are flags. Anything else is corrupt. */
   const NUM = ['stage', 'streak', 'box', 'due', 'right', 'tries'];
   function goodRecord(r) {
@@ -1711,7 +1736,7 @@ p.tbcn{font:400 14px/20px var(--f-ui);color:var(--s-ink-2);margin:4px 0 0}
     const skillState = () => { const r = readState(store.get(KEYS.skills)); return r.ok ? r.state : blank(); };
 
     /* one unit: { unit, title, concept, minutes, state: 'not-started' | 'in-progress' | 'done', mastered, of, due, nextDue } (null for an unknown unit).
-       done: every one of its skills mastered and every gate passed. due: its skills (deep ones too) mastered and due now. */
+       done: every one of its skills mastered and every gate passed. due: its skills (deep ones too, old ones not) mastered and due now. */
     function unitStatus(id, st0) {
       const u = UNITS[id]; if (!u) return null;
       const st = st0 || (migrate(), skillState()), t = now();
@@ -1720,7 +1745,7 @@ p.tbcn{font:400 14px/20px var(--f-ui);color:var(--s-ink-2);margin:4px 0 0}
       const mastered = u.skills.filter(s => rec(s) && rec(s).mastered === true).length;
       const due = all.filter(s => rec(s) && rec(s).mastered === true && (rec(s).due || 0) <= t).length;
       const later = all.map(rec).filter(r => r && r.mastered === true && (r.due || 0) > t).map(r => r.due).sort((a, b) => a - b);
-      const started = all.some(rec) || Object.keys(st.done).some(k => k.indexOf(id + '.') === 0);
+      const started = all.concat(u.old || []).some(rec) || Object.keys(st.done).some(k => k.indexOf(id + '.') === 0);
       const gates = u.gate.every(k => st.done[k] === true);
       const state = mastered === u.skills.length && gates ? 'done' : started ? 'in-progress' : 'not-started';
       const c = CONCEPT[id];
@@ -1733,7 +1758,7 @@ p.tbcn{font:400 14px/20px var(--f-ui);color:var(--s-ink-2);margin:4px 0 0}
       const units = Object.keys(UNITS).map(id => unitStatus(id, st));
       const due = units.filter(x => x.due > 0);
       /* ever mastered: mastered now, or faded in review (mastered false, box 0 or more; never mastered is box -1) */
-      const any = Object.keys(st.skills).some(s => { const r = st.skills[s]; return r.unit && (r.mastered === true || (typeof r.box === 'number' && r.box >= 0)); });
+      const any = Object.keys(st.skills).some(s => { const r = st.skills[s]; return r.unit && !isOld(s) && (r.mastered === true || (typeof r.box === 'number' && r.box >= 0)); });
       return { total: due.reduce((n, x) => n + x.due, 0), units: due, anyMastered: any };
     }
     /* link from page fromId to a unit's page (hash: '#review' and the like), carrying progress */
@@ -1765,7 +1790,7 @@ p.tbcn{font:400 14px/20px var(--f-ui);color:var(--s-ink-2);margin:4px 0 0}
     page: info, prev, next, related, acts, migrated: id => MIGRATED.has(id),
     concept: id => CONCEPT[id] || null, moduleConcepts: k => (MODULE[k] || []).slice(), MODULE_KEYS,
     encode, parse, parseFragment, readCode, create, temporary,
-    UNITS, SKILL_RENAMES, REVIEW_PAGE, unitOfSkill, fingerprint, units: () => Object.keys(UNITS)
+    UNITS, SKILL_RENAMES, REVIEW_PAGE, unitOfSkill, isOld, fingerprint, units: () => Object.keys(UNITS)
   };
   /* the page's own instance; in a browser it merges the page's fragment at load (coursebar.js calls arrive()) */
   const inst = create();
@@ -1774,6 +1799,52 @@ p.tbcn{font:400 14px/20px var(--f-ui);color:var(--s-ink-2);margin:4px 0 0}
   Object.defineProperty(api, 'arrival', { get: () => inst.arrival, enumerable: true });
   return Object.freeze(api);
 });
+
+</script>
+<script>
+/* ============================================================================
+   Jet Engine Academy kit · course/unit-card.js  (JetUnitCard)
+   A concept's unit on its module page: the "Module concept card" of kit/DESIGN.md §13 (Footer row), shown at the
+   concept's Go-deeper step. The step text stays the summary; the unit is the deep path. Title, minutes, status and link
+   all come from JetCourse, so a unit gets its card from its one entry in JetCourse.UNITS: rebuild the module's page.
+   A concept without a unit gets null: no chip, no button, no dead link. Storage off: no chip, and the §13 notice line.
+   Needs JetCourse (kit/course/course.js, inlined first) and kit/course/unit-card.css with kit/ui/tokens.css's names:
+   --sheet --surface --tile --s-ink --s-ink-2 --s-line --focus --f-ui.
+   API: JetUnitCard.card(conceptId, fromPageId) → element or null   (fromPageId: the module's key, such as 'M')
+   ============================================================================ */
+(function (root) {
+  'use strict';
+  const D = root.document;
+  const h = (tag, cls, text, attrs) => {
+    const e = D.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    if (attrs) for (const k of Object.keys(attrs)) e.setAttribute(k, attrs[k]);
+    return e;
+  };
+  function card(id, from) {
+    const J = root.JetCourse, u = J && J.UNITS && J.UNITS[id]; if (!u) return null;
+    const s = J.unitStatus(id), off = !J.store.ok, sk = n => n + ' skill' + (n === 1 ? '' : 's');
+    const days = t => { const d = Math.max(1, Math.round((t - Date.now()) / 864e5)); return d === 1 ? 'tomorrow' : 'in ' + d + ' days'; };
+    const st = s.due ? 'due' : s.state;
+    const CHIP = { 'not-started': ['○', 'Not started'], 'in-progress': ['◐', 'In progress'], due: ['↻', 'Review due · ' + sk(s.due)], done: ['✓', 'Mastered'] }[st];
+    const BTN = { 'not-started': 'Start unit', 'in-progress': 'Continue unit', due: 'Review unit', done: 'Review unit' }[st];
+    const META = { 'not-started': 'About ' + u.minutes + ' min · your progress saves', 'in-progress': s.mastered + ' of ' + s.of + ' skills mastered · your progress saves',
+      due: sk(s.due) + ' to review today', done: s.nextDue ? 'Next review: ' + days(s.nextDue) : 'Every skill mastered' }[st];
+    const box = h('div', 'ucard', null, { role: 'group', 'aria-label': 'Unit ' + id + ': ' + u.title });
+    const txt = h('div', 'ucard-t');
+    if (!off) {
+      const chip = h('span', 'uchip s-' + st); chip.append(h('span', '', CHIP[0] + ' ', { 'aria-hidden': 'true' }), CHIP[1]); txt.append(chip);
+    }
+    txt.append(h('span', 'ucard-n', 'Unit ' + id + ' · ' + u.title));
+    txt.append(h('span', 'ucard-m', off ? 'Your progress can\u2019t be saved in this browser, so it lasts until you close this page.' : META));
+    const name = BTN + ': unit ' + id + ', ' + u.title;
+    const a = h('a', 'ucard-b' + (st === 'done' ? ' sec' : ''), BTN + ' ›', { href: J.unitHref(id, from), 'data-unit': id, 'aria-label': name });
+    if (J.mode() === 'hosted') { a.target = '_blank'; a.rel = 'noopener'; a.textContent = BTN + ' ↗'; a.setAttribute('aria-label', name + ', opens in a new tab'); }
+    box.append(txt, a); return box;
+  }
+  root.JetUnitCard = Object.freeze({ card });
+})(typeof window !== 'undefined' ? window : globalThis);
 
 </script>
 </head>
@@ -3153,31 +3224,11 @@ function renderConcept(c,sin,detached){const i=CI(c.id),prof=STATE.prof;
     if(k===5&&(prof==='new'||(prof==='student'&&i>=10))){const d=h('details',{class:'dis'},h('summary',{},'Go deeper: research-level notes'),h('div',{class:'db prose'}));d.lastChild.append(...body.childNodes);body=h('div',{class:'prose'},d)}
     if(above&&!isTry){sec.classList.add('folded');const bt=h('button',{class:'collapsed',type:'button','aria-expanded':'false',html:`<span class="cn">${PARTS[k]}</span><span class="cl">${LEVELS[lv]}</span><b>Show</b>`});bt.onclick=()=>{sec.classList.remove('folded');bt.replaceWith(head,body);mountWidgets(body)};sec.append(bt)}
     else sec.append(head,body);
-    if(k===5){const uc=unitCard(c);if(uc)sec.append(uc)}
+    if(k===5){const uc=window.JetUnitCard.card(c.id,'M');if(uc)sec.append(uc)}   /* the concept's unit: kit/course/unit-card.js */
     sin.append(sec)});
   const qs=h('section',{class:'part',id:'p6','data-part':6});qs.dataset.sc=c.parts[0][1];qs.append(h('div',{class:'ph',html:`${lvChip(Math.min(...c.quiz.map(q=>q[0])))}<h2>Check yourself</h2>`}));renderQuiz(c,qs);sin.append(qs);
   const lr=h('div',{class:'learn'});sin.append(lr);renderLearn(c,lr);
   const nav=h('div',{class:'pnav'});if(i>0)nav.append(h('button',{class:'btn-o',onclick:()=>go(C[i-1].id)},'‹ '+C[i-1].short));nav.append(h('span'));if(i<12)nav.append(h('button',{class:'btn-o',onclick:()=>go(C[i+1].id)},C[i+1].short+' ›'));else nav.append(h('a',{class:'btn-o',href:'../../knowledge-tree/index.html'},'Back to the knowledge tree'));sin.append(nav);}
-/* ---------- the concept's unit (kit/DESIGN.md §13, "Module concept card", footer row) ----------
-   At the Go-deeper beat. The step text stays the summary; the unit is the deep path. Status from kit/course
-   (JetCourse.unitStatus). A concept without a unit gets nothing: no chip, no button, no dead link. With storage off,
-   the chip and the meta line are hidden (not wrong) and the §13 notice shows instead. */
-function unitCard(c){const J=window.JetCourse;if(!J||!J.UNITS||!J.UNITS[c.id])return null;
-  const s=J.unitStatus(c.id),off=!J.store.ok,u=J.UNITS[c.id],sk=n=>n+' skill'+(n===1?'':'s');
-  const days=t=>{const d=Math.max(1,Math.round((t-Date.now())/864e5));return d===1?'tomorrow':'in '+d+' days'};
-  const st=s.due?'due':s.state;
-  const CHIP={'not-started':['○','Not started'],'in-progress':['◐','In progress'],due:['↻','Review due · '+sk(s.due)],done:['✓','Mastered']}[st];
-  const BTN={'not-started':'Start unit','in-progress':'Continue unit',due:'Review unit',done:'Review unit'}[st];
-  const META={'not-started':'About '+u.minutes+' min · your progress saves','in-progress':s.mastered+' of '+s.of+' skills mastered · your progress saves',
-    due:sk(s.due)+' to review today',done:s.nextDue?'Next review: '+days(s.nextDue):'Every skill mastered'}[st];
-  const box=h('div',{class:'ucard','role':'group','aria-label':'Unit '+c.id+': '+u.title});
-  const txt=h('div',{class:'ucard-t'});
-  if(!off)txt.append(h('span',{class:'uchip s-'+st},h('span',{'aria-hidden':'true'},CHIP[0]+' '),CHIP[1]));
-  txt.append(h('span',{class:'ucard-n'},'Unit '+c.id+' · '+u.title));
-  txt.append(h('span',{class:'ucard-m'},off?'Your progress can\u2019t be saved in this browser, so it lasts until you close this page.':META));
-  const a=h('a',{class:'ucard-b'+(st==='done'?' sec':''),href:J.unitHref(c.id,'M'),'data-unit':c.id,'aria-label':BTN+': unit '+c.id+', '+u.title},BTN+' ›');
-  if(J.mode()==='hosted'){a.target='_blank';a.rel='noopener';a.textContent=BTN+' ↗';a.setAttribute('aria-label',a.getAttribute('aria-label')+', opens in a new tab')}
-  box.append(txt,a);return box}
 function quizPassed(c){const a=STATE.quiz[c.id]||[];if(a.length<c.quiz.length)return false;let ok=0;c.quiz.forEach((q,i)=>{const t=a[i]||[];if(t.includes(q.slice(2).findIndex(o=>o[1])))ok++});
   const first=c.quiz.filter((q,i)=>(a[i]||[])[0]===q.slice(2).findIndex(o=>o[1])).length;return ok===c.quiz.length&&first>=c.quiz.length-1}
 function renderQuiz(c,host){const saved=STATE.quiz[c.id]||[];const cards=[];const score=h('p',{class:'qscore','aria-live':'polite'});

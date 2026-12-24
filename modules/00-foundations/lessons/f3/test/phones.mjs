@@ -1,9 +1,11 @@
 // f3's opening picture on small phones, upright and turned, on home and in Watch, at a moment when its labels show (they fade in and
 // out with the jack, so a check at a fixed moment can look at a picture without labels). Every label is whole, 14 px or more, and
 // lies on no other label and on no part of the drawing.
+// Also the search's table in Watch, and the replies to the Do's last question: whole and on screen.
 // The built page, built in memory: nothing is written to modules/00-foundations/units/.
 //   node modules/00-foundations/lessons/f3/test/phones.mjs [folder for screenshots]
 import { chromium, serve, UNIT } from './serve.mjs';
+import { byHand } from './do.mjs';
 import { buildUnit } from '../../../../../tools/build-units.mjs';
 const srv = await serve(), PAGE = `http://127.0.0.1:${srv.address().port}/modules/00-foundations/units/f3.html`, built = buildUnit(UNIT.replace(/\/$/, '')), html = built.html || built, SHOTS = process.argv[2], b = await chromium.launch(); let n = 0, bad = 0;
 try { for (const [w, h] of [[360, 640], [375, 667], [390, 664], [390, 750], [390, 844], [430, 740]]) for (const r of ['', '#watch']) { const p = await b.newPage({ viewport: { width: w, height: h } }); await p.route(u => u.href.startsWith(PAGE), q => q.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: html })); await p.goto(PAGE + (r ? '?mute=1' : '') + r); await p.waitForTimeout(700);
@@ -26,5 +28,12 @@ try { for (const [w, h] of [[360, 640], [375, 667], [390, 664], [390, 750], [390
         Y.forEach(y => { const r = T.filter(t => t.y === y); if (r.length !== 3) bad.push(`${r.length} cells in a row`); if (Math.max(...r.map(t => t.mid)) - Math.min(...r.map(t => t.mid)) > 2) bad.push(`not level: ${r.map(t => `${t.t} ${t.mid.toFixed(0)}`).join(', ')}`); });
         [192, 272, 372].forEach(x => { const c = T.filter(t => t.x === x).map(t => t.c); if (Math.max(...c) - Math.min(...c) > 2) bad.push(`column ${x} is not straight`); });
         C.forEach((x, i) => { if (x.off) bad.push(`"${x.t}" is left out`); C.slice(i + 1).forEach(y => { if (Math.min(x.r, y.r) > Math.max(x.l, y.l) && Math.min(x.z, y.z) > Math.max(x.a, y.a)) bad.push(`"${x.t}" lies on "${y.t}"`); }); }); return bad; }, step === 15 ? 2 : 4);
-      n++; if (out.length) bad++; console.log(`${out.length ? 'FAIL' : 'ok  '} ${w}x${h} Watch step ${step}${out.length ? ': ' + out.join('; ') : ''}`); if (SHOTS) await p.screenshot({ path: `${SHOTS}/${w}x${h}-step${step}.png` }); } await p.close(); } } finally { await b.close(); srv.close(); }
+      n++; if (out.length) bad++; console.log(`${out.length ? 'FAIL' : 'ok  '} ${w}x${h} Watch step ${step}${out.length ? ': ' + out.join('; ') : ''}`); if (SHOTS) await p.screenshot({ path: `${SHOTS}/${w}x${h}-step${step}.png` }); } await p.close(); }
+  /* the end of the Do: each reply to its "Why" question is whole on screen, with nothing over it */
+  for (const [w, h] of [[390, 664], [390, 844], [1280, 800]]) { const p = await b.newPage({ viewport: { width: w, height: h }, reducedMotion: 'reduce' }); await p.route(u => u.href.startsWith(PAGE), q => q.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: html })); await p.goto(PAGE + '?mute=1#do'); await p.waitForTimeout(700);
+    if (await p.locator('#do .mount button.btn.primary').count() && !await p.locator('#do form.predict').count()) await p.click('#do .mount button.btn.primary'); await p.fill('#do form.predict input', '45'); await p.click('#do form.predict button'); await byHand(p); await p.fill('#dans', '27'); await p.press('#dans', 'Enter');
+    for (const k of [0, 2, 1]) { await p.click(`#do .whyq button[data-k="${k}"]`); await p.waitForTimeout(500);
+      const out = await p.evaluate(() => { const e = document.querySelector('#do .whyq .fbw'), r = e.getBoundingClientRect(), bad = []; if (!e.textContent.trim()) return ['no reply']; if (r.top < 0 || r.bottom > innerHeight) bad.push(`the reply is at ${r.top.toFixed(0)} to ${r.bottom.toFixed(0)} of ${innerHeight}`);
+        for (const y of [r.top + 6, (r.top + r.bottom) / 2, r.bottom - 6]) { const o = document.elementFromPoint(r.left + 12, y); if (!o || !e.contains(o) && o !== e) bad.push(`at ${y.toFixed(0)} px something else is there: ${o ? o.tagName + '.' + o.className : 'nothing'}`); } return bad; });
+      n++; if (out.length) bad++; console.log(`${out.length ? 'FAIL' : 'ok  '} ${w}x${h} Do, reply to reason ${k + 1}${out.length ? ': ' + out.join('; ') : ''}`); if (SHOTS) await p.screenshot({ path: `${SHOTS}/${w}x${h}-why${k + 1}.png` }); } await p.close(); } } finally { await b.close(); srv.close(); }
 console.log(`f3 phones: ${n - bad} passed, ${bad} failed`); process.exit(bad ? 1 : 0);

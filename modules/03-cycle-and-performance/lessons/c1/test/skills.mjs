@@ -16,8 +16,7 @@ const r = (v, n) => +v.toPrecision(n), G = p => p.givens.map(g => g[1]);
 const draws = (v, n, o = {}) => { const S = ctx.JetSkills[v.split(':')[0]], out = []; for (let i = 1; out.length < n && i < n * 30; i++) { const p = S.gen(rng(i * 7919), o); if (p.variant === v) out.push(p); } return out; };
 const pct = (ps, f) => +(100 * ps.filter(f).length / ps.length).toFixed(1);
 const right = (p, x) => Math.abs(x - p.ans) <= p.tol, hit = (p, xs) => xs.some(x => Math.abs(x - p.ans) > 1e-9 * p.ans && (right(p, x) || right(p, r(x, 3))));   // slips worked out here: the runtime drops a slip inside the tolerance from the problem. A slip that ties the answer exactly (Vj = 2V₀) is the shared clash() check's to catch, whatever the tolerance
-const KEEP = 'Keep at least 4 figures until the end.';
-const says = ids => { for (const id of ids) { let n = 0, bad = 0; for (let i = 1; i <= 60; i++) for (const o of [{}, { first: true }]) { const p = ctx.JetSkills[id].gen(rng(i * 104729), o); n++; if (!p.ctx.endsWith(' ' + KEEP) || p.ctx.split(KEEP).length !== 2) bad++; } ok(!bad, `${id}: every problem ends "${KEEP}" (${bad} of ${n} do not)`); } };
+const says = ids => { for (const id of ids) { let n = 0, bad = 0; for (let i = 1; i <= 60; i++) for (const o of [{}, { first: true }]) { const p = ctx.JetSkills[id].gen(rng(i * 104729), o); n++; if (/\b(?:figures|precision)\b/.test(p.ctx)) bad++; } ok(!bad, `${id}: no question says how many figures to keep: the line under the box says it, once (${bad} of ${n} do)`); } };
 says(['c1.two']);
 { /* a two-stream turbofan: the fuel slips sit under 1 % from the answer, so the tolerance has to be smaller than they are */
   const two = (p, n) => { const [W, B, f, V0, Vb, Vc] = G(p), c = r(W / (1 + B), n), b = r(W - c, n), j = r(c * (1 + f), n); return r((b * Vb + j * Vc) / 1000, n) - r(W * V0 / 1000, n); };
@@ -41,7 +40,7 @@ says(['c1.two']);
      page's own code (practice.js), alone and box by box: the rounded values themselves, every named slip in full and rounded (also
      where it fits the rounding too), the right answer cut short, and every 3-figure value within 3 % */
   const src = readFileSync(ROOT + 'kit/lesson/practice.js', 'utf8'), cut = (a, b) => { const i = src.indexOf(a), j = src.indexOf(b, i); if (i < 0 || j < 0) throw new Error('practice.js: no ' + a); return src.slice(i, j); };
-  vm.runInContext(`const esc = t => String(t); ${cut('const USES =', '/* items recently')}; window.judge = (P, i, raw, multi) => { const chain = i !== null, keyOnly = multi && P.steps.some(x => x.key), n = P.steps.length; ${cut('  const CLOSE =', '  const miss =')} ${cut('  const stepTol =', '  const checkStep')}
+  vm.runInContext(`const esc = t => String(t); ${cut('const USES =', '/* items recently')}; window.judge = (P, i, raw, multi) => { const chain = i !== null, keyOnly = multi && P.steps.some(x => x.key), n = P.steps.length; ${cut('  const isWhole =', ', val =')}; ${cut('  const CLOSE =', '  const miss =')} ${cut('  const stepTol =', '  const checkStep')}
     if (!chain) return judgeNum(raw, P.ans, P.tol, P.traps, P.unit, true); const s = P.steps[i], last = i === n - 1, inp = { value: raw }; ${cut('    const upNamed =', '    if (m && !m.empty')} return m; };`, ctx);
   const KEEP3 = 'That is what 3-figure values along the way can give. Keep at least 4 figures until the last step.', isK = t => t[1] === KEEP3, hard = ts => (ts || []).filter(t => !isK(t));
   const bare = p => ({ ...p, traps: hard(p.traps), steps: p.steps.map(x => ({ ...x, traps: hard(x.traps) })) }), typed = (x, n) => { const s = x.toPrecision(n); return s.includes('e') ? String(+s) : s; };
