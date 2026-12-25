@@ -12,6 +12,7 @@ A from-scratch-to-PhD course on jet engines, told as the story of one engine, ES
 - `kit/reference/GLOSSARY.md`: the course's words, notation, stations and units, and ESN 011's reference numbers. The numbers themselves live in JetRef (`kit/reference/reference.js`, data in `reference-engine.json`).
 - `tools/pages.json` and `<page folder>/page.json`: the page registry. page.json says how the page is built today (`build`), whether it is still on its own build (`legacy`), its sources, what it loads from outside its folder (`deps`, `cdn`) and the recorded hashes.
 - `CREW.md`: the lane contract, for anyone working on one page in a lane.
+- `docs/learnings/`: what building the first 13 lessons taught us: writing and marking, testers, voice, testing and merging, and the open faults.
 
 ## Lane rules
 
