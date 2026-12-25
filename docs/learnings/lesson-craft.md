@@ -1,7 +1,7 @@
 # Writing, marking and drawing a lesson
 
 ## Content
-- The hook is a moment in ESN 011's story that asks a question the calculation answers. Watch lasts at most 4 minutes; 3 to 6 skills; one design task. Spoken sentences have at most 20 words. One idea per step, about 45 words, and a question.
+- The hook is a moment in ESN 011's story that asks a question the calculation answers. Watch has at most 4 minutes of listening; 3 to 6 skills; one design task. Spoken sentences have at most 20 words. One idea per step, about 45 words, and a question.
 - Every ESN 011 number comes from JetRef or a declared assumption. Say which model a number comes from, and never mix two models in one explanation.
 - **Never test what Watch hasn't taught.** After a tester round, fix; don't add.
 - Ask for the wrong belief before the lesson gives the answer away. Test it again in Practise, with a number the learner doesn't need, in a problem they meet on their own.

@@ -2,14 +2,14 @@
 
 ## What to run
 1. Test what a change touched. Don't rerun a test that passed while nothing it reads has changed. Unsure: run it.
-2. `node tools/test.mjs --jobs 2 --reuse` and `node tools/qa/gates.mjs --units all --jobs 5 --reuse` skip only what is certain and list every skip. Copy that list into the report.
+2. `node tools/test.mjs --jobs 2 --reuse` and `node tools/qa/gates.mjs --units all --jobs 2 --reuse` skip only what is certain and list every skip. Copy that list into the report.
 3. Run everything on main once a night **without** `--reuse`. A failure stops merging until it is fixed.
 4. A new or changed shared test runs on all lessons before it merges.
 5. Passed only on the retry is not passed.
 6. Test the exact version that gets merged, and compare main's tree with the tested tree afterwards.
 
 ## Before a joint merge
-Rebuild (`node tools/build-units.mjs`, `node tools/build.mjs --check`), then record the hashes of the modules **and of every lesson page** with `node tools/page-hash.mjs <path>`. Leaving out the lesson pages cost us a full run.
+Rebuild (`node tools/build-units.mjs`, `node tools/build.mjs --check`), then record the hashes of the modules **and of every lesson page** with `node tools/page-hash.mjs <path>`. Leaving out the lesson pages once cost us about 20 minutes of testing.
 
 ## When a test fails now and then
 Find the cause before changing anything, and force it: make the rare case happen every time, see the old test fail and the new one pass. Then plant the fault the test is meant to catch and see it caught. What we found:
@@ -24,7 +24,7 @@ Find the cause before changing anything, and force it: make the rare case happen
 - Random problems hide rare faults: one good run proves little.
 - A fixed wait measures the computer, not the page.
 - Without the `vendor-cache` link, 3D is blocked and checks can pass while testing nothing.
-- Shared tests refuse a lesson that isn't registered: compare the count with a lesson that doesn't exist; yours must be higher.
+- Shared tests skip or refuse a lesson that isn't registered. To confirm yours is, compare its test count with that of a made-up lesson id: yours must be higher.
 - `rsync` needs `-c`, or a changed file of the same size is skipped.
 
 ## Several sessions side by side

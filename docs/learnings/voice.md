@@ -15,7 +15,7 @@ The 55 clips of f1, t1, c1 and m1: 128 to 144 words a minute, volume -23 to -25 
 | Clear speech | Matters most to people learning in a second language | Short words, one idea a sentence |
 
 ## First impression
-People judge a voice from one "hello". Speak the first line to one person: no "welcome to", no title, no list of aims. Write a stage direction for every line (speed, volume, tone, pause), not only the words. That did more than changing the voice.
+People judge a voice from one "hello". Speak the first line to one person: no "welcome to", no title, no list of aims. Write a stage direction for every line (speed, volume, tone, pause), not only the words.
 
 ## The chosen sound
 Hope, in the louder and livelier version: ElevenLabs `eleven_v4`, stability 0.4, similarity 0.75, then `atempo=1.12,loudnorm=I=-16:TP=-1.5:LRA=11`. Used so far in the f1 sample only. Every recording needs the course owner's approval first.

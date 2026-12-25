@@ -1,6 +1,6 @@
 # Open faults
 
-Faults in shared code and checks, not in one lesson, copied from the working list on 25 December 2026. The severity is the worst rating a tester gave. **Most states were taken from notes and never tested again**, so reproduce a fault before you repair it. The numbers are the working list's own; missing numbers are fixed.
+Faults in shared code and checks, not in one lesson, copied from the working list on 25 December 2026. The severity is the worst rating a tester gave. **Most states were taken from notes and never tested again**, so reproduce a fault before you repair it. "An update since then worked on this" is our reading of the merge history, not a test result. The numbers are the working list's own; missing numbers are fixed.
 
 ## What a learner can meet (82)
 | # | What goes wrong | Where | Severity | State |
@@ -69,7 +69,7 @@ Faults in shared code and checks, not in one lesson, copied from the working lis
 | 64 | t3's two lists: 2-figure answer must be retyped; unit printed beside every box; no skip of guided round; calculator = on phones; narrow exam depth; sense check after Next | player.js, practice.js, unit.css | High | Unclear: recheck |
 | 65 | c2's lists: missed-before note on fresh numbers, no forced-colours focus, hints take back a type, hints push question out, focus lost on "Start practising", no one Continue button, more | player.js, practice.js, unit.js | High | Unclear: recheck |
 | 66 | Live lesson text: c1.net unreal thrust, no kN message, "V₀ = 0= 0 m/s"; f1 "dripsticks" unexplained, 101 % vs 101.2 % | lessons c1, f1 (no one's lane) |  | Open |
-| 67 | m1.euler, tri, dh, pr, cont have no link back to their lesson | m1 skills.js |  | Open |
+| 67 | m1.euler, tri, dh, pr, cont have no link back to their lesson | m1 skills.js |  | Partly fixed (#85) |
 | 68 | Module 02 says air at 40 bar, 900 K is within 1 % of the gas law; published about 1.3 to 1.5 % | module 02 page |  | Open |
 | 79 | Next pressed within 150 ms leaves the new question 5 to 35 px high on a phone | practice.js:208 | Low | Open |
 | 81 | Next pressed within about 150 ms of the last answer (movement on): the new question sits 5 to 35 px too high on a phone, about 120 on a slow one | practice.js:208 | Low | Open |
@@ -107,7 +107,7 @@ Faults in shared code and checks, not in one lesson, copied from the working lis
 | 101 | Watch's picture stays hidden for good after a quick visit to Practise or Review, when frames come very late (400 ms each in the test; at 0, 60 and 150 ms it never happened) … | unit.js, mirror(): `mirrorObs = new MutationObserver(() => requestAnimationFrame(sync))` | Low | Open |
 | 102 | exam-stage's end of check 4 (a near value, then the answer cut off) fails for a type whose answers can never be cut off (0.25, 0.5, 2, 3, 4): it draws 60 problems and finds none, and the unit cannot name it. Only f3.eig:1 of all lessons reaches it (0 of 1,000 problems). A tolerance of 1 % with the 'near' exemption hid it … | kit/lesson/test/exam-stage.mjs |  | Open |
 | 105 | tests: doors.mjs c4 at 390 ran once into 30 s at a page load (24 Dec, load about 25), then passed 6 times; cause not proven. If it returns: find which request hangs | doors.mjs |  | Open |
-| 107 | tests: stage-page (design, D3) and layout (exam, L5) type wrong values that are not whole; a question with `whole: true` gives those a free note, so both fail on m3, whose first skill asks for a count. Repair tried in a copy, m3 and m2 pass: review/m3/whole-tests.diff | stage-page.mjs, layout.mjs |  | An update since then worked on this: recheck |
+| 107 | tests: stage-page (design, D3) and layout (exam, L5) type wrong values that are not whole; a question with `whole: true` gives those a free note, so both fail on m3, whose first skill asks for a count. Repair tried in a copy, m3 and m2 pass | stage-page.mjs, layout.mjs |  | An update since then worked on this: recheck |
 | 108 | tests: stage-page f2 at 390, part page (line 401: the reply in view after a wrong guess, step 2) failed once (24 Dec, busy Mac), then passed 4 times. The reply had not begun to scroll 0.9 s after the click. Not reproduced in 17 repeats each on phone/scroll and main 9d14114d. Cause unknown | stage-page.mjs |  | Open |
 | 109 | tests: f2's graph.mjs failed at 390 and 1280 in one run (24 Dec 16:40, load up to 234): 30 s without a number box in Practise, both times on f2.area in dark. Alone it passed 4 of 4 (main and #125). Not reproduced: page slowed 12 times, each fixed wait taken out, 723 tries of f2.area and f2.slope on both versions, 0 misses … | graph.mjs |  | Open |
 
