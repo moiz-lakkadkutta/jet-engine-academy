@@ -209,7 +209,7 @@ Folder numbers are the original module numbers; the learning order is the route 
 
 # Course style guide
 
-## The quality gate (Moiz's standing rule)
+## The quality gate
 
 > **Anything that is not up to the standard of a highly interactive, world's-best learning experience and world's-best UI/UX gets rebuilt, rethought, reimagined, even reinvented.**
 
