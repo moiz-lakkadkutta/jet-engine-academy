@@ -6023,6 +6023,7 @@ const CSS = `.f1o{${TOKENS};position:fixed;inset:0;z-index:9000;display:grid;gri
 .f1o .o-line{height:4px;border-radius:2px;background:color-mix(in srgb,var(--f1o-text) 28%,transparent);overflow:hidden;margin-top:8px}.f1o .o-line i{display:block;height:100%;background:var(--f1o-sun);transform-origin:0 50%;transform:scaleX(0)}
 .f1o .o-card{display:none;text-align:left}.f1o.o-end .o-card{display:block}.f1o.o-end :is(.o-say,.o-safe,.o-line,.o-pause,.o-skip){display:none}
 .f1o .o-card h2{font:400 32px/1.1 var(--f-serif);margin:0 0 8px;outline:none}.f1o .o-card p{font-size:17px;line-height:1.45;margin:0 0 10px}.f1o .o-again{width:100%;margin-top:10px}
+.f1o .o-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.f1o .o-card .o-time{margin:0;white-space:nowrap}
 .f1o .o-on{opacity:0;transition:opacity .5s}
 .m-year:not(.m-alt) .k-year,.m-alt .k-alt,.m-off1 .k-off1,.m-off2 .k-off2,.m-units .k-units,.m-ring .k-ring,.m-lens .k-lens{opacity:1}
 .f1o .k-run{transition:opacity .9s}.m-off1 .e1 .k-run,.m-off2 .e2 .k-run{opacity:0}
@@ -6094,7 +6095,7 @@ function play(done) {
   const back = D.activeElement, el = D.createElement('div'), off = [...D.body.children].filter(e => !e.inert && !/^(SCRIPT|STYLE)$/.test(e.tagName));
   el.className = 'f1o'; el.tabIndex = -1; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'The opening');
   el.innerHTML = `<style>${CSS}</style><div class="o-bar"><button type="button" class="o-pause">Pause</button><button type="button" class="o-skip">Skip</button></div><div class="o-stage">${FLY}${SUM}${ESN}</div>
-<div class="o-words"><p class="o-safe" role="status"></p><p class="o-say" aria-live="polite"></p><div class="o-line" aria-hidden="true"><i></i></div><div class="o-card"><h2 tabindex="-1">${CARD.title}</h2><p>${CARD.who}</p><p>${CARD.can}</p><p class="o-time">It takes about ${window.JetCourse.UNITS.f1.minutes} minutes. Your progress saves, so stop whenever you like.</p><button type="button" class="o-go">Let’s go</button><button type="button" class="o-again">See it again</button></div></div>`;
+<div class="o-words"><p class="o-safe" role="status"></p><p class="o-say" aria-live="polite"></p><div class="o-line" aria-hidden="true"><i></i></div><div class="o-card"><div class="o-top"><h2 tabindex="-1">${CARD.title}</h2><p class="o-time">about ${window.JetCourse.UNITS.f1.minutes} min in all</p></div><p>${CARD.who}</p><p>${CARD.can}</p><button type="button" class="o-go">Let’s go</button><button type="button" class="o-again">See it again</button></div></div>`;
   D.body.appendChild(el); off.forEach(e => { e.inert = true; }); const over = D.documentElement.style.overflow; D.documentElement.style.overflow = 'hidden';
   const $ = s => el.querySelector(s), bar = $('.o-line i'), pause = $('.o-pause');
   if (!armed) arm(); let audio = armed; armed = null; let at = -1, clock = 0, last = 0, held = false, over_ = false, raf = 0;

@@ -36,7 +36,7 @@ jobs.push(() => part('a', async () => { const { p, errs } = await open();
   for (const [k, t] of Object.entries(HEARD)) ok(Math.abs(moves['m-' + k] - t) < 0.35, 'k', `${k} comes at ${moves['m-' + k]?.toFixed(2)} s, its word at ${t}`); ok(Object.keys(moves).length === Object.keys(HEARD).length, 'k', `moves without a word: ${Object.keys(moves)}`);
   ok(log[5] && /OTHER one/.test(log[5].s) && /^All 69 people landed safely/.test(log[5].safe) && !log[4].safe, 'b', `the safe landing is not told with the second engine: ${log.map(l => l.safe || '-').join(' | ')}`);
   ok(/This is ESN 011/.test(card) && /four things: change one unit into another, turn a formula round, work out how fast the tips of its fan move, and find the angle/.test(card) && hash === '#watch', 'a', 'the card says who ESN 011 is and what you can do, over #watch');
-  ok(/It takes about 30 minutes\. Your progress saves/.test(card), 'a', 'the card says how long the lesson takes');
+  ok(/about 30 min in all/.test(card), 'a', 'the card says how long the lesson takes');
   await p.locator('.o-again').click(); ok(await at(p) === 0, 'c', '"See it again" starts from the first sentence'); ok(!errs.length, 'a', 'page errors: ' + errs.join('; ')); await p.context().close(); }));
 jobs.push(() => part('c', async () => { const { p, ctx } = await open(); await press(p); await p.waitForTimeout(2300);
   await p.locator('.o-pause').click(); const c0 = await p.evaluate(() => [document.querySelector('.o-line i').style.transform, document.querySelector('.f1o').getAnimations({ subtree: true }).filter(a => a.playState === 'running' && a.animationName).length]); await p.waitForTimeout(3200); const c1 = await p.evaluate(() => document.querySelector('.o-line i').style.transform);
