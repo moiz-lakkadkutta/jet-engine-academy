@@ -108,10 +108,10 @@ Generated from the unit as built: the Watch from lesson.js (numbers as the learn
 | Unit page | text | 3 · Do |
 | Unit page | text | design task, 5 min |
 | Unit page | text | 1 · Watch |
-| Unit page | text | About 4 min to listen, about 10 with the questions. You redo the fuel sum that went wrong in 1983, convert ESN 011’s fuel flow, turn a formula round and find the angle the air meets the fan tip. |
+| Unit page | text | About 10 min with the questions, 4 of them listening. You redo the fuel sum that went wrong in 1983, convert ESN 011’s fuel flow, turn a formula round and find the angle the air meets the fan tip. |
 | Unit page | text | ▶ Watch: Every number carries its unit |
 | Unit page | text | 2 · Practise |
-| Unit page | text | Four missions, one for each skill. Three right answers finish a mission and build a part of ESN 011. Your progress saves, so stop whenever you like. |
+| Unit page | text | Four missions, one for each skill. Three right answers finish a mission and build a part of ESN 011. About 15 min. Your progress saves, so stop whenever you like. |
 | Unit page | text | Start practising |
 | Unit page | text | 3 · Do: refuel the 767 right |
 | Unit page | text | Work it out first, by hand, then test it on a live model of the aircraft’s tanks. About 5 min. |

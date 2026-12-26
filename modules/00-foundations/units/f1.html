@@ -5822,6 +5822,7 @@ const said = n => n === M.length ? ['ESN 011 is complete', P().state().done[`${U
 function dress(home) {
   const list = home.querySelector('.u-plist'); if (!list || home.querySelector('.fun-card, .fun-ms')) return;
   const got = earned(), n = got.length, [h, sub] = said(n);
+  if (n < M.length) home.querySelector('.u-eyebrow')?.append(` · about ${window.JetCourse.UNITS[U].minutes} min in all`);
   D.body.classList.toggle('fun-on', n > 0);
   if (n) stage(h, sub); else list.insertAdjacentHTML('beforebegin', `<div class="fun-card"><p class="fun-h">${h}</p>${engine({ got: [] })}<p class="fun-sub">${sub}</p></div>`);
 
@@ -6093,7 +6094,7 @@ function play(done) {
   const back = D.activeElement, el = D.createElement('div'), off = [...D.body.children].filter(e => !e.inert && !/^(SCRIPT|STYLE)$/.test(e.tagName));
   el.className = 'f1o'; el.tabIndex = -1; el.setAttribute('role', 'dialog'); el.setAttribute('aria-modal', 'true'); el.setAttribute('aria-label', 'The opening');
   el.innerHTML = `<style>${CSS}</style><div class="o-bar"><button type="button" class="o-pause">Pause</button><button type="button" class="o-skip">Skip</button></div><div class="o-stage">${FLY}${SUM}${ESN}</div>
-<div class="o-words"><p class="o-safe" role="status"></p><p class="o-say" aria-live="polite"></p><div class="o-line" aria-hidden="true"><i></i></div><div class="o-card"><h2 tabindex="-1">${CARD.title}</h2><p>${CARD.who}</p><p>${CARD.can}</p><button type="button" class="o-go">Let’s go</button><button type="button" class="o-again">See it again</button></div></div>`;
+<div class="o-words"><p class="o-safe" role="status"></p><p class="o-say" aria-live="polite"></p><div class="o-line" aria-hidden="true"><i></i></div><div class="o-card"><h2 tabindex="-1">${CARD.title}</h2><p>${CARD.who}</p><p>${CARD.can}</p><p class="o-time">It takes about ${window.JetCourse.UNITS.f1.minutes} minutes. Your progress saves, so stop whenever you like.</p><button type="button" class="o-go">Let’s go</button><button type="button" class="o-again">See it again</button></div></div>`;
   D.body.appendChild(el); off.forEach(e => { e.inert = true; }); const over = D.documentElement.style.overflow; D.documentElement.style.overflow = 'hidden';
   const $ = s => el.querySelector(s), bar = $('.o-line i'), pause = $('.o-pause');
   if (!armed) arm(); let audio = armed; armed = null; let at = -1, clock = 0, last = 0, held = false, over_ = false, raf = 0;
@@ -7812,8 +7813,8 @@ html.u-short .u-seg > a{margin-top:var(--sp-3)}
   <p><a class="btn primary" id="go" href="#watch">Start the unit</a></p>
   <ol class="parts" id="parts"></ol>
 
-  <section class="part" id="watch"><h2>1 · Watch</h2><p class="why">About 4 min to listen, about 10 with the questions. You redo the fuel sum that went wrong in 1983, convert ESN 011’s fuel flow, turn a formula round and find the angle the air meets the fan tip.</p><div class="mount"><a class="btn" href="#watch">▶ Watch: Every number carries its unit</a></div></section>
-  <section class="part" id="practise"><h2>2 · Practise</h2><p class="why">Four missions, one for each skill. Three right answers finish a mission and build a part of ESN 011. Your progress saves, so stop whenever you like.</p><div class="mount"></div></section>
+  <section class="part" id="watch"><h2>1 · Watch</h2><p class="why">About 10 min with the questions, 4 of them listening. You redo the fuel sum that went wrong in 1983, convert ESN 011’s fuel flow, turn a formula round and find the angle the air meets the fan tip.</p><div class="mount"><a class="btn" href="#watch">▶ Watch: Every number carries its unit</a></div></section>
+  <section class="part" id="practise"><h2>2 · Practise</h2><p class="why">Four missions, one for each skill. Three right answers finish a mission and build a part of ESN 011. About 15 min. Your progress saves, so stop whenever you like.</p><div class="mount"></div></section>
   <section class="part" id="do"><h2>3 · Do: refuel the 767 right</h2><p class="why">Work it out first, by hand, then test it on a live model of the aircraft’s tanks. About 5 min.</p><div class="mount"></div></section>
 
   <section class="gate" id="gate" aria-labelledby="gh"></section>

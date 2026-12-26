@@ -49,6 +49,7 @@ const said = n => n === M.length ? ['ESN 011 is complete', P().state().done[`${U
 function dress(home) {
   const list = home.querySelector('.u-plist'); if (!list || home.querySelector('.fun-card, .fun-ms')) return;
   const got = earned(), n = got.length, [h, sub] = said(n);
+  if (n < M.length) home.querySelector('.u-eyebrow')?.append(` · about ${window.JetCourse.UNITS[U].minutes} min in all`);   // how long, said above the Start button
   D.body.classList.toggle('fun-on', n > 0);
   if (n) stage(h, sub); else list.insertAdjacentHTML('beforebegin', `<div class="fun-card"><p class="fun-h">${h}</p>${engine({ got: [] })}<p class="fun-sub">${sub}</p></div>`);
   /* the opening (fun/open.js) once more, for whoever has seen it or is past it */

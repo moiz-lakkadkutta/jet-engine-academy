@@ -1,6 +1,7 @@
 /* f1's missions (fun/missions.js, fun/look.css), on the built page: ESN 011 shows what the learner can do, and only that.
      node modules/00-foundations/lessons/f1/test/missions.mjs        QA_VIEWPORT 390 | 1280 (without it 1280)
    1  a new learner sees the flight on the stage, a blueprint of all six parts, and six missions, none done
+      the home says how long the lesson takes, and the minutes of its parts add up to that
    2  each finished thing builds its own part and no other; a skill that has faded keeps its part; all six and the engine runs
    3  showing it changes nothing stored; a skill's mission opens Practise at that skill
    4  a new part is told once, in a status line, without taking the focus, and goes away on a tap
@@ -29,6 +30,9 @@ const same = (a, c) => [...a].sort().join() === [...c].sort().join();
 async function judge(html, all = true) { const bad = []; let n = 0; const ok = (c, m) => { n++; if (!c) bad.push(m); };
   let p = await open(html), s = await see(p);
   ok(s.flight && !s.stage && s.plan === 6 && s.metal === 0 && s.n === 6 && !s.got.length, `1 a new learner: the flight, six blueprint parts, six open missions (${JSON.stringify(s)})`);
+  /* 1: how long it takes, said before the start, and the parts' own minutes add up to it */
+  const time = await p.evaluate(() => ({ all: +(/about (\d+) min in all/.exec(document.querySelector('#u-home .u-eyebrow')?.innerText) || [])[1], course: JetCourse.UNITS.f1.minutes, above: (() => { const e = document.querySelector('#u-home .u-eyebrow'), g = [...document.querySelectorAll('#u-home a,#u-home button')].find(x => /Start the unit/.test(x.textContent)); return !!e && !!g && e.getBoundingClientRect().bottom <= g.getBoundingClientRect().top; })(), parts: [...document.querySelectorAll('#u-home a.u-prow')].map(e => +(/(\d+) min/.exec(e.textContent) || [])[1]) }));
+  ok(time.all === time.course && time.above && time.parts.length === 3 && time.parts.reduce((a, x) => a + x, 0) === time.all, `1 the home says how long the lesson takes, and its parts add up to it (${JSON.stringify(time)})`);
   if (all) { const r = await p.evaluate(() => { const L = c => { const v = c.map(x => { x /= 255; return x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }); return .2126 * v[0] + .7152 * v[1] + .0722 * v[2]; }, rgb = t => t.match(/[\d.]+/g).slice(0, 3).map(Number), low = [];
       for (const th of ['light', 'dark']) { JetTheme.set ? JetTheme.set(th) : 0; document.documentElement.classList.remove('theme-light', 'theme-dark'); document.documentElement.classList.add('theme-' + th); F1Fun.toast(F1Fun.missions[0]);
         for (const e of document.querySelectorAll('.fun-mi .fun-t,.fun-mi .fun-p,.fun-mi .fun-p b,.fun-toast strong,.fun-toast .fun-l')) { const g = e.closest('button'), a = L(rgb(getComputedStyle(e).color)), z = L(rgb(getComputedStyle(g).backgroundColor)), k = (Math.max(a, z) + .05) / (Math.min(a, z) + .05); if (k < 4.5) low.push(`${th} ${e.className || e.tagName} ${k.toFixed(2)}`); } } return low; }); ok(!r.length, `6 words under 4.5:1: ${r.slice(0, 4).join('; ')}`);
@@ -79,6 +83,7 @@ async function judge(html, all = true) { const bad = []; let n = 0; const ok = (
 
 let pass = 0, fail = 0; const own = await judge(HTML); pass += own.n - own.bad.length; for (const m of own.bad) { fail++; console.log(`FAIL f1 at ${W}: ${m}`); }
 const plants = [
+  ['the home does not say how long the lesson takes', ' min in all`', '`', /1 the home says how long/],
   ['a faded skill loses its part', "|| s.last === 'faded'", '', /^2 a skill that has faded/],
   ['a part that is never drawn in metal', "k => M.findIndex(m => m.key === k)", "k => Math.max(0, M.findIndex(m => m.key === k && k !== 'design'))", /^[12] /],
   ['the wrong part for a skill', "'watch', part: 'compressor'", "'watch', part: 'turbine'", /^2 watch builds/],
