@@ -92,6 +92,8 @@ Decisions taken here:
   id to `MIGRATED` when its lane ships the bar; kit/course/test.js fails if that page does not inline coursebar.js.
 - Course bar on desktop also shows "Progress code", so a code can be pasted on any page at any width (DESIGN.md §6
   lists no overflow menu on desktop). On the hub the hub item is left out (the title names the page).
+- The copied progress code carries lesson practice (v2, 2026-12-22, owner's request): skill records, done flags and
+  simulator tasks. It leaves out act completion dates and the engine deck. Links stay v1, so a link never changes practice.
 - Act completion dates are recorded under `jet-course-acts` the first time the hub sees the act complete.
 - Order for previous/next: hub, prologue, chapters in story order with each proving ground after the chapter that
   leads to it, finale. Related simulator: the chapter's own proving ground, else its act's; Act I and simulators have none.
