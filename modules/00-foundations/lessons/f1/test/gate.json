@@ -2,6 +2,7 @@
   "tests": [
     {"run": "cues.mjs"},
     {"run": "missions.mjs"},
+    {"run": "quiet.mjs"},
     {"run": "open.mjs", "args": ["--width", "{width}"]},
     {"run": "fan3d.mjs"},
     {"run": "skills.mjs"},
