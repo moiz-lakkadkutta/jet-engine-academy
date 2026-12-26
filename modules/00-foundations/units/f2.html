@@ -4129,7 +4129,10 @@ const K = window.JetSkillsRT;
 const { PI, sig, sigz, pick, cycle, span, deg, rel } = K;
 const S = {};
 const LB = 2.2046, NLBF = 4.4482;
-const pv = (key, a, o) => { if (o && o.first) { K.LASTV = key + ':0'; K.LASTN = a.length; return a[0]; } return cycle(key, a); };
+
+
+const pv = (key, a, o) => { const f = window.F1Short ? window.F1Short.kind(key, a) : -1, i = f >= 0 ? f : o && o.first ? 0 : -1; if (i < 0) return cycle(key, a);
+  if (f >= 0) K.bags[key] = []; K.LASTV = key + ':' + i; K.LASTN = a.length; return a[i]; };
 const rad = x => x * PI / 180;
 
 S['f1.factor'] = {
@@ -4149,8 +4152,8 @@ S['f1.factor'] = {
         sense: 'An hour is 3,600 seconds and a kilogram is more than 2 pounds, so the number in lb/h is about 8,000 times the number in kg/s.' };
     }
     if (k === 'thrust') {
-      const m = pick(r, [{ what: 'A big airliner engine’s take-off thrust', lo: 200, hi: 480 }, { what: 'A narrow-body engine’s take-off thrust', lo: 90, hi: 150 }, { what: 'A business-jet engine’s take-off thrust', lo: 25, hi: 70 }]);
-      const F = span(r, m.lo, m.hi, 0.05), N = F * 1000, lbf = N / NLBF;
+      const BIG = { what: 'A big airliner engine’s take-off thrust', lo: 200, hi: 480 }, m = o && o.first ? BIG : pick(r, [BIG, { what: 'A narrow-body engine’s take-off thrust', lo: 90, hi: 150 }, { what: 'A business-jet engine’s take-off thrust', lo: 25, hi: 70 }]);
+      const F = span(r, m.lo, m.hi, 0.1), N = F * 1000, lbf = N / NLBF;
       return { ctx: `${m.what} is listed as ${sig(F)} kN. An American data sheet uses pounds-force (lbf). Convert it.`,
         givens: [['thrust', F, 'kN'], ['1 kN', 1000, 'N'], ['1 lbf', NLBF, 'N']],
         steps: [{ label: 'Thrust', show: `${sig(F)} kN × 1,000 N/kN`, v: N, unit: 'N' },
@@ -4161,7 +4164,7 @@ S['f1.factor'] = {
         sense: 'One pound-force is about 4.4 N, so the lbf number is a little under a quarter of the newton number.' };
     }
 
-    const m = pick(r, [{ what: 'A twin-engine airliner', need: [15000, 40000], on: [0.15, 0.4] }, { what: 'A regional jet', need: [5000, 9000], on: [0.15, 0.4] }, { what: 'A large helicopter', need: [1500, 3000], on: [0.2, 0.5] }]);
+    const TWIN = { what: 'A twin-engine airliner', need: [15000, 40000], on: [0.15, 0.4] }, m = o && o.first ? TWIN : pick(r, [TWIN, { what: 'A regional jet', need: [5000, 9000], on: [0.15, 0.4] }, { what: 'A large helicopter', need: [1500, 3000], on: [0.2, 0.5] }]);
     const need = span(r, m.need[0], m.need[1], 10), rho = span(r, 0.775, 0.84, 0.001), onL = Math.round(need / rho * span(r, m.on[0], m.on[1], 0.01) / 10) * 10;
     const onKg = onL * rho, more = need - onKg, addL = more / rho;
     return { ctx: `${m.what}: the dripsticks show ${sig(onL)} L on board. The flight plan needs ${sig(need)} kg. The delivery note gives today’s fuel a density of ${sig(rho, 3)} kg/L. How many litres must the truck add?`,
@@ -4306,7 +4309,7 @@ S['f1.angle'] = {
         swim: () => { const a = span(r, 0.6, 1.6, 0.01), b = span(r, 0.3, 1.2, 0.01); return { a, b, ctx: `A swimmer heads straight across a river at ${sig(a)} m/s, and the current carries her downstream at ${sig(b)} m/s. At what angle from her heading does she really move?`, g: [['across', a, 'm/s'], ['current', b, 'm/s']], op: 'the current', ad: 'her speed across' }; },
         drift: () => { const a = span(r, 40, 75, 0.5), b = span(r, 5, 20, 0.5); return { a, b, ctx: `A light aircraft flies at ${sig(a)} m/s through the air, and a wind from the side, at right angles, carries it across its path at ${sig(b)} m/s. By what angle does its track over the ground drift from its heading?`, g: [['airspeed', a, 'm/s'], ['crosswind', b, 'm/s']], op: 'the crosswind', ad: 'the airspeed' }; } }[m]();
       const t = T.b / T.a, b = deg(Math.atan(t));
-      return { ctx: T.ctx, givens: T.g,
+      return { ctx: T.ctx, givens: T.g, fig: { t: m === 'comp' ? 'fan' : m, a: T.a, b: T.b, ang: b, ask: 'ang' },
         steps: [{ label: 'tan of the angle', show: `opposite ÷ adjacent = ${sig(T.b)} ÷ ${sig(T.a)}`, v: t, unit: '', tol: Math.abs(t) * 0.005, traps: [[T.a / T.b, `Wrong way up: opposite is ${T.op}, adjacent is ${T.ad}.`]] },
                 { label: 'The angle', show: `tan⁻¹(${sigz(t, 4)})`, v: b, unit: '°', traps: [[Math.atan(t), 'That is in radians. Set the calculator to degrees.']] }],
         ask: 'Angle', ans: b, unit: '°', tol: 0.2,
@@ -4318,31 +4321,32 @@ S['f1.angle'] = {
       const m = pick(r, ['cross', 'climb']);
       if (m === 'cross') { const V = span(r, 5, 20, 0.1), a = pick(r, [20, 25, 30, 35, 40, 50, 55, 60, 65, 70]), c = V * Math.sin(rad(a));
         return { ctx: `The wind blows at ${sig(V)} m/s from ${a}° to one side of the runway. How big is the crosswind: the part of the wind across the runway?`,
-          givens: [['wind', V, 'm/s'], ['angle from the runway', a, '°']],
+          givens: [['wind', V, 'm/s'], ['angle from the runway', a, '°']], fig: { t: 'cross', a: V * Math.cos(rad(a)), b: c, ang: a, ask: 'opp' },
           steps: [{ label: 'sin of the angle', show: `sin ${a}°`, v: Math.sin(rad(a)), unit: '', tol4: true, traps: [[Math.cos(rad(a)), 'That is cos. The crosswind is opposite the angle: sin.']] },
                   { label: 'Crosswind', show: `${sig(V)} m/s × ${sigz(Math.sin(rad(a)), 4)}`, v: c, unit: 'm/s' }],
           ask: 'Crosswind', ans: c, unit: 'm/s', tol: rel(c, 0.01),
           traps: [[V * Math.cos(rad(a)), 'That is the headwind, along the runway (cos). The crosswind is across it, opposite the angle: sin.'], [V * Math.tan(rad(a)), 'Use sin: the wind is the long side, and opposite ÷ long side is sin.'], [V * Math.sin(a), 'Your calculator is in radians. Switch it to degrees.']],
           hints: ['The wind is the long side (hypotenuse). The crosswind is opposite the angle.', 'crosswind = wind × sin(angle).'],
           sense: `The crosswind is smaller than the wind itself, and ${a < 45 ? 'smaller' : 'larger'} than the headwind part, because the angle is ${a < 45 ? 'under' : 'over'} 45°.` }; }
-      const V = span(r, 70, 120, 0.5), g = span(r, 3, 8, 0.1), h = V * Math.sin(rad(g));
-      return { ctx: `An airliner climbs at ${sig(V)} m/s along a path tilted ${sig(g)}° above the horizontal. How fast does it gain height?`,
-        givens: [['speed along the path', V, 'm/s'], ['climb angle', g, '°']],
+
+      const V = span(r, 120, 200, 0.5), g = span(r, 15, 40, 1), h = V * Math.sin(rad(g));
+      return { ctx: `A fighter jet climbs at ${sig(V)} m/s along a path tilted ${sig(g)}° above the horizontal. How fast does it gain height?`,
+        givens: [['speed along the path', V, 'm/s'], ['climb angle', g, '°']], fig: { t: 'climb', a: V * Math.cos(rad(g)), b: h, ang: g, ask: 'opp' },
         steps: [{ label: 'sin of the angle', show: `sin ${sig(g)}°`, v: Math.sin(rad(g)), unit: '', tol4: true },
                 { label: 'Rate of climb', show: `${sig(V)} m/s × ${sigz(Math.sin(rad(g)), 4)}`, v: h, unit: 'm/s' }],
         ask: 'Rate of climb', ans: h, unit: 'm/s', tol: rel(h, 0.01),
         traps: [[V * Math.cos(rad(g)), 'That is the speed along the ground (cos). Height is opposite the angle: sin.'], [V * Math.sin(g), 'Your calculator is in radians. Switch it to degrees.'], [V * Math.tan(rad(g)), 'The path is the long side: opposite ÷ long side is sin.']],
         hints: ['The path is the long side. Height gained is opposite the climb angle.', 'rate of climb = speed × sin(angle).'],
-        sense: `A small angle: the rate of climb is a small part of the speed, about ${sigz(Math.sin(rad(g)) * 100, 2)} %.` };
+        sense: `The angle is under 45°, so the jet gains height more slowly than it moves forward: here ${sigz(Math.sin(rad(g)) * 100, 2)} % of its speed goes into height.` };
     }
     const m = pick(r, ['fan', 'swim']);
     const a = m === 'fan' ? span(r, 140, 200, 0.5) : span(r, 0.6, 1.6, 0.01), b = m === 'fan' ? span(r, 300, 460, 0.5) : span(r, 0.3, 1.2, 0.01), W = Math.hypot(a, b);
     return { ctx: m === 'fan' ? `At a fan blade tip the air flows in along the axis at ${sig(a)} m/s, and the blade moves across it at ${sig(b)} m/s. How fast does the air meet the blade, as the blade sees it?` : `A swimmer heads straight across a river at ${sig(a)} m/s, and the current carries her downstream at ${sig(b)} m/s. How fast does she really move?`,
-      givens: [[m === 'fan' ? 'axial speed Cx' : 'across', a, 'm/s'], [m === 'fan' ? 'blade speed U' : 'current', b, 'm/s']],
-      steps: [{ label: 'Sum of the squares', show: `${sig(a)}² + ${sig(b)}²`, v: a * a + b * b, unit: 'm²/s²', traps: [[(a + b) ** 2, 'Square each side first, then add.']] },
-              { label: 'The long side', show: `√${sig(a * a + b * b)}`, v: W, unit: 'm/s' }],
+      givens: [[m === 'fan' ? 'axial speed Cx' : 'across', a, 'm/s'], [m === 'fan' ? 'blade speed U' : 'current', b, 'm/s']], fig: { t: m, a, b, ang: deg(Math.atan(b / a)), ask: 'hyp' },
+      steps: [{ label: 'Each speed squared, then added', show: `${sig(a)}² + ${sig(b)}²`, v: a * a + b * b, unit: 'm²/s²', traps: [[(a + b) ** 2, 'Square each side first, then add.'], [a + b, 'You added the two speeds. They are at right angles, so square each one first, then add the squares.']] },
+              { label: 'The long side', show: `√${sig(a * a + b * b)}`, v: W, unit: 'm/s', traps: [[a + b, 'You added the two speeds. At right angles they do not simply add: take the square root of the line above.']] }],
       ask: 'Speed', ans: W, unit: 'm/s', tol: rel(W, 0.005),
-      traps: [[a + b, 'Speeds at right angles do not simply add. The long side is √(a² + b²).'], [a * a + b * b, 'That is the square. Take the square root.'], [Math.abs(b - a), 'Add the squares, do not subtract the speeds.']],
+      traps: [[a + b, 'You added the two speeds. At right angles they do not simply add: the long side is √(a² + b²).'], [a * a + b * b, 'That is the square. Take the square root.'], [Math.abs(b - a), 'Add the squares, do not subtract the speeds.']],
       hints: ['The two speeds are at right angles: Pythagoras.', 'long side = √(a² + b²).'],
       sense: 'The long side is longer than either speed alone, and shorter than the two added together.' };
   }
