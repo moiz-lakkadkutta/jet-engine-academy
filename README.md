@@ -1,67 +1,105 @@
 # Jet Engine Academy
 
-Learn how jet engines work, from your first sum to PhD research, by following one engine through its whole life.
+**There is a fire inside every jet engine that is hotter than the melting point of the metal around it. The metal survives, for thousands of flights. Come and find out how.**
 
-**▶ Start now: https://moiz-lakkadkutta.github.io/jet-engine-academy/**
+This is a free course that takes you from your first sum to PhD research by following one engine, serial number **ESN 011**, through its whole life. You build it, light it, fly it, break it and overhaul it. Then you design your own.
 
-It's free, runs in your browser and needs no account or install.
+### [▶ Start the engine](https://moiz-lakkadkutta.github.io/jet-engine-academy/)
+
+It runs in your browser. No account, no install.
 
 [![Watch the 55-second film: go through a jet engine as the air](docs/film/poster.jpg)](https://moiz-lakkadkutta.github.io/jet-engine-academy/docs/film/breathe-in-16x9.mp4)
 
-**Watch the film** (55 seconds, sound on): [wide](https://moiz-lakkadkutta.github.io/jet-engine-academy/docs/film/breathe-in-16x9.mp4) · [vertical, for phones](https://moiz-lakkadkutta.github.io/jet-engine-academy/docs/film/breathe-in-9x16.mp4)
+**Be the air for 55 seconds** (sound on): [wide](https://moiz-lakkadkutta.github.io/jet-engine-academy/docs/film/breathe-in-16x9.mp4) · [vertical, for phones](https://moiz-lakkadkutta.github.io/jet-engine-academy/docs/film/breathe-in-9x16.mp4)
 
 ---
 
+## Meet ESN 011
+
+A big two-spool airliner turbofan. At full take-off power:
+
+| | |
+|---|---|
+| **It pushes with 307 kN** | Enough to hold up about 31 tonnes, from an engine that weighs about 6 |
+| **It squeezes air to 40 times the pressure** | Before any fuel is burned |
+| **It burns at about 1,600 °C** | That is the gas arriving at the turbine |
+| **Its core shaft turns 175 times a second** | 10,500 rpm |
+| **Its fan tips move faster than sound** | While the aircraft is still standing on the runway |
+
+ESN 011 is the course's own reference engine, in the class of the GEnx on a Boeing 787. Its numbers come from the course's engine model and from public data on real engines.
+
+### A puzzle to take with you
+
+At cruise, ESN 011's jets push with 133.8 kN. The pylon that holds the engine to the wing feels only 40.1 kN.
+
+**Where did the other 93.7 kN go?** Nothing is broken and nothing is leaking. [Find out in this 35-minute lesson](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/03-cycle-and-performance/units/c1.html).
+
 ## Your first 10 minutes
 
-1. **Open the course hub** (the link above). It shows the whole journey and where you are on it.
-2. **Press the big orange button** ("Start: Knowledge tree" on your first visit, "Continue: …" after that). It opens the knowledge tree, a 3D engine you can spin, zoom and take apart.
-3. **Follow one breath of air** through the engine on the guided tour. You'll see the air get squeezed, burned and thrown out the back, with its temperature and pressure at every step.
-4. **Press "Next ›"** in the bar at the top of the page. It takes you to the next chapter in order.
+1. **[Open the course hub](https://moiz-lakkadkutta.github.io/jet-engine-academy/)** and press **Start: Knowledge tree**. You get a 3D engine you can spin, zoom and take apart.
+2. **Follow one breath of air** on the guided tour. Watch it get squeezed, burned and thrown out the back, with its temperature and pressure at every step.
+3. **Press "Next ›"** in the top bar to go to the next chapter.
 
-The bar has **Hub**, **‹ Prev**, **Next ›**, a shortcut to the simulator that goes with the chapter, and your **Progress code**.
-
-> **The course is being joined up.** The knowledge tree, Cycle & performance (chapter 4), Controls (chapter 11), the Engine Lab and the Engine Workbench already have the bar and show up as links on the hub. The other chapters work fully but don't have the bar yet, and the hub lists them as "Not yet in the new course". Until they move over, open them from **The route** table below.
+When you come back, the hub's button says **Continue** and takes you to where you stopped.
 
 ## The story you're in
 
-You join the team that builds one jet engine, serial number **ESN 011**, a big two-spool airliner turbofan. Each chapter gives you a job on that team, from apprentice to chief engineer. When you finish a chapter you sign one line of the engine's **traveller**, the build card real engines carry through the factory. The hub shows your traveller, so you can see how far you've come.
+You join the team that builds ESN 011. Every chapter gives you a new job, from apprentice to chief engineer. In one of them you *are* the engine's computer, for a whole flight.
 
-At the end you stop working on someone else's engine and design your own.
+Real engines move through the factory with a build card called the **traveller**, and every station signs it. ESN 011 has one too. Learn every concept in a chapter and you sign its line. The hub shows the card filling up.
+
+The last line is not for ESN 011. It is for **ESN 001**, the engine you design yourself.
 
 ## The route
 
-Thirteen chapters in seven acts, plus a simulator at the end of most acts where you try out what you just learned. Do them in this order. Some advanced ideas link forward to a later chapter; those links say so, and nothing is locked.
+Thirteen chapters in seven acts. Most acts end in a simulator, where you try out what you just learned. Go in this order; nothing is locked.
 
 | Act | Chapter | You become | Then try it in |
 |---|---|---|---|
-| Prologue | [Knowledge tree](knowledge-tree/index.html): one breath of air through the engine | Visitor | |
-| I · Meet the engine | 1. [Foundations](modules/00-foundations/index.html): the maths, physics and computing you need | Apprentice | |
-| | 2. [Architectures & history](modules/01-architectures-and-history/index.html): why engines look the way they do | Architect | |
-| II · Learn its language | 3. [Thermofluids](modules/02-thermofluids/index.html): gas laws, flow and shocks in one duct | Flow physicist | |
-| | 4. [Cycle & performance](modules/03-cycle-and-performance/index.html): where the fuel goes; you freeze ESN 011's design | Performance engineer | **Engine Lab**: match your cycle to a real engine |
-| III · Follow the breath | 5. [Turbomachinery](modules/05-turbomachinery/index.html): fans, compressors and turbines | Blade aerodynamicist | |
-| | 6. [Combustion](modules/06-combustion-fuels-emissions/index.html): fire in a hurricane, fuels and emissions | Flame keeper | |
-| | 7. [Inlets, nozzles & acoustics](modules/04-inlets-nozzles-acoustics/index.html): the doorways, and the noise | Integration engineer | **[Shape Lab](simulator/shape-lab/index.html)** |
-| IV · Survive the fire | 8. [Materials](modules/08-materials-and-manufacturing/index.html): what it's made of and how | Metallurgist | |
-| | 9. [Heat transfer & cooling](modules/07-heat-transfer-and-cooling/index.html): how metal survives gas hotter than its melting point | Thermal engineer | |
-| | 10. [Structures](modules/09-structures-and-rotordynamics/index.html): stress, vibration and spinning rotors | Stress engineer | **[Life Lab](simulator/life/index.html)** |
-| V · Give it a brain | 11. [Controls](modules/10-controls-sensors-systems/index.html): you are the engine's computer for one flight | The FADEC | **[Transients Lab](simulator/transients/index.html)** |
-| VI · Live a life | 12. [Testing, certification & MRO](modules/11-testing-certification-mro/index.html): test cell, certification, 20,000 flights, overhaul | Test and fleet engineer | **[Engine Workbench](simulator/workbench/index.html)** |
-| VII · What comes next | 13. [Future propulsion](modules/12-future-propulsion/index.html): what replaces ESN 011 | Futurist | **[Experimental Lab](simulator/experimental/index.html)** |
-| Finale | [Engine Workshop](simulator/sandbox/index.html): build your own engine, ESN 001 | Chief engineer | |
+| Prologue | [Knowledge tree](https://moiz-lakkadkutta.github.io/jet-engine-academy/knowledge-tree/index.html): one breath of air through the engine | Visitor | |
+| I · Meet the engine | 1. [Foundations](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/00-foundations/index.html): thirteen questions from the engine, and the maths, physics and code to answer them | Apprentice | |
+| | 2. [Architectures & history](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/01-architectures-and-history/index.html): one fire becomes nine engines | Architect | |
+| II · Learn its language | 3. [Thermofluids](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/02-thermofluids/index.html): squeeze, push and heat the air in one duct | Flow physicist | |
+| | 4. [Cycle & performance](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/03-cycle-and-performance/index.html): where the fuel goes; you freeze ESN 011's design | Performance engineer | **[Engine Lab](https://moiz-lakkadkutta.github.io/jet-engine-academy/simulator/workbench/index.html#act=2)**: match your cycle to a real engine |
+| III · Follow the breath | 5. [Turbomachinery](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/05-turbomachinery/index.html): the blades that squeeze the air, and what makes them stall | Blade aerodynamicist | |
+| | 6. [Combustion](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/06-combustion-fuels-emissions/index.html): keep a fire lit in a hurricane | Flame keeper | |
+| | 7. [Inlets, nozzles & acoustics](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/04-inlets-nozzles-acoustics/index.html): the engine's doorways, and its noise | Integration engineer | **[Shape Lab](https://moiz-lakkadkutta.github.io/jet-engine-academy/simulator/shape-lab/index.html)**: reshape the parts you just met |
+| IV · Survive the fire | 8. [Materials](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/08-materials-and-manufacturing/index.html): zoom into the metal until you can see why it holds | Metallurgist | |
+| | 9. [Heat transfer & cooling](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/07-heat-transfer-and-cooling/index.html): how a blade survives gas hotter than its melting point | Thermal engineer | |
+| | 10. [Structures](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/09-structures-and-rotordynamics/index.html): stress, vibration and spinning rotors | Stress engineer | **[Life Lab](https://moiz-lakkadkutta.github.io/jet-engine-academy/simulator/life/index.html)**: fly 25 years of one turbine blade in 16 seconds |
+| V · Give it a brain | 11. [Controls](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/10-controls-sensors-systems/index.html): you are the engine's computer for one flight | The FADEC | **[Transients Lab](https://moiz-lakkadkutta.github.io/jet-engine-academy/simulator/transients/index.html)**: rewrite the computer and break things |
+| VI · Live a life | 12. [Testing, certification & MRO](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/11-testing-certification-mro/index.html): first run, certification, 20,000 flights, overhaul | Test and fleet engineer | **[Engine Workbench](https://moiz-lakkadkutta.github.io/jet-engine-academy/simulator/workbench/index.html)**: test an engine inside out |
+| VII · What comes next | 13. [Future propulsion](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/12-future-propulsion/index.html): what replaces ESN 011 | Futurist | **[Experimental Lab](https://moiz-lakkadkutta.github.io/jet-engine-academy/simulator/experimental/index.html)**: fly fourteen candidates and see which survive the physics |
+| Finale | [Engine Workshop](https://moiz-lakkadkutta.github.io/jet-engine-academy/simulator/sandbox/index.html): an empty bench, and your own engine | Chief engineer | |
 
-The Engine Lab opens from chapter 4 (press **Freeze your cycle**, or **Engine Lab** in the top bar).
+> **The course is being joined up.** Every chapter and simulator above works today. Some don't have the shared top bar yet, and the hub lists those as "Not yet in the new course" without a link. Open them from this table.
+
+## New: lessons that go deep on one idea
+
+Chapters show you the whole picture. **Units** take one idea and stay with it until you can use it on your own. Each has four parts:
+
+1. **Review:** check what you already know.
+2. **Watch:** see the idea worked out on an animated board, in about 4 minutes.
+3. **Practise:** solve it until each skill is right three times on your own.
+4. **Do:** finish a design task on a live model.
+
+Skills you master come back for review after 1, 3, 10 and 30 days, so they stick. Thirteen units are live, from about 30 minutes to 2 hours each:
+
+| Chapter | Units |
+|---|---|
+| Foundations | [Every number carries its unit](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/00-foundations/units/f1.html) · [Two dials, one tank](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/00-foundations/units/f2.html) · [Push it down, it moves to the side](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/00-foundations/units/f3.html) |
+| Thermofluids | [Where did the heat come from?](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/02-thermofluids/units/t1.html) · [Why can't we have it all back?](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/02-thermofluids/units/t2.html) · [Where did the air go?](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/02-thermofluids/units/t3.html) |
+| Cycle & performance | [What you throw, minus what you swallow](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/03-cycle-and-performance/units/c1.html) · [Squeeze first, then burn](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/03-cycle-and-performance/units/c2.html) · [Where the fuel goes](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/03-cycle-and-performance/units/c3.html) · [The number airlines buy](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/03-cycle-and-performance/units/c4.html) |
+| Turbomachinery | [One equation runs every fan](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/05-turbomachinery/units/m1.html) · [Three numbers judge any stage](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/05-turbomachinery/units/m2.html) · [Why a compressor needs so many stages](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/05-turbomachinery/units/m3.html) |
+
+[See all units](https://moiz-lakkadkutta.github.io/jet-engine-academy/docs/lessons/index.html), or press **All units** on the hub.
 
 ## How a chapter works
 
-Chapters share one shape, so once you've done one you know the rest:
-
-- **A 3D stage fills the screen** and the lesson floats over it. Drag to spin, scroll or pinch to zoom, and use the controls to explode parts or change the throttle.
-- **Each idea starts from everyday life** (a bicycle pump getting hot, a spray can going cold), then shows it in the engine, then gives you the maths.
-- **You do something for every idea**: drag a slider, make a prediction, run a calculation, with instant feedback.
-- **Levels run from Beginner to PhD.** Filter by level if you want. Beginners can read only the Beginner and Intermediate parts and still understand the engine; the deeper parts are there when you want them.
-- **Check yourself** at the end with a short quiz that explains wrong answers.
+- **The engine fills the screen** in 3D and the lesson floats over it. Drag to spin, scroll or pinch to zoom, pull it apart, change the throttle.
+- **Every idea starts with something you have felt:** a bicycle pump getting hot, a spray can going cold. Then you see it in the engine. Then you get the maths.
+- **You do something for every idea:** drag a slider, make a prediction, run a calculation, and see the result at once.
+- **A short quiz at the end** explains the answers you got wrong.
 
 ### Which level am I?
 
@@ -73,18 +111,24 @@ Chapters share one shape, so once you've done one you know the rest:
 | Graduate | MSc and early PhD |
 | PhD / research | Open questions and frontier methods |
 
-If you're new, start at the beginning and stay on Beginner and Intermediate. If you already know thermodynamics, you can still start at the beginning: the story carries through, and you can skim.
+New to this? Start at the beginning and stay on Beginner and Intermediate. Those two levels alone are enough to understand the engine. Already know thermodynamics? Start at the beginning anyway and skim: the story carries through.
 
 ## Your progress
 
-- **It saves itself** in your browser as you tick off concepts. Come back any time on the same browser and pick up where you left off.
-- **Moving to another device or browser?** Press **Progress code** in the top bar, copy the line of text, and paste it into the same box on the other device. Progress from both is combined; nothing is lost.
-- **Clearing your browser data clears your progress**, so copy your progress code first if you want to keep it.
+- **It saves itself** in your browser as you go.
+- **Changing device or browser?** Press **Progress code** in the top bar, copy the text, and paste it into the same box on the other device. Progress from both is combined.
+- **Clearing your browser data clears your progress**, so copy your progress code first.
 - **Your engine travels too.** When you freeze a cycle or lock a design, links between pages carry it along, so the simulator opens on *your* engine.
 
-## Hands-on work beyond the browser
+## Get your hands dirty
 
-Each module folder has an `exercises/` folder with worksheets, Python starters, data and worked solutions (open the solutions only after you've tried). For example, [module 03's exercises](modules/03-cycle-and-performance/exercises/) have you build a turbofan model, rebuild it in NASA's pyCycle, and do kitchen-table experiments. Anything involving heat, pressure, fuel or spinning parts says so plainly: do those with supervision.
+Every module has an `exercises/` folder with work to do away from the course page. In [chapter 4's exercises](modules/03-cycle-and-performance/exercises/) you can:
+
+- build a turbofan model in Python, then rebuild it in NASA's pyCycle
+- play engine detective and find the worn part from its measurements
+- run experiments at the kitchen table with a balloon, string and a bicycle pump
+
+Try each one before you open its solution. Anything involving heat, pressure, fuel or spinning parts says so plainly: do those with supervision.
 
 ## Run it on your own computer (optional)
 
@@ -129,6 +173,8 @@ knowledge-tree/        the 3D knowledge tree, tree.json, modules.md
 modules/NN-name/
   index.html           the chapter page, one self-contained file
   README.md            scope, concept list, status
+  units/               deep lessons on one idea, one self-contained file each
+  lessons/             the units' sources
   models/              3D model code or glTF files
   exercises/           worksheets, notebooks, data, solutions
   assets/              images and data
@@ -136,6 +182,7 @@ simulator/             Engine Workbench (and Engine Lab view), Shape Lab, Life L
                        Transients Lab, Experimental Lab, Workshop (sandbox), core
 kit/                   shared physics, design system, course bar, reference numbers
 design/                story bible and design notes
+docs/                  the film, the list of all units, plans
 tools/                 build, test and page registry
 modules.json           module list
 ```
