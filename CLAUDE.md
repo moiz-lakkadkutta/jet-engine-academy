@@ -4,7 +4,7 @@ A from-scratch-to-PhD course on jet engines, told as the story of one engine, ES
 
 ## Read first
 
-- `README.md`: the quality gate and the course style guide. Anything below the gate gets rebuilt, not patched.
+- `docs/AUTHORS.md`: the quality gate and the course style guide (`README.md` is the front page for learners). Anything below the gate gets rebuilt, not patched.
 - `design/story.md`: the story bible (ESN 011, the acts, each chapter's copy).
 - `kit/README.md`: what the kit holds and how a page uses it.
 - `kit/DESIGN.md`: the design system every page follows: tokens, the one theme mechanism and its pre-paint snippet, the JetTemp temperature scale and legend, the lesson step, phone and desktop layout, the course bar, the hub, simulator states, the Engine Lab view and the 3D stage contract.
@@ -12,6 +12,7 @@ A from-scratch-to-PhD course on jet engines, told as the story of one engine, ES
 - `kit/reference/GLOSSARY.md`: the course's words, notation, stations and units, and ESN 011's reference numbers. The numbers themselves live in JetRef (`kit/reference/reference.js`, data in `reference-engine.json`).
 - `tools/pages.json` and `<page folder>/page.json`: the page registry. page.json says how the page is built today (`build`), whether it is still on its own build (`legacy`), its sources, what it loads from outside its folder (`deps`, `cdn`) and the recorded hashes.
 - `CREW.md`: the lane contract, for anyone working on one page in a lane.
+- `docs/learnings/`: what building the first 13 lessons taught us: writing and marking, testers, voice, testing and merging, and the open faults.
 
 ## Lane rules
 

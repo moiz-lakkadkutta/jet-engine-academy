@@ -16,7 +16,7 @@
    Last line: "visible: N passed, M failed". */
 import { chromium } from '../../../tools/qa/node_modules/playwright/index.mjs'; import { fileURLToPath } from 'node:url';
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url)), SHOTS = process.env.SHOTS || '', ONLY = (process.env.ONLY || '').split(',').filter(Boolean), units = (await import('./units.mjs')).pick(process.argv.slice(2));
-let fails = 0, passes = 0; const b = await chromium.launch(), wait = (p, n) => p.waitForTimeout(n);
+let fails = 0, passes = 0; const b = await chromium.launch(), wait = (p, n) => p.evaluate(ms => new Promise(r => setTimeout(() => requestAnimationFrame(() => requestAnimationFrame(r)), ms)), n);   // on the page's own clock and frames: on a busy computer the test's clock runs ahead of a scroll the page has left for its next frame
 const open = async (u, hash, w, h, state) => { const ctx = await b.newContext({ viewport: { width: w, height: h }, reducedMotion: 'reduce', hasTouch: w < 600 }), pg = await ctx.newPage(); pg.errs = []; pg.on('pageerror', e => pg.errs.push(e.message)); await ctx.route(/^(https?|wss?):/, r => r.abort());
   await pg.addInitScript(s => { let x = 7; Math.random = () => (x = (x * 16807) % 2147483647) / 2147483647; if (s && !sessionStorage.seeded) { sessionStorage.seeded = 1; for (const k in s) localStorage.setItem(k, s[k]); }
     window.__view = () => { const s = document.querySelector('#u-scroll').getBoundingClientRect(), g = document.querySelector('#u-seg'); return [s.top + (g.offsetParent ? g.offsetHeight : 0), Math.min(s.bottom, innerHeight)]; };

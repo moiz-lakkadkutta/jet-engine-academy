@@ -432,10 +432,12 @@ for (const u of units) {
   /* the first step's own line gives its answer: read it as a learner does (after its last "=", numbers and signs, units left out), work it out and type that */
   const rp = await pg.evaluate(() => { const P = __practice.P, li = document.querySelector('#practise .item li.blank:has(input:not(:disabled))') || [...document.querySelectorAll('#practise .item .chain li')].pop(), sh = li && li.querySelector('.sh'), t = (sh || li || { textContent: '' }).textContent.split('=').pop().trim(), v = P.steps && li && li.dataset.i ? P.steps[+li.dataset.i].v : P.expr ?? P.ans;
     const k = t.replace(/,/g, '').match(/\d+(?:\.\d+)?|[×÷−+]| - /g) || []; let sum = null; if (k.length > 2 && k.length % 2 && k.every((x, n) => /\d/.test(x) === !(n % 2)) && !/\(\s*[\d.]|√|\^/.test(t)) { sum = +k[0]; for (let i = 1; i < k.length - 1; i += 2) { const n = +k[i + 1], o = k[i].trim(); sum = o === '×' ? sum * n : o === '÷' ? sum / n : o === '+' ? sum + n : sum - n; } }
-    return { t, sum, v: typeof v === 'number' ? String(+v.toPrecision(6)) : String(v) }; });
+    return { t, sum, v: typeof v === 'number' ? String(+v.toPrecision(6)) : String(v), raw: typeof v === 'number' ? v : null }; });
   if (rp.sum === null) skip('the sum shown on the first step', `its line holds no plain sum: "${rp.t}"; the problem's own answer is typed instead`);
   else ok(Math.abs(rp.sum / +rp.v - 1) < .006, `${tag} Practise: the sum shown on the first step gives its answer (${rp.t} = ${+rp.sum.toPrecision(5)}, ${rp.v})`);
-  const rv = rp.sum === null ? rp.v : String(+rp.sum.toPrecision(5));
+  /* a last zero is typed too, as the page asks: 40.0 for 39.9998, not 40. It goes by the problem's own answer, as the page does: only an answer that is exactly 40 stays 40 */
+  const typed = (x, k) => { const t = String(+x.toPrecision(k)), z = x.toPrecision(3), few = (/\./.test(t) ? t : t.replace(/0+$/, '')).replace(/\D/g, '').replace(/^0+/, '').length < 3; return few && /\./.test(z) && !/e/.test(z) && rp.raw !== null && Math.abs(rp.raw - +t) > 1e-9 * Math.abs(rp.raw) ? z : t; };
+  const rv = rp.sum !== null ? typed(rp.sum, 5) : rp.raw !== null ? typed(rp.raw, 6) : rp.v;
   { const i = pg.locator('#practise .item form input:visible:not([disabled])').first(); await i.fill(rv); await i.press('Enter'); await pg.waitForTimeout(1100); }
   const rg = await pg.evaluate(() => { const fb = [...document.querySelectorAll('#practise .item .fb')].find(e => e.offsetParent && e.textContent.trim()), g = document.querySelector('#practise .item > .go'); if (!fb || !g) return null; const a = fb.getBoundingClientRect(), b = g.getBoundingClientRect(); return { t: fb.textContent.slice(0, 20), top: Math.round(a.top), go: Math.round(b.top), end: Math.round(b.bottom), seg: Math.round(document.querySelector('#u-seg').getBoundingClientRect().bottom) }; });
   ok(rg && /Right/.test(rg.t) && rg.top >= rg.seg && rg.top + 40 < rg.go && rg.end <= VP.height, `${tag} Practise: the verdict on a right answer is in view, with Next problem (${JSON.stringify(rg)})`);
@@ -502,9 +504,13 @@ for (const u of units) {
   ({ ctx, pg, errs } = await open(u, '#home'));
   await ctx.close();
   const dbl = [];
-  for (const [k, a] of asks.entries()) { ({ ctx, pg, errs } = await open(u, `#watch&step=${a.i + 1}`)); await answer(a);
-    const [x, y] = await spot('[data-lesson-root] .ask .go'), next = asks.find(n => n.i === a.i + 1);
-    await pg.mouse.click(x, y); await pg.waitForTimeout(120); await pg.mouse.click(x, y); if (k === 0) { await pg.waitForTimeout(250); await pg.mouse.click(x, y); }   // a third click, more than 400 ms after the first
+  /* the page drops a click for 400 ms after the one before it, and lets a later one work. On a busy computer the test's own clicks can come later than that: then the
+     try says nothing, and the question is opened again. Six late tries are a failure, never a pass */
+  for (const [k, a] of asks.entries()) { let next, late = 0;
+    for (let tries = 1; ; tries++) { ({ ctx, pg, errs } = await open(u, `#watch&step=${a.i + 1}`)); await answer(a);
+      const [x, y] = await spot('[data-lesson-root] .ask .go'); next = asks.find(n => n.i === a.i + 1); await pg.evaluate(() => { window.__ups = []; addEventListener('mouseup', e => __ups.push(e.timeStamp), true); });
+      await pg.mouse.click(x, y); await pg.waitForTimeout(120); await pg.mouse.click(x, y); if (k === 0) { await pg.waitForTimeout(250); await pg.mouse.click(x, y); }   // a third click, more than 400 ms after the first
+      late = await pg.evaluate(() => Math.max(...__ups.slice(1).map((t, i) => t - __ups[i]))); if (late < 400) break; if (tries === 6) { dbl.push(`step ${a.i + 1}: this computer is too slow to judge, ${Math.round(late)} ms between two clicks`); break; } await ctx.close(); }
     await pg.waitForTimeout(400);
     const z = await at(), hash = await pg.evaluate(() => location.hash), touched = next && await pg.locator('[data-lesson-root] .ask .go').isVisible();
     if (z !== a.i + 1 || !hash.startsWith('#watch') || touched) dbl.push(`step ${a.i + 1} -> ${z + 1} ${hash}${touched ? ' answered' : ''}`);
