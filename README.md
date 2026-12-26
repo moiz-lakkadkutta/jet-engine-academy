@@ -111,13 +111,14 @@ Each one takes a single idea and stays with it until you can use it on your own:
 - **"I just like planes."** Perfect. Start with the ride and the four pictures above, no maths needed. School maths is enough for the first lesson.
 - **"I'm studying engineering."** The deep lessons take one idea from a picture to the derivation, with practice that tells you where you slipped.
 - **"I work on engines."** Go straight to the [Engine Workbench](https://moiz-lakkadkutta.github.io/jet-engine-academy/simulator/workbench/index.html), or open a chapter and look for the parts marked Graduate and PhD.
-- **"I teach this."** Use any page in class, free. [Ask for the instructor pack](https://moiz-lakkadkutta.github.io/jet-engine-academy/#news-h) and we'll write when it's ready.
+- **"I teach this."** Use any page in class, free, with credit ([what's allowed](LICENSE.md)). [Ask for the instructor pack](https://moiz-lakkadkutta.github.io/jet-engine-academy/#news-h) and we'll write when it's ready.
 
 ## Good to know
 
 - **It remembers you.** Your progress saves in your browser. To move to another device, press **Progress code** (on a phone it can be under **⋯**) and paste the code there.
 - **It works on a phone.** A laptop gives you the best 3D.
 - **Where the numbers come from.** ESN 011 is our own example engine, worked out from physics and checked against public data on real engines.
+- **It's free to share.** Use it and adapt it with credit, but don't sell it: [CC BY-NC 4.0](LICENSE.md).
 
 <details>
 <summary><b>Something not working?</b></summary>
