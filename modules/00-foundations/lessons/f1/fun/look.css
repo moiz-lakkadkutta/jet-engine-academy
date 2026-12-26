@@ -1,4 +1,4 @@
-/* f1, the colourful look (a sample). Every new colour is a named token here, once; everything else reads a token.
+/* f1, the colourful look. Every new colour is a named token here, once; everything else reads a token.
    Cold to hot, as in the engine: night sky and cold air are blue, fuel and fire are orange and gold.
    --accent keeps its one meaning (selected). Temperatures keep JetTemp's colours. A colour never stands alone: a word, a tick or a shape says the same. */
 :root{

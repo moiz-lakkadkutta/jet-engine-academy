@@ -1,4 +1,4 @@
-/* f1 · the lesson as six missions (a sample). ESN 011 begins as a blueprint; each thing you can really do builds one real part of it.
+/* f1 · the lesson as six missions. ESN 011 begins as a blueprint; each thing you can really do builds one real part of it.
    It only shows the progress that is stored already (JetPractice): it keeps nothing of its own, changes no rule of mastery, and takes nothing
    back. A skill that has faded keeps its part. The missions stand in the home's own rows, so every part of the unit stays where it was.
    window.F1Fun = { missions, earned(), engine(o), toast(mission) }. Colours: fun/look.css. The engine: JetPics.engineCut. */

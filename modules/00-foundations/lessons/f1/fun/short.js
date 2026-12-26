@@ -1,4 +1,4 @@
-/* f1 · a mission takes three right answers (the owner's rule for this sample, 24 December 2026; the other lessons keep theirs).
+/* f1 · a mission takes three right answers (the owner's rule for f1, 24 December 2026; the other lessons keep theirs).
    A right answer is one the learner gave, also after a miss, not after opening the worked solution: exactly what the skill's own record
    already counts (JetPractice.skill(id).right), so nothing is stored here and an old learner's answers count. The three are of three
    kinds, easy to harder. Finished is not mastered: the full practice goes on unchanged behind "Practise more until it sticks".

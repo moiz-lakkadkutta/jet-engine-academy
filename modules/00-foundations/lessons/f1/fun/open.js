@@ -1,4 +1,4 @@
-/* f1 · the opening (sample "fun to learn", owner's yes 2026-12-24): about 31 s before the lesson, on the first "Start the unit".
+/* f1 · the opening (owner's yes 2026-12-24): about 31 s before the lesson, on the first "Start the unit".
    Hope's words (fun/open-voice.js) over three drawn scenes, then a card: who ESN 011 is and what the learner can do at the end.
    - LINES is the one table of times: a sentence, when it starts in the recording (s), its scene, its moves. The sound is the clock.
      window.F1_OPEN_VOICE = { mime, a: base64 }; another recording may bring its own times: t: [a start for each line], end: s.
