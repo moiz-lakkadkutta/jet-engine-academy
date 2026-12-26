@@ -37,6 +37,8 @@ Q.addFirst = Math.ceil(Q.addL / Q.STEP) * Q.STEP;   // the least uplift on the s
 Q.wAddL = (Q.needKg - Q.onL * G.wrong) / G.wrong;   // what the 1983 method would add today
 Q.start = Math.round(Q.wAddL / Q.STEP) * Q.STEP;     // the slider starts there, on its 10 L steps
 Q.wLoadedKg = (Q.onL + Q.start) * Q.rho;
+/* a prediction this close opens the Do's model at once (0.5 %: room for 3-figure working); any other, after the sum in three lines */
+Q.near = 0.005;
 
 /* ESN 011 at take-off */
 const D = R('esn011.design.fanD'), N1 = R('esn011.takeoff.N1'), W = R('esn011.takeoff.W2'), HT = R('esn011.design.fanHubTip');

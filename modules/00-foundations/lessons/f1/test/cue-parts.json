@@ -1,0 +1,16 @@
+[
+{"pic":["4/- Flight #Flight #Flight #","4/- path+path","5/- one engine stoppedthen the otherone engi","0/- #kg/sESN # fuel meterESN # fuel meterESN","-/6 kg/s","2/- litres, Lpounds, lbpounds, lbfuel truckp","-/6 litres, L","-/6 pounds, lbpounds, lb"],"narrow":["4/- Flight #Flight #Flight #","4/- path+path","5/- one engine stoppedthen the otherone engi","0/- #kg/sESN # fuel meterESN # fuel meterESN","-/6 kg/s","2/- litres, Lpounds, lbpounds, lbfuel truckp","-/6 litres, L","-/6 pounds, lbpounds, lb"],"eq":[]},
+{"pic":["0/- dripstick# L","3/3 flight plan needs# kg","4/4 fuel truck adds? Labout # L"],"narrow":[],"eq":[]},
+{"pic":["0/- unitsletters","2/2 #L+#L=#L#x+#x=#x","5/5 LL=#xx=#","5/5 line x4"],"narrow":[],"eq":[]},
+{"pic":["0/- # kg # lb level: the same mass","1/1 #lb#kg=#","2/2 × #: a new unit, the same fuel"],"narrow":[],"eq":[]},
+{"pic":["0/- units on every line","1/1 #L×#kg#L=","3/3 line x2","3/3 #kg","0/- plan # kg","3/3 on board # kg","4/4 still needed: ? L# kg = # L"],"narrow":[],"eq":[]},
+{"pic":["0/- the # sum","1/1 #L×#kglb#L","3/3 line","3/3 lb","3/3 pounds, not kilograms","1/1 plan# kg","1/1 what the sum said:# + uplift = # “kg”","4/4 really on board # kg","6/6 → glided to Gimli: all # survived"],"narrow":[],"eq":[]},
+{"pic":["0/- ESN # at take-off","1/1 #kg#s","3/3 line x6","2/2 the planner wants lb/h","3/3 ×?s?h×?lb?kg=×#s#h×#lb#kg=","3/3 ?= # lb/h"],"narrow":[],"eq":[]},
+{"pic":["0/- D # m","1/1 one lap = πD= # m","2/2 # laps a minute÷ # s/min = # a secondfli","3/3 v = πD × N ÷ #= # m/s"],"narrow":[],"eq":["0 v|v|v,q|?|o","1 lap|one lap|u,pi|π|v,D|D|v","2 n|laps a second|u,f:N|N|v,","3 v|v|v,f:pi|π|v,D|D|v,N|N"]},
+{"pic":["0/- circle+circle+line+line","1/1 how fast may it turn: N = ?","2/2 x#N ÷ #","3/3 #st: × #st: × #both sides","4/4 #nd: ÷ #nd: ÷ #N is alone"],"narrow":[],"eq":["0 v|v|v,f:pi|π|v,D|D|v,N|N","2 x|x|v,f:#|#|n,N|N|v,#|","3 #|#|n,x|x|v,#|#|n,N|N|v","4 f:#|#|n,x|x|v,#|#|n,"]},
+{"pic":[],"narrow":[],"eq":[]},
+{"pic":["0/- the same formula, in units:","2/2 #s#min×vm#s÷πDm=","3/3 line x4","3/3 per minute","5/5 ESN #'s tip at # rpm: # m/s","6/6 sound in the still air outside: # m/s"],"narrow":[],"eq":["0 N|N|v,f:#|#|n,v|v|v,pi","5 U|v|v,u|# m/s|n"]},
+{"pic":["0/- U # m/s↓ blade moves","2/2 Cx # m/s","3/3 W₁# m/sβ = ?","4/4 full velocity triangles,in and out of th"],"narrow":[],"eq":[]},
+{"pic":["-/2 U # m/s↓ blade moves","-/2 Cx # m/s","2/2 opposite βadjacent","5/5 β = #°tan β = U ÷ Cx= #m/s ÷ m/s:no unit"],"narrow":[],"eq":["0 tb|tan β|v,f:o|opposite|u,","2 tb|tan β|v,f:o|U|v,a|Cx|","6 b|β|v,t|tan⁻¹(U ÷ Cx)|v"]},
+{"pic":["0/- hub #°tip #°","2/2 hubtiptwist","0/- same axial speed"],"narrow":[],"eq":[]}
+]

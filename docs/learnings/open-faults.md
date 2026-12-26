@@ -110,9 +110,10 @@ Faults in shared code and checks, not in one lesson, copied from the working lis
 | 107 | tests: stage-page (design, D3) and layout (exam, L5) type wrong values that are not whole; a question with `whole: true` gives those a free note, so both fail on m3, whose first skill asks for a count. Repair tried in a copy, m3 and m2 pass | stage-page.mjs, layout.mjs |  | An update since then worked on this: recheck |
 | 108 | tests: stage-page f2 at 390, part page (line 401: the reply in view after a wrong guess, step 2) failed once (24 Dec, busy Mac), then passed 4 times. The reply had not begun to scroll 0.9 s after the click. Not reproduced in 17 repeats each on phone/scroll and main 9d14114d. Cause unknown | stage-page.mjs |  | Open |
 | 109 | tests: f2's graph.mjs failed at 390 and 1280 in one run (24 Dec 16:40, load up to 234): 30 s without a number box in Practise, both times on f2.area in dark. Alone it passed 4 of 4 (main and #125). Not reproduced: page slowed 12 times, each fixed wait taken out, 723 tries of f2.area and f2.slope on both versions, 0 misses … | graph.mjs |  | Open |
+| 110 | tests: check-planted.mjs copies the project while passed.test.mjs has a temporary git folder in tools/qa/test, and stops with ERR_FS_EISDIR (26 Dec, tools/test.mjs --jobs 2, all four parts). Alone it passes 77 of 77 | check-planted.mjs, passed.test.mjs |  | Open |
 
 ## Small gaps in stage-page.mjs, found in the review of #127
 None has caused a failure in a run so far, and all would fail loudly: tiny answers are typed as `1e-7`, which the page refuses; a whole-number problem with no plain sum gets a decimal answer; the sum reader drops a leading minus, so "-5 + 3" reads as 8.
 
-## Open in the f1 sample (#120)
-The unit is printed beside every answer box, also at exit level, so choosing a unit is never tested. No problem needs the cosine. Not tested on a real iPhone or with a screen reader.
+## Open in f1 (#120)
+The unit is printed beside every answer box, also at exit level, so choosing a unit is never tested. No problem needs the cosine. Not tested on a real iPhone or with a screen reader. The opening says one engine stops at 41,000 ft, while step 1's "Explain again" has both stopping on the way down: put it right at the next recording. "About 30 min" covers the six missions, not mastery.

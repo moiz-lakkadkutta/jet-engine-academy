@@ -45,16 +45,17 @@ P.right = svg(W, H, `${f(G0.onL)} L × ${f(G0.rho, 3)} kg/L = ${f(G0.onKg)} kg o
   + G(`<rect x="${BX}" y="130" width="${bx(G0.onKg) - BX}" height="30" rx="4" class="bar"/>${T(BX, 186, `on board ${f(G0.onKg)} kg`, 'n sm')}`, 2)
   + G(`<rect x="${bx(G0.onKg)}" y="130" width="${bx(G0.needKg) - bx(G0.onKg)}" height="30" rx="4" class="ghost"/><g class="unrev">${T(bx(G0.onKg) + 10, 210, 'still needed: ? L', 'a sm')}</g><g class="rev q1">${T(bx(G0.onKg) + 10, 210, `${f(G0.moreKg)} kg = ${f(G0.addL)} L`, 'a sm')}</g>`, 3));
 
-/* step 6 · the 1983 sum. 1: the factor 1.77. 2: its real unit, lb/L: the line says pounds. 3: what they really had.
+/* step 6 · before the learner's tap: what the sum promised, and what happened. After it, with the voice, 1: the factor 1.77. 2: its real unit, lb/L: the line says pounds. 3: what they really had.
    4: the glide to Gimli. */
-P.wrong = svg(W, H, `The 1983 sum: ${f(G0.onL)} L × ${f(G0.wrong, 2)}, a pounds-per-litre factor used as kilograms per litre. They took off with ${f(G0.loadedKg)} kg, less than half the ${f(G0.needKg)} kg planned.`,
-  G(T(20, 20, `the ${G0.year} sum`, 'k sm'), 0)
+P.wrong = svg(W, H, `By the ${G0.year} sum the tanks held the plan’s ${f(G0.needKg)} kg, but they ran dry in the air. One line of the sum is wrong.`,
+  `<g class="unrev">${T(BX, 40, 'what the sum said:', 'k sm')}<rect x="${BX}" y="52" width="${BW}" height="40" rx="4" class="ghost"/><rect x="${BX}" y="52" width="${BW}" height="40" rx="4" fill="url(#f1hatch)" opacity=".5"/>${T(BX + 12, 80, `${f(G0.needKg)} kg: enough`, 'n big')}${T(BX, 142, 'what happened:', 'k sm')}<rect x="${BX}" y="154" width="${BW}" height="40" rx="4" class="box"/><rect x="${BX}" y="154" width="5" height="40" class="bar"/>${T(BX + 16, 182, 'they ran dry', 'n big')}${T(BX, 238, 'which line went wrong?', 'a')}</g><g class="rev">`
+  + G(T(20, 20, `the ${G0.year} sum`, 'k sm'), 0)
   + G(chain(20, 86, [{ n: f(G0.onL), u: 'L' }, '×', { t: [f(G0.wrong, 2), 'kg'], b: ['1', 'L'], cut: { t: 2, rt: { s: 'lb', at: 2 } } }]).h, 1)
   + G(T(250, 92, 'pounds, not kilograms', 'a'), 2)
   + need(1, true)
   + G(`${T(BX, 136, 'what the sum said:', 'k sm')}<rect x="${BX}" y="144" width="${BW - 4}" height="26" rx="4" class="ghost"/><rect x="${BX}" y="144" width="${BW - 4}" height="26" rx="4" fill="url(#f1hatch)" opacity=".5"/>${T(BX + 10, 163, `${f(G0.wOnKg)} + uplift = ${f(G0.needKg)} “kg”`, 'n sm')}`, 1)
   + G(`<rect x="${BX}" y="182" width="${bx(G0.loadedKg) - BX}" height="24" rx="4" class="bar"/>${T(BX, 226, `really on board ${f(G0.loadedKg)} kg`, 'n sm')}`, 3)
-  + G(T(20, 254, `→ glided to Gimli: all ${G0.people} survived`, 'a'), 4));
+  + G(T(20, 254, `→ glided to Gimli: all ${G0.people} survived`, 'a'), 4) + '</g>', ` data-label-done="The 1983 sum: ${f(G0.onL)} L × ${f(G0.wrong, 2)}, a pounds-per-litre factor used as kilograms per litre. They took off with ${f(G0.loadedKg)} kg, less than half the ${f(G0.needKg)} kg planned."`);
 
 /* step 7 · ESN 011's fuel flow to lb/h. 1: kg/s. 3: the two factors, each equal to one; s and kg cancel. */
 const EQX = chain(111, 110, ['×', { t: ['?', 's'], b: ['?', 'h'] }, '×', { t: ['?', 'lb'], b: ['?', 'kg'] }, '=']).x - 4;   // the answer slot, right after the unanswered chain's "="

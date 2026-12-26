@@ -31,5 +31,7 @@ for (const id of ['f1.factor', 'f1.solve', 'f1.spin', 'f1.angle']) {
     const D = num(/fan ([\d.]+) m across/, p.ctx), full = num(/100 % N1 is ([\d,]+) rpm/, p.ctx), tip = Math.PI * D * full / 60, v = Math.PI * D * full * pct / 100 / 60; lo = Math.min(lo, pct); hi = Math.max(hi, pct);
     if (!(pct >= 75 && pct <= 104 && tip >= 365 && tip <= 435 && Math.abs(v / p.ans - 1) < 0.001 && Math.abs(p.givens[0][1] - pct) < 1e-9)) { if (!bad++) console.log(`     first: ${p.ctx} (tip at 100 %: ${tip.toFixed(0)} m/s, answer ${p.ans})`); } }
   ok(n >= 300, `the N1 question came up often enough (${n})`); ok(!bad, `N1 of an airliner fan: ${bad} of ${n} problems outside a real fan's range (${lo} to ${hi} %)`); }
+/* every story of f1.angle can be drawn: the climb never came up while its angles were so small that sin and tan gave one answer */
+{ const n = {}; for (let i = 0; i < 1000; i++) { const p = ctx.JetSkills['f1.angle'].gen(mul(i + 1), { solo: true }); n[p.fig.t] = (n[p.fig.t] || 0) + 1; } for (const t of ['fan', 'swim', 'drift', 'cross', 'climb']) ok(n[t] >= 50, `f1.angle: the ${t} problem comes up (${n[t] || 0} of 1000)`); }
 ok(seen.sense >= 100, `the sense lines about 45° were checked on enough problems (${seen.sense})`); ok(seen.wind >= 100, `the crosswind was checked on enough problems (${seen.wind})`);
 console.log(`f1 skills: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

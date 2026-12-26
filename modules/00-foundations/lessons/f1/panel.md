@@ -173,3 +173,5 @@ Template and runtime (kit change requests):
 - The reduced-motion highlight is a filled glow, not §13's still dashed ring, and the reveal under the end card shrinks step 14's picture below 14 px: request 2.
 - The keypad offers ω θ α β Δh₀ on N = 60v/πD, and guess options are in the serif: request 4.
 - player.css's `.pic svg text` rule overrides unit picture styles: request 9.
+
+Not counted here: on 24 Dec 2026 the owner allowed one extra round with 8 testers on the "fun to learn" sample of this unit (commit f6d6b6a3). It judged the sample and not the live unit, so its report is kept with the sample's plan.
