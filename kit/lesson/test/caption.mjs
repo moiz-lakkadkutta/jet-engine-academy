@@ -15,8 +15,10 @@ const ROOT = fileURLToPath(new URL('../../../', import.meta.url)), SHOTS = proce
 const units = (await import('./units.mjs')).pick(process.argv.slice(2)); if (!units.length) { console.log('FAIL no built unit: nothing was tested'); process.exit(1); }
 const SIZES = [[390, 664, 150], [390, 844, 200], [1280, 800, 300], [640, 400, 300]]; let fails = 0, passes = 0; const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL ' + m); } }, count = {};
 const b = await chromium.launch();
-/* a silent browser voice: each sentence "takes" 250 ms; the recordings are left out, so no sound is ever made */
+/* a silent browser voice: each sentence "takes" 250 ms; the recordings are left out, so no sound is ever made, and the page is told that it has none:
+   a page that expects one and does not get it says so in a note, which takes room on a phone (voice-note.mjs looks at that) */
 const QUIET = () => { const s = { speak: u => { s.t = setTimeout(() => u.onend && u.onend(), 250); }, cancel: () => clearTimeout(s.t), getVoices: () => [] }; Object.defineProperty(window, 'speechSynthesis', { value: s }); window.SpeechSynthesisUtterance = function (t) { this.text = t; };
+  let U; Object.defineProperty(window, 'JET_UNIT', { configurable: true, get: () => U, set: v => { U = v && { ...v, voice: false }; } });
   new MutationObserver(() => { const v = document.getElementById('u-voice'); if (v) v.remove(); }).observe(document, { childList: true, subtree: true }); };
 /* the box, the button and the picture, in layout pixels; "today": the picture's height with the box of a playing line */
 const LOOK = () => { const bd = document.querySelector('.u-watchstage .board'); const c = document.querySelector('#cap'), p = c.closest('.u-cap'), pic = document.querySelector('.u-watchstage .pic:not([hidden])'), bt = p.querySelector('button'), lh = parseFloat(getComputedStyle(c).lineHeight), R = e => { const r = e.getBoundingClientRect(); return { l: r.left, t: r.top, r: r.right, b: r.bottom, w: r.width, h: r.height }; }, on = bt && bt.getClientRects().length > 0;
