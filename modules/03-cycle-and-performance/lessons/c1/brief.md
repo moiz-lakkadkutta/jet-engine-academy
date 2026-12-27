@@ -70,3 +70,36 @@ Built in `c1/pics/` for now; requested for the shared library (kit change reques
 ## Numbers that are not yet in JetRef (kit change request)
 
 The cruise nozzle exit values V₉, V₁₉, p₁₉ (static) and A₁₉ come from the engine model (`physics-model.js run(design(), CONDS.cruise, 0.6)`), declared in `calc.js` as assumptions (as m1 did with `fanHubTip` before JetRef had it) and pinned by `test/referee.mjs`. Request: add `esn011.cruise.V9`, `V19`, `Ps19`, `A19`, `Fg`, `ramDrag` to JetRef, and cruise keys to check.mjs's `MODEL` so `lesson.referee` can carry them.
+
+# The lesson since December 2026: opening, missions, 3D, a shorter Practise
+
+**One idea, three arrows.** What the engine throws is orange (gross thrust). What it swallows is blue and dashed (ram drag). What is left is cream (net thrust). The Watch, the 3D part and the missions use the same three (`fun/look.css`). Words, dashes and directions say it without colour. Speeds of air keep the course's green.
+
+## The opening (`fun/open.js`): fact by fact
+
+Both sources are NASA pages, read in full on 27 December 2026.
+
+| In the opening | In the source | Source |
+|---|---|---|
+| 1920. A scientist writes: a rocket could reach the Moon | "Toward the end of his 1920 report, Goddard outlined the possibility of a rocket reaching the moon" (published in January 1920) | [1] |
+| People make fun of the idea; newspapers slide in | "The press picked up Goddard's scientific proposal about a rocket flight to the moon … The resulting ridicule …" | [1] |
+| He proved it: a rocket needs no air to push on | "Proved that a rocket will work in a vacuum, that it needs no air to push against" | [1] |
+| In 1969, three people ride a rocket to the Moon | Apollo 11: launched 16 July 1969, three astronauts | [2] |
+| They come home safe. All three came home | Splashdown 24 July 1969 | [2] |
+
+[1] nasa.gov/dr-robert-h-goddard-american-rocketry-pioneer · [2] nasa.gov/mission/apollo-11
+
+- "Out there is no air. What would a rocket push against?" is the lesson's own question. It is not given as anybody's words.
+- The source gives no date for the proof, so the opening gives none.
+- A New York newspaper's mockery of 1920 and its correction of 1969 are often told with this story. We could not read either at the newspaper itself, so the opening uses neither.
+- The opening names no newspaper and no scientist. It asks where the push comes from and does not answer: that is the Watch's step 4. The rocket is the first problem in Practise, because the Watch never says that a rocket swallows nothing.
+- Picture of ESN 011: f2's (`f2/fun/engine-picture.js`), loaded from f2's folder, not copied.
+- The browser's voice reads it. A recording fits into `fun/open-voice.js` later; none has been made.
+
+## The step that asks before it tells
+
+Step 5 used to say at once that the runway has no ram drag. Now the learner first picks the arrow that is gone when the aircraft stands still. The recorded line is unchanged and answers the tap (`kit/fun/find.js`). Before the tap the prompt has a clip of silence, so the lesson keeps one voice (`fun/quiet.js`), and the picture shows the two arrows without their names.
+
+## The missions (`fun/missions.js`)
+
+ESN 011 hangs on its wing. Watch: the pylon. `c1.net`: core nozzle. `c1.ram`: intake. `c1.two`: fan. `c1.pres`: bypass nozzle. `c1.derive`: thrust computer. Do: wing. With all seven it flies. Three right answers of three types finish a skill's mission; mastery is unchanged and is said apart.
