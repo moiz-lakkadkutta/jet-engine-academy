@@ -91,6 +91,8 @@ The landing is Hamburg, 1 March 2008. Source: the final report 5X003-0/08 of the
 | They land on another runway | second approach, landed at 13:52 on Runway 33 | 3, 5 |
 | Nobody was hurt | no one on board was injured | 3, 5 |
 
+**The voice.** The captions are written to be spoken by a recorded voice, about 4 minutes for the Watch. Until there is a recording the browser's voice reads them. With one, `voice.js` and `fun/open-voice.js` hold it, step 4's prompt stays silent (`fun/quiet.js`) and replies are text only. `test/voiced.mjs` gives the tests the page in both states.
+
 - **Drawn larger than it was:** the angle between nose and flight path (24° in the picture). The airliner is a simple shape, not to scale. The left wheels touched and lifted off again before the wingtip did; the opening leaves that out.
 - **The shaft in the last picture** moves as `calc.js` works it out: pushed straight down, 20 across for 50 down. The movement is drawn far larger than life.
 - "Nobody was hurt." stands on the screen from the wingtip on.
