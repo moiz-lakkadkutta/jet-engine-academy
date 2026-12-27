@@ -8,6 +8,7 @@
     {"run":"keys.mjs"},
     {"run":"ladder.mjs"},
     {"run":"method.mjs"},
+    {"run":"open.mjs","args":["--width","{width}"]},
     {"run":"referee.mjs"},
     {"run":"routes.mjs"},
     {"run":"skills.mjs"},
