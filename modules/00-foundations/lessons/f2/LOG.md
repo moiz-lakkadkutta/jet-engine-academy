@@ -216,6 +216,20 @@ Reports: design and wording on `9f44036c` and `98c4f76a`, referee 27 rows, 27 pa
 - The minutes on the card come from `kit/course/course.js`.
 - `kit/lesson/test/stage-page.mjs` knows only f1's opening (`window.F1Open`) and stops at f2's. It needs a two-line change to know `window.JetOpen.page` too; no check gets weaker.
 
+## The three parts together, 27 December 2026
+
+- **Step 8 asks before it tells.** The square has grown by two strips and a corner, and the learner taps the piece that shrinks fastest. The explanation, unchanged, is the answer to that tap (`kit/fun/find.js`). Until then the board shows "?" and the picture keeps the result hidden. Why this step: the idea can be found by looking, and no tank button stands there. The board "slope at t = 3 = 2 × 3 = 6" is now a line in the picture.
+- **The time: about 80 minutes,** counted the way f1's 30 was: every part once, with three right answers for each skill. A real person finished f1 inside its 30.
+
+| Part | Counted | Minutes |
+|---|---|---|
+| Check | 3 questions from f1 | 4 |
+| Watch | 4 min to listen, 8 questions | 15 |
+| Practise | 6 skills × 3 right answers = 18 problems, about 2 min each (this log's own estimate was 1.5 to 2.5) | 36 |
+| Do | a prediction, six steps by hand, the model | 25 |
+
+- It is an estimate: nobody has been timed on f2. **Not counted:** the opening (half a minute), the tank and its leak, and practising until it sticks (at least 45 problems, about 1 to 2 hours).
+
 ## Open doubts
 
 - The wording has passed its review (`copy.md` lists it all). The file now lists every wording: the first version missed 16 Practise texts, the given labels and the Do after its first screen. `test/copy-complete.mjs` checks it.

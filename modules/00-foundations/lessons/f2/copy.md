@@ -27,11 +27,22 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Watch step 6 | words in the picture | 5 min into the climb · kg burned · over · kg/s · 15 min · 1.313 · 5 min · 1.588 · 1 min · 1.698 · at 5 min · 1.725 · the tangent |
 | Watch step 7 | narration | Why? Move ten times closer. The bend is gone: up close, a curve looks like a straight line. We write the flow as d m d t. A tiny bit of fuel, over a tiny bit of time. |
 | Watch step 7 | explained again | This is the whole idea of a derivative. Any smooth curve looks straight when you look closely enough, and a straight line has one slope. Another name for dm/dt is the derivative of m with respect to t. It is a rate, so its units are the units of m over the units of t: here kg/s. |
+| Watch step 8 | prompt before the tap | Your turn first: tap a piece. Then comes the shortcut. |
 | Watch step 8 | narration | A formula gives a shortcut. Take t squared: a square with sides t. Let t grow by a small step, delta t. It gains two strips, each t long, and a tiny corner. Divide by the step, and the corner shrinks away: two t. When t is 3, the slope is 6. |
 | Watch step 8 | explained again | Try it with numbers. A square with sides 3 has an area of 9. Let the sides grow to 3.1. Now the area is 9.61, so it gained 0.61. The step was 0.1, and 0.61 ÷ 0.1 = 6.1. Take a smaller step, to 3.01. The area is 9.0601, so it gained 0.0601, and 0.0601 ÷ 0.01 = 6.01. The two strips give the 6. The corner gives the little bit extra, and it shrinks away with the step. So the slope at 3 is 2 × 3 = 6. |
-| Watch step 8 | picture description | A square with sides t. When t grows by a small step, delta t, the square gains two strips, each t long, and a tiny corner. Divided by the step, that is 2t plus the step itself; as the step shrinks, 2t is left. When t is 3, the slope is 6. |
-| Watch step 8 | words in the picture | t × t · t · Δt · it gains · 2 strips, t × Δt · divided by Δt · 2t + Δt → 2t · when t = 3 · slope = 6 |
-| Watch step 8 | board | slope of t² = 2t |
+| Watch step 8 | picture description | A square with sides t. When t grows by a small step, delta t, the square gains two strips, each t long, and a tiny corner. Which piece shrinks fastest when the step shrinks? |
+| Watch step 8 | picture description (answered) | A square with sides t. When t grows by a small step, delta t, the square gains two strips, each t long, and a tiny corner. Divided by the step, that is 2t plus the step itself; as the step shrinks, 2t is left. When t is 3, the slope is 6. |
+| Watch step 8 | words in the picture | t × t · t · Δt · it gains · 2 strips, t × Δt · divided by Δt · 2t + Δt → 2t · when t = 3 · slope = 2 × 3 = 6 |
+| Watch step 8 | board | slope of t² = ? |
+| Watch step 8 | question | A square grows by a small step, Δt. It gains two strips and a corner. Now make the step ten times smaller. Which piece shrinks fastest? |
+| Watch step 8 | choice 1 | The two strips |
+| Watch step 8 | choice 2 | The corner |
+| Watch step 8 | choice 3 | They all shrink alike |
+| Watch step 8 | hint 1 | Look at the sides of each piece. Which sides are the step Δt? |
+| Watch step 8 | hint 2 | A strip has one side that shrinks. How many has the corner? |
+| Watch step 8 | wrong-choice feedback | A strip gets thinner, but its long side stays t. Is there a piece with no long side? |
+| Watch step 8 | wrong-choice feedback | A strip keeps its long side, t. Does the corner keep any side? |
+| Watch step 8 | answer feedback | The corner. A strip gets ten times thinner, so ten times smaller. The corner shrinks both ways: a hundred times smaller. |
 | Watch step 9 | narration | That is the power rule. The power comes down in front, and the new power is one less. A number in front stays: 5 × t squared has slope 10 × t. And a × t has slope a. Take the terms one at a time, then add their slopes. |
 | Watch step 9 | explained again | Go back to the square. Its slope was 2t: the 2 came from the power, and one t was left. For t³ the 3 comes down, and t² is left: the slope is 3t². Five squares grow five times as fast as one, so 5t² has slope 5 × 2t = 10t. A steady flow a gives a × t: a straight line, and its slope is a. A plain number never changes, so its slope is 0. |
 | Watch step 9 | picture description | The power rule, term by term. The slope of t² is 2t, and the slope of t³ is 3t². The slope of 5t² is 10t. The slope of a times t is a. A plain number has slope 0. Two terms: the slope of b times t plus 5t² is b plus 10t. |
@@ -145,8 +156,8 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Watch step 18 | end card | Next: Practise, then the last safe turn-back. Fresh numbers on many machines each time. Then a live flight: when must the crew turn round to get home? [Start practising ›] |
 | Unit page | p | Engine ESN 011 starts with 20,200 kg of fuel, and four hours later its gauge reads half. Here you learn to turn a gauge like that into a flow, and a flow back into a total. |
 | Unit page | p | About 15 min with the questions; 4 min to listen. You find the take-off flow from the tank gauge, then add the flow up until the gauge reads half again. |
-| Unit page | p | Six missions, one for each skill. Three right answers finish a mission and build a part of ESN 011’s fuel system. A miss costs nothing. Your progress saves, so stop whenever you like. To master a skill, practise more until it sticks. About 60 to 120 min in all, 10 to 20 min a skill. At least 45 problems in all, with fresh numbers and different machines every time. Each skill starts as a worked example, then guided (the formula skill: with the first step shown), then on your own. Three clean answers on your own master it, with every type of problem in the skill done clean once. A right answer on a later try, or with a hint, counts for the mission, but not for mastery. |
-| Unit page | p | When must the crew turn round to get home with their reserve? Predict first. Then work it out by hand, in six steps: an area, a slope, and what follows from them. A live model checks your minute. About 20 to 30 min. |
+| Unit page | p | Six missions, one for each skill. Three right answers finish a mission and build a part of ESN 011’s fuel system. A miss costs nothing. Your progress saves, so stop whenever you like. About 35 min for all six, about 6 min each. To master a skill, practise more until it sticks. That is extra: at least 45 problems in all, with fresh numbers and different machines every time. Each skill starts as a worked example, then guided (the formula skill: with the first step shown), then on your own. Three clean answers on your own master it, with every type of problem in the skill done clean once. A right answer on a later try, or with a hint, counts for the mission, but not for mastery. |
+| Unit page | p | When must the crew turn round to get home with their reserve? Predict first. Then work it out by hand, in six steps: an area, a slope, and what follows from them. A live model checks your minute. About 25 min. |
 | Unit page | li | Differentiate and integrate formulas : worked example · ○○○ |
 | Unit page | li | Find the average rate between two readings: fuel flow, rotor acceleration, oil use. Average rate from two readings |
 | Unit page | li | Find the rate at one moment: from a formula, with the power rule, and from a graph, with the line that touches the curve. Slope at an instant with the power rule |
@@ -962,11 +973,22 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Watch step 7 | picture description | The curve and its tangent under a lens. Fifteen minutes each side of the point, the curve bends away from the straight line. Ninety seconds each side, the two are one line. |
 | Watch step 7 | words in the picture | ± 15 min · × 10 · ± 90 s · dt · dm |
 | Watch step 7 | board | flow = dm dt |
+| Watch step 8 | prompt before the tap | Your turn first: tap a piece. Then comes the shortcut. |
 | Watch step 8 | narration | A formula gives a shortcut. Take t squared: a square with sides t. Let t grow by a small step, delta t. It gains two strips, each t long, and a tiny corner. Divide by the step, and the corner shrinks away: two t. When t is 3, the slope is 6. |
 | Watch step 8 | explained again | Try it with numbers. A square with sides 3 has an area of 9. Let the sides grow to 3.1. Now the area is 9.61, so it gained 0.61. The step was 0.1, and 0.61 ÷ 0.1 = 6.1. Take a smaller step, to 3.01. The area is 9.0601, so it gained 0.0601, and 0.0601 ÷ 0.01 = 6.01. The two strips give the 6. The corner gives the little bit extra, and it shrinks away with the step. So the slope at 3 is 2 × 3 = 6. |
-| Watch step 8 | picture description | A square with sides t. When t grows by a small step, delta t, the square gains two strips, each t long, and a tiny corner. Divided by the step, that is 2t plus the step itself; as the step shrinks, 2t is left. When t is 3, the slope is 6. |
-| Watch step 8 | words in the picture | t × t · t · Δt · it gains · 2 strips, t × Δt · divided by Δt · 2t + Δt → 2t · when t = 3 · slope = 6 |
-| Watch step 8 | board | slope of t² = 2t |
+| Watch step 8 | picture description | A square with sides t. When t grows by a small step, delta t, the square gains two strips, each t long, and a tiny corner. Which piece shrinks fastest when the step shrinks? |
+| Watch step 8 | picture description (answered) | A square with sides t. When t grows by a small step, delta t, the square gains two strips, each t long, and a tiny corner. Divided by the step, that is 2t plus the step itself; as the step shrinks, 2t is left. When t is 3, the slope is 6. |
+| Watch step 8 | words in the picture | t × t · t · Δt · it gains · 2 strips, t × Δt · divided by Δt · 2t + Δt → 2t · when t = 3 · slope = 2 × 3 = 6 |
+| Watch step 8 | board | slope of t² = ? |
+| Watch step 8 | question | A square grows by a small step, Δt. It gains two strips and a corner. Now make the step ten times smaller. Which piece shrinks fastest? |
+| Watch step 8 | choice 1 | The two strips |
+| Watch step 8 | choice 2 | The corner |
+| Watch step 8 | choice 3 | They all shrink alike |
+| Watch step 8 | hint 1 | Look at the sides of each piece. Which sides are the step Δt? |
+| Watch step 8 | hint 2 | A strip has one side that shrinks. How many has the corner? |
+| Watch step 8 | wrong-choice feedback | A strip gets thinner, but its long side stays t. Is there a piece with no long side? |
+| Watch step 8 | wrong-choice feedback | A strip keeps its long side, t. Does the corner keep any side? |
+| Watch step 8 | answer feedback | The corner. A strip gets ten times thinner, so ten times smaller. The corner shrinks both ways: a hundred times smaller. |
 | Watch step 9 | narration | That is the power rule. The power comes down in front, and the new power is one less. A number in front stays: 5 × t squared has slope 10 × t. And a × t has slope a. Take the terms one at a time, then add their slopes. |
 | Watch step 9 | explained again | Go back to the square. Its slope was 2t: the 2 came from the power, and one t was left. For t³ the 3 comes down, and t² is left: the slope is 3t². Five squares grow five times as fast as one, so 5t² has slope 5 × 2t = 10t. A steady flow a gives a × t: a straight line, and its slope is a. A plain number never changes, so its slope is 0. |
 | Watch step 9 | picture description | The power rule, term by term. The slope of t² is 2t, and the slope of t³ is 3t². The slope of 5t² is 10t. The slope of a times t is a. A plain number has slope 0. Two terms: the slope of b times t plus 5t² is b plus 10t. |
@@ -1096,9 +1118,9 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Unit page | h2 | 2 · Watch |
 | Unit page | p | About 15 min with the questions; 4 min to listen. You find the take-off flow from the tank gauge, then add the flow up until the gauge reads half again. |
 | Unit page | h2 | 3 · Practise |
-| Unit page | p | Six missions, one for each skill. Three right answers finish a mission and build a part of ESN 011’s fuel system. A miss costs nothing. Your progress saves, so stop whenever you like. To master a skill, practise more until it sticks. About 60 to 120 min in all, 10 to 20 min a skill. At least 45 problems in all, with fresh numbers and different machines every time. Each skill starts as a worked example, then guided (the formula skill: with the first step shown), then on your own. Three clean answers on your own master it, with every type of problem in the skill done clean once. A right answer on a later try, or with a hint, counts for the mission, but not for mastery. |
+| Unit page | p | Six missions, one for each skill. Three right answers finish a mission and build a part of ESN 011’s fuel system. A miss costs nothing. Your progress saves, so stop whenever you like. About 35 min for all six, about 6 min each. To master a skill, practise more until it sticks. That is extra: at least 45 problems in all, with fresh numbers and different machines every time. Each skill starts as a worked example, then guided (the formula skill: with the first step shown), then on your own. Three clean answers on your own master it, with every type of problem in the skill done clean once. A right answer on a later try, or with a hint, counts for the mission, but not for mastery. |
 | Unit page | h2 | 4 · Do: the last safe turn-back |
-| Unit page | p | When must the crew turn round to get home with their reserve? Predict first. Then work it out by hand, in six steps: an area, a slope, and what follows from them. A live model checks your minute. About 20 to 30 min. |
+| Unit page | p | When must the crew turn round to get home with their reserve? Predict first. Then work it out by hand, in six steps: an area, a slope, and what follows from them. A live model checks your minute. About 25 min. |
 | Unit page | h2 | Your progress |
 | Unit page | p | To master this unit get each skill right three times on your own (right on the first try, no help), with every type of problem in it done clean once, and pass the design task. |
 | Unit page | li | Average rate from two readings : worked example · ○○○ |
