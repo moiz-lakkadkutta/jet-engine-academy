@@ -7,7 +7,10 @@
 const K = window.JetSkillsRT;
 const { sig, sigz, pick, cycle, span, rel } = K;
 const S = {};
-const pv = (key, a, o) => { if (o && o.first) { K.LASTV = key + ':0'; K.LASTN = a.length; return a[0]; } return cycle(key, a); };
+/* a running mission (kit/fun/short.js) says which type comes next: three types, easy to harder. Otherwise the worked example takes the first,
+   and the rest come round in a cycle. The review page has no missions */
+const pv = (key, a, o) => { const m = window.JetFun && window.JetFun.kind ? window.JetFun.kind(key, a) : -1, i = m >= 0 ? m : o && o.first ? 0 : -1; if (i < 0) return cycle(key, a);
+  if (m >= 0) K.bags[key] = []; K.LASTV = key + ':' + i; K.LASTN = a.length; return a[i]; };
 const kN = v => v / 1000;
 
 /* ---------- c1.net: one jet, F = ṁ(Vj − V₀) ---------- */

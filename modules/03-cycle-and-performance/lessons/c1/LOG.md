@@ -17,3 +17,17 @@
 ## 2026-12-21 resume
 - Unit-page test onto file URL + QA_VIEWPORT + QA_ARTIFACTS: 5 min. Rebase onto origin/main: clean.
 - Design round 4 (opus, unit-own): 3 min review, 25 min fixes. Round 5: 3 min review, 15 min fixes.
+
+## Opening, missions, 3D and a shorter Practise, 27 December 2026
+
+- **The time: about 50 minutes** (it said 35), counted the way f1 and f2 were: every part once, with three right answers for each skill.
+
+| Part | Counted | Minutes |
+|---|---|---|
+| Check | 2 questions from f1 | 3 |
+| Watch | 4 min to listen, 7 questions | 12 |
+| Practise | 5 skills × 3 right answers = 15 problems, about 2 min each | 30 |
+| Do | a prediction, the model, one reason | 5 |
+
+- It is an estimate: nobody has been timed on c1. **Not counted:** the opening (31 seconds), the 3D part, and practising until it sticks (exactly 32 problems for a learner who gets each one right first time; 12 played runs all gave 32).
+- **Old fault, not changed:** the end card's picture shows 339 m/s, which is the answer of the Do. Proposal: show "a little faster than it flies" there and keep the number for the Do. It changes a recorded line's picture, so it needs its own yes.
