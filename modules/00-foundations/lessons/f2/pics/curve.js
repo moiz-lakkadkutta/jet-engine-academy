@@ -3,7 +3,8 @@
    the climb's formula. Every curve is F.burned / F.climb plotted to scale. */
 (function () {
 'use strict';
-const F = window.F2, A = F.A, P = window.F2P, { T, L, G, mark, now, done, plot, svg, f, r1 } = P;
+const F = window.F2, A = F.A, P = window.F2P, { T, L, G, mark, now, done, plot, f, r1 } = P;
+const svg = (w, h, says, body, o) => P.svg(w, h, says, body, { q: 'amount', ...o });
 const W = 440;
 const dot = (x, y, r = 6, ex = '') => `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r}" class="dot"${ex}/>`;
 
@@ -64,7 +65,7 @@ svg.f2p .Q{transform:translate(calc(var(--f2d) * ${p.kx.toFixed(5)}px),calc(-${p
    1: ten times closer. 2: the bend is gone. 4: a tiny step along (dt) and up (dm). */
 { const R = 94, t0 = A.T_TO + F.P0, lens = (cx, w, id) => { const k = R / w, cy = 108, pt = (d, v) => `${(cx + d * k).toFixed(1)} ${(cy - v / F.wP * k).toFixed(1)}`, lo = Math.max(-1.05 * w, -t0);
     const cv = Array.from({ length: 61 }, (_, i) => lo + (1.05 * w - lo) * i / 60).map(d => pt(d, F.burned(t0 + d) - F.burned(t0))), tg = d => pt(d, F.wP * d);
-    return `<clipPath id="${id}"><circle cx="${cx}" cy="${cy}" r="${R - 2}"/></clipPath><circle cx="${cx}" cy="${cy}" r="${R}" class="box" style="stroke-width:4"/><g clip-path="url(#${id})"><path d="M${cv.join('L')}L${tg(1.05 * w)}L${tg(lo)}Z" class="ar2"/><path d="M${cv.join('L')}" class="cv"/><path d="M${tg(-1.05 * w)}L${tg(1.05 * w)}" class="gh" style="stroke-width:2.5;stroke:var(--tri-1,var(--ink))"/></g>${dot(cx, cy, 6)}`; };
+    return `<clipPath id="${id}"><circle cx="${cx}" cy="${cy}" r="${R - 2}"/></clipPath><circle cx="${cx}" cy="${cy}" r="${R}" class="box" style="stroke-width:4"/><g clip-path="url(#${id})"><path d="M${cv.join('L')}L${tg(1.05 * w)}L${tg(lo)}Z" class="ar2"/><path d="M${cv.join('L')}" class="cv"/><path d="M${tg(-1.05 * w)}L${tg(1.05 * w)}" class="gh tn" style="stroke-width:2.5;stroke:var(--tri-1,var(--ink))"/></g>${dot(cx, cy, 6)}`; };
   P.lens = svg(W, 248, `The curve and its tangent under a lens. Fifteen minutes each side of the point, the curve bends away from the straight line. Ninety seconds each side, the two are one line.`,
     G(`${lens(98, F.LENS[0], 'f2l1')}${T(98, 236, `± ${F.LENS[0] / 60} min`, 'k', 'middle')}`, 0, 0)
     + G(`${T(220, 92, '× 10', 'n b', 'middle')}<path d="M200 108H240" class="ln" marker-end="url(#f2ah)"/>${lens(342, F.LENS[1], 'f2l2')}${T(342, 236, `± ${F.LENS[1]} s`, 'k', 'middle')}`, 1, 2)

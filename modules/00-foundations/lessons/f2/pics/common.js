@@ -4,6 +4,8 @@
    Moving parts: a picture's CSS reads which sentence is reached from empty marker groups (mark(n) → class s<n>, .at set by
    the player), so the voice drives every move, a paused picture rests in its end state, and reduced motion cuts straight
    to each state (player.css stops transitions).
+   data-q on a picture says what its curve is, an amount of fuel (amount) or a flow (flow), and a dial stands in a group .dl of that kind: fun/look.css
+   gives the two their colours on the stage.
    Load order (watch.html, check.mjs): calc.js, pics/common.js, the other pics/*.js, lesson.js. Each file adds to window.F2P. */
 (function () {
 'use strict';
@@ -47,8 +49,8 @@ const dial = o => { const { x, y, r } = o, at = (a, rr) => [x + rr * Math.sin(a 
   const n = (o.major.length - 1) * (o.minor || 1), minor = Array.from({ length: n + 1 }, (_, i) => tick(-120 + 240 * i / n, 7, 1.5)).join('');
   const lab = o.bare ? '' : o.major.filter(m => !o.few || m[0] > o.min && m[0] < o.max).map(([v, s, da = 0, dr = 0]) => { if (o.few) da *= 1.7; const [lx, ly] = at(ang(o, v) + da, r - 34 - dr); return tick(ang(o, v), 13, 3) + T(lx, ly + 7, s, 'n', 'middle'); }).join('');
   const needle = `<g class="nd ${o.cls || ''}" style="--a:${r1(ang(o, o.value || 0))}deg;transform-origin:${x}px ${y}px"><path d="M${x - 4} ${y + 12}L${x - 1.5} ${r1(y - r + 20)}L${x + 1.5} ${r1(y - r + 20)}L${x + 4} ${y + 12}Z" class="ink"/></g>`;
-  return `${o.rim || `<circle cx="${x}" cy="${y}" r="${r}" class="box" style="stroke-width:4"/><circle cx="${x}" cy="${y}" r="${r - 6}" class="ax" style="opacity:.5"/>`}${minor}${lab}${o.bare || o.few ? '' : T(x, y + r * (o.low || .62), o.title, 'k', 'middle')}
-  ${o.value == null ? '' : `${o.shade ? `<g transform="translate(2.5 3.5)" class="shade">${needle}</g>` : ''}${needle}${o.hub || `<circle cx="${x}" cy="${y}" r="7" class="ink"/>`}`}`; };
+  return `<g class="dl ${/left/.test(o.title) ? 'amount' : 'flow'}">${o.rim || `<circle cx="${x}" cy="${y}" r="${r}" class="box rg" style="stroke-width:4"/><circle cx="${x}" cy="${y}" r="${r - 6}" class="ax" style="opacity:.5"/>`}${minor}${lab}${o.bare || o.few ? '' : T(x, y + r * (o.low || .62), o.title, 'k', 'middle')}
+  ${o.value == null ? '' : `${o.shade ? `<g transform="translate(2.5 3.5)" class="shade">${needle}</g>` : ''}${needle}${o.hub || `<circle cx="${x}" cy="${y}" r="7" class="ink"/>`}`}</g>`; };
 /* ESN 011's tank gauge (value: the share left, 0 to 1) */
 const TANK = (x, y, r, value, cls) => ({ x, y, r, min: 0, max: 1, major: [[0, '0'], [.5, '½', -26], [1, 'full', -32, 5]], minor: 4, low: .76, title: 'fuel left', value, cls });
 const DIALCSS = 'svg.f2p .nd{transform-box:view-box;transform:rotate(var(--a));transition:transform 1.8s cubic-bezier(.45,0,.2,1)}';
@@ -59,6 +61,6 @@ const plane = (s = 1) => `<g transform="scale(${s})"><path d="M-70-7L-86-37C-87-
    the player crops a picture to what is drawn, and a moving part must not change that */
 /* each picture gets its own arrowhead id: on the unit page a hidden picture's marker would win over a shown one's */
 let MK = 0;
-const svg = (w, h, label, body, o = {}) => { const id = 'f2ah' + (++MK); return `<svg class="f2p" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}"${o.done ? ` data-label-done="${o.done}"` : ''}${o.stage ? ` data-stage="${o.stage}"` : ''}><defs>${J.ARROWM(id)}${o.defs || ''}</defs><style>${STYLE}${o.css || ''}</style><rect x="0" y="0" width="${w}" height="${h}" class="fr"/>${body}</svg>`.replace(/url\(#f2ah\)/g, `url(#${id})`); };
+const svg = (w, h, label, body, o = {}) => { const id = 'f2ah' + (++MK); return `<svg class="f2p" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}"${o.done ? ` data-label-done="${o.done}"` : ''}${o.stage ? ` data-stage="${o.stage}"` : ''}${o.q ? ` data-q="${o.q}"` : ''}><defs>${J.ARROWM(id)}${o.defs || ''}</defs><style>${STYLE}${o.css || ''}</style><rect x="0" y="0" width="${w}" height="${h}" class="fr"/>${body}</svg>`.replace(/url\(#f2ah\)/g, `url(#${id})`); };
 Object.assign(P, { T, L, G, mark, now, done, plot, dial, ang, TANK, DIALCSS, plane, svg, f, r1, STYLE });
 })();
