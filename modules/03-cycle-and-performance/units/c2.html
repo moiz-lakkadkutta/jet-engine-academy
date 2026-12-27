@@ -3629,7 +3629,7 @@ function start() {
       else timer = setTimeout(next, Math.max(1400, part.split(/\s+/).length / (2.7 * rate() * slow) * 1000));
     };
     const rec = clips && slow === 1 && clips[text];
-    sayingRec = !!(ROOT && slow === 1 && text === (B[idx] || {}).say && (!clips || rec));
+    sayingRec = !!(ROOT && slow === 1 && text === (B[idx] || {}).say && (rec || !clips && L.voiceLoading));
     if (!rec || !$('#voice').checked || $('#voice').disabled) return next();
 
     const a = clip = new Audio(`data:${VO.mime};base64,${rec.a}`); a.playbackRate = rate();
@@ -8296,7 +8296,7 @@ const isLean = (r = current || route()) => { const p = window.__lesson, b = L &&
 
 const isAsk = (r = current || route()) => { const p = window.__lesson, b = L && L.steps[p ? p.idx() : 0]; return brief && r === 'watch' && !!b && !(p && p.ended()) && !!b.ask; };
 const leanClass = r => { const v = isLean(r), a = isAsk(r), C = root.classList, moved = v !== C.contains('u-lean') || a !== C.contains('u-asks'); C.toggle('u-lean', v); C.toggle('u-asks', a); return moved; };
-const leanPx = () => { const row = $('.u-lesson .controls .row', SEC.watch); return Math.min(vh() * .5, scroller.offsetTop + (seg.offsetHeight || 53) + (row && row.offsetHeight || 44) + 24); };
+const leanPx = () => { const row = $('.u-lesson .controls .row', SEC.watch); return Math.min(vh() * .5, scroller.offsetTop + (seg.offsetHeight || 53) + (row && row.offsetHeight || 44) + 24 + (notes.offsetHeight && notes.offsetHeight + 16)); };
 let refitted = {};
 const refit = () => { const v = $('.pic > svg', ws); if (!v || ws.hidden) return; refitted = { v, h: v.clientHeight }; bare(v); if (window.LP && LP.crop) atRest(v, () => LP.crop(v)); floorText(); };
 
@@ -8307,6 +8307,10 @@ if (L) L.room = byItself => { const had = brief; settleBrief(); if (current !== 
   const cls = () => ['u-lean', 'u-asks'].map(c => root.classList.contains(c)).join(), want = () => [isLean(), isAsk()].join(), was = cls(), drag = sheet.classList.contains('u-drag');
   if (drag || kb() || snap === 'peek' || snap === 'full' && byItself) { if (leanClass()) refit(); if (!drag && !kb()) stageH(snapPx(snap)); return was !== want(); }
   if (snap !== 'half' || Math.abs(snapPx('half') - parseFloat(root.style.getPropertyValue('--u-sheet-h'))) > 1 || snapAnim) setSnap('half', true); leanClass(); return was !== want(); };
+
+
+const notes = $('#u-notes');
+if (L) new MutationObserver(() => { if (phone() && current === 'watch') L.room(true); }).observe(notes, { childList: true });
 
 
 

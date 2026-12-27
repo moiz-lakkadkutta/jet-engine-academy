@@ -827,7 +827,7 @@ const isLean = (r = current || route()) => { const p = window.__lesson, b = L &&
    has it too), of the third caption line and of the wide gaps (unit.css) */
 const isAsk = (r = current || route()) => { const p = window.__lesson, b = L && L.steps[p ? p.idx() : 0]; return brief && r === 'watch' && !!b && !(p && p.ended()) && !!b.ask; };
 const leanClass = r => { const v = isLean(r), a = isAsk(r), C = root.classList, moved = v !== C.contains('u-lean') || a !== C.contains('u-asks'); C.toggle('u-lean', v); C.toggle('u-asks', a); return moved; };
-const leanPx = () => { const row = $('.u-lesson .controls .row', SEC.watch); return Math.min(vh() * .5, scroller.offsetTop + (seg.offsetHeight || 53) + (row && row.offsetHeight || 44) + 24); };
+const leanPx = () => { const row = $('.u-lesson .controls .row', SEC.watch); return Math.min(vh() * .5, scroller.offsetTop + (seg.offsetHeight || 53) + (row && row.offsetHeight || 44) + 24 + (notes.offsetHeight && notes.offsetHeight + 16)); };   // a note over the row takes its own room (16: the gap under it)
 let refitted = {};
 const refit = () => { const v = $('.pic > svg', ws); if (!v || ws.hidden) return; refitted = { v, h: v.clientHeight }; bare(v); if (window.LP && LP.crop) atRest(v, () => LP.crop(v)); floorText(); };
 /* a new step, before the player draws it: the sheet takes the step's height first, so the picture is framed and labelled once, for the room it
@@ -838,6 +838,10 @@ if (L) L.room = byItself => { const had = brief; settleBrief(); if (current !== 
   const cls = () => ['u-lean', 'u-asks'].map(c => root.classList.contains(c)).join(), want = () => [isLean(), isAsk()].join(), was = cls(), drag = sheet.classList.contains('u-drag');
   if (drag || kb() || snap === 'peek' || snap === 'full' && byItself) { if (leanClass()) refit(); if (!drag && !kb()) stageH(snapPx(snap)); return was !== want(); }
   if (snap !== 'half' || Math.abs(snapPx('half') - parseFloat(root.style.getPropertyValue('--u-sheet-h'))) > 1 || snapAnim) setSnap('half', true); leanClass(); return was !== want(); };   // true: the picture's room has changed
+/* a note comes or goes on a phone's Watch: the low sheet takes the height for it, so the note and, under it, Back, Play and Next are all in view.
+   Without this the row stays where it was, and the note slides under the parts control unread */
+const notes = $('#u-notes');
+if (L) new MutationObserver(() => { if (phone() && current === 'watch') L.room(true); }).observe(notes, { childList: true });
 /* the calculator on a phone: where half height is too low for it, the sheet goes to full height while it is open, and back when it is closed, the
    question is answered or the step changes,
    unless the learner has moved the sheet meanwhile */

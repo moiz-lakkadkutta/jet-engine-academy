@@ -823,7 +823,7 @@ function start() {
       else timer = setTimeout(next, Math.max(1400, part.split(/\s+/).length / (2.7 * rate() * slow) * 1000));
     };
     const rec = clips && slow === 1 && clips[text];
-    sayingRec = !!(ROOT && slow === 1 && text === (B[idx] || {}).say && (!clips || rec));   // a step's own line: recorded, or the recordings are absent
+    sayingRec = !!(ROOT && slow === 1 && text === (B[idx] || {}).say && (rec || !clips && L.voiceLoading));   // a step's own line: recorded, or the page carries recordings that cannot be used. A lesson without any has nothing to report
     if (!rec || !$('#voice').checked || $('#voice').disabled) return next();
     // the recorded line: the caption follows the sentence start times; if the clip will not play, the browser voice takes over from that sentence
     const a = clip = new Audio(`data:${VO.mime};base64,${rec.a}`); a.playbackRate = rate();
