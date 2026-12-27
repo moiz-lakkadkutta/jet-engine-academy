@@ -24,7 +24,7 @@ const PLANTS = {   // [the part that must fail, what is there, what the fault ma
   nogl: ['without', 'if (!webgl()) return false;', ''],
   calm: ['without', "go.hidden = form === 'turn' && V.RM();", ''],
   low: ['small', '.s3d-say{display:grid', '.s3d-say{height:280px;display:grid', 390],
-  over: ['steps', '.u-page .u-stage .jv-open{top:20px}', '.u-page .u-stage .jv-open{top:0}', 390]
+  over: ['steps', '.jv-open{top:29px;left:var(--sp-4)', '.jv-open{top:0;left:var(--sp-4)', 390]
 };
 if (arg('--plant') === 'list') { console.log(Object.keys(PLANTS).join('\n')); process.exit(0); }
 /* the numbers, from the brief and the reference, typed here and not read from the page: the support 5, 2 / 2, 5 µm for each kN, the jack's 10 kN, and the four hidden lines with their factors 8 and 3 */

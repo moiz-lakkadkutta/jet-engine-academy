@@ -10,5 +10,5 @@
 .u-page .u-stage :is(.pic,.u-fig,.dpic) svg.f3p :is(line,path,circle,rect).pu{stroke:var(--fun-fuel)}
 .u-page .u-stage :is(.pic,.u-fig,.dpic) svg.f3p :is(line,path,circle,rect).mv{stroke:var(--fun-flow)}
 
-/* on a phone the button of the 3D rig stands under the chapter's name: the names of chapter 3 and 4 reach across the stage */
-@media (max-width:599.98px){.u-page .u-stage .jv-open{top:20px}}
+/* on a phone the button of the 3D rig stands at the left under the chapter's name: the names of chapter 3 and 4 reach across the stage, and the pictures keep their words at the right */
+@media (max-width:599.98px){.u-page .u-stage .jv-open{top:29px;left:var(--sp-4);right:auto}}
