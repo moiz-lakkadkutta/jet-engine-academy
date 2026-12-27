@@ -114,3 +114,18 @@ About 29 s before the lesson: two dials that disagree. The player is `kit/fun/op
 - These are the other aircraft's numbers. No sum in the lesson uses them, and no number of ESN 011's stands beside them.
 - ESN 011 is shown as the knowledge tree's 3D engine at take-off thrust, cut open, with its 18 fan blades: blue is cold air, orange is hot (`fun/engine-picture.mjs`).
 - **No recording yet:** the browser's own voice reads, sentence by sentence. A recording goes into `fun/open-voice.js` and needs no other change.
+
+## The tank to play with (`fun/tank3d.js`, on `kit/fun/view3d.js`)
+
+A panel over the Watch, opened by a button on the stage. Without WebGL or three.js there is no button and the drawings stay as they are. It never shows at a step that asks a question (4, 10, 12, 14, 15, 17).
+
+| Steps | What the learner does |
+|---|---|
+| 5, 6, 7 | Pushes the throttle lever. The tank's line falls as steeply as the flow dial says; a dashed line shows the slope at this moment. The area is not shown: it is not taught yet. |
+| 11, 13 | The same, and the area under the flow fills in. The area and the fuel gone from the tank are one number. |
+| 16, 18 | A leak starts at a hidden time in a hidden place, before the flow meter. The learner says when the two graphs stop agreeing, then turns the tank and finds it. Pressing too early costs nothing. |
+
+- **From calc.js:** 20,200 kg at the start, the take-off flow at the end of the lever, the cruise flow.
+- **Assumed here, and said on the panel:** the clock runs 120 times faster than life; the leak is made up (1.4, 1.9 or 2.4 kg/s, starting between minute 18 and minute 48). Also assumed: the flow follows the lever at once. The scene is not to scale, but the level falls in step with the fuel left.
+- **The engine in it is ESN 011** as the knowledge tree shows it: the tree's lines and fan (`kit/fun/esn011.js`), 18 blades from the course reference. Drawn small; its glow and jet follow the lever. The test compares the lines with the tree's.
+- **No numbers from any real flight** are in it.
