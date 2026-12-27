@@ -126,6 +126,21 @@ const hold = (it, sc, place) => { place(); if (sc.settled) sc.settled(); const r
    way to it. Where the question and what stands before its box don't fit above the row, nothing is pinned (.u-long,
    unit.css): the problem opens at its first line, and the box waits after the last step shown. It has the focus where it is on screen, else the question has. Kept while the sheet settles to
    its height, until the learner acts */
+/* a part that opens (unit.js) starts at its own top: its title and whatever it has to read come before its first problem. There the answer row is not pinned
+   until the question and what stands before the box are clear of it. Only until the learner has begun here: typed,
+   pressed something or scrolled down to the box. Who comes back after that lands at the problem (settle) */
+const BEGUN = new WeakSet(), begin = el => { if (BEGUN.has(el) || el.watched) return; el.watched = true; const on = e => { if (e.isTrusted && (e.type !== 'keydown' || e.target.matches('input') && e.key !== 'Tab')) BEGUN.add(el); }; ['input', 'click', 'keydown'].forEach(e => el.addEventListener(e, on, true)); };   /* isTrusted: the page's own click that opens the part is not the learner's */
+const openPart = el => { const it = el.matches('.item') ? el : el.querySelector('.item'), sc = it && it.closest('.u-scroll'), q = it && it.querySelector(':scope > .ctx'); if (!sc || !q || !q.offsetParent) return false;
+  if (BEGUN.has(it.parentElement)) { if (settle(el)) return true; const at = [...it.querySelectorAll('form input:not(:disabled), :scope > .go:not([hidden])')].find(e => e.offsetParent) || q;   /* a reply stands under the box, or the problem is over: nothing is pinned */
+    return !document.documentElement.classList.contains('u-short') && at.getBoundingClientRect().bottom > Math.min(sc.getBoundingClientRect().bottom, innerHeight) && toQuestion(el, true); }
+  if (!it.closest('[data-part="deep"]') && !matchMedia('(max-width:599.98px) and (max-height:759.98px)').matches) return settle(el);   /* Practise and Review have only a title and a line to read: where there is room, the first box and its button are in sight. A short phone reads first, as in Do (unit.css) */
+  if (sc.settled) sc.settled(); sc.scrollTop = 0; if (document.documentElement.classList.contains('u-short')) return true;
+  const row = [...it.querySelectorAll(':scope > form.num-row, li.blank')].find(e => e.offsetParent && e.querySelector('input:not(:disabled)')); if (!row) return true;
+  const clear = () => { const parts = [...it.querySelectorAll(':scope > :is(.ctx, .givens, .how, .start), .chain > li.done')].filter(e => e.offsetParent); return Math.max(...parts.map(e => e.getBoundingClientRect().bottom)) <= Math.min(sc.getBoundingClientRect().bottom, innerHeight) - row.offsetHeight - 6; };
+  const pin = () => { if (!it.isConnected || BEGUN.has(it.parentElement)) { sc.removeEventListener('scroll', pin); return; } if (!it.offsetParent) return; const c = clear(); it.classList.toggle('u-long', !c); if (c && own && sc.scrollTop > 0) { BEGUN.add(it.parentElement); sc.removeEventListener('scroll', pin); } };   /* the learner has scrolled down to the box: this is where to come back to */
+  let own = false; ['wheel', 'touchmove', 'pointerdown', 'keydown'].forEach(e => sc.addEventListener(e, () => { own = true; }, { once: true, passive: true }));   /* a link to #practise makes the browser scroll too: that is not the learner */
+  if (sc.pinning) sc.removeEventListener('scroll', sc.pinning); sc.pinning = pin; sc.addEventListener('scroll', pin, { passive: true });
+  hold(it, sc, () => { sc.scrollTop = 0; pin(); }); return true; };
 const settle = el => { const it = el.matches('.item') ? el : el.querySelector('.item'), sc = it && it.closest('.u-scroll'), q = it && it.querySelector(':scope > .ctx'); if (!sc || !q || !q.offsetParent || document.documentElement.classList.contains('u-short')) return false;
   const row = [...it.querySelectorAll(':scope > form.num-row, li.blank')].find(e => e.offsetParent && e.querySelector('input:not(:disabled)') && getComputedStyle(e).position === 'sticky'); if (!row) return false;
   const seg = sc.querySelector('.u-seg:not([hidden])'), base = sc.scrollTop, place = () => { it.classList.remove('u-long'); const rowH = row.offsetHeight,   /* measured anew, as pinned: at first open the sheet is still narrow and the row wraps */
@@ -467,6 +482,7 @@ function item(el, id, stage, done, meta, opts = {}) {
   go.show = () => {
   window.__practice = { id, P, stage };
   el.scrollIntoView({ block: 'start', behavior: 'auto' });
+  begin(el);   /* once the learner has done something here, the part opens at its problem again (openPart) */
   el.dataset.started = '1';
   document.dispatchEvent(new CustomEvent('jet:item'));   // a unit page moves the problem's picture to its stage now (unit.js, mirror), so that what follows is measured without it
   if (toQuestion(el)) return;
@@ -694,7 +710,7 @@ document.addEventListener('click', e => {
   y.onclick = () => { resetAll(); location.reload(); };
 }, true);
 
-window.JetPractice = { toQuestion, settle,
+window.JetPractice = { toQuestion, settle: openPart,
   ladder, review, check, design,
   state: () => ST, skill: sk, ring, due: dueAll, nextReview, types: id => { const s = sk(id), all = kindsAll(id, s).length; return { all, done: all - stillToDo(id, s).length }; }, on: f => listeners.add(f),
   mark: k => { ST.done[k] = true; changed(); },
