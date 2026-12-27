@@ -10,6 +10,7 @@
     {"run":"method.mjs"},
     {"run":"missions.mjs"},
     {"run":"open.mjs","args":["--width","{width}"]},
+    {"run":"quiet.mjs"},
     {"run":"referee.mjs"},
     {"run":"routes.mjs"},
     {"run":"short.mjs"},

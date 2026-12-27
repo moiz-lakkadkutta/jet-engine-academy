@@ -70,6 +70,9 @@ const SIDE = `<div class="p3d-box"><div class="p3d-read"><p><span>Temperature</s
 let box, panel = null, form = 'squeeze', s = fresh(), key = '', said = '', base = '', hint = '', lead = '', used = false, mine = false, span = 1.75, ph = 0;
 const $ = q => box.querySelector(q), $$ = q => [...box.querySelectorAll(q)];
 const tell = t => { if (t !== said) { said = t; $('.p3d-say p').textContent = t; } };
+/* the bars in words, for a screen reader: true while the air moves or cools, and at rest. At rest it is as warm as the room, so nothing put in is left in it */
+const books = () => 'Energy: ' + (s.goal < s.x ? 'your push is putting energy into the air.' : s.goal > s.x ? 'the air is pushing the piston out, and pays for it.' : s.T > T0 ? 'what you put in is leaking out of the air, to the tube.'
+  : s.T < T0 ? 'the air has less than it started with. Heat is coming back from the tube.' : s.in ? 'nothing of what you put in is still in the air. All of it has gone to the tube.' : 'nothing put in yet.');
 /* one line for the air as it is now, true as long as it stands */
 function line() {
   const d = s.T - T0, inn = s.x === X1, out = s.x === 1, hot = d > 3, cold = d < -3, spark = form === 'spark';
@@ -96,7 +99,7 @@ function words() {
   /* put in is as long as the two under it, end to end; air colder than the room: its bar goes the other way */
   const w = (1 - z) / span, bar = (b, a, c) => { const e = $(`[data-b=${b}] i`); e.style.left = `${100 * (z + Math.min(a, c) * w)}%`; e.style.width = `${100 * Math.abs(c - a) * w}%`; };
   $('.p3d-bars').style.setProperty('--z', `${100 * z}%`); bar('in', 0, i); bar('kept', 0, k); bar('gone', k, i); $('[data-b=kept] i').style.background = root.JetTemp.css(s.T);
-  const a = !s.in ? 'Energy: nothing put in yet.' : k < 0 ? 'Energy: the air has less than it started with.' : `Energy: of what you put in, ${f(100 * k / i)} percent is still in the air, the rest has gone to the tube.`; if (!busy(s) || !$('.p3d-bars').ariaLabel) $('.p3d-bars').setAttribute('aria-label', a);
+  const a = books(), e = $('.p3d-bars'); if (e.getAttribute('aria-label') !== a) e.setAttribute('aria-label', a);
 }
 const all = () => { speak(); words(); if (panel) panel.ask(); };
 /* less motion: the piston is there at once, and the line says so */
