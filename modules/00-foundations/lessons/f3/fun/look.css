@@ -12,3 +12,6 @@
 
 /* on a phone the button of the 3D rig stands at the left under the chapter's name: the names of chapter 3 and 4 reach across the stage, and the pictures keep their words at the right */
 @media (max-width:599.98px){.u-page .u-stage .jv-open{top:29px;left:var(--sp-4);right:auto}}
+
+/* beside a problem with a picture the sheet is narrow: the part's name takes two short lines and the small picture is a little smaller, so neither lies on the heading */
+@media (min-width:600px){.fun-now>span:last-child{max-width:97px}.fun-now .fun-pic{height:28px}}
