@@ -81,15 +81,16 @@ const ESN = svg('esn', 'ESN 011, the course’s big airliner engine, cut open, a
   `<image href="${E.src}" x="2" y="22" width="${EW}" height="${EH}"/><text x="318" y="42" text-anchor="middle" style="font-size:22px">ESN 011</text>
 <g class="o-on k-most"><circle cx="334" cy="286" r="29" fill="var(--jo-paper)"/><text class="w" x="334" y="300" text-anchor="middle" style="font:400 42px var(--f-serif)">?</text></g>`);
 
+/* the times are the recording's (fun/open-voice.js) */
 const LINES = [
-  { t: 0, scene: 'desk', say: 'It’s 1920. A scientist writes: a rocket could reach the Moon.' },
-  { t: 4.7, scene: 'desk', say: 'People make fun of the idea.', moves: { papers: .2 } },
-  { t: 7.4, scene: 'space', say: 'Out there is no air. What would a rocket push against?', moves: { q: 2 } },
-  { t: 12, scene: 'space', say: 'He proved it: a rocket needs no air to push on.', moves: { proof: .9 } },
-  { t: 16.5, scene: 'climb', say: 'In 1969, three people ride a rocket to the Moon.', moves: { up: .1 } },
-  { t: 20.8, scene: 'home', say: 'And they come home safe.', moves: { land: .1 } },
-  { t: 23.2, scene: 'space', say: 'So where does the push come from?', moves: { ask: 0 } },
-  { t: 26.1, scene: 'esn', say: 'And in our own engine: where does most of it go?', moves: { most: 2 } }];
+  { t: .12, scene: 'desk', say: 'It’s 1920. A scientist writes: a rocket could reach the Moon.' },
+  { t: 4.84, scene: 'desk', say: 'People make fun of the idea.', moves: { papers: .28 } },
+  { t: 6.72, scene: 'space', say: 'Out there is no air. What would a rocket push against?', moves: { q: 1.56 } },
+  { t: 10.57, scene: 'space', say: 'He proved it: a rocket needs no air to push on.', moves: { proof: .47 } },
+  { t: 14.35, scene: 'climb', say: 'In 1969, three people ride a rocket to the Moon.', moves: { up: 0 } },
+  { t: 18.33, scene: 'home', say: 'And they come home safe.', moves: { land: 0 } },
+  { t: 20.48, scene: 'space', say: 'So where does the push come from?', moves: { ask: 0 } },
+  { t: 23.13, scene: 'esn', say: 'And in our own engine: where does most of it go?', moves: { most: 1.45 } }];
 
 /* wood, brass, the lamp's green and the dawn are mixed from the opening's own colours */
 const mix = (a, p, b) => `color-mix(in srgb,var(--jo-${a}) ${p}%,var(--jo-${b}))`;
@@ -104,7 +105,7 @@ const CSS = `.jo{--jo-c1wall:${mix('high', 45, 'top')};--jo-c1brown:${mix('tail'
 @keyframes c1o-dots{to{stroke-dashoffset:-10.1}}@keyframes c1o-lick{from{transform:scale(.94,.96)}to{transform:scale(1.04,1.03)}}@keyframes c1o-lick2{from{transform:scale(.96,.95)}to{transform:scale(1.03,1.03)}}@keyframes c1o-sway{from{transform:rotate(-1.4deg)}to{transform:rotate(1.4deg)}}
 @media (max-height:480px) and (min-width:560px){.jo .c1w{clip-path:url(#jo-c1frame)}}`;
 
-window.JetOpen.make({ id: 'c1', lines: LINES, end: 30.8, css: CSS, voice: () => window.C1_OPEN_VOICE,
+window.JetOpen.make({ id: 'c1', lines: LINES, end: 25.84, css: CSS, voice: () => window.C1_OPEN_VOICE,
   safe: { from: 4, to: 5, text: 'All three came home.' },
   scenes: { desk: DESK, space: SPACE, climb: CLIMB, home: HOME, esn: ESN },
   card: { title: 'Meet ESN 011', who: 'This is ESN 011, the airliner engine you help to build and test in this course.',
