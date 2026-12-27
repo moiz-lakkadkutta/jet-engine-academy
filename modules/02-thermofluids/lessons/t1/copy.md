@@ -564,3 +564,14 @@ Generated from the unit's sources (lesson.js, skills.js, pics, index.html). Prac
 | 488 | Unit page (script) | text | Yes. At … kJ/kg the hot day’s exit is … °C, just under … °C; at … kJ/kg it is … °C and fails. The standard day alone would have allowed … kJ/kg. So the hot day costs … kJ/kg of squeeze. Real engines meet the same wall: the compressor exit temperature is one of the limits on how much pressure ratio an engine can have, and hot days are when it binds. Designers answer with disc alloys that stand more heat, with cooled cooling air for the last discs, or by flat-rating the engine: full thrust is held up to a set hot day, and above that the engine gives less.One simplification: here the work per kilogram stays fixed. A real engine at the same corrected speed puts in even more work on a hot day, which makes the hot day worse still. |
 | 489 | Unit page (script) | text | Not yet. That passes on both days, but there is room for more. Find the most work, in whole kJ/kg, that keeps both exits at or under … °C. |
 | 490 | Unit page (script) | text | Not yet. At that work the ${T.exitT(wv, T.T2) > LIM ? 'exit is over the limit on both days' :  |
+
+## Added on 27 December 2026: the opening, the missions, step 4's question, the fire piston
+
+No recorded Watch line changed. Not yet seen by the owner.
+
+- **Opening, spoken:** "It’s dark, and you need a fire. / No match. No spark. No flame. / Just a little tube, a stick, and a pinch of tinder. / One hard push, and the tinder glows. / People in South-East Asia really lit fires like this. / Scientists in Paris heard about the trick in 1802, and doubted it. / Nothing in that tube was hot. / So where did the heat come from? / Let’s find out. / And then, let’s look inside our own engine."
+- **Opening, card:** in `fun/open.js`, `card`.
+- **Missions:** names, parts and praise in `fun/missions.js`, list `M` and `words`.
+- **Step 4, question, replies and hints:** in `lesson.js`, the step with `find:`.
+- **Fire piston:** its lines in `fun/piston3d.js`, `line()`; the note under it says what is made up.
+- **The parts' own introductions** (Watch, Practise, Do): in `index.html`, `.why`.

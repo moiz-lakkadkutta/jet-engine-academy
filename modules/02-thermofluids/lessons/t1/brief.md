@@ -69,3 +69,20 @@ Core P1, P2, P4, P5, P6, plus:
 JetRef: `esn011.takeoff.T3` (899.6 K), `esn011.takeoff.W2` (1,060 kg/s), `esn011.takeoff.BPR` (9), `const.cp_cold` (1,004.5 J/(kg·K)), `const.gamma_cold`, `const.R`.
 Declared assumptions: ISA sea level 288.15 K (take-off from rest: inlet total = ambient), the car engine 100 kW (as m1), the disc-air limit 973.15 K and the hot day 303.15 K (Do only).
 Referee: the core-compression work against the engine model's enthalpy rise (variable cp): cold-air cp is about 4.6 % low; stated and asserted in the lesson. check.mjs's MODEL has no core-compression key yet, so the referee runs in `test/referee.mjs` (kit change request: add `core.dh` and `st.3.T` to check.mjs's MODEL).
+
+## The lesson as a story you build (27 December 2026)
+
+Nothing of the lesson is gone: every Watch step, skill id, problem type and the Do are the same, and every recorded line stays word for word.
+
+- **Missions** (`fun/missions.js`): seven parts of ESN 011's hot core. Watch: core casing. `t1.work`: compressor. `t1.dT`: heat probe. `t1.power`: shaft. `t1.sfee`: turbine. `t1.derive`: nozzle. The Do: last compressor disc. With all seven the engine runs.
+- **Shorter Practise:** three right answers of three types finish a mission. The full practice stands behind "Practise more".
+- **Step 4 asks before it tells:** a full dive tank after a night on the shelf. Still hot, as warm as the room, or colder? The recorded explanation is the answer to that tap. Until then the prompt is silent (`fun/quiet.js`).
+- **The opening's true story:** the fire piston. Source: Henry Balfour, "The Fire-Piston", in *Anthropological Essays presented to E. B. Tylor*, Oxford 1907 (archive.org/details/anthropologicale00thomuoft).
+
+| In the opening | In the source | Page |
+|---|---|---|
+| a tube, a stick, tinder, one hard push | a "small piece of tinder" on the point of the piston, "a sudden stroke of the right hand", "the tinder is found to be lighted" | 28 |
+| people in South-East Asia lit fires like this | "repeatedly availed of by the Malays of the Straits" (John Cameron, 1865) | 28 |
+| scientists in Paris heard about it in 1802, and doubted it | told to the Institute of France on 29 December 1802; the French scientists "were inclined to discredit" the facts | 18 |
+
+We do not say who found it first: the source leaves that open. The lesson gives no building instructions.
