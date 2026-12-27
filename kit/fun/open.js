@@ -35,8 +35,8 @@ const CSS = `.jo{${TOKENS};position:fixed;inset:0;z-index:9000;display:grid;grid
 .jo .o-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px}.jo .o-card .o-time{margin:0;white-space:nowrap}
 .jo .o-on{opacity:0;transition:opacity .5s}
 .jo .glow{animation:jo-glow 1.4s ease-in-out infinite alternate}.jo .bob{animation:jo-bob 3.6s ease-in-out infinite alternate}
-.jo .spin{animation:jo-spin 2.6s linear infinite}.jo .in{animation:jo-air 2s linear infinite;animation-delay:calc(var(--i)*-.66s)}.jo .out{animation:jo-jet 1.5s linear infinite;animation-delay:calc(var(--i)*-.5s)}
-@keyframes jo-in{from{opacity:0;transform:translateY(8px)}}@keyframes jo-glow{from{opacity:.7}to{opacity:1}}@keyframes jo-bob{from{transform:translateY(-3px)}to{transform:translateY(3px)}}@keyframes jo-spin{to{transform:rotate(360deg)}}
+.jo .in{animation:jo-air 2s linear infinite;animation-delay:calc(var(--i)*-.66s)}.jo .out{animation:jo-jet 1.5s linear infinite;animation-delay:calc(var(--i)*-.5s)}
+@keyframes jo-in{from{opacity:0;transform:translateY(8px)}}@keyframes jo-glow{from{opacity:.7}to{opacity:1}}@keyframes jo-bob{from{transform:translateY(-3px)}to{transform:translateY(3px)}}
 @keyframes jo-air{from{transform:translateX(-34px);opacity:0}40%{opacity:1}to{transform:translateX(14px);opacity:0}}@keyframes jo-jet{from{transform:translateX(-10px);opacity:0}35%{opacity:1}to{transform:translateX(40px);opacity:0}}
 .jo.o-hold *{animation-play-state:paused!important}
 @media (min-width:700px){.jo .o-say{font-size:40px;min-height:2.5em}.jo .o-card{max-width:30em;margin:0 auto}}
@@ -48,14 +48,8 @@ const STILL = `@media (prefers-reduced-motion:reduce){.jo *{animation:none!impor
 const lin = (id, stops, a = 'x1="0" x2="0" y1="0" y2="1"') => `<linearGradient id="jo-${id}" ${a}>${stops.map(([o, c, op]) => `<stop offset="${o}" stop-color="var(--jo-${c})"${op == null ? '' : ` stop-opacity="${op}"`}/>`).join('')}</linearGradient>`;
 const rad = (id, stops) => lin(id, stops, '').replace(/linear/g, 'radial'), ACROSS = 'x1="0" x2="1" y1="0" y2="0"';
 const svg = (name, label, body) => `<svg class="s-${name}" viewBox="0 0 400 340" role="img" aria-label="${label}">${body}</svg>`;
+/* air on its way: c 'in' or 'out' moves it, k is a colour, i its turn */
 const arrow = (x, y, c, k, i) => `<g class="${c}" style="--i:${i}"><path d="M${x} ${y}h26m-9-7l9 7l-9 7" fill="none" stroke="var(--jo-${k})" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></g>`;
-/* ESN 011 on its stand: cold air in on the left, hot gas out on the right; the fan with its real number of blades. more: what a lesson adds, and says */
-const esn = (blades, more = '', says = '') => svg('esn', `ESN 011, a big airliner engine on its test stand: the fan turns, cold air goes in at the front and hot gas comes out at the back.${says}`,
-  `<defs>${lin('fb', [[0, 'cool'], [1, 'cold']])}${lin('nc', [[0, 'metal-1'], [.3, 'metal-2'], [1, 'metal-4']])}${lin('cr', [[0, 'metal-2'], [1, 'hot']], ACROSS)}${lin('pl', [[0, 'white-hot', .95], [.35, 'hot', .7], [1, 'hot', 0]], ACROSS)}${lin('by', [[0, 'cool', .5], [1, 'cool', 0]], ACROSS)}</defs>
-<path d="M168-900H250V84H176Z" fill="var(--jo-metal-4)" stroke="var(--jo-metal-3)" stroke-width="2"/><path d="M282 112L400 100V240L282 228Z" fill="url(#jo-by)"/><path class="glow" d="M318 146L420 138V202L318 194Z" fill="url(#jo-pl)"/>
-<path d="M270 122C296 126 312 138 322 146V194C312 202 296 214 270 218Z" fill="url(#jo-cr)"/><path d="M322 154L350 170L322 186Z" fill="var(--jo-metal-3)"/><path d="M106 72C180 66 244 82 286 110V230C244 258 180 274 106 268Z" fill="url(#jo-nc)"/><text x="213" y="160" text-anchor="middle" class="w" style="font-size:20px">ESN 011</text>
-<ellipse cx="106" cy="170" rx="42" ry="98" fill="var(--jo-metal-1)"/><ellipse cx="106" cy="170" rx="37" ry="88" fill="var(--jo-top)"/><g transform="translate(106 170) scale(.42 1)"><g class="spin">${Array.from({ length: blades }, (_, i) => `<path transform="rotate(${360 * i / blades})" d="M-3-24C-10-44-9-66 1-84L13-81C5-64 4-44 6-23Z" fill="url(#jo-fb)"/>`).join('')}<circle r="26" fill="var(--jo-metal-3)"/><path d="M2 5C-13 6-17-12-3-17C9-20 19-10 16 2" fill="none" stroke="var(--jo-metal-1)" stroke-width="5" stroke-linecap="round"/></g></g>
-${arrow(20, 118, 'in', 'cool', 0)}${arrow(12, 170, 'in', 'cool', 1)}${arrow(20, 222, 'in', 'cool', 2)}${arrow(356, 170, 'out', 'white-hot', 0)}<text x="36" y="272" text-anchor="middle">cold in</text><text x="360" y="272" text-anchor="middle">hot out</text>${more}`);
 
 /* --- the two sounds. Both have play(i), stop(), and at(): seconds in the table, or null when they leave the time to the player --- */
 /* who never speaks: as in the lesson's player (kit/lesson/player.js), the learner's Voice switch included */
@@ -132,5 +126,5 @@ function make(cfg) {
   D.addEventListener('click', e => { const a = e.target.closest && e.target.closest('#u-primary'); if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || a.textContent.trim() !== 'Start the unit' || seen()) return; arm(); addEventListener('hashchange', () => play(), { once: true }); });
   return page = { play, arm, seen, LINES, END, KEY };
 }
-window.JetOpen = { make, draw: { lin, rad, svg, arrow, esn, ACROSS }, get page() { return page; } };
+window.JetOpen = { make, draw: { lin, rad, svg, arrow, ACROSS }, get page() { return page; } };
 })();

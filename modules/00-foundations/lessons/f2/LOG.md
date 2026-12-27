@@ -203,6 +203,7 @@ Reports: design and wording on `9f44036c` and `98c4f76a`, referee 27 rows, 27 pa
 - It lies over the unit's first part, Check, because "Start the unit" goes there.
 - The browser's voice sets the pace: the picture waits for a slow sentence and goes on after a quick one. The page stops all speech when it changes parts, so a first sentence that was cut off is read again. Pause stops the voice, and Play reads that sentence from its start.
 - No voice was heard by anyone: the tests use a stand-in that keeps a list. How it sounds on a real phone is not tested.
+- ESN 011 in the last scene and on the card is the course's own 3D engine, the one of the knowledge tree, drawn once by `fun/engine-picture.mjs` into `fun/engine-picture.js` (WebP, under 100 kB, no ground of its own; no WebGL in the opening). An earlier flat drawing did not look like it. Run the script again when that engine changes: no test compares the two.
 - The minutes on the card come from `kit/course/course.js`.
 - `kit/lesson/test/stage-page.mjs` knows only f1's opening (`window.F1Open`) and stops at f2's. It needs a two-line change to know `window.JetOpen.page` too; no check gets weaker.
 

@@ -112,4 +112,5 @@ About 29 s before the lesson: two dials that disagree. The player is `kit/fun/op
 - The flow dial has no number, because the report gives none for it. The aircraft drawings are simple shapes, not to scale.
 - The opening does not name the airline, the crew or a cause. "How can two dials disagree?" stays open: the lesson answers it.
 - These are the other aircraft's numbers. No sum in the lesson uses them, and no number of ESN 011's stands beside them.
+- ESN 011 is shown as the knowledge tree's 3D engine at take-off thrust, cut open, with its 18 fan blades: blue is cold air, orange is hot (`fun/engine-picture.mjs`).
 - **No recording yet:** the browser's own voice reads, sentence by sentence. A recording goes into `fun/open-voice.js` and needs no other change.

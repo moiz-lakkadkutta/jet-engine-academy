@@ -3,7 +3,7 @@
    They are that aircraft's numbers: none of them is used in the lesson's sums, and none of ESN 011's stands beside them. */
 (function () {
 'use strict';
-const { lin, rad, svg, esn, ACROSS } = window.JetOpen.draw, r1 = v => +v.toFixed(1);
+const { lin, rad, svg, ACROSS } = window.JetOpen.draw, r1 = v => +v.toFixed(1);
 /* fuel on board (tonnes), minutes after the leak began at 04:38 UTC: the report's table, page 20 */
 const FUEL = [[-30, 26.2], [0, 23.7], [18, 21.8], [20, 21.4], [33, 18.7], [52, 13.2], [55, 12.3]], T0 = FUEL[1][1], T1 = FUEL.at(-1)[1], MIN = FUEL.at(-1)[0];
 
@@ -47,9 +47,16 @@ const GLIDE = svg('glide', 'The airliner from behind, gliding down at night with
 <g class="k-down"><g transform="translate(200 112)"><g class="bob">${engine(-54)}${engine(54)}${half(1)}${half(-1)}<path d="M-3.5-15L-1.5-78H1.5L3.5-15Z" fill="var(--jo-tail)"/><circle r="17" fill="url(#jo-bd)"/><circle r="4" cy="-1" fill="var(--jo-top)"/><circle cx="-175" cy="-28" r="3" fill="var(--jo-port)"/><circle cx="175" cy="-28" r="3" fill="var(--jo-ok)"/></g></g></g>
 <g class="o-on k-off"><text x="106" y="181" text-anchor="middle">stopped</text><text x="294" y="181" text-anchor="middle">stopped</text></g>`);
 
-/* --- 4 · our own engine, with its own two dials: the tank, the pipe, the flow. No needles: nothing is read yet --- */
-const mini = (x, t) => `<circle cx="${x}" cy="304" r="22" fill="var(--jo-top)" stroke="var(--jo-metal-1)" stroke-width="4"/><path d="${arc(x, 304, 14, -120, 120)}" fill="none" stroke="var(--jo-${x < 200 ? 'fuel' : 'flow'})" stroke-width="3"/><text x="${x + (x < 200 ? -32 : 32)}" y="318" text-anchor="${x < 200 ? 'end' : 'start'}">${t}</text>`;
-const OURS = `<path d="M154 304H266" stroke="var(--jo-metal-3)" stroke-width="10"/><path class="fuel" d="M154 304H266" stroke="var(--jo-fuel)" stroke-width="4" stroke-linecap="round" stroke-dasharray="7 12"/>${mini(154, 'tank')}${mini(266, 'flow')}`;
+/* --- 4 · our own engine: the course's 3D engine itself, drawn once by fun/engine-picture.mjs. Air moves over it; below it stand its own two dials: the tank,
+   the pipe, the flow. No needles: nothing is read yet --- */
+const mini = (x, t) => `<circle cx="${x}" cy="312" r="20" fill="var(--jo-top)" stroke="var(--jo-metal-1)" stroke-width="4"/><path d="${arc(x, 312, 13, -120, 120)}" fill="none" stroke="var(--jo-${x < 200 ? 'fuel' : 'flow'})" stroke-width="3"/><text x="${x + (x < 200 ? -30 : 30)}" y="318" text-anchor="${x < 200 ? 'end' : 'start'}">${t}</text>`;
+const air = (x, y, c, k, i, w) => `<g class="${c}" style="--i:${i}"><path d="M${x} ${y}l${w} ${r1(-w * .22)}" stroke="var(--jo-${k})" stroke-width="3.5" stroke-linecap="round"/></g>`;
+const E = window.F2_ENGINE, EW = 396, EH = r1(EW * E.h / E.w);
+const ESN = svg('esn', 'ESN 011, the course’s big airliner engine, cut open: cold blue air goes into the wide intake and through the fan, most of it flows round the outside, and the core glows hot at the back. Below it a tank and a flow dial, joined by a pipe.',
+  `<image href="${E.src}" x="2" y="4" width="${EW}" height="${EH}"/>
+${air(6, 142, 'in', 'cool', 0, 34)}${air(20, 178, 'in', 'cool', 1, 40)}${air(16, 214, 'in', 'cool', 2, 34)}${air(306, 82, 'out', 'cool', 0, 34)}${air(304, 116, 'out', 'white-hot', 1, 36)}${air(304, 150, 'out', 'cool', 2, 34)}
+<text x="318" y="36" text-anchor="middle" style="font-size:20px">ESN 011</text><text x="42" y="278" text-anchor="middle">cold in</text><text x="350" y="196" text-anchor="middle">hot out</text>
+<path d="M154 312H266" stroke="var(--jo-metal-3)" stroke-width="10"/><path class="fuel" d="M154 312H266" stroke="var(--jo-fuel)" stroke-width="4" stroke-linecap="round" stroke-dasharray="7 12"/>${mini(154, 'tank')}${mini(266, 'flow')}`);
 
 const LINES = [
   { t: 0, scene: 'night', say: 'It’s the middle of the night, high over the Atlantic.', moves: { high: 1.7 } },
@@ -72,7 +79,7 @@ const CSS = `.jo{--jo-flow:var(--fun-flow,#5fd6c0);--jo-fuel:var(--fun-fuel,#ffc
 
 window.JetOpen.make({ id: 'f2', lines: LINES, end: 28.8, css: CSS, voice: () => window.F2_OPEN_VOICE,
   safe: { from: 3, to: 5, text: 'All 306 people lived.' },
-  scenes: { night: NIGHT, dials: DIALS, glide: GLIDE, esn: esn(window.LP.ref('esn011.design.fanBlades'), OURS, ' Below it a tank and a flow dial, joined by a pipe.') },
+  scenes: { night: NIGHT, dials: DIALS, glide: GLIDE, esn: ESN },
   card: { title: 'Meet ESN 011', who: 'This is ESN 011, the airliner engine you help to build and test in this course.',
     can: 'At the end you can read how fast a tank empties at any moment, turn a flow into a total, put two rates together, write it all as formulas, and find the last safe minute to turn back.' } });
 })();
