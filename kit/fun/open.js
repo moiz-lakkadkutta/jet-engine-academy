@@ -104,7 +104,7 @@ function make(cfg) {
     const move = () => { LINES.forEach((l, i) => { for (const k in l.moves) el.classList.toggle('m-' + k, clock >= T[i] + when(l, k)); }); };
     const show = i => { at = i; el.dataset.at = i; el.dataset.scene = LINES[i].scene; $('.o-say').innerHTML = `<span>${LINES[i].say}</span>`; const s = $('.o-safe'), on = !!SAFE && i >= SAFE.from && i <= SAFE.to; if (on !== !!s.firstChild) s.innerHTML = on ? `<span>${SAFE.text}</span>` : ''; };
     const card = () => { if (over_) return; over_ = true; cancelAnimationFrame(raf); if (S) S.stop(); el.classList.remove('o-hold'); el.dataset.at = LINES.length; el.dataset.scene = LINES.at(-1).scene; el.classList.add('o-end'); try { localStorage.setItem(KEY, '1'); } catch (e) {} $('.o-card h2').focus({ preventScroll: true }); };
-    const tick = now => { const step = Math.min(.25, (now - last) / 1000); last = now;
+    const tick = now => { const step = Math.max(0, Math.min(.25, (now - last) / 1000)); last = now;   // never back: a frame's time can lie before the moment Play was pressed
       if (S && S.rec) { const t = S.at(); if (t != null) clock = t; } else { clock += step; if (S && S.done < at) clock = Math.min(clock, cut(at) - .01); }   // the picture waits for its sentence
       let i = 0; while (i + 1 < T.length && clock >= T[i + 1]) i++; if (i !== at) { show(i); if (S && !S.rec) S.play(i); } move(); bar.style.transform = `scaleX(${Math.min(1, clock / end)})`;
       if (clock >= end || S && S.over()) return card(); raf = requestAnimationFrame(tick); };
