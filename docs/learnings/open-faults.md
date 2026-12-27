@@ -8,7 +8,7 @@ Faults in shared code and checks, not in one lesson. All 102 rows of the list of
 3. **100, 103, 85, 104, 28:** the page says something wrong or only half of it: the time for Watch, the number of problems left, an empty review, the button after the last skill, "Not that verdict."
 4. **65:** on a phone, Watch's hint and calculator buttons stand below the window when a question opens.
 
-## What a learner can meet (53)
+## What a learner can meet (54)
 | # | What goes wrong | Where | Severity | State |
 |---|---|---|---|---|
 | 3 | At 200 % zoom labels and axis titles disappear, picture is tiny, panes stay side by side | unit.js declutter, unit.css | High | Partly fixed. No label is lost any more; the picture is still small, because the panes stand side by side. Now Medium |
@@ -64,6 +64,7 @@ Faults in shared code and checks, not in one lesson. All 102 rows of the list of
 | 103 | "At least N more problems" stands still or goes up after a slip, and the page does not say why: a student saw 3 after three problems in a row, and 5 become 6 after a finished problem, and felt cheated. The rise is meant (the comment above `left` says "at least" stays true). Not reproduced, only read in the code | practice.js `left`, `showLeft` (lines 54 to 60) | Medium | Still there in part. After a worked solution, 1 can become 4, and the page does not say why |
 | 104 | After the last skill is mastered the main button still says "Next problem"; the link to the design task comes only after it is pressed. Not reproduced, only read in the code | practice.js:197 (`button.go`) | Low | Still there. Now seen (f2) |
 | 106 | At 200 % zoom the textbook table on a lesson's home is cut off at the right edge, and nothing shows that it scrolls sideways (m3, one tester; the other lessons were not looked at) | the home's `.key` tables, unit.css | Low | Still there, in all four lessons tried |
+| 111 | The voice switched off in the middle of a line does not stop the recording: it sounds on to the end of the line | player.js | Low to Medium | Still there. New, found on 27 December, on main too |
 
 ## Checks, tools and documents only (17)
 | # | What goes wrong | Where | Severity | State |

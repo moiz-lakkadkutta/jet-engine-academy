@@ -10,7 +10,7 @@ const FLOW = (x, y, r, value, cls) => ({ x, y, r, min: 0, max: 3, major: [[0, '0
    between them a glass pipe in metal collars. One light, from the upper left. Greys only (JetPics.metal): the picture gives no temperature. */
 const g = window.JetPics.metal;
 const real = o => { const { x, y, r } = o, c = (q, fill, ex = '') => `<circle cx="${x}" cy="${y}" r="${q}" style="fill:url(#f2-${fill})"${ex}/>`;
-  return { ...o, shade: true, rim: `${c(r + 1, 'rim')}${c(r - 4, 'lip')}${c(r - 6.5, 'face')}<path d="M${x - r * .8} ${y - r * .1}A${r * .8} ${r * .8} 0 0 1 ${x + r * .3} ${r1(y - r * .74)}Q${x - r * .3} ${r1(y - r * .5)} ${x - r * .8} ${y - r * .1}Z" style="fill:url(#f2-glass)"/>`, hub: c(8, 'hub') }; };
+  return { ...o, shade: true, rim: `${c(r + 1, 'rim')}${c(r - 4, 'lip')}${c(r - 6.5, 'face')}<path d="M${x - r * .8} ${y - r * .1}A${r * .8} ${r * .8} 0 0 1 ${x + r * .3} ${r1(y - r * .74)}Q${x - r * .3} ${r1(y - r * .5)} ${x - r * .8} ${y - r * .1}Z" style="fill:url(#f2-glass)"/><circle cx="${x}" cy="${y}" r="${r - 4}" class="ax rg" style="stroke-width:3"/>`, hub: c(8, 'hub') }; };
 const lin = (id, a, stops) => `<linearGradient id="f2-${id}" ${a}>${stops.map(([o, c, q]) => `<stop offset="${o}" style="stop-color:${c}${q == null ? '' : `;stop-opacity:${q}`}"/>`).join('')}</linearGradient>`;
 const LIT = 'x1=".15" y1=".08" x2=".85" y2=".92"', DOWN = 'x1="0" y1="0" x2="0" y2="1"', ink = 'var(--tri-1,var(--ink))';
 const PAINT = lin('rim', LIT, [[0, g(96)], [.35, g(58)], [.7, g(26)], [1, g(46)]]) + lin('lip', LIT, [[0, g(8)], [.6, g(24)], [1, g(62)]]) + lin('face', LIT, [[0, g(15)], [1, g(4)]]) + lin('glass', LIT, [[0, ink, .26], [1, ink, .03]])

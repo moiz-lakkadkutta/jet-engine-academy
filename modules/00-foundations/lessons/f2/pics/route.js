@@ -21,7 +21,7 @@ P.route = min => { const t = F.trip(min), dry = t.land < 0, ok = t.land >= A.RES
     ${T(W2(xt), 122, `${f(t.D / 1000)} km out`, 'n', 'end')}
     ${p.axes}${T(4, 152, 'fuel left', 'k')}${p.xt(4 * 3600, '4 h')}${p.xt(8 * 3600, '8 h')}
     ${L(p.X(0), p.Y(A.RES), p.X(11 * 3600), p.Y(A.RES), 'gh')}${T(428, p.Y(A.RES) - 8, 'reserve', 'k', 'end')}
-    <path d="${p.path(s => A.FUEL - F.burned(s), 0, t.t, 60)}" class="cv"/><path d="M${r1(tx)} ${r1(ty)}L${r1(ex)} ${r1(ey)}" class="cv" style="stroke:var(--tri-2,var(--ink-2))"/>
+    <path d="${p.path(s => A.FUEL - F.burned(s), 0, t.t, 60)}" class="cv amount"/><path d="M${r1(tx)} ${r1(ty)}L${r1(ex)} ${r1(ey)}" class="cv amount back" style="stroke:var(--tri-2,var(--ink-2))"/>
     <circle cx="${r1(tx)}" cy="${r1(ty)}" r="6" class="dot"/><circle cx="${r1(ex)}" cy="${r1(ey)}" r="6" class="dot"/>
     ${T(tx + 10, ty - 8, 'turn', 'n')}${T(428, 182, dry ? `✗ dry ${f(left / 1000)} km from home` : `${ok ? '✓' : '✗'} lands with ${P.kg(t.land)} kg`, 'n b', 'end')}`;
   return svg(440, 348, `Turning back at minute ${min}, ${f(t.D / 1000)} km out with ${f(t.atTurn)} kg left. ${dry ? `The tank runs dry ${f(left / 1000)} km before home.` : `It lands with ${P.kg(t.land)} kg, ${ok ? 'at least' : 'less than'} the ${f(A.RES)} kg reserve.`}`, body); };
@@ -35,7 +35,7 @@ P.routeStart = w => { const x = xk(A.D_CL * 1000), a = q.X(A.T_TO), e = q.X(F.tC
     <path d="M34 64H${r1(x)}" class="cv" style="stroke-width:3"/><g transform="translate(${r1(x + 22)} 60)">${plane(.42)}</g><path d="M${r1(x + 62)} 64H384a10 10 0 0 1 0 20H48" class="gh" marker-end="url(#f2ah)"/>
     ${T(436, 122, 'turn back: when?', 'n b', 'end')}
     ${q.axes}${T(4, 152, 'fuel flow, kg/s', 'k')}${q.xt(A.T_TO, '2')}${q.xt(F.tC, `${f(F.tC / 60)} min`)}
-    <path d="M${r1(q.X(0))} ${r1(q.Y(F.Wto))}H${r1(a)}V${r1(q.Y(A.A))}L${r1(e)} ${r1(q.Y(A.W_END))}V318H${r1(q.X(0))}Z" class="ar" style="stroke:none"/><path d="M${r1(q.X(0))} ${r1(q.Y(F.Wto))}H${r1(a)}V${r1(q.Y(A.A))}L${r1(e)} ${r1(q.Y(A.W_END))}" class="cv"/>
-    ${T(a + 12, q.Y(F.Wto) + 8, f(F.Wto, 3), 'n')}${T(a + 12, q.Y(A.A) + 38, f(A.A, 1), 'n')}${T(e - 8, q.Y(A.W_END) + 32, f(A.W_END, 1), 'n', 'end')}${w ? `<path d="M${r1(e)} ${r1(q.Y(A.W_END))}V${r1(q.Y(w))}H428" class="cv"/>${T(436, q.Y(A.W_END) - 26, `cruise: ${f(w, 4)}`, 'n b', 'end')}` : T(e + 16, q.Y(A.W_END) + 8, 'cruise: ?', 'n b')}`); };
+    <path d="M${r1(q.X(0))} ${r1(q.Y(F.Wto))}H${r1(a)}V${r1(q.Y(A.A))}L${r1(e)} ${r1(q.Y(A.W_END))}V318H${r1(q.X(0))}Z" class="ar amount" style="stroke:none"/><path d="M${r1(q.X(0))} ${r1(q.Y(F.Wto))}H${r1(a)}V${r1(q.Y(A.A))}L${r1(e)} ${r1(q.Y(A.W_END))}" class="cv flow"/>
+    ${T(a + 12, q.Y(F.Wto) + 8, f(F.Wto, 3), 'n')}${T(a + 12, q.Y(A.A) + 38, f(A.A, 1), 'n')}${T(e - 8, q.Y(A.W_END) + 32, f(A.W_END, 1), 'n', 'end')}${w ? `<path d="M${r1(e)} ${r1(q.Y(A.W_END))}V${r1(q.Y(w))}H428" class="cv flow"/>${T(436, q.Y(A.W_END) - 26, `cruise: ${f(w, 4)}`, 'n b', 'end')}` : T(e + 16, q.Y(A.W_END) + 8, 'cruise: ?', 'n b')}`); };
 function W2(x) { return Math.min(436, Math.max(x + 44, 200)); }
 })();
