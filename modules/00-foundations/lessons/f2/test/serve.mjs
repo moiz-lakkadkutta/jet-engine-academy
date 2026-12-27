@@ -19,10 +19,12 @@ export const handValues = page => page.evaluate(() => { const t = document.query
   const [w, a, p, q, T] = n(/: ([\d.]+) kg\/s for (\d+) s, then a straight fall from ([\d.]+) to ([\d.]+) kg\/s over (\d+) s/), [km] = n(/it is (\d+) km from home/), [r1, m1, r2, m2] = n(/reads (\d+) kg at minute (\d+) and (\d+) kg at minute (\d+)/), [out, home] = n(/([\d.]+) m\/s out, ([\d.]+) m\/s home/);
   const A = Math.round(w * a + (p + q) / 2 * T), W = four((r2 - r1) / (m2 - m1) / 60), O = four(1000 * W / out), H = four(1000 * W / home), free = Math.round(R - A - res - km * H); return [A, W, O, H, free, four((a + T) / 60 + free / (O + H) * 1000 / out / 60)]; });
 export const handWork = async (page, from = 0) => { const v = await handValues(page); for (const [i, x] of v.entries()) { if (i < from) continue; await page.fill(`#dhand${i}`, String(x)); await page.press(`#dhand${i}`, 'Enter'); await page.waitForTimeout(60); } return page.innerText('#do .hand'); };
-/* a page in a fresh context: fonts stubbed, anything off the server refused; errors collected */
+/* three.js for the tank (fun/tank3d.js), from the test tools' cache; not there: refused like the rest, and the test says so */
+const three = url => { if (!url.startsWith('https://cdn.jsdelivr.net/npm/three@0.147.0/')) return null; const d = path.join(ROOT, 'tools/qa/vendor-cache'), m = fs.existsSync(d) && fs.readdirSync(d).find(n => n.endsWith('.json') && JSON.parse(fs.readFileSync(path.join(d, n))).url === url); return m ? fs.readFileSync(path.join(d, m.replace('.json', '.bin'))) : null; };
+/* a page in a fresh context: fonts stubbed, three.js from the cache, anything else off the server refused; errors collected */
 export async function open(browser, base, url, o = {}) {
   const ctx = await browser.newContext({ viewport: { width: o.width || 1280, height: o.height || 860 }, reducedMotion: o.reduce ? 'reduce' : 'no-preference', colorScheme: o.dark ? 'dark' : 'light' });
-  await ctx.route(u => !u.href.startsWith(base), r => /fonts\.(googleapis|gstatic)/.test(r.request().url()) ? r.fulfill({ status: 200, contentType: 'text/css', body: '' }) : r.abort());
+  await ctx.route(u => !u.href.startsWith(base), r => /fonts\.(googleapis|gstatic)/.test(r.request().url()) ? r.fulfill({ status: 200, contentType: 'text/css', body: '' }) : three(r.request().url()) ? r.fulfill({ status: 200, contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: three(r.request().url()) }) : r.abort());
   const page = await ctx.newPage(), errors = [];
   page.on('pageerror', e => errors.push('pageerror: ' + e.message));
   page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()); });

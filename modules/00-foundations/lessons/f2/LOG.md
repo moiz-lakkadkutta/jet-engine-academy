@@ -196,6 +196,40 @@ Reports: design and wording on `9f44036c` and `98c4f76a`, referee 27 rows, 27 pa
 - **Practise, skill 4:** a printed subtraction that ends exactly on a half is drawn again (13 of 20,000 draws before).
 - **Left for the shared player:** labels that touch in answered question pictures on short phones (shared list, row 92). `picNarrow` drawings only if they still touch after that.
 
+## Colours, missions and a shorter Practise (27 December 2026)
+
+- **Two colours, one idea.** An amount of fuel is gold, a flow is green-blue: in every Watch picture, in Practise's graphs and in the Do. The words and shapes still say it without colour.
+- **Eight missions.** Each builds a part of ESN 011's fuel system. The Watch builds the tank, the six skills build the gauge, flow meter, line, valve, pump and fuel control, and the Do builds the nozzles. With all eight the engine runs. It is a drawing of the parts, not to scale. A mission is read from the learner's record as it was: nothing new is stored.
+- **Three right answers finish a skill's mission,** of three types, easy to harder. A miss costs nothing, and an opened solution does not count. Finished is not mastered: the full practice is behind "Practise more until it sticks", unchanged.
+- **The order of types** starts with one the Watch has not just done. It stands with its reasons at the end of `fun/missions.js`.
+- **On the source page** (`index.html` opened as a file) there are no missions: Practise is the full practice there.
+- **Tests:** `test/missions.mjs` and `test/short.mjs`, each with planted faults, at 390 and 1280.
+
+## The opening, 27 December 2026
+
+`fun/open.js` (words, times, drawings, card) with the general player `kit/fun/open.js`. Facts: `brief.md`, "The opening". Test: `test/open.mjs`, on the built page at 390 and 1280, with a planted fault for each of its 12 letters.
+
+- It lies over the unit's first part, Check, because "Start the unit" goes there.
+- The browser's voice sets the pace: the picture waits for a slow sentence and goes on after a quick one. The page stops all speech when it changes parts, so a first sentence that was cut off is read again. Pause stops the voice, and Play reads that sentence from its start.
+- No voice was heard by anyone: the tests use a stand-in that keeps a list. How it sounds on a real phone is not tested.
+- ESN 011 in the last scene and on the card is the course's own 3D engine, the one of the knowledge tree, drawn once by `fun/engine-picture.mjs` into `fun/engine-picture.js` (WebP, under 100 kB, no ground of its own; no WebGL in the opening). An earlier flat drawing did not look like it. Run the script again when that engine changes: no test compares the two.
+- The minutes on the card come from `kit/course/course.js`.
+- `kit/lesson/test/stage-page.mjs` knows only f1's opening (`window.F1Open`) and stops at f2's. It needs a two-line change to know `window.JetOpen.page` too; no check gets weaker.
+
+## The three parts together, 27 December 2026
+
+- **Step 8 asks before it tells.** The square has grown by two strips and a corner, and the learner picks the piece that shrinks fastest, on a button below the picture. The explanation, unchanged, is the answer to that tap (`kit/fun/find.js`). Until then the board shows "?" and the picture keeps the result hidden. Why this step: the idea can be found by looking, and no tank button stands there. The board "slope at t = 3 = 2 × 3 = 6" is now a line in the picture.
+- **The time: about 80 minutes,** counted the way f1's 30 was: every part once, with three right answers for each skill. A real person finished f1 inside its 30.
+
+| Part | Counted | Minutes |
+|---|---|---|
+| Check | 3 questions from f1 | 4 |
+| Watch | 4 min to listen, 8 questions | 15 |
+| Practise | 6 skills × 3 right answers = 18 problems, about 2 min each (this log's own estimate was 1.5 to 2.5) | 36 |
+| Do | a prediction, six steps by hand, the model | 25 |
+
+- It is an estimate: nobody has been timed on f2, and 2 minutes a problem is an assumption. **Not counted:** the opening (half a minute), the tank and its leak, and practising until it sticks (at least 45 problems, about 1 to 2 hours).
+
 ## Open doubts
 
 - The wording has passed its review (`copy.md` lists it all). The file now lists every wording: the first version missed 16 Practise texts, the given labels and the Do after its first screen. `test/copy-complete.mjs` checks it.

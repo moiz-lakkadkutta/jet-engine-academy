@@ -299,8 +299,8 @@ for (const u of units) {
   /* routes */
   const n0 = await pg.evaluate(() => history.length);
   await pg.click('#u-primary'); await pg.waitForTimeout(300);
-  /* a unit with an opening (window.F1Open): it lies over part 1. A learner's two taps, Skip and the card's button, must leave the page as if there were none */
-  if (await pg.evaluate(() => !!window.F1Open)) { ok(await pg.locator('.f1o').isVisible(), `${tag} the first "Start the unit" shows the opening`); await pg.click('.f1o .o-skip'); await pg.click('.f1o .o-go'); await pg.waitForTimeout(100); ok(!await pg.locator('.f1o').count(), `${tag} two taps leave the opening`); }
+  /* a unit with an opening (window.F1Open, or kit/fun/open.js as window.JetOpen.page): it lies over part 1. A learner's two taps, Skip and the card's button, must leave the page as if there were none */
+  const lies = await pg.evaluate(() => window.F1Open ? '.f1o' : window.JetOpen && window.JetOpen.page ? '.jo' : ''); if (lies) { ok(await pg.locator(lies).isVisible(), `${tag} the first "Start the unit" shows the opening`); await pg.click(lies + ' .o-skip'); await pg.click(lies + ' .o-go'); await pg.waitForTimeout(100); ok(!await pg.locator(lies).count(), `${tag} two taps leave the opening`); }
   ok(await pg.evaluate(() => location.hash.startsWith('#' + JetUnit.parts()[0])), `${tag} "Start the unit" opens part 1`);
   for (const [i, r] of parts.entries()) {
     if (i) { await pg.click(`#u-seg a[data-part="${r}"]`); await pg.waitForTimeout(250); }

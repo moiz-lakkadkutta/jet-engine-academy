@@ -2,7 +2,8 @@
    whole flight filling in while the tank gauge falls to half, and a kilometre of cruise, second by second. */
 (function () {
 'use strict';
-const F = window.F2, P = window.F2P, { T, L, G, mark, now, done, plot, dial, ang, DIALCSS, plane, svg, f, r1 } = P;
+const F = window.F2, P = window.F2P, { T, L, G, mark, now, done, plot, dial, ang, DIALCSS, plane, f, r1 } = P;
+const svg = (w, h, says, body, o) => P.svg(w, h, says, body, { q: 'flow', ...o });
 const W = 440, KG = v => `${f(v)} kg`;
 /* steps 11 to 13 share one graph: flow against time, take-off and climb (one stage, so it stays put between steps) */
 const p = plot({ x0: 40, y0: 216, w: 388, h: 170, xm: F.tC, ym: 2.7 }), XT = p.X(F.A.T_TO), XE = p.X(F.tC), Y0 = p.Y(0);
