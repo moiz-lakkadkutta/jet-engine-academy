@@ -5,5 +5,3 @@
 .fun-pic .t1-zoom{stroke:var(--fun-plan);stroke-width:1;stroke-dasharray:2 5;opacity:.6}
 .fun-runs .t1-spin{animation:t1f-spin .5s steps(2,end) infinite}.fun-runs .t1-fire{animation:t1f-fire .5s ease-in-out infinite alternate}
 @keyframes t1f-spin{50%{opacity:.55}}@keyframes t1f-fire{to{opacity:.65}}
-/* t1's problems have a picture of their own on the stage, so the sheet stays narrow beside it: the part's name on two lines, and a smaller picture, leave the heading free */
-@media (min-width:900px){body:not(.fun-prac) .fun-now>span:last-child{width:min-content}body:not(.fun-prac) .fun-now .fun-pic{height:23px}}
