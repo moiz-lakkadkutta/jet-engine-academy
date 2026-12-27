@@ -14,3 +14,18 @@
 | Targeted re-check (P6, P2) and its fixes | 20:50 | 20:56 | — | rows 66–68 FIXED; rows 89–92 |
 | Design score, #48 gate, rebase, owner sign-off and the 650 edit | — | 23:49 | — | qa lessons 390 and 1280: 3 passed each; tools/test.mjs: only check-planted case 5 (P1b) fails |
 | 2026-12-21 resume: rebase on main f6bbe01 (#56), unit-page test by file URL + QA_VIEWPORT/QA_ARTIFACTS, own-work design re-score (opus), 1 fix round, final score | — | — | about 60 | scores 8/6/6/8/7 → 7/7/7/8/8; qa lessons 390 and 1280 green; tools/test.mjs: new-unit self-test hard-codes the unit count (kit change request) |
+
+## Opening, missions, 3D and an honest time, 27 December 2026
+
+- **The time: about 50 minutes,** counted the way f1's and f2's were: every part once, with three right answers for each skill.
+
+| Part | Counted | Minutes |
+|---|---|---|
+| Check | 1 question from f1 | 2 |
+| Watch | 4 min to listen, 7 questions | 11 |
+| Practise | 5 skills x 3 right answers = 15 problems, about 2 min each | 30 |
+| Do | a prediction, two sums by hand, the model, the reason why | 8 |
+
+- It is an estimate: nobody has been timed on t1, and 2 minutes a problem is an assumption. The page said 35 before, with 25 to 35 for Practise alone. **Not counted:** the opening (half a minute), the fire piston, and practising until it sticks (at least 39 problems: a scripted learner who gets each one right needed 39 in six runs of six).
+- **The fire piston's numbers** follow from calc.js (gas constants, 15 °C). Made up, and said on its panel: squeezed 12 to 1, two thirds of the extra heat gone every 2 s, tinder glows from 300 °C. Its panel shows no kJ/kg: trapped air follows cv, the lesson teaches cp.
+- **Voice:** all 15 recordings are used unchanged. The opening has its own recording (29.4 s, `fun/open-voice.js`), and the pictures move at its words. The short replies are text only.

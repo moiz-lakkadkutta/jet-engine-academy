@@ -1408,10 +1408,10 @@ header .hkeys{display:none;font-size:var(--fs-min);color:var(--ink-3)}
       deep: Object.freeze(['m1.stage', 'm1.derive2', 'm1.turb', 'm1.inv', 'm1.exam']), gate: Object.freeze(['m1.design']),
       page: 'modules/05-turbomachinery/units/m1.html' }),
 
-    c1: Object.freeze({ id: 'c1', title: 'What you throw, minus what you swallow', minutes: 35, skills: Object.freeze(['c1.net', 'c1.ram', 'c1.two', 'c1.pres', 'c1.derive']),
+    c1: Object.freeze({ id: 'c1', title: 'What you throw, minus what you swallow', minutes: 50, skills: Object.freeze(['c1.net', 'c1.ram', 'c1.two', 'c1.pres', 'c1.derive']),
       deep: Object.freeze([]), gate: Object.freeze([]),
       page: 'modules/03-cycle-and-performance/units/c1.html' }),
-    t1: Object.freeze({ id: 't1', title: 'Where did the heat come from?', minutes: 35, skills: Object.freeze(['t1.work', 't1.dT', 't1.power', 't1.sfee', 't1.derive']),
+    t1: Object.freeze({ id: 't1', title: 'Where did the heat come from?', minutes: 50, skills: Object.freeze(['t1.work', 't1.dT', 't1.power', 't1.sfee', 't1.derive']),
       deep: Object.freeze([]), gate: Object.freeze([]),
       page: 'modules/02-thermofluids/units/t1.html' }),
 
@@ -4271,7 +4271,10 @@ const { cp, sig, span, rel, cycle } = K;
 const S = {};
 const RG = K.LP.ref('const.R'), CV = cp - RG, CPH = K.LP.ref('const.cp_hot'), K0 = 273.15;
 
-const pv = (key, a, o) => { if (o && o.first) { K.LASTV = key + ':0'; K.LASTN = a.length; return a[0]; } return cycle(key, a); };
+
+
+const pv = (key, a, o) => { const m = window.JetFun && window.JetFun.kind ? window.JetFun.kind(key, a) : -1, i = m >= 0 ? m : o && o.first ? 0 : -1; if (i < 0) return cycle(key, a);
+  if (m >= 0) K.bags[key] = []; K.LASTV = key + ':' + i; K.LASTN = a.length; return a[i]; };
 const cpTxt = `cp = ${sig(cp, 5)} J/(kg·K)`;
 
 

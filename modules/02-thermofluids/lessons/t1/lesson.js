@@ -23,7 +23,12 @@ const B = [
   why: 'The heat comes from the work. The blades push on the air and squeeze it; that work goes into the air as energy, and the air gets hotter. The rest of this lesson is the bookkeeping that proves it, and tells you exactly how much.' },
   tone: 'encouraging', say: 'Guess first. Where did that heat come from?' },
 
-{ ch: 1, pic: P.myth, tone: ['thoughtful'],
+/* the learner says first what a night on the shelf does; the recorded line (and "Explain again") waits for that tap: kit/fun/find.js, fun/quiet.js */
+{ ch: 1, pic: P.myth, tone: ['thoughtful'], find: 'Your turn first: one question about a dive tank. Then comes the answer.',
+  ask: { q: 'A dive tank is pumped full, to very high pressure. That makes it hot. Then it stands on a shelf all night, still full. How warm is the air inside next morning?', choices: ['Still hot: it is still squeezed', 'As warm as the room', 'Colder than the room'], ans: 1,
+    whyNot: ['It is still squeezed, yes. But nobody has squeezed it any further all night. Where can its heat go?', '', 'It did lose heat to the room. But heat only flows from warm to cool. When does that stop?'],
+    hints: ['Filling the tank heats the air. After that, no more squeezing is done.', 'Think of a hot cup of tea. How warm is it after a night on the table?'],
+    why: 'As warm as the room, and still at high pressure. Being squeezed does not keep air hot.' },
   say: 'Most people guess friction. But friction would warm the barrel where the piston rubs, all along it. The hottest part is the bottom, where the most squeezed air sits at the end of every stroke. And squeezed air does not stay hot: a filled dive tank cools back to room temperature. The heat comes from doing the squeezing, not from being squeezed.',
   more: 'Friction does add a little heat to a pump, but the main effect is compression: at the end of each stroke the hottest, most squeezed air sits at the bottom, so that is where the barrel warms most. The same holds in an engine: even a perfect, loss-free compressor would heat the air almost as much. A dive tank is filled to very high pressure; it gets hot while it fills, then cools down in the water bath, and its pressure falls a little as it cools. High pressure alone is not hot. Pushing the air into a smaller space is what heats it.' },
 { ch: 1, pic: P.books, eq: [['ein|energy in|v', 'eq|=|o', 'eout|energy out|v']],

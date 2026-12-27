@@ -48,13 +48,13 @@ const ESN = svg('esn', 'ESN 011, the course’s big airliner engine, cut open. B
 <g class="o-on k-same">${arrow(CX, CY, 50, 50, 'move', 8)}<text x="${CX + 84}" y="${CY + 8}">same way!</text></g>`);
 
 const LINES = [
-  { t: 0, scene: 'come', say: 'A storm in Hamburg. An airliner comes in to land.' },
-  { t: 4.8, scene: 'above', say: 'Its nose points one way. It flies another way.', moves: { nose: .5, wind: 1.3, goes: 2.1 } },
-  { t: 9, scene: 'come', say: 'One wingtip touches the runway. The crew climbs away.', moves: { low: .1, tip: 1, up: 2.5 } },
-  { t: 13.2, scene: 'land', say: 'They land on another runway. Nobody was hurt.' },
-  { t: 17, scene: 'above', say: 'So pointing and going can be two different arrows.' },
-  { t: 21.2, scene: 'esn', say: 'Push our engine’s shaft down, and it moves to the side too.', moves: { push: .3, side: 1.8 } },
-  { t: 26.4, scene: 'esn', say: 'Let’s learn to read arrows, and find the push it follows.', moves: { same: 2.4 } }];
+  { t: 0, scene: 'come', say: 'This really happened: a storm in Hamburg. An airliner comes in to land.' },
+  { t: 5.84, scene: 'above', say: 'Its nose points one way. But it flies another way.', moves: { nose: 0.18, wind: 0.9, goes: 2.05 } },
+  { t: 9.93, scene: 'come', say: 'One wingtip touches the runway. The crew climbs away.', moves: { low: 0, tip: 0.82, up: 2.43 } },
+  { t: 14.08, scene: 'land', say: 'They land on another runway. Nobody was hurt.' },
+  { t: 17.9, scene: 'above', say: 'So pointing and going... can be two different arrows.' },
+  { t: 21.82, scene: 'esn', say: 'Push our engine’s shaft down, and it moves to the side, too!', moves: { push: 0, side: 1.93 } },
+  { t: 25.7, scene: 'esn', say: 'Let’s learn to read arrows... and find the push the shaft follows.', moves: { same: 2.86 } }];
 
 const CSS = `.jo{--jo-push:var(--fun-fuel,#ffc02e);--jo-move:var(--fun-flow,#5fd6c0);--jo-back:linear-gradient(var(--jo-top),color-mix(in srgb,var(--jo-metal-3) 60%,var(--jo-top)) 46%,var(--jo-top))}
 .jo .rain path{animation:f3o-rain .7s linear infinite}.jo .shake{animation:f3o-shake .9s ease-in-out infinite alternate}.jo .roll{animation:f3o-roll .3s linear infinite alternate}.jo .lamp{animation:f3o-lamp 1.5s ease-in-out infinite;animation-delay:calc(var(--i)*-.25s)}.jo .under{animation:f3o-under 9s linear infinite alternate}
@@ -62,7 +62,7 @@ const CSS = `.jo{--jo-push:var(--fun-fuel,#ffc02e);--jo-move:var(--fun-flow,#5fd
 .jo .brg{transition:transform .9s ease-in-out}.m-side .brg{transform:translate(4.8px,12px)}.m-same .brg{transform:translate(11px,11px)}.jo .ps{transform-origin:${CX}px ${CY}px;transition:transform .9s ease-in-out}.m-same .ps{transform:rotate(-45deg)}.jo .k-old{transition:opacity .3s}.m-same .k-old{opacity:0}
 @keyframes f3o-rain{to{transform:translate(var(--dx),var(--dy))}}@keyframes f3o-shake{from{transform:translateY(-2px) rotate(-1deg)}to{transform:translateY(3px) rotate(1.200deg)}}@keyframes f3o-roll{to{transform:translateY(1px)}}@keyframes f3o-lamp{0%,100%{opacity:.6}50%{opacity:1}}@keyframes f3o-under{to{transform:translateY(26px)}}`;
 
-window.JetOpen.make({ id: 'f3', lines: LINES, end: 31.4, css: CSS, voice: () => window.F3_OPEN_VOICE,
+window.JetOpen.make({ id: 'f3', lines: LINES, end: 29.21, css: CSS, voice: () => window.F3_OPEN_VOICE,
   safe: { from: 2, to: 3, text: 'Nobody was hurt.' },
   scenes: { come: COME, above: ABOVE, land: LAND, esn: ESN },
   card: { title: 'Meet ESN 011', who: 'This is ESN 011, the airliner engine you help to build and test in this course.',

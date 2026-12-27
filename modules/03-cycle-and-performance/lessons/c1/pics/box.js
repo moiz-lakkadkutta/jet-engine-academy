@@ -20,10 +20,11 @@ const boxPic = c => P.svg(BOXL,
    the voice points (data-hi) at the air's momentum in and out ("mass times speed"), then at the force ("the momentum gained") */
 P.box = boxPic((at, hi, h) => cue(at, null, h));
 P.boxYou = boxPic((at, hi, h) => cue(null, hi, h));
+/* .told: the two names wait for the tap that this step asks for (fun/quiet.js) */
 P.names = P.svg('The same box. The momentum leaving each second, ṁVj, is the gross thrust. The momentum arriving each second, ṁV₀, is the ram drag. Net thrust F is gross thrust minus ram drag.',
   `${engine({ dim: true })}${box}
-  ${cue(null, 0, `${outA}${txt(392, 136, 'ṁVj', 'fwd')}${txt(392, 176, 'gross', 'fwd sm')}${txt(392, 200, 'thrust', 'fwd sm')}`)}
-  <g data-hi="3">${cue(null, 1, `${inA}${txt(2, 268, 'ṁV₀', 'drag')}${txt(2, 294, 'ram drag', 'drag sm')}`)}</g>
+  ${cue(null, 0, `${outA}${txt(392, 136, 'ṁVj', 'fwd')}<g class="told">${txt(392, 176, 'gross', 'fwd sm')}${txt(392, 200, 'thrust', 'fwd sm')}</g>`)}
+  <g data-hi="3">${cue(null, 1, `${inA}${txt(2, 268, 'ṁV₀', 'drag')}<g class="told">${txt(2, 294, 'ram drag', 'drag sm')}</g>`)}</g>
   ${cue(null, 2, `${force}${txt(310, 282, 'net F = ṁVj − ṁV₀', 'net')}`)}`, { frame: true, stage: 'box' });
 
 /* same push, different throw: two jets that make the same net thrust at the same flight speed, to one speed scale.

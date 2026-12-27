@@ -1,0 +1,7 @@
+/* t1, its own colours on top of kit/fun/look.css. Temperatures keep JetTemp's colours everywhere; the parts of the hot core have the kit's part colours. */
+:root{--fun-dusk:#6b3318}   /* the horizon: the glow of a hot core */
+.fun-pic .fun-far{stroke-width:1;opacity:.5}
+.fun-mini .fun-pic .fun-far{stroke-width:2.500}
+.fun-pic .t1-zoom{stroke:var(--fun-plan);stroke-width:1;stroke-dasharray:2 5;opacity:.6}
+.fun-runs .t1-spin{animation:t1f-spin .5s steps(2,end) infinite}.fun-runs .t1-fire{animation:t1f-fire .5s ease-in-out infinite alternate}
+@keyframes t1f-spin{50%{opacity:.55}}@keyframes t1f-fire{to{opacity:.65}}
