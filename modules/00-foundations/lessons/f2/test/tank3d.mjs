@@ -73,7 +73,7 @@ const PARTS = {
       const q = await pg.locator('.jv-open span').boundingBox(); await pg.addStyleTag({ content: '.jv-open{visibility:hidden}' }).then(async t => { const png = (await pg.screenshot({ clip: q })).toString('base64'); await t.evaluate(e => e.remove());
         const ink = await pg.evaluate(async d => { const i = new Image(); i.src = 'data:image/png;base64,' + d; await i.decode(); const c = document.createElement('canvas'); c.width = i.width; c.height = i.height; const x = c.getContext('2d'); x.drawImage(i, 0, 0); const p = x.getImageData(0, 0, c.width, c.height).data; let n = 0; for (let k = 0; k < p.length; k += 4) if (p[k] + p[k + 1] + p[k + 2] > 330) n++; return n; }, png); if (ink) over.push(`step ${n}: ${ink} px`); }); }
     ok(JSON.stringify(seen) === JSON.stringify({ 5: 'Try the tank', 6: 'Try the tank', 7: 'Try the tank', 11: 'Try the tank', 13: 'Try the tank', 16: 'Find the leak', 18: 'Find the leak' }), 'the button is at 5, 6, 7, 11, 13, 16 and 18, and at no step that asks: ' + JSON.stringify(seen));
-    const asks = await pg.evaluate(() => LESSON.steps.map((s, i) => s.ask ? i + 1 : 0).filter(Boolean)); ok(asks.length === 7 && asks.every(n => !seen[n]), 'the steps with a question (' + asks + ') have none');
+    const asks = await pg.evaluate(() => LESSON.steps.map((s, i) => s.ask ? i + 1 : 0).filter(Boolean)); ok(asks.length === 8 && asks.every(n => !seen[n]), 'the steps with a question (' + asks + ') have none');
     ok(!over.length, 'the button lies on no words: ' + over.join(' | ')); const h = await pg.locator('.jv-open').boundingBox(); ok(h.height >= 44, 'a finger gets 44 px'); await pg.context().close(); },
 
   /* ---------- the slope ---------- */
