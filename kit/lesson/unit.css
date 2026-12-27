@@ -76,6 +76,8 @@ body.u-page{display:block;height:100%;overflow:hidden;margin:0;background:var(--
   .u-handle::before{content:"";position:absolute;top:0;bottom:8px;left:calc(var(--ctl-h) / 2 - 50vw);right:calc(var(--ctl-h) / 2 - 50vw)}   /* the whole strip above the tabs takes the finger, not the bar's own 44 px alone */
   .u-handle span{display:block;width:36px;height:4px;border-radius:2px;background:var(--s-ink-3)}
   .u-scroll{padding:var(--sp-2) var(--sp-4) var(--sp-6)}
+  /* the low sheet of a step without a question: what is put in above the row (the voice's note) pushes the row down; the browser must not scroll it out of sight to keep the row still */
+  .u-lean .u-scroll{overflow-anchor:none}
   .u-panel{left:0;width:auto;border-left:0;box-shadow:none}
   .u-sheet[data-snap="full"]{border-radius:0}
 }
@@ -264,6 +266,9 @@ li:has(> .u-prow .n:not(:empty)) .u-prow .n{}
 .u-lesson .ask h2{font-size:var(--fs-body);font-weight:600;line-height:1.45;margin:0 0 var(--sp-3)}
 .u-lesson .ask .choices button{font-family:var(--f-ui);font-size:var(--fs-body);line-height:1.4;padding:var(--sp-2) var(--sp-3)}
 .u-lesson .ask .row2{margin-top:var(--sp-3)}
+.u-lesson .ask > .tool{display:block;margin-top:var(--sp-1)}   /* the worked solution, right under the reply (player.js offer) */
+.u-lesson .ask > .tool[hidden]{display:none}
+@media (max-width:599.98px){.u-page .ask:has(> .fb + .tool:not([hidden])) > .fb{margin-top:var(--sp-1);padding-block:var(--sp-2)}.u-page .ask:has(> .fb + .tool:not([hidden])) > .fb::before{top:var(--sp-2)}}
 .u-lesson .ask .panels.two{grid-template-columns:1fr}
 .u-lesson .ask.dstack{max-height:none;overflow:visible}
 .u-lesson .ask .replay{display:none!important}

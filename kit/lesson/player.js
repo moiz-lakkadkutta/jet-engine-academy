@@ -17,7 +17,7 @@
      card    { kick, title, big, body, src } a real-event or headline card
      say     narration (also the caption). Speech-only fixes live in SPEAK below.
      tone    optional emotion tags for the recorded voice only, never shown: 'warmly' (the line) or ['warmly', null, 'curious'] (per sentence)
-     more    the longer explanation for "Explain again, slower"
+     more    the longer explanation for "Explain again"
      ask     { q, choices, ans, lines?, guess?, why }          choice (one retry) or guess (never marked)
              { q, num, tol, unit, placeholder, vals, hints, traps, why }   number
              { q, expr, vars: {name: [lo, hi]}, hints, traps, why }        formula, checked at random points
@@ -668,7 +668,8 @@ function start() {
     cardEl.innerHTML = `${c.kick ? `<p class="kick">${c.kick}</p>` : ''}${c.title ? `<h2${ROOT ? ' aria-level="3"' : ''}>${c.title}</h2>` : ''}${c.big ? `<div class="big">${c.big}</div>` : ''}${c.body ? `<p>${c.body}</p>` : ''}${c.src ? `<p class="src">Source: ${c.src}</p>` : ''}${c.cta ? `<p><a class="btn primary" href="${c.cta.href}">${c.cta.label}</a></p>` : ''}`;
   }
   const capOn = () => $('#cc').checked || !$('#voice').checked;
-  function renderCaption(text, on = -1, tail = false) { cap.parentElement.classList.toggle('quiet', !capOn()); cap.innerHTML = sentences(text).map((s, i) => `<span class="s${i === on ? ' on' : ''}">${s}</span>`).join(' '); if (L.capFit) L.capFit(on >= 0); scrollCap(tail); capEdge(); hiQ.clear(); cuePic(text, on); cueEq(text, on); hiBoard(); cueLoops(text, on); }
+  /* shown: words no voice says (Explain again in a lesson with a recording): in view with Captions off too, and given to a screen reader */
+  function renderCaption(text, on = -1, tail = false, shown = false) { cap.parentElement.classList.toggle('quiet', !capOn() && !shown); cap.setAttribute('aria-live', shown ? 'polite' : capLive()); cap.innerHTML = sentences(text).map((s, i) => `<span class="s${i === on ? ' on' : ''}">${s}</span>`).join(' '); if (L.capFit) L.capFit(on >= 0, shown); scrollCap(tail); capEdge(); hiQ.clear(); cuePic(text, on); cueEq(text, on); hiBoard(); cueLoops(text, on); }
   /* the caption box holds three lines (player.css) and scrolls inside itself: the sentence being spoken in the middle of it
      (its start at the top when it is longer than the box); the whole line, or none spoken, from the top */
   const scrollCap = tail => { const s = cap.querySelector('.s.on') || (tail ? cap.lastElementChild : null);   // the line has ended (tail): its last sentence stays in view if (cap.scrollHeight <= cap.clientHeight + 1) return;
@@ -786,13 +787,17 @@ function start() {
   /* narration */
   const synth = window.speechSynthesis || null;
   // recorded narration (docs/lessons/voice/): one Opus clip per say line, embedded in the unit's voice.js, with each sentence's start time
-  // for the caption highlight; the browser voice speaks anything without a clip (hints, explain again, feedback)
+  // for the caption highlight. One voice in a lesson: with a recording, what has no clip (replies, notes, Explain again) is text only, and the
+  // browser's voice reads a step's line when its clip fails; without one it reads everything
   let VO = window.LESSON_VOICE;
   const probe = document.createElement('audio'), playable = v => v && v.clips && probe.canPlayType && probe.canPlayType(v.mime) ? v.clips : null;
   let clips = playable(VO);
   /* a unit page parses its embedded voice after the first paint (L.voiceLoading; unit.js calls __lesson.setVoice): until
      then Play reads "Loading the voice…" and is disabled, and the first picture and caption are already drawn (§13) */
   let voiceWait = !!(ROOT && L.voiceLoading), muted = false;
+  /* the lesson has a recorded voice, also when this browser cannot play or read it */
+  const recorded = () => VO && VO.clips ? Object.keys(VO.clips).length > 0 : !!(ROOT && L.voiceLoading);
+  const againName = () => { $('#again').textContent = recorded() ? 'Explain again' : 'Explain again, slower'; }; againName();   // only a voice can be slower: beside a recording the text is shown, not read
   const voiceEvent = k => { if (L.onVoice) try { L.onVoice(k); } catch (e) {} };
   let voice = null, sayTok = 0, timer = 0, clip = null, sayingRec = false;
   const pickVoice = () => { if (!synth) return; const vs = synth.getVoices().filter(v => /^en/i.test(v.lang)); voice = vs.find(v => /Daniel|Samantha|Google UK English|Serena|Karen/i.test(v.name)) || vs[0] || null; };
@@ -823,7 +828,7 @@ function start() {
       else timer = setTimeout(next, Math.max(1400, part.split(/\s+/).length / (2.7 * rate() * slow) * 1000));
     };
     const rec = clips && slow === 1 && clips[text];
-    sayingRec = !!(ROOT && slow === 1 && text === (B[idx] || {}).say && (!clips || rec));   // a step's own line: recorded, or the recordings are absent
+    sayingRec = !!(ROOT && slow === 1 && text === (B[idx] || {}).say && (rec || !clips && L.voiceLoading));   // a step's own line: recorded, or the page carries recordings that cannot be used. A lesson without any has nothing to report
     if (!rec || !$('#voice').checked || $('#voice').disabled) return next();
     // the recorded line: the caption follows the sentence start times; if the clip will not play, the browser voice takes over from that sentence
     const a = clip = new Audio(`data:${VO.mime};base64,${rec.a}`); a.playbackRate = rate();
@@ -837,11 +842,17 @@ function start() {
     a.onerror = fail; renderCaption(text, on = 0); a.play().then(() => voiceEvent('playing'), refused);
   }
 
+  /* a reply nobody reads aloud: the line it came into stops, as at Pause, and the caption is the step's own */
+  const rest = () => { if (!playing) return; playing = false; hush(); renderCaption(B[idx].say); syncPlay(); };
+  /* all of a text at once, for a lesson whose voice does not say it. The box is there first and the words come a frame later, so a screen reader hears them arrive */
+  const showAll = t => { hush(); const my = sayTok; cap.parentElement.classList.remove('quiet'); cap.setAttribute('aria-live', 'polite'); requestAnimationFrame(() => { if (my === sayTok) renderCaption(t, -1, false, true); }); };
+
   /* keep el in view above the sticky control bar; top (if given) stays on screen too */
-  const reveal = (el, top) => requestAnimationFrame(() => {
+  const reveal = (el, top, again) => requestAnimationFrame(() => {
     if (ROOT) {   // a unit page: the sheet scrolls, never the page. top (the question's words) wins over el when both don't fit, and never goes under the parts control
       const sc = ROOT.closest('.u-scroll'); if (!sc || ROOT.closest('[hidden]')) return;
-      const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), lo = (seg ? seg.getBoundingClientRect().height : 0) + S.top + 12, foot = el.matches('.go') && top && getComputedStyle(el).position === 'sticky' ? el.offsetHeight + 24 : 0, hi = S.bottom - 16 - foot, r = (foot ? top : el).getBoundingClientRect(), t = (top || el).getBoundingClientRect();   // Continue is always in view (it sticks to the sheet's foot): the explanation is what comes into view above it
+      const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), lo = (seg ? seg.getBoundingClientRect().height : 0) + S.top + (el.dataset.t === 'sol' ? 4 : 12), foot = el.matches('.go') && top && getComputedStyle(el).position === 'sticky' ? el.offsetHeight + 24 : 0, hi = S.bottom - (el.dataset.t === 'sol' ? 2 : 16) - foot, r = (foot ? top : el).getBoundingClientRect(), t = (top || el).getBoundingClientRect();   // Continue is always in view (it sticks to the sheet's foot): the explanation is what comes into view above it
+      if (el.dataset.t === 'sol' && !again && r.bottom - t.top > hi - lo && sc.tall) { sc.tall(true); return reveal(el, top, true); }   // the box, the reply and the worked solution's button together: a phone's sheet rises for them, as for the calculator, and falls with the answer
       let dy = r.bottom > hi ? r.bottom - hi : 0; if (Math.min(t.top, r.top) - dy < lo) dy = Math.min(t.top, r.top) - lo;
       if (Math.abs(dy) > 1) sc.scrollBy({ top: dy, behavior: reduce ? 'auto' : 'smooth' }); return; }
     const c = document.querySelector('.controls'), bar = getComputedStyle(c).position === 'sticky' ? c.getBoundingClientRect().top : innerHeight, r = el.getBoundingClientRect(), t = (top || el).getBoundingClientRect();
@@ -942,21 +953,26 @@ function start() {
     if (a.expr) LP.bindSymkeys(askEl, numIn);
     const show = () => (st.done && fitDone()) || (st.done && LP.readFirst(fb, [go]) ? reveal(fb, fb) : reveal(go.hidden ? fb : go, fb));   // answered on a phone: the picture back in view (fitDone)
     /* Watch grades nothing: the worked solution is on offer after the first miss (Practise: after the second) */
-    const SOLB = ' A worked solution is available below.', offer = () => { askEl.querySelector('[data-t=sol]').hidden = false; };
-    const voiced = t => { if ($('#voice').checked && !$('#voice').disabled && synth) speak(t, () => {}); };   // with the voice off the feedback box says it once, not the caption too
+    const SOLB = ROOT ? '<span class="vh"> A worked solution is available below.</span>' : ' A worked solution is available below.',   /* the button stands right under it: said, not shown */
+      sol = () => askEl.querySelector('[data-t=sol]'),
+      /* on a unit page right under the reply, for every kind of question: among the tools it stood below a phone's screen. The answer puts it back */
+      offer = () => { let s = sol(); if (!s) { s = document.createElement('button'); s.className = 'tool'; s.dataset.t = 'sol'; s.textContent = 'Show worked solution'; } s.hidden = false; if (ROOT) fb.after(s); s.onclick = () => { finish(false, 'Worked solution.'); if (a.choices) markRight(); }; },
+      last = () => { const s = sol(); return ROOT && s && !s.hidden && s.previousElementSibling === fb ? s : fb; };   // what has to be in view with the reply
+    const voiced = t => { if (!$('#voice').checked || $('#voice').disabled) return; if (recorded()) return rest(); if (synth) speak(t, () => {}); };   // with the voice off the feedback box says it once, not the caption too
     /* what was wrong with choice j, in the unit's own words; nothing when `why` already opens on it */
     const wrongly = j => { const t = (a.whyNot && a.whyNot[j]) || '', flat = x => String(x).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').toLowerCase(), head = flat(t).split(' ').slice(0, 4).join(' '); return t && !flat(a.why).includes(head) ? t + ' ' : ''; };
-    const finish = (ok, lead, info, own = '') => { st.done = true; lower();   /* the answer lands in the picture: no calculator over it */ if (fb.nextElementSibling !== go) go.before(fb); askEl.querySelector('.keyhint')?.remove(); replay.hidden = false; picAlt(); if (b.eqDone && eqShown !== b.eqDone) renderEq(b, b.eqDone); syncPlay(); if (numIn) st.typed = numIn.value; fb.hidden = false; go.hidden = false; fb.classList.toggle('bad', !ok); fb.classList.toggle('ok', !!ok && !info); fb.classList.toggle('info', !!info); st.info = !!info; fb.classList.remove('note'); fb.innerHTML = `<strong>${lead}</strong> ${own}${a.why}`; st.fb = fb.innerHTML; st.ok = ok; voiced(lead + ' ' + own + a.why); askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-disabled', 'true')); go.focus({ preventScroll: true }); show(); };
+    const finish = (ok, lead, info, own = '') => { st.done = true; { const s = sol(), r2 = askEl.querySelector('.row2'); if (s && last() === s) r2 ? r2.append(s) : s.remove(); } lower();   /* the answer lands in the picture: no calculator over it */ if (fb.nextElementSibling !== go) go.before(fb); askEl.querySelector('.keyhint')?.remove(); replay.hidden = false; picAlt(); if (b.eqDone && eqShown !== b.eqDone) renderEq(b, b.eqDone); syncPlay(); if (numIn) st.typed = numIn.value; fb.hidden = false; go.hidden = false; fb.classList.toggle('bad', !ok); fb.classList.toggle('ok', !!ok && !info); fb.classList.toggle('info', !!info); st.info = !!info; fb.classList.remove('note'); fb.innerHTML = `<strong>${lead}</strong> ${own}${a.why}`; st.fb = fb.innerHTML; st.ok = ok; voiced(lead + ' ' + own + a.why); askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-disabled', 'true')); go.focus({ preventScroll: true }); show(); };
     /* the second miss: the right choice says so, by a ✓ and its weight, never by a colour of its own (§13) */
     const markRight = () => { const c = !st.ok && !a.guess && askEl.querySelector(`.choices button[data-j="${a.ans}"]`); if (c && !c.classList.contains('right')) { c.classList.add('right'); c.insertAdjacentHTML('beforeend', '<span class="vh">, the right answer</span>'); } };
     const lowest = () => { const r2 = askEl.querySelector('.row2'); return r2 && r2.getBoundingClientRect().bottom > fb.getBoundingClientRect().bottom ? r2 : fb; };
     /* a wrong choice keeps the focus, so a second Enter does nothing (the choice is closed); Tab and Shift+Tab go on to the open ones. The note and that
        choice are on screen together. Where they don't fit, the note has the focus, and Tab goes on to the next open choice */
-    const choice = (btn, next) => { const sc = ROOT.closest('.u-scroll'), seg = sc.querySelector('.u-seg:not([hidden])'); if (fb.getBoundingClientRect().bottom - btn.getBoundingClientRect().top <= sc.clientHeight - (seg ? seg.offsetHeight : 0) - 28) return reveal(fb, btn);
-      fb.tabIndex = -1; fb.focus({ preventScroll: true }); reveal(fb, fb); fb.onkeydown = e => { if (e.key !== 'Tab' || e.shiftKey || st.done || !next.isConnected) return; e.preventDefault(); next.focus({ preventScroll: true }); reveal(next); }; };
-    const nudge = (msg, btn, next) => { if (numIn && document.activeElement === numIn) numIn.select();   /* the next try replaces the last */
-      fb.hidden = false; fb.classList.remove('note'); fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> ${msg}`; voiced('Not yet. ' + msg.replace(/<[^>]+>/g, '')); if (ROOT && next && ROOT.closest('.u-scroll')) return choice(btn, next); reveal(ROOT ? fb : lowest(), (ROOT && askEl.querySelector('form')) || fb); };   // on a unit page the answer box stays in view above its feedback
-    const soft = msg => { fb.hidden = false; fb.classList.remove('bad'); fb.classList.add('note'); fb.innerHTML = msg; voiced(msg.replace(/<[^>]+>/g, '')); if (ROOT && !st.done && askEl.querySelector('form')) reveal(fb, askEl.querySelector('form')); else show(); };
+    const choice = (btn, next) => { const sc = ROOT.closest('.u-scroll'), seg = sc.querySelector('.u-seg:not([hidden])'), fits = () => last().getBoundingClientRect().bottom - btn.getBoundingClientRect().top <= sc.clientHeight - (seg ? seg.offsetHeight : 0) - (last() === fb ? 28 : 10); if (!fits() && last() !== fb && sc.tall) sc.tall(true); if (fits()) return reveal(last(), btn);
+      fb.tabIndex = -1; fb.focus({ preventScroll: true }); reveal(last(), fb); fb.onkeydown = e => { if (e.key !== 'Tab' || e.shiftKey || st.done || !next.isConnected) return; e.preventDefault(); next.focus({ preventScroll: true }); reveal(next); }; };
+    const nudge = (msg, btn, next) => { if (ROOT && numIn && st.tries) offer();   /* also for a mistake made again after the learner left the step and came back */
+      if (numIn && document.activeElement === numIn) numIn.select();   /* the next try replaces the last */
+      fb.hidden = false; fb.classList.remove('note'); fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> ${msg}`; voiced('Not yet. ' + msg.replace(/<[^>]+>/g, '')); if (ROOT && next && ROOT.closest('.u-scroll')) return choice(btn, next); reveal(ROOT ? last() : lowest(), (ROOT && askEl.querySelector('form')) || fb); };   // on a unit page the answer box stays in view above its feedback
+    const soft = msg => { fb.hidden = false; fb.classList.remove('bad'); fb.classList.add('note'); fb.innerHTML = msg; voiced(msg.replace(/<[^>]+>/g, '')); if (ROOT && !st.done && askEl.querySelector('form')) reveal(last(), askEl.querySelector('form')); else show(); };
     if (a.choices) askEl.querySelectorAll('.choices button').forEach(btn => btn.onclick = () => {
       if (st.done || btn.getAttribute('aria-disabled') === 'true') return;   // answered, or a choice already refused: the choices and the highlight stay as they were
       askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-pressed', 'false'));
@@ -965,7 +981,7 @@ function start() {
       if (a.guess) return finish(true, j === a.ans ? 'Your guess was right.' : `Your guess: ${btn.textContent}. Here is what actually happens.`, j !== a.ans, j === a.ans ? '' : wrongly(j));   // a guess that missed is a note, never a ✓ (§13)
       if (j === a.ans) return finish(true, 'Right.');
       st.tries++;
-      if (st.tries < 2) { btn.setAttribute('aria-disabled', 'true'); btn.classList.add('off'); btn.removeAttribute('aria-pressed'); btn.tabIndex = -1; const next = askEl.querySelector('.choices button:not([aria-disabled])'); return nudge(`${(a.whyNot && a.whyNot[j]) || 'That is not it.'} Try once more.`, btn, next); }
+      if (st.tries < 2) { btn.setAttribute('aria-disabled', 'true'); btn.classList.add('off'); btn.removeAttribute('aria-pressed'); btn.tabIndex = -1; const next = askEl.querySelector('.choices button:not([aria-disabled])'), sb = ROOT && !b.find; if (sb) offer(); return nudge(`${(a.whyNot && a.whyNot[j]) || 'That is not it.'} Try once more.${sb ? SOLB : ''}`, btn, next); }
       finish(false, 'Not quite.', false, wrongly(j)); markRight();
     });
     else if (a.expr) askEl.querySelector('form').onsubmit = e => {
@@ -974,7 +990,7 @@ function start() {
       if (!src) return soft('Type a formula first.');
       let ok = false;
       try { ok = LP.formulaMatch(src, a.expr, a.vars); } catch (err) { const bn = LP.bracketNote(src); if (bn) return soft(`${bn} Not counted as wrong.`); return soft((LP.formulaHint(src, { text: a.q, vars: a.vars, formulaHint: a.formulaHint }) || (/Unknown symbol/.test(err.message) ? `${err.message}. Use only ${Object.keys(a.vars).map(LP.prettyVar).join(', ')}, π, numbers, + − × ÷ ^ √ and brackets.` : `${err.message}.`)) + ' Not counted as wrong.'); }   /* it could not be read: a free note, as in practice */
-      const un = ok && LP.unfinished(src, a.unfinished, a.vars); if (un) { st.uns = (st.uns || 0) + 1; if (st.uns >= 3) askEl.querySelector('[data-t=sol]').hidden = false; soft(un); return numIn.focus({ preventScroll: true }); }   /* free, and the focus stays in the box: the note is a live region */
+      const un = ok && LP.unfinished(src, a.unfinished, a.vars); if (un) { st.uns = (st.uns || 0) + 1; if (st.uns >= 3) offer(); soft(un); return numIn.focus({ preventScroll: true }); }   /* free, and the focus stays in the box: the note is a live region */
       if (ok) return finish(true, ok === 'loose' ? 'Right. ' + LP.LOOSE : 'Right.');
       const trap = (a.traps || []).find(([t]) => { try { return sameFormula(src, t, a.vars); } catch (err) { return false; } });
       if (trap && /^Brackets:/.test(trap[1])) return soft(`${trap[1]} Not counted as wrong: add the brackets and check again.`);   /* notation: the same free nudge as in practice */
@@ -1093,7 +1109,7 @@ function start() {
   for (const q of [DOCK, '(min-width:600px) and (max-height:439.98px)', '(max-height:659.98px)', '(max-height:689.98px)', '(max-height:699.98px)', '(max-height:759.98px)', '(max-height:779.98px)', '(max-height:799.98px)', '(max-width:389.98px)']) matchMedia(q).addEventListener('change', () => { const svg = picEl.querySelector('svg'); if (svg && LP.bare) LP.bare(svg); LP.crop(svg); });   // the second: a phone turned on its side, whose Watch draws the opening pictures as a strip; the others: c2's and f1's on a small phone. LP.bare (unit.js): the labels as drawn first, or those enlarged for the old size widen the frame
   if (window.ResizeObserver) new ResizeObserver(fitRoom).observe(document.querySelector('.controls'));
   // with the voice off, the caption is what changes on each step: let a screen reader hear it
-  const liveCap = () => { cap.setAttribute('aria-live', $('#voice').checked && !$('#voice').disabled ? 'off' : 'polite'); };
+  const capLive = () => $('#voice').checked && !$('#voice').disabled ? 'off' : 'polite', liveCap = () => cap.setAttribute('aria-live', capLive());
   $('#voice').addEventListener('change', liveCap); queueMicrotask(liveCap);
   /* player */
   let idx = 0, playing = false, ended = false, focusAsk = false;
@@ -1199,7 +1215,7 @@ function start() {
     }
     go_(idx + 1);
   };
-  $('#again').onclick = () => { const b = B[idx]; if (!b) return; playing = false; syncPlay(); const hint1 = b.ask && b.ask.hints && b.ask.hints.length ? ` A first hint: ${b.ask.hints[0]}` : '', t = b.more ? (hint1 ? hint1.trim() + ' ' + b.more : b.more) : hint1 ? b.say + hint1 : b.say; /* the hint first: it is what a stuck learner needs */ speak(t, () => {}, 0.85); };   // question steps add their first hint
+  $('#again').onclick = () => { const b = B[idx]; if (!b) return; playing = false; syncPlay(); const hint1 = b.ask && b.ask.hints && b.ask.hints.length ? ` A first hint: ${b.ask.hints[0]}` : '', t = b.more ? (hint1 ? hint1.trim() + ' ' + b.more : b.more) : hint1 ? b.say + hint1 : b.say; /* the hint first: it is what a stuck learner needs */ if (recorded()) return showAll(t); speak(t, () => {}, 0.85); };   // question steps add their first hint
   /* the arrow keys on a question step (K3): in the question card (not in a box, the scratch pad or the calculator) ← and →
      work as in the rest of the lesson once the question is answered; before that → says why it waits, on screen and to a
      screen reader, instead of doing nothing */
@@ -1234,7 +1250,7 @@ function start() {
     /* unit page (unit.js): pause when the learner leaves #watch (the place is kept); the embedded voice, once parsed; play the
        step again from its recording ("Try the recording again") */
     pause: () => { if (playing) { playing = false; hush(); renderCaption(B[idx] ? B[idx].say : ''); syncPlay(); } },
-    setVoice: v => { VO = v; clips = playable(v); voiceWait = false; if (!synth && !muted) { $('#voice').disabled = !clips; $('#voice').checked = !!clips; $('#voice').dispatchEvent(new Event('change')); } syncPlay(); },
+    setVoice: v => { VO = v; clips = playable(v); voiceWait = false; againName(); if (!synth && !muted) { $('#voice').disabled = !clips; $('#voice').checked = !!clips; $('#voice').dispatchEvent(new Event('change')); } syncPlay(); },
     replay: () => { playing = true; go_(idx); }, lineMode,
     /* the unit page shows the Watch: the picture's loops run as after any render, and stop a few seconds later unless Play is pressed */
     /* the sheet has come down over a question: its words and its answer (once answered: the reply) are in view again, as on arrival */
