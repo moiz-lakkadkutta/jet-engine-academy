@@ -1,0 +1,86 @@
+/* kit/fun · the colourful look of a lesson with missions. Every new colour is a named token here, once; everything else reads a token.
+   A lesson's own colours for its own pictures stand in <lesson>/fun/look.css, loaded after this file.
+   Cold to hot, as in the engine: night sky and cold air are blue, fuel and fire are orange and gold.
+   --accent keeps its one meaning (selected). Temperatures keep JetTemp's colours. A colour never stands alone: a word, a tick or a shape says the same. */
+:root{
+  --fun-sky:#0b1526;--fun-sky-2:#14233b;--fun-sky-3:#2a4a78;--fun-dusk:#5a2f22;      /* the stage: night sky, and the last light on the horizon (a lesson may set its own horizon) */
+  --fun-text:#f4f1ea;--fun-text-2:#dbe6f5;                                           /* words on the night sky */
+  --fun-go:#ffb443;--fun-go-hover:#ffc466;--fun-on-go:#1a0b03;                       /* the one thing to press next */
+  --fun-plan:#8fbcf0;                                                                /* the blueprint: a part not built yet */
+  --fun-fuel:#ffc02e;--fun-flow:#5fd6c0;--fun-warn:#ff8f73;                          /* an amount of fuel; how fast it flows; something is wrong */
+  --fun-fan:#6db8ff;--fun-vanes:#5fd6c0;--fun-comp:#a9c8f2;--fun-comb:#ff9a4a;--fun-turb:#ffc861;--fun-case:#dfe9f7;   /* the parts of the engine, cold to hot */
+  --fun-plane:#dbe9ff;--fun-tail:#ff7d5c;--fun-meter:#7ad7c4;--fun-cloud:#a9c8f2;--fun-paper:#fff0cf;--fun-violet:#bda6ff;  /* an aircraft and its tail, an instrument, a cloud, paper, and a colour for electronics */
+  --s-fun-done:#0b6b52;--s-fun-part:#0d5fae;                                         /* on the sheet: done, and the name of a part */
+}
+@media (prefers-color-scheme:dark){:root{--s-fun-done:#6fe0b8;--s-fun-part:#8fc4ff}}
+html.theme-light{--s-fun-done:#0b6b52;--s-fun-part:#0d5fae}
+html.theme-dark{--s-fun-done:#6fe0b8;--s-fun-part:#8fc4ff}
+
+/* the page: a night sky for the stage, blue sheets instead of grey ones */
+body.u-page{--stage:var(--fun-sky);--stage-raise:var(--fun-sky-2);--stage-glow:var(--fun-sky-3)}
+html body.u-page{--sheet:#f3f8fe;--tile:#e4eef9;--s-line:#cfdded;--s-ink-3:#5c6675}
+@media (prefers-color-scheme:dark){html:not(.theme-light) body.u-page{--sheet:#101b2e;--surface:#172640;--tile:#1c2c47;--s-line:#30466a;--s-ink-2:#b6c1d2;--s-ink-3:#a0acbf}}
+html.theme-dark body.u-page{--sheet:#101b2e;--surface:#172640;--tile:#1c2c47;--s-line:#30466a;--s-ink-2:#b6c1d2;--s-ink-3:#a0acbf}
+.u-page .u-stage{background:radial-gradient(120% 70% at 78% 0,var(--fun-sky-3) 0,transparent 62%),linear-gradient(to top,color-mix(in srgb,var(--fun-dusk) 60%,var(--fun-sky)) 0,var(--fun-sky) 38%)}
+body.u-page .btn.primary,body.u-page .btn.primary:hover{background:var(--fun-go);border-color:var(--fun-go);color:var(--fun-on-go);opacity:1}
+body.u-page .u-lesson > .card a.btn.primary,body.u-page .u-lesson .card a.btn.primary{color:var(--fun-on-go)}
+body.u-page .btn.primary:hover{background:var(--fun-go-hover)}
+/* what is done, in green with its tick */
+.u-page .pring{--ink:var(--s-fun-done)}
+
+/* ---- in Practise (missions.js, short.js): what the open skill builds, on the heading's own line, so the question stands no lower ---- */
+.u-page section.part:has(> .fun-now){position:relative}
+.fun-now{position:absolute;top:0;right:0;height:30px;display:flex;align-items:center;gap:6px;margin:0;font-size:var(--fs-min);line-height:1.2;font-weight:600;color:var(--s-fun-part)}
+.fun-now.got{color:var(--s-fun-done)}
+.item.fun-short .meta :is(.streaklab,.streak,.todo),.item.fun-short .fb .note:not(.fun-note){display:none}
+.item .fun-n{color:var(--s-ink-2)}.item .fun-n b{color:var(--s-ink)}
+.fun-mini{flex:none}.fun-mini .fun-pic{display:block;height:44px;width:auto}.fun-mini .fun-bp{stroke-width:4;stroke-dasharray:none}
+.fun-now .fun-mini{margin:-7px 0;padding:2px 4px;border-radius:var(--r-s);background:var(--fun-sky);--stage:var(--fun-sky);--stage-raise:var(--fun-sky-2);--stage-glow:var(--fun-sky-3);--ink:var(--fun-text);--ink-2:#c9ced4;--ink-3:#a0acbf}.fun-now .fun-pic{height:clamp(24px,6.2vw,34px)}
+@media (max-width:379px){.fun-now .fun-mini{display:none}}   /* no room beside the heading: the words say it */
+/* beside a problem with a picture the sheet on a desktop is narrow: the part's name takes two short lines and the small picture is a little smaller, so neither lies on the heading;
+   under 1280 px only the words have room there */
+@media (min-width:600px){.fun-now>span:last-child{max-width:97px}.fun-now .fun-pic{height:28px}}
+@media (min-width:600px) and (max-width:1279.98px){body:not(.u-nopic) .fun-now .fun-mini{display:none}}
+.fun-pic .fun-bp.next{stroke:var(--fun-c);fill:color-mix(in srgb,var(--fun-c) 45%,transparent)}
+
+/* ---- missions on the home (missions.js) ---- */
+.fun-card{margin:var(--sp-4) 0 0;padding:var(--sp-3) var(--sp-4);border-radius:var(--r-l);background:var(--fun-sky);background-image:linear-gradient(115deg,var(--fun-sky-3),var(--fun-sky) 70%);color:var(--ink);--ink:var(--fun-text);--stage:var(--fun-sky)}
+.fun-card p{margin:0}.fun-card .fun-h{font-weight:600}.fun-card .fun-sub{font-size:var(--fs-min);line-height:1.4;color:var(--fun-text-2)}
+.fun-card svg{display:block;width:100%;max-height:170px;margin:var(--sp-1) 0}
+body.u-page .fun-again{width:100%;margin-top:var(--sp-3)}
+.fun-ms{list-style:none;margin:0 0 var(--sp-3);padding:0 0 0 calc(var(--sp-6) + var(--sp-2));display:grid;gap:var(--sp-1)}
+.u-page .u-plist .fun-ms li{border:0;padding:0;margin:0}
+.fun-mi{display:flex;align-items:center;gap:var(--sp-3);width:100%;min-height:52px;padding:var(--sp-2) var(--sp-3);border:var(--s-border);border-radius:var(--r-m);background:var(--surface);color:var(--s-ink);font:inherit;text-align:left;text-decoration:none;cursor:pointer}
+@media (hover:hover){button.fun-mi:hover{background:var(--tile)}}   /* a finger that swiped over one leaves no tint */
+.fun-mi .fun-t{display:block;font-weight:600;line-height:1.3}.fun-mi .fun-p{display:block;font-size:var(--fs-min);line-height:1.35;color:var(--s-ink-2)}
+.fun-mi .fun-p b{font-weight:600;color:var(--s-fun-part)}.fun-mi.got .fun-p b{color:var(--s-fun-done)}
+.fun-ic{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--fun-sky);box-shadow:inset 0 0 0 1.5px var(--fun-plan)}
+.fun-ic svg{width:22px;height:22px;display:block}
+.fun-mi.got .fun-ic{box-shadow:inset 0 0 0 2px var(--fun-c)}
+
+/* ---- what has been built, large, on the stage of the home once there is a part, and in Practise where the stage would show the opening picture again ---- */
+.fun-stage{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-2);padding:var(--sp-3) var(--sp-4);text-align:center;pointer-events:none}
+body:is(.fun-on[data-route="home"],.fun-prac) .fun-stage{display:flex}
+body.fun-on[data-route="home"] #u-fig{visibility:hidden}body.fun-prac #u-fig{opacity:0}
+.fun-stage svg{width:100%;max-width:900px;min-height:0;flex:0 1 auto;max-height:72%}
+@media (max-width:599px){.fun-stage{gap:var(--sp-1);padding-block:var(--sp-2) 28px}.fun-stage svg{max-height:64%}}   /* the sheet's round corners lie over the stage's last 20 px */
+.fun-keep{margin:var(--sp-3) 0 0;font-size:var(--fs-min);color:var(--ink-2)}
+.fun-stage p{margin:0;color:var(--ink)}.fun-stage .fun-h{font-weight:600;font-size:var(--fs-h3)}.fun-stage .fun-sub{color:var(--fun-text-2)}
+
+/* the picture: a blueprint line for every part, and the part in its own colour once it is built */
+.fun-pic .fun-bp{fill:color-mix(in srgb,var(--fun-plan) 7%,transparent);stroke:var(--fun-plan);stroke-width:1.4;stroke-dasharray:5 4;stroke-linejoin:round}
+.fun-pic .fun-air{fill:none;stroke-width:3;stroke-linecap:round;stroke-dasharray:14 12;animation:fun-air 1.1s linear infinite}
+@keyframes fun-air{to{stroke-dashoffset:-26}}
+.fun-pic .fun-new{animation:fun-in .9s var(--ease-out) both}
+@keyframes fun-in{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+
+/* ---- a part is built: a short word at the top, never over an answer, never needed ---- */
+.fun-toast{position:fixed;z-index:var(--z-dialog);top:calc(3px + env(safe-area-inset-top,0px));left:50%;translate:-50% 0;width:min(420px,calc(100vw - 2*var(--sp-3)));pointer-events:none}
+.fun-toast button{pointer-events:auto;display:flex;align-items:center;gap:10px;width:100%;padding:4px 10px;border-radius:var(--r-m);border:2px solid var(--fun-c,var(--fun-go));background:var(--fun-sky-2);color:var(--fun-text);font:inherit;text-align:left;cursor:pointer;box-shadow:var(--shadow-pop);animation:fun-drop .5s var(--ease-out) both}
+.fun-toast .fun-pic{height:42px}
+.fun-toast strong{display:block;line-height:1.25}.fun-toast .fun-l{display:block;font-size:var(--fs-min);line-height:1.25}
+@media (min-width:600px){.fun-toast{width:min(520px,calc(100vw - 2*var(--sp-3)))}.fun-toast button{padding:0 10px}.fun-toast .fun-pic{height:38px}}
+@media (max-width:340px){.fun-toast .fun-l{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@keyframes fun-drop{from{opacity:0;transform:translateY(-24px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.fun-toast button,.fun-pic *{animation:none!important}}
+html.rm .fun-toast button,html.rm .fun-pic *{animation:none!important}

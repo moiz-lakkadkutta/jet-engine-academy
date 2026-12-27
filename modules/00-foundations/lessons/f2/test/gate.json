@@ -8,11 +8,17 @@
     {"run":"keys.mjs"},
     {"run":"ladder.mjs"},
     {"run":"method.mjs"},
+    {"run":"missions.mjs"},
+    {"run":"open.mjs","args":["--width","{width}"]},
+    {"run":"quiet.mjs"},
     {"run":"referee.mjs"},
     {"run":"routes.mjs"},
+    {"run":"short.mjs"},
     {"run":"skills.mjs"},
     {"run":"stage.mjs"},
-    {"run":"sums.mjs"}
+    {"run":"sums.mjs"},
+    {"run":"tank3d.mjs"},
+    {"run":"visitor.mjs"}
   ],
   "helpers": {
     "serve.mjs": "the page server and page opener the tests share",

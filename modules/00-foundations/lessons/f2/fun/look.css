@@ -1,0 +1,21 @@
+/* f2, its own colours on top of kit/fun/look.css. The lesson's one idea in two colours: an amount of fuel is gold, how fast it flows is green-blue,
+   in the pictures of the Watch, in Practise's graphs and on ESN 011's fuel system. So the slope of a gold curve is green-blue, and the area under
+   a green-blue line is gold. The words, the axes and the shapes say the same. */
+:root{--fun-dusk:#0f4a55}   /* the horizon: the sea at night */
+.fun-pic .fun-far{stroke-width:1;opacity:.5}
+.fun-mini .fun-pic .fun-far{stroke-width:2.500}
+.fun-runs .fun-run{stroke-dasharray:9 6;animation:f2-run .8s linear infinite}.fun-runs .fun-spin{animation:f2-spin 1.6s linear infinite}.fun-runs .fun-fire{animation:f2-fire .5s ease-in-out infinite alternate}
+@keyframes f2-run{to{stroke-dashoffset:-30}}@keyframes f2-spin{to{transform:rotate(360deg)}}@keyframes f2-fire{to{opacity:.7}}
+
+/* the pictures (pics/*.js, skills.js), on the stage only: there the ground is always dark. data-curve: what the picture's curve is */
+.u-page .u-stage :is(.pic,.u-fig) svg[data-curve="amount"] .cv,.u-page .u-stage :is(.pic,.u-fig) svg.f2g .c.amount{stroke:var(--fun-fuel)!important}
+.u-page .u-stage :is(.pic,.u-fig) svg[data-curve="amount"] :is(.tg,.ch,.tn),.u-page .u-stage :is(.pic,.u-fig) svg.f2g .t{stroke:var(--fun-flow)!important}
+.u-page .u-stage :is(.pic,.u-fig) svg[data-curve="amount"] .ar2{fill:var(--fun-fuel);fill-opacity:.35}
+.u-page .u-stage :is(.pic,.u-fig) svg[data-curve="flow"] .cv,.u-page .u-stage :is(.pic,.u-fig) svg.f2g .c.flow{stroke:var(--fun-flow)}
+.u-page .u-stage :is(.pic,.u-fig) svg[data-curve="flow"] :is(.ar,.ar2){fill:var(--fun-fuel);stroke:var(--fun-fuel)}
+.u-page .u-stage :is(.pic,.u-fig) svg[data-curve="flow"] .tg{stroke:var(--fun-fuel)}
+.u-page .u-stage :is(.pic,.u-fig) svg.f2p .dl.amount > .rg{stroke:var(--fun-fuel)}
+.u-page .u-stage :is(.pic,.u-fig) svg.f2p .dl.flow > .rg{stroke:var(--fun-flow)}
+.u-page .u-stage :is(.pic,.u-fig) svg.f2p .fuel{stroke:var(--fun-fuel);opacity:1}
+.u-page .u-stage :is(.pic,.u-fig) svg.f2p .cv.amount{stroke:var(--fun-fuel)!important}.u-page .u-stage :is(.pic,.u-fig) svg.f2p .cv.back{stroke-dasharray:9 7}
+.u-page .u-stage :is(.pic,.u-fig) svg.f2p .cv.flow{stroke:var(--fun-flow)}.u-page .u-stage :is(.pic,.u-fig) svg.f2p .ar.amount{fill:var(--fun-fuel)}

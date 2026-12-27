@@ -3,7 +3,8 @@
    the climb's formula. Every curve is F.burned / F.climb plotted to scale. */
 (function () {
 'use strict';
-const F = window.F2, A = F.A, P = window.F2P, { T, L, G, mark, now, done, plot, svg, f, r1 } = P;
+const F = window.F2, A = F.A, P = window.F2P, { T, L, G, mark, now, done, plot, f, r1 } = P;
+const svg = (w, h, says, body, o) => P.svg(w, h, says, body, { q: 'amount', ...o });
 const W = 440;
 const dot = (x, y, r = 6, ex = '') => `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r}" class="dot"${ex}/>`;
 
@@ -64,21 +65,23 @@ svg.f2p .Q{transform:translate(calc(var(--f2d) * ${p.kx.toFixed(5)}px),calc(-${p
    1: ten times closer. 2: the bend is gone. 4: a tiny step along (dt) and up (dm). */
 { const R = 94, t0 = A.T_TO + F.P0, lens = (cx, w, id) => { const k = R / w, cy = 108, pt = (d, v) => `${(cx + d * k).toFixed(1)} ${(cy - v / F.wP * k).toFixed(1)}`, lo = Math.max(-1.05 * w, -t0);
     const cv = Array.from({ length: 61 }, (_, i) => lo + (1.05 * w - lo) * i / 60).map(d => pt(d, F.burned(t0 + d) - F.burned(t0))), tg = d => pt(d, F.wP * d);
-    return `<clipPath id="${id}"><circle cx="${cx}" cy="${cy}" r="${R - 2}"/></clipPath><circle cx="${cx}" cy="${cy}" r="${R}" class="box" style="stroke-width:4"/><g clip-path="url(#${id})"><path d="M${cv.join('L')}L${tg(1.05 * w)}L${tg(lo)}Z" class="ar2"/><path d="M${cv.join('L')}" class="cv"/><path d="M${tg(-1.05 * w)}L${tg(1.05 * w)}" class="gh" style="stroke-width:2.5;stroke:var(--tri-1,var(--ink))"/></g>${dot(cx, cy, 6)}`; };
+    return `<clipPath id="${id}"><circle cx="${cx}" cy="${cy}" r="${R - 2}"/></clipPath><circle cx="${cx}" cy="${cy}" r="${R}" class="box" style="stroke-width:4"/><g clip-path="url(#${id})"><path d="M${cv.join('L')}L${tg(1.05 * w)}L${tg(lo)}Z" class="ar2"/><path d="M${cv.join('L')}" class="cv"/><path d="M${tg(-1.05 * w)}L${tg(1.05 * w)}" class="gh tn" style="stroke-width:2.5;stroke:var(--tri-1,var(--ink))"/></g>${dot(cx, cy, 6)}`; };
   P.lens = svg(W, 248, `The curve and its tangent under a lens. Fifteen minutes each side of the point, the curve bends away from the straight line. Ninety seconds each side, the two are one line.`,
     G(`${lens(98, F.LENS[0], 'f2l1')}${T(98, 236, `± ${F.LENS[0] / 60} min`, 'k', 'middle')}`, 0, 0)
     + G(`${T(220, 92, '× 10', 'n b', 'middle')}<path d="M200 108H240" class="ln" marker-end="url(#f2ah)"/>${lens(342, F.LENS[1], 'f2l2')}${T(342, 236, `± ${F.LENS[1]} s`, 'k', 'middle')}`, 1, 2)
     + G(`${L(342, 108, 380, 108, 'gh')}${L(380, 108, 380, 70, 'gh')}${T(367, 133, 'dt', 'n b', 'middle')}${T(386, 98, 'dm', 'n b')}`, 4)); }
 
 /* step 8 · why the slope of t² is 2t: a square t by t grows by a small step Δt on two sides. 1: the square. 2, 3: two strips and a
-   corner. 4: divided by the step, two sides of length t are left and the corner goes. 5: one number, t = 3. */
+   corner; the question asks which of them shrinks fastest. Answered, 4: divided by the step, two sides of length t are left and the corner goes. 5: one number, t = 3. */
 { const s = 150, h = 26, x = 40, y = 52;
-  P.square = svg(W, 270, 'A square with sides t. When t grows by a small step, delta t, the square gains two strips, each t long, and a tiny corner. Divided by the step, that is 2t plus the step itself; as the step shrinks, 2t is left. When t is 3, the slope is 6.',
+  P.square = svg(W, 270, 'A square with sides t. When t grows by a small step, delta t, the square gains two strips, each t long, and a tiny corner. Which piece shrinks fastest when the step shrinks?',
     G(`<rect x="${x}" y="${y + h}" width="${s}" height="${s}" class="box"/>${T(x + s / 2, y + h + s / 2 + 7, 't × t', 'n', 'middle')}${T(x + s / 2, y + h + s + 26, 't', 'n b', 'middle')}${T(x - 12, y + h + s / 2 + 6, 't', 'n b', 'end')}`, 1)
     + G(T(x + s + 4 + h / 2, y + h + s + 26, 'Δt', 'n b', 'middle'), 2) + G(`<rect x="${x}" y="${y - 4}" width="${s}" height="${h}" class="ar"/><rect x="${x + s + 4}" y="${y + h}" width="${h}" height="${s}" class="ar"/><g class="cor"><rect x="${x + s + 4}" y="${y - 4}" width="${h}" height="${h}" class="ar2"/></g>`, 3)
     + mark(4) + G(`${T(244, 62, 'it gains', 'k')}${T(244, 90, '2 strips, t × Δt', 'n')}`, 3)
-    + G(`${T(244, 132, 'divided by Δt', 'k')}${T(244, 160, '2t + Δt → 2t', 'n b')}`, 4) + G(`${T(244, 202, 'when t = 3', 'k')}${T(244, 230, 'slope = 6', 'n b')}`, 5),
-    { css: 'svg.f2p .cor{transform-box:fill-box;transform-origin:0 100%;transition:transform 1.2s,opacity 1.2s}svg.f2p:has(.s4.at) .cor{transform:scale(.15);opacity:0}' }); }
+   
+    + done(G(`${T(244, 132, 'divided by Δt', 'k')}${T(244, 160, '2t + Δt → 2t', 'n b')}`, 4) + G(`${T(244, 202, 'when t = 3', 'k')}${T(244, 230, 'slope = 2 × 3 = 6', 'n b')}`, 5)),
+    { done: 'A square with sides t. When t grows by a small step, delta t, the square gains two strips, each t long, and a tiny corner. Divided by the step, that is 2t plus the step itself; as the step shrinks, 2t is left. When t is 3, the slope is 6.',
+      css: 'svg.f2p .cor{transform-box:fill-box;transform-origin:0 100%;transition:transform 1.2s,opacity 1.2s}.pic:has(~ :is(.ask,#u-mirror) .go:not([hidden])) svg.f2p:has(.s4.at) .cor{transform:scale(.15);opacity:0}' }); }
 
 /* step 9 · the power rule, term by term. 1: the power comes down. 2: a number in front stays. 3: a × t, and a plain number. 4: two terms added. */
 { const row = (y, a, v, at) => G(`${T(60, y, a, 'n')}${T(250, y, '→ ' + v, 'n b')}`, at, at);
