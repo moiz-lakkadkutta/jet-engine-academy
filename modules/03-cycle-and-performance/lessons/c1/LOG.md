@@ -29,5 +29,5 @@
 | Practise | 5 skills × 3 right answers = 15 problems, about 2 min each | 30 |
 | Do | a prediction, the model, one reason | 5 |
 
-- It is an estimate: nobody has been timed on c1. **Not counted:** the opening (31 seconds), the 3D part, and practising until it sticks (exactly 32 problems for a learner who gets each one right first time; 12 played runs all gave 32).
+- It is an estimate: nobody has been timed on c1. **Not counted:** the opening (26 seconds), the 3D part, and practising until it sticks (exactly 32 problems for a learner who gets each one right first time; 12 played runs all gave 32).
 - **Old fault, not changed:** the end card's picture shows 339 m/s, which is the answer of the Do. Proposal: show "a little faster than it flies" there and keep the number for the Do. It changes a recorded line's picture, so it needs its own yes.
