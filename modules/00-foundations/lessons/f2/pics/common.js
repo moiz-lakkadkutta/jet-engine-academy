@@ -4,7 +4,7 @@
    Moving parts: a picture's CSS reads which sentence is reached from empty marker groups (mark(n) → class s<n>, .at set by
    the player), so the voice drives every move, a paused picture rests in its end state, and reduced motion cuts straight
    to each state (player.css stops transitions).
-   data-q on a picture says what its curve is, an amount of fuel (amount) or a flow (flow), and a dial stands in a group .dl of that kind: fun/look.css
+   data-curve on a picture says what its curve is, an amount of fuel (amount) or a flow (flow), and a dial stands in a group .dl of that kind: fun/look.css
    gives the two their colours on the stage.
    Load order (watch.html, check.mjs): calc.js, pics/common.js, the other pics/*.js, lesson.js. Each file adds to window.F2P. */
 (function () {
@@ -61,6 +61,6 @@ const plane = (s = 1) => `<g transform="scale(${s})"><path d="M-70-7L-86-37C-87-
    the player crops a picture to what is drawn, and a moving part must not change that */
 /* each picture gets its own arrowhead id: on the unit page a hidden picture's marker would win over a shown one's */
 let MK = 0;
-const svg = (w, h, label, body, o = {}) => { const id = 'f2ah' + (++MK); return `<svg class="f2p" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}"${o.done ? ` data-label-done="${o.done}"` : ''}${o.stage ? ` data-stage="${o.stage}"` : ''}${o.q ? ` data-q="${o.q}"` : ''}><defs>${J.ARROWM(id)}${o.defs || ''}</defs><style>${STYLE}${o.css || ''}</style><rect x="0" y="0" width="${w}" height="${h}" class="fr"/>${body}</svg>`.replace(/url\(#f2ah\)/g, `url(#${id})`); };
+const svg = (w, h, label, body, o = {}) => { const id = 'f2ah' + (++MK); return `<svg class="f2p" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}"${o.done ? ` data-label-done="${o.done}"` : ''}${o.stage ? ` data-stage="${o.stage}"` : ''}${o.q ? ` data-curve="${o.q}"` : ''}><defs>${J.ARROWM(id)}${o.defs || ''}</defs><style>${STYLE}${o.css || ''}</style><rect x="0" y="0" width="${w}" height="${h}" class="fr"/>${body}</svg>`.replace(/url\(#f2ah\)/g, `url(#${id})`); };
 Object.assign(P, { T, L, G, mark, now, done, plot, dial, ang, TANK, DIALCSS, plane, svg, f, r1, STYLE });
 })();

@@ -196,6 +196,15 @@ Reports: design and wording on `9f44036c` and `98c4f76a`, referee 27 rows, 27 pa
 - **Practise, skill 4:** a printed subtraction that ends exactly on a half is drawn again (13 of 20,000 draws before).
 - **Left for the shared player:** labels that touch in answered question pictures on short phones (shared list, row 92). `picNarrow` drawings only if they still touch after that.
 
+## Colours, missions and a shorter Practise (27 December 2026)
+
+- **Two colours, one idea.** An amount of fuel is gold, a flow is green-blue: in every Watch picture, in Practise's graphs and in the Do. The words and shapes still say it without colour.
+- **Eight missions.** Each builds a part of ESN 011's fuel system. The Watch builds the tank, the six skills build the gauge, flow meter, line, valve, pump and fuel control, and the Do builds the nozzles. With all eight the engine runs. It is a drawing of the parts, not to scale. A mission is read from the learner's record as it was: nothing new is stored.
+- **Three right answers finish a skill's mission,** of three types, easy to harder. A miss costs nothing, and an opened solution does not count. Finished is not mastered: the full practice is behind "Practise more until it sticks", unchanged.
+- **The order of types** starts with one the Watch has not just done. It stands with its reasons at the end of `fun/missions.js`.
+- **On the source page** (`index.html` opened as a file) there are no missions: Practise is the full practice there.
+- **Tests:** `test/missions.mjs` and `test/short.mjs`, each with planted faults, at 390 and 1280.
+
 ## Open doubts
 
 - The wording has passed its review (`copy.md` lists it all). The file now lists every wording: the first version missed 16 Practise texts, the given labels and the Do after its first screen. `test/copy-complete.mjs` checks it.

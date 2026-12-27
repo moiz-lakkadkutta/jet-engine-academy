@@ -8,8 +8,10 @@
     {"run":"keys.mjs"},
     {"run":"ladder.mjs"},
     {"run":"method.mjs"},
+    {"run":"missions.mjs"},
     {"run":"referee.mjs"},
     {"run":"routes.mjs"},
+    {"run":"short.mjs"},
     {"run":"skills.mjs"},
     {"run":"stage.mjs"},
     {"run":"sums.mjs"}

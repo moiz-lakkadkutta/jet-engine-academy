@@ -9,8 +9,8 @@
                 small (a cut that can still be read 30 px high, for the skills' parts: it stands beside Practise's heading)
        words    { none, some, all, mastered, done }: the first three and mastered are [heading, line] (some: n => [...]), done = the word when the last part is built
        told     () => true once the Watch has told what its mission asked, so that the word need not wait for the end of the Watch (optional)
-   gives JetFun.made = { unit, list, has(m), earned(), picture(o), toast(m), after(m) }. Three right answers: short.js. The opening (open.js): when
-   JetFun.open = { play(), seen(), arm() } is there, the first mission begins with it and the home shows it again. Colours: look.css. */
+   gives JetFun.made = { unit, list, has(m), earned(), picture(o), toast(m), after(m) }. Three right answers: short.js. When the page has an
+   opening (open.js: JetOpen.page with play(), seen(), arm()), the first mission begins with it and the home shows it again. Colours: look.css. */
 (function () {
 'use strict';
 const D = document, JF = window.JetFun = window.JetFun || {}, P = () => window.JetPractice;
@@ -32,7 +32,7 @@ JF.engine = (id, running) => { if (!running) return Object.values(LINE).map(d =>
 
 let nth = 0;
 JF.missions = cfg => {
-  const { unit: U, list: M, words } = cfg, done = k => !!(P().state().done || {})[`${U}.${k}`], opening = () => JF.open;
+  const { unit: U, list: M, words } = cfg, done = k => !!(P().state().done || {})[`${U}.${k}`], opening = () => window.JetOpen && window.JetOpen.page;
   /* a skill's mission: three right answers, or mastered before, also when it has faded since */
   const has = m => { if (done('mastered')) return true; if (m.where !== 'practise') return done(m.done || m.key); const s = P().skill(m.key); return !!s.mastered || s.last === 'faded' || !!(JF.finished && JF.finished(m.key)); };
   const earned = () => M.filter(has), every = () => earned().length === M.length;
@@ -94,6 +94,7 @@ JF.missions = cfg => {
     return true;
   }
   JF.made = { unit: U, list: M, has, earned, picture, toast, after };
+  if (!window.JET_UNIT) return JF.made;   // the lesson's source page has no home to stand on: missions belong to the built page
   if (!start()) { const w = new MutationObserver(() => { if (start()) w.disconnect(); }); w.observe(D.documentElement, { childList: true, subtree: true }); }
   return JF.made;
 };

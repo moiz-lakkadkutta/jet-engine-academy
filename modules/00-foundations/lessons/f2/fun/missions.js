@@ -51,9 +51,9 @@ JF.missions({ unit: 'f2', list: M, picture, told: () => !!JF.told && JF.told(),
 /* three right answers finish a skill's mission: three types, easy to harder, and not first the one the Watch has just done.
      rate   oil in litres an hour; a rotor's rpm each second; fuel, with minutes to turn into seconds
      slope  a formula; a graph with its tangent; a formula again, with an average beside it that is not the answer
-     area   two rectangles; a trapezium; both together, read from a graph
+     area   two rectangles; a level part and a falling one, read from a graph; a triangle, for a rotor that runs down
      integ  one term in t; two terms; a term in t²
      chain  growth as metal warms; fuel for each kilometre; the air's cooling in a climb
      derive a slope; a total from 0; a total between two times */
-JF.short({ order: { 'f2.rate': [2, 1, 0], 'f2.slope': [0, 3, 1], 'f2.area': [1, 0, 3], 'f2.integ': [1, 0, 3], 'f2.chain': [3, 0, 1], 'f2.derive': ['diff', 'int', 'between'] } });
+JF.short({ order: { 'f2.rate': [2, 1, 0], 'f2.slope': [0, 3, 1], 'f2.area': [1, 3, 2], 'f2.integ': [1, 0, 3], 'f2.chain': [3, 0, 1], 'f2.derive': ['diff', 'int', 'between'] } });
 })();

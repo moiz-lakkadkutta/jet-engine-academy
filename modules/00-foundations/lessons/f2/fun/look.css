@@ -7,13 +7,13 @@
 .fun-runs .fun-run{stroke-dasharray:9 6;animation:f2-run .8s linear infinite}.fun-runs .fun-spin{animation:f2-spin 1.6s linear infinite}.fun-runs .fun-fire{animation:f2-fire .5s ease-in-out infinite alternate}
 @keyframes f2-run{to{stroke-dashoffset:-30}}@keyframes f2-spin{to{transform:rotate(360deg)}}@keyframes f2-fire{to{opacity:.7}}
 
-/* the pictures (pics/*.js, skills.js), on the stage only: there the ground is always dark. data-q: what the picture's curve is */
-.u-page .u-stage :is(.pic,.u-fig) svg[data-q="amount"] .cv,.u-page .u-stage :is(.pic,.u-fig) svg.f2g .c.amount{stroke:var(--fun-fuel)!important}
-.u-page .u-stage :is(.pic,.u-fig) svg[data-q="amount"] :is(.tg,.ch,.tn),.u-page .u-stage :is(.pic,.u-fig) svg.f2g .t{stroke:var(--fun-flow)!important}
-.u-page .u-stage :is(.pic,.u-fig) svg[data-q="amount"] .ar2{fill:var(--fun-fuel);fill-opacity:.35}
-.u-page .u-stage :is(.pic,.u-fig) svg[data-q="flow"] .cv,.u-page .u-stage :is(.pic,.u-fig) svg.f2g .c.flow{stroke:var(--fun-flow)}
-.u-page .u-stage :is(.pic,.u-fig) svg[data-q="flow"] :is(.ar,.ar2){fill:var(--fun-fuel);stroke:var(--fun-fuel)}
-.u-page .u-stage :is(.pic,.u-fig) svg[data-q="flow"] .tg{stroke:var(--fun-fuel)}
+/* the pictures (pics/*.js, skills.js), on the stage only: there the ground is always dark. data-curve: what the picture's curve is */
+.u-page .u-stage :is(.pic,.u-fig) svg[data-curve="amount"] .cv,.u-page .u-stage :is(.pic,.u-fig) svg.f2g .c.amount{stroke:var(--fun-fuel)!important}
+.u-page .u-stage :is(.pic,.u-fig) svg[data-curve="amount"] :is(.tg,.ch,.tn),.u-page .u-stage :is(.pic,.u-fig) svg.f2g .t{stroke:var(--fun-flow)!important}
+.u-page .u-stage :is(.pic,.u-fig) svg[data-curve="amount"] .ar2{fill:var(--fun-fuel);fill-opacity:.35}
+.u-page .u-stage :is(.pic,.u-fig) svg[data-curve="flow"] .cv,.u-page .u-stage :is(.pic,.u-fig) svg.f2g .c.flow{stroke:var(--fun-flow)}
+.u-page .u-stage :is(.pic,.u-fig) svg[data-curve="flow"] :is(.ar,.ar2){fill:var(--fun-fuel);stroke:var(--fun-fuel)}
+.u-page .u-stage :is(.pic,.u-fig) svg[data-curve="flow"] .tg{stroke:var(--fun-fuel)}
 .u-page .u-stage :is(.pic,.u-fig) svg.f2p .dl.amount > .rg{stroke:var(--fun-fuel)}
 .u-page .u-stage :is(.pic,.u-fig) svg.f2p .dl.flow > .rg{stroke:var(--fun-flow)}
 .u-page .u-stage :is(.pic,.u-fig) svg.f2p .fuel{stroke:var(--fun-fuel);opacity:1}

@@ -9,7 +9,7 @@
   --fun-plan:#8fbcf0;                                                                /* the blueprint: a part not built yet */
   --fun-fuel:#ffc02e;--fun-flow:#5fd6c0;--fun-warn:#ff8f73;                          /* an amount of fuel; how fast it flows; something is wrong */
   --fun-fan:#6db8ff;--fun-vanes:#5fd6c0;--fun-comp:#a9c8f2;--fun-comb:#ff9a4a;--fun-turb:#ffc861;--fun-case:#dfe9f7;   /* the parts of the engine, cold to hot */
-  --fun-plane:#dbe9ff;--fun-cloud:#a9c8f2;--fun-paper:#fff0cf;--fun-violet:#bda6ff;  /* an aircraft, a cloud, paper, and a colour for electronics */
+  --fun-plane:#dbe9ff;--fun-tail:#ff7d5c;--fun-meter:#7ad7c4;--fun-cloud:#a9c8f2;--fun-paper:#fff0cf;--fun-violet:#bda6ff;  /* an aircraft and its tail, an instrument, a cloud, paper, and a colour for electronics */
   --s-fun-done:#0b6b52;--s-fun-part:#0d5fae;                                         /* on the sheet: done, and the name of a part */
 }
 @media (prefers-color-scheme:dark){:root{--s-fun-done:#6fe0b8;--s-fun-part:#8fc4ff}}
@@ -35,7 +35,8 @@ body.u-page .btn.primary:hover{background:var(--fun-go-hover)}
 .item.fun-short .meta :is(.streaklab,.streak,.todo),.item.fun-short .fb .note:not(.fun-note){display:none}
 .item .fun-n{color:var(--s-ink-2)}.item .fun-n b{color:var(--s-ink)}
 .fun-mini{flex:none}.fun-mini .fun-pic{display:block;height:44px;width:auto}.fun-mini .fun-bp{stroke-width:4;stroke-dasharray:none}
-.fun-now .fun-mini{margin:-7px 0;padding:2px 4px;border-radius:var(--r-s);background:var(--fun-sky);--stage:var(--fun-sky);--stage-raise:var(--fun-sky-2);--stage-glow:var(--fun-sky-3);--ink:var(--fun-text);--ink-2:#c9ced4;--ink-3:#a0acbf}.fun-now .fun-pic{height:clamp(24px,7.4vw,34px)}
+.fun-now .fun-mini{margin:-7px 0;padding:2px 4px;border-radius:var(--r-s);background:var(--fun-sky);--stage:var(--fun-sky);--stage-raise:var(--fun-sky-2);--stage-glow:var(--fun-sky-3);--ink:var(--fun-text);--ink-2:#c9ced4;--ink-3:#a0acbf}.fun-now .fun-pic{height:clamp(24px,6.2vw,34px)}
+@media (max-width:379px){.fun-now .fun-mini{display:none}}   /* no room beside the heading: the words say it */
 .fun-pic .fun-bp.next{stroke:var(--fun-c);fill:color-mix(in srgb,var(--fun-c) 45%,transparent)}
 
 /* ---- missions on the home (missions.js) ---- */
@@ -58,6 +59,7 @@ body.u-page .fun-again{width:100%;margin-top:var(--sp-3)}
 body:is(.fun-on[data-route="home"],.fun-prac) .fun-stage{display:flex}
 body.fun-on[data-route="home"] #u-fig{visibility:hidden}body.fun-prac #u-fig{opacity:0}
 .fun-stage svg{width:100%;max-width:900px;min-height:0;flex:0 1 auto;max-height:72%}
+@media (max-width:599px){.fun-stage{gap:var(--sp-1);padding-block:var(--sp-2) 28px}.fun-stage svg{max-height:64%}}   /* the sheet's round corners lie over the stage's last 20 px */
 .fun-stage p{margin:0;color:var(--ink)}.fun-stage .fun-h{font-weight:600;font-size:var(--fs-h3)}.fun-stage .fun-sub{color:var(--fun-text-2)}
 
 /* the picture: a blueprint line for every part, and the part in its own colour once it is built */

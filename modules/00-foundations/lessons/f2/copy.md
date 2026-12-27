@@ -145,7 +145,7 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Watch step 18 | end card | Next: Practise, then the last safe turn-back. Fresh numbers on many machines each time. Then a live flight: when must the crew turn round to get home? [Start practising ›] |
 | Unit page | p | Engine ESN 011 starts with 20,200 kg of fuel, and four hours later its gauge reads half. Here you learn to turn a gauge like that into a flow, and a flow back into a total. |
 | Unit page | p | About 15 min with the questions; 4 min to listen. You find the take-off flow from the tank gauge, then add the flow up until the gauge reads half again. |
-| Unit page | p | Progress is saved; stop after any problem. About 60 to 120 min in all, 10 to 20 min a skill. Six skills. At least 45 problems in all, with fresh numbers and different machines every time. Each skill starts as a worked example, then guided (the formula skill: with the first step shown), then on your own. Three clean answers on your own master it, with every type of problem in the skill done clean once. A right answer on a later try, or with a hint, does not add to the count. |
+| Unit page | p | Six missions, one for each skill. Three right answers finish a mission and build a part of ESN 011’s fuel system. A miss costs nothing. Your progress saves, so stop whenever you like. To master a skill, practise more until it sticks. About 60 to 120 min in all, 10 to 20 min a skill. At least 45 problems in all, with fresh numbers and different machines every time. Each skill starts as a worked example, then guided (the formula skill: with the first step shown), then on your own. Three clean answers on your own master it, with every type of problem in the skill done clean once. A right answer on a later try, or with a hint, counts for the mission, but not for mastery. |
 | Unit page | p | When must the crew turn round to get home with their reserve? Predict first. Then work it out by hand, in six steps: an area, a slope, and what follows from them. A live model checks your minute. About 20 to 30 min. |
 | Unit page | li | Differentiate and integrate formulas : worked example · ○○○ |
 | Unit page | li | Find the average rate between two readings: fuel flow, rotor acceleration, oil use. Average rate from two readings |
@@ -158,7 +158,57 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Unit page | li | The flight is an assumption made for this unit: the fuel at the start, the two minutes at take-off flow, the length of the climb, the climb’s flow, the wind and the reserve. It is the same flight as on the Foundations page about this topic. |
 | Unit page | dd | the slope of tⁿ is n tⁿ⁻¹. Backwards: the integral of tⁿ is tⁿ⁺¹ divided by n + 1 (for every n except −1). |
 | Unit page | dd | a, b, c, k and f stand for fixed numbers; each problem says what they are. u is a starting speed, V a speed (or a volume, where the problem says so), s a distance, n and N a rotor’s speed. |
+| Unit page · some skills mastered | text | ✓Average rate from two readings |
+| Unit page · some skills mastered | text | ✓Slope at an instant with the power rule |
+| Unit page · some skills mastered | text | ✓Add up a rate as an area |
 | Unit page · some skills mastered | text | Differentiate and integrate formulas |
+| Unit page · all mastered | text | ✓Integrate a curve between two times |
+| Unit page · all mastered | text | ✓Chain two rates |
+| Unit page · all mastered | text | ✓Differentiate and integrate formulas |
+| Missions · none finished | text | Build ESN 011’s fuel system |
+| Missions · none finished | text | Eight missions. Each one you finish builds a part. With all eight, the engine runs. |
+| Missions · none finished | text | ESN 011’s fuel system. Still a blueprint: fuel tank, fuel gauge, flow meter, fuel line, fuel valve, fuel pump, fuel control, fuel nozzles, and the engine. |
+| Missions · none finished | text | Read the two dials |
+| Missions · none finished | text | Builds the fuel tank |
+| Missions · none finished | text | How fast is it drinking? |
+| Missions · none finished | text | Builds the fuel gauge |
+| Missions · none finished | text | Catch the flow right now |
+| Missions · none finished | text | Builds the flow meter |
+| Missions · none finished | text | Add up every drop |
+| Missions · none finished | text | Builds the fuel line |
+| Missions · none finished | text | From this minute to that |
+| Missions · none finished | text | Builds the fuel valve |
+| Missions · none finished | text | Two rates make a third |
+| Missions · none finished | text | Builds the fuel pump |
+| Missions · none finished | text | Teach the engine a formula |
+| Missions · none finished | text | Builds the fuel control |
+| Missions · none finished | text | Bring them home |
+| Missions · none finished | text | Builds the fuel nozzles |
+| Missions · some finished | text | 2 of 8 parts built |
+| Missions · some finished | text | Every mission you finish builds one more. |
+| Missions · some finished | text | ESN 011’s fuel system. Built: fuel tank, fuel gauge. Still a blueprint: flow meter, fuel line, fuel valve, fuel pump, fuel control, fuel nozzles, and the engine. |
+| Missions · some finished | text | ✓ You built the fuel tank. You know how a tank dial and a flow dial fit together. |
+| Missions · some finished | text | ✓ You built the fuel gauge. You can get a rate from two readings. |
+| Missions · some finished | text | You built the fuel gauge! |
+| Missions · some finished | text | You can get a rate from two readings. |
+| Missions · all finished | text | ESN 011 is running |
+| Missions · all finished | text | Every mission is finished. To master the unit, practise more until it sticks. |
+| Missions · all finished | text | ESN 011 is running. Fuel flows from the tank through the valve, the pump, the fuel control and the flow meter to the nozzles, and burns. |
+| Missions · all finished | text | ✓ You built the flow meter. You can find the rate at one single moment. |
+| Missions · all finished | text | ✓ You built the fuel line. You can add up a flow: it is an area. |
+| Missions · all finished | text | ✓ You built the fuel valve. You can add up a changing flow between two times. |
+| Missions · all finished | text | ✓ You built the fuel pump. You can join two rates and let the units guide you. |
+| Missions · all finished | text | ✓ You built the fuel control. You can turn a formula into its slope, and back. |
+| Missions · all finished | text | ✓ You built the fuel nozzles. You can find the last safe minute to turn back. |
+| Missions · all finished | text | ESN 011 is running! |
+| Missions · all finished | text | You can find the last safe minute to turn back. |
+| Missions · all finished | text | Practise more until it sticks |
+| Missions · right answer 1 | text | Right answers: 1 of 3 |
+| Missions · right answer 1 | text | That is 1 of 3. |
+| Missions · right answer 1 | text | Next problem |
+| Missions · right answer 3 | text | ✓ fuel gauge built |
+| Missions · right answer 3 | text | Mission finished: you built the fuel gauge. To master the skill, practise more, now or another day. |
+| Missions · right answer 3 | text | Next mission: Catch the flow right now |
 | The Do | task | ESN 011’s aircraft flies out over an ocean with no airport ahead of it in reach. On the way out it has a tailwind of 25 m/s. If it turns back, it must fly home against that wind and still land with a reserve of 1,500 kg for this engine. |
 | The Do | task | Fuel flow up to minute 22, when the climb ends: 2.576 kg/s for 120 s, then a straight fall from 2.0 to 0.9 kg/s over 1,200 s. |
 | The Do | task | At minute 22 it is 260 km from home. |
@@ -326,9 +376,30 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | The Do | answer 214, prediction 238 | Right: 214 min, 3 h 34 min. (The limit is about 214.6 min. A turn after it lands under the reserve, so the last whole minute is 214.) It lands with 1,551 kg. One minute later, it would land with 1,468 kg, just under the reserve. Your prediction was 238 min, 24 min too late. That is the answer with no wind: the headwind home makes each kilometre cost more. |
 | The Do | answer 214, prediction 233 | Right: 214 min, 3 h 34 min. It lands with 1,551 kg. One minute later, it would land with 1,468 kg, just under the reserve. Your prediction was 233 min, 19 min too late. That is the answer with no reserve. |
 | The Do | answer 214, prediction 240 | Right: 214 min, 3 h 34 min. It lands with 1,551 kg. One minute later, it would land with 1,468 kg, just under the reserve. Your prediction was 240 min, 26 min too late. That is when the gauge reads half. By then it is already too late. |
+| Practise · f2.rate, type 1 | problem (sample numbers) | A business-jet engine in cruise: its fuel gauge reads 2,090 kg at 9 min and 1,649.5 kg at 57 min. What is its average fuel flow in between, in kg/s? |
+| Practise · f2.rate, type 1 | problem (sample numbers) | A helicopter engine in forward flight: its fuel gauge reads 870 kg at 15 min and 666 kg at 49 min. What is its average fuel flow in between, in kg/s? |
+| Practise · f2.rate, type 1 | problem (sample numbers) | A turboprop engine in cruise: its fuel gauge reads 2,335 kg at 22 min and 1,999 kg at 72 min. What is its average fuel flow in between, in kg/s? |
+| Practise · f2.rate, type 1 | problem (sample numbers) | One engine of an airliner in cruise: its fuel gauge reads 17,965 kg at 21 min and 16,836 kg at 41 min. What is its average fuel flow in between, in kg/s? |
+| Practise · f2.rate, type 2 | problem (sample numbers) | A helicopter engine’s gas generator speeds up: from 27,600 rpm to 39,550 rpm in 4.5 s. How fast does its speed rise, on average, in rpm per second? |
+| Practise · f2.rate, type 2 | problem (sample numbers) | A power-station gas turbine is cranked up to speed: from 890 rpm to 2,550 rpm in 430 s. How fast does its speed rise, on average, in rpm per second? |
+| Practise · f2.rate, type 2 | problem (sample numbers) | A turbocharger spools up: from 40,800 rpm to 94,200 rpm in 2.1 s. How fast does its speed rise, on average, in rpm per second? |
+| Practise · f2.rate, type 2 | problem (sample numbers) | An airliner engine’s core speeds up for a go-around: from 7,970 rpm to 11,150 rpm in 4.4 s. How fast does its speed rise, on average, in rpm per second? |
 | Practise · f2.rate, type 2 | wrong-answer feedback | Far too small. rpm goes on top, seconds underneath: rpm ÷ s. |
+| Practise · f2.rate, type 3 | problem (sample numbers) | A business-jet engine starts a flight with 9.7 L of oil. After 7 h it has 8.9 L. What is its average oil use, in litres per hour? |
+| Practise · f2.rate, type 3 | problem (sample numbers) | A turboprop engine starts a flight with 11.3 L of oil. After 5 h it has 10.4 L. What is its average oil use, in litres per hour? |
+| Practise · f2.rate, type 3 | problem (sample numbers) | An airliner engine starts a flight with 22.6 L of oil. After 6.5 h it has 21.7 L. What is its average oil use, in litres per hour? |
+| Practise · f2.slope, type 1 | problem (sample numbers) | A business-jet engine in the climb has burned m = 0.48t − 0.00012t² kilograms of fuel, with t in seconds. What is its fuel flow at t = 610 s? |
+| Practise · f2.slope, type 1 | problem (sample numbers) | A fighter engine in a fast climb has burned m = 2.2t − 0.0023t² kilograms of fuel, with t in seconds. What is its fuel flow at t = 134 s? |
+| Practise · f2.slope, type 1 | problem (sample numbers) | An airliner engine in the climb has burned m = 2.55t − 0.00038t² kilograms of fuel, with t in seconds. What is its fuel flow at t = 700 s? |
+| Practise · f2.slope, type 2 | problem (sample numbers) | A business-jet engine in the climb has burned m = 0.52t − 0.00015t² kilograms of fuel after t seconds. At t = 780 s that is 314.3 kg so far, an average of 0.403 kg/s. What is its fuel flow at that moment? |
+| Practise · f2.slope, type 2 | problem (sample numbers) | A light propeller aircraft on the runway has covered s = 3t + 1.17t² metres after t seconds. At t = 11 s that is 174.6 m so far, an average of 15.87 m/s. How fast is it going at that moment? |
+| Practise · f2.slope, type 2 | problem (sample numbers) | An airliner engine in the climb has burned m = 1.81t − 0.00038t² kilograms of fuel after t seconds. At t = 530 s that is 852.6 kg so far, an average of 1.609 kg/s. What is its fuel flow at that moment? |
+| Practise · f2.slope, type 2 | problem (sample numbers) | An airliner on the runway has covered s = 6t + 1.05t² metres after t seconds. At t = 19.5 s that is 516.3 m so far, an average of 26.48 m/s. How fast is it going at that moment? |
 | Practise · f2.slope, type 2 | step | From the t² term (kg/s) |
 | Practise · f2.slope, type 2 | step | From the t² term (m/s) |
+| Practise · f2.slope, type 3 | problem (sample numbers) | A small helicopter engine accelerates. Its speed is N = 27,700 + 2,606t² − 434.3t³ rpm, with t in seconds, for the first 4 s. How fast is N rising at t = 1.4 s? |
+| Practise · f2.slope, type 3 | problem (sample numbers) | A turboprop’s gas generator accelerates. Its speed is N = 23,900 + 1,488t² − 198.4t³ rpm, with t in seconds, for the first 5 s. How fast is N rising at t = 2.5 s? |
+| Practise · f2.slope, type 3 | problem (sample numbers) | An airliner engine’s core accelerates. Its speed is N = 7,740 + 266t² − 27.3t³ rpm, with t in seconds, for the first 6.5 s. How fast is N rising at t = 3.6 s? |
 | Practise · f2.slope, type 4 | problem (sample numbers) | A meter counts fuel in litres. The curve shows the fuel a business-jet engine has burned since its climb began. One litre of this fuel has a mass of 0.786 kg. What is the fuel flow at t = 250 s, in kg/s? The straight line touches the curve there. Its two circles stand where grid lines cross. |
 | Practise · f2.slope, type 4 | problem (sample numbers) | A meter counts fuel in litres. The curve shows the fuel a jet engine on a test stand has burned while its throttle opens. One litre of this fuel has a mass of 0.817 kg. What is the fuel flow at t = 250 s, in kg/s? The straight line touches the curve there. Its two circles stand where grid lines cross. |
 | Practise · f2.slope, type 4 | problem (sample numbers) | A meter counts fuel in litres. The curve shows the fuel a turboprop engine has burned since its climb began. One litre of this fuel has a mass of 0.7985 kg. What is the fuel flow at t = 1,000 s, in kg/s? The straight line touches the curve there. Its two circles stand where grid lines cross. |
@@ -357,7 +428,18 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Practise · f2.slope, type 4 | wrong-answer feedback | Wrong way up: litres go on top, seconds underneath. |
 | Practise · f2.slope, type 4 | sense check | The curve gets less steep, so the flow at this moment must be less than the average flow since the start. |
 | Practise · f2.slope, type 4 | sense check | The curve gets steeper, so the flow at this moment must be more than the average flow since the start. |
+| Practise · f2.area, type 1 | problem (sample numbers) | A cooling-water pump being shut down slowly: its flow falls in a straight line from 67 kg/s to 33 kg/s over 59 s. How much water flows in that time? |
+| Practise · f2.area, type 1 | problem (sample numbers) | A test-bed engine being throttled back: its fuel flow falls in a straight line from 2.6 kg/s to 0.8 kg/s over 89 s. How much fuel flows in that time? |
+| Practise · f2.area, type 1 | problem (sample numbers) | A turbine’s cooling air as the engine slows down: its flow falls in a straight line from 7.5 kg/s to 3.7 kg/s over 39 s. How much air flows in that time? |
+| Practise · f2.area, type 1 | problem (sample numbers) | An airliner engine in the climb: its fuel flow falls in a straight line from 2.55 kg/s to 1 kg/s over 1,220 s. How much fuel flows in that time? |
 | Practise · f2.area, type 1 | wrong-answer feedback | Far too small for a total. The average flow still has to be multiplied by the time. |
+| Practise · f2.area, type 2 | problem (sample numbers) | A fighter engine burns 4.85 kg/s with its afterburner lit for 75 s, then 1.1 kg/s with it off for 24 min. How much fuel is that in all? |
+| Practise · f2.area, type 2 | problem (sample numbers) | A helicopter engine burns 0.2 kg/s in a hover for 265 s, then 0.09 kg/s in forward flight for 59 min. How much fuel is that in all? |
+| Practise · f2.area, type 2 | problem (sample numbers) | An airliner engine burns 2 kg/s at take-off for 110 s, then 0.55 kg/s in cruise for 46 min. How much fuel is that in all? |
+| Practise · f2.area, type 3 | problem (sample numbers) | A big fan is shut down at 670 rpm. Its speed falls in a straight line to zero in 130 s. How many turns does it make before it stops? |
+| Practise · f2.area, type 3 | problem (sample numbers) | A power-station turbine is shut down at 3,000 rpm. Its speed falls in a straight line to zero in 840 s. How many turns does it make before it stops? |
+| Practise · f2.area, type 3 | problem (sample numbers) | A turbocharger loses its exhaust gas at 126,000 rpm. Its speed falls in a straight line to zero in 45 s. How many turns does it make before it stops? |
+| Practise · f2.area, type 3 | problem (sample numbers) | An airliner engine’s core is shut down at 7,600 rpm. Its speed falls in a straight line to zero in 80 s. How many turns does it make before it stops? |
 | Practise · f2.area, type 4 | problem (sample numbers) | A meter measures fuel in litres. The graph shows the flow of fuel from a fuel truck into a tank: level at first, then falling in a straight line. One litre of this fuel has a mass of 0.783 kg. How many kilograms flow in the whole time shown? Read the graph at its corners. |
 | Practise · f2.area, type 4 | problem (sample numbers) | A meter measures fuel in litres. The graph shows the flow of fuel from one tank of an airliner to another: level at first, then falling in a straight line. One litre of this fuel has a mass of 0.831 kg. How many kilograms flow in the whole time shown? Read the graph at its corners. |
 | Practise · f2.area, type 4 | problem (sample numbers) | A meter measures fuel in litres. The graph shows the flow of fuel to a business-jet engine on a test stand: level at first, then falling in a straight line. One litre of this fuel has a mass of 0.808 kg. How many kilograms flow in the whole time shown? Read the graph at its corners. |
@@ -393,9 +475,19 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Practise · f2.integ, type 1 | problem (sample numbers) | A tank being emptied loses W = 16.7 − 0.02t kilograms of water each second, with t in seconds. How much drains out between t = 100 s and t = 360 s? |
 | Practise · f2.integ, type 1 | problem (sample numbers) | An airliner engine in the climb burns W = 2.6 − 0.0009t kilograms of fuel each second, with t in seconds. How much is burned between t = 310 s and t = 1,190 s? |
 | Practise · f2.integ, type 1 | hint | Integrate each term: the plain number gives that number × t, and t gives t²/2. |
+| Practise · f2.integ, type 2 | problem (sample numbers) | A helicopter’s main rotor starts from rest. Its speed is n = 0.2t turns per second, with t in seconds. How many turns does it make between t = 17 s and t = 33 s? |
+| Practise · f2.integ, type 2 | problem (sample numbers) | A turbocharger wheel starts from rest. Its speed is n = 970t turns per second, with t in seconds. How many turns does it make between t = 1.1 s and t = 1.8 s? |
+| Practise · f2.integ, type 2 | problem (sample numbers) | An engine’s core rotor starts from rest. Its speed is n = 4t turns per second, with t in seconds. How many turns does it make between t = 8 s and t = 22 s? |
 | Practise · f2.integ, type 3 | problem (sample numbers) | A cooling-water pump running up delivers W = 1.5t² kilograms of water each second, with t in seconds. How much flows through between t = 3 s and t = 5 s? |
 | Practise · f2.integ, type 3 | problem (sample numbers) | A fuel pump running up delivers W = 0.053t² kilograms of fuel each second, with t in seconds. How much flows through between t = 2.5 s and t = 6 s? |
 | Practise · f2.integ, type 3 | problem (sample numbers) | An air-start valve opening passes W = 0.15t² kilograms of air each second, with t in seconds. How much flows through between t = 2 s and t = 4 s? |
+| Practise · f2.integ, type 4 | problem (sample numbers) | A business jet on its take-off run: its speed is V = 3.4t − 0.05t² metres per second, with t in seconds. How far does it go between t = 6 s and t = 16 s? |
+| Practise · f2.integ, type 4 | problem (sample numbers) | An airliner on its take-off run: its speed is V = 2.4t − 0.02t² metres per second, with t in seconds. How far does it go between t = 14 s and t = 24 s? |
+| Practise · f2.integ, type 4 | problem (sample numbers) | An electric car starting hard: its speed is V = 6.3t − 0.14t² metres per second, with t in seconds. How far does it go between t = 4 s and t = 7 s? |
+| Practise · f2.chain, type 1 | problem (sample numbers) | A business-jet engine in cruise burns 0.145 kg/s, and the aircraft flies at 228 m/s. How much fuel does that engine burn for each kilometre? |
+| Practise · f2.chain, type 1 | problem (sample numbers) | A helicopter engine in forward flight burns 0.103 kg/s, and the aircraft flies at 71 m/s. How much fuel does that engine burn for each kilometre? |
+| Practise · f2.chain, type 1 | problem (sample numbers) | A turboprop engine in cruise burns 0.158 kg/s, and the aircraft flies at 143 m/s. How much fuel does that engine burn for each kilometre? |
+| Practise · f2.chain, type 1 | problem (sample numbers) | An airliner engine in cruise burns 0.876 kg/s, and the aircraft flies at 225 m/s. How much fuel does that engine burn for each kilometre? |
 | Practise · f2.chain, type 1 | step | Fuel for 1 m (kg/m) |
 | Practise · f2.chain, type 1 | step working (sample numbers) | 0.003893 kg/m × 1,000 m/km |
 | Practise · f2.chain, type 1 | step working (sample numbers) | 0.876 kg/s ÷ 225 m/s |
@@ -406,7 +498,14 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Practise · f2.chain, type 2 | problem (sample numbers) | A light propeller aircraft climbs at 5.49 m/s. Today the air gets 7.1 K colder for each kilometre of height. By how many kelvin does the air outside get colder each minute, as it climbs? |
 | Practise · f2.chain, type 2 | problem (sample numbers) | A weather balloon rises at 6.44 m/s. Today the air gets 6 K colder for each kilometre of height. By how many kelvin does the air outside get colder each minute, as it climbs? |
 | Practise · f2.chain, type 2 | problem (sample numbers) | An airliner climbs at 11.73 m/s. Today the air gets 7.3 K colder for each kilometre of height. By how many kelvin does the air outside get colder each minute, as it climbs? |
+| Practise · f2.chain, type 3 | problem (sample numbers) | A helicopter’s main rotor, 12.2 m across, gains 6.1 rpm every second. How fast does its tip speed rise, in m/s each second? |
+| Practise · f2.chain, type 3 | problem (sample numbers) | A turbocharger wheel, 0.074 m across, gains 50,000 rpm every second. How fast does its tip speed rise, in m/s each second? |
+| Practise · f2.chain, type 3 | problem (sample numbers) | An airliner fan, 2.33 m across, gains 278 rpm every second. How fast does its tip speed rise, in m/s each second? |
+| Practise · f2.chain, type 3 | problem (sample numbers) | An engine’s first core rotor, 0.54 m across, gains 805 rpm every second. How fast does its tip speed rise, in m/s each second? |
 | Practise · f2.chain, type 3 | hint | rpm/s ÷ 60 gives laps (turns) per second, gained each second. |
+| Practise · f2.chain, type 4 | problem (sample numbers) | A combustor liner grows longer by 6.7 thousandths of a millimetre (µm) for each kelvin. It warms at 20 K/s for 16 s. How much growth is that, in mm? |
+| Practise · f2.chain, type 4 | problem (sample numbers) | A turbine casing grows outwards by 9.3 thousandths of a millimetre (µm) for each kelvin. It warms at 1.5 K/s for 21 s. How much growth is that, in mm? |
+| Practise · f2.chain, type 4 | problem (sample numbers) | A turbine disc and its blade grow outwards by 6.9 thousandths of a millimetre (µm) for each kelvin. They warm at 1.4 K/s for 29 s. How much growth is that, in mm? |
 | Practise · f2.chain, type 4 | step wrong-answer feedback | Too small. Multiply: µm/K × K/s, so the kelvins cancel. |
 | Practise · f2.chain, type 4 | wrong-answer feedback | Too small. Multiply the two rates, so that the kelvins cancel. |
 | Practise · f2.derive | skill title | Differentiate and integrate formulas |
@@ -578,6 +677,9 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Unit page | li | The flight is an assumption made for this unit: the fuel set aside, the length of the take-off run and the climb, the climb’s flow, the wind and the reserve. It is the same flight as on module 00’s own page about this topic. |
 | Unit page | dd | the slope of tⁿ is n tⁿ⁻¹. Backwards: the integral of tⁿ is tⁿ⁺¹ divided by n + 1. |
 | Unit page | dd | a, b, c, k and f stand for fixed numbers; each problem says what they are. u is a starting speed, V a speed, s a distance, n and N a rotor’s speed. |
+| Unit page · some skills mastered | text | Average rate from two readings |
+| Unit page · some skills mastered | text | Slope at an instant with the power rule |
+| Unit page · some skills mastered | text | Add up a rate as an area |
 | Unit page · some skills mastered | text | Differentiate and integrate letters |
 | The Do | task | ESN 011’s aircraft flies out over an ocean with no airport ahead of it in reach. Behind it, a wind of 25 m/s helps it along. If it turns back, it must fly home against that wind and still land with a reserve of 1,500 kg for this engine. |
 | The Do | task | At 22 min the climb ends: 2,049 kg burned, 260 km from home. |
@@ -600,11 +702,19 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | The Do | answer 214, prediction 154 | ✓ Right: 214 min, 3 h 34 min. It lands with 1,551 kg. One minute later, it would land with 1,468 kg, just under the reserve. Your prediction was 154 min, 60 min too early. |
 | The Do | answer 214, prediction 274 | ✓ Right: 214 min, 3 h 34 min. It lands with 1,551 kg. One minute later, it would land with 1,468 kg, just under the reserve. Your prediction was 274 min, 60 min too late. |
 | The Do | answer 214, prediction 240 | ✓ Right: 214 min, 3 h 34 min. It lands with 1,551 kg. One minute later, it would land with 1,468 kg, just under the reserve. Your prediction was 240 min, 26 min too late. That is when the gauge reads half. By then it is already too late. |
+| Practise · f2.rate, type 1 | problem (sample numbers) | A business-jet engine in cruise: its fuel gauge reads 2,090 kg at 9 min and 1,649.5 kg at 57 min. What is its average fuel flow in between, in kg/s? Keep at least 4 figures until the last step. |
+| Practise · f2.rate, type 1 | problem (sample numbers) | A helicopter engine in forward flight: its fuel gauge reads 905 kg at 14 min and 789.5 kg at 45 min. What is its average fuel flow in between, in kg/s? Keep at least 4 figures until the last step. |
+| Practise · f2.rate, type 1 | problem (sample numbers) | A turboprop engine in cruise: its fuel gauge reads 1,970 kg at 9 min and 1,694.5 kg at 46 min. What is its average fuel flow in between, in kg/s? Keep at least 4 figures until the last step. |
+| Practise · f2.rate, type 1 | problem (sample numbers) | One engine of an airliner in cruise: its fuel gauge reads 17,965 kg at 21 min and 16,836 kg at 41 min. What is its average fuel flow in between, in kg/s? Keep at least 4 figures until the last step. |
+| Practise · f2.rate, type 2 | problem (sample numbers) | A helicopter engine’s gas generator speeds up: from 26,550 rpm to 38,800 rpm in 2.9 s. How fast does its speed rise, on average, in rpm per second? Keep at least 4 figures until the last step. |
+| Practise · f2.rate, type 2 | problem (sample numbers) | A power-station gas turbine is cranked up to speed: from 800 rpm to 2,730 rpm in 275 s. How fast does its speed rise, on average, in rpm per second? Keep at least 4 figures until the last step. |
+| Practise · f2.rate, type 2 | problem (sample numbers) | A turbocharger spools up: from 44,100 rpm to 93,200 rpm in 1.5 s. How fast does its speed rise, on average, in rpm per second? Keep at least 4 figures until the last step. |
+| Practise · f2.rate, type 2 | problem (sample numbers) | An airliner engine’s core speeds up for a go-around: from 6,510 rpm to 10,580 rpm in 4.4 s. How fast does its speed rise, on average, in rpm per second? Keep at least 4 figures until the last step. |
 | Practise · f2.rate, type 2 | wrong-answer feedback | Wrong way up: rpm on top, seconds underneath. |
-| Practise · f2.rate, type 3 | problem (sample numbers) | A car’s brake disc in a hard stop: the metal goes from 40 °C to 366 °C in 6.5 s. How fast does it warm up, on average, in K/s? (A rise of 1 °C is a rise of 1 K.) |
-| Practise · f2.rate, type 3 | problem (sample numbers) | A combustor liner when the fuel lights: the metal goes from 93 °C to 641 °C in 6.8 s. How fast does it warm up, on average, in K/s? (A rise of 1 °C is a rise of 1 K.) |
-| Practise · f2.rate, type 3 | problem (sample numbers) | A turbine blade during engine start: the metal goes from 39 °C to 639 °C in 34 s. How fast does it warm up, on average, in K/s? (A rise of 1 °C is a rise of 1 K.) |
-| Practise · f2.rate, type 3 | problem (sample numbers) | A turbine disc’s rim after take-off power is set: the metal goes from 286 °C to 542 °C in 129 s. How fast does it warm up, on average, in K/s? (A rise of 1 °C is a rise of 1 K.) |
+| Practise · f2.rate, type 3 | problem (sample numbers) | A car’s brake disc in a hard stop: the metal goes from 40 °C to 366 °C in 6.5 s. How fast does it warm up, on average, in K/s? (A rise of 1 °C is a rise of 1 K.) Keep at least 4 figures until the last step. |
+| Practise · f2.rate, type 3 | problem (sample numbers) | A combustor liner when the fuel lights: the metal goes from 93 °C to 641 °C in 6.8 s. How fast does it warm up, on average, in K/s? (A rise of 1 °C is a rise of 1 K.) Keep at least 4 figures until the last step. |
+| Practise · f2.rate, type 3 | problem (sample numbers) | A turbine blade during engine start: the metal goes from 39 °C to 639 °C in 34 s. How fast does it warm up, on average, in K/s? (A rise of 1 °C is a rise of 1 K.) Keep at least 4 figures until the last step. |
+| Practise · f2.rate, type 3 | problem (sample numbers) | A turbine disc’s rim after take-off power is set: the metal goes from 286 °C to 542 °C in 129 s. How fast does it warm up, on average, in K/s? (A rise of 1 °C is a rise of 1 K.) Keep at least 4 figures until the last step. |
 | Practise · f2.rate, type 3 | given | first temperature (°C) |
 | Practise · f2.rate, type 3 | given | last temperature (°C) |
 | Practise · f2.rate, type 3 | asks for | Warming rate (K/s) |
@@ -619,10 +729,10 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Practise · f2.rate, type 3 | wrong-answer feedback | It was already warm: use the rise, not the last temperature. |
 | Practise · f2.rate, type 3 | wrong-answer feedback | Wrong way up: kelvin on top, seconds underneath. |
 | Practise · f2.rate, type 3 | sense check | A turbine disc’s rim warms by about 1 to 5 K each second; a blade, a liner or a brake disc by about 8 to 160. In an engine, fast warming uses up the metal’s life. |
-| Practise · f2.rate, type 4 | problem (sample numbers) | A business jet climbs from 2,990 m to 11,860 m in 7.5 min. What is its average climb rate, in m/s? |
-| Practise · f2.rate, type 4 | problem (sample numbers) | A helicopter climbs from 590 m to 2,340 m in 4 min. What is its average climb rate, in m/s? |
-| Practise · f2.rate, type 4 | problem (sample numbers) | A light propeller aircraft climbs from 540 m to 1,850 m in 7.5 min. What is its average climb rate, in m/s? |
-| Practise · f2.rate, type 4 | problem (sample numbers) | An airliner climbs from 2,080 m to 4,220 m in 3.5 min. What is its average climb rate, in m/s? |
+| Practise · f2.rate, type 4 | problem (sample numbers) | A business jet climbs from 2,990 m to 11,860 m in 7.5 min. What is its average climb rate, in m/s? Keep at least 4 figures until the last step. |
+| Practise · f2.rate, type 4 | problem (sample numbers) | A helicopter climbs from 590 m to 2,340 m in 4 min. What is its average climb rate, in m/s? Keep at least 4 figures until the last step. |
+| Practise · f2.rate, type 4 | problem (sample numbers) | A light propeller aircraft climbs from 540 m to 1,850 m in 7.5 min. What is its average climb rate, in m/s? Keep at least 4 figures until the last step. |
+| Practise · f2.rate, type 4 | problem (sample numbers) | An airliner climbs from 2,080 m to 4,220 m in 3.5 min. What is its average climb rate, in m/s? Keep at least 4 figures until the last step. |
 | Practise · f2.rate, type 4 | given | first height (m) |
 | Practise · f2.rate, type 4 | given | last height (m) |
 | Practise · f2.rate, type 4 | given | time (min) |
@@ -641,10 +751,16 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Practise · f2.rate, type 4 | sense check | A helicopter climbs at about 4 to 8 m/s. |
 | Practise · f2.rate, type 4 | sense check | A light propeller aircraft climbs at about 2.5 to 5 m/s. |
 | Practise · f2.rate, type 4 | sense check | An airliner climbs at about 9 to 16 m/s. |
-| Practise · f2.slope, type 2 | problem (sample numbers) | A big fan on a test stand starts from rest. After t seconds it has made 1.6t² turns. How fast is it turning at t = 15 s, in rpm? |
-| Practise · f2.slope, type 2 | problem (sample numbers) | A helicopter’s main rotor starts from rest. After t seconds it has made 0.08t² turns. How fast is it turning at t = 23 s, in rpm? |
-| Practise · f2.slope, type 2 | problem (sample numbers) | A turbocharger wheel starts from rest. After t seconds it has made 340t² turns. How fast is it turning at t = 0.75 s, in rpm? |
-| Practise · f2.slope, type 2 | problem (sample numbers) | An engine’s core rotor starts from rest. After t seconds it has made 4.9t² turns. How fast is it turning at t = 11.5 s, in rpm? |
+| Practise · f2.rate, type 5 | problem (sample numbers) | A business-jet engine starts a flight with 9.1 L of oil. After 5.5 h it has 8.2 L. What is its average oil use, in litres per hour? Keep at least 4 figures until the last step. |
+| Practise · f2.rate, type 5 | problem (sample numbers) | A turboprop engine starts a flight with 12.4 L of oil. After 8 h it has 10.1 L. What is its average oil use, in litres per hour? Keep at least 4 figures until the last step. |
+| Practise · f2.rate, type 5 | problem (sample numbers) | An airliner engine starts a flight with 18.1 L of oil. After 9.5 h it has 16.8 L. What is its average oil use, in litres per hour? Keep at least 4 figures until the last step. |
+| Practise · f2.slope, type 1 | problem (sample numbers) | A business-jet engine in the climb has burned m = 0.44t − 0.00009t² kilograms of fuel, with t in seconds. What is its fuel flow at t = 710 s? Keep at least 4 figures until the last step. |
+| Practise · f2.slope, type 1 | problem (sample numbers) | A fighter engine in a fast climb has burned m = 3.01t − 0.003t² kilograms of fuel, with t in seconds. What is its fuel flow at t = 174 s? Keep at least 4 figures until the last step. |
+| Practise · f2.slope, type 1 | problem (sample numbers) | An airliner engine in the climb has burned m = 2.55t − 0.00038t² kilograms of fuel, with t in seconds. What is its fuel flow at t = 700 s? Keep at least 4 figures until the last step. |
+| Practise · f2.slope, type 2 | problem (sample numbers) | A big fan on a test stand starts from rest. After t seconds it has made 1.6t² turns. How fast is it turning at t = 15 s, in rpm? Keep at least 4 figures until the last step. |
+| Practise · f2.slope, type 2 | problem (sample numbers) | A helicopter’s main rotor starts from rest. After t seconds it has made 0.08t² turns. How fast is it turning at t = 23 s, in rpm? Keep at least 4 figures until the last step. |
+| Practise · f2.slope, type 2 | problem (sample numbers) | A turbocharger wheel starts from rest. After t seconds it has made 340t² turns. How fast is it turning at t = 0.75 s, in rpm? Keep at least 4 figures until the last step. |
+| Practise · f2.slope, type 2 | problem (sample numbers) | An engine’s core rotor starts from rest. After t seconds it has made 4.9t² turns. How fast is it turning at t = 11.5 s, in rpm? Keep at least 4 figures until the last step. |
 | Practise · f2.slope, type 2 | given | number in front of t² (rev/s²) |
 | Practise · f2.slope, type 2 | asks for | Speed (rpm) |
 | Practise · f2.slope, type 2 | step | Turns each second (rev/s) |
@@ -659,10 +775,10 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Practise · f2.slope, type 2 | wrong-answer feedback | That is turns per second. Multiply by 60 for rpm. |
 | Practise · f2.slope, type 2 | wrong-answer feedback | The slope of t² is 2t: the power 2 comes down in front. |
 | Practise · f2.slope, type 2 | sense check | Starting from rest with a steady push, the speed now is twice the average speed so far. |
-| Practise · f2.slope, type 3 | problem (sample numbers) | A business jet rolls on to the runway and accelerates. After t seconds it has covered s = 6t + 1.56t² metres. How fast is it going at t = 15.5 s? |
-| Practise · f2.slope, type 3 | problem (sample numbers) | A fighter with its afterburner lit rolls on to the runway and accelerates. After t seconds it has covered s = 9t + 2.7t² metres. How fast is it going at t = 9.5 s? |
-| Practise · f2.slope, type 3 | problem (sample numbers) | A light propeller aircraft rolls on to the runway and accelerates. After t seconds it has covered s = 3t + 1.01t² metres. How fast is it going at t = 9.5 s? |
-| Practise · f2.slope, type 3 | problem (sample numbers) | An airliner rolls on to the runway and accelerates. After t seconds it has covered s = 4.5t + 1.13t² metres. How fast is it going at t = 14.5 s? |
+| Practise · f2.slope, type 3 | problem (sample numbers) | A business jet rolls on to the runway and accelerates. After t seconds it has covered s = 6t + 1.56t² metres. How fast is it going at t = 15.5 s? Keep at least 4 figures until the last step. |
+| Practise · f2.slope, type 3 | problem (sample numbers) | A fighter with its afterburner lit rolls on to the runway and accelerates. After t seconds it has covered s = 9t + 2.7t² metres. How fast is it going at t = 9.5 s? Keep at least 4 figures until the last step. |
+| Practise · f2.slope, type 3 | problem (sample numbers) | A light propeller aircraft rolls on to the runway and accelerates. After t seconds it has covered s = 3t + 1.01t² metres. How fast is it going at t = 9.5 s? Keep at least 4 figures until the last step. |
+| Practise · f2.slope, type 3 | problem (sample numbers) | An airliner rolls on to the runway and accelerates. After t seconds it has covered s = 4.5t + 1.13t² metres. How fast is it going at t = 14.5 s? Keep at least 4 figures until the last step. |
 | Practise · f2.slope, type 3 | step | Slope of the t² term (m/s) |
 | Practise · f2.slope, type 3 | hint | Speed = slope of the distance. Take the terms one at a time. |
 | Practise · f2.slope, type 3 | wrong-answer feedback | It was already rolling: add the slope of the first term. |
@@ -670,11 +786,29 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Practise · f2.slope, type 3 | wrong-answer feedback | That is the distance covered. The speed is its slope. |
 | Practise · f2.slope, type 3 | wrong-answer feedback | The slope of the first term is only the number in front of t. |
 | Practise · f2.slope, type 3 | sense check | Aircraft leave the ground at about 30 m/s (light aircraft) to 85 m/s (airliners), so a take-off run should give a speed up to about that. |
+| Practise · f2.slope, type 4 | problem (sample numbers) | A small helicopter engine accelerates. Its speed is N = 28,700 + 1,369t² − 165.9t³ rpm, with t in seconds, for the first 5.5 s. How fast is N rising at t = 2.5 s? Keep at least 4 figures until the last step. |
+| Practise · f2.slope, type 4 | problem (sample numbers) | A turboprop’s gas generator accelerates. Its speed is N = 20,700 + 917t² − 101.9t³ rpm, with t in seconds, for the first 6 s. How fast is N rising at t = 3 s? Keep at least 4 figures until the last step. |
+| Practise · f2.slope, type 4 | problem (sample numbers) | An airliner engine’s core accelerates. Its speed is N = 7,180 + 223t² − 19.8t³ rpm, with t in seconds, for the first 7.5 s. How fast is N rising at t = 4.5 s? Keep at least 4 figures until the last step. |
+| Practise · f2.slope, type 5 | problem (sample numbers) | A business-jet engine in the climb has burned m = 0.48t − 0.00012t² kilograms of fuel after t seconds. At t = 630 s that is 254.8 kg so far, an average of 0.4044 kg/s. What is its fuel flow at that moment? Keep at least 4 figures until the last step. |
+| Practise · f2.slope, type 5 | problem (sample numbers) | A light propeller aircraft on the runway has covered s = 3.5t + 1.03t² metres after t seconds. At t = 7.5 s that is 84.19 m so far, an average of 11.23 m/s. How fast is it going at that moment? Keep at least 4 figures until the last step. |
+| Practise · f2.slope, type 5 | problem (sample numbers) | An airliner engine in the climb has burned m = 2.36t − 0.00057t² kilograms of fuel after t seconds. At t = 780 s that is 1,494 kg so far, an average of 1.915 kg/s. What is its fuel flow at that moment? Keep at least 4 figures until the last step. |
+| Practise · f2.slope, type 5 | problem (sample numbers) | An airliner on the runway has covered s = 6t + 1.05t² metres after t seconds. At t = 19.5 s that is 516.3 m so far, an average of 26.48 m/s. How fast is it going at that moment? Keep at least 4 figures until the last step. |
+| Practise · f2.area, type 1 | problem (sample numbers) | A cooling-water pump being shut down slowly: its flow falls in a straight line from 32 kg/s to 15 kg/s over 74 s. How much water flows in that time? Keep at least 4 figures until the last step. |
+| Practise · f2.area, type 1 | problem (sample numbers) | A test-bed engine being throttled back: its fuel flow falls in a straight line from 2.45 kg/s to 1.45 kg/s over 53 s. How much fuel flows in that time? Keep at least 4 figures until the last step. |
+| Practise · f2.area, type 1 | problem (sample numbers) | A turbine’s cooling air as the engine slows down: its flow falls in a straight line from 7.8 kg/s to 3.5 kg/s over 22 s. How much air flows in that time? Keep at least 4 figures until the last step. |
+| Practise · f2.area, type 1 | problem (sample numbers) | An airliner engine in the climb: its fuel flow falls in a straight line from 2.55 kg/s to 1 kg/s over 1,220 s. How much fuel flows in that time? Keep at least 4 figures until the last step. |
 | Practise · f2.area, type 1 | wrong-answer feedback | That is the average flow. Multiply by the time. |
-| Practise · f2.area, type 4 | problem (sample numbers) | A business jet brakes on the runway. Its speed falls in a straight line from 56 m/s to 11 m/s in 15 s. How far does it travel in that time? |
-| Practise · f2.area, type 4 | problem (sample numbers) | A high-speed train slows down. Its speed falls in a straight line from 75 m/s to 30 m/s in 53 s. How far does it travel in that time? |
-| Practise · f2.area, type 4 | problem (sample numbers) | A light aircraft brakes on the runway. Its speed falls in a straight line from 32 m/s to 5 m/s in 15 s. How far does it travel in that time? |
-| Practise · f2.area, type 4 | problem (sample numbers) | An airliner brakes on the runway. Its speed falls in a straight line from 65 m/s to 8 m/s in 25 s. How far does it travel in that time? |
+| Practise · f2.area, type 2 | problem (sample numbers) | A fighter engine burns 4.55 kg/s with its afterburner lit for 65 s, then 0.9 kg/s with it off for 23 min. How much fuel is that in all? Keep at least 4 figures until the last step. |
+| Practise · f2.area, type 2 | problem (sample numbers) | A helicopter engine burns 0.165 kg/s in a hover for 235 s, then 0.075 kg/s in forward flight for 46 min. How much fuel is that in all? Keep at least 4 figures until the last step. |
+| Practise · f2.area, type 2 | problem (sample numbers) | An airliner engine burns 2 kg/s at take-off for 110 s, then 0.55 kg/s in cruise for 46 min. How much fuel is that in all? Keep at least 4 figures until the last step. |
+| Practise · f2.area, type 3 | problem (sample numbers) | A big fan is shut down at 870 rpm. Its speed falls in a straight line to zero in 115 s. How many turns does it make before it stops? Keep at least 4 figures until the last step. |
+| Practise · f2.area, type 3 | problem (sample numbers) | A power-station turbine is shut down at 3,000 rpm. Its speed falls in a straight line to zero in 910 s. How many turns does it make before it stops? Keep at least 4 figures until the last step. |
+| Practise · f2.area, type 3 | problem (sample numbers) | A turbocharger loses its exhaust gas at 95,000 rpm. Its speed falls in a straight line to zero in 30 s. How many turns does it make before it stops? Keep at least 4 figures until the last step. |
+| Practise · f2.area, type 3 | problem (sample numbers) | An airliner engine’s core is shut down at 6,900 rpm. Its speed falls in a straight line to zero in 140 s. How many turns does it make before it stops? Keep at least 4 figures until the last step. |
+| Practise · f2.area, type 4 | problem (sample numbers) | A business jet brakes on the runway. Its speed falls in a straight line from 56 m/s to 11 m/s in 15 s. How far does it travel in that time? Keep at least 4 figures until the last step. |
+| Practise · f2.area, type 4 | problem (sample numbers) | A high-speed train slows down. Its speed falls in a straight line from 75 m/s to 30 m/s in 53 s. How far does it travel in that time? Keep at least 4 figures until the last step. |
+| Practise · f2.area, type 4 | problem (sample numbers) | A light aircraft brakes on the runway. Its speed falls in a straight line from 32 m/s to 5 m/s in 15 s. How far does it travel in that time? Keep at least 4 figures until the last step. |
+| Practise · f2.area, type 4 | problem (sample numbers) | An airliner brakes on the runway. Its speed falls in a straight line from 65 m/s to 8 m/s in 25 s. How far does it travel in that time? Keep at least 4 figures until the last step. |
 | Practise · f2.area, type 4 | given | speed at the end (m/s) |
 | Practise · f2.area, type 4 | given | speed at the start (m/s) |
 | Practise · f2.area, type 4 | asks for | Distance (m) |
@@ -687,24 +821,41 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Practise · f2.area, type 4 | wrong-answer feedback | It does not stop: the line ends above zero, so the area is more than a triangle. |
 | Practise · f2.area, type 4 | wrong-answer feedback | That holds the starting speed all the way. Use the average speed. |
 | Practise · f2.area, type 4 | sense check | At 56 m/s all the way it would cover 840 m, so the answer must be less than that and more than half of it. |
-| Practise · f2.integ, type 1 | problem (sample numbers) | A fighter engine in a fast climb burns W = 2.6 − 0.005t kilograms of fuel each second, with t in seconds. How much goes between t = 95 s and t = 220 s? |
-| Practise · f2.integ, type 1 | problem (sample numbers) | A tank being emptied loses W = 16.7 − 0.02t kilograms of water each second, with t in seconds. How much goes between t = 100 s and t = 360 s? |
-| Practise · f2.integ, type 1 | problem (sample numbers) | An airliner engine in the climb burns W = 2.6 − 0.0009t kilograms of fuel each second, with t in seconds. How much goes between t = 310 s and t = 1,190 s? |
+| Practise · f2.integ, type 1 | problem (sample numbers) | A fighter engine in a fast climb burns W = 2.6 − 0.005t kilograms of fuel each second, with t in seconds. How much goes between t = 95 s and t = 220 s? Keep at least 4 figures until the last step. |
+| Practise · f2.integ, type 1 | problem (sample numbers) | A tank being emptied loses W = 16.7 − 0.02t kilograms of water each second, with t in seconds. How much goes between t = 100 s and t = 360 s? Keep at least 4 figures until the last step. |
+| Practise · f2.integ, type 1 | problem (sample numbers) | An airliner engine in the climb burns W = 2.6 − 0.0009t kilograms of fuel each second, with t in seconds. How much goes between t = 310 s and t = 1,190 s? Keep at least 4 figures until the last step. |
 | Practise · f2.integ, type 1 | hint | Integrate each term: the plain number a gives at, and t gives t²/2. |
-| Practise · f2.integ, type 3 | problem (sample numbers) | A cooling-water pump running up delivers W = 1.85t² kilograms of water each second, with t in seconds. How much goes through between t = 4 s and t = 7 s? |
-| Practise · f2.integ, type 3 | problem (sample numbers) | A fuel pump running up delivers W = 0.059t² kilograms of fuel each second, with t in seconds. How much goes through between t = 2 s and t = 5.5 s? |
-| Practise · f2.integ, type 3 | problem (sample numbers) | An air-start valve opening passes W = 0.15t² kilograms of air each second, with t in seconds. How much goes through between t = 3 s and t = 5.5 s? |
+| Practise · f2.integ, type 2 | problem (sample numbers) | A helicopter’s main rotor starts from rest. Its speed is n = 0.18t turns per second, with t in seconds. How many turns does it make between t = 17 s and t = 34 s? Keep at least 4 figures until the last step. |
+| Practise · f2.integ, type 2 | problem (sample numbers) | A turbocharger wheel starts from rest. Its speed is n = 860t turns per second, with t in seconds. How many turns does it make between t = 0.7 s and t = 1.6 s? Keep at least 4 figures until the last step. |
+| Practise · f2.integ, type 2 | problem (sample numbers) | An engine’s core rotor starts from rest. Its speed is n = 6.3t turns per second, with t in seconds. How many turns does it make between t = 14 s and t = 27 s? Keep at least 4 figures until the last step. |
+| Practise · f2.integ, type 3 | problem (sample numbers) | A cooling-water pump running up delivers W = 1.85t² kilograms of water each second, with t in seconds. How much goes through between t = 4 s and t = 7 s? Keep at least 4 figures until the last step. |
+| Practise · f2.integ, type 3 | problem (sample numbers) | A fuel pump running up delivers W = 0.059t² kilograms of fuel each second, with t in seconds. How much goes through between t = 2 s and t = 5.5 s? Keep at least 4 figures until the last step. |
+| Practise · f2.integ, type 3 | problem (sample numbers) | An air-start valve opening passes W = 0.15t² kilograms of air each second, with t in seconds. How much goes through between t = 3 s and t = 5.5 s? Keep at least 4 figures until the last step. |
+| Practise · f2.integ, type 4 | problem (sample numbers) | A business jet on its take-off run: its speed is V = 3.4t − 0.05t² metres per second, with t in seconds. How far does it go between t = 6 s and t = 16 s? Keep at least 4 figures until the last step. |
+| Practise · f2.integ, type 4 | problem (sample numbers) | An airliner on its take-off run: its speed is V = 2.2t − 0.01t² metres per second, with t in seconds. How far does it go between t = 11 s and t = 28 s? Keep at least 4 figures until the last step. |
+| Practise · f2.integ, type 4 | problem (sample numbers) | An electric car starting hard: its speed is V = 6.3t − 0.14t² metres per second, with t in seconds. How far does it go between t = 4 s and t = 7 s? Keep at least 4 figures until the last step. |
+| Practise · f2.chain, type 1 | problem (sample numbers) | A business-jet engine in cruise burns 0.156 kg/s, and the aircraft flies at 232 m/s. How much fuel does that engine burn for each kilometre? Keep at least 4 figures until the last step. |
+| Practise · f2.chain, type 1 | problem (sample numbers) | A helicopter engine in forward flight burns 0.098 kg/s, and the aircraft flies at 60 m/s. How much fuel does that engine burn for each kilometre? Keep at least 4 figures until the last step. |
+| Practise · f2.chain, type 1 | problem (sample numbers) | A turboprop engine in cruise burns 0.093 kg/s, and the aircraft flies at 144 m/s. How much fuel does that engine burn for each kilometre? Keep at least 4 figures until the last step. |
+| Practise · f2.chain, type 1 | problem (sample numbers) | An airliner engine in cruise burns 0.876 kg/s, and the aircraft flies at 225 m/s. How much fuel does that engine burn for each kilometre? Keep at least 4 figures until the last step. |
 | Practise · f2.chain, type 1 | step | Time for 1 km (s) |
 | Practise · f2.chain, type 1 | step working (sample numbers) | 0.876 kg/s × 4.444 s |
 | Practise · f2.chain, type 1 | step working (sample numbers) | 1,000 m ÷ 225 m/s |
 | Practise · f2.chain, type 1 | step wrong-answer feedback | Wrong way up: metres ÷ (m/s) = seconds. |
 | Practise · f2.chain, type 1 | hint | kg/s ÷ m/s = kg/m: the seconds cancel. Or find the time for one kilometre first. |
 | Practise · f2.chain, type 1 | wrong-answer feedback | That is for one metre. Multiply by 1,000 m/km. |
-| Practise · f2.chain, type 2 | problem (sample numbers) | A business jet climbs at 19.37 m/s. Today the air gets 7 K colder for each kilometre of height. How many kelvin does the outside air cool each minute? |
-| Practise · f2.chain, type 2 | problem (sample numbers) | A light propeller aircraft climbs at 4.12 m/s. Today the air gets 6.8 K colder for each kilometre of height. How many kelvin does the outside air cool each minute? |
-| Practise · f2.chain, type 2 | problem (sample numbers) | A weather balloon rises at 4.42 m/s. Today the air gets 6.9 K colder for each kilometre of height. How many kelvin does the outside air cool each minute? |
-| Practise · f2.chain, type 2 | problem (sample numbers) | An airliner climbs at 11.63 m/s. Today the air gets 6.5 K colder for each kilometre of height. How many kelvin does the outside air cool each minute? |
+| Practise · f2.chain, type 2 | problem (sample numbers) | A business jet climbs at 19.37 m/s. Today the air gets 7 K colder for each kilometre of height. How many kelvin does the outside air cool each minute? Keep at least 4 figures until the last step. |
+| Practise · f2.chain, type 2 | problem (sample numbers) | A light propeller aircraft climbs at 4.12 m/s. Today the air gets 6.8 K colder for each kilometre of height. How many kelvin does the outside air cool each minute? Keep at least 4 figures until the last step. |
+| Practise · f2.chain, type 2 | problem (sample numbers) | A weather balloon rises at 4.42 m/s. Today the air gets 6.9 K colder for each kilometre of height. How many kelvin does the outside air cool each minute? Keep at least 4 figures until the last step. |
+| Practise · f2.chain, type 2 | problem (sample numbers) | An airliner climbs at 11.63 m/s. Today the air gets 6.5 K colder for each kilometre of height. How many kelvin does the outside air cool each minute? Keep at least 4 figures until the last step. |
+| Practise · f2.chain, type 3 | problem (sample numbers) | A helicopter’s main rotor, 12.2 m across, gains 6.1 rpm every second. How fast does its tip speed rise, in m/s each second? Keep at least 4 figures until the last step. |
+| Practise · f2.chain, type 3 | problem (sample numbers) | A turbocharger wheel, 0.066 m across, gains 43,500 rpm every second. How fast does its tip speed rise, in m/s each second? Keep at least 4 figures until the last step. |
+| Practise · f2.chain, type 3 | problem (sample numbers) | An airliner fan, 2.08 m across, gains 160 rpm every second. How fast does its tip speed rise, in m/s each second? Keep at least 4 figures until the last step. |
+| Practise · f2.chain, type 3 | problem (sample numbers) | An engine’s first core rotor, 0.78 m across, gains 1,120 rpm every second. How fast does its tip speed rise, in m/s each second? Keep at least 4 figures until the last step. |
 | Practise · f2.chain, type 3 | hint | rpm/s ÷ 60 gives laps per second, gained each second. |
+| Practise · f2.chain, type 4 | problem (sample numbers) | A combustor liner grows longer by 7.9 thousandths of a millimetre (µm) for each kelvin. It warms at 12.5 K/s for 34 s. How much growth is that, in mm? Keep at least 4 figures until the last step. |
+| Practise · f2.chain, type 4 | problem (sample numbers) | A turbine casing grows outwards by 7.9 thousandths of a millimetre (µm) for each kelvin. It warms at 2.2 K/s for 23 s. How much growth is that, in mm? Keep at least 4 figures until the last step. |
+| Practise · f2.chain, type 4 | problem (sample numbers) | A turbine disc and its blade grow outwards by 8.5 thousandths of a millimetre (µm) for each kelvin. They warm at 1.9 K/s for 11 s. How much growth is that, in mm? Keep at least 4 figures until the last step. |
 | Practise · f2.chain, type 4 | step wrong-answer feedback | Multiply: µm/K × K/s, so the kelvins cancel. |
 | Practise · f2.chain, type 4 | wrong-answer feedback | Multiply the two rates, so that the kelvins cancel. |
 | Practise · f2.derive | skill title | Differentiate and integrate letters |
@@ -945,7 +1096,7 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Unit page | h2 | 2 · Watch |
 | Unit page | p | About 15 min with the questions; 4 min to listen. You find the take-off flow from the tank gauge, then add the flow up until the gauge reads half again. |
 | Unit page | h2 | 3 · Practise |
-| Unit page | p | Progress is saved; stop after any problem. About 60 to 120 min in all, 10 to 20 min a skill. Six skills. At least 45 problems in all, with fresh numbers and different machines every time. Each skill starts as a worked example, then guided (the formula skill: with the first step shown), then on your own. Three clean answers on your own master it, with every type of problem in the skill done clean once. A right answer on a later try, or with a hint, does not add to the count. |
+| Unit page | p | Six missions, one for each skill. Three right answers finish a mission and build a part of ESN 011’s fuel system. A miss costs nothing. Your progress saves, so stop whenever you like. To master a skill, practise more until it sticks. About 60 to 120 min in all, 10 to 20 min a skill. At least 45 problems in all, with fresh numbers and different machines every time. Each skill starts as a worked example, then guided (the formula skill: with the first step shown), then on your own. Three clean answers on your own master it, with every type of problem in the skill done clean once. A right answer on a later try, or with a hint, counts for the mission, but not for mastery. |
 | Unit page | h2 | 4 · Do: the last safe turn-back |
 | Unit page | p | When must the crew turn round to get home with their reserve? Predict first. Then work it out by hand, in six steps: an area, a slope, and what follows from them. A live model checks your minute. About 20 to 30 min. |
 | Unit page | h2 | Your progress |
@@ -1054,10 +1205,10 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Unit page · some skills mastered | text | ▶ Watch: Two dials, one tank |
 | Unit page · some skills mastered | text | Continue practising (3 of 6 mastered) |
 | Unit page · some skills mastered | text | Open the design task |
-| Unit page · some skills mastered | text | Average rate from two readings |
+| Unit page · some skills mastered | text | ✓Average rate from two readings |
 | Unit page · some skills mastered | text | mastered ✓ · 3 of 3 clean |
-| Unit page · some skills mastered | text | Slope at an instant with the power rule |
-| Unit page · some skills mastered | text | Add up a rate as an area |
+| Unit page · some skills mastered | text | ✓Slope at an instant with the power rule |
+| Unit page · some skills mastered | text | ✓Add up a rate as an area |
 | Unit page · some skills mastered | text | Integrate a curve between two times |
 | Unit page · some skills mastered | text | worked example · ○○○ |
 | Unit page · some skills mastered | text | Chain two rates |
@@ -1072,9 +1223,56 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Unit page · all mastered | text | All mastered ✓ · practise again |
 | Unit page · all mastered | text | Design task passed ✓ · open it again |
 | Unit page · all mastered | text | Unit mastered. Every skill now comes back for review after 1, 3, 10, 30 and 60 days. |
+| Unit page · all mastered | text | ✓Integrate a curve between two times |
+| Unit page · all mastered | text | ✓Chain two rates |
+| Unit page · all mastered | text | ✓Differentiate and integrate formulas |
 | Unit page · all mastered | text | passed ✓ |
 | Unit page · a review due | text | 6 to review today: skills you mastered earlier, mixed. About 6 min › |
 | Unit page · reset | after the first press | Reset my progress for all units Wipe all progress |
+| Missions · none finished | text | Build ESN 011’s fuel system |
+| Missions · none finished | text | Eight missions. Each one you finish builds a part. With all eight, the engine runs. |
+| Missions · none finished | text | ESN 011’s fuel system. Still a blueprint: fuel tank, fuel gauge, flow meter, fuel line, fuel valve, fuel pump, fuel control, fuel nozzles, and the engine. |
+| Missions · none finished | text | Read the two dials |
+| Missions · none finished | text | Builds the fuel tank |
+| Missions · none finished | text | How fast is it drinking? |
+| Missions · none finished | text | Builds the fuel gauge |
+| Missions · none finished | text | Catch the flow right now |
+| Missions · none finished | text | Builds the flow meter |
+| Missions · none finished | text | Add up every drop |
+| Missions · none finished | text | Builds the fuel line |
+| Missions · none finished | text | From this minute to that |
+| Missions · none finished | text | Builds the fuel valve |
+| Missions · none finished | text | Two rates make a third |
+| Missions · none finished | text | Builds the fuel pump |
+| Missions · none finished | text | Teach the engine a formula |
+| Missions · none finished | text | Builds the fuel control |
+| Missions · none finished | text | Bring them home |
+| Missions · none finished | text | Builds the fuel nozzles |
+| Missions · some finished | text | 2 of 8 parts built |
+| Missions · some finished | text | Every mission you finish builds one more. |
+| Missions · some finished | text | ESN 011’s fuel system. Built: fuel tank, fuel gauge. Still a blueprint: flow meter, fuel line, fuel valve, fuel pump, fuel control, fuel nozzles, and the engine. |
+| Missions · some finished | text | ✓ You built the fuel tank. You know how a tank dial and a flow dial fit together. |
+| Missions · some finished | text | ✓ You built the fuel gauge. You can get a rate from two readings. |
+| Missions · some finished | text | You built the fuel gauge! |
+| Missions · some finished | text | You can get a rate from two readings. |
+| Missions · all finished | text | ESN 011 is running |
+| Missions · all finished | text | Every mission is finished. To master the unit, practise more until it sticks. |
+| Missions · all finished | text | ESN 011 is running. Fuel flows from the tank through the valve, the pump, the fuel control and the flow meter to the nozzles, and burns. |
+| Missions · all finished | text | ✓ You built the flow meter. You can find the rate at one single moment. |
+| Missions · all finished | text | ✓ You built the fuel line. You can add up a flow: it is an area. |
+| Missions · all finished | text | ✓ You built the fuel valve. You can add up a changing flow between two times. |
+| Missions · all finished | text | ✓ You built the fuel pump. You can join two rates and let the units guide you. |
+| Missions · all finished | text | ✓ You built the fuel control. You can turn a formula into its slope, and back. |
+| Missions · all finished | text | ✓ You built the fuel nozzles. You can find the last safe minute to turn back. |
+| Missions · all finished | text | ESN 011 is running! |
+| Missions · all finished | text | You can find the last safe minute to turn back. |
+| Missions · all finished | text | Practise more until it sticks |
+| Missions · right answer 1 | text | Right answers: 1 of 3 |
+| Missions · right answer 1 | text | That is 1 of 3. |
+| Missions · right answer 1 | text | Next problem |
+| Missions · right answer 3 | text | ✓ fuel gauge built |
+| Missions · right answer 3 | text | Mission finished: you built the fuel gauge. To master the skill, practise more, now or another day. |
+| Missions · right answer 3 | text | Next mission: Catch the flow right now |
 | The Do | task | ESN 011’s aircraft flies out over an ocean with no airport ahead of it in reach. On the way out it has a tailwind of 25 m/s. If it turns back, it must fly home against that wind and still land with a reserve of 1,500 kg for this engine. |
 | The Do | task | Fuel at the start: 20,200 kg. |
 | The Do | task | Fuel flow up to minute 22, when the climb ends: 2.576 kg/s for 120 s, then a straight fall from 2.0 to 0.9 kg/s over 1,200 s. |

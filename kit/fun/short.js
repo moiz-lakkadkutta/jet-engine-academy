@@ -10,6 +10,7 @@
 'use strict';
 const D = document, NEED = 3, JF = window.JetFun = window.JetFun || {}, J = window.JetPractice, sk = id => J.skill(id);
 JF.short = ({ order: ORDER }) => {
+  if (!window.JET_UNIT) return;   // the lesson's source page has no missions (missions.js): there Practise is the full practice
   const IDS = Object.keys(ORDER), right = id => Math.min(NEED, sk(id).right || 0), finished = id => !!ORDER[id] && (!!sk(id).mastered || right(id) >= NEED);
   const running = id => !!ORDER[id] && !finished(id) && sk(id).last !== 'faded';
   /* which problem a running mission asks: only while the ladder draws one, so whoever else calls a generator still gets every type */
@@ -17,7 +18,7 @@ JF.short = ({ order: ORDER }) => {
   const kind = (id, a) => { if (!drawing || !running(id)) return -1; const k = ORDER[id][right(id)]; if (typeof k === 'number') return k;
     const of = a.map((x, i) => x.m === k && !x.easy ? i : -1).filter(i => i >= 0); return of[Math.floor(Math.random() * of.length)]; };
   Object.assign(JF, { NEED, right, finished, kind });
-  const draws = e => e.target.closest?.('[data-part="practise"] :is(.go, .skillnav button), #practise :is(.go, .skillnav button)');
+  const draws = e => e.target.closest?.('#practise :is(.go, .skillnav button)');
   D.addEventListener('click', e => { if (draws(e)) { drawing = true; setTimeout(() => { drawing = false; }, 0); } }, true);
   D.addEventListener('click', () => { drawing = false; });
 
