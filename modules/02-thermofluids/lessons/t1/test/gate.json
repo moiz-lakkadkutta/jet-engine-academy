@@ -1,8 +1,13 @@
 {
   "tests": [
     {"run": "cues.mjs"},
+    {"run": "missions.mjs"},
+    {"run": "open.mjs", "args": ["--width", "{width}"]},
+    {"run": "piston3d.mjs"},
     {"run": "referee.mjs"},
-    {"run": "skills.mjs"}
+    {"run": "short.mjs"},
+    {"run": "skills.mjs"},
+    {"run": "visitor.mjs"}
   ],
   "helpers": {
     "serve.mjs": "the page server and page opener the tests share",
