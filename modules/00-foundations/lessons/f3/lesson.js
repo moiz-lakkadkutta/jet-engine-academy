@@ -20,7 +20,12 @@ const B = [
 { ch: 1, pic: P.parts,
   say: 'An arrow has a size and an angle from straight across. It has two parts: across and down. The cosine is the side next to the angle, divided by the long side. The sine is the opposite side, divided by the long side. So across is size times cosine, and down is size times sine.',
   more: 'In f1 the tangent joined the two short sides of a right triangle. Here the long side is the arrow itself. Cosine is the side next to the angle over the long side; sine is the side opposite over the long side. Multiply by the long side and you get the two parts. ' + `For example, ${A.PUSH} kilonewtons at 30 degrees: across, ${A.PUSH} × cos(30°) = ${f(A.PUSH * F.dir(30)[0], 2)}. Down, ${A.PUSH} × sin(30°) = ${f(A.PUSH * F.dir(30)[1])}.` },
-{ ch: 1, pic: P.add,
+/* the learner says where two pushes end; the explanation (and "Explain again") waits for that tap: kit/fun/find.js */
+{ ch: 1, pic: P.add, find: 'Your turn first: pick a dot below. Then comes the rule.',
+  ask: { q: 'Two jacks push from the same point, both at once. Together they work like one push. At which dot does that push end?', choices: ['Dot A', 'Dot B', 'Dot C'], ans: 1,
+    whyNot: ['A is half-way between the two tips. But the two pushes help each other: together they reach farther than that.', '', 'C is on the line of the first push. The second push points more downwards, so it pulls the end down.'],
+    hints: ['Go along the first arrow. You are now at its tip. What is left to do?', 'From that tip, go as far as the second arrow goes, and the same way.'],
+    why: 'B. Go along one arrow, then along the other. It does not matter which one comes first.' },
   say: 'To add two arrows, start the second where the first ends. Add the parts: across to across, down to down. For the size, square both parts, add, and take the root.',
   more: 'The arrows in the picture are pushes, in kilonewtons. Three across plus one across is four across. One down plus two down is three down. The two parts are the short sides of a right triangle, so the size is the long side: Pythagoras. The sizes themselves do not add, unless both arrows point the same way.' },
 { ch: 1, pic: P.wind,

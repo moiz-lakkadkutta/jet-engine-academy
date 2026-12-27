@@ -8,7 +8,10 @@
 const K = window.JetSkillsRT;
 const { PI, sig, pick, cycle, span, rel } = K;
 const S = {};
-const pv = (key, a, o) => { if (o && o.first) { K.LASTV = key + ':0'; K.LASTN = a.length; return a[0]; } return cycle(key, a); };
+/* a running mission (kit/fun/short.js) says which type comes next: three types, easy to harder. Otherwise the worked example takes the first,
+   and the rest come round in a cycle. The review page has no missions */
+const pv = (key, a, o) => { const m = window.JetFun && window.JetFun.kind ? window.JetFun.kind(key, a) : -1, i = m >= 0 ? m : o && o.first ? 0 : -1; if (i < 0) return cycle(key, a);
+  if (m >= 0) K.bags[key] = []; K.LASTV = key + ':' + i; K.LASTN = a.length; return a[i]; };
 /* a draw is sound when no slip equals its target or lies within twice its tolerance, and working kept to 3 figures (rough) still passes */
 const TOL = 0.006, three = v => +v.toPrecision(3), fig3 = v => 0.5 * 10 ** (Math.floor(Math.log10(Math.abs(v))) - 2);
 /* rough: every taught route with each in-between value cut to 3 figures by q. A half may go either way (11.05 as 11.0 or 11.1) */
@@ -230,7 +233,7 @@ const SHOWN = () => [
   F6('solve', `The matrix ${tab('a', 'b', 'b', 'a')} has the factor h = a − b for [1, −1]. Write a using h and b.`, 'a', 'h + b', { h: [1, 5], b: W2 }, [['h - b', 'b is taken away, so undo it by adding.']], ['Add b to both sides.'], ['h = a − b', 'a = h + b'])];
 S['f3.derive'] = {
   title: 'Work with arrows in letters', unit: 'f3', kind: 'formula',
-  gen(r, o) { return o && !Object.keys(o).length ? cycle('f3.derive.shown', SHOWN()) : cycle('f3.derive', [
+  gen(r, o) { return o && !Object.keys(o).length ? cycle('f3.derive.shown', SHOWN()) : pv('f3.derive', [
     F6('sub', 'A force has the size F. Its angle from straight across has the cosine c and the sine s. Write the part across, A, using F, c and s.', 'A', 'F*c', { F: [10, 90], c: [0.2, 0.9], s: [0.2, 0.9] }, [['F*s', 'The sine gives the part down.'], ['F/c', 'A part is smaller than the whole: multiply by the cosine.']], ['Across is the side next to the angle.'], ['Side next to the angle = size × cosine', 'A = Fc'], { easy: true }),
     F6('sub', 'A force has the size F. Its angle from straight down has the cosine c and the sine s. Write the part across, A, using F, c and s.', 'A', 'F*s', { F: [10, 90], c: [0.2, 0.9], s: [0.2, 0.9] }, [['F*c', 'This angle is measured from straight down, so across is the side opposite it.'], ['F/s', 'A part is smaller than the whole: multiply.']], ['Which side is opposite an angle measured from straight down?'], ['Across is opposite this angle', 'A = Fs'], { fig: { a: [[62, 1, 'F']], angs: [[62, 'angle', 90]] } }),
     F6('sub', 'An arrow is [a, b]. Another arrow is [c, 0]. They are added. Write the square of the total’s size, Q, using a, b and c.', 'Q', '(a + c)^2 + b^2', { a: W1, b: W2, c: W1 }, [['sqrt((a + c)^2 + b^2)', SIZE], ['a^2 + b^2 + c^2', 'Add the parts across first. Then square.'], ['(a + b + c)^2', 'Across and down are at right angles: square each part, then add.'], ['a + c + b', 'Square each part before you add.']], ['Across: a + c. Down: b.', 'Size squared = across squared + down squared.'], ['Total = [a + c, b]', 'Q = (a + c)² + b²']),

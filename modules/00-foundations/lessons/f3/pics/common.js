@@ -1,6 +1,7 @@
 /* f3 pictures · common: the picture style, arrows and labels every f3 picture shares.
    Classes: .k label ink-2, .n ink, .v a main arrow, .w a second arrow, .gh a dashed guide. Colours are tokens; the accent is
    only the player's highlight of what the voice is on. "Down" in the unit is down on the screen.
+   pu marks a push and mv a movement: fun/look.css gives the two their colours on the stage.
    Load order (watch.html, check.mjs): calc.js, pics/common.js, rig.js, arrows.js, machine.js, lesson.js. */
 (function () {
 'use strict';
