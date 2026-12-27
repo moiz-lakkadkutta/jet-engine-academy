@@ -182,7 +182,7 @@ What happened to each finding is in `panel.md`, column Outcome. The main changes
 - **Three right answers finish a skill's mission,** of three types, easy to harder. A miss costs nothing, and an opened solution does not count. The full practice is behind "Practise more until it sticks", unchanged.
 - **f3.derive now asks for its types the way the other skills do** (`pv` in skills.js), so the mission can choose its three.
 - **At least 43 problems to master all six,** counted in the browser on eight fresh learners: 43 each time, all 20 types. The 44 above was counted when f3.eig had four types.
-- **The opening** (`fun/open.js`): seven sentences, about 31 s. Facts: `brief.md`, "The opening, fact by fact". No voice was heard by anyone: the tests use a stand-in that keeps a list.
+- **The opening** (`fun/open.js`): seven sentences, about 31 s in silence, about 34 s with a voice at a natural pace. Facts: `brief.md`, "The opening, fact by fact". No voice was heard by anyone: the tests use a stand-in that keeps a list.
 - **Step 4 asks before it tells.** Where does the second push end? The learner picks one of three dots; the explanation, unchanged, answers that tap.
 - **The shaft in 3D** (`fun/shaft3d.js`) at steps 8, 10, 14, 17 and 18. `test/shaft3d.mjs` works every reading out again from the support's numbers.
 - **What failed first:** the soft strut's spring stuck out of the cover and gave the answer away; "Go round" stopped past 90° and counted lines on the way; hidden lines did not lie on whole degrees. All three have a check now.
