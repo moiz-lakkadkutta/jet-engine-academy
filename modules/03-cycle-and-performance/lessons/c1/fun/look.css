@@ -21,7 +21,7 @@
 .u-page .u-stage :is(.pic,.u-fig) svg.c1n.c1n [data-obj="net"]{fill:var(--fun-paper)}
 
 /* the small picture beside the mission's name: this engine is taller for its width than a row of pipes, so it stands a little higher */
-.fun-now .fun-pic{height:34px}
+@media (max-width:599.98px){.fun-now .fun-pic{height:34px}}
 
 /* step 5 on a phone: the equation is the top line there, so it makes room for the 3D button beside it */
 @media (max-width:599.98px){html.u-asks .u-stage:has(> .jv-open:not([hidden])) #eq{position:relative;left:0;margin-inline:0 auto;justify-content:flex-start;text-align:left;align-self:flex-start}}

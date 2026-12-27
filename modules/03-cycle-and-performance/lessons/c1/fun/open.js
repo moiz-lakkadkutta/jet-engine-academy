@@ -75,8 +75,8 @@ const HOME = svg('home', 'A small space capsule comes down gently under three bi
 <g class="land"><g class="sway">${chute(116, 86, -17)}${chute(284, 86, 17)}${chute(200, 64, 0)}<path d="M200 191L191 202M200 191L209 202M200 191V202" stroke="var(--jo-metal-1)" stroke-width="1.5"/>
 <g transform="translate(200 224)"><path d="M-9-23H9L29 13C30 17 28 20 25 21H-25C-28 20-30 17-29 13Z" fill="url(#jo-c1caps)"/><path d="M-29 14C-30 18-28 20-25 21C-12 28 12 28 25 21C28 20 30 18 29 14C12 19-12 19-29 14Z" fill="url(#jo-c1shield)"/><path d="M-13.5-15C-5-12.5 5-12.5 13.5-15M-22 1C-9 5 9 5 22 1" fill="none" stroke="var(--jo-metal-4)" stroke-width="1.2" opacity=".7"/><path d="M-6-9H6L8 1H-8Z" fill="none" stroke="var(--jo-metal-4)" stroke-width="1.2"/><path d="M-3-6.5H3L4-1.5H-4Z" fill="var(--jo-top)"/><path d="M-15-6L-11-7L-13 0L-17 .5ZM12-7L15-6L18 .5L14 0Z" fill="var(--jo-top)"/></g></g></g>`);
 
-/* --- 5 · our own engine: the course's 3D engine, the picture f2 made of it (f2/fun/engine-picture.js). A question beside it, and nothing that hints at the answer --- */
-const E = window.F2_ENGINE, EW = 396, EH = r1(EW * E.h / E.w);
+/* --- 5 · our own engine: the course's 3D engine, a picture of it (fun/engine-picture.js). A question beside it, and nothing that hints at the answer --- */
+const E = window.C1_ENGINE, EW = 396, EH = r1(EW * E.h / E.w);
 const ESN = svg('esn', 'ESN 011, the course’s big airliner engine, cut open, and a question mark beside it.',
   `<image href="${E.src}" x="2" y="22" width="${EW}" height="${EH}"/><text x="318" y="42" text-anchor="middle" style="font-size:22px">ESN 011</text>
 <g class="o-on k-most"><circle cx="334" cy="286" r="29" fill="var(--jo-paper)"/><text class="w" x="334" y="300" text-anchor="middle" style="font:400 42px var(--f-serif)">?</text></g>`);

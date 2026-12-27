@@ -93,7 +93,7 @@ Both sources are NASA pages, read in full on 27 December 2026.
 - The source gives no date for the proof, so the opening gives none.
 - A New York newspaper's mockery of 1920 and its correction of 1969 are often told with this story. We could not read either at the newspaper itself, so the opening uses neither.
 - The opening names no newspaper and no scientist. It asks where the push comes from and does not answer: that is the Watch's step 4. The rocket is the first problem in Practise, because the Watch never says that a rocket swallows nothing.
-- Picture of ESN 011: f2's (`f2/fun/engine-picture.js`), loaded from f2's folder, not copied.
+- Picture of ESN 011: the course's 3D engine, the same picture as f2's, written by `fun/engine-picture.mjs`. It was first loaded from f2's folder; a lesson has to stand on its own files (`check-planted` copies only the lesson).
 - The browser's voice reads it. A recording fits into `fun/open-voice.js` later; none has been made.
 
 ## The step that asks before it tells
