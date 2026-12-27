@@ -28,4 +28,4 @@
 
 - It is an estimate: nobody has been timed on t1, and 2 minutes a problem is an assumption. The page said 35 before, with 25 to 35 for Practise alone. **Not counted:** the opening (half a minute), the fire piston, and practising until it sticks (at least 39 problems: a scripted learner who gets each one right needed 39 in six runs of six).
 - **The fire piston's numbers** follow from calc.js (gas constants, 15 °C). Made up, and said on its panel: squeezed 12 to 1, two thirds of the extra heat gone every 2 s, tinder glows from 300 °C. Its panel shows no kJ/kg: trapped air follows cv, the lesson teaches cp.
-- **Voice:** all 15 recordings are used unchanged. The opening and the short replies are read by the browser's voice; the replies were before, too.
+- **Voice:** all 15 recordings are used unchanged. The opening has its own recording (29.4 s, `fun/open-voice.js`), and the pictures move at its words. The short replies are text only.
