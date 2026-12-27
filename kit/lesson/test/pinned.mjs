@@ -40,7 +40,7 @@ const anew = (pg, id) => pg.evaluate(i => { window.JetPractice.skill(i).right++;
 
 /* several boxes open at once: no row is pinned */
 async function open(pg, id, t, w, h) {
-  await anew(pg, id); await pg.waitForTimeout(150); const s = await pg.evaluate(SEE);   /* drawn anew, as Next draws it: the part itself opens at its heading */
+  await anew(pg, id); await pg.waitForTimeout(150); const s = await pg.evaluate(SEE);   /* drawn anew, as Next draws it: the part itself opens at its heading */ if (s.row) return s;   /* Exam depth opens at its top with the row not pinned yet; its new problem has one, and gets every check of a pinned row */
   if (SHOTS) await pg.screenshot({ path: `${SHOTS}/open-${t.replace(/\W+/g, '-')}.png` });
   ok(s.first, `${t} no pinned row, and the question's first line is on screen (${s.at} px below the parts control)`);
   ok(s.boxSeen ? s.onBox : s.onQ, `${t} the focus is in the first box where that is on screen, else on the question (box on screen: ${s.boxSeen}; focus in it: ${s.onBox}, on the question: ${s.onQ})`);
@@ -67,7 +67,7 @@ async function run(u, w, h) {
     for (const intro of stage ? [false] : [false, true]) {
       if (intro) { const more = pg.locator('.u-part:not([hidden]) .u-more[aria-expanded="false"]'); if (!await more.count() || !await more.first().isVisible()) continue; await more.first().click(); await anew(pg, id).catch(() => {}); await pg.waitForTimeout(80); }
       let s = await pg.evaluate(SEE); for (let k = 0; k < 4 && s.variant !== wanted; k++) { await anew(pg, id).catch(() => {}); await pg.waitForTimeout(80); s = await pg.evaluate(SEE); }
-      const t = `${tag}${intro ? ', intro unfolded' : ''}:`; if (s.variant !== wanted) { ok(false, `${t} its longest problem is shown (${s.variant}, not ${wanted})`); continue; } if (!s.row) { if (s.any && !intro) await open(pg, id, t, w, h); continue; }
+      const t = `${tag}${intro ? ', intro unfolded' : ''}:`; if (s.variant !== wanted) { ok(false, `${t} its longest problem is shown (${s.variant}, not ${wanted})`); continue; } if (!s.row) { const n = s.any && !intro && await open(pg, id, t, w, h); if (!n) continue; s = n; }
       const good = s.fits ? !s.hid : s.first; if (!s.fits) tight.push(`${t} ${s.need} px of question for ${s.room} px`);
       ok(good, `${t} ${s.fits ? `the whole question is clear of the pinned row (${s.hid} of ${s.of} lines hidden)` : `the question does not fit (${s.need} px for ${s.room}), so its first line is on screen`}`);
       ok(!s.cut.length && !s.lost.length, `${t} no step is cut by the pinned row (${s.cut.join('; ')}), and each can be scrolled clear of it (${s.lost.join('; ')})`);
