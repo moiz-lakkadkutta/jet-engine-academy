@@ -37,7 +37,7 @@ ${rain(-120, 70, 22)}<g transform="translate(200 226)"><g class="shake"><g trans
 
 /* --- 3 · our own engine: the course's 3D engine, drawn once by lessons/f2/fun/engine-picture.mjs; below it the end of its shaft in the test: one strut
    is stiff, one is soft. Pushed straight down it goes down and to the side; pushed along the soft strut it follows. The movement is drawn far larger than life --- */
-const E = window.F2_ENGINE, EW = 300, EH = r1(EW * E.h / E.w), CX = 200, CY = 262, FL = 332;
+const E = window.F3_ENGINE, EW = 300, EH = r1(EW * E.h / E.w), CX = 200, CY = 262, FL = 332;
 const coil = `M${CX + 14} ${CY + 14}L${CX + 20} ${CY + 20}${[[33, 21], [25, 37], [45, 33], [37, 49], [57, 45], [49, 61]].map(([a, b]) => `L${CX + a} ${CY + b}`).join('')}L${CX + 59} ${CY + 59}L${CX + 68} ${FL - 2}`;
 const air = (x, y, c, k, i, w) => `<g class="${c}" style="--i:${i}"><path d="M${x} ${y}l${w} ${r1(-w * .22)}" stroke="var(--jo-${k})" stroke-width="3.500" stroke-linecap="round"/></g>`;
 const ESN = svg('esn', 'ESN 011, the course’s big airliner engine, cut open. Below it the end of its shaft stands in a bearing on two struts, one stiff and one soft. Pushed straight down, the shaft moves down and to the side. Pushed along the soft strut, it moves the same way as the push.',
