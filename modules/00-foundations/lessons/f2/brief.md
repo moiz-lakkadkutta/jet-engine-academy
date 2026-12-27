@@ -90,3 +90,17 @@ Core P1, P2, P4, P5, P6, plus:
 - **Printed working adds up,** and every range in a sense check covers its machines' draws. `test/skills.mjs` checks both.
 - **One rounding rule:** tolerance 1.5 % (6 % for values read from a graph), and 2 % where two large numbers are subtracted. 3-figure values along the way pass.
 - **Formula keys** come from the shared player, made from the question's own letters.
+
+## The tank to play with (`fun/tank3d.js`, on `kit/fun/view3d.js`)
+
+A panel over the Watch, opened by a button on the stage. Without WebGL or three.js there is no button and the drawings stay as they are. It never shows at a step that asks a question (4, 10, 12, 14, 15, 17).
+
+| Steps | What the learner does |
+|---|---|
+| 5, 6, 7 | Pushes the throttle lever. The tank's line falls as steeply as the flow dial says; a dashed line shows the slope at this moment. The area is not shown: it is not taught yet. |
+| 11, 13 | The same, and the area under the flow fills in. The area and the fuel gone from the tank are one number. |
+| 16, 18 | A leak starts at a hidden time in a hidden place, before the flow meter. The learner says when the two graphs stop agreeing, then turns the tank and finds it. Pressing too early costs nothing. |
+
+- **From calc.js:** 20,200 kg at the start, the take-off flow at the end of the lever, the cruise flow.
+- **Assumed here, and said on the panel:** the clock runs 120 times faster than life; the leak is made up (1.4, 1.9 or 2.4 kg/s, starting between minute 18 and minute 48). Also assumed: the flow follows the lever at once. The scene is not to scale, but the level falls in step with the fuel left.
+- **No numbers from any real flight** are in it.

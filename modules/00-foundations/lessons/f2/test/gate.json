@@ -12,7 +12,8 @@
     {"run":"routes.mjs"},
     {"run":"skills.mjs"},
     {"run":"stage.mjs"},
-    {"run":"sums.mjs"}
+    {"run":"sums.mjs"},
+    {"run":"tank3d.mjs"}
   ],
   "helpers": {
     "serve.mjs": "the page server and page opener the tests share",
