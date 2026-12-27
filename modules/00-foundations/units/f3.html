@@ -6415,6 +6415,9 @@ html.rm .fun-toast button,html.rm .fun-pic *{animation:none!important}
 
 .u-page .u-stage :is(.pic,.u-fig,.dpic) svg.f3p :is(line,path,circle,rect).pu{stroke:var(--fun-fuel)}
 .u-page .u-stage :is(.pic,.u-fig,.dpic) svg.f3p :is(line,path,circle,rect).mv{stroke:var(--fun-flow)}
+
+
+@media (max-width:599.98px){.u-page .u-stage .jv-open{top:20px}}
 </style>
 <script data-src="kit/fun/open.js">
 
@@ -6564,7 +6567,7 @@ window.F2_ENGINE = { w: 1080, h: 756, src: 'data:image/webp;base64,UklGRsJoAQBXR
 
 (function () {
 'use strict';
-const { lin, rad, svg, ACROSS } = window.JetOpen.draw, r1 = v => +v.toFixed(1);
+const { lin, rad, svg, ACROSS } = window.JetOpen.draw, r1 = v => +v.toFixed(1), F = window.F3;
 
 const arrow = (x, y, dx, dy, c, w = 9) => { const n = Math.hypot(dx, dy), ux = dx / n, uy = dy / n, h = w * 2.4, p = (u, v) => `${r1(x + ux * u - uy * v)} ${r1(y + uy * u + ux * v)}`;
   return `<path d="M${p(0, -w / 2)}L${p(n - h, -w / 2)}L${p(n - h, -w * 1.25)}L${p(n, 0)}L${p(n - h, w * 1.25)}L${p(n - h, w / 2)}L${p(0, w / 2)}Z" fill="var(--jo-${c})" stroke="var(--jo-top)" stroke-width="2"/>`; };
@@ -6605,7 +6608,7 @@ const ESN = svg('esn', 'ESN 011, the course’s big airliner engine, cut open. B
   `<image href="${E.src}" x="50" y="0" width="${EW}" height="${EH}"/>${air(44, 104, 'in', 'cool', 0, 30)}${air(56, 134, 'in', 'cool', 1, 34)}${air(286, 62, 'out', 'white-hot', 0, 30)}${air(286, 92, 'out', 'cool', 1, 30)}<text x="336" y="30" text-anchor="middle" style="font-size:20px">ESN 011</text>
 <path d="M104 ${FL}H296" stroke="var(--jo-metal-2)" stroke-width="7" stroke-linecap="round"/><path d="M${CX - 14} ${CY + 14}L${CX - 68} ${FL - 2}" stroke="var(--jo-metal-3)" stroke-width="17"/><path d="M${CX - 14} ${CY + 14}L${CX - 68} ${FL - 2}" stroke="var(--jo-metal-1)" stroke-width="9"/><path d="${coil}" fill="none" stroke="var(--jo-metal-1)" stroke-width="4" stroke-linejoin="round"/>
 <g class="brg"><rect x="${CX - 25}" y="${CY - 25}" width="50" height="50" rx="8" fill="var(--jo-metal-4)" stroke="var(--jo-metal-2)" stroke-width="3"/><circle cx="${CX}" cy="${CY}" r="16" fill="var(--jo-metal-2)"/><circle cx="${CX}" cy="${CY}" r="5" fill="var(--jo-top)"/></g>
-<g class="ps">${arrow(CX, CY - 66, 0, 38, 'push', 10)}</g><g class="k-old"><g class="o-on k-push"><text x="${CX - 24}" y="${CY - 40}" text-anchor="end">push</text></g><g class="o-on k-side">${arrow(CX, CY, 24, 58, 'move', 8)}<text x="${CX + 84}" y="${CY + 8}">moves</text></g></g>
+<g class="ps">${arrow(CX, CY - 66, 0, 38, 'push', 10)}</g><g class="k-old"><g class="o-on k-push"><text x="${CX - 24}" y="${CY - 40}" text-anchor="end">push</text></g><g class="o-on k-side">${arrow(CX, CY, 1.2 * F.down[0], 1.2 * F.down[1], 'move', 8)}<text x="${CX + 84}" y="${CY + 8}">moves</text></g></g>
 <g class="o-on k-same">${arrow(CX, CY, 50, 50, 'move', 8)}<text x="${CX + 84}" y="${CY + 8}">same way!</text></g>`);
 
 const LINES = [
@@ -6620,7 +6623,7 @@ const LINES = [
 const CSS = `.jo{--jo-push:var(--fun-fuel,#ffc02e);--jo-move:var(--fun-flow,#5fd6c0);--jo-back:linear-gradient(var(--jo-top),color-mix(in srgb,var(--jo-metal-3) 60%,var(--jo-top)) 46%,var(--jo-top))}
 .jo .rain path{animation:f3o-rain .7s linear infinite}.jo .shake{animation:f3o-shake .9s ease-in-out infinite alternate}.jo .roll{animation:f3o-roll .3s linear infinite alternate}.jo .lamp{animation:f3o-lamp 1.5s ease-in-out infinite;animation-delay:calc(var(--i)*-.25s)}.jo .under{animation:f3o-under 9s linear infinite alternate}
 .jo .fly{transform:translate(200px,128px) scale(.8);transition:transform 1s ease-in}.m-low .fly{transform:translate(200px,238px) rotate(-20deg)}.m-up .fly{transform:translate(200px,86px) scale(.72);transition:transform 1.7s ease-in-out}.m-up .k-tip{opacity:0!important}
-.jo .brg{transition:transform .9s ease-in-out}.m-side .brg{transform:translate(5px,12px)}.m-same .brg{transform:translate(11px,11px)}.jo .ps{transform-origin:${CX}px ${CY}px;transition:transform .9s ease-in-out}.m-same .ps{transform:rotate(-45deg)}.jo .k-old{transition:opacity .3s}.m-same .k-old{opacity:0}
+.jo .brg{transition:transform .9s ease-in-out}.m-side .brg{transform:translate(4.8px,12px)}.m-same .brg{transform:translate(11px,11px)}.jo .ps{transform-origin:${CX}px ${CY}px;transition:transform .9s ease-in-out}.m-same .ps{transform:rotate(-45deg)}.jo .k-old{transition:opacity .3s}.m-same .k-old{opacity:0}
 @keyframes f3o-rain{to{transform:translate(var(--dx),var(--dy))}}@keyframes f3o-shake{from{transform:translateY(-2px) rotate(-1deg)}to{transform:translateY(3px) rotate(1.200deg)}}@keyframes f3o-roll{to{transform:translateY(1px)}}@keyframes f3o-lamp{0%,100%{opacity:.6}50%{opacity:1}}@keyframes f3o-under{to{transform:translateY(26px)}}`;
 
 window.JetOpen.make({ id: 'f3', lines: LINES, end: 31.4, css: CSS, voice: () => window.F3_OPEN_VOICE,
@@ -6825,7 +6828,7 @@ const B = [
   tone: 'warmly', say: 'You can now test a push, and find one that is not turned. Now practise.' }
 ];
 window.LESSON = {
-  id: 'f3-watch', v: 2, title: 'Push it down, it moves to the side', tag: 'f3 · Watch · about 4 min to listen, about 10 with the questions',
+  id: 'f3-watch', v: 2, title: 'Push it down, it moves to the side', tag: 'f3 · Watch · about 4 min to listen, about 15 with the questions',
   chapters: ['The shaft moves across', 'Arrows', 'The matrix', 'Directions that are not turned'], steps: B, sources: SRC, back: 'index.html', backLabel: 'Back to the unit', keyHref: 'index.html#key',
   recap: ['An arrow is its two parts: size × cos across, size × sin down.', 'Add and subtract arrows part by part; the size is the root of the squares added.', 'The part of a along b is the size of a × cos. Times the size of b, it is the dot product: across × across + down × down. Force dot velocity is power.', 'A matrix is one row for each output: each row is a dot product.', 'Test a push: movement ÷ push, across and down. Equal factors: the matrix does not turn it. That direction is an eigenvector, and its factor is the eigenvalue.', 'Search with [1, s]: across bigger, push down less; down bigger, push down more. In a symmetric matrix, the second direction is at right angles.'],
   next: { label: 'Next', title: 'start practising', href: 'index.html#practise' },
@@ -7779,7 +7782,7 @@ const CSS = `
 .s3d{--t-push:var(--fun-fuel,#ffc02e);--t-move:var(--fun-flow,#5fd6c0)}
 .s3d .jv-view{cursor:grab}
 .s3d-tag{position:absolute;left:0;top:0;font:600 14px/1 var(--f-ui);color:var(--ink);pointer-events:none;white-space:nowrap;text-shadow:0 0 3px var(--stage),0 0 3px var(--stage),0 0 6px var(--stage)}
-.s3d-say{display:grid;align-items:center;min-height:64px;margin:0 auto;max-width:44em;padding:0 var(--sp-4);text-align:center;font-size:15px;line-height:1.35}.s3d-say p{margin:0}
+.s3d-say{display:grid;align-items:center;min-height:64px;margin:0 auto;max-width:44em;padding:0 var(--sp-4);text-align:center;font-size:15px;line-height:1.35}.s3d-say p{margin:0;text-wrap:balance}
 .s3d-gs{display:grid;grid-template-columns:1fr 1fr;gap:var(--sp-3);width:100%;max-width:620px;margin:0 auto;box-sizing:border-box;padding:0 var(--sp-3)}
 .s3d-g{min-width:0;padding:6px var(--sp-3);border-radius:var(--r-m);background:var(--stage-raise);border-left:4px solid var(--t-push);font-size:14px;line-height:1.35}.s3d-g.mv{border-left-width:9px;border-color:var(--t-move)}
 .s3d-g p{margin:0;display:flex;justify-content:space-between;gap:var(--sp-2);white-space:nowrap}.s3d-g b{font:500 16px/1.35 var(--f-mono)}.s3d-g .s3d-h{font-weight:600}
@@ -7909,7 +7912,8 @@ function opened(k) { if (k !== key) { key = k; form = k.split(' ')[0]; $('h2').t
 V.start(() => { panel = V.panel({ id: 's3d', title: TITLE.gauge, label: '3D end of the engine’s shaft in its bearing, with two struts and a jack. The engine stands behind it.', closeLabel: 'Close the shaft test', css: CSS, say: SAY, side: SIDE,
   button: k => ({ gauge: 'Push the shaft', turn: 'Turn the push', hunt: 'Hunt for the line', search: 'Hunt for the line' }[k.split(' ')[0]]), when: () => { const k = formOf(V.step(), P); return k && `${k} ${root.__lesson.idx()}`; }, home: () => HOME, build, place, frame, drawn, made, opened, closed: () => { round = false; } }); });
 root.F3Shaft3D = { ...PURE, open: () => panel && panel.open(), close: () => panel && panel.close(), seed: r => { rnd = r; }, look: v => panel && panel.look(v),
-  state: () => ({ ...(panel ? panel.state() : {}), form, deg, kN, done, tries, found: found.slice(), seen: seen.size, hid, m: form && (hunting() ? hid >= 0 : true) ? M() : null, open, round, said: told, cur: cur.slice(), blades: B && B.eng.blades }) };
+  scene: () => B && { bear: [B.bear.position.x, B.bear.position.y], pu: B.pu.g.rotation.z, mv: B.mv.g.rotation.z, soft: Math.atan2(B.pins[0].position.y, B.pins[0].position.x) * 180 / Math.PI, stiff: Math.atan2(B.pins[1].position.y, B.pins[1].position.x) * 180 / Math.PI, struts: B.stiff.visible || B.softS.visible, cover: B.cover.visible },
+  state: () => ({ ...(panel ? panel.state() : {}), form, deg, kN, done, tries, found: found.slice(), seen: seen.size, hid, m: form && (hunting() ? hid >= 0 : true) ? M() : null, lid: open, round, said: told, cur: cur.slice(), blades: B && B.eng.blades }) };
 })(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script data-src="modules/00-foundations/lessons/f3/watch.html">window.LESSON.onEnd = () => window.JetPractice.mark('f3.watch');</script>
@@ -8594,8 +8598,8 @@ html.u-short .u-seg > a{margin-top:var(--sp-3)}
   <ol class="parts" id="parts"></ol>
 
   <section class="part" id="check"><h2>1 · Check what you already know</h2><p class="why">Three questions from f1, on your own: an angle from two sides, turning a formula round, and unit factors. About 4 min. If you miss one, you get a link to the lesson that teaches it.</p><div class="mount"></div></section>
-  <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">About 10 min with the questions; 4 min to listen. You find the wind at a fan blade, read a support’s table, then test a push and search for one that is not turned.</p><div class="mount"><a class="btn primary" href="#watch">▶ Watch: Push it down, it moves to the side</a></div></section>
-  <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">About 60 to 80 min in all, roughly 10 min a skill if you make few mistakes. Six skills. Each starts as a worked example, then guided, then on your own; three clean answers on your own master it. Fresh numbers every time. Your progress is saved after every problem.</p><p class="why"><strong>A good goal for today:</strong> skill 1, about 10 min. A good place to stop is after skill 2: you can then add arrows and find the wind on a blade. Skills 3 to 5 lead to the sensor in the Do. Skill 6 does the same work in letters.</p><div class="mount"></div></section>
+  <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">About 15 min with the questions; 4 min to listen. You find the wind at a fan blade, read a support’s table, then test a push and search for one that is not turned.</p><div class="mount"><a class="btn primary" href="#watch">▶ Watch: Push it down, it moves to the side</a></div></section>
+  <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">Six missions, one for each skill. Three right answers finish a mission and build a part of ESN 011’s shaft test. A miss costs nothing. Your progress saves, so stop whenever you like. About 35 min for all six, about 6 min each. To master a skill, practise more until it sticks. That is extra. At least 43 problems in all, with fresh numbers every time. Each skill starts as a worked example, then guided (the formula skill: with the first step shown), then on your own. Three clean answers on your own master it, with every type of problem in the skill done clean once. A right answer on a later try, or with a hint, counts for the mission, but not for mastery.</p><p class="why"><strong>A good goal for today:</strong> the first two missions. You can then add arrows and find the wind on a blade. Missions 3 to 5 lead to the sensor in the Do. Mission 6 does the same work in letters.</p><div class="mount"></div></section>
   <section class="part" id="do"><h2>4 · Do: One sensor, one place</h2><p class="why">A new support, and one vibration sensor. At which angle does the shaft move most? Predict first. Then search for the answer by hand in five steps, and check it on a live model. About 12 min.</p><div class="mount"></div></section>
 
   <section class="gate" id="gate" aria-labelledby="gh"></section>
@@ -8699,7 +8703,7 @@ html.u-short .u-seg > a{margin-top:var(--sp-3)}
   };
   const status = () => {
     const st = P.state(), m = SKILLS.filter(id => P.skill(id).mastered).length;
-    const parts = [...(PRE.length ? [['check', 'Check', st.done['f3.check'], st.done['f3.check'] ? 'done' : 'earlier skills']] : []), ['watch', 'Watch', st.done['f3.watch'], st.done['f3.watch'] ? 'watched' : '≈ 10 min'], ['practise', 'Practise', m === SKILLS.length, `${m} of ${SKILLS.length} mastered`], ['do', 'Do', st.done['f3.design'], st.done['f3.design'] ? 'passed' : 'design task']];
+    const parts = [...(PRE.length ? [['check', 'Check', st.done['f3.check'], st.done['f3.check'] ? 'done' : 'earlier skills']] : []), ['watch', 'Watch', st.done['f3.watch'], st.done['f3.watch'] ? 'watched' : '≈ 15 min'], ['practise', 'Practise', m === SKILLS.length, `${m} of ${SKILLS.length} mastered`], ['do', 'Do', st.done['f3.design'], st.done['f3.design'] ? 'passed' : 'design task']];
     $('#parts').innerHTML = parts.map(([id, t, ok, sub], i) => `<li><a href="#${id}" class="${ok ? 'ok' : ''}"><b>${i + 1} · ${t}</b>${sub}</a></li>`).join('');
     const due = P.due().length, nr = nextReview();
     $('#due').hidden = !due && !nr; $('#due').innerHTML = due ? `<strong>${due} to review today</strong>: skills you mastered earlier, mixed. About ${Math.max(2, due)} min ›` : `<strong>Next review: ${nr}</strong>. Come back then: the review page will be ready ›`;

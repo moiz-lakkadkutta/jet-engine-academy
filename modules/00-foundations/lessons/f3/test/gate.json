@@ -5,10 +5,15 @@
     {"run":"keyboard.mjs","args":["--width","{width}"]},
     {"run":"keyboard.mjs","args":["--width","{width}","--built"]},
     {"run":"keys.mjs"},
+    {"run":"missions.mjs"},
+    {"run":"open.mjs","args":["--width","{width}"]},
     {"run":"phones.mjs"},
     {"run":"referee.mjs"},
     {"run":"routes.mjs"},
-    {"run":"stage.mjs"}
+    {"run":"shaft3d.mjs"},
+    {"run":"short.mjs"},
+    {"run":"stage.mjs"},
+    {"run":"visitor.mjs"}
   ],
   "helpers": {
     "serve.mjs": "the page server and page opener the tests share",

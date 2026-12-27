@@ -3,7 +3,7 @@
    no airline, no crew and no cause. Gold is where a thing points or is pushed, green-blue is where it goes, as in the lesson (fun/look.css). */
 (function () {
 'use strict';
-const { lin, rad, svg, ACROSS } = window.JetOpen.draw, r1 = v => +v.toFixed(1);
+const { lin, rad, svg, ACROSS } = window.JetOpen.draw, r1 = v => +v.toFixed(1), F = window.F3;
 /* an arrow from (x, y) by (dx, dy), with a head of its own */
 const arrow = (x, y, dx, dy, c, w = 9) => { const n = Math.hypot(dx, dy), ux = dx / n, uy = dy / n, h = w * 2.4, p = (u, v) => `${r1(x + ux * u - uy * v)} ${r1(y + uy * u + ux * v)}`;
   return `<path d="M${p(0, -w / 2)}L${p(n - h, -w / 2)}L${p(n - h, -w * 1.25)}L${p(n, 0)}L${p(n - h, w * 1.25)}L${p(n - h, w / 2)}L${p(0, w / 2)}Z" fill="var(--jo-${c})" stroke="var(--jo-top)" stroke-width="2"/>`; };
@@ -44,7 +44,7 @@ const ESN = svg('esn', 'ESN 011, the course’s big airliner engine, cut open. B
   `<image href="${E.src}" x="50" y="0" width="${EW}" height="${EH}"/>${air(44, 104, 'in', 'cool', 0, 30)}${air(56, 134, 'in', 'cool', 1, 34)}${air(286, 62, 'out', 'white-hot', 0, 30)}${air(286, 92, 'out', 'cool', 1, 30)}<text x="336" y="30" text-anchor="middle" style="font-size:20px">ESN 011</text>
 <path d="M104 ${FL}H296" stroke="var(--jo-metal-2)" stroke-width="7" stroke-linecap="round"/><path d="M${CX - 14} ${CY + 14}L${CX - 68} ${FL - 2}" stroke="var(--jo-metal-3)" stroke-width="17"/><path d="M${CX - 14} ${CY + 14}L${CX - 68} ${FL - 2}" stroke="var(--jo-metal-1)" stroke-width="9"/><path d="${coil}" fill="none" stroke="var(--jo-metal-1)" stroke-width="4" stroke-linejoin="round"/>
 <g class="brg"><rect x="${CX - 25}" y="${CY - 25}" width="50" height="50" rx="8" fill="var(--jo-metal-4)" stroke="var(--jo-metal-2)" stroke-width="3"/><circle cx="${CX}" cy="${CY}" r="16" fill="var(--jo-metal-2)"/><circle cx="${CX}" cy="${CY}" r="5" fill="var(--jo-top)"/></g>
-<g class="ps">${arrow(CX, CY - 66, 0, 38, 'push', 10)}</g><g class="k-old"><g class="o-on k-push"><text x="${CX - 24}" y="${CY - 40}" text-anchor="end">push</text></g><g class="o-on k-side">${arrow(CX, CY, 24, 58, 'move', 8)}<text x="${CX + 84}" y="${CY + 8}">moves</text></g></g>
+<g class="ps">${arrow(CX, CY - 66, 0, 38, 'push', 10)}</g><g class="k-old"><g class="o-on k-push"><text x="${CX - 24}" y="${CY - 40}" text-anchor="end">push</text></g><g class="o-on k-side">${arrow(CX, CY, 1.2 * F.down[0], 1.2 * F.down[1], 'move', 8)}<text x="${CX + 84}" y="${CY + 8}">moves</text></g></g>
 <g class="o-on k-same">${arrow(CX, CY, 50, 50, 'move', 8)}<text x="${CX + 84}" y="${CY + 8}">same way!</text></g>`);
 
 const LINES = [
@@ -59,7 +59,7 @@ const LINES = [
 const CSS = `.jo{--jo-push:var(--fun-fuel,#ffc02e);--jo-move:var(--fun-flow,#5fd6c0);--jo-back:linear-gradient(var(--jo-top),color-mix(in srgb,var(--jo-metal-3) 60%,var(--jo-top)) 46%,var(--jo-top))}
 .jo .rain path{animation:f3o-rain .7s linear infinite}.jo .shake{animation:f3o-shake .9s ease-in-out infinite alternate}.jo .roll{animation:f3o-roll .3s linear infinite alternate}.jo .lamp{animation:f3o-lamp 1.5s ease-in-out infinite;animation-delay:calc(var(--i)*-.25s)}.jo .under{animation:f3o-under 9s linear infinite alternate}
 .jo .fly{transform:translate(200px,128px) scale(.8);transition:transform 1s ease-in}.m-low .fly{transform:translate(200px,238px) rotate(-20deg)}.m-up .fly{transform:translate(200px,86px) scale(.72);transition:transform 1.7s ease-in-out}.m-up .k-tip{opacity:0!important}
-.jo .brg{transition:transform .9s ease-in-out}.m-side .brg{transform:translate(5px,12px)}.m-same .brg{transform:translate(11px,11px)}.jo .ps{transform-origin:${CX}px ${CY}px;transition:transform .9s ease-in-out}.m-same .ps{transform:rotate(-45deg)}.jo .k-old{transition:opacity .3s}.m-same .k-old{opacity:0}
+.jo .brg{transition:transform .9s ease-in-out}.m-side .brg{transform:translate(4.8px,12px)}.m-same .brg{transform:translate(11px,11px)}.jo .ps{transform-origin:${CX}px ${CY}px;transition:transform .9s ease-in-out}.m-same .ps{transform:rotate(-45deg)}.jo .k-old{transition:opacity .3s}.m-same .k-old{opacity:0}
 @keyframes f3o-rain{to{transform:translate(var(--dx),var(--dy))}}@keyframes f3o-shake{from{transform:translateY(-2px) rotate(-1deg)}to{transform:translateY(3px) rotate(1.200deg)}}@keyframes f3o-roll{to{transform:translateY(1px)}}@keyframes f3o-lamp{0%,100%{opacity:.6}50%{opacity:1}}@keyframes f3o-under{to{transform:translateY(26px)}}`;
 
 window.JetOpen.make({ id: 'f3', lines: LINES, end: 31.4, css: CSS, voice: () => window.F3_OPEN_VOICE,

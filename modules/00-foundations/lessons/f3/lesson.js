@@ -88,7 +88,7 @@ const B = [
   tone: 'warmly', say: 'You can now test a push, and find one that is not turned. Now practise.' }
 ];
 window.LESSON = {
-  id: 'f3-watch', v: 2, title: 'Push it down, it moves to the side', tag: 'f3 · Watch · about 4 min to listen, about 10 with the questions',
+  id: 'f3-watch', v: 2, title: 'Push it down, it moves to the side', tag: 'f3 · Watch · about 4 min to listen, about 15 with the questions',
   chapters: ['The shaft moves across', 'Arrows', 'The matrix', 'Directions that are not turned'], steps: B, sources: SRC, back: 'index.html', backLabel: 'Back to the unit', keyHref: 'index.html#key',
   recap: ['An arrow is its two parts: size × cos across, size × sin down.', 'Add and subtract arrows part by part; the size is the root of the squares added.', 'The part of a along b is the size of a × cos. Times the size of b, it is the dot product: across × across + down × down. Force dot velocity is power.', 'A matrix is one row for each output: each row is a dot product.', 'Test a push: movement ÷ push, across and down. Equal factors: the matrix does not turn it. That direction is an eigenvector, and its factor is the eigenvalue.', 'Search with [1, s]: across bigger, push down less; down bigger, push down more. In a symmetric matrix, the second direction is at right angles.'],
   next: { label: 'Next', title: 'start practising', href: 'index.html#practise' },
