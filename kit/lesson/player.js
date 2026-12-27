@@ -17,7 +17,7 @@
      card    { kick, title, big, body, src } a real-event or headline card
      say     narration (also the caption). Speech-only fixes live in SPEAK below.
      tone    optional emotion tags for the recorded voice only, never shown: 'warmly' (the line) or ['warmly', null, 'curious'] (per sentence)
-     more    the longer explanation for "Explain again, slower"
+     more    the longer explanation for "Explain again"
      ask     { q, choices, ans, lines?, guess?, why }          choice (one retry) or guess (never marked)
              { q, num, tol, unit, placeholder, vals, hints, traps, why }   number
              { q, expr, vars: {name: [lo, hi]}, hints, traps, why }        formula, checked at random points
@@ -797,6 +797,7 @@ function start() {
   let voiceWait = !!(ROOT && L.voiceLoading), muted = false;
   /* the lesson has a recorded voice, also when this browser cannot play or read it */
   const recorded = () => VO && VO.clips ? Object.keys(VO.clips).length > 0 : !!(ROOT && L.voiceLoading);
+  const againName = () => { $('#again').textContent = recorded() ? 'Explain again' : 'Explain again, slower'; }; againName();   // only a voice can be slower: beside a recording the text is shown, not read
   const voiceEvent = k => { if (L.onVoice) try { L.onVoice(k); } catch (e) {} };
   let voice = null, sayTok = 0, timer = 0, clip = null, sayingRec = false;
   const pickVoice = () => { if (!synth) return; const vs = synth.getVoices().filter(v => /^en/i.test(v.lang)); voice = vs.find(v => /Daniel|Samantha|Google UK English|Serena|Karen/i.test(v.name)) || vs[0] || null; };
@@ -1249,7 +1250,7 @@ function start() {
     /* unit page (unit.js): pause when the learner leaves #watch (the place is kept); the embedded voice, once parsed; play the
        step again from its recording ("Try the recording again") */
     pause: () => { if (playing) { playing = false; hush(); renderCaption(B[idx] ? B[idx].say : ''); syncPlay(); } },
-    setVoice: v => { VO = v; clips = playable(v); voiceWait = false; if (!synth && !muted) { $('#voice').disabled = !clips; $('#voice').checked = !!clips; $('#voice').dispatchEvent(new Event('change')); } syncPlay(); },
+    setVoice: v => { VO = v; clips = playable(v); voiceWait = false; againName(); if (!synth && !muted) { $('#voice').disabled = !clips; $('#voice').checked = !!clips; $('#voice').dispatchEvent(new Event('change')); } syncPlay(); },
     replay: () => { playing = true; go_(idx); }, lineMode,
     /* the unit page shows the Watch: the picture's loops run as after any render, and stop a few seconds later unless Play is pressed */
     /* the sheet has come down over a question: its words and its answer (once answered: the reply) are in view again, as on arrival */

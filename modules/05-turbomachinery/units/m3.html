@@ -3827,6 +3827,7 @@ function start() {
   let voiceWait = !!(ROOT && L.voiceLoading), muted = false;
 
   const recorded = () => VO && VO.clips ? Object.keys(VO.clips).length > 0 : !!(ROOT && L.voiceLoading);
+  const againName = () => { $('#again').textContent = recorded() ? 'Explain again' : 'Explain again, slower'; }; againName();
   const voiceEvent = k => { if (L.onVoice) try { L.onVoice(k); } catch (e) {} };
   let voice = null, sayTok = 0, timer = 0, clip = null, sayingRec = false;
   const pickVoice = () => { if (!synth) return; const vs = synth.getVoices().filter(v => /^en/i.test(v.lang)); voice = vs.find(v => /Daniel|Samantha|Google UK English|Serena|Karen/i.test(v.name)) || vs[0] || null; };
@@ -4279,7 +4280,7 @@ function start() {
 
 
     pause: () => { if (playing) { playing = false; hush(); renderCaption(B[idx] ? B[idx].say : ''); syncPlay(); } },
-    setVoice: v => { VO = v; clips = playable(v); voiceWait = false; if (!synth && !muted) { $('#voice').disabled = !clips; $('#voice').checked = !!clips; $('#voice').dispatchEvent(new Event('change')); } syncPlay(); },
+    setVoice: v => { VO = v; clips = playable(v); voiceWait = false; againName(); if (!synth && !muted) { $('#voice').disabled = !clips; $('#voice').checked = !!clips; $('#voice').dispatchEvent(new Event('change')); } syncPlay(); },
     replay: () => { playing = true; go_(idx); }, lineMode,
 
 

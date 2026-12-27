@@ -25,7 +25,7 @@ const auto = (p, on) => p.evaluate(on => { const a = document.querySelector('#au
 const look = p => p.evaluate(() => { const plain = h => { const d = document.createElement('i'); d.innerHTML = h; return d.textContent.replace(/\s+/g, ' ').trim(); }, A = document.querySelector('.u-lesson .ask:not(#u-mirror)'), fb = A.querySelector('.fb'), c = document.querySelector('#cap'), s = LESSON.steps[__lesson.idx()], hints = s.ask && s.ask.hints || [];
   const seen = c.checkVisibility() && c.getBoundingClientRect().height > 10;
   return { step: __lesson.idx() + 1, said: [...__said], played: __played, on: __on, play: document.querySelector('#play').textContent.trim(), reply: fb && !fb.hidden ? fb.innerText.replace(/\s+/g, ' ').trim() : '', told: !!fb && (document.activeElement === fb || !!(A.querySelector('.notes') || {}).textContent), hint: (A.querySelector('.hints') || {}).textContent || '',
-    cap: plain(c.innerHTML), line: plain(s.say), more: plain(s.more || ''), hint1: plain(hints[0] || ''), lit: c.querySelectorAll('.s.on').length, seen, whole: seen && (c.scrollHeight <= c.clientHeight + 1 || c.tabIndex === 0), live: c.getAttribute('aria-live') }; });
+    cap: plain(c.innerHTML), line: plain(s.say), more: plain(s.more || ''), hint1: plain(hints[0] || ''), lit: c.querySelectorAll('.s.on').length, again: document.querySelector('#again').textContent.trim(), seen, whole: seen && (c.scrollHeight <= c.clientHeight + 1 || c.tabIndex === 0), live: c.getAttribute('aria-live') }; });
 /* the answer: 'right', 'wrong', or 'note' (an empty box: a free note) */
 const answer = (p, how) => p.evaluate(how => { const a = LESSON.steps[__lesson.idx()].ask, A = document.querySelector('.u-lesson .ask:not(#u-mirror)');
   if (a.choices) return A.querySelector(`.choices button[data-j="${how === 'right' ? a.ans : a.choices.findIndex((_, j) => j !== a.ans)}"]`).click();
@@ -36,7 +36,7 @@ const plan = p => p.evaluate(() => { const S = LESSON.steps, at = f => S.findInd
 const list = a => JSON.stringify(a.map(t => t.slice(0, 60)));
 
 async function recorded(html, ok) { await Promise.all([
-  (async () => { const p = await visit(html, 'good'), P = await plan(p); ok(P.asks.length > 0, 'it has a question to answer');
+  (async () => { const p = await visit(html, 'good'), P = await plan(p); ok(P.asks.length > 0, 'it has a question to answer'); { const s = await look(p); ok(s.again === 'Explain again', `beside a recording nothing is said slower, and the link does not promise it ("${s.again}")`); }
     for (const i of P.asks) { await go(p, i); const kind = await p.evaluate(i => LESSON.steps[i].ask.choices ? 'choice' : LESSON.steps[i].ask.expr ? 'formula' : 'number', i), N = `step ${i + 1} (${kind})`;
       await tap(p, '#play'); let s = await look(p); ok(s.played === 1 && s.on && /Pause/.test(s.play), `${N}: Play plays the recording (${s.played}, "${s.play}")`);
       for (const how of kind === 'choice' ? ['wrong'] : ['note', 'wrong']) { if (how === 'wrong' && kind !== 'choice') { await tap(p, '#play'); await p.waitForTimeout(50); }
@@ -61,15 +61,15 @@ async function recorded(html, ok) { await Promise.all([
     await p.context().close(); })(),
   (async () => { const p = await visit(html.replace(/(<script[^>]*id="u-voice"[^>]*>)/, '$1{'), 'good'), i = (await plan(p)).asks[0]; await go(p, i); await tap(p, '#play'); await answer(p, 'wrong'); const s = await look(p); ok(s.said.length === 1, `step ${i + 1}, the recording cannot be read: the browser's voice reads the line, not the reply (${list(s.said)})`); await p.context().close(); })()]); }
 
-async function plain(html, ok) { const p = await visit(html, 'bad'), P = await plan(p), i = P.asks[0];
+async function plain(html, ok) { const p = await visit(html, 'bad'), P = await plan(p), i = P.asks[0]; { const s = await look(p); ok(s.again === 'Explain again, slower', `the link says that the voice reads it slower ("${s.again}")`); }
   await go(p, i); await tap(p, '#play'); let s = await look(p); ok(s.said.length === 1, `step ${i + 1}: the browser's voice reads the line (${list(s.said)})`);
   await answer(p, 'wrong'); s = await look(p); ok(s.said.length === 2 && s.lit === 1, `step ${i + 1}: and the reply to a wrong answer (${list(s.said)})`); await answer(p, 'right'); s = await look(p); ok(s.said.length === 3 && /^Right/.test(s.said[2]), `step ${i + 1}: and to the right one (${list(s.said)})`);
   if (P.explain >= 0) { await go(p, P.explain); await p.evaluate(() => { __ms = 100; }); await tap(p, '#again'); await p.waitForTimeout(400); s = await look(p); ok(s.said.length > 1 && s.live === 'off', `step ${P.explain + 1}: Explain again is read, sentence by sentence (${s.said.length})`); }
   ok(!p.errs.length, `page error ${p.errs[0]}`); await p.context().close(); }
 
 const PLANTS = { recorded: [['the replies are read again', 'if (recorded()) return rest();', '', /a wrong answer: the browser's voice reads \["/], ['Explain again is read again', 'if (recorded()) return showAll(t);', '', /Explain again.*nothing is read/], ['the line plays on over the reply', 'if (recorded()) return rest();', 'if (recorded()) return;', /the line stops, and Play says so/],
-    ['Explain again stays hidden with Captions off', '!capOn() && !shown', '!capOn()', /Captions off: every line can be read/], ['a screen reader is not given Explain again', "shown ? 'polite' : ", '', /a screen reader is given it/], ['an unreadable recording counts as none', '!!(ROOT && L.voiceLoading)', 'false', /cannot be read: the browser's voice/], ['a failed line stays silent', "voiceEvent('failed'); next();", "voiceEvent('failed');", /the recording fails: the browser's voice reads the line/]],
-  plain: [['a lesson without a recording falls silent', 'const recorded = () => ', 'const recorded = () => true || ', /and the reply to a wrong answer/]] };
+    ['Explain again stays hidden with Captions off', '!capOn() && !shown', '!capOn()', /Captions off: every line can be read/], ['a screen reader is not given Explain again', "shown ? 'polite' : ", '', /a screen reader is given it/], ['an unreadable recording counts as none', '!!(ROOT && L.voiceLoading)', 'false', /cannot be read: the browser's voice/], ['the link promises a slower voice', "recorded() ? 'Explain again' : ", '', /the link does not promise it/], ['a failed line stays silent', "voiceEvent('failed'); next();", "voiceEvent('failed');", /the recording fails: the browser's voice reads the line/]],
+  plain: [['a lesson without a recording falls silent', 'const recorded = () => ', 'const recorded = () => 1 ? true : ', /and the reply to a wrong answer/]] };
 const kind = html => /<script[^>]*id="u-voice"/.test(html) ? 'recorded' : 'plain', done = new Set();
 for (const u of units) { const html = readFileSync(ROOT + u.out, 'utf8'), k = kind(html), run = k === 'recorded' ? recorded : plain;
   await run(html, (c, m) => { if (c) pass++; else { fail++; console.log(`FAIL ${u.unit} ${m}`); } });
