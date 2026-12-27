@@ -48,13 +48,13 @@ const ESN = svg('esn', 'ESN 011, the course’s big airliner engine, cut open. B
 <g class="o-on k-same">${arrow(CX, CY, 50, 50, 'move', 8)}<text x="${CX + 84}" y="${CY + 8}">same way!</text></g>`);
 
 const LINES = [
-  { t: 0, scene: 'come', say: 'A storm in Hamburg. An airliner comes in to land.' },
-  { t: 4.8, scene: 'above', say: 'Its nose points one way. It flies another way.', moves: { nose: .5, wind: 1.3, goes: 2.1 } },
+  { t: 0, scene: 'come', say: 'This really happened: a storm in Hamburg. An airliner comes in to land.' },
+  { t: 4.8, scene: 'above', say: 'Its nose points one way. But it flies another way.', moves: { nose: .5, wind: 1.3, goes: 2.1 } },
   { t: 9, scene: 'come', say: 'One wingtip touches the runway. The crew climbs away.', moves: { low: .1, tip: 1, up: 2.5 } },
   { t: 13.2, scene: 'land', say: 'They land on another runway. Nobody was hurt.' },
-  { t: 17, scene: 'above', say: 'So pointing and going can be two different arrows.' },
-  { t: 21.2, scene: 'esn', say: 'Push our engine’s shaft down, and it moves to the side too.', moves: { push: .3, side: 1.8 } },
-  { t: 26.4, scene: 'esn', say: 'Let’s learn to read arrows, and find the push it follows.', moves: { same: 2.4 } }];
+  { t: 17, scene: 'above', say: 'So pointing and going... can be two different arrows.' },
+  { t: 21.2, scene: 'esn', say: 'Push our engine’s shaft down, and it moves to the side, too!', moves: { push: .3, side: 1.8 } },
+  { t: 26.4, scene: 'esn', say: 'Let’s learn to read arrows... and find the push the shaft follows.', moves: { same: 2.4 } }];
 
 const CSS = `.jo{--jo-push:var(--fun-fuel,#ffc02e);--jo-move:var(--fun-flow,#5fd6c0);--jo-back:linear-gradient(var(--jo-top),color-mix(in srgb,var(--jo-metal-3) 60%,var(--jo-top)) 46%,var(--jo-top))}
 .jo .rain path{animation:f3o-rain .7s linear infinite}.jo .shake{animation:f3o-shake .9s ease-in-out infinite alternate}.jo .roll{animation:f3o-roll .3s linear infinite alternate}.jo .lamp{animation:f3o-lamp 1.5s ease-in-out infinite;animation-delay:calc(var(--i)*-.25s)}.jo .under{animation:f3o-under 9s linear infinite alternate}
