@@ -3474,7 +3474,8 @@ function start() {
     cardEl.innerHTML = `${c.kick ? `<p class="kick">${c.kick}</p>` : ''}${c.title ? `<h2${ROOT ? ' aria-level="3"' : ''}>${c.title}</h2>` : ''}${c.big ? `<div class="big">${c.big}</div>` : ''}${c.body ? `<p>${c.body}</p>` : ''}${c.src ? `<p class="src">Source: ${c.src}</p>` : ''}${c.cta ? `<p><a class="btn primary" href="${c.cta.href}">${c.cta.label}</a></p>` : ''}`;
   }
   const capOn = () => $('#cc').checked || !$('#voice').checked;
-  function renderCaption(text, on = -1, tail = false) { cap.parentElement.classList.toggle('quiet', !capOn()); cap.innerHTML = sentences(text).map((s, i) => `<span class="s${i === on ? ' on' : ''}">${s}</span>`).join(' '); if (L.capFit) L.capFit(on >= 0); scrollCap(tail); capEdge(); hiQ.clear(); cuePic(text, on); cueEq(text, on); hiBoard(); cueLoops(text, on); }
+
+  function renderCaption(text, on = -1, tail = false, shown = false) { cap.parentElement.classList.toggle('quiet', !capOn() && !shown); cap.setAttribute('aria-live', shown ? 'polite' : capLive()); cap.innerHTML = sentences(text).map((s, i) => `<span class="s${i === on ? ' on' : ''}">${s}</span>`).join(' '); if (L.capFit) L.capFit(on >= 0, shown); scrollCap(tail); capEdge(); hiQ.clear(); cuePic(text, on); cueEq(text, on); hiBoard(); cueLoops(text, on); }
 
 
   const scrollCap = tail => { const s = cap.querySelector('.s.on') || (tail ? cap.lastElementChild : null);
@@ -3593,12 +3594,15 @@ function start() {
   const synth = window.speechSynthesis || null;
 
 
+
   let VO = window.LESSON_VOICE;
   const probe = document.createElement('audio'), playable = v => v && v.clips && probe.canPlayType && probe.canPlayType(v.mime) ? v.clips : null;
   let clips = playable(VO);
 
 
   let voiceWait = !!(ROOT && L.voiceLoading), muted = false;
+
+  const recorded = () => VO && VO.clips ? Object.keys(VO.clips).length > 0 : !!(ROOT && L.voiceLoading);
   const voiceEvent = k => { if (L.onVoice) try { L.onVoice(k); } catch (e) {} };
   let voice = null, sayTok = 0, timer = 0, clip = null, sayingRec = false;
   const pickVoice = () => { if (!synth) return; const vs = synth.getVoices().filter(v => /^en/i.test(v.lang)); voice = vs.find(v => /Daniel|Samantha|Google UK English|Serena|Karen/i.test(v.name)) || vs[0] || null; };
@@ -3642,6 +3646,11 @@ function start() {
     a.onended = () => { if (a !== clip || my !== sayTok) return; clip = null; renderCaption(text); done(); };
     a.onerror = fail; renderCaption(text, on = 0); a.play().then(() => voiceEvent('playing'), refused);
   }
+
+
+  const rest = () => { if (!playing) return; playing = false; hush(); renderCaption(B[idx].say); syncPlay(); };
+
+  const showAll = t => { hush(); const my = sayTok; cap.parentElement.classList.remove('quiet'); cap.setAttribute('aria-live', 'polite'); requestAnimationFrame(() => { if (my === sayTok) renderCaption(t, -1, false, true); }); };
 
 
   const reveal = (el, top, again) => requestAnimationFrame(() => {
@@ -3754,7 +3763,7 @@ function start() {
 
       offer = () => { let s = sol(); if (!s) { s = document.createElement('button'); s.className = 'tool'; s.dataset.t = 'sol'; s.textContent = 'Show worked solution'; } s.hidden = false; if (ROOT) fb.after(s); s.onclick = () => { finish(false, 'Worked solution.'); if (a.choices) markRight(); }; },
       last = () => { const s = sol(); return ROOT && s && !s.hidden && s.previousElementSibling === fb ? s : fb; };
-    const voiced = t => { if ($('#voice').checked && !$('#voice').disabled && synth) speak(t, () => {}); };
+    const voiced = t => { if (!$('#voice').checked || $('#voice').disabled) return; if (recorded()) return rest(); if (synth) speak(t, () => {}); };
 
     const wrongly = j => { const t = (a.whyNot && a.whyNot[j]) || '', flat = x => String(x).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').toLowerCase(), head = flat(t).split(' ').slice(0, 4).join(' '); return t && !flat(a.why).includes(head) ? t + ' ' : ''; };
     const finish = (ok, lead, info, own = '') => { st.done = true; { const s = sol(), r2 = askEl.querySelector('.row2'); if (s && last() === s) r2 ? r2.append(s) : s.remove(); } lower();    if (fb.nextElementSibling !== go) go.before(fb); askEl.querySelector('.keyhint')?.remove(); replay.hidden = false; picAlt(); if (b.eqDone && eqShown !== b.eqDone) renderEq(b, b.eqDone); syncPlay(); if (numIn) st.typed = numIn.value; fb.hidden = false; go.hidden = false; fb.classList.toggle('bad', !ok); fb.classList.toggle('ok', !!ok && !info); fb.classList.toggle('info', !!info); st.info = !!info; fb.classList.remove('note'); fb.innerHTML = `<strong>${lead}</strong> ${own}${a.why}`; st.fb = fb.innerHTML; st.ok = ok; voiced(lead + ' ' + own + a.why); askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-disabled', 'true')); go.focus({ preventScroll: true }); show(); };
@@ -3905,7 +3914,7 @@ function start() {
   for (const q of [DOCK, '(min-width:600px) and (max-height:439.98px)', '(max-height:659.98px)', '(max-height:689.98px)', '(max-height:699.98px)', '(max-height:759.98px)', '(max-height:779.98px)', '(max-height:799.98px)', '(max-width:389.98px)']) matchMedia(q).addEventListener('change', () => { const svg = picEl.querySelector('svg'); if (svg && LP.bare) LP.bare(svg); LP.crop(svg); });
   if (window.ResizeObserver) new ResizeObserver(fitRoom).observe(document.querySelector('.controls'));
 
-  const liveCap = () => { cap.setAttribute('aria-live', $('#voice').checked && !$('#voice').disabled ? 'off' : 'polite'); };
+  const capLive = () => $('#voice').checked && !$('#voice').disabled ? 'off' : 'polite', liveCap = () => cap.setAttribute('aria-live', capLive());
   $('#voice').addEventListener('change', liveCap); queueMicrotask(liveCap);
 
   let idx = 0, playing = false, ended = false, focusAsk = false;
@@ -4011,7 +4020,7 @@ function start() {
     }
     go_(idx + 1);
   };
-  $('#again').onclick = () => { const b = B[idx]; if (!b) return; playing = false; syncPlay(); const hint1 = b.ask && b.ask.hints && b.ask.hints.length ? ` A first hint: ${b.ask.hints[0]}` : '', t = b.more ? (hint1 ? hint1.trim() + ' ' + b.more : b.more) : hint1 ? b.say + hint1 : b.say;  speak(t, () => {}, 0.85); };
+  $('#again').onclick = () => { const b = B[idx]; if (!b) return; playing = false; syncPlay(); const hint1 = b.ask && b.ask.hints && b.ask.hints.length ? ` A first hint: ${b.ask.hints[0]}` : '', t = b.more ? (hint1 ? hint1.trim() + ' ' + b.more : b.more) : hint1 ? b.say + hint1 : b.say;  if (recorded()) return showAll(t); speak(t, () => {}, 0.85); };
 
 
 
@@ -8816,7 +8825,7 @@ D.addEventListener('jet:lesson-mount', () => { const c = $('#cap'), plate = c &&
   capBtn.onclick = () => turn(!capOpen); plate.addEventListener('keydown', e => { if (e.key === 'Escape' && capOpen) { e.stopPropagation(); capBtn.focus({ preventScroll: true }); turn(false); } });
   L.capRoom = (b, board, drawn) => { capOpen = false; capBoard = board; const was = capSlot; if (drawn || capNow() !== capKey) capRoom(undefined, !!(b.pic || b.picNarrow), b); capFit(false); const v = $('.pic > svg', ws);
     if (drawn && v && (capSlot !== was || v === refitted.v && Math.abs(v.clientHeight - refitted.h) > 1)) refit(); };
-  L.capFit = said => capFit(said);
+  L.capFit = (said, all) => { if (all) { capText = c.textContent; capOpen = true; } capFit(said); };
   addEventListener('resize', () => requestAnimationFrame(() => { if (current === 'watch') capFit(); })); if (D.fonts) D.fonts.ready.then(() => { capKey = ''; capFit(); }); });
 
 

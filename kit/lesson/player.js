@@ -668,7 +668,8 @@ function start() {
     cardEl.innerHTML = `${c.kick ? `<p class="kick">${c.kick}</p>` : ''}${c.title ? `<h2${ROOT ? ' aria-level="3"' : ''}>${c.title}</h2>` : ''}${c.big ? `<div class="big">${c.big}</div>` : ''}${c.body ? `<p>${c.body}</p>` : ''}${c.src ? `<p class="src">Source: ${c.src}</p>` : ''}${c.cta ? `<p><a class="btn primary" href="${c.cta.href}">${c.cta.label}</a></p>` : ''}`;
   }
   const capOn = () => $('#cc').checked || !$('#voice').checked;
-  function renderCaption(text, on = -1, tail = false) { cap.parentElement.classList.toggle('quiet', !capOn()); cap.innerHTML = sentences(text).map((s, i) => `<span class="s${i === on ? ' on' : ''}">${s}</span>`).join(' '); if (L.capFit) L.capFit(on >= 0); scrollCap(tail); capEdge(); hiQ.clear(); cuePic(text, on); cueEq(text, on); hiBoard(); cueLoops(text, on); }
+  /* shown: words no voice says (Explain again in a lesson with a recording): in view with Captions off too, and given to a screen reader */
+  function renderCaption(text, on = -1, tail = false, shown = false) { cap.parentElement.classList.toggle('quiet', !capOn() && !shown); cap.setAttribute('aria-live', shown ? 'polite' : capLive()); cap.innerHTML = sentences(text).map((s, i) => `<span class="s${i === on ? ' on' : ''}">${s}</span>`).join(' '); if (L.capFit) L.capFit(on >= 0, shown); scrollCap(tail); capEdge(); hiQ.clear(); cuePic(text, on); cueEq(text, on); hiBoard(); cueLoops(text, on); }
   /* the caption box holds three lines (player.css) and scrolls inside itself: the sentence being spoken in the middle of it
      (its start at the top when it is longer than the box); the whole line, or none spoken, from the top */
   const scrollCap = tail => { const s = cap.querySelector('.s.on') || (tail ? cap.lastElementChild : null);   // the line has ended (tail): its last sentence stays in view if (cap.scrollHeight <= cap.clientHeight + 1) return;
@@ -786,13 +787,16 @@ function start() {
   /* narration */
   const synth = window.speechSynthesis || null;
   // recorded narration (docs/lessons/voice/): one Opus clip per say line, embedded in the unit's voice.js, with each sentence's start time
-  // for the caption highlight; the browser voice speaks anything without a clip (hints, explain again, feedback)
+  // for the caption highlight. One voice in a lesson: with a recording, what has no clip (replies, notes, Explain again) is text only, and the
+  // browser's voice reads a step's line when its clip fails; without one it reads everything
   let VO = window.LESSON_VOICE;
   const probe = document.createElement('audio'), playable = v => v && v.clips && probe.canPlayType && probe.canPlayType(v.mime) ? v.clips : null;
   let clips = playable(VO);
   /* a unit page parses its embedded voice after the first paint (L.voiceLoading; unit.js calls __lesson.setVoice): until
      then Play reads "Loading the voice…" and is disabled, and the first picture and caption are already drawn (§13) */
   let voiceWait = !!(ROOT && L.voiceLoading), muted = false;
+  /* the lesson has a recorded voice, also when this browser cannot play or read it */
+  const recorded = () => VO && VO.clips ? Object.keys(VO.clips).length > 0 : !!(ROOT && L.voiceLoading);
   const voiceEvent = k => { if (L.onVoice) try { L.onVoice(k); } catch (e) {} };
   let voice = null, sayTok = 0, timer = 0, clip = null, sayingRec = false;
   const pickVoice = () => { if (!synth) return; const vs = synth.getVoices().filter(v => /^en/i.test(v.lang)); voice = vs.find(v => /Daniel|Samantha|Google UK English|Serena|Karen/i.test(v.name)) || vs[0] || null; };
@@ -836,6 +840,11 @@ function start() {
     a.onended = () => { if (a !== clip || my !== sayTok) return; clip = null; renderCaption(text); done(); };
     a.onerror = fail; renderCaption(text, on = 0); a.play().then(() => voiceEvent('playing'), refused);
   }
+
+  /* a reply nobody reads aloud: the line it came into stops, as at Pause, and the caption is the step's own */
+  const rest = () => { if (!playing) return; playing = false; hush(); renderCaption(B[idx].say); syncPlay(); };
+  /* all of a text at once, for a lesson whose voice does not say it. The box is there first and the words come a frame later, so a screen reader hears them arrive */
+  const showAll = t => { hush(); const my = sayTok; cap.parentElement.classList.remove('quiet'); cap.setAttribute('aria-live', 'polite'); requestAnimationFrame(() => { if (my === sayTok) renderCaption(t, -1, false, true); }); };
 
   /* keep el in view above the sticky control bar; top (if given) stays on screen too */
   const reveal = (el, top, again) => requestAnimationFrame(() => {
@@ -948,7 +957,7 @@ function start() {
       /* on a unit page right under the reply, for every kind of question: among the tools it stood below a phone's screen. The answer puts it back */
       offer = () => { let s = sol(); if (!s) { s = document.createElement('button'); s.className = 'tool'; s.dataset.t = 'sol'; s.textContent = 'Show worked solution'; } s.hidden = false; if (ROOT) fb.after(s); s.onclick = () => { finish(false, 'Worked solution.'); if (a.choices) markRight(); }; },
       last = () => { const s = sol(); return ROOT && s && !s.hidden && s.previousElementSibling === fb ? s : fb; };   // what has to be in view with the reply
-    const voiced = t => { if ($('#voice').checked && !$('#voice').disabled && synth) speak(t, () => {}); };   // with the voice off the feedback box says it once, not the caption too
+    const voiced = t => { if (!$('#voice').checked || $('#voice').disabled) return; if (recorded()) return rest(); if (synth) speak(t, () => {}); };   // with the voice off the feedback box says it once, not the caption too
     /* what was wrong with choice j, in the unit's own words; nothing when `why` already opens on it */
     const wrongly = j => { const t = (a.whyNot && a.whyNot[j]) || '', flat = x => String(x).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').toLowerCase(), head = flat(t).split(' ').slice(0, 4).join(' '); return t && !flat(a.why).includes(head) ? t + ' ' : ''; };
     const finish = (ok, lead, info, own = '') => { st.done = true; { const s = sol(), r2 = askEl.querySelector('.row2'); if (s && last() === s) r2 ? r2.append(s) : s.remove(); } lower();   /* the answer lands in the picture: no calculator over it */ if (fb.nextElementSibling !== go) go.before(fb); askEl.querySelector('.keyhint')?.remove(); replay.hidden = false; picAlt(); if (b.eqDone && eqShown !== b.eqDone) renderEq(b, b.eqDone); syncPlay(); if (numIn) st.typed = numIn.value; fb.hidden = false; go.hidden = false; fb.classList.toggle('bad', !ok); fb.classList.toggle('ok', !!ok && !info); fb.classList.toggle('info', !!info); st.info = !!info; fb.classList.remove('note'); fb.innerHTML = `<strong>${lead}</strong> ${own}${a.why}`; st.fb = fb.innerHTML; st.ok = ok; voiced(lead + ' ' + own + a.why); askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-disabled', 'true')); go.focus({ preventScroll: true }); show(); };
@@ -1099,7 +1108,7 @@ function start() {
   for (const q of [DOCK, '(min-width:600px) and (max-height:439.98px)', '(max-height:659.98px)', '(max-height:689.98px)', '(max-height:699.98px)', '(max-height:759.98px)', '(max-height:779.98px)', '(max-height:799.98px)', '(max-width:389.98px)']) matchMedia(q).addEventListener('change', () => { const svg = picEl.querySelector('svg'); if (svg && LP.bare) LP.bare(svg); LP.crop(svg); });   // the second: a phone turned on its side, whose Watch draws the opening pictures as a strip; the others: c2's and f1's on a small phone. LP.bare (unit.js): the labels as drawn first, or those enlarged for the old size widen the frame
   if (window.ResizeObserver) new ResizeObserver(fitRoom).observe(document.querySelector('.controls'));
   // with the voice off, the caption is what changes on each step: let a screen reader hear it
-  const liveCap = () => { cap.setAttribute('aria-live', $('#voice').checked && !$('#voice').disabled ? 'off' : 'polite'); };
+  const capLive = () => $('#voice').checked && !$('#voice').disabled ? 'off' : 'polite', liveCap = () => cap.setAttribute('aria-live', capLive());
   $('#voice').addEventListener('change', liveCap); queueMicrotask(liveCap);
   /* player */
   let idx = 0, playing = false, ended = false, focusAsk = false;
@@ -1205,7 +1214,7 @@ function start() {
     }
     go_(idx + 1);
   };
-  $('#again').onclick = () => { const b = B[idx]; if (!b) return; playing = false; syncPlay(); const hint1 = b.ask && b.ask.hints && b.ask.hints.length ? ` A first hint: ${b.ask.hints[0]}` : '', t = b.more ? (hint1 ? hint1.trim() + ' ' + b.more : b.more) : hint1 ? b.say + hint1 : b.say; /* the hint first: it is what a stuck learner needs */ speak(t, () => {}, 0.85); };   // question steps add their first hint
+  $('#again').onclick = () => { const b = B[idx]; if (!b) return; playing = false; syncPlay(); const hint1 = b.ask && b.ask.hints && b.ask.hints.length ? ` A first hint: ${b.ask.hints[0]}` : '', t = b.more ? (hint1 ? hint1.trim() + ' ' + b.more : b.more) : hint1 ? b.say + hint1 : b.say; /* the hint first: it is what a stuck learner needs */ if (recorded()) return showAll(t); speak(t, () => {}, 0.85); };   // question steps add their first hint
   /* the arrow keys on a question step (K3): in the question card (not in a box, the scratch pad or the calculator) ← and →
      work as in the rest of the lesson once the question is answered; before that → says why it waits, on screen and to a
      screen reader, instead of doing nothing */
