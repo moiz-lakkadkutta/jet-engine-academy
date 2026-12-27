@@ -2,12 +2,12 @@
      node modules/02-thermofluids/lessons/t1/fun/engine-picture.mjs [--try <file.png>]      --try: only the picture, on the opening's dark ground, to look at
    The same way as f2's (modules/00-foundations/lessons/f2/fun/engine-picture.mjs, which explains each step): the knowledge tree's engine, drawn once from ANGLE on black
    and on white, so that the picture has no ground of its own. Here the camera stands at the cut side: fan, compressor, fire and turbine lie open.
-   Smaller than f2's, as t1's page carries more. ANGLE='{"az":40}' in the environment tries another view.
+   Smaller than f2's, as t1's page carries more: with the opening's recording it has to stay under 47 kB. ANGLE='{"az":40}' in the environment tries another view.
    Needs tools/qa/node_modules and tools/qa/vendor-cache (three.js), and cwebp. No network. */
 import { chromium } from '../../../../../tools/qa/node_modules/playwright/index.mjs';
 import { readFileSync, readdirSync, writeFileSync, mkdtempSync, rmSync } from 'node:fs'; import { execFileSync } from 'node:child_process'; import { tmpdir } from 'node:os'; import path from 'node:path';
-const ROOT = new URL('../../../../../', import.meta.url), CACHE = new URL('tools/qa/vendor-cache/', ROOT), n = process.argv.indexOf('--try'), TRY = n < 0 ? '' : process.argv[n + 1], MOST = 60000;   // the most bytes the WebP may have
-const ANGLE = { az: 36, el: 11, dist: 13.2, target: [-.95, -.05, 0], fov: 30, glow: .15, air: .35, w: 900, h: 594, q: 70, ...JSON.parse(process.env.ANGLE || '{}') };   // degrees round and up, metres; how much of the page's glow and of its blue air lines; pixels; WebP quality
+const ROOT = new URL('../../../../../', import.meta.url), CACHE = new URL('tools/qa/vendor-cache/', ROOT), n = process.argv.indexOf('--try'), TRY = n < 0 ? '' : process.argv[n + 1], MOST = 47000;   // the most bytes the WebP may have
+const ANGLE = { az: 36, el: 11, dist: 13.2, target: [-.95, -.05, 0], fov: 30, glow: .15, air: .35, w: 900, h: 594, q: 50, ...JSON.parse(process.env.ANGLE || '{}') };   // degrees round and up, metres; how much of the page's glow and of its blue air lines; pixels; WebP quality
 const cache = Object.fromEntries(readdirSync(CACHE).filter(f => /^[0-9a-f]{32}\.json$/.test(f)).map(f => [JSON.parse(readFileSync(new URL(f, CACHE), 'utf8')).url, f.replace('.json', '.bin')]));
 const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1280, height: 800 } }), errs = []; p.on('pageerror', e => errs.push(e.message));
 await p.route('**/*', r => { const u = r.request().url(); return u === 'http://tree.test/' ? r.fulfill({ contentType: 'text/html', body: readFileSync(new URL('knowledge-tree/index.html', ROOT)) }) : cache[u] ? r.fulfill({ contentType: /css/.test(u) ? 'text/css' : 'application/javascript', body: readFileSync(new URL(cache[u], CACHE)) }) : r.abort(); });
@@ -29,7 +29,7 @@ const png = await p.evaluate(A => { const { E, SC, GL, T3 } = __jet._i(), r = GL
 await b.close(); if (errs.length || png.errs.length) console.log('page says:', errs, png.errs);
 const bytes = Buffer.from(png.url.split(',')[1], 'base64');
 if (TRY) { writeFileSync(TRY, bytes); console.log(TRY); process.exit(0); }
-const T = mkdtempSync(path.join(tmpdir(), 't1-engine-')), at = f => path.join(T, f); writeFileSync(at('e.png'), bytes); execFileSync('cwebp', ['-quiet', '-q', String(ANGLE.q), '-m', '6', '-alpha_q', '70', at('e.png'), '-o', at('e.webp')]);
+const T = mkdtempSync(path.join(tmpdir(), 't1-engine-')), at = f => path.join(T, f); writeFileSync(at('e.png'), bytes); execFileSync('cwebp', ['-quiet', '-q', String(ANGLE.q), '-m', '6', '-alpha_q', '40', at('e.png'), '-o', at('e.webp')]);
 const out = readFileSync(at('e.webp')); rmSync(T, { recursive: true }); console.log(`${ANGLE.w} x ${ANGLE.h}, WebP ${(out.length / 1000).toFixed(1)} kB`);
 if (out.length > MOST) { console.log(`more than ${MOST / 1000} kB: nothing written; lower q or air`); process.exit(1); }
 writeFileSync(new URL('engine-picture.js', import.meta.url), `/* made by fun/engine-picture.mjs from the knowledge tree's 3D engine; do not edit */\nwindow.T1_ENGINE = { w: ${ANGLE.w}, h: ${ANGLE.h}, src: 'data:image/webp;base64,${out.toString('base64')}' };\n`);

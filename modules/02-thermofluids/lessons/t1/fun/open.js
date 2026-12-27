@@ -91,17 +91,18 @@ const ESN = svg('esn', 'ESN 011, the course’s big airliner engine, cut open fr
 ${arrow(0, 160, 'in', 'cool', 0)}${arrow(4, 192, 'in', 'cool', 1)}${arrow(346, 122, 'out', 'white-hot', 0)}${arrow(350, 154, 'out', 'hot', 1)}
 <text x="306" y="44" text-anchor="middle" style="font-size:20px">ESN 011</text><text x="21" y="230" text-anchor="middle">cold in</text><text x="350" y="206" text-anchor="middle">hot out</text>`);
 
+/* the times are the recording's (fun/open-voice.js) */
 const LINES = [
-  { t: 0, scene: 'night', say: 'It’s dark, and you need a fire.' },
-  { t: 2.6, scene: 'night', say: 'No match. No spark. No flame.', moves: { no1: .1, no2: .9, no3: 1.7 } },
-  { t: 5.4, scene: 'piston', say: 'Just a little tube, a stick, and a pinch of tinder.', moves: { tube: .7, stick: 1.4, tinder: 2.3 } },
-  { t: 9, scene: 'piston', say: 'One hard push, and the tinder glows.', moves: { push: .6, glow: 1.3 } },
-  { t: 12, scene: 'night', say: 'People in South-East Asia really lit fires like this.', moves: { lit: .1 } },
-  { t: 15.2, scene: 'paris', say: 'Scientists in Paris heard about the trick in 1802, and doubted it.', moves: { doubt: 3 } },
-  { t: 19.6, scene: 'ask', say: 'Nothing in that tube was hot.' },
-  { t: 22, scene: 'ask', say: 'So where did the heat come from?', moves: { ask: .5 } },
-  { t: 24.3, scene: 'ask', say: 'Let’s find out.' },
-  { t: 25.6, scene: 'esn', say: 'And then, let’s look inside our own engine.', moves: { core: .7 } }];
+  { t: .12, scene: 'night', say: 'It’s dark, and you need a fire.' },
+  { t: 2.97, scene: 'night', say: 'No match. No spark. No flame.', moves: { no1: .22, no2: 1.29, no3: 2.47 } },
+  { t: 6.57, scene: 'piston', say: 'Just a little tube, a stick, and a pinch of tinder.', moves: { tube: .57, stick: 1.46, tinder: 2.62 } },
+  { t: 10.31, scene: 'piston', say: 'One hard push, and the tinder glows.', moves: { push: .54, glow: 1.65 } },
+  { t: 13.46, scene: 'night', say: 'People in South-East Asia really lit fires like this.', moves: { lit: 0 } },
+  { t: 16.98, scene: 'paris', say: 'Scientists in Paris heard about the trick in 1802, and doubted it.', moves: { doubt: 3 } },
+  { t: 21.38, scene: 'ask', say: 'Nothing in that tube was hot.' },
+  { t: 23.51, scene: 'ask', say: 'So where did the heat come from?', moves: { ask: .21 } },
+  { t: 25.56, scene: 'ask', say: 'Let’s find out.' },
+  { t: 26.76, scene: 'esn', say: 'And then, let’s look inside our own engine.', moves: { core: 1.07 } }];
 
 /* wood, leaves and dusk are mixed from the page's own colours */
 const mix = (n, a, p, b) => `--jo-${n}:color-mix(in srgb,var(--${a}) ${p}%,var(--${b}));`;
@@ -118,7 +119,7 @@ const CSS = `.jo{${mix('wood-1', 'jo-sun', 58, 'jo-metal-2')}${mix('wood-2', 'fu
 /* a phone on its side: the words stand beside the hall, not on its windows */
 @media (max-height:480px) and (min-width:560px){.jo .s-paris{mask:linear-gradient(90deg,transparent,black 9%,black 90%,transparent),linear-gradient(black 80%,transparent);mask-composite:intersect}}`;
 
-window.JetOpen.make({ id: 't1', lines: LINES, end: 28.4, css: CSS, voice: () => window.T1_OPEN_VOICE,
+window.JetOpen.make({ id: 't1', lines: LINES, end: 29.41, css: CSS, voice: () => window.T1_OPEN_VOICE,
   scenes: { night: NIGHT, piston: PISTON, paris: PARIS, ask: ASK, esn: ESN },
   card: { title: 'Meet ESN 011', who: 'This is ESN 011, the airliner engine you help to build and test in this course.',
     can: 'At the end you can tell how hot squeezed air gets and what power that takes, follow the energy through turbine, heater and nozzle, write it as formulas, and find how hard the compressor may squeeze on a hot day.' } });
