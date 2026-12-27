@@ -1,0 +1,27 @@
+/* c1, its own colours on top of kit/fun/look.css. The lesson's one idea in three colours: what the engine throws is orange (gross thrust), what it
+   swallows is blue and dashed (ram drag), what is left is cream (net thrust). The same in the Watch's pictures, in the 3D part (fun/throw3d.js) and
+   on the thrust computer. Speeds of air keep the course's green. The words, the dashes and the directions say the same without colour. */
+:root{--fun-dusk:#3b3a6b}   /* the horizon: high above the clouds, before sunrise */
+.fun-pic .fun-rest .fun-bp{stroke-width:1;opacity:.45}
+.fun-mini .fun-pic .fun-rest .fun-bp{stroke-width:2.5}.fun-mini .fun-pic .fun-bp{stroke-width:5}
+.fun-flies .fun-wind{stroke-dasharray:46 60;animation:c1-wind 1.3s linear infinite}
+@keyframes c1-wind{to{stroke-dashoffset:-106}}
+
+/* the pictures (pics/*.js), on the stage only: there the ground is always dark */
+.u-page .u-stage :is(.pic,.u-fig) svg.c1.c1 text.fwd{fill:var(--fun-comb)}
+.u-page .u-stage :is(.pic,.u-fig) svg.c1.c1 text.drag{fill:var(--fun-fan)}
+.u-page .u-stage :is(.pic,.u-fig) svg.c1.c1 :is(.sbar,.shead).fwd{fill:var(--fun-comb)}
+.u-page .u-stage :is(.pic,.u-fig) svg.c1.c1 .sbar.drag{stroke:var(--fun-fan)}
+.u-page .u-stage :is(.pic,.u-fig) svg.c1.c1 .shead.drag{fill:var(--fun-fan)}
+.u-page .u-stage :is(.pic,.u-fig) svg.c1.c1 :is(.sbar,.shead,.v,text).net{fill:var(--fun-paper)}
+.u-page .u-stage :is(.pic,.u-fig) svg.c1.c1 line.net{stroke:var(--fun-paper)}
+.u-page .u-stage :is(.pic,.u-fig) svg.c1.c1 .bar.fwd{fill:var(--fun-comb)}
+.u-page .u-stage :is(.pic,.u-fig) svg.c1n.c1n [data-obj="gross"]{fill:var(--fun-comb)}
+.u-page .u-stage :is(.pic,.u-fig) svg.c1n.c1n [data-obj="gap"]{stroke:var(--fun-fan)}
+.u-page .u-stage :is(.pic,.u-fig) svg.c1n.c1n [data-obj="net"]{fill:var(--fun-paper)}
+
+/* the small picture beside the mission's name: this engine is taller for its width than a row of pipes, so it stands a little higher */
+@media (max-width:599.98px){.fun-now .fun-pic{height:34px}}
+
+/* step 5 on a phone: the equation is the top line there, so it makes room for the 3D button beside it */
+@media (max-width:599.98px){html.u-asks .u-stage:has(> .jv-open:not([hidden])) #eq{position:relative;left:0;margin-inline:0 auto;justify-content:flex-start;text-align:left;align-self:flex-start}}

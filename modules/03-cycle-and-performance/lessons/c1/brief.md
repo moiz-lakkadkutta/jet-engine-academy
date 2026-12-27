@@ -70,3 +70,46 @@ Built in `c1/pics/` for now; requested for the shared library (kit change reques
 ## Numbers that are not yet in JetRef (kit change request)
 
 The cruise nozzle exit values V₉, V₁₉, p₁₉ (static) and A₁₉ come from the engine model (`physics-model.js run(design(), CONDS.cruise, 0.6)`), declared in `calc.js` as assumptions (as m1 did with `fanHubTip` before JetRef had it) and pinned by `test/referee.mjs`. Request: add `esn011.cruise.V9`, `V19`, `Ps19`, `A19`, `Fg`, `ramDrag` to JetRef, and cruise keys to check.mjs's `MODEL` so `lesson.referee` can carry them.
+
+# The lesson since December 2026: opening, missions, 3D, a shorter Practise
+
+**One idea, three arrows.** What the engine throws is orange (gross thrust). What it swallows is blue and dashed (ram drag). What is left is cream (net thrust). The Watch, the 3D part and the missions use the same three (`fun/look.css`). Words, dashes and directions say it without colour. Speeds of air keep the course's green.
+
+## The opening (`fun/open.js`): fact by fact
+
+Both sources are NASA pages, read in full on 27 December 2026.
+
+| In the opening | In the source | Source |
+|---|---|---|
+| 1920. A scientist writes: a rocket could reach the Moon | "Toward the end of his 1920 report, Goddard outlined the possibility of a rocket reaching the moon" (published in January 1920) | [1] |
+| People make fun of the idea; newspapers slide in | "The press picked up Goddard's scientific proposal about a rocket flight to the moon … The resulting ridicule …" | [1] |
+| He proved it: a rocket needs no air to push on | "Proved that a rocket will work in a vacuum, that it needs no air to push against" | [1] |
+| In 1969, three people ride a rocket to the Moon | Apollo 11: launched 16 July 1969, three astronauts | [2] |
+| They come home safe. All three came home | Splashdown 24 July 1969 | [2] |
+
+[1] nasa.gov/dr-robert-h-goddard-american-rocketry-pioneer · [2] nasa.gov/mission/apollo-11
+
+- "Out there is no air. What would a rocket push against?" is the lesson's own question. It is not given as anybody's words.
+- The source gives no date for the proof, so the opening gives none.
+- A New York newspaper's mockery of 1920 and its correction of 1969 are often told with this story. We could not read either at the newspaper itself, so the opening uses neither.
+- The opening names no newspaper and no scientist. It asks where the push comes from and does not answer: that is the Watch's step 4. The rocket is the first problem in Practise, because the Watch never says that a rocket swallows nothing.
+- Picture of ESN 011: the course's 3D engine, the same picture as f2's, written by `fun/engine-picture.mjs`. It was first loaded from f2's folder; a lesson has to stand on its own files (`check-planted` copies only the lesson).
+- The browser's voice reads it. A recording fits into `fun/open-voice.js` later; none has been made.
+
+## The step that asks before it tells
+
+Step 5 used to say at once that the runway has no ram drag. Now the learner first picks the arrow that is gone when the aircraft stands still. The recorded line is unchanged and answers the tap (`kit/fun/find.js`). Before the tap the prompt has a clip of silence, so the lesson keeps one voice (`fun/quiet.js`), and the picture shows the two arrows without their names.
+
+## The missions (`fun/missions.js`)
+
+ESN 011 hangs on its wing. Watch: the pylon. `c1.net`: core nozzle. `c1.ram`: intake. `c1.two`: fan. `c1.pres`: bypass nozzle. `c1.derive`: thrust computer. Do: wing. With all seven it flies. Three right answers of three types finish a skill's mission; mastery is unchanged and is said apart.
+
+## To play with: "Throw and swallow" (`fun/throw3d.js`, on `kit/fun/view3d.js`)
+
+ESN 011 in flight, in 3D. The learner sets the flight speed and the jet speed and follows one kilogram of air each second: it throws, it swallows, and what is left pushes. Three things to find: swallow nothing, lose half the push, lose all of it. Then a rocket, which carries what it throws, so its push does not fade.
+
+- **Where:** step 5 once its question is answered, and step 6, which has no question. Never at a question, at the end card or in the Do.
+- **No later answer shows.** All forces are per kilogram each second (1 kg/s × 1 m/s = 1 N), so none of ESN 011's forces in kN appears, and not the Do's speed.
+- **It stays true at the edges.** At equal speeds nothing is left. A jet slower than the flight brakes: the push is negative, and the arrow turns round.
+- **Simplified, and said so in the panel:** the two jets are one, only the push from speed counts, and the rocket throws no faster than the engine so that the two can be compared.
+- Buttons and keys do everything. With reduced motion nothing moves by itself.
