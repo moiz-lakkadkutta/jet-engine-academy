@@ -10,7 +10,10 @@ const { cp, sig, span, rel, cycle } = K;
 const S = {};
 const RG = K.LP.ref('const.R'), CV = cp - RG, CPH = K.LP.ref('const.cp_hot'), K0 = 273.15;
 /* o.first gives the Watch-like machine (ESN 011's core compression), used for the worked example */
-const pv = (key, a, o) => { if (o && o.first) { K.LASTV = key + ':0'; K.LASTN = a.length; return a[0]; } return cycle(key, a); };
+/* a running mission (kit/fun/short.js) says which type comes next: three types, easy to harder. Otherwise the worked example takes the first,
+   and the rest come round in a cycle. The review page has no missions */
+const pv = (key, a, o) => { const m = window.JetFun && window.JetFun.kind ? window.JetFun.kind(key, a) : -1, i = m >= 0 ? m : o && o.first ? 0 : -1; if (i < 0) return cycle(key, a);
+  if (m >= 0) K.bags[key] = []; K.LASTV = key + ':' + i; K.LASTN = a.length; return a[i]; };
 const cpTxt = `cp = ${sig(cp, 5)} J/(kg·K)`;
 /* a step on air's cp: 0.2 %, but never tighter than 3 significant figures (the runtime's own rule for answers). With cp
    1,004.5 J/(kg·K), the rise typed for the work (or cp taken as exactly 1 kJ/(kg·K)) is 0.45 % off: outside this. */
