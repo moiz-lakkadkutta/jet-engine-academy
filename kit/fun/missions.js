@@ -49,6 +49,7 @@ JF.missions = cfg => {
     if (n < M.length) home.querySelector('.u-eyebrow')?.append(` · about ${window.JetCourse.UNITS[U].minutes} min in all`);   // how long, said above the Start button
     D.body.classList.toggle('fun-on', n > 0);
     if (n) stage(h, sub); else list.insertAdjacentHTML('beforebegin', `<div class="fun-card"><p class="fun-h">${h}</p>${picture({ got: [] })}<p class="fun-sub">${sub}</p></div>`);
+    if (n < M.length) list.insertAdjacentHTML('beforebegin', '<p class="fun-keep">Stop after any part and come back: your place is kept.</p>');
     if (opening() && (n || opening().seen())) list.insertAdjacentHTML('beforebegin', '<button type="button" class="btn fun-again">See the opening again</button>');
     for (const where of ['watch', 'practise', 'do']) { const li = list.querySelector(`a.u-prow[href="#${where}"]`)?.closest('li'); if (!li) continue;
       li.insertAdjacentHTML('beforeend', `<ul class="fun-ms" aria-label="${M.filter(m => m.where === where).length > 1 ? 'Missions' : 'Mission'} in this part">${M.map((m, i) => m.where !== where ? '' : `<li><button type="button" class="fun-mi${has(m) ? ' got' : ''}" data-m="${i}" style="--fun-c:var(${m.c})">${icon(m, has(m))}<span><span class="fun-t">${m.name}</span><span class="fun-p">${has(m) ? `<b>✓ You built the ${m.part}.</b> ${m.can}` : `Builds the <b>${m.part}</b>`}</span></span></button></li>`).join('')}</ul>`); }

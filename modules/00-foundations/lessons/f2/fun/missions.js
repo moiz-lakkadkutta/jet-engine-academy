@@ -1,5 +1,5 @@
-/* f2 · the lesson as eight missions (kit/fun/missions.js, kit/fun/short.js). Each builds a part of ESN 011's fuel system, in the order the fuel
-   takes: tank, gauge, line, valve, pump, fuel control, flow meter, nozzles. With all eight the engine, a blueprint until then, runs.
+/* f2 · the lesson as eight missions (kit/fun/missions.js, kit/fun/short.js). Each builds a part of ESN 011's fuel system, in the order of
+   the lesson: tank, gauge, flow meter, line, valve, pump, fuel control, nozzles. With all eight the engine, a blueprint until then, runs.
    What a part does is what its skill does: two readings of a gauge give a rate, a flow meter shows the rate at one moment, a valve opens at one
    time and shuts at another, a pump chains the engine's turning to a flow. A drawing to show the parts, not to scale. */
 (function () {

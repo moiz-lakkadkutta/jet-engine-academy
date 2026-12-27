@@ -51,7 +51,7 @@ const B = [
   say: 'Why? Move ten times closer. The bend is gone: up close, a curve looks like a straight line. We write the flow as d m d t. A tiny bit of fuel, over a tiny bit of time.',
   more: 'This is the whole idea of a derivative. Any smooth curve looks straight when you look closely enough, and a straight line has one slope. Another name for dm/dt is the derivative of m with respect to t. It is a rate, so its units are the units of m over the units of t: here kg/s.' },
 /* the learner finds the piece that goes first; the explanation (and "Explain again") waits for that tap: kit/fun/find.js */
-{ ch: 1, pic: P.square, find: 'Your turn first: tap a piece. Then comes the shortcut.',
+{ ch: 1, pic: P.square, find: 'Your turn first: pick a piece below. Then comes the shortcut.',
   eq: [['a|slope of t²|v'], ['q|?|o']],
   eqAt: { 0: [['a|slope of t²|v'], ['q|?|o']], 4: [['a|slope of t²|v'], ['b|2t|v']] }, eqDone: [['a|slope of t²|v'], ['b|2t|v']],
   ask: { q: 'A square grows by a small step, Δt. It gains two strips and a corner. Now make the step ten times smaller. Which piece shrinks fastest?', choices: ['The two strips', 'The corner', 'They all shrink alike'], ans: 1,

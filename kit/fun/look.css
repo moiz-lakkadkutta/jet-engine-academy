@@ -60,6 +60,7 @@ body:is(.fun-on[data-route="home"],.fun-prac) .fun-stage{display:flex}
 body.fun-on[data-route="home"] #u-fig{visibility:hidden}body.fun-prac #u-fig{opacity:0}
 .fun-stage svg{width:100%;max-width:900px;min-height:0;flex:0 1 auto;max-height:72%}
 @media (max-width:599px){.fun-stage{gap:var(--sp-1);padding-block:var(--sp-2) 28px}.fun-stage svg{max-height:64%}}   /* the sheet's round corners lie over the stage's last 20 px */
+.fun-keep{margin:var(--sp-3) 0 0;font-size:var(--fs-min);color:var(--ink-2)}
 .fun-stage p{margin:0;color:var(--ink)}.fun-stage .fun-h{font-weight:600;font-size:var(--fs-h3)}.fun-stage .fun-sub{color:var(--fun-text-2)}
 
 /* the picture: a blueprint line for every part, and the part in its own colour once it is built */

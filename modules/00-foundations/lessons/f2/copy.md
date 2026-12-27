@@ -27,7 +27,7 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Watch step 6 | words in the picture | 5 min into the climb · kg burned · over · kg/s · 15 min · 1.313 · 5 min · 1.588 · 1 min · 1.698 · at 5 min · 1.725 · the tangent |
 | Watch step 7 | narration | Why? Move ten times closer. The bend is gone: up close, a curve looks like a straight line. We write the flow as d m d t. A tiny bit of fuel, over a tiny bit of time. |
 | Watch step 7 | explained again | This is the whole idea of a derivative. Any smooth curve looks straight when you look closely enough, and a straight line has one slope. Another name for dm/dt is the derivative of m with respect to t. It is a rate, so its units are the units of m over the units of t: here kg/s. |
-| Watch step 8 | prompt before the tap | Your turn first: tap a piece. Then comes the shortcut. |
+| Watch step 8 | prompt before the tap | Your turn first: pick a piece below. Then comes the shortcut. |
 | Watch step 8 | narration | A formula gives a shortcut. Take t squared: a square with sides t. Let t grow by a small step, delta t. It gains two strips, each t long, and a tiny corner. Divide by the step, and the corner shrinks away: two t. When t is 3, the slope is 6. |
 | Watch step 8 | explained again | Try it with numbers. A square with sides 3 has an area of 9. Let the sides grow to 3.1. Now the area is 9.61, so it gained 0.61. The step was 0.1, and 0.61 ÷ 0.1 = 6.1. Take a smaller step, to 3.01. The area is 9.0601, so it gained 0.0601, and 0.0601 ÷ 0.01 = 6.01. The two strips give the 6. The corner gives the little bit extra, and it shrinks away with the step. So the slope at 3 is 2 × 3 = 6. |
 | Watch step 8 | picture description | A square with sides t. When t grows by a small step, delta t, the square gains two strips, each t long, and a tiny corner. Which piece shrinks fastest when the step shrinks? |
@@ -973,7 +973,7 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Watch step 7 | picture description | The curve and its tangent under a lens. Fifteen minutes each side of the point, the curve bends away from the straight line. Ninety seconds each side, the two are one line. |
 | Watch step 7 | words in the picture | ± 15 min · × 10 · ± 90 s · dt · dm |
 | Watch step 7 | board | flow = dm dt |
-| Watch step 8 | prompt before the tap | Your turn first: tap a piece. Then comes the shortcut. |
+| Watch step 8 | prompt before the tap | Your turn first: pick a piece below. Then comes the shortcut. |
 | Watch step 8 | narration | A formula gives a shortcut. Take t squared: a square with sides t. Let t grow by a small step, delta t. It gains two strips, each t long, and a tiny corner. Divide by the step, and the corner shrinks away: two t. When t is 3, the slope is 6. |
 | Watch step 8 | explained again | Try it with numbers. A square with sides 3 has an area of 9. Let the sides grow to 3.1. Now the area is 9.61, so it gained 0.61. The step was 0.1, and 0.61 ÷ 0.1 = 6.1. Take a smaller step, to 3.01. The area is 9.0601, so it gained 0.0601, and 0.0601 ÷ 0.01 = 6.01. The two strips give the 6. The corner gives the little bit extra, and it shrinks away with the step. So the slope at 3 is 2 × 3 = 6. |
 | Watch step 8 | picture description | A square with sides t. When t grows by a small step, delta t, the square gains two strips, each t long, and a tiny corner. Which piece shrinks fastest when the step shrinks? |

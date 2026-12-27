@@ -218,7 +218,7 @@ Reports: design and wording on `9f44036c` and `98c4f76a`, referee 27 rows, 27 pa
 
 ## The three parts together, 27 December 2026
 
-- **Step 8 asks before it tells.** The square has grown by two strips and a corner, and the learner taps the piece that shrinks fastest. The explanation, unchanged, is the answer to that tap (`kit/fun/find.js`). Until then the board shows "?" and the picture keeps the result hidden. Why this step: the idea can be found by looking, and no tank button stands there. The board "slope at t = 3 = 2 × 3 = 6" is now a line in the picture.
+- **Step 8 asks before it tells.** The square has grown by two strips and a corner, and the learner picks the piece that shrinks fastest, on a button below the picture. The explanation, unchanged, is the answer to that tap (`kit/fun/find.js`). Until then the board shows "?" and the picture keeps the result hidden. Why this step: the idea can be found by looking, and no tank button stands there. The board "slope at t = 3 = 2 × 3 = 6" is now a line in the picture.
 - **The time: about 80 minutes,** counted the way f1's 30 was: every part once, with three right answers for each skill. A real person finished f1 inside its 30.
 
 | Part | Counted | Minutes |

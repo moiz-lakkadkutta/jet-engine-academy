@@ -117,7 +117,7 @@ About 29 s before the lesson: two dials that disagree. The player is `kit/fun/op
 
 ## The tank to play with (`fun/tank3d.js`, on `kit/fun/view3d.js`)
 
-A panel over the Watch, opened by a button on the stage. Without WebGL or three.js there is no button and the drawings stay as they are. It never shows at a step that asks a question (4, 10, 12, 14, 15, 17).
+A panel over the Watch, opened by a button on the stage. Without WebGL or three.js there is no button and the drawings stay as they are. It never shows at a step that asks a question (2, 4, 8, 10, 12, 14, 15, 17).
 
 | Steps | What the learner does |
 |---|---|

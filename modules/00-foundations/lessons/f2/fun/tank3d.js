@@ -3,7 +3,7 @@
      area    steps 11 and 13: the same, and the area under the flow fills in. It is the fuel that has gone.
      leak    steps 16 and 18: a leak starts at a hidden time in a hidden place, before the flow meter. The two graphs stop
              agreeing; the learner says when, then turns the tank and finds it.
-   Never at a step that asks for a number or a formula (4, 10, 12, 14, 15, 17), so it gives nothing away there.
+   Never at a step that asks a question (2, 4, 8, 10, 12, 14, 15, 17), so it gives nothing away there.
    The engine's numbers are calc.js's (window.F2): the fuel at the start, the take-off flow at the end of the lever, the cruise flow.
    Assumptions made here, and said on the panel: the flow follows the lever at once, the clock runs RATE times faster than life,
    and the leak's size is made up. Sizes in the scene are not to scale, except the level: it falls in step with the fuel left.
@@ -62,7 +62,7 @@ const CSS = `
 .t3d-g .tan{stroke:var(--t-flow);stroke-width:2;stroke-dasharray:6 4;fill:none}.t3d-g .ar{fill:var(--t-fuel);fill-opacity:.55;stroke:none}
 .t3d-g circle{fill:var(--ink);stroke:var(--stage);stroke-width:2}
 .t3d-low{width:100%;max-width:620px;margin:0 auto;box-sizing:border-box;padding:var(--sp-1) var(--sp-3) 0;display:grid;gap:var(--sp-1)}
-.t3d-low label{display:flex;justify-content:space-between;font-weight:500}.t3d-low label b{font:500 16px var(--f-mono)}
+.t3d-low div>#t3d-w:focus-visible{outline:none!important;box-shadow:none!important}.t3d-low div:has(>#t3d-w:focus-visible){outline:3px solid var(--focus);outline-offset:3px;border-radius:var(--r-sm,8px)}.t3d-low label{display:flex;justify-content:space-between;font-weight:500}.t3d-low label b{font:500 16px var(--f-mono)}
 .t3d-low input{width:100%;height:var(--ctl-h);margin:-8px 0 0;accent-color:var(--t-flow);cursor:pointer;touch-action:pan-y}
 .t3d-row{display:flex;flex-wrap:nowrap;gap:6px}.t3d-row>button{flex:1 1 auto;padding:0 10px}.t3d-row>button.ic{flex:0 0 44px;padding:0}
 .t3d-row button[aria-pressed=true]{border:2px solid var(--accent);font-weight:600}
@@ -87,8 +87,9 @@ const tell = t => { if (t !== told) { told = t; $('.t3d-say p').textContent = t;
 const nowSay = () => { const w = s.W / F.Wto;
   if (s.dry) return 'The tank is dry, and the engine stops. Start again fills it up.';
   if (s.t >= END) return 'Two hours are up, and the paper is full. Start again with a full tank?';
+  if (s.t === 0 && !going && s.W > 0) return 'The flow is set. Press the triangle, Run, and time goes by.';   // reduced motion: nothing starts by itself
   if (s.t === 0 && !going) return form === 'slope' ? 'Push the lever, and the engine drinks. What does the line of the tank do?' : 'Push the lever. Every second of flow adds a thin slice of colour.';
-  if (form === 'slope') return w === 0 ? 'Lever off: no flow, so the line runs flat.' : w < .4 ? 'A small flow, a gentle slope. Now push harder.' : w < .8 ? 'More flow, and the line gets steeper.' : 'Full thirst! The line is as steep as it gets.';
+  if (form === 'slope') return w === 0 ? 'Lever off: no flow, so the line runs flat.' : w < .4 ? 'A small flow, a gentle slope. Now push harder.' : w < .999 ? 'More flow, and the line gets steeper.' : 'Full thirst! The line is as steep as it gets.';
   return w === 0 ? 'No flow, no new colour. What has gone stays gone.' : w < .4 ? 'A low flow adds a thin strip. Compare the two numbers under the graphs.' : 'A high flow, so the colour grows fast. The coloured area is the fuel that has gone.'; };
 
 /* ---------- the two graphs ---------- */
@@ -124,7 +125,7 @@ function controls() {
 }
 const all = () => { controls(); words(); draw(); panel && panel.ask(); };
 function go(on) { going = on && !s.dry && s.t < END; if (form !== 'leak') tell(nowSay()); all(); }
-function flowTo(W, from) { if (s.dry || s.t >= END) { if (form !== 'leak') again(); else { thumb(); return; } }
+function flowTo(W, from) { if (s.dry || s.t >= END) { if (form !== 'leak') { again(); from = ''; /* starting again put the lever at 0 */ } else { thumb(); return; } }
   const first = s.t === 0 && !going && form !== 'leak' && W > 0; setFlow(s, W); if (from !== 'lever') thumb(); if (first && !V.RM()) going = true; if (form !== 'leak') tell(nowSay()); all(); }
 function again() { s = fresh(form === 'leak' ? F.Wcr : 0); going = false; aim = null; thumb(); if (form === 'leak') ready(); else { leak = null; phase = 'play'; tell(nowSay()); } all(); }
 
