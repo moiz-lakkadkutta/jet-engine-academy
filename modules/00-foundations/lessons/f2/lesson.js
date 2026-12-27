@@ -53,7 +53,7 @@ const B = [
 /* the learner finds the piece that goes first; the explanation (and "Explain again") waits for that tap: kit/fun/find.js */
 { ch: 1, pic: P.square, find: 'Your turn first: pick a piece below. Then comes the shortcut.',
   eq: [['a|slope of t²|v'], ['q|?|o']],
-  eqAt: { 0: [['a|slope of t²|v'], ['q|?|o']], 4: [['a|slope of t²|v'], ['b|2t|v']] }, eqDone: [['a|slope of t²|v'], ['b|2t|v']],
+  eqDone: [['a|slope of t²|v'], ['b|2t|v']],
   ask: { q: 'A square grows by a small step, Δt. It gains two strips and a corner. Now make the step ten times smaller. Which piece shrinks fastest?', choices: ['The two strips', 'The corner', 'They all shrink alike'], ans: 1,
     whyNot: ['A strip gets thinner, but its long side stays t. Is there a piece with no long side?', '', 'A strip keeps its long side, t. Does the corner keep any side?'],
     hints: ['Look at the sides of each piece. Which sides are the step Δt?', 'A strip has one side that shrinks. How many has the corner?'],
