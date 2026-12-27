@@ -58,16 +58,17 @@ ${air(6, 142, 'in', 'cool', 0, 34)}${air(20, 178, 'in', 'cool', 1, 40)}${air(16,
 <text x="318" y="36" text-anchor="middle" style="font-size:20px">ESN 011</text><text x="42" y="278" text-anchor="middle">cold in</text><text x="350" y="196" text-anchor="middle">hot out</text>
 <path d="M154 312H266" stroke="var(--jo-metal-3)" stroke-width="10"/><path class="fuel" d="M154 312H266" stroke="var(--jo-fuel)" stroke-width="4" stroke-linecap="round" stroke-dasharray="7 12"/>${mini(154, 'tank')}${mini(266, 'flow')}`);
 
+/* the times are the recording's (fun/open-voice.js), so that a silent or a browser-read opening keeps the same pace */
 const LINES = [
-  { t: 0, scene: 'night', say: 'It’s the middle of the night, high over the Atlantic.', moves: { high: 1.7 } },
-  { t: 3.8, scene: 'night', say: 'Three hundred and six people are on board.', moves: { people: .2 } },
-  { t: 6.8, scene: 'dials', say: 'One dial says: the engines are drinking as always.' },
-  { t: 10.6, scene: 'dials', say: 'The other dial says: the tank is emptying, far too fast.', moves: { fall: 1.6 } },
-  { t: 15, scene: 'glide', say: 'Everyone lived.' },
-  { t: 16.8, scene: 'glide', say: 'The plane glided to an island, with both engines silent.', moves: { down: .3, off: 2.2 } },
-  { t: 20.8, scene: 'dials', say: 'But how can two dials disagree?', moves: { q: 1 } },
-  { t: 23.4, scene: 'dials', say: 'Let’s learn to read them.', moves: { read: .4 } },
-  { t: 25.6, scene: 'esn', say: 'And then, let’s catch it on our own engine.' }];
+  { t: 0, scene: 'night', say: 'Picture this: the middle of the night, high over the Atlantic.', moves: { high: 2.36 } },
+  { t: 4.14, scene: 'night', say: 'Three hundred and six people are on board.', moves: { people: 0 } },
+  { t: 6.85, scene: 'dials', say: 'One dial says: the engines are drinking, same as always.' },
+  { t: 10.5, scene: 'dials', say: 'The other dial says: the tank is emptying... far too fast.', moves: { fall: 2 } },
+  { t: 15.5, scene: 'glide', say: 'Everyone lived.' },
+  { t: 16.64, scene: 'glide', say: 'The plane glided to an island, with both engines silent.', moves: { down: .43, off: 1.96 } },
+  { t: 20.68, scene: 'dials', say: 'But how can two dials disagree?', moves: { q: 1.2 } },
+  { t: 23.19, scene: 'dials', say: 'Let’s learn to read them.', moves: { read: .5 } },
+  { t: 24.5, scene: 'esn', say: 'And then... let’s catch it on our own engine.' }];
 
 /* the flow and the fuel keep the colours they have in the lesson (fun/look.css) */
 const CSS = `.jo{--jo-flow:var(--fun-flow,#5fd6c0);--jo-fuel:var(--fun-fuel,#ffc02e);--jo-back:linear-gradient(var(--jo-top),color-mix(in srgb,var(--jo-high) 55%,var(--jo-top)) 52%,var(--jo-top))}
@@ -77,7 +78,7 @@ const CSS = `.jo{--jo-flow:var(--fun-flow,#5fd6c0);--jo-fuel:var(--fun-fuel,#ffc
 .jo .dr{stroke-dasharray:1;stroke-dashoffset:1;transition:stroke-dashoffset 1.5s .2s ease-in-out}.m-read .dr{stroke-dashoffset:0}
 @keyframes f2o-run{from{transform:translateX(0)}to{transform:translateX(-260px)}}@keyframes f2o-fuel{to{stroke-dashoffset:-38}}@keyframes f2o-lamp{0%,100%{opacity:.55}50%{opacity:1}}@keyframes f2o-hum{from{transform:rotate(calc(var(--a) - .7deg))}to{transform:rotate(calc(var(--a) + .7deg))}}`;
 
-window.JetOpen.make({ id: 'f2', lines: LINES, end: 28.8, css: CSS, voice: () => window.F2_OPEN_VOICE,
+window.JetOpen.make({ id: 'f2', lines: LINES, end: 26.8, css: CSS, voice: () => window.F2_OPEN_VOICE,
   safe: { from: 3, to: 5, text: 'All 306 people lived.' },
   scenes: { night: NIGHT, dials: DIALS, glide: GLIDE, esn: ESN },
   card: { title: 'Meet ESN 011', who: 'This is ESN 011, the airliner engine you help to build and test in this course.',

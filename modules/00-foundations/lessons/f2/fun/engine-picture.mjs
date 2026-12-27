@@ -6,7 +6,7 @@
 import { chromium } from '../../../../../tools/qa/node_modules/playwright/index.mjs';
 import { readFileSync, readdirSync, writeFileSync, mkdtempSync, rmSync, statSync } from 'node:fs'; import { execFileSync } from 'node:child_process'; import { tmpdir } from 'node:os'; import path from 'node:path';
 const ROOT = new URL('../../../../../', import.meta.url), CACHE = new URL('tools/qa/vendor-cache/', ROOT), i = process.argv.indexOf('--try'), TRY = i < 0 ? '' : process.argv[i + 1];
-const ANGLE = { az: 56, el: 9, dist: 13.4, target: [-1.0, 0, 0], fov: 30, glow: .15, w: 1080, h: 756, q: 77, ...JSON.parse(process.env.ANGLE || '{}') };   // degrees round and up, metres; how much of the page's glow (with all of it the metal turns to mist on the opening's blue ground); the picture's size in pixels; WebP quality
+const ANGLE = { az: 56, el: 9, dist: 13.4, target: [-1.0, 0, 0], fov: 30, glow: .15, w: 1080, h: 756, q: 62, ...JSON.parse(process.env.ANGLE || '{}') };   // degrees round and up, metres; how much of the page's glow (with all of it the metal turns to mist on the opening's blue ground); the picture's size in pixels; WebP quality
 const cache = Object.fromEntries(readdirSync(CACHE).filter(f => /^[0-9a-f]{32}\.json$/.test(f)).map(f => [JSON.parse(readFileSync(new URL(f, CACHE), 'utf8')).url, f.replace('.json', '.bin')]));
 const b = await chromium.launch(), p = await b.newPage({ viewport: { width: 1280, height: 800 } }), errs = []; p.on('pageerror', e => errs.push(e.message));
 await p.route('**/*', r => { const u = r.request().url(); return u === 'http://tree.test/' ? r.fulfill({ contentType: 'text/html', body: readFileSync(new URL('knowledge-tree/index.html', ROOT)) }) : cache[u] ? r.fulfill({ contentType: /css/.test(u) ? 'text/css' : 'application/javascript', body: readFileSync(new URL(cache[u], CACHE)) }) : r.abort(); });
@@ -26,7 +26,7 @@ const png = await p.evaluate(async A => { const { E, SC, GL, T3, U, APP } = __je
 await b.close(); if (errs.length || png.errs.length) console.log('page says:', errs, png.errs);
 const bytes = Buffer.from(png.url.split(',')[1], 'base64');
 if (TRY) { writeFileSync(TRY, bytes); console.log(TRY); process.exit(0); }
-const T = mkdtempSync(path.join(tmpdir(), 'f2-engine-')); writeFileSync(path.join(T, 'e.png'), bytes); execFileSync('cwebp', ['-quiet', '-q', String(ANGLE.q), '-m', '6', '-alpha_q', '80', path.join(T, 'e.png'), '-o', path.join(T, 'e.webp')]);
+const T = mkdtempSync(path.join(tmpdir(), 'f2-engine-')); writeFileSync(path.join(T, 'e.png'), bytes); execFileSync('cwebp', ['-quiet', '-q', String(ANGLE.q), '-m', '6', '-alpha_q', '40', path.join(T, 'e.png'), '-o', path.join(T, 'e.webp')]);
 const out = readFileSync(path.join(T, 'e.webp')); rmSync(T, { recursive: true });
 writeFileSync(new URL('engine-picture.js', import.meta.url), `/* made by fun/engine-picture.mjs from the knowledge tree's 3D engine; do not edit */\nwindow.F2_ENGINE = { w: ${ANGLE.w}, h: ${ANGLE.h}, src: 'data:image/webp;base64,${out.toString('base64')}' };\n`);
 console.log(`engine-picture.js: ${ANGLE.w} x ${ANGLE.h}, WebP ${(out.length / 1000).toFixed(1)} kB`);
