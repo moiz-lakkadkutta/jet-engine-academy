@@ -1,4 +1,4 @@
-/* t1 pictures · the opening: the pump (step 1), ESN 011 on the test stand (steps 2–3) and the two myths (step 4).
+/* t1 pictures · the opening: the pump (step 1), ESN 011 on the test stand (steps 2–3) and the two myths (step 4; until the learner has answered, only the question's own tank).
    Style of steps 2–4: Kurzgesagt-like flat shapes on the dark stage. The temperature of air is drawn only in JetTemp tokens, so the
    pump's warm foot and the compressor's hot exit are the same colours the rest of the course uses for those kelvins. */
 (function () {
@@ -75,7 +75,8 @@ P.engine = P.svg(460, 300, `ESN 011’s core cut open on the test stand: compres
 
 /* MYTHS. 0: the pump again. 1: where the piston rubs (all along the barrel). 2: where it is hot (the bottom, squeezed most).
    3: a dive tank's thermometer falls from hot to room temperature while the tank stays full. 4: the line that settles it. */
-P.myth = P.svg(482, 300, 'Two myths. A pump: the piston rubs all along the barrel, but only the bottom, where the air is squeezed most, is hot. A full dive tank: hot while it fills, then it cools to room temperature while still at high pressure.', `
+P.myth = P.svg(482, 300, 'A dive tank, pumped full, on a shelf. A night goes by. How warm is the air inside in the morning?', `
+  <g class="ask1"><rect x="120" y="70" width="84" height="190" rx="38" class="ln"/><rect x="148" y="44" width="28" height="28" class="ln2"/><path d="M70 263H262" class="ln"/><text x="70" y="290" class="k">pumped full</text><path d="M334 62a34 34 0 1 0 30 50a28 28 0 0 1-30-50z" class="moon"/><text x="288" y="176" class="k">one night later</text><text x="322" y="240" class="big">? °C</text></g>
   <g data-at="0"><rect x="70" y="60" width="56" height="180" rx="4" class="ln"/><rect x="73" y="126" width="50" height="9" class="metal"/><line x1="98" y1="40" x2="98" y2="126" class="ln"/><line x1="56" y1="40" x2="140" y2="40" class="ln"/></g>
   <g data-at="1"><path d="M140 66v168" class="dash"/><text x="148" y="100" class="k sm">piston rubs</text><text x="148" y="120" class="k sm">all along</text></g>
   <g data-at="2"><rect x="73" y="190" width="50" height="47" fill="url(#t1glow2)"/><text x="148" y="214" class="hot sm">hottest:</text><text x="148" y="234" class="hot sm">squeezed most</text></g>
@@ -83,6 +84,8 @@ P.myth = P.svg(482, 300, 'Two myths. A pump: the piston rubs all along the barre
     <g class="th">${P.thermo(426, 230, 120, 293.15, { fid: 'tf', max: T.thWarm, ends: true })}</g><text x="314" y="52" class="k sm">still full, cools</text></g>
   <g data-at="4"><text x="20" y="290" class="a">doing the squeezing heats it</text></g>`,
   { defs: '<linearGradient id="t1glow2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" style="stop-color:var(--temp-3)"/><stop offset="1" style="stop-color:var(--temp-3);stop-opacity:0"/></linearGradient>',
-    css: `.tf{transform-box:fill-box;transform-origin:50% 100%}[data-at="3"].at .tf{animation:t1cool 3.5s ease-in-out both}
+    done: 'Two myths. A pump: the piston rubs all along the barrel, but only the bottom, where the air is squeezed most, is hot. A full dive tank: hot while it fills, then it cools to room temperature while still at high pressure.',
+    css: `.moon{fill:var(--tri-2,var(--ink-2))}main:has(.ask .go:not([hidden])) .ask1{display:none}main:not(:has(.ask .go:not([hidden]))) .ask1 ~ g{visibility:hidden}
+  .tf{transform-box:fill-box;transform-origin:50% 100%}[data-at="3"].at .tf{animation:t1cool 3.5s ease-in-out both}
   @keyframes t1cool{0%,25%{transform:scaleY(2.6);fill:var(--temp-3)}100%{transform:scaleY(1);fill:var(--temp-1)}}` });
 })();
