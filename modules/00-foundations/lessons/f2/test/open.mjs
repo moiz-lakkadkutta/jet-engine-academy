@@ -8,6 +8,7 @@
    j  the browser's voice, as a visitor's phone has it: only after the tap, first sentence inside it, one sentence at a time, the picture waits for it;
       Pause, Skip, Escape stop it at once; cut off: read again; refused, stuck, none, muted or Voice off: silent, at the same pace
    r  a recording plays instead of the browser's voice and is the clock
+   s  a frame's own time can lie before the moment Play was pressed: the clock never steps back, no sentence is read or shown twice for it
    Then every letter runs once more on a page with a planted fault, and must fail. Last line: "f2 opening <width>: N passed, M failed". */
 import { chromium } from '../../../../../tools/qa/node_modules/playwright/index.mjs';
 import { readFileSync } from 'node:fs';
@@ -20,6 +21,7 @@ const FIGURES = { 's-night': ['39,000 ft', '306 people on board'], 's-dials': ['
 const HTML = readFileSync(new URL('../../../units/f2.html', import.meta.url), 'utf8');
 if (!HTML.includes('data-src="kit/fun/open.js"')) { console.log('FAIL the built page has no opening: node tools/build-units.mjs f2'); process.exit(1); }
 const PLANTS = { a: ['far too fast.', 'much too fast.'], b: ['from: 3, to: 5', 'from: 4, to: 5'], c: ["$('.o-skip').onclick = card;", ''], d: ['|| seen()) return;', ') return;'], e: ['off.forEach(e => { e.inert = true; });', ''], f: ['V && V.t && V.t.length === LINES.length ? V.t : ', ''],
+  s: ['Math.max(0, Math.min(.25, (now - last) / 1000))', 'Math.min(.25, (now - last) / 1000)'],
   g: ['html.rm .jo *{animation:none!important;transition:none!important}', '@media (prefers-reduced-motion:reduce){.jo .o-stage .bob{animation:jo-bob 2.6s linear infinite!important}}'], h: ['font:600 17.8px var(--f-ui)', 'font:600 11px var(--f-ui)'], i: ['[0, 23.7]', '[0, 28.7]'], j: ['clock = Math.min(clock, cut(at) - .01)', 'clock += 0'], k: ['moves: { fall: 1.6 }', 'moves: { fall: -3 }'], r: ['const V = cfg.voice && cfg.voice(); return V && V.a ? V : null;', 'return null;'] };
 let pass = 0, fail = 0; const b = await chromium.launch({ args: ['--mute-audio'] });
 const UA = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1';
@@ -80,6 +82,12 @@ const suite = (html, ok) => {
   T.r = async () => { const { p, c } = await open(V); await rec(p); await press(p); await shown(p); await p.waitForTimeout(100); const a = () => p.evaluate(() => __a.map(x => ({ src: x.src, paused: x.paused, log: x.log, t: x.currentTime }))); let x = await a(); ok('r', x.length === 1 && !x[0].paused && x[0].src === 'data:audio/webm;base64,AAAA' && x[0].log[0] === 'click', `one recording plays, started inside the tap (${JSON.stringify(x)})`);
     await p.evaluate(() => { if (__a[0]) __a[0].currentTime = 3.1; }); await p.waitForTimeout(120); ok('r', await at(p) === 6, `the recording is not the clock (sentence ${await at(p) + 1} at 3.1 s)`); await p.locator('.o-pause').click(); x = await a(); ok('r', x[0]?.paused, 'Pause leaves the recording on'); await p.locator('.o-pause').click(); await p.waitForTimeout(60); ok('r', (await a())[0]?.paused === false, 'Play brings no sound'); await p.evaluate(() => __a[0]?.pause()); await p.waitForTimeout(80); ok('r', await p.locator('.o-pause').innerText() === 'Play', 'a phone call stops the sound: the button does not say Play');
     await p.locator('.o-skip').click(); await p.locator('.o-go').click(); ok('r', (await a()).every(y => y.paused) && !(await said(p)).length, 'a sound goes on over the lesson, or the browser’s voice reads as well'); await c.close(); };
+  /* every frame here says it began 40 ms ago, as a busy browser's frame may. Pause and Play in the middle of each of the first sentences */
+  T.s = async () => { await Promise.all([1, 2, 3].map(async n => { const { p, c } = await open({ visit: true, init: () => { const f = window.requestAnimationFrame.bind(window); window.requestAnimationFrame = g => f(t => g(t - 40)); } }); await press(p); await shown(p);
+    await p.waitForFunction(n => { if (+document.querySelector('.jo').dataset.at < n) { __v.ms = +document.querySelector('.jo').dataset.at === n - 1 ? 6000 : 400; return false; } return true; }, n - 1, { timeout: 15000 }).catch(() => {});
+    await p.evaluate(() => { __v.ms = 6000; const J = document.querySelector('.jo'), seen = window.__seen = [+J.dataset.at]; new MutationObserver(() => { const i = +J.dataset.at; if (i !== seen.at(-1)) seen.push(i); }).observe(J, { attributes: true, attributeFilter: ['data-at'] }); });
+    const was = await at(p); await p.locator('.o-pause').click(); await p.evaluate(() => { __said.length = 0; }); await p.locator('.o-pause').click(); await p.waitForTimeout(500);
+    const r = await said(p), seen = await p.evaluate(() => __seen); ok('s', was === n - 1, `paused at sentence ${was + 1}, not ${n}`); ok('s', r.length === 1 && r[0].text === SAY[was], `Play at sentence ${was + 1} reads: ${r.map(x => x.text).join(' / ')}`); ok('s', seen.length === 1, `Play at sentence ${was + 1} shows sentences ${seen.map(i => i + 1).join(', ')}`); await c.close(); })); };
   /* what lies behind a word: the same place photographed without the words; the worst of its pixels counts */
   T.h = async () => { await Promise.all(SIZES.map(async ([w, h]) => { const { p, c } = await open({ w, h, still: true, quick: .5 }); await press(p);
     for (let s = 0; s <= N; s++) { const mv = Object.keys(MOVES).filter(k => MOVES[k] === s); await p.waitForFunction(([i, m]) => { const e = document.querySelector('.jo'); if (!e || +e.dataset.at < i || !m.every(k => e.classList.contains('m-' + k))) return false; if (!e.classList.contains('o-end') && !e.classList.contains('o-hold')) e.querySelector('.o-pause').click(); return true; }, [s, mv], { timeout: 9000 });
@@ -98,7 +106,7 @@ const suite = (html, ok) => {
 
 const jobs = [], once = (T, ks, ok) => ks.map(k => async () => { try { await T[k](); } catch (e) { ok(k, false, String(e.message).split('\n')[0]); } });
 const real = suite(HTML, (k, c, m) => { if (c) pass++; else { fail++; console.log(`FAIL ${k}: ${m}`); } });
-jobs.push(...once(real, ['a', 'j', 'h', 'c', 'd', 'e', 'f', 'g', 'i', 'r'], (k, c, m) => { fail++; console.log(`FAIL ${k}: ${m}`); }));
+jobs.push(...once(real, ['a', 'j', 'h', 'c', 'd', 'e', 'f', 'g', 'i', 'r', 's'], (k, c, m) => { fail++; console.log(`FAIL ${k}: ${m}`); }));
 for (const [k, [was, now]] of Object.entries(PLANTS)) jobs.push(async () => { const n = HTML.split(was).length - 1; if (!n) { fail++; console.log(`FAIL plant ${k}: nothing to break found`); return; } let seen = 0, first = ''; const ok = (q, c, m) => { if (q === k && !c) { seen++; first ||= m; } };
   await Promise.all(once(suite(HTML.split(was).join(now), ok), [k], ok).map(f => f())); if (seen) pass++; else { fail++; console.log(`FAIL plant ${k}: the planted fault was not seen`); } if (process.argv.includes('--say')) console.log(`plant ${k}: ${first}`); });
 await Promise.all(Array.from({ length: 5 }, async () => { while (jobs.length) await jobs.shift()(); }));
