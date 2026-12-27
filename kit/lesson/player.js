@@ -838,10 +838,11 @@ function start() {
   }
 
   /* keep el in view above the sticky control bar; top (if given) stays on screen too */
-  const reveal = (el, top) => requestAnimationFrame(() => {
+  const reveal = (el, top, again) => requestAnimationFrame(() => {
     if (ROOT) {   // a unit page: the sheet scrolls, never the page. top (the question's words) wins over el when both don't fit, and never goes under the parts control
       const sc = ROOT.closest('.u-scroll'); if (!sc || ROOT.closest('[hidden]')) return;
-      const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), lo = (seg ? seg.getBoundingClientRect().height : 0) + S.top + 12, foot = el.matches('.go') && top && getComputedStyle(el).position === 'sticky' ? el.offsetHeight + 24 : 0, hi = S.bottom - 16 - foot, r = (foot ? top : el).getBoundingClientRect(), t = (top || el).getBoundingClientRect();   // Continue is always in view (it sticks to the sheet's foot): the explanation is what comes into view above it
+      const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), lo = (seg ? seg.getBoundingClientRect().height : 0) + S.top + (el.dataset.t === 'sol' ? 4 : 12), foot = el.matches('.go') && top && getComputedStyle(el).position === 'sticky' ? el.offsetHeight + 24 : 0, hi = S.bottom - (el.dataset.t === 'sol' ? 2 : 16) - foot, r = (foot ? top : el).getBoundingClientRect(), t = (top || el).getBoundingClientRect();   // Continue is always in view (it sticks to the sheet's foot): the explanation is what comes into view above it
+      if (el.dataset.t === 'sol' && !again && r.bottom - t.top > hi - lo && sc.tall) { sc.tall(true); return reveal(el, top, true); }   // the box, the reply and the worked solution's button together: a phone's sheet rises for them, as for the calculator, and falls with the answer
       let dy = r.bottom > hi ? r.bottom - hi : 0; if (Math.min(t.top, r.top) - dy < lo) dy = Math.min(t.top, r.top) - lo;
       if (Math.abs(dy) > 1) sc.scrollBy({ top: dy, behavior: reduce ? 'auto' : 'smooth' }); return; }
     const c = document.querySelector('.controls'), bar = getComputedStyle(c).position === 'sticky' ? c.getBoundingClientRect().top : innerHeight, r = el.getBoundingClientRect(), t = (top || el).getBoundingClientRect();
@@ -942,21 +943,26 @@ function start() {
     if (a.expr) LP.bindSymkeys(askEl, numIn);
     const show = () => (st.done && fitDone()) || (st.done && LP.readFirst(fb, [go]) ? reveal(fb, fb) : reveal(go.hidden ? fb : go, fb));   // answered on a phone: the picture back in view (fitDone)
     /* Watch grades nothing: the worked solution is on offer after the first miss (Practise: after the second) */
-    const SOLB = ' A worked solution is available below.', offer = () => { askEl.querySelector('[data-t=sol]').hidden = false; };
+    const SOLB = ROOT ? '<span class="vh"> A worked solution is available below.</span>' : ' A worked solution is available below.',   /* the button stands right under it: said, not shown */
+      sol = () => askEl.querySelector('[data-t=sol]'),
+      /* on a unit page right under the reply, for every kind of question: among the tools it stood below a phone's screen. The answer puts it back */
+      offer = () => { let s = sol(); if (!s) { s = document.createElement('button'); s.className = 'tool'; s.dataset.t = 'sol'; s.textContent = 'Show worked solution'; } s.hidden = false; if (ROOT) fb.after(s); s.onclick = () => { finish(false, 'Worked solution.'); if (a.choices) markRight(); }; },
+      last = () => { const s = sol(); return ROOT && s && !s.hidden && s.previousElementSibling === fb ? s : fb; };   // what has to be in view with the reply
     const voiced = t => { if ($('#voice').checked && !$('#voice').disabled && synth) speak(t, () => {}); };   // with the voice off the feedback box says it once, not the caption too
     /* what was wrong with choice j, in the unit's own words; nothing when `why` already opens on it */
     const wrongly = j => { const t = (a.whyNot && a.whyNot[j]) || '', flat = x => String(x).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').toLowerCase(), head = flat(t).split(' ').slice(0, 4).join(' '); return t && !flat(a.why).includes(head) ? t + ' ' : ''; };
-    const finish = (ok, lead, info, own = '') => { st.done = true; lower();   /* the answer lands in the picture: no calculator over it */ if (fb.nextElementSibling !== go) go.before(fb); askEl.querySelector('.keyhint')?.remove(); replay.hidden = false; picAlt(); if (b.eqDone && eqShown !== b.eqDone) renderEq(b, b.eqDone); syncPlay(); if (numIn) st.typed = numIn.value; fb.hidden = false; go.hidden = false; fb.classList.toggle('bad', !ok); fb.classList.toggle('ok', !!ok && !info); fb.classList.toggle('info', !!info); st.info = !!info; fb.classList.remove('note'); fb.innerHTML = `<strong>${lead}</strong> ${own}${a.why}`; st.fb = fb.innerHTML; st.ok = ok; voiced(lead + ' ' + own + a.why); askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-disabled', 'true')); go.focus({ preventScroll: true }); show(); };
+    const finish = (ok, lead, info, own = '') => { st.done = true; { const s = sol(), r2 = askEl.querySelector('.row2'); if (s && last() === s) r2 ? r2.append(s) : s.remove(); } lower();   /* the answer lands in the picture: no calculator over it */ if (fb.nextElementSibling !== go) go.before(fb); askEl.querySelector('.keyhint')?.remove(); replay.hidden = false; picAlt(); if (b.eqDone && eqShown !== b.eqDone) renderEq(b, b.eqDone); syncPlay(); if (numIn) st.typed = numIn.value; fb.hidden = false; go.hidden = false; fb.classList.toggle('bad', !ok); fb.classList.toggle('ok', !!ok && !info); fb.classList.toggle('info', !!info); st.info = !!info; fb.classList.remove('note'); fb.innerHTML = `<strong>${lead}</strong> ${own}${a.why}`; st.fb = fb.innerHTML; st.ok = ok; voiced(lead + ' ' + own + a.why); askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-disabled', 'true')); go.focus({ preventScroll: true }); show(); };
     /* the second miss: the right choice says so, by a ✓ and its weight, never by a colour of its own (§13) */
     const markRight = () => { const c = !st.ok && !a.guess && askEl.querySelector(`.choices button[data-j="${a.ans}"]`); if (c && !c.classList.contains('right')) { c.classList.add('right'); c.insertAdjacentHTML('beforeend', '<span class="vh">, the right answer</span>'); } };
     const lowest = () => { const r2 = askEl.querySelector('.row2'); return r2 && r2.getBoundingClientRect().bottom > fb.getBoundingClientRect().bottom ? r2 : fb; };
     /* a wrong choice keeps the focus, so a second Enter does nothing (the choice is closed); Tab and Shift+Tab go on to the open ones. The note and that
        choice are on screen together. Where they don't fit, the note has the focus, and Tab goes on to the next open choice */
-    const choice = (btn, next) => { const sc = ROOT.closest('.u-scroll'), seg = sc.querySelector('.u-seg:not([hidden])'); if (fb.getBoundingClientRect().bottom - btn.getBoundingClientRect().top <= sc.clientHeight - (seg ? seg.offsetHeight : 0) - 28) return reveal(fb, btn);
-      fb.tabIndex = -1; fb.focus({ preventScroll: true }); reveal(fb, fb); fb.onkeydown = e => { if (e.key !== 'Tab' || e.shiftKey || st.done || !next.isConnected) return; e.preventDefault(); next.focus({ preventScroll: true }); reveal(next); }; };
-    const nudge = (msg, btn, next) => { if (numIn && document.activeElement === numIn) numIn.select();   /* the next try replaces the last */
-      fb.hidden = false; fb.classList.remove('note'); fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> ${msg}`; voiced('Not yet. ' + msg.replace(/<[^>]+>/g, '')); if (ROOT && next && ROOT.closest('.u-scroll')) return choice(btn, next); reveal(ROOT ? fb : lowest(), (ROOT && askEl.querySelector('form')) || fb); };   // on a unit page the answer box stays in view above its feedback
-    const soft = msg => { fb.hidden = false; fb.classList.remove('bad'); fb.classList.add('note'); fb.innerHTML = msg; voiced(msg.replace(/<[^>]+>/g, '')); if (ROOT && !st.done && askEl.querySelector('form')) reveal(fb, askEl.querySelector('form')); else show(); };
+    const choice = (btn, next) => { const sc = ROOT.closest('.u-scroll'), seg = sc.querySelector('.u-seg:not([hidden])'), fits = () => last().getBoundingClientRect().bottom - btn.getBoundingClientRect().top <= sc.clientHeight - (seg ? seg.offsetHeight : 0) - (last() === fb ? 28 : 10); if (!fits() && last() !== fb && sc.tall) sc.tall(true); if (fits()) return reveal(last(), btn);
+      fb.tabIndex = -1; fb.focus({ preventScroll: true }); reveal(last(), fb); fb.onkeydown = e => { if (e.key !== 'Tab' || e.shiftKey || st.done || !next.isConnected) return; e.preventDefault(); next.focus({ preventScroll: true }); reveal(next); }; };
+    const nudge = (msg, btn, next) => { if (ROOT && numIn && st.tries) offer();   /* also for a mistake made again after the learner left the step and came back */
+      if (numIn && document.activeElement === numIn) numIn.select();   /* the next try replaces the last */
+      fb.hidden = false; fb.classList.remove('note'); fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> ${msg}`; voiced('Not yet. ' + msg.replace(/<[^>]+>/g, '')); if (ROOT && next && ROOT.closest('.u-scroll')) return choice(btn, next); reveal(ROOT ? last() : lowest(), (ROOT && askEl.querySelector('form')) || fb); };   // on a unit page the answer box stays in view above its feedback
+    const soft = msg => { fb.hidden = false; fb.classList.remove('bad'); fb.classList.add('note'); fb.innerHTML = msg; voiced(msg.replace(/<[^>]+>/g, '')); if (ROOT && !st.done && askEl.querySelector('form')) reveal(last(), askEl.querySelector('form')); else show(); };
     if (a.choices) askEl.querySelectorAll('.choices button').forEach(btn => btn.onclick = () => {
       if (st.done || btn.getAttribute('aria-disabled') === 'true') return;   // answered, or a choice already refused: the choices and the highlight stay as they were
       askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-pressed', 'false'));
@@ -965,7 +971,7 @@ function start() {
       if (a.guess) return finish(true, j === a.ans ? 'Your guess was right.' : `Your guess: ${btn.textContent}. Here is what actually happens.`, j !== a.ans, j === a.ans ? '' : wrongly(j));   // a guess that missed is a note, never a ✓ (§13)
       if (j === a.ans) return finish(true, 'Right.');
       st.tries++;
-      if (st.tries < 2) { btn.setAttribute('aria-disabled', 'true'); btn.classList.add('off'); btn.removeAttribute('aria-pressed'); btn.tabIndex = -1; const next = askEl.querySelector('.choices button:not([aria-disabled])'); return nudge(`${(a.whyNot && a.whyNot[j]) || 'That is not it.'} Try once more.`, btn, next); }
+      if (st.tries < 2) { btn.setAttribute('aria-disabled', 'true'); btn.classList.add('off'); btn.removeAttribute('aria-pressed'); btn.tabIndex = -1; const next = askEl.querySelector('.choices button:not([aria-disabled])'), sb = ROOT && !b.find; if (sb) offer(); return nudge(`${(a.whyNot && a.whyNot[j]) || 'That is not it.'} Try once more.${sb ? SOLB : ''}`, btn, next); }
       finish(false, 'Not quite.', false, wrongly(j)); markRight();
     });
     else if (a.expr) askEl.querySelector('form').onsubmit = e => {
@@ -974,7 +980,7 @@ function start() {
       if (!src) return soft('Type a formula first.');
       let ok = false;
       try { ok = LP.formulaMatch(src, a.expr, a.vars); } catch (err) { const bn = LP.bracketNote(src); if (bn) return soft(`${bn} Not counted as wrong.`); return soft((LP.formulaHint(src, { text: a.q, vars: a.vars, formulaHint: a.formulaHint }) || (/Unknown symbol/.test(err.message) ? `${err.message}. Use only ${Object.keys(a.vars).map(LP.prettyVar).join(', ')}, π, numbers, + − × ÷ ^ √ and brackets.` : `${err.message}.`)) + ' Not counted as wrong.'); }   /* it could not be read: a free note, as in practice */
-      const un = ok && LP.unfinished(src, a.unfinished, a.vars); if (un) { st.uns = (st.uns || 0) + 1; if (st.uns >= 3) askEl.querySelector('[data-t=sol]').hidden = false; soft(un); return numIn.focus({ preventScroll: true }); }   /* free, and the focus stays in the box: the note is a live region */
+      const un = ok && LP.unfinished(src, a.unfinished, a.vars); if (un) { st.uns = (st.uns || 0) + 1; if (st.uns >= 3) offer(); soft(un); return numIn.focus({ preventScroll: true }); }   /* free, and the focus stays in the box: the note is a live region */
       if (ok) return finish(true, ok === 'loose' ? 'Right. ' + LP.LOOSE : 'Right.');
       const trap = (a.traps || []).find(([t]) => { try { return sameFormula(src, t, a.vars); } catch (err) { return false; } });
       if (trap && /^Brackets:/.test(trap[1])) return soft(`${trap[1]} Not counted as wrong: add the brackets and check again.`);   /* notation: the same free nudge as in practice */

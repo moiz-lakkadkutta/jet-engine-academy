@@ -264,6 +264,9 @@ li:has(> .u-prow .n:not(:empty)) .u-prow .n{}
 .u-lesson .ask h2{font-size:var(--fs-body);font-weight:600;line-height:1.45;margin:0 0 var(--sp-3)}
 .u-lesson .ask .choices button{font-family:var(--f-ui);font-size:var(--fs-body);line-height:1.4;padding:var(--sp-2) var(--sp-3)}
 .u-lesson .ask .row2{margin-top:var(--sp-3)}
+.u-lesson .ask > .tool{display:block;margin-top:var(--sp-1)}   /* the worked solution, right under the reply (player.js offer) */
+.u-lesson .ask > .tool[hidden]{display:none}
+@media (max-width:599.98px){.u-page .ask:has(> .fb + .tool:not([hidden])) > .fb{margin-top:var(--sp-1);padding-block:var(--sp-2)}.u-page .ask:has(> .fb + .tool:not([hidden])) > .fb::before{top:var(--sp-2)}}
 .u-lesson .ask .panels.two{grid-template-columns:1fr}
 .u-lesson .ask.dstack{max-height:none;overflow:visible}
 .u-lesson .ask .replay{display:none!important}
