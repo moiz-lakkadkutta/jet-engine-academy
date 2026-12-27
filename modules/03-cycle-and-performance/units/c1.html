@@ -1396,7 +1396,7 @@ header .hkeys{display:none;font-size:var(--fs-min);color:var(--ink-3)}
       deep: Object.freeze(['m1.stage', 'm1.derive2', 'm1.turb', 'm1.inv', 'm1.exam']), gate: Object.freeze(['m1.design']),
       page: 'modules/05-turbomachinery/units/m1.html' }),
 
-    c1: Object.freeze({ id: 'c1', title: 'What you throw, minus what you swallow', minutes: 35, skills: Object.freeze(['c1.net', 'c1.ram', 'c1.two', 'c1.pres', 'c1.derive']),
+    c1: Object.freeze({ id: 'c1', title: 'What you throw, minus what you swallow', minutes: 50, skills: Object.freeze(['c1.net', 'c1.ram', 'c1.two', 'c1.pres', 'c1.derive']),
       deep: Object.freeze([]), gate: Object.freeze([]),
       page: 'modules/03-cycle-and-performance/units/c1.html' }),
     t1: Object.freeze({ id: 't1', title: 'Where did the heat come from?', minutes: 35, skills: Object.freeze(['t1.work', 't1.dT', 't1.power', 't1.sfee', 't1.derive']),
@@ -6374,7 +6374,7 @@ function make(cfg) {
     const move = () => { LINES.forEach((l, i) => { for (const k in l.moves) el.classList.toggle('m-' + k, clock >= T[i] + when(l, k)); }); };
     const show = i => { at = i; el.dataset.at = i; el.dataset.scene = LINES[i].scene; $('.o-say').innerHTML = `<span>${LINES[i].say}</span>`; const s = $('.o-safe'), on = !!SAFE && i >= SAFE.from && i <= SAFE.to; if (on !== !!s.firstChild) s.innerHTML = on ? `<span>${SAFE.text}</span>` : ''; };
     const card = () => { if (over_) return; over_ = true; cancelAnimationFrame(raf); if (S) S.stop(); el.classList.remove('o-hold'); el.dataset.at = LINES.length; el.dataset.scene = LINES.at(-1).scene; el.classList.add('o-end'); try { localStorage.setItem(KEY, '1'); } catch (e) {} $('.o-card h2').focus({ preventScroll: true }); };
-    const tick = now => { const step = Math.min(.25, (now - last) / 1000); last = now;
+    const tick = now => { const step = Math.max(0, Math.min(.25, (now - last) / 1000)); last = now;
       if (S && S.rec) { const t = S.at(); if (t != null) clock = t; } else { clock += step; if (S && S.done < at) clock = Math.min(clock, cut(at) - .01); }
       let i = 0; while (i + 1 < T.length && clock >= T[i + 1]) i++; if (i !== at) { show(i); if (S && !S.rec) S.play(i); } move(); bar.style.transform = `scaleX(${Math.min(1, clock / end)})`;
       if (clock >= end || S && S.over()) return card(); raf = requestAnimationFrame(tick); };
