@@ -9,6 +9,7 @@
     {"run":"ladder.mjs"},
     {"run":"method.mjs"},
     {"run":"missions.mjs"},
+    {"run":"open.mjs","args":["--width","{width}"]},
     {"run":"referee.mjs"},
     {"run":"routes.mjs"},
     {"run":"short.mjs"},

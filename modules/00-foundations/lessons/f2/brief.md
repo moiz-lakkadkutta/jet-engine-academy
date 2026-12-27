@@ -90,3 +90,27 @@ Core P1, P2, P4, P5, P6, plus:
 - **Printed working adds up,** and every range in a sense check covers its machines' draws. `test/skills.mjs` checks both.
 - **One rounding rule:** tolerance 1.5 % (6 % for values read from a graph), and 2 % where two large numbers are subtracted. 3-figure values along the way pass.
 - **Formula keys** come from the shared player, made from the question's own letters.
+
+## The opening (`fun/open.js`): the flight, fact by fact
+
+About 29 s before the lesson: two dials that disagree. The player is `kit/fun/open.js`. The flight is Air Transat 236, 24 August 2001, Toronto to Lisbon. Source for every row: *Accident Investigation Final Report, All Engines-out Landing Due to Fuel Exhaustion, Air Transat Airbus A330-243, Lajes, Azores, Portugal, 24 August 2001*, 22/ACCID/2001. Page = the number printed at the head of the page ("Pag N of 103"; its table of contents counts one more in places). Times are UTC.
+
+| In the opening | In the report | Page | Time |
+|---|---|---|---|
+| The middle of the night | Take-off 00:52; "clear of cloud, in dark, night-time conditions". So the picture has stars, no moon and no cloud. At 33°55' W the sun's time is about 2 h 16 min behind UTC: the leak began at about 02:20 there | 6, 20, 31 | 00:52, 04:38 |
+| High over the Atlantic, 39,000 ft | Cruise at FL 390 | 7, 31 | cruise; 06:13 |
+| 306 people on board | 13 crew and 293 passengers; table "Injuries to Persons", total 306 | 6, 10 | |
+| The engines are drinking as always; the flow dial "as always" | "Fuel-flow parameters and other engine indications were normal"; no "abnormally high fuel flow indications"; a review of engines and fuel flow found nothing (2.3.2, 2.4.2) | 57, 74, 78 | after 05:33 |
+| The tank is emptying, far too fast: 23.7 tonnes, 55 minutes later 12.3 tonnes | Fuel on board 23.7 t when the leak starts, 12.3 t at the imbalance message. The crew saw "an unbelievable fuel loss rate" | 20, 57 | 04:38, 05:33 |
+| The line of the tank | Fuel on board 26.2, 23.7, 21.8, 21.4, 18.7, 13.2, 12.3 t | 20 | 04:08, 04:38, 04:56, 04:58, 05:11, 05:30, 05:33 |
+| Everyone lived. All 306 people lived. | Fatal: 0. 16 passengers and 2 cabin crew were hurt in the evacuation, two of them seriously, so the opening never says "unharmed" | 7, 10 | after 06:45 |
+| Both engines silent; "stopped" twice | Right engine 06:13, left engine 06:26 | 7, 20 | 06:13, 06:26 |
+| The plane glided to an island | Engines-out descent to Lajes, Terceira Island, Azores; on the runway at 06:45 | 7 | 06:26 to 06:45 |
+| The lights of the island and the runway | The crew saw lights on the ground towards Terceira; the runway lights were flashed for them | 7, 31 | 06:26 to 06:45 |
+
+- The fuel on board is the report's own calculation from the recorded weight, not a reading of the gauge: the recorder kept only the trim tank (page 20). The opening shows it as the tank dial.
+- The flow dial has no number, because the report gives none for it. The aircraft drawings are simple shapes, not to scale.
+- The opening does not name the airline, the crew or a cause. "How can two dials disagree?" stays open: the lesson answers it.
+- These are the other aircraft's numbers. No sum in the lesson uses them, and no number of ESN 011's stands beside them.
+- ESN 011 is shown as the knowledge tree's 3D engine at take-off thrust, cut open, with its 18 fan blades: blue is cold air, orange is hot (`fun/engine-picture.mjs`).
+- **No recording yet:** the browser's own voice reads, sentence by sentence. A recording goes into `fun/open-voice.js` and needs no other change.
