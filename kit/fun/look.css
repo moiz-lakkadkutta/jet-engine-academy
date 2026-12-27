@@ -37,6 +37,10 @@ body.u-page .btn.primary:hover{background:var(--fun-go-hover)}
 .fun-mini{flex:none}.fun-mini .fun-pic{display:block;height:44px;width:auto}.fun-mini .fun-bp{stroke-width:4;stroke-dasharray:none}
 .fun-now .fun-mini{margin:-7px 0;padding:2px 4px;border-radius:var(--r-s);background:var(--fun-sky);--stage:var(--fun-sky);--stage-raise:var(--fun-sky-2);--stage-glow:var(--fun-sky-3);--ink:var(--fun-text);--ink-2:#c9ced4;--ink-3:#a0acbf}.fun-now .fun-pic{height:clamp(24px,6.2vw,34px)}
 @media (max-width:379px){.fun-now .fun-mini{display:none}}   /* no room beside the heading: the words say it */
+/* beside a problem with a picture the sheet on a desktop is narrow: the part's name takes two short lines and the small picture is a little smaller, so neither lies on the heading;
+   under 1280 px only the words have room there */
+@media (min-width:600px){.fun-now>span:last-child{max-width:97px}.fun-now .fun-pic{height:28px}}
+@media (min-width:600px) and (max-width:1279.98px){body:not(.u-nopic) .fun-now .fun-mini{display:none}}
 .fun-pic .fun-bp.next{stroke:var(--fun-c);fill:color-mix(in srgb,var(--fun-c) 45%,transparent)}
 
 /* ---- missions on the home (missions.js) ---- */
