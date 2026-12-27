@@ -103,4 +103,5 @@ A panel over the Watch, opened by a button on the stage. Without WebGL or three.
 
 - **From calc.js:** 20,200 kg at the start, the take-off flow at the end of the lever, the cruise flow.
 - **Assumed here, and said on the panel:** the clock runs 120 times faster than life; the leak is made up (1.4, 1.9 or 2.4 kg/s, starting between minute 18 and minute 48). Also assumed: the flow follows the lever at once. The scene is not to scale, but the level falls in step with the fuel left.
+- **The engine in it is ESN 011** as the knowledge tree shows it: the tree's lines and fan (`kit/fun/esn011.js`), 18 blades from the course reference. Drawn small; its glow and jet follow the lever. The test compares the lines with the tree's.
 - **No numbers from any real flight** are in it.

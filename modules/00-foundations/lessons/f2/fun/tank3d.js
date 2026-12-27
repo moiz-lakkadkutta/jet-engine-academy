@@ -45,7 +45,7 @@ const PURE = { RATE, END, MARK, TOP, LEAKS, WHEN, SPOTS, fresh, lever, outflow, 
 if (typeof document === 'undefined') { root.F2Tank3D = PURE; return; }
 
 const D = document, V = root.JetView3D, f = root.LP.f, P = root.F2P, icon = V && V.icon;
-if (!V || !root.Jet3D) return;
+if (!V || !root.Jet3D || !root.JetESN011) return;
 const HOME = { az: -14, pol: 74, zoom: 1 };
 const css = (n, or) => { const c = getComputedStyle(D.body); for (const k of n) { const v = c.getPropertyValue(k).trim(); if (v) return v; } return or; };
 const CSS = `
@@ -120,7 +120,7 @@ function controls() {
   const hunt = form === 'leak', b = $('.t3d-run'), what = going ? 'Pause' : 'Run'; $('.t3d-hunt').hidden = !hunt; b.hidden = $('.t3d-new').hidden = hunt && phase !== 'watch' && phase !== 'found'; b.setAttribute('aria-label', what); b.innerHTML = icon(going ? 'M8 5v14M16 5v14' : 'M8 5l11 7-11 7z');
   $('.t3d-go').hidden = phase === 'where'; $$('[data-spot]').forEach(x => x.hidden = phase !== 'where');
   $('.t3d-go').textContent = { ready: 'Start the engine', watch: 'They don’t agree!', found: 'Hide a new leak' }[phase] || '';
-  $('.t3d-note').textContent = `The clock runs ${RATE} times faster than life. The tank starts with ${kg(A.FUEL)}, as in the lesson.${hunt ? ' The leak is made up.' : ''} The engine is drawn small.`;
+  $('.t3d-note').textContent = `The clock runs ${RATE} times faster than life. The tank starts with ${kg(A.FUEL)}, as in the lesson.${hunt ? ' The leak is made up.' : ''} ESN 011 is drawn small.`;
 }
 const all = () => { controls(); words(); draw(); panel && panel.ask(); };
 function go(on) { going = on && !s.dry && s.t < END; if (form !== 'leak') tell(nowSay()); all(); }
@@ -142,26 +142,26 @@ function lookAt(i) { if (panel) { aim = i; panel.look({ az: [-160, 178, 160][i],
 function found() { const r = leak.rate; phase = 'found'; leak.shut = true; wet = 1; tell(`Found it, ${SPOTS[leak.spot][1]}! ${kgs(r)} got out before the meter could count it. Valve shut: the graphs agree again.`); going = !s.dry && s.t < END && !V.RM(); all(); if (box.contains(D.activeElement) && D.activeElement.matches('[data-spot]') || D.activeElement === D.body) $('.t3d-go').focus({ preventScroll: true }); }
 
 /* ---------- the scene ---------- */
-const TK = { x: -1.3, y: .82, w: 1.9, h: 1.15, d: 1.0 }, PIPE = .3, PUMP = .3, METER = 1.05, ENG = 2.05, BEADS = 26, DROPS = 36;
+const TK = { x: -1.3, y: .82, w: 1.9, h: 1.15, d: 1.0 }, PIPE = .3, PUMP = .3, METER = 1.05, ENG = { x: 2.72, y: .9, k: .325, turn: .56 }, BEADS = 26, DROPS = 36;
 const HOLE = [[-1.55, .42, -.55, -1], [PUMP, PIPE, -.27, -1], [.7, PIPE, -.11, -1]];
 let B = null;
 function build(c) {
   const { T, J, scene, view } = c, lib = J.materials(), M = k => { const m = lib.make(k, k, 'f2'); m.userData = {}; return m; }, fuelC = new T.Color(css(['--fun-fuel', '--fun-truck'], '#ffc02e')).convertSRGBToLinear();
   const add = (g, m, x = 0, y = 0, z = 0, to = scene) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); to.add(o); return o; }, boxG = (w, h, d) => new T.BoxGeometry(w, h, d), tube = (r, l, axis, n = 32) => { const g = new T.CylinderGeometry(r, r, l, n); if (axis === 'x') g.rotateZ(Math.PI / 2); if (axis === 'z') g.rotateX(Math.PI / 2); return g; };
   const sun = new T.DirectionalLight(0xfff4e6, .9); sun.position.set(-4, 7, 6); const rim = new T.DirectionalLight(0xa9c8ff, .7); rim.position.set(5, 4, -7); scene.add(sun, rim, new T.HemisphereLight(0xcfd8e6, 0x1a1410, .45));
-  const metal = M('ti'), dark = M('fadec'), pale = M('paint'), glass = new T.MeshStandardMaterial({ color: 0xbfd6f2, metalness: 0, roughness: .08, transparent: true, opacity: .16, depthWrite: false });
-  const fuel = new T.MeshStandardMaterial({ color: fuelC, metalness: 0, roughness: .4, envMapIntensity: .25, emissive: fuelC, emissiveIntensity: .12 });
+  const metal = M('ti'), dark = M('fadec'), pale = M('paint'), glass = new T.MeshStandardMaterial({ color: 0xbfd6f2, metalness: 0, roughness: .3, envMapIntensity: .4, transparent: true, opacity: .06, depthWrite: false });
+  const fuel = new T.MeshBasicMaterial({ color: fuelC, toneMapped: false });   // the lesson's gold as it is: light and tone would make it pale
   /* the floor and the stand */
-  add(new T.CylinderGeometry(3.1, 3.1, .06, 80), new T.MeshStandardMaterial({ color: new T.Color('#1b2b45').convertSRGBToLinear(), roughness: 1, envMapIntensity: .5 }), .3, -.09, 0); add(boxG(TK.w + .1, .2, TK.d + .1), dark, TK.x, .05, 0);
+  add(new T.CylinderGeometry(3.5, 3.5, .06, 80), new T.MeshStandardMaterial({ color: new T.Color('#1b2b45').convertSRGBToLinear(), roughness: 1, envMapIntensity: .5 }), .78, -.09, 0); add(boxG(TK.w + .1, .2, TK.d + .1), dark, TK.x, .05, 0);
   /* the tank: metal behind, at the sides, above and below; a window in front, with marks at every quarter */
   const { x, y, w, h, d } = TK, e = .05; add(boxG(w, h, e), metal, x, y, -d / 2); for (const k of [-1, 1]) add(boxG(e, h, d), metal, x + k * w / 2, y, 0); for (const k of [-1, 1]) add(boxG(w + e, e, d + e), metal, x, y + k * h / 2, 0);
   for (const k of [-1, 1]) { add(boxG(.09, h, .05), metal, x + k * (w / 2 - .03), y, d / 2); add(boxG(w, .07, .05), metal, x, y + k * (h / 2 - .02), d / 2); }
   add(tube(.12, .09), M('steel'), x - .5, y + h / 2 + .06, 0);
-  const full = h - .1, foot = y - h / 2 + .04, body = add(boxG(w - .08, 1, d - .1).translate(0, .5, 0), fuel, x, foot, -.01), skin = add(boxG(w - .08, .02, d - .1), new T.MeshStandardMaterial({ color: fuelC.clone().lerp(new T.Color(1, 1, 1), .25), roughness: .3, envMapIntensity: .4 }), x, foot, -.01);
+  const full = h - .1, foot = y - h / 2 + .04, body = add(boxG(w - .08, 1, d - .1).translate(0, .5, 0), fuel, x, foot, -.01), skin = add(boxG(w - .08, .02, d - .1), new T.MeshBasicMaterial({ color: fuelC.clone().lerp(new T.Color(1, 1, 1), .3), toneMapped: false }), x, foot, -.01);
   const win = add(boxG(w - .1, h - .08, .02), glass, x, y, d / 2 - .01); win.renderOrder = 3;
   for (let i = 1; i < 4; i++) add(boxG(i === 2 ? .3 : .18, .018, .012), pale, x + w / 2 - .22 - (i === 2 ? .06 : 0), foot + full * i / 4, d / 2 + .012);
   /* the pipe: glass, with the fuel running through it, then the pump, the meter and the engine */
-  const x0 = x + w / 2, x1 = ENG - .1; const pipe = add(tube(.085, x1 - x0, 'x'), glass, (x0 + x1) / 2, PIPE, 0); pipe.renderOrder = 3; for (const p of [x0 + .05, .7, METER - .28, METER + .28, x1 - .02]) add(tube(.125, .07, 'x'), M('steel'), p, PIPE, 0);
+  const x0 = x + w / 2, x1 = ENG.x - .66; const pipe = add(tube(.085, x1 - x0, 'x'), glass, (x0 + x1) / 2, PIPE, 0); pipe.renderOrder = 3; for (const p of [x0 + .05, .7, METER - .28, METER + .28, x1 - .02]) add(tube(.125, .07, 'x'), M('steel'), p, PIPE, 0);
   add(tube(.24, .34, 'x'), dark, PUMP, PIPE, 0); add(tube(.17, .46, 'x'), M('steel'), PUMP, PIPE, 0); add(boxG(.3, .25, .3), dark, PUMP, .1, 0); add(tube(.1, .22), pale, PUMP, PIPE + .3, 0);
   const beads = new T.InstancedMesh(new T.SphereGeometry(.055, 12, 8), fuel, BEADS); scene.add(beads);
   add(tube(.14, .3, 'x'), M('steel'), METER, PIPE, 0); add(tube(.05, .3), M('steel'), METER, PIPE + .2, 0); add(tube(.4, .12, 'z', 48), dark, METER, PIPE + .62, 0);
@@ -169,28 +169,26 @@ function build(c) {
     for (let i = 0; i <= 15; i++) { const a = at(i / 5), big = i % 5 === 0, r = big ? 88 : 98; g.lineWidth = big ? 8 : 4; g.beginPath(); g.moveTo(128 + r * Math.cos(a), 128 + r * Math.sin(a)); g.lineTo(128 + 112 * Math.cos(a), 128 + 112 * Math.sin(a)); g.stroke(); if (big) g.fillText(String(i / 5), 128 + 64 * Math.cos(a), 128 + 64 * Math.sin(a)); } g.font = '500 28px sans-serif'; g.fillText('kg/s', 128, 200); }, true);
   add(new T.CircleGeometry(.36, 48), new T.MeshBasicMaterial({ map: face, toneMapped: false }), METER, PIPE + .62, .065);
   const needle = new T.Group(); needle.position.set(METER, PIPE + .62, .08); scene.add(needle); add(boxG(.03, .3, .012), new T.MeshBasicMaterial({ color: new T.Color('#c4320a').convertSRGBToLinear(), toneMapped: false }), 0, .11, 0, needle); add(tube(.035, .02, 'z', 20), dark, 0, 0, .005, needle);
-  /* the engine, small: air goes in at the left, the hot jet comes out at the right */
-  const eng = new T.Group(); eng.position.set(ENG, PIPE + .5, 0); scene.add(eng); const lathe = (pts, m) => { const g = new T.LatheGeometry(pts.map(([a, r]) => new T.Vector2(r, a)), 56); g.rotateZ(-Math.PI / 2); m = m.clone(); m.side = T.DoubleSide; return add(g, m, 0, 0, 0, eng); };
-  lathe([[-.42, .36], [-.47, .39], [-.45, .43], [-.3, .47], [.1, .46], [.42, .33], [.42, .3], [.1, .4], [-.3, .4], [-.42, .36]], pale); lathe([[.2, .27], [.45, .22], [.6, .16], [.58, .13], [.2, .2]], M('nickel')); add(boxG(.16, .5, .16), dark, 0, -.52, 0, eng); lathe([[.45, .1], [.72, 0]], dark);
-  const fan = new T.Group(); fan.position.x = -.3; eng.add(fan); const blade = boxG(.03, .27, .1); for (let i = 0; i < 14; i++) { const p = new T.Group(); p.rotation.x = i / 14 * Math.PI * 2; const b = add(blade, M('alu'), 0, .24, 0, p); b.rotation.y = .7; fan.add(p); } const nose = new T.Mesh(new T.ConeGeometry(.11, .2, 28), dark); nose.rotation.z = Math.PI / 2; nose.position.x = -.08; fan.add(nose);
-  const jet = add(new T.ConeGeometry(.13, 1, 28, 1, true).rotateZ(-Math.PI / 2).translate(.5, 0, 0), new T.MeshBasicMaterial({ color: new T.Color('#ff9a4a').convertSRGBToLinear(), transparent: true, opacity: .75, depthWrite: false, toneMapped: false, blending: T.AdditiveBlending, side: T.DoubleSide }), .56, 0, 0, eng);
+  /* the engine: the course's own ESN 011, small, turned so that you look into its intake and into the cut */
+  const eng = root.JetESN011.make({ T, J, blades: root.LP.ref('esn011.design.fanBlades') }), k = ENG.k; eng.group.scale.setScalar(k); eng.group.rotation.y = ENG.turn; eng.group.position.set(ENG.x + 1.2 * k * Math.cos(ENG.turn), ENG.y, -1.2 * k * Math.sin(ENG.turn)); scene.add(eng.group);
+  add(boxG(.16, ENG.y - .45, .16), dark, ENG.x, (ENG.y - .45) / 2 - .06, 0);
   /* the leak: drops in an arc, and the wet floor under them */
   const drops = new T.InstancedMesh(new T.SphereGeometry(.036, 10, 8), fuel, DROPS), pool = add(new T.CylinderGeometry(.36, .36, .012, 40), fuel, 0, -.05, 0), hit = add(new T.SphereGeometry(.34, 12, 8), new T.MeshBasicMaterial({ visible: false })); drops.frustumCulled = beads.frustumCulled = false; scene.add(drops);
   view.querySelectorAll('.t3d-tag').forEach(t => t.remove());
-  const tags = [['tank', x, y + h / 2 + .3], ['pump', PUMP, -.2], ['flow meter', METER, PIPE + 1.2], ['engine', ENG + .1, -.12]].map(([t, a, b]) => { const el = D.createElement('span'); el.className = 't3d-tag'; el.setAttribute('aria-hidden', 'true'); el.textContent = t; view.append(el); return { el, p: new T.Vector3(a, b, 0) }; });
-  B = { T, body, skin, full, foot, beads, needle, fan, jet, drops, pool, hit, tags, x0, x1, run: 0, m4: new T.Matrix4(), v3: new T.Vector3(), at: new T.Vector3(.3, .72, 0), to: new T.Vector3() };
+  const tags = [['tank', x, y + h / 2 + .3], ['pump', PUMP, -.2], ['flow meter', METER - .16, PIPE + 1.2], ['ESN 011', ENG.x + .35, -.12]].map(([t, a, b]) => { const el = D.createElement('span'); el.className = 't3d-tag'; el.setAttribute('aria-hidden', 'true'); el.textContent = t; view.append(el); return { el, p: new T.Vector3(a, b, 0) }; });
+  B = { T, body, skin, full, foot, beads, needle, eng, drops, pool, hit, tags, x0, x1, run: 0, m4: new T.Matrix4(), v3: new T.Vector3(), at: new T.Vector3(), to: new T.Vector3() };
 }
 /* the camera: the whole row fits from every side; when you look behind a part, it moves there */
-function place(c, v) { const { cam } = c, a = v.az * Math.PI / 180, p = v.pol * Math.PI / 180, q = aim == null ? [.3, .72, 0] : [HOLE[aim][0], HOLE[aim][1] + .2, HOLE[aim][2]]; B.at.set(...q);
-  const r = V.fit(2.72, 1.12, cam.aspect, cam.fov) + .7; cam.position.set(q[0] + r * Math.sin(p) * Math.sin(a), q[1] + r * Math.cos(p), q[2] + r * Math.sin(p) * Math.cos(a)); cam.lookAt(B.at); }
+function place(c, v) { const { cam } = c, a = v.az * Math.PI / 180, p = v.pol * Math.PI / 180, q = aim == null ? [.66, .74, 0] : [HOLE[aim][0], HOLE[aim][1] + .2, HOLE[aim][2]]; B.at.set(...q);
+  const r = V.fit(3.16, 1.12, cam.aspect, cam.fov) + .7; cam.position.set(q[0] + r * Math.sin(p) * Math.sin(a), q[1] + r * Math.cos(p), q[2] + r * Math.sin(p) * Math.cos(a)); cam.lookAt(B.at); }
 const skip = sec => { run(s, sec, leak); };
 function frame(c, dt) {
   const calm = V.RM(); if (going) { skip(dt / 1000 * RATE); if (s.dry || s.t >= END) { going = false; controls(); if (form !== 'leak') tell(nowSay()); else if (phase === 'watch') tell('The paper is full, or the tank is dry. Look back: where does the tank’s line bend? Then tap the button.'); } words(); draw(); }
   const k = s.m / A.FUEL, W = going ? s.W : 0, { m4, v3 } = B; B.body.visible = k > .002; B.body.scale.y = Math.max(.002, k * B.full); B.skin.position.y = B.foot + k * B.full; B.skin.visible = k > .002;
-  B.needle.rotation.z = (120 - 240 * s.W / TOP) * Math.PI / 180; B.jet.visible = s.W > 0; B.jet.scale.set(.15 + .75 * s.W / F.Wto, .7 + .4 * s.W / F.Wto, .7 + .4 * s.W / F.Wto);
-  if (!calm) { spun += W / F.Wto * dt / 1000; B.fan.rotation.x = -spun * 14; }
+  B.needle.rotation.z = (120 - 240 * s.W / TOP) * Math.PI / 180; B.eng.burn(s.W / F.Wto);
+  if (!calm) { spun += W / F.Wto * dt / 1000; B.eng.turn(spun * 14); }
   const L = B.x1 - B.x0; for (let i = 0; i < BEADS; i++) B.beads.setMatrixAt(i, m4.makeTranslation(B.x0 + (i / BEADS * L + spun * 1.6) % L, PIPE, 0)); B.beads.visible = k > .002; B.beads.instanceMatrix.needsUpdate = true;
-  const on = leaking() && !s.dry, spill = leaking() || wet > 0 && phase === 'found'; B.drops.visible = on; B.pool.visible = spill && phase !== 'watch';   /* from the front the wet floor would tell before the graphs do */
+  const on = leaking() && !s.dry, spill = leaking() || wet > 0 && phase === 'found'; B.drops.visible = on && phase !== 'watch'; B.pool.visible = spill && phase !== 'watch';   /* a drop or a wet floor would tell before the graphs do */
   if (spill) { const [x, y, z, dir] = HOLE[leak.spot]; B.pool.position.set(x, -.05, z + dir * .42); B.hit.position.set(x, y - .1, z + dir * .2);
     if (on) { if (!calm) B.run += dt / 1000; const fall = Math.sqrt(2 * (y + .05) / 2.2); for (let i = 0; i < DROPS; i++) { const u = (i / DROPS * fall + B.run * .8) % fall; B.drops.setMatrixAt(i, m4.makeTranslation(x + Math.sin(i * 7.3) * .09 * u, y - 1.1 * u * u, z + dir * (.42 / fall) * u)); } B.drops.instanceMatrix.needsUpdate = true; } }
   return going || on && !calm;
@@ -198,7 +196,7 @@ function frame(c, dt) {
 /* the parts' names, where they are on the screen; a name that would touch the one before it, or leave the view, waits */
 function drawn(c) { const w = c.view.clientWidth, h = c.view.clientHeight, put = []; for (const t of B.tags) { const p = B.v3.copy(t.p).project(c.cam), tw = t.wide || (t.wide = t.el.offsetWidth), x = (p.x + 1) * w / 2, y = Math.max(10, (1 - p.y) * h / 2), ok = aim == null && !(t.el.textContent === 'pump' && leak && leak.spot === 1 && Math.abs(panel.view().az) > 90) && p.z < 1 && x > tw / 2 + 2 && x < w - tw / 2 - 2 && y < h - 8 && !put.some(q => Math.abs(q.x - x) < (q.w + tw) / 2 + 6 && Math.abs(q.y - y) < 18);
   t.el.style.visibility = ok ? '' : 'hidden'; if (ok) put.push({ x, y, w: tw }); t.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; } }
-function tap(c, ray) { if (form !== 'leak' || !leaking() || phase === 'found') return; const h = ray.intersectObject(B.hit)[0]; if (!h) return;
+function tap(c, ray) { if (phase !== 'where') return; const h = ray.intersectObject(B.hit)[0]; if (!h) return;
   const wall = ray.intersectObjects(c.scene.children, true).find(o => ![B.hit, B.drops, B.pool, B.beads].includes(o.object) && !o.object.material.transparent); if (wall && wall.distance < h.distance) return; found(); }
 
 /* ---------- the panel ---------- */
@@ -213,5 +211,5 @@ function opened(k) { if (k !== key) { key = k; form = k.split(' ')[0]; leak = nu
 V.start(() => { panel = V.panel({ id: 't3d', title: TITLE.slope, label: '3D fuel tank with its pump, flow meter and engine.', closeLabel: 'Close the tank', css: CSS, say: SAY, side: SIDE,
   button: k => k.startsWith('leak') ? 'Find the leak' : 'Try the tank', when: () => { const k = formOf(V.step(), P); return k && `${k} ${root.__lesson.idx()}`; }, home: () => HOME, reset: () => { aim = null; }, build, place, frame, drawn, tap, made, opened, closed: () => { going = false; } }); });
 root.F2Tank3D = { ...PURE, open: () => panel && panel.open(), close: () => panel && panel.close(), seed: r => { rnd = r; }, skip: sec => { if (going) skip(sec); panel.ask(); },   /* for the tests: chance, and the clock */
-  state: () => ({ ...(panel ? panel.state() : {}), form, phase, going, s: { ...s, pts: s.pts.slice() }, leak: leak && { ...leak }, aim, said: told, wet: !!B && B.pool.visible }) };
+  state: () => ({ ...(panel ? panel.state() : {}), form, phase, going, s: { ...s, pts: s.pts.slice() }, leak: leak && { ...leak }, aim, said: told, wet: !!B && (B.pool.visible || B.drops.visible), blades: B && B.eng.blades }) };
 })(typeof window !== 'undefined' ? window : globalThis);
