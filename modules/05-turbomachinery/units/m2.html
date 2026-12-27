@@ -3700,7 +3700,8 @@ function start() {
     cardEl.innerHTML = `${c.kick ? `<p class="kick">${c.kick}</p>` : ''}${c.title ? `<h2${ROOT ? ' aria-level="3"' : ''}>${c.title}</h2>` : ''}${c.big ? `<div class="big">${c.big}</div>` : ''}${c.body ? `<p>${c.body}</p>` : ''}${c.src ? `<p class="src">Source: ${c.src}</p>` : ''}${c.cta ? `<p><a class="btn primary" href="${c.cta.href}">${c.cta.label}</a></p>` : ''}`;
   }
   const capOn = () => $('#cc').checked || !$('#voice').checked;
-  function renderCaption(text, on = -1, tail = false) { cap.parentElement.classList.toggle('quiet', !capOn()); cap.innerHTML = sentences(text).map((s, i) => `<span class="s${i === on ? ' on' : ''}">${s}</span>`).join(' '); if (L.capFit) L.capFit(on >= 0); scrollCap(tail); capEdge(); hiQ.clear(); cuePic(text, on); cueEq(text, on); hiBoard(); cueLoops(text, on); }
+
+  function renderCaption(text, on = -1, tail = false, shown = false) { cap.parentElement.classList.toggle('quiet', !capOn() && !shown); cap.setAttribute('aria-live', shown ? 'polite' : capLive()); cap.innerHTML = sentences(text).map((s, i) => `<span class="s${i === on ? ' on' : ''}">${s}</span>`).join(' '); if (L.capFit) L.capFit(on >= 0, shown); scrollCap(tail); capEdge(); hiQ.clear(); cuePic(text, on); cueEq(text, on); hiBoard(); cueLoops(text, on); }
 
 
   const scrollCap = tail => { const s = cap.querySelector('.s.on') || (tail ? cap.lastElementChild : null);
@@ -3819,12 +3820,16 @@ function start() {
   const synth = window.speechSynthesis || null;
 
 
+
   let VO = window.LESSON_VOICE;
   const probe = document.createElement('audio'), playable = v => v && v.clips && probe.canPlayType && probe.canPlayType(v.mime) ? v.clips : null;
   let clips = playable(VO);
 
 
   let voiceWait = !!(ROOT && L.voiceLoading), muted = false;
+
+  const recorded = () => VO && VO.clips ? Object.keys(VO.clips).length > 0 : !!(ROOT && L.voiceLoading);
+  const againName = () => { $('#again').textContent = recorded() ? 'Explain again' : 'Explain again, slower'; }; againName();
   const voiceEvent = k => { if (L.onVoice) try { L.onVoice(k); } catch (e) {} };
   let voice = null, sayTok = 0, timer = 0, clip = null, sayingRec = false;
   const pickVoice = () => { if (!synth) return; const vs = synth.getVoices().filter(v => /^en/i.test(v.lang)); voice = vs.find(v => /Daniel|Samantha|Google UK English|Serena|Karen/i.test(v.name)) || vs[0] || null; };
@@ -3855,7 +3860,7 @@ function start() {
       else timer = setTimeout(next, Math.max(1400, part.split(/\s+/).length / (2.7 * rate() * slow) * 1000));
     };
     const rec = clips && slow === 1 && clips[text];
-    sayingRec = !!(ROOT && slow === 1 && text === (B[idx] || {}).say && (!clips || rec));
+    sayingRec = !!(ROOT && slow === 1 && text === (B[idx] || {}).say && (rec || !clips && L.voiceLoading));
     if (!rec || !$('#voice').checked || $('#voice').disabled) return next();
 
     const a = clip = new Audio(`data:${VO.mime};base64,${rec.a}`); a.playbackRate = rate();
@@ -3870,10 +3875,16 @@ function start() {
   }
 
 
-  const reveal = (el, top) => requestAnimationFrame(() => {
+  const rest = () => { if (!playing) return; playing = false; hush(); renderCaption(B[idx].say); syncPlay(); };
+
+  const showAll = t => { hush(); const my = sayTok; cap.parentElement.classList.remove('quiet'); cap.setAttribute('aria-live', 'polite'); requestAnimationFrame(() => { if (my === sayTok) renderCaption(t, -1, false, true); }); };
+
+
+  const reveal = (el, top, again) => requestAnimationFrame(() => {
     if (ROOT) {
       const sc = ROOT.closest('.u-scroll'); if (!sc || ROOT.closest('[hidden]')) return;
-      const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), lo = (seg ? seg.getBoundingClientRect().height : 0) + S.top + 12, foot = el.matches('.go') && top && getComputedStyle(el).position === 'sticky' ? el.offsetHeight + 24 : 0, hi = S.bottom - 16 - foot, r = (foot ? top : el).getBoundingClientRect(), t = (top || el).getBoundingClientRect();
+      const seg = sc.querySelector('.u-seg:not([hidden])'), S = sc.getBoundingClientRect(), lo = (seg ? seg.getBoundingClientRect().height : 0) + S.top + (el.dataset.t === 'sol' ? 4 : 12), foot = el.matches('.go') && top && getComputedStyle(el).position === 'sticky' ? el.offsetHeight + 24 : 0, hi = S.bottom - (el.dataset.t === 'sol' ? 2 : 16) - foot, r = (foot ? top : el).getBoundingClientRect(), t = (top || el).getBoundingClientRect();
+      if (el.dataset.t === 'sol' && !again && r.bottom - t.top > hi - lo && sc.tall) { sc.tall(true); return reveal(el, top, true); }
       let dy = r.bottom > hi ? r.bottom - hi : 0; if (Math.min(t.top, r.top) - dy < lo) dy = Math.min(t.top, r.top) - lo;
       if (Math.abs(dy) > 1) sc.scrollBy({ top: dy, behavior: reduce ? 'auto' : 'smooth' }); return; }
     const c = document.querySelector('.controls'), bar = getComputedStyle(c).position === 'sticky' ? c.getBoundingClientRect().top : innerHeight, r = el.getBoundingClientRect(), t = (top || el).getBoundingClientRect();
@@ -3974,21 +3985,26 @@ function start() {
     if (a.expr) LP.bindSymkeys(askEl, numIn);
     const show = () => (st.done && fitDone()) || (st.done && LP.readFirst(fb, [go]) ? reveal(fb, fb) : reveal(go.hidden ? fb : go, fb));
 
-    const SOLB = ' A worked solution is available below.', offer = () => { askEl.querySelector('[data-t=sol]').hidden = false; };
-    const voiced = t => { if ($('#voice').checked && !$('#voice').disabled && synth) speak(t, () => {}); };
+    const SOLB = ROOT ? '<span class="vh"> A worked solution is available below.</span>' : ' A worked solution is available below.',
+      sol = () => askEl.querySelector('[data-t=sol]'),
+
+      offer = () => { let s = sol(); if (!s) { s = document.createElement('button'); s.className = 'tool'; s.dataset.t = 'sol'; s.textContent = 'Show worked solution'; } s.hidden = false; if (ROOT) fb.after(s); s.onclick = () => { finish(false, 'Worked solution.'); if (a.choices) markRight(); }; },
+      last = () => { const s = sol(); return ROOT && s && !s.hidden && s.previousElementSibling === fb ? s : fb; };
+    const voiced = t => { if (!$('#voice').checked || $('#voice').disabled) return; if (recorded()) return rest(); if (synth) speak(t, () => {}); };
 
     const wrongly = j => { const t = (a.whyNot && a.whyNot[j]) || '', flat = x => String(x).replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').toLowerCase(), head = flat(t).split(' ').slice(0, 4).join(' '); return t && !flat(a.why).includes(head) ? t + ' ' : ''; };
-    const finish = (ok, lead, info, own = '') => { st.done = true; lower();    if (fb.nextElementSibling !== go) go.before(fb); askEl.querySelector('.keyhint')?.remove(); replay.hidden = false; picAlt(); if (b.eqDone && eqShown !== b.eqDone) renderEq(b, b.eqDone); syncPlay(); if (numIn) st.typed = numIn.value; fb.hidden = false; go.hidden = false; fb.classList.toggle('bad', !ok); fb.classList.toggle('ok', !!ok && !info); fb.classList.toggle('info', !!info); st.info = !!info; fb.classList.remove('note'); fb.innerHTML = `<strong>${lead}</strong> ${own}${a.why}`; st.fb = fb.innerHTML; st.ok = ok; voiced(lead + ' ' + own + a.why); askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-disabled', 'true')); go.focus({ preventScroll: true }); show(); };
+    const finish = (ok, lead, info, own = '') => { st.done = true; { const s = sol(), r2 = askEl.querySelector('.row2'); if (s && last() === s) r2 ? r2.append(s) : s.remove(); } lower();    if (fb.nextElementSibling !== go) go.before(fb); askEl.querySelector('.keyhint')?.remove(); replay.hidden = false; picAlt(); if (b.eqDone && eqShown !== b.eqDone) renderEq(b, b.eqDone); syncPlay(); if (numIn) st.typed = numIn.value; fb.hidden = false; go.hidden = false; fb.classList.toggle('bad', !ok); fb.classList.toggle('ok', !!ok && !info); fb.classList.toggle('info', !!info); st.info = !!info; fb.classList.remove('note'); fb.innerHTML = `<strong>${lead}</strong> ${own}${a.why}`; st.fb = fb.innerHTML; st.ok = ok; voiced(lead + ' ' + own + a.why); askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-disabled', 'true')); go.focus({ preventScroll: true }); show(); };
 
     const markRight = () => { const c = !st.ok && !a.guess && askEl.querySelector(`.choices button[data-j="${a.ans}"]`); if (c && !c.classList.contains('right')) { c.classList.add('right'); c.insertAdjacentHTML('beforeend', '<span class="vh">, the right answer</span>'); } };
     const lowest = () => { const r2 = askEl.querySelector('.row2'); return r2 && r2.getBoundingClientRect().bottom > fb.getBoundingClientRect().bottom ? r2 : fb; };
 
 
-    const choice = (btn, next) => { const sc = ROOT.closest('.u-scroll'), seg = sc.querySelector('.u-seg:not([hidden])'); if (fb.getBoundingClientRect().bottom - btn.getBoundingClientRect().top <= sc.clientHeight - (seg ? seg.offsetHeight : 0) - 28) return reveal(fb, btn);
-      fb.tabIndex = -1; fb.focus({ preventScroll: true }); reveal(fb, fb); fb.onkeydown = e => { if (e.key !== 'Tab' || e.shiftKey || st.done || !next.isConnected) return; e.preventDefault(); next.focus({ preventScroll: true }); reveal(next); }; };
-    const nudge = (msg, btn, next) => { if (numIn && document.activeElement === numIn) numIn.select();
-      fb.hidden = false; fb.classList.remove('note'); fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> ${msg}`; voiced('Not yet. ' + msg.replace(/<[^>]+>/g, '')); if (ROOT && next && ROOT.closest('.u-scroll')) return choice(btn, next); reveal(ROOT ? fb : lowest(), (ROOT && askEl.querySelector('form')) || fb); };
-    const soft = msg => { fb.hidden = false; fb.classList.remove('bad'); fb.classList.add('note'); fb.innerHTML = msg; voiced(msg.replace(/<[^>]+>/g, '')); if (ROOT && !st.done && askEl.querySelector('form')) reveal(fb, askEl.querySelector('form')); else show(); };
+    const choice = (btn, next) => { const sc = ROOT.closest('.u-scroll'), seg = sc.querySelector('.u-seg:not([hidden])'), fits = () => last().getBoundingClientRect().bottom - btn.getBoundingClientRect().top <= sc.clientHeight - (seg ? seg.offsetHeight : 0) - (last() === fb ? 28 : 10); if (!fits() && last() !== fb && sc.tall) sc.tall(true); if (fits()) return reveal(last(), btn);
+      fb.tabIndex = -1; fb.focus({ preventScroll: true }); reveal(last(), fb); fb.onkeydown = e => { if (e.key !== 'Tab' || e.shiftKey || st.done || !next.isConnected) return; e.preventDefault(); next.focus({ preventScroll: true }); reveal(next); }; };
+    const nudge = (msg, btn, next) => { if (ROOT && numIn && st.tries) offer();
+      if (numIn && document.activeElement === numIn) numIn.select();
+      fb.hidden = false; fb.classList.remove('note'); fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> ${msg}`; voiced('Not yet. ' + msg.replace(/<[^>]+>/g, '')); if (ROOT && next && ROOT.closest('.u-scroll')) return choice(btn, next); reveal(ROOT ? last() : lowest(), (ROOT && askEl.querySelector('form')) || fb); };
+    const soft = msg => { fb.hidden = false; fb.classList.remove('bad'); fb.classList.add('note'); fb.innerHTML = msg; voiced(msg.replace(/<[^>]+>/g, '')); if (ROOT && !st.done && askEl.querySelector('form')) reveal(last(), askEl.querySelector('form')); else show(); };
     if (a.choices) askEl.querySelectorAll('.choices button').forEach(btn => btn.onclick = () => {
       if (st.done || btn.getAttribute('aria-disabled') === 'true') return;
       askEl.querySelectorAll('.choices button').forEach(x => x.setAttribute('aria-pressed', 'false'));
@@ -3997,7 +4013,7 @@ function start() {
       if (a.guess) return finish(true, j === a.ans ? 'Your guess was right.' : `Your guess: ${btn.textContent}. Here is what actually happens.`, j !== a.ans, j === a.ans ? '' : wrongly(j));
       if (j === a.ans) return finish(true, 'Right.');
       st.tries++;
-      if (st.tries < 2) { btn.setAttribute('aria-disabled', 'true'); btn.classList.add('off'); btn.removeAttribute('aria-pressed'); btn.tabIndex = -1; const next = askEl.querySelector('.choices button:not([aria-disabled])'); return nudge(`${(a.whyNot && a.whyNot[j]) || 'That is not it.'} Try once more.`, btn, next); }
+      if (st.tries < 2) { btn.setAttribute('aria-disabled', 'true'); btn.classList.add('off'); btn.removeAttribute('aria-pressed'); btn.tabIndex = -1; const next = askEl.querySelector('.choices button:not([aria-disabled])'), sb = ROOT && !b.find; if (sb) offer(); return nudge(`${(a.whyNot && a.whyNot[j]) || 'That is not it.'} Try once more.${sb ? SOLB : ''}`, btn, next); }
       finish(false, 'Not quite.', false, wrongly(j)); markRight();
     });
     else if (a.expr) askEl.querySelector('form').onsubmit = e => {
@@ -4006,7 +4022,7 @@ function start() {
       if (!src) return soft('Type a formula first.');
       let ok = false;
       try { ok = LP.formulaMatch(src, a.expr, a.vars); } catch (err) { const bn = LP.bracketNote(src); if (bn) return soft(`${bn} Not counted as wrong.`); return soft((LP.formulaHint(src, { text: a.q, vars: a.vars, formulaHint: a.formulaHint }) || (/Unknown symbol/.test(err.message) ? `${err.message}. Use only ${Object.keys(a.vars).map(LP.prettyVar).join(', ')}, π, numbers, + − × ÷ ^ √ and brackets.` : `${err.message}.`)) + ' Not counted as wrong.'); }
-      const un = ok && LP.unfinished(src, a.unfinished, a.vars); if (un) { st.uns = (st.uns || 0) + 1; if (st.uns >= 3) askEl.querySelector('[data-t=sol]').hidden = false; soft(un); return numIn.focus({ preventScroll: true }); }
+      const un = ok && LP.unfinished(src, a.unfinished, a.vars); if (un) { st.uns = (st.uns || 0) + 1; if (st.uns >= 3) offer(); soft(un); return numIn.focus({ preventScroll: true }); }
       if (ok) return finish(true, ok === 'loose' ? 'Right. ' + LP.LOOSE : 'Right.');
       const trap = (a.traps || []).find(([t]) => { try { return sameFormula(src, t, a.vars); } catch (err) { return false; } });
       if (trap && /^Brackets:/.test(trap[1])) return soft(`${trap[1]} Not counted as wrong: add the brackets and check again.`);
@@ -4125,7 +4141,7 @@ function start() {
   for (const q of [DOCK, '(min-width:600px) and (max-height:439.98px)', '(max-height:659.98px)', '(max-height:689.98px)', '(max-height:699.98px)', '(max-height:759.98px)', '(max-height:779.98px)', '(max-height:799.98px)', '(max-width:389.98px)']) matchMedia(q).addEventListener('change', () => { const svg = picEl.querySelector('svg'); if (svg && LP.bare) LP.bare(svg); LP.crop(svg); });
   if (window.ResizeObserver) new ResizeObserver(fitRoom).observe(document.querySelector('.controls'));
 
-  const liveCap = () => { cap.setAttribute('aria-live', $('#voice').checked && !$('#voice').disabled ? 'off' : 'polite'); };
+  const capLive = () => $('#voice').checked && !$('#voice').disabled ? 'off' : 'polite', liveCap = () => cap.setAttribute('aria-live', capLive());
   $('#voice').addEventListener('change', liveCap); queueMicrotask(liveCap);
 
   let idx = 0, playing = false, ended = false, focusAsk = false;
@@ -4231,7 +4247,7 @@ function start() {
     }
     go_(idx + 1);
   };
-  $('#again').onclick = () => { const b = B[idx]; if (!b) return; playing = false; syncPlay(); const hint1 = b.ask && b.ask.hints && b.ask.hints.length ? ` A first hint: ${b.ask.hints[0]}` : '', t = b.more ? (hint1 ? hint1.trim() + ' ' + b.more : b.more) : hint1 ? b.say + hint1 : b.say;  speak(t, () => {}, 0.85); };
+  $('#again').onclick = () => { const b = B[idx]; if (!b) return; playing = false; syncPlay(); const hint1 = b.ask && b.ask.hints && b.ask.hints.length ? ` A first hint: ${b.ask.hints[0]}` : '', t = b.more ? (hint1 ? hint1.trim() + ' ' + b.more : b.more) : hint1 ? b.say + hint1 : b.say;  if (recorded()) return showAll(t); speak(t, () => {}, 0.85); };
 
 
 
@@ -4266,7 +4282,7 @@ function start() {
 
 
     pause: () => { if (playing) { playing = false; hush(); renderCaption(B[idx] ? B[idx].say : ''); syncPlay(); } },
-    setVoice: v => { VO = v; clips = playable(v); voiceWait = false; if (!synth && !muted) { $('#voice').disabled = !clips; $('#voice').checked = !!clips; $('#voice').dispatchEvent(new Event('change')); } syncPlay(); },
+    setVoice: v => { VO = v; clips = playable(v); voiceWait = false; againName(); if (!synth && !muted) { $('#voice').disabled = !clips; $('#voice').checked = !!clips; $('#voice').dispatchEvent(new Event('change')); } syncPlay(); },
     replay: () => { playing = true; go_(idx); }, lineMode,
 
 
@@ -5728,6 +5744,21 @@ const hold = (it, sc, place) => { place(); if (sc.settled) sc.settled(); const r
 
 
 
+
+
+
+const BEGUN = new WeakSet(), begin = el => { if (BEGUN.has(el) || el.watched) return; el.watched = true; const on = e => { if (e.isTrusted && (e.type !== 'keydown' || e.target.matches('input') && e.key !== 'Tab')) BEGUN.add(el); }; ['input', 'click', 'keydown'].forEach(e => el.addEventListener(e, on, true)); };
+const openPart = el => { const it = el.matches('.item') ? el : el.querySelector('.item'), sc = it && it.closest('.u-scroll'), q = it && it.querySelector(':scope > .ctx'); if (!sc || !q || !q.offsetParent) return false;
+  if (BEGUN.has(it.parentElement)) { if (settle(el)) return true; const at = [...it.querySelectorAll('form input:not(:disabled), :scope > .go:not([hidden])')].find(e => e.offsetParent) || q;
+    return !document.documentElement.classList.contains('u-short') && at.getBoundingClientRect().bottom > Math.min(sc.getBoundingClientRect().bottom, innerHeight) && toQuestion(el, true); }
+  if (!it.closest('[data-part="deep"]') && !matchMedia('(max-width:599.98px) and (max-height:759.98px)').matches) return settle(el);
+  if (sc.settled) sc.settled(); sc.scrollTop = 0; if (document.documentElement.classList.contains('u-short')) return true;
+  const row = [...it.querySelectorAll(':scope > form.num-row, li.blank')].find(e => e.offsetParent && e.querySelector('input:not(:disabled)')); if (!row) return true;
+  const clear = () => { const parts = [...it.querySelectorAll(':scope > :is(.ctx, .givens, .how, .start), .chain > li.done')].filter(e => e.offsetParent); return Math.max(...parts.map(e => e.getBoundingClientRect().bottom)) <= Math.min(sc.getBoundingClientRect().bottom, innerHeight) - row.offsetHeight - 6; };
+  const pin = () => { if (!it.isConnected || BEGUN.has(it.parentElement)) { sc.removeEventListener('scroll', pin); return; } if (!it.offsetParent) return; const c = clear(); it.classList.toggle('u-long', !c); if (c && own && sc.scrollTop > 0) { BEGUN.add(it.parentElement); sc.removeEventListener('scroll', pin); } };
+  let own = false; ['wheel', 'touchmove', 'pointerdown', 'keydown'].forEach(e => sc.addEventListener(e, () => { own = true; }, { once: true, passive: true }));
+  if (sc.pinning) sc.removeEventListener('scroll', sc.pinning); sc.pinning = pin; sc.addEventListener('scroll', pin, { passive: true });
+  hold(it, sc, () => { sc.scrollTop = 0; pin(); }); return true; };
 const settle = el => { const it = el.matches('.item') ? el : el.querySelector('.item'), sc = it && it.closest('.u-scroll'), q = it && it.querySelector(':scope > .ctx'); if (!sc || !q || !q.offsetParent || document.documentElement.classList.contains('u-short')) return false;
   const row = [...it.querySelectorAll(':scope > form.num-row, li.blank')].find(e => e.offsetParent && e.querySelector('input:not(:disabled)') && getComputedStyle(e).position === 'sticky'); if (!row) return false;
   const seg = sc.querySelector('.u-seg:not([hidden])'), base = sc.scrollTop, place = () => { it.classList.remove('u-long'); const rowH = row.offsetHeight,
@@ -6069,6 +6100,7 @@ function item(el, id, stage, done, meta, opts = {}) {
   go.show = () => {
   window.__practice = { id, P, stage };
   el.scrollIntoView({ block: 'start', behavior: 'auto' });
+  begin(el);
   el.dataset.started = '1';
   document.dispatchEvent(new CustomEvent('jet:item'));
   if (toQuestion(el)) return;
@@ -6296,7 +6328,7 @@ document.addEventListener('click', e => {
   y.onclick = () => { resetAll(); location.reload(); };
 }, true);
 
-window.JetPractice = { toQuestion, settle,
+window.JetPractice = { toQuestion, settle: openPart,
   ladder, review, check, design,
   state: () => ST, skill: sk, ring, due: dueAll, nextReview, types: id => { const s = sk(id), all = kindsAll(id, s).length; return { all, done: all - stillToDo(id, s).length }; }, on: f => listeners.add(f),
   mark: k => { ST.done[k] = true; changed(); },
@@ -7333,6 +7365,8 @@ body.u-page{display:block;height:100%;overflow:hidden;margin:0;background:var(--
   .u-handle::before{content:"";position:absolute;top:0;bottom:8px;left:calc(var(--ctl-h) / 2 - 50vw);right:calc(var(--ctl-h) / 2 - 50vw)}
   .u-handle span{display:block;width:36px;height:4px;border-radius:2px;background:var(--s-ink-3)}
   .u-scroll{padding:var(--sp-2) var(--sp-4) var(--sp-6)}
+
+  .u-lean .u-scroll{overflow-anchor:none}
   .u-panel{left:0;width:auto;border-left:0;box-shadow:none}
   .u-sheet[data-snap="full"]{border-radius:0}
 }
@@ -7521,6 +7555,9 @@ li:has(> .u-prow .n:not(:empty)) .u-prow .n{}
 .u-lesson .ask h2{font-size:var(--fs-body);font-weight:600;line-height:1.45;margin:0 0 var(--sp-3)}
 .u-lesson .ask .choices button{font-family:var(--f-ui);font-size:var(--fs-body);line-height:1.4;padding:var(--sp-2) var(--sp-3)}
 .u-lesson .ask .row2{margin-top:var(--sp-3)}
+.u-lesson .ask > .tool{display:block;margin-top:var(--sp-1)}
+.u-lesson .ask > .tool[hidden]{display:none}
+@media (max-width:599.98px){.u-page .ask:has(> .fb + .tool:not([hidden])) > .fb{margin-top:var(--sp-1);padding-block:var(--sp-2)}.u-page .ask:has(> .fb + .tool:not([hidden])) > .fb::before{top:var(--sp-2)}}
 .u-lesson .ask .panels.two{grid-template-columns:1fr}
 .u-lesson .ask.dstack{max-height:none;overflow:visible}
 .u-lesson .ask .replay{display:none!important}
@@ -9011,7 +9048,7 @@ D.addEventListener('jet:lesson-mount', () => { const c = $('#cap'), plate = c &&
   capBtn.onclick = () => turn(!capOpen); plate.addEventListener('keydown', e => { if (e.key === 'Escape' && capOpen) { e.stopPropagation(); capBtn.focus({ preventScroll: true }); turn(false); } });
   L.capRoom = (b, board, drawn) => { capOpen = false; capBoard = board; const was = capSlot; if (drawn || capNow() !== capKey) capRoom(undefined, !!(b.pic || b.picNarrow), b); capFit(false); const v = $('.pic > svg', ws);
     if (drawn && v && (capSlot !== was || v === refitted.v && Math.abs(v.clientHeight - refitted.h) > 1)) refit(); };
-  L.capFit = said => capFit(said);
+  L.capFit = (said, all) => { if (all) { capText = c.textContent; capOpen = true; } capFit(said); };
   addEventListener('resize', () => requestAnimationFrame(() => { if (current === 'watch') capFit(); })); if (D.fonts) D.fonts.ready.then(() => { capKey = ''; capFit(); }); });
 
 
@@ -9085,7 +9122,7 @@ const isLean = (r = current || route()) => { const p = window.__lesson, b = L &&
 
 const isAsk = (r = current || route()) => { const p = window.__lesson, b = L && L.steps[p ? p.idx() : 0]; return brief && r === 'watch' && !!b && !(p && p.ended()) && !!b.ask; };
 const leanClass = r => { const v = isLean(r), a = isAsk(r), C = root.classList, moved = v !== C.contains('u-lean') || a !== C.contains('u-asks'); C.toggle('u-lean', v); C.toggle('u-asks', a); return moved; };
-const leanPx = () => { const row = $('.u-lesson .controls .row', SEC.watch); return Math.min(vh() * .5, scroller.offsetTop + (seg.offsetHeight || 53) + (row && row.offsetHeight || 44) + 24); };
+const leanPx = () => { const row = $('.u-lesson .controls .row', SEC.watch); return Math.min(vh() * .5, scroller.offsetTop + (seg.offsetHeight || 53) + (row && row.offsetHeight || 44) + 24 + (notes.offsetHeight && notes.offsetHeight + 16)); };
 let refitted = {};
 const refit = () => { const v = $('.pic > svg', ws); if (!v || ws.hidden) return; refitted = { v, h: v.clientHeight }; bare(v); if (window.LP && LP.crop) atRest(v, () => LP.crop(v)); floorText(); };
 
@@ -9096,6 +9133,10 @@ if (L) L.room = byItself => { const had = brief; settleBrief(); if (current !== 
   const cls = () => ['u-lean', 'u-asks'].map(c => root.classList.contains(c)).join(), want = () => [isLean(), isAsk()].join(), was = cls(), drag = sheet.classList.contains('u-drag');
   if (drag || kb() || snap === 'peek' || snap === 'full' && byItself) { if (leanClass()) refit(); if (!drag && !kb()) stageH(snapPx(snap)); return was !== want(); }
   if (snap !== 'half' || Math.abs(snapPx('half') - parseFloat(root.style.getPropertyValue('--u-sheet-h'))) > 1 || snapAnim) setSnap('half', true); leanClass(); return was !== want(); };
+
+
+const notes = $('#u-notes');
+if (L) new MutationObserver(() => { if (phone() && current === 'watch') L.room(true); }).observe(notes, { childList: true });
 
 
 
