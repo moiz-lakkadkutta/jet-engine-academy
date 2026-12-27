@@ -15,7 +15,7 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Watch step 2 | narration | About half is gone: 10,097 kilograms. That’s 0.70 kilograms per second on average. Guess... what was the flow at take-off? |
 | Watch step 2 | wrong-choice feedback | Higher than the average, yes, but more than twice as high. |
 | Watch step 3 | narration | Join the readings with a straight line. Its slope is kilograms down over seconds along: the average rate. But look, the real curve is steeper at the start! We need closer readings. |
-| Watch step 4 | narration | Imagine a perfect fuel log. Here are two readings, from the first minute. How fast is the fuel going? |
+| Watch step 4 | narration | Imagine a perfect fuel log. Here are two readings from the first minute. How fast is the fuel going? |
 | Watch step 4 | picture description | The first minute, at take-off power. The fuel log reads 20,148.48 kg after 20 seconds and 20,045.44 kg after 60 seconds. |
 | Watch step 4 | words in the picture | 20 s · 60 s · kg left, close up · 20,148.48 · 20,045.44 · ? kg · ? s · 103.04 kg · 40 s · 2.576 kg/s |
 | Watch step 4 | wrong-answer feedback | Right size. Fuel left falls, so its slope is negative. The question asks how fast it burns: give a positive number. |
@@ -942,7 +942,7 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Watch step 3 | picture description | Fuel left against time over four hours: from 20,200 kg down to 10,103 kg. A straight line joins the two readings; the real curve bends below it, steepest at the start. |
 | Watch step 3 | words in the picture | 0 · 4 h · kg left · 20,200 · 10,103 · kg down · seconds along · steeper here |
 | Watch step 3 | board | average rate = change time |
-| Watch step 4 | narration | Imagine a perfect fuel log. Here are two readings, from the first minute. How fast is the fuel going? |
+| Watch step 4 | narration | Imagine a perfect fuel log. Here are two readings from the first minute. How fast is the fuel going? |
 | Watch step 4 | explained again | A real tank gauge is good to about one part in a hundred, far too coarse for this. That is why aircraft also carry a flow meter in the fuel pipe of each engine. The perfect log here lets you do by hand what the flow meter does. Work in two lines: the change in the fuel, then the time it took. |
 | Watch step 4 | picture description | The first minute, at take-off power. The fuel log reads 20,148.48 kg after 20 seconds and 20,045.44 kg after 60 seconds. |
 | Watch step 4 | picture description (answered) | Between the two readings the fuel falls 103.04 kg in 40 s: 2.576 kg/s. |

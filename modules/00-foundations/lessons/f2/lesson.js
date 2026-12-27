@@ -34,7 +34,7 @@ const B = [
     traps: [[F.dL, 'That is the fuel gone, in kilograms. Divide by the seconds between the readings.'], [F.dL / F.rb, `Divide by the time between the readings: ${F.rb} − ${F.ra} seconds.`], [(F.rb - F.ra) / F.dL, 'Wrong way up: kilograms go on top, seconds underneath.'], [-F.Wto, 'Right size. Fuel left falls, so its slope is negative. The question asks how fast it burns: give a positive number.'], [F.Lb / F.rb, 'That divides the fuel left by the time. Use the change in the fuel.']],
     why: `${f(F.La, 2)} − ${f(F.Lb, 2)} = ${f(F.dL, 2)} kg, in ${F.rb} − ${F.ra} = ${F.rb - F.ra} s. ${f(F.dL, 2)} kg ÷ ${F.rb - F.ra} s = ${f(F.Wto, 3)} kg/s: the take-off flow, ${f(F.times, 1)} times the four-hour average.` },
   tone: ['calm', null, 'encouraging'],
-  say: `Imagine a perfect fuel log. Here are two readings, from the first minute. How fast is the fuel going?`,
+  say: `Imagine a perfect fuel log. Here are two readings from the first minute. How fast is the fuel going?`,
   more: 'A real tank gauge is good to about one part in a hundred, far too coarse for this. That is why aircraft also carry a flow meter in the fuel pipe of each engine. The perfect log here lets you do by hand what the flow meter does. Work in two lines: the change in the fuel, then the time it took.' },
 { ch: 1, pic: P.flip,
   eq: [['b|burned|v'], ['s|start − left|v']],
