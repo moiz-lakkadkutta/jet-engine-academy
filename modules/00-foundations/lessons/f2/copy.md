@@ -10,25 +10,25 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 
 | Where | What | Text |
 |---|---|---|
-| Watch step 1 | narration | Engine ESN 011 starts its take-off with 20,200 kilograms of fuel. Four hours later, its gauge reads half. How fast was it burning fuel at take-off? |
+| Watch step 1 | narration | Our engine, ESN 011, starts take-off with 20,200 kilograms of fuel. Four hours later... its gauge reads half. How fast was it burning fuel at take-off? |
 | Watch step 1 | words in the picture | 4 hours later · 0 · ½ · full · fuel left · 20,200 kg · ? · flow at take-off · 2.576 kg/s |
-| Watch step 2 | narration | About half is gone: 10,097 kilograms. That is 0.70 kilograms per second on average. Guess: what was the flow at take-off? |
+| Watch step 2 | narration | About half is gone: 10,097 kilograms. That’s 0.70 kilograms per second on average. Guess... what was the flow at take-off? |
 | Watch step 2 | wrong-choice feedback | Higher than the average, yes, but more than twice as high. |
-| Watch step 3 | narration | Join the readings with a straight line. Its slope is kilograms down over seconds along: the average rate. The real curve is steeper at the start. We need closer readings. |
-| Watch step 4 | narration | Imagine a perfect fuel log. Here are two readings from the first minute. How fast is the fuel going? |
+| Watch step 3 | narration | Join the readings with a straight line. Its slope is kilograms down over seconds along: the average rate. But look, the real curve is steeper at the start! We need closer readings. |
+| Watch step 4 | narration | Imagine a perfect fuel log. Here are two readings, from the first minute. How fast is the fuel going? |
 | Watch step 4 | picture description | The first minute, at take-off power. The fuel log reads 20,148.48 kg after 20 seconds and 20,045.44 kg after 60 seconds. |
 | Watch step 4 | words in the picture | 20 s · 60 s · kg left, close up · 20,148.48 · 20,045.44 · ? kg · ? s · 103.04 kg · 40 s · 2.576 kg/s |
 | Watch step 4 | wrong-answer feedback | Right size. Fuel left falls, so its slope is negative. The question asks how fast it burns: give a positive number. |
-| Watch step 5 | narration | Fuel left falls, so its slope is negative. Use fuel burned: it rises, at the same rate. At take-off it is a straight line: one flow, one slope. In the climb it bends: the flow keeps falling. |
+| Watch step 5 | narration | The fuel left goes down, so its slope is negative. Flip it to fuel burned: it goes up, just as fast. At take-off it’s a straight line: one flow, one slope. In the climb it bends... the flow keeps falling. |
 | Watch step 5 | explained again | Fuel burned is the fuel at the start minus the fuel left. When one goes down by a kilogram, the other goes up by a kilogram, so the two slopes have the same size and opposite signs. On a straight line, any two points give the same slope, so your answer was also the flow at the very moment of take-off. On a curve, two points give only an average. |
 | Watch step 5 | picture description | Fuel left falls through take-off and climb. Turned over, the same curve is fuel burned, rising from 0 to 2,049 kg: a straight line at take-off, then a curve that bends over in the climb. |
 | Watch step 5 | board | burned = start − left |
-| Watch step 6 | narration | How fast is it burning 5 minutes into the climb? Average over the next 15 minutes: 1.313 kilograms per second. Over the next 5: 1.588. Over the next minute: 1.698. They close in on one number. The line settles on the tangent, the slope at that moment. |
+| Watch step 6 | narration | How fast is it burning, 5 minutes into the climb? Average over the next 15 minutes: 1.313 kilograms per second. The next 5: 1.588. The next minute: 1.698. They close in... on one number! The line settles on the tangent: the slope at that moment. |
 | Watch step 6 | words in the picture | 5 min into the climb · kg burned · over · kg/s · 15 min · 1.313 · 5 min · 1.588 · 1 min · 1.698 · at 5 min · 1.725 · the tangent |
-| Watch step 7 | narration | Why? Move ten times closer. The bend is gone: up close, a curve looks like a straight line. We write the flow as d m d t. A tiny bit of fuel, over a tiny bit of time. |
+| Watch step 7 | narration | Why? Zoom in, ten times closer. The bend is gone! Up close, a curve looks like a straight line. Write the flow as dm/dt: a tiny bit of fuel, over a tiny bit of time. |
 | Watch step 7 | explained again | This is the whole idea of a derivative. Any smooth curve looks straight when you look closely enough, and a straight line has one slope. Another name for dm/dt is the derivative of m with respect to t. It is a rate, so its units are the units of m over the units of t: here kg/s. |
 | Watch step 8 | prompt before the tap | Your turn first: pick a piece below. Then comes the shortcut. |
-| Watch step 8 | narration | A formula gives a shortcut. Take t squared: a square with sides t. Let t grow by a small step, delta t. It gains two strips, each t long, and a tiny corner. Divide by the step, and the corner shrinks away: two t. When t is 3, the slope is 6. |
+| Watch step 8 | narration | Here’s the shortcut: a formula. Take t squared: a square with sides t. Let t grow by a small step, delta t. It gains two strips, each t long, and a tiny corner. Divide by the step, and the corner shrinks away, leaving two t. When t is 3, the slope is 6. |
 | Watch step 8 | explained again | Try it with numbers. A square with sides 3 has an area of 9. Let the sides grow to 3.1. Now the area is 9.61, so it gained 0.61. The step was 0.1, and 0.61 ÷ 0.1 = 6.1. Take a smaller step, to 3.01. The area is 9.0601, so it gained 0.0601, and 0.0601 ÷ 0.01 = 6.01. The two strips give the 6. The corner gives the little bit extra, and it shrinks away with the step. So the slope at 3 is 2 × 3 = 6. |
 | Watch step 8 | picture description | A square with sides t. When t grows by a small step, delta t, the square gains two strips, each t long, and a tiny corner. Which piece shrinks fastest when the step shrinks? |
 | Watch step 8 | picture description (answered) | A square with sides t. When t grows by a small step, delta t, the square gains two strips, each t long, and a tiny corner. Divided by the step, that is 2t plus the step itself; as the step shrinks, 2t is left. When t is 3, the slope is 6. |
@@ -43,12 +43,12 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Watch step 8 | wrong-choice feedback | A strip gets thinner, but its long side stays t. Is there a piece with no long side? |
 | Watch step 8 | wrong-choice feedback | A strip keeps its long side, t. Does the corner keep any side? |
 | Watch step 8 | answer feedback | The corner. A strip gets ten times thinner, so ten times smaller. The corner shrinks both ways: a hundred times smaller. |
-| Watch step 9 | narration | That is the power rule. The power comes down in front, and the new power is one less. A number in front stays: 5 × t squared has slope 10 × t. And a × t has slope a. Take the terms one at a time, then add their slopes. |
+| Watch step 9 | narration | That’s the power rule. The power comes down in front, and the new power is one less. A number in front stays: 5 × t squared has slope 10 × t. And a × t has slope a. Take the terms one at a time, then add their slopes. |
 | Watch step 9 | explained again | Go back to the square. Its slope was 2t: the 2 came from the power, and one t was left. For t³ the 3 comes down, and t² is left: the slope is 3t². Five squares grow five times as fast as one, so 5t² has slope 5 × 2t = 10t. A steady flow a gives a × t: a straight line, and its slope is a. A plain number never changes, so its slope is 0. |
 | Watch step 9 | picture description | The power rule, term by term. The slope of t² is 2t, and the slope of t³ is 3t². The slope of 5t² is 10t. The slope of a times t is a. A plain number has slope 0. Two terms: the slope of b times t plus 5t² is b plus 10t. |
 | Watch step 9 | words in the picture | term · slope · t² · → 2t · t³ · → 3t² · 5t² · → 10t · a × t · → a · a number · → 0 · b × t + 5t² · → b + 10t |
 | Watch step 9 | board | slope of tⁿ = n tⁿ⁻¹ |
-| Watch step 10 | narration | Fuel burned in the climb is a × t, minus c × t squared. Here a is the flow at the start, and c sets how fast it falls. Write the slope. |
+| Watch step 10 | narration | In the climb, fuel burned is a × t, minus c × t squared. Here a is the flow at the start, and c sets how fast that flow falls. Your turn: write the slope. |
 | Watch step 10 | explained again | Two numbers describe the climb. a = 2.0 kg/s is the flow at its first moment. If the flow stayed there, the fuel burned would be a × t. But the flow falls by 2c = 0.0009166 kg/s every second, so ct² is what the falling flow takes away. Time t counts from the start of the climb, not from take-off. Take the two terms one at a time: the slope of a × t, then the slope of ct², with the minus sign between them. |
 | Watch step 10 | picture description | Fuel burned in the climb is a times t, a straight line, minus c times t squared, the growing gap below it. a is 2.0 kg/s and c is 0.0004583 kg/s². Time counts from the start of the climb. What is the slope? |
 | Watch step 10 | picture description (answered) | The slope of m = at − ct² is a − 2ct: at 5 minutes, 1.725 kg/s, the tangent's slope. |
@@ -65,12 +65,12 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Watch step 10 | wrong-answer feedback | The slope of t² still has a t in it: 2t. |
 | Watch step 10 | wrong-answer feedback | Keep the minus sign in front of the c term. |
 | Watch step 10 | answer feedback | dm/dt = a − 2ct. Here a = 2.0 kg/s and 2c = 0.0009166 kg/s². At 300 s: 2.0 − 0.0009166 × 300 = 1.725 kg/s. That is the number the averages closed in on. |
-| Watch step 11 | narration | Now go backwards, from flow to fuel. At take-off the flow is 2.576 kilograms per second, for 120 seconds. Multiply: this rectangle’s area, 309 kilograms. |
+| Watch step 11 | narration | Now go backwards, from flow to fuel. At take-off the flow is 2.576 kilograms per second, for 120 seconds. Multiply... and this rectangle’s area is 309 kilograms! |
 | Watch step 11 | explained again | Kilograms per second times seconds: the seconds cancel and kilograms are left. On this graph the height is a flow and the width is a time, so any area on it is a mass of fuel. 2.576 kg/s × 120 s = 309.1 kg. |
 | Watch step 11 | picture description | Fuel flow against time. At take-off power the flow is a flat line at 2.576 kg/s for 120 seconds. The rectangle under it, flow times time, is 309 kg of fuel. |
 | Watch step 11 | words in the picture | kg/s · 2 · 22 min · 2.576 kg/s tall · 120 s wide · = 309 kg |
 | Watch step 11 | board | kg/s × s = kg |
-| Watch step 12 | narration | In the climb, the flow falls in a straight line, from 2.0 to 0.9. Use the average height, halfway between. How much fuel is that? |
+| Watch step 12 | narration | In the climb, the flow falls in a straight line, from 2.0, down to 0.9. Use the average height, halfway between. How much fuel is that? |
 | Watch step 12 | explained again | The average height turns the sloping shape into a rectangle with the same area: the corner that sticks out at the start fills the gap at the end. Why does the climb start at 2.0 kg/s, when take-off was 2.576? The crew ask for less thrust once the aircraft is climbing, so the flow steps down. The take-off flow comes from the course’s engine model. The climb’s straight line is an assumption made for this lesson. |
 | Watch step 12 | picture description | The climb under the flow line: 1,200 seconds wide, 2.0 kg/s tall at the start and 0.9 kg/s at the end. How much fuel is that area? |
 | Watch step 12 | picture description (answered) | The area under the climb's flow line is 1,740 kg. |
@@ -87,12 +87,12 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Watch step 12 | wrong-answer feedback | Too small for a total in kilograms. If you used 20 minutes: kg/s needs seconds, so × 60 s/min. |
 | Watch step 12 | wrong-answer feedback | That is far too small for a total. The average flow still has to be multiplied by the time. (A point is a decimal point here.) |
 | Watch step 12 | answer feedback | Average height (2.0 + 0.9) ÷ 2 = 1.45 kg/s. 1.45 kg/s × 1,200 s = 1,740 kg. |
-| Watch step 13 | narration | What if the flow fell in a curve? Cut the area into slices, each a rectangle as tall as the flow at its start. The flow falls, so the total is too big. Cut thinner. Thinner still. It settles on the exact area: the integral. |
+| Watch step 13 | narration | But what if the flow fell in a curve? Cut the area into slices, each a rectangle as tall as the flow at its start. The flow falls, so the total is too big. Cut thinner. Thinner still! It settles on the exact area... the integral. |
 | Watch step 13 | explained again | The sign ∫ is a stretched letter S, for sum. Read ∫ W dt as "add up W times a tiny bit of time, from start to end". W is the fuel flow. 4 slices give 1,699 kg, 12 give 1,577 and 60 give 1,531. The exact answer is 1,520 kg. This flow is imagined: the climb’s own line is straight, so an average height was enough there. If the flow rose instead, the slices would come out too small, and close in from below. This works for any curve, also one with no formula. |
 | Watch step 13 | picture description | Suppose the flow fell from 2.0 to 0.9 kg/s in a curve. The area under it is cut into slices, each a rectangle. 4 slices add to 1,699 kg, 12 to 1,577 kg, 60 to 1,531 kg. The exact area is 1,520 kg. |
 | Watch step 13 | words in the picture | kg/s · 2 · 22 min · 4 slices · 1,699 kg · 12 slices · 1,577 kg · 60 slices · 1,531 kg · exact · 1,520 kg |
 | Watch step 13 | board | m = ∫ W dt |
-| Watch step 14 | narration | Run the power rule backwards. The power goes up by one, then divide by the new power. So t becomes t squared over two. And b becomes b × t. Your turn: the crew open the throttle, and the flow rises. Add it up. |
+| Watch step 14 | narration | Run the power rule backwards. The power goes up by one, then divide by the new power. So t becomes t squared, over two. And a plain number, b, becomes b × t. Your turn: the crew open the throttle, and the flow rises. Add it up. |
 | Watch step 14 | explained again | Why divide by two? Draw the rate W = t: a straight line that is t high after t seconds. The area under it is half of a square with sides t, so t²/2. The same rule turns t² into t³/3. Check any answer by taking its slope: the slope of t²/2 is t, and the slope of t³/3 is t². A number in front stays in front. This works both ways because slope and area undo each other. |
 | Watch step 14 | picture description | The rate W = t, a line inside a square with sides t. The area under it is half the square: t²/2. In the same way t² becomes t³/3, and a plain number b becomes bt. What does the rising flow, b + kt, become? |
 | Watch step 14 | picture description (answered) | The rising flow, b + kt, becomes bt + kt²/2. |
@@ -113,7 +113,7 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Watch step 14 | wrong-answer feedback | Keep the first term: b becomes bt. |
 | Watch step 14 | wrong-answer feedback | Divide by the new power, do not multiply. |
 | Watch step 14 | answer feedback | b becomes bt, and kt becomes k × t²/2. So m = bt + kt²/2. The climb works the same way: its flow, a − 2ct, adds up to m = at − ct², the formula whose slope you wrote. |
-| Watch step 15 | narration | And between two times? Put each time into a × t minus c × t squared. Then take the earlier total from the later. How much is burned from 5 to 15 minutes? |
+| Watch step 15 | narration | And between two times? Put each time into a × t, minus c × t squared. Then take the earlier total from the later. How much is burned from 5 to 15 minutes? |
 | Watch step 15 | explained again | The formula a × t − c × t² counts from the start of the climb. So it gives the total up to any one time, in seconds. The fuel burned before 5 minutes is inside both totals, and subtracting takes it out. Put each whole time into the formula first, then subtract. Putting in the difference of the times gives a different, wrong answer, because the flow was not the same early and late. |
 | Watch step 15 | picture description | The climb’s flow against time. Time counts from the start of the climb. The area up to 15 minutes is 1,800 − 371 = 1,429 kg. Take away the area up to 5 minutes: how much is left, the fuel burned in between? |
 | Watch step 15 | picture description (answered) | Up to 5 minutes the climb burns 600 − 41 = 559 kg. Between 5 and 15 minutes it burns 1,429 − 559 = 870 kg. |
@@ -130,12 +130,12 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Watch step 15 | wrong-answer feedback | That holds the starting flow all the way. The flow falls: use the whole formula for each time. |
 | Watch step 15 | wrong-answer feedback | Keep the second term for the earlier time too: a × t minus c × t². |
 | Watch step 15 | answer feedback | Up to 5 minutes: 2.0 × 300 − 0.0004583 × 300² = 559 kg. Between: 1,429 − 559 = 870 kg. |
-| Watch step 16 | narration | Take-off and climb burn 2,049 kilograms. The rest is cruise: a low flow, for hours. In all, 10,097 kilograms. That is only the change, so put in the start, once. Start minus burned: half the tank. |
+| Watch step 16 | narration | Take-off and climb burn 2,049 kilograms. The rest is cruise: a low flow, for hours. In all, 10,097 kilograms. But that’s only the change, so put in the start, once. Start minus burned... half the tank! |
 | Watch step 16 | explained again | Cruise is 0.6153 kg/s for 13,080 s, which is 8,048 kg. 309 + 1,740 + 8,048 = 10,097 kg, and 20,200 − 10,097 = 10,103 kg left. An area gives only the change since time 0. What was there at time 0 goes in once: here you subtract from it, and for something that grows, like a temperature, you add to it. The slope took you from the tank to the flow. The area brought you back to the same tank. That slopes and areas undo each other is called the fundamental theorem of calculus. |
 | Watch step 16 | picture description | Flow against time for four hours: a tall thin take-off, a short sloping climb and a long low cruise. The areas are 309 kg, 1,740 kg and 8,048 kg, together 10,097 kg, and the tank gauge falls from full to half: 20,200 kg at the start, minus what was burned, leaves 10,103 kg. |
 | Watch step 16 | words in the picture | kg/s · 4 h · 0.6153 kg/s × 13,080 s · ½ · take-off, climb · 2,049 kg · cruise · 8,048 kg · burned · 10,097 kg · start · 20,200 kg · − 10,097 kg · left · 10,103 kg |
 | Watch step 16 | board | left = start − burned |
-| Watch step 17 | narration | One last tool: chain two rates. Multiply or divide, so that a unit cancels. Here, divide: seconds cancel. What does one kilometre cost? |
+| Watch step 17 | narration | One last tool: chain two rates. Multiply or divide, so that a unit cancels. Here, divide: the seconds cancel. What does one kilometre cost? |
 | Watch step 17 | explained again | This is the chain rule in its simplest form. Sometimes you multiply: if the air gets 6 K colder for each kilometre, and you climb 0.6 km each minute, it gets 3.6 K colder each minute. The kilometres cancel. Here you divide. Fuel per metre equals fuel per second divided by metres per second. Written with derivatives, dm/ds = (dm/dt) ÷ (ds/dt), where s is the distance. Let the units tell you whether to multiply or divide. |
 | Watch step 17 | picture description | One kilometre of cruise. Each second, drawn as one drop, the engine burns 0.6153 kg, and the aircraft covers 237.2 metres. How many kilograms for the whole kilometre? |
 | Watch step 17 | picture description (answered) | One kilometre of cruise costs 2.594 kg of fuel. |
@@ -923,11 +923,11 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Watch | chapter 3 | The area |
 | Watch | chapter 4 | Chain the rates |
 | Watch | link back | Back to the unit |
-| Watch step 1 | narration | Engine ESN 011 starts its take-off with 20,200 kilograms of fuel. Four hours later, its gauge reads half. How fast was it burning fuel at take-off? |
+| Watch step 1 | narration | Our engine, ESN 011, starts take-off with 20,200 kilograms of fuel. Four hours later... its gauge reads half. How fast was it burning fuel at take-off? |
 | Watch step 1 | explained again | ESN 011 is one of two engines, and 20,200 kg is its own share of the fuel on board. The gauge tells you how much is left. It says nothing about how fast the fuel is going. This unit gets the second from the first, and then goes back again. |
 | Watch step 1 | picture description | An airliner leaves the runway with its tank gauge full, 20,200 kg. Four hours later, in cruise, the gauge reads half. A pipe takes the fuel through a flow meter that has no needle: how fast was the engine burning at take-off? |
 | Watch step 1 | words in the picture | 4 hours later · 0 · ½ · full · fuel left · 20,200 kg · ? · flow at take-off · 2.576 kg/s |
-| Watch step 2 | narration | About half is gone: 10,097 kilograms. That is 0.70 kilograms per second on average. Guess: what was the flow at take-off? |
+| Watch step 2 | narration | About half is gone: 10,097 kilograms. That’s 0.70 kilograms per second on average. Guess... what was the flow at take-off? |
 | Watch step 2 | picture description | The tank gauge at half after four hours: 10,097 kg burned. The flow gauge shows the average, 0.70 kg/s. What did it show at take-off? |
 | Watch step 2 | words in the picture | tank · 10,097 kg in 4 h · flow · average 0.70 kg/s · at take-off: ? · take-off: over 3 × |
 | Watch step 2 | question | The average over four hours is 0.70 kg/s. Guess the flow at the moment of take-off. |
@@ -937,12 +937,12 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Watch step 2 | wrong-choice feedback | An average mixes the hard take-off with hours of quiet cruise. At take-off the flow is far higher. |
 | Watch step 2 | wrong-choice feedback | Higher than the average, yes, but more than twice as high. |
 | Watch step 2 | answer feedback | More than three times the average. Four hours of quiet cruise hide a hard take-off. Next you find the real number. |
-| Watch step 3 | narration | Join the readings with a straight line. Its slope is kilograms down over seconds along: the average rate. The real curve is steeper at the start. We need closer readings. |
+| Watch step 3 | narration | Join the readings with a straight line. Its slope is kilograms down over seconds along: the average rate. But look, the real curve is steeper at the start! We need closer readings. |
 | Watch step 3 | explained again | The slope of a line is how far it goes up or down for each step along. Here the steps along are seconds and the steps down are kilograms, so the slope comes in kilograms per second: 10,097 kg over 14,400 s. The units name the answer. A slope on a graph of amount against time is always a rate. |
 | Watch step 3 | picture description | Fuel left against time over four hours: from 20,200 kg down to 10,103 kg. A straight line joins the two readings; the real curve bends below it, steepest at the start. |
 | Watch step 3 | words in the picture | 0 · 4 h · kg left · 20,200 · 10,103 · kg down · seconds along · steeper here |
 | Watch step 3 | board | average rate = change time |
-| Watch step 4 | narration | Imagine a perfect fuel log. Here are two readings from the first minute. How fast is the fuel going? |
+| Watch step 4 | narration | Imagine a perfect fuel log. Here are two readings, from the first minute. How fast is the fuel going? |
 | Watch step 4 | explained again | A real tank gauge is good to about one part in a hundred, far too coarse for this. That is why aircraft also carry a flow meter in the fuel pipe of each engine. The perfect log here lets you do by hand what the flow meter does. Work in two lines: the change in the fuel, then the time it took. |
 | Watch step 4 | picture description | The first minute, at take-off power. The fuel log reads 20,148.48 kg after 20 seconds and 20,045.44 kg after 60 seconds. |
 | Watch step 4 | picture description (answered) | Between the two readings the fuel falls 103.04 kg in 40 s: 2.576 kg/s. |
@@ -958,23 +958,23 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Watch step 4 | wrong-answer feedback | Right size. Fuel left falls, so its slope is negative. The question asks how fast it burns: give a positive number. |
 | Watch step 4 | wrong-answer feedback | That divides the fuel left by the time. Use the change in the fuel. |
 | Watch step 4 | answer feedback | 20,148.48 − 20,045.44 = 103.04 kg, in 60 − 20 = 40 s. 103.04 kg ÷ 40 s = 2.576 kg/s: the take-off flow, 3.7 times the four-hour average. |
-| Watch step 5 | narration | Fuel left falls, so its slope is negative. Use fuel burned: it rises, at the same rate. At take-off it is a straight line: one flow, one slope. In the climb it bends: the flow keeps falling. |
+| Watch step 5 | narration | The fuel left goes down, so its slope is negative. Flip it to fuel burned: it goes up, just as fast. At take-off it’s a straight line: one flow, one slope. In the climb it bends... the flow keeps falling. |
 | Watch step 5 | explained again | Fuel burned is the fuel at the start minus the fuel left. When one goes down by a kilogram, the other goes up by a kilogram, so the two slopes have the same size and opposite signs. On a straight line, any two points give the same slope, so your answer was also the flow at the very moment of take-off. On a curve, two points give only an average. |
 | Watch step 5 | picture description | Fuel left falls through take-off and climb. Turned over, the same curve is fuel burned, rising from 0 to 2,049 kg: a straight line at take-off, then a curve that bends over in the climb. |
 | Watch step 5 | words in the picture | 22 min · fuel left · fuel burned · take-off: straight · climb: it bends |
 | Watch step 5 | board | burned = start − left |
-| Watch step 6 | narration | How fast is it burning 5 minutes into the climb? Average over the next 15 minutes: 1.313 kilograms per second. Over the next 5: 1.588. Over the next minute: 1.698. They close in on one number. The line settles on the tangent, the slope at that moment. |
+| Watch step 6 | narration | How fast is it burning, 5 minutes into the climb? Average over the next 15 minutes: 1.313 kilograms per second. The next 5: 1.588. The next minute: 1.698. They close in... on one number! The line settles on the tangent: the slope at that moment. |
 | Watch step 6 | explained again | Δ means "change in": Δm is the kilograms burned, Δt the seconds they took. Each average is the slope of a line through two points of the curve. A long interval mixes in later, slower burning, so its average is too low. Shrink the interval and that error shrinks with it: 1.313, 1.588, 1.698 kg/s, closing in on 1.725. The number they close in on is called the limit. You never divide zero by zero: you ask where the averages are heading. |
 | Watch step 6 | picture description | Fuel burned in the climb, with a line through the point at 5 minutes and a later point. As the time between them shrinks from 15 minutes to 5 and then 1, the average rises from 1.313 to 1.588 and 1.698 kg/s, and the line settles on the tangent, slope 1.725 kg/s. |
 | Watch step 6 | words in the picture | 5 min into the climb · kg burned · over · kg/s · 15 min · 1.313 · 5 min · 1.588 · 1 min · 1.698 · at 5 min · 1.725 · the tangent |
 | Watch step 6 | board | average = Δm Δt |
-| Watch step 7 | narration | Why? Move ten times closer. The bend is gone: up close, a curve looks like a straight line. We write the flow as d m d t. A tiny bit of fuel, over a tiny bit of time. |
+| Watch step 7 | narration | Why? Zoom in, ten times closer. The bend is gone! Up close, a curve looks like a straight line. Write the flow as dm/dt: a tiny bit of fuel, over a tiny bit of time. |
 | Watch step 7 | explained again | This is the whole idea of a derivative. Any smooth curve looks straight when you look closely enough, and a straight line has one slope. Another name for dm/dt is the derivative of m with respect to t. It is a rate, so its units are the units of m over the units of t: here kg/s. |
 | Watch step 7 | picture description | The curve and its tangent under a lens. Fifteen minutes each side of the point, the curve bends away from the straight line. Ninety seconds each side, the two are one line. |
 | Watch step 7 | words in the picture | ± 15 min · × 10 · ± 90 s · dt · dm |
 | Watch step 7 | board | flow = dm dt |
 | Watch step 8 | prompt before the tap | Your turn first: pick a piece below. Then comes the shortcut. |
-| Watch step 8 | narration | A formula gives a shortcut. Take t squared: a square with sides t. Let t grow by a small step, delta t. It gains two strips, each t long, and a tiny corner. Divide by the step, and the corner shrinks away: two t. When t is 3, the slope is 6. |
+| Watch step 8 | narration | Here’s the shortcut: a formula. Take t squared: a square with sides t. Let t grow by a small step, delta t. It gains two strips, each t long, and a tiny corner. Divide by the step, and the corner shrinks away, leaving two t. When t is 3, the slope is 6. |
 | Watch step 8 | explained again | Try it with numbers. A square with sides 3 has an area of 9. Let the sides grow to 3.1. Now the area is 9.61, so it gained 0.61. The step was 0.1, and 0.61 ÷ 0.1 = 6.1. Take a smaller step, to 3.01. The area is 9.0601, so it gained 0.0601, and 0.0601 ÷ 0.01 = 6.01. The two strips give the 6. The corner gives the little bit extra, and it shrinks away with the step. So the slope at 3 is 2 × 3 = 6. |
 | Watch step 8 | picture description | A square with sides t. When t grows by a small step, delta t, the square gains two strips, each t long, and a tiny corner. Which piece shrinks fastest when the step shrinks? |
 | Watch step 8 | picture description (answered) | A square with sides t. When t grows by a small step, delta t, the square gains two strips, each t long, and a tiny corner. Divided by the step, that is 2t plus the step itself; as the step shrinks, 2t is left. When t is 3, the slope is 6. |
@@ -989,12 +989,12 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Watch step 8 | wrong-choice feedback | A strip gets thinner, but its long side stays t. Is there a piece with no long side? |
 | Watch step 8 | wrong-choice feedback | A strip keeps its long side, t. Does the corner keep any side? |
 | Watch step 8 | answer feedback | The corner. A strip gets ten times thinner, so ten times smaller. The corner shrinks both ways: a hundred times smaller. |
-| Watch step 9 | narration | That is the power rule. The power comes down in front, and the new power is one less. A number in front stays: 5 × t squared has slope 10 × t. And a × t has slope a. Take the terms one at a time, then add their slopes. |
+| Watch step 9 | narration | That’s the power rule. The power comes down in front, and the new power is one less. A number in front stays: 5 × t squared has slope 10 × t. And a × t has slope a. Take the terms one at a time, then add their slopes. |
 | Watch step 9 | explained again | Go back to the square. Its slope was 2t: the 2 came from the power, and one t was left. For t³ the 3 comes down, and t² is left: the slope is 3t². Five squares grow five times as fast as one, so 5t² has slope 5 × 2t = 10t. A steady flow a gives a × t: a straight line, and its slope is a. A plain number never changes, so its slope is 0. |
 | Watch step 9 | picture description | The power rule, term by term. The slope of t² is 2t, and the slope of t³ is 3t². The slope of 5t² is 10t. The slope of a times t is a. A plain number has slope 0. Two terms: the slope of b times t plus 5t² is b plus 10t. |
 | Watch step 9 | words in the picture | term · slope · t² · → 2t · t³ · → 3t² · 5t² · → 10t · a × t · → a · a number · → 0 · b × t + 5t² · → b + 10t |
 | Watch step 9 | board | slope of tⁿ = n tⁿ⁻¹ |
-| Watch step 10 | narration | Fuel burned in the climb is a × t, minus c × t squared. Here a is the flow at the start, and c sets how fast it falls. Write the slope. |
+| Watch step 10 | narration | In the climb, fuel burned is a × t, minus c × t squared. Here a is the flow at the start, and c sets how fast that flow falls. Your turn: write the slope. |
 | Watch step 10 | explained again | Two numbers describe the climb. a = 2.0 kg/s is the flow at its first moment. If the flow stayed there, the fuel burned would be a × t. But the flow falls by 2c = 0.0009166 kg/s every second, so ct² is what the falling flow takes away. Time t counts from the start of the climb, not from take-off. Take the two terms one at a time: the slope of a × t, then the slope of ct², with the minus sign between them. |
 | Watch step 10 | picture description | Fuel burned in the climb is a times t, a straight line, minus c times t squared, the growing gap below it. a is 2.0 kg/s and c is 0.0004583 kg/s². Time counts from the start of the climb. What is the slope? |
 | Watch step 10 | picture description (answered) | The slope of m = at − ct² is a − 2ct: at 5 minutes, 1.725 kg/s, the tangent's slope. |
@@ -1011,12 +1011,12 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Watch step 10 | wrong-answer feedback | The slope of t² still has a t in it: 2t. |
 | Watch step 10 | wrong-answer feedback | Keep the minus sign in front of the c term. |
 | Watch step 10 | answer feedback | dm/dt = a − 2ct. Here a = 2.0 kg/s and 2c = 0.0009166 kg/s². At 300 s: 2.0 − 0.0009166 × 300 = 1.725 kg/s. That is the number the averages closed in on. |
-| Watch step 11 | narration | Now go backwards, from flow to fuel. At take-off the flow is 2.576 kilograms per second, for 120 seconds. Multiply: this rectangle’s area, 309 kilograms. |
+| Watch step 11 | narration | Now go backwards, from flow to fuel. At take-off the flow is 2.576 kilograms per second, for 120 seconds. Multiply... and this rectangle’s area is 309 kilograms! |
 | Watch step 11 | explained again | Kilograms per second times seconds: the seconds cancel and kilograms are left. On this graph the height is a flow and the width is a time, so any area on it is a mass of fuel. 2.576 kg/s × 120 s = 309.1 kg. |
 | Watch step 11 | picture description | Fuel flow against time. At take-off power the flow is a flat line at 2.576 kg/s for 120 seconds. The rectangle under it, flow times time, is 309 kg of fuel. |
 | Watch step 11 | words in the picture | kg/s · 2 · 22 min · 2.576 kg/s tall · 120 s wide · = 309 kg |
 | Watch step 11 | board | kg/s × s = kg |
-| Watch step 12 | narration | In the climb, the flow falls in a straight line, from 2.0 to 0.9. Use the average height, halfway between. How much fuel is that? |
+| Watch step 12 | narration | In the climb, the flow falls in a straight line, from 2.0, down to 0.9. Use the average height, halfway between. How much fuel is that? |
 | Watch step 12 | explained again | The average height turns the sloping shape into a rectangle with the same area: the corner that sticks out at the start fills the gap at the end. Why does the climb start at 2.0 kg/s, when take-off was 2.576? The crew ask for less thrust once the aircraft is climbing, so the flow steps down. The take-off flow comes from the course’s engine model. The climb’s straight line is an assumption made for this lesson. |
 | Watch step 12 | picture description | The climb under the flow line: 1,200 seconds wide, 2.0 kg/s tall at the start and 0.9 kg/s at the end. How much fuel is that area? |
 | Watch step 12 | picture description (answered) | The area under the climb's flow line is 1,740 kg. |
@@ -1033,12 +1033,12 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Watch step 12 | wrong-answer feedback | Too small for a total in kilograms. If you used 20 minutes: kg/s needs seconds, so × 60 s/min. |
 | Watch step 12 | wrong-answer feedback | That is far too small for a total. The average flow still has to be multiplied by the time. (A point is a decimal point here.) |
 | Watch step 12 | answer feedback | Average height (2.0 + 0.9) ÷ 2 = 1.45 kg/s. 1.45 kg/s × 1,200 s = 1,740 kg. |
-| Watch step 13 | narration | What if the flow fell in a curve? Cut the area into slices, each a rectangle as tall as the flow at its start. The flow falls, so the total is too big. Cut thinner. Thinner still. It settles on the exact area: the integral. |
+| Watch step 13 | narration | But what if the flow fell in a curve? Cut the area into slices, each a rectangle as tall as the flow at its start. The flow falls, so the total is too big. Cut thinner. Thinner still! It settles on the exact area... the integral. |
 | Watch step 13 | explained again | The sign ∫ is a stretched letter S, for sum. Read ∫ W dt as "add up W times a tiny bit of time, from start to end". W is the fuel flow. 4 slices give 1,699 kg, 12 give 1,577 and 60 give 1,531. The exact answer is 1,520 kg. This flow is imagined: the climb’s own line is straight, so an average height was enough there. If the flow rose instead, the slices would come out too small, and close in from below. This works for any curve, also one with no formula. |
 | Watch step 13 | picture description | Suppose the flow fell from 2.0 to 0.9 kg/s in a curve. The area under it is cut into slices, each a rectangle. 4 slices add to 1,699 kg, 12 to 1,577 kg, 60 to 1,531 kg. The exact area is 1,520 kg. |
 | Watch step 13 | words in the picture | kg/s · 2 · 22 min · 4 slices · 1,699 kg · 12 slices · 1,577 kg · 60 slices · 1,531 kg · exact · 1,520 kg |
 | Watch step 13 | board | m = ∫ W dt |
-| Watch step 14 | narration | Run the power rule backwards. The power goes up by one, then divide by the new power. So t becomes t squared over two. And b becomes b × t. Your turn: the crew open the throttle, and the flow rises. Add it up. |
+| Watch step 14 | narration | Run the power rule backwards. The power goes up by one, then divide by the new power. So t becomes t squared, over two. And a plain number, b, becomes b × t. Your turn: the crew open the throttle, and the flow rises. Add it up. |
 | Watch step 14 | explained again | Why divide by two? Draw the rate W = t: a straight line that is t high after t seconds. The area under it is half of a square with sides t, so t²/2. The same rule turns t² into t³/3. Check any answer by taking its slope: the slope of t²/2 is t, and the slope of t³/3 is t². A number in front stays in front. This works both ways because slope and area undo each other. |
 | Watch step 14 | picture description | The rate W = t, a line inside a square with sides t. The area under it is half the square: t²/2. In the same way t² becomes t³/3, and a plain number b becomes bt. What does the rising flow, b + kt, become? |
 | Watch step 14 | picture description (answered) | The rising flow, b + kt, becomes bt + kt²/2. |
@@ -1060,7 +1060,7 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Watch step 14 | wrong-answer feedback | Keep the first term: b becomes bt. |
 | Watch step 14 | wrong-answer feedback | Divide by the new power, do not multiply. |
 | Watch step 14 | answer feedback | b becomes bt, and kt becomes k × t²/2. So m = bt + kt²/2. The climb works the same way: its flow, a − 2ct, adds up to m = at − ct², the formula whose slope you wrote. |
-| Watch step 15 | narration | And between two times? Put each time into a × t minus c × t squared. Then take the earlier total from the later. How much is burned from 5 to 15 minutes? |
+| Watch step 15 | narration | And between two times? Put each time into a × t, minus c × t squared. Then take the earlier total from the later. How much is burned from 5 to 15 minutes? |
 | Watch step 15 | explained again | The formula a × t − c × t² counts from the start of the climb. So it gives the total up to any one time, in seconds. The fuel burned before 5 minutes is inside both totals, and subtracting takes it out. Put each whole time into the formula first, then subtract. Putting in the difference of the times gives a different, wrong answer, because the flow was not the same early and late. |
 | Watch step 15 | picture description | The climb’s flow against time. Time counts from the start of the climb. The area up to 15 minutes is 1,800 − 371 = 1,429 kg. Take away the area up to 5 minutes: how much is left, the fuel burned in between? |
 | Watch step 15 | picture description (answered) | Up to 5 minutes the climb burns 600 − 41 = 559 kg. Between 5 and 15 minutes it burns 1,429 − 559 = 870 kg. |
@@ -1077,12 +1077,12 @@ Learner text changed since the version of 1ca6c1a. The Do is worked by hand in s
 | Watch step 15 | wrong-answer feedback | That holds the starting flow all the way. The flow falls: use the whole formula for each time. |
 | Watch step 15 | wrong-answer feedback | Keep the second term for the earlier time too: a × t minus c × t². |
 | Watch step 15 | answer feedback | Up to 5 minutes: 2.0 × 300 − 0.0004583 × 300² = 559 kg. Between: 1,429 − 559 = 870 kg. |
-| Watch step 16 | narration | Take-off and climb burn 2,049 kilograms. The rest is cruise: a low flow, for hours. In all, 10,097 kilograms. That is only the change, so put in the start, once. Start minus burned: half the tank. |
+| Watch step 16 | narration | Take-off and climb burn 2,049 kilograms. The rest is cruise: a low flow, for hours. In all, 10,097 kilograms. But that’s only the change, so put in the start, once. Start minus burned... half the tank! |
 | Watch step 16 | explained again | Cruise is 0.6153 kg/s for 13,080 s, which is 8,048 kg. 309 + 1,740 + 8,048 = 10,097 kg, and 20,200 − 10,097 = 10,103 kg left. An area gives only the change since time 0. What was there at time 0 goes in once: here you subtract from it, and for something that grows, like a temperature, you add to it. The slope took you from the tank to the flow. The area brought you back to the same tank. That slopes and areas undo each other is called the fundamental theorem of calculus. |
 | Watch step 16 | picture description | Flow against time for four hours: a tall thin take-off, a short sloping climb and a long low cruise. The areas are 309 kg, 1,740 kg and 8,048 kg, together 10,097 kg, and the tank gauge falls from full to half: 20,200 kg at the start, minus what was burned, leaves 10,103 kg. |
 | Watch step 16 | words in the picture | kg/s · 4 h · 0.6153 kg/s × 13,080 s · ½ · take-off, climb · 2,049 kg · cruise · 8,048 kg · burned · 10,097 kg · start · 20,200 kg · − 10,097 kg · left · 10,103 kg |
 | Watch step 16 | board | left = start − burned |
-| Watch step 17 | narration | One last tool: chain two rates. Multiply or divide, so that a unit cancels. Here, divide: seconds cancel. What does one kilometre cost? |
+| Watch step 17 | narration | One last tool: chain two rates. Multiply or divide, so that a unit cancels. Here, divide: the seconds cancel. What does one kilometre cost? |
 | Watch step 17 | explained again | This is the chain rule in its simplest form. Sometimes you multiply: if the air gets 6 K colder for each kilometre, and you climb 0.6 km each minute, it gets 3.6 K colder each minute. The kilometres cancel. Here you divide. Fuel per metre equals fuel per second divided by metres per second. Written with derivatives, dm/ds = (dm/dt) ÷ (ds/dt), where s is the distance. Let the units tell you whether to multiply or divide. |
 | Watch step 17 | picture description | One kilometre of cruise. Each second, drawn as one drop, the engine burns 0.6153 kg, and the aircraft covers 237.2 metres. How many kilograms for the whole kilometre? |
 | Watch step 17 | picture description (answered) | One kilometre of cruise costs 2.594 kg of fuel. |

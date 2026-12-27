@@ -100,7 +100,7 @@ About 29 s before the lesson: two dials that disagree. The player is `kit/fun/op
 | The middle of the night | Take-off 00:52; "clear of cloud, in dark, night-time conditions". So the picture has stars, no moon and no cloud. At 33°55' W the sun's time is about 2 h 16 min behind UTC: the leak began at about 02:20 there | 6, 20, 31 | 00:52, 04:38 |
 | High over the Atlantic, 39,000 ft | Cruise at FL 390 | 7, 31 | cruise; 06:13 |
 | 306 people on board | 13 crew and 293 passengers; table "Injuries to Persons", total 306 | 6, 10 | |
-| The engines are drinking as always; the flow dial "as always" | "Fuel-flow parameters and other engine indications were normal"; no "abnormally high fuel flow indications"; a review of engines and fuel flow found nothing (2.3.2, 2.4.2) | 57, 74, 78 | after 05:33 |
+| The engines are drinking, same as always; the flow dial "as always" | "Fuel-flow parameters and other engine indications were normal"; no "abnormally high fuel flow indications"; a review of engines and fuel flow found nothing (2.3.2, 2.4.2) | 57, 74, 78 | after 05:33 |
 | The tank is emptying, far too fast: 23.7 tonnes, 55 minutes later 12.3 tonnes | Fuel on board 23.7 t when the leak starts, 12.3 t at the imbalance message. The crew saw "an unbelievable fuel loss rate" | 20, 57 | 04:38, 05:33 |
 | The line of the tank | Fuel on board 26.2, 23.7, 21.8, 21.4, 18.7, 13.2, 12.3 t | 20 | 04:08, 04:38, 04:56, 04:58, 05:11, 05:30, 05:33 |
 | Everyone lived. All 306 people lived. | Fatal: 0. 16 passengers and 2 cabin crew were hurt in the evacuation, two of them seriously, so the opening never says "unharmed" | 7, 10 | after 06:45 |
@@ -113,7 +113,7 @@ About 29 s before the lesson: two dials that disagree. The player is `kit/fun/op
 - The opening does not name the airline, the crew or a cause. "How can two dials disagree?" stays open: the lesson answers it.
 - These are the other aircraft's numbers. No sum in the lesson uses them, and no number of ESN 011's stands beside them.
 - ESN 011 is shown as the knowledge tree's 3D engine at take-off thrust, cut open, with its 18 fan blades: blue is cold air, orange is hot (`fun/engine-picture.mjs`).
-- **No recording yet:** the browser's own voice reads, sentence by sentence. A recording goes into `fun/open-voice.js` and needs no other change.
+- **The recording:** Hope reads the opening and the 18 Watch lines (20 kbps; the opening in `fun/open-voice.js`, the Watch in `voice.js`). Without the two files' contents the browser's own voice reads, sentence by sentence. `fun/quiet.js` keeps step 8's prompt silent until the tap.
 
 ## The tank to play with (`fun/tank3d.js`, on `kit/fun/view3d.js`)
 
