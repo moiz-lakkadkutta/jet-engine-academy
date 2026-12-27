@@ -11,6 +11,8 @@ import { chromium } from '../../../../../tools/qa/node_modules/playwright/index.
 const ROOT = fileURLToPath(new URL('../../../../../', import.meta.url)), PAGE = ROOT + 'modules/00-foundations/units/f2.html', arg = n => process.argv.includes(n) ? process.argv[process.argv.indexOf(n) + 1] : '';
 const PLANTS = {   // [the part that must fail, what is there, what the fault makes of it]
   lever: ['slope', 'x / 100 * F.Wto', 'x / 100 * F.Wcr'],
+  fast: ['slope', 'const RATE = 120,', 'const RATE = 130,'],
+  slow: ['slope', 'const RATE = 120,', 'const RATE = 100,'],
   tangent: ['slope', '[[a, s.m - r * (a - s.t)]', '[[a, s.m + r * (a - s.t)]'],
   early: ['steps', "[P.rect, P.slices].includes(p)", "[P.rect, P.trap, P.slices].includes(p)"],   // beside a question it could answer
   teach: ['slope', "form === 'slope' || phase === 'watch' ? ''", "phase === 'watch' ? ''"],              // the area before it is taught
@@ -59,6 +61,13 @@ const S = pg => pg.evaluate(() => { const s = window.F2Tank3D.state(); delete s.
 /* until the page itself has come to rest, however busy the machine is: no movement with an end is running, and nothing on the stage or in the panel has changed its place for ten frames */
 const calm = pg => pg.evaluate(() => new Promise(done => { const t0 = performance.now(); let was = '', same = 0; const look = () => { const moving = document.getAnimations().some(a => a.playState === 'running' && a.effect.getComputedTiming().iterations !== Infinity), is = [...document.querySelectorAll('.pic:not([hidden]) svg, .pic:not([hidden]) svg text, #eq, .jv-open, .jv, .jv *')].map(e => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height, getComputedStyle(e).opacity].join(); }).join(' ');
   same = !moving && is === was ? same + 1 : 0; was = is; if (same >= 10 || performance.now() - t0 > 15000) done(same >= 10); else requestAnimationFrame(look); }; look(); })).then(ok1 => { if (!ok1) ok(false, 'the page does not come to rest'); });
+/* three seconds of the tank's clock. Time and tank are read together, in the page, in the same frame, at both ends: a slow test counts for nothing.
+   real: seconds that went by; shown: those the page may count (a frame counts for a tenth of a second at most); flown: seconds of flight. The two
+   readings can be one frame apart, a tenth of a second or 12 s of flight: that is the limit */
+const clock = pg => pg.evaluate(() => new Promise(done => { const now = () => window.F2Tank3D.state().s.t, a = now(), t0 = performance.now(); let from = null, last = 0, shown = 0; const f = t => { const at = now();
+  if (from) { shown += Math.min(t - last, 100) / 1000; last = t; if (shown >= 3) return done({ real: (t - from.t) / 1000, shown, flown: at - from.at }); }
+  else if (at > a) { from = { t, at }; last = t; } else if (performance.now() - t0 > 15000) return done({ real: 0, shown: 3, flown: 0 });   /* it stands still */
+  requestAnimationFrame(f); }; requestAnimationFrame(f); }));
 const drawn = pg => pg.evaluate(() => new Promise(r => { let n = 5; const f = () => --n ? requestAnimationFrame(f) : r(); requestAnimationFrame(f); }));   // the click has been drawn (while the clock runs the page is never at rest)
 const state = (pg, f, m) => pg.waitForFunction(f, null, { timeout: 15000 }).catch(() => ok(false, 'waited in vain: ' + m)), stopped = pg => state(pg, () => !window.F2Tank3D.state().going, 'the clock stops'), where = pg => state(pg, () => window.F2Tank3D.state().phase === 'where', 'the leak is noticed');
 const go = async (pg, n) => { await pg.evaluate(k => __lesson.go(k - 1), n); await calm(pg); };
@@ -86,7 +95,8 @@ const PARTS = {
   /* ---------- the slope ---------- */
   async slope() { const pg = await open(); await enter(pg); let s = await S(pg); ok(s.form === 'slope' && s.s.t === 0 && !s.going && s.s.W === 0 && /Push the lever/.test(s.said), 'it opens at rest, with a full tank and a thing to do'); await still(pg, 'at rest nothing is drawn');
     ok(near(num(await T(pg, '[data-g=tank] b')), FUEL, .5), 'the tank starts with ' + FUEL + ' kg');
-    await pg.locator('#t3d-w').fill('50'); s = await S(pg); ok(s.going && near(s.s.W, WTO / 2, 1e-9), `half the lever is half the take-off flow (${s.s.W})`); const t0 = Date.now(), a = s.s.t; await pg.waitForFunction(a => window.F2Tank3D.state().s.t > a + 40, a); s = await S(pg); const real = (Date.now() - t0) / 1000; ok(s.s.t - a <= real * 120 + 12, `the clock runs, at most 120 times as fast as life (${Math.round(s.s.t - a)} s in ${real.toFixed(2)} s)`);
+    await pg.locator('#t3d-w').fill('50'); s = await S(pg); ok(s.going && near(s.s.W, WTO / 2, 1e-9), `half the lever is half the take-off flow (${s.s.W})`); const c = await clock(pg);
+    ok(c.flown <= c.real * 120 + 12 && Math.abs(c.flown - c.shown * 120) <= 12, `the clock runs 120 times as fast as life, never faster (${c.flown.toFixed(1)} s in ${c.real.toFixed(2)} s, ${c.shown.toFixed(2)} s of them counted)`);
     await pause(pg); await ahead(pg, 900); const t1 = await set(pg, () => pg.click('[data-w=takeoff]')); s = await S(pg); ok(near(s.s.W, WTO, 1e-9) && num(await T(pg, '[data-g=flow] b')) === +WTO.toFixed(2), 'Take-off is the reference flow'); await ahead(pg, 1200); const t2 = await set(pg, () => pg.click('[data-w=cruise]')); s = await S(pg); ok(near(s.s.W, WCR, 1e-9), 'Cruise is the reference flow'); await ahead(pg, 900); s = await S(pg);
     const want = FUEL - WTO / 2 * t1 - WTO * (t2 - t1) - WCR * (s.s.t - t2); ok(near(s.s.m, want, .01) && near(num(await T(pg, '[data-g=tank] b')), want, .51), `three flows, one after another: ${want.toFixed(1)} kg left, the panel says ${await T(pg, '[data-g=tank] b')}`);
     ok(near(num(await foot(pg, 'tank')), -WCR, .005), 'the slope is the flow with a minus: ' + await foot(pg, 'tank')); ok(await pg.getAttribute('[data-g=flow] .ar', 'd') === '', 'the area is not shown before it is taught');
