@@ -1,5 +1,5 @@
 /* t1 · the lesson as seven missions (kit/fun/missions.js, kit/fun/short.js). Each builds a part of ESN 011's hot core, and what a part does is what
-   its skill does: the casing is the box the energy books are kept for, the blades put work into each kilogram, the probe reads the temperature that
+   its skill does: the casing is the box the energy books are kept for, the compressor puts work into each kilogram, the probe reads the temperature that
    comes of it, the shaft carries the power, the turbine takes work back out, the nozzle turns warmth into speed, and the last disc sets the limit.
    With all seven the engine, a blueprint until then, runs. A drawing to show the parts, not to scale. */
 (function () {
@@ -7,7 +7,7 @@
 const JF = window.JetFun;
 const M = [
   { key: 'watch', where: 'watch', part: 'core casing', c: '--fun-case', name: 'Where does the heat come from?', can: 'You know why squeezing air heats it.', icon: 'M3 5L14 8H21M3 19L14 16H21M3 5V19M21 8V16' },
-  { key: 't1.work', where: 'practise', part: 'compressor blades', c: '--fun-fan', name: 'What did that squeeze cost?', can: 'You can turn a temperature rise into work.', icon: 'M5 20V4M9.500 19V5.500M14 18V7M18.500 17V8.500M3 12H21' },
+  { key: 't1.work', where: 'practise', part: 'compressor', c: '--fun-fan', name: 'What did that squeeze cost?', can: 'You can turn a temperature rise into work.', icon: 'M5 20V4M9.500 19V5.500M14 18V7M18.500 17V8.500M3 12H21' },
   { key: 't1.dT', where: 'practise', part: 'heat probe', c: '--fun-paper', name: 'How hot will it get?', can: 'You can say how hot the air comes out.', icon: 'M10 13.500V5A2 2 0 0 1 14 5V13.500A4 4 0 1 1 10 13.500ZM12 9V16' },
   { key: 't1.power', where: 'practise', part: 'shaft', c: '--fun-violet', name: 'How strong is the shaft?', can: 'You can find the power behind a stream of air.', icon: 'M2 10H22V14H2ZM6 7V17M18 7V17' },
   { key: 't1.sfee', where: 'practise', part: 'turbine', c: '--fun-turb', name: 'Follow the energy', can: 'You can keep the books of heater, turbine and nozzle.', icon: 'M5 9V15M10 7V17M15 5V19M20 3V21M3 12H22' },

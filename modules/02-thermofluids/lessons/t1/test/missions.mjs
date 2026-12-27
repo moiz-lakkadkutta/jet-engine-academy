@@ -8,7 +8,7 @@
    Then a fault is planted for each and must be caught. No sound. Last line: "t1 missions: N passed, M failed". */
 import { chromium } from '../../../../../tools/qa/node_modules/playwright/index.mjs'; import { buildUnit } from '../../../../../tools/build-units.mjs';
 const HTML = buildUnit('modules/02-thermofluids/lessons/t1').html, W = +(process.env.QA_VIEWPORT || 1280), H = W < 600 ? 844 : 800, U = 'http://t1.test/t1.html';
-const PARTS = { watch: ['core casing', 'Where does the heat come from?', 'You know why squeezing air heats it.'], 't1.work': ['compressor blades', 'What did that squeeze cost?', 'You can turn a temperature rise into work.'], 't1.dT': ['heat probe', 'How hot will it get?', 'You can say how hot the air comes out.'],
+const PARTS = { watch: ['core casing', 'Where does the heat come from?', 'You know why squeezing air heats it.'], 't1.work': ['compressor', 'What did that squeeze cost?', 'You can turn a temperature rise into work.'], 't1.dT': ['heat probe', 'How hot will it get?', 'You can say how hot the air comes out.'],
   't1.power': ['shaft', 'How strong is the shaft?', 'You can find the power behind a stream of air.'], 't1.sfee': ['turbine', 'Follow the energy', 'You can keep the books of heater, turbine and nozzle.'], 't1.derive': ['nozzle', 'Turn the formula round', 'You can rearrange the energy equation.'],
   design: ['last compressor disc', 'Squeeze, but not too hard', 'You can find the hardest squeeze a hot day allows.'] };
 const KEYS = Object.keys(PARTS), SK = KEYS.filter(k => k.startsWith('t1.')), b = await chromium.launch({ args: ['--mute-audio'] });
