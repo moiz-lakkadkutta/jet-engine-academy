@@ -5508,6 +5508,7 @@ const BEGUN = new WeakSet(), begin = el => { if (BEGUN.has(el) || el.watched) re
 const openPart = el => { const it = el.matches('.item') ? el : el.querySelector('.item'), sc = it && it.closest('.u-scroll'), q = it && it.querySelector(':scope > .ctx'); if (!sc || !q || !q.offsetParent) return false;
   if (BEGUN.has(it.parentElement)) { if (settle(el)) return true; const at = [...it.querySelectorAll('form input:not(:disabled), :scope > .go:not([hidden])')].find(e => e.offsetParent) || q;
     return !document.documentElement.classList.contains('u-short') && at.getBoundingClientRect().bottom > Math.min(sc.getBoundingClientRect().bottom, innerHeight) && toQuestion(el, true); }
+  if (!it.closest('[data-part="deep"]') && !matchMedia('(max-width:599.98px) and (max-height:759.98px)').matches) return settle(el);
   if (sc.settled) sc.settled(); sc.scrollTop = 0; if (document.documentElement.classList.contains('u-short')) return true;
   const row = [...it.querySelectorAll(':scope > form.num-row, li.blank')].find(e => e.offsetParent && e.querySelector('input:not(:disabled)')); if (!row) return true;
   const clear = () => { const parts = [...it.querySelectorAll(':scope > :is(.ctx, .givens, .how, .start), .chain > li.done')].filter(e => e.offsetParent); return Math.max(...parts.map(e => e.getBoundingClientRect().bottom)) <= Math.min(sc.getBoundingClientRect().bottom, innerHeight) - row.offsetHeight - 6; };
