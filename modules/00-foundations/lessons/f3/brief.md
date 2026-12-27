@@ -77,3 +77,34 @@ Core P1, P2, P4, P5, P6, plus:
 - `machine.js`: the table as two dials fed by one arrow; the push circle and the movement ellipse.
 
 **New pics primitives:** none
+
+## The opening, fact by fact (27 December 2026)
+
+The landing is Hamburg, 1 March 2008. Source: the final report 5X003-0/08 of the German Federal Bureau of Aircraft Accident Investigation (BFU), https://www.bfu-web.de/EN/Publications/FinalReports/2008/Report_08_5X003_A320_Hamburg-Crosswindlanding.pdf?__blob=publicationFile&v=2. Pages are the "Seite" numbers printed at their foot. The opening names no airline, no crew and no cause.
+
+| Said or drawn | The report | Page |
+|---|---|---|
+| A storm in Hamburg, an airliner comes in to land | storm "Emma", approach to Runway 23, 1 March 2008 | 3 |
+| Its nose points one way, it flies another way; the wind comes from the front right | wind from 300° at 33 knots, gusts to 47, on a runway that points to about 230°; the crew flew with the nose turned into the wind | 3, 4 |
+| One wingtip touches the runway, the left one | the left wing came down and its tip touched the ground; page 22 adds: the runway's tarmac | 3, 22 |
+| The crew climbs away | go-around | 3, 5 |
+| They land on another runway | second approach, landed at 13:52 on Runway 33 | 3, 5 |
+| Nobody was hurt | no one on board was injured | 3, 5 |
+
+**The voice.** The captions are written to be spoken by a recorded voice, 3.8 minutes for the Watch. The page has a recording; without one the browser's voice reads the captions. `voice.js` and `fun/open-voice.js` hold it, step 4's prompt stays silent (`fun/quiet.js`) and replies are text only. `test/voiced.mjs` gives the tests the page in both states.
+
+- **Drawn larger than it was:** the angle between nose and flight path (24° in the picture). The airliner is a simple shape, not to scale. The left wheels touched and lifted off again before the wingtip did; the opening leaves that out.
+- **The shaft in the last picture** moves as `calc.js` works it out: pushed straight down, 20 across for 50 down. The movement is drawn far larger than life.
+- "Nobody was hurt." stands on the screen from the wingtip on.
+
+## The shaft test in 3D (fun/shaft3d.js)
+
+| Watch step | What the learner does | Numbers |
+|---|---|---|
+| 8 | pushes down or across, 1 to 10 kN, and reads both gauges | the lesson's support 5, 2 / 2, 5 µm for each kN |
+| 10 | turns the push until both arrows point the same way | the same; lines at 45° and 135° |
+| 14 | the same with the struts covered | made-up supports: lines at 18°, 34°, 56° or 72°, and the line at right angles; factors 8 and 3 |
+| 17, 18 | the same, with the two factors to compare | the same |
+
+- No hidden line is the answer of the Do (27°), of step 16 (63°) or of the lesson (45°). The factors do not show at step 10, because steps 11 and 12 ask for them.
+- Steps with a question have no 3D button. The movement is drawn far larger than life, and the panel says so.

@@ -64,6 +64,9 @@
 <script src="calc.js"></script>
 <script src="../../../../kit/ui/temp.js"></script><script src="../../../../kit/lesson/pics.js"></script>
 <script src="pics/common.js"></script><script src="pics/machine.js"></script>
+<script src="../../../../kit/fun/missions.js"></script><script src="../../../../kit/fun/short.js"></script><script src="fun/missions.js"></script>
+<link rel="stylesheet" href="../../../../kit/fun/look.css"><link rel="stylesheet" href="fun/look.css">
+<script src="../../../../kit/fun/open.js"></script><script src="fun/open-voice.js"></script><script src="fun/engine-picture.js"></script><script src="fun/open.js"></script>
 </head>
 <body>
 <a class="skip" href="#parts">Skip to the unit’s parts</a>
@@ -74,8 +77,8 @@
   <ol class="parts" id="parts"></ol>
 
   <section class="part" id="check"><h2>1 · Check what you already know</h2><p class="why">Three questions from f1, on your own: an angle from two sides, turning a formula round, and unit factors. About 4 min. If you miss one, you get a link to the lesson that teaches it.</p><div class="mount"></div></section>
-  <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">About 10 min with the questions; 4 min to listen. You find the wind at a fan blade, read a support’s table, then test a push and search for one that is not turned.</p><div class="mount"><a class="btn primary" href="watch.html">▶ Watch: Push it down, it moves to the side</a></div></section>
-  <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">About 60 to 80 min in all, roughly 10 min a skill if you make few mistakes. Six skills. Each starts as a worked example, then guided, then on your own; three clean answers on your own master it. Fresh numbers every time. Your progress is saved after every problem.</p><p class="why"><strong>A good goal for today:</strong> skill 1, about 10 min. A good place to stop is after skill 2: you can then add arrows and find the wind on a blade. Skills 3 to 5 lead to the sensor in the Do. Skill 6 does the same work in letters.</p><div class="mount"></div></section>
+  <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">About 15 min with the questions; 4 min to listen. You find the wind at a fan blade, read a support’s table, then test a push and search for one that is not turned.</p><div class="mount"><a class="btn primary" href="watch.html">▶ Watch: Push it down, it moves to the side</a></div></section>
+  <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">Six missions, one for each skill. Three right answers finish a mission and build a part of ESN 011’s shaft test. A miss costs nothing. Your progress saves, so stop whenever you like. About 35 min for all six, about 6 min each. To master a skill, practise more until it sticks. That is extra. At least 43 problems in all, with fresh numbers every time. Each skill starts as a worked example, then guided (the formula skill: with the first step shown), then on your own. Three clean answers on your own master it, with every type of problem in the skill done clean once. A right answer on a later try, or with a hint, counts for the mission, but not for mastery.</p><p class="why"><strong>A good goal for today:</strong> the first two missions. You can then add arrows and find the wind on a blade. Missions 3 to 5 lead to the sensor in the Do. Mission 6 does the same work in letters.</p><div class="mount"></div></section>
   <section class="part" id="do"><h2>4 · Do: One sensor, one place</h2><p class="why">A new support, and one vibration sensor. At which angle does the shaft move most? Predict first. Then search for the answer by hand in five steps, and check it on a live model. About 12 min.</p><div class="mount"></div></section>
 
   <section class="gate" id="gate" aria-labelledby="gh"></section>
@@ -179,7 +182,7 @@
   };
   const status = () => {
     const st = P.state(), m = SKILLS.filter(id => P.skill(id).mastered).length;
-    const parts = [...(PRE.length ? [['check', 'Check', st.done['f3.check'], st.done['f3.check'] ? 'done' : 'earlier skills']] : []), ['watch', 'Watch', st.done['f3.watch'], st.done['f3.watch'] ? 'watched' : '≈ 10 min'], ['practise', 'Practise', m === SKILLS.length, `${m} of ${SKILLS.length} mastered`], ['do', 'Do', st.done['f3.design'], st.done['f3.design'] ? 'passed' : 'design task']];
+    const parts = [...(PRE.length ? [['check', 'Check', st.done['f3.check'], st.done['f3.check'] ? 'done' : 'earlier skills']] : []), ['watch', 'Watch', st.done['f3.watch'], st.done['f3.watch'] ? 'watched' : '≈ 15 min'], ['practise', 'Practise', m === SKILLS.length, `${m} of ${SKILLS.length} mastered`], ['do', 'Do', st.done['f3.design'], st.done['f3.design'] ? 'passed' : 'design task']];
     $('#parts').innerHTML = parts.map(([id, t, ok, sub], i) => `<li><a href="#${id}" class="${ok ? 'ok' : ''}"><b>${i + 1} · ${t}</b>${sub}</a></li>`).join('');
     const due = P.due().length, nr = nextReview();
     $('#due').hidden = !due && !nr; $('#due').innerHTML = due ? `<strong>${due} to review today</strong>: skills you mastered earlier, mixed. About ${Math.max(2, due)} min ›` : `<strong>Next review: ${nr}</strong>. Come back then: the review page will be ready ›`;

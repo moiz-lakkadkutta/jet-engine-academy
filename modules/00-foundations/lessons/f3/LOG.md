@@ -174,3 +174,29 @@ What happened to each finding is in `panel.md`, column Outcome. The main changes
 - **Do:** after the last question the focus goes to the reply, not to the link far below. The reply compares the prediction with the best and the worst angle.
 - **Watch: 589 words (592 before), 18 steps.** At the speed of the voices recorded so far (127 to 144 words a minute) that is about 4.1 to 4.6 minutes, a little over the 4 minutes of the rule. f2 has 605 words and m2 626.
 - **Tests that follow these changes:** `stage.mjs` (all 18 steps, and the new question), `cues.mjs` (step 16), `unit-page.mjs` (the kit's reply box, no typed ✓ or ✗; `phones.mjs` looks at the drawn sign), `keyboard.mjs` (the reply first, then the link), `routes.mjs` (the new machines; one allowance: "1/8 is 0.125" may stand in the question, and it is never the answer).
+
+## Colours, missions, an opening and the shaft in 3D (27 December 2026)
+
+- **Two colours, one idea.** A push is gold, a movement is green-blue: in the Watch, in the Do and in 3D. The words and shapes still say it without colour.
+- **Eight missions** build ESN 011's shaft test: the Watch builds the fan shaft, the six skills build struts, fan blades, jack, gauges, bearing and test computer, and the Do builds the vibration sensor. It is a drawing of the parts, not to scale. Nothing new is stored: a mission is read from the learner's record.
+- **Three right answers finish a skill's mission,** of three types, easy to harder. A miss costs nothing, and an opened solution does not count. The full practice is behind "Practise more until it sticks", unchanged.
+- **f3.derive now asks for its types the way the other skills do** (`pv` in skills.js), so the mission can choose its three.
+- **At least 43 problems to master all six,** counted in the browser on eight fresh learners: 43 each time, all 20 types. The 44 above was counted when f3.eig had four types.
+- **The opening** (`fun/open.js`): seven sentences, about 31 s in silence, about 34 s with a voice at a natural pace. Facts: `brief.md`, "The opening, fact by fact". No voice was heard by anyone: the tests use a stand-in that keeps a list.
+- **Step 4 asks before it tells.** Where does the second push end? The learner picks one of three dots; the explanation, unchanged, answers that tap.
+- **The shaft in 3D** (`fun/shaft3d.js`) at steps 8, 10, 14, 17 and 18. `test/shaft3d.mjs` works every reading out again from the support's numbers.
+- **What failed first:** the soft strut's spring stuck out of the cover and gave the answer away; "Go round" stopped past 90° and counted lines on the way; hidden lines did not lie on whole degrees. All three have a check now.
+- **Not tested:** a real phone's speed in 3D, and how the browser's voice sounds.
+
+### The time: about 65 minutes
+
+Counted the way f2's was: every part once, with three right answers for each skill.
+
+| Part | Counted | Minutes |
+|---|---|---|
+| Review | 3 questions | 4 |
+| Watch | 4 min to listen, 7 questions | 15 |
+| Practise | 6 skills × 3 right answers = 18 problems, about 2 min each | 35 |
+| Do | a prediction, the steps by hand, the answer | 12 |
+
+- It is an estimate: nobody has been timed on f3, and 2 minutes a problem is an assumption. **Not counted:** the opening, the shaft in 3D, and practising until it sticks.
