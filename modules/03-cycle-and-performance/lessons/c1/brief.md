@@ -103,3 +103,13 @@ Step 5 used to say at once that the runway has no ram drag. Now the learner firs
 ## The missions (`fun/missions.js`)
 
 ESN 011 hangs on its wing. Watch: the pylon. `c1.net`: core nozzle. `c1.ram`: intake. `c1.two`: fan. `c1.pres`: bypass nozzle. `c1.derive`: thrust computer. Do: wing. With all seven it flies. Three right answers of three types finish a skill's mission; mastery is unchanged and is said apart.
+
+## To play with: "Throw and swallow" (`fun/throw3d.js`, on `kit/fun/view3d.js`)
+
+ESN 011 in flight, in 3D. The learner sets the flight speed and the jet speed and follows one kilogram of air each second: it throws, it swallows, and what is left pushes. Three things to find: swallow nothing, lose half the push, lose all of it. Then a rocket, which carries what it throws, so its push does not fade.
+
+- **Where:** step 5 once its question is answered, and step 6, which has no question. Never at a question, at the end card or in the Do.
+- **No later answer shows.** All forces are per kilogram each second (1 kg/s × 1 m/s = 1 N), so none of ESN 011's forces in kN appears, and not the Do's speed.
+- **It stays true at the edges.** At equal speeds nothing is left. A jet slower than the flight brakes: the push is negative, and the arrow turns round.
+- **Simplified, and said so in the panel:** the two jets are one, only the push from speed counts, and the rocket throws no faster than the engine so that the two can be compared.
+- Buttons and keys do everything. With reduced motion nothing moves by itself.
