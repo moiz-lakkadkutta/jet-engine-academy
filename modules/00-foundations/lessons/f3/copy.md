@@ -377,27 +377,39 @@ The brief’s title says “sideways”, which the course’s word rule bans. Th
 | Practise · f3.add | wrong-answer feedback | That is the whole wind. Only part of it blows across. |
 | Practise · f3.add | wrong-answer feedback | Your calculator is in radians. Set it to degrees. |
 | Practise · f3.add | sense check | If the wind blew along the runway, the part across would be zero. At a right angle, it would be the whole wind. |
-| Practise · f3.add | problem (sample numbers) | A fighter engine in a steep climb pushes with 74 kN. The push points 44° above straight across. How much of the push points up? |
+| Practise · f3.add | problem (sample numbers) | An engine mount carries two forces, written [across, down]: [78, 35] kN and [32, 77] kN. What is the size of the total force? |
+| Practise · f3.add | asks for | Size of the total |
+| Practise · f3.add | step | Total across |
+| Practise · f3.add | step working | 78 kN + 32 kN |
+| Practise · f3.add | step | Total down |
+| Practise · f3.add | step working | 35 kN + 77 kN |
+| Practise · f3.add | step | Size |
+| Practise · f3.add | step working | √(110² + 112²) |
+| Practise · f3.add | hint | Add across to across, and down to down. |
+| Practise · f3.add | hint | Size = root of (across² + down²). |
+| Practise · f3.add | wrong-answer feedback | Across and down are at right angles, so they do not add. Square both, add, take the root. |
+| Practise · f3.add | wrong-answer feedback | That is only the part across. Use the part down too. |
+| Practise · f3.add | wrong-answer feedback | That is only the part down. Use the part across too. |
+| Practise · f3.add | sense check | The size is larger than each part, and smaller than the two parts added. |
+| Practise · f3.add | problem (sample numbers) | A business-jet engine in the climb pushes with 23.8 kN. The push points 18° above straight across. How much of the push points up? |
 | Practise · f3.add | asks for | Part up |
 | Practise · f3.add | step | Part up |
-| Practise · f3.add | step working | 74 kN × sin(44°) |
+| Practise · f3.add | step working | 23.8 kN × sin(18°) |
 | Practise · f3.add | hint | Draw the push as the long side of a right triangle. |
 | Practise · f3.add | hint | The part opposite the angle is size × sine. |
 | Practise · f3.add | wrong-answer feedback | That is the part across. The part up is the side opposite the angle: use the sine. |
 | Practise · f3.add | wrong-answer feedback | That is the whole push. Only part of it points up. |
-| Practise · f3.add | wrong-answer feedback | Your answer is much too small. Your calculator may be in radians. Set it to degrees. |
 | Practise · f3.add | sense check | A part is always smaller than the whole arrow. The steeper the push, the more of it points up. |
-| Practise · f3.add | problem (sample numbers) | Two trucks pull an aircraft out of soft ground, one on each side. The left rope pulls with 51 kN at 37° from straight ahead. The right rope pulls with 55 kN at 33° from straight ahead. How much do they pull straight ahead together? |
+| Practise · f3.add | problem (sample numbers) | Two trucks pull an aircraft out of soft ground, one on each side. The left rope pulls with 60 kN at 49° from straight ahead. The right rope pulls with 65 kN at 34° from straight ahead. How much do they pull straight ahead together? |
 | Practise · f3.add | asks for | Pull straight ahead |
 | Practise · f3.add | step | Left rope, ahead |
-| Practise · f3.add | step working | 51 kN × cos(37°) |
+| Practise · f3.add | step working | 60 kN × cos(49°) |
 | Practise · f3.add | step wrong-answer feedback | That is the part to the side. Ahead is next to the angle: use the cosine. |
 | Practise · f3.add | step wrong-answer feedback | Your calculator is in radians. Set it to degrees. |
 | Practise · f3.add | step | Right rope, ahead |
-| Practise · f3.add | step working | 55 kN × cos(33°) |
-| Practise · f3.add | step wrong-answer feedback | Your answer is much too small. Your calculator may be in radians. Set it to degrees. |
+| Practise · f3.add | step working | 65 kN × cos(34°) |
 | Practise · f3.add | step | Together |
-| Practise · f3.add | step working | 40.73 kN + 46.13 kN |
+| Practise · f3.add | step working | 39.36 kN + 53.89 kN |
 | Practise · f3.add | hint | First find the part of each rope’s pull that points ahead: size × cosine. |
 | Practise · f3.add | hint | Then add the two parts. |
 | Practise · f3.add | wrong-answer feedback | The sizes add only when both ropes point the same way. Add the parts ahead. |
@@ -405,112 +417,88 @@ The brief’s title says “sideways”, which the course’s word rule bans. Th
 | Practise · f3.add | wrong-answer feedback | That is the left rope alone. Add the right one. |
 | Practise · f3.add | wrong-answer feedback | That is the right rope alone. Add the left one. |
 | Practise · f3.add | sense check | The pull ahead is less than the two sizes added, because part of each pull goes to the side. |
-| Practise · f3.add | problem (sample numbers) | A bearing support carries two forces, written [across, down]: [22, 24] kN and [29, 16.5] kN. What is the size of the total force? |
-| Practise · f3.add | asks for | Size of the total |
-| Practise · f3.add | step | Total across |
-| Practise · f3.add | step working | 22 kN + 29 kN |
-| Practise · f3.add | step | Total down |
-| Practise · f3.add | step working | 24 kN + 16.5 kN |
-| Practise · f3.add | step | Size |
-| Practise · f3.add | step working | √(51² + 40.5²) |
-| Practise · f3.add | hint | Add across to across, and down to down. |
-| Practise · f3.add | hint | Size = root of (across² + down²). |
-| Practise · f3.add | wrong-answer feedback | Across and down are at right angles, so they do not add. Square both, add, take the root. |
-| Practise · f3.add | wrong-answer feedback | That is only the part across. Use the part down too. |
-| Practise · f3.add | wrong-answer feedback | That is only the part down. Use the part across too. |
-| Practise · f3.add | sense check | The size is larger than each part, and smaller than the two parts added. |
-| Practise · f3.add | problem (sample numbers) | A landing-gear pin carries two forces, written [across, down]: [90, 45] kN and [110, 101] kN. What is the size of the total force? |
-| Practise · f3.add | step working | 90 kN + 110 kN |
-| Practise · f3.add | step working | 45 kN + 101 kN |
-| Practise · f3.add | step working | √(200² + 146²) |
-| Practise · f3.add | problem (sample numbers) | A light aircraft lands. The wind blows at 20 knots (kt), at 26° to the runway. How much of the wind blows straight across the runway? |
-| Practise · f3.add | step working | 20 kt × sin(26°) |
-| Practise · f3.add | problem (sample numbers) | Two trucks pull an aircraft out of soft ground, one on each side. The left rope pulls with 42 kN at 44° from straight ahead. The right rope pulls with 36 kN at 21° from straight ahead. How much do they pull straight ahead together? |
-| Practise · f3.add | step working | 42 kN × cos(44°) |
-| Practise · f3.add | step working | 36 kN × cos(21°) |
-| Practise · f3.add | step working | 30.21 kN + 33.61 kN |
-| Practise · f3.add | problem (sample numbers) | An engine mount carries two forces, written [across, down]: [53, 84] kN and [63, 34] kN. What is the size of the total force? |
-| Practise · f3.add | step working | 53 kN + 63 kN |
-| Practise · f3.add | step working | 84 kN + 34 kN |
-| Practise · f3.add | step working | √(116² + 118²) |
-| Practise · f3.add | problem (sample numbers) | Two winches pull an engine stand, one on each side. The left rope pulls with 3.1 kN at 41° from straight ahead. The right rope pulls with 4.7 kN at 24° from straight ahead. How much do they pull straight ahead together? |
-| Practise · f3.add | step working | 3.1 kN × cos(41°) |
-| Practise · f3.add | step working | 4.7 kN × cos(24°) |
-| Practise · f3.add | step working | 2.3396 kN + 4.2937 kN |
-| Practise · f3.add | problem (sample numbers) | An airliner engine in the climb pushes with 192 kN. The push points 12° above straight across. How much of the push points up? |
-| Practise · f3.add | step working | 192 kN × sin(12°) |
-| Practise · f3.add | problem (sample numbers) | A cargo aircraft lands. The wind blows at 17 knots (kt), at 54° to the runway. How much of the wind blows straight across the runway? |
-| Practise · f3.add | step working | 17 kt × sin(54°) |
-| Practise · f3.add | problem (sample numbers) | Two tugs pull a ship, one on each side. The left rope pulls with 320 kN at 41° from straight ahead. The right rope pulls with 215 kN at 50° from straight ahead. How much do they pull straight ahead together? |
-| Practise · f3.add | step working | 320 kN × cos(41°) |
-| Practise · f3.add | step working | 215 kN × cos(50°) |
-| Practise · f3.add | step working | 241.5 kN + 138.2 kN |
-| Practise · f3.add | problem (sample numbers) | A business-jet engine in the climb pushes with 22.2 kN. The push points 16° above straight across. How much of the push points up? |
-| Practise · f3.add | step working | 22.2 kN × sin(16°) |
+| Practise · f3.add | problem (sample numbers) | Two winches pull an engine stand, one on each side. The left rope pulls with 5.2 kN at 39° from straight ahead. The right rope pulls with 2.3 kN at 37° from straight ahead. How much do they pull straight ahead together? |
+| Practise · f3.add | step working | 5.2 kN × cos(39°) |
+| Practise · f3.add | step working | 2.3 kN × cos(37°) |
+| Practise · f3.add | step working | 4.041 kN + 1.837 kN |
+| Practise · f3.add | problem (sample numbers) | A landing-gear pin carries two forces, written [across, down]: [113, 118] kN and [75, 97] kN. What is the size of the total force? |
+| Practise · f3.add | step working | 113 kN + 75 kN |
+| Practise · f3.add | step working | 118 kN + 97 kN |
+| Practise · f3.add | step working | √(188² + 215²) |
+| Practise · f3.add | problem (sample numbers) | A light aircraft lands. The wind blows at 11 knots (kt), at 59° to the runway. How much of the wind blows straight across the runway? |
+| Practise · f3.add | step working | 11 kt × sin(59°) |
+| Practise · f3.add | problem (sample numbers) | Two tugs pull a ship, one on each side. The left rope pulls with 200 kN at 23° from straight ahead. The right rope pulls with 415 kN at 28° from straight ahead. How much do they pull straight ahead together? |
+| Practise · f3.add | step working | 200 kN × cos(23°) |
+| Practise · f3.add | step working | 415 kN × cos(28°) |
+| Practise · f3.add | step working | 184.1 kN + 366.4 kN |
+| Practise · f3.add | problem (sample numbers) | A bearing support carries two forces, written [across, down]: [16.5, 9.5] kN and [16.5, 29.5] kN. What is the size of the total force? |
+| Practise · f3.add | step working | 16.5 kN + 16.5 kN |
+| Practise · f3.add | step working | 9.5 kN + 29.5 kN |
+| Practise · f3.add | step working | √(33² + 39²) |
+| Practise · f3.add | problem (sample numbers) | A cargo aircraft lands. The wind blows at 27 knots (kt), at 66° to the runway. How much of the wind blows straight across the runway? |
+| Practise · f3.add | step working | 27 kt × sin(66°) |
+| Practise · f3.add | wrong-answer feedback | Your answer is much too small. Your calculator may be in radians. Set it to degrees. |
+| Practise · f3.add | problem (sample numbers) | A cargo aircraft lands. The wind blows at 37 knots (kt), at 34° to the runway. How much of the wind blows straight across the runway? |
+| Practise · f3.add | step working | 37 kt × sin(34°) |
 | Practise · f3.add | problem (sample numbers) | A fighter engine in a steep climb pushes with 66 kN. The push points 43° above straight across. How much of the push points up? |
 | Practise · f3.add | step working | 66 kN × sin(43°) |
 | Practise · f3.add | problem (sample numbers) | Two tugs pull a ship, one on each side. The left rope pulls with 530 kN at 34° from straight ahead. The right rope pulls with 595 kN at 37° from straight ahead. How much do they pull straight ahead together? |
 | Practise · f3.add | step working | 530 kN × cos(34°) |
 | Practise · f3.add | step working | 595 kN × cos(37°) |
 | Practise · f3.add | step working | 439.4 kN + 475.2 kN |
-| Practise · f3.add | problem (sample numbers) | A cargo aircraft lands. The wind blows at 22 knots (kt), at 44° to the runway. How much of the wind blows straight across the runway? |
-| Practise · f3.add | step working | 22 kt × sin(44°) |
-| Practise · f3.add | problem (sample numbers) | An airliner engine in the climb pushes with 243 kN. The push points 22° above straight across. How much of the push points up? |
-| Practise · f3.add | step working | 243 kN × sin(22°) |
-| Practise · f3.add | problem (sample numbers) | Two winches pull an engine stand, one on each side. The left rope pulls with 2.9 kN at 33° from straight ahead. The right rope pulls with 7.9 kN at 24° from straight ahead. How much do they pull straight ahead together? |
-| Practise · f3.add | step working | 2.9 kN × cos(33°) |
-| Practise · f3.add | step working | 7.9 kN × cos(24°) |
-| Practise · f3.add | step working | 2.432 kN + 7.217 kN |
-| Practise · f3.add | problem (sample numbers) | An airliner lands. The wind blows at 17 knots (kt), at 44° to the runway. How much of the wind blows straight across the runway? |
-| Practise · f3.add | step working | 17 kt × sin(44°) |
-| Practise · f3.add | problem (sample numbers) | Two winches pull an engine stand, one on each side. The left rope pulls with 3.2 kN at 36° from straight ahead. The right rope pulls with 7 kN at 33° from straight ahead. How much do they pull straight ahead together? |
-| Practise · f3.add | step working | 3.2 kN × cos(36°) |
-| Practise · f3.add | step working | 7 kN × cos(33°) |
-| Practise · f3.add | step working | 2.589 kN + 5.871 kN |
-| Practise · f3.add | problem (sample numbers) | A light aircraft lands. The wind blows at 8 knots (kt), at 66° to the runway. How much of the wind blows straight across the runway? |
-| Practise · f3.add | step working | 8 kt × sin(66°) |
-| Practise · f3.add | problem (sample numbers) | A business-jet engine in the climb pushes with 20.4 kN. The push points 22° above straight across. How much of the push points up? |
-| Practise · f3.add | step working | 20.4 kN × sin(22°) |
-| Practise · f3.add | problem (sample numbers) | Two tugs pull a ship, one on each side. The left rope pulls with 495 kN at 33° from straight ahead. The right rope pulls with 475 kN at 33° from straight ahead. How much do they pull straight ahead together? |
-| Practise · f3.add | step working | 495 kN × cos(33°) |
-| Practise · f3.add | step working | 475 kN × cos(33°) |
-| Practise · f3.add | step working | 415.1 kN + 398.4 kN |
-| Practise · f3.add | problem (sample numbers) | Two winches pull an engine stand, one on each side. The left rope pulls with 8.4 kN at 33° from straight ahead. The right rope pulls with 2.7 kN at 33° from straight ahead. How much do they pull straight ahead together? |
-| Practise · f3.add | step working | 8.4 kN × cos(33°) |
-| Practise · f3.add | step working | 2.7 kN × cos(33°) |
-| Practise · f3.add | step working | 7.045 kN + 2.264 kN |
-| Practise · f3.add | problem (sample numbers) | Two tugs pull a ship, one on each side. The left rope pulls with 475 kN at 33° from straight ahead. The right rope pulls with 270 kN at 30° from straight ahead. How much do they pull straight ahead together? |
-| Practise · f3.add | step working | 270 kN × cos(30°) |
-| Practise · f3.add | step working | 398.4 kN + 233.8 kN |
+| Practise · f3.add | problem (sample numbers) | An airliner engine in the climb pushes with 172 kN. The push points 20° above straight across. How much of the push points up? |
+| Practise · f3.add | step working | 172 kN × sin(20°) |
+| Practise · f3.add | problem (sample numbers) | Two trucks pull an aircraft out of soft ground, one on each side. The left rope pulls with 64 kN at 48° from straight ahead. The right rope pulls with 49 kN at 37° from straight ahead. How much do they pull straight ahead together? |
+| Practise · f3.add | step working | 64 kN × cos(48°) |
+| Practise · f3.add | step working | 49 kN × cos(37°) |
+| Practise · f3.add | step working | 42.824 kN + 39.133 kN |
+| Practise · f3.add | problem (sample numbers) | Two winches pull an engine stand, one on each side. The left rope pulls with 2.6 kN at 33° from straight ahead. The right rope pulls with 6.3 kN at 26° from straight ahead. How much do they pull straight ahead together? |
+| Practise · f3.add | step working | 2.6 kN × cos(33°) |
+| Practise · f3.add | step wrong-answer feedback | Your answer is much too small. Your calculator may be in radians. Set it to degrees. |
+| Practise · f3.add | step working | 6.3 kN × cos(26°) |
+| Practise · f3.add | step working | 2.181 kN + 5.662 kN |
+| Practise · f3.add | problem (sample numbers) | An airliner lands. The wind blows at 35 knots (kt), at 22° to the runway. How much of the wind blows straight across the runway? |
+| Practise · f3.add | step working | 35 kt × sin(22°) |
+| Practise · f3.add | problem (sample numbers) | A fighter engine in a steep climb pushes with 73 kN. The push points 44° above straight across. How much of the push points up? |
+| Practise · f3.add | step working | 73 kN × sin(44°) |
+| Practise · f3.add | problem (sample numbers) | An airliner engine in the climb pushes with 235 kN. The push points 22° above straight across. How much of the push points up? |
+| Practise · f3.add | step working | 235 kN × sin(22°) |
+| Practise · f3.add | problem (sample numbers) | Two tugs pull a ship, one on each side. The left rope pulls with 540 kN at 33° from straight ahead. The right rope pulls with 270 kN at 33° from straight ahead. How much do they pull straight ahead together? |
+| Practise · f3.add | step working | 540 kN × cos(33°) |
+| Practise · f3.add | step working | 270 kN × cos(33°) |
+| Practise · f3.add | step working | 452.9 kN + 226.4 kN |
+| Practise · f3.add | problem (sample numbers) | A business-jet engine in the climb pushes with 20.1 kN. The push points 22° above straight across. How much of the push points up? |
+| Practise · f3.add | step working | 20.1 kN × sin(22°) |
+| Practise · f3.add | problem (sample numbers) | A light aircraft lands. The wind blows at 20 knots (kt), at 22° to the runway. How much of the wind blows straight across the runway? |
+| Practise · f3.add | step working | 20 kt × sin(22°) |
+| Practise · f3.add | problem (sample numbers) | Two winches pull an engine stand, one on each side. The left rope pulls with 8 kN at 33° from straight ahead. The right rope pulls with 2.1 kN at 36° from straight ahead. How much do they pull straight ahead together? |
+| Practise · f3.add | step working | 8 kN × cos(33°) |
+| Practise · f3.add | step working | 2.1 kN × cos(36°) |
+| Practise · f3.add | step working | 6.709 kN + 1.699 kN |
+| Practise · f3.add | problem (sample numbers) | Two trucks pull an aircraft out of soft ground, one on each side. The left rope pulls with 39 kN at 30° from straight ahead. The right rope pulls with 78 kN at 33° from straight ahead. How much do they pull straight ahead together? |
+| Practise · f3.add | step working | 39 kN × cos(30°) |
+| Practise · f3.add | step working | 78 kN × cos(33°) |
+| Practise · f3.add | step working | 33.77 kN + 65.42 kN |
+| Practise · f3.add | problem (sample numbers) | Two winches pull an engine stand, one on each side. The left rope pulls with 8.1 kN at 33° from straight ahead. The right rope pulls with 4.1 kN at 33° from straight ahead. How much do they pull straight ahead together? |
+| Practise · f3.add | step working | 8.1 kN × cos(33°) |
+| Practise · f3.add | step working | 4.1 kN × cos(33°) |
+| Practise · f3.add | step working | 6.793 kN + 3.439 kN |
 | Practise · f3.add | problem (sample numbers) | Two trucks pull an aircraft out of soft ground, one on each side. The left rope pulls with 59 kN at 33° from straight ahead. The right rope pulls with 40 kN at 33° from straight ahead. How much do they pull straight ahead together? |
 | Practise · f3.add | step working | 59 kN × cos(33°) |
 | Practise · f3.add | step working | 40 kN × cos(33°) |
 | Practise · f3.add | step working | 49.48 kN + 33.55 kN |
-| Practise · f3.add | problem (sample numbers) | Two trucks pull an aircraft out of soft ground, one on each side. The left rope pulls with 65 kN at 33° from straight ahead. The right rope pulls with 20 kN at 30° from straight ahead. How much do they pull straight ahead together? |
-| Practise · f3.add | step working | 65 kN × cos(33°) |
-| Practise · f3.add | step working | 20 kN × cos(30°) |
-| Practise · f3.add | step working | 54.51 kN + 17.32 kN |
+| Practise · f3.add | problem (sample numbers) | Two tugs pull a ship, one on each side. The left rope pulls with 440 kN at 33° from straight ahead. The right rope pulls with 255 kN at 30° from straight ahead. How much do they pull straight ahead together? |
+| Practise · f3.add | step working | 440 kN × cos(33°) |
+| Practise · f3.add | step working | 255 kN × cos(30°) |
+| Practise · f3.add | step working | 369.02 kN + 220.84 kN |
 | Practise · f3.rel | skill title | Velocity seen from a moving blade or rider |
-| Practise · f3.rel | problem (sample numbers) | On a propeller blade in cruise, the air moves at 127 m/s along the axis. The blade moves at 248 m/s at right angles to it. How fast is the wind that the blade feels? |
-| Practise · f3.rel | asks for | Wind felt |
-| Practise · f3.rel | step | Wind felt |
-| Practise · f3.rel | step working | √(127² + 248²) |
-| Practise · f3.rel | hint | Wind felt = air − blade, part by part. |
-| Practise · f3.rel | hint | The parts are the air’s speed and the blade’s speed turned round. Size = root of the squares added. |
-| Practise · f3.rel | wrong-answer feedback | The two arrows are at right angles, so their sizes do not add. Square, add, take the root. |
-| Practise · f3.rel | wrong-answer feedback | Subtract the parts, not the sizes. The two arrows point along different lines. |
-| Practise · f3.rel | wrong-answer feedback | To take an arrow away, turn it round and add it. So both squares are added. |
-| Practise · f3.rel | wrong-answer feedback | Take the root at the end. |
-| Practise · f3.rel | sense check | The blade feels a wind faster than either speed alone, and slower than the two added. |
-| Practise · f3.rel | problem (sample numbers) | Near the foot of a fan blade, the air moves at 149 m/s along the axis. The blade moves at 98 m/s at right angles to it. How fast is the wind that the blade feels? |
-| Practise · f3.rel | step working | √(149² + 98²) |
-| Practise · f3.rel | problem (sample numbers) | Steam reaches a turbine blade with two parts: 96 m/s along the axis, and 331 m/s the way the blade moves. The blade moves at 166 m/s. How fast is the steam, seen from the blade? |
+| Practise · f3.rel | problem (sample numbers) | Steam reaches a turbine blade with two parts: 70 m/s along the axis, and 323 m/s the way the blade moves. The blade moves at 198 m/s. How fast is the steam, seen from the blade? |
 | Practise · f3.rel | asks for | Speed seen from the blade |
 | Practise · f3.rel | step | Part the way the blade moves |
-| Practise · f3.rel | step working | 331 m/s − 166 m/s |
+| Practise · f3.rel | step working | 323 m/s − 198 m/s |
 | Practise · f3.rel | step wrong-answer feedback | The blade moves the same way, so take its speed away. |
 | Practise · f3.rel | step | Speed seen |
-| Practise · f3.rel | step working | √(96² + 165²) |
+| Practise · f3.rel | step working | √(70² + 125²) |
 | Practise · f3.rel | hint | Subtract the blade’s speed from the part that points the same way. |
 | Practise · f3.rel | hint | The part along the axis does not change. Then size = root of the squares added. |
 | Practise · f3.rel | wrong-answer feedback | That is the speed seen by someone standing still. Take the blade’s speed away first. |
@@ -518,56 +506,76 @@ The brief’s title says “sideways”, which the course’s word rule bans. Th
 | Practise · f3.rel | wrong-answer feedback | The two parts are at right angles, so they do not add. Square, add, take the root. |
 | Practise · f3.rel | wrong-answer feedback | That is one part only. Use the part along the axis too. |
 | Practise · f3.rel | sense check | The blade moves away from this flow, so it sees less speed than someone standing still. |
-| Practise · f3.rel | problem (sample numbers) | A runner runs at 4.9 m/s through rain that falls straight down at 8 m/s. Seen by the runner, at what angle from straight down does the rain come? |
+| Practise · f3.rel | problem (sample numbers) | A cyclist rides at 9.8 m/s through rain that falls straight down at 5.8 m/s. Seen by the rider, at what angle from straight down does the rain come? |
 | Practise · f3.rel | asks for | Angle from straight down |
 | Practise · f3.rel | step | Tangent of the angle |
-| Practise · f3.rel | step working | 4.9 m/s ÷ 8 m/s |
+| Practise · f3.rel | step working | 9.8 m/s ÷ 5.8 m/s |
 | Practise · f3.rel | step wrong-answer feedback | Swap the two numbers. The forward speed is opposite the angle from straight down. |
 | Practise · f3.rel | step | Angle |
-| Practise · f3.rel | step working | tan⁻¹(0.6125) |
+| Practise · f3.rel | step working | tan⁻¹(1.6897) |
 | Practise · f3.rel | hint | Rain seen = rain − your own movement. One part is the fall, the other is the forward speed turned round. |
 | Practise · f3.rel | hint | Tangent = side opposite ÷ side next to the angle, as in f1. |
 | Practise · f3.rel | wrong-answer feedback | That is the angle from straight ahead. The question measures from straight down. |
 | Practise · f3.rel | wrong-answer feedback | Your answer is much too small. It may be in radians. Use degrees. |
 | Practise · f3.rel | wrong-answer feedback | Your answer is much too small. It may be the tangent. Undo it with tan⁻¹. |
 | Practise · f3.rel | sense check | Standing still, the angle would be zero. The faster you move, the more the rain comes from the front. |
+| Practise · f3.rel | problem (sample numbers) | Near the foot of a fan blade, the air moves at 174 m/s along the axis. The blade moves at 133 m/s at right angles to it. How fast is the wind that the blade feels? |
+| Practise · f3.rel | asks for | Wind felt |
+| Practise · f3.rel | step | Wind felt |
+| Practise · f3.rel | step working | √(174² + 133²) |
+| Practise · f3.rel | hint | Wind felt = air − blade, part by part. |
+| Practise · f3.rel | hint | The parts are the air’s speed and the blade’s speed turned round. Size = root of the squares added. |
+| Practise · f3.rel | wrong-answer feedback | The two arrows are at right angles, so their sizes do not add. Square, add, take the root. |
+| Practise · f3.rel | wrong-answer feedback | Subtract the parts, not the sizes. The two arrows point along different lines. |
+| Practise · f3.rel | wrong-answer feedback | To take an arrow away, turn it round and add it. So both squares are added. |
+| Practise · f3.rel | wrong-answer feedback | Take the root at the end. |
+| Practise · f3.rel | sense check | The blade feels a wind faster than either speed alone, and slower than the two added. |
 | Practise · f3.rel | problem (sample numbers) | A slow tractor drives at 5.7 m/s through rain that falls straight down at 5.2 m/s. Seen by the driver, at what angle from straight down does the rain come? |
 | Practise · f3.rel | step working | 5.7 m/s ÷ 5.2 m/s |
 | Practise · f3.rel | step working | tan⁻¹(1.0962) |
-| Practise · f3.rel | problem (sample numbers) | On a light aircraft’s propeller blade, the air moves at 58 m/s along the axis. The blade moves at 116 m/s at right angles to it. How fast is the wind that the blade feels? |
-| Practise · f3.rel | step working | √(58² + 116²) |
-| Practise · f3.rel | problem (sample numbers) | A cyclist rides at 7.3 m/s through rain that falls straight down at 8.7 m/s. Seen by the rider, at what angle from straight down does the rain come? |
-| Practise · f3.rel | step working | 7.3 m/s ÷ 8.7 m/s |
-| Practise · f3.rel | step working | tan⁻¹(0.8391) |
+| Practise · f3.rel | problem (sample numbers) | Gas reaches a turbocharger’s turbine blade with two parts: 173 m/s along the axis, and 386 m/s the way the blade moves. The blade moves at 185 m/s. How fast is the gas, seen from the blade? |
+| Practise · f3.rel | step working | 386 m/s − 185 m/s |
+| Practise · f3.rel | step working | √(173² + 201²) |
+| Practise · f3.rel | problem (sample numbers) | On a light aircraft’s propeller blade, the air moves at 47 m/s along the axis. The blade moves at 154 m/s at right angles to it. How fast is the wind that the blade feels? |
+| Practise · f3.rel | step working | √(47² + 154²) |
+| Practise · f3.rel | problem (sample numbers) | On a propeller blade in cruise, the air moves at 117 m/s along the axis. The blade moves at 219 m/s at right angles to it. How fast is the wind that the blade feels? |
+| Practise · f3.rel | step working | √(117² + 219²) |
 | Practise · f3.rel | problem (sample numbers) | Gas reaches a turbine blade with two parts: 150 m/s along the axis, and 477 m/s the way the blade moves. The blade moves at 214 m/s. How fast is the gas, seen from the blade? |
 | Practise · f3.rel | step working | 477 m/s − 214 m/s |
 | Practise · f3.rel | step working | √(150² + 263²) |
-| Practise · f3.rel | problem (sample numbers) | Near the foot of a wind-turbine blade, the air moves at 9.6 m/s along the axis. The blade moves at 21.7 m/s at right angles to it. How fast is the wind that the blade feels? |
-| Practise · f3.rel | step working | √(9.6² + 21.7²) |
-| Practise · f3.rel | problem (sample numbers) | Gas reaches a turbocharger’s turbine blade with two parts: 194 m/s along the axis, and 328 m/s the way the blade moves. The blade moves at 228 m/s. How fast is the gas, seen from the blade? |
-| Practise · f3.rel | step working | 328 m/s − 228 m/s |
-| Practise · f3.rel | step working | √(194² + 100²) |
-| Practise · f3.rel | problem (sample numbers) | Half-way up a big fan’s blade, the air moves at 162 m/s along the axis. The blade moves at 244 m/s at right angles to it. How fast is the wind that the blade feels? |
-| Practise · f3.rel | step working | √(162² + 244²) |
-| Practise · f3.rel | problem (sample numbers) | Half-way up a small jet’s fan blade, the air moves at 154 m/s along the axis. The blade moves at 254 m/s at right angles to it. How fast is the wind that the blade feels? |
-| Practise · f3.rel | step working | √(154² + 254²) |
-| Practise · f3.rel | problem (sample numbers) | Near the foot of a wind-turbine blade, the air moves at 10.9 m/s along the axis. The blade moves at 10.5 m/s at right angles to it. How fast is the wind that the blade feels? |
-| Practise · f3.rel | step working | √(10.9² + 10.5²) |
+| Practise · f3.rel | problem (sample numbers) | Near the foot of a wind-turbine blade, the air moves at 9.4 m/s along the axis. The blade moves at 19.9 m/s at right angles to it. How fast is the wind that the blade feels? |
+| Practise · f3.rel | step working | √(9.4² + 19.9²) |
+| Practise · f3.rel | problem (sample numbers) | A runner runs at 3.9 m/s through rain that falls straight down at 6.4 m/s. Seen by the runner, at what angle from straight down does the rain come? |
+| Practise · f3.rel | step working | 3.9 m/s ÷ 6.4 m/s |
+| Practise · f3.rel | step working | tan⁻¹(0.6094) |
+| Practise · f3.rel | problem (sample numbers) | Half-way up a big fan’s blade, the air moves at 142 m/s along the axis. The blade moves at 242 m/s at right angles to it. How fast is the wind that the blade feels? |
+| Practise · f3.rel | step working | √(142² + 242²) |
+| Practise · f3.rel | problem (sample numbers) | Half-way up a small jet’s fan blade, the air moves at 156 m/s along the axis. The blade moves at 246 m/s at right angles to it. How fast is the wind that the blade feels? |
+| Practise · f3.rel | step working | √(156² + 246²) |
+| Practise · f3.rel | problem (sample numbers) | Near the foot of a wind-turbine blade, the air moves at 13.4 m/s along the axis. The blade moves at 14.1 m/s at right angles to it. How fast is the wind that the blade feels? |
+| Practise · f3.rel | step working | √(13.4² + 14.1²) |
 | Practise · f3.rel | wrong-answer feedback | Your answer is much too small. Subtract the parts, not the sizes. The two arrows point along different lines. |
-| Practise · f3.rel | problem (sample numbers) | On a propeller blade in cruise, the air moves at 152 m/s along the axis. The blade moves at 163 m/s at right angles to it. How fast is the wind that the blade feels? |
-| Practise · f3.rel | step working | √(152² + 163²) |
 | Practise · f3.rel | problem (sample numbers) | Near the foot of a fan blade, the air moves at 145 m/s along the axis. The blade moves at 134 m/s at right angles to it. How fast is the wind that the blade feels? |
 | Practise · f3.rel | step working | √(145² + 134²) |
-| Practise · f3.rel | problem (sample numbers) | Half-way up a big fan’s blade, the air moves at 178 m/s along the axis. The blade moves at 192 m/s at right angles to it. How fast is the wind that the blade feels? |
-| Practise · f3.rel | step working | √(178² + 192²) |
-| Practise · f3.rel | problem (sample numbers) | Near the foot of a wind-turbine blade, the air moves at 13.1 m/s along the axis. The blade moves at 13.1 m/s at right angles to it. How fast is the wind that the blade feels? |
-| Practise · f3.rel | step working | √(13.1² + 13.1²) |
-| Practise · f3.rel | wrong-answer feedback | Your answer is much too small. To take an arrow away, turn it round and add it. So both squares are added. |
+| Practise · f3.rel | problem (sample numbers) | Half-way up a big fan’s blade, the air moves at 174 m/s along the axis. The blade moves at 182 m/s at right angles to it. How fast is the wind that the blade feels? |
+| Practise · f3.rel | step working | √(174² + 182²) |
+| Practise · f3.rel | problem (sample numbers) | On a propeller blade in cruise, the air moves at 158 m/s along the axis. The blade moves at 155 m/s at right angles to it. How fast is the wind that the blade feels? |
+| Practise · f3.rel | step working | √(158² + 155²) |
 | Practise · f3.dot | skill title | The part along an arrow, the dot product and power |
-| Practise · f3.dot | problem (sample numbers) | Steam pushes a turbine blade with two parts: 0.3 kN along the axis, and 1.2 kN the way the blade moves. The blade moves at 297 m/s, at right angles to the axis. What power does the blade take? |
+| Practise · f3.dot | problem (sample numbers) | A glider flies down a steady path. Its weight is 3 kN, and the angle between the weight and the flight path is 88°. How much of the weight pulls along the path? |
+| Practise · f3.dot | asks for | Weight along the path |
+| Practise · f3.dot | step | Weight along the path |
+| Practise · f3.dot | step working | 3 kN × cos(88°) |
+| Practise · f3.dot | hint | The part of the weight along the path is its size × the cosine of the angle between. |
+| Practise · f3.dot | hint | The angle is already the one between the two arrows. |
+| Practise · f3.dot | wrong-answer feedback | That is the part at right angles to the path. The part along it uses the cosine of the angle between. |
+| Practise · f3.dot | wrong-answer feedback | That is the whole weight. Only a part lies along the path. |
+| Practise · f3.dot | wrong-answer feedback | Your calculator is in radians. Set it to degrees. |
+| Practise · f3.dot | sense check | The path is nearly level and the weight points straight down, so only a small part lies along the path. |
+| Practise · f3.dot | problem (sample numbers) | Gas pushes a turbine blade with two parts: 3.44 kN along the axis, and 1.47 kN the way the blade moves. The blade moves at 279 m/s, at right angles to the axis. What power does the blade take? |
 | Practise · f3.dot | asks for | Power |
 | Practise · f3.dot | step | Power |
-| Practise · f3.dot | step working | 1.2 kN × 297 m/s |
+| Practise · f3.dot | step working | 1.47 kN × 279 m/s |
 | Practise · f3.dot | hint | Force dot velocity. What is the blade’s velocity along the axis? |
 | Practise · f3.dot | hint | The part along the axis is multiplied by zero. |
 | Practise · f3.dot | wrong-answer feedback | Your answer is much too small. It may be the force along the motion, in kN. Multiply it by the speed to get the power. |
@@ -575,32 +583,12 @@ The brief’s title says “sideways”, which the course’s word rule bans. Th
 | Practise · f3.dot | wrong-answer feedback | The blade does not move along the axis, so that part gives no power. |
 | Practise · f3.dot | wrong-answer feedback | The part along the axis gives no power: the blade does not move that way. |
 | Practise · f3.dot | sense check | The push along the axis is real, but it gives no power, because nothing moves that way. |
-| Practise · f3.dot | problem (sample numbers) | A tug pulls a ship with 440 kN. The rope points 27° away from the motion, and the speed is 1.6 m/s. What power does the pull give? |
-| Practise · f3.dot | step | Pull along the motion |
-| Practise · f3.dot | step working | 440 kN × cos(27°) |
-| Practise · f3.dot | step working | 392.04 kN × 1.6 m/s |
-| Practise · f3.dot | hint | First find how much of the pull lies along the motion: size × cosine. |
-| Practise · f3.dot | hint | Then multiply by the speed: that is force dot velocity. kN × m/s = kW. |
-| Practise · f3.dot | wrong-answer feedback | That is how much of the pull lies along the motion, in kN. Multiply it by the speed to get the power. |
-| Practise · f3.dot | wrong-answer feedback | Only the part of the pull along the motion gives power. Multiply by the cosine too. |
-| Practise · f3.dot | wrong-answer feedback | The sine gives the part at right angles to the motion, which gives no power. |
-| Practise · f3.dot | wrong-answer feedback | Your calculator is in radians. Set it to degrees. |
-| Practise · f3.dot | sense check | A pull straight along the motion would give the most power. At a right angle it would give none. |
-| Practise · f3.dot | problem (sample numbers) | A glider flies down a steady path. Its weight is 5.1 kN, and the angle between the weight and the flight path is 88°. How much of the weight pulls along the path? |
-| Practise · f3.dot | asks for | Weight along the path |
-| Practise · f3.dot | step | Weight along the path |
-| Practise · f3.dot | step working | 5.1 kN × cos(88°) |
-| Practise · f3.dot | hint | The part of the weight along the path is its size × the cosine of the angle between. |
-| Practise · f3.dot | hint | The angle is already the one between the two arrows. |
-| Practise · f3.dot | wrong-answer feedback | That is the part at right angles to the path. The part along it uses the cosine of the angle between. |
-| Practise · f3.dot | wrong-answer feedback | That is the whole weight. Only a part lies along the path. |
-| Practise · f3.dot | sense check | The path is nearly level and the weight points straight down, so only a small part lies along the path. |
-| Practise · f3.dot | problem (sample numbers) | The weight of a business jet and the push of its engines act together in a shallow descent. The force is [10, 156] kN and the velocity is [131, 9.2] m/s, both written [across, down]. What power does the force give? |
+| Practise · f3.dot | problem (sample numbers) | The weight of a business jet and the push of its engines act together in a shallow descent. The force is [8.7, 118] kN and the velocity is [130, 8] m/s, both written [across, down]. What power does the force give? |
 | Practise · f3.dot | step | Across × across |
-| Practise · f3.dot | step working | 10 kN × 131 m/s |
+| Practise · f3.dot | step working | 8.7 kN × 130 m/s |
 | Practise · f3.dot | step | Down × down |
-| Practise · f3.dot | step working | 156 kN × 9.2 m/s |
-| Practise · f3.dot | step working | 1,310 kW + 1,435 kW |
+| Practise · f3.dot | step working | 118 kN × 8 m/s |
+| Practise · f3.dot | step working | 1,131 kW + 944 kW |
 | Practise · f3.dot | hint | Power = force dot velocity. |
 | Practise · f3.dot | hint | Across × across, plus down × down. kN × m/s = kW. |
 | Practise · f3.dot | wrong-answer feedback | Multiply matching parts: across with across, down with down. |
@@ -610,6 +598,16 @@ The brief’s title says “sideways”, which the course’s word rule bans. Th
 | Practise · f3.dot | wrong-answer feedback | That is the down parts only. Add across × across. |
 | Practise · f3.dot | wrong-answer feedback | Your answer is much too small. It may be how much of the force lies along the motion. Multiply it by the speed to get the power. |
 | Practise · f3.dot | sense check | The power can’t be more than the two sizes multiplied. |
+| Practise · f3.dot | problem (sample numbers) | A tractor on the bank pulls a barge along a canal with 6.7 kN. The rope points 34° away from the motion, and the speed is 1.3 m/s. What power does the pull give? |
+| Practise · f3.dot | step | Pull along the motion |
+| Practise · f3.dot | step working | 6.7 kN × cos(34°) |
+| Practise · f3.dot | step working | 5.555 kN × 1.3 m/s |
+| Practise · f3.dot | hint | First find how much of the pull lies along the motion: size × cosine. |
+| Practise · f3.dot | hint | Then multiply by the speed: that is force dot velocity. kN × m/s = kW. |
+| Practise · f3.dot | wrong-answer feedback | That is how much of the pull lies along the motion, in kN. Multiply it by the speed to get the power. |
+| Practise · f3.dot | wrong-answer feedback | Only the part of the pull along the motion gives power. Multiply by the cosine too. |
+| Practise · f3.dot | wrong-answer feedback | The sine gives the part at right angles to the motion, which gives no power. |
+| Practise · f3.dot | sense check | A pull straight along the motion would give the most power. At a right angle it would give none. |
 | Practise · f3.dot | problem (sample numbers) | Wind pushes a wind-turbine blade with two parts: 100.6 kN along the axis, and 8.6 kN the way the blade moves. The blade moves at 45 m/s, at right angles to the axis. What power does the blade take? |
 | Practise · f3.dot | step working | 8.6 kN × 45 m/s |
 | Practise · f3.dot | problem (sample numbers) | A winch on the ground pulls a glider into the air with 4.7 kN. The rope points 33° away from the motion, and the speed is 27.1 m/s. What power does the pull give? |
@@ -617,43 +615,57 @@ The brief’s title says “sideways”, which the course’s word rule bans. Th
 | Practise · f3.dot | step working | 3.942 kN × 27.1 m/s |
 | Practise · f3.dot | wrong-answer feedback | Your answer is much too small. It may be how much of the pull lies along the motion, in kN. Multiply it by the speed to get the power. |
 | Practise · f3.dot | wrong-answer feedback | Your answer is much too small. Your calculator may be in radians. Set it to degrees. |
-| Practise · f3.dot | problem (sample numbers) | A tractor drags a crated engine down a ramp. The force is [5.7, 0.4] kN and the velocity is [0.8, 0.23] m/s, both written [across, down]. What power does the force give? |
-| Practise · f3.dot | step working | 5.7 kN × 0.8 m/s |
-| Practise · f3.dot | step working | 0.4 kN × 0.23 m/s |
-| Practise · f3.dot | step working | 4.56 kW + 0.092 kW |
-| Practise · f3.dot | wrong-answer feedback | Your answer is much too small. It may be the down parts only. Add across × across. |
-| Practise · f3.dot | wrong-answer feedback | That is how much of the force lies along the motion. Multiply it by the speed to get the power. |
+| Practise · f3.dot | problem (sample numbers) | An airliner glides down. Its weight is 633 kN, and the angle between the weight and the flight path is 86.5°. How much of the weight pulls along the path? |
+| Practise · f3.dot | step working | 633 kN × cos(86.5°) |
 | Practise · f3.dot | problem (sample numbers) | A business jet glides down. Its weight is 76 kN, and the angle between the weight and the flight path is 85°. How much of the weight pulls along the path? |
 | Practise · f3.dot | step working | 76 kN × cos(85°) |
-| Practise · f3.dot | problem (sample numbers) | Gas pushes a turbine blade with two parts: 0.81 kN along the axis, and 2.52 kN the way the blade moves. The blade moves at 268 m/s, at right angles to the axis. What power does the blade take? |
-| Practise · f3.dot | step working | 2.52 kN × 268 m/s |
-| Practise · f3.dot | problem (sample numbers) | A winch on the ground pulls a glider into the air with 2.7 kN. The rope points 40° away from the motion, and the speed is 27.1 m/s. What power does the pull give? |
-| Practise · f3.dot | step working | 2.7 kN × cos(40°) |
-| Practise · f3.dot | step working | 2.0683 kN × 27.1 m/s |
-| Practise · f3.dot | problem (sample numbers) | A winch drags a loaded sledge down a slope. The force is [2.1, 0.58] kN and the velocity is [1.2, 0.64] m/s, both written [across, down]. What power does the force give? |
-| Practise · f3.dot | step working | 2.1 kN × 1.2 m/s |
-| Practise · f3.dot | step working | 0.58 kN × 0.64 m/s |
-| Practise · f3.dot | step working | 2.52 kW + 0.3712 kW |
-| Practise · f3.dot | problem (sample numbers) | A tractor on the bank pulls a barge along a canal with 4.9 kN. The rope points 30° away from the motion, and the speed is 0.9 m/s. What power does the pull give? |
-| Practise · f3.dot | step working | 4.9 kN × cos(30°) |
-| Practise · f3.dot | step working | 4.2435 kN × 0.9 m/s |
-| Practise · f3.dot | problem (sample numbers) | An airliner glides down. Its weight is 889 kN, and the angle between the weight and the flight path is 84.5°. How much of the weight pulls along the path? |
-| Practise · f3.dot | step working | 889 kN × cos(84.5°) |
-| Practise · f3.dot | problem (sample numbers) | A tractor on the bank pulls a barge along a canal with 4.3 kN. The rope points 33° away from the motion, and the speed is 0.8 m/s. What power does the pull give? |
-| Practise · f3.dot | step working | 4.3 kN × cos(33°) |
-| Practise · f3.dot | step working | 3.606 kN × 0.8 m/s |
-| Practise · f3.dot | problem (sample numbers) | A winch drags a loaded sledge down a slope. The force is [3.2, 0.42] kN and the velocity is [1, 0.37] m/s, both written [across, down]. What power does the force give? |
-| Practise · f3.dot | step working | 3.2 kN × 1 m/s |
-| Practise · f3.dot | step working | 0.42 kN × 0.37 m/s |
-| Practise · f3.dot | step working | 3.2 kW + 0.1554 kW |
-| Practise · f3.dot | problem (sample numbers) | A tug pulls a ship with 430 kN. The rope points 55° away from the motion, and the speed is 3.2 m/s. What power does the pull give? |
-| Practise · f3.dot | step working | 430 kN × cos(55°) |
-| Practise · f3.dot | step working | 246.64 kN × 3.2 m/s |
+| Practise · f3.dot | problem (sample numbers) | A tractor drags a crated engine down a ramp. The force is [4.1, 0.25] kN and the velocity is [0.8, 0.2] m/s, both written [across, down]. What power does the force give? |
+| Practise · f3.dot | step working | 4.1 kN × 0.8 m/s |
+| Practise · f3.dot | step working | 0.25 kN × 0.2 m/s |
+| Practise · f3.dot | step working | 3.28 kW + 0.05 kW |
+| Practise · f3.dot | wrong-answer feedback | Your answer is much too small. It may be the down parts only. Add across × across. |
+| Practise · f3.dot | wrong-answer feedback | That is how much of the force lies along the motion. Multiply it by the speed to get the power. |
+| Practise · f3.dot | problem (sample numbers) | A winch on the ground pulls a glider into the air with 5.9 kN. The rope points 54° away from the motion, and the speed is 22.6 m/s. What power does the pull give? |
+| Practise · f3.dot | step working | 5.9 kN × cos(54°) |
+| Practise · f3.dot | step working | 3.468 kN × 22.6 m/s |
+| Practise · f3.dot | problem (sample numbers) | A winch drags a loaded sledge down a slope. The force is [1.9, 0.53] kN and the velocity is [1.4, 0.73] m/s, both written [across, down]. What power does the force give? |
+| Practise · f3.dot | step working | 1.9 kN × 1.4 m/s |
+| Practise · f3.dot | step working | 0.53 kN × 0.73 m/s |
+| Practise · f3.dot | step working | 2.66 kW + 0.3869 kW |
+| Practise · f3.dot | problem (sample numbers) | A winch drags a loaded sledge down a slope. The force is [4.4, 0.7] kN and the velocity is [0.9, 0.35] m/s, both written [across, down]. What power does the force give? |
+| Practise · f3.dot | step working | 4.4 kN × 0.9 m/s |
+| Practise · f3.dot | step working | 0.7 kN × 0.35 m/s |
+| Practise · f3.dot | step working | 3.96 kW + 0.245 kW |
+| Practise · f3.dot | problem (sample numbers) | A tug pulls a ship with 255 kN. The rope points 48° away from the motion, and the speed is 1.1 m/s. What power does the pull give? |
+| Practise · f3.dot | step working | 255 kN × cos(48°) |
+| Practise · f3.dot | step working | 170.6 kN × 1.1 m/s |
+| Practise · f3.dot | problem (sample numbers) | Steam pushes a turbine blade with two parts: 1 kN along the axis, and 1.93 kN the way the blade moves. The blade moves at 278 m/s, at right angles to the axis. What power does the blade take? |
+| Practise · f3.dot | step working | 1.93 kN × 278 m/s |
+| Practise · f3.dot | problem (sample numbers) | A tug pulls a ship with 170 kN. The rope points 33° away from the motion, and the speed is 2.9 m/s. What power does the pull give? |
+| Practise · f3.dot | step working | 170 kN × cos(33°) |
+| Practise · f3.dot | step working | 142.6 kN × 2.9 m/s |
+| Practise · f3.dot | problem (sample numbers) | A tractor on the bank pulls a barge along a canal with 6.7 kN. The rope points 33° away from the motion, and the speed is 0.8 m/s. What power does the pull give? |
+| Practise · f3.dot | step working | 6.7 kN × cos(33°) |
+| Practise · f3.dot | step working | 5.619 kN × 0.8 m/s |
 | Practise · f3.mat | skill title | Put an arrow through a 2 × 2 matrix |
-| Practise · f3.mat | problem (sample numbers) | A rubber engine mount is pushed so that its corners are no longer right angles. Its matrix is 1, 0.05 in the top row and 0, 1 in the second row10.0501. Before, a corner is at [57, 89] mm from the corner that stays in place. How far across is it now? |
+| Practise · f3.mat | problem (sample numbers) | An engine mount has the matrix 10.1, 8.9 in the top row and 8.9, 25.8 in the second row10.18.98.925.8, in µm for each kN. The push is [20.5, 58.5] kN. What is the size of the whole movement? |
+| Practise · f3.mat | asks for | Size of the movement |
+| Practise · f3.mat | step | Movement across |
+| Practise · f3.mat | step working | 10.1 µm/kN × 20.5 kN + 8.9 µm/kN × 58.5 kN |
+| Practise · f3.mat | step | Movement down |
+| Practise · f3.mat | step working | 8.9 µm/kN × 20.5 kN + 25.8 µm/kN × 58.5 kN |
+| Practise · f3.mat | step | Size |
+| Practise · f3.mat | step working | √(727.7² + 1,692²) |
+| Practise · f3.mat | hint | Use one row for each part of the movement. |
+| Practise · f3.mat | hint | Then size = root of (across² + down²). |
+| Practise · f3.mat | wrong-answer feedback | Across and down are at right angles, so they do not add. Square both, add, take the root. |
+| Practise · f3.mat | wrong-answer feedback | That is only the movement across. Use the movement down too. |
+| Practise · f3.mat | wrong-answer feedback | That is only the movement down. Use the movement across too. |
+| Practise · f3.mat | sense check | The size is larger than each part, and smaller than the two parts added. |
+| Practise · f3.mat | problem (sample numbers) | A rubber pad is pushed so that its corners are no longer right angles. Its matrix is 1, 0.26 in the top row and 0, 1 in the second row10.2601. Before, a corner is at [55, 50] mm from the corner that stays in place. How far across is it now? |
 | Practise · f3.mat | asks for | Across now |
 | Practise · f3.mat | step | Across now |
-| Practise · f3.mat | step working | 1 × 57 mm + 0.05 × 89 mm |
+| Practise · f3.mat | step working | 1 × 55 mm + 0.26 × 50 mm |
 | Practise · f3.mat | hint | How far across comes from the top row. |
 | Practise · f3.mat | hint | First number × across, plus second number × down. |
 | Practise · f3.mat | wrong-answer feedback | That is where it was. The second number in the row moves it across too. |
@@ -661,10 +673,9 @@ The brief’s title says “sideways”, which the course’s word rule bans. Th
 | Practise · f3.mat | wrong-answer feedback | The second number goes with the part down, not the part across. |
 | Practise · f3.mat | wrong-answer feedback | That is only how much it moved. Add where it was. |
 | Practise · f3.mat | sense check | It has moved across, but it is still just as far down as before. |
-| Practise · f3.mat | problem (sample numbers) | A bearing support has the matrix 7.9, 0.9 in the top row and 0.9, 4.3 in the second row7.90.90.94.3, in µm for each kN. It is pushed straight down with 12.5 kN. How far does it move across? |
+| Practise · f3.mat | problem (sample numbers) | An engine mount has the matrix 25.5, 6 in the top row and 6, 27.7 in the second row25.56627.7, in µm for each kN. It is pushed straight down with 29 kN. How far does it move across? |
 | Practise · f3.mat | asks for | Movement across |
-| Practise · f3.mat | step | Movement across |
-| Practise · f3.mat | step working | 7.9 µm/kN × 0 kN + 0.9 µm/kN × 12.5 kN |
+| Practise · f3.mat | step working | 25.5 µm/kN × 0 kN + 6 µm/kN × 29 kN |
 | Practise · f3.mat | hint | Movement across: use the top row. |
 | Practise · f3.mat | hint | First number × push across, plus second number × push down. The push across is zero. |
 | Practise · f3.mat | wrong-answer feedback | It does not simply move the way you push it. The second number in the top row multiplies the push down. |
@@ -672,19 +683,6 @@ The brief’s title says “sideways”, which the course’s word rule bans. Th
 | Practise · f3.mat | wrong-answer feedback | The first number goes with the push across, which is zero here. |
 | Practise · f3.mat | wrong-answer feedback | Each row is its own reading. Use the top row only. |
 | Practise · f3.mat | sense check | It moves across less than it moves down, but not zero. |
-| Practise · f3.mat | problem (sample numbers) | An engine mount has the matrix 25.5, 6 in the top row and 6, 27.7 in the second row25.56627.7, in µm for each kN. The push is [14.5, 29] kN. What is the size of the whole movement? |
-| Practise · f3.mat | asks for | Size of the movement |
-| Practise · f3.mat | step working | 25.5 µm/kN × 14.5 kN + 6 µm/kN × 29 kN |
-| Practise · f3.mat | step | Movement down |
-| Practise · f3.mat | step working | 6 µm/kN × 14.5 kN + 27.7 µm/kN × 29 kN |
-| Practise · f3.mat | step | Size |
-| Practise · f3.mat | step working | √(543.8² + 890.3²) |
-| Practise · f3.mat | hint | Use one row for each part of the movement. |
-| Practise · f3.mat | hint | Then size = root of (across² + down²). |
-| Practise · f3.mat | wrong-answer feedback | Across and down are at right angles, so they do not add. Square both, add, take the root. |
-| Practise · f3.mat | wrong-answer feedback | That is only the movement across. Use the movement down too. |
-| Practise · f3.mat | wrong-answer feedback | That is only the movement down. Use the movement across too. |
-| Practise · f3.mat | sense check | The size is larger than each part, and smaller than the two parts added. |
 | Practise · f3.mat | problem (sample numbers) | An engine mount has the matrix 30.1, 8.7 in the top row and 8.7, 32.5 in the second row30.18.78.732.5, in µm for each kN. The push is [39.5, 30] kN. How far does it move down? |
 | Practise · f3.mat | asks for | Movement down |
 | Practise · f3.mat | step | From the push across |
@@ -698,53 +696,51 @@ The brief’s title says “sideways”, which the course’s word rule bans. Th
 | Practise · f3.mat | wrong-answer feedback | The push across moves it down as well. Add that part. |
 | Practise · f3.mat | wrong-answer feedback | The first number goes with the push across, the second with the push down. |
 | Practise · f3.mat | sense check | Both pushes make this movement larger, because every number in the row is positive. |
-| Practise · f3.mat | problem (sample numbers) | A machine-tool frame has the matrix 4.7, 1.3 in the top row and 1.3, 2.3 in the second row4.71.31.32.3, in µm for each kN. The push is [4.5, 5.5] kN. What is the size of the whole movement? |
-| Practise · f3.mat | step working | 4.7 µm/kN × 4.5 kN + 1.3 µm/kN × 5.5 kN |
-| Practise · f3.mat | step working | 1.3 µm/kN × 4.5 kN + 2.3 µm/kN × 5.5 kN |
-| Practise · f3.mat | step working | √(28.3² + 18.5²) |
-| Practise · f3.mat | problem (sample numbers) | A machine-tool frame has the matrix 6, 0.9 in the top row and 0.9, 6.3 in the second row60.90.96.3, in µm for each kN. It is pushed straight down with 5 kN. How far does it move across? |
-| Practise · f3.mat | step working | 6 µm/kN × 0 kN + 0.9 µm/kN × 5 kN |
-| Practise · f3.mat | problem (sample numbers) | A bearing support has the matrix 5.8, 1.9 in the top row and 1.9, 8.5 in the second row5.81.91.98.5, in µm for each kN. The push is [2.5, 4.5] kN. How far does it move down? |
-| Practise · f3.mat | step working | 1.9 µm/kN × 2.5 kN |
-| Practise · f3.mat | step working | 8.5 µm/kN × 4.5 kN |
-| Practise · f3.mat | step working | 4.75 µm + 38.25 µm |
-| Practise · f3.mat | problem (sample numbers) | A block of soft foam is pushed so that its corners are no longer right angles. Its matrix is 1, 0.11 in the top row and 0, 1 in the second row10.1101. Before, a corner is at [255, 375] mm from the corner that stays in place. How far across is it now? |
-| Practise · f3.mat | step working | 1 × 255 mm + 0.11 × 375 mm |
-| Practise · f3.mat | problem (sample numbers) | An engine mount has the matrix 22.2, 7.2 in the top row and 7.2, 20.3 in the second row22.27.27.220.3, in µm for each kN. It is pushed straight down with 32.5 kN. How far does it move across? |
-| Practise · f3.mat | step working | 22.2 µm/kN × 0 kN + 7.2 µm/kN × 32.5 kN |
-| Practise · f3.mat | problem (sample numbers) | A machine-tool frame has the matrix 5.2, 1 in the top row and 1, 5.8 in the second row5.2115.8, in µm for each kN. The push is [6.5, 6] kN. How far does it move down? |
-| Practise · f3.mat | step working | 1 µm/kN × 6.5 kN |
-| Practise · f3.mat | step working | 5.8 µm/kN × 6 kN |
-| Practise · f3.mat | step working | 6.5 µm + 34.8 µm |
-| Practise · f3.mat | problem (sample numbers) | A rubber pad is pushed so that its corners are no longer right angles. Its matrix is 1, 0.13 in the top row and 0, 1 in the second row10.1301. Before, a corner is at [35, 113] mm from the corner that stays in place. How far across is it now? |
-| Practise · f3.mat | step working | 1 × 35 mm + 0.13 × 113 mm |
-| Practise · f3.mat | problem (sample numbers) | A rubber engine mount is pushed so that its corners are no longer right angles. Its matrix is 1, 0.06 in the top row and 0, 1 in the second row10.0601. Before, a corner is at [43, 20] mm from the corner that stays in place. How far across is it now? |
-| Practise · f3.mat | step working | 1 × 43 mm + 0.06 × 20 mm |
+| Practise · f3.mat | problem (sample numbers) | A machine-tool frame has the matrix 4.7, 1.3 in the top row and 1.3, 2.3 in the second row4.71.31.32.3, in µm for each kN. The push is [4.5, 5.5] kN. How far does it move down? |
+| Practise · f3.mat | step working | 1.3 µm/kN × 4.5 kN |
+| Practise · f3.mat | step working | 2.3 µm/kN × 5.5 kN |
+| Practise · f3.mat | step working | 5.85 µm + 12.65 µm |
+| Practise · f3.mat | problem (sample numbers) | A block of soft foam is pushed so that its corners are no longer right angles. Its matrix is 1, 0.28 in the top row and 0, 1 in the second row10.2801. Before, a corner is at [385, 230] mm from the corner that stays in place. How far across is it now? |
+| Practise · f3.mat | step working | 1 × 385 mm + 0.28 × 230 mm |
+| Practise · f3.mat | problem (sample numbers) | A bearing support has the matrix 5.8, 1.9 in the top row and 1.9, 8.5 in the second row5.81.91.98.5, in µm for each kN. The push is [2.5, 4.5] kN. What is the size of the whole movement? |
+| Practise · f3.mat | step working | 5.8 µm/kN × 2.5 kN + 1.9 µm/kN × 4.5 kN |
+| Practise · f3.mat | step working | 1.9 µm/kN × 2.5 kN + 8.5 µm/kN × 4.5 kN |
+| Practise · f3.mat | step working | √(23.05² + 43²) |
+| Practise · f3.mat | problem (sample numbers) | A machine-tool frame has the matrix 3, 1.4 in the top row and 1.4, 4.3 in the second row31.41.44.3, in µm for each kN. It is pushed straight down with 2 kN. How far does it move across? |
+| Practise · f3.mat | step working | 3 µm/kN × 0 kN + 1.4 µm/kN × 2 kN |
+| Practise · f3.mat | problem (sample numbers) | A rubber pad is pushed so that its corners are no longer right angles. Its matrix is 1, 0.05 in the top row and 0, 1 in the second row10.0501. Before, a corner is at [94, 43] mm from the corner that stays in place. How far across is it now? |
+| Practise · f3.mat | step working | 1 × 94 mm + 0.05 × 43 mm |
 | Practise · f3.mat | wrong-answer feedback | Your answer is much too small. It may be only how much it moved. Add where it was. |
-| Practise · f3.mat | problem (sample numbers) | A bearing support has the matrix 5.7, 1.6 in the top row and 1.6, 6.1 in the second row5.71.61.66.1, in µm for each kN. The push is [10.5, 13.5] kN. What is the size of the whole movement? |
-| Practise · f3.mat | step working | 5.7 µm/kN × 10.5 kN + 1.6 µm/kN × 13.5 kN |
-| Practise · f3.mat | step working | 1.6 µm/kN × 10.5 kN + 6.1 µm/kN × 13.5 kN |
-| Practise · f3.mat | step working | √(81.45² + 99.15²) |
-| Practise · f3.mat | problem (sample numbers) | A block of soft foam is pushed so that its corners are no longer right angles. Its matrix is 1, 0.12 in the top row and 0, 1 in the second row10.1201. Before, a corner is at [465, 185] mm from the corner that stays in place. How far across is it now? |
-| Practise · f3.mat | step working | 1 × 465 mm + 0.12 × 185 mm |
-| Practise · f3.mat | problem (sample numbers) | A rubber pad is pushed so that its corners are no longer right angles. Its matrix is 1, 0.05 in the top row and 0, 1 in the second row10.0501. Before, a corner is at [76, 43] mm from the corner that stays in place. How far across is it now? |
-| Practise · f3.mat | step working | 1 × 76 mm + 0.05 × 43 mm |
+| Practise · f3.mat | problem (sample numbers) | A machine-tool frame has the matrix 7.9, 1.6 in the top row and 1.6, 3.6 in the second row7.91.61.63.6, in µm for each kN. The push is [4, 6] kN. What is the size of the whole movement? |
+| Practise · f3.mat | step working | 7.9 µm/kN × 4 kN + 1.6 µm/kN × 6 kN |
+| Practise · f3.mat | step working | 1.6 µm/kN × 4 kN + 3.6 µm/kN × 6 kN |
+| Practise · f3.mat | step working | √(41.2² + 28²) |
+| Practise · f3.mat | problem (sample numbers) | A rubber engine mount is pushed so that its corners are no longer right angles. Its matrix is 1, 0.11 in the top row and 0, 1 in the second row10.1101. Before, a corner is at [44, 72] mm from the corner that stays in place. How far across is it now? |
+| Practise · f3.mat | step working | 1 × 44 mm + 0.11 × 72 mm |
+| Practise · f3.mat | problem (sample numbers) | A bearing support has the matrix 5.7, 1.6 in the top row and 1.6, 6.1 in the second row5.71.61.66.1, in µm for each kN. It is pushed straight down with 13.5 kN. How far does it move across? |
+| Practise · f3.mat | step working | 5.7 µm/kN × 0 kN + 1.6 µm/kN × 13.5 kN |
+| Practise · f3.mat | problem (sample numbers) | A bearing support has the matrix 8.9, 0.7 in the top row and 0.7, 3.5 in the second row8.90.70.73.5, in µm for each kN. The push is [4, 2.5] kN. How far does it move down? |
+| Practise · f3.mat | step working | 0.7 µm/kN × 4 kN |
+| Practise · f3.mat | step working | 3.5 µm/kN × 2.5 kN |
+| Practise · f3.mat | step working | 2.8 µm + 8.75 µm |
+| Practise · f3.mat | problem (sample numbers) | A rubber engine mount is pushed so that its corners are no longer right angles. Its matrix is 1, 0.13 in the top row and 0, 1 in the second row10.1301. Before, a corner is at [73, 28] mm from the corner that stays in place. How far across is it now? |
+| Practise · f3.mat | step working | 1 × 73 mm + 0.13 × 28 mm |
+| Practise · f3.mat | problem (sample numbers) | A block of soft foam is pushed so that its corners are no longer right angles. Its matrix is 1, 0.09 in the top row and 0, 1 in the second row10.0901. Before, a corner is at [480, 235] mm from the corner that stays in place. How far across is it now? |
+| Practise · f3.mat | step working | 1 × 480 mm + 0.09 × 235 mm |
 | Practise · f3.eig | skill title | Find the directions that are not turned |
-| Practise · f3.eig | problem (sample numbers) | A gearbox support has the matrix 11.4, 2 in the top row and 2, 3.9 in the second row11.4223.9, in µm for each kN. One push [1, s] kN is not turned. Here s is positive: a whole number, or 1 divided by a whole number. Try values on the scratch pad, and type only the s whose two factors come out equal. Write a fraction as a decimal: 1/8 is 0.125. |
-| Practise · f3.eig | asks for | s |
-| Practise · f3.eig | step | Factor across at s = 1 |
-| Practise · f3.eig | step working | 11.4 + 2 × 1 |
-| Practise · f3.eig | step | Factor down at s = 1 |
-| Practise · f3.eig | step working | (2 + 3.9 × 1) ÷ 1 |
-| Practise · f3.eig | step | The s that makes the factors equal |
-| Practise · f3.eig | step working | Across is bigger at s = 1, so push down less. s = 0.5: 12.4 across and 7.9 down, so less push down. Try s = 0.25: 11.4 + 2 × 0.25 = 11.9, and (2 + 3.9 × 0.25) ÷ 0.25 = 11.9. Equal |
-| Practise · f3.eig | hint | Start with s = 1 and work out both factors. Across bigger, push down less; down bigger, push down more. |
-| Practise · f3.eig | hint | Factor across = first number + second number × s. Factor down = (first number + second number × s) ÷ s, from the second row. |
-| Practise · f3.eig | wrong-answer feedback | This push is not turned either, but it is the other direction, at right angles to the one asked for. Here s is positive. |
-| Practise · f3.eig | wrong-answer feedback | Is your s the push across for 1 down? Here s is the push down for 1 across. Work out both factors for your own s on the scratch pad: they must be equal. Across bigger, push down less; down bigger, push down more. |
-| Practise · f3.eig | wrong-answer feedback | At this s the two factors are not equal. Work out both factors for your own s on the scratch pad. Across bigger, push down less; down bigger, push down more. |
-| Practise · f3.eig | wrong-answer feedback | That is the factor. The question asks for s, the push down. |
-| Practise · f3.eig | sense check | Both factors are 11.9, so the support does not turn this push. It lies nearer to straight across, the side where the matrix has its larger number. |
+| Practise · f3.eig | problem (sample numbers) | A gearbox support has the matrix 4.5, 5 in the top row and 5, 12 in the second row4.55512, in µm for each kN. The push [1, 2] kN is not turned. So [2, −1] kN, at right angles, is not turned either. What is the factor of this second push? |
+| Practise · f3.eig | asks for | Factor of the second push |
+| Practise · f3.eig | step | Movement across |
+| Practise · f3.eig | step working | 4.5 × 2 − 5 × 1 |
+| Practise · f3.eig | step wrong-answer feedback | The push down is negative, so its part is taken away. |
+| Practise · f3.eig | step | Factor |
+| Practise · f3.eig | step working | 4 ÷ 2 |
+| Practise · f3.eig | hint | Put [2, −1] through the top row. The second number is multiplied by −1. |
+| Practise · f3.eig | hint | Then divide the movement across by the push across. |
+| Practise · f3.eig | wrong-answer feedback | That is the factor of the first push, [1, 2]. Put [2, −1] through the matrix. |
+| Practise · f3.eig | wrong-answer feedback | That is the movement across. Divide it by the push across. |
+| Practise · f3.eig | wrong-answer feedback | The push down is −1, so its part is taken away. |
+| Practise · f3.eig | sense check | The matrix is symmetric, so its two directions are at right angles. The second row gives the same factor: minus ÷ minus is plus. |
 | Practise · f3.eig | problem (sample numbers) | A bearing support has the matrix 6, 0.6 in the top row and 0.6, 6.5 in the second row60.60.66.5, in µm for each kN. The push is [2, 3] kN. Is it turned? Find both factors, then decide. |
 | Practise · f3.eig | asks for | Factor down |
 | Practise · f3.eig | step | Factor across |
@@ -762,159 +758,165 @@ The brief’s title says “sideways”, which the course’s word rule bans. Th
 | Practise · f3.eig | choice | The push is turned |
 | Practise · f3.eig | choice | The push is not turned |
 | Practise · f3.eig | hint | Compare the two factors. If they are equal, the push is not turned. |
-| Practise · f3.eig | problem (sample numbers) | A pump mount has the matrix 5.2, 3.3 in the top row and 3.3, 14 in the second row5.23.33.314, in µm for each kN. The push [1, 3] kN is not turned. So [3, −1] kN, at right angles, is not turned either. What is the factor of this second push? |
-| Practise · f3.eig | asks for | Factor of the second push |
-| Practise · f3.eig | step | Movement across |
-| Practise · f3.eig | step working | 5.2 × 3 − 3.3 × 1 |
-| Practise · f3.eig | step wrong-answer feedback | The push down is negative, so its part is taken away. |
-| Practise · f3.eig | step | Factor |
-| Practise · f3.eig | step working | 12.3 ÷ 3 |
+| Practise · f3.eig | problem (sample numbers) | A pump mount has the matrix 4.3, 2.2 in the top row and 2.2, 7.6 in the second row4.32.22.27.6, in µm for each kN. One push [1, s] kN is not turned. Here s is positive: a whole number, or 1 divided by a whole number. Try values on the scratch pad, and type only the s whose two factors come out equal. Write a fraction as a decimal: 1/8 is 0.125. |
+| Practise · f3.eig | asks for | s |
+| Practise · f3.eig | step | Factor across at s = 1 |
+| Practise · f3.eig | step working | 4.3 + 2.2 × 1 |
+| Practise · f3.eig | step | Factor down at s = 1 |
+| Practise · f3.eig | step working | (2.2 + 7.6 × 1) ÷ 1 |
+| Practise · f3.eig | step | The s that makes the factors equal |
+| Practise · f3.eig | step working | Down is bigger at s = 1, so push down more. s = 3: 10.9 across and 8.333 down, so less push down. s = 4: 13.1 across and 8.15 down, so less push down. Try s = 2: 4.3 + 2.2 × 2 = 8.7, and (2.2 + 7.6 × 2) ÷ 2 = 8.7. Equal |
+| Practise · f3.eig | hint | Start with s = 1 and work out both factors. Across bigger, push down less; down bigger, push down more. |
+| Practise · f3.eig | hint | Factor across = first number + second number × s. Factor down = (first number + second number × s) ÷ s, from the second row. |
+| Practise · f3.eig | wrong-answer feedback | This push is not turned either, but it is the other direction, at right angles to the one asked for. Here s is positive. |
+| Practise · f3.eig | wrong-answer feedback | Is your s the push across for 1 down? Here s is the push down for 1 across. Work out both factors for your own s on the scratch pad: they must be equal. Across bigger, push down less; down bigger, push down more. |
+| Practise · f3.eig | wrong-answer feedback | At this s the two factors are not equal. Work out both factors for your own s on the scratch pad. Across bigger, push down less; down bigger, push down more. |
+| Practise · f3.eig | wrong-answer feedback | That is the factor. The question asks for s, the push down. |
+| Practise · f3.eig | sense check | Both factors are 8.7, so the support does not turn this push. It lies nearer to straight down, the side where the matrix has its larger number. |
+| Practise · f3.eig | problem (sample numbers) | A pump mount has the matrix 4.9, 0.6 in the top row and 0.6, 6.5 in the second row4.90.60.66.5, in µm for each kN. The push [1, 3] kN is not turned. So [3, −1] kN, at right angles, is not turned either. What is the factor of this second push? |
+| Practise · f3.eig | step working | 4.9 × 3 − 0.6 × 1 |
+| Practise · f3.eig | step working | 14.1 ÷ 3 |
 | Practise · f3.eig | hint | Put [3, −1] through the top row. The second number is multiplied by −1. |
-| Practise · f3.eig | hint | Then divide the movement across by the push across. |
 | Practise · f3.eig | wrong-answer feedback | That is the factor of the first push, [1, 3]. Put [3, −1] through the matrix. |
-| Practise · f3.eig | wrong-answer feedback | That is the movement across. Divide it by the push across. |
-| Practise · f3.eig | wrong-answer feedback | The push down is −1, so its part is taken away. |
-| Practise · f3.eig | sense check | The matrix is symmetric, so its two directions are at right angles. The second row gives the same factor: minus ÷ minus is plus. |
-| Practise · f3.eig | problem (sample numbers) | A pump mount has the matrix 3.9, 0.6 in the top row and 0.6, 5.5 in the second row3.90.60.65.5, in µm for each kN. One push [1, s] kN is not turned. Here s is positive: a whole number, or 1 divided by a whole number. Try values on the scratch pad, and type only the s whose two factors come out equal. Write a fraction as a decimal: 1/8 is 0.125. |
-| Practise · f3.eig | step working | 3.9 + 0.6 × 1 |
-| Practise · f3.eig | step working | (0.6 + 5.5 × 1) ÷ 1 |
-| Practise · f3.eig | step working | Down is bigger at s = 1, so push down more. s = 2: 5.1 across and 5.8 down, so more push down. s = 4: 6.3 across and 5.65 down, so less push down. Try s = 3: 3.9 + 0.6 × 3 = 5.7, and (0.6 + 5.5 × 3) ÷ 3 = 5.7. Equal |
-| Practise · f3.eig | sense check | Both factors are 5.7, so the support does not turn this push. It lies nearer to straight down, the side where the matrix has its larger number. |
 | Practise · f3.eig | problem (sample numbers) | An engine stand has the matrix 2.8, 2.4 in the top row and 2.4, 6.4 in the second row2.82.42.46.4, in µm for each kN. One push [1, s] kN is not turned. Here s is positive: a whole number, or 1 divided by a whole number. Try values on the scratch pad, and type only the s whose two factors come out equal. Write a fraction as a decimal: 1/8 is 0.125. |
 | Practise · f3.eig | step working | 2.8 + 2.4 × 1 |
 | Practise · f3.eig | step working | (2.4 + 6.4 × 1) ÷ 1 |
 | Practise · f3.eig | step working | Down is bigger at s = 1, so push down more. s = 3: 10 across and 7.2 down, so less push down. s = 4: 12.4 across and 7 down, so less push down. Try s = 2: 2.8 + 2.4 × 2 = 7.6, and (2.4 + 6.4 × 2) ÷ 2 = 7.6. Equal |
 | Practise · f3.eig | sense check | Both factors are 7.6, so the support does not turn this push. It lies nearer to straight down, the side where the matrix has its larger number. |
-| Practise · f3.eig | problem (sample numbers) | An engine stand has the matrix 4.9, 1.7 in the top row and 1.7, 4.9 in the second row4.91.71.74.9, in µm for each kN. The push is [4, 1] kN. Is it turned? Find both factors, then decide. |
-| Practise · f3.eig | step working | (4.9 × 4 + 1.7 × 1) ÷ 4 |
-| Practise · f3.eig | step wrong-answer feedback | That is the factor down. The factor across uses the top row. |
-| Practise · f3.eig | step working | (1.7 × 4 + 4.9 × 1) ÷ 1 |
-| Practise · f3.eig | wrong-answer feedback | That is the factor across. The factor down uses the second row. |
-| Practise · f3.eig | sense check | The two factors are 5.325 and 11.7. They are different, so the support turns this push. |
-| Practise · f3.eig | problem (sample numbers) | A gearbox support has the matrix 11.5, 2.4 in the top row and 2.4, 7.9 in the second row11.52.42.47.9, in µm for each kN. The push [2, 1] kN is not turned. So [1, −2] kN, at right angles, is not turned either. What is the factor of this second push? |
-| Practise · f3.eig | step working | 11.5 × 1 − 2.4 × 2 |
-| Practise · f3.eig | step working | 6.7 ÷ 1 |
+| Practise · f3.eig | problem (sample numbers) | An engine stand has the matrix 7, 1.8 in the top row and 1.8, 11.8 in the second row71.81.811.8, in µm for each kN. The push [1, 3] kN is not turned. So [3, −1] kN, at right angles, is not turned either. What is the factor of this second push? |
+| Practise · f3.eig | step working | 7 × 3 − 1.8 × 1 |
+| Practise · f3.eig | step working | 19.2 ÷ 3 |
+| Practise · f3.eig | problem (sample numbers) | A gearbox support has the matrix 5.2, 0.6 in the top row and 0.6, 6.8 in the second row5.20.60.66.8, in µm for each kN. The push is [1, 3] kN. Is it turned? Find both factors, then decide. |
+| Practise · f3.eig | step working | (5.2 × 1 + 0.6 × 3) ÷ 1 |
+| Practise · f3.eig | step wrong-answer feedback | Divide the movement across by the push across, not by the push down. |
+| Practise · f3.eig | step working | (0.6 × 1 + 6.8 × 3) ÷ 3 |
+| Practise · f3.eig | sense check | Both factors are 7, so the support only makes this push larger. It does not turn it. |
+| Practise · f3.eig | problem (sample numbers) | A bearing support has the matrix 4, 0.8 in the top row and 0.8, 2.8 in the second row40.80.82.8, in µm for each kN. The push [2, 1] kN is not turned. So [1, −2] kN, at right angles, is not turned either. What is the factor of this second push? |
+| Practise · f3.eig | step working | 4 × 1 − 0.8 × 2 |
+| Practise · f3.eig | step working | 2.4 ÷ 1 |
 | Practise · f3.eig | hint | Put [1, −2] through the top row. The second number is multiplied by −2. |
 | Practise · f3.eig | wrong-answer feedback | That is the factor of the first push, [2, 1]. Put [1, −2] through the matrix. |
 | Practise · f3.eig | wrong-answer feedback | The push down is −2, so its part is taken away. |
 | Practise · f3.eig | wrong-answer feedback | That is the movement down, without its sign. Divide it by the push down, −2 kN. |
-| Practise · f3.eig | problem (sample numbers) | A bearing support has the matrix 4.2, 4.8 in the top row and 4.8, 11.4 in the second row4.24.84.811.4, in µm for each kN. One push [1, s] kN is not turned. Here s is positive: a whole number, or 1 divided by a whole number. Try values on the scratch pad, and type only the s whose two factors come out equal. Write a fraction as a decimal: 1/8 is 0.125. |
-| Practise · f3.eig | step working | 4.2 + 4.8 × 1 |
-| Practise · f3.eig | step working | (4.8 + 11.4 × 1) ÷ 1 |
-| Practise · f3.eig | step working | Down is bigger at s = 1, so push down more. s = 3: 18.6 across and 13 down, so less push down. s = 4: 23.4 across and 12.6 down, so less push down. Try s = 2: 4.2 + 4.8 × 2 = 13.8, and (4.8 + 11.4 × 2) ÷ 2 = 13.8. Equal |
-| Practise · f3.eig | sense check | Both factors are 13.8, so the support does not turn this push. It lies nearer to straight down, the side where the matrix has its larger number. |
 | Practise · f3.eig | problem (sample numbers) | An engine stand has the matrix 7.6, 1.6 in the top row and 1.6, 5.2 in the second row7.61.61.65.2, in µm for each kN. The push is [2, 1] kN. Is it turned? Find both factors, then decide. |
 | Practise · f3.eig | step working | (7.6 × 2 + 1.6 × 1) ÷ 2 |
 | Practise · f3.eig | step working | (1.6 × 2 + 5.2 × 1) ÷ 1 |
 | Practise · f3.eig | sense check | Both factors are 8.4, so the support only makes this push larger. It does not turn it. |
-| Practise · f3.eig | problem (sample numbers) | A bearing support has the matrix 5.5, 1.4 in the top row and 1.4, 7.6 in the second row5.51.41.47.6, in µm for each kN. The push [1, 2] kN is not turned. So [2, −1] kN, at right angles, is not turned either. What is the factor of this second push? |
-| Practise · f3.eig | step working | 5.5 × 2 − 1.4 × 1 |
-| Practise · f3.eig | step working | 9.6 ÷ 2 |
-| Practise · f3.eig | hint | Put [2, −1] through the top row. The second number is multiplied by −1. |
-| Practise · f3.eig | wrong-answer feedback | That is the factor of the first push, [1, 2]. Put [2, −1] through the matrix. |
-| Practise · f3.eig | problem (sample numbers) | An engine stand has the matrix 10.2, 1.6 in the top row and 1.6, 4.2 in the second row10.21.61.64.2, in µm for each kN. One push [1, s] kN is not turned. Here s is positive: a whole number, or 1 divided by a whole number. Try values on the scratch pad, and type only the s whose two factors come out equal. Write a fraction as a decimal: 1/8 is 0.125. |
-| Practise · f3.eig | step working | 10.2 + 1.6 × 1 |
-| Practise · f3.eig | step working | (1.6 + 4.2 × 1) ÷ 1 |
-| Practise · f3.eig | step working | Across is bigger at s = 1, so push down less. s = 0.5: 11 across and 7.4 down, so less push down. Try s = 0.25: 10.2 + 1.6 × 0.25 = 10.6, and (1.6 + 4.2 × 0.25) ÷ 0.25 = 10.6. Equal |
-| Practise · f3.eig | sense check | Both factors are 10.6, so the support does not turn this push. It lies nearer to straight across, the side where the matrix has its larger number. |
-| Practise · f3.eig | problem (sample numbers) | An engine stand has the matrix 13.5, 5.4 in the top row and 5.4, 9 in the second row13.55.45.49, in µm for each kN. The push is [3, 2] kN. Is it turned? Find both factors, then decide. |
-| Practise · f3.eig | step working | (13.5 × 3 + 5.4 × 2) ÷ 3 |
-| Practise · f3.eig | step working | (5.4 × 3 + 9 × 2) ÷ 2 |
-| Practise · f3.eig | sense check | Both factors are 17.1, so the support only makes this push larger. It does not turn it. |
-| Practise · f3.eig | problem (sample numbers) | An engine stand has the matrix 13.5, 2.4 in the top row and 2.4, 7.1 in the second row13.52.42.47.1, in µm for each kN. The push [3, 1] kN is not turned. So [1, −3] kN, at right angles, is not turned either. What is the factor of this second push? |
-| Practise · f3.eig | step working | 13.5 × 1 − 2.4 × 3 |
-| Practise · f3.eig | step working | 6.3 ÷ 1 |
+| Practise · f3.eig | problem (sample numbers) | A bearing support has the matrix 12.4, 2.4 in the top row and 2.4, 3.4 in the second row12.42.42.43.4, in µm for each kN. One push [1, s] kN is not turned. Here s is positive: a whole number, or 1 divided by a whole number. Try values on the scratch pad, and type only the s whose two factors come out equal. Write a fraction as a decimal: 1/8 is 0.125. |
+| Practise · f3.eig | step working | 12.4 + 2.4 × 1 |
+| Practise · f3.eig | step working | (2.4 + 3.4 × 1) ÷ 1 |
+| Practise · f3.eig | step working | Across is bigger at s = 1, so push down less. s = 0.5: 13.6 across and 8.2 down, so less push down. Try s = 0.25: 12.4 + 2.4 × 0.25 = 13, and (2.4 + 3.4 × 0.25) ÷ 0.25 = 13. Equal |
+| Practise · f3.eig | sense check | Both factors are 13, so the support does not turn this push. It lies nearer to straight across, the side where the matrix has its larger number. |
+| Practise · f3.eig | problem (sample numbers) | An engine stand has the matrix 6, 2 in the top row and 2, 8.5 in the second row6228.5, in µm for each kN. The push is [2, 1] kN. Is it turned? Find both factors, then decide. |
+| Practise · f3.eig | step working | (6 × 2 + 2 × 1) ÷ 2 |
+| Practise · f3.eig | step wrong-answer feedback | That is the factor down. The factor across uses the top row. |
+| Practise · f3.eig | step working | (2 × 2 + 8.5 × 1) ÷ 1 |
+| Practise · f3.eig | wrong-answer feedback | That is the factor across. The factor down uses the second row. |
+| Practise · f3.eig | sense check | The two factors are 7 and 12.5. They are different, so the support turns this push. |
+| Practise · f3.eig | problem (sample numbers) | An engine stand has the matrix 5.8, 1.5 in the top row and 1.5, 1.8 in the second row5.81.51.51.8, in µm for each kN. The push [3, 1] kN is not turned. So [1, −3] kN, at right angles, is not turned either. What is the factor of this second push? |
+| Practise · f3.eig | step working | 5.8 × 1 − 1.5 × 3 |
+| Practise · f3.eig | step working | 1.3 ÷ 1 |
 | Practise · f3.eig | hint | Put [1, −3] through the top row. The second number is multiplied by −3. |
 | Practise · f3.eig | wrong-answer feedback | That is the factor of the first push, [3, 1]. Put [1, −3] through the matrix. |
 | Practise · f3.eig | wrong-answer feedback | The push down is −3, so its part is taken away. |
 | Practise · f3.eig | wrong-answer feedback | That is the movement down, without its sign. Divide it by the push down, −3 kN. |
-| Practise · f3.eig | problem (sample numbers) | A gearbox support has the matrix 6.7, 0.9 in the top row and 0.9, 4.3 in the second row6.70.90.94.3, in µm for each kN. The push is [3, 1] kN. Is it turned? Find both factors, then decide. |
-| Practise · f3.eig | step working | (6.7 × 3 + 0.9 × 1) ÷ 3 |
-| Practise · f3.eig | step working | (0.9 × 3 + 4.3 × 1) ÷ 1 |
-| Practise · f3.eig | sense check | Both factors are 7, so the support only makes this push larger. It does not turn it. |
-| Practise · f3.eig | problem (sample numbers) | A gearbox support has the matrix 4.9, 5.6 in the top row and 5.6, 13.3 in the second row4.95.65.613.3, in µm for each kN. One push [1, s] kN is not turned. Here s is positive: a whole number, or 1 divided by a whole number. Try values on the scratch pad, and type only the s whose two factors come out equal. Write a fraction as a decimal: 1/8 is 0.125. |
-| Practise · f3.eig | step working | 4.9 + 5.6 × 1 |
-| Practise · f3.eig | step working | (5.6 + 13.3 × 1) ÷ 1 |
-| Practise · f3.eig | step working | Down is bigger at s = 1, so push down more. s = 3: 21.7 across and 15.17 down, so less push down. s = 4: 27.3 across and 14.7 down, so less push down. Try s = 2: 4.9 + 5.6 × 2 = 16.1, and (5.6 + 13.3 × 2) ÷ 2 = 16.1. Equal |
-| Practise · f3.eig | sense check | Both factors are 16.1, so the support does not turn this push. It lies nearer to straight down, the side where the matrix has its larger number. |
-| Practise · f3.eig | problem (sample numbers) | An engine stand has the matrix 5.4, 2.1 in the top row and 2.1, 7.8 in the second row5.42.12.17.8, in µm for each kN. The push is [3, 2] kN. Is it turned? Find both factors, then decide. |
-| Practise · f3.eig | step working | (5.4 × 3 + 2.1 × 2) ÷ 3 |
-| Practise · f3.eig | step working | (2.1 × 3 + 7.8 × 2) ÷ 2 |
-| Practise · f3.eig | sense check | The two factors are 6.8 and 10.95. They are different, so the support turns this push. |
-| Practise · f3.eig | problem (sample numbers) | An engine stand has the matrix 3.6, 0.6 in the top row and 0.6, 4.5 in the second row3.60.60.64.5, in µm for each kN. The push [1, 2] kN is not turned. So [2, −1] kN, at right angles, is not turned either. What is the factor of this second push? |
-| Practise · f3.eig | step working | 3.6 × 2 − 0.6 × 1 |
-| Practise · f3.eig | step working | 6.6 ÷ 2 |
+| Practise · f3.eig | problem (sample numbers) | An engine stand has the matrix 3.5, 1.2 in the top row and 1.2, 8 in the second row3.51.21.28, in µm for each kN. One push [1, s] kN is not turned. Here s is positive: a whole number, or 1 divided by a whole number. Try values on the scratch pad, and type only the s whose two factors come out equal. Write a fraction as a decimal: 1/8 is 0.125. |
+| Practise · f3.eig | step working | 3.5 + 1.2 × 1 |
+| Practise · f3.eig | step working | (1.2 + 8 × 1) ÷ 1 |
+| Practise · f3.eig | step working | Down is bigger at s = 1, so push down more. s = 2: 5.9 across and 8.6 down, so more push down. s = 3: 7.1 across and 8.4 down, so more push down. Try s = 4: 3.5 + 1.2 × 4 = 8.3, and (1.2 + 8 × 4) ÷ 4 = 8.3. Equal |
+| Practise · f3.eig | sense check | Both factors are 8.3, so the support does not turn this push. It lies nearer to straight down, the side where the matrix has its larger number. |
+| Practise · f3.eig | problem (sample numbers) | A gearbox support has the matrix 5.2, 2 in the top row and 2, 2.2 in the second row5.2222.2, in µm for each kN. The push [2, 1] kN is not turned. So [1, −2] kN, at right angles, is not turned either. What is the factor of this second push? |
+| Practise · f3.eig | step working | 5.2 × 1 − 2 × 2 |
+| Practise · f3.eig | step working | 1.2 ÷ 1 |
+| Practise · f3.eig | problem (sample numbers) | A gearbox support has the matrix 5.4, 2 in the top row and 2, 5 in the second row5.4225, in µm for each kN. The push is [1, 4] kN. Is it turned? Find both factors, then decide. |
+| Practise · f3.eig | step working | (5.4 × 1 + 2 × 4) ÷ 1 |
+| Practise · f3.eig | step working | (2 × 1 + 5 × 4) ÷ 4 |
+| Practise · f3.eig | sense check | The two factors are 13.4 and 5.5. They are different, so the support turns this push. |
+| Practise · f3.eig | problem (sample numbers) | A gearbox support has the matrix 4.7, 5.6 in the top row and 5.6, 13.1 in the second row4.75.65.613.1, in µm for each kN. One push [1, s] kN is not turned. Here s is positive: a whole number, or 1 divided by a whole number. Try values on the scratch pad, and type only the s whose two factors come out equal. Write a fraction as a decimal: 1/8 is 0.125. |
+| Practise · f3.eig | step working | 4.7 + 5.6 × 1 |
+| Practise · f3.eig | step working | (5.6 + 13.1 × 1) ÷ 1 |
+| Practise · f3.eig | step working | Down is bigger at s = 1, so push down more. s = 3: 21.5 across and 14.97 down, so less push down. s = 4: 27.1 across and 14.5 down, so less push down. Try s = 2: 4.7 + 5.6 × 2 = 15.9, and (5.6 + 13.1 × 2) ÷ 2 = 15.9. Equal |
+| Practise · f3.eig | sense check | Both factors are 15.9, so the support does not turn this push. It lies nearer to straight down, the side where the matrix has its larger number. |
 | Practise · f3.eig | problem (sample numbers) | A gearbox support has the matrix 3.1, 2.4 in the top row and 2.4, 12.1 in the second row3.12.42.412.1, in µm for each kN. One push [1, s] kN is not turned. Here s is positive: a whole number, or 1 divided by a whole number. Try values on the scratch pad, and type only the s whose two factors come out equal. Write a fraction as a decimal: 1/8 is 0.125. |
 | Practise · f3.eig | step working | 3.1 + 2.4 × 1 |
 | Practise · f3.eig | step working | (2.4 + 12.1 × 1) ÷ 1 |
 | Practise · f3.eig | step working | Down is bigger at s = 1, so push down more. s = 2: 7.9 across and 13.3 down, so more push down. s = 3: 10.3 across and 12.9 down, so more push down. Try s = 4: 3.1 + 2.4 × 4 = 12.7, and (2.4 + 12.1 × 4) ÷ 4 = 12.7. Equal |
 | Practise · f3.eig | sense check | Both factors are 12.7, so the support does not turn this push. It lies nearer to straight down, the side where the matrix has its larger number. |
-| Practise · f3.eig | problem (sample numbers) | A gearbox support has the matrix 5.9, 4 in the top row and 4, 11.9 in the second row5.94411.9, in µm for each kN. The push is [1, 2] kN. Is it turned? Find both factors, then decide. |
-| Practise · f3.eig | step working | (5.9 × 1 + 4 × 2) ÷ 1 |
-| Practise · f3.eig | step wrong-answer feedback | Divide the movement across by the push across, not by the push down. |
-| Practise · f3.eig | step working | (4 × 1 + 11.9 × 2) ÷ 2 |
-| Practise · f3.eig | sense check | Both factors are 13.9, so the support only makes this push larger. It does not turn it. |
-| Practise · f3.eig | problem (sample numbers) | A bearing support has the matrix 11.2, 2.6 in the top row and 2.6, 7.3 in the second row11.22.62.67.3, in µm for each kN. One push [1, s] kN is not turned. Here s is positive: a whole number, or 1 divided by a whole number. Try values on the scratch pad, and type only the s whose two factors come out equal. Write a fraction as a decimal: 1/8 is 0.125. |
-| Practise · f3.eig | step working | 11.2 + 2.6 × 1 |
-| Practise · f3.eig | step working | (2.6 + 7.3 × 1) ÷ 1 |
-| Practise · f3.eig | step working | Across is bigger at s = 1, so push down less. s = 0.25: 11.85 across and 17.7 down, so more push down. Try s = 0.5: 11.2 + 2.6 × 0.5 = 12.5, and (2.6 + 7.3 × 0.5) ÷ 0.5 = 12.5. Equal |
-| Practise · f3.eig | sense check | Both factors are 12.5, so the support does not turn this push. It lies nearer to straight across, the side where the matrix has its larger number. |
+| Practise · f3.eig | problem (sample numbers) | A gearbox support has the matrix 10.2, 2 in the top row and 2, 2.7 in the second row10.2222.7, in µm for each kN. One push [1, s] kN is not turned. Here s is positive: a whole number, or 1 divided by a whole number. Try values on the scratch pad, and type only the s whose two factors come out equal. Write a fraction as a decimal: 1/8 is 0.125. |
+| Practise · f3.eig | step working | 10.2 + 2 × 1 |
+| Practise · f3.eig | step working | (2 + 2.7 × 1) ÷ 1 |
+| Practise · f3.eig | step working | Across is bigger at s = 1, so push down less. s = 0.5: 11.2 across and 6.7 down, so less push down. Try s = 0.25: 10.2 + 2 × 0.25 = 10.7, and (2 + 2.7 × 0.25) ÷ 0.25 = 10.7. Equal |
+| Practise · f3.eig | sense check | Both factors are 10.7, so the support does not turn this push. It lies nearer to straight across, the side where the matrix has its larger number. |
+| Practise · f3.eig | problem (sample numbers) | A bearing support has the matrix 2.6, 0.6 in the top row and 0.6, 4.2 in the second row2.60.60.64.2, in µm for each kN. The push is [1, 3] kN. Is it turned? Find both factors, then decide. |
+| Practise · f3.eig | step working | (2.6 × 1 + 0.6 × 3) ÷ 1 |
+| Practise · f3.eig | step working | (0.6 × 1 + 4.2 × 3) ÷ 3 |
+| Practise · f3.eig | sense check | Both factors are 4.4, so the support only makes this push larger. It does not turn it. |
+| Practise · f3.eig | problem (sample numbers) | A gearbox support has the matrix 4.3, 2.7 in the top row and 2.7, 11.5 in the second row4.32.72.711.5, in µm for each kN. One push [1, s] kN is not turned. Here s is positive: a whole number, or 1 divided by a whole number. Try values on the scratch pad, and type only the s whose two factors come out equal. Write a fraction as a decimal: 1/8 is 0.125. |
+| Practise · f3.eig | step working | 4.3 + 2.7 × 1 |
+| Practise · f3.eig | step working | (2.7 + 11.5 × 1) ÷ 1 |
+| Practise · f3.eig | step working | Down is bigger at s = 1, so push down more. s = 2: 9.7 across and 12.85 down, so more push down. s = 4: 15.1 across and 12.18 down, so less push down. Try s = 3: 4.3 + 2.7 × 3 = 12.4, and (2.7 + 11.5 × 3) ÷ 3 = 12.4. Equal |
+| Practise · f3.eig | sense check | Both factors are 12.4, so the support does not turn this push. It lies nearer to straight down, the side where the matrix has its larger number. |
 | Practise · f3.eig | problem (sample numbers) | An engine stand has the matrix 5.1, 1.4 in the top row and 1.4, 3 in the second row5.11.41.43, in µm for each kN. One push [1, s] kN is not turned. Here s is positive: a whole number, or 1 divided by a whole number. Try values on the scratch pad, and type only the s whose two factors come out equal. Write a fraction as a decimal: 1/8 is 0.125. |
 | Practise · f3.eig | step working | 5.1 + 1.4 × 1 |
 | Practise · f3.eig | step working | (1.4 + 3 × 1) ÷ 1 |
 | Practise · f3.eig | step working | Across is bigger at s = 1, so push down less. s = 0.25: 5.45 across and 8.6 down, so more push down. Try s = 0.5: 5.1 + 1.4 × 0.5 = 5.8, and (1.4 + 3 × 0.5) ÷ 0.5 = 5.8. Equal |
 | Practise · f3.eig | sense check | Both factors are 5.8, so the support does not turn this push. It lies nearer to straight across, the side where the matrix has its larger number. |
-| Practise · f3.eig | problem (sample numbers) | A gearbox support has the matrix 6.1, 0.6 in the top row and 0.6, 8.1 in the second row6.10.60.68.1, in µm for each kN. The push is [2, 1] kN. Is it turned? Find both factors, then decide. |
-| Practise · f3.eig | step working | (6.1 × 2 + 0.6 × 1) ÷ 2 |
-| Practise · f3.eig | step working | (0.6 × 2 + 8.1 × 1) ÷ 1 |
-| Practise · f3.eig | sense check | The two factors are 6.4 and 9.3. They are different, so the support turns this push. |
-| Practise · f3.eig | problem (sample numbers) | An engine stand has the matrix 2.7, 0.8 in the top row and 0.8, 3.9 in the second row2.70.80.83.9, in µm for each kN. The push is [1, 2] kN. Is it turned? Find both factors, then decide. |
-| Practise · f3.eig | step working | (2.7 × 1 + 0.8 × 2) ÷ 1 |
-| Practise · f3.eig | step working | (0.8 × 1 + 3.9 × 2) ÷ 2 |
-| Practise · f3.eig | sense check | Both factors are 4.3, so the support only makes this push larger. It does not turn it. |
-| Practise · f3.eig | problem (sample numbers) | A bearing support has the matrix 7.2, 0.8 in the top row and 0.8, 6 in the second row7.20.80.86, in µm for each kN. The push [2, 1] kN is not turned. So [1, −2] kN, at right angles, is not turned either. What is the factor of this second push? |
-| Practise · f3.eig | step working | 7.2 × 1 − 0.8 × 2 |
-| Practise · f3.eig | step working | 5.6 ÷ 1 |
+| Practise · f3.eig | problem (sample numbers) | A gearbox support has the matrix 6.9, 7.2 in the top row and 7.2, 12.9 in the second row6.97.27.212.9, in µm for each kN. The push is [2, 3] kN. Is it turned? Find both factors, then decide. |
+| Practise · f3.eig | step working | (6.9 × 2 + 7.2 × 3) ÷ 2 |
+| Practise · f3.eig | step working | (7.2 × 2 + 12.9 × 3) ÷ 3 |
+| Practise · f3.eig | sense check | Both factors are 17.7, so the support only makes this push larger. It does not turn it. |
+| Practise · f3.eig | problem (sample numbers) | An engine stand has the matrix 4.6, 1.4 in the top row and 1.4, 4.4 in the second row4.61.41.44.4, in µm for each kN. The push is [1, 4] kN. Is it turned? Find both factors, then decide. |
+| Practise · f3.eig | step working | (4.6 × 1 + 1.4 × 4) ÷ 1 |
+| Practise · f3.eig | step working | (1.4 × 1 + 4.4 × 4) ÷ 4 |
+| Practise · f3.eig | sense check | The two factors are 10.2 and 4.75. They are different, so the support turns this push. |
+| Practise · f3.eig | problem (sample numbers) | A bearing support has the matrix 4.7, 0.8 in the top row and 0.8, 5.9 in the second row4.70.80.85.9, in µm for each kN. One push [1, s] kN is not turned. Here s is positive: a whole number, or 1 divided by a whole number. Try values on the scratch pad, and type only the s whose two factors come out equal. Write a fraction as a decimal: 1/8 is 0.125. |
+| Practise · f3.eig | step working | 4.7 + 0.8 × 1 |
+| Practise · f3.eig | step working | (0.8 + 5.9 × 1) ÷ 1 |
+| Practise · f3.eig | step working | Down is bigger at s = 1, so push down more. s = 3: 7.1 across and 6.167 down, so less push down. s = 4: 7.9 across and 6.1 down, so less push down. Try s = 2: 4.7 + 0.8 × 2 = 6.3, and (0.8 + 5.9 × 2) ÷ 2 = 6.3. Equal |
+| Practise · f3.eig | sense check | Both factors are 6.3, so the support does not turn this push. It lies nearer to straight down, the side where the matrix has its larger number. |
+| Practise · f3.eig | problem (sample numbers) | A bearing support has the matrix 13.6, 3.3 in the top row and 3.3, 4.8 in the second row13.63.33.34.8, in µm for each kN. The push is [3, 1] kN. Is it turned? Find both factors, then decide. |
+| Practise · f3.eig | step working | (13.6 × 3 + 3.3 × 1) ÷ 3 |
+| Practise · f3.eig | step working | (3.3 × 3 + 4.8 × 1) ÷ 1 |
+| Practise · f3.eig | sense check | Both factors are 14.7, so the support only makes this push larger. It does not turn it. |
 | Practise · f3.eig | problem (sample numbers) | A bearing support has the matrix 2.1, 2.8 in the top row and 2.8, 12.6 in the second row2.12.82.812.6, in µm for each kN. One push [1, s] kN is not turned. Here s is positive: a whole number, or 1 divided by a whole number. Try values on the scratch pad, and type only the s whose two factors come out equal. Write a fraction as a decimal: 1/8 is 0.125. |
 | Practise · f3.eig | step working | 2.1 + 2.8 × 1 |
 | Practise · f3.eig | step working | (2.8 + 12.6 × 1) ÷ 1 |
 | Practise · f3.eig | step working | Down is bigger at s = 1, so push down more. s = 2: 7.7 across and 14 down, so more push down. s = 3: 10.5 across and 13.53 down, so more push down. Try s = 4: 2.1 + 2.8 × 4 = 13.3, and (2.8 + 12.6 × 4) ÷ 4 = 13.3. Equal |
 | Practise · f3.eig | sense check | Both factors are 13.3, so the support does not turn this push. It lies nearer to straight down, the side where the matrix has its larger number. |
-| Practise · f3.eig | problem (sample numbers) | A bearing support has the matrix 16, 3.6 in the top row and 3.6, 2.5 in the second row163.63.62.5, in µm for each kN. The push is [4, 1] kN. Is it turned? Find both factors, then decide. |
-| Practise · f3.eig | step working | (16 × 4 + 3.6 × 1) ÷ 4 |
-| Practise · f3.eig | step working | (3.6 × 4 + 2.5 × 1) ÷ 1 |
-| Practise · f3.eig | sense check | Both factors are 16.9, so the support only makes this push larger. It does not turn it. |
+| Practise · f3.eig | problem (sample numbers) | A bearing support has the matrix 3.2, 2.1 in the top row and 2.1, 8.8 in the second row3.22.12.18.8, in µm for each kN. The push [1, 3] kN is not turned. So [3, −1] kN, at right angles, is not turned either. What is the factor of this second push? |
+| Practise · f3.eig | step working | 3.2 × 3 − 2.1 × 1 |
+| Practise · f3.eig | step working | 7.5 ÷ 3 |
 | Practise · f3.eig | problem (sample numbers) | A pump mount has the matrix 5.5, 2 in the top row and 2, 13 in the second row5.52213, in µm for each kN. One push [1, s] kN is not turned. Here s is positive: a whole number, or 1 divided by a whole number. Try values on the scratch pad, and type only the s whose two factors come out equal. Write a fraction as a decimal: 1/8 is 0.125. |
 | Practise · f3.eig | step working | 5.5 + 2 × 1 |
 | Practise · f3.eig | step working | (2 + 13 × 1) ÷ 1 |
 | Practise · f3.eig | step working | Down is bigger at s = 1, so push down more. s = 2: 9.5 across and 14 down, so more push down. s = 3: 11.5 across and 13.67 down, so more push down. Try s = 4: 5.5 + 2 × 4 = 13.5, and (2 + 13 × 4) ÷ 4 = 13.5. Equal |
 | Practise · f3.eig | sense check | Both factors are 13.5, so the support does not turn this push. It lies nearer to straight down, the side where the matrix has its larger number. |
-| Practise · f3.eig | problem (sample numbers) | A pump mount has the matrix 5.6, 0.6 in the top row and 0.6, 4 in the second row5.60.60.64, in µm for each kN. The push [3, 1] kN is not turned. So [1, −3] kN, at right angles, is not turned either. What is the factor of this second push? |
-| Practise · f3.eig | step working | 5.6 × 1 − 0.6 × 3 |
-| Practise · f3.eig | step working | 3.8 ÷ 1 |
-| Practise · f3.eig | problem (sample numbers) | A bearing support has the matrix 4.1, 2.4 in the top row and 2.4, 10.5 in the second row4.12.42.410.5, in µm for each kN. One push [1, s] kN is not turned. Here s is positive: a whole number, or 1 divided by a whole number. Try values on the scratch pad, and type only the s whose two factors come out equal. Write a fraction as a decimal: 1/8 is 0.125. |
-| Practise · f3.eig | step working | 4.1 + 2.4 × 1 |
-| Practise · f3.eig | step working | (2.4 + 10.5 × 1) ÷ 1 |
-| Practise · f3.eig | step working | Down is bigger at s = 1, so push down more. s = 2: 8.9 across and 11.7 down, so more push down. s = 4: 13.7 across and 11.1 down, so less push down. Try s = 3: 4.1 + 2.4 × 3 = 11.3, and (2.4 + 10.5 × 3) ÷ 3 = 11.3. Equal |
-| Practise · f3.eig | sense check | Both factors are 11.3, so the support does not turn this push. It lies nearer to straight down, the side where the matrix has its larger number. |
+| Practise · f3.eig | problem (sample numbers) | A pump mount has the matrix 12.8, 5.4 in the top row and 5.4, 4.7 in the second row12.85.45.44.7, in µm for each kN. The push is [2, 1] kN. Is it turned? Find both factors, then decide. |
+| Practise · f3.eig | step working | (12.8 × 2 + 5.4 × 1) ÷ 2 |
+| Practise · f3.eig | step working | (5.4 × 2 + 4.7 × 1) ÷ 1 |
+| Practise · f3.eig | sense check | Both factors are 15.5, so the support only makes this push larger. It does not turn it. |
+| Practise · f3.eig | problem (sample numbers) | A bearing support has the matrix 6.4, 1.6 in the top row and 1.6, 6.4 in the second row6.41.61.66.4, in µm for each kN. The push is [2, 3] kN. Is it turned? Find both factors, then decide. |
+| Practise · f3.eig | step working | (6.4 × 2 + 1.6 × 3) ÷ 2 |
+| Practise · f3.eig | step working | (1.6 × 2 + 6.4 × 3) ÷ 3 |
+| Practise · f3.eig | sense check | The two factors are 8.8 and 7.467. They are different, so the support turns this push. |
 | Practise · f3.eig | problem (sample numbers) | A pump mount has the matrix 3.7, 1.6 in the top row and 1.6, 7.3 in the second row3.71.61.67.3, in µm for each kN. The push is [1, 4] kN. Is it turned? Find both factors, then decide. |
 | Practise · f3.eig | step working | (3.7 × 1 + 1.6 × 4) ÷ 1 |
 | Practise · f3.eig | step working | (1.6 × 1 + 7.3 × 4) ÷ 4 |
 | Practise · f3.eig | sense check | The two factors are 10.1 and 7.7. They are different, so the support turns this push. |
-| Practise · f3.eig | problem (sample numbers) | An engine stand has the matrix 6.1, 0.8 in the top row and 0.8, 9.1 in the second row6.10.80.89.1, in µm for each kN. One push [1, s] kN is not turned. Here s is positive: a whole number, or 1 divided by a whole number. Try values on the scratch pad, and type only the s whose two factors come out equal. Write a fraction as a decimal: 1/8 is 0.125. |
-| Practise · f3.eig | step working | 6.1 + 0.8 × 1 |
-| Practise · f3.eig | step working | (0.8 + 9.1 × 1) ÷ 1 |
-| Practise · f3.eig | step working | Down is bigger at s = 1, so push down more. s = 2: 7.7 across and 9.5 down, so more push down. s = 3: 8.5 across and 9.367 down, so more push down. Try s = 4: 6.1 + 0.8 × 4 = 9.3, and (0.8 + 9.1 × 4) ÷ 4 = 9.3. Equal |
-| Practise · f3.eig | sense check | Both factors are 9.3, so the support does not turn this push. It lies nearer to straight down, the side where the matrix has its larger number. |
-| Practise · f3.eig | problem (sample numbers) | A pump mount has the matrix 6.4, 6.4 in the top row and 6.4, 16 in the second row6.46.46.416, in µm for each kN. The push is [1, 2] kN. Is it turned? Find both factors, then decide. |
-| Practise · f3.eig | step working | (6.4 × 1 + 6.4 × 2) ÷ 1 |
-| Practise · f3.eig | step working | (6.4 × 1 + 16 × 2) ÷ 2 |
-| Practise · f3.eig | sense check | Both factors are 19.2, so the support only makes this push larger. It does not turn it. |
-| Practise · f3.eig | problem (sample numbers) | A pump mount has the matrix 4.9, 1.4 in the top row and 1.4, 2.8 in the second row4.91.41.42.8, in µm for each kN. One push [1, s] kN is not turned. Here s is positive: a whole number, or 1 divided by a whole number. Try values on the scratch pad, and type only the s whose two factors come out equal. Write a fraction as a decimal: 1/8 is 0.125. |
-| Practise · f3.eig | step working | 4.9 + 1.4 × 1 |
-| Practise · f3.eig | step working | (1.4 + 2.8 × 1) ÷ 1 |
-| Practise · f3.eig | step working | Across is bigger at s = 1, so push down less. s = 0.25: 5.25 across and 8.4 down, so more push down. Try s = 0.5: 4.9 + 1.4 × 0.5 = 5.6, and (1.4 + 2.8 × 0.5) ÷ 0.5 = 5.6. Equal |
-| Practise · f3.eig | sense check | Both factors are 5.6, so the support does not turn this push. It lies nearer to straight across, the side where the matrix has its larger number. |
+| Practise · f3.eig | problem (sample numbers) | An engine stand has the matrix 13.1, 2 in the top row and 2, 5.6 in the second row13.1225.6, in µm for each kN. One push [1, s] kN is not turned. Here s is positive: a whole number, or 1 divided by a whole number. Try values on the scratch pad, and type only the s whose two factors come out equal. Write a fraction as a decimal: 1/8 is 0.125. |
+| Practise · f3.eig | step working | 13.1 + 2 × 1 |
+| Practise · f3.eig | step working | (2 + 5.6 × 1) ÷ 1 |
+| Practise · f3.eig | step working | Across is bigger at s = 1, so push down less. s = 0.5: 14.1 across and 9.6 down, so less push down. Try s = 0.25: 13.1 + 2 × 0.25 = 13.6, and (2 + 5.6 × 0.25) ÷ 0.25 = 13.6. Equal |
+| Practise · f3.eig | sense check | Both factors are 13.6, so the support does not turn this push. It lies nearer to straight across, the side where the matrix has its larger number. |
+| Practise · f3.eig | problem (sample numbers) | A gearbox support has the matrix 7.3, 2.4 in the top row and 2.4, 3.7 in the second row7.32.42.43.7, in µm for each kN. One push [1, s] kN is not turned. Here s is positive: a whole number, or 1 divided by a whole number. Try values on the scratch pad, and type only the s whose two factors come out equal. Write a fraction as a decimal: 1/8 is 0.125. |
+| Practise · f3.eig | step working | 7.3 + 2.4 × 1 |
+| Practise · f3.eig | step working | (2.4 + 3.7 × 1) ÷ 1 |
+| Practise · f3.eig | step working | Across is bigger at s = 1, so push down less. s = 0.25: 7.9 across and 13.3 down, so more push down. Try s = 0.5: 7.3 + 2.4 × 0.5 = 8.5, and (2.4 + 3.7 × 0.5) ÷ 0.5 = 8.5. Equal |
+| Practise · f3.eig | sense check | Both factors are 8.5, so the support does not turn this push. It lies nearer to straight across, the side where the matrix has its larger number. |
+| Practise · f3.eig | problem (sample numbers) | A pump mount has the matrix 5, 1.8 in the top row and 1.8, 9.8 in the second row51.81.89.8, in µm for each kN. The push is [1, 3] kN. Is it turned? Find both factors, then decide. |
+| Practise · f3.eig | step working | (5 × 1 + 1.8 × 3) ÷ 1 |
+| Practise · f3.eig | step working | (1.8 × 1 + 9.8 × 3) ÷ 3 |
+| Practise · f3.eig | sense check | Both factors are 10.4, so the support only makes this push larger. It does not turn it. |
 | Practise · f3.eig | problem (sample numbers) | An engine stand has the matrix 4.3, 2.4 in the top row and 2.4, 10.7 in the second row4.32.42.410.7, in µm for each kN. One push [1, s] kN is not turned. Here s is positive: a whole number, or 1 divided by a whole number. Try values on the scratch pad, and type only the s whose two factors come out equal. Write a fraction as a decimal: 1/8 is 0.125. |
 | Practise · f3.eig | step working | 4.3 + 2.4 × 1 |
 | Practise · f3.eig | step working | (2.4 + 10.7 × 1) ÷ 1 |
@@ -924,97 +926,75 @@ The brief’s title says “sideways”, which the course’s word rule bans. Th
 | Practise · f3.eig | step working | (3 × 2 + 2.3 × 3) ÷ 2 |
 | Practise · f3.eig | step working | (2.3 × 2 + 3 × 3) ÷ 3 |
 | Practise · f3.eig | sense check | The two factors are 6.45 and 4.533. They are different, so the support turns this push. |
-| Practise · f3.eig | problem (sample numbers) | A gearbox support has the matrix 11.4, 3.6 in the top row and 3.6, 6 in the second row11.43.63.66, in µm for each kN. One push [1, s] kN is not turned. Here s is positive: a whole number, or 1 divided by a whole number. Try values on the scratch pad, and type only the s whose two factors come out equal. Write a fraction as a decimal: 1/8 is 0.125. |
-| Practise · f3.eig | step working | 11.4 + 3.6 × 1 |
-| Practise · f3.eig | step working | (3.6 + 6 × 1) ÷ 1 |
-| Practise · f3.eig | step working | Across is bigger at s = 1, so push down less. s = 0.25: 12.3 across and 20.4 down, so more push down. Try s = 0.5: 11.4 + 3.6 × 0.5 = 13.2, and (3.6 + 6 × 0.5) ÷ 0.5 = 13.2. Equal |
-| Practise · f3.eig | sense check | Both factors are 13.2, so the support does not turn this push. It lies nearer to straight across, the side where the matrix has its larger number. |
-| Practise · f3.eig | problem (sample numbers) | An engine stand has the matrix 5.6, 1 in the top row and 1, 5.6 in the second row5.6115.6, in µm for each kN. The push is [1, 2] kN. Is it turned? Find both factors, then decide. |
-| Practise · f3.eig | step working | (5.6 × 1 + 1 × 2) ÷ 1 |
-| Practise · f3.eig | step working | (1 × 1 + 5.6 × 2) ÷ 2 |
-| Practise · f3.eig | sense check | The two factors are 7.6 and 6.1. They are different, so the support turns this push. |
-| Practise · f3.eig | problem (sample numbers) | A bearing support has the matrix 3.5, 3 in the top row and 3, 11.5 in the second row3.53311.5, in µm for each kN. The push is [1, 3] kN. Is it turned? Find both factors, then decide. |
-| Practise · f3.eig | step working | (3.5 × 1 + 3 × 3) ÷ 1 |
-| Practise · f3.eig | step working | (3 × 1 + 11.5 × 3) ÷ 3 |
-| Practise · f3.eig | sense check | Both factors are 12.5, so the support only makes this push larger. It does not turn it. |
+| Practise · f3.eig | problem (sample numbers) | An engine stand has the matrix 5.7, 3 in the top row and 3, 8.2 in the second row5.7338.2, in µm for each kN. The push is [2, 3] kN. Is it turned? Find both factors, then decide. |
+| Practise · f3.eig | step working | (5.7 × 2 + 3 × 3) ÷ 2 |
+| Practise · f3.eig | step working | (3 × 2 + 8.2 × 3) ÷ 3 |
+| Practise · f3.eig | sense check | Both factors are 10.2, so the support only makes this push larger. It does not turn it. |
+| Practise · f3.eig | problem (sample numbers) | A bearing support has the matrix 9.4, 3.6 in the top row and 3.6, 4 in the second row9.43.63.64, in µm for each kN. One push [1, s] kN is not turned. Here s is positive: a whole number, or 1 divided by a whole number. Try values on the scratch pad, and type only the s whose two factors come out equal. Write a fraction as a decimal: 1/8 is 0.125. |
+| Practise · f3.eig | step working | 9.4 + 3.6 × 1 |
+| Practise · f3.eig | step working | (3.6 + 4 × 1) ÷ 1 |
+| Practise · f3.eig | step working | Across is bigger at s = 1, so push down less. s = 0.25: 10.3 across and 18.4 down, so more push down. Try s = 0.5: 9.4 + 3.6 × 0.5 = 11.2, and (3.6 + 4 × 0.5) ÷ 0.5 = 11.2. Equal |
+| Practise · f3.eig | sense check | Both factors are 11.2, so the support does not turn this push. It lies nearer to straight across, the side where the matrix has its larger number. |
+| Practise · f3.eig | problem (sample numbers) | A pump mount has the matrix 9, 0.6 in the top row and 0.6, 8.1 in the second row90.60.68.1, in µm for each kN. The push [2, 1] kN is not turned. So [1, −2] kN, at right angles, is not turned either. What is the factor of this second push? |
+| Practise · f3.eig | step working | 9 × 1 − 0.6 × 2 |
+| Practise · f3.eig | step working | 7.8 ÷ 1 |
 | Practise · f3.eig | problem (sample numbers) | A pump mount has the matrix 6.2, 2.2 in the top row and 2.2, 5.7 in the second row6.22.22.25.7, in µm for each kN. The push is [2, 1] kN. Is it turned? Find both factors, then decide. |
 | Practise · f3.eig | step working | (6.2 × 2 + 2.2 × 1) ÷ 2 |
 | Practise · f3.eig | step working | (2.2 × 2 + 5.7 × 1) ÷ 1 |
 | Practise · f3.eig | sense check | The two factors are 7.3 and 10.1. They are different, so the support turns this push. |
-| Practise · f3.eig | problem (sample numbers) | A pump mount has the matrix 14.2, 6 in the top row and 6, 5.2 in the second row14.2665.2, in µm for each kN. The push is [2, 1] kN. Is it turned? Find both factors, then decide. |
-| Practise · f3.eig | step working | (14.2 × 2 + 6 × 1) ÷ 2 |
-| Practise · f3.eig | step working | (6 × 2 + 5.2 × 1) ÷ 1 |
-| Practise · f3.eig | sense check | Both factors are 17.2, so the support only makes this push larger. It does not turn it. |
-| Practise · f3.eig | problem (sample numbers) | A gearbox support has the matrix 5.1, 2.4 in the top row and 2.4, 7 in the second row5.12.42.47, in µm for each kN. The push is [1, 2] kN. Is it turned? Find both factors, then decide. |
-| Practise · f3.eig | step working | (5.1 × 1 + 2.4 × 2) ÷ 1 |
-| Practise · f3.eig | step working | (2.4 × 1 + 7 × 2) ÷ 2 |
-| Practise · f3.eig | sense check | The two factors are 9.9 and 8.2. They are different, so the support turns this push. |
-| Practise · f3.eig | problem (sample numbers) | A gearbox support has the matrix 6.9, 2.1 in the top row and 2.1, 12.5 in the second row6.92.12.112.5, in µm for each kN. The push [1, 3] kN is not turned. So [3, −1] kN, at right angles, is not turned either. What is the factor of this second push? |
-| Practise · f3.eig | step working | 6.9 × 3 − 2.1 × 1 |
-| Practise · f3.eig | step working | 18.6 ÷ 3 |
-| Practise · f3.eig | problem (sample numbers) | A gearbox support has the matrix 3.8, 0.9 in the top row and 0.9, 6.2 in the second row3.80.90.96.2, in µm for each kN. One push [1, s] kN is not turned. Here s is positive: a whole number, or 1 divided by a whole number. Try values on the scratch pad, and type only the s whose two factors come out equal. Write a fraction as a decimal: 1/8 is 0.125. |
-| Practise · f3.eig | step working | 3.8 + 0.9 × 1 |
-| Practise · f3.eig | step working | (0.9 + 6.2 × 1) ÷ 1 |
-| Practise · f3.eig | step working | Down is bigger at s = 1, so push down more. s = 2: 5.6 across and 6.65 down, so more push down. s = 4: 7.4 across and 6.425 down, so less push down. Try s = 3: 3.8 + 0.9 × 3 = 6.5, and (0.9 + 6.2 × 3) ÷ 3 = 6.5. Equal |
-| Practise · f3.eig | sense check | Both factors are 6.5, so the support does not turn this push. It lies nearer to straight down, the side where the matrix has its larger number. |
-| Practise · f3.eig | problem (sample numbers) | A bearing support has the matrix 8.6, 2.3 in the top row and 2.3, 7.9 in the second row8.62.32.37.9, in µm for each kN. The push is [2, 3] kN. Is it turned? Find both factors, then decide. |
-| Practise · f3.eig | step working | (8.6 × 2 + 2.3 × 3) ÷ 2 |
-| Practise · f3.eig | step working | (2.3 × 2 + 7.9 × 3) ÷ 3 |
-| Practise · f3.eig | sense check | The two factors are 12.05 and 9.433. They are different, so the support turns this push. |
-| Practise · f3.eig | problem (sample numbers) | A pump mount has the matrix 6.2, 5 in the top row and 5, 13.7 in the second row6.25513.7, in µm for each kN. One push [1, s] kN is not turned. Here s is positive: a whole number, or 1 divided by a whole number. Try values on the scratch pad, and type only the s whose two factors come out equal. Write a fraction as a decimal: 1/8 is 0.125. |
-| Practise · f3.eig | step working | 6.2 + 5 × 1 |
-| Practise · f3.eig | step working | (5 + 13.7 × 1) ÷ 1 |
-| Practise · f3.eig | step working | Down is bigger at s = 1, so push down more. s = 3: 21.2 across and 15.37 down, so less push down. s = 4: 26.2 across and 14.95 down, so less push down. Try s = 2: 6.2 + 5 × 2 = 16.2, and (5 + 13.7 × 2) ÷ 2 = 16.2. Equal |
-| Practise · f3.eig | sense check | Both factors are 16.2, so the support does not turn this push. It lies nearer to straight down, the side where the matrix has its larger number. |
-| Practise · f3.eig | problem (sample numbers) | A gearbox support has the matrix 8.1, 2.6 in the top row and 2.6, 3.6 in the second row8.12.62.63.6, in µm for each kN. The push is [2, 3] kN. Is it turned? Find both factors, then decide. |
-| Practise · f3.eig | step working | (8.1 × 2 + 2.6 × 3) ÷ 2 |
-| Practise · f3.eig | step working | (2.6 × 2 + 3.6 × 3) ÷ 3 |
-| Practise · f3.eig | sense check | The two factors are 12 and 5.333. They are different, so the support turns this push. |
-| Practise · f3.eig | problem (sample numbers) | A bearing support has the matrix 6.2, 1.1 in the top row and 1.1, 8.1 in the second row6.21.11.18.1, in µm for each kN. The push is [1, 4] kN. Is it turned? Find both factors, then decide. |
-| Practise · f3.eig | step working | (6.2 × 1 + 1.1 × 4) ÷ 1 |
-| Practise · f3.eig | step working | (1.1 × 1 + 8.1 × 4) ÷ 4 |
-| Practise · f3.eig | sense check | The two factors are 10.6 and 8.375. They are different, so the support turns this push. |
+| Practise · f3.eig | problem (sample numbers) | A pump mount has the matrix 13.3, 4.6 in the top row and 4.6, 6.4 in the second row13.34.64.66.4, in µm for each kN. One push [1, s] kN is not turned. Here s is positive: a whole number, or 1 divided by a whole number. Try values on the scratch pad, and type only the s whose two factors come out equal. Write a fraction as a decimal: 1/8 is 0.125. |
+| Practise · f3.eig | step working | 13.3 + 4.6 × 1 |
+| Practise · f3.eig | step working | (4.6 + 6.4 × 1) ÷ 1 |
+| Practise · f3.eig | step working | Across is bigger at s = 1, so push down less. s = 0.25: 14.45 across and 24.8 down, so more push down. Try s = 0.5: 13.3 + 4.6 × 0.5 = 15.6, and (4.6 + 6.4 × 0.5) ÷ 0.5 = 15.6. Equal |
+| Practise · f3.eig | sense check | Both factors are 15.6, so the support does not turn this push. It lies nearer to straight across, the side where the matrix has its larger number. |
+| Practise · f3.eig | problem (sample numbers) | A bearing support has the matrix 5.5, 1.8 in the top row and 1.8, 10.3 in the second row5.51.81.810.3, in µm for each kN. One push [1, s] kN is not turned. Here s is positive: a whole number, or 1 divided by a whole number. Try values on the scratch pad, and type only the s whose two factors come out equal. Write a fraction as a decimal: 1/8 is 0.125. |
+| Practise · f3.eig | step working | 5.5 + 1.8 × 1 |
+| Practise · f3.eig | step working | (1.8 + 10.3 × 1) ÷ 1 |
+| Practise · f3.eig | step working | Down is bigger at s = 1, so push down more. s = 2: 9.1 across and 11.2 down, so more push down. s = 4: 12.7 across and 10.75 down, so less push down. Try s = 3: 5.5 + 1.8 × 3 = 10.9, and (1.8 + 10.3 × 3) ÷ 3 = 10.9. Equal |
+| Practise · f3.eig | sense check | Both factors are 10.9, so the support does not turn this push. It lies nearer to straight down, the side where the matrix has its larger number. |
+| Practise · f3.eig | problem (sample numbers) | A pump mount has the matrix 7.1, 0.8 in the top row and 0.8, 4.1 in the second row7.10.80.84.1, in µm for each kN. One push [1, s] kN is not turned. Here s is positive: a whole number, or 1 divided by a whole number. Try values on the scratch pad, and type only the s whose two factors come out equal. Write a fraction as a decimal: 1/8 is 0.125. |
+| Practise · f3.eig | step working | 7.1 + 0.8 × 1 |
+| Practise · f3.eig | step working | (0.8 + 4.1 × 1) ÷ 1 |
+| Practise · f3.eig | step working | Across is bigger at s = 1, so push down less. s = 0.5: 7.5 across and 5.7 down, so less push down. Try s = 0.25: 7.1 + 0.8 × 0.25 = 7.3, and (0.8 + 4.1 × 0.25) ÷ 0.25 = 7.3. Equal |
+| Practise · f3.eig | sense check | Both factors are 7.3, so the support does not turn this push. It lies nearer to straight across, the side where the matrix has its larger number. |
+| Practise · f3.eig | problem (sample numbers) | An engine stand has the matrix 8.2, 2.8 in the top row and 2.8, 8.2 in the second row8.22.82.88.2, in µm for each kN. The push is [3, 2] kN. Is it turned? Find both factors, then decide. |
+| Practise · f3.eig | step working | (8.2 × 3 + 2.8 × 2) ÷ 3 |
+| Practise · f3.eig | step working | (2.8 × 3 + 8.2 × 2) ÷ 2 |
+| Practise · f3.eig | sense check | The two factors are 10.07 and 12.4. They are different, so the support turns this push. |
 | Practise · f3.eig | problem (sample numbers) | A pump mount has the matrix 8.3, 3.6 in the top row and 3.6, 11.3 in the second row8.33.63.611.3, in µm for each kN. The push is [2, 3] kN. Is it turned? Find both factors, then decide. |
 | Practise · f3.eig | step working | (8.3 × 2 + 3.6 × 3) ÷ 2 |
 | Practise · f3.eig | step working | (3.6 × 2 + 11.3 × 3) ÷ 3 |
 | Practise · f3.eig | sense check | Both factors are 13.7, so the support only makes this push larger. It does not turn it. |
-| Practise · f3.eig | problem (sample numbers) | A pump mount has the matrix 12.7, 2.8 in the top row and 2.8, 2.2 in the second row12.72.82.82.2, in µm for each kN. One push [1, s] kN is not turned. Here s is positive: a whole number, or 1 divided by a whole number. Try values on the scratch pad, and type only the s whose two factors come out equal. Write a fraction as a decimal: 1/8 is 0.125. |
-| Practise · f3.eig | step working | 12.7 + 2.8 × 1 |
-| Practise · f3.eig | step working | (2.8 + 2.2 × 1) ÷ 1 |
-| Practise · f3.eig | step working | Across is bigger at s = 1, so push down less. s = 0.5: 14.1 across and 7.8 down, so less push down. Try s = 0.25: 12.7 + 2.8 × 0.25 = 13.4, and (2.8 + 2.2 × 0.25) ÷ 0.25 = 13.4. Equal |
-| Practise · f3.eig | sense check | Both factors are 13.4, so the support does not turn this push. It lies nearer to straight across, the side where the matrix has its larger number. |
-| Practise · f3.eig | problem (sample numbers) | A bearing support has the matrix 8.2, 0.7 in the top row and 0.7, 8.2 in the second row8.20.70.78.2, in µm for each kN. The push is [2, 1] kN. Is it turned? Find both factors, then decide. |
-| Practise · f3.eig | step working | (8.2 × 2 + 0.7 × 1) ÷ 2 |
-| Practise · f3.eig | step working | (0.7 × 2 + 8.2 × 1) ÷ 1 |
-| Practise · f3.eig | sense check | The two factors are 8.55 and 9.6. They are different, so the support turns this push. |
-| Practise · f3.eig | problem (sample numbers) | A gearbox support has the matrix 9.3, 2.4 in the top row and 2.4, 7.3 in the second row9.32.42.47.3, in µm for each kN. The push is [3, 2] kN. Is it turned? Find both factors, then decide. |
-| Practise · f3.eig | step working | (9.3 × 3 + 2.4 × 2) ÷ 3 |
-| Practise · f3.eig | step working | (2.4 × 3 + 7.3 × 2) ÷ 2 |
-| Practise · f3.eig | sense check | Both factors are 10.9, so the support only makes this push larger. It does not turn it. |
-| Practise · f3.eig | problem (sample numbers) | A bearing support has the matrix 6.1, 1.2 in the top row and 1.2, 1.6 in the second row6.11.21.21.6, in µm for each kN. One push [1, s] kN is not turned. Here s is positive: a whole number, or 1 divided by a whole number. Try values on the scratch pad, and type only the s whose two factors come out equal. Write a fraction as a decimal: 1/8 is 0.125. |
-| Practise · f3.eig | step working | 6.1 + 1.2 × 1 |
-| Practise · f3.eig | step working | (1.2 + 1.6 × 1) ÷ 1 |
-| Practise · f3.eig | step working | Across is bigger at s = 1, so push down less. s = 0.5: 6.7 across and 4 down, so less push down. Try s = 0.25: 6.1 + 1.2 × 0.25 = 6.4, and (1.2 + 1.6 × 0.25) ÷ 0.25 = 6.4. Equal |
-| Practise · f3.eig | sense check | Both factors are 6.4, so the support does not turn this push. It lies nearer to straight across, the side where the matrix has its larger number. |
+| Practise · f3.eig | problem (sample numbers) | A gearbox support has the matrix 4.6, 1.1 in the top row and 1.1, 4.6 in the second row4.61.11.14.6, in µm for each kN. The push is [3, 1] kN. Is it turned? Find both factors, then decide. |
+| Practise · f3.eig | step working | (4.6 × 3 + 1.1 × 1) ÷ 3 |
+| Practise · f3.eig | step working | (1.1 × 3 + 4.6 × 1) ÷ 1 |
+| Practise · f3.eig | sense check | The two factors are 4.967 and 7.9. They are different, so the support turns this push. |
+| Practise · f3.eig | problem (sample numbers) | A gearbox support has the matrix 6.9, 2.1 in the top row and 2.1, 6.9 in the second row6.92.12.16.9, in µm for each kN. The push is [3, 2] kN. Is it turned? Find both factors, then decide. |
+| Practise · f3.eig | step working | (6.9 × 3 + 2.1 × 2) ÷ 3 |
+| Practise · f3.eig | step working | (2.1 × 3 + 6.9 × 2) ÷ 2 |
+| Practise · f3.eig | sense check | The two factors are 8.3 and 10.05. They are different, so the support turns this push. |
+| Practise · f3.eig | problem (sample numbers) | A gearbox support has the matrix 9, 1.6 in the top row and 1.6, 3 in the second row91.61.63, in µm for each kN. The push is [4, 1] kN. Is it turned? Find both factors, then decide. |
+| Practise · f3.eig | step working | (9 × 4 + 1.6 × 1) ÷ 4 |
+| Practise · f3.eig | step working | (1.6 × 4 + 3 × 1) ÷ 1 |
+| Practise · f3.eig | sense check | Both factors are 9.4, so the support only makes this push larger. It does not turn it. |
+| Practise · f3.eig | problem (sample numbers) | An engine stand has the matrix 2.7, 0.9 in the top row and 0.9, 5.1 in the second row2.70.90.95.1, in µm for each kN. The push is [1, 3] kN. Is it turned? Find both factors, then decide. |
+| Practise · f3.eig | step working | (2.7 × 1 + 0.9 × 3) ÷ 1 |
+| Practise · f3.eig | step working | (0.9 × 1 + 5.1 × 3) ÷ 3 |
+| Practise · f3.eig | sense check | Both factors are 5.4, so the support only makes this push larger. It does not turn it. |
+| Practise · f3.eig | problem (sample numbers) | A bearing support has the matrix 6.5, 2.5 in the top row and 2.5, 6.5 in the second row6.52.52.56.5, in µm for each kN. The push is [1, 4] kN. Is it turned? Find both factors, then decide. |
+| Practise · f3.eig | step working | (6.5 × 1 + 2.5 × 4) ÷ 1 |
+| Practise · f3.eig | step working | (2.5 × 1 + 6.5 × 4) ÷ 4 |
+| Practise · f3.eig | sense check | The two factors are 16.5 and 7.125. They are different, so the support turns this push. |
+| Practise · f3.eig | problem (sample numbers) | A pump mount has the matrix 6, 2.4 in the top row and 2.4, 12.4 in the second row62.42.412.4, in µm for each kN. One push [1, s] kN is not turned. Here s is positive: a whole number, or 1 divided by a whole number. Try values on the scratch pad, and type only the s whose two factors come out equal. Write a fraction as a decimal: 1/8 is 0.125. |
+| Practise · f3.eig | step working | 6 + 2.4 × 1 |
+| Practise · f3.eig | step working | (2.4 + 12.4 × 1) ÷ 1 |
+| Practise · f3.eig | step working | Down is bigger at s = 1, so push down more. s = 2: 10.8 across and 13.6 down, so more push down. s = 4: 15.6 across and 13 down, so less push down. Try s = 3: 6 + 2.4 × 3 = 13.2, and (2.4 + 12.4 × 3) ÷ 3 = 13.2. Equal |
+| Practise · f3.eig | sense check | Both factors are 13.2, so the support does not turn this push. It lies nearer to straight down, the side where the matrix has its larger number. |
+| Practise · f3.eig | problem (sample numbers) | A bearing support has the matrix 3.5, 2.6 in the top row and 2.6, 4.8 in the second row3.52.62.64.8, in µm for each kN. The push is [2, 1] kN. Is it turned? Find both factors, then decide. |
+| Practise · f3.eig | step working | (3.5 × 2 + 2.6 × 1) ÷ 2 |
+| Practise · f3.eig | step working | (2.6 × 2 + 4.8 × 1) ÷ 1 |
+| Practise · f3.eig | sense check | The two factors are 4.8 and 10. They are different, so the support turns this push. |
 | Practise · f3.derive | skill title | Work with arrows in letters |
-| Practise · f3.derive (sub) | problem (sample numbers) | An arrow is [a, b]. Write the square of its size, Q, using a and b. |
-| Practise · f3.derive (sub) | asks for | Q = |
-| Practise · f3.derive (sub) | hint | Size squared = across squared + down squared. |
-| Practise · f3.derive (sub) | wrong-answer feedback | Square each part first, then add. |
-| Practise · f3.derive (sub) | method line | Method: write the part across and the part down first. The square of a size is one part squared plus the other part squared. |
-| Practise · f3.derive (sub) | line after an unnamed miss | Check it on the scratch pad: draw the arrow, write its part across and its part down, then use them. |
-| Practise · f3.derive (sub) | worked line | Across: a. Down: b. |
-| Practise · f3.derive (sub) | worked line | Q = a² + b² |
-| Practise · f3.derive (sub) | answer shown | Q = a² + b² |
-| Practise · f3.derive (sub) | problem (sample numbers) | Gas moves at u along the axis and at k the way a blade moves. The blade moves at v. Write the square of the gas speed seen from the blade, Q, using u, v and k. |
-| Practise · f3.derive (sub) | hint | Subtract the blade’s speed from the part that points the same way. |
-| Practise · f3.derive (sub) | wrong-answer feedback | That is the size itself. The question asks for its square, so leave out the root. |
-| Practise · f3.derive (sub) | wrong-answer feedback | That is seen by someone standing still. Take v away from k. |
-| Practise · f3.derive (sub) | wrong-answer feedback | The blade moves the same way as k: take v away. |
-| Practise · f3.derive (sub) | wrong-answer feedback | Subtract first, then square the result. |
-| Practise · f3.derive (sub) | worked line | Seen from the blade = [u, k − v] |
-| Practise · f3.derive (sub) | worked line | Q = u² + (k − v)² |
-| Practise · f3.derive (sub) | answer shown | Q = u² + (k − v)² |
 | Practise · f3.derive (solve) | problem (sample numbers) | The matrix a, b in the top row and b, a in the second rowabba has the factor h = a − b for [1, −1]. Write a using h and b. |
 | Practise · f3.derive (solve) | asks for | a = |
 | Practise · f3.derive (solve) | hint | Add b to both sides. |
@@ -1024,6 +1004,48 @@ The brief’s title says “sideways”, which the course’s word rule bans. Th
 | Practise · f3.derive (solve) | worked line | h = a − b |
 | Practise · f3.derive (solve) | worked line | a = h + b |
 | Practise · f3.derive (solve) | answer shown | a = h + b |
+| Practise · f3.derive (sub) | problem (sample numbers) | A force has the size F. Its angle from straight across has the cosine c and the sine s. Write the part across, A, using F, c and s. |
+| Practise · f3.derive (sub) | asks for | A = |
+| Practise · f3.derive (sub) | hint | Across is the side next to the angle. |
+| Practise · f3.derive (sub) | wrong-answer feedback | The sine gives the part down. |
+| Practise · f3.derive (sub) | wrong-answer feedback | A part is smaller than the whole: multiply by the cosine. |
+| Practise · f3.derive (sub) | method line | Method: write the part across and the part down first. The square of a size is one part squared plus the other part squared. |
+| Practise · f3.derive (sub) | line after an unnamed miss | Check it on the scratch pad: draw the arrow, write its part across and its part down, then use them. |
+| Practise · f3.derive (sub) | worked line | Side next to the angle = size × cosine |
+| Practise · f3.derive (sub) | worked line | A = Fc |
+| Practise · f3.derive (sub) | answer shown | A = Fc |
+| Practise · f3.derive (sub) | problem (sample numbers) | An arrow is [a, b]. Write the square of its size, Q, using a and b. |
+| Practise · f3.derive (sub) | asks for | Q = |
+| Practise · f3.derive (sub) | hint | Size squared = across squared + down squared. |
+| Practise · f3.derive (sub) | wrong-answer feedback | Square each part first, then add. |
+| Practise · f3.derive (sub) | worked line | Across: a. Down: b. |
+| Practise · f3.derive (sub) | worked line | Q = a² + b² |
+| Practise · f3.derive (sub) | answer shown | Q = a² + b² |
+| Practise · f3.derive (alg) | problem (sample numbers) | A force is [a, b] and a velocity is [c, d]. Write the power P using a, b, c and d. |
+| Practise · f3.derive (alg) | asks for | P = |
+| Practise · f3.derive (alg) | hint | Power is force dot velocity. |
+| Practise · f3.derive (alg) | wrong-answer feedback | Multiply matching parts: across with across, down with down. |
+| Practise · f3.derive (alg) | wrong-answer feedback | Multiply the matching parts first, then add. |
+| Practise · f3.derive (alg) | wrong-answer feedback | Each product takes one part from the force and one from the velocity. |
+| Practise · f3.derive (alg) | method line | Method: multiply the matching parts, then add. A matrix row and a push work the same way: first × across, plus second × down. |
+| Practise · f3.derive (alg) | line after an unnamed miss | Check it on the scratch pad: write each product of matching parts on its own line, then add them. |
+| Practise · f3.derive (alg) | worked line | Across × across + down × down |
+| Practise · f3.derive (alg) | worked line | P = ac + bd |
+| Practise · f3.derive (alg) | answer shown | P = ac + bd |
+| Practise · f3.derive (alg) | problem (sample numbers) | The matrix is a, b in the top row and c, d in the second rowabcd. The push is [p, 0]. Write the movement across, A, using these letters. |
+| Practise · f3.derive (alg) | asks for | A = |
+| Practise · f3.derive (alg) | hint | Across: use the top row. |
+| Practise · f3.derive (alg) | wrong-answer feedback | That is the movement down: the second row. |
+| Practise · f3.derive (alg) | worked line | a × p + b × 0 |
+| Practise · f3.derive (alg) | worked line | A = ap |
+| Practise · f3.derive (alg) | answer shown | A = ap |
+| Practise · f3.derive (alg) | problem (sample numbers) | The matrix is a, b in the top row and b, d in the second rowabbd. The push is [2, 1]. Write the movement across, A, using a, b and d. |
+| Practise · f3.derive (alg) | wrong-answer feedback | The push across is 2, so a counts twice. |
+| Practise · f3.derive (alg) | wrong-answer feedback | That is the second row. Across uses the top row. |
+| Practise · f3.derive (alg) | wrong-answer feedback | The 2 is the push across, so it goes with the first number. |
+| Practise · f3.derive (alg) | worked line | a × 2 + b × 1 |
+| Practise · f3.derive (alg) | worked line | A = 2a + b |
+| Practise · f3.derive (alg) | answer shown | A = 2a + b |
 | Practise · f3.derive (solve) | problem (sample numbers) | The matrix a, b in the top row and b, a in the second rowabba has the factor g = a + b for [1, 1]. Write b using g and a. |
 | Practise · f3.derive (solve) | asks for | b = |
 | Practise · f3.derive (solve) | hint | Subtract a from both sides. |
@@ -1032,15 +1054,14 @@ The brief’s title says “sideways”, which the course’s word rule bans. Th
 | Practise · f3.derive (solve) | worked line | g = a + b |
 | Practise · f3.derive (solve) | worked line | b = g − a |
 | Practise · f3.derive (solve) | answer shown | b = g − a |
-| Practise · f3.derive (alg) | problem (sample numbers) | The matrix is a, b in the top row and c, d in the second rowabcd. The push is [p, 0]. Write the movement across, A, using these letters. |
-| Practise · f3.derive (alg) | asks for | A = |
-| Practise · f3.derive (alg) | hint | Across: use the top row. |
-| Practise · f3.derive (alg) | wrong-answer feedback | That is the movement down: the second row. |
-| Practise · f3.derive (alg) | method line | Method: multiply the matching parts, then add. A matrix row and a push work the same way: first × across, plus second × down. |
-| Practise · f3.derive (alg) | line after an unnamed miss | Check it on the scratch pad: write each product of matching parts on its own line, then add them. |
-| Practise · f3.derive (alg) | worked line | a × p + b × 0 |
-| Practise · f3.derive (alg) | worked line | A = ap |
-| Practise · f3.derive (alg) | answer shown | A = ap |
+| Practise · f3.derive (sub) | problem (sample numbers) | Air moves at u along the axis. A blade moves at v at right angles to it. Write the square of the speed that the blade feels, Q, using u and v. |
+| Practise · f3.derive (sub) | hint | Air − blade has the parts u and −v. |
+| Practise · f3.derive (sub) | wrong-answer feedback | That is the size itself. The question asks for its square, so leave out the root. |
+| Practise · f3.derive (sub) | wrong-answer feedback | To take an arrow away, turn it round and add it. So both squares are added. |
+| Practise · f3.derive (sub) | wrong-answer feedback | The two arrows point along different lines: square each part, then add. |
+| Practise · f3.derive (sub) | worked line | Wind felt = [u, −v] |
+| Practise · f3.derive (sub) | worked line | Q = u² + v² |
+| Practise · f3.derive (sub) | answer shown | Q = u² + v² |
 | Practise · f3.derive (solve) | problem (sample numbers) | A force has the size F. Its part across is A = Fc, where c is a cosine. Write F using A and c. |
 | Practise · f3.derive (solve) | asks for | F = |
 | Practise · f3.derive (solve) | hint | Divide both sides by c. |
@@ -1049,76 +1070,6 @@ The brief’s title says “sideways”, which the course’s word rule bans. Th
 | Practise · f3.derive (solve) | worked line | A = Fc |
 | Practise · f3.derive (solve) | worked line | F = A/c |
 | Practise · f3.derive (solve) | answer shown | F = A/c |
-| Practise · f3.derive (sub) | problem (sample numbers) | A force has the size F. Its angle from straight across has the cosine c and the sine s. Write the part across, A, using F, c and s. |
-| Practise · f3.derive (sub) | asks for | A = |
-| Practise · f3.derive (sub) | hint | Across is the side next to the angle. |
-| Practise · f3.derive (sub) | wrong-answer feedback | The sine gives the part down. |
-| Practise · f3.derive (sub) | wrong-answer feedback | A part is smaller than the whole: multiply by the cosine. |
-| Practise · f3.derive (sub) | worked line | Side next to the angle = size × cosine |
-| Practise · f3.derive (sub) | worked line | A = Fc |
-| Practise · f3.derive (sub) | answer shown | A = Fc |
-| Practise · f3.derive (sub) | problem (sample numbers) | An arrow is [a, b]. Another arrow is [c, 0]. They are added. Write the square of the total’s size, Q, using a, b and c. |
-| Practise · f3.derive (sub) | hint | Across: a + c. Down: b. |
-| Practise · f3.derive (sub) | wrong-answer feedback | Add the parts across first. Then square. |
-| Practise · f3.derive (sub) | wrong-answer feedback | Across and down are at right angles: square each part, then add. |
-| Practise · f3.derive (sub) | wrong-answer feedback | Square each part before you add. |
-| Practise · f3.derive (sub) | worked line | Total = [a + c, b] |
-| Practise · f3.derive (sub) | worked line | Q = (a + c)² + b² |
-| Practise · f3.derive (sub) | answer shown | Q = (a + c)² + b² |
-| Practise · f3.derive (alg) | problem (sample numbers) | A force is [a, b]. A blade moves only down, at speed v. Write the power P using a, b and v. |
-| Practise · f3.derive (alg) | asks for | P = |
-| Practise · f3.derive (alg) | hint | The velocity is [0, v]. |
-| Practise · f3.derive (alg) | wrong-answer feedback | The blade does not move across, so a gives no power. |
-| Practise · f3.derive (alg) | wrong-answer feedback | The part across gives no power: nothing moves that way. |
-| Practise · f3.derive (alg) | worked line | a × 0 + b × v |
-| Practise · f3.derive (alg) | worked line | P = bv |
-| Practise · f3.derive (alg) | answer shown | P = bv |
-| Practise · f3.derive (solve) | problem (sample numbers) | A gauge reads m = ap + bq. Write the push across, p, using m, a, b and q. |
-| Practise · f3.derive (solve) | asks for | p = |
-| Practise · f3.derive (solve) | hint | First take bq away from both sides. Then divide by a. |
-| Practise · f3.derive (solve) | wrong-answer feedback | Brackets: the whole of m − bq is divided by a. |
-| Practise · f3.derive (solve) | wrong-answer feedback | Divide both terms by a. |
-| Practise · f3.derive (solve) | wrong-answer feedback | bq is added, so undo it by subtracting. |
-| Practise · f3.derive (solve) | worked line | m − bq = ap |
-| Practise · f3.derive (solve) | worked line | p = (m − bq)/a |
-| Practise · f3.derive (solve) | answer shown | p = (m − bq)/a |
-| Practise · f3.derive (alg) | problem (sample numbers) | The matrix is a, b in the top row and b, a in the second rowabba. The arrow [1, −1] goes in. Write the top part of what comes out, T, using a and b. |
-| Practise · f3.derive (alg) | asks for | T = |
-| Practise · f3.derive (alg) | hint | Top row: first number × 1, plus second number × −1. |
-| Practise · f3.derive (alg) | wrong-answer feedback | The second part of this arrow is minus one. |
-| Practise · f3.derive (alg) | wrong-answer feedback | That is the second part. The top row starts with a. |
-| Practise · f3.derive (alg) | worked line | a × 1 + b × (−1) |
-| Practise · f3.derive (alg) | worked line | T = a − b |
-| Practise · f3.derive (alg) | answer shown | T = a − b |
-| Practise · f3.derive (solve) | problem (sample numbers) | The matrix a, b in the top row and b, a in the second rowabba has the two factors g = a + b and h = a − b. Write b using g and h. |
-| Practise · f3.derive (solve) | hint | Subtract the second equation from the first: what happens to a? |
-| Practise · f3.derive (solve) | wrong-answer feedback | Subtracting gives 2b. Halve it. |
-| Practise · f3.derive (solve) | wrong-answer feedback | That is a. Subtract the two factors to remove a. |
-| Practise · f3.derive (solve) | wrong-answer feedback | Order: take h away from g. |
-| Practise · f3.derive (solve) | worked line | g − h = 2b |
-| Practise · f3.derive (solve) | worked line | b = (g − h)/2 |
-| Practise · f3.derive (solve) | answer shown | b = (g − h)/2 |
-| Practise · f3.derive (sub) | problem (sample numbers) | Air moves at u along the axis. A blade moves at v at right angles to it. Write the square of the speed that the blade feels, Q, using u and v. |
-| Practise · f3.derive (sub) | hint | Air − blade has the parts u and −v. |
-| Practise · f3.derive (sub) | wrong-answer feedback | To take an arrow away, turn it round and add it. So both squares are added. |
-| Practise · f3.derive (sub) | wrong-answer feedback | The two arrows point along different lines: square each part, then add. |
-| Practise · f3.derive (sub) | worked line | Wind felt = [u, −v] |
-| Practise · f3.derive (sub) | worked line | Q = u² + v² |
-| Practise · f3.derive (sub) | answer shown | Q = u² + v² |
-| Practise · f3.derive (alg) | problem (sample numbers) | The matrix is a, b in the top row and b, d in the second rowabbd. The push is [2, 1]. Write the movement across, A, using a, b and d. |
-| Practise · f3.derive (alg) | wrong-answer feedback | The push across is 2, so a counts twice. |
-| Practise · f3.derive (alg) | wrong-answer feedback | That is the second row. Across uses the top row. |
-| Practise · f3.derive (alg) | wrong-answer feedback | The 2 is the push across, so it goes with the first number. |
-| Practise · f3.derive (alg) | worked line | a × 2 + b × 1 |
-| Practise · f3.derive (alg) | worked line | A = 2a + b |
-| Practise · f3.derive (alg) | answer shown | A = 2a + b |
-| Practise · f3.derive (sub) | problem (sample numbers) | A force has the size F. Its angle from straight down has the cosine c and the sine s. Write the part across, A, using F, c and s. |
-| Practise · f3.derive (sub) | hint | Which side is opposite an angle measured from straight down? |
-| Practise · f3.derive (sub) | wrong-answer feedback | This angle is measured from straight down, so across is the side opposite it. |
-| Practise · f3.derive (sub) | wrong-answer feedback | A part is smaller than the whole: multiply. |
-| Practise · f3.derive (sub) | worked line | Across is opposite this angle |
-| Practise · f3.derive (sub) | worked line | A = Fs |
-| Practise · f3.derive (sub) | answer shown | A = Fs |
 | Practise · f3.derive (alg) | problem (sample numbers) | The matrix is a, b in the top row and c, d in the second rowabcd. The push is [p, q]. Write the movement down, D, using these letters. |
 | Practise · f3.derive (alg) | asks for | D = |
 | Practise · f3.derive (alg) | hint | Down is the second output: use the second row. |
@@ -1128,6 +1079,46 @@ The brief’s title says “sideways”, which the course’s word rule bans. Th
 | Practise · f3.derive (alg) | worked line | Second row dot push |
 | Practise · f3.derive (alg) | worked line | D = cp + dq |
 | Practise · f3.derive (alg) | answer shown | D = cp + dq |
+| Practise · f3.derive (sub) | problem (sample numbers) | An arrow is [a, b]. Another arrow is [c, 0]. They are added. Write the square of the total’s size, Q, using a, b and c. |
+| Practise · f3.derive (sub) | hint | Across: a + c. Down: b. |
+| Practise · f3.derive (sub) | wrong-answer feedback | Add the parts across first. Then square. |
+| Practise · f3.derive (sub) | wrong-answer feedback | Across and down are at right angles: square each part, then add. |
+| Practise · f3.derive (sub) | wrong-answer feedback | Square each part before you add. |
+| Practise · f3.derive (sub) | worked line | Total = [a + c, b] |
+| Practise · f3.derive (sub) | worked line | Q = (a + c)² + b² |
+| Practise · f3.derive (sub) | answer shown | Q = (a + c)² + b² |
+| Practise · f3.derive (solve) | problem (sample numbers) | The matrix a, b in the top row and b, a in the second rowabba has the two factors g = a + b and h = a − b. Write b using g and h. |
+| Practise · f3.derive (solve) | hint | Subtract the second equation from the first: what happens to a? |
+| Practise · f3.derive (solve) | wrong-answer feedback | Subtracting gives 2b. Halve it. |
+| Practise · f3.derive (solve) | wrong-answer feedback | That is a. Subtract the two factors to remove a. |
+| Practise · f3.derive (solve) | wrong-answer feedback | Order: take h away from g. |
+| Practise · f3.derive (solve) | worked line | g − h = 2b |
+| Practise · f3.derive (solve) | worked line | b = (g − h)/2 |
+| Practise · f3.derive (solve) | answer shown | b = (g − h)/2 |
+| Practise · f3.derive (solve) | problem (sample numbers) | A gauge reads m = ap + bq. Write the push across, p, using m, a, b and q. |
+| Practise · f3.derive (solve) | asks for | p = |
+| Practise · f3.derive (solve) | hint | First take bq away from both sides. Then divide by a. |
+| Practise · f3.derive (solve) | wrong-answer feedback | Brackets: the whole of m − bq is divided by a. |
+| Practise · f3.derive (solve) | wrong-answer feedback | Divide both terms by a. |
+| Practise · f3.derive (solve) | wrong-answer feedback | bq is added, so undo it by subtracting. |
+| Practise · f3.derive (solve) | worked line | m − bq = ap |
+| Practise · f3.derive (solve) | worked line | p = (m − bq)/a |
+| Practise · f3.derive (solve) | answer shown | p = (m − bq)/a |
+| Practise · f3.derive (sub) | problem (sample numbers) | Gas moves at u along the axis and at k the way a blade moves. The blade moves at v. Write the square of the gas speed seen from the blade, Q, using u, v and k. |
+| Practise · f3.derive (sub) | hint | Subtract the blade’s speed from the part that points the same way. |
+| Practise · f3.derive (sub) | wrong-answer feedback | That is seen by someone standing still. Take v away from k. |
+| Practise · f3.derive (sub) | wrong-answer feedback | The blade moves the same way as k: take v away. |
+| Practise · f3.derive (sub) | wrong-answer feedback | Subtract first, then square the result. |
+| Practise · f3.derive (sub) | worked line | Seen from the blade = [u, k − v] |
+| Practise · f3.derive (sub) | worked line | Q = u² + (k − v)² |
+| Practise · f3.derive (sub) | answer shown | Q = u² + (k − v)² |
+| Practise · f3.derive (alg) | problem (sample numbers) | A force is [a, b]. A blade moves only down, at speed v. Write the power P using a, b and v. |
+| Practise · f3.derive (alg) | hint | The velocity is [0, v]. |
+| Practise · f3.derive (alg) | wrong-answer feedback | The blade does not move across, so a gives no power. |
+| Practise · f3.derive (alg) | wrong-answer feedback | The part across gives no power: nothing moves that way. |
+| Practise · f3.derive (alg) | worked line | a × 0 + b × v |
+| Practise · f3.derive (alg) | worked line | P = bv |
+| Practise · f3.derive (alg) | answer shown | P = bv |
 | Practise · f3.derive (solve) | problem (sample numbers) | The matrix a, b in the top row and b, a in the second rowabba has the two factors g = a + b and h = a − b. Write a using g and h. |
 | Practise · f3.derive (solve) | hint | Add the two equations: what happens to b? |
 | Practise · f3.derive (solve) | wrong-answer feedback | Adding the two gives 2a. Halve it. |
@@ -1135,14 +1126,21 @@ The brief’s title says “sideways”, which the course’s word rule bans. Th
 | Practise · f3.derive (solve) | worked line | g + h = 2a |
 | Practise · f3.derive (solve) | worked line | a = (g + h)/2 |
 | Practise · f3.derive (solve) | answer shown | a = (g + h)/2 |
-| Practise · f3.derive (alg) | problem (sample numbers) | A force is [a, b] and a velocity is [c, d]. Write the power P using a, b, c and d. |
-| Practise · f3.derive (alg) | hint | Power is force dot velocity. |
-| Practise · f3.derive (alg) | wrong-answer feedback | Multiply matching parts: across with across, down with down. |
-| Practise · f3.derive (alg) | wrong-answer feedback | Multiply the matching parts first, then add. |
-| Practise · f3.derive (alg) | wrong-answer feedback | Each product takes one part from the force and one from the velocity. |
-| Practise · f3.derive (alg) | worked line | Across × across + down × down |
-| Practise · f3.derive (alg) | worked line | P = ac + bd |
-| Practise · f3.derive (alg) | answer shown | P = ac + bd |
+| Practise · f3.derive (sub) | problem (sample numbers) | A force has the size F. Its angle from straight down has the cosine c and the sine s. Write the part across, A, using F, c and s. |
+| Practise · f3.derive (sub) | hint | Which side is opposite an angle measured from straight down? |
+| Practise · f3.derive (sub) | wrong-answer feedback | This angle is measured from straight down, so across is the side opposite it. |
+| Practise · f3.derive (sub) | wrong-answer feedback | A part is smaller than the whole: multiply. |
+| Practise · f3.derive (sub) | worked line | Across is opposite this angle |
+| Practise · f3.derive (sub) | worked line | A = Fs |
+| Practise · f3.derive (sub) | answer shown | A = Fs |
+| Practise · f3.derive (alg) | problem (sample numbers) | The matrix is a, b in the top row and b, a in the second rowabba. The arrow [1, −1] goes in. Write the top part of what comes out, T, using a and b. |
+| Practise · f3.derive (alg) | asks for | T = |
+| Practise · f3.derive (alg) | hint | Top row: first number × 1, plus second number × −1. |
+| Practise · f3.derive (alg) | wrong-answer feedback | The second part of this arrow is minus one. |
+| Practise · f3.derive (alg) | wrong-answer feedback | That is the second part. The top row starts with a. |
+| Practise · f3.derive (alg) | worked line | a × 1 + b × (−1) |
+| Practise · f3.derive (alg) | worked line | T = a − b |
+| Practise · f3.derive (alg) | answer shown | T = a − b |
 | The opening | said and shown | This really happened: a storm in Hamburg. An airliner comes in to land. |
 | The opening | said and shown | Its nose points one way. But it flies another way. |
 | The opening | said and shown | One wingtip touches the runway. The crew climbs away. |

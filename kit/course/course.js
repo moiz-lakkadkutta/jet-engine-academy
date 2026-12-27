@@ -241,7 +241,7 @@
       deep: Object.freeze(['m1.stage', 'm1.derive2', 'm1.turb', 'm1.inv', 'm1.exam']), gate: Object.freeze(['m1.design']),
       page: 'modules/05-turbomachinery/units/m1.html' }),
     /* c1 (#53) and t1 (#51): title is each unit's signed h1; minutes the top of the "About 25 to 35 min" its page states */
-    c1: Object.freeze({ id: 'c1', title: 'What you throw, minus what you swallow', minutes: 35, skills: Object.freeze(['c1.net', 'c1.ram', 'c1.two', 'c1.pres', 'c1.derive']),
+    c1: Object.freeze({ id: 'c1', title: 'What you throw, minus what you swallow', minutes: 50, skills: Object.freeze(['c1.net', 'c1.ram', 'c1.two', 'c1.pres', 'c1.derive']),
       deep: Object.freeze([]), gate: Object.freeze([]),
       page: 'modules/03-cycle-and-performance/units/c1.html' }),
     t1: Object.freeze({ id: 't1', title: 'Where did the heat come from?', minutes: 35, skills: Object.freeze(['t1.work', 't1.dT', 't1.power', 't1.sfee', 't1.derive']),
