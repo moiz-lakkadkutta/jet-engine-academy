@@ -228,7 +228,7 @@ Reports: design and wording on `9f44036c` and `98c4f76a`, referee 27 rows, 27 pa
 | Practise | 6 skills × 3 right answers = 18 problems, about 2 min each (this log's own estimate was 1.5 to 2.5) | 36 |
 | Do | a prediction, six steps by hand, the model | 25 |
 
-- It is an estimate: nobody has been timed on f2. **Not counted:** the opening (half a minute), the tank and its leak, and practising until it sticks (at least 45 problems, about 1 to 2 hours).
+- It is an estimate: nobody has been timed on f2, and 2 minutes a problem is an assumption. **Not counted:** the opening (half a minute), the tank and its leak, and practising until it sticks (at least 45 problems, about 1 to 2 hours).
 
 ## Open doubts
 

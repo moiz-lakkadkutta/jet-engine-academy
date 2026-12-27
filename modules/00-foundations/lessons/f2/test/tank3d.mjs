@@ -50,7 +50,7 @@ if (fs.existsSync(VC)) for (const n of fs.readdirSync(VC).filter(n => /^[0-9a-f]
 const W = +(process.env.QA_VIEWPORT || 1280), phone = W < 600, VP = { width: W, height: phone ? 844 : 800 }, errs = [];
 const b = await chromium.launch({ args: ['--mute-audio', '--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader'] });
 const open = async ({ step = 5, cdn = true, init, ...o } = {}) => {
-  const c = await b.newContext({ viewport: VP, hasTouch: phone, ...o }), pg = await c.newPage(); pg.setDefaultTimeout(90000); pg.on('pageerror', e => errs.push(e.message)); pg.asked = []; if (init) await pg.addInitScript(init);
+  const c = await b.newContext({ viewport: VP, hasTouch: phone, ...o }), pg = await c.newPage(); pg.setDefaultTimeout(20000); pg.on('pageerror', e => errs.push(e.message)); pg.asked = []; if (init) await pg.addInitScript(init);
   await c.route(u => /fonts\.(googleapis|gstatic)/.test(u.href), r => r.fulfill({ status: 200, contentType: 'text/css', body: '' }));
   await c.route(/cdn\.jsdelivr\.net/, r => { const u = r.request().url(); pg.asked.push(u); if (!cdn) return r.abort(); return cached[u] ? r.fulfill({ status: 200, contentType: 'application/javascript', headers: { 'access-control-allow-origin': '*' }, body: fs.readFileSync(cached[u]) }) : r.continue(); });
   await c.route(u => u.protocol === 'file:' && u.pathname.endsWith('/units/f2.html'), r => r.fulfill({ status: 200, contentType: 'text/html', body: html }));
@@ -58,9 +58,9 @@ const open = async ({ step = 5, cdn = true, init, ...o } = {}) => {
 const S = pg => pg.evaluate(() => { const s = window.F2Tank3D.state(); delete s.ms; delete s.cost; return s; });
 /* until the page itself has come to rest, however busy the machine is: no movement with an end is running, and nothing on the stage or in the panel has changed its place for ten frames */
 const calm = pg => pg.evaluate(() => new Promise(done => { const t0 = performance.now(); let was = '', same = 0; const look = () => { const moving = document.getAnimations().some(a => a.playState === 'running' && a.effect.getComputedTiming().iterations !== Infinity), is = [...document.querySelectorAll('.pic:not([hidden]) svg, .pic:not([hidden]) svg text, #eq, .jv-open, .jv, .jv *')].map(e => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height, getComputedStyle(e).opacity].join(); }).join(' ');
-  same = !moving && is === was ? same + 1 : 0; was = is; if (same >= 10 || performance.now() - t0 > 60000) done(same >= 10); else requestAnimationFrame(look); }; look(); })).then(ok1 => { if (!ok1) ok(false, 'the page does not come to rest'); });
+  same = !moving && is === was ? same + 1 : 0; was = is; if (same >= 10 || performance.now() - t0 > 15000) done(same >= 10); else requestAnimationFrame(look); }; look(); })).then(ok1 => { if (!ok1) ok(false, 'the page does not come to rest'); });
 const drawn = pg => pg.evaluate(() => new Promise(r => { let n = 5; const f = () => --n ? requestAnimationFrame(f) : r(); requestAnimationFrame(f); }));   // the click has been drawn (while the clock runs the page is never at rest)
-const state = (pg, f, m) => pg.waitForFunction(f, null, { timeout: 60000 }).catch(() => ok(false, 'waited in vain: ' + m)), stopped = pg => state(pg, () => !window.F2Tank3D.state().going, 'the clock stops'), where = pg => state(pg, () => window.F2Tank3D.state().phase === 'where', 'the leak is noticed');
+const state = (pg, f, m) => pg.waitForFunction(f, null, { timeout: 15000 }).catch(() => ok(false, 'waited in vain: ' + m)), stopped = pg => state(pg, () => !window.F2Tank3D.state().going, 'the clock stops'), where = pg => state(pg, () => window.F2Tank3D.state().phase === 'where', 'the leak is noticed');
 const go = async (pg, n) => { await pg.evaluate(k => __lesson.go(k - 1), n); await calm(pg); };
 const button = pg => pg.waitForSelector('.jv-open:not([hidden])');
 const enter = async pg => { await button(pg); await pg.click('.jv-open'); await pg.waitForFunction(() => window.F2Tank3D.state().frames > 1); };
