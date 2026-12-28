@@ -44,14 +44,13 @@ const B = [
   say: 'Omega times radius is just the blade speed, U. That is Euler’s equation for the work per kilogram, Δh₀. Work per kilogram is blade speed times swirl, out minus in. Every fan, compressor and turbine obeys it. It holds for steady flow along one streamline, with no heat added.',
   more: 'Euler’s equation needs nothing about the blade’s shape. Only the swirl the air carries in and out, and the blade speed where it happens. The shape decides how efficiently the swirl is made; Euler decides how much work it is.' },
 /* the learner finds the part that disappears; the recorded line, unchanged, is the answer to that tap: kit/fun/find.js, fun/quiet.js. Until then
-   the board keeps the whole equation (quiet.js holds eqAt back) and the picture strikes nothing out (pics/side.js) */
+   the board keeps the whole equation and the picture strikes nothing out (pics/side.js); after it the board is eqDone at once */
 { ch: 1, pic: P.noSwirl, find: 'Your turn first: pick an answer below. Then you hear why.',
   eq: [['dh|Δh₀|v'], ['U2|U₂|v', 'V2|Vθ₂|v', 'mi|−|o', 'U1|U₁|v', 'V1|Vθ₁|v']], eqDone: [['dh|Δh₀|v'], ['U2|U|v', 'V2|Vθ₂|v']], st: [],
   ask: { q: 'The air arrives at our fan without swirl. Which part of the equation disappears?', choices: ['U₂Vθ₂, for the air going out', 'U₁Vθ₁, for the air coming in', 'Neither: both parts stay'], ans: 1,
     whyNot: ['That part is for the swirl the blade leaves behind it. Which part belongs to the air in front of the blade?', '', 'One of the two swirls is zero here. What is a blade speed times zero?'],
     hints: ['1 is just before the blade, 2 is just after it.', 'Without swirl, Vθ is zero.'],
     why: 'It is U₁Vθ₁. The air arrives without swirl, so Vθ₁ is zero, and U₁ times zero is zero.' },
-  eqAt: { 0: [['dh|Δh₀|v'], ['U2|U₂|v', 'V2|Vθ₂|v', 'mi|−|o', 'U1|U₁|v', 'V1|0|n']], 2: [['dh|Δh₀|v'], ['U2|U|v', 'V2|Vθ₂|v']] },
   say: 'In our fan the air arrives with no swirl. At the tip, the air enters and leaves at the same radius, so U is the same at inlet and exit. So the work is simply U times the swirl the blade leaves in the air.',
   more: 'Why only the exit? The air arrives with no swirl, so the inlet term U₁Vθ₁ is zero. And at one radius U₁ = U₂, so a single U is enough. Whatever swirl the blade leaves in the air, times the blade speed, is the work per kilogram.' },
 

@@ -6410,7 +6410,7 @@ if(!start()){const w=new MutationObserver(()=>{if(start())w.disconnect();});w.ob
 const JF=window.JetFun;
 const M=[
 {key:'watch',where:'watch',part:'fan shaft',c:'--fun-case',solid:true,name:'Meet the one equation',can:'You know the one equation behind every fan.',icon:'M3 9H21V15H3ZM8 9V15M16 9V15'},
-{key:'m1.euler',where:'practise',part:'fan blades',c:'--fun-fan',name:'How much work?',can:'You can find the work a fan, a turbocharger or a turbine does on each kilogram.',icon:'M7 4Q16 7 14 20Q6 16 7 4Z'},
+{key:'m1.euler',where:'practise',part:'fan blades',c:'--fun-fan',name:'How much work?',can:'You can find the work a fan or a turbine does on each kilogram.',icon:'M7 4Q16 7 14 20Q6 16 7 4Z'},
 {key:'m1.tri',where:'practise',part:'still vanes',c:'--fun-vanes',name:'Which way does it leave?',can:'You can find the angle at which the air leaves a blade.',icon:'M4 20L20 8M4 20H21M13 20A9 9 0 0 0 11.200 14.600'},
 {key:'m1.derive',where:'practise',part:'fan computer',c:'--fun-violet',name:'Say it all in letters',can:'You can turn the equation round to find any part of it.',icon:'M4 5H20V16H4ZM9 20H15M12 16V20M8 12L11 9L13 11L16 8'},
 {key:'m1.pr',where:'practise',part:'pressure probe',c:'--fun-meter',name:'How much pressure?',can:'You can find the pressure a fan makes from its work.',icon:'M4 17A8.500 8.500 0 1 1 20 17M12 15L16 8'},
@@ -7663,7 +7663,6 @@ ask:{q:'The air arrives at our fan without swirl. Which part of the equation dis
 whyNot:['That part is for the swirl the blade leaves behind it. Which part belongs to the air in front of the blade?','','One of the two swirls is zero here. What is a blade speed times zero?'],
 hints:['1 is just before the blade, 2 is just after it.','Without swirl, Vθ is zero.'],
 why:'It is U₁Vθ₁. The air arrives without swirl, so Vθ₁ is zero, and U₁ times zero is zero.'},
-eqAt:{0:[['dh|Δh₀|v'],['U2|U₂|v','V2|Vθ₂|v','mi|−|o','U1|U₁|v','V1|0|n']],2:[['dh|Δh₀|v'],['U2|U|v','V2|Vθ₂|v']]},
 say:'In our fan the air arrives with no swirl. At the tip, the air enters and leaves at the same radius, so U is the same at inlet and exit. So the work is simply U times the swirl the blade leaves in the air.',
 more:'Why only the exit? The air arrives with no swirl, so the inlet term U₁Vθ₁ is zero. And at one radius U₁ = U₂, so a single U is enough. Whatever swirl the blade leaves in the air, times the blade speed, is the work per kilogram.'},
 
@@ -8409,11 +8408,9 @@ parts:()=>B};
 <script data-src="modules/05-turbomachinery/lessons/m1/fun/quiet.js">
 
 
-
 (function(){
 'use strict';
-const step=window.LESSON.steps.find(s=>s.find),at=step.eqAt,told=()=>!!window.JetFind&&window.JetFind.told();
-Object.defineProperty(step,'eqAt',{enumerable:true,get:()=>told()?at:undefined});
+const step=window.LESSON.steps.find(s=>s.find);
 
 const SILENCE={a:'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',t:[0,1.5]};
 const quiet=v=>{if(v&&v.clips)v.clips[step.find]=SILENCE;return v;};quiet(window.LESSON_VOICE);
