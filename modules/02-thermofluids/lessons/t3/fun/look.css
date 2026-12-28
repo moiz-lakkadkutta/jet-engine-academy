@@ -7,3 +7,6 @@
 
 /* a long name ("Builds the control computer") reached over the heading on a phone, and took three lines on a desktop: it takes two short lines everywhere */
 @media (min-width:380px){.fun-now>span:last-child{max-width:112px}}
+
+/* on a small phone the button of the 3D box has no icon: with it, it reached the chapter's name (step 6) and the formula (step 11) */
+@media (max-width:379.98px){.jv-open svg{display:none}}
