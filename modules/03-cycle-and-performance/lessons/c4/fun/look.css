@@ -1,1 +1,32 @@
-/* c4: to come */
+/* c4, its own colours on top of kit/fun/look.css. The lesson's two numbers in two colours: fuel is gold (TSFC, fuel flow, the tanks), air and the size of the
+   fan are blue (specific thrust, air flow). The same on the airliner of the missions. Push stays in the ink. The words, the drop and the dashes say the same. */
+:root{--fun-dusk:#6a3f2a}   /* the horizon: a desert morning */
+.fun-pic .fun-far{stroke-width:1;opacity:.5}
+.fun-pic g[transform] .fun-bp{stroke-width:2.2;stroke-dasharray:8 6}.fun-pic g[transform] .fun-far{stroke-width:1.6}
+.fun-pic [data-plan]:not(.next){fill:color-mix(in srgb,var(--fun-plan) 14%,var(--fun-sky))}   /* on the built fuselage a part to come is a dark opening */
+.fun-pic .c4-pylon{fill:color-mix(in srgb,var(--fun-case) 58%,var(--fun-sky));stroke:var(--fun-sky)}
+.fun-mini .fun-pic .fun-bp{stroke-width:5;stroke-dasharray:none}.fun-mini .fun-pic g[transform] .fun-bp{stroke-width:8}.fun-mini .fun-pic .fun-far{opacity:.6}
+.c4-flow{animation:c4-flow .8s linear infinite}
+.fun-flies .c4-wind{stroke-dasharray:46 60;animation:c4-wind 1.1s linear infinite}
+.fun-flies .c4-cloud{animation:c4-cloud 9s ease-in-out infinite alternate}
+@keyframes c4-flow{to{stroke-dashoffset:-10}}@keyframes c4-wind{to{stroke-dashoffset:-106}}@keyframes c4-cloud{to{transform:translateX(22px)}}
+
+/* the pictures (pics/*.js), on the stage only: there the ground is always dark. A drop is the only solid shape drawn with "c" */
+.u-page .u-stage :is(.pic,.u-fig,.dpic) svg.c4.c4{
+  & :is(rect.solid,rect.mid,path.solid[d*="c"]){fill:var(--fun-fuel)}
+  & .lev rect{fill:var(--fun-fuel)!important}
+  & path.solid[d*="c"]~text,& path.solid[d*="c"]~:is(.q0,.q1) text{fill:var(--fun-fuel)}
+  & .air{stroke:var(--fun-fan);stroke-opacity:1}
+  & .air~text{fill:var(--fun-fan)}
+  & rect.solid+text:is(.b,.big){fill:var(--fun-fuel)}
+  & .thr~text{fill:var(--tri-1,var(--ink))}
+  & circle.body,& circle.body~.ln2{stroke:var(--fun-fan)}
+  & circle.body~.mid{fill:var(--fun-fan);fill-opacity:.7}
+}
+/* two pictures of power: what pushes is in the ink, inside the fuel's gold bar (step 8) or the air's blue one (step 10) */
+.u-page .u-stage :is(.pic,.u-fig) svg.c4.c4:is([aria-label*="power in the fuel"],[data-label-done^="TSFC is flight"]){& rect.solid,& rect.solid+text.b{fill:var(--tri-1,var(--ink))}& rect.soft{fill:var(--fun-fuel);fill-opacity:.55}}
+.u-page .u-stage :is(.pic,.u-fig) svg.c4.c4[data-label-done^="Behind ESN 011"]{& rect.solid{fill:var(--tri-1,var(--ink))}& rect.soft{fill:var(--fun-fan);fill-opacity:.55}}
+
+/* the small picture beside the mission's name stands a little higher, so that its parts can be told apart; the one to build next is full of its colour */
+.fun-mini .fun-pic .fun-bp.next{fill:var(--fun-c)}
+@media (max-width:599.98px){.fun-now .fun-pic{height:34px}}
