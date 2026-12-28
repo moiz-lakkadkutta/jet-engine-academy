@@ -59,6 +59,10 @@
 <script src="skills.js"></script>
 <script>JetLessonPaths.loadRuntime('practice.js');</script>
 <script src="calc.js"></script>
+<script src="../../../../kit/ui/temp.js"></script><script src="../../../../kit/lesson/pics.js"></script>
+<script src="../../../../kit/fun/missions.js"></script><script src="../../../../kit/fun/short.js"></script><script src="fun/missions.js"></script>
+<link rel="stylesheet" href="../../../../kit/fun/look.css"><link rel="stylesheet" href="fun/look.css">
+<script src="../../../../kit/fun/open.js"></script><script src="fun/open-voice.js"></script><script src="fun/engine-picture.js"></script><script src="fun/open.js"></script>
 </head>
 <body>
 <a class="skip" href="#parts">Skip to the unit’s parts</a>
@@ -69,8 +73,8 @@
   <ol class="parts" id="parts"></ol>
 
   <section class="part" id="check"><h2>1 · Check what you already know</h2><p class="why">3 questions from f1, on your own. About 4 min. If you miss one, you get a link to the f1 lesson that teaches it.</p><div class="mount"></div></section>
-  <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">4 min to listen, about 10 with the questions. You derive Euler’s equation yourself, then use it on ESN 011’s fan tip.</p><div class="mount"><a class="btn primary" href="watch.html">▶ Watch: One equation runs every fan</a></div></section>
-  <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">Six skills. Each starts as a worked example, then guided (formula skills: with the first step shown), then on your own; three clean answers on your own master it, with every type of problem in the skill done clean once (a right answer on a later try, or with a hint, does not add to the count). Fresh numbers and different machines every time (formula skills: a different formula). About 30 to 40 min in total: your progress saves, so stop whenever you like.</p><div class="mount"></div></section>
+  <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">About 12 min with the questions; 4 min to listen. You derive Euler’s equation yourself, then use it on ESN 011’s fan tip.</p><div class="mount"><a class="btn primary" href="watch.html">▶ Watch: One equation runs every fan</a></div></section>
+  <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">Six missions, one for each skill. Three right answers finish a mission and build a part of ESN 011’s fan. A miss costs nothing. Your progress saves, so stop whenever you like. About 35 min in all, about 6 min each. To master a skill, practise more until it sticks. That is extra. At least 37 problems in all, with fresh numbers and different machines every time: fans, compressors, turbochargers and turbines. Each skill starts as a worked example, then guided (the formula skill: with the first step shown), then on your own. Three clean answers on your own master it, with every type of problem in the skill done clean once. A right answer on a later try, or with a hint, counts for the mission, but not for mastery.</p><div class="mount"></div></section>
   <section class="part" id="do"><h2>4 · Do: design the slowest fan that works</h2><p class="why">Predict first, then test it on a live model of ESN 011’s fan tip. About 5 min.</p><div class="mount"></div></section>
 
   <section class="part" id="deep"><h2>5 · Going further: exam depth <span class="opt">optional</span></h2><p class="why">For engineering students. Stage shape (φ, ψ, reaction, angle-given problems, free vortex at the hub, diffusion factor), deriving stage relations, turbine triangles, working backwards from a target, and a full exam question with a work-done factor. Not needed to master the unit. About 30 to 45 min.</p><div class="mount"></div></section>
@@ -186,7 +190,7 @@
   };
   const status = () => {
     const st = P.state(), m = SKILLS.filter(id => P.skill(id).mastered).length;
-    const parts = [['check', 'Check', st.done['m1.check'], st.done['m1.check'] ? 'done' : 'f1 skills, 4 min'], ['watch', 'Watch', st.done['m1.watch'], st.done['m1.watch'] ? 'watched' : '≈ 10 min'], ['practise', 'Practise', m === SKILLS.length, `${m} of ${SKILLS.length} mastered`], ['do', 'Do', st.done['m1.design'], st.done['m1.design'] ? 'passed' : 'design task, 5 min']];
+    const parts = [['check', 'Check', st.done['m1.check'], st.done['m1.check'] ? 'done' : 'f1 skills, 4 min'], ['watch', 'Watch', st.done['m1.watch'], st.done['m1.watch'] ? 'watched' : 'about 12 min'], ['practise', 'Practise', m === SKILLS.length, `${m} of ${SKILLS.length} mastered`], ['do', 'Do', st.done['m1.design'], st.done['m1.design'] ? 'passed' : 'design task, 5 min']];
     $('#parts').innerHTML = parts.map(([id, t, ok, sub], i) => `<li><a href="#${id}" class="${ok ? 'ok' : ''}"><b>${i + 1} · ${t}</b>${sub}</a></li>`).join('');
     const due = P.due().length, nr = nextReview();
     $('#due').hidden = !due && !nr; $('#due').innerHTML = due ? `<strong>${due} to review today</strong>: skills you mastered earlier, mixed. About ${Math.max(2, due)} min ›` : `<strong>Next review: ${nr}</strong>. Come back then: the review page will be ready ›`;

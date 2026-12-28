@@ -1,6 +1,17 @@
 {
   "tests": [
-    {"run": "skills.mjs"}
+    {"run": "cues.mjs"},
+    {"run": "keyboard.mjs", "args": ["--width", "{width}"]},
+    {"run": "missions.mjs"},
+    {"run": "open.mjs", "args": ["--width", "{width}"]},
+    {"run": "quiet.mjs"},
+    {"run": "row3d.mjs"},
+    {"run": "short.mjs"},
+    {"run": "skills.mjs"},
+    {"run": "visitor.mjs"}
   ],
-  "helpers": {}
+  "helpers": {
+    "serve.mjs": "the page server and page opener the tests share, and how a fault is planted in a squeezed page",
+    "voiced.mjs": "the built page without and with a recording of its opening, for quiet; checks nothing"
+  }
 }

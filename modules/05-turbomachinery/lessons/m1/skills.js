@@ -8,7 +8,7 @@ const { PI, cp, gam, sig, sigz, pick, cycle, span, deg, rel } = K;
 const S = {};
 
 /* ---------- m1 core. gen(r, o): o.first gives the Watch-like machine (the ESN 011-style fan), used for worked and guided items ---------- */
-const pv = (key, a, o) => { if (o && o.first) { K.LASTV = key + ':0'; K.LASTN = a.length; return a[0]; } return cycle(key, a); };
+const pv = (key, a, o) => { const m = window.JetFun && window.JetFun.kind ? window.JetFun.kind(key, a) : -1, i = m >= 0 ? m : o && o.first ? 0 : -1; if (i < 0) return cycle(key, a); if (m >= 0) K.bags[key] = []; K.LASTV = key + ':' + i; K.LASTN = a.length; return a[i]; };   // JetFun.kind (kit/fun/short.js): the type a mission asks for; without missions the draw is as before
 const nearLimit = x => Math.abs(x - 0.72) < 0.006;   // a verdict this close to the limit would hang on rounding: draw again
 const tries = (f, ok) => { let p; for (let i = 0; i < 3000; i++) { p = f(); if (ok(p)) return p; } return p; };   // a draw that breaks the limits is a last resort (check.mjs counts them)
 const DHMIN = 0.72;
