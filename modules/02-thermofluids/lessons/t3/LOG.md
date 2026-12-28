@@ -181,6 +181,7 @@ Listening time is an estimate: 528 spoken words at about 138 words a minute is j
 - A second reader found that a lid freed after a locked warm-up stayed still, though the warmer air would push it up at once. Now changing the lid brings new air. "The two cancel" was said when only one thing had changed; a slider beside a place took its name but not its numbers; "flights are cancelled" sounded like all flights. All repaired.
 - Found by the tests and repaired: at 390 to 430 px a long part name ("Builds the control computer") lay on the heading of Practise. It takes two lines now.
 - Found by looking at every reply on phones and repaired: at 390x664 and 360x640 the replies of step 3 (a wrong guess, an old fault) and step 7 (the right answer) ended below the screen. Both are shorter. Step 7's "V is gone" stands under "Explain again". test/visitor.mjs now looks at every reply, all wrong choices included.
+- Also repaired: on a phone on its side the opening's words stood white on orange sky (contrast 1.8) and have a dark panel now; the opening's card gave away what a cooler does to air. test/box3d.mjs now also sees the picture jump, not only the readings.
 - skills.js: only the choice of the next problem type asks the running mission first. Without missions (review page, other lessons) it works as before.
 
 ### The time: about 70 minutes

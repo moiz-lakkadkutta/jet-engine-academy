@@ -70,10 +70,12 @@ const CSS = `.jo{--jo-white:#fffaf0;${mix('sky2', 'jo-sun', 34, 'jo-high')}${mix
 .jo .k-low{transition:opacity .5s}.jo.m-high .k-low,.jo.o-end :is(.k-where,.k-high .t-high){opacity:0}
 .jo .hz-w{animation:t3o-hz 2.4s linear infinite;animation-delay:calc(var(--i)*-.7s)}.jo .ray{animation:t3o-ray 1.4s ease-in-out infinite;animation-delay:calc(var(--i)*-.45s)}
 .jo .jig{animation:t3o-jig .8s ease-in-out infinite alternate;animation-delay:calc(var(--i)*-.37s)}
+/* a phone on its side: the words stand beside the picture, on the bright sky, so they get a dark panel */
+@media (max-height:480px) and (min-width:560px){.jo .o-say span{padding:6px 16px;border-radius:14px;background:color-mix(in srgb,var(--jo-top) 86%,transparent)}}
 @keyframes t3o-hz{from{transform:translateX(-50px)}to{transform:translateX(50px)}}@keyframes t3o-ray{50%{opacity:.35}}@keyframes t3o-jig{from{translate:-3px -2px}to{translate:3px 3px}}`;
 
 window.JetOpen.make({ id: 't3', lines: LINES, end: 28.4, css: CSS, voice: () => window.T3_OPEN_VOICE,
   scenes: { heat: HEAT, board: BOARD, runway: RUNWAY, ask: ASK, esn: ESN },
   card: { title: 'Meet ESN 011', who: 'This is ESN 011, the airliner engine you help to build and test in this course.',
-    can: 'At the end you can count the air in any space, say why a fan gets less of it high up, find what each degree of heat costs, and choose a cooler that packs the air as tightly as it can.' } });
+    can: 'At the end you can count the air in any space, say why a fan gets less of it high up, find what each degree of heat costs, and choose a cooler for our engine.' } });
 })();
