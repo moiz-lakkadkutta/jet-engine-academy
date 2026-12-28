@@ -9236,7 +9236,15 @@ html.u-short .u-seg > a{margin-top:var(--sp-3)}
       </div></div>`;
 
 
-    const bring = (a, z, top) => { const sc = el.closest('#u-scroll'), tabs = document.querySelector('#u-seg'); if (!sc || !tabs) return requestAnimationFrame(() => (top ? a : z).scrollIntoView({ block: top ? 'start' : 'nearest', behavior: 'auto' }));
+
+
+    let turn = 0, rose = false; const still = async els => { let was = '', same = 0; for (let i = 0; i < 180 && same < 6; i++) { await new Promise(requestAnimationFrame); const now = els.map(e => { const b = e.getBoundingClientRect(); return `${Math.round(b.top)} ${Math.round(b.bottom)}`; }).join(); same = now === was ? same + 1 : 0; was = now; } };
+    const bring = async (a, z, top) => { const my = ++turn, sc = el.closest('#u-scroll'), tabs = document.querySelector('#u-seg'); place(a, z, top); if (top || !sc || !sc.tall || !tabs || !matchMedia('(max-width:599.98px)').matches) return;
+      if (z.getBoundingClientRect().bottom - a.getBoundingClientRect().top <= sc.clientHeight - tabs.offsetHeight - 28) return;
+      rose = true; sc.tall(true); await still([a, sc]); if (my === turn && a.isConnected) place(a, z); };
+    const lower = async (a, z, top) => { const my = ++turn, sc = el.closest('#u-scroll'); if (sc && sc.tall && q('.panel.calc').hidden) { sc.tall(false); rose = false; await still([a, sc]); } if (my === turn && a.isConnected) place(a, z, top); };
+    const free = a => { if (rose) lower(a, a); };
+    const place = (a, z, top) => { const sc = el.closest('#u-scroll'), tabs = document.querySelector('#u-seg'); if (!sc || !tabs) return requestAnimationFrame(() => (top ? a : z).scrollIntoView({ block: top ? 'start' : 'nearest', behavior: 'auto' }));
       const S = sc.getBoundingClientRect(), lo = S.top + tabs.offsetHeight + 12, hi = S.bottom - 16, A = a.getBoundingClientRect().top, Z = z.getBoundingClientRect().bottom;
       sc.scrollBy({ top: top || A < lo ? A - lo : Z > hi ? Math.min(Z - hi, A - lo) : 0, behavior: 'instant' }); };
     const q = s => el.querySelector(s), rng = q('#dsl'), out = q('output'), fb = q('.fb');
@@ -9256,8 +9264,9 @@ html.u-short .u-seg > a{margin-top:var(--sp-3)}
     rng.addEventListener('keydown', e => { if (e.key !== 'PageUp' && e.key !== 'PageDown') return; e.preventDefault(); move(e.key === 'PageUp' ? 10 : -10); });
     rng.oninput = draw; q('.dpic').model = { at: x => model(n, x).svg, min: LO, max: HI };
     const work = (o = {}) => { q('.dpic').innerHTML = PIC.doWork({ pred, ...o }); }; work();
-    el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => move(+b.dataset.d));
-    el.querySelectorAll('.stg button').forEach(b => b.onclick = () => { n = +b.dataset.n; draw(); });
+    el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { move(+b.dataset.d); free(q('.slider')); });
+    el.querySelectorAll('.stg button').forEach(b => b.onclick = () => { n = +b.dataset.n; draw(); free(q('.stg')); });
+    rng.addEventListener('change', () => free(q('.slider')));
     q('form.predict').onsubmit = e => { e.preventDefault(); const rr = q('#dpr').value, a = read(q('#dpn').value), r = read(rr), msg = badN(a) || badR(rr, r);
       if (msg) { q('.fbp').innerHTML = msg; (badN(a) ? q('#dpn') : q('#dpr')).focus({ preventScroll: true }); requestAnimationFrame(() => q('.fbp').scrollIntoView({ block: 'nearest', behavior: 'auto' })); return; }
       pred = { n: a, r }; if (!(saved() || {}).passed) saved({ pred }); q('form.predict').querySelectorAll('input, button').forEach(x => { x.disabled = true; });
@@ -9273,7 +9282,7 @@ html.u-short .u-seg > a{margin-top:var(--sp-3)}
     const open = () => { q('.model').hidden = false; n = Math.min(3, Math.max(1, pred.n)); rng.value = Math.min(HI, Math.max(LO, Math.round(pred.r))); draw(); voice();
 
       const far = pred.r < LO || pred.r > HI, many = pred.n > 3; if (far || many) q('.from').textContent = `Your prediction, ${f(pred.n)} ${pred.n > 1 ? 'stages' : 'stage'} at ${f(pred.r)} mm, is outside these controls: they go ${[many && 'up to 3 stages', far && `from ${LO} to ${HI} mm`].filter(Boolean).join(' and ')}. The chart starts at the nearest setting.`; if (!box('calc').hidden) calc();
-      q('.stg button[aria-pressed="true"]').focus({ preventScroll: true }); bring(q('.hand > :last-child .fbs'), q('.slider'), true); };
+      q('.stg button[aria-pressed="true"]').focus({ preventScroll: true }); lower(q('.hand > :last-child .fbs'), q('.slider'), true); };
     const typed = [], hands = i => { if (i >= M.hand.length) return open();
       const h = M.hand[i], id = `dh-${h.k}`, w = document.createElement('div'); let miss = 0;
       w.innerHTML = `<h3 class="dh">${i + 1}. ${h.head}</h3><form class="num-row"><label for="${id}">${h.label} =</label> <input id="${id}" inputmode="${h.count ? 'numeric' : 'decimal'}" autocomplete="off" aria-describedby="${id}f">${h.unit ? ` <span>${h.unit}</span>` : ''} <button class="btn primary" type="submit">Check</button></form><p class="fbs" id="${id}f" aria-live="polite"></p>`;
