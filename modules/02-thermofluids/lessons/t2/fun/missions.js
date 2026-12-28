@@ -53,7 +53,7 @@ function picture({ got, all, next, fresh, id, small }) {
   const of = k => M.find(m => m.key === k), on = k => got.includes(k), names = f => M.filter(m => f(m.key)).map(m => m.part).join(', ');
   const label = all ? 'The second engine is running on the hot exhaust of ESN 011’s twin on the ground. Steam goes round from the boiler through the turbine, the cooler and the pump, and the lights of a small town are on.' : `A second engine that will run on hot exhaust. ${got.length ? `Built: ${names(on)}. ` : ''}Still a blueprint: ${names(k => !on(k))}. In the town the lights are off.`;
   const parts = [...BACK.filter(k => !on(k)), ...BACK.filter(on)].map(k => on(k) ? `<g data-part="${k}"${fresh === k ? ' class="fun-new"' : ''}>${BUILT[k]()}</g>` : `<path data-plan="${k}" class="fun-bp${next === k ? ' next' : ''}" style="--fun-c:var(${of(k).c})" d="${SHAPE[k]}"/>`).join('');
-  return `<svg class="fun-pic${all ? ' fun-runs' : ''}" viewBox="${small ? '176 162 284 132' : '-8 -4 482 298'}" role="img" aria-label="${label}">${small ? '' : `<g transform="translate(${EX} ${EY}) scale(${S})">${JF.engine(id, all)}</g>${town}`}<path class="fun-bp fun-far" style="opacity:.8" d="${PIPES}M452 254H468"/>${parts}</svg>`;
+  return `<svg class="fun-pic${all ? ' fun-runs' : ''}" viewBox="${small ? '0 162 472 130' : '-8 -4 482 298'}" role="img" aria-label="${label}">${small ? '' : `<g transform="translate(${EX} ${EY}) scale(${S})">${JF.engine(id, all)}</g>`}${town}<path class="fun-bp fun-far" style="opacity:.8" d="${PIPES}M452 254H468"/>${parts}</svg>`;
 }
 
 JF.missions({ unit: 't2', list: M, picture,

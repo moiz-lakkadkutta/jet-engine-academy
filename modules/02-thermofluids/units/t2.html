@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- built by tools/build-units.mjs from modules/02-thermofluids/lessons/t2/ (index.html, watch.html); inlined: kit/ui/tokens.css, kit/lesson/player.css, kit/ui/temp.js, kit/story/story.js, kit/course/concepts.js, kit/course/course.js, kit/reference/reference.js, kit/lesson/player.js, kit/lesson/skills-runtime.js, docs/lessons/foundations/skills.js, modules/02-thermofluids/lessons/t1/skills.js, modules/02-thermofluids/lessons/t2/skills.js, kit/lesson/practice.js, modules/02-thermofluids/lessons/t2/calc.js, kit/lesson/pics.js, modules/02-thermofluids/lessons/t2/pics/common.js, modules/02-thermofluids/lessons/t2/pics/do.js, modules/02-thermofluids/lessons/t2/pics/ts.js, modules/02-thermofluids/lessons/t2/pics/machine.js, kit/fun/missions.js, kit/fun/short.js, modules/02-thermofluids/lessons/t2/fun/missions.js, kit/fun/look.css, modules/02-thermofluids/lessons/t2/fun/look.css, kit/fun/open.js, modules/02-thermofluids/lessons/t2/fun/open-voice.js, modules/02-thermofluids/lessons/t2/fun/engine-picture.js, modules/02-thermofluids/lessons/t2/fun/open.js, modules/02-thermofluids/lessons/t2/pics/hook.js, modules/02-thermofluids/lessons/t2/pics/entropy.js, modules/02-thermofluids/lessons/t2/pics/fan.js, modules/02-thermofluids/lessons/t2/lesson.js, kit/fun/find.js, modules/02-thermofluids/lessons/t2/fun/quiet.js, kit/ui/theme.js, kit/lesson/unit.css, kit/fonts/inter-tight.woff2, kit/fonts/instrument-serif.woff2, kit/fonts/jetbrains-mono.woff2, kit/fonts/fonts.json. Edit the sources, not this file. -->
+<!-- built by tools/build-units.mjs from modules/02-thermofluids/lessons/t2/ (index.html, watch.html); inlined: kit/ui/tokens.css, kit/lesson/player.css, kit/ui/temp.js, kit/story/story.js, kit/course/concepts.js, kit/course/course.js, kit/reference/reference.js, kit/lesson/player.js, kit/lesson/skills-runtime.js, docs/lessons/foundations/skills.js, modules/02-thermofluids/lessons/t1/skills.js, modules/02-thermofluids/lessons/t2/skills.js, kit/lesson/practice.js, modules/02-thermofluids/lessons/t2/calc.js, kit/lesson/pics.js, modules/02-thermofluids/lessons/t2/pics/common.js, modules/02-thermofluids/lessons/t2/pics/do.js, modules/02-thermofluids/lessons/t2/pics/ts.js, modules/02-thermofluids/lessons/t2/pics/machine.js, kit/fun/missions.js, kit/fun/short.js, modules/02-thermofluids/lessons/t2/fun/missions.js, kit/fun/look.css, modules/02-thermofluids/lessons/t2/fun/look.css, kit/fun/open.js, modules/02-thermofluids/lessons/t2/fun/open-voice.js, modules/02-thermofluids/lessons/t2/fun/engine-picture.js, modules/02-thermofluids/lessons/t2/fun/open.js, modules/02-thermofluids/lessons/t2/pics/hook.js, modules/02-thermofluids/lessons/t2/pics/entropy.js, modules/02-thermofluids/lessons/t2/pics/fan.js, modules/02-thermofluids/lessons/t2/lesson.js, kit/fun/find.js, modules/02-thermofluids/lessons/t2/fun/quiet.js, kit/3d/geom.js, kit/3d/stage.js, kit/fun/view3d.js, modules/02-thermofluids/lessons/t2/fun/keep3d.js, kit/ui/theme.js, kit/lesson/unit.css, kit/fonts/inter-tight.woff2, kit/fonts/instrument-serif.woff2, kit/fonts/jetbrains-mono.woff2, kit/fonts/fonts.json. Edit the sources, not this file. -->
 <html lang="en">
 <head>
 <script>(function(){var d=document.documentElement,m=/(?:^#|[&,;])theme[=-](light|dark)\b/.exec(location.hash),t=m&&m[1];if(!t)try{t=localStorage.getItem('jet-theme')}catch(e){}if(t==='light'||t==='dark')d.classList.add('theme-'+t)})();</script>
@@ -6568,7 +6568,7 @@ function picture({ got, all, next, fresh, id, small }) {
   const of = k => M.find(m => m.key === k), on = k => got.includes(k), names = f => M.filter(m => f(m.key)).map(m => m.part).join(', ');
   const label = all ? 'The second engine is running on the hot exhaust of ESN 011’s twin on the ground. Steam goes round from the boiler through the turbine, the cooler and the pump, and the lights of a small town are on.' : `A second engine that will run on hot exhaust. ${got.length ? `Built: ${names(on)}. ` : ''}Still a blueprint: ${names(k => !on(k))}. In the town the lights are off.`;
   const parts = [...BACK.filter(k => !on(k)), ...BACK.filter(on)].map(k => on(k) ? `<g data-part="${k}"${fresh === k ? ' class="fun-new"' : ''}>${BUILT[k]()}</g>` : `<path data-plan="${k}" class="fun-bp${next === k ? ' next' : ''}" style="--fun-c:var(${of(k).c})" d="${SHAPE[k]}"/>`).join('');
-  return `<svg class="fun-pic${all ? ' fun-runs' : ''}" viewBox="${small ? '176 162 284 132' : '-8 -4 482 298'}" role="img" aria-label="${label}">${small ? '' : `<g transform="translate(${EX} ${EY}) scale(${S})">${JF.engine(id, all)}</g>${town}`}<path class="fun-bp fun-far" style="opacity:.8" d="${PIPES}M452 254H468"/>${parts}</svg>`;
+  return `<svg class="fun-pic${all ? ' fun-runs' : ''}" viewBox="${small ? '0 162 472 130' : '-8 -4 482 298'}" role="img" aria-label="${label}">${small ? '' : `<g transform="translate(${EX} ${EY}) scale(${S})">${JF.engine(id, all)}</g>`}${town}<path class="fun-bp fun-far" style="opacity:.8" d="${PIPES}M452 254H468"/>${parts}</svg>`;
 }
 
 JF.missions({ unit: 't2', list: M, picture,
@@ -6851,7 +6851,7 @@ const PARIS = svg('paris', 'Paris in the evening, 1824: roofs, the two towers of
 <path d="M96 262L102 96H124L130 262Z" fill="var(--jo-brick)"/><path d="M99 104H127V96H99Z" fill="var(--jo-wood-2)"/>${smoke(113, 88, 1.25, 5)}
 ${many(24, i => house(-560 + i * 62, 58, 14 + (i * 29) % 22, 'near'))}
 <path d="M-900 262H1300V1000H-900Z" fill="url(#jo-river)"/><path d="M-900 262H1300" stroke="var(--jo-metal-3)" stroke-width="4"/><g stroke="var(--jo-sun)" stroke-width="2" stroke-linecap="round" opacity=".6">${many(26, i => `<path class="rip" style="--i:${i}" d="M${-420 + i * 47} ${278 + (i * 31) % 52}h${14 + (i * 13) % 22}"/>`)}</g>
-<text x="200" y="40" text-anchor="middle" style="font-size:22px">Paris, 1824</text>`);
+<text x="268" y="52" text-anchor="middle" style="font-size:22px">Paris, 1824</text>`);
 
 
 const DICE = (x, y, s, a, p) => `<g transform="translate(${x} ${y}) rotate(${a})"><g class="die"><rect x="${-s / 2}" y="${-s / 2}" width="${s}" height="${s}" rx="${s * .2}" fill="var(--jo-paper)"/><g fill="var(--jo-top)">${p.map(([u, v]) => `<circle cx="${r1(u * s * .27)}" cy="${r1(v * s * .27)}" r="${r1(s * .09)}"/>`).join('')}</g></g></g>`;
@@ -6910,7 +6910,7 @@ const E = window.T2_ENGINE, EW = 384, EH = r1(EW * E.h / E.w), EY = 40;
 const ESN = svg('esn', 'ESN 011, the course’s big airliner engine, cut open and seen from behind. Its fire and its turbine glow, and hot gas streams out at the back. A question mark hangs in it.',
   `<defs>${lin('gas', [[0, 'white-hot', .9], [.35, 'hot', .6], [1, 'hot', 0]], ACROSS)}<filter id="jo-soft" x="-30%" y="-60%" width="160%" height="220%"><feGaussianBlur stdDeviation="7"/></filter></defs><ellipse cx="200" cy="170" rx="270" ry="180" fill="url(#jo-back2)"/><image href="${E.src}" x="8" y="${EY}" width="${EW}" height="${EH}"/>
 <g class="o-on k-gas"><path class="glow" d="M252 146L560 96V300L262 206Z" fill="url(#jo-gas)" filter="url(#jo-soft)" style="mix-blend-mode:screen"/>${arrow(300, 156, 'out', 'white-hot', 0)}${arrow(306, 190, 'out', 'hot', 1)}</g>
-<g class="o-on k-where"><text x="352" y="146" text-anchor="middle" style="font:400 92px var(--f-serif);fill:var(--jo-sun)">?</text></g><text x="96" y="44" text-anchor="middle" style="font-size:22px">ESN 011</text>${cap(330, 262, 'hot gas', 'k-gas')}`).replace('<defs>', '<defs>' + rad('back2', [[0, 'high', .9], [1, 'high', 0]]));
+<g class="o-on k-where"><text x="352" y="132" text-anchor="middle" style="font:400 84px var(--f-serif);fill:var(--jo-sun)">?</text></g><text x="96" y="44" text-anchor="middle" style="font-size:22px">ESN 011</text>${cap(330, 262, 'hot gas', 'k-gas')}`).replace('<defs>', '<defs>' + rad('back2', [[0, 'high', .9], [1, 'high', 0]]));
 
 
 const LINES = [
@@ -7317,6 +7317,981 @@ const quiet = v => { if (v && v.clips && Object.keys(v.clips).length) v.clips[st
 
 let L; Object.defineProperty(window, '__lesson', { configurable: true, enumerable: true, get: () => L, set: x => { L = x; const give = x && x.setVoice; if (give) x.setVoice = v => give(quiet(v)); } });
 })();
+</script>
+<script data-src="kit/3d/geom.js">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.JetGeom = api;
+  if (typeof require === 'function' && typeof module === 'object' && require.main === module) {
+    const r = api.selfTest(); process.exitCode = r.fail.length ? 1 : 0;
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+  const VERSION = '1.0.0';
+  const DEG = Math.PI / 180;
+  const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+
+
+  function crPiece(P) {
+    if (P.length < 3) return P.map(p => p.slice());
+    const out = [], n = P.length;
+    const get = i => i < 0 ? [2 * P[0][0] - P[1][0], 2 * P[0][1] - P[1][1]] : i >= n ? [2 * P[n - 1][0] - P[n - 2][0], 2 * P[n - 1][1] - P[n - 2][1]] : P[i];
+    const tj = (ti, a, b) => ti + Math.pow(Math.hypot(b[0] - a[0], b[1] - a[1]) || 1e-6, 0.5);
+    for (let i = 0; i < n - 1; i++) {
+      const p0 = get(i - 1), p1 = P[i], p2 = P[i + 1], p3 = get(i + 2);
+      const t0 = 0, t1 = tj(t0, p0, p1), t2 = tj(t1, p1, p2), t3 = tj(t2, p2, p3);
+      for (let s = 0; s < 6; s++) {
+        const t = t1 + (t2 - t1) * s / 6;
+        const L = (a, b, ta, tb) => [((tb - t) * a[0] + (t - ta) * b[0]) / (tb - ta), ((tb - t) * a[1] + (t - ta) * b[1]) / (tb - ta)];
+        const A1 = L(p0, p1, t0, t1), A2 = L(p1, p2, t1, t2), A3 = L(p2, p3, t2, t3);
+        const B1 = L(A1, A2, t0, t2), B2 = L(A2, A3, t1, t3);
+        out.push(L(B1, B2, t1, t2));
+      }
+    }
+    out.push(P[n - 1].slice());
+    return out;
+  }
+  function smoothLine(P, corners) {
+    corners = corners || [];
+    const cut = [0];
+    P.forEach((p, i) => { if (i > 0 && i < P.length - 1 && corners.some(c => Math.abs(c - p[0]) < 1e-6)) cut.push(i); });
+    cut.push(P.length - 1);
+    let out = [];
+    for (let k = 0; k < cut.length - 1; k++) {
+      const piece = crPiece(P.slice(cut[k], cut[k + 1] + 1));
+      out = out.concat(k ? piece.slice(1) : piece);
+    }
+    return out;
+  }
+
+
+  function radiusAt(line, x) {
+    const n = line.length;
+    if (x <= line[0][0]) return line[0][1];
+    if (x >= line[n - 1][0]) return line[n - 1][1];
+    let lo = 0, hi = n - 1;
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (line[m][0] <= x) lo = m; else hi = m; }
+    const a = line[lo], b = line[hi], dx = b[0] - a[0];
+    return dx < 1e-9 ? Math.max(a[1], b[1]) : a[1] + (b[1] - a[1]) * (x - a[0]) / dx;
+  }
+  function sliceLine(line, x0, x1) {
+    const out = [[x0, radiusAt(line, x0)]];
+    line.forEach(p => { if (p[0] > x0 + 1e-6 && p[0] < x1 - 1e-6) out.push(p.slice()); });
+    out.push([x1, radiusAt(line, x1)]);
+    return out;
+  }
+
+  function simplify(P, tol) {
+    if (P.length < 3) return P;
+    const keep = new Array(P.length).fill(false); keep[0] = keep[P.length - 1] = true;
+    (function rec(a, b) {
+      let md = 0, mi = -1; const [x0, y0] = P[a], [x1, y1] = P[b]; const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy) || 1e-9;
+      for (let i = a + 1; i < b; i++) { const d = Math.abs(dy * P[i][0] - dx * P[i][1] + x1 * y0 - y1 * x0) / len; if (d > md) { md = d; mi = i; } }
+      if (md > tol) { keep[mi] = true; rec(a, mi); rec(mi, b); }
+    })(0, P.length - 1);
+    return P.filter((p, i) => keep[i]);
+  }
+  function simplifyClosed(P, tol) {
+    let k = 1, md = 0; P.forEach((p, i) => { const d = Math.hypot(p[0] - P[0][0], p[1] - P[0][1]); if (d > md) { md = d; k = i; } });
+    const a = simplify(P.slice(0, k + 1), tol), b = simplify(P.slice(k).concat([P[0]]), tol);
+    return a.concat(b.slice(1, -1));
+  }
+  const signedArea = P => { let a = 0; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; a += p[0] * q[1] - q[0] * p[1]; } return a / 2; };
+
+
+
+  function offsetLoop(line, th, side) {
+    const n = line.length, off = [];
+    const segN = i => { const dx = line[i + 1][0] - line[i][0], dr = line[i + 1][1] - line[i][1], l = Math.hypot(dx, dr) || 1e-9; return [-dr / l, dx / l]; };
+    for (let i = 0; i < n; i++) {
+      let nx, nr;
+      if (i === 0) [nx, nr] = segN(0); else if (i === n - 1) [nx, nr] = segN(n - 2);
+      else {
+        const a = segN(i - 1), b = segN(i); nx = a[0] + b[0]; nr = a[1] + b[1]; const l = Math.hypot(nx, nr) || 1e-9; nx /= l; nr /= l;
+        const c = Math.max(0.5, nx * b[0] + nr * b[1]); nx /= c; nr /= c;
+      }
+      off.push([line[i][0] + nx * th * side, Math.max(0, line[i][1] + nr * th * side)]);
+    }
+    let pts = line.map(p => p.slice()).concat(off.slice().reverse());
+    let tags = [];
+    for (let i = 0; i < n - 1; i++) tags.push('a');
+    tags.push('e');
+    for (let i = 0; i < n - 1; i++) tags.push('b');
+    tags.push('e');
+    if (signedArea(pts) < 0) { pts = pts.reverse(); const t = tags.slice(0, -1).reverse(); t.push(tags[tags.length - 1]); tags = t; }
+    return { pts, tags, base: line, off };
+  }
+
+  function bandLoop(lower, upper) {
+    const up = upper.slice(); if (Math.hypot(up[0][0] - lower[0][0], up[0][1] - lower[0][1]) < 1e-9) up.shift();
+    const pts = lower.map(p => p.slice()).concat(up.reverse().map(p => p.slice()));
+    const tags = pts.map((p, i) => i < lower.length - 1 ? 'a' : 'b');
+    return { pts, tags };
+  }
+
+  function axisLoop(line) {
+    const pts = [[line[0][0], 0]].concat(line.filter(p => true).map(p => p.slice()));
+    if (line[line.length - 1][1] > 1e-6) pts.push([line[line.length - 1][0], 0]);
+    const tags = pts.map(() => 'a');
+    return { pts: signedArea(pts) < 0 ? pts.reverse() : pts, tags };
+  }
+  const rectLoop = (x0, x1, r0, r1) => ({ pts: [[x0, r0], [x1, r0], [x1, r1], [x0, r1]], tags: ['a', 'e', 'b', 'e'] });
+
+
+  function section(chord, staggerDeg, camberDeg, tc, n) {
+    const m = 0.5 * Math.tan(camberDeg * Math.PI / 180 / 4);
+    const up = [], lo = [], us = [];
+    for (let k = 0; k <= n; k++) {
+      const u = (1 - Math.cos(Math.PI * k / n)) / 2;
+      const yc = 4 * m * u * (1 - u);
+      const yt = 5 * tc * (0.2969 * Math.sqrt(u) - 0.1260 * u - 0.3516 * u * u + 0.2843 * u * u * u - 0.1036 * u * u * u * u);
+      up.push([u, yc + yt]); lo.push([u, yc - yt]); us.push(u);
+    }
+    const s = staggerDeg * Math.PI / 180, cs = Math.cos(s), sn = Math.sin(s);
+    const loop = [], uu = [];
+    const put = (p, u) => { const x = p[0] - 0.5, y = p[1]; loop.push([chord * (x * cs - y * sn), chord * (x * sn + y * cs)]); uu.push(u); };
+    for (let k = 0; k <= n; k++) put(up[k], us[k]);
+    for (let k = n - 1; k >= 1; k--) put(lo[k], us[k]);
+    return { loop, u: uu, n };
+  }
+  const quad3 = (h, m, t, s) => h * (2 * s - 1) * (s - 1) + m * 4 * s * (1 - s) + t * s * (2 * s - 1);
+
+  function spanAt(a, s) {
+    if (a.length === 3) return quad3(a[0], a[1], a[2], s);
+    const n = a.length - 1, u = clamp(s, 0, 1) * n, i = Math.min(n - 1, Math.floor(u)), t = u - i;
+    const p0 = a[Math.max(0, i - 1)], p1 = a[i], p2 = a[i + 1], p3 = a[Math.min(n, i + 2)];
+    return 0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t * t * t);
+  }
+
+
+
+  function loftBlade(P, J, n, opts) {
+    opts = opts || {};
+    const pos = [], idx = [], lead = [];
+    const rings = [];
+    for (let j = 0; j < J; j++) {
+      const s = j / (J - 1);
+      const q = k => spanAt(P[k], s);
+      const sec = section(q('chord'), q('stagger'), q('camber'), q('tc'), n);
+      const span = P.radius ? q('radius') : s;
+      const sw = P.sweep ? q('sweep') : 0, ln = P.lean ? q('lean') : 0;
+      const ring = [];
+      sec.loop.forEach((p, k) => {
+        let a = p[0] + sw + (opts.x || 0), b = p[1] + ln, y = span, z = b;
+        if (opts.wrap) { y = span * Math.cos(b / span); z = span * Math.sin(b / span); }
+        ring.push(pos.length / 3); pos.push(a, y, z); lead.push(sec.u[k] < 0.08 ? 1 : 0);
+      });
+      rings.push(ring);
+    }
+    const M = rings[0].length;
+    for (let j = 0; j < J - 1; j++) for (let k = 0; k < M; k++) {
+      const a = rings[j][k], b = rings[j][(k + 1) % M], c = rings[j + 1][(k + 1) % M], d = rings[j + 1][k];
+      idx.push(a, d, b, b, d, c);
+    }
+
+    const cap = (ring, flip) => {
+      const base = pos.length / 3;
+      ring.forEach(i => { pos.push(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]); lead.push(lead[i]); });
+      const U = k => base + k, Lo = k => k === 0 ? base : k === n ? base + n : base + 2 * n - k;
+      for (let k = 0; k < n; k++) {
+        const t1 = [U(k), U(k + 1), Lo(k + 1)], t2 = [U(k), Lo(k + 1), Lo(k)];
+        [t1, t2].forEach(t => { if (t[0] === t[1] || t[1] === t[2] || t[0] === t[2]) return; if (flip) idx.push(t[0], t[2], t[1]); else idx.push(t[0], t[1], t[2]); });
+      }
+    };
+    cap(rings[J - 1], false);
+    if (opts.rootCap !== false) cap(rings[0], true);
+    return { pos, idx, lead };
+  }
+
+
+
+
+
+
+
+  function revolveArrays(loop, p0, p1, segs, o, triangulate) {
+    o = o || {};
+    const pts = loop.pts, tags = loop.tags || pts.map(() => 'a'), N = pts.length;
+    const full = (p1 - p0) >= 359.999;
+    const ns = Math.max(2, Math.ceil(segs * (p1 - p0) / 360));
+    const A0 = p0 * DEG, dA = (p1 - p0) * DEG / ns;
+    const B = [0, 1, 2].map(() => ({ pos: [], nor: [], uv: [], col: [], idx: [] }));
+    const en = [];
+    for (let i = 0; i < N; i++) { const a = pts[i], b = pts[(i + 1) % N]; const dx = b[0] - a[0], dr = b[1] - a[1], l = Math.hypot(dx, dr) || 1e-9; en.push([dr / l, -dx / l]); }
+    const cosLim = Math.cos(40 * DEG);
+    const vn = (i, e) => { const a = en[(i - 1 + N) % N], b = en[i]; if (a[0] * b[0] + a[1] * b[1] > cosLim) { const x = a[0] + b[0], y = a[1] + b[1], l = Math.hypot(x, y) || 1; return [x / l, y / l]; } return en[e]; };
+    const cfn = o.colorFn;
+    for (let i = 0; i < N; i++) {
+      const j = (i + 1) % N, pa = pts[i], pb = pts[j];
+      if (pa[1] < 1e-6 && pb[1] < 1e-6) continue;
+      if (Math.hypot(pb[0] - pa[0], pb[1] - pa[1]) < 1e-7) continue;
+      const na = vn(i, i), nb = (() => { const a = en[i], b = en[j]; if (a[0] * b[0] + a[1] * b[1] > cosLim) { const x = a[0] + b[0], y = a[1] + b[1], l = Math.hypot(x, y) || 1; return [x / l, y / l]; } return en[i]; })();
+      const bk = B[(o.gasTag && tags[i] === o.gasTag) ? 2 : 0];
+      const base = bk.pos.length / 3;
+      const ca = cfn ? cfn(pa[0]) : null, cb = cfn ? cfn(pb[0]) : null;
+      for (let k = 0; k <= ns; k++) {
+        const ph = A0 + k * dA, c = Math.cos(ph), s = Math.sin(ph);
+        bk.pos.push(pa[0], pa[1] * c, pa[1] * s, pb[0], pb[1] * c, pb[1] * s);
+        bk.nor.push(na[0], na[1] * c, na[1] * s, nb[0], nb[1] * c, nb[1] * s);
+        bk.uv.push(pa[0] * 3, ph * Math.max(pa[1], .05) * 3, pb[0] * 3, ph * Math.max(pb[1], .05) * 3);
+        if (ca) bk.col.push(ca.r, ca.g, ca.b, cb.r, cb.g, cb.b); else bk.col.push(1, 1, 1, 1, 1, 1);
+      }
+
+      const ph = A0 + dA * .5, c = Math.cos(ph), s = Math.sin(ph);
+      const want = [en[i][0], en[i][1] * c, en[i][1] * s];
+      const P = q => [bk.pos[q * 3], bk.pos[q * 3 + 1], bk.pos[q * 3 + 2]];
+      const triN = (a, b, d) => { const A = P(a), Bv = P(b), C = P(d); const u = [Bv[0] - A[0], Bv[1] - A[1], Bv[2] - A[2]], v = [C[0] - A[0], C[1] - A[1], C[2] - A[2]]; return [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; };
+      const a0 = base, b0 = base + 1, a1 = base + 2, b1 = base + 3;
+      const n1 = triN(a0, b0, b1), n2 = triN(a0, b1, a1);
+      const m1 = Math.hypot(...n1), m2 = Math.hypot(...n2);
+      const nn = m1 > m2 ? n1 : n2;
+      const flip = (nn[0] * want[0] + nn[1] * want[1] + nn[2] * want[2]) < 0;
+      const degA = pa[1] < 1e-6, degB = pb[1] < 1e-6;
+      for (let k = 0; k < ns; k++) {
+        const A = base + 2 * k, Bq = A + 1, A2 = A + 2, B2 = A + 3;
+        if (!degB) flip ? bk.idx.push(A, B2, Bq) : bk.idx.push(A, Bq, B2);
+        if (!degA) flip ? bk.idx.push(A, A2, B2) : bk.idx.push(A, B2, A2);
+      }
+    }
+    if (!full) {
+      if (typeof triangulate !== 'function') throw new Error('JetGeom.revolveArrays: a part turn needs a triangulate(contour) function');
+      const faces = triangulate(pts.map(p => [p[0], p[1]]));
+      [[p0, 1], [p1, -1]].forEach(([pd, sg]) => {
+        const ph = pd * DEG, c = Math.cos(ph), s = Math.sin(ph);
+        const nrm = [0, s * sg, -c * sg];
+        const bk = B[1], base = bk.pos.length / 3;
+        pts.forEach(p => { bk.pos.push(p[0], p[1] * c, p[1] * s); bk.nor.push(nrm[0], nrm[1], nrm[2]); bk.uv.push(p[0], p[1]); const cc = cfn ? cfn(p[0]) : null; cc ? bk.col.push(cc.r, cc.g, cc.b) : bk.col.push(1, 1, 1); });
+        faces.forEach(f => {
+          const A = [pts[f[0]][0], pts[f[0]][1] * c, pts[f[0]][1] * s], Bp = [pts[f[1]][0], pts[f[1]][1] * c, pts[f[1]][1] * s], C = [pts[f[2]][0], pts[f[2]][1] * c, pts[f[2]][1] * s];
+          const u = [Bp[0] - A[0], Bp[1] - A[1], Bp[2] - A[2]], v = [C[0] - A[0], C[1] - A[1], C[2] - A[2]];
+          const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+          if (n[0] * nrm[0] + n[1] * nrm[1] + n[2] * nrm[2] < 0) bk.idx.push(base + f[0], base + f[2], base + f[1]); else bk.idx.push(base + f[0], base + f[1], base + f[2]);
+        });
+      });
+    }
+    return B;
+  }
+
+
+  function selfTest(log) {
+    const pass = [], fail = [];
+    const ok = (name, c, info) => (c ? pass : fail).push(name + (c || info == null ? '' : '  (' + info + ')'));
+    const deepFrozenCopy = v => JSON.parse(JSON.stringify(v));
+    const line = [[-3.2, .7], [-2.9, .7], [-2.3, .7], [-2.1, .62], [-1.9, .52], [-1.4, .58], [-.15, .68], [.05, .46], [.85, .46], [1, .62]];
+    const before = deepFrozenCopy(line);
+    const sm = smoothLine(line, [-.15, .05, .85]);
+    ok('smoothLine keeps the end points', sm[0][0] === line[0][0] && sm[sm.length - 1][0] === 1);
+    ok('smoothLine keeps the corners sharp', [-.15, .05, .85].every(x => sm.some(p => Math.abs(p[0] - x) < 1e-12)));
+
+    ok('smoothLine: 6 samples per segment, short pieces kept', sm.length === (6 * 6 + 1) + 1 + 1 + 1, sm.length);
+    ok('smoothLine does not change its input', JSON.stringify(line) === JSON.stringify(before));
+    ok('radiusAt interpolates and clamps', Math.abs(radiusAt(line, -2.2) - .66) < 1e-12 && radiusAt(line, -9) === .7 && radiusAt(line, 9) === .62);
+    ok('radiusAt at a vertical step takes the larger radius', radiusAt([[0, 1], [0, 2], [1, 2]], 0) === 1 && radiusAt([[0, 1], [1e-12, 2], [1, 2]], 5e-13) === 2);
+    const sl = sliceLine(line, -2.2, 0);
+    ok('sliceLine starts and ends on the cut', sl[0][0] === -2.2 && sl[sl.length - 1][0] === 0);
+    const ol = offsetLoop(sm, .03, 1);
+    ok('offsetLoop is closed and counter-clockwise', ol.pts.length === 2 * sm.length && signedArea(ol.pts) > 0);
+    ok('offsetLoop tags: one per edge, two end caps', ol.tags.length === ol.pts.length && ol.tags.filter(t => t === 'e').length === 2);
+    const ax = axisLoop(line);
+    ok('axisLoop is counter-clockwise and reaches the axis', signedArea(ax.pts) > 0 && ax.pts.filter(p => p[1] === 0).length === 2);
+    const rl = rectLoop(0, 1, .2, .3);
+    ok('rectLoop area', Math.abs(Math.abs(signedArea(rl.pts)) - .1) < 1e-12);
+    ok('simplify keeps ends and drops collinear points', simplify([[0, 0], [1, 0], [2, 0], [3, 1]], 1e-6).length === 3);
+    const sec = section(1, 30, 20, .1, 8);
+    ok('section: 2n points, chord 1 at stagger 30', sec.loop.length === 16 && Math.abs(Math.hypot(sec.loop[8][0] - sec.loop[0][0], sec.loop[8][1] - sec.loop[0][1]) - 1) < 2e-3);
+    ok('spanAt: 3 stations is the quadratic through them', [0, .5, 1].every((s, i) => Math.abs(spanAt([1, 3, 2], s) - [1, 3, 2][i]) < 1e-12));
+    ok('spanAt: 5 stations pass through the stations', [0, .25, .5, .75, 1].every((s, i) => Math.abs(spanAt([1, 2, 4, 3, 5], s) - [1, 2, 4, 3, 5][i]) < 1e-12));
+    const fam = { chord: [1, 1, 1], stagger: [30, 41, 52], camber: [30, 21, 12], tc: [.08, .06, .04] };
+    const bl = loftBlade(fam, 4, 6, { rootCap: false });
+    ok('loftBlade: vertex and index counts', bl.pos.length === 3 * (4 * 12 + 12) && bl.idx.length === 6 * 12 * 3 + 3 * 2 * 6 - 6 && bl.lead.length === bl.pos.length / 3, bl.pos.length + '/' + bl.idx.length);
+    ok('loftBlade: every index is a vertex', bl.idx.every(i => i >= 0 && i < bl.pos.length / 3));
+    const B = revolveArrays(ol, 0, 360, 32, { gasTag: 'a' });
+    ok('revolveArrays: full turn has no end caps', B[1].pos.length === 0 && B[0].pos.length > 0 && B[2].pos.length > 0);
+    ok('revolveArrays: normals are unit length', B[0].nor.every((v, i, a) => i % 3 || Math.abs(Math.hypot(a[i], a[i + 1], a[i + 2]) - 1) < 1e-9));
+    let threw = false; try { revolveArrays(ol, 0, 180, 32, {}); } catch (e) { threw = true; }
+    ok('revolveArrays: a part turn without a triangulator says so', threw);
+    const fan = c => { const f = []; for (let i = 1; i < c.length - 1; i++) f.push([0, i, i + 1]); return f; };
+    const H = revolveArrays(rectLoop(0, 1, .2, .3), 0, 90, 32, {}, fan);
+    ok('revolveArrays: a quarter turn has two end caps of 2 triangles', H[1].idx.length === 12 && H[0].idx.length === 4 * 8 * 6, H[0].idx.length);
+    const again = revolveArrays(ol, 0, 360, 32, { gasTag: 'a' });
+    ok('revolveArrays is deterministic', JSON.stringify(again) === JSON.stringify(B));
+    if (log !== false && typeof console !== 'undefined') {
+      pass.forEach(x => console.log('  ok   ' + x)); fail.forEach(x => console.log('  FAIL ' + x));
+      console.log('JetGeom ' + VERSION + ': ' + pass.length + ' passed, ' + fail.length + ' failed');
+    }
+    return { pass, fail };
+  }
+
+  return Object.freeze({
+    VERSION, DEG,
+    crPiece, smoothLine, radiusAt, sliceLine, simplify, simplifyClosed, signedArea,
+    offsetLoop, bandLoop, axisLoop, rectLoop,
+    section, aerofoil: section, quad3, spanAt, loftBlade, revolveArrays,
+    selfTest
+  });
+});
+</script>
+<script data-src="kit/3d/stage.js">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+(function (root, factory) {
+  const geom = (typeof module === 'object' && module.exports && typeof require === 'function') ? require('./geom.js') : root.JetGeom;
+  const api = factory(root, geom);
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.Jet3D = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (root, JetGeom) {
+  'use strict';
+  const VERSION = '1.0.0';
+  const DEG = Math.PI / 180;
+  const DEFAULTS = Object.freeze({ fov: 30, exposure: 1.05, envBlur: 0.04, clear: 0x0c0f14, polarMin: 38, polarMax: 122, dprDesktop: 2, dprPhone: 1.5, dampingFactor: 0.08, rotateSpeed: 0.6 });
+
+  let lib = null;
+
+  const three = () => { const T = lib || root.THREE; if (!T) throw new Error('Jet3D: three.js is not loaded'); return T; };
+  function use(T) { lib = T; return api; }
+  const col = hex => new (three().Color)(hex);
+
+
+
+  function revolveSolid(loop, p0, p1, segs, o) {
+    const T3 = three();
+    const tri = contour => T3.ShapeUtils.triangulateShape(contour.map(p => new T3.Vector2(p[0], p[1])), []);
+    return packBuckets(JetGeom.revolveArrays(loop, p0, p1, segs, o, tri));
+  }
+  function packBuckets(B) {
+    const T3 = three();
+    const g = new T3.BufferGeometry();
+    const pos = [], nor = [], uv = [], cl = [], idx = [];
+    let off = 0; const groups = [];
+    B.forEach((b, m) => {
+      const vb = pos.length / 3;
+      pos.push(...b.pos); nor.push(...b.nor); uv.push(...b.uv); cl.push(...b.col);
+      if (b.idx.length) { groups.push([idx.length, b.idx.length, m]); for (let i = 0; i < b.idx.length; i++) idx.push(b.idx[i] + vb); }
+    });
+    g.setAttribute('position', new T3.Float32BufferAttribute(pos, 3));
+    g.setAttribute('normal', new T3.Float32BufferAttribute(nor, 3));
+    g.setAttribute('uv', new T3.Float32BufferAttribute(uv, 2));
+    g.setAttribute('color', new T3.Float32BufferAttribute(cl, 3));
+    g.setIndex(pos.length / 3 > 65535 ? new T3.Uint32BufferAttribute(idx, 1) : new T3.Uint16BufferAttribute(idx, 1));
+    groups.forEach(([s, c, m]) => g.addGroup(s, c, m));
+    g.computeBoundingSphere(); g.computeBoundingBox();
+    return g;
+  }
+
+  function mergeByMaterial(items) {
+    const T3 = three();
+    const byMat = new Map();
+    items.forEach(({ geo, mats }) => geo.groups.forEach(gr => {
+      const m = mats[gr.materialIndex] || mats[0];
+      if (!byMat.has(m)) byMat.set(m, []);
+      byMat.get(m).push([geo, gr.start, gr.count]);
+    }));
+    const pos = [], nor = [], uv = [], cl = [], idx = [], groups = [], mats = [];
+    const vbase = new Map();
+    items.forEach(({ geo }) => {
+      vbase.set(geo, pos.length / 3);
+      const a = geo.attributes;
+      pos.push(...a.position.array); nor.push(...a.normal.array); uv.push(...a.uv.array); cl.push(...a.color.array);
+    });
+    byMat.forEach((list, m) => {
+      const s = idx.length;
+      list.forEach(([geo, st, cnt]) => { const ix = geo.index.array, vb = vbase.get(geo); for (let i = st; i < st + cnt; i++) idx.push(ix[i] + vb); });
+      groups.push([s, idx.length - s, mats.length]); mats.push(m);
+    });
+    const g = new T3.BufferGeometry();
+    g.setAttribute('position', new T3.Float32BufferAttribute(pos, 3));
+    g.setAttribute('normal', new T3.Float32BufferAttribute(nor, 3));
+    g.setAttribute('uv', new T3.Float32BufferAttribute(uv, 2));
+    g.setAttribute('color', new T3.Float32BufferAttribute(cl, 3));
+    g.setIndex(pos.length / 3 > 65535 ? new T3.Uint32BufferAttribute(idx, 1) : new T3.Uint16BufferAttribute(idx, 1));
+    groups.forEach(([s, c, m]) => g.addGroup(s, c, m));
+    g.computeBoundingSphere(); g.computeBoundingBox();
+    items.forEach(({ geo }) => geo.dispose());
+    return { geo: g, mats };
+  }
+  function concatGeos(list) {
+    const T3 = three();
+    const pos = [], nor = [], idx = []; let vb = 0;
+    list.forEach(g => { const p = g.attributes.position.array, nn = g.attributes.normal.array; pos.push(...p); nor.push(...nn); const n = p.length / 3; if (g.index) { const ix = g.index.array; for (let i = 0; i < ix.length; i++) idx.push(ix[i] + vb); } else for (let i = 0; i < n; i++) idx.push(vb + i); vb += n; g.dispose(); });
+    const out = new T3.BufferGeometry(); out.setAttribute('position', new T3.Float32BufferAttribute(pos, 3)); out.setAttribute('normal', new T3.Float32BufferAttribute(nor, 3)); out.setIndex(idx); out.computeBoundingSphere(); return out;
+  }
+
+  function bladeGeo(arr, withLead) {
+    const T3 = three();
+    const g = new T3.BufferGeometry();
+    g.setAttribute('position', new T3.Float32BufferAttribute(arr.pos, 3));
+    g.setIndex(arr.idx);
+    if (withLead) {
+      const tiC = col('#8f969e'), le = col('#c9ced4'); const c = [];
+      arr.lead.forEach(v => { const k = v ? le : tiC; c.push(k.r, k.g, k.b); });
+      g.setAttribute('color', new T3.Float32BufferAttribute(c, 3));
+    }
+    g.computeVertexNormals(); g.computeBoundingSphere();
+    return g;
+  }
+
+
+  function canvasTex(w, h, draw, srgb) {
+    const T3 = three();
+    const c = root.document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext && c.getContext('2d');
+    if (x) { try { draw(x, w, h); } catch (e) {} }
+    const t = new T3.CanvasTexture(c);
+    if (srgb) t.encoding = T3.sRGBEncoding;
+    return t;
+  }
+  function dotTex() {
+    const T3 = three();
+    const t = canvasTex(64, 64, (x, w, h) => { x.fillStyle = '#3a3f46'; x.fillRect(0, 0, w, h); x.fillStyle = '#1e2126'; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { x.beginPath(); x.arc(8 + i * 16 + (j % 2) * 8, 8 + j * 16, 3.2, 0, 7); x.fill(); } }, true);
+    t.wrapS = t.wrapT = T3.RepeatWrapping; t.repeat.set(4, 4); return t;
+  }
+  function spiralTex() {
+    const t = canvasTex(256, 256, (x, w, h) => {
+      x.fillStyle = '#22262c'; x.fillRect(0, 0, w, h);
+
+      x.strokeStyle = '#f4f1ea'; x.lineWidth = 18; x.lineCap = 'round';
+      x.beginPath(); for (let i = 0; i <= 60; i++) { const k = i / 60; x.lineTo(k * w, ((k * 1.5) % 1) * h); if (((k * 1.5) % 1) > .97) { x.stroke(); x.beginPath(); } } x.stroke();
+    }, true);
+    return t;
+  }
+
+
+
+
+  const MATDEF = Object.freeze({
+    paint: { c: '#e9e6df', m: 0, r: .42, phys: 1, cc: .6, ccr: .25 },
+    paintSatin: { c: '#e9e6df', m: 0, r: .55, phys: 1, cc: .3, ccr: .4 },
+    alu: { c: '#dfe3e8', m: 1, r: .12, env: 1.0 },
+    ti: { c: '#8f969e', m: 1, r: .34, env: 1.1 },
+    steel: { c: '#7c838b', m: 1, r: .40 },
+    nickel: { c: '#6e6a66', m: 1, r: .48 },
+    nickelT: { c: '#ffffff', m: 1, r: .48, vc: 1 },
+    linerGas: { c: '#2a2e34', m: 0, r: .85, map: 'dots' },
+    composite: { c: '#ffffff', m: 0, r: .5, map: 'spiral' },
+    liner: { c: '#3a2a22', m: .6, r: .6, e: '#ff5a1f', ek: 2.6 },
+    cold: { c: '#3c6ea8', m: 0, r: .6 }, amber: { c: '#c9963a', m: 0, r: .6 }, red: { c: '#c4472b', m: 0, r: .6 },
+    fadec: { c: '#1d2126', m: .3, r: .55 },
+    bolt: { c: '#b9bec5', m: 1, r: .25 },
+    groove: { c: '#5d6066', m: 0, r: .6 },
+    harness: { c: '#2b3036', m: .2, r: .5 },
+    status: { c: '#123322', m: 0, r: .4, e: '#6cffb0', ek: 1.6 },
+    fan: { c: '#ffffff', m: 1, r: .34, vc: 1, env: 1.1 },
+    bladeC: { c: '#8f969e', m: 1, r: .36 },
+    bladeS: { c: '#7c838b', m: 1, r: .42 },
+    hpt: { c: '#6e6a66', m: 1, r: .45, e: '#ff3d00', ek: .9 },
+    lpt: { c: '#6e6a66', m: 1, r: .48, e: '#ff3d00', ek: .18 },
+    dmetal: { c: '#aab1b9', m: 1, r: .3 },
+    dhole: { c: '#15110f', m: 0, r: .9 }
+  });
+
+
+  function materials(defs, opts) {
+    defs = defs || MATDEF; opts = opts || {};
+    const cache = new Map(), tex = {};
+    function make(key, part, role, heatT, spool, grp) {
+      const T3 = three();
+      const ck = [key, part, role, spool || '', heatT == null ? '' : Math.round(heatT * 3), grp || ''].join('|');
+      if (cache.has(ck)) return cache.get(ck);
+      const d = defs[key];
+      const P = { color: col(d.c), metalness: d.m, roughness: d.r, side: T3.FrontSide };
+      const m = d.phys ? new T3.MeshPhysicalMaterial(Object.assign(P, { clearcoat: d.cc, clearcoatRoughness: d.ccr })) : new T3.MeshStandardMaterial(P);
+      if (d.vc) m.vertexColors = true;
+      if (d.map === 'dots') { tex.dots = tex.dots || dotTex(); m.map = tex.dots; m.roughnessMap = tex.dots; }
+      if (d.map === 'spiral') { tex.spiral = tex.spiral || spiralTex(); m.map = tex.spiral; }
+      m.envMapIntensity = (d.env || 0.9);
+      const rec = { m, key, part, role, grp: grp || null, spool: spool || null, base: m.color.clone(), baseM: d.m, baseR: d.r, env: m.envMapIntensity, e: d.e ? col(d.e) : null, ek: d.ek || 0, heatT: heatT == null ? .1 : heatT, k: { dim: 1, heat: 0, hov: 0, tint: 0, fade: 1 } };
+      m.userData.rec = rec;
+      if (opts.onMake) opts.onMake(rec);
+      cache.set(ck, m);
+      return m;
+    }
+    return { make, cache, tex, defs, clear: () => cache.clear() };
+  }
+
+
+
+  const createGL = () => ({ r: null, composer: null, bloom: null, final: null, pmrem: null, ok: false, lost: false });
+
+  const FinalShader = Object.freeze({
+    uniforms: { tDiffuse: { value: null }, uRes: { value: null }, uCenter: { value: null }, uFrame: { value: 0 }, uGrain: { value: 1 } },
+    vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+    fragmentShader: `uniform sampler2D tDiffuse;uniform vec2 uRes;uniform vec2 uCenter;uniform float uFrame;uniform float uGrain;varying vec2 vUv;
+vec3 aces(vec3 x){return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.0,1.0);}
+vec3 toSRGB(vec3 c){vec3 lo=c*12.92;vec3 hi=1.055*pow(max(c,vec3(0.0)),vec3(1.0/2.4))-0.055;return mix(lo,hi,step(vec3(0.0031308),c));}
+void main(){vec3 c=texture2D(tDiffuse,vUv).rgb*1.05;c=aces(c);
+ float hd=0.5*length(uRes);float d=length(gl_FragCoord.xy-uCenter)/hd;c*=1.0-0.22*smoothstep(0.55,1.05,d);
+ float n=fract(sin(dot(gl_FragCoord.xy+vec2(uFrame*0.618,uFrame*0.377),vec2(12.9898,78.233)))*43758.5453);
+ c*=1.0+(n-0.5)*0.024*uGrain;
+ gl_FragColor=vec4(toSRGB(c),1.0);}`
+  });
+
+
+  function makeRenderer(GL, canvas, tier, opts) {
+    const T3 = three(); opts = opts || {};
+    const useComposer = tier !== 'low' && T3.EffectComposer && T3.RenderPass && T3.UnrealBloomPass && T3.ShaderPass;
+    const r = new T3.WebGLRenderer({ canvas, antialias: !useComposer, alpha: false, powerPreference: 'high-performance' });
+    r.outputEncoding = T3.sRGBEncoding;
+    r.physicallyCorrectLights = false;
+    r.setClearColor(opts.clear != null ? opts.clear : DEFAULTS.clear, 1);
+    GL.r = r;
+    GL.isGL2 = !!(r.capabilities && r.capabilities.isWebGL2);
+    return { r, useComposer };
+  }
+
+  function toneMap(r, exposure) { const T3 = three(); r.toneMapping = T3.ACESFilmicToneMapping; r.toneMappingExposure = exposure != null ? exposure : DEFAULTS.exposure; }
+
+
+  function setupComposer(GL, scene, cam, tierName, w, h, dpr, opts) {
+    const T3 = three(); opts = opts || {};
+    disposeComposer(GL);
+    const r = GL.r;
+    let type = T3.HalfFloatType;
+    if (!GL.isGL2 && !(r.extensions.has('OES_texture_half_float') && r.extensions.has('EXT_color_buffer_half_float'))) type = T3.UnsignedByteType;
+    if (GL.isGL2 && !r.extensions.has('EXT_color_buffer_float') && !r.extensions.has('EXT_color_buffer_half_float')) type = T3.UnsignedByteType;
+    const rt = new T3.WebGLRenderTarget(Math.round(w * dpr), Math.round(h * dpr), { type, samples: GL.isGL2 ? 4 : 0 });
+    const c = new T3.EffectComposer(r, rt);
+    c.addPass(new T3.RenderPass(scene, cam));
+    const div = tierName === 'high' ? 2 : 4;
+    const bloom = new T3.UnrealBloomPass(new T3.Vector2(Math.round(w * dpr / div), Math.round(h * dpr / div)), tierName === 'high' ? .55 : .45, .65, .92);
+    c.addPass(bloom);
+    const fin = new T3.ShaderPass(opts.final || FinalShader);
+    fin.uniforms.uRes.value = new T3.Vector2(w * dpr, h * dpr); fin.uniforms.uCenter.value = new T3.Vector2(w * dpr / 2, h * dpr / 2);
+    c.addPass(fin);
+    r.toneMapping = T3.NoToneMapping;
+    GL.composer = c; GL.bloom = bloom; GL.final = fin; GL.bloomDiv = div; GL.finalShader = opts.final || FinalShader;
+  }
+  function disposeComposer(GL) {
+    if (!GL.composer) return;
+    try { GL.composer.renderTarget1.dispose(); GL.composer.renderTarget2.dispose(); GL.bloom.dispose && GL.bloom.dispose(); } catch (e) {}
+    GL.composer = null; GL.bloom = null; GL.final = null;
+    if (GL.r) toneMap(GL.r);
+  }
+
+
+
+  function checkShaders(GL, cam, list) {
+    const T3 = three();
+    const r = GL.r; if (!r || !r.info || !r.info.programs) return [];
+    const bad = [];
+    const test = (mat, geo, inst, name) => {
+      const before = r.info.programs.length;
+      const sc = new T3.Scene();
+      const m = inst ? new T3.InstancedMesh(geo, mat, 1) : new T3.Mesh(geo, mat);
+      sc.add(m);
+      try { r.compile(sc, cam); } catch (e) { bad.push(name); return false; }
+      const progs = r.info.programs.slice(before);
+      const fail = progs.some(p => p.diagnostics && p.diagnostics.runnable === false);
+      if (fail) bad.push(name);
+      return !fail;
+    };
+    (list || []).forEach(([n, mesh, inst]) => {
+      if (!mesh) return;
+      if (!test(mesh.material, mesh.geometry, inst, n)) { mesh.visible = false; mesh.userData.broken = true; }
+    });
+    if (GL.final) {
+      const FS = GL.finalShader || FinalShader;
+      const pm = new T3.ShaderMaterial({ uniforms: T3.UniformsUtils.clone(FS.uniforms), vertexShader: FS.vertexShader, fragmentShader: FS.fragmentShader });
+      if (!test(pm, new T3.PlaneGeometry(1, 1), 0, 'final')) disposeComposer(GL);
+    }
+    return bad;
+  }
+
+
+  function environment(r, scene, opts) {
+    const T3 = three(); opts = opts || {};
+    try {
+      const pm = new T3.PMREMGenerator(r);
+      const tex = pm.fromScene(new T3.RoomEnvironment(), opts.blur != null ? opts.blur : DEFAULTS.envBlur).texture;
+      scene.environment = tex;
+      if (opts.gl) opts.gl.pmrem = pm; else pm.dispose();
+      return tex;
+    } catch (e) { if (opts.onError) opts.onError(e); return null; }
+  }
+
+  const api = Object.freeze({
+    VERSION, DEG, DEFAULTS, use, three,
+    revolveSolid, packBuckets, mergeByMaterial, concatGeos, bladeGeo,
+    canvasTex, dotTex, spiralTex, MATDEF, materials,
+    createGL, FinalShader, makeRenderer, toneMap, setupComposer, disposeComposer, checkShaders, environment
+  });
+  return api;
+});
+</script>
+<script data-src="kit/fun/view3d.js">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+(function (root) {
+'use strict';
+const DEG = Math.PI / 180, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const POLAR = [38, 100], ZOOM = [1, 4];
+const orbit = (v, daz, dpol) => ({ ...v, az: ((v.az + daz + 180) % 360 + 360) % 360 - 180, pol: clamp(v.pol + dpol, POLAR[0], POLAR[1]) });
+const zoomBy = (v, k) => ({ ...v, zoom: clamp(v.zoom * k, ZOOM[0], ZOOM[1]) });
+
+const keyView = (v, key) => ({ ArrowLeft: () => orbit(v, 5, 0), ArrowRight: () => orbit(v, -5, 0), ArrowUp: () => orbit(v, 0, 5), ArrowDown: () => orbit(v, 0, -5),
+  '+': () => zoomBy(v, 1.25), '=': () => zoomBy(v, 1.25), '-': () => zoomBy(v, 1 / 1.25) }[key] || (() => null))();
+
+const watchdog = (s, ms, cap) => { s = ms > 33 ? { ...s, slow: s.slow + 1, fast: 0 } : ms < 20 ? { ...s, slow: 0, fast: s.fast + 1 } : { ...s, slow: 0, fast: 0 };
+  if (s.slow >= 30) return { dpr: Math.max(1, s.dpr - .25), slow: 0, fast: 0 };
+  if (s.fast >= 120) return { dpr: Math.min(cap, s.dpr + .25), slow: 0, fast: 0 }; return s; };
+
+const fit = (w, h, aspect, fov) => Math.max(w / aspect, h) / Math.tan(fov / 2 * DEG);
+const PURE = { POLAR, ZOOM, orbit, zoomBy, keyView, watchdog, fit };
+if (typeof document === 'undefined') { root.JetView3D = PURE; return; }
+
+const D = document, CDN = 'https://cdn.jsdelivr.net/npm/three@0.147.0/';
+const LIBS = [['build/three.min.js', 'sha384-vV17nr/rMaJqmeZkFUzXLpHdQ+ME5QHKdydaqqN+3Ga39RJlNrTatJxHwGV4ml2C'],
+  ['examples/js/environments/RoomEnvironment.js', 'sha384-NG9Vjao8FDKsRPhzsQGvMRSCrkgzJlysZlYZ69P52mH1tEpkurCHq0M8jbSP7/gl']];
+const script = ([path, integrity]) => new Promise((res, rej) => { const s = D.createElement('script'); s.src = CDN + path; s.integrity = integrity; s.crossOrigin = 'anonymous'; s.onload = res; s.onerror = () => { s.remove(); rej(new Error('three.js did not load')); }; D.head.append(s); });
+const webgl = () => { try { const g = D.createElement('canvas').getContext('webgl2'); if (!g) return false; const x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return true; } catch (e) { return false; } };
+let asked = null;
+const ready = () => asked = asked || (async () => { if (!webgl()) return false; try { if (!root.THREE) await script(LIBS[0]); if (!root.THREE.RoomEnvironment) await script(LIBS[1]); return true; } catch (e) { asked = null; return false; } })();
+const RM = () => matchMedia('(prefers-reduced-motion:reduce)').matches || D.documentElement.classList.contains('rm');
+const phone = () => matchMedia('(max-width:599.98px),(max-height:520px)').matches;
+const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+
+const CSS = `
+.jv-open{position:absolute;top:0;right:var(--sp-3);z-index:var(--z-hint);display:flex;align-items:center;min-height:var(--ctl-h);padding:0;border:0;background:none;color:var(--ink);font:500 15px var(--f-ui);cursor:pointer;border-radius:var(--r-pill)}
+.jv-open span{display:flex;align-items:center;gap:var(--sp-2);height:34px;box-sizing:border-box;padding:0 var(--sp-3);border-radius:inherit;border:1px solid var(--fun-go,var(--ink-2));background:var(--stage-raise)}
+.jv-open[hidden],.jv[hidden],.jv [hidden]{display:none!important}
+.jv-open svg,.jv button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.jv{position:absolute;top:0;left:0;bottom:0;width:calc(100% - var(--u-sheet-w));z-index:var(--z-panel);display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;background:var(--stage);color:var(--ink);font:16px/1.4 var(--f-ui)}
+.jv-top{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);padding:var(--sp-1) var(--sp-3) 0 var(--sp-4)}
+.jv h2{margin:0;font:600 18px/1.3 var(--f-ui);color:var(--ink)}.jv h2:focus{outline:none}
+.jv button{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);min-width:var(--ctl-h);min-height:var(--ctl-h);padding:0 var(--sp-3);border-radius:var(--r-pill);border:1px solid var(--ink-2);background:transparent;color:var(--ink);font:500 15px var(--f-ui);cursor:pointer;touch-action:manipulation}
+.jv button.ic{padding:0}
+.jv button.go{background:var(--fun-go,var(--ink));border-color:var(--fun-go,var(--ink));color:var(--fun-on-go,var(--stage));font-weight:600}
+.jv-fix{position:sticky;top:0;z-index:1;flex:1 0 auto;display:flex;flex-direction:column;background:var(--stage)}
+.jv-side{display:contents}
+.jv-view{position:relative;flex:1 0 170px;min-height:170px;margin:0 var(--sp-2);border-radius:var(--r-m);overflow:hidden;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.jv-view:active{cursor:grabbing}
+.jv-view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.jv :is(button,input,.jv-view):focus-visible,.jv-open:focus-visible{outline:3px solid var(--focus);outline-offset:-1px}
+.jv-lost{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:var(--sp-3);background:var(--stage)}.jv-lost p{margin:0}
+.jv-turn{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:var(--sp-2) var(--sp-3) var(--sp-4)}
+.jv{scroll-padding-top:240px}
+@media (max-width:599.98px),(max-height:520px){.jv{width:100%}}
+@media (max-width:599.98px){.jv-open{align-items:flex-start;font-size:14px;right:var(--sp-2)}.jv-open span{height:28px;margin-top:3px;padding:0 10px;gap:6px}}
+@media (max-height:520px){.jv{scroll-padding-top:200px}.jv-view{flex-basis:120px;min-height:112px}}
+@media (max-height:520px) and (min-width:560px){.jv{display:grid;overflow:hidden;grid-template:auto minmax(0,1fr) / minmax(0,1fr) minmax(0,1fr);grid-template-areas:"top top" "fix side"}.jv-top{grid-area:top}.jv-fix{grid-area:fix;position:static;min-height:0}.jv-side{grid-area:side;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain}}`;
+const TURNS = [['left', 'Turn left', 'M15 5l-7 7 7 7', 'ArrowLeft'], ['right', 'Turn right', 'M9 5l7 7-7 7', 'ArrowRight'], ['up', 'Tip up', 'M5 15l7-7 7 7', 'ArrowUp'], ['down', 'Tip down', 'M5 9l7 7 7-7', 'ArrowDown'],
+  ['out', 'Zoom out', 'M5 12h14', '-'], ['in', 'Zoom in', 'M5 12h14M12 5v14', '+'], ['reset', 'Back to the first view', 'M4 5v5h5M4.6 10A8 8 0 1 1 4 13', 'Home']];
+let styled = false;
+
+function panel(o) {
+  const main = D.getElementById('u-main'), stage = D.getElementById('u-stage'), sheet = D.getElementById('u-sheet'); if (!main || !stage || !sheet) return null;
+  if (!styled) { styled = true; const s = D.createElement('style'); s.textContent = CSS; D.head.append(s); }
+  if (o.css) { const s = D.createElement('style'); s.textContent = o.css; D.head.append(s); }
+  let box = null, view, canvas, ctx = null, v = null, key = null, openB = null, broken = false, raf = 0, tPrev = 0, seen = true, dog = null, frames = 0, ms = [], cost = [];
+  const $ = s => box.querySelector(s), isOpen = () => !!box && !box.hidden, cap = () => Math.min(root.devicePixelRatio || 1, phone() ? 1.5 : 2);
+  const awake = () => ctx && isOpen() && !D.hidden && seen;
+
+
+  function build() {
+    const T = root.THREE, J = root.Jet3D, GL = J.createGL(); canvas = D.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true'); view.prepend(canvas);
+    const { r } = J.makeRenderer(GL, canvas, 'low', { clear: new T.Color(getComputedStyle(box).backgroundColor) }); J.toneMap(r);
+    const scene = new T.Scene(), cam = new T.PerspectiveCamera(J.DEFAULTS.fov, 1, .1, 80); J.environment(r, scene);
+    ctx = { T, J, r, scene, cam, view, box }; dog = { dpr: cap(), slow: 0, fast: 0 };
+    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (ctx && ctx.r === r) { stop(); $('.jv-lost').hidden = false; } });
+    o.build(ctx); size();
+  }
+  function drop() { if (!ctx) return; stop(); const c = ctx; ctx = null; c.scene.traverse(x => { if (x.geometry) x.geometry.dispose(); if (x.material) [].concat(x.material).forEach(m => { if (m.map) m.map.dispose(); m.dispose(); }); }); if (c.scene.environment) c.scene.environment.dispose(); c.r.dispose(); canvas.remove(); }
+  function size() { if (!ctx) return; const w = view.clientWidth, h = view.clientHeight; if (!w || !h) return; ctx.r.setPixelRatio(dog.dpr); ctx.r.setSize(w, h, false); ctx.cam.aspect = w / h; ask(); }
+  const place = () => { o.place(ctx, v); ctx.cam.zoom = v.zoom; ctx.cam.updateProjectionMatrix(); ctx.cam.updateMatrixWorld(); };
+  function frame(t) {
+    raf = 0; if (!awake()) return;
+    const dt = tPrev ? Math.min(t - tPrev, 100) : 0, gap = tPrev ? t - tPrev : 0, was = dog.dpr, t0 = performance.now(); tPrev = t;
+    const on = o.frame(ctx, dt); place(); ctx.r.render(ctx.scene, ctx.cam); if (o.drawn) o.drawn(ctx); frames++;
+    cost.push(performance.now() - t0); if (cost.length > 240) cost.shift();
+    if (on && gap) { ms.push(gap); if (ms.length > 240) ms.shift(); dog = watchdog(dog, gap, cap()); if (dog.dpr !== was) size(); }
+    if (on) { if (!raf) raf = requestAnimationFrame(frame); } else tPrev = 0;
+  }
+  const ask = () => { if (!raf && awake()) raf = requestAnimationFrame(frame); };
+  const stop = () => { if (raf) cancelAnimationFrame(raf); raf = 0; tPrev = 0; };
+  const look = n => { if (n) { v = n; ask(); } }, home = () => ({ ...o.home(key) });
+  const press = k => k === 'Home' || k === '0' ? home() : keyView(v, k);
+
+
+  function hands() {
+    const on = new Map(); let start = null, moved = false, last = null;
+    const gap = () => { const [a, b] = [...on.values()]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; };
+    const reset = () => { last = null; look(home()); if (o.reset) o.reset(); };
+    view.addEventListener('pointerdown', e => { if (e.button || e.target.closest('button')) return; try { view.setPointerCapture(e.pointerId); } catch (x) {  } on.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (on.size === 1) { start = { x: e.clientX, y: e.clientY }; moved = false; } else moved = true; });
+    view.addEventListener('pointermove', e => { const p = on.get(e.pointerId); if (!p) return; const n = { x: e.clientX, y: e.clientY };
+      if (on.size === 2) { const was = gap(); on.set(e.pointerId, n); look(zoomBy(v, gap() / was)); return; }
+      if (!moved && Math.hypot(n.x - start.x, n.y - start.y) < 8) return;
+      const k = 200 / Math.max(260, view.clientHeight) / v.zoom; moved = true; on.set(e.pointerId, n); look(orbit(v, -(n.x - p.x) * k, -(n.y - p.y) * k)); });
+    const up = e => { if (!on.delete(e.pointerId)) return; if (e.type !== 'pointerup' || moved || on.size || !ctx) return;
+      const n = { x: e.clientX, y: e.clientY, t: e.timeStamp };
+      if (last && n.t - last.t < 320 && Math.hypot(n.x - last.x, n.y - last.y) < 28) { reset(); return; }
+      last = n; if (!o.tap) return; const b = view.getBoundingClientRect(), ray = new ctx.T.Raycaster(); place(); ctx.scene.updateMatrixWorld();
+      ray.setFromCamera(new ctx.T.Vector2((n.x - b.left) / b.width * 2 - 1, 1 - (n.y - b.top) / b.height * 2), ctx.cam); o.tap(ctx, ray); };
+    view.addEventListener('pointerup', up); view.addEventListener('pointercancel', up);
+    view.addEventListener('dblclick', e => { if (!e.target.closest('button') && ctx) reset(); });
+    view.addEventListener('wheel', e => { if (!e.ctrlKey && D.activeElement !== view) return; e.preventDefault(); look(zoomBy(v, Math.exp(-e.deltaY * .003))); }, { passive: false });
+    view.addEventListener('gesturestart', e => e.preventDefault());
+    view.addEventListener('keydown', e => { if (e.target !== view || e.ctrlKey || e.metaKey || e.altKey) return; const n = press(e.key); if (n) { e.preventDefault(); look(n); if ((e.key === 'Home' || e.key === '0') && o.reset) o.reset(); } });
+  }
+
+
+  function make() {
+    box = D.createElement('section'); box.className = 'jv ' + o.id; box.id = o.id; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-labelledby', o.id + '-h');
+    box.innerHTML = `<div class="jv-top"><h2 id="${o.id}-h" tabindex="-1">${o.title}</h2><button type="button" class="ic jv-x" aria-label="${o.closeLabel}">${icon('M6 6l12 12M18 6L6 18')}</button></div>
+    <div class="jv-fix"><div class="jv-view" tabindex="0" role="application" aria-label="${o.label} Arrow keys turn it, plus and minus zoom, Home goes back to the first view."><div class="jv-lost" hidden><p>The 3D view stopped.</p><button type="button">Reload view</button></div></div>${o.say}</div>
+    <div class="jv-side">${o.side}<div class="jv-turn" role="group" aria-label="Turn and zoom">${TURNS.map(([id, name, d]) => `<button type="button" class="ic" data-t="${id}" aria-label="${name}">${icon(d)}</button>`).join('')}</div></div>`;
+    main.append(box); view = $('.jv-view'); hands();
+    $('.jv-x').onclick = () => close(true);
+    box.querySelectorAll('[data-t]').forEach(b => { const k = TURNS.find(t => t[0] === b.dataset.t)[3]; b.onclick = () => { for (let i = 0; i < (k.startsWith('Arrow') ? 3 : 1); i++) v = press(k) || v; look(v); if (k === 'Home' && o.reset) o.reset(); }; });
+    $('.jv-lost button').onclick = () => { drop(); $('.jv-lost').hidden = true; build(); view.focus({ preventScroll: true }); };
+    box.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); } });
+    new ResizeObserver(() => { cover(); size(); }).observe(view);
+    new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; if (seen) ask(); else stop(); }).observe(view);
+    D.addEventListener('visibilitychange', () => { if (D.hidden) stop(); else ask(); });
+    if (o.made) o.made(box);
+  }
+
+  const cover = () => { const on = isOpen(); stage.inert = on; sheet.inert = on && phone(); };
+  function open() {
+    const k = o.when(); if (k == null) return; if (!box) make(); if (root.__lesson) root.__lesson.pause();
+    key = k; box.hidden = false; v = home(); cover(); box.scrollTop = 0;
+    try { o.opened(key, box); if (!ctx) build(); else size(); ask(); } catch (e) { console.warn('3D view: ' + e.message); drop(); close(true); broken = true; openB.remove(); openB = null; return; }
+    $('h2').focus({ preventScroll: true });
+  }
+  function close(back) { if (!isOpen()) return; box.hidden = true; stop(); cover(); if (o.closed) o.closed(); if (back && openB && !openB.hidden) openB.focus({ preventScroll: true }); }
+
+
+  function sync() {
+    const k = o.when(); if (isOpen() && k !== key) close(false);
+    if (k == null) { if (openB) openB.hidden = true; return; }
+    ready().then(ok => { if (!ok || broken || o.when() == null) return;
+      if (!openB) { openB = D.createElement('button'); openB.type = 'button'; openB.className = 'jv-open'; openB.setAttribute('aria-haspopup', 'dialog'); openB.onclick = open; stage.append(openB); }
+      openB.innerHTML = `<span>${icon('M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5')}${o.button(o.when())}</span>`;
+      openB.hidden = false; });
+  }
+  const pic = D.querySelector('#u-ws .pic'); if (!pic) return null;
+  new MutationObserver(sync).observe(pic, { childList: true, attributes: true, attributeFilter: ['hidden'] });
+  new MutationObserver(sync).observe(D.body, { attributes: true, attributeFilter: ['data-route'] });
+  addEventListener('hashchange', sync); sync();
+  return { open, close, ask, look, isOpen, view: () => ({ ...v }), ctx: () => ctx, state: () => ({ open: isOpen(), key, v: { ...v }, frames, running: !!raf, ms: ms.slice(), cost: cost.slice(), dpr: dog && dog.dpr, tris: ctx ? ctx.r.info.render.triangles : 0, calls: ctx ? ctx.r.info.render.calls : 0 }) };
+}
+
+const step = () => { const l = root.__lesson; if (!l || l.ended() || D.body.dataset.route !== 'watch') return null; const b = l.B[l.idx()] || {}; return b.drawn || b.pic || null; };
+const start = fn => { if (D.readyState === 'complete') fn(); else addEventListener('load', () => setTimeout(fn, 0)); };
+root.JetView3D = { ...PURE, panel, step, start, ready, icon, RM, phone };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script data-src="modules/02-thermofluids/lessons/t2/fun/keep3d.js">
+
+
+
+
+
+
+
+
+
+(function (root) {
+'use strict';
+const HEAT = 20, BALLS = 5, FULL = 8;
+const COLD = [{ id: 'mild', name: 'Mild', per: 3 }, { id: 'cold', name: 'Cold', per: 2 }, { id: 'icy', name: 'Icy', per: 1 }];
+const most = per => HEAT - BALLS * per;
+
+const turn = (take, per, pile = 0) => { const heat = HEAT - take, room = Math.floor(heat / per), all = pile + BALLS, out = Math.min(room, all), made = Math.max(0, room - all), left = all - out; return { heat, out, made, pile: left, stuck: Math.max(0, left - pile), freed: Math.max(0, pile - left), spare: heat - (out + made) * per, stops: left >= FULL }; };
+const share = (th, tc) => tc / th, parts = (th, tc) => Math.round(100 * share(th, tc));
+const ballsAt = th => Math.max(1, Math.round(8000 / th));
+const formOf = (p, P) => p && (p === P.engine ? 'keep' : p === P.bills ? 'temps' : null) || null;
+const HOT = [800, 2200], AIR = [200, 320], GOAL = 10;
+const PURE = { HEAT, BALLS, FULL, COLD, HOT, AIR, GOAL, most, turn, share, parts, ballsAt, formOf };
+if (typeof document === 'undefined') { root.T2Keep3D = PURE; return; }
+
+const D = document, V = root.JetView3D, f = root.LP.f, P = root.T2P, N = root.T2;
+if (!V || !root.Jet3D) return;
+const HOME = { az: -7, pol: 77, zoom: 1 }, css = (n, or) => getComputedStyle(D.body).getPropertyValue(n).trim() || or;
+const CSS = `
+.k3d{--t-work:var(--fun-fuel,#ffc02e);--t-ball:var(--fun-text,#f4f1ea)}
+.k3d-tag{position:absolute;left:0;top:0;font:600 14px/1 var(--f-ui);color:var(--ink);pointer-events:none;white-space:nowrap;text-shadow:0 0 3px var(--stage),0 0 3px var(--stage),0 0 6px var(--stage)}
+.k3d-say{display:grid;align-items:center;min-height:62px;margin:0 auto;max-width:44em;padding:0 var(--sp-4);text-align:center;font-size:15px;line-height:1.35}.k3d-say p{margin:0;text-wrap:balance}
+.k3d-gs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;width:100%;max-width:620px;margin:0 auto;box-sizing:border-box;padding:0 var(--sp-3)}
+.k3d-g{min-width:0;padding:5px 8px;border-radius:var(--r-m);background:var(--stage-raise);border-left:4px solid var(--c);font-size:14px;line-height:1.3}.k3d-g p{margin:0}.k3d-g b{font:500 17px/1.35 var(--f-mono);display:block}
+.k3d-low{width:100%;max-width:620px;margin:0 auto;box-sizing:border-box;padding:var(--sp-2) var(--sp-3) 0;display:grid;gap:var(--sp-1)}
+.k3d-low label{display:flex;justify-content:space-between;font-weight:500}.k3d-low label b{font:500 16px var(--f-mono)}
+.k3d-low input{width:100%;height:var(--ctl-h);margin:-8px 0 0;accent-color:var(--t-work);cursor:pointer;touch-action:pan-y}
+.k3d-low div>input:focus-visible{outline:none!important;box-shadow:none!important}.k3d-low div:has(>input:focus-visible){outline:3px solid var(--focus);outline-offset:3px;border-radius:var(--r-sm,8px)}
+.k3d-row{display:flex;gap:6px;align-items:center}.k3d-row>button{flex:1 1 auto;padding:0 8px}.k3d-row>button[data-by]{flex:0 1 56px;padding:0;font-family:var(--f-mono)}
+.k3d-row button[aria-pressed=true]{border:2px solid var(--accent);font-weight:600}.k3d-row>span{font-size:15px;font-weight:500}
+.k3d-note{margin:0;padding:var(--sp-2) var(--sp-4) 0;text-align:center;font-size:14px;color:var(--ink-2)}
+@media (max-width:599px) and (min-height:640px){.k3d .jv-view{flex-basis:210px}}
+@media (min-width:600px) and (min-height:700px){.k3d-say{font-size:16px;min-height:56px}}`;
+const SAY = '<div class="k3d-say"><p role="status"></p></div>';
+const card = (k, t, c) => `<div class="k3d-g" style="--c:var(${c})"><p>${t}</p><b class="k3d-${k}"></b></div>`;
+const SIDE = `<div class="k3d-gs">${card('w', 'Work out', '--t-work')}${card('q', 'Heat out', '--temp-2')}${card('s', 'Balls stuck', '--t-ball')}</div>
+<div class="k3d-low k3d-keep"><div><label for="k3d-w"><span>Heat to take as work</span><b class="k3d-now"></b></label><input id="k3d-w" type="range" min="0" max="${HEAT}" step="1" value="${HEAT}"></div>
+<div class="k3d-row"><button type="button" data-by="-1" aria-label="one piece less">−1</button><button type="button" class="go k3d-go">One turn</button><button type="button" data-by="1" aria-label="one piece more">+1</button></div>
+<div class="k3d-row" role="group" aria-label="The cold side"><span>Cold side</span>${COLD.map((c, i) => `<button type="button" data-cold="${i}">${c.name}</button>`).join('')}</div></div>
+<div class="k3d-low k3d-temps"><div><label for="k3d-h"><span>Hot side</span><b class="k3d-th"></b></label><input id="k3d-h" type="range" min="${HOT[0]}" max="${HOT[1]}" step="1"></div>
+<div><label for="k3d-c"><span>Cold side</span><b class="k3d-tc"></b></label><input id="k3d-c" type="range" min="${AIR[0]}" max="${AIR[1]}" step="1"></div>
+<div class="k3d-row"><button type="button" class="k3d-esn">ESN 011 at cruise</button></div></div><p class="k3d-note"></p>`;
+
+
+let box, panel = null, B = null, form = 'keep', key = '', told = '', take = HEAT, cold = 1, pile = 0, was = 0, last = null, tries = 0, best = [], tt = 1, turned = false, spin = 0, th = 0, tc = 0, wait = 0, hit = false;
+const $ = q => box.querySelector(q), $$ = q => [...box.querySelectorAll(q)], per = () => COLD[cold].per, stopped = () => pile >= FULL, many = (n, one, more) => `${n} ${n === 1 ? one : more}`;
+const tell = t => { if (t !== told) { told = t; $('.k3d-say p').textContent = t; } };
+const START = 'Heat brings 5 balls of entropy into the engine. Work can’t carry a ball. Try to keep all 20 pieces of heat: one turn!';
+function answer(r) {
+  if (r.stops) return `Stop! ${r.pile} balls are stuck, and the engine is full of entropy. Empty it, then take less work.`;
+  if (r.stuck) return `${r.out === 0 ? 'Not one ball got out' : `Only ${many(r.out, 'ball', 'balls')} got out`}: ${r.heat ? `each one needs ${many(per(), 'piece', 'pieces')} of heat to ride on` : 'no heat left to ride on'}. ${many(r.stuck, 'ball is', 'balls are')} stuck. Take less work?`;
+  if (r.pile) return `${r.freed ? `The spare heat took ${many(r.freed, 'old ball', 'old balls')} out, too. ` : ''}Still ${r.pile} stuck from before. Empty the engine, or take less work.`;
+  if (take === most(per()) ) return best.length === COLD.length ? 'You found all three. Colder is better: a ball needs less heat to leave. But never can you keep all 20.' : `That is it! All 5 balls got out, and no heat is wasted. ${take} is the most you can take here. Now try another cold side.`;
+  if (r.freed) return `All out, also the ${many(r.freed, 'old one', 'old ones')}. The engine is clean again. Can you take more work now?`;
+  return r.made ? `All 5 got out. But so much spare heat made ${many(r.made, 'new ball', 'new balls')}. You can take more work.` : `All 5 got out, with ${many(r.spare, 'piece', 'pieces')} of heat to spare. You can take a little more.`;
+}
+function words() {
+  const set = (q, t) => { const e = $(q); if (e.textContent !== t) e.textContent = t; }, k = form === 'keep', n = parts(th, tc);
+  $('.k3d-keep').hidden = !k; $('.k3d-temps').hidden = k;
+  if (k) { const r = last; set('.k3d-w', r ? `${HEAT - r.heat} of ${HEAT}` : '–'); set('.k3d-q', r ? `${r.heat} of ${HEAT}` : '–'); set('.k3d-s', String(pile)); set('.k3d-now', `${take} of ${HEAT}`); $('#k3d-w').value = take; $('#k3d-w').setAttribute('aria-valuetext', `${take} of ${HEAT} pieces`);
+    set('.k3d-go', stopped() ? 'Empty the engine' : 'One turn'); $$('[data-cold]').forEach((b, i) => { b.setAttribute('aria-pressed', String(i === cold)); const t = COLD[i].name + (best.includes(i) ? ` ✓ ${most(COLD[i].per)}` : ''); if (b.textContent !== t) b.textContent = t; });
+    set('.k3d-note', 'Pieces, balls and cold sides are made up to show the rule.'); }
+  else { set('.k3d-w', `${100 - n} of 100`); set('.k3d-q', `${n} of 100`); set('.k3d-s', '0'); set('.k3d-th', `${f(th)} K`); set('.k3d-tc', `${f(tc)} K`); for (const [q, v] of [['#k3d-h', th], ['#k3d-c', tc]]) { $(q).value = v; $(q).setAttribute('aria-valuetext', `${Math.round(v)} kelvin`); } set('.k3d-note', 'A perfect engine. A real one gives away more heat than this.'); }
+}
+const all = () => { words(); if (panel) panel.ask(); };
+function act() {
+  if (stopped()) { pile = was = 0; last = null; tt = 1; turned = false; tell('Empty again. How much work will you take this time?'); all(); return; }
+  was = pile; last = turn(take, per(), pile); last.take = take; last.per = per(); pile = last.pile; tries++; if (!pile && take === most(per()) && !best.includes(cold)) best.push(cold); tt = V.RM() ? 1 : 0; turned = true; tell(answer(last)); all();
+}
+
+function aim(v) { take = Math.min(HEAT, Math.max(0, v)); tt = 1; turned = false; all(); }
+function chill(i) { cold = i; tt = 1; turned = false; if (!stopped()) tell(`${COLD[i].name}: here each ball needs ${many(per(), 'piece', 'pieces')} of heat to ride out on.${pile ? ` ${pile} still stuck.` : ' How much work can you take?'}`); all(); }
+function warm(h, c, say) { const a = parts(th, tc); const dh = h - th, dc = c - tc; th = h; tc = c; const n = parts(th, tc); if (n <= GOAL) hit = true; turned = true; tt = 1; wait = 350;
+  tell(say || (n <= GOAL ? `Only ${n} of 100. But never 0: for that, the cold side would have to be at 0 K.` : dh ? `${dh > 0 ? 'Hotter: the heat brings fewer balls' : 'Less hot: the same heat brings more balls'}, so ${n === a ? 'about ' : ''}${n} of 100 must go.` : `${dc < 0 ? 'Colder: each ball rides out on less heat' : 'Warmer: each ball needs more heat to ride out on'}, so ${n === a ? 'about ' : ''}${n} of 100 must go.`)); all(); }
+const esn = () => warm(N.Th, N.Tc, `ESN 011 at cruise: at least ${parts(N.Th, N.Tc)} of every 100 parts of heat must go. Can you bring it down to ${GOAL}?`);
+function again() { told = ''; pile = was = 0; last = null; tries = 0; best = []; take = HEAT; cold = 1; tt = 1; turned = false; hit = false; if (form === 'keep') tell(START); else esn(); all(); }
+
+
+const TOP = -.62, Q = .19, RAD = .125, CX = 0, CY = .18, IN = -2.12, OUT = 2.12;
+const inSlot = (i, n) => { const c = Math.min(5, n), row = Math.floor(i / 5); return [IN + (i % 5 - (c - 1) / 2) * .4, n > 5 ? (row ? -.3 : .3) : 0]; };
+const outSlot = (i, n) => { const c = Math.min(7, n), rows = Math.ceil(n / 7), row = Math.floor(i / 7); return [OUT + (i % 7 - (c - 1) / 2) * .29, (row - (rows - 1) / 2) * -.36]; };
+
+const LIE = (() => { const o = []; for (const [y, xs] of [[-.5, [0, -.27, .27]], [-.27, [-.14, .14, -.41, .41]], [-.04, [0, -.27, .27, -.54, .54]], [.19, [-.14, .14, -.41, .41]], [.42, [0, -.27, .27]]]) for (const x of xs) o.push([x, y]); return o; })();
+function build(c) {
+  const { T, J, scene, view } = c, lib = J.materials(), Mt = k => { const m = lib.make(k, k, 't2'); m.userData = {}; return m; }, lin = h => new T.Color(h).convertSRGBToLinear(), flat = (h, o = {}) => new T.MeshBasicMaterial({ color: lin(h), toneMapped: false, ...o });
+  const add = (g, m, x = 0, y = 0, z = 0, to = scene) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); to.add(o); return o; }, bx = (w, h, d) => new T.BoxGeometry(w, h, d), tube = (r, l, axis, n = 40) => { const g = new T.CylinderGeometry(r, r, l, n); if (axis === 'z') g.rotateX(Math.PI / 2); return g; };
+  const sun = new T.DirectionalLight(0xfff4e6, .9); sun.position.set(-4, 6, 7); const rim = new T.DirectionalLight(0xa9c8ff, .55); rim.position.set(5, 4, 3); scene.add(sun, rim, new T.HemisphereLight(0xcfd8e6, 0x1a1410, .5));
+  const steel = Mt('steel'), dark = Mt('fadec'), pale = Mt('paint'), hotC = css('--temp-4', '#ff6a2a'), coolC = css('--temp-2', '#7db7ff'), coldC = css('--temp-1', '#3d8be0'), gold = css('--fun-fuel', '#ffc02e');
+
+  add(bx(2.25, .3, 1.25), dark, IN, TOP - .16, 0); add(bx(2.2, .03, 1.2), flat(hotC), IN, TOP - .015, 0); add(bx(2.25, .3, 1.25), dark, OUT, TOP - .16, 0); const ice = add(bx(2.2, .03, 1.2), flat(coldC), OUT, TOP - .015, 0);
+
+  add(tube(.86, .06, 'z'), flat(css('--fun-sky-2', '#14233b')), CX, CY, -.24); const ring = add(new T.TorusGeometry(.86, .075, 18, 72), steel, CX, CY, .02); add(bx(1.5, .34, .8), dark, CX, TOP - .16, 0); add(bx(.9, .3, .5), dark, CX, TOP + .06, -.1);
+  const wheel = new T.Group(); wheel.position.set(CX, CY, -.46); scene.add(wheel); add(new T.TorusGeometry(1.14, .06, 14, 72), pale, 0, 0, 0, wheel); for (let i = 0; i < 3; i++) add(bx(2.24, .07, .05), pale, 0, 0, 0, wheel).rotation.z = i * Math.PI / 3; add(tube(.13, .5, 'z'), steel, 0, 0, .05, wheel);
+  for (const s of [-1, 1]) add(bx(.05, 1.65, .05), steel, CX + s * .4, 1.95, -.46); add(bx(.9, .07, .1), steel, CX, 2.78, -.46); const load = add(bx(.6, .3, .34), flat(gold), CX, 1.36, -.46), rope = add(bx(.025, 1, .025), pale, CX, 2, -.46);
+
+  const cubes = new T.InstancedMesh(bx(Q * .92, Q * .92, Q * .92), new T.MeshStandardMaterial({ roughness: .55, metalness: 0 }), 80); cubes.frustumCulled = false; scene.add(cubes); for (let i = 0; i < 80; i++) cubes.setColorAt(i, lin(hotC));
+  const balls = new T.InstancedMesh(new T.SphereGeometry(RAD, 22, 16), new T.MeshStandardMaterial({ color: lin(css('--fun-text', '#f4f1ea')), roughness: .35, metalness: 0, emissive: lin('#39424f') }), 48); balls.frustumCulled = false; scene.add(balls);
+  view.querySelectorAll('.k3d-tag').forEach(t => t.remove());
+  const tags = [['hot side', [IN, TOP - .5, .6]], ['engine', [CX, TOP - .5, .4]], ['cold side', [OUT, TOP - .5, .6]], ['work', [CX + .82, 0, -.4]]].map(([t, p]) => { const el = D.createElement('span'); el.className = 'k3d-tag'; el.setAttribute('aria-hidden', 'true'); el.textContent = t; view.append(el); return { t, el, p: new T.Vector3(...p) }; });
+  B = { T, cubes, balls, wheel, load, rope, ring, ice, tags, hot: lin(hotC), cool: lin(coolC), m4: new T.Matrix4(), q4: new T.Quaternion(), v3: new T.Vector3(), s3: new T.Vector3(), nC: 0, nB: 0, where: [] };
+}
+function place(c, v) { v.az = Math.max(-62, Math.min(62, v.az)); v.pol = Math.max(46, Math.min(92, v.pol));
+  const { cam } = c, a = v.az * Math.PI / 180, p = v.pol * Math.PI / 180, r = V.fit(3.42, 2.16, cam.aspect, cam.fov) + .5; cam.position.set(r * Math.sin(p) * Math.sin(a), .72 + r * Math.cos(p), r * Math.sin(p) * Math.cos(a)); cam.lookAt(0, .72, 0); }
+const ease = u => { u = Math.max(0, Math.min(1, u)); return u * u * (3 - 2 * u); }, mixv = (a, b, u) => a + (b - a) * u;
+
+function stack(x, z, n, k, col) { let y = TOP; for (let i = 0; i < Math.ceil(n - 1e-6); i++) { const h = Math.min(1, n - i) * k; if (B.nC >= 80) break; B.m4.compose(B.v3.set(x, y + Q * h / 2, z), B.q4.identity(), B.s3.set(k, h, k)); B.cubes.setMatrixAt(B.nC, B.m4); B.cubes.setColorAt(B.nC++, col); y += Q * h; } return y; }
+function ball(x, y, z, k = 1) { if (B.nB >= 48 || k < .02) return; B.where.push([x, y]); B.m4.compose(B.v3.set(x, y, z), B.q4.identity(), B.s3.setScalar(k)); B.balls.setMatrixAt(B.nB++, B.m4); }
+const lie = i => { const [x, y] = LIE[Math.min(i, LIE.length - 1)]; return [CX + x, CY + y]; };
+function frame(c, dt) {
+  const calm = V.RM(); let moving = false; if (wait > 0) { wait -= dt; moving = true; if (wait <= 0 && !calm) tt = 0; }
+  if (tt < 1) { tt = calm ? 1 : Math.min(1, tt + dt / 3400); moving = true; }
+  const k = form === 'keep', live = turned, nIn = k ? BALLS : ballsAt(th), perIn = HEAT / nIn, r = k ? last : null, w = k ? r ? r.take : 0 : HEAT * (1 - share(th, tc)), po = k ? r ? r.per : per() : perIn * share(th, tc), nOut = k ? r ? r.out + r.made : 0 : nIn, old = k ? was : 0, spare = k && r ? r.spare : 0;
+  B.nC = B.nB = 0; B.where = [];
+
+  for (let i = 0; i < nIn; i++) { const [x, z] = inSlot(i, nIn), u = live ? ease((tt - .02 * i) / .3) : 0, gone = live ? ease((tt - .02 * i - .2) / .12) : 0, px = mixv(x, CX - .5, u), y = stack(px, z * (1 - u), perIn, 1 - gone, B.hot);
+    const inside = live && tt > .02 * i + .3; if (!inside) { const [lx, ly] = lie(old + i), g = gone; ball(mixv(px, lx, g), mixv(y + RAD, ly, g), mixv(z * (1 - u), .08, g)); } }
+
+  const total = old + nIn, outN = Math.min(nOut, total), leaves = i => i >= total - outN ? total - 1 - i : -1;
+  if (!live) for (let i = 0; i < pile; i++) ball(...lie(i), .08);
+  else for (let i = 0; i < total; i++) { if (i >= old && tt <= .02 * (i - old) + .3) continue; const j = leaves(i), [lx, ly] = lie(i); if (j < 0) { const left = total - outN; ball(...lie(Math.min(i, left - 1)), .08); continue; }
+    const [x, z] = outSlot(j, nOut + (spare ? 1 : 0)), u = ease((tt - .58 - .02 * Math.min(j, 8)) / .24), top = TOP + Q * po; ball(mixv(lx, x, u), mixv(ly, top + RAD, u) + Math.sin(u * Math.PI) * .25, mixv(.08, z, u)); }
+
+  if (live) for (let j = 0; j < nOut + (spare ? 1 : 0); j++) { const [x, z] = outSlot(j, nOut + (spare ? 1 : 0)), g = ease((tt - .56 - .02 * Math.min(j, 8)) / .22); if (g > .01) { const y = stack(mixv(CX + .5, x, g), z * g, j < nOut ? po : spare, g, B.cool); if (j >= outN && j < nOut) ball(mixv(CX + .5, x, g), y + RAD, z * g, ease((tt - .84) / .12)); } }
+  B.cubes.count = B.nC; B.balls.count = B.nB; B.cubes.instanceMatrix.needsUpdate = B.balls.instanceMatrix.needsUpdate = true; if (B.cubes.instanceColor) B.cubes.instanceColor.needsUpdate = true;
+  const up = live ? ease((tt - .34) / .34) * w / HEAT : 0; B.load.position.y = 1.36 + 1.1 * up; B.rope.scale.y = Math.max(.02, 2.76 - B.load.position.y - .15); B.rope.position.y = (2.76 + B.load.position.y + .15) / 2; B.tags[3].p.y = B.load.position.y;
+  if (tt < 1 && tt > .25 && w > 0) spin += dt * .006 * (stopped() && tt > .6 ? Math.max(0, (.8 - tt) / .2) : 1); B.wheel.rotation.z = -spin;
+  return moving;
+}
+
+function drawn(c) { const w = c.view.clientWidth, h = c.view.clientHeight, put = [];
+  for (const t of B.tags) { const p = B.v3.copy(t.p).project(c.cam), tw = t.wide || (t.wide = t.el.offsetWidth), x = (p.x + 1) * w / 2, y = (1 - p.y) * h / 2, ok = x > tw / 2 + 2 && x < w - tw / 2 - 2 && y > 9 && y < h - 8 && !put.some(q => Math.abs(q.x - x) < (q.w + tw) / 2 + 4 && Math.abs(q.y - y) < 17);
+    t.el.style.visibility = ok ? '' : 'hidden'; if (ok) put.push({ x, y, w: tw }); t.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; } }
+
+
+const TITLE = { keep: 'Try to keep it all', temps: 'Hotter in, colder out' };
+function made(b) { box = b; $('#k3d-w').oninput = e => aim(+e.target.value); $$('[data-by]').forEach(x => x.onclick = () => aim(take + +x.dataset.by)); $('.k3d-go').onclick = act; $$('[data-cold]').forEach(x => x.onclick = () => chill(+x.dataset.cold));
+  $('#k3d-h').oninput = e => warm(+e.target.value, tc); $('#k3d-c').oninput = e => warm(th, +e.target.value); $('.k3d-esn').onclick = esn; }
+function opened(k) { if (k !== key) { key = k; form = k; $('h2').textContent = TITLE[form]; again(); } else all(); }
+V.start(() => { panel = V.panel({ id: 'k3d', title: TITLE.keep, label: '3D heat engine. Left a hot table with stacks of heat, each with a ball of entropy on top. In the middle a round engine with a wheel and a weight that the work lifts. Right a cold table where the heat and the balls come out.', closeLabel: 'Close the 3D engine', css: CSS, say: SAY, side: SIDE,
+  button: k => k === 'keep' ? 'Try to keep it all' : 'Try other temperatures', when: () => formOf(V.step(), P), home: () => HOME, build, place, frame, drawn, made, opened, closed: () => { tt = 1; } }); });
+root.T2Keep3D = { ...PURE, open: () => panel && panel.open(), close: () => panel && panel.close(),
+  scene: () => B && { cubes: B.nC, balls: B.nB, inside: B.where.filter(([x, y]) => Math.hypot(x - CX, y - CY) < .8 && Math.abs(x - CX) < .7).length, right: B.where.filter(([x]) => x > .95).length, left: B.where.filter(([x]) => x < -.95).length, load: (B.load.position.y - 1.36) / 1.1 },
+  state: () => ({ ...(panel ? panel.state() : {}), form, take, cold: COLD[cold].id, pile, last, best: best.slice(), tries, tt, th, tc, parts: th ? parts(th, tc) : 0, hit, said: told }) };
+})(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script data-src="modules/02-thermofluids/lessons/t2/watch.html">window.LESSON.onEnd = () => window.JetPractice.mark('t2.watch');</script>
 <style data-src="kit/lesson/unit.css">
