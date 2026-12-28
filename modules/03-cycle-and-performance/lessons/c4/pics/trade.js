@@ -38,9 +38,17 @@ P.swap = svg(480, 256, L.swap,
    solid part pushing. ESN 011's own share is step 12's question, so it has no number here */
 { const who = (y, name, k) => `${txt(8, y, name, 'b')}${side(52, y + 34, .56, k)}`, row = (y, o) => `${txt(472, y, `wind: ${f(o.x)} m/s`, '', 'end')}${[-9, 0, 9].map((d, i) => `<path class="air" d="M${104 + i * 5} ${y + 34 + d}H${(104 + o.x * .68).toFixed(1)}"/>`).join('')}${arr(100, y + 34, (100 + o.x * .73).toFixed(1), y + 34)}`,
   en = (y, o) => `<rect x="8" y="${y + 60}" width="464" height="20" class="soft"/><rect x="8" y="${y + 60}" width="${(464 * o.p).toFixed(1)}" height="20" class="solid"/>`;
-P.wind = svg(480, 258, `Two engines have just passed. Behind ESN 011, as one jet, the air moves at about ${f(C.fs)} metres per second. Behind the fighter-class engine it moves at ${f(X.x)}. A bar for each shows the energy given to the air: most of ESN 011’s pushes the aircraft, but only ${f(100 * X.p)} percent of the fighter-class engine’s. The rest is wind.`,
-  `${cue(0, who(24, 'ESN 011', 1))}${cue(1, row(24, H))}${cue(2, who(138, 'fighter-class', 0) + row(138, X))}
-  ${cue(4, `${en(24, H)}${en(138, X)}`)}${cue(5, txt(8, 250, 'solid: pushes the aircraft', 'b'))}`); }
+/* the step asks first (find: in lesson.js): until the answer (.q1) neither the wind nor the bars are there */
+L.wind = 'Two engines have just passed, ESN 011 and a fighter-class engine, with the same thrust. The fighter-class engine burned more fuel. Where did the extra go?';
+D.wind = `Behind ESN 011, as one jet, the air moves at about ${f(C.fs)} metres per second. Behind the fighter-class engine it moves at ${f(X.x)}. A bar for each shows the energy given to the air: most of ESN 011’s pushes the aircraft, but only ${f(100 * X.p)} percent of the fighter-class engine’s. The rest is wind.`;
+const q1 = h => `<g class="q1">${h}</g>`;
+P.wind = svg(480, 258, L.wind,
+  `${cue(0, who(24, 'ESN 011', 1) + who(138, 'fighter-class', 0))}<g class="q0">${txt(126, 64, 'what is left here?', 'k')}${txt(126, 178, 'and what here?', 'k')}</g>${q1(`${cue(1, row(24, H))}${cue(2, row(138, X))}
+  ${cue(4, `${en(24, H)}${en(138, X)}`)}${cue(5, txt(8, 250, 'solid: pushes the aircraft', 'b'))}`)}`, { done: D.wind });
+{ const name = (y, n, k) => `${txt(0, y + 12, n, 'b')}${side(23, y + 27, .27, k)}`, wind = (y, o) => `${txt(280, y + 12, `wind: ${f(o.x)} m/s`, '', 'end')}${[-5, 0, 5].map((d, i) => `<path class="air" d="M${50 + i * 3} ${y + 27 + d}H${(48 + o.x * .42).toFixed(1)}"/>`).join('')}${arr(48, y + 27, (46 + o.x * .45).toFixed(1), y + 27)}`,
+  bars = (y, o) => `<rect x="0" y="${y + 38}" width="280" height="5" class="soft"/><rect x="0" y="${y + 38}" width="${(280 * o.p).toFixed(1)}" height="5" class="solid"/>`;
+P.windShort = P.short(106, L.wind,
+  `${cue(0, name(0, 'ESN 011', 1) + name(46, 'fighter-class', 0))}<g class="q0">${txt(58, 32, 'what is left here?', 'k')}${txt(58, 78, 'and what here?', 'k')}</g>${q1(`${cue(1, wind(0, H))}${cue(2, wind(46, X))}${cue(4, bars(0, H) + bars(46, X))}${cue(5, txt(0, 103, 'solid: pushes the aircraft', 'b'))}`)}`, { done: D.wind }); } }
 
 /* the trade: TSFC against specific thrust at ESN 011's flight speed and thermal efficiency (the simple model): a straight line */
 const x = s => 62 + 388 * s / 600, y = c => 194 - 152 * c / 30, dot = o => `<circle cx="${x(o.x).toFixed(1)}" cy="${y(o.c).toFixed(1)}" r="7" class="pt"/>`;

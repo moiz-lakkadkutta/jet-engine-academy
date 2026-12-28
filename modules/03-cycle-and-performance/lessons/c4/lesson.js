@@ -78,7 +78,12 @@ const B = [
     why: `Its fan is ${f(H.d, 2)} m across instead of ${f(X.d, 2)} m. Faster than sound, a wide engine has too much drag, and its thrust falls faster as the aircraft speeds up. So the fighter’s designer pays with fuel. The model’s ${f(H.c, 1)} is a little under the ${f(C.tsfc, 2)} you found, because it treats all the air as one even jet. The thermal efficiency, the same for both here, is the share of the fuel’s heat that becomes moving air.` },
   more: `Why does the big fan’s thrust fall faster? Thrust comes from the speed the engine adds. As the aircraft speeds up, the air comes in faster, and less speed is added to it. So an engine that adds only ${f(C.fs)} metres per second loses a larger share of its thrust than one that adds ${f(X.x)}.`,
   tone: 'curious', say: `The fighter’s engine needs much more fuel for the same thrust. Is the lower number always the better engine?` },
-{ ch: 3, pic: P.wind,
+/* the learner says where the extra fuel goes before it is told; the line (and "Explain again") waits for that tap: kit/fun/find.js, fun/quiet.js */
+{ ch: 3, pic: P.wind, get picNarrow() { return P.phone(P.wind, P.windShort); }, find: 'Your turn first: where does the extra fuel go? Then you hear the answer.',
+  ask: { q: 'Both engines make the same thrust, and both turn the same share of the fuel’s heat into moving air. The fighter-class engine burns more. Where does its extra fuel end up?', choices: ['In more thrust', 'In faster wind behind the engine', 'In more heat that never moves any air'], ans: 1,
+    whyNot: ['Both engines make the same thrust here. Look at what they do to the air instead.', '', 'The share of the heat that moves air is the same for both. What does the fighter’s engine do to its air that ESN 011’s does not?'],
+    hints: ['For the same thrust, the fighter’s engine takes in only a fifth of the air. What must it do to that air?', 'Which air moves faster once the engine has passed?'],
+    why: 'In the wind. Less air must be thrown harder for the same push, and fast air carries much more energy away.' },
   say: `Where does the extra fuel go? After ESN 011 has passed, its jet is wind, at about ${f(C.fs)} metres per second. Behind the fighter-class engine, the wind moves at ${f(X.x)}. Engineers call this wind the wake. The energy left in that wind is wasted. The share that pushes the aircraft is the propulsive efficiency.`,
   more: `Two people stand in boats and throw stones backwards to move. One throws a heavy stone slowly, the other a light stone fast. The push can be the same, but the fast stone carries away more energy. Here ${f(100 * X.p)} percent of the energy pushes the aircraft with the fighter-class engine. With ESN 011’s kind it is more, and you will work it out. All the air is treated as one jet (unit c3).` },
 { ch: 3, pic: P.trade, get picNarrow() { return P.phone(P.trade, P.tradeShort, true); },
@@ -100,7 +105,7 @@ const B = [
 ];
 
 window.LESSON = {
-  id: 'c4-watch', v: 2, title: 'The number airlines buy', tag: 'c4 · Watch · 4 min to listen, about 12 with the questions',
+  id: 'c4-watch', v: 2, title: 'The number airlines buy', tag: 'c4 · Watch · 4 min to listen, about 13 with the questions',
   chapters: [`${f(C.t)} tonnes`, 'Fuel for each thrust', 'Thrust from each kilogram', 'The trade'], steps: B, sources: SRC, back: 'index.html', backLabel: 'Back to the unit', keyHref: 'index.html#key',
   recap: [`TSFC = fuel each second ÷ net thrust: ${f(C.tsfc, 2)} ${U1} for ESN 011 at cruise. Lower means less fuel for the same thrust. Compare it only at the same height and flight speed, and at a similar throttle setting. It is the uninstalled value: the engine alone, without its casing’s drag.`,
     `Specific thrust = net thrust ÷ air flow: ${f(C.fs, 1)} N for each kg/s. High means small and light, low means big. Compare it, too, only at the same height and flight speed.`,
