@@ -91,7 +91,7 @@ Core P1, P2, P4, P5, P6, plus:
 - **Never told:** the number of our own turbine's stages (the Do asks for it) and what explains the 7 times the work (step 2 asks). The five wheels in the cut-open turbine stand for "many".
 - The drawings are simple shapes, not to scale. No person is named.
 
-**The voice.** The captions are written for a recorded voice (about 667 words in the Watch). There is no recording yet: until then the browser's voice reads them. With a recording, step 14's prompt stays silent (`fun/quiet.js`), replies are text only, and a recording that breaks goes on in silence; the browser's voice reads only when the page has no recording. `test/voiced.mjs` gives the tests the page in both states.
+**The voice.** Hope (ElevenLabs, voice uYXf8XasLslADfZ2MB4u, eleven_v4) speaks the opening (29.0 s) and the 17 Watch lines (242 s), one clip a step: `fun/open-voice.js` and `voice.js`, both written by a script from the finished recordings, never by hand and never by `build-voice.mjs`. Captions are the recorded words, with figures, φ and ψ on the screen. Step 14's prompt stays silent (`fun/quiet.js`); replies, hints and "Explain again" are text only. A recording that breaks goes on in silence. Without the two files the browser's voice reads everything. `test/voiced.mjs` gives the tests the page in both states.
 
 ## The turbine stage in 3D (fun/stage3d.js)
 

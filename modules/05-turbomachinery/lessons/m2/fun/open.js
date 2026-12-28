@@ -51,12 +51,12 @@ ${sign(86, 'φ', 'flow', 'var(--q-axial,var(--jo-ok))', 'phi')}${sign(200, 'ψ',
 
 const LINES = [
   { t: 0, scene: 'fleet', say: 'This really happened. It is 1897, and the navy’s great ships lie in long rows.' },
-  { t: 5.6, scene: 'fleet', say: 'A tiny boat races past them all!', moves: { dash: 0, name: 1.3 } },
-  { t: 8.9, scene: 'inside', say: 'Inside, steam blows through wheels of blades. That is a turbine.', moves: { turbine: 3 } },
-  { t: 13.3, scene: 'three', say: 'First, it had one turbine. Now three share the work.', moves: { three: 2.2 } },
-  { t: 17.5, scene: 'wheel', say: 'So how much can you ask... of one wheel of blades?', moves: { ask: 1.6 } },
-  { t: 21.4, scene: 'esn', say: 'Our own engine has a turbine too, right behind the fire.', moves: { here: 1.3 } },
-  { t: 25.3, scene: 'esn', say: 'How do you judge it? With three numbers. Let’s find them!', moves: { phi: 0.3, psi: 0.8, share: 1.3 } }];
+  { t: 6.68, scene: 'fleet', say: 'A tiny boat races past them all!', moves: { dash: 0, name: 1.24 } },
+  { t: 9.89, scene: 'inside', say: 'Inside, steam blows through wheels of blades. That is a turbine.', moves: { turbine: 2.97 } },
+  { t: 14.62, scene: 'three', say: 'First, it had one turbine. Now... three share the work.', moves: { three: 2.42 } },
+  { t: 18.69, scene: 'wheel', say: 'So how much can you ask... of one wheel of blades?', moves: { ask: 1.53 } },
+  { t: 22.43, scene: 'esn', say: 'Our own engine has a turbine too, right behind the fire.', moves: { here: 0.86 } },
+  { t: 25.86, scene: 'esn', say: 'How do you judge it? With three numbers. Let’s find them!', moves: { phi: 1.15, psi: 1.36, share: 1.54 } }];
 
 const CSS = `.jo{--jo-back:linear-gradient(var(--jo-top),color-mix(in srgb,var(--jo-high) 70%,var(--jo-top)) 46%,var(--jo-top))}
 .jo .wv{animation:m2o-wave 3s linear infinite;animation-duration:calc(2s + var(--i)*1s)}.jo .dash{transform:translateX(-90px);opacity:0}.m-dash .dash{transform:translateX(262px);opacity:1;transition:transform 3s cubic-bezier(.3,.1,.5,1),opacity .3s}.jo .bobs{animation:m2o-bob .5s ease-in-out infinite alternate}
@@ -64,7 +64,7 @@ const CSS = `.jo{--jo-back:linear-gradient(var(--jo-top),color-mix(in srgb,var(-
 .jo .one{transition:opacity .4s}.m-three .one{opacity:0}.jo .screw{animation:m2o-sc .3s linear infinite alternate}.jo .spin{animation:m2o-spin 5s linear infinite}
 @keyframes m2o-wave{to{transform:translateX(-40px)}}@keyframes m2o-bob{from{transform:translateY(-1.500px) rotate(-1deg)}to{transform:translateY(1.500px) rotate(.4deg)}}@keyframes m2o-bl{to{transform:translateY(10px)}}@keyframes m2o-st{to{stroke-dashoffset:-38}}@keyframes m2o-sh{to{stroke-dashoffset:-28}}@keyframes m2o-sc{from{transform:scaleY(1)}to{transform:scaleY(-1)}}@keyframes m2o-spin{to{transform:rotate(360deg)}}`;
 
-window.JetOpen.make({ id: 'm2', lines: LINES, end: 29.6, css: CSS, voice: () => window.M2_OPEN_VOICE,
+window.JetOpen.make({ id: 'm2', lines: LINES, end: 29.04, css: CSS, voice: () => window.M2_OPEN_VOICE,
   scenes: { fleet: FLEET, inside: INSIDE, three: THREE, wheel: WHEEL, esn: ESN },
   card: { title: 'Meet ESN 011', who: 'This is ESN 011, the airliner engine you help to build and test in this course.',
     can: 'At the end you can judge any stage of a fan, a compressor or a turbine by three numbers, and choose the size of ESN 011’s turbine.' } });

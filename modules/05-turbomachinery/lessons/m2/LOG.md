@@ -56,3 +56,10 @@ Counted the way f2's and f3's were: every part once, with three right answers fo
 | Do | a prediction, seven numbers by hand, the answer | 15 |
 
 - It is an estimate: nobody has been timed on m2, and 2 minutes a problem is an assumption. **Not counted:** the opening, the stage in 3D, and practising until it sticks.
+
+## The recorded voice (sample/m2-voice, 28 December 2026)
+
+- Hope speaks the opening (29.0 s) and the 17 Watch lines (242.2 s): 20 kbps, 888 kB, page 1.93 MB (at 22 kbps it was 2.01 MB, over the limit). The script that writes `voice.js` and `fun/open-voice.js` refuses a caption whose words are not the recorded ones. Do not run `build-voice.mjs` on this unit: it would record another voice.
+- Captions follow the recording: pauses and commas where she makes them, and step 10 says "R is 1, minus ψ/2" (before: "1 minus ψ over 2"). The opening's times and moves are the recording's, so a visitor without sound sees it at the same pace.
+- `test/open.mjs` holds each of the nine moves against the moment its word is spoken, with a planted fault. `test/phones.mjs` has a new part, `twice`: two wrong answers in one visit, both orders, steps 14 and 16, at 360x640, 375x667 and 390x664, with a planted fault.
+- At 360x640 step 14's reply after two misses ends just above the edge: do not make it longer.
