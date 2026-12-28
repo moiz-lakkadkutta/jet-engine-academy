@@ -185,6 +185,7 @@ Listening time is an estimate: 528 spoken words at about 138 words a minute is j
 - The gate found that the board of step 11 went back to "1 kg, 1 degree" after the right tap. It now shows cp − cv = R at once and then builds up with the voice. Below 380 px the 3D button has no icon, so it stays off the chapter's name and the formula.
 - In the Do, the last question stood about 800 px below the reply that leads to it, with nothing pointing there. It now stands right under that reply, beside the slider it asks for. test/do.mjs checks it (9 of 9 predictions failed before). All other messages of the Do were measured at 390x664 and 360x640: each can be read whole.
 - test/short.mjs: one planted fault was caught only by chance (about 15 times in 16). It is certain now; the check itself is unchanged.
+- test/open.mjs: the planted clock fault went unseen when the first frame after Play came more than 40 ms late (8 of 8 with a frame held back 80 ms). The frames now say 400 ms, and it is seen 8 of 8. The check itself is unchanged.
 - skills.js: only the choice of the next problem type asks the running mission first. Without missions (review page, other lessons) it works as before.
 
 ### The time: about 70 minutes
