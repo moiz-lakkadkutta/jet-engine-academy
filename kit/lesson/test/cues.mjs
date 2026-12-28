@@ -241,6 +241,8 @@ part(async () => { const { page, ctx } = await open(FIX.replace('?mute', '?mute#
    question heading shows above the bar, under the whole picture when the step is opened, and on arrival by › the heading sits
    just above the bar with as much of the picture as fits (dockAsk's stackAsk; the share is reported, at least half) */
 const M1 = 'modules/05-turbomachinery/lessons/m1/watch.html?mute';
+/* a step that asks lets Next on only once it is answered: the right choice first, then a still board. A step that asks nothing: as it was */
+const answered = async page => { const a = await page.evaluate(() => { const q = LESSON.steps[__lesson.idx()].ask; return q && q.choices ? q.ans : -1; }); if (a < 0) return; await page.click(`.ask .choices button[data-j="${a}"]`); await page.evaluate(() => __lesson.pause()); await page.waitForTimeout(600); };
 const onScreen = page => page.evaluate(() => {
   const bar = document.querySelector('.controls').getBoundingClientRect().top, bad = [];
   const box = (sel, name) => { const e = document.querySelector(sel); if (!e || e.closest('[hidden], .off')) return; const r = e.getBoundingClientRect();
@@ -395,7 +397,7 @@ for (const [w, h] of [[1280, 800], [390, 844]]) part(async () => {
 /* (t) a morph never double-prints: on the board (m1 7→8: the old terms fade out over 250 ms, the new ones in after them) and
    in the picture (the fixture's onlyA ghost and new onlyB part), no frame has an old and a new part both above 0.5 opacity */
 part(async () => { const { page, ctx } = await open(M1.replace('?mute', '?mute#step=7'));
-  await page.waitForTimeout(600);
+  await page.waitForTimeout(600); await answered(page);
   const s = await page.evaluate(() => new Promise(res => {
     const out = [], t0 = performance.now(), op = e => +getComputedStyle(e).opacity;
     document.querySelector('#next').click();
@@ -481,7 +483,7 @@ for (const n of [2, 13]) part(async () => {
    new term on its way in (above 0.3 opacity), overlap a kept term that is still sliding (more than 2 px from its place) */
 for (const n of [3, 4, 7]) part(async () => {
   const { page, ctx } = await open(M1.replace('?mute', `?mute#step=${n}`));
-  await page.waitForTimeout(600);
+  await page.waitForTimeout(600); await answered(page);
   const r = await page.evaluate(() => new Promise(res => {
     const keys = new Set([...document.querySelectorAll('#eq [data-k]')].map(e => e.dataset.k)), t0 = performance.now(), old = [], nu = []; let moving = 0, ghosts = 0, fresh = 0;
     document.querySelector('#next').click();
