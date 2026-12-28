@@ -12,7 +12,7 @@ Unit id `c4` · module `03-cycle-and-performance` · exit level **L1**. Topic ba
 
 Two engines of ESN 011's kind on an 8-hour flight burn about 35 tonnes of fuel at cruise. Cut one number by 1 % and each flight saves about 350 kg. Which number? The calculation answers it: fuel flow ÷ thrust, 0.6153 kg/s ÷ 40.05 kN = 15.36 g/(kN·s), the thrust specific fuel consumption (TSFC).
 
-## Watch (≤ 4 min to listen, about 10 with the questions)
+## Watch (≤ 4 min to listen, about 14 with the questions)
 
 | Ch | Steps | What happens |
 |---|---|---|
@@ -71,3 +71,32 @@ Core P1, P2, P4, P5, P6, plus:
 - Trade curve and Do: one fully expanded jet, thermal efficiency held at 44.0 %; propulsive = 2/(2 + Fs/V0). That simple model gives 15.2, not 15.36, at ESN 011's specific thrust, because the real engine has two jets. Say so; do not hide the gap.
 - Choose the fuel limit so the exact answer is not a whole number and sits clearly below 101 (for example 34 t gives a specific thrust in the mid 80s). Recompute it.
 - c3 is being built at the same time and owns the efficiencies: use its words ("thermal", "propulsive", "overall"), and re-teach in one line what you need. Don't edit it.
+
+# The lesson since December 2026: opening, missions, 3D, a shorter Practise
+
+**One idea, two numbers that pull against each other:** the fuel for each push, and the size of the engine. Fuel has one warm colour, air one cool colour, in the Watch's pictures, the 3D part and the missions (`fun/look.css`). Words and shapes say it without colour.
+
+## The opening (`fun/open.js`): fact by fact
+
+One source, read in full on 28 December 2026: Smithsonian National Air and Space Museum, "Rutan Voyager", airandspace.si.edu/collection-objects/rutan-voyager/nasm_A19880548000.
+
+| In the opening | In the source |
+|---|---|
+| 1986, a runway in California | "lifted off from Edwards Air Force Base, California, at 8:01:44 a.m. … on December 14, 1986" |
+| Almost three quarters of its weight is fuel | "3,181 kilograms (7,011 pounds) of fuel aboard at takeoff amounted to 72.3 percent of its gross takeoff weight" |
+| Around the world without one stop | "the first nonstop, non-refueled flight around the world" |
+| Nine days later it lands where it began | "Nine days later it returned"; "they landed a few hours later at Edwards Air Force Base" |
+| Both pilots are safe | "both were in remarkably good condition at the end of the flight" |
+| Only 48 kilograms are left | "At the end of the flight only 48 kilograms (106 pounds) of fuel remained" |
+
+- Left out: both winglets were damaged at take-off, a storm, and the rear engine stopped for four minutes on the last morning. The opening doesn't say that the flight was easy.
+- Nobody is named. Voyager's engines drove propellers, so its numbers are never set beside ESN 011's.
+- It asks how much fuel a push costs and doesn't answer: that is the Watch. It doesn't hint that the lowest number isn't always best (step 9).
+- Picture of ESN 011: the course's 3D engine, the lesson's own copy of the picture made for t1 (`fun/engine-picture.js`).
+- There is no recording yet: the browser's voice reads. A recording goes into `fun/open-voice.js` without another change. If a recording is broken or refused, the opening goes on in silence.
+
+## The step that asks before it tells
+
+Step 10 used to say at once where the extra fuel goes. Now the learner says it first. The line is unchanged and answers the tap (`kit/fun/find.js`). Before the tap the picture shows two engines and no wind. With a recording the prompt gets a clip of silence, so the lesson keeps one voice (`fun/quiet.js`).
+
+Replies of steps 2, 5 and 9 ended below a phone's screen. They are shorter; steps 5 and 9 say the rest in "Explain again".
