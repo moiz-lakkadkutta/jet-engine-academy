@@ -11,9 +11,9 @@ L.air = `ESN 011 from the side at cruise. ${f(C.W2, 1)} kilograms of air go in e
 D.air = `For each kilogram of air that enters every second, ESN 011 makes ${f(C.fs, 1)} newtons of net thrust at cruise.`;
 P.air = svg(480, 214, L.air,
   `${side(350, 66, .9)}
-  ${cue(1, `${lanes(186, 276, 66, [-30, -15, 15, 30])}${txt(8, 26, `${f(C.W2, 1)} kg/s air`, 'b')}`)}
-  ${cue(2, `${thrust(272, 156, 66)}${txt(8, 76, `${f(C.F, 2)} kN`, 'b')}${txt(8, 108, 'net thrust', 'k')}`)}
-  ${cue(3, `<path class="ax" d="M8 138H472"/><path class="air" d="M8 180H66"/>${txt(80, 190, '1 kg/s')}<path class="ln2" d="M190 180h28" marker-end="url(#c4-ah)"/><g class="q0">${txt(250, 190, '? newtons', 'b')}</g><g class="q1">${txt(250, 190, `${f(C.fs, 1)} newtons`, 'b')}</g>`)}`,
+  ${cue(2, `${lanes(186, 276, 66, [-30, -15, 15, 30])}${txt(8, 26, `${f(C.W2, 1)} kg/s air`, 'b')}`)}
+  ${cue(3, `${thrust(272, 156, 66)}${txt(8, 76, `${f(C.F, 2)} kN`, 'b')}${txt(8, 108, 'net thrust', 'k')}`)}
+  ${cue(4, `<path class="ax" d="M8 138H472"/><path class="air" d="M8 180H66"/>${txt(80, 190, '1 kg/s')}<path class="ln2" d="M190 180h28" marker-end="url(#c4-ah)"/><g class="q0">${txt(250, 190, '? newtons', 'b')}</g><g class="q1">${txt(250, 190, `${f(C.fs, 1)} newtons`, 'b')}</g>`)}`,
   { done: D.air });
 
 /* Steps 6 to 12 have one drawing for every screen. A small window (200 % zoom: 640 x 400) shows it 256 px wide, where the smallest
@@ -84,9 +84,9 @@ P.sym = {
 /* the same moments on a short phone (common.js `short`), on the same cues */
 P.airShort = P.short(66, L.air,
   `${side(236, 22, .46)}
-  ${cue(1, `${[6, 14, 30, 38].map((y, i) => `<path class="air" d="M${148 + (i % 2) * 5} ${y}H196"/>`).join('')}${txt(0, 14, `${f(C.W2, 1)} kg/s air`, 'b')}`)}
-  ${cue(2, `${thrust(196, 150, 22)}${txt(0, 34, `${f(C.F, 2)} kN net thrust`, 'b')}`)}
-  ${cue(3, `<path class="ax" d="M0 45H280"/><path class="air" d="M0 57H26"/>${txt(34, 62, '1 kg/s')}<path class="ln2" d="M88 57h18" marker-end="url(#c4-ah)"/><g class="q0">${txt(118, 62, '? newtons', 'b')}</g><g class="q1">${txt(118, 62, `${f(C.fs, 1)} newtons`, 'b')}</g>`)}`,
+  ${cue(2, `${[6, 14, 30, 38].map((y, i) => `<path class="air" d="M${148 + (i % 2) * 5} ${y}H196"/>`).join('')}${txt(0, 14, `${f(C.W2, 1)} kg/s air`, 'b')}`)}
+  ${cue(3, `${thrust(196, 150, 22)}${txt(0, 34, `${f(C.F, 2)} kN net thrust`, 'b')}`)}
+  ${cue(4, `<path class="ax" d="M0 45H280"/><path class="air" d="M0 57H26"/>${txt(34, 62, '1 kg/s')}<path class="ln2" d="M88 57h18" marker-end="url(#c4-ah)"/><g class="q0">${txt(118, 62, '? newtons', 'b')}</g><g class="q1">${txt(118, 62, `${f(C.fs, 1)} newtons`, 'b')}</g>`)}`,
   { done: D.air });
 const lowFan = (x, y, o) => `<g transform="translate(${x} ${y}) scale(.4)">${fan(0, 0, o.d / 2 * K)}</g>`;
 P.sizesShort = P.short(67, L.sizes,
