@@ -7,10 +7,18 @@
     {"run": "keyboard.mjs", "args": ["--width", "{width}", "--built"]},
     {"run": "keys.mjs", "args": ["--width", "{width}"]},
     {"run": "labels.mjs", "args": ["--width", "{width}"]},
+    {"run": "missions.mjs"},
+    {"run": "open.mjs", "args": ["--width", "{width}"]},
+    {"run": "phones.mjs"},
+    {"run": "quiet.mjs"},
     {"run": "referee.mjs"},
-    {"run": "routes.mjs"}
+    {"run": "routes.mjs"},
+    {"run": "short.mjs"},
+    {"run": "stage3d.mjs"},
+    {"run": "visitor.mjs"}
   ],
   "helpers": {
+    "voiced.mjs": "the built page without and with a recording, for open, visitor and quiet; checks nothing",
     "serve.mjs": "the page server and page opener the tests share",
     "frames.mjs": "takes pictures for a design review; checks nothing",
     "copy.mjs": "writes copy.md, the list of the lesson's words; checks nothing"

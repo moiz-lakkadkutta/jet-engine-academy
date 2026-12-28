@@ -20,3 +20,31 @@
 | Lead: small phones, exam text | with the above | see the commits | The opening picture’s turbine wheel and both titles stand higher, so “300 kJ out” is nearest to its bar (932x430) and the title is clear of the wheel. The exam question gives the list of what to find first and is shorter, with every given value kept. Short phones: a shared fault, m2-KCR-32 |
 | Persona panel round 2, section A (the 3 High) | on top of main ae78768 | see the commit | Step 8 is now steps 8 (what R is, with a question) and 9 (the average swirl, R = 0). Step 11 is now steps 12 (the fan’s rotor) and 13 (the turbine’s rotor, the vanes, with a question): 17 steps. The narration is 640 words (4.00 min at 160 words a minute), from 633 (3.96). The Watch’s time on the page is 12 min, from 10: two more questions. The Do asks for the stage count after the first loading; nothing in the Do or the Watch gives it before (`test/unit-page.mjs`, `test/routes.mjs`). `test/routes.mjs` now fails when a Watch question has no worked route: it passed silently on a value that was not a number |
 | Persona panel round 2, sections B and C | on top of eb6977e | see the commits | Practise: named replies for the slips the testers made, R in percent, an unbracketed root; the full compressor chain is a type of its own (m2.angles has 5 types, from 4); the learner supplies the sign of the swirl out; no compressor problem with a given axial speed slows the flow below a speed ratio of 0.72; turbocharger wheels 20 to 40 mm; one more formula derives R from the rotor’s share. Watch: step 6 says 1.17 times, squared 1.4 (still 640 words, 4.00 min); stations 1 and 2 are explained where the first turbine formula is asked. Do: the chart shows the prediction and marks what the hand work finds; R in percent is free; one live region; the low reaction is in the visible reply; the parts list says “in progress” and “one question left”. The Do’s time is 15 min in both places. Finding 65: the unit, the player and the shell reload the page only from the two reset buttons; nothing else replaces it while a learner answers |
+
+## Missions, an opening, a short Practise and the stage in 3D (28 December 2026)
+
+- **Eight missions** build the test of one turbine stage: shaft, gas channel, moving blades, still vanes, flow probe, speed sensor, computer, disc. Nothing new is stored: a mission is read from the learner's record. The picture never shows two stages, because the Do asks how many there are.
+- **Three right answers finish a skill's mission,** of three types, easy to harder. A miss costs nothing, and an opened solution does not count. The full practice is behind "Practise more until it sticks", unchanged.
+- **The opening** (`fun/open.js`): seven sentences, about 30 s. Facts: `brief.md`, "The opening, fact by fact".
+- **Step 14 asks before it tells.** Where does the slow air break away first? The learner taps the fan or the turbine; the explanation answers that tap.
+- **Captions** follow the words written for the recorded voice. Every step keeps its number of sentences.
+- **What failed first:**
+  - Step 14's picture swelled as a whole when it answered, so its labels touched. It now fades in.
+  - `cues.mjs` and `labels.mjs` stood still at step 14, because it waits for a tap. They tap now. This also showed that "step 5 at 1280" had been measured on step 4, whose question blocks Next; the test now answers it and checks that it arrived.
+  - The wheel in 3D was cut off at the edge, and the word "gas" with it.
+  - The opening told its story in the wrong order ("now three" before "first one").
+  - `visitor.mjs` read hidden labels as visible: Chrome goes on calling an SVG text visible when its group has just been hidden. It now also asks whether the text takes up room.
+- **Not tested:** a real phone's speed in 3D, how any voice sounds, and how long a learner really takes.
+
+### The time: about 70 minutes
+
+Counted the way f2's and f3's were: every part once, with three right answers for each skill.
+
+| Part | Counted | Minutes |
+|---|---|---|
+| Review | 3 questions | 5 |
+| Watch | 4 min to listen, 8 questions | 15 |
+| Practise | 6 skills × 3 right answers = 18 problems, about 2 min each | 35 |
+| Do | a prediction, seven numbers by hand, the answer | 15 |
+
+- It is an estimate: nobody has been timed on m2, and 2 minutes a problem is an assumption. **Not counted:** the opening, the stage in 3D, and practising until it sticks.
