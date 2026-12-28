@@ -2,7 +2,8 @@
    the drawings and the card. The facts are NASA's and no more than NASA's (two pages of nasa.gov, "NASA's Ingenuity Mars Helicopter Succeeds in Historic First
    Flight" and "6 Things to Know About NASA's Ingenuity Mars Helicopter"): the date, the first powered, controlled flight on another planet, 39.1 seconds,
    air with 1 % of the pressure of ours, four blades in two rotors, many times faster than a passenger helicopter's on Earth, filmed by the rover Perseverance.
-   The fan's forty megawatts are M1.P in calc.js, 40.5 MW, which the lesson says itself in its first step.
+   The fan's "more than forty megawatts": M1.P in calc.js, 40.5 MW, is the bypass air's share alone, as the first step says; the core's air comes on top.
+   The question is how much work a blade does, not what it does to the air: a helicopter mostly throws its air down, a fan in its duct mostly spins it.
    Left out on purpose: how fast the rotors turn in numbers (near the answer of the Do), why there are two of them, and any sign of what a blade changes
    in the air (the question of the second step): so no dust under the helicopter, and an engine picture without lines of air. Simple shapes, not to scale. */
 (function () {
@@ -45,19 +46,19 @@ const CLOSE = svg('blade', 'The helicopter from close by, its rotors spinning. O
 /* --- 3 · our own engine, the course's 3D engine (fun/engine-picture.js); a line points to its fan. Then the helicopter and the fan, and one sheet for both --- */
 const E = window.M1_ENGINE, EW = 372, EH = r1(EW * E.h / E.w);
 const FAN = `<circle r="27" fill="var(--jo-top)" stroke="var(--jo-metal-1)" stroke-width="4"/>${many(12, i => `<path d="M-2-7Q-5-16 0-24L7-22Q3-14 3-6Z" transform="rotate(${i * 30})" fill="var(--jo-metal-2)"/>`)}<circle r="8" fill="var(--jo-text)"/>`;
-const ESN = svg('esn', 'ESN 011, the course’s big airliner engine, cut open. A line points to its fan: 40 megawatts. Then the little helicopter and the fan stand side by side, with one sheet between them for one equation.',
+const ESN = svg('esn', 'ESN 011, the course’s big airliner engine, cut open. A line points to its fan: more than 40 megawatts. Then the little helicopter and the fan stand side by side, with one sheet between them for one equation.',
   `<image href="${E.src}" x="14" y="14" width="${EW}" height="${EH}"/><text x="322" y="40" text-anchor="middle" style="font-size:20px">ESN 011</text>
-<g class="o-on k-mw"><path d="M150 30L138 98" stroke="var(--jo-top)" stroke-width="7" stroke-linecap="round"/><path d="M150 30L138 98" stroke="var(--jo-sun)" stroke-width="3" stroke-linecap="round"/><circle class="glow" cx="138" cy="99" r="7" fill="var(--jo-sun)" stroke="var(--jo-top)" stroke-width="2"/><text x="138" y="22" text-anchor="middle" style="font-size:22px">fan: 40 MW</text></g>
+<g class="o-on k-mw"><path d="M150 30L138 98" stroke="var(--jo-top)" stroke-width="7" stroke-linecap="round"/><path d="M150 30L138 98" stroke="var(--jo-sun)" stroke-width="3" stroke-linecap="round"/><circle class="glow" cx="138" cy="99" r="7" fill="var(--jo-sun)" stroke="var(--jo-top)" stroke-width="2"/><text x="138" y="22" text-anchor="middle" style="font-size:22px">fan: over 40 MW</text></g>
 <g class="o-on k-one"><path d="M96 292H304" stroke="var(--jo-sun)" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/><g class="flown" transform="translate(66 292)"><circle r="33" fill="var(--jo-m1sky2)" stroke="var(--jo-metal-1)" stroke-width="4"/><g transform="translate(0 20) scale(.26)">${HELI}</g></g><path d="M126 270H268L274 276V314H126Z" fill="var(--jo-paper)"/><path d="M268 270V276H274Z" fill="var(--jo-metal-2)"/><text class="w" x="200" y="299" text-anchor="middle" style="font-size:19.6px">one equation</text><g transform="translate(330 292)">${FAN}</g></g>`);
 
 const LINES = [
   { t: 0, scene: 'mars', say: 'April 2021. A tiny helicopter stands on Mars.' },
   { t: 3.7, scene: 'mars', say: 'The air there is so thin... there’s hardly anything to push on.', moves: { thin: .5 } },
-  { t: 7.8, scene: 'mars', say: 'Its blades start to spin. Fast. Much faster than a helicopter’s on Earth.', moves: { spin: .3 } },
+  { t: 7.8, scene: 'mars', say: 'Its blades start to spin. Fast. Much faster than helicopter blades on Earth.', moves: { spin: .3 } },
   { t: 12.7, scene: 'mars', say: 'And it flies! Thirty-nine seconds, on another planet.', moves: { fly: .2 } },
-  { t: 16.4, scene: 'blade', say: 'So what does a spinning blade really do to the air?', moves: { ask: 1.4 } },
-  { t: 19.8, scene: 'esn', say: 'Our own engine’s fan gives forty megawatts to the air.', moves: { mw: 1.2 } },
-  { t: 23.3, scene: 'esn', say: 'One equation answers both. Let’s find it.', moves: { one: .2 } }];
+  { t: 16.4, scene: 'blade', say: 'So how much work does a spinning blade do on the air?', moves: { ask: 1.4 } },
+  { t: 19.8, scene: 'esn', say: 'Our own engine’s fan gives the air more than forty megawatts.', moves: { mw: 1.2 } },
+  { t: 23.3, scene: 'esn', say: 'One equation works for both. Let’s find it.', moves: { one: .2 } }];
 
 /* the dust in the sky, the rust of the ground and the dark of the carbon are mixed from the opening's own colours */
 const mix = (a, p, b) => `color-mix(in srgb,var(--jo-${a}) ${p}%,var(--jo-${b}))`;
@@ -73,5 +74,5 @@ const CSS = `.jo{--jo-m1tan:${mix('sun', 48, 'tail')};--jo-m1high:${mix('m1tan',
 window.JetOpen.make({ id: 'm1', lines: LINES, end: 26.4, css: CSS, voice: () => window.M1_OPEN_VOICE,
   scenes: { mars: MARS, blade: CLOSE, esn: ESN },
   card: { title: 'Meet ESN 011', who: 'This is ESN 011, the airliner engine you help to build and test in this course.',
-    can: 'At the end you can work out what any fan, turbo or turbine does to each kilogram of air, find the angle at which it leaves the blade, tell when a blade asks too much, and find the slowest fan that still works.' } });
+    can: 'At the end you can find the work a fan, a turbocharger or a turbine does on each kilogram of air. You can tell when a blade asks too much of the air, and find the slowest fan that still works.' } });
 })();

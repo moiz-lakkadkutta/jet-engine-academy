@@ -53,7 +53,7 @@ const RIGHT = 'right = id => Math.min(NEED, sk(id).right || 0)', plants = [
   ['both', 'mastered, and not said', 'This answer also <strong>masters the skill</strong>.', '', /says both/],
   ['old', 'a finished mission starts again', 'finished = id => !!ORDER[id] && (!!sk(id).mastered || right(id) >= NEED)', 'finished = id => !!sk(id).mastered', /opens at the first|full practice|counts/],
   ['home', 'the home sends a finished learner back to Practise', "a.href = '#do';", '', /finished, not mastered/],
-  ['full', 'kinds that never come up', 'if (!drawing || !running(id)) return -1;', 'if (!drawing || !ORDER[id]) return -1; if (!running(id)) return 0;', /all six mastered|full stopped/]
+  ['full', 'kinds that never come up', 'if (!drawing || !running(id)) return -1;', 'if (ORDER[id] && finished(id)) return 0; if (!drawing || !running(id)) return -1;', /all six mastered|full stopped/]
 ];
 await Promise.all([0, 1, 2].map(async () => { while (plants.length) { const [part, what, a, z, says] = plants.shift(), n = finds(HTML, a); if (n !== 1) { fail++; console.log(`FAIL planted: "${what}" finds its place ${n} times`); continue; } const now = (await judge(put(HTML, a, z), [part])).bad; if (now.some(m => says.test(m))) pass++; else { fail++; console.log(`FAIL planted: ${what} is not caught (${now.join('; ').slice(0, 300) || 'nothing said'})`); } } }));
 await b.close(); console.log(`m1 short: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

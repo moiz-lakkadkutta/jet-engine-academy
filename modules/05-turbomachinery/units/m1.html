@@ -6409,8 +6409,8 @@ if(!start()){const w=new MutationObserver(()=>{if(start())w.disconnect();});w.ob
 'use strict';
 const JF=window.JetFun;
 const M=[
-{key:'watch',where:'watch',part:'fan shaft',c:'--fun-case',solid:true,name:'Meet the one equation',can:'You know what a spinning blade really does to the air.',icon:'M3 9H21V15H3ZM8 9V15M16 9V15'},
-{key:'m1.euler',where:'practise',part:'fan blades',c:'--fun-fan',name:'How much work?',can:'You can find the work a fan, a turbo or a turbine does on each kilogram.',icon:'M7 4Q16 7 14 20Q6 16 7 4Z'},
+{key:'watch',where:'watch',part:'fan shaft',c:'--fun-case',solid:true,name:'Meet the one equation',can:'You know the one equation behind every fan.',icon:'M3 9H21V15H3ZM8 9V15M16 9V15'},
+{key:'m1.euler',where:'practise',part:'fan blades',c:'--fun-fan',name:'How much work?',can:'You can find the work a fan, a turbocharger or a turbine does on each kilogram.',icon:'M7 4Q16 7 14 20Q6 16 7 4Z'},
 {key:'m1.tri',where:'practise',part:'still vanes',c:'--fun-vanes',name:'Which way does it leave?',can:'You can find the angle at which the air leaves a blade.',icon:'M4 20L20 8M4 20H21M13 20A9 9 0 0 0 11.200 14.600'},
 {key:'m1.derive',where:'practise',part:'fan computer',c:'--fun-violet',name:'Say it all in letters',can:'You can turn the equation round to find any part of it.',icon:'M4 5H20V16H4ZM9 20H15M12 16V20M8 12L11 9L13 11L16 8'},
 {key:'m1.pr',where:'practise',part:'pressure probe',c:'--fun-meter',name:'How much pressure?',can:'You can find the pressure a fan makes from its work.',icon:'M4 17A8.500 8.500 0 1 1 20 17M12 15L16 8'},
@@ -6713,6 +6713,7 @@ window.M1_ENGINE={w:780,h:515,src:'data:image/webp;base64,UklGRnxTAABXRUJQVlA4WA
 
 
 
+
 (function(){
 'use strict';
 const{lin,rad,svg,ACROSS}=window.JetOpen.draw,r1=v=>+v.toFixed(1),many=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
@@ -6753,19 +6754,19 @@ const CLOSE=svg('blade','The helicopter from close by, its rotors spinning. One 
 
 const E=window.M1_ENGINE,EW=372,EH=r1(EW*E.h / E.w);
 const FAN=`<circle r="27" fill="var(--jo-top)" stroke="var(--jo-metal-1)" stroke-width="4"/>${many(12,i=>`<path d="M-2-7Q-5-16 0-24L7-22Q3-14 3-6Z" transform="rotate(${i*30})" fill="var(--jo-metal-2)"/>`)}<circle r="8" fill="var(--jo-text)"/>`;
-const ESN=svg('esn','ESN 011, the course’s big airliner engine, cut open. A line points to its fan: 40 megawatts. Then the little helicopter and the fan stand side by side, with one sheet between them for one equation.',
+const ESN=svg('esn','ESN 011, the course’s big airliner engine, cut open. A line points to its fan: more than 40 megawatts. Then the little helicopter and the fan stand side by side, with one sheet between them for one equation.',
 `<image href="${E.src}" x="14" y="14" width="${EW}" height="${EH}"/><text x="322" y="40" text-anchor="middle" style="font-size:20px">ESN 011</text>
-<g class="o-on k-mw"><path d="M150 30L138 98" stroke="var(--jo-top)" stroke-width="7" stroke-linecap="round"/><path d="M150 30L138 98" stroke="var(--jo-sun)" stroke-width="3" stroke-linecap="round"/><circle class="glow" cx="138" cy="99" r="7" fill="var(--jo-sun)" stroke="var(--jo-top)" stroke-width="2"/><text x="138" y="22" text-anchor="middle" style="font-size:22px">fan: 40 MW</text></g>
+<g class="o-on k-mw"><path d="M150 30L138 98" stroke="var(--jo-top)" stroke-width="7" stroke-linecap="round"/><path d="M150 30L138 98" stroke="var(--jo-sun)" stroke-width="3" stroke-linecap="round"/><circle class="glow" cx="138" cy="99" r="7" fill="var(--jo-sun)" stroke="var(--jo-top)" stroke-width="2"/><text x="138" y="22" text-anchor="middle" style="font-size:22px">fan: over 40 MW</text></g>
 <g class="o-on k-one"><path d="M96 292H304" stroke="var(--jo-sun)" stroke-width="3" stroke-dasharray="2 7" stroke-linecap="round"/><g class="flown" transform="translate(66 292)"><circle r="33" fill="var(--jo-m1sky2)" stroke="var(--jo-metal-1)" stroke-width="4"/><g transform="translate(0 20) scale(.26)">${HELI}</g></g><path d="M126 270H268L274 276V314H126Z" fill="var(--jo-paper)"/><path d="M268 270V276H274Z" fill="var(--jo-metal-2)"/><text class="w" x="200" y="299" text-anchor="middle" style="font-size:19.6px">one equation</text><g transform="translate(330 292)">${FAN}</g></g>`);
 
 const LINES=[
 {t:0,scene:'mars',say:'April 2021. A tiny helicopter stands on Mars.'},
 {t:3.7,scene:'mars',say:'The air there is so thin... there’s hardly anything to push on.',moves:{thin:.5}},
-{t:7.8,scene:'mars',say:'Its blades start to spin. Fast. Much faster than a helicopter’s on Earth.',moves:{spin:.3}},
+{t:7.8,scene:'mars',say:'Its blades start to spin. Fast. Much faster than helicopter blades on Earth.',moves:{spin:.3}},
 {t:12.7,scene:'mars',say:'And it flies! Thirty-nine seconds, on another planet.',moves:{fly:.2}},
-{t:16.4,scene:'blade',say:'So what does a spinning blade really do to the air?',moves:{ask:1.4}},
-{t:19.8,scene:'esn',say:'Our own engine’s fan gives forty megawatts to the air.',moves:{mw:1.2}},
-{t:23.3,scene:'esn',say:'One equation answers both. Let’s find it.',moves:{one:.2}}];
+{t:16.4,scene:'blade',say:'So how much work does a spinning blade do on the air?',moves:{ask:1.4}},
+{t:19.8,scene:'esn',say:'Our own engine’s fan gives the air more than forty megawatts.',moves:{mw:1.2}},
+{t:23.3,scene:'esn',say:'One equation works for both. Let’s find it.',moves:{one:.2}}];
 
 
 const mix=(a,p,b)=>`color-mix(in srgb,var(--jo-${a}) ${p}%,var(--jo-${b}))`;
@@ -6781,7 +6782,7 @@ const CSS=`.jo{--jo-m1tan:${mix('sun',48,'tail')};--jo-m1high:${mix('m1tan',58,'
 window.JetOpen.make({id:'m1',lines:LINES,end:26.4,css:CSS,voice:()=>window.M1_OPEN_VOICE,
 scenes:{mars:MARS,blade:CLOSE,esn:ESN},
 card:{title:'Meet ESN 011',who:'This is ESN 011, the airliner engine you help to build and test in this course.',
-can:'At the end you can work out what any fan, turbo or turbine does to each kilogram of air, find the angle at which it leaves the blade, tell when a blade asks too much, and find the slowest fan that still works.'}});
+can:'At the end you can find the work a fan, a turbocharger or a turbine does on each kilogram of air. You can tell when a blade asks too much of the air, and find the slowest fan that still works.'}});
 })();
 </script>
 <script data-src="modules/05-turbomachinery/lessons/m1/pics/common.js">
@@ -7658,7 +7659,7 @@ more:'Euler’s equation needs nothing about the blade’s shape. Only the swirl
 
 {ch:1,pic:P.noSwirl,find:'Your turn first: pick an answer below. Then you hear why.',
 eq:[['dh|Δh₀|v'],['U2|U₂|v','V2|Vθ₂|v','mi|−|o','U1|U₁|v','V1|Vθ₁|v']],eqDone:[['dh|Δh₀|v'],['U2|U|v','V2|Vθ₂|v']],st:[],
-ask:{q:'The air arrives at our fan without swirl. Which part of the equation disappears?',choices:['U₂Vθ₂, for the air going out','U₁Vθ₁, for the air coming in','Neither: both are there'],ans:1,
+ask:{q:'The air arrives at our fan without swirl. Which part of the equation disappears?',choices:['U₂Vθ₂, for the air going out','U₁Vθ₁, for the air coming in','Neither: both parts stay'],ans:1,
 whyNot:['That part is for the swirl the blade leaves behind it. Which part belongs to the air in front of the blade?','','One of the two swirls is zero here. What is a blade speed times zero?'],
 hints:['1 is just before the blade, 2 is just after it.','Without swirl, Vθ is zero.'],
 why:'It is U₁Vθ₁. The air arrives without swirl, so Vθ₁ is zero, and U₁ times zero is zero.'},
@@ -8262,12 +8263,12 @@ function advice(s){
 const f=s.found,i=!f[0]&&(f[1]||s.u>SLOW)?0:!f[1]?1:f[2]?-1:2;if(i<0)return null;if(i===2)return[2,'b0'];
 return i===0&&s.u<FAST?[0,'u+']:i===1&&s.u>SLOW?[1,'u-']:[i,work(s)<M.dh?'b+':'b-'];
 }
-const MOVE={'u+':'Now turn the row faster.','u-':'Now slow the row down. Can you still get that work?','b+':'Bend the air more, up to the dashed line.','b-':'Bend the air less, down to the dashed line.',b0:'Now keep the blades spinning, but do no work at all.'};
+const MOVE={'u+':'Now turn the row faster.','u-':'Now slow the row down. Can you still get that work?','b+':'Bend it more, up to the mark on the work bar.','b-':'Bend it less, down to the mark on the work bar.',b0:'Now keep the blades spinning, but do no work at all.'};
 
 function say(s){
-if(!s.moved)return'The blades sweep past, and the air leaves bent the way they go. Bend it more: what happens to the work?';
+if(!s.moved)return'The blades sweep past, and the air leaves bent the way they go: that is swirl. Bend it more: what happens to the work?';
 const l=level(s),is=l==='none'?'The blades slice through, and the air leaves straight. No work at all!':l==='too little'?'The air leaves bent, so work was done on it, but too little.':l==='too much'?'That is more work than we want.'
-:{fast:'A fast row needs only a gentle bend for the work we want.',slow:'A slow row does the same work, with a bigger bend.',medium:'Just the work we want, at a medium speed.'}[pace(s)];
+:{fast:'A fast row needs less bend for the work we want.',slow:'A slow row does the same work, but needs more bend.',medium:'Just the work we want, at a medium speed.'}[pace(s)];
 const a=advice(s);return`${s.just>=0?'Found it! ':''}${is} ${a?MOVE[a[1]]:'All three found. Play on!'}`;
 }
 
@@ -8315,7 +8316,7 @@ const SIDE=`<div class="r3d-low"><div class="r3d-now"><div>${row('u','blade spee
 <div class="r3d-box" aria-hidden="true"><p>area = work</p><div><s></s><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M${CURVE}"/></svg></div></div></div>
 <div class="r3d-ls">${lever('u','How fast the row turns','slow','fast')}${lever('b','How far the blades bend the air','none','far')}</div>
 <ul class="r3d-f" aria-label="Three things to find"></ul></div>
-<p class="r3d-note">The box is as wide as the blade speed and as tall as the swirl. If its corner touches the dashed line, it holds the work we want. Simplified: a ring of blades, cut open and laid flat, at one distance from the middle. The air comes straight in. Not to scale. These blades bend the air as far as you ask; real ones cannot.</p>`;
+<p class="r3d-note">The box is as wide as the blade speed and as tall as the swirl. If its corner touches the dashed curve, it holds the work we want. Simplified: a ring of blades, cut open and laid flat, at one distance from the middle. The air comes straight in. Not to scale. These blades bend the air as far as you ask; real ones cannot.</p>`;
 
 
 let box,panel=null,s=fresh(),held=false,B=null;

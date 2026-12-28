@@ -8,8 +8,8 @@
 'use strict';
 const JF = window.JetFun;
 const M = [
-  { key: 'watch', where: 'watch', part: 'fan shaft', c: '--fun-case', solid: true, name: 'Meet the one equation', can: 'You know what a spinning blade really does to the air.', icon: 'M3 9H21V15H3ZM8 9V15M16 9V15' },
-  { key: 'm1.euler', where: 'practise', part: 'fan blades', c: '--fun-fan', name: 'How much work?', can: 'You can find the work a fan, a turbo or a turbine does on each kilogram.', icon: 'M7 4Q16 7 14 20Q6 16 7 4Z' },
+  { key: 'watch', where: 'watch', part: 'fan shaft', c: '--fun-case', solid: true, name: 'Meet the one equation', can: 'You know the one equation behind every fan.', icon: 'M3 9H21V15H3ZM8 9V15M16 9V15' },
+  { key: 'm1.euler', where: 'practise', part: 'fan blades', c: '--fun-fan', name: 'How much work?', can: 'You can find the work a fan, a turbocharger or a turbine does on each kilogram.', icon: 'M7 4Q16 7 14 20Q6 16 7 4Z' },
   { key: 'm1.tri', where: 'practise', part: 'still vanes', c: '--fun-vanes', name: 'Which way does it leave?', can: 'You can find the angle at which the air leaves a blade.', icon: 'M4 20L20 8M4 20H21M13 20A9 9 0 0 0 11.200 14.600' },
   { key: 'm1.derive', where: 'practise', part: 'fan computer', c: '--fun-violet', name: 'Say it all in letters', can: 'You can turn the equation round to find any part of it.', icon: 'M4 5H20V16H4ZM9 20H15M12 16V20M8 12L11 9L13 11L16 8' },
   { key: 'm1.pr', where: 'practise', part: 'pressure probe', c: '--fun-meter', name: 'How much pressure?', can: 'You can find the pressure a fan makes from its work.', icon: 'M4 17A8.500 8.500 0 1 1 20 17M12 15L16 8' },

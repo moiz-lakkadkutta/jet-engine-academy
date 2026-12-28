@@ -36,12 +36,12 @@ function advice(s) {
   const f = s.found, i = !f[0] && (f[1] || s.u > SLOW) ? 0 : !f[1] ? 1 : f[2] ? -1 : 2; if (i < 0) return null; if (i === 2) return [2, 'b0'];
   return i === 0 && s.u < FAST ? [0, 'u+'] : i === 1 && s.u > SLOW ? [1, 'u-'] : [i, work(s) < M.dh ? 'b+' : 'b-'];
 }
-const MOVE = { 'u+': 'Now turn the row faster.', 'u-': 'Now slow the row down. Can you still get that work?', 'b+': 'Bend the air more, up to the dashed line.', 'b-': 'Bend the air less, down to the dashed line.', b0: 'Now keep the blades spinning, but do no work at all.' };
+const MOVE = { 'u+': 'Now turn the row faster.', 'u-': 'Now slow the row down. Can you still get that work?', 'b+': 'Bend it more, up to the mark on the work bar.', 'b-': 'Bend it less, down to the mark on the work bar.', b0: 'Now keep the blades spinning, but do no work at all.' };
 /* the one line: what is true now, then what to do next */
 function say(s) {
-  if (!s.moved) return 'The blades sweep past, and the air leaves bent the way they go. Bend it more: what happens to the work?';
+  if (!s.moved) return 'The blades sweep past, and the air leaves bent the way they go: that is swirl. Bend it more: what happens to the work?';
   const l = level(s), is = l === 'none' ? 'The blades slice through, and the air leaves straight. No work at all!' : l === 'too little' ? 'The air leaves bent, so work was done on it, but too little.' : l === 'too much' ? 'That is more work than we want.'
-    : { fast: 'A fast row needs only a gentle bend for the work we want.', slow: 'A slow row does the same work, with a bigger bend.', medium: 'Just the work we want, at a medium speed.' }[pace(s)];
+    : { fast: 'A fast row needs less bend for the work we want.', slow: 'A slow row does the same work, but needs more bend.', medium: 'Just the work we want, at a medium speed.' }[pace(s)];
   const a = advice(s); return `${s.just >= 0 ? 'Found it! ' : ''}${is} ${a ? MOVE[a[1]] : 'All three found. Play on!'}`;
 }
 /* the blade's mean line, and the way of the air as the blade sees it: how far across (z) it is at x behind the leading edge. U, V in m/s */
@@ -89,7 +89,7 @@ const SIDE = `<div class="r3d-low"><div class="r3d-now"><div>${row('u', 'blade s
 <div class="r3d-box" aria-hidden="true"><p>area = work</p><div><s></s><svg viewBox="0 0 100 100" preserveAspectRatio="none"><path d="M${CURVE}"/></svg></div></div></div>
 <div class="r3d-ls">${lever('u', 'How fast the row turns', 'slow', 'fast')}${lever('b', 'How far the blades bend the air', 'none', 'far')}</div>
 <ul class="r3d-f" aria-label="Three things to find"></ul></div>
-<p class="r3d-note">The box is as wide as the blade speed and as tall as the swirl. If its corner touches the dashed line, it holds the work we want. Simplified: a ring of blades, cut open and laid flat, at one distance from the middle. The air comes straight in. Not to scale. These blades bend the air as far as you ask; real ones cannot.</p>`;
+<p class="r3d-note">The box is as wide as the blade speed and as tall as the swirl. If its corner touches the dashed curve, it holds the work we want. Simplified: a ring of blades, cut open and laid flat, at one distance from the middle. The air comes straight in. Not to scale. These blades bend the air as far as you ask; real ones cannot.</p>`;
 
 /* ---------- what is going on ---------- */
 let box, panel = null, s = fresh(), held = false, B = null;

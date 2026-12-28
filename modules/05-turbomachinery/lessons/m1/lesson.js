@@ -47,7 +47,7 @@ const B = [
    the board keeps the whole equation (quiet.js holds eqAt back) and the picture strikes nothing out (pics/side.js) */
 { ch: 1, pic: P.noSwirl, find: 'Your turn first: pick an answer below. Then you hear why.',
   eq: [['dh|Δh₀|v'], ['U2|U₂|v', 'V2|Vθ₂|v', 'mi|−|o', 'U1|U₁|v', 'V1|Vθ₁|v']], eqDone: [['dh|Δh₀|v'], ['U2|U|v', 'V2|Vθ₂|v']], st: [],
-  ask: { q: 'The air arrives at our fan without swirl. Which part of the equation disappears?', choices: ['U₂Vθ₂, for the air going out', 'U₁Vθ₁, for the air coming in', 'Neither: both are there'], ans: 1,
+  ask: { q: 'The air arrives at our fan without swirl. Which part of the equation disappears?', choices: ['U₂Vθ₂, for the air going out', 'U₁Vθ₁, for the air coming in', 'Neither: both parts stay'], ans: 1,
     whyNot: ['That part is for the swirl the blade leaves behind it. Which part belongs to the air in front of the blade?', '', 'One of the two swirls is zero here. What is a blade speed times zero?'],
     hints: ['1 is just before the blade, 2 is just after it.', 'Without swirl, Vθ is zero.'],
     why: 'It is U₁Vθ₁. The air arrives without swirl, so Vθ₁ is zero, and U₁ times zero is zero.' },
