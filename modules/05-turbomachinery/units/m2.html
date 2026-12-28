@@ -6789,7 +6789,9 @@ html.rm .fun-toast button,html.rm .fun-pic *{animation:none!important}
 @media (prefers-reduced-motion:reduce){.fun-runs :is(.fun-turn,.fun-gas,.fun-hum){animation:none}}
 
 
-@media (max-width:599.98px){.u-page .u-stage .jv-open{top:29px;left:var(--sp-4);right:auto}}
+
+@media (max-width:599.98px){.u-page[data-g3d="share"] .u-stage .jv-open{top:29px}
+.u-page[data-g3d="share"] .u-stage:has(> .jv-open:not([hidden])) #eq{position:relative;left:0;margin-inline:0 auto;justify-content:flex-start;text-align:left;align-self:flex-start}}
 </style>
 <script data-src="kit/fun/open.js">
 
@@ -8306,7 +8308,7 @@ function build(c) {
 let goal = null; function shape(now) { goal = full(form, num); if (now || !shown) { shown = { ...goal }; if (B) dress(); } if (B) { const g = form === 'match' && !solved; B.gv.visible = B.gb.visible = g; if (g) { const t = slopes(MYSTERY[which].n.phi, MYSTERY[which].n.psi, MYSTERY[which].n.R); pour(B.gv, t.vane, -1, .02); pour(B.gb, t.blade, 1, .02); } } }
 function pour(o, s, side, grow = 0) { const sec = section(s, .034), k = skin(sec, side < 0 ? -GAP / 2 - sec.c - .06 : GAP / 2 + .06, grow), a = o.geometry.attributes.position; a.array.set(k.pos); a.needsUpdate = true; o.geometry.computeVertexNormals(); return sec; }
 function dress() { const t = slopes(shown.phi, shown.psi, shown.R); B.t = t; B.sv = pour(B.vanes, t.vane, -1); B.sb = pour(B.blades, t.blade, 1); }
-function place(c, v) { v.pol = Math.max(38, Math.min(100, v.pol)); const { cam } = c, a = v.az * Math.PI / 180, p = v.pol * Math.PI / 180, r = V.fit(1.34, 1.3, cam.aspect, cam.fov) / v.zoom; cam.position.set(.02 + r * Math.sin(p) * Math.sin(a), .06 + r * Math.cos(p), r * Math.sin(p) * Math.cos(a)); cam.lookAt(.02, .06, 0); }
+function place(c, v) { const { cam } = c, a = v.az * Math.PI / 180, p = v.pol * Math.PI / 180, r = V.fit(1.34, 1.3, cam.aspect, cam.fov) / v.zoom; cam.position.set(.02 + r * Math.sin(p) * Math.sin(a), .06 + r * Math.cos(p), r * Math.sin(p) * Math.cos(a)); cam.lookAt(.02, .06, 0); }
 let turn = 0, flow = 0;
 
 const X0 = -1.1, X1 = 1.15, slopeAt = x => { const { vane: [a, b], v1, v2 } = B.t, p = shown.phi, l = -GAP / 2 - .06 - B.sv.c, m = -GAP / 2 - .06, n = GAP / 2 + .06, o = n + B.sb.c; return x < l ? a : x < m ? a + (b - a) * (x - l) / (m - l) : x < n ? b : x < o ? (v1 + (v2 - v1) * (x - n) / (o - n)) / p : v2 / p; };
@@ -8327,7 +8329,7 @@ function made(b) { box = b; $$('.g3d-r').forEach(r => { const k = r.dataset.k, i
 function again() { num = { ...START[form] }; found = []; solved = false; tries = 0; which = 0; told = ''; turn = 0; drag = ''; range(); shape(true); tell(HELLO[form]); all(); }
 function opened(k) { if (k !== key) { key = k; form = k.split(' ')[0]; $('h2').textContent = TITLE[form]; again(); } else all(); }
 V.start(() => { panel = V.panel({ id: 'g3d', title: TITLE.flow, label: '3D: one turbine stage. A ring of still vanes on the left, a turning wheel of blades on the right, and gas that flows through both.', closeLabel: 'Close the turbine stage', css: CSS, say: SAY, side: SIDE,
-  button: k => ({ flow: 'Bend the blades', share: 'Change the share', match: 'Match a stage' }[k.split(' ')[0]]), when: () => { const k = formOf(V.step(), P); return k && `${k} ${root.__lesson.idx()}`; }, home: () => HOME, build, place, frame, drawn, made, opened }); });
+  button: k => ({ flow: 'Bend the blades', share: 'Change the share', match: 'Match a stage' }[k.split(' ')[0]]), when: () => { const k = formOf(V.step(), P); D.body.dataset.g3d = k || '';  return k && `${k} ${root.__lesson.idx()}`; }, home: () => HOME, build, place, frame, drawn, made, opened }); });
 root.M2Stage3D = { ...PURE, open: () => panel && panel.open(), close: () => panel && panel.close(), look: v => panel && panel.look(v),
   scene: () => B && { vane: B.t.vane, blade: B.t.blade, turn: B.wheel.rotation.x, ghost: B.gv.visible, shown: { ...shown }, xs: Array.from(B.blades.geometry.attributes.position.array.slice(0, 114)) }, state: () => ({ ...(panel ? panel.state() : {}), form, num: { ...num }, found: found.slice(), which, solved, tries, said: told }) };
 })(typeof window !== 'undefined' ? window : globalThis);

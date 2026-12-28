@@ -7,5 +7,7 @@
 @keyframes m2-turn{to{stroke-dashoffset:-24}}@keyframes m2-gas{to{stroke-dashoffset:-22}}@keyframes m2-hum{to{opacity:.45}}
 @media (prefers-reduced-motion:reduce){.fun-runs :is(.fun-turn,.fun-gas,.fun-hum){animation:none}}
 
-/* on a phone the button of the 3D stage stands at the left under the chapter name: the name of chapter 3 reaches across the stage */
-@media (max-width:599.98px){.u-page .u-stage .jv-open{top:29px;left:var(--sp-4);right:auto}}
+/* on a phone the button of the 3D stage stands beside the chapter's name (kit/fun/view3d.js). The name of chapter 3 needs that whole line, so at steps 9 and 10
+   the button goes under it at the right, and the equation, the top line there, makes room at the left */
+@media (max-width:599.98px){.u-page[data-g3d="share"] .u-stage .jv-open{top:29px}
+.u-page[data-g3d="share"] .u-stage:has(> .jv-open:not([hidden])) #eq{position:relative;left:0;margin-inline:0 auto;justify-content:flex-start;text-align:left;align-self:flex-start}}
