@@ -183,6 +183,8 @@ Listening time is an estimate: 528 spoken words at about 138 words a minute is j
 - Found by looking at every reply on phones and repaired: at 390x664 and 360x640 the replies of step 3 (a wrong guess, an old fault) and step 7 (the right answer) ended below the screen. Both are shorter. Step 7's "V is gone" stands under "Explain again". test/visitor.mjs now looks at every reply, all wrong choices included.
 - Also repaired: on a phone on its side the opening's words stood white on orange sky (contrast 1.8) and have a dark panel now; the opening's card gave away what a cooler does to air. test/box3d.mjs now also sees the picture jump, not only the readings.
 - The gate found that the board of step 11 went back to "1 kg, 1 degree" after the right tap. It now shows cp − cv = R at once and then builds up with the voice. Below 380 px the 3D button has no icon, so it stays off the chapter's name and the formula.
+- In the Do, the last question stood about 800 px below the reply that leads to it, with nothing pointing there. It now stands right under that reply, beside the slider it asks for. test/do.mjs checks it (9 of 9 predictions failed before). All other messages of the Do were measured at 390x664 and 360x640: each can be read whole.
+- test/short.mjs: one planted fault was caught only by chance (about 15 times in 16). It is certain now; the check itself is unchanged.
 - skills.js: only the choice of the next problem type asks the running mission first. Without missions (review page, other lessons) it works as before.
 
 ### The time: about 70 minutes

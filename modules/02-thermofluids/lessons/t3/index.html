@@ -340,7 +340,7 @@
       else if (v === ANS) {
         const note = pred === ANS ? 'You predicted it.' : `You predicted ${rw(pred)}${secret(pred) ? '.' : `: ${f(T.rho(pred), 3)} kg/m³.`}`;
         fb.innerHTML = `<strong>Right: ${rw(ANS)} give ${f(T.rho(ANS), 3)} kg/m³, ${f(100 * (T.gain - 1))} % denser than with no cooler.</strong> ${note}`; fb.classList.add('good'); bestDone = true; rng.value = ANS; draw(); lock(q('form.final'));
-        const w = q('.whyq'); w.hidden = false;
+        const w = q('.whyq'); w.hidden = false; if (handsDone) fb.after(w);   // the question asks for the slider: it stands under this reply, not below the hand steps
         const ex = { q: `After row ${f(ANS)} the air gets thinner again, although it is still getting colder. Why?`, ans: 1, choices: ['Each row takes away the same heat as the one before, but costs more pressure', 'Each row takes away less heat than the one before, but costs the same pressure', 'Each row takes away more heat than the one before, and cold air is less dense'],
           whyNot: ['Move the slider one row at a time. Which falls by the same amount each time: the temperature, or the pressure?', '', 'At the same pressure, colder air is denser. Move the slider one row at a time: does each row cool the air by more, or by less?'] };
         w.innerHTML = `<h3 id="whyq">${ex.q}</h3><div class="choices judge" role="group" aria-labelledby="whyq">${ex.choices.map((t, k) => `<button type="button" data-k="${k}">${t}</button>`).join('')}</div><p class="fbw" aria-live="polite"></p>`;
@@ -356,7 +356,7 @@
         w.querySelector('button').focus();
       } else if (v !== Math.round(v) || v < 0 || v > HI) bad(`<strong>Not yet.</strong> Give a whole number of rows, from 0 to ${HI}.`);
       else { rng.value = v; draw(); bad(secret(v) ? '<strong>Not yet.</strong> Compare the densities on both sides of this row.' : `<strong>Not yet.</strong> With ${rw(v)} the density is ${f(T.rho(v), 3)} kg/m³. ${v < ANS ? 'One more row still makes it denser.' : 'One row fewer makes it denser.'}`); }
-      requestAnimationFrame(() => fb.scrollIntoView({ block: 'nearest', behavior: 'auto' }));
+      requestAnimationFrame(() => fb.scrollIntoView({ block: bestDone ? 'start' : 'nearest', behavior: 'auto' }));   // with the question under it
     };
     q('.dpic').innerHTML = PIC.doModel(1, true, true);   // a unit page's stage shows a cooler from the start: one row, no readings before the prediction
     q('#dpred').focus();

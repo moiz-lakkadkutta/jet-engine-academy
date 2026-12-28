@@ -6978,6 +6978,7 @@ const capT = src => !open(src) && /(?<![A-Za-z])t(?![A-Za-z])/.test(src) ? 'Type
 
 const story = (idea, to, go = 'Skip to the next picture') => `<span class="qs">Here for the story? ${idea} <a href="#watch&step=${to}">${go} ›</a></span>`;
 
+const ONE = [['k|1 kg, 1 degree|v']];
 const B = [
 { ch: 0, pic: P.bag, tone: [null, null, null, 'curious'],
   say: 'A sealed bag of crisps swells as the aircraft climbs. No air got in. The same air just takes more room. And what has the air outside the window done?',
@@ -7032,7 +7033,7 @@ const B = [
     whyNot: ['In the locked box, all the heat goes to the air. In the other box, warm air takes more room. What must it move to get it?', '', 'The air gets one degree warmer in both, yes. But in one box something also moves. Does moving it come free?'],
     hints: ['Warm air takes more room, if it can. What happens to the lid?', 'Pushing a lid up is work. Where does the energy for it come from?'],
     why: 'The sliding lid costs more. The air warms by the same one degree, and it also pushes the lid up. That push is work, and the heat pays for it.' },
-  eq: [['k|1 kg, 1 degree|v']], eqDone: [['cp|cp|v', 'm|−|o', 'cv|cv|v', 'eq|=|o', 'r|R|v']], eqAt: { 2: [['cv|cv|v']], 5: [['cp|cp|v', 'gt|>|o', 'cv|cv|v']], 6: [['cp|cp|v', 'm|−|o', 'cv|cv|v', 'eq|=|o', 'r|R|v']] },
+  eq: [['k|1 kg, 1 degree|v']], eqDone: [['cp|cp|v', 'm|−|o', 'cv|cv|v', 'eq|=|o', 'r|R|v']], eqAt: { get 0() { return window.JetFind && window.JetFind.told() ? this[6] : ONE; }, 2: [['cv|cv|v']], 5: [['cp|cp|v', 'gt|>|o', 'cv|cv|v']], 6: [['cp|cp|v', 'm|−|o', 'cv|cv|v', 'eq|=|o', 'r|R|v']] },
   say: 'The engine squeezes this air, and that heats it. Warm one kilogram of air by one degree, in a rigid box. That takes cv. Now give the box a sliding lid. The air warms, and pushes the lid up. Pushing is work, so this costs more: cp. The extra is exactly R.',
   more: `cv is for constant volume, cp for constant pressure. For air, ${f(T.cp, 1)} − ${f(T.R, 2)} = ${f(T.cv, 2)} ${JK}. In an engine the air flows on and pushes the air ahead of it, as it pushes the lid here. That is why units like t1 use cp. In a steady flow of an ideal gas with no heat in or out, cp × ΔT is the work, even when the pressure changes. That leaves out any change in the air’s speed: with one, use the change in total temperature (see Exam depth, on the unit page). In a sealed steel tank nothing moves, so use cv.` },
 { ch: 3, pic: P.ratio, eq: [['cp|cp|v', 'eq|=|o', 'g|γR/(γ − 1)|v']], eqAt: { 0: [['g|γ|v', 'eq|=|o', 'cp|cp/cv|v']], 3: [['cp|cp|v', 'm|−|o', 'cv|cv|v', 'eq|=|o', 'r|R|v']], 4: [['cp|cp|v', 'm|−|o', 'cv|cp/γ|v', 'eq|=|o', 'r|R|v']], 5: [['cp|cp(γ − 1)|v', 'eq|=|o', 'g|γR|v']], 6: [['cp|cp|v', 'eq|=|o', 'g|γR/(γ − 1)|v']] },
@@ -9027,7 +9028,7 @@ html.u-short .u-seg > a{margin-top:var(--sp-3)}
       else if (v === ANS) {
         const note = pred === ANS ? 'You predicted it.' : `You predicted ${rw(pred)}${secret(pred) ? '.' : `: ${f(T.rho(pred), 3)} kg/m³.`}`;
         fb.innerHTML = `<strong>Right: ${rw(ANS)} give ${f(T.rho(ANS), 3)} kg/m³, ${f(100 * (T.gain - 1))} % denser than with no cooler.</strong> ${note}`; fb.classList.add('good'); bestDone = true; rng.value = ANS; draw(); lock(q('form.final'));
-        const w = q('.whyq'); w.hidden = false;
+        const w = q('.whyq'); w.hidden = false; if (handsDone) fb.after(w);
         const ex = { q: `After row ${f(ANS)} the air gets thinner again, although it is still getting colder. Why?`, ans: 1, choices: ['Each row takes away the same heat as the one before, but costs more pressure', 'Each row takes away less heat than the one before, but costs the same pressure', 'Each row takes away more heat than the one before, and cold air is less dense'],
           whyNot: ['Move the slider one row at a time. Which falls by the same amount each time: the temperature, or the pressure?', '', 'At the same pressure, colder air is denser. Move the slider one row at a time: does each row cool the air by more, or by less?'] };
         w.innerHTML = `<h3 id="whyq">${ex.q}</h3><div class="choices judge" role="group" aria-labelledby="whyq">${ex.choices.map((t, k) => `<button type="button" data-k="${k}">${t}</button>`).join('')}</div><p class="fbw" aria-live="polite"></p>`;
@@ -9043,7 +9044,7 @@ html.u-short .u-seg > a{margin-top:var(--sp-3)}
         w.querySelector('button').focus();
       } else if (v !== Math.round(v) || v < 0 || v > HI) bad(`<strong>Not yet.</strong> Give a whole number of rows, from 0 to ${HI}.`);
       else { rng.value = v; draw(); bad(secret(v) ? '<strong>Not yet.</strong> Compare the densities on both sides of this row.' : `<strong>Not yet.</strong> With ${rw(v)} the density is ${f(T.rho(v), 3)} kg/m³. ${v < ANS ? 'One more row still makes it denser.' : 'One row fewer makes it denser.'}`); }
-      requestAnimationFrame(() => fb.scrollIntoView({ block: 'nearest', behavior: 'auto' }));
+      requestAnimationFrame(() => fb.scrollIntoView({ block: bestDone ? 'start' : 'nearest', behavior: 'auto' }));
     };
     q('.dpic').innerHTML = PIC.doModel(1, true, true);
     q('#dpred').focus();
