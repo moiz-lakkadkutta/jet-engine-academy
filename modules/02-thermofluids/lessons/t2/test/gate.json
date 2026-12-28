@@ -4,15 +4,22 @@
     {"run": "cues.mjs"},
     {"run": "hand.mjs"},
     {"run": "home.mjs"},
+    {"run": "keep3d.mjs"},
     {"run": "keys.mjs"},
     {"run": "labels.mjs"},
     {"run": "loop.mjs"},
+    {"run": "missions.mjs"},
+    {"run": "open.mjs", "args": ["--width", "{width}"]},
+    {"run": "quiet.mjs"},
     {"run": "referee.mjs"},
     {"run": "routes.mjs"},
+    {"run": "short.mjs"},
     {"run": "stage.mjs"},
-    {"run": "traps.mjs"}
+    {"run": "traps.mjs"},
+    {"run": "visitor.mjs"}
   ],
   "helpers": {
+    "voiced.mjs": "the built page without and with a recording, for open, visitor and quiet; checks nothing",
     "serve.mjs": "the page server and page opener the tests share",
     "frames.mjs": "takes pictures for a design review; checks nothing"
   }

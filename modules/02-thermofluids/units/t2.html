@@ -1645,7 +1645,7 @@ header .hkeys{display:none;font-size:var(--fs-min);color:var(--ink-3)}
       deep: Object.freeze([]), gate: Object.freeze(['c2.design']),
       page: 'modules/03-cycle-and-performance/units/c2.html' }),
 
-    t2: Object.freeze({ id: 't2', title: 'Why can’t we have it all back?', minutes: 90, skills: Object.freeze(['t2.ds', 't2.perfect', 't2.heat', 't2.ceiling', 't2.lost', 't2.derive']),
+    t2: Object.freeze({ id: 't2', title: 'Why can’t we have it all back?', minutes: 60, skills: Object.freeze(['t2.ds', 't2.perfect', 't2.heat', 't2.ceiling', 't2.lost', 't2.derive']),
       deep: Object.freeze(['t2.exam']), gate: Object.freeze(['t2.design']),
       page: 'modules/02-thermofluids/units/t2.html' }),
 
@@ -6915,12 +6915,12 @@ const ESN = svg('esn', 'ESN 011, the course’s big airliner engine, cut open an
 
 const LINES = [
   { t: .2, scene: 'paris', say: 'Paris, 1824. Steam engines are changing the world.' },
-  { t: 4.3, scene: 'steam', say: 'They pump out mines, and push ships across the sea.', moves: { mine: .6, ship: 2 } },
+  { t: 4.3, scene: 'steam', say: 'They pump water out of mines, and push ships across the sea.', moves: { mine: .6, ship: 2 } },
   { t: 7.9, scene: 'steam', say: 'People make them better almost by chance.', moves: { luck: 1.3 } },
   { t: 10.7, scene: 'desk', say: 'Then a young engineer, Sadi Carnot, asks a bigger question.', moves: { name: 1.5 } },
   { t: 14.6, scene: 'fire', say: 'How much work can a fire give? Is there a limit?', moves: { rise: .3, lid: 2.6 } },
   { t: 18.6, scene: 'book', say: 'Carnot writes a thin book. Hardly anyone notices.', moves: { thin: .6, web: 2 } },
-  { t: 22.1, scene: 'every', say: 'But the answer in it still holds, for every engine that runs on heat.', moves: { e1: 1.9, e2: 2.5, e3: 3.1 } },
+  { t: 22.1, scene: 'every', say: 'But the answer in it still holds, for every engine that runs on heat.', moves: { e1: 1.9, e2: 2.6, e3: 3.3 } },
   { t: 26.6, scene: 'ask', say: 'What was it? Let’s find out.' },
   { t: 29, scene: 'esn', say: 'And where does all the heat of our own engine go?', moves: { gas: .5, where: 2.2 } }];
 
@@ -7263,14 +7263,14 @@ const B = [
   tone: 'curious', say: 'A perfect fan gives the same pressure, but makes no entropy. Is its air cooler, or hotter?',
   more: `A perfect squeeze still warms the air: you saw that in the last unit. The question is how much. Exams use three words here. Reversible: no losses. Adiabatic: no heat crosses. Isentropic: Δs = 0, as in a machine that is both. Isentropic efficiency, which compares a real machine with this one, is in the optional exam depth part, and in full in unit c5. After you answer, the board shows the formula for the perfect fan’s exit temperature. Practise works it out step by step. Many books write its power, R/cp, as (γ − 1)/γ: about ${f(T.R / T.cp, 3)} for cold air. Engineers find a fan’s losses just this way: with thermometers and pressure probes behind it.` },
 { ch: 3, pic: P.lost, picNarrow: P.lostNarrow, eq: [['l|lost work|v', 'eq|=|o', 't0|T₀|v', 'x|×|o', 's13|entropy made|v']], eqAt: { 0: [['s13|entropy made|v']], 1: [['l|lost work|v', 'eq|=|o', 't0|T₀|v', 'x|×|o', 's13|entropy made|v']] }, tone: [null, null, null, null, 'thoughtful'],
-  say: `What does making entropy cost? Multiply the entropy made by the outside temperature: that work is lost for good. At take-off, the fan puts ${f(T.fanMW, 1)} megawatts into the air sent round the core. Of that, ${f(T.lost, 1)} is lost as work. That energy is still there, in warmer air. Energy is never used up. The chance to use it is.`,
+  say: `What does making entropy cost? Take the entropy made, and multiply it by the outside temperature: that work is lost for good. At take-off, the fan puts ${f(T.fanMW, 1)} megawatts into the air sent round the core. Of that, ${f(T.lost, 1)} is lost as work. That energy is still there, in warmer air. Energy is never used up. The chance to use it is.`,
   more: `For each kilogram: ${f(T.T1, 2)} K × ${f(T.ds, 1)} ${JK} = ${f(T.lostKg, 2)} kJ. The fan pushes ${f(T.mb)} kg of air round the core every second, so at take-off about ${f(T.lost, 1)} MW is lost. Both power numbers are for that air alone. Take-off burns far more fuel than cruise, so the fan’s power can be larger than all the fuel power at cruise. The extra ${f(T.extra, 1)} degrees hold ${f(T.extraMW, 1)} MW, a little more than is lost. Part of that warmth can still do work, because it sits above the outside temperature. Here Δs is all entropy made, because no heat crosses the fan. In a cooler it is not: heat carries entropy out of the gas. Why the outside temperature? To get rid of extra entropy you must throw heat into the outside air, and that is the temperature it leaves at. Every loss in the engine sends this same kind of bill: friction, mixing, leaks. The largest is combustion. Burning goes only one way. It turns the fuel’s chemical energy, almost all of which could have been work, into heat. Only part of that heat can become work. So burning makes a lot of entropy.` },
 { ch: 3, pic: P.end, card: { kick: 'Next', title: 'Practise, then design', body: 'Valves, coolers, power stations and an inventor’s claim, with fresh numbers each time. Then win back work from a hot exhaust.', cta: { href: 'index.html#practise', label: 'Start practising ›' } },
   tone: 'warmly', say: 'The first law says you can’t lose energy. The second says you can’t have it all back as work. Practise. Then win back work from hot exhaust.' }
 ];
 
 window.LESSON = {
-  id: 't2-watch', v: 2, title: 'Why can’t we have it all back?', tag: 't2 · Watch · 4 min to listen, about 12 with the questions',
+  id: 't2-watch', v: 2, title: 'Why can’t we have it all back?', tag: 't2 · Watch · 4 min to listen, about 13 with the questions',
   chapters: [`${f(T.rest)} MW`, 'One way only', 'The ceiling', 'Your turn'], steps: B, sources: SRC, back: 'index.html', backLabel: 'Back to the unit', keyHref: 'index.html#key',
   recap: [`Of the ${f(T.rest)} MW that never become thrust power at cruise, at least ${f(T.least, 1)} MW can never be work. Better engines can win back only part of the other ${f(T.other)} MW.`, 'Second law: the total entropy never falls. One part’s entropy can fall, if another part gains at least as much. Entropy moved = heat ÷ temperature, in kelvin; losses make more.', `Work carries no entropy, so some heat must leave. The most work is the share 1 − Tc/Th: with ${f(T.Th)} K at ESN 011’s turbine and cruise air outside, at least ${f(T.least, 1)} MW must go.`, `For an ideal gas with constant cp, Δs = cp ln(T₂/T₁) − R ln(p₂/p₁). ESN 011’s fan makes ${f(T.ds, 1)} ${JK} at take-off. With no losses and no heat crossing, Δs = 0, so T₂ = T₁ × (p₂/p₁)^(R/cp).`, 'Lost work = outside temperature × entropy made. The energy is still there; the chance to use it is not.'],
   next: { label: 'Next', title: 'start practising', href: 'index.html#practise' },
@@ -8980,8 +8980,8 @@ html.u-short .u-seg > a{margin-top:var(--sp-3)}
   <ol class="parts" id="parts"></ol>
 
   <section class="part" id="check"><h2>1 · Check what you already know</h2><p class="why">Two questions from earlier units, on your own: converting units (f1), and the temperature rise from the work (t1). About 4 min. If you miss one, you get a link to the lesson that teaches it.</p><div class="mount"></div></section>
-  <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">About 12 min with the questions; 4 min of that is listening. You find the limit on every heat engine yourself, then use it on ESN 011.</p><div class="mount"><a class="btn primary" href="#watch">▶ Watch: Why can’t we have it all back?</a></div></section>
-  <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">There are six skills. All six take about 60 to 90 min, best over several days. <span class="sit"><strong>A good first sitting is one skill:</strong> the first, Entropy change of a gas, takes about ten problems, 15 min or more. </span>Here for the story? <a href="#do">Go straight to the design task</a>. Your progress saves, so stop whenever you like. Each skill starts as a worked example, then guided (the formula skill: with the first step shown), then on your own; three clean answers on your own master it, with every type of problem in the skill done clean once (a right answer on a later try, or with a hint, does not add to the count). Fresh numbers and different machines every time.</p><div class="mount"></div></section>
+  <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">About 13 min with the questions; 4 min of that is listening. You find the limit on every heat engine yourself, then use it on ESN 011.</p><div class="mount"><a class="btn primary" href="#watch">▶ Watch: Why can’t we have it all back?</a></div></section>
+  <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">Six missions, one for each skill. Three right answers finish a mission and build a part of an engine that lives on ESN 011’s hot exhaust. A miss costs nothing. Your progress saves, so stop whenever you like. About 36 min for all six, about 6 min each. Here for the story? <a href="#do">Go straight to the design task</a>. To master a skill, practise more until it sticks. That is extra. At least 49 problems in all, with fresh numbers and different machines every time. Each skill starts as a worked example, then guided (the formula skill: with the first step shown), then on your own. Three clean answers on your own master it, with every type of problem in the skill done clean once. A right answer on a later try, or with a hint, counts for the mission, but not for mastery.</p><div class="mount"></div></section>
   <section class="part" id="do"><h2>4 · Do: win back the exhaust</h2><p class="why">Choose the best boiler temperature for a second engine that runs on hot exhaust. Predict first, then explore a live model. To pass, also check one boiler by hand. About 8 min. Only here for the story? Explore the model, and skip the numbers. For exams, go on to the optional <a href="#deep">exam depth part</a>.</p><div class="mount"></div></section>
 
   <section class="part" id="deep"><h2>5 · Going further: exam depth <span class="opt">optional</span></h2><p class="why">Optional, and not needed to master the unit. Unit c5 will teach isentropic efficiency in full. Here are three tests of a real machine, from the measured values to the lost work. About 25 min.</p>
@@ -9103,12 +9103,11 @@ html.u-short .u-seg > a{margin-top:var(--sp-3)}
   };
   const status = () => {
     const st = P.state(), m = SKILLS.filter(id => P.skill(id).mastered).length;
-    const parts = [['check', 'Check', st.done['t2.check'], st.done['t2.check'] ? 'done' : 'earlier skills, 4 min'], ['watch', 'Watch', st.done['t2.watch'], st.done['t2.watch'] ? 'watched' : 'about 12 min with questions'], ['practise', 'Practise', m === SKILLS.length, `${m} of ${SKILLS.length} mastered, 15 min per skill`], ['do', 'Do', st.done['t2.design'], st.done['t2.design'] ? 'passed' : 'design task, 8 min']];
+    const parts = [['check', 'Check', st.done['t2.check'], st.done['t2.check'] ? 'done' : 'earlier skills, 4 min'], ['watch', 'Watch', st.done['t2.watch'], st.done['t2.watch'] ? 'watched' : 'about 13 min with questions'], ['practise', 'Practise', m === SKILLS.length, `${m} of ${SKILLS.length} mastered, 6 min per mission`], ['do', 'Do', st.done['t2.design'], st.done['t2.design'] ? 'passed' : 'design task, 8 min']];
     const nextId = (parts.find(p => !p[2]) || [])[0];
 
     document.querySelectorAll('section.part .mount > .btn').forEach(b => b.classList.toggle('primary', b.closest('section.part').id === nextId));
     $('#parts').innerHTML = parts.map(([id, t, ok, sub], i) => `<li><a href="#${id}" class="${ok ? 'ok' : id === nextId ? 'next' : ''}"${!ok && id === nextId ? ' aria-current="step"' : ''}><b>${i + 1} · ${t}</b>${sub}</a></li>`).join('');
-    $('.sit').hidden = !!P.skill(SKILLS[0]).mastered;
     const due = P.due().length, nr = nextReview();
     $('#due').hidden = !due && !nr; $('#due').innerHTML = !due && !nr ? '' : due ? `<strong>${due} to review today</strong>: skills you mastered earlier, mixed. About ${Math.max(2, due)} min ›` : `<strong>Next review: ${nr}</strong>. Come back then: the review page will be ready ›`;
     const all = m === SKILLS.length && st.done['t2.design'];

@@ -1,6 +1,6 @@
 /* t2 · the opening: how much work can a fire give? The player is kit/fun/open.js; here are the words, the times, the drawings and the card.
    The story is Sadi Carnot's, 1824, from Carnot's own book: "Réflexions sur la puissance motrice du feu", Paris, Bachelier 1824, in R. H. Thurston's English
-   edition (Wiley, 1890), pages 31, 37 to 42 and 68; test/open.mjs quotes them.
+   edition (Wiley, 1890), pages 5, 20, 25, 26, 31, 37 to 44 and 68; brief.md has the table.
    It asks and does not answer: whether all of the heat could become work is the guess of the Watch's step 2, so no word and no drawing here says it.
    Nobody is a portrait: Carnot is seen from behind. The machines are drawings of their kind, not of one machine. */
 (function () {
@@ -85,12 +85,12 @@ const ESN = svg('esn', 'ESN 011, the course’s big airliner engine, cut open an
 /* the times are for a calm reading; a recording brings its own (fun/open-voice.js) */
 const LINES = [
   { t: .2, scene: 'paris', say: 'Paris, 1824. Steam engines are changing the world.' },
-  { t: 4.3, scene: 'steam', say: 'They pump out mines, and push ships across the sea.', moves: { mine: .6, ship: 2 } },
+  { t: 4.3, scene: 'steam', say: 'They pump water out of mines, and push ships across the sea.', moves: { mine: .6, ship: 2 } },
   { t: 7.9, scene: 'steam', say: 'People make them better almost by chance.', moves: { luck: 1.3 } },
   { t: 10.7, scene: 'desk', say: 'Then a young engineer, Sadi Carnot, asks a bigger question.', moves: { name: 1.5 } },
   { t: 14.6, scene: 'fire', say: 'How much work can a fire give? Is there a limit?', moves: { rise: .3, lid: 2.6 } },
   { t: 18.6, scene: 'book', say: 'Carnot writes a thin book. Hardly anyone notices.', moves: { thin: .6, web: 2 } },
-  { t: 22.1, scene: 'every', say: 'But the answer in it still holds, for every engine that runs on heat.', moves: { e1: 1.9, e2: 2.5, e3: 3.1 } },
+  { t: 22.1, scene: 'every', say: 'But the answer in it still holds, for every engine that runs on heat.', moves: { e1: 1.9, e2: 2.6, e3: 3.3 } },
   { t: 26.6, scene: 'ask', say: 'What was it? Let’s find out.' },
   { t: 29, scene: 'esn', say: 'And where does all the heat of our own engine go?', moves: { gas: .5, where: 2.2 } }];
 

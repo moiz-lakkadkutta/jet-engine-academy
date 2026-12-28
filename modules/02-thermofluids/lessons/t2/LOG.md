@@ -84,3 +84,20 @@ Merged main 32d15f9 (the player update). Changed for it:
 5. Do: the verdict line fits one line at 360 px. Its words are unchanged; the letters and spaces stand slightly closer.
 
 `test/stage.mjs` checks 1 to 4, and 5 at 390 and 1280; on the page before these fixes it fails 7 times.
+
+## Opening, missions, 3D and an honest time, 28 December 2026
+
+- **The time: about 60 minutes,** counted the way f1's, f2's and t1's were: every part once, with three right answers for each skill.
+
+| Part | Counted | Minutes |
+|---|---|---|
+| Check | 2 questions from f1 and t1 | 4 |
+| Watch | 4 min to listen, 7 questions | 13 |
+| Practise | 6 skills x 3 right answers = 18 problems, about 2 min each | 36 |
+| Do | a prediction, one boiler by hand, the model | 8 |
+
+- The sum is 61; the page says "about 60". It is an estimate: nobody has been timed on t2, and 2 minutes a problem is an assumption. The page said 90 before, for mastering all six skills. **Not counted:** the opening (half a minute), the 3D engine, and practising until it sticks (at least 49 problems: a scripted learner who gets each one right needed 49 in six runs of six).
+- **Repaired on the way:** the Watch asked nothing before it told the answer of step 3; the picture of step 3 told a screen reader the end before the question. In step 14 "the entropy made by the outside temperature" could be heard as if the temperature made it.
+- **A fault of this work, found by test/short.mjs:** a sentence taken out of Practise was still looked up by the page's script, and Practise stopped. No photo had shown it.
+- **Voice:** t2 has no recording. The page is ready for one (fun/quiet.js, fun/open-voice.js); the browser's voice reads meanwhile.
+- **Tests changed because step 3 asks:** cues, keys, home and stage answer step 3 first, then check everything they checked before; none asks for less.
