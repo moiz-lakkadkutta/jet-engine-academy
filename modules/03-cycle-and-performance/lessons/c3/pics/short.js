@@ -25,7 +25,7 @@ const CSS = 'svg.c3.c3.c3short text{font-size:25px}svg.c3.c3 .se path{vector-eff
 
 /* steps 3, 4, 5 and 12: the fuel's power as one bar that splits; the added part is a second bar under it that splits again. One scale */
 { const W = 480, A = W * C.th, T = A * C.pr, bar = (x, y, w, cls) => `<rect x="${n(x)}" y="${y}" width="${n(w)}" height="16" ${cls ? `class="${cls}"` : 'fill="url(#c3s)"'}/><rect x="${n(x)}" y="${y}" width="${n(w)}" height="16" class="ln2"/>`, two = v => `${f(v, 2)} MW`;
-  const fuel = bar(0, 28, W, 'tint'), add = bar(0, 28, A, 'tint'), heat = `<rect x="${n(A)}" y="28" width="${n(W - A)}" height="16" style="fill:var(--stage,var(--surface))"/>${bar(A, 28, W - A)}`, push = bar(0, 54, T, 'solid'), wake = bar(T, 54, A - T);
+  const fuel = bar(0, 28, W, 'tint'), add = bar(0, 28, A, 'tint'), heat = `<rect x="${n(A)}" y="28" width="${n(W - A)}" height="16" style="fill:var(--stage,var(--surface))"/>${bar(A, 28, W - A)}`, push = bar(0, 54, T, 'solid pu'), wake = `<rect x="${n(T)}" y="54" width="${n(A - T)}" height="16" class="wk"/>${bar(T, 54, A - T)}`;
   const four = (from, body) => pic(98, from, body);
   draw({ firstS: () => four(P.first, `${fuel}${t(0, 20, `fuel ${two(C.fuel)}`, 'b')}${cue(3, add)}${cue(4, t(0, 70, `added ${two(C.add)}`, 'b'))}${cue(5, heat + t(A + 12, 70, `heat ${two(C.heat)}`, 'b'))}`) });
   draw({ askThS: () => four(P.askTh, `${add}${heat}${t(0, 20, 'fuel')}${t(0, 70, `added ${two(C.add)}`, 'b')}${t(A + 12, 70, 'heat', 'k')}<g class="q0">${t(0, 97, '? % of the fuel', 'b')}</g><g class="q1">${t(0, 97, `${pc1(C.th)} of the fuel`, 'b')}</g>`) });

@@ -118,7 +118,7 @@ const B = [
 ];
 
 window.LESSON = {
-  id: 'c3-watch', v: 2, title: 'Where the fuel goes', tag: 'c3 · Watch · 4 min to listen, about 13 with the questions',
+  id: 'c3-watch', v: 2, title: 'Where the fuel goes', tag: 'c3 · Watch · 4 min to listen, about 14 with the questions',
   chapters: [`${f(C.fuel, 1)} MW`, 'Fire to moving air', 'Moving air to push', 'Both jobs together'], steps: B, sources: SRC, back: 'index.html', backLabel: 'Back to the unit', keyHref: 'index.html#key',
   recap: ['Job one, fire into moving air: thermal efficiency is the power added to the air ÷ the fuel’s power.', 'Job two, moving air into push: propulsive efficiency is thrust power ÷ the power added. For one jet it is 2/(1 + Vj/V₀). You derived it.', `Multiply the two for the overall efficiency. For ESN 011 at cruise that is ${OV} %: ${f(C.heat, 2)} MW leave as heat and ${f(C.wake, 2)} MW stay in the wake.`, 'More air, moved more gently, wastes less. A bigger fan also costs weight, drag and room under the wing.'],
   next: { label: 'Next', title: 'start practising', href: 'index.html#practise' },

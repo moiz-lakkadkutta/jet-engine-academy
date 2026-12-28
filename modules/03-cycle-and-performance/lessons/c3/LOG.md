@@ -61,3 +61,26 @@ Panel round 2, decisions:
 - After main f8a1f0a9 (#87), whose small-phone layout gives a step that asks nothing most of the screen: steps 1, 3, 7, 8, 11 and 13 show their larger drawing there (242 px and more at 360 × 640), not the low one made for 70 px. Taller phones and the steps with a question are as before.
 - The number and the arrow of the “Exam depth” row on the home list were too pale (contrast 4.25); they use the darker grey of the rows above now.
 - After the last design, wording and number reviews (on 3555cd39): step 3 shows the two jets while the voice names them, and step 7 shows why twice the speed means four times the energy; both parts leave when the powers come. Steps 7, 8 and 13 use their larger picture on every upright phone. Step 11's names and values stand together. Steps 3 and 7 are one sentence shorter; the sentence is in “Explain again, slower”. In the problems each efficiency has its own letter (ηth, ηp, ηo). Do's Scratch pad and Calculator follow the current step. Left as it is: the ≈ on a hint in Do, which c2 and c4 have too.
+
+## Opening, missions, 3D and a shorter Practise, 28 December 2026
+
+- **The Watch:** all 14 steps and their words are as before. Step 11 asks before it explains (`find:` in `lesson.js`); its old words answer the tap. Its chart stands empty until then.
+- **Missions** (`fun/missions.js`): seven, one for the Watch, each skill and the Do. Exam depth is not a mission.
+- **Practise:** three right answers of three kinds finish a mission. Finished is not mastered: the old ladder goes on behind it, unchanged.
+- **`skills.js`:** `pv` and `c3.derive` ask `kit/fun/short.js` first which type comes next. Only this lesson and the review page load the file; the review page has no missions, so nothing changes there.
+- **What pushes is gold and what stays in the wake is green-blue** in the pictures (`pu`, `wk`). The solid and the hatched bar still say it without colour.
+- **What failed first:** the lines of the wake lay on a spiral (one number set both place and angle); the lower burner of the drawing ran into the shaft; the 3D button covered the chapter's name at 360 px, so its name is shorter now; the opening put "never again" before NASA's return to the propeller, but it was said after it.
+- **Not tested:** a real phone's speed in 3D, and how the browser's voice sounds.
+
+### The time: about 60 minutes (it said 35)
+
+Counted the way f1, f2, f3 and c1 were: every part once, with three right answers for each skill.
+
+| Part | Counted | Minutes |
+|---|---|---|
+| Check | 2 questions from c1 and f1 | 3 |
+| Watch | 4 min to listen, 8 questions | 14 |
+| Practise | 5 skills × 3 right answers = 15 problems, about 2 min each | 30 |
+| Do | a prediction, the steps by hand, the answer | 10 |
+
+- It is an estimate: nobody has been timed on c3, and 2 minutes a problem is an assumption. **Not counted:** the opening, the fan in 3D, exam depth, and practising until it sticks.

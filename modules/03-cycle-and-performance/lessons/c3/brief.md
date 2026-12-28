@@ -12,7 +12,7 @@ Unit id `c3` · module `03-cycle-and-performance` · exit level **L2**. Topic ba
 
 At cruise ESN 011's fuel gives 26.5 MW. Only 9.5 MW ends up pushing the aircraft along. Where do the other 17 MW go? The calculation answers it: 14.9 MW leaves as heat in the exhaust and 2.2 MW is left as moving air behind the aircraft. The engine is two machines, one after the other, so its efficiency is a product: 44 % × 82 % = 36 %.
 
-## Watch (≤ 4 min to listen, about 11 with the questions)
+## Watch (≤ 4 min to listen, about 14 with the questions)
 
 | Ch | Steps | What happens |
 |---|---|---|
