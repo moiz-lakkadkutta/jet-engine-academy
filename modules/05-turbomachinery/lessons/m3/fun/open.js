@@ -46,7 +46,7 @@ const BIT = svg('bit', 'One broken blade, close up. Its upper part is gone. Was 
 <g class="o-on k-weak"><text x="304" y="150" text-anchor="middle" style="font-size:26px">too weak?</text></g>`);
 const WORK = svg('work', 'The compressor again, whole, with all its eight rows of blades spinning. Air goes in at the left. A gauge on the casing shows the pressure.',
   `${DEFS('c2')}${body()}${air(2)}${drum}<g clip-path="url(#jo-c2)">${rows(0, N, 'keep')}</g>${shade}${cas}<path d="M330 62V44" stroke="var(--jo-metal-2)" stroke-width="6"/><circle cx="330" cy="26" r="23" fill="var(--jo-paper)" stroke="var(--jo-metal-3)" stroke-width="4"/><path d="M315 33A17 17 0 1 1 345 33" fill="none" stroke="var(--jo-ink)" stroke-width="2.5"/><path class="hand" d="M328.500 26L330 11L331.500 26Z" fill="var(--jo-tail)" stroke="var(--jo-tail)" stroke-width="2"/>
-<g class="o-on k-works"><text x="180" y="52" text-anchor="middle">It works!</text></g><g class="o-on k-what"><circle class="glow" cx="184" cy="${CY}" r="42" fill="var(--jo-top)" stroke="var(--jo-sun)" stroke-width="4"/><text x="184" y="${CY + 20}" text-anchor="middle" style="font-size:58px">?</text></g>`);
+<g class="o-on k-works"><text x="180" y="52" text-anchor="middle">better!</text></g><g class="o-on k-what"><circle class="glow" cx="184" cy="${CY}" r="42" fill="var(--jo-top)" stroke="var(--jo-sun)" stroke-width="4"/><text x="184" y="${CY + 20}" text-anchor="middle" style="font-size:58px">?</text></g>`);
 
 /* 5 · our own engine: the course's 3D engine, drawn once by fun/engine-picture.mjs; under it one row after the other, each squeezing the air a little more */
 const E = window.M3_ENGINE, EW = 336, EH = r1(EW * E.h / E.w), BX = i => 78 + i * 42, bar = i => 16 + i * 10;
@@ -59,7 +59,7 @@ const LINES = [
   { t: 5.7, scene: 'plan', say: 'One row isn’t enough. So they plan eight, one behind the other.', moves: { rows: 2.1 } },
   { t: 10.2, scene: 'run', say: 'The first tests go well. Then, in one run... the blades are wrecked!', moves: { bang: 3.5 } },
   { t: 15.4, scene: 'bit', say: 'Too weak? One engineer thinks so, and gives up.', moves: { weak: 0.1 } },
-  { t: 19.2, scene: 'work', say: 'Others go on, and the machine works. So what broke those blades?', moves: { works: 1.3, what: 2.9 } },
+  { t: 19.2, scene: 'work', say: 'Others go on, and make the machine better. So what broke those blades?', moves: { works: 1.3, what: 2.9 } },
   { t: 24, scene: 'esn', say: 'Our engine squeezes air that way, too.', moves: { ours: 0.6 } },
   { t: 27.1, scene: 'esn', say: 'Let’s find out how much one row can do... and then stack them ourselves!', moves: { one: 1, stack: 2.9 } }];
 

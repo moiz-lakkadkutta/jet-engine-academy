@@ -97,16 +97,17 @@ The machine is the eight-stage axial-flow compressor of the NACA, designed at La
 
 | Said or drawn | The source | Where |
 |---|---|---|
-| In 1938, two engineers want to squeeze air with spinning blades | designed by two engineers, named there, in 1938 | SP-4305 p. 221; SP-4306 pp. 49, 50 |
+| In 1938, two engineers want to squeeze air with spinning blades | designed by two engineers, named there, in 1938 | SP-4305 p. 221; SP-4306 p. 139 |
 | They plan eight rows, one behind the other | eight stages | Report 758 p. 1, figures 1 to 3 on p. 3 |
 | The first tests go well | the first tests showed that the machine had high potential | SP-4305 p. 222 |
 | In one run, the blades are wrecked | the blades were destroyed during a run in which the compressor stalled | SP-4305 p. 222 |
 | Too weak? One engineer thinks so, and gives up | he believed, incorrectly, that a weakness of the structure would prevent success, and abandoned the project | SP-4305 p. 222 |
-| Others go on, and the machine works | others went on refining the design; tested in 1941 and 1942, with an efficiency of 87 percent at a pressure ratio of 3.42 | SP-4305 p. 222; Report 758 pp. 1, 2 |
+| Others go on, and make the machine better | others went on refining the design (87 percent efficiency at a pressure ratio of 3.42) | SP-4305 p. 222; Report 758 p. 1 |
 | What broke those blades? | not answered in the opening. Step 2's reply says it: the air had stopped following the blades, the compressor had stalled. Step 3's "explain again" gives the word its meaning | SP-4305 p. 222 |
 
 - **Our own words, not the source's:** "One row isn't enough". It is what this lesson shows. The sources say nothing about anyone being hurt, so the opening says nothing about it either.
 - **Drawn, not photographed:** the machine follows figure 2 of Report 758 (the upper half of its casing taken off), simplified and not to scale. The source doesn't say which rows broke: the picture breaks the four in the middle. "Rows" are the moving rows; the still vanes between them are left out of the drawing.
+- **What we don't know:** Report 758 describes tests in 1941 and 1942 that a blade failure at 11,000 rpm ended (pp. 2, 6, 13). That may be the same wreck, so the opening does not say that the machine worked after it. The gauge and the whole compressor in that picture stand for the better design, not for one dated test.
 - Nobody is named: not in the opening, and not in the Watch.
 
 ## The missions (`fun/missions.js`)
