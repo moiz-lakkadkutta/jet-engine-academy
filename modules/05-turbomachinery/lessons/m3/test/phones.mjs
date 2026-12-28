@@ -54,3 +54,16 @@ const checks = {
 const judge = async (html, which, sizes, only) => { const bad = []; let n = 0; for (const size of sizes) for (const k of which) await checks[k](html, (c, m) => { n++; if (!c) bad.push(`${k}: ${m}`); }, size, only).catch(e => { n++; bad.push(`${k} stopped at ${size.join('x')}: ${e.message.slice(0, 300)}`); }); return { bad, n }; };
 const own = await judge(HTML, Object.keys(checks), SIZES); let pass = own.n - own.bad.length, fail = own.bad.length; own.bad.forEach(m => console.log(`FAIL ${m}`));
 if (process.argv.includes('--own')) { await b.close(); console.log(`m3 phones, no faults planted: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0); }
+/* each fault is looked for on one screen and in one place: [part, what, text, with, the failure it must give, the steps or skills it needs]. It counts only when
+   that failure is not there without the fault */
+const plants = [
+  ['watch', 'a wrong choice that leaves its reply where it falls', 'if (ROOT && next && ROOT.closest(\'.u-scroll\')) return choice(btn, next); reveal(', 'if (ROOT) { const sc = ROOT.closest(\'.u-scroll\'); setTimeout(() => { sc.scrollTop = 0; fb.style.marginTop = \'900px\'; }, 60); return; } reveal(', /step 10, wrong choice/, [10]],
+  ['watch', 'Continue below the screen', 'go.focus({ preventScroll: true }); show(); };', 'go.style.marginTop = \'900px\'; show(); };', /step 8, the right answer, and Continue: .*\.go/, [8]],
+  ['practise', 'a reply that is not brought into view', 'const showFb = (fb, box) => requestAnimationFrame(() => {', 'const showFb = (fb, box) => (() => { fb.style.marginTop = \'900px\'; })(() => {', /a named mistake/, ['m3.count']],
+  ['practise', 'something over the way on', '.fun-toast{position:fixed;', '#practise .item > .go{pointer-events:none}.fun-toast{position:fixed;', /the end, and the way on/, ['m3.count']],
+  ['do', 'the replies by hand and to the design stay where they fall', 'near = e => requestAnimationFrame(() => e.scrollIntoView({ block: \'nearest\', behavior: \'auto\' }))', 'near = e => { e.style.marginTop = \'900px\'; }', /dh: a named mistake/],
+  ['do', 'the model opens out of sight', 'top = e => requestAnimationFrame(() => e.scrollIntoView({ block: \'start\', behavior: \'auto\' }))', 'top = e => { e.style.marginTop = \'900px\'; }', /the model opens/]
+];
+for (const [part, what, a, z, says, only] of plants) { const n = HTML.split(a).length - 1; if (n !== 1) { fail++; console.log(`FAIL planted: "${what}" finds its place ${n} times`); continue; } if (own.bad.some(m => m.startsWith(part) && m.includes(SIZES[0].join('x')) && says.test(m))) { fail++; console.log(`FAIL planted: ${what} cannot be told from a failure that is there without it`); continue; }
+  const now = (await judge(HTML.replace(a, () => z), [part], [SIZES[0]], only)).bad; if (now.some(m => says.test(m))) pass++; else { fail++; console.log(`FAIL planted: ${what} is not caught (${now.join('; ').slice(0, 300) || 'nothing said'})`); } }
+await b.close(); console.log(`m3 phones: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
