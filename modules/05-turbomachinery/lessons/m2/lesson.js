@@ -21,8 +21,8 @@ const B = [
   more: `A stage is one row of still vanes and one row of moving blades. The fan is about ${f(2 * F.r, 1)} metres across and turns at ${f(F.N)} rpm. The turbine’s blades sit only ${f(H.r, 2)} metres from the shaft’s centre line, but that shaft turns at ${f(M.N2)} rpm. Both numbers are work per kilogram, as in unit m1: into the air for the fan, out of the gas for the turbine.` },
 { ch: 0, pic: P.hook,
   ask: { guess: true, q: `One turbine stage handles ${f(M.ratio)} times the work per kilogram of the fan tip. What explains most of that?`, choices: ['The turbine blade moves faster', 'The gas is much hotter', 'The turbine blade does more work for its speed'], ans: 2,
-    whyNot: ['It does move faster, and that helps. But the calculation shows that speed is the smaller part.', 'Euler’s equation has no temperature in it: work is blade speed times the change in swirl.', ''],
-    why: 'Speed gives a part of it, but the smaller part. Heat does not appear in Euler’s equation at all. To separate speed from effort, divide the work by the blade speed squared. You do that next.' },
+    whyNot: ['It is faster, and that helps.', 'Heat is not in Euler’s equation.', ''],
+    why: 'Speed is the smaller part, and heat is not in Euler’s equation. To tell speed from effort, divide the work by the blade speed squared. You do that next.' },
   tone: 'encouraging', say: 'Guess first! What explains most of it?' },
 
 { ch: 1, pic: P.norm,

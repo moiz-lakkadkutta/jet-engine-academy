@@ -47,6 +47,7 @@ const CSS = `
 .g3d-found{margin:0;display:flex;justify-content:center;flex-wrap:wrap;gap:2px var(--sp-4);font-size:14px;min-height:20px}
 .g3d-note{margin:0;padding:var(--sp-1) var(--sp-4) 0;text-align:center;font-size:14px;line-height:1.35;color:var(--ink-2)}
 @media (max-width:599px) and (min-height:640px){.g3d .jv-view{flex-basis:216px}}
+@media (max-width:599px) and (min-height:640px) and (max-height:663px){body[data-g3d=match] .g3d .jv-view{flex-basis:188px}}
 @media (min-width:600px) and (min-height:700px){.g3d-say{font-size:16px;min-height:56px}}`;
 const SAY = '<div class="g3d-say"><p role="status"></p></div>';
 const row = k => `<div class="g3d-r" data-k="${k}" style="--c:var(--c-${k})"><label for="g3d-${k}"><span>${NUM[k].l} · ${NUM[k].w}</span><b></b></label><button type="button" data-by="-1" aria-label="${NUM[k].l} a little lower">−</button><input id="g3d-${k}" type="range" min="${NUM[k].lo}" max="${NUM[k].hi}" step="${NUM[k].by}"><button type="button" data-by="1" aria-label="${NUM[k].l} a little higher">+</button></div>`;
@@ -61,7 +62,7 @@ const HELLO = { flow: 'Move φ and ψ, and watch the blades change shape. What m
 function answer(k, was) {
   const g = (goals[form] || []).findIndex(x => x.ok(num));
   if (form === 'flow') { if (g === 0) return `That is our own stage: φ ${val(OURS.phi)} and ψ ${val(OURS.psi)}. Look how far its moving blades bend.`;
-    if (k === 'phi') return num.phi < was ? 'Slower flow: the blades lie flatter.' : 'Faster flow: the blades stand up straighter.'; return num.psi > was ? 'More work: the moving blades bend more.' : 'Less work: the moving blades bend less.'; }
+    if (k === 'phi') return num.phi < was ? 'Slower flow: the back edges of the blades lie flatter.' : 'Faster flow: the back edges of the blades stand up straighter.'; return num.psi > was ? 'More work: the moving blades bend more.' : 'Less work: the moving blades bend less.'; }
   if (g === 0) return 'An impulse stage! The still vanes make the whole change. The moving blades only turn the gas, like a cup.'; if (g === 1) return 'Half and half: vanes and blades are mirror images of each other.';
   return num.R < was ? num.R < .5 ? 'The vanes do more now. The moving blades look more and more like cups.' : 'The vanes take over some of the change.' : num.R > .5 ? 'The moving blades do most of it. The vanes hardly speed up the gas.' : 'The moving blades take over some of the change.';
 }

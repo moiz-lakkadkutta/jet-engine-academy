@@ -314,12 +314,13 @@
     /* bring what the page says into view, whole, from a to z: under the part tabs, above the bottom edge. Where both do not fit, a wins.
        At once, so the unit page's own smooth scroll finds it there and stays still (kit/lesson/unit.js).
        A small phone: where a box and its reply have no room under the picture, the sheet rises for them, as it does for the calculator (scroller.tall); it falls
-       when the next text fits beside the chart again, when the model opens and when the learner moves a control */
-    let turn = 0, rose = false, half = 0; const still = async els => { let was = '', same = 0; for (let i = 0; i < 180 && same < 6; i++) { await new Promise(requestAnimationFrame); const now = els.map(e => { const b = e.getBoundingClientRect(); return `${Math.round(b.top)} ${Math.round(b.bottom)}`; }).join(); same = now === was ? same + 1 : 0; was = now; } };
+       when the next text fits beside the chart again, when the model opens and when the learner moves a control.
+       While it falls (falling), its height says nothing: the room under the picture is still `half` */
+    let turn = 0, rose = false, falling = false, half = 0; const still = async els => { let was = '', same = 0; for (let i = 0; i < 180 && same < 6; i++) { await new Promise(requestAnimationFrame); const now = els.map(e => { const b = e.getBoundingClientRect(); return `${Math.round(b.top)} ${Math.round(b.bottom)}`; }).join(); same = now === was ? same + 1 : 0; was = now; } };
     const bring = async (a, z, top) => { const my = ++turn, sc = el.closest('#u-scroll'), tabs = document.querySelector('#u-seg'); place(a, z, top); if (top || !sc || !sc.tall || !tabs || !matchMedia('(max-width:599.98px)').matches) return;
-      if (z.getBoundingClientRect().bottom - a.getBoundingClientRect().top <= (rose ? half : sc.clientHeight) - tabs.offsetHeight - 12) return rose && lower(a, z);
-      if (!rose) half = sc.clientHeight; rose = true; sc.tall(true); await still([a, sc]); if (my === turn && a.isConnected) place(a, z); };
-    const lower = async (a, z, top) => { const my = ++turn, sc = el.closest('#u-scroll'); if (sc && sc.tall && q('.panel.calc').hidden) { sc.tall(false); rose = false; await still([a, sc]); } if (my === turn && a.isConnected) place(a, z, top); };
+      if (z.getBoundingClientRect().bottom - a.getBoundingClientRect().top <= (rose || falling ? half : sc.clientHeight) - tabs.offsetHeight - 12) return (rose || falling) && lower(a, z);
+      if (!rose && !falling) half = sc.clientHeight; rose = true; sc.tall(true); await still([a, sc]); if (my === turn && a.isConnected) place(a, z); };
+    const lower = async (a, z, top) => { const my = ++turn, sc = el.closest('#u-scroll'); if (sc && sc.tall && q('.panel.calc').hidden) { sc.tall(false); if (rose) falling = true; rose = false; await still([a, sc]); falling = false; } if (my === turn && a.isConnected) place(a, z, top); };
     const free = a => { if (rose) lower(a, a); };
     const place = (a, z, top) => { const sc = el.closest('#u-scroll'), tabs = document.querySelector('#u-seg'); if (!sc || !tabs) return requestAnimationFrame(() => (top ? a : z).scrollIntoView({ block: top ? 'start' : 'nearest', behavior: 'auto' }));
       const S = sc.getBoundingClientRect(), lo = S.top + tabs.offsetHeight + 12, hi = S.bottom - 16, A = a.getBoundingClientRect().top, Z = z.getBoundingClientRect().bottom;
