@@ -29,7 +29,7 @@
   "concepts/t14.js": 37763,
   "stage3d.js": 67884,
   "index.html": 930095,
-  "index.html.gz": 301681
+  "index.html.gz": 301678
  },
  "checks": {
   "syntax": "ok",
@@ -58,7 +58,7 @@
   "cache": 304
  },
  "minify": {
-  "js_in": 1063714,
+  "js_in": 1063744,
   "js_out": 794779,
   "module_in": 67884,
   "module_out": 42948,
