@@ -7155,17 +7155,17 @@ P.hptR = svg(460, 170, 'The turbine stage’s bar. The gas goes through the nozz
 
 
 {
-  const ys = 268, panel = (x, up, a, b) => { const y = v => up ? 138 - v * 80 : 58 + v * 80, x1 = x + 12, x2 = x + 72, x3 = x + 108, x4 = x + 168, band = (bx, rot) => `<rect x="${bx}" y="44" width="60" height="110" class="${rot ? 'rowr' : 'rowb'}"/>${txt(bx + 30, 178, rot ? 'rotor' : 'vanes', 'k sm', { anchor: 'middle' })}`;
+  const ys = 268, panel = (x, up, a, b) => { const y = v => up ? 138 - v * 80 : 58 + v * 80, x1 = x + 12, x2 = x + 72, x3 = x + 108, x4 = x + 168, band = (bx, rot) => `<rect x="${bx}" y="44" width="60" height="110" class="${rot ? 'rowr' : 'rowb'}"/>${txt(bx + 30 + (bx === x1 ? -8 : 8), 184, rot ? 'rotor' : 'vanes', 'k sm', { anchor: 'middle' })}`;
     return `${band(x1, up)}${band(x3, !up)}<path d="M${x} ${y(0)}H${x1}L${x2} ${y(a).toFixed(1)}H${x3}L${x4} ${y(b)}H${x4 + 20}" class="ln"/>`; };
   const wall = x => `<rect x="${x}" y="${ys}" width="188" height="9" class="solid"/>`, layer = (x, d) => `<path d="M${x} ${ys - 5}${d}V${ys}H${x}Z" class="soft"/>`;
   P.grad = svg(460, 352, 'The static pressure along the flow. In the fan it rises through the rotor and the vanes. In the turbine it falls through the vanes and the rotor. A thin layer of slow air covers every blade: where does it break away first?',
-    `${q0(`${txt(14, 28, 'fan: pressure', 'b')}${panel(14, true, F.R, 1)}${txt(250, 28, 'turbine: pressure', 'b')}${panel(250, false, 1 - H.R, 1)}${wall(14)}${wall(250)}${txt(108, 256, 'slow air ?', 'k', { anchor: 'middle' })}${txt(344, 256, 'slow air ?', 'k', { anchor: 'middle' })}`)}${q1(`
+    `${q0(`<g aria-hidden="true">${txt(14, 28, 'fan: pressure', 'b')}${panel(14, true, F.R, 1)}${txt(250, 28, 'turbine: pressure', 'b')}${panel(250, false, 1 - H.R, 1)}${wall(14)}${wall(250)}${txt(108, 256, 'slow air ?', 'k', { anchor: 'middle' })}${txt(344, 256, 'slow air ?', 'k', { anchor: 'middle' })}</g>`)}${q1(`
      ${cue(0, `${txt(14, 28, 'fan: pressure', 'b')}${panel(14, true, F.R, 1)}`)}
      ${cue(1, `${wall(14)}<g class="held">${layer(14, `C74 ${ys - 7} 134 ${ys - 12} 202 ${ys - 20}`)}${txt(16, ys - 26, 'slow air', 'k sm')}</g>${arr(170, 296, 46, 296, {})}${txt(108, 336, 'pushed back', 'sm', { anchor: 'middle' })}`)}
      ${cue(2, `<g class="lift">${layer(14, `C64 ${ys - 7} 84 ${ys - 12} 106 ${ys - 28}C132 ${ys - 48} 166 ${ys - 56} 202 ${ys - 60}`)}${arr(190, ys - 14, 134, ys - 14, {})}</g>`)}
      ${cue(3, `${txt(250, 28, 'turbine: pressure', 'b')}${panel(250, false, 1 - H.R, 1)}`)}
      ${cue(4, `${wall(250)}${layer(250, `C310 ${ys - 7} 370 ${ys - 8} 438 ${ys - 9}`)}${arr(282, 296, 406, 296, {})}${txt(344, 336, 'pushed along', 'sm', { anchor: 'middle' })}`)}`)}`,
-    { css: `svg.m2.m2 .rowb{fill:var(--tri-2,var(--ink-2));fill-opacity:.16;stroke:none}svg.m2.m2 .rowr{fill:var(--tri-2,var(--ink-2));fill-opacity:.42;stroke:none}svg:has([data-at="2"].at) .held{display:none}.lift{transform-origin:14px ${ys}px}@media (prefers-reduced-motion:no-preference){svg:has([data-at="2"].at) .lift{animation:m2lift 1.4s cubic-bezier(.3,0,.3,1) both}}@keyframes m2lift{from{transform:scaleY(.3)}to{transform:none}}`,
+    { css: `/* the whole picture comes, not one number: it fades in, it does not swell */svg.m2.m2.grad .q1{animation-name:m2fade!important}@keyframes m2fade{0%,20%{opacity:0}100%{opacity:1}}@media (max-width:600px){svg.m2.m2.ans .q1 .sm{font-size:30px}}svg.m2.m2 .rowb{fill:var(--tri-2,var(--ink-2));fill-opacity:.16;stroke:none}svg.m2.m2 .rowr{fill:var(--tri-2,var(--ink-2));fill-opacity:.42;stroke:none}svg:has([data-at="2"].at) .held{display:none}.lift{transform-origin:14px ${ys}px}@media (prefers-reduced-motion:no-preference){svg:has([data-at="2"].at) .lift{animation:m2lift 1.4s cubic-bezier(.3,0,.3,1) both}}@keyframes m2lift{from{transform:scaleY(.3)}to{transform:none}}`, cls: 'ans grad',
       done: 'Above, the static pressure along the flow; below, the thin layer of slow air on a blade’s surface. In the fan the pressure rises through the rotor and the vanes and pushes back on that layer. When it rises too much, the layer stops and lifts off the surface. In the turbine the pressure falls through the vanes and the rotor and pushes the gas along, so the layer stays thin and attached.' });
 }
 
@@ -7203,18 +7203,18 @@ const B = [
   eq: [[`h|${f(kJ(H.dh))}|n`, 'd|÷|o', `g|${f(kJ(F.dh))}|n`, 'e|≈|o', `r|${f(M.ratio)}|n`]],
   eqAt: { 0: [[`g|${f(kJ(F.dh))}|n`, 'gu|kJ/kg|u']], 1: [[`h|${f(kJ(H.dh))}|n`, 'hu|kJ/kg|u']], 2: [[`h|${f(kJ(H.dh))}|n`, 'd|÷|o', `g|${f(kJ(F.dh))}|n`, 'e|≈|o', `r|${f(M.ratio)}|n`]] },
   tone: ['warmly', null, null, 'curious'],
-  say: `At take-off, the tip of ESN 011’s fan puts ${f(kJ(F.dh))} kilojoules into every kilogram of air. One stage of its high-pressure turbine takes ${f(kJ(H.dh))} kilojoules out of every kilogram of gas. That is ${f(M.ratio)} times as much. Is the turbine blade only faster, or is it working harder?`,
+  say: `At take-off, the tip of ESN 011’s fan puts ${f(kJ(F.dh))} kilojoules into every kilogram of air. One stage of its high-pressure turbine takes ${f(kJ(H.dh))} kilojoules out of every kilogram of gas. That is ${f(M.ratio)} times as much! Is the turbine blade only faster, or is it working harder?`,
   more: `A stage is one row of still vanes and one row of moving blades. The fan is about ${f(2 * F.r, 1)} metres across and turns at ${f(F.N)} rpm. The turbine’s blades sit only ${f(H.r, 2)} metres from the shaft’s centre line, but that shaft turns at ${f(M.N2)} rpm. Both numbers are work per kilogram, as in unit m1: into the air for the fan, out of the gas for the turbine.` },
 { ch: 0, pic: P.hook,
   ask: { guess: true, q: `One turbine stage handles ${f(M.ratio)} times the work per kilogram of the fan tip. What explains most of that?`, choices: ['The turbine blade moves faster', 'The gas is much hotter', 'The turbine blade does more work for its speed'], ans: 2,
     whyNot: ['It does move faster, and that helps. But the calculation shows that speed is the smaller part.', 'Euler’s equation has no temperature in it: work is blade speed times the change in swirl.', ''],
     why: 'Speed gives a part of it, but the smaller part. Heat does not appear in Euler’s equation at all. To separate speed from effort, divide the work by the blade speed squared. You do that next.' },
-  tone: 'encouraging', say: 'Guess first. What explains most of it?' },
+  tone: 'encouraging', say: 'Guess first! What explains most of it?' },
 
 { ch: 1, pic: P.norm,
   eq: [[LP.fr(['x|swirl|v'], ['u|U|v']), 'n|and|u', LP.fr(['c|axial|v'], ['u2|U|v'])]],
   eqAt: { 0: [['a|every arrow|v']], 1: [['a|every arrow|v', 'd|÷|o', 'u|U|v']], 3: [[LP.fr(['x|swirl|v'], ['u|U|v']), 'n|and|u', LP.fr(['c|axial|v'], ['u2|U|v'])]] },
-  say: 'Here is our fan tip beside a slow test fan, with a quarter of its blade speed. Divide every arrow by the blade speed, U. Now both triangles are the same. Two numbers are left: the swirl change and the axial speed, in blade speeds.',
+  say: 'Here is our fan tip, beside a slow test fan, with a quarter of its blade speed. Divide every arrow by the blade speed, U. Now look: both triangles are the same! Two numbers are left: the swirl change, and the axial speed, both in blade speeds.',
   more: `The fan tip moves at ${f(F.U)} m/s and the test fan’s at ${f(F.U * M.A.RIG)} m/s, so its arrows are all a quarter as long. The angles are equal, so the blades can have the same shape. A division like this makes a number without units: metres per second over metres per second. It lets you compare a toy fan with an airliner’s fan, or a compressor with a turbine.` },
 { ch: 1, pic: P.load,
   eq: [psiDef],
@@ -7231,11 +7231,11 @@ const B = [
     hints: [`The fan tip as a pattern: ${f(F.dh)} ÷ ${f(F.U, 1)}² = ${f(F.psi, 2)}.`, 'J/kg is the same as m²/s², so the units cancel. Square U before you divide.'],
     traps: [[H.dh / H.U, 'That divides by U once. The loading divides by U squared.'], [kJ(H.dh) / H.U ** 2, 'Use J/kg, not kJ/kg: 1 kJ is 1,000 J.'], [H.U ** 2 / H.dh, 'Inverted: work on top, U² below.'], [2 * H.dh / H.U ** 2, 'That is twice the loading. Some books define ψ with ½U²; this course uses U².'], [H.dh / (2 * H.U) ** 2, 'U is squared alone, with no factor of 2.']],
     why: `${f(H.dh)} ÷ ${f(H.U, 1)}² = ${f(H.psi, 2)}. The fan tip’s loading is only ${f(F.psi, 2)}.` },
-  say: `Read the work as an area: U squared wide, and ψ high. Work out the turbine’s missing height.` },
+  say: `Read the work as an area: U squared wide, and ψ high. Now work out the turbine’s missing height.` },
 { ch: 1, pic: P.split,
   eq: [[`a|${f(M.ratU2, 1)}|n`, 'x|×|o', `b|${f(M.ratPsi)}|n`, 'e|≈|o', `r|${f(M.ratio)}|n`]],
   eqAt: { 0: [[`v|${f(H.U / F.U, 2)}|n`, 'l|times as fast|u']], 1: [[`a|${f(M.ratU2, 1)}|n`, 'l|from speed, squared|u']], 2: [[`b|${f(M.ratPsi)}|n`, 'l|from loading|u']], 3: [[`a|${f(M.ratU2, 1)}|n`, 'x|×|o', `b|${f(M.ratPsi)}|n`, 'e|≈|o', `r|${f(M.ratio)}|n`]] },
-  say: `The turbine blade is ${f(H.U / F.U, 2)} times as fast. Squared, that alone gives ${f(M.ratU2, 1)} times the work. But its loading is ${f(M.ratPsi)} times the fan tip’s. Together they give the ${f(M.ratio)}. So the turbine blade mostly works harder.`,
+  say: `The turbine blade is ${f(H.U / F.U, 2)} times as fast. Squared, that alone gives ${f(M.ratU2, 1)} times the work. But its loading is ${f(M.ratPsi)} times the fan tip’s! Together, they give the ${f(M.ratio)}. So mostly, the turbine blade works harder.`,
   more: `U is squared, so speed has a double effect: a blade that is ${f(H.U / F.U, 2)} times as fast can do ${f(M.ratU2, 1)} times the work at the same loading. The rest, ${f(H.psi, 2)} against ${f(F.psi, 2)}, is loading. A relaxed compressor stage has a loading of about ${f(0.3, 1)} to ${f(0.4, 1)}. A hard-working turbine stage has about ${f(1.5, 1)} to 2. ESN 011’s two machines sit close to those ranges.` },
 { ch: 1, pic: P.phi,
   eq: [['p|φ|v', 'e|=|o', LP.fr(['c|Cx|v'], ['u|U|v'])]],
@@ -7250,12 +7250,12 @@ const B = [
     hints: ['First find the change in the whole stage: both rows together.', 'R is the rotor’s part divided by that whole change.'],
     traps: [[0.25, 'That is the share of the still vanes. R is the rotor’s share.'], [3, 'That compares the rotor with the vanes. A share compares it with both rows together.'], [1 / 3, 'That compares the vanes with the rotor. Divide the rotor’s part by both rows together.'], [75, 'That is the share in percent. As a ratio, divide it by 100.'], [4 / 3, 'Inverted: the rotor’s part goes on top.'], [20, 'That is the change in the whole stage. Now divide the rotor’s part by it.']],
     why: 'The whole change is 15 + 5 = 20 kJ/kg. The rotor’s share is 15 ÷ 20 = 0.75, so R = 0.75. The still vanes make the rest: 1 − R = 0.25.' },
-  say: 'The third number is the reaction, R. Both rows of a stage change the static enthalpy: the energy the gas holds in its temperature. The pressure follows it. R is the rotor’s share of that change. The still vanes make the rest. Work one out.',
+  say: 'The third number is the reaction, R. Both rows of a stage change the static enthalpy: the energy the gas holds in its temperature. The pressure follows it. R is the rotor’s share of that change. The still vanes make the rest. Now work one out.',
   more: 'Two people carry ten boxes. One of them carries six, so her share is 0.6. R is a share in the same way: the rotor’s part of the change, divided by the change in the whole stage. Static enthalpy leaves out the flow’s speed. When it rises, the pressure rises with it. When it falls, the pressure falls. A compressor raises it in both rows, and a turbine lowers it in both.' },
 { ch: 2, pic: P.react,
   eq: [['r|R|v', 'e|=|o', 'o|1|n', 'm|−|o', LP.fr(['a|Vθ₁ + Vθ₂|v'], ['b|2U|v'])]],
   eqAt: { 0: [['r|R|v', 'e|=|o', 's|rotor’s share|v']], 1: [['w|speed’s part|v', 'e|=|o', LP.fr(['a|Vθ₁ + Vθ₂|v'], ['b|2U|v'])]], 2: [['r|R|v', 'e|=|o', 'o|1|n', 'm|−|o', LP.fr(['a|Vθ₁ + Vθ₂|v'], ['b|2U|v'])]] },
-  say: 'In a repeating stage, the flow leaves as fast as it came in. Part of the rotor’s work only changes the flow’s speed: the average swirl over U. The rest is R. When R is zero, the still vanes make the whole change: an impulse stage.',
+  say: 'In a repeating stage, the flow leaves as fast as it came in. Part of the rotor’s work only changes the flow’s speed: that part is the average swirl, over U. The rest is R. And when R is zero, the still vanes make the whole change: an impulse stage.',
   more: 'Push a trolley up a ramp. Part of your work lifts it, and part only makes it faster. The rotor’s work splits in the same way. One part changes the static enthalpy: that part is R. The other part only changes the flow’s speed: it is the average swirl, counted in blade speeds. So if the average swirl is half the blade speed, R is one half, and both rows do the same. The formula needs a repeating stage: the axial speed stays the same, and the flow leaves the stage with the velocity it came in with. Exam depth, at the end of this unit, derives the formula line by line.' },
 { ch: 2, pic: P.fanR,
   eq: [['r|R|v', 'e|=|o', 'o|1|n', 'm|−|o', LP.fr(['s|ψ|v'], ['b|2|n']), 'q|=|o', `n|${f(F.R, 2)}|n`]],
@@ -7273,7 +7273,7 @@ const B = [
 { ch: 2, pic: P.turn,
   eq: [['t|tan β|v', 'e|=|o', 'n|swirl seen|v', 'd|÷|o', 'c|φ|v']],
   eqAt: { 0: [['p|φ, ψ, R|v', 'a|→|o', 'b|every angle|v']], 1: [['t|tan β|v', 'e|=|o', 'n|swirl seen|v', 'd|÷|o', 'c|φ|v']] },
-  say: `φ, ψ and R fix every flow angle. An angle’s tangent is the swirl the blade sees over the axial speed. Before the fan’s rotor, that swirl is R plus ψ/2. After it, R minus ψ/2. So the rotor turns the air by only ${f(F.turn)} degrees.`,
+  say: `φ, ψ and R fix every flow angle! An angle’s tangent is the swirl the blade sees over the axial speed. Before the fan’s rotor, that swirl is R plus ψ/2. After it: R minus ψ/2. So the rotor turns the air by only ${f(F.turn)} degrees.`,
   more: `Walk three steps forward and three to the side. Your path has a tangent of 1, and its angle is 45°. A flow angle works in the same way: axial speed forward, swirl to the side, both counted in blade speeds. The calculator’s tan⁻¹ key turns the tangent into the angle. For the fan tip, before the rotor: (${f(F.R, 3)} + ${f(F.psi / 2, 3)}) ÷ ${f(F.phi, 3)} = ${f((F.R + F.psi / 2) / F.phi, 2)}, so β₁ = ${f(F.b1, 1)}°. After it: (${f(F.R, 3)} − ${f(F.psi / 2, 3)}) ÷ ${f(F.phi, 3)} = ${f((F.R - F.psi / 2) / F.phi, 2)}, so β₂ = ${f(F.b2, 1)}°. Both are on the same side of the axis, so the blade turns the air by the difference.` },
 { ch: 2, pic: P.cross,
   eq: [['t|tan α₁|v', 'e|=|o', 'n|(1 − R + ψ/2)/φ|v']],
@@ -7283,17 +7283,17 @@ const B = [
     hints: ['The vanes stand still, so use the swirl itself: the average swirl, 1 − R, plus half the loading.', 'Divide that swirl by φ. Then the tan⁻¹ key gives the angle: set the calculator to degrees.'],
     traps: [[2, 'That is the tangent. The tan⁻¹ key turns it into the angle.'], [Math.atan(1 / 0.6) * 180 / Math.PI, 'That is the angle the moving rotor sees at its exit. The vanes stand still: start from the average swirl, 1 − R.'], [Math.atan(0.2 / 0.6) * 180 / Math.PI, 'That is the angle the moving rotor sees at its inlet. The vanes stand still: start from the average swirl, 1 − R.'], [Math.atan(1.8 / 0.6) * 180 / Math.PI, 'Add only half the loading to the average swirl.'], [45, 'That is the average swirl alone. The vanes’ exit is the side with more swirl: add half the loading.'], [0, 'That is the side with less swirl, after the rotor. The vanes’ exit is the side with more: add half the loading.'], [Math.atan(0.5) * 180 / Math.PI, 'Inverted, or measured from the wrong line: the swirl goes on top, and φ below.'], [Math.atan(2), 'That is the angle in radians. Set the calculator to degrees.']],
     why: 'The swirl is 1 − 0.4 + 0.6 = 1.2 blade speeds. Divide by φ: 1.2 ÷ 0.6 = 2. The angle with that tangent is 63.4°. How can a flow follow such strong bends? That comes next.' },
-  say: `In the turbine, the gas crosses the axis. Before the rotor, the blade sees ψ/2 minus R. After it, ψ/2 plus R. So the two angles add up: ${f(H.turn)} degrees. The still vanes see the swirl itself: 1 minus R, plus ψ/2. Find that angle for another stage.`,
+  say: `In the turbine, the gas crosses the axis. Before the rotor, the blade sees ψ/2 minus R. After it: ψ/2 plus R. So the two angles add up: ${f(H.turn)} degrees! The still vanes see the swirl itself: 1 minus R, plus ψ/2. Now find that angle for another stage.`,
   more: `Look 30° to your left, then 40° to your right. Your head has turned by the sum, 70°. The gas does the same: it meets this rotor at ${f(H.b1, 1)}° on one side of the axis and leaves it at ${f(H.b2, 1)}° on the other. The vanes do not move, so they see the swirl itself. The average swirl is 1 − R. One side of the rotor has ψ/2 more, and the other side has ψ/2 less. In a turbine the side with more is before the rotor, so the angle is α₁, here ${f(H.a1, 1)}°. In a compressor it is after the rotor, so the angle is α₂, with the same formula.` },
 
 { ch: 2, pic: P.grad, find: 'Your turn first: pick an answer below. Then comes the reason.',
-  ask: { q: 'A thin layer of slow air covers every blade. Along the way through the fan, the pressure rises. Along the way through the turbine, it falls. Ask more and more of both. Where does the slow air break away first?', choices: ['On a fan blade', 'On a turbine blade', 'On both at the same loading'], ans: 0,
+  ask: { q: 'A thin layer of slow air covers every blade. Through the fan, the pressure rises. Through the turbine, it falls. Where does the slow air break away first?', choices: ['On a fan blade', 'On a turbine blade', 'On both at the same loading'], ans: 0,
     whyNot: ['', 'In the turbine the pressure behind the slow air is higher than the pressure ahead. Does that hold it back, or push it on?', 'The loading is not the only thing that counts. Compare the two pressure lines: which one makes the slow air climb?'],
     hints: ['Air is pushed from high pressure towards low pressure.', 'Think of a ball that rolls slowly. Does it stop on a climb, or on the way down?'],
     why: 'On a fan blade. There the slow air has to move towards higher pressure, like a ball that rolls uphill.' },
   eq: [['p|pressure|v', 'a|↑|o', 'c|or|u', 'b|↓|o']],
   eqAt: { 0: [['p|pressure|v', 'a|↑|o']], 3: [['p|pressure|v', 'b|↓|o']] },
-  say: 'In the fan, the pressure rises through both rows. That pushes back on the slow air along the blade. Ask for too much, and that air breaks away. In the turbine, the pressure falls through both rows. It pushes the gas along, so the flow holds on to a hard-working blade.',
+  say: 'In the fan, the pressure rises through both rows. That pushes back on the slow air along the blade. Ask for too much, and that air breaks away! In the turbine, the pressure falls through both rows. It pushes the gas along, so the flow holds on to a hard-working blade.',
   more: 'A thin layer of slow air covers every blade: the boundary layer. In a compressor it must move towards higher pressure, like a ball rolling uphill. A small loading keeps the hill gentle. In a turbine the layer rolls mostly downhill, and it stays thin. Near the back of the blade’s outer, curved side the pressure rises again, and that limits a turbine’s loading too. That is why one turbine stage can drive many compressor stages. The picture is not to scale.' },
 
 { ch: 3, pic: P.smith,
@@ -7307,7 +7307,7 @@ const B = [
     why: 'A larger radius means a faster blade. ψ falls with U squared and φ falls with U, so the point moves down and to the left. There the efficiency is higher.' },
   say: 'The blades move out to a larger radius. Where does the point go?' },
 { ch: 3, pic: P.end, card: { kick: 'Next', title: 'Practise, then place the turbine', body: 'Find φ, ψ and R for fans, compressors, turbines, pumps and turbochargers, with fresh numbers each time. Then choose the stages and the radius of ESN 011’s turbine.', cta: { href: 'index.html#practise', label: 'Start practising ›' } },
-  tone: 'warmly', say: 'A larger radius lowers the loading. It also raises the stress in the disc, just as quickly. So a designer chooses a radius in between. Or split the work between more stages, and each stage’s loading falls.',
+  tone: 'warmly', say: 'A larger radius lowers the loading. But it also raises the stress in the disc, just as quickly. So a designer chooses a radius in between. Or split the work between more stages, and each stage’s loading falls.',
   more: 'Rearrange the loading: for each kilogram, one stage may do ψ times U squared of work. So divide the total work by that, and round up to a whole stage. For example, a compressor must put 400 kJ into each kilogram of air. Its blades move at 350 m/s, and no stage may have a loading above 0.4. One stage may do 0.4 × 350 × 350 = 49,000 J, which is 49 kJ. Then 400 ÷ 49 = 8.2, so it needs 9 stages. With 8, each stage would be loaded above the limit.' }
 ];
 
@@ -8218,7 +8218,7 @@ if (typeof document === 'undefined') { root.M2Stage3D = PURE; return; }
 
 const D = document, V = root.JetView3D, f = root.LP.f, P = root.M2P;
 if (!V || !root.Jet3D) return;
-const HOME = { az: -14, pol: 56, zoom: 1.04 }, css = (n, or) => getComputedStyle(D.body).getPropertyValue(n).trim() || or;
+const HOME = { az: -14, pol: 56, zoom: .9 }, css = (n, or) => getComputedStyle(D.body).getPropertyValue(n).trim() || or;
 const CSS = `
 .g3d{--c-phi:var(--q-axial);--c-psi:var(--q-swirl);--c-R:var(--fun-violet,#bda6ff)}
 .g3d .jv-view{cursor:grab}
@@ -8266,7 +8266,7 @@ function words() {
   const bar = $('.g3d-bar'); bar.style.display = form === 'share' ? '' : 'none'; if (form === 'share') { const r = num.R; bar.children[0].style.width = `${100 * (1 - r)}%`; bar.children[1].style.width = `${100 * r}%`; bar.children[1].style.fontSize = r < .24 ? '0' : ''; }
   const go = $('.g3d-go'); go.style.display = form === 'match' ? '' : 'none'; set(go, solved ? 'Next mystery stage' : 'Compare');
   const h = form === 'match' ? `<span>${found.length ? '✓ ' : ''}${found.length} of ${MYSTERY.length} found · all but ours are made up</span>` : goals[form].map((g, i) => `<span>${found.includes(i) ? '✓ ' : ''}${g.t}${found.includes(i) ? '' : ': not yet'}</span>`).join(''), F = $('.g3d-found'); if (F.innerHTML !== h) F.innerHTML = h;
-  set($('.g3d-note'), form === 'flow' ? `Our own stage: φ ${val(OURS.phi)}, ψ ${val(OURS.psi)}. The gas leaves without swirl.` : form === 'share' ? 'Here φ is 0.55 and ψ is 1. The bar is the whole change.' : ''); $('.g3d-note').style.display = form === 'match' ? 'none' : '';
+  set($('.g3d-note'), form === 'flow' ? `Our stage: φ ${val(OURS.phi)}, ψ ${val(OURS.psi)}. The gas leaves without swirl.` : form === 'share' ? 'Here φ is 0.55 and ψ is 1. The bar is the whole change.' : ''); $('.g3d-note').style.display = form === 'match' ? 'none' : '';
 }
 const range = () => USES[form].forEach(k => { const i = $('#g3d-' + k); i.max = top(form, k); i.value = num[k]; });
 const all = () => { words(); if (panel) panel.ask(); };
@@ -8296,14 +8296,14 @@ function build(c) {
   const gas = new T.InstancedMesh(new T.BoxGeometry(1, .022, .022), new T.MeshBasicMaterial({ color: tint('--temp-5', '#ffd9a0'), toneMapped: false, transparent: true, opacity: .9 }), DOTS); gas.frustumCulled = false; scene.add(gas);
   const seeds = Array.from({ length: DOTS }, (_, i) => ({ s: (i * .618034) % 1, a: (i * 137.5 % 360) * Math.PI / 180, r: RH + .1 + (i * .37 % 1) * (RT - RH - .14) }));
   view.querySelectorAll('.g3d-tag').forEach(t => t.remove());
-  const tags = [['still vanes', [-.32, RT + .2, .1]], ['moving blades', [.42, RT + .2, .1]], ['gas', [-1.02, RT - .02, .3]]].map(([t, p]) => { const el = D.createElement('span'); el.className = 'g3d-tag'; el.setAttribute('aria-hidden', 'true'); el.textContent = t; view.append(el); return { el, p: new T.Vector3(...p) }; });
+  const tags = [['still vanes', [-.62, RT + .2, .1]], ['moving blades', [.74, RT + .22, .1]], ['gas', [-1, RT - .02, .3]]].map(([t, p]) => { const el = D.createElement('span'); el.className = 'g3d-tag'; el.setAttribute('aria-hidden', 'true'); el.textContent = t; view.append(el); return { el, p: new T.Vector3(...p) }; });
   B = { T, wheel, vanes, blades, gv, gb, gas, seeds, hubV, hubB, tags, m: new T.Matrix4(), q: new T.Quaternion(), v: new T.Vector3(), s: new T.Vector3(), x: new T.Vector3(1, 0, 0), d: new T.Vector3() }; shown = null; shape(true);
 }
 
 let goal = null; function shape(now) { goal = full(form, num); if (now || !shown) { shown = { ...goal }; if (B) dress(); } if (B) { const g = form === 'match' && !solved; B.gv.visible = B.gb.visible = g; if (g) { const t = slopes(MYSTERY[which].n.phi, MYSTERY[which].n.psi, MYSTERY[which].n.R); pour(B.gv, t.vane, -1, .02); pour(B.gb, t.blade, 1, .02); } } }
 function pour(o, s, side, grow = 0) { const sec = section(s, .034), k = skin(sec, side < 0 ? -GAP / 2 - sec.c - .06 : GAP / 2 + .06, grow), a = o.geometry.attributes.position; a.array.set(k.pos); a.needsUpdate = true; o.geometry.computeVertexNormals(); return sec; }
 function dress() { const t = slopes(shown.phi, shown.psi, shown.R); B.t = t; B.sv = pour(B.vanes, t.vane, -1); B.sb = pour(B.blades, t.blade, 1); }
-function place(c, v) { v.pol = Math.max(38, Math.min(100, v.pol)); const { cam } = c, a = v.az * Math.PI / 180, p = v.pol * Math.PI / 180, r = V.fit(1.34, 1.3, cam.aspect, cam.fov) / v.zoom; cam.position.set(.02 + r * Math.sin(p) * Math.sin(a), .16 + r * Math.cos(p), r * Math.sin(p) * Math.cos(a)); cam.lookAt(.02, .16, 0); }
+function place(c, v) { v.pol = Math.max(38, Math.min(100, v.pol)); const { cam } = c, a = v.az * Math.PI / 180, p = v.pol * Math.PI / 180, r = V.fit(1.34, 1.3, cam.aspect, cam.fov) / v.zoom; cam.position.set(.02 + r * Math.sin(p) * Math.sin(a), .06 + r * Math.cos(p), r * Math.sin(p) * Math.cos(a)); cam.lookAt(.02, .06, 0); }
 let turn = 0, flow = 0;
 
 const X0 = -1.1, X1 = 1.15, slopeAt = x => { const { vane: [a, b], v1, v2 } = B.t, p = shown.phi, l = -GAP / 2 - .06 - B.sv.c, m = -GAP / 2 - .06, n = GAP / 2 + .06, o = n + B.sb.c; return x < l ? a : x < m ? a + (b - a) * (x - l) / (m - l) : x < n ? b : x < o ? (v1 + (v2 - v1) * (x - n) / (o - n)) / p : v2 / p; };

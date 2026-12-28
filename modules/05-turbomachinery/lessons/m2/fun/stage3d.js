@@ -31,7 +31,7 @@ if (typeof document === 'undefined') { root.M2Stage3D = PURE; return; }
 
 const D = document, V = root.JetView3D, f = root.LP.f, P = root.M2P;
 if (!V || !root.Jet3D) return;
-const HOME = { az: -14, pol: 56, zoom: 1.04 }, css = (n, or) => getComputedStyle(D.body).getPropertyValue(n).trim() || or;
+const HOME = { az: -14, pol: 56, zoom: .9 }, css = (n, or) => getComputedStyle(D.body).getPropertyValue(n).trim() || or;
 const CSS = `
 .g3d{--c-phi:var(--q-axial);--c-psi:var(--q-swirl);--c-R:var(--fun-violet,#bda6ff)}
 .g3d .jv-view{cursor:grab}
@@ -79,7 +79,7 @@ function words() {
   const bar = $('.g3d-bar'); bar.style.display = form === 'share' ? '' : 'none'; if (form === 'share') { const r = num.R; bar.children[0].style.width = `${100 * (1 - r)}%`; bar.children[1].style.width = `${100 * r}%`; bar.children[1].style.fontSize = r < .24 ? '0' : ''; }
   const go = $('.g3d-go'); go.style.display = form === 'match' ? '' : 'none'; set(go, solved ? 'Next mystery stage' : 'Compare');
   const h = form === 'match' ? `<span>${found.length ? '✓ ' : ''}${found.length} of ${MYSTERY.length} found · all but ours are made up</span>` : goals[form].map((g, i) => `<span>${found.includes(i) ? '✓ ' : ''}${g.t}${found.includes(i) ? '' : ': not yet'}</span>`).join(''), F = $('.g3d-found'); if (F.innerHTML !== h) F.innerHTML = h;
-  set($('.g3d-note'), form === 'flow' ? `Our own stage: φ ${val(OURS.phi)}, ψ ${val(OURS.psi)}. The gas leaves without swirl.` : form === 'share' ? 'Here φ is 0.55 and ψ is 1. The bar is the whole change.' : ''); $('.g3d-note').style.display = form === 'match' ? 'none' : '';
+  set($('.g3d-note'), form === 'flow' ? `Our stage: φ ${val(OURS.phi)}, ψ ${val(OURS.psi)}. The gas leaves without swirl.` : form === 'share' ? 'Here φ is 0.55 and ψ is 1. The bar is the whole change.' : ''); $('.g3d-note').style.display = form === 'match' ? 'none' : '';
 }
 const range = () => USES[form].forEach(k => { const i = $('#g3d-' + k); i.max = top(form, k); i.value = num[k]; });
 const all = () => { words(); if (panel) panel.ask(); };
@@ -109,14 +109,14 @@ function build(c) {
   const gas = new T.InstancedMesh(new T.BoxGeometry(1, .022, .022), new T.MeshBasicMaterial({ color: tint('--temp-5', '#ffd9a0'), toneMapped: false, transparent: true, opacity: .9 }), DOTS); gas.frustumCulled = false; scene.add(gas);
   const seeds = Array.from({ length: DOTS }, (_, i) => ({ s: (i * .618034) % 1, a: (i * 137.5 % 360) * Math.PI / 180, r: RH + .1 + (i * .37 % 1) * (RT - RH - .14) }));
   view.querySelectorAll('.g3d-tag').forEach(t => t.remove());
-  const tags = [['still vanes', [-.32, RT + .2, .1]], ['moving blades', [.42, RT + .2, .1]], ['gas', [-1.02, RT - .02, .3]]].map(([t, p]) => { const el = D.createElement('span'); el.className = 'g3d-tag'; el.setAttribute('aria-hidden', 'true'); el.textContent = t; view.append(el); return { el, p: new T.Vector3(...p) }; });
+  const tags = [['still vanes', [-.62, RT + .2, .1]], ['moving blades', [.74, RT + .22, .1]], ['gas', [-1, RT - .02, .3]]].map(([t, p]) => { const el = D.createElement('span'); el.className = 'g3d-tag'; el.setAttribute('aria-hidden', 'true'); el.textContent = t; view.append(el); return { el, p: new T.Vector3(...p) }; });
   B = { T, wheel, vanes, blades, gv, gb, gas, seeds, hubV, hubB, tags, m: new T.Matrix4(), q: new T.Quaternion(), v: new T.Vector3(), s: new T.Vector3(), x: new T.Vector3(1, 0, 0), d: new T.Vector3() }; shown = null; shape(true);
 }
 /* the shape on its way: the drawn numbers run after the chosen ones */
 let goal = null; function shape(now) { goal = full(form, num); if (now || !shown) { shown = { ...goal }; if (B) dress(); } if (B) { const g = form === 'match' && !solved; B.gv.visible = B.gb.visible = g; if (g) { const t = slopes(MYSTERY[which].n.phi, MYSTERY[which].n.psi, MYSTERY[which].n.R); pour(B.gv, t.vane, -1, .02); pour(B.gb, t.blade, 1, .02); } } }
 function pour(o, s, side, grow = 0) { const sec = section(s, .034), k = skin(sec, side < 0 ? -GAP / 2 - sec.c - .06 : GAP / 2 + .06, grow), a = o.geometry.attributes.position; a.array.set(k.pos); a.needsUpdate = true; o.geometry.computeVertexNormals(); return sec; }
 function dress() { const t = slopes(shown.phi, shown.psi, shown.R); B.t = t; B.sv = pour(B.vanes, t.vane, -1); B.sb = pour(B.blades, t.blade, 1); }
-function place(c, v) { v.pol = Math.max(38, Math.min(100, v.pol)); const { cam } = c, a = v.az * Math.PI / 180, p = v.pol * Math.PI / 180, r = V.fit(1.34, 1.3, cam.aspect, cam.fov) / v.zoom; cam.position.set(.02 + r * Math.sin(p) * Math.sin(a), .16 + r * Math.cos(p), r * Math.sin(p) * Math.cos(a)); cam.lookAt(.02, .16, 0); }
+function place(c, v) { v.pol = Math.max(38, Math.min(100, v.pol)); const { cam } = c, a = v.az * Math.PI / 180, p = v.pol * Math.PI / 180, r = V.fit(1.34, 1.3, cam.aspect, cam.fov) / v.zoom; cam.position.set(.02 + r * Math.sin(p) * Math.sin(a), .06 + r * Math.cos(p), r * Math.sin(p) * Math.cos(a)); cam.lookAt(.02, .06, 0); }
 let turn = 0, flow = 0;
 /* where a stroke is, s from 0 to 1 along the axis, and how far round the gas has turned by then; the direction is the slope there */
 const X0 = -1.1, X1 = 1.15, slopeAt = x => { const { vane: [a, b], v1, v2 } = B.t, p = shown.phi, l = -GAP / 2 - .06 - B.sv.c, m = -GAP / 2 - .06, n = GAP / 2 + .06, o = n + B.sb.c; return x < l ? a : x < m ? a + (b - a) * (x - l) / (m - l) : x < n ? b : x < o ? (v1 + (v2 - v1) * (x - n) / (o - n)) / p : v2 / p; };
