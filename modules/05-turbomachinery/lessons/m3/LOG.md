@@ -26,3 +26,11 @@
   - Do: too few stages gets the limit that fails at the typed φ, no longer φ 0.58; the closing question asks why. The assumptions are folded; the φ buttons read 0.05 and 0.01.
   - Step 13: a note under the bars. "Explain again" of steps 4 and 11: the check is for mid-blade; the turbine's larger radius.
   - The exit level no longer names the first and last stage's pressure ratios: the design task does not ask for them. The symbols list says that unit m4 is about stall and surge.
+
+## An opening, missions, a shorter Practise and 3D (28 December 2026)
+
+- **Built:** `fun/open.js` (seven sentences, about 32 s), `fun/missions.js`, `fun/stack3d.js`, `fun/engine-picture.js` (made by `fun/engine-picture.mjs`, 46 kB), `fun/quiet.js`, `fun/m1-check.js`. What each says and shows, and the sources: `brief.md`.
+- **Unchanged:** every step, question, skill, type of problem, control and the Do. `skills.js` has one changed line (`pv`): a running mission says which type comes next.
+- **Changed words:** step 3 has a question before its explanation. Step 2's reply tells the end of the opening's story. A few captions are shorter or livelier, so that they can be spoken.
+- **Failed first:** the 3D button did not come after step 3's answer, because the picture is not drawn again there. The stack opened with the passage's camera; the test found it. The stack said "about 18 times" with eleven stages of 51 kJ, where the lesson says 17: at step 13 each stage now does the lesson's own 50.4 kJ.
+- **Not tested:** Safari, a real phone, the frame time of the 3D on a phone. Nobody has heard the captions spoken.
