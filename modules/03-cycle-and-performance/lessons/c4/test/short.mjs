@@ -55,7 +55,8 @@ const RIGHT = 'right = id => Math.min(NEED, sk(id).right || 0)', plants = [
   ['both', 'mastered, and not said', 'This answer also <strong>masters the skill</strong>.', '', /says both/],
   ['old', 'a finished mission starts again', 'finished = id => !!ORDER[id] && (!!sk(id).mastered || right(id) >= NEED)', 'finished = id => !!sk(id).mastered', /opens at the first|full practice|counts/],
   ['home', 'the home sends a finished learner back to Practise', "a.href = '#do';", '', /finished, not mastered/],
-  ['full', 'kinds that never come up', 'if (!drawing || !running(id)) return -1;', 'if (!drawing || !ORDER[id]) return -1; if (!running(id)) return 0;', /whole list|full stopped/]
+  /* whichever button draws the next problem: "Practise more" draws outside `drawing`, and could show the last kind by luck */
+  ['full', 'kinds that never come up', 'if (!drawing || !running(id)) return -1;', 'if (ORDER[id] && finished(id)) return 0; if (!drawing || !running(id)) return -1;', /whole list|full stopped/]
 ];
 if (A.includes('--own')) plants.length = 0;
 await Promise.all([0, 1, 2].map(async () => { while (plants.length) { const [part, what, a, z, says] = plants.shift(), n = HTML.split(a).length - 1; if (n !== 1) { fail++; console.log(`FAIL planted: "${what}" finds its place ${n} times`); continue; } const now = (await judge(HTML.replace(a, () => z), [part], true)).bad   /* a planted fault: one skill is enough to see it */; if (now.some(m => says.test(m))) pass++; else { fail++; console.log(`FAIL planted: ${what} is not caught (${now.join('; ').slice(0, 300) || 'nothing said'})`); } } }));
