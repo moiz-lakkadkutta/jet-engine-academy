@@ -145,7 +145,7 @@ function made(b) { box = b; $('#k3d-w').oninput = e => aim(+e.target.value); $$(
   $('#k3d-h').oninput = e => warm(+e.target.value, tc); $('#k3d-c').oninput = e => warm(th, +e.target.value); $('.k3d-esn').onclick = esn; }
 function opened(k) { if (k !== key) { key = k; form = k; $('h2').textContent = TITLE[form]; again(); } else all(); }
 V.start(() => { panel = V.panel({ id: 'k3d', title: TITLE.keep, label: '3D heat engine. Left a hot table with stacks of heat, each with a ball of entropy on top. In the middle a round engine with a wheel and a weight that the work lifts. Right a cold table where the heat and the balls come out.', closeLabel: 'Close the 3D engine', css: CSS, say: SAY, side: SIDE,
-  button: k => k === 'keep' ? 'Try to keep it all' : 'Try other temperatures', when: () => formOf(V.step(), P), home: () => HOME, build, place, frame, drawn, made, opened, closed: () => { tt = 1; } }); });
+  button: k => k === 'keep' ? 'Keep it all?' : 'Hot and cold', when: () => formOf(V.step(), P), home: () => HOME, build, place, frame, drawn, made, opened, closed: () => { tt = 1; } }); });
 root.T2Keep3D = { ...PURE, open: () => panel && panel.open(), close: () => panel && panel.close(),
   scene: () => B && { cubes: B.nC, balls: B.nB, inside: B.where.filter(([x, y]) => Math.hypot(x - CX, y - CY) < .8 && Math.abs(x - CX) < .7).length, right: B.where.filter(([x]) => x > .95).length, left: B.where.filter(([x]) => x < -.95).length, load: (B.load.position.y - 1.36) / 1.1 },   // what is drawn, for the tests
   state: () => ({ ...(panel ? panel.state() : {}), form, take, cold: COLD[cold].id, pile, last, best: best.slice(), tries, tt, th, tc, parts: th ? parts(th, tc) : 0, hit, said: told }) };
