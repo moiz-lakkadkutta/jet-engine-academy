@@ -6,13 +6,13 @@
     {"run": "keyboard.mjs", "args": ["--width", "{width}"]},
     {"run": "labels.mjs"},
     {"run": "marking.mjs"},
-    {"run": "missions.mjs"},
+    {"run": "missions.mjs", "args": ["--width", "{width}"]},
     {"run": "open.mjs", "args": ["--width", "{width}"]},
     {"run": "quiet.mjs"},
     {"run": "referee.mjs"},
-    {"run": "short.mjs", "args": ["--own"]},
-    {"run": "short.mjs", "args": ["--planted"]},
-    {"run": "trade3d.mjs"},
+    {"run": "short.mjs", "args": ["--own", "--width", "{width}"]},
+    {"run": "short.mjs", "args": ["--planted", "--width", "{width}"]},
+    {"run": "trade3d.mjs", "args": ["--width", "{width}"]},
     {"run": "visitor.mjs"}
   ],
   "helpers": {

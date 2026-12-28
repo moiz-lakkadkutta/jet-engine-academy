@@ -16,7 +16,7 @@ const B = [
   more: `${f(C.t)} tonnes is a little more than a large fuel lorry carries on the road, for one flight. A long-range aircraft can fly more than ten thousand flights, so a small saving is repeated many times. This count is for cruise only: climb and descent are not in it. The thrust is held constant too, although a real aircraft needs less as its tanks empty.` },
 { ch: 0, pic: P.hook, get picNarrow() { return P.phone(P.hook, P.hookShort); },
   ask: { guess: true, q: `An engine that needs 1 % less fuel for the same thrust: how much does it save on this ${HRS}-hour flight?`, choices: ['About 35 kg', 'About 350 kg', 'About 3,500 kg'], ans: 1,
-    whyNot: ['That is ten times too small: one part in a thousand.', '', 'That is ten times too much: one tenth of all the fuel.'],
+    whyNot: ['Ten times too little: one part in a thousand.', '', 'Ten times too much: a tenth of the fuel.'],
     why: `One hundredth of ${f(C.t, 1)} tonnes is ${f(C.save)} kg, about the weight of four passengers. In real life it saves a little more: there is less fuel to carry.` },
   tone: 'encouraging', say: 'Guess first. How much does 1 percent save on one flight?' },
 
