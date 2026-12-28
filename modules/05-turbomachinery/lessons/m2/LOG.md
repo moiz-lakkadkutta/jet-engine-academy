@@ -34,6 +34,10 @@
   - The wheel in 3D was cut off at the edge, and the word "gas" with it.
   - The opening told its story in the wrong order ("now three" before "first one").
   - `visitor.mjs` read hidden labels as visible: Chrome goes on calling an SVG text visible when its group has just been hidden. It now also asks whether the text takes up room.
+  - The button of the 3D stage lay on words at steps 7, 9, 10 and 15 on a phone. It stands beside the chapter's name now; at 9 and 10, where that name is long, the equation makes room.
+  - `stage3d.mjs` did not see a tilt without limits: the lesson had a second copy of the kit's limit. The copy is gone, and the fault is planted in the kit's own.
+  - `phones.mjs` stopped at step 2: a guess is settled by one tap, so the test now taps the right guess on a fresh page.
+  - Step 17 at 360x640: "loading" and "disc stress" ran together (on the page before this change too). They stand further apart.
 - **Not tested:** a real phone's speed in 3D, how any voice sounds, and how long a learner really takes.
 
 ### The time: about 70 minutes
