@@ -80,7 +80,7 @@ try {
 
   /* the best boiler found first, then the hand steps, then the question: no "find the best one", and a way to what is left. The reply names the prediction */
   { const { page: q, ctx: c } = await open(b, BASE, UNIT + 'index.html', VP); const put = async (id, v) => { await q.fill('#' + id, String(v)); await q.press('#' + id, 'Enter'); };
-    await q.click('#do .mount button'); await put('dpred', 544); await put('dans', 480); const v = await q.evaluate(() => { const h = +document.querySelector('.hand .ctx').textContent.match(/at (\d+) K/)[1]; return [T2.caught(h), T2.won(h)].map(x => x.toPrecision(5)); });
+    await q.click('#do .mount button'); await put('dpred', 544); await put('dans', 480); const v = await q.evaluate(() => { const h = +[...document.querySelectorAll('.hand .ctx')].map(e => e.textContent.match(/at (\d+) K/)).find(Boolean)[1]; return [T2.caught(h), T2.won(h)].map(x => x.toPrecision(5)); });
     await put('dheat', v[0]); await put('dwork', v[1]); const t = await q.innerText('#dworkfb'); ok(/One step left/.test(t) && !/better temperature/.test(t), 'design task: with 480 K found, the hand steps say what is left');
     await q.click('#dworkfb button'); ok(await q.evaluate(() => !!document.activeElement.closest('.whyq')), 'design task: “Go to it” leads to the question'); await q.click('.whyq [data-k="2"]'); await q.click('.whyq summary');
     ok(/Your prediction, 544 K, is about the middle/.test(await q.innerText('.whyq')), 'design task: the explanation names the prediction it is about'); await c.close(); }
