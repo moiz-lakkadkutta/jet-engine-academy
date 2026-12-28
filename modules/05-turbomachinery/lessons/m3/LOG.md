@@ -36,3 +36,16 @@
 - **Replies on a small phone:** a reply with no room under the picture ended below the screen (step 2 by up to 164 px, with Continue under it). Now the sheet rises for it, as it does for the calculator, and falls when the learner goes on (`fun/rise.js`). The Do uses the same for the saved prediction and for its last question. The replies of steps 3 and 6 are shorter. The Do's notes on blade tips and real engines stand folded under the way back.
 - **Found by the opening's test:** in the picture of the better machine the blades stood still, because the state "broken" still held there. The pieces that fly out turned about the picture's corner, not about themselves. Two labels were 13 px at 360x640; now they are over 14.
 - **Not tested:** Safari, a real phone, the frame time of the 3D on a phone. Nobody has heard the captions spoken.
+
+### The time: about 65 minutes
+
+Counted the way f2's and f3's were: every part once, with three right answers for each skill.
+
+| Part | Counted | Minutes |
+|---|---|---|
+| Check | 3 questions | 5 |
+| Watch | 4 min to listen, 8 questions | 15 |
+| Practise | 6 skills × 3 right answers = 18 problems, about 2 min each | 35 |
+| Do | a prediction, the steps by hand, the answer | 12 |
+
+- It is an estimate: nobody has been timed on m3, and 2 minutes a problem is an assumption. **Not counted:** the opening, the 3D parts, and practising until it sticks.

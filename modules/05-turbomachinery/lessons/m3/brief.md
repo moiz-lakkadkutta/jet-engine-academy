@@ -12,7 +12,7 @@ Unit id `m3` · module `05-turbomachinery` · exit level **L3**. Topic bank row 
 
 ESN 011's two high-pressure turbine stages (m2) drive its whole high-pressure compressor. Same shaft, same speed, nearly the same power. Yet the compressor needs eleven stages to use what two turbine stages supply. Why so many? The calculation answers it: the limit on slowing the air caps the loading of a compressor stage at about 0.37, so each stage takes about 52 kJ/kg of the 554 kJ/kg, and 554 ÷ 52 is more than ten.
 
-## Watch (≤ 4 min to listen, about 10 with the questions)
+## Watch (≤ 4 min to listen, about 15 with the questions)
 
 | Ch | Steps | What happens |
 |---|---|---|

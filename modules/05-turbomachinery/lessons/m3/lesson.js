@@ -127,7 +127,7 @@ const B = [
 ];
 
 window.LESSON = {
-  id: 'm3-watch', v: 2, title: 'Why a compressor needs so many stages', tag: 'm3 · Watch · 4 min to listen, about 10 with the questions',
+  id: 'm3-watch', v: 2, title: 'Why a compressor needs so many stages', tag: 'm3 · Watch · 4 min to listen, about 15 with the questions',
   chapters: ['Two stages drive eleven', 'Uphill air', 'Count the stages', 'Same work, less squeeze'], steps: B, sources: SRC, back: 'index.html', backLabel: 'Back to the unit', keyHref: 'index.html#key',
   recap: ['A compressor slows the air, so its pressure rises. Slow it too much and the flow breaks away from the blade.', 'De Haller’s rule: W₂/W₁ of at least 0.72. At φ = 0.55 that allows a loading of about 0.37.', 'Stages: n = Δh₀/(ψU²), rounded up. You derived it.', 'Equal work gives a smaller pressure ratio in hotter air, and the ratios multiply.', 'Denser air needs less area, so the blades get shorter towards the back.'],
   next: { label: 'Next', title: 'start practising', href: 'index.html#practise' },

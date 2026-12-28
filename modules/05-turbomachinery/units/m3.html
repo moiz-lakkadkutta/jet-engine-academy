@@ -1652,7 +1652,7 @@ header .hkeys{display:none;font-size:var(--fs-min);color:var(--ink-3)}
       deep: Object.freeze(['m2.eff', 'm2.exam']), gate: Object.freeze(['m2.design']),
       page: 'modules/05-turbomachinery/units/m2.html' }),
 
-    m3: Object.freeze({ id: 'm3', title: 'Why a compressor needs so many stages', minutes: 50, skills: Object.freeze(['m3.count', 'm3.stage', 'm3.limit', 'm3.poly', 'm3.height', 'm3.derive']),
+    m3: Object.freeze({ id: 'm3', title: 'Why a compressor needs so many stages', minutes: 65, skills: Object.freeze(['m3.count', 'm3.stage', 'm3.limit', 'm3.poly', 'm3.height', 'm3.derive']),
       deep: Object.freeze([]), gate: Object.freeze(['m3.design']),
       page: 'modules/05-turbomachinery/units/m3.html' }),
 
@@ -6995,7 +6995,7 @@ const B = [
 ];
 
 window.LESSON = {
-  id: 'm3-watch', v: 2, title: 'Why a compressor needs so many stages', tag: 'm3 · Watch · 4 min to listen, about 10 with the questions',
+  id: 'm3-watch', v: 2, title: 'Why a compressor needs so many stages', tag: 'm3 · Watch · 4 min to listen, about 15 with the questions',
   chapters: ['Two stages drive eleven', 'Uphill air', 'Count the stages', 'Same work, less squeeze'], steps: B, sources: SRC, back: 'index.html', backLabel: 'Back to the unit', keyHref: 'index.html#key',
   recap: ['A compressor slows the air, so its pressure rises. Slow it too much and the flow breaks away from the blade.', 'De Haller’s rule: W₂/W₁ of at least 0.72. At φ = 0.55 that allows a loading of about 0.37.', 'Stages: n = Δh₀/(ψU²), rounded up. You derived it.', 'Equal work gives a smaller pressure ratio in hotter air, and the ratios multiply.', 'Denser air needs less area, so the blades get shorter towards the back.'],
   next: { label: 'Next', title: 'start practising', href: 'index.html#practise' },
@@ -8713,7 +8713,7 @@ html.u-short .u-seg > a{margin-top:var(--sp-3)}
   <ol class="parts" id="parts"></ol>
 
   <section class="part" id="check"><h2>1 · Check what you already know</h2><p class="why">3 questions from unit m1, on your own, the shortest first: mass flow through an area, pressure ratio from work, and de Haller’s ratio. About 5 min. If you miss one, you get a link to the lesson that teaches it.</p><div class="mount"></div></section>
-  <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">About 10 min with the questions, 4 of them listening. You say what a wider passage does to the air, work out what one stage may do, and count the stages. In 3D, you test the blades, then stack the stages yourself.</p><div class="mount"><a class="btn primary" href="#watch">▶ Watch: Why a compressor needs so many stages</a></div></section>
+  <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">About 15 min with the questions; 4 min to listen. You say what a wider passage does to the air, work out what one stage may do, and count the stages. In 3D, you test the blades, then stack the stages yourself.</p><div class="mount"><a class="btn primary" href="#watch">▶ Watch: Why a compressor needs so many stages</a></div></section>
   <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">Six missions, one for each skill. Three right answers finish a mission and build a part of ESN 011’s compressor. A miss costs nothing. Your progress saves, so stop whenever you like. About 35 min for all six, about 6 min each. To master a skill, practise more until it sticks. That is extra. Fresh numbers and different machines every time: jet engines, fans, boosters, power stations and test rigs. Each skill starts as a worked example, then guided (the formula skill: with the first step shown), then on your own. Three clean answers on your own master it, with every type of problem in the skill done clean once. A right answer on a later try, or with a hint, counts for the mission, but not for mastery.</p><p class="why"><strong>A good goal for today:</strong> the first two missions. You can then count the stages a compressor needs, and say how much one stage squeezes the air. Mission 3 leads to the Do. Mission 6 does the same work in letters.</p><div class="mount"></div></section>
   <section class="part" id="do"><h2>4 · Do: a compressor for 10 % more work</h2><p class="why">A later engine needs more work from the same compressor. Check the lesson’s design by hand, then find the fewest stages. About 12 min.</p><div class="mount"></div></section>
 
@@ -8811,7 +8811,7 @@ html.u-short .u-seg > a{margin-top:var(--sp-3)}
   };
   const status = () => {
     const st = P.state(), m = SKILLS.filter(id => P.skill(id).mastered).length;
-    const parts = [['check', 'Check', st.done['m3.check'], st.done['m3.check'] ? 'done' : '3 questions, 5 min'], ['watch', 'Watch', st.done['m3.watch'], st.done['m3.watch'] ? 'watched' : 'about 10 min'], ['practise', 'Practise', m === SKILLS.length, `${m} of ${SKILLS.length} mastered`], ['do', 'Do', st.done['m3.design'], st.done['m3.design'] ? 'passed' : 'design task, 12 min']];
+    const parts = [['check', 'Check', st.done['m3.check'], st.done['m3.check'] ? 'done' : '3 questions, 5 min'], ['watch', 'Watch', st.done['m3.watch'], st.done['m3.watch'] ? 'watched' : 'about 15 min'], ['practise', 'Practise', m === SKILLS.length, `${m} of ${SKILLS.length} mastered`], ['do', 'Do', st.done['m3.design'], st.done['m3.design'] ? 'passed' : 'design task, 12 min']];
     const nextId = (parts.find(p => !p[2]) || [])[0];
 
     document.querySelectorAll('section.part .mount > .btn').forEach(b => b.classList.toggle('primary', b.closest('section.part').id === nextId));
