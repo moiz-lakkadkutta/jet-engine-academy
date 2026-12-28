@@ -1,0 +1,12 @@
+/* m3, its own colours on top of kit/fun/look.css. In the 3D compressor, as in the Watch: air that holds on to the blade is blue, and air that turns back is
+   --fun-warn. A word and the way it moves say the same. */
+:root{--fun-dusk:#33506b;--fun-air:#7cc4ff}   /* the horizon: the first light over a test hall */
+.fun-pic .fun-far{stroke-width:1;opacity:.5}
+.fun-mini .fun-pic .fun-far{stroke-width:2.500}
+.fun-mini .fun-pic .fun-bp{stroke-width:2}
+.fun-runs .fun-turn{animation:m3-drum .9s linear infinite}.fun-runs .fun-needle{animation:m3-needle 1.6s ease-in-out infinite alternate}
+@keyframes m3-drum{to{stroke-dashoffset:-24}}@keyframes m3-needle{from{transform:rotate(38deg)}to{transform:rotate(58deg)}}
+.fun-pic .fun-needle{transform:rotate(48deg)}
+
+/* on a phone the button of the 3D part stands at the left under the chapter's name, off the pictures' words at the right */
+@media (max-width:599.98px){.u-page .u-stage .jv-open{top:29px;left:var(--sp-4);right:auto}}
