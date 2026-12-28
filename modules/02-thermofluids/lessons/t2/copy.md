@@ -54,16 +54,16 @@
 ### Step 5
 
 - **Spoken:** A cooler takes heat out of hot air, and the air’s entropy falls. Has it broken the law?
-- **Explain again:** A fridge does the same to your food. The food’s entropy falls, the kitchen’s rises by more, and the electricity pays for it.
+- **Explain again:** A fridge does the same to your food. The food’s entropy falls, the kitchen’s rises by more, and the electricity pays for it. The law applies to everything the heat touches: tea, coolers, engines, you.
 - **Picture labels:** hot air / cold water / entropy / air / ? / water
 - **Picture description:** A cooler. Hot air flows through and leaves cooler; its heat goes down into cold water. The air’s entropy falls. What happens to the water’s?
 - **Description, answered:** A cooler. The air’s entropy falls, and the colder water’s entropy rises by more, so the total rises.
 - **Question:** A cooler takes heat out of hot air, and passes it to cold water. The air’s entropy falls. Has the cooler broken the second law?
 - **Choice 1 (right):** No: the water gains more entropy than the air loses
-- **Choice 2:** Yes: entropy can never fall → The entropy of one part can fall. It is the total, of everything the heat touches, that never does.
-- **Choice 3:** No: the law only applies to engines → The law applies to everything: tea, coolers, engines, you. Look at where the air’s heat goes.
+- **Choice 2:** Yes: entropy can never fall → One part’s entropy can fall. The total never does.
+- **Choice 3:** No: the law only applies to engines → The law covers everything. Look at where the air’s heat goes.
 - **Hint 1:** The same heat leaves the air and enters the water. Which of the two is colder?
-- **After the answer:** The same heat leaves warm air and enters colder water, so it counts for more on the water’s side. One part’s entropy may fall, but only if another part gains at least as much. Always add up everything.
+- **After the answer:** The same heat leaves warm air and enters colder water, where it counts for more. One part’s entropy may fall only if another part gains at least as much. Always add up everything.
 
 ### Step 6
 
@@ -154,16 +154,16 @@ So W/Qh = 1 − Tc/Th, the Carnot efficiency. No heat engine between these two t
 ### Step 13
 
 - **Spoken:** A perfect fan gives the same pressure, but makes no entropy. Is its air cooler, or hotter?
-- **Explain again:** A perfect squeeze still warms the air: you saw that in the last unit. The question is how much. Exams use three words here. Reversible: no losses. Adiabatic: no heat crosses. Isentropic: Δs = 0, as in a machine that is both. Isentropic efficiency, which compares a real machine with this one, is in the optional exam depth part, and in full in unit c5. After you answer, the board shows the formula for the perfect fan’s exit temperature. Practise works it out step by step. Many books write its power, R/cp, as (γ − 1)/γ: about 0.286 for cold air. Engineers find a fan’s losses just this way: with thermometers and pressure probes behind it.
+- **Explain again:** A perfect squeeze still warms the air: you saw that in the last unit. The question is how much. Exams use three words here. Reversible: no losses. Adiabatic: no heat crosses. Isentropic: Δs = 0, as in a machine that is both: no entropy made, and no heat crossing. Isentropic efficiency, which compares a real machine with this one, is in the optional exam depth part, and in full in unit c5. After you answer, the board shows the formula for the perfect fan’s exit temperature. Practise works it out step by step. Many books write its power, R/cp, as (γ − 1)/γ: about 0.286 for cold air. Engineers find a fan’s losses just this way: with thermometers and pressure probes behind it.
 - **Picture labels:** in: 288.15 K / ESN 011 / 330.4 K / perfect / ? K / 3.8 K extra / 326.6 K
 - **Picture description:** Two fans with the same pressure ratio, at take-off. Behind ESN 011’s fan the air is at 330.4 kelvin. Behind a perfect fan: warmer or cooler?
 - **Description, answered:** Same pressure: ESN 011’s fan leaves the air at 330.4 kelvin, a perfect fan at 326.6. The extra 3.8 kelvin marks the losses.
 - **Question:** A perfect fan gives the same pressure, makes no entropy, and lets no heat cross. How does its air leave, compared with ESN 011’s fan?
 - **Choice 1 (right):** A little cooler
-- **Choice 2:** Just as warm → The same squeeze and the same warming would leave the same entropy. A perfect fan leaves none.
-- **Choice 3:** A little hotter → Hotter air would mean even more entropy left over. A perfect fan leaves none.
+- **Choice 2:** Just as warm → That would leave just as much entropy. A perfect fan leaves none.
+- **Choice 3:** A little hotter → Hotter air means even more entropy. A perfect fan leaves none.
 - **Hint 1:** Same pressure, so the squeezing term is the same. With no entropy left over, what must the warming term be?
-- **After the answer:** No entropy made and no heat crossing: Δs = 0, so the warming term exactly equals the squeezing term. That sets how warm the air gets: 326.6 K at take-off. ESN 011’s fan gives 330.4 K: the extra 3.8 degrees are the mark of its losses.
+- **After the answer:** Δs = 0, so the warming term equals the squeezing term. That sets the air’s temperature: 326.6 K at take-off. ESN 011’s fan gives 330.4 K: the extra 3.8 degrees mark its losses.
 
 ### Step 14
 

@@ -130,7 +130,7 @@ function frame(c, dt) {
   /* what comes out: a stack for each ball, and new balls when there is heat to spare */
   if (live) for (let j = 0; j < nOut + (spare ? 1 : 0); j++) { const [x, z] = outSlot(j, nOut + (spare ? 1 : 0)), g = ease((tt - .56 - .02 * Math.min(j, 8)) / .22); if (g > .01) { const y = stack(mixv(CX + .5, x, g), z * g, j < nOut ? po : spare, g, B.cool); if (j >= outN && j < nOut) ball(mixv(CX + .5, x, g), y + RAD, z * g, ease((tt - .84) / .12)); } }
   B.cubes.count = B.nC; B.balls.count = B.nB; B.cubes.instanceMatrix.needsUpdate = B.balls.instanceMatrix.needsUpdate = true; if (B.cubes.instanceColor) B.cubes.instanceColor.needsUpdate = true;
-  const up = live ? ease((tt - .34) / .34) * w / HEAT : 0; B.load.position.y = 1.36 + 1.1 * up; B.rope.scale.y = Math.max(.02, 2.76 - B.load.position.y - .15); B.rope.position.y = (2.76 + B.load.position.y + .15) / 2; B.tags[3].p.y = B.load.position.y;
+  const up = live ? ease((tt - .34) / .34) * w / HEAT : 0; B.load.position.y = 1.36 + 1.1 * up; B.rope.scale.y = Math.max(.02, 2.76 - B.load.position.y - .15); B.rope.position.y = (2.76 + B.load.position.y + .15) / 2; B.tags[3].p.y = Math.max(B.load.position.y, CY + 1.3);   // the word stays above the wheel’s rim
   if (tt < 1 && tt > .25 && w > 0) spin += dt * .006 * (stopped() && tt > .6 ? Math.max(0, (.8 - tt) / .2) : 1); B.wheel.rotation.z = -spin;
   return moving;
 }
