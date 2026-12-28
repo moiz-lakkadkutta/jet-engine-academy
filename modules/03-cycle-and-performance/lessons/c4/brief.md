@@ -67,7 +67,7 @@ Core P1, P2, P4, P5, P6, plus:
 
 - JetRef cruise: 40.05 kN, 0.6153 kg/s, 395.1 kg/s, TSFC 15.36 g/(kN·s) = 0.542 lb/(lbf·h). Specific thrust 101.4 N for each kg/s (the same as m/s). Take-off TSFC 8.401 because the engine stands still, not because it is better.
 - Trip: 2 × 0.6153 kg/s × 28,800 s = 35.4 t. Fuel for climb and descent is not in it, thrust is held constant though the aircraft gets lighter: say both.
-- TSFC = V0 ÷ (overall efficiency × heating value): 237.35 ÷ (0.3585 × 43.1) = 15.36 g/(kN·s). Work the units through once for the learner.
+- TSFC = V0 ÷ (overall efficiency × heating value): 237.2 ÷ (0.3585 × 43.1) = 15.36 g/(kN·s). Work the units through once for the learner.
 - Trade curve and Do: one fully expanded jet, thermal efficiency held at 44.0 %; propulsive = 2/(2 + Fs/V0). That simple model gives 15.2, not 15.36, at ESN 011's specific thrust, because the real engine has two jets. Say so; do not hide the gap.
 - Choose the fuel limit so the exact answer is not a whole number and sits clearly below 101 (for example 34 t gives a specific thrust in the mid 80s). Recompute it.
 - c3 is being built at the same time and owns the efficiencies: use its words ("thermal", "propulsive", "overall"), and re-teach in one line what you need. Don't edit it.
@@ -83,7 +83,7 @@ One source, read in full on 28 December 2026: Smithsonian National Air and Space
 | In the opening | In the source |
 |---|---|
 | 1986, a runway in California | "lifted off from Edwards Air Force Base, California, at 8:01:44 a.m. … on December 14, 1986" |
-| Almost three quarters of its weight is fuel | "3,181 kilograms (7,011 pounds) of fuel aboard at takeoff amounted to 72.3 percent of its gross takeoff weight" |
+| Almost three quarters of its weight... is fuel! | "3,181 kilograms (7,011 pounds) of fuel aboard at takeoff amounted to 72.3 percent of its gross takeoff weight" |
 | Around the world without one stop | "the first nonstop, non-refueled flight around the world" |
 | Nine days later it lands where it began | "Nine days later it returned"; "they landed a few hours later at Edwards Air Force Base" |
 | Both pilots are safe | "both were in remarkably good condition at the end of the flight" |
@@ -93,7 +93,7 @@ One source, read in full on 28 December 2026: Smithsonian National Air and Space
 - Nobody is named. Voyager's engines drove propellers, so its numbers are never set beside ESN 011's.
 - It asks how much fuel a push costs and doesn't answer: that is the Watch. It doesn't hint that the lowest number isn't always best (step 9).
 - Picture of ESN 011: the course's 3D engine, the lesson's own copy of the picture made for t1 (`fun/engine-picture.js`).
-- There is no recording yet: the browser's voice reads. A recording goes into `fun/open-voice.js` without another change. If a recording is broken or refused, the opening goes on in silence.
+- The opening and the Watch are spoken by Hope (ElevenLabs, voice uYXf8XasLslADfZ2MB4u, eleven_v4), one clip a step: `fun/open-voice.js` and `voice.js`, both written by a script from the finished recordings, never by hand and never by `build-voice.mjs`. Replies, hints and "Explain again" are text only. Without the two files the browser's voice reads everything. If a recording is broken or refused, the opening goes on in silence.
 
 ## The step that asks before it tells
 
