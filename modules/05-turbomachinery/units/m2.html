@@ -9238,10 +9238,10 @@ html.u-short .u-seg > a{margin-top:var(--sp-3)}
 
 
 
-    let turn = 0, rose = false; const still = async els => { let was = '', same = 0; for (let i = 0; i < 180 && same < 6; i++) { await new Promise(requestAnimationFrame); const now = els.map(e => { const b = e.getBoundingClientRect(); return `${Math.round(b.top)} ${Math.round(b.bottom)}`; }).join(); same = now === was ? same + 1 : 0; was = now; } };
+    let turn = 0, rose = false, half = 0; const still = async els => { let was = '', same = 0; for (let i = 0; i < 180 && same < 6; i++) { await new Promise(requestAnimationFrame); const now = els.map(e => { const b = e.getBoundingClientRect(); return `${Math.round(b.top)} ${Math.round(b.bottom)}`; }).join(); same = now === was ? same + 1 : 0; was = now; } };
     const bring = async (a, z, top) => { const my = ++turn, sc = el.closest('#u-scroll'), tabs = document.querySelector('#u-seg'); place(a, z, top); if (top || !sc || !sc.tall || !tabs || !matchMedia('(max-width:599.98px)').matches) return;
-      if (z.getBoundingClientRect().bottom - a.getBoundingClientRect().top <= sc.clientHeight - tabs.offsetHeight - 28) return;
-      rose = true; sc.tall(true); await still([a, sc]); if (my === turn && a.isConnected) place(a, z); };
+      if (z.getBoundingClientRect().bottom - a.getBoundingClientRect().top <= (rose ? half : sc.clientHeight) - tabs.offsetHeight - 12) return rose && lower(a, z);
+      if (!rose) half = sc.clientHeight; rose = true; sc.tall(true); await still([a, sc]); if (my === turn && a.isConnected) place(a, z); };
     const lower = async (a, z, top) => { const my = ++turn, sc = el.closest('#u-scroll'); if (sc && sc.tall && q('.panel.calc').hidden) { sc.tall(false); rose = false; await still([a, sc]); } if (my === turn && a.isConnected) place(a, z, top); };
     const free = a => { if (rose) lower(a, a); };
     const place = (a, z, top) => { const sc = el.closest('#u-scroll'), tabs = document.querySelector('#u-seg'); if (!sc || !tabs) return requestAnimationFrame(() => (top ? a : z).scrollIntoView({ block: top ? 'start' : 'nearest', behavior: 'auto' }));
@@ -9297,7 +9297,7 @@ html.u-short .u-seg > a{margin-top:var(--sp-3)}
         if (!t) { fm.querySelectorAll('input, button').forEach(x => { x.disabled = true; }); inp.removeAttribute('aria-invalid'); say('ok', `<strong>Right.</strong> ${h.right}`); typed[i] = raw; if (h.k === 'one') work({ psi: h.v, whose: 'one stage' }); if (h.k === 'U') work({ psi: M.psiLim, whose: 'your stages' }); if (h.k === 'phi') work({ psi: M.psiLim, phi: h.v }); if (!(saved() || {}).passed) saved({ pred, hand: typed }); return hands(i + 1); }
         miss++; say('bad', `<strong>Not yet.</strong> ${t}${miss > 1 ? ' <button type="button" class="mini show">Show me this step</button>' : ''}`); inp.setAttribute('aria-invalid', 'true'); inp.focus({ preventScroll: true }); inp.select();
         const b = p.querySelector('.show'); if (b) b.onclick = () => { say('', `<strong>Worked:</strong> ${h.work} Type the result in the box to go on.`); inp.focus({ preventScroll: true }); inp.select(); }; };
-      if (!box('calc').hidden) calc(); inp.focus({ preventScroll: true }); bring(before, w); };
+      if (!box('calc').hidden) calc(); inp.focus({ preventScroll: true }); bring(before, fm); };
     const top = M.top1, BN = M.bestN, BR = M.bestR;
     q('form.final').onsubmit = e => { e.preventDefault(); const rr = q('#dar').value, a = read(q('#dan').value), r0 = read(rr), msg = badN(a) || badR(rr, r0);
       fb.hidden = false; fb.classList.remove('good', 'bad');

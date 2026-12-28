@@ -38,7 +38,7 @@
   - `stage3d.mjs` did not see a tilt without limits: the lesson had a second copy of the kit's limit. The copy is gone, and the fault is planted in the kit's own.
   - `phones.mjs` stopped at step 2: a guess is settled by one tap, so the test now taps the right guess on a fresh page.
   - Step 17 at 360x640: "loading" and "disc stress" ran together (on the page before this change too). They stand further apart.
-  - The Do on small phones: replies ended up to 114 px below the screen, because the box and its reply had no room under the picture. The sheet now rises for them and falls when the model opens or a control is moved. `do-view.mjs` looked at 390x844 only; it now looks at 390x664 and 360x640 too. Before the repair 8 and 16 of its checks failed there.
+  - The Do on small phones: replies ended up to 114 px below the screen, because the box and its reply had no room under the picture. The sheet now rises for them and falls when the model opens or a control is moved. `do-view.mjs` looked at 390x844 only; it now looks at 390x664 and 360x640 too. Before the repair 8 and 16 of its checks failed there. The first version of the repair also raised the sheet on a tall phone, over the chart; the shared `stage-page.mjs` saw it, and `do-view.mjs` now checks it too.
   - `short.mjs`: the planted fault "kinds that never come up" could slip through by chance; the planted version is now a certain one.
 - **Not tested:** a real phone's speed in 3D, how any voice sounds, and how long a learner really takes.
 
