@@ -21,7 +21,12 @@ const B = [
   why: 'Energy is never used up, and better design wins back only part of it. No engine, however good, can turn all of its heat into work. That is the second law of thermodynamics. The rest of this lesson shows why, and how much is out of reach.' },
   tone: 'encouraging', say: 'Guess first. Why can’t we have it all?' },
 
-{ ch: 1, pic: P.film, picNarrow: P.filmNarrow, tone: ['thoughtful'],
+/* the learner says first whether energy can tell the two films apart; the step's line (and "Explain again") waits for that tap: kit/fun/find.js, fun/quiet.js */
+{ ch: 1, pic: P.film, picNarrow: P.filmNarrow, tone: ['thoughtful'], find: 'Here is a film of hot tea. It goes cold. Beside it, the same film runs backwards.',
+  ask: { q: 'Energy is never made and never lost. Which film breaks that law?', choices: ['Only the backwards film', 'Neither of them', 'Both of them'], ans: 1,
+    whyNot: ['It looks very odd, yes. But count the heat: the tea gains it, and the room gives it. Is any missing?', '', 'When tea cools, its heat goes into the room. It has moved, but it is not lost. Now count the backwards film too.'],
+    hints: ['Follow the heat. Where is it before, and where is it after?', 'In one film the tea gives heat to the room. In the other, the room gives it back.'],
+    why: 'Neither. In both films the heat only moves between the tea and the room. None is made and none is lost.' },
   say: 'Film a hot cup of tea going cold. Its heat spreads into the room. Now play the film backwards. The heat gathers again, and the tea turns hot. The first law allows both. So energy can’t tell us which is real. We need a second quantity: entropy. It measures how far energy has spread, to where it can do less.',
   more: 'In the backwards film, not one joule is created or destroyed. The room gives up exactly the heat that the tea gains. So the first law has no objection. But nobody has ever seen it happen. Nature has a direction, and energy alone cannot tell you which way it points. Entropy can: it rises when energy spreads out to where it is cooler and can do less.' },
 { ch: 1, pic: P.split, picNarrow: P.splitNarrow, eq: [['s|entropy moved|v', 'eq|=|o', 'q|heat|v', 'd|÷|o', 't|temperature|v']],

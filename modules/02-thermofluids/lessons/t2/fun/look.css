@@ -1,0 +1,8 @@
+/* t2, its own colours on top of kit/fun/look.css. Temperatures keep JetTemp's colours everywhere; the parts of the second engine have the kit's part colours. */
+:root{--fun-dusk:#5e3420}   /* the horizon: the last light over a power station */
+.fun-pic .fun-far{stroke-width:1;opacity:.5}
+.fun-mini .fun-pic .fun-far{stroke-width:2.500}
+.fun-pic .t2-lamp{fill:var(--fun-sky-2);stroke:none}.fun-runs .t2-lamp{fill:var(--fun-go)}
+.fun-pic .t2-wire{fill:none;stroke:var(--fun-plan);stroke-width:1.5;opacity:.6}.fun-runs .t2-wire{stroke:var(--fun-go);opacity:1}
+.fun-runs .t2-spin{animation:t2f-spin .5s steps(2,end) infinite}.fun-runs .t2-loop{animation:fun-air 1.4s linear infinite}
+@keyframes t2f-spin{50%{opacity:.6}}

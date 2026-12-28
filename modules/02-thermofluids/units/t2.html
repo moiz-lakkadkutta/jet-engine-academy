@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- built by tools/build-units.mjs from modules/02-thermofluids/lessons/t2/ (index.html, watch.html); inlined: kit/ui/tokens.css, kit/lesson/player.css, kit/ui/temp.js, kit/story/story.js, kit/course/concepts.js, kit/course/course.js, kit/reference/reference.js, kit/lesson/player.js, kit/lesson/skills-runtime.js, docs/lessons/foundations/skills.js, modules/02-thermofluids/lessons/t1/skills.js, modules/02-thermofluids/lessons/t2/skills.js, kit/lesson/practice.js, modules/02-thermofluids/lessons/t2/calc.js, kit/lesson/pics.js, modules/02-thermofluids/lessons/t2/pics/common.js, modules/02-thermofluids/lessons/t2/pics/do.js, modules/02-thermofluids/lessons/t2/pics/ts.js, modules/02-thermofluids/lessons/t2/pics/machine.js, modules/02-thermofluids/lessons/t2/pics/hook.js, modules/02-thermofluids/lessons/t2/pics/entropy.js, modules/02-thermofluids/lessons/t2/pics/fan.js, modules/02-thermofluids/lessons/t2/lesson.js, kit/ui/theme.js, kit/lesson/unit.css, kit/fonts/inter-tight.woff2, kit/fonts/instrument-serif.woff2, kit/fonts/jetbrains-mono.woff2, kit/fonts/fonts.json. Edit the sources, not this file. -->
+<!-- built by tools/build-units.mjs from modules/02-thermofluids/lessons/t2/ (index.html, watch.html); inlined: kit/ui/tokens.css, kit/lesson/player.css, kit/ui/temp.js, kit/story/story.js, kit/course/concepts.js, kit/course/course.js, kit/reference/reference.js, kit/lesson/player.js, kit/lesson/skills-runtime.js, docs/lessons/foundations/skills.js, modules/02-thermofluids/lessons/t1/skills.js, modules/02-thermofluids/lessons/t2/skills.js, kit/lesson/practice.js, modules/02-thermofluids/lessons/t2/calc.js, kit/lesson/pics.js, modules/02-thermofluids/lessons/t2/pics/common.js, modules/02-thermofluids/lessons/t2/pics/do.js, modules/02-thermofluids/lessons/t2/pics/ts.js, modules/02-thermofluids/lessons/t2/pics/machine.js, kit/fun/missions.js, kit/fun/short.js, modules/02-thermofluids/lessons/t2/fun/missions.js, kit/fun/look.css, modules/02-thermofluids/lessons/t2/fun/look.css, modules/02-thermofluids/lessons/t2/pics/hook.js, modules/02-thermofluids/lessons/t2/pics/entropy.js, modules/02-thermofluids/lessons/t2/pics/fan.js, modules/02-thermofluids/lessons/t2/lesson.js, kit/fun/find.js, modules/02-thermofluids/lessons/t2/fun/quiet.js, kit/ui/theme.js, kit/lesson/unit.css, kit/fonts/inter-tight.woff2, kit/fonts/instrument-serif.woff2, kit/fonts/jetbrains-mono.woff2, kit/fonts/fonts.json. Edit the sources, not this file. -->
 <html lang="en">
 <head>
 <script>(function(){var d=document.documentElement,m=/(?:^#|[&,;])theme[=-](light|dark)\b/.exec(location.hash),t=m&&m[1];if(!t)try{t=localStorage.getItem('jet-theme')}catch(e){}if(t==='light'||t==='dark')d.classList.add('theme-'+t)})();</script>
@@ -4730,7 +4730,9 @@ const { cp, sig, span, rel, cycle } = K;
 const S = {};
 const RG = K.LP.ref('const.R'), CPH = K.LP.ref('const.cp_hot'), K0 = 273.15, ln = Math.log;
 
-const pv = (key, a, o) => { if (o && o.first) { K.LASTV = key + ':0'; K.LASTN = a.length; return a[0]; } return cycle(key, a); };
+
+const pv = (key, a, o) => { const m = window.JetFun && window.JetFun.kind ? window.JetFun.kind(key, a) : -1, i = m >= 0 ? m : o && o.first ? 0 : -1; if (i < 0) return cycle(key, a);
+  if (m >= 0) K.bags[key] = []; K.LASTV = key + ':' + i; K.LASTN = a.length; return a[i]; };
 const s3 = v => v === 0 ? 0 : 0.5 * 10 ** (Math.floor(Math.log10(Math.abs(v))) - 2);
 const tc = v => Math.max(Math.abs(v) * 0.002, s3(v) * 1.001);
 const JK = 'J/(kg·K)', round = (v, d) => Math.round(v / d) * d;
@@ -6346,6 +6348,345 @@ window.T2P.machine = variant => { const [id, i] = String(variant).split(':'), m 
   ${tx(44, 98, 'T₁, p₁')}${tx(338, 98, 'T₂, p₂')}${tx(230, drive ? 246 : 226, name + (same ? `: ${same}` : ''), 'k', 'middle')}`); };
 })();
 </script>
+<script data-src="kit/fun/missions.js">
+
+
+
+
+
+
+
+
+
+
+
+
+
+(function () {
+'use strict';
+const D = document, JF = window.JetFun = window.JetFun || {}, P = () => window.JetPractice;
+
+
+const LINE = {
+  'outer case': 'M-62-79C-62-88-30-97 14-97C70-97 130-90 172-78.5L130-80.5L0-81Q-14-76-32-75Q-60-73-62-79ZM-62 79C-62 88-30 97 14 97C70 97 130 90 172 78.5L130 80.5L0 81Q-14 76-32 75Q-60 73-62 79Z',
+  fan: 'M-31 0Q-27-19 4-25Q-1-52 5-80.5H26Q30-52 29-25V25Q30 52 26 80.5H5Q-1 52 4 25Q-27 19-31 0Z', compressor: 'M36-42Q52-55 110-56L143-55V55L110 56Q52 55 36 42Z',
+  combustor: 'M147-54.500H170V54.500H147Z', turbine: 'M174-53Q206-46 242-32V-19Q262-12 288 0Q262 12 242 19V32Q206 46 174 53Z', 'guide vanes': 'M112-55L109-80H119L123-55ZM112 55L109 80H119L123 55Z'
+};
+
+const METAL = { compressor: ['--fun-comp', 'core', [34, -57, 145, 57]], combustor: ['--fun-comb', 'core', [145, -56, 172, 56]], turbine: ['--fun-turb', 'core', [172, -54, 292, 54]], 'guide vanes': ['--fun-vanes', 'core', [104, -81, 126, -55], [104, 55, 126, 81]], fan: ['--fun-fan', 'front'], 'outer case': ['--fun-case', 'front', [-66, -100, 176, -73], [-66, 73, 176, 100]] };
+const metal = (id, part) => { const [c, layer, ...box] = METAL[part], p = id + 'abcdef'[Object.keys(METAL).indexOf(part)], e = window.JetPics.engineCut({ p, spin: '.6s' });
+  return { css: layer === 'front' ? e.css : '', svg: `<g style="--tri-1:var(${c})"><defs>${e.defs}<clipPath id="${p}k">${part === 'fan' ? `<path d="${LINE.fan}"/>` : box.map(([a, b, x, y]) => `<rect x="${a}" y="${b}" width="${x - a}" height="${y - b}"/>`).join('')}</clipPath></defs><g clip-path="url(#${p}k)">${e[layer]}</g></g>` }; };
+
+JF.engine = (id, running) => { if (!running) return Object.values(LINE).map(d => `<path class="fun-bp fun-far" d="${d}"/>`).join('');
+  const m = Object.keys(METAL).map(k => metal(id, k)), air = [['M-104-46H-68', 1], ['M-104 0H-68', 1], ['M-104 46H-68', 1], ['M182-66H262', 2], ['M182 66H262', 2], ['M250-26H300', 4], ['M250 26H300', 4]];
+  return `<style>${m.map(x => x.css).join('')}</style>${m.map(x => x.svg).join('')}${air.map(([d, t]) => `<path class="fun-air" d="${d}" style="stroke:var(--temp-${t})"/>`).join('')}`; };
+
+let nth = 0;
+JF.missions = cfg => {
+  const { unit: U, list: M, words } = cfg, done = k => !!(P().state().done || {})[`${U}.${k}`], opening = () => window.JetOpen && window.JetOpen.page;
+
+  const has = m => { if (done('mastered')) return true; if (m.where !== 'practise') return done(m.done || m.key); const s = P().skill(m.key); return !!s.mastered || s.last === 'faded' || !!(JF.finished && JF.finished(m.key)); };
+  const earned = () => M.filter(has), every = () => earned().length === M.length;
+  const picture = (o = {}) => { const got = o.got || earned().map(m => m.key); return cfg.picture({ ...o, got, all: got.length === M.length, id: 'fp' + (++nth) }); };
+  const icon = (m, on) => `<span class="fun-ic" aria-hidden="true"><svg viewBox="0 0 24 24" fill="${on && m.solid ? `var(${m.c})` : 'none'}" stroke="var(${on ? m.c : '--fun-plan'})" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="${m.icon}"/></svg></span>`;
+  const said = n => n === M.length ? (done('mastered') || window.JetUnit.status().all ? words.mastered : words.all) : n ? words.some(n) : words.none;
+
+  const after = m => { const got = earned(), i = M.indexOf(m); return [...M.slice(i + 1), ...M.slice(0, i)].find(x => !got.includes(x)); };
+
+
+  function dress(home) {
+    const list = home.querySelector('.u-plist'); if (!list || home.querySelector('.fun-card, .fun-ms')) return;
+    const n = earned().length, [h, sub] = said(n);
+    if (n < M.length) home.querySelector('.u-eyebrow')?.append(` · about ${window.JetCourse.UNITS[U].minutes} min in all`);
+    D.body.classList.toggle('fun-on', n > 0);
+    if (n) stage(h, sub); else list.insertAdjacentHTML('beforebegin', `<div class="fun-card"><p class="fun-h">${h}</p>${picture({ got: [] })}<p class="fun-sub">${sub}</p></div>`);
+    if (n < M.length) list.insertAdjacentHTML('beforebegin', '<p class="fun-keep">Stop after any part and come back: your place is kept.</p>');
+    if (opening() && (n || opening().seen())) list.insertAdjacentHTML('beforebegin', '<button type="button" class="btn fun-again">See the opening again</button>');
+    for (const where of ['watch', 'practise', 'do']) { const li = list.querySelector(`a.u-prow[href="#${where}"]`)?.closest('li'); if (!li) continue;
+      li.insertAdjacentHTML('beforeend', `<ul class="fun-ms" aria-label="${M.filter(m => m.where === where).length > 1 ? 'Missions' : 'Mission'} in this part">${M.map((m, i) => m.where !== where ? '' : `<li><button type="button" class="fun-mi${has(m) ? ' got' : ''}" data-m="${i}" style="--fun-c:var(${m.c})">${icon(m, has(m))}<span><span class="fun-t">${m.name}</span><span class="fun-p">${has(m) ? `<b>✓ You built the ${m.part}.</b> ${m.can}` : `Builds the <b>${m.part}</b>`}</span></span></button></li>`).join('')}</ul>`); }
+  }
+  let box = null, last = null;
+  function stage(h, sub) {
+    const st = D.getElementById('u-stage'); if (!st) return; if (!box) { box = D.createElement('div'); box.className = 'fun-stage'; st.append(box); }
+    const got = earned(), key = got.map(m => m.key).join() + h + sub; if (key === last) return; const was = box.dataset.got, fresh = was && got.find(m => !was.split(',').includes(m.key)); last = key; box.dataset.got = got.map(m => m.key).join();
+    box.innerHTML = `${picture({ fresh: fresh && fresh.key })}<div><p class="fun-h">${h}</p><p class="fun-sub">${sub}</p></div>`;
+  }
+
+  D.addEventListener('click', e => { if (e.target.closest?.('.fun-again')) return opening().play(); const b = e.target.closest?.('.fun-mi[data-m]'); if (!b) return; const m = M[+b.dataset.m];
+    if (m === M[0] && !earned().length && opening() && !opening().seen()) { opening().arm(); addEventListener('hashchange', () => opening().play(), { once: true }); }
+    location.hash = '#' + m.where; if (m.where !== 'practise') return;
+    let k = 0; const go = () => { const s = D.querySelector(`.u-part[data-part="practise"] .skillnav button[data-s="${m.key}"]`), first = D.querySelector('.u-part[data-part="practise"] .mount > button'); if (s) { if (!window.__practice || window.__practice.id !== m.key) s.click(); } else { if (first && k === 0) first.click(); if (k++ < 20) setTimeout(go, 50); } }; setTimeout(go, 0); });
+
+
+
+  function big() { const f = D.getElementById('u-fig'), hook = window.LESSON?.steps.find(b => b.pic)?.pic, on = D.body.dataset.route === 'practise' && !!f && f.dataset.src === hook; D.body.classList.toggle('fun-prac', on); if (f) on ? f.setAttribute('aria-hidden', 'true') : f.removeAttribute('aria-hidden'); if (on) stage(...said(earned().length));
+    const st = f && f.parentElement; if (on && box && st.firstElementChild !== box) st.prepend(box); else if (!on && box && box.nextElementSibling) box.parentElement.append(box); }
+  function builds() { const id = window.__practice && window.__practice.id, m = M.find(x => x.key === id), sec = D.querySelector('.u-part[data-part="practise"] section.part, section.part#practise'); if (!m || !sec) return;
+    let p = sec.querySelector('.fun-now'); if (!p) { p = D.createElement('p'); p.className = 'fun-now'; const h = sec.querySelector('h2'); if (!h) return; h.after(p); }
+    const on = has(m), all = earned().map(x => x.key).join(); p.classList.toggle('got', on); if (p.dataset.k !== m.key + all) { p.dataset.k = m.key + all; p.innerHTML = `<span class="fun-mini" aria-hidden="true">${picture({ next: m.key, small: true })}</span><span>${on ? '✓ ' : 'Builds the '}${m.part}${on ? ' built' : ''}</span>`; } }
+  D.addEventListener('jet:item', builds);
+
+
+  let live = null, off = 0;
+  function toast(m) {
+    if (!live) { live = D.createElement('div'); live.className = 'fun-toast'; live.setAttribute('role', 'status'); D.body.append(live); } clearTimeout(off);
+    live.innerHTML = `<button type="button" tabindex="-1" style="--fun-c:var(${m.c})"><span class="fun-mini" aria-hidden="true">${picture({ fresh: m.key })}</span><span><strong>${every() ? words.done : `You built the ${m.part}!`}</strong><span class="fun-l">${m.can}</span></span></button>`;
+    live.firstChild.onclick = () => { live.innerHTML = ''; }; off = setTimeout(() => { live.innerHTML = ''; }, 6000);
+  }
+
+  let hold = 0;
+  const tell = m => { clearInterval(hold); const busy = () => D.body.dataset.route === 'watch' && window.__lesson && !window.__lesson.ended() && !(cfg.told && cfg.told()); if (!busy()) return toast(m); hold = setInterval(() => { if (!busy()) { clearInterval(hold); toast(m); } }, 400); };
+
+  function start() {
+    const home = D.getElementById('u-home'); if (!home || !P() || !window.JetPics) return false;
+    let before = new Set(earned().map(m => m.key)); dress(home);
+    new MutationObserver(() => dress(home)).observe(home, { childList: true });
+    const sf = D.getElementById('u-fig'); if (sf) new MutationObserver(big).observe(sf, { childList: true, attributes: true, attributeFilter: ['data-src'] }); new MutationObserver(big).observe(D.body, { attributes: true, attributeFilter: ['data-route'] });
+    P().on(() => { const got = earned(), fresh = got.filter(m => !before.has(m.key)); before = new Set(got.map(m => m.key)); builds(); big(); if (fresh.length) tell(fresh[fresh.length - 1]); });
+    return true;
+  }
+  JF.made = { unit: U, list: M, has, earned, picture, toast, after };
+  if (!window.JET_UNIT) return JF.made;
+  if (!start()) { const w = new MutationObserver(() => { if (start()) w.disconnect(); }); w.observe(D.documentElement, { childList: true, subtree: true }); }
+  return JF.made;
+};
+})();
+</script>
+<script data-src="kit/fun/short.js">
+
+
+
+
+
+
+
+
+(function () {
+'use strict';
+const D = document, NEED = 3, JF = window.JetFun = window.JetFun || {}, J = window.JetPractice, sk = id => J.skill(id);
+JF.short = ({ order: ORDER }) => {
+  if (!window.JET_UNIT) return;
+  const IDS = Object.keys(ORDER), right = id => Math.min(NEED, sk(id).right || 0), finished = id => !!ORDER[id] && (!!sk(id).mastered || right(id) >= NEED);
+  const running = id => !!ORDER[id] && !finished(id) && sk(id).last !== 'faded';
+
+  let drawing = false;
+  const kind = (id, a) => { if (!drawing || !running(id)) return -1; const k = ORDER[id][right(id)]; if (typeof k === 'number') return k;
+    const of = a.map((x, i) => x.m === k && !x.easy ? i : -1).filter(i => i >= 0); return of[Math.floor(Math.random() * of.length)]; };
+  Object.assign(JF, { NEED, right, finished, kind });
+  const draws = e => e.target.closest?.('#practise :is(.go, .skillnav button)');
+  D.addEventListener('click', e => { if (draws(e)) { drawing = true; setTimeout(() => { drawing = false; }, 0); } }, true);
+  D.addEventListener('click', () => { drawing = false; });
+
+
+  const item = () => D.querySelector('#practise .item'), count = id => `Right answers: <b>${right(id)} of ${NEED}</b>`;
+
+  function head() { const it = item(), id = window.__practice && window.__practice.id, meta = it && it.querySelector('.meta'); if (!meta || it.classList.contains('fun-short') || !running(id)) return;
+    it.classList.add('fun-short'); it.dataset.id = id; it.dataset.tries = sk(id).tries || 0; it.dataset.n = right(id);
+    const s = meta.querySelector('.stage'), t = s.textContent.match(/^(?:New|Back|Same)[^:]*: (\w)(.*?)(?: first)?$/); if (t) s.textContent = t[1].toUpperCase() + t[2];
+    s.insertAdjacentHTML('beforebegin', `<span class="fun-n">${count(id)}</span>`); }
+  D.addEventListener('jet:item', head);
+
+  function over() { const it = item(), id = it && it.dataset.id, go = it && it.querySelector(':scope > .go'); if (!go || !it.classList.contains('fun-short') || (sk(id).tries || 0) <= +it.dataset.tries) return; it.dataset.tries = Infinity;
+    queueMicrotask(() => { const n = right(id), fb = it.querySelector('.fb'); if (it.querySelector('.fb .fun-note') || window.__practice.id !== id) return;
+      it.querySelector('.fun-n').innerHTML = count(id); const m = JF.made.list.find(x => x.key === id), done = finished(id), whole = sk(id).mastered, solved = n > +(it.dataset.n || 0);
+      fb.insertAdjacentHTML('beforeend', ` <span class="note fun-note">${done ? `<strong>Mission finished: you built the ${m.part}.</strong> ${whole ? 'This answer also <strong>masters the skill</strong>. It comes back for a short review.' : 'To master the skill, practise more, now or another day.'}` : solved ? `That is ${n} of ${NEED}.` : `The count stays at ${n} of ${NEED}. An answer you work out yourself adds one.`}</span>`);
+      if (!done || whole) return;
+      const run = go.onclick, next = JF.made.after(m); go.textContent = next ? `Next mission: ${next.name}` : 'See what you built';
+      go.onclick = () => { const b = next && it.querySelector(`.skillnav button[data-s="${next.key}"]`); if (b) b.click(); else location.hash = next ? '#' + next.where : ''; };
+      go.insertAdjacentHTML('afterend', '<button type="button" class="btn stopnow fun-more">Practise more until it sticks</button>'); go.nextElementSibling.onclick = run; }); }
+
+
+  function home() { const st = window.JetUnit.status(), a = D.getElementById('u-primary'), row = k => D.querySelector(`#u-home a.u-prow[href="#${k}"]`), p = row('practise'), d = row('do');
+    if (!a || !p || !d || st.next !== 'practise' || st.faded || !IDS.every(finished) || a.dataset.fun) return; a.dataset.fun = '1';
+    if (st.done.do) { a.textContent = 'Practise more until it sticks'; return; }
+    a.href = '#do'; a.textContent = `Continue: ${d.querySelector('.nm').textContent.trim()}`; const nx = p.querySelector('.nx'); if (nx) d.querySelector('.nm').append(' ', nx); p.removeAttribute('aria-current'); d.setAttribute('aria-current', 'step'); }
+
+
+  const ladder = J.ladder;
+  J.ladder = (el, ids, o) => { const mine = ids.some(id => ORDER[id]); if (mine) IDS.forEach(id => J.types(id));
+    drawing = mine; try { ladder(el, ids, o); } finally { drawing = false; }
+    const at = mine && el.querySelector('.item:not(.doneall)') && window.__practice.id, next = at && ORDER[at] && !running(at) && sk(at).last !== 'faded' && ids.find(running); if (next) el.querySelector(`.skillnav button[data-s="${next}"]`)?.click(); };
+  J.on(over);
+  const start = () => { const h = D.getElementById('u-home'); if (!h || !window.JetUnit) return false; home(); new MutationObserver(home).observe(h, { childList: true }); return true; };
+  if (!start()) { const w = new MutationObserver(() => { if (start()) w.disconnect(); }); w.observe(D.documentElement, { childList: true, subtree: true }); }
+};
+})();
+</script>
+<script data-src="modules/02-thermofluids/lessons/t2/fun/missions.js">
+
+
+
+
+
+(function () {
+'use strict';
+const JF = window.JetFun;
+const M = [
+  { key: 'watch', where: 'watch', part: 'exhaust duct', c: '--fun-case', name: 'Why can’t we keep it all?', can: 'You know why some heat must always leave.', icon: 'M3 5H13Q20 5 20 12V21M3 13H10Q12 13 12 15V21M12 21H20' },
+  { key: 't2.ds', where: 'practise', part: 'gauges', c: '--fun-meter', name: 'What do the dials tell you?', can: 'You can find how much a gas’s entropy changes.', icon: 'M4 16A8.500 8.500 0 1 1 20 16ZM12 15L16 9M12 19V22' },
+  { key: 't2.perfect', where: 'practise', part: 'turbine', c: '--fun-turb', name: 'How good could it be?', can: 'You can say how warm the gas leaves a perfect machine.', icon: 'M5 9V15M10 7V17M15 5V19M20 3V21M3 12H22' },
+  { key: 't2.heat', where: 'practise', part: 'boiler', c: '--fun-tail', name: 'What does a leak make?', can: 'You can find the entropy made when heat flows to the cold.', icon: 'M5 3H19V21H5ZM9 7H15Q17 9.500 15 12H9Q7 14.500 9 17H15' },
+  { key: 't2.ceiling', where: 'practise', part: 'cooler', c: '--fun-fan', name: 'Can the inventor be right?', can: 'You can find the most work any heat engine can give.', icon: 'M3 7H21V17H3ZM6 12Q8 8.500 10 12T14 12T18 12' },
+  { key: 't2.lost', where: 'practise', part: 'generator', c: '--fun-violet', name: 'What is gone for good?', can: 'You can find the work a machine loses for good.', icon: 'M6 6H18V18H6ZM2 12H6M13 8L10 12.500H14L11 16' },
+  { key: 't2.derive', where: 'practise', part: 'pump', c: '--fun-vanes', name: 'Turn the formula round', can: 'You can rearrange the second-law formulas.', icon: 'M12 4A8 8 0 1 1 4 12M4 12L1.500 9M4 12L7 9.500M9 12H15M12 9V15' },
+  { key: 'design', where: 'do', part: 'thermostat', c: '--fun-paper', name: 'Win back the exhaust', can: 'You can choose the boiler that wins the most work.', icon: 'M10 13.500V5A2 2 0 0 1 14 5V13.500A4 4 0 1 1 10 13.500ZM17 6H21M17 10H20' }
+];
+
+
+
+const S = .8, EX = 62, EY = 80;
+const disc = (x, y, r) => `M${x - r} ${y}A${r} ${r} 0 1 1 ${x + r} ${y}A${r} ${r} 0 1 1 ${x - r} ${y}Z`;
+const SHAPE = {
+  watch: 'M300 56L340 46H384Q440 46 440 104V170H368V130Q368 114 352 114H340L300 104Z',
+  't2.heat': 'M356 174H452V282H356Z',
+  't2.perfect': 'M326 196L272 174V234L326 212Z',
+  't2.ds': disc(340, 174, 12) + disc(250, 246, 12),
+  't2.ceiling': 'M270 252H304V288H190V262H270Z',
+  't2.lost': 'M184 184Q184 178 190 178H240Q246 178 246 184V224Q246 230 240 230H190Q184 230 184 224Z',
+  't2.derive': disc(329, 268, 14),
+  design: disc(404, 200, 17)
+};
+const base = (k, c) => `<path d="${SHAPE[k]}" fill="var(${c})" stroke="var(--fun-sky)" stroke-width="1.2" stroke-linejoin="round"/>`;
+const line = (d, c, w = 2.5, o = '') => `<path d="${d}" fill="none" stroke="var(${c})" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"${o}/>`;
+const dial = (x, y, a) => `<circle cx="${x}" cy="${y}" r="8" fill="var(--fun-sky)"/><path d="M${x} ${y}l${a}" stroke="var(--fun-meter)" stroke-width="2.4" stroke-linecap="round"/>`;
+const BUILT = {
+  watch: () => base('watch', '--fun-case') + line('M318 80H384Q404 80 404 104V160', '--temp-3', 7, ' opacity=".85"') + line('M318 80H384Q404 80 404 104V160', '--fun-paper', 1.6, ' stroke-dasharray="7 9" class="t2-loop"'),
+  't2.heat': () => base('t2.heat', '--fun-tail') + line('M366 226H434Q442 226 442 235T434 244H374Q366 244 366 253T374 262H442', '--fun-sky', 4),
+  't2.perfect': () => `<g class="t2-spin">${base('t2.perfect', '--fun-turb')}${line('M284 184V224M297 189V219M310 194V214', '--fun-sky', 3)}</g>`,
+  't2.ds': () => base('t2.ds', '--fun-meter') + dial(340, 174, '4-5') + dial(250, 246, '-5-4'),
+  't2.ceiling': () => base('t2.ceiling', '--fun-fan') + line('M200 276Q208 268 216 276T232 276T248 276T264 276T280 276T296 276', '--fun-sky', 3),
+  't2.lost': () => base('t2.lost', '--fun-violet') + `<path d="M219 184L204 207H215L210 225L227 200H216Z" fill="var(--fun-sky)"/>`,
+  't2.derive': () => base('t2.derive', '--fun-vanes') + `<g class="t2-spin">${line('M329 259V277M320 268H338', '--fun-sky', 3)}</g>`,
+  design: () => base('design', '--fun-paper') + `<circle cx="404" cy="200" r="12.500" fill="var(--fun-sky)"/>${line('M404 200L411 192', '--fun-go', 3)}`
+};
+const BACK = ['watch', 't2.heat', 't2.perfect', 't2.ceiling', 't2.lost', 't2.derive', 't2.ds', 'design'];
+
+const PIPES = 'M356 204H326M285 230V252M304 270H315M343 268H356M246 204H272M340 186V204M262 246H285';
+const TOWN = 'M4 288V236L22 222L40 236V248H52V214H78V248H86V228L104 214L122 228V288Z', LAMPS = [[14, 244], [26, 244], [14, 262], [26, 262], [57, 222], [68, 222], [57, 238], [68, 238], [57, 254], [68, 254], [96, 238], [108, 238], [96, 256], [108, 256]];
+const town = `<path class="fun-bp fun-far" style="opacity:.75" d="${TOWN}"/>${LAMPS.map(([x, y]) => `<rect class="t2-lamp" x="${x}" y="${y}" width="7" height="9"/>`).join('')}<path class="t2-wire" d="M184 194Q160 206 144 196V288M144 196Q110 212 78 214M136 202H152"/>`;
+function picture({ got, all, next, fresh, id, small }) {
+  const of = k => M.find(m => m.key === k), on = k => got.includes(k), names = f => M.filter(m => f(m.key)).map(m => m.part).join(', ');
+  const label = all ? 'The second engine is running on the hot exhaust of ESN 011’s twin on the ground. Steam goes round from the boiler through the turbine, the cooler and the pump, and the lights of a small town are on.' : `A second engine that will run on hot exhaust. ${got.length ? `Built: ${names(on)}. ` : ''}Still a blueprint: ${names(k => !on(k))}. In the town the lights are off.`;
+  const parts = [...BACK.filter(k => !on(k)), ...BACK.filter(on)].map(k => on(k) ? `<g data-part="${k}"${fresh === k ? ' class="fun-new"' : ''}>${BUILT[k]()}</g>` : `<path data-plan="${k}" class="fun-bp${next === k ? ' next' : ''}" style="--fun-c:var(${of(k).c})" d="${SHAPE[k]}"/>`).join('');
+  return `<svg class="fun-pic${all ? ' fun-runs' : ''}" viewBox="${small ? '176 162 284 132' : '-8 -4 482 298'}" role="img" aria-label="${label}">${small ? '' : `<g transform="translate(${EX} ${EY}) scale(${S})">${JF.engine(id, all)}</g>${town}`}<path class="fun-bp fun-far" style="opacity:.8" d="${PIPES}M452 254H468"/>${parts}</svg>`;
+}
+
+JF.missions({ unit: 't2', list: M, picture,
+  words: {
+    none: ['Build an engine that lives on hot exhaust', 'Eight missions. Each one you finish builds a part. With all eight, the lights in the town come on.'],
+    some: n => [`${n} of ${M.length} parts built`, n === M.length - 1 ? 'One more, and the lights come on.' : 'Every mission you finish builds one more.'],
+    all: ['The lights are on', 'Every mission is finished. To master the unit, practise more until it sticks.'],
+    mastered: ['The lights are on', 'Every part of it stands on something you can do.'],
+    done: 'The lights are on!' } });
+
+
+
+
+
+
+
+
+JF.short({ order: { 't2.ds': [2, 3, 0], 't2.perfect': [0, 2, 1], 't2.heat': [0, 2, 3], 't2.ceiling': [1, 2, 4], 't2.lost': [0, 1, 2], 't2.derive': [7, 2, 1] } });
+})();
+</script>
+<style data-src="kit/fun/look.css">
+
+
+
+
+:root{
+  --fun-sky:#0b1526;--fun-sky-2:#14233b;--fun-sky-3:#2a4a78;--fun-dusk:#5a2f22;
+  --fun-text:#f4f1ea;--fun-text-2:#dbe6f5;
+  --fun-go:#ffb443;--fun-go-hover:#ffc466;--fun-on-go:#1a0b03;
+  --fun-plan:#8fbcf0;
+  --fun-fuel:#ffc02e;--fun-flow:#5fd6c0;--fun-warn:#ff8f73;
+  --fun-fan:#6db8ff;--fun-vanes:#5fd6c0;--fun-comp:#a9c8f2;--fun-comb:#ff9a4a;--fun-turb:#ffc861;--fun-case:#dfe9f7;
+  --fun-plane:#dbe9ff;--fun-tail:#ff7d5c;--fun-meter:#7ad7c4;--fun-cloud:#a9c8f2;--fun-paper:#fff0cf;--fun-violet:#bda6ff;
+  --s-fun-done:#0b6b52;--s-fun-part:#0d5fae;
+}
+@media (prefers-color-scheme:dark){:root{--s-fun-done:#6fe0b8;--s-fun-part:#8fc4ff}}
+html.theme-light{--s-fun-done:#0b6b52;--s-fun-part:#0d5fae}
+html.theme-dark{--s-fun-done:#6fe0b8;--s-fun-part:#8fc4ff}
+
+
+body.u-page{--stage:var(--fun-sky);--stage-raise:var(--fun-sky-2);--stage-glow:var(--fun-sky-3)}
+html body.u-page{--sheet:#f3f8fe;--tile:#e4eef9;--s-line:#cfdded;--s-ink-3:#5c6675}
+@media (prefers-color-scheme:dark){html:not(.theme-light) body.u-page{--sheet:#101b2e;--surface:#172640;--tile:#1c2c47;--s-line:#30466a;--s-ink-2:#b6c1d2;--s-ink-3:#a0acbf}}
+html.theme-dark body.u-page{--sheet:#101b2e;--surface:#172640;--tile:#1c2c47;--s-line:#30466a;--s-ink-2:#b6c1d2;--s-ink-3:#a0acbf}
+.u-page .u-stage{background:radial-gradient(120% 70% at 78% 0,var(--fun-sky-3) 0,transparent 62%),linear-gradient(to top,color-mix(in srgb,var(--fun-dusk) 60%,var(--fun-sky)) 0,var(--fun-sky) 38%)}
+body.u-page .btn.primary,body.u-page .btn.primary:hover{background:var(--fun-go);border-color:var(--fun-go);color:var(--fun-on-go);opacity:1}
+body.u-page .u-lesson > .card a.btn.primary,body.u-page .u-lesson .card a.btn.primary{color:var(--fun-on-go)}
+body.u-page .btn.primary:hover{background:var(--fun-go-hover)}
+
+.u-page .pring{--ink:var(--s-fun-done)}
+
+
+.u-page section.part:has(> .fun-now){position:relative}
+.fun-now{position:absolute;top:0;right:0;height:30px;display:flex;align-items:center;gap:6px;margin:0;font-size:var(--fs-min);line-height:1.2;font-weight:600;color:var(--s-fun-part)}
+.fun-now.got{color:var(--s-fun-done)}
+.item.fun-short .meta :is(.streaklab,.streak,.todo),.item.fun-short .fb .note:not(.fun-note){display:none}
+.item .fun-n{color:var(--s-ink-2)}.item .fun-n b{color:var(--s-ink)}
+.fun-mini{flex:none}.fun-mini .fun-pic{display:block;height:44px;width:auto}.fun-mini .fun-bp{stroke-width:4;stroke-dasharray:none}
+.fun-now .fun-mini{margin:-7px 0;padding:2px 4px;border-radius:var(--r-s);background:var(--fun-sky);--stage:var(--fun-sky);--stage-raise:var(--fun-sky-2);--stage-glow:var(--fun-sky-3);--ink:var(--fun-text);--ink-2:#c9ced4;--ink-3:#a0acbf}.fun-now .fun-pic{height:clamp(24px,6.2vw,34px)}
+@media (max-width:379px){.fun-now .fun-mini{display:none}}
+
+
+@media (min-width:600px){.fun-now>span:last-child{max-width:97px}.fun-now .fun-pic{height:28px}}
+@media (min-width:600px) and (max-width:1279.98px){body:not(.u-nopic) .fun-now .fun-mini{display:none}}
+.fun-pic .fun-bp.next{stroke:var(--fun-c);fill:color-mix(in srgb,var(--fun-c) 45%,transparent)}
+
+
+.fun-card{margin:var(--sp-4) 0 0;padding:var(--sp-3) var(--sp-4);border-radius:var(--r-l);background:var(--fun-sky);background-image:linear-gradient(115deg,var(--fun-sky-3),var(--fun-sky) 70%);color:var(--ink);--ink:var(--fun-text);--stage:var(--fun-sky)}
+.fun-card p{margin:0}.fun-card .fun-h{font-weight:600}.fun-card .fun-sub{font-size:var(--fs-min);line-height:1.4;color:var(--fun-text-2)}
+.fun-card svg{display:block;width:100%;max-height:170px;margin:var(--sp-1) 0}
+body.u-page .fun-again{width:100%;margin-top:var(--sp-3)}
+.fun-ms{list-style:none;margin:0 0 var(--sp-3);padding:0 0 0 calc(var(--sp-6) + var(--sp-2));display:grid;gap:var(--sp-1)}
+.u-page .u-plist .fun-ms li{border:0;padding:0;margin:0}
+.fun-mi{display:flex;align-items:center;gap:var(--sp-3);width:100%;min-height:52px;padding:var(--sp-2) var(--sp-3);border:var(--s-border);border-radius:var(--r-m);background:var(--surface);color:var(--s-ink);font:inherit;text-align:left;text-decoration:none;cursor:pointer}
+@media (hover:hover){button.fun-mi:hover{background:var(--tile)}}
+.fun-mi .fun-t{display:block;font-weight:600;line-height:1.3}.fun-mi .fun-p{display:block;font-size:var(--fs-min);line-height:1.35;color:var(--s-ink-2)}
+.fun-mi .fun-p b{font-weight:600;color:var(--s-fun-part)}.fun-mi.got .fun-p b{color:var(--s-fun-done)}
+.fun-ic{flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;background:var(--fun-sky);box-shadow:inset 0 0 0 1.5px var(--fun-plan)}
+.fun-ic svg{width:22px;height:22px;display:block}
+.fun-mi.got .fun-ic{box-shadow:inset 0 0 0 2px var(--fun-c)}
+
+
+.fun-stage{position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;gap:var(--sp-2);padding:var(--sp-3) var(--sp-4);text-align:center;pointer-events:none}
+body:is(.fun-on[data-route="home"],.fun-prac) .fun-stage{display:flex}
+body.fun-on[data-route="home"] #u-fig{visibility:hidden}body.fun-prac #u-fig{opacity:0}
+.fun-stage svg{width:100%;max-width:900px;min-height:0;flex:0 1 auto;max-height:72%}
+@media (max-width:599px){.fun-stage{gap:var(--sp-1);padding-block:var(--sp-2) 28px}.fun-stage svg{max-height:64%}}
+.fun-keep{margin:var(--sp-3) 0 0;font-size:var(--fs-min);color:var(--ink-2)}
+.fun-stage p{margin:0;color:var(--ink)}.fun-stage .fun-h{font-weight:600;font-size:var(--fs-h3)}.fun-stage .fun-sub{color:var(--fun-text-2)}
+
+
+.fun-pic .fun-bp{fill:color-mix(in srgb,var(--fun-plan) 7%,transparent);stroke:var(--fun-plan);stroke-width:1.4;stroke-dasharray:5 4;stroke-linejoin:round}
+.fun-pic .fun-air{fill:none;stroke-width:3;stroke-linecap:round;stroke-dasharray:14 12;animation:fun-air 1.1s linear infinite}
+@keyframes fun-air{to{stroke-dashoffset:-26}}
+.fun-pic .fun-new{animation:fun-in .9s var(--ease-out) both}
+@keyframes fun-in{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+
+
+.fun-toast{position:fixed;z-index:var(--z-dialog);top:calc(3px + env(safe-area-inset-top,0px));left:50%;translate:-50% 0;width:min(420px,calc(100vw - 2*var(--sp-3)));pointer-events:none}
+.fun-toast button{pointer-events:auto;display:flex;align-items:center;gap:10px;width:100%;padding:4px 10px;border-radius:var(--r-m);border:2px solid var(--fun-c,var(--fun-go));background:var(--fun-sky-2);color:var(--fun-text);font:inherit;text-align:left;cursor:pointer;box-shadow:var(--shadow-pop);animation:fun-drop .5s var(--ease-out) both}
+.fun-toast .fun-pic{height:42px}
+.fun-toast strong{display:block;line-height:1.25}.fun-toast .fun-l{display:block;font-size:var(--fs-min);line-height:1.25}
+@media (min-width:600px){.fun-toast{width:min(520px,calc(100vw - 2*var(--sp-3)))}.fun-toast button{padding:0 10px}.fun-toast .fun-pic{height:38px}}
+@media (max-width:340px){.fun-toast .fun-l{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}}
+@keyframes fun-drop{from{opacity:0;transform:translateY(-24px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.fun-toast button,.fun-pic *{animation:none!important}}
+html.rm .fun-toast button,html.rm .fun-pic *{animation:none!important}
+</style>
+<style data-src="modules/02-thermofluids/lessons/t2/fun/look.css">
+
+:root{--fun-dusk:#5e3420}
+.fun-pic .fun-far{stroke-width:1;opacity:.5}
+.fun-mini .fun-pic .fun-far{stroke-width:2.500}
+.fun-pic .t2-lamp{fill:var(--fun-sky-2);stroke:none}.fun-runs .t2-lamp{fill:var(--fun-go)}
+.fun-pic .t2-wire{fill:none;stroke:var(--fun-plan);stroke-width:1.5;opacity:.6}.fun-runs .t2-wire{stroke:var(--fun-go);opacity:1}
+.fun-runs .t2-spin{animation:t2f-spin .5s steps(2,end) infinite}.fun-runs .t2-loop{animation:fun-air 1.4s linear infinite}
+@keyframes t2f-spin{50%{opacity:.6}}
+</style>
 <script data-src="modules/02-thermofluids/lessons/t2/pics/hook.js">
 
 
@@ -6408,15 +6749,16 @@ P.billPhone = P.flat(P.bill, 504, 279, L.g + N.g).replace(cut.defs + W.defs, L.d
 
 
 const FILM = (() => {
+  const late = (n, h) => at(n, `<g class="q1">${h}</g>`);
   const cup = (x, back) => { const c = back ? ' tb' : '', out = [[x + 34, 118, x + 10, 118], [x + 156, 118, x + 180, 118]];
     return `${rect(x, 36, 190, 126, 'box')}<g class="tw"><g class="ts${c}">${[0, 1, 2].map(i => `<path d="M${x + 70 + i * 24} 84q-10 -9 0 -17t0 -17" class="ln2"/>`).join('')}</g><path d="M${x + 48} 94h84v34q0 26 -26 26h-32q-26 0 -26 -26z" class="ln"/><path d="M${x + 132} 102q20 0 20 14t-22 14" class="ln"/><g class="th${c}">${out.map(([a, y, b, z]) => back ? arrow(b, z, a, y, 'ln2') : arrow(a, y, b, z, 'ln2')).join('')}</g></g>`; };
   const mark = x => `<path d="M${x} 10v16l-13 -8zM${x + 15} 10v16l-13 -8z" fill="currentColor"/>`, small = (x, back) => `<g transform="translate(${x} 5) scale(.72)">${cup(0, back)}</g>`;
   return { wide: `${at(0, tx(4, 24, 'forwards', 'k') + cup(4))}${at(2, mark(271) + tx(294, 24, 'backwards', 'k') + cup(256, true))}
-    ${at(4, tx(4, 195, 'energy: ✓') + tx(256, 195, 'energy: ✓'))}${at(5, tx(4, 236, 'real', 'mid') + tx(256, 236, 'never', 'mid'))}`,
+    ${late(4, tx(4, 195, 'energy: ✓') + tx(256, 195, 'energy: ✓'))}${late(5, tx(4, 236, 'real', 'mid') + tx(256, 236, 'never', 'mid'))}`,
     flat: `${at(0, tx(2, 22, 'forwards', 'k') + small(2))}${at(2, mark(266) + tx(290, 22, 'backwards', 'k') + small(252, true))}
-    ${at(4, tx(148, 72, 'energy: ✓') + tx(398, 72, 'energy: ✓'))}${at(5, tx(148, 104, 'real', 'mid') + tx(398, 104, 'never', 'mid'))}` };
+    ${late(4, tx(148, 72, 'energy: ✓') + tx(398, 72, 'energy: ✓'))}${late(5, tx(148, 104, 'real', 'mid') + tx(398, 104, 'never', 'mid'))}` };
 })();
-P.film = svg(460, 250, 'Two films of a cup of tea. Forwards: a steaming cup cools as its heat spreads into the room. Backwards: the same film in reverse, so a cold cup heats itself from the room. The energy adds up in both films, but only the first ever happens.', FILM.wide, { css: `.tw{animation:t2cut 6s linear infinite}@keyframes t2cut{0%,100%{opacity:0}3.5%,96.5%{opacity:1}}.ts{animation:t2cool 6s linear infinite}.th{animation:t2heat 6s linear infinite}.tb{animation-direction:reverse}
+P.film = svg(460, 250, 'Two films of a cup of tea. Forwards: a steaming cup cools as its heat spreads into the room. Backwards: the same film in reverse, so a cold cup heats itself from the room.', FILM.wide, { done: 'Two films of a cup of tea. Forwards: a steaming cup cools as its heat spreads into the room. Backwards: the same film in reverse, so a cold cup heats itself from the room. The energy adds up in both films, but only the first ever happens.', css: `${P.ANS}.tw{animation:t2cut 6s linear infinite}@keyframes t2cut{0%,100%{opacity:0}3.5%,96.5%{opacity:1}}.ts{animation:t2cool 6s linear infinite}.th{animation:t2heat 6s linear infinite}.tb{animation-direction:reverse}
   @keyframes t2cool{0%,12%{opacity:1}70%,100%{opacity:0}}@keyframes t2heat{0%,8%{opacity:0}25%,55%{opacity:1}75%,100%{opacity:0}}html.rm :is(.tw,.ts,.th){animation:none}@media (prefers-reduced-motion:reduce){.tw,.ts,.th{animation:none}}` });
 P.filmNarrow = P.flat(P.film, 498, 126, FILM.flat);
 })();
@@ -6598,7 +6940,12 @@ const B = [
   why: 'Energy is never used up, and better design wins back only part of it. No engine, however good, can turn all of its heat into work. That is the second law of thermodynamics. The rest of this lesson shows why, and how much is out of reach.' },
   tone: 'encouraging', say: 'Guess first. Why can’t we have it all?' },
 
-{ ch: 1, pic: P.film, picNarrow: P.filmNarrow, tone: ['thoughtful'],
+
+{ ch: 1, pic: P.film, picNarrow: P.filmNarrow, tone: ['thoughtful'], find: 'Here is a film of hot tea. It goes cold. Beside it, the same film runs backwards.',
+  ask: { q: 'Energy is never made and never lost. Which film breaks that law?', choices: ['Only the backwards film', 'Neither of them', 'Both of them'], ans: 1,
+    whyNot: ['It looks very odd, yes. But count the heat: the tea gains it, and the room gives it. Is any missing?', '', 'When tea cools, its heat goes into the room. It has moved, but it is not lost. Now count the backwards film too.'],
+    hints: ['Follow the heat. Where is it before, and where is it after?', 'In one film the tea gives heat to the room. In the other, the room gives it back.'],
+    why: 'Neither. In both films the heat only moves between the tea and the room. None is made and none is lost.' },
   say: 'Film a hot cup of tea going cold. Its heat spreads into the room. Now play the film backwards. The heat gathers again, and the tea turns hot. The first law allows both. So energy can’t tell us which is real. We need a second quantity: entropy. It measures how far energy has spread, to where it can do less.',
   more: 'In the backwards film, not one joule is created or destroyed. The room gives up exactly the heat that the tea gains. So the first law has no objection. But nobody has ever seen it happen. Nature has a direction, and energy alone cannot tell you which way it points. Entropy can: it rises when energy spreads out to where it is cooler and can do less.' },
 { ch: 1, pic: P.split, picNarrow: P.splitNarrow, eq: [['s|entropy moved|v', 'eq|=|o', 'q|heat|v', 'd|÷|o', 't|temperature|v']],
@@ -6674,6 +7021,40 @@ window.LESSON = {
     ['the ceiling leaves less than the engine really loses', T.least < T.rest], ['the lost work is under a tenth of the fan’s work', T.lostPc < 10], ['the tea makes entropy', T.sMade > 0]],
   referee: []
 };
+})();
+</script>
+<script data-src="kit/fun/find.js">
+
+
+
+
+
+(function () {
+'use strict';
+const D = document, steps = window.LESSON.steps, at = steps.findIndex(s => s.find), step = steps[at]; if (!step) return;
+const full = step.say, Q = '.ask:not(#u-mirror)', $ = s => D.querySelector(s), W = () => window.__lesson; let done = false;
+const here = () => W() ? !W().ended() && W().idx() === at : new RegExp(`step=${at + 1}(?!\\d)`).test(location.hash);
+Object.defineProperty(step, 'say', { enumerable: true, get: () => !done && here() ? step.find : full });
+
+const settle = n => requestAnimationFrame(() => { if (n) return settle(n - 1); const fb = $(Q + ' .fb'), go = $(Q + ' .go'), sc = go && go.closest('.u-scroll'); if (!here() || !sc || window.LP.readFirst(fb, [go])) return;
+  const S = sc.getBoundingClientRect(), seg = sc.querySelector('.u-seg:not([hidden])'), lo = S.top + (seg ? seg.offsetHeight : 0) + 12, hi = S.bottom - 28 - go.offsetHeight, F = fb.getBoundingClientRect(); let dy = Math.max(0, F.bottom - hi); if (F.top - dy < lo) dy = F.top - lo; sc.scrollTop += dy; });
+const answered = () => { if (done || !W() || !here()) return; const go = $(Q + ' .go'); if (!go || go.hidden) return; done = true; W().replay(); settle(3); };
+D.addEventListener('click', e => { if (e.target.closest(Q)) answered(); });
+D.addEventListener('click', e => { if (!done && W() && here() && e.target.closest('#again')) { const h = $(Q + ' [data-t=hint]'); e.stopPropagation(); if (h) h.click(); } }, true);
+window.JetFind = { told: () => done };
+})();
+</script>
+<script data-src="modules/02-thermofluids/lessons/t2/fun/quiet.js">
+
+
+(function () {
+'use strict';
+const step = window.LESSON.steps.find(s => s.find); if (!step) return;
+
+const SILENCE = { a: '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', t: [0, 1, 2] };
+const quiet = v => { if (v && v.clips && Object.keys(v.clips).length) v.clips[step.find] = SILENCE; return v; }; quiet(window.LESSON_VOICE);
+
+let L; Object.defineProperty(window, '__lesson', { configurable: true, enumerable: true, get: () => L, set: x => { L = x; const give = x && x.setVoice; if (give) x.setVoice = v => give(quiet(v)); } });
 })();
 </script>
 <script data-src="modules/02-thermofluids/lessons/t2/watch.html">window.LESSON.onEnd = () => window.JetPractice.mark('t2.watch');</script>

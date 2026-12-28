@@ -14,7 +14,7 @@ let fails = 0, n = 0; const ok = (c, m) => { n++; if (!c) { fails++; console.log
 const PAGE = 'modules/02-thermofluids/units/t2.html', built = buildUnit(UNIT.replace(/\/$/, '')), html = built.html || built;
 const { srv, BASE } = await serve(), b = await chromium.launch(), W = '.u-lesson .ask ';
 /* step: right answer, wrong answer, what may not be read out before the answer */
-const ASK = { 2: [2, 0, /never all/], 5: [0, 1, /water’s entropy rises/], 7: ['1 - Tc/Th', '1 - Th/Tc', /1 − ?Tc/], 8: ['3.87', '9', /3\.87|3\.9/], 12: ['11.7', '50', /11\.7/], 13: [0, 1, /326|3\.8|R\/cp/] };
+const ASK = { 2: [2, 0, /never all/], 3: [1, 0, /energy|only the first|ever happens/], 5: [0, 1, /water’s entropy rises/], 7: ['1 - Tc/Th', '1 - Th/Tc', /1 − ?Tc/], 8: ['3.87', '9', /3\.87|3\.9/], 12: ['11.7', '50', /11\.7/], 13: [0, 1, /326|3\.8|R\/cp/] };
 for (const [width, height] of [[390, 844], [1280, 800]].filter(([w]) => !process.env.QA_VIEWPORT || +process.env.QA_VIEWPORT === w)) {
   const fresh = async () => { const ctx = await b.newContext({ viewport: { width, height } }); await ctx.route(u => u.href.startsWith(BASE + PAGE), r => r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: html })); await ctx.route(u => !u.href.startsWith(BASE), r => r.abort()); const p = await ctx.newPage(); await p.goto(BASE + PAGE + '?mute'); await p.waitForTimeout(1200); return [p, ctx]; };
   const refs = p => p.evaluate(() => { const out = [], ids = {}; document.querySelectorAll('[id]').forEach(e => { ids[e.id] = (ids[e.id] || 0) + 1; }); for (const k in ids) if (ids[k] > 1) out.push(`the id ${k} is used ${ids[k]} times`);   /* hidden copies count: a drawing must not point into one */
