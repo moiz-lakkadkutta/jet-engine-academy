@@ -7334,8 +7334,18 @@ const full = step.say, Q = '.ask:not(#u-mirror)', $ = s => D.querySelector(s), W
 const here = () => W() ? !W().ended() && W().idx() === at : new RegExp(`step=${at + 1}(?!\\d)`).test(location.hash);
 Object.defineProperty(step, 'say', { enumerable: true, get: () => !done && here() ? step.find : full });
 
-const settle = n => requestAnimationFrame(() => { if (n) return settle(n - 1); const fb = $(Q + ' .fb'), go = $(Q + ' .go'), sc = go && go.closest('.u-scroll'); if (!here() || !sc || window.LP.readFirst(fb, [go])) return;
-  const S = sc.getBoundingClientRect(), seg = sc.querySelector('.u-seg:not([hidden])'), lo = S.top + (seg ? seg.offsetHeight : 0) + 12, hi = S.bottom - 28 - go.offsetHeight, F = fb.getBoundingClientRect(); let dy = Math.max(0, F.bottom - hi); if (F.top - dy < lo) dy = F.top - lo; sc.scrollTop += dy; });
+
+
+
+const settle = n => { let still = 0, was = null, off = false; const T = performance.now(), EV = ['wheel', 'touchstart', 'pointerdown', 'keydown'], stop = () => { off = true; EV.forEach(e => removeEventListener(e, stop, true)); };
+  EV.forEach(e => addEventListener(e, stop, { capture: true, passive: true }));
+  const place = long => { const fb = $(Q + ' .fb'), go = $(Q + ' .go'), sc = go.closest('.u-scroll'), S = sc.getBoundingClientRect(), seg = sc.querySelector('.u-seg:not([hidden])'), lo = S.top + (seg ? seg.offsetHeight : 0) + 12, hi = S.bottom - (long ? 16 : 28 + go.offsetHeight), F = fb.getBoundingClientRect();
+    let dy = Math.max(0, F.bottom - hi); if (F.top - dy < lo) dy = F.top - lo; if (Math.abs(dy) > 1) { sc.scrollTop += dy; return true; } return false; };
+  const guard = long => requestAnimationFrame(() => { const go = $(Q + ' .go'), sc = go && go.closest('.u-scroll'); if (off || !here() || !sc || performance.now() - T > 3000) return stop();
+    still = sc.scrollTop === was ? still + 1 : 0; was = sc.scrollTop; if (still < 12) return guard(long); if (!place(long)) return stop(); still = 0; was = sc.scrollTop; guard(long); });
+  const first = n => requestAnimationFrame(() => { if (off) return; if (n) return first(n - 1); const fb = $(Q + ' .fb'), go = $(Q + ' .go'), sc = go && go.closest('.u-scroll'); if (!here() || !sc) return stop();
+    sc.scrollTo({ top: sc.scrollTop, behavior: 'instant' }); const long = window.LP.readFirst(fb, [go]); if (!long) place(long); guard(long); });
+  first(n); };
 const answered = () => { if (done || !W() || !here()) return; const go = $(Q + ' .go'); if (!go || go.hidden) return; done = true; W().replay(); settle(3); };
 D.addEventListener('click', e => { if (e.target.closest(Q)) answered(); });
 D.addEventListener('click', e => { if (!done && W() && here() && e.target.closest('#again')) { const h = $(Q + ' [data-t=hint]'); e.stopPropagation(); if (h) h.click(); } }, true);
