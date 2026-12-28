@@ -11,9 +11,9 @@ L.air = `ESN 011 from the side at cruise. ${f(C.W2, 1)} kilograms of air go in e
 D.air = `For each kilogram of air that enters every second, ESN 011 makes ${f(C.fs, 1)} newtons of net thrust at cruise.`;
 P.air = svg(480, 214, L.air,
   `${side(350, 66, .9)}
-  ${cue(1, `${lanes(186, 276, 66, [-30, -15, 15, 30])}${txt(8, 26, `${f(C.W2, 1)} kg/s air`, 'b')}`)}
-  ${cue(2, `${thrust(272, 156, 66)}${txt(8, 76, `${f(C.F, 2)} kN`, 'b')}${txt(8, 108, 'net thrust', 'k')}`)}
-  ${cue(3, `<path class="ax" d="M8 138H472"/><path class="air" d="M8 180H66"/>${txt(80, 190, '1 kg/s')}<path class="ln2" d="M190 180h28" marker-end="url(#c4-ah)"/><g class="q0">${txt(250, 190, '? newtons', 'b')}</g><g class="q1">${txt(250, 190, `${f(C.fs, 1)} newtons`, 'b')}</g>`)}`,
+  ${cue(2, `${lanes(186, 276, 66, [-30, -15, 15, 30])}${txt(8, 26, `${f(C.W2, 1)} kg/s air`, 'b')}`)}
+  ${cue(3, `${thrust(272, 156, 66)}${txt(8, 76, `${f(C.F, 2)} kN`, 'b')}${txt(8, 108, 'net thrust', 'k')}`)}
+  ${cue(4, `<path class="ax" d="M8 138H472"/><path class="air" d="M8 180H66"/>${txt(80, 190, '1 kg/s')}<path class="ln2" d="M190 180h28" marker-end="url(#c4-ah)"/><g class="q0">${txt(250, 190, '? newtons', 'b')}</g><g class="q1">${txt(250, 190, `${f(C.fs, 1)} newtons`, 'b')}</g>`)}`,
   { done: D.air });
 
 /* Steps 6 to 12 have one drawing for every screen. A small window (200 % zoom: 640 x 400) shows it 256 px wide, where the smallest
@@ -38,9 +38,17 @@ P.swap = svg(480, 256, L.swap,
    solid part pushing. ESN 011's own share is step 12's question, so it has no number here */
 { const who = (y, name, k) => `${txt(8, y, name, 'b')}${side(52, y + 34, .56, k)}`, row = (y, o) => `${txt(472, y, `wind: ${f(o.x)} m/s`, '', 'end')}${[-9, 0, 9].map((d, i) => `<path class="air" d="M${104 + i * 5} ${y + 34 + d}H${(104 + o.x * .68).toFixed(1)}"/>`).join('')}${arr(100, y + 34, (100 + o.x * .73).toFixed(1), y + 34)}`,
   en = (y, o) => `<rect x="8" y="${y + 60}" width="464" height="20" class="soft"/><rect x="8" y="${y + 60}" width="${(464 * o.p).toFixed(1)}" height="20" class="solid"/>`;
-P.wind = svg(480, 258, `Two engines have just passed. Behind ESN 011, as one jet, the air moves at about ${f(C.fs)} metres per second. Behind the fighter-class engine it moves at ${f(X.x)}. A bar for each shows the energy given to the air: most of ESN 011’s pushes the aircraft, but only ${f(100 * X.p)} percent of the fighter-class engine’s. The rest is wind.`,
-  `${cue(0, who(24, 'ESN 011', 1))}${cue(1, row(24, H))}${cue(2, who(138, 'fighter-class', 0) + row(138, X))}
-  ${cue(4, `${en(24, H)}${en(138, X)}`)}${cue(5, txt(8, 250, 'solid: pushes the aircraft', 'b'))}`); }
+/* the step asks first (find: in lesson.js): until the answer (.q1) neither the wind nor the bars are there */
+L.wind = 'Two engines have just passed, ESN 011 and a fighter-class engine, with the same thrust. The fighter-class engine burned more fuel. Where did the extra go?';
+D.wind = `Behind ESN 011, as one jet, the air moves at about ${f(C.fs)} metres per second. Behind the fighter-class engine it moves at ${f(X.x)}. A bar for each shows the energy given to the air: most of ESN 011’s pushes the aircraft, but only ${f(100 * X.p)} percent of the fighter-class engine’s. The rest is wind.`;
+const q1 = h => `<g class="q1">${h}</g>`;
+P.wind = svg(480, 258, L.wind,
+  `${cue(0, who(24, 'ESN 011', 1) + who(138, 'fighter-class', 0))}<g class="q0">${txt(126, 64, 'what is left here?', 'k')}${txt(126, 178, 'and what here?', 'k')}</g>${q1(`${cue(1, row(24, H))}${cue(2, row(138, X))}
+  ${cue(4, `${en(24, H)}${en(138, X)}`)}${cue(5, txt(8, 250, 'solid: pushes the aircraft', 'b'))}`)}`, { done: D.wind });
+{ const name = (y, n, k) => `${txt(0, y + 12, n, 'b')}${side(23, y + 27, .27, k)}`, wind = (y, o) => `${txt(280, y + 12, `wind: ${f(o.x)} m/s`, '', 'end')}${[-5, 0, 5].map((d, i) => `<path class="air" d="M${50 + i * 3} ${y + 27 + d}H${(48 + o.x * .42).toFixed(1)}"/>`).join('')}${arr(48, y + 27, (46 + o.x * .45).toFixed(1), y + 27)}`,
+  bars = (y, o) => `<rect x="0" y="${y + 38}" width="280" height="5" class="soft"/><rect x="0" y="${y + 38}" width="${(280 * o.p).toFixed(1)}" height="5" class="solid"/>`;
+P.windShort = P.short(106, L.wind,
+  `${cue(0, name(0, 'ESN 011', 1) + name(46, 'fighter-class', 0))}<g class="q0">${txt(58, 32, 'what is left here?', 'k')}${txt(58, 78, 'and what here?', 'k')}</g>${q1(`${cue(1, wind(0, H))}${cue(2, wind(46, X))}${cue(4, bars(0, H) + bars(46, X))}${cue(5, txt(0, 103, 'solid: pushes the aircraft', 'b'))}`)}`, { done: D.wind }); } }
 
 /* the trade: TSFC against specific thrust at ESN 011's flight speed and thermal efficiency (the simple model): a straight line */
 const x = s => 62 + 388 * s / 600, y = c => 194 - 152 * c / 30, dot = o => `<circle cx="${x(o.x).toFixed(1)}" cy="${y(o.c).toFixed(1)}" r="7" class="pt"/>`;
@@ -76,9 +84,9 @@ P.sym = {
 /* the same moments on a short phone (common.js `short`), on the same cues */
 P.airShort = P.short(66, L.air,
   `${side(236, 22, .46)}
-  ${cue(1, `${[6, 14, 30, 38].map((y, i) => `<path class="air" d="M${148 + (i % 2) * 5} ${y}H196"/>`).join('')}${txt(0, 14, `${f(C.W2, 1)} kg/s air`, 'b')}`)}
-  ${cue(2, `${thrust(196, 150, 22)}${txt(0, 34, `${f(C.F, 2)} kN net thrust`, 'b')}`)}
-  ${cue(3, `<path class="ax" d="M0 45H280"/><path class="air" d="M0 57H26"/>${txt(34, 62, '1 kg/s')}<path class="ln2" d="M88 57h18" marker-end="url(#c4-ah)"/><g class="q0">${txt(118, 62, '? newtons', 'b')}</g><g class="q1">${txt(118, 62, `${f(C.fs, 1)} newtons`, 'b')}</g>`)}`,
+  ${cue(2, `${[6, 14, 30, 38].map((y, i) => `<path class="air" d="M${148 + (i % 2) * 5} ${y}H196"/>`).join('')}${txt(0, 14, `${f(C.W2, 1)} kg/s air`, 'b')}`)}
+  ${cue(3, `${thrust(196, 150, 22)}${txt(0, 34, `${f(C.F, 2)} kN net thrust`, 'b')}`)}
+  ${cue(4, `<path class="ax" d="M0 45H280"/><path class="air" d="M0 57H26"/>${txt(34, 62, '1 kg/s')}<path class="ln2" d="M88 57h18" marker-end="url(#c4-ah)"/><g class="q0">${txt(118, 62, '? newtons', 'b')}</g><g class="q1">${txt(118, 62, `${f(C.fs, 1)} newtons`, 'b')}</g>`)}`,
   { done: D.air });
 const lowFan = (x, y, o) => `<g transform="translate(${x} ${y}) scale(.4)">${fan(0, 0, o.d / 2 * K)}</g>`;
 P.sizesShort = P.short(67, L.sizes,

@@ -10,8 +10,11 @@
 const K = window.JetSkillsRT;
 const { sig, cycle, span, rel } = K;
 const S = {};
+/* a running mission (kit/fun/short.js) says which type comes next: three types, easy to harder; -1 when none runs. The review page has no missions */
+const asked = (key, a) => window.JetFun && window.JetFun.kind ? window.JetFun.kind(key, a) : -1;
 let PIN = null;   // a redraw keeps its variant: only the numbers change
-const pv = (key, a, o) => { if (PIN !== null) { K.LASTV = key + ':' + PIN; K.LASTN = a.length; return a[PIN]; } if (o && o.first) { K.LASTV = key + ':0'; K.LASTN = a.length; return a[0]; } return cycle(key, a); };
+const pv = (key, a, o) => { if (PIN !== null) { K.LASTV = key + ':' + PIN; K.LASTN = a.length; return a[PIN]; } const m = asked(key, a); if (m >= 0) { K.bags[key] = []; K.LASTV = key + ':' + m; K.LASTN = a.length; return a[m]; }
+  if (o && o.first) { K.LASTV = key + ':0'; K.LASTN = a.length; return a[0]; } return cycle(key, a); };
 const p5 = v => +v.toPrecision(5), p4 = v => +v.toPrecision(4), p3 = v => +v.toPrecision(3), s3 = v => v === 0 ? 0 : 0.5 * 10 ** (Math.floor(Math.log10(Math.abs(v))) - 2);
 const TU = 'g/(kN·s)', LU = 'lb/(lbf·h)', LB = 0.0353, FU = 'N·s/kg';   // LB as the Watch gives it, to 3 figures (0.035304)
 
@@ -261,6 +264,7 @@ S['c4.derive'] = {
        formula at a time; the two hard ones (HARD) wait until the learner has met a problem of both those types. Every type can still
        come up at any time, so the runtime's count of types does not change. A page with no record yet (a test) draws from all */
     const z = window.JetPractice && window.JetPractice.skill ? window.JetPractice.skill('c4.derive') : null, seen = (z && z.seen) || [], met = t => seen.includes('m:' + t), HARD = [9, 11];
+    if (asked('c4.derive', items) >= 0) return pv('c4.derive', items, o);
     if (o && o.first === false && !o.solo && (!o.proof || (z && z.stage === 1 && !met('sub') && !met('eff')))) { let i = Math.floor(Math.random() * 3); if (o.proof && z.w0 === 'c4.derive:' + i) i = (i + 1) % 3; K.LASTV = 'c4.derive:' + i; K.LASTN = items.length; return items[i]; }
     let it = pv('c4.derive', items, o); if (z && z.stage && !z.mastered && !(met('sub') && met('eff'))) for (let k = 0; k < 40 && HARD.includes(items.indexOf(it)); k++) it = pv('c4.derive', items, o);
     return it;
