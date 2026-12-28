@@ -42,7 +42,7 @@ const B = [
   ask: { q: 'Density, ρ, is the mass in each cubic metre: ρ = m ÷ V. Start from pV = mRT. Write ρ using only p, R and T.' + story('The idea: more pressure packs the gas, more heat spreads it.', 8), expr: 'p/(R*T)', vars: { p: [20000, 400000], R: [180, 2100], T: [215, 900] }, formulaHint: capT,
     hints: ['You want m ÷ V on one side. Divide both sides of pV = mRT by V.', 'Now p = (m ÷ V) × RT = ρRT. Divide by RT.'],
     traps: [['R*T/p', 'Turned over: that is the room one kilogram takes, in m³/kg. Which units does density have?'], ['p/R*T', 'Brackets: divide by the whole of RT.'], ['p*R*T', 'This grows when the gas gets hotter. At one pressure, does hot gas get denser?'], ['p/T', 'R is still there: divide by R too.']],
-    why: 'Divide pV = mRT by V: p = (m ÷ V) × RT.<br>m ÷ V is ρ, so p = ρRT.<br>Divide by RT: ρ = p ÷ (RT).<br>Pressure packs the gas, heat spreads it. So hot air is thin, and lifts wings less. That is why some planes in Phoenix could not take off.' },
+    why: 'Divide pV = mRT by V: p = (m ÷ V) × RT.<br>m ÷ V is ρ, so p = ρRT.<br>Divide by RT: ρ = p ÷ (RT).<br>Pressure packs the gas, heat spreads it. Hot air is thin and lifts wings less, so some planes in Phoenix could not take off.' },
   tone: 'encouraging', say: 'Your turn. Density, rho, is the mass in each cubic metre. Write it from the gas law.',
   more: 'Density is how tightly the gas is packed. pV = mRT has m and V in it, and you want m ÷ V. One division gets you there, and V is gone: it does not matter how much space you look at.' },
 
