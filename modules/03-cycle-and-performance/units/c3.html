@@ -7306,8 +7306,8 @@ const B = [
   more: `Each kilogram of jet fuel gives ${f(C.LHV, 1)} megajoules when it burns. That number is its heating value, H. Multiply it by the fuel burned each second: ${f(C.Wf, 4)} kg/s × ${f(C.LHV, 1)} MJ/kg = ${f(C.fuel, 2)} MW. A megawatt is a million joules a second. This unit follows those megawatts through the engine, and finds each place where some of them leave.` },
 { ch: 0, pic: P.hook, get picNarrow() { return phone('hook'); },
   ask: { guess: true, q: `Of the fuel’s ${f(C.fuel, 1)} MW, how much ends up pushing the aircraft along?`, choices: ['About a third', 'About two thirds', 'Nearly all of it'], ans: 0,
-    whyNot: ['', 'No engine flying today reaches that. A modern engine at cruise gets about a third, or a little more.', 'No engine that burns fuel comes close. The exhaust leaves hot, and the air behind is left moving.'],
-    why: `About a third. The other ${f(C.rest)} MW leave the engine without pushing the aircraft. You will work out the exact share, find where the rest goes, and see how to lose less.` },
+    whyNot: ['', 'No engine flying today does. A modern one gets about a third, or a little more.', 'No engine that burns fuel comes close. Much of the power leaves as heat.'],
+    why: `About a third. The other ${f(C.rest)} MW do not push the aircraft. You will find where they go, and how to lose less.` },
   tone: 'encouraging', say: 'Guess first. How much of it pushes the aircraft?' },
 
 { ch: 1, pic: P.first, get picNarrow() { return phone('first'); },
