@@ -50,7 +50,7 @@ const flow = (n, k) => many(n, i => arrow(34 + (i % 2) * 6, r1(158 + (i - (n - 1
 const ESN = svg('esn', 'ESN 011, the course’s big airliner engine, cut open from the side. At take-off a lot of air goes into its fan. High up, the same fan gets far less.',
   `<ellipse cx="220" cy="160" rx="240" ry="170" fill="url(#jo-back2)"/><defs>${rad('back2', [[0, 'high', .9], [1, 'high', 0]])}</defs><image href="${E.src}" x="${EX}" y="${EY}" width="${EW}" height="${EH}"/>
 <g class="k-low">${flow(6)}</g><g class="o-on k-high">${flow(2)}</g><text x="${EX + EW / 2}" y="40" text-anchor="middle" style="font-size:20px">ESN 011</text>
-<g class="k-low"><text x="200" y="292" text-anchor="middle">at take-off: lots of air</text></g><g class="o-on k-high"><text class="t-high" x="200" y="292" text-anchor="middle">high up: far less air</text></g><g class="o-on k-where"><text x="48" y="112" text-anchor="middle" style="font:400 78px var(--f-serif);fill:var(--jo-sun)">?</text></g>`);
+<g class="k-low"><text x="200" y="292" text-anchor="middle">at take-off: lots of air</text></g><g class="o-on k-high"><text class="t-high" x="200" y="292" text-anchor="middle">high up: far less air</text></g><g class="o-on k-where"><text x="50" y="184" text-anchor="middle" style="font:400 74px var(--f-serif);fill:var(--jo-sun)">?</text></g>`);
 
 const LINES = [
   { t: .12, scene: 'heat', say: 'Phoenix, Arizona. June 2017.' },

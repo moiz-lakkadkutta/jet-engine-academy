@@ -89,13 +89,13 @@ function words() {
   $$('[data-for]').forEach(e => { e.hidden = !e.dataset.for.split(' ').includes(form); });
   if (form === 'lid') {
     const top = A.cp, J = k => { const b = bill(k === 'sliding'); return b.air + b.lid; };
-    for (const k of ['locked', 'sliding']) { const on = s.tried[k], b = bill(k === 'sliding'), [x, y] = $$(`[data-b=${k}] i`); x.style.width = on ? `${100 * b.air / top}%` : '0'; y.style.width = on ? `calc(${100 * b.lid / top}% - 2px)` : '0'; y.hidden = !on || !b.lid; text($(`[data-j=${k}]`), on ? `${f(J(k), 0)} J` : 'not tried'); }
-    $('.b3d-bill').setAttribute('aria-label', 'The bill for one degree. ' + ['locked', 'sliding'].map(k => `${k === 'locked' ? 'Locked lid' : 'Sliding lid'}: ${s.tried[k] ? `${f(J(k), 0)} joules${k === 'sliding' ? `, of which ${f(A.cp - A.cv, 0)} push the lid` : ', all for the air'}` : 'not tried yet'}.`).join(' '));
+    for (const k of ['locked', 'sliding']) { const on = s.tried[k], b = bill(k === 'sliding'), [x, y] = $$(`[data-b=${k}] i`); x.style.width = on ? `${100 * b.air / top}%` : '0'; y.style.width = on ? `calc(${100 * b.lid / top}% - 2px)` : '0'; y.hidden = !on || !b.lid; text($(`[data-j=${k}]`), on ? `${f(J(k), k === 'sliding' ? 1 : 2)} J` : 'not tried'); }
+    $('.b3d-bill').setAttribute('aria-label', 'The bill for one degree. ' + ['locked', 'sliding'].map(k => `${k === 'locked' ? 'Locked lid' : 'Sliding lid'}: ${s.tried[k] ? `${f(J(k), k === 'sliding' ? 1 : 2)} joules${k === 'sliding' ? `, of which ${f(A.cp - A.cv, 2)} push the lid` : ', all for the air'}` : 'not tried yet'}.`).join(' '));
     text($('[data-w=free]'), s.free ? 'Lock the lid' : 'Let the lid slide');
   } else {
     const v = form === 'sealed' ? roomOf(s.T, s.p) : 1, m = form === 'sealed' ? M0 : massIn(s.T, s.p);
     text($('.b3d-m'), f(m, 3)); text($('.b3d-v'), f(v, 2));
-    text($('.b3d-sum'), form === 'sealed' ? `p × V ÷ T = ${f(s.p * v / s.T, 3)}, whatever you do (kPa, m³, K)` : `Against the runway: temperature × ${f(T0 / s.T, 2)}, pressure × ${f(s.p / P0, 3)}. Together × ${f(m / M0, 2)}`);
+    text($('.b3d-sum'), form === 'sealed' ? `p × V ÷ T = ${f(s.p * v / s.T, 3)}, whatever you do (kPa, m³, K)` : `${f(T0 / s.T, 2)} (temperature) × ${f(s.p / P0, 3)} (pressure) = ${f(m / M0, 2)} of the runway’s`);
     for (const [q, k, u, d] of [['#b3d-T', 'T', 'K', 0], ['#b3d-P', 'p', 'kPa', 0]]) { const e = $(q), [a, b] = LIM[form][k]; e.min = a; e.max = b; e.value = s[k]; const t = k === 'T' ? `${f(s.T, d)} K = ${f(Math.round(s.T - A.K0)).replace('-', '−')} °C` : `${f(s.p, d)} kPa`; text(e.parentElement.querySelector('b'), t); e.setAttribute('aria-valuetext', t.replace('−', 'minus ')); }
     $$('[data-p]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.p === place_)));
   }
@@ -144,7 +144,7 @@ function frame(c, dt) {
   for (let i = 0; i < MOST; i++) { const e = W2 - .09, on = i < n; B.dots.setMatrixAt(i, on ? B.m4.makeTranslation(e * (2 * tri(i * .7549 + ph * (.35 + tri(i * .41) * .5)) - 1), .07 + (H - .14) * tri(i * .5698 + .2 + ph * (.3 + tri(i * .23) * .5)), e * (2 * tri(i * .618 + ph * (.3 + tri(i * .37) * .5)) - 1)) : B.m4.makeScale(0, 0, 0)); }
   B.dots.instanceMatrix.needsUpdate = true; return !!off || (!calm && stir > 0);
 }
-function drawn(c) { const w = c.view.clientWidth, h = c.view.clientHeight, H = (now ? now.h : 1) * GL, at = { lid: [W2 + .28, H + .12], air: [W2 + .3, H * .45] };
+function drawn(c) { const w = c.view.clientWidth, h = c.view.clientHeight, H = (now ? now.h : 1) * GL, at = { lid: [W2 + .62, H + .1], air: [W2 + .62, H * .45] };
   for (const t of B.tags) { const p = B.v3.set(at[t.t][0], at[t.t][1], 0).project(c.cam), tw = t.w || (t.w = t.el.offsetWidth), x = (p.x + 1) * w / 2, y = (1 - p.y) * h / 2, ok = (t.t !== 'lid' || form !== 'open') && x > tw / 2 + 2 && x < w - tw / 2 - 2 && y > 9 && y < h - 9;
     t.el.style.visibility = ok ? '' : 'hidden'; t.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; } }
 
