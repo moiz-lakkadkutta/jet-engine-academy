@@ -40,3 +40,4 @@ After the reviews at d3a1da6 (code: MERGE; design: PASS, 8): main 1b58a89 merged
 - **`skills.js`** asks a running mission which problem type comes next. Without missions (the review page) nothing changes.
 - **The 3D button lay on the equation at 360 px.** The equation starts at the left and a little lower, and the button drops its icon there.
 - **Tests with planted faults:** missions, short, open, visitor, split3d. The one for "no WebGL" passed at first with its fault in: the test clicked the button away. It now looks before it clicks.
+- **Long replies ended below a phone's screen** (step 2 after a missed guess, 9 and 10 after the right answer, at 360x640; 2 and 10 at 390x664). `fun/rise.js` raises the sheet for them, as for the calculator, and it falls at Continue. `test/visitor.mjs`, part `long`, checks every question at both sizes.

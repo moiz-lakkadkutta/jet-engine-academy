@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- built by tools/build-units.mjs from modules/03-cycle-and-performance/lessons/c2/ (index.html, watch.html); inlined: kit/ui/tokens.css, kit/lesson/player.css, kit/story/story.js, kit/course/concepts.js, kit/course/course.js, kit/reference/reference.js, kit/lesson/player.js, kit/lesson/skills-runtime.js, docs/lessons/foundations/skills.js, modules/02-thermofluids/lessons/t1/skills.js, modules/03-cycle-and-performance/lessons/c2/skills.js, kit/lesson/practice.js, modules/03-cycle-and-performance/lessons/c2/formula.js, modules/03-cycle-and-performance/lessons/c2/calc.js, kit/ui/temp.js, kit/lesson/pics.js, modules/03-cycle-and-performance/lessons/c2/pics/common.js, modules/03-cycle-and-performance/lessons/c2/pics/loop.js, modules/03-cycle-and-performance/lessons/c2/pics/curves.js, modules/03-cycle-and-performance/lessons/c2/pics/do.js, modules/03-cycle-and-performance/lessons/c2/do.js, kit/fun/missions.js, kit/fun/short.js, modules/03-cycle-and-performance/lessons/c2/fun/machine.js, modules/03-cycle-and-performance/lessons/c2/fun/missions.js, kit/fun/look.css, modules/03-cycle-and-performance/lessons/c2/fun/look.css, kit/fun/open.js, modules/03-cycle-and-performance/lessons/c2/fun/open-voice.js, modules/03-cycle-and-performance/lessons/c2/fun/engine-picture.js, modules/03-cycle-and-performance/lessons/c2/fun/open.js, modules/03-cycle-and-performance/lessons/c2/pics/hook.js, modules/03-cycle-and-performance/lessons/c2/lesson.js, kit/fun/find.js, kit/3d/geom.js, kit/3d/stage.js, kit/fun/view3d.js, modules/03-cycle-and-performance/lessons/c2/fun/split3d.js, modules/03-cycle-and-performance/lessons/c2/fun/quiet.js, kit/ui/theme.js, kit/lesson/unit.css, kit/fonts/inter-tight.woff2, kit/fonts/instrument-serif.woff2, kit/fonts/jetbrains-mono.woff2, kit/fonts/fonts.json. Edit the sources, not this file. -->
+<!-- built by tools/build-units.mjs from modules/03-cycle-and-performance/lessons/c2/ (index.html, watch.html); inlined: kit/ui/tokens.css, kit/lesson/player.css, kit/story/story.js, kit/course/concepts.js, kit/course/course.js, kit/reference/reference.js, kit/lesson/player.js, kit/lesson/skills-runtime.js, docs/lessons/foundations/skills.js, modules/02-thermofluids/lessons/t1/skills.js, modules/03-cycle-and-performance/lessons/c2/skills.js, kit/lesson/practice.js, modules/03-cycle-and-performance/lessons/c2/formula.js, modules/03-cycle-and-performance/lessons/c2/calc.js, kit/ui/temp.js, kit/lesson/pics.js, modules/03-cycle-and-performance/lessons/c2/pics/common.js, modules/03-cycle-and-performance/lessons/c2/pics/loop.js, modules/03-cycle-and-performance/lessons/c2/pics/curves.js, modules/03-cycle-and-performance/lessons/c2/pics/do.js, modules/03-cycle-and-performance/lessons/c2/do.js, kit/fun/missions.js, kit/fun/short.js, modules/03-cycle-and-performance/lessons/c2/fun/machine.js, modules/03-cycle-and-performance/lessons/c2/fun/missions.js, kit/fun/look.css, modules/03-cycle-and-performance/lessons/c2/fun/look.css, modules/03-cycle-and-performance/lessons/c2/fun/rise.js, kit/fun/open.js, modules/03-cycle-and-performance/lessons/c2/fun/open-voice.js, modules/03-cycle-and-performance/lessons/c2/fun/engine-picture.js, modules/03-cycle-and-performance/lessons/c2/fun/open.js, modules/03-cycle-and-performance/lessons/c2/pics/hook.js, modules/03-cycle-and-performance/lessons/c2/lesson.js, kit/fun/find.js, kit/3d/geom.js, kit/3d/stage.js, kit/fun/view3d.js, modules/03-cycle-and-performance/lessons/c2/fun/split3d.js, modules/03-cycle-and-performance/lessons/c2/fun/quiet.js, kit/ui/theme.js, kit/lesson/unit.css, kit/fonts/inter-tight.woff2, kit/fonts/instrument-serif.woff2, kit/fonts/jetbrains-mono.woff2, kit/fonts/fonts.json. Edit the sources, not this file. -->
 <html lang="en">
 <head>
 <script>(function(){var d=document.documentElement,m=/(?:^#|[&,;])theme[=-](light|dark)\b/.exec(location.hash),t=m&&m[1];if(!t)try{t=localStorage.getItem('jet-theme')}catch(e){}if(t==='light'||t==='dark')d.classList.add('theme-'+t)})();</script>
@@ -6826,6 +6826,27 @@ html.rm .fun-toast button,html.rm .fun-pic *{animation:none!important}
 @media (max-width:599.98px){.u-page .u-stage:has(> .jv-open:not([hidden])) #eq{position:relative;left:0;margin-inline:0 auto;justify-content:flex-start;text-align:left;align-self:flex-start;margin-top:5px}}
 @media (max-width:379.98px){.u-stage .jv-open svg{display:none}}
 </style>
+<script data-src="modules/03-cycle-and-performance/lessons/c2/fun/rise.js">
+
+
+
+(function () {
+'use strict';
+const phone = () => matchMedia('(max-width:599.98px)').matches, scroller = e => e && e.closest('.u-scroll'), frame = () => new Promise(f => requestAnimationFrame(f));
+
+const still = async els => { let was = '', same = 0; for (let i = 0; i < 180 && same < 6; i++) { await frame(); const now = els.map(e => e.getBoundingClientRect()).map(r => `${Math.round(r.top)} ${Math.round(r.bottom)}`).join(); same = now === was ? same + 1 : 0; was = now; } };
+
+const up = async first => { const sc = scroller(first); if (!sc || !sc.tall || !phone()) return false;
+  sc.tall(true); await still([first, sc]); if (!first.isConnected) return false;
+  const seg = sc.querySelector('.u-seg:not([hidden])'), lo = sc.getBoundingClientRect().top + (seg ? seg.offsetHeight : 0) + 12; sc.scrollTop += Math.round(first.getBoundingClientRect().top - lo); return true; };
+let turn = 0; const look = async ask => { const my = ++turn, fb = ask.querySelector('.fb'), go = ask.querySelector(':scope > .go'), seen = () => [fb, go].filter(e => e && !e.hidden && e.offsetParent); if (!phone() || !seen().length) return;
+  await still(seen()); const E = seen(), sc = scroller(ask); if (my !== turn || !E.length || !sc) return; const S = sc.getBoundingClientRect(); if (Math.max(...E.map(e => e.getBoundingClientRect().bottom)) <= Math.min(S.bottom, innerHeight)) return;
+
+  await up(go && !go.hidden ? fb : ask.querySelector('form') || fb); };
+const begin = () => { const watch = document.getElementById('watch'); if (watch) new MutationObserver(L => { const ask = L.map(m => (m.target.nodeType === 1 ? m.target : m.target.parentElement)?.closest('.fb')?.parentElement).find(a => a && a.matches('.ask:not(#u-mirror)')); if (ask) look(ask); }).observe(watch, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden'] }); };
+if (document.readyState === 'loading') addEventListener('DOMContentLoaded', begin); else begin();
+})();
+</script>
 <script data-src="kit/fun/open.js">
 
 
