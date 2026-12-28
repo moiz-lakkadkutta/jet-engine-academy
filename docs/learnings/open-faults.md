@@ -65,7 +65,7 @@ Faults in shared code and checks, not in one lesson. All 102 rows of the list of
 | 104 | After the last skill is mastered the main button still says "Next problem"; the link to the design task comes only after it is pressed. Not reproduced, only read in the code | practice.js:197 (`button.go`) | Low | Still there. Now seen (f2) |
 | 106 | At 200 % zoom the textbook table on a lesson's home is cut off at the right edge, and nothing shows that it scrolls sideways (m3, one tester; the other lessons were not looked at) | the home's `.key` tables, unit.css | Low | Still there, in all four lessons tried |
 | 111 | The voice switched off in the middle of a line does not stop the recording: it sounds on to the end of the line | player.js | Low to Medium | Still there. New, found on 27 December, on main too |
-| 112 | On a phone 320 px wide the 3D button covers the last 22 px or so of the chapter's line in c1, t1 and f2, and in c3's new version; from 360 px it is clear | each lesson's own 3D button | Low | New, found on 28 December |
+| 112 | On a phone 320 px wide the 3D button covers the last 22 px or so of the chapter's line in c1, t1 and f2, and in c3's new version; from 360 px it is clear | kit/fun/view3d.js (`.jv-open`); f3 sets its own place in fun/look.css and is clear | Low | New, found on 28 December |
 
 ## Checks, tools and documents only (17)
 | # | What goes wrong | Where | Severity | State |
