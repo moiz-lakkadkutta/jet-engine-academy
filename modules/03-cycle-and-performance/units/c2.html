@@ -1416,7 +1416,7 @@ header .hkeys{display:none;font-size:var(--fs-min);color:var(--ink-3)}
       page: 'modules/02-thermofluids/units/t1.html' }),
 
 
-    c2: Object.freeze({ id: 'c2', title: 'Squeeze first, then burn', minutes: 35, skills: Object.freeze(['c2.squeeze', 'c2.books', 'c2.eff', 'c2.peak', 'c2.derive']),
+    c2: Object.freeze({ id: 'c2', title: 'Squeeze first, then burn', minutes: 57, skills: Object.freeze(['c2.squeeze', 'c2.books', 'c2.eff', 'c2.peak', 'c2.derive']),
       deep: Object.freeze([]), gate: Object.freeze(['c2.design']),
       page: 'modules/03-cycle-and-performance/units/c2.html' }),
 
@@ -6686,7 +6686,7 @@ const M = [
   { key: 'c2.eff', where: 'practise', part: 'turbine', c: '--fun-turb', name: 'The share that works', can: 'You can find an engine’s best share from its squeeze.', icon: 'M3 4L21 9V15L3 20ZM7 5.500V18.500M11 6.500V17.500M16 8V16' },
   { key: 'c2.peak', where: 'practise', part: 'generator', c: '--fun-flow', name: 'The most from each kilogram', can: 'You can find the squeeze that gives the most work.', icon: 'M5 4H19V20H5ZM13 7L9 13H12L11 17L15 11H12Z' },
   { key: 'c2.derive', where: 'practise', part: 'control desk', c: '--fun-violet', name: 'Turn the formulas round', can: 'You can turn the loop’s formulas round yourself.', icon: 'M3 8L21 12V20H3ZM8 15.500A2.500 2.500 0 1 0 8 15.400M13 16H18' },
-  { key: 'design', where: 'do', part: 'line to the town', c: '--fun-go', solid: true, name: 'The gentlest squeeze', can: 'You can choose the gentlest squeeze that does a job.', icon: 'M4 12L12 5L20 12V20H4ZM10 20V15H14V20' }
+  { key: 'design', where: 'do', part: 'power line', c: '--fun-go', solid: true, name: 'The gentlest squeeze', can: 'You can choose the gentlest squeeze that does a job.', icon: 'M4 12L12 5L20 12V20H4ZM10 20V15H14V20' }
 ];
 const OF = { watch: 'shaft', 'c2.squeeze': 'comp', 'c2.books': 'burn', 'c2.eff': 'turb', 'c2.peak': 'gen', 'c2.derive': 'desk', design: 'town' };
 const BACK = ['design', 'watch', 'c2.books', 'c2.squeeze', 'c2.eff', 'c2.peak', 'c2.derive'];
@@ -6815,7 +6815,7 @@ html.rm .fun-toast button,html.rm .fun-pic *{animation:none!important}
 @media (prefers-reduced-motion:no-preference){html:not(.rm) .c2-runs .cm-air{animation:c2-flow .8s linear infinite}html:not(.rm) .c2-runs .cm-turn{animation:c2-turn .7s linear infinite}html:not(.rm) .c2-runs .cm-fire{animation:c2-fire .5s ease-in-out infinite alternate}}
 @keyframes c2-flow{to{stroke-dashoffset:-16}}@keyframes c2-turn{to{stroke-dashoffset:-18}}@keyframes c2-fire{from{opacity:.82}to{opacity:1}}
 
-@media (max-width:599.98px){.fun-now .fun-pic{height:26px}}
+@media (max-width:599.98px){.fun-now .fun-pic{height:32px}}
 
 
 .u-page .u-stage :is(.pic,.u-fig) svg.c2.c2 .heat{fill:var(--fun-comb);fill-opacity:.2}
@@ -6823,7 +6823,8 @@ html.rm .fun-toast button,html.rm .fun-pic *{animation:none!important}
 .u-page .u-stage :is(.pic,.u-fig) svg.c2.c2 .hatch{stroke:var(--fun-fan)}
 
 
-@media (max-width:599.98px){.u-page .u-stage:has(> .jv-open:not([hidden])) #eq{position:relative;left:0;margin-inline:0 auto;justify-content:flex-start;text-align:left;align-self:flex-start}}
+@media (max-width:599.98px){.u-page .u-stage:has(> .jv-open:not([hidden])) #eq{position:relative;left:0;margin-inline:0 auto;justify-content:flex-start;text-align:left;align-self:flex-start;margin-top:5px}}
+@media (max-width:379.98px){.u-stage .jv-open svg{display:none}}
 </style>
 <script data-src="kit/fun/open.js">
 
@@ -7240,7 +7241,7 @@ const B = [
 ];
 
 window.LESSON = {
-  id: 'c2-watch', v: 2, title: 'Squeeze first, then burn', tag: 'c2 · Watch · 4 min to listen, about 12 with the questions',
+  id: 'c2-watch', v: 2, title: 'Squeeze first, then burn', tag: 'c2 · Watch · 3 min to listen, about 14 with the questions',
   chapters: [`A ${f(C.Q)} MW fire`, 'The loop', 'The books', 'Hotter, or harder?'], steps: B, sources: SRC, back: 'index.html', backLabel: 'Back to the unit', keyHref: 'index.html#key',
   recap: [`Squeeze, burn, expand, and let the sky cool it: the ideal Brayton cycle. A perfect squeeze alone takes the air to T₃ = T₂ × r^${EX}.`, `Its efficiency is η = 1 − 1/r^${EX}. You derived it. The flame temperature cancels out.`, 'A hotter flame gives more work from each kilogram, not a bigger share.', 'Squeeze harder and the share keeps climbing, but the work from each kilogram peaks at T₃ = √(T₂T₄).'],
   next: { label: 'Next', title: 'start practising', href: 'index.html#practise' },
@@ -8206,7 +8207,7 @@ function show() {
 
 
 const AX = .34, SX0 = -1.95, SX1 = 1.95, FORK = -.35, TOP = -.5, U = 1.02 / IN_MAX, GAP = .13, FZ = .3;
-const N = 26, WAY = [[.13, -.32], [.13, .06], [-.02, .2], [-.85, .2], [-1.12, .3], [-1.14, .9], [-.95, 1.06], [.95, 1.06], [1.42, .98], [1.44, .4], [1.2, .2], [.66, .2], [.46, .1], [.44, -.32]].map(([x, y]) => [x, y + AX - .2]);
+const N = 26, WAY = [[.13, -.32], [.13, .06], [-.02, .2], [-.85, .2], [-1.2, .42], [-1.22, .95], [-.95, 1.06], [.95, 1.06], [1.4, 1], [1.45, .6], [1.2, .2], [.66, .2], [.46, .1], [.44, -.32]].map(([x, y]) => [x, y + AX - .2]);
 const LEN = WAY.slice(1).map((p, i) => Math.hypot(p[0] - WAY[i][0], p[1] - WAY[i][1])), SUM = LEN.reduce((a, b) => a + b, 0);
 
 const along = u => { let d = u * SUM, i = 0; while (i < LEN.length - 1 && d > LEN[i]) d -= LEN[i++]; const f = Math.min(1, d / LEN[i]), a = WAY[i], b = WAY[i + 1]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, i + f]; };
@@ -8265,7 +8266,7 @@ function frame(c, dt) {
   const n = B.now, sec = calm ? 0 : dt / 1000; B.heat.forEach((o, j) => lay(o, n, j));
   B.turn += sec * (n.work > 1 ? 3 + 6 * n.work / W_MAX : 0); B.spin.rotation.x = B.turn; B.way = (B.way + sec * .11) % 1; B.run = (B.run + sec * .32) % .36;
   const hot = (n.T4 - T_MIN) / (T_MAX - T_MIN); B.flames.forEach((f, i) => { const fl = calm ? 1 : 1 + .05 * Math.sin(performance.now() / (60 + 23 * i)), r = [.12, .075][i] * (1 + .45 * hot); f.scale.set([.62, .4][i] * (1 + .3 * hot) * fl, r, r); f.material.color.set(JT.css(n.T4 * (i ? 1 : .86))).convertSRGBToLinear(); });
-  for (let i = 0; i < N; i++) { const u = (i / N + B.way) % 1, [x, y, seg] = along(u), z = seg > 5.6 && seg < 8 ? .12 : .3, e = soft(u / .04) * soft((1 - u) / .04), size = .075 * e; B.air.setMatrixAt(i, B.m4.compose(B.v3.set(x, y + (seg > 2 && seg < 3 || seg > 10 && seg < 11 ? .12 : 0), z), B.q, B.z3.set(size, size, 1))); B.air.setColorAt(i, B.col.set(JT.css(warm(seg, n))).convertSRGBToLinear()); }
+  for (let i = 0; i < N; i++) { const u = (i / N + B.way) % 1, [x, y, seg] = along(u), z = seg > 3.4 && seg < 9.6 ? .1 : .3, e = soft(u / .04) * soft((1 - u) / .04), size = .075 * e; B.air.setMatrixAt(i, B.m4.compose(B.v3.set(x, y + (seg > 2 && seg < 3 || seg > 10 && seg < 11 ? .12 : 0), z), B.q, B.z3.set(size, size, 1))); B.air.setColorAt(i, B.col.set(JT.css(warm(seg, n))).convertSRGBToLinear()); }
   B.air.instanceMatrix.needsUpdate = true; B.air.instanceColor.needsUpdate = true;
   let m = 0; for (let j = 0; j < 3; j++) for (let x = (j ? FORK + .25 : SX0 + .1) + B.run; x < (j ? SX1 : FORK) - .1 && m < 36; x += .36) { const [t, u] = edges(n, j, x), h = t - u; if (h < .02) continue; const z = Math.min(1.4, h / .16); B.marks.setMatrixAt(m++, B.m4.compose(B.v3.set(x, (t + u) / 2, FZ + .004), B.q0, B.z3.set(z, z, 1))); } B.marks.count = m; B.marks.instanceMatrix.needsUpdate = true;
   const T = B.tags; T.i.p.set(-1.5, TOP + .1, FZ); { const [t] = edges(n, 1, 1.5), [, u] = edges(n, 2, 1.4); T.w.p.set(1.5, t + .11, FZ); T.o.p.set(1.35, u - .12, FZ); }
@@ -9005,10 +9006,10 @@ html.u-short .u-seg > a{margin-top:var(--sp-3)}
   <a class="due" id="due" href="../../../docs/lessons/review/index.html" data-unit-href="docs/lessons/review/index.html" hidden></a>
   <ol class="parts" id="parts"></ol>
 
-  <section class="part" id="check"><h2>1 · Check what you already know</h2><p class="why">2 questions from earlier units, on your own. If you miss one, you get a link to the lesson that teaches it.</p><div class="mount"></div></section>
-  <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">4 min to listen, about 12 with the questions. You follow one kilogram of air round the engine’s loop, work out how hot the squeeze makes it, and derive the efficiency yourself.</p><div class="mount"><a class="btn primary" href="#watch">▶ Watch: Squeeze first, then burn</a></div></section>
-  <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">5 skills. Each starts as a worked example, then guided, then on your own; three clean answers on your own master it, with every type of problem in the skill done clean once. Expect about 8 problems for each skill: one or two skills a day is plenty. Fresh numbers every time: your progress saves, so stop whenever you like.</p><div class="mount"></div></section>
-  <section class="part" id="do"><h2>4 · Do: Design the gentlest squeeze</h2><p class="why">Predict the gentlest squeeze that does the job, check it by hand, then test it on a live loop. About 8 minutes.</p><div class="mount"></div></section>
+  <section class="part" id="check"><h2>1 · Check what you already know</h2><p class="why">2 questions from earlier units, on your own. If you miss one, you get a link to the lesson that teaches it. About 3 min.</p><div class="mount"></div></section>
+  <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">About 14 min with the questions; 3 min to listen. You follow one kilogram of air round the engine’s loop, work out how hot the squeeze makes it, and derive the efficiency yourself.</p><div class="mount"><a class="btn primary" href="#watch">▶ Watch: Squeeze first, then burn</a></div></section>
+  <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">Five missions, one for each skill. Three right answers finish a mission and build a part of a power station. A miss costs nothing. Your progress saves, so stop whenever you like. About 30 min for all five, about 6 min each. To master a skill, practise more until it sticks. That is extra. At least 36 problems in all, with fresh numbers and different machines every time: the first jets, power stations, helicopter engines and helium turbines. Each skill starts as a worked example, then guided, then on your own. Three clean answers on your own master it, with every type of problem in the skill done clean once. A right answer on a later try, or with a hint, counts for the mission, but not for mastery.</p><div class="mount"></div></section>
+  <section class="part" id="do"><h2>4 · Do: Design the gentlest squeeze</h2><p class="why">Predict the gentlest squeeze that does the job, check it by hand, then test it on a live loop. About 10 min.</p><div class="mount"></div></section>
 
   <section class="gate" id="gate" aria-labelledby="gh"></section>
   <details class="key" id="outcomes"><summary>Learning outcomes, textbook chapters and notation</summary>

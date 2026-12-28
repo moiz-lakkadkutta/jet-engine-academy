@@ -107,7 +107,7 @@ function show() {
 
 /* ---------- the scene ---------- */
 const AX = .34, SX0 = -1.95, SX1 = 1.95, FORK = -.35, TOP = -.5, U = 1.02 / IN_MAX, GAP = .13, FZ = .3;   // the shaft's height; the stream: ends, fork, upper edge, units per kJ, the gap between its two arms, half its depth
-const N = 26, WAY = [[.13, -.32], [.13, .06], [-.02, .2], [-.85, .2], [-1.12, .3], [-1.14, .9], [-.95, 1.06], [.95, 1.06], [1.42, .98], [1.44, .4], [1.2, .2], [.66, .2], [.46, .1], [.44, -.32]].map(([x, y]) => [x, y + AX - .2]);
+const N = 26, WAY = [[.13, -.32], [.13, .06], [-.02, .2], [-.85, .2], [-1.2, .42], [-1.22, .95], [-.95, 1.06], [.95, 1.06], [1.4, 1], [1.45, .6], [1.2, .2], [.66, .2], [.46, .1], [.44, -.32]].map(([x, y]) => [x, y + AX - .2]);
 const LEN = WAY.slice(1).map((p, i) => Math.hypot(p[0] - WAY[i][0], p[1] - WAY[i][1])), SUM = LEN.reduce((a, b) => a + b, 0);
 /* where a kilogram is after the share u of its way, and how hot */
 const along = u => { let d = u * SUM, i = 0; while (i < LEN.length - 1 && d > LEN[i]) d -= LEN[i++]; const f = Math.min(1, d / LEN[i]), a = WAY[i], b = WAY[i + 1]; return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, i + f]; };
@@ -166,7 +166,7 @@ function frame(c, dt) {
   const n = B.now, sec = calm ? 0 : dt / 1000; B.heat.forEach((o, j) => lay(o, n, j));
   B.turn += sec * (n.work > 1 ? 3 + 6 * n.work / W_MAX : 0); B.spin.rotation.x = B.turn; B.way = (B.way + sec * .11) % 1; B.run = (B.run + sec * .32) % .36;
   const hot = (n.T4 - T_MIN) / (T_MAX - T_MIN); B.flames.forEach((f, i) => { const fl = calm ? 1 : 1 + .05 * Math.sin(performance.now() / (60 + 23 * i)), r = [.12, .075][i] * (1 + .45 * hot); f.scale.set([.62, .4][i] * (1 + .3 * hot) * fl, r, r); f.material.color.set(JT.css(n.T4 * (i ? 1 : .86))).convertSRGBToLinear(); });
-  for (let i = 0; i < N; i++) { const u = (i / N + B.way) % 1, [x, y, seg] = along(u), z = seg > 5.6 && seg < 8 ? .12 : .3, e = soft(u / .04) * soft((1 - u) / .04), size = .075 * e; B.air.setMatrixAt(i, B.m4.compose(B.v3.set(x, y + (seg > 2 && seg < 3 || seg > 10 && seg < 11 ? .12 : 0), z), B.q, B.z3.set(size, size, 1))); B.air.setColorAt(i, B.col.set(JT.css(warm(seg, n))).convertSRGBToLinear()); }
+  for (let i = 0; i < N; i++) { const u = (i / N + B.way) % 1, [x, y, seg] = along(u), z = seg > 3.4 && seg < 9.6 ? .1 : .3, e = soft(u / .04) * soft((1 - u) / .04), size = .075 * e; B.air.setMatrixAt(i, B.m4.compose(B.v3.set(x, y + (seg > 2 && seg < 3 || seg > 10 && seg < 11 ? .12 : 0), z), B.q, B.z3.set(size, size, 1))); B.air.setColorAt(i, B.col.set(JT.css(warm(seg, n))).convertSRGBToLinear()); }
   B.air.instanceMatrix.needsUpdate = true; B.air.instanceColor.needsUpdate = true;
   let m = 0; for (let j = 0; j < 3; j++) for (let x = (j ? FORK + .25 : SX0 + .1) + B.run; x < (j ? SX1 : FORK) - .1 && m < 36; x += .36) { const [t, u] = edges(n, j, x), h = t - u; if (h < .02) continue; const z = Math.min(1.4, h / .16); B.marks.setMatrixAt(m++, B.m4.compose(B.v3.set(x, (t + u) / 2, FZ + .004), B.q0, B.z3.set(z, z, 1))); } B.marks.count = m; B.marks.instanceMatrix.needsUpdate = true;
   const T = B.tags; T.i.p.set(-1.5, TOP + .1, FZ); { const [t] = edges(n, 1, 1.5), [, u] = edges(n, 2, 1.4); T.w.p.set(1.5, t + .11, FZ); T.o.p.set(1.35, u - .12, FZ); }

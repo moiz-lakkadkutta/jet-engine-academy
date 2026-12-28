@@ -10,7 +10,7 @@
 @media (prefers-reduced-motion:no-preference){html:not(.rm) .c2-runs .cm-air{animation:c2-flow .8s linear infinite}html:not(.rm) .c2-runs .cm-turn{animation:c2-turn .7s linear infinite}html:not(.rm) .c2-runs .cm-fire{animation:c2-fire .5s ease-in-out infinite alternate}}
 @keyframes c2-flow{to{stroke-dashoffset:-16}}@keyframes c2-turn{to{stroke-dashoffset:-18}}@keyframes c2-fire{from{opacity:.82}to{opacity:1}}
 /* the small picture beside the mission's name: wide and low */
-@media (max-width:599.98px){.fun-now .fun-pic{height:26px}}
+@media (max-width:599.98px){.fun-now .fun-pic{height:32px}}
 
 /* the pictures (pics/*.js), on the stage only: there the ground is always dark */
 .u-page .u-stage :is(.pic,.u-fig) svg.c2.c2 .heat{fill:var(--fun-comb);fill-opacity:.2}
@@ -18,4 +18,5 @@
 .u-page .u-stage :is(.pic,.u-fig) svg.c2.c2 .hatch{stroke:var(--fun-fan)}
 
 /* on a phone the equation is the stage's top line: at the steps with the 3D button it makes room for it */
-@media (max-width:599.98px){.u-page .u-stage:has(> .jv-open:not([hidden])) #eq{position:relative;left:0;margin-inline:0 auto;justify-content:flex-start;text-align:left;align-self:flex-start}}
+@media (max-width:599.98px){.u-page .u-stage:has(> .jv-open:not([hidden])) #eq{position:relative;left:0;margin-inline:0 auto;justify-content:flex-start;text-align:left;align-self:flex-start;margin-top:5px}}
+@media (max-width:379.98px){.u-stage .jv-open svg{display:none}}

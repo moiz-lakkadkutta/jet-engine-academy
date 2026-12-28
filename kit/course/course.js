@@ -249,7 +249,7 @@
       page: 'modules/02-thermofluids/units/t1.html' }),
     /* c2: title is the unit's h1. Its page states no total, so minutes is an estimate, on c1's and t1's basis (the whole of
        Practise): as few problems as c1 needs. Its page counts the unit as mastered only with the design task done: the gate */
-    c2: Object.freeze({ id: 'c2', title: 'Squeeze first, then burn', minutes: 35, skills: Object.freeze(['c2.squeeze', 'c2.books', 'c2.eff', 'c2.peak', 'c2.derive']),
+    c2: Object.freeze({ id: 'c2', title: 'Squeeze first, then burn', minutes: 57, skills: Object.freeze(['c2.squeeze', 'c2.books', 'c2.eff', 'c2.peak', 'c2.derive']),
       deep: Object.freeze([]), gate: Object.freeze(['c2.design']),
       page: 'modules/03-cycle-and-performance/units/c2.html' }),
     /* t2: title is the unit's h1; minutes the top of the "about 60 to 90 min" its page states for all six skills */

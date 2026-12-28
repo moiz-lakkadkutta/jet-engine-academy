@@ -11,7 +11,7 @@ const M = [
   { key: 'c2.eff', where: 'practise', part: 'turbine', c: '--fun-turb', name: 'The share that works', can: 'You can find an engine’s best share from its squeeze.', icon: 'M3 4L21 9V15L3 20ZM7 5.500V18.500M11 6.500V17.500M16 8V16' },
   { key: 'c2.peak', where: 'practise', part: 'generator', c: '--fun-flow', name: 'The most from each kilogram', can: 'You can find the squeeze that gives the most work.', icon: 'M5 4H19V20H5ZM13 7L9 13H12L11 17L15 11H12Z' },
   { key: 'c2.derive', where: 'practise', part: 'control desk', c: '--fun-violet', name: 'Turn the formulas round', can: 'You can turn the loop’s formulas round yourself.', icon: 'M3 8L21 12V20H3ZM8 15.500A2.500 2.500 0 1 0 8 15.400M13 16H18' },
-  { key: 'design', where: 'do', part: 'line to the town', c: '--fun-go', solid: true, name: 'The gentlest squeeze', can: 'You can choose the gentlest squeeze that does a job.', icon: 'M4 12L12 5L20 12V20H4ZM10 20V15H14V20' }
+  { key: 'design', where: 'do', part: 'power line', c: '--fun-go', solid: true, name: 'The gentlest squeeze', can: 'You can choose the gentlest squeeze that does a job.', icon: 'M4 12L12 5L20 12V20H4ZM10 20V15H14V20' }
 ];
 const OF = { watch: 'shaft', 'c2.squeeze': 'comp', 'c2.books': 'burn', 'c2.eff': 'turb', 'c2.peak': 'gen', 'c2.derive': 'desk', design: 'town' };
 const BACK = ['design', 'watch', 'c2.books', 'c2.squeeze', 'c2.eff', 'c2.peak', 'c2.derive'];   // back to front

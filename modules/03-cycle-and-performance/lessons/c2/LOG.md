@@ -32,3 +32,11 @@ What to know for the next unit:
 Opening picture (steps 1 and 2, and the core in step 9): redrawn outside this lane from the shared engine drawing and put into `pics/hook.js` unchanged. Straight casing, larger burner flames, heat streaks into both bars, and a “?” for the share that becomes work. `test/copy.mjs` now also lists the words drawn in every picture.
 
 After the reviews at d3a1da6 (code: MERGE; design: PASS, 8): main 1b58a89 merged. On Review the picture column can be 242 to 300 px wide: the opening picture spreads its rows there (a container query in `pics/hook.js`), so every label keeps its place; looked at from 320 to 1366 px. The copy table keeps “<” and “>” in step 12. The hint in Do’s last hand step no longer breaks inside its formula.
+
+## Opening, missions, 3D and a shorter Practise (sample/c2-fun, 28 December 2026)
+
+- **Time.** The course said 35 min. Counted: check 3, Watch 14 (3 to listen, 8 questions), Practise 30 (15 problems at 2 min), Do 10: 57 min. An estimate; no learner was timed. Full mastery takes at least 36 problems (counted by `test/short.mjs`).
+- **A sentence gave the Do's answer away.** "Going further" said which pressure ratio the perfect loop needs. It now says real air needs more, and the number comes after the Do is solved.
+- **`skills.js`** asks a running mission which problem type comes next. Without missions (the review page) nothing changes.
+- **The 3D button lay on the equation at 360 px.** The equation starts at the left and a little lower, and the button drops its icon there.
+- **Tests with planted faults:** missions, short, open, visitor, split3d. The one for "no WebGL" passed at first with its fault in: the test clicked the button away. It now looks before it clicks.

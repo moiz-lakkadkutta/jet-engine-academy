@@ -98,7 +98,7 @@ const B = [
 ];
 
 window.LESSON = {
-  id: 'c2-watch', v: 2, title: 'Squeeze first, then burn', tag: 'c2 · Watch · 4 min to listen, about 12 with the questions',
+  id: 'c2-watch', v: 2, title: 'Squeeze first, then burn', tag: 'c2 · Watch · 3 min to listen, about 14 with the questions',
   chapters: [`A ${f(C.Q)} MW fire`, 'The loop', 'The books', 'Hotter, or harder?'], steps: B, sources: SRC, back: 'index.html', backLabel: 'Back to the unit', keyHref: 'index.html#key',
   recap: [`Squeeze, burn, expand, and let the sky cool it: the ideal Brayton cycle. A perfect squeeze alone takes the air to T₃ = T₂ × r^${EX}.`, `Its efficiency is η = 1 − 1/r^${EX}. You derived it. The flame temperature cancels out.`, 'A hotter flame gives more work from each kilogram, not a bigger share.', 'Squeeze harder and the share keeps climbing, but the work from each kilogram peaks at T₃ = √(T₂T₄).'],
   next: { label: 'Next', title: 'start practising', href: 'index.html#practise' },
