@@ -1,0 +1,8 @@
+/* m2, its own colours on top of kit/fun/look.css. The three numbers keep the lesson's quantity colours (kit/ui/tokens.css): φ is green like the axial
+   speed, ψ is pink like the swirl; R, a share, is violet. The letters and the words say the same. */
+:root{--fun-dusk:#16505c}   /* the horizon: the sea at dusk */
+.fun-pic .fun-far{stroke-width:1;opacity:.5}
+.fun-mini .fun-pic .fun-far{stroke-width:2.500}
+.fun-runs .fun-turn{animation:m2-turn .7s linear infinite}.fun-runs .fun-gas{animation:m2-gas .7s linear infinite}.fun-runs .fun-hum{animation:m2-hum .5s ease-in-out infinite alternate}
+@keyframes m2-turn{to{stroke-dashoffset:-24}}@keyframes m2-gas{to{stroke-dashoffset:-22}}@keyframes m2-hum{to{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.fun-runs :is(.fun-turn,.fun-gas,.fun-hum){animation:none}}

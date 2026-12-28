@@ -99,7 +99,12 @@ const B = [
     why: 'The swirl is 1 − 0.4 + 0.6 = 1.2 blade speeds. Divide by φ: 1.2 ÷ 0.6 = 2. The angle with that tangent is 63.4°. How can a flow follow such strong bends? That comes next.' },
   say: `In the turbine, the gas crosses the axis. Before the rotor, the blade sees ψ/2 minus R. After it, ψ/2 plus R. So the two angles add up: ${f(H.turn)} degrees. The still vanes see the swirl itself: 1 minus R, plus ψ/2. Find that angle for another stage.`,
   more: `Look 30° to your left, then 40° to your right. Your head has turned by the sum, 70°. The gas does the same: it meets this rotor at ${f(H.b1, 1)}° on one side of the axis and leaves it at ${f(H.b2, 1)}° on the other. The vanes do not move, so they see the swirl itself. The average swirl is 1 − R. One side of the rotor has ψ/2 more, and the other side has ψ/2 less. In a turbine the side with more is before the rotor, so the angle is α₁, here ${f(H.a1, 1)}°. In a compressor it is after the rotor, so the angle is α₂, with the same formula.` },
-{ ch: 2, pic: P.grad,
+/* the learner says where the slow air breaks away first; the explanation (and "Explain again") waits for that tap: kit/fun/find.js */
+{ ch: 2, pic: P.grad, find: 'Your turn first: pick an answer below. Then comes the reason.',
+  ask: { q: 'A thin layer of slow air covers every blade. Along the way through the fan, the pressure rises. Along the way through the turbine, it falls. Ask more and more of both. Where does the slow air break away first?', choices: ['On a fan blade', 'On a turbine blade', 'On both at the same loading'], ans: 0,
+    whyNot: ['', 'In the turbine the pressure behind the slow air is higher than the pressure ahead. Does that hold it back, or push it on?', 'The loading is not the only thing that counts. Compare the two pressure lines: which one makes the slow air climb?'],
+    hints: ['Air is pushed from high pressure towards low pressure.', 'Think of a ball that rolls slowly. Does it stop on a climb, or on the way down?'],
+    why: 'On a fan blade. There the slow air has to move towards higher pressure, like a ball that rolls uphill.' },
   eq: [['p|pressure|v', 'a|↑|o', 'c|or|u', 'b|↓|o']],
   eqAt: { 0: [['p|pressure|v', 'a|↑|o']], 3: [['p|pressure|v', 'b|↓|o']] },
   say: 'In the fan, the pressure rises through both rows. That pushes back on the slow air along the blade. Ask for too much, and that air breaks away. In the turbine, the pressure falls through both rows. It pushes the gas along, so the flow holds on to a hard-working blade.',

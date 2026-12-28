@@ -61,7 +61,8 @@ P.hptR = svg(460, 170, 'The turbine stage’s bar. The gas goes through the nozz
      ${cue(4, `${van.i}${axis(...van.e, 84)}${arc(...van.e, -H.a1)}${van.w}${ang(van.e[0] + 40, van.e[1] + 34, '₁', undefined, 'α', '')}${txt(6, 304, 'in a compressor: α₂', 'k')}`)}`, { cls: 'row turn', css: CSS });
 }
 
-/* GRAD. Above: static pressure along the flow, not to scale. Below: a piece of a blade's surface with its thin layer of slow
+/* GRAD, a question that comes before its explanation (find: in lesson.js). Asked: the two pressure lines and a bare surface. After the answer the
+   drawing plays with the voice. Above: static pressure along the flow, not to scale. Below: a piece of a blade's surface with its thin layer of slow
    air. 0: the fan's pressure goes up through both rows. 1: it pushes back on the slow layer. 2: too much: the layer lifts off
    the surface, and the flow under it runs backwards. 3: the turbine's pressure goes down through both rows. 4: it pushes the
    gas along: the layer stays thin and attached. The rotor is the lighter band in both, as the rotor's part is in the bars. */
@@ -69,13 +70,15 @@ P.hptR = svg(460, 170, 'The turbine stage’s bar. The gas goes through the nozz
   const ys = 268, panel = (x, up, a, b) => { const y = v => up ? 138 - v * 80 : 58 + v * 80, x1 = x + 12, x2 = x + 72, x3 = x + 108, x4 = x + 168, band = (bx, rot) => `<rect x="${bx}" y="44" width="60" height="110" class="${rot ? 'rowr' : 'rowb'}"/>${txt(bx + 30, 178, rot ? 'rotor' : 'vanes', 'k sm', { anchor: 'middle' })}`;
     return `${band(x1, up)}${band(x3, !up)}<path d="M${x} ${y(0)}H${x1}L${x2} ${y(a).toFixed(1)}H${x3}L${x4} ${y(b)}H${x4 + 20}" class="ln"/>`; };
   const wall = x => `<rect x="${x}" y="${ys}" width="188" height="9" class="solid"/>`, layer = (x, d) => `<path d="M${x} ${ys - 5}${d}V${ys}H${x}Z" class="soft"/>`;
-  P.grad = svg(460, 352, 'Above, the static pressure along the flow; below, the thin layer of slow air on a blade’s surface. In the fan the pressure rises through the rotor and the vanes and pushes back on that layer. When it rises too much, the layer stops and lifts off the surface. In the turbine the pressure falls through the vanes and the rotor and pushes the gas along, so the layer stays thin and attached.',
-    `${cue(0, `${txt(14, 28, 'fan: pressure', 'b')}${panel(14, true, F.R, 1)}`)}
+  P.grad = svg(460, 352, 'The static pressure along the flow. In the fan it rises through the rotor and the vanes. In the turbine it falls through the vanes and the rotor. A thin layer of slow air covers every blade: where does it break away first?',
+    `${q0(`${txt(14, 28, 'fan: pressure', 'b')}${panel(14, true, F.R, 1)}${txt(250, 28, 'turbine: pressure', 'b')}${panel(250, false, 1 - H.R, 1)}${wall(14)}${wall(250)}${txt(108, 256, 'slow air ?', 'k', { anchor: 'middle' })}${txt(344, 256, 'slow air ?', 'k', { anchor: 'middle' })}`)}${q1(`
+     ${cue(0, `${txt(14, 28, 'fan: pressure', 'b')}${panel(14, true, F.R, 1)}`)}
      ${cue(1, `${wall(14)}<g class="held">${layer(14, `C74 ${ys - 7} 134 ${ys - 12} 202 ${ys - 20}`)}${txt(16, ys - 26, 'slow air', 'k sm')}</g>${arr(170, 296, 46, 296, {})}${txt(108, 336, 'pushed back', 'sm', { anchor: 'middle' })}`)}
      ${cue(2, `<g class="lift">${layer(14, `C64 ${ys - 7} 84 ${ys - 12} 106 ${ys - 28}C132 ${ys - 48} 166 ${ys - 56} 202 ${ys - 60}`)}${arr(190, ys - 14, 134, ys - 14, {})}</g>`)}
      ${cue(3, `${txt(250, 28, 'turbine: pressure', 'b')}${panel(250, false, 1 - H.R, 1)}`)}
-     ${cue(4, `${wall(250)}${layer(250, `C310 ${ys - 7} 370 ${ys - 8} 438 ${ys - 9}`)}${arr(282, 296, 406, 296, {})}${txt(344, 336, 'pushed along', 'sm', { anchor: 'middle' })}`)}`,
-    { css: `svg.m2.m2 .rowb{fill:var(--tri-2,var(--ink-2));fill-opacity:.16;stroke:none}svg.m2.m2 .rowr{fill:var(--tri-2,var(--ink-2));fill-opacity:.42;stroke:none}svg:has([data-at="2"].at) .held{display:none}.lift{transform-origin:14px ${ys}px}@media (prefers-reduced-motion:no-preference){svg:has([data-at="2"].at) .lift{animation:m2lift 1.4s cubic-bezier(.3,0,.3,1) both}}@keyframes m2lift{from{transform:scaleY(.3)}to{transform:none}}` });
+     ${cue(4, `${wall(250)}${layer(250, `C310 ${ys - 7} 370 ${ys - 8} 438 ${ys - 9}`)}${arr(282, 296, 406, 296, {})}${txt(344, 336, 'pushed along', 'sm', { anchor: 'middle' })}`)}`)}`,
+    { css: `svg.m2.m2 .rowb{fill:var(--tri-2,var(--ink-2));fill-opacity:.16;stroke:none}svg.m2.m2 .rowr{fill:var(--tri-2,var(--ink-2));fill-opacity:.42;stroke:none}svg:has([data-at="2"].at) .held{display:none}.lift{transform-origin:14px ${ys}px}@media (prefers-reduced-motion:no-preference){svg:has([data-at="2"].at) .lift{animation:m2lift 1.4s cubic-bezier(.3,0,.3,1) both}}@keyframes m2lift{from{transform:scaleY(.3)}to{transform:none}}`,
+      done: 'Above, the static pressure along the flow; below, the thin layer of slow air on a blade’s surface. In the fan the pressure rises through the rotor and the vanes and pushes back on that layer. When it rises too much, the layer stops and lifts off the surface. In the turbine the pressure falls through the vanes and the rotor and pushes the gas along, so the layer stays thin and attached.' });
 }
 
 /* The authored page draws smaller than the unit page and has no text floor, so its phone labels here are larger. */

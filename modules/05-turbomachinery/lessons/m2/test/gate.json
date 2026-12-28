@@ -2,6 +2,7 @@
   "tests": [
     {"run": "cues.mjs"},
     {"run": "do-view.mjs"},
+    {"run": "from-m1.mjs"},
     {"run": "keyboard.mjs", "args": ["--width", "{width}"]},
     {"run": "keyboard.mjs", "args": ["--width", "{width}", "--built"]},
     {"run": "keys.mjs", "args": ["--width", "{width}"]},
