@@ -37,15 +37,15 @@ const CSS = `
 .b3d-sum{margin:2px 0 0;font-size:14px;line-height:20px;color:var(--ink)}
 .b3d-low{display:grid;gap:var(--sp-1);padding-top:var(--sp-1)}
 .b3d-low label{display:flex;justify-content:space-between;font-weight:500;line-height:20px}.b3d-low label b{font:500 15px/20px var(--f-mono)}
-.b3d-low input{display:block;width:100%;height:var(--ctl-h);margin:-8px 0 -8px;accent-color:var(--b-air);cursor:pointer;touch-action:pan-y}
-.b3d-row{display:flex;gap:6px}.b3d-row button{flex:1 1 auto;padding:0 9px;white-space:nowrap}.b3d-row button[aria-pressed=true]{background:var(--stage-raise);border:2px solid var(--b-air)}
+.b3d-low input{display:block;width:100%;height:var(--ctl-h);margin:-8px 0 -8px;position:relative;accent-color:var(--b-air);cursor:pointer;touch-action:pan-y}
+.b3d-low div+div>input{margin-bottom:-4px}.b3d-row{display:flex;gap:6px}.b3d-row button{flex:1 1 auto;padding:0 9px;white-space:nowrap}.b3d-row button[aria-pressed=true]{background:var(--stage-raise);border:2px solid var(--b-air)}
 .b3d-bill{display:grid;grid-template-columns:auto 1fr auto;gap:4px var(--sp-3);align-items:center;font-size:14px;line-height:20px}
 .b3d-bill div{display:flex;height:16px;gap:2px}.b3d-bill i{display:block;height:100%;border-radius:2px}.b3d-bill i:first-child{background:var(--b-air)}
 .b3d-bill i+i{background:repeating-linear-gradient(115deg,var(--b-lid) 0 4px,transparent 4px 7px);box-shadow:inset 0 0 0 1px var(--b-lid)}.b3d-bill b{font:500 15px/20px var(--f-mono)}
 .b3d-key{display:flex;flex-wrap:wrap;gap:0 var(--sp-4);margin:2px 0 0;font-size:14px;line-height:20px;color:var(--ink-2)}
 .b3d-key i{display:inline-block;width:14px;height:12px;margin-right:6px;border-radius:2px;background:var(--b-air);vertical-align:-1px}.b3d-key span+span i{background:repeating-linear-gradient(115deg,var(--b-lid) 0 4px,transparent 4px 7px);box-shadow:inset 0 0 0 1px var(--b-lid)}
 .b3d-note{margin:0 auto;max-width:560px;padding:var(--sp-2) var(--sp-4) 0;text-align:center;font-size:14px;color:var(--ink-2)}
-@media (max-width:599.98px) and (min-height:600px){.b3d .jv-view{flex-basis:clamp(170px,calc(100dvh - 392px),440px)}}
+@media (max-width:599.98px) and (min-height:600px){.b3d .jv-view{flex-basis:clamp(170px,calc(100dvh - 398px),440px)}}
 @media (min-width:600px) and (min-height:600px){.b3d .jv-view{flex-basis:230px}}
 @media (max-width:350px){.b3d-row,.b3d-read{flex-wrap:wrap;row-gap:4px}}
 @media (min-width:600px) and (min-height:700px){.b3d-say{font-size:16px;min-height:54px}.b3d-read b{font-size:24px}}`;
@@ -69,7 +69,7 @@ function line() {
   if (form === 'sealed') {
     const v = roomOf(s.T, s.p); if (near) return 'One cubic metre of air, sealed in. Heat it, or press on it. What happens to the dots?';
     const why = [Math.abs(hot) >= .6 ? hot > 0 ? 'hotter' : 'colder' : '', Math.abs(dp) >= .6 ? dp > 0 ? 'pressed harder' : 'pressed less' : ''].filter(Boolean).join(' and ');
-    return `${why[0].toUpperCase() + why.slice(1)}. ${v > 1.005 ? 'The same air takes more room.' : v < .995 ? 'The same air takes less room.' : 'The two cancel: the same room as before.'} Not one dot got in or out.`;
+    return `${why[0].toUpperCase() + why.slice(1)}. ${Math.abs(v - 1) < .005 && Math.abs(hot) >= .6 && Math.abs(dp) >= .6 ? 'The two cancel: the same room as before.' : `The same air takes ${Math.abs(v - 1) < .005 ? 'a tiny bit ' : ''}${v > 1 ? 'more' : 'less'} room.`} Not one dot got in or out.`;
   }
   if (form === 'open') {
     const q = massIn(s.T, s.p) / M0;
@@ -78,13 +78,12 @@ function line() {
     if (place_ === 'cruise') return `Where ESN 011 cruises: only ${f(massIn(s.T, s.p), 3)} kg. The cold packs the air. The low pressure spreads it far more.`;
     return q > 1.005 ? 'More air has come in: it is packed more tightly here.' : q < .995 ? 'Some of the air has left: it is spread out more here.' : 'As much air as on the runway.';
   }
-  const t = s.tried, n = Math.round(s.T - T0); if (!n && !t.locked && !t.sliding) return 'One kilogram of air under a locked lid. Warm it by one degree, and look at the bill.';
+  const t = s.tried, n = Math.round(s.T - T0); if (!n && !t.locked && !t.sliding) return `One kilogram of air, and the lid ${s.free ? 'can slide' : 'is locked'}. Warm it by one degree, and look at the bill.`;
   if (s.T - T0 > WARM - .5) return 'Warm enough. Take new air to go on.';
   if (!n) return s.free ? 'New air, and the lid can slide. Warm it.' : 'New air, and the lid is locked. Warm it.';
-  if (s.free) return s.up ? 'The air got one degree warmer, and it pushed the lid up. The push is on the bill, too.' : 'Now the lid can slide. Warm it by one more degree.';
-  return t.sliding && !lastFree ? 'Locked: nothing moves, so all the heat stays in the air. The smaller bill.' : 'All the heat went into the air. Now let the lid slide, and warm it again.';
+  if (s.free) return 'The air got one degree warmer, and it pushed the lid up. The push is on the bill, too.';
+  return t.sliding ? 'Locked: the lid stays put, so all the heat stays in the air. The smaller bill.' : 'All the heat went into the air. Now let the lid slide: you get new air to warm.';
 }
-let lastFree = false;
 function words() {
   $$('[data-for]').forEach(e => { e.hidden = !e.dataset.for.split(' ').includes(form); });
   if (form === 'lid') {
@@ -95,14 +94,15 @@ function words() {
   } else {
     const v = form === 'sealed' ? roomOf(s.T, s.p) : 1, m = form === 'sealed' ? M0 : massIn(s.T, s.p);
     text($('.b3d-m'), f(m, 3)); text($('.b3d-v'), f(v, 2));
-    text($('.b3d-sum'), form === 'sealed' ? `p × V ÷ T = ${f(s.p * v / s.T, 3)}, whatever you do (kPa, m³, K)` : `${f(T0 / s.T, 2)} (temperature) × ${f(s.p / P0, 3)} (pressure) = ${f(m / M0, 2)} of the runway’s`);
+    text($('.b3d-sum'), form === 'sealed' ? `p × V ÷ T = ${f(s.p * v / s.T, 3)}, whatever you do (kPa, m³, K)` : `T gives × ${f(T0 / s.T, 2)}, p gives × ${f(s.p / P0, 3)}: together × ${f(m / M0, 2)}`);
     for (const [q, k, u, d] of [['#b3d-T', 'T', 'K', 0], ['#b3d-P', 'p', 'kPa', 0]]) { const e = $(q), [a, b] = LIM[form][k]; e.min = a; e.max = b; e.value = s[k]; const t = k === 'T' ? `${f(s.T, d)} K = ${f(Math.round(s.T - A.K0)).replace('-', '−')} °C` : `${f(s.p, d)} kPa`; text(e.parentElement.querySelector('b'), t); e.setAttribute('aria-valuetext', t.replace('−', 'minus ')); }
     $$('[data-p]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.p === place_)));
   }
 }
 const all = () => { tell(line()); words(); stir = 3; if (panel) panel.ask(); };
 const go = k => { [s.T, s.p] = PLACES[form][k]; place_ = k; all(); };
-const slide = (k, v) => { s[k] = clamp(+v, LIM[form][k]); place_ = ''; for (const [n, [T, p]] of Object.entries(PLACES[form])) if (Math.abs(T - s.T) < .6 && Math.abs(p - s.p) < .6) place_ = n; all(); };
+/* near a place it is that place, exactly */
+const slide = (k, v) => { s[k] = clamp(+v, LIM[form][k]); place_ = ''; for (const [n, [T, p]] of Object.entries(PLACES[form])) if (Math.abs(T - s.T) < .6 && Math.abs(p - s.p) < .6) { place_ = n; s.T = T; s.p = p; } all(); };
 const again = keep => { const t = keep ? { ...s.tried } : null, fr = keep && s.free; s = start(); if (keep) { s.tried = t; s.free = fr; } place_ = form === 'open' ? 'runway' : form === 'sealed' ? 'ground' : ''; said = ''; all(); };
 
 /* ---------- the scene ---------- */
@@ -144,7 +144,7 @@ function frame(c, dt) {
   for (let i = 0; i < MOST; i++) { const e = W2 - .09, on = i < n; B.dots.setMatrixAt(i, on ? B.m4.makeTranslation(e * (2 * tri(i * .7549 + ph * (.35 + tri(i * .41) * .5)) - 1), .07 + (H - .14) * tri(i * .5698 + .2 + ph * (.3 + tri(i * .23) * .5)), e * (2 * tri(i * .618 + ph * (.3 + tri(i * .37) * .5)) - 1)) : B.m4.makeScale(0, 0, 0)); }
   B.dots.instanceMatrix.needsUpdate = true; return !!off || (!calm && stir > 0);
 }
-function drawn(c) { const w = c.view.clientWidth, h = c.view.clientHeight, H = (now ? now.h : 1) * GL, at = { lid: [W2 + .62, H + .1], air: [W2 + .62, H * .45] };
+function drawn(c) { const w = c.view.clientWidth, h = c.view.clientHeight, H = (now ? now.h : 1) * GL, at = { lid: [W2 + .72, H + .1], air: [W2 + .78, H * .45] };
   for (const t of B.tags) { const p = B.v3.set(at[t.t][0], at[t.t][1], 0).project(c.cam), tw = t.w || (t.w = t.el.offsetWidth), x = (p.x + 1) * w / 2, y = (1 - p.y) * h / 2, ok = (t.t !== 'lid' || form !== 'open') && x > tw / 2 + 2 && x < w - tw / 2 - 2 && y > 9 && y < h - 9;
     t.el.style.visibility = ok ? '' : 'hidden'; t.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; } }
 
@@ -154,7 +154,7 @@ const NOTE = { sealed: `The picture lets the lid slide freely. The arrows are th
   open: `The cube is always one cubic metre. “Phoenix heat” is ${f(HOTDAY - A.K0)} °C at sea-level pressure. Phoenix lies higher, so its air is a little thinner still.`,
   lid: `The lid’s rise is drawn ${UP} times too large, and the colour changes too fast. Air’s cv and cp are for cool air.` };
 function made(b) { box = b; $('#b3d-T').oninput = e => slide('T', e.target.value); $('#b3d-P').oninput = e => slide('p', e.target.value); $$('[data-p]').forEach(e => { e.onclick = () => go(e.dataset.p); });
-  $('[data-w=warm]').onclick = () => { lastFree = s.free; warm(s); all(); }; $('[data-w=free]').onclick = () => { s.free = !s.free; if (!s.free && s.up) again(true); else all(); }; $('[data-w=new]').onclick = () => again(true); }
+  $('[data-w=warm]').onclick = () => { warm(s); all(); }; $('[data-w=free]').onclick = () => { s.free = !s.free; if (s.T > T0) again(true); else all(); }; $('[data-w=new]').onclick = () => again(true); }
 function opened(k) { if (k === key) { all(); return; } key = k; form = k.split(' ')[0]; box.dataset.form = form; $('h2').textContent = TITLE[form]; $('.b3d-note').textContent = `${NOTE[form]} The dots rest when nothing changes.`; now = null; again(false); }
 V.start(() => { panel = V.panel({ id: 'b3d', title: TITLE.sealed, label: '3D glass box with air in it, drawn as dots.', closeLabel: 'Close the glass box', css: CSS, say: SAY, side: SIDE,
   button: k => ({ sealed: 'Try the glass box', open: 'Fill the glass box', lid: 'Slide the lid' })[k.split(' ')[0]], when: () => { const k = formOf(V.step(), P, told()); return k && `${k} ${root.__lesson.idx()}`; }, home: () => HOME, build, place, frame, drawn, made, opened });

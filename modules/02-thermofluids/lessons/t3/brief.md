@@ -1,5 +1,7 @@
 # t3 · brief: "Where did the air go?"
 
+**28 December 2026:** the opening, the missions, the question before step 11 and the glass box came later. They are at the end of this brief; where the Watch table below counts 13 steps, the lesson has 16 (LOG.md).
+
 Unit id `t3` · module `02-thermofluids` · exit level **L2**. Topic bank row t3 (narrated-lessons §9): ideal gas and gas properties.
 
 ## Story
@@ -134,3 +136,33 @@ Recomputed on 2026-12-22 with `knowledge-tree/src/physics-model.js`. Gap = the l
 - **Ideal gas:** the law fails near boiling points and at very high pressure.
 
 **Sources:** JetRef (`kit/reference/`); the International Standard Atmosphere; Çengel & Boles, *Thermodynamics: An Engineering Approach* (properties, ideal gases, specific heats). Chapter numbers, the cabin-altitude limit and real tyre pressures are to be checked at their source during the build.
+
+## The opening, fact by fact (28 December 2026)
+
+Phoenix, 20 June 2017. All four pages were read on 28 December 2026.
+
+| Words | Source |
+|---|---|
+| "Phoenix, Arizona. June 2017." "The air is at forty-eight degrees." | National Weather Service Phoenix, https://www.weather.gov/psr/June2017ClimateData: "119 °F on June 20 Set Record High". 119 °F is 48 °C; NASA Earth Observatory gives both, https://science.nasa.gov/earth/earth-observatory/heat-broils-the-american-southwest-90443/ |
+| "Some flights are cancelled. It’s too hot for them to take off." "These planes would need a longer runway. There isn’t one." | NOAA Climate.gov, https://www.climate.gov/news-features/event-tracker/hot-temperatures-roast-western-united-states: "The heat caused multiple canceled flights out of Phoenix International Airport. … the planes would have needed a longer runway, which was not available in Phoenix" |
+| Step 7, after the answer: thin air gives wings less lift | The same NOAA page, and the FAA's "Myth-Buster: Extreme Heat and Flying", https://www.faa.gov/summer-travel/summer-slice: "Because hot air is less dense than cold air, it’s harder for an aircraft’s wings to generate lift." |
+
+- **Left out:** airlines also keep to a highest safe temperature for each aircraft (FAA, the same page). NASA says that people in the region died of the heat; the opening speaks only of the airport and makes no joke of the heat. No airline and no aircraft type is named.
+- **Not from a source:** the drawings. The airliner is a simple shape, the runway and its missing piece are not to scale, and the board with two of three flights cancelled only stands for "some".
+- **It asks and does not answer.** That hot air is thin comes at step 7.
+- **The voice.** Nothing is recorded yet, so the browser's own voice reads. A recording goes into `voice.js` and `fun/open-voice.js`; then step 11's prompt stays silent (`fun/quiet.js`) and replies are text only. If a recording breaks or is refused, the page goes on in silence with its captions: the browser's voice reads only on a page without a recording.
+
+## The missions
+
+Eight missions build a test room in which ESN 011, on the ground, breathes the thin cold air of cruise. Such rooms exist; this one is a drawing, not a copy of one. Watch: the room. `t3.mass`: air tank. `t3.state`: vacuum pump. `t3.rho`: air gauges. `t3.gamma`: compressor. `t3.meancp`: heater. `t3.derive`: control computer. The Do: air cooler. Three right answers of three types finish a skill's mission; that is not mastery. Each part has a word and a tick as well as a colour.
+
+## The question before step 11
+
+The learner says first which box needs more heat for one degree: locked, or with a sliding lid. The step's own line, unchanged, is the answer. Until the tap, the board, the caption, the picture and its description leave cv, cp and the answer out.
+
+## The glass box in 3D (fun/box3d.js)
+
+- **Step 6, sealed:** heat, cold and pressure change the room, never the dots. It stops at 75 kPa, so it does not reach the air of cruise that step 8 asks about.
+- **Step 10, one open cubic metre:** runway, "Phoenix heat" and cruise. Phoenix heat is 48 °C at sea-level pressure: 10 % less air. Phoenix lies higher, so its air was a little thinner still, and the panel says so.
+- **Step 11, only after its question:** the bill for one degree, 717.45 J with the lid locked and 1,004.5 J with the lid sliding. Changing the lid after warming brings new air: warm locked air is under more pressure and would push a freed lid up at once.
+- Numbers come from `calc.js` (pV = mRT). The lid's rise at step 11 is drawn 30 times too large, and its colour changes too fast; the panel says so. Without WebGL or the 3D library there is no button and the lesson is as before.

@@ -23,9 +23,9 @@ ${cactus(-60, 250, .8)}${cactus(382, 246, .6)}${cactus(520, 252, .9)}${strip}<el
 <text x="200" y="22" text-anchor="middle" style="font-size:20px">Phoenix, June 2017</text>
 <g class="o-on k-hot"><rect x="18" y="46" width="22" height="104" rx="11" fill="var(--jo-top)" stroke="var(--jo-paper)" stroke-width="3"/><circle cx="29" cy="152" r="17" fill="var(--jo-hot)" stroke="var(--jo-paper)" stroke-width="3"/><path class="merc" d="M29 152V64" stroke="var(--jo-hot)" stroke-width="10" stroke-linecap="round"/><text x="50" y="86" style="font-size:34px">48 °C</text></g>`);
 
-/* the departures board: no place, no airline, no time. One flight after another is cancelled */
-const flight = (i, y, k) => `<g transform="translate(0 ${y})"><rect x="38" y="0" width="324" height="42" rx="5" fill="var(--jo-metal-4)"/>${many(3 + i % 2, j => `<rect x="${52 + j * 26}" y="13" width="21" height="16" rx="3" fill="var(--jo-metal-3)"/>`)}<g class="o-on k-c${k}"><rect x="206" y="6" width="146" height="30" rx="4" fill="var(--jo-tail)"/><text class="w" x="279" y="28" text-anchor="middle" style="font-size:19px">CANCELLED</text></g></g>`;
-const BOARD = svg('board', 'A departures board at the airport. One flight after another turns to: cancelled.',
+/* the departures board: no place, no airline, no time. Two of the three flights are cancelled: not every airliner had to stay */
+const flight = (i, y, k) => `<g transform="translate(0 ${y})"><rect x="38" y="0" width="324" height="42" rx="5" fill="var(--jo-metal-4)"/>${many(3 + i % 2, j => `<rect x="${52 + j * 26}" y="13" width="21" height="16" rx="3" fill="var(--jo-metal-3)"/>`)}${k > 2 ? '' : `<g class="o-on k-c${k}"><rect x="206" y="6" width="146" height="30" rx="4" fill="var(--jo-tail)"/><text class="w" x="279" y="28" text-anchor="middle" style="font-size:19px">CANCELLED</text></g>`}</g>`;
+const BOARD = svg('board', 'A departures board at the airport. Two of three flights turn to: cancelled.',
   `<defs>${lin('hall', [[0, 'top'], [.5, 'metal-4'], [1, 'top']])}</defs><rect x="-900" y="-700" width="2200" height="1700" fill="url(#jo-hall)"/><path d="M120-700V46M280-700V46" stroke="var(--jo-metal-3)" stroke-width="7"/><rect x="22" y="42" width="356" height="246" rx="14" fill="var(--jo-top)" stroke="var(--jo-metal-3)" stroke-width="5"/>
 <g transform="translate(46 58)" fill="none" stroke="var(--jo-sun)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M0 22H24M2 12L10 16L24 8Q29 6 28 10L8 18"/></g><text x="86" y="80" style="font-size:20px;fill:var(--jo-sun)">Departures</text>${[1, 2, 3].map((k, i) => flight(i, 94 + i * 62, k)).join('')}`);
 
@@ -55,8 +55,8 @@ const ESN = svg('esn', 'ESN 011, the course’s big airliner engine, cut open fr
 const LINES = [
   { t: .12, scene: 'heat', say: 'Phoenix, Arizona. June 2017.' },
   { t: 3.1, scene: 'heat', say: 'The air is at forty-eight degrees.', moves: { hot: .7 } },
-  { t: 6, scene: 'board', say: 'Flights are cancelled. It’s too hot to take off.', moves: { c1: .3, c2: .9, c3: 1.6 } },
-  { t: 10, scene: 'runway', say: 'The planes would need a longer runway. There isn’t one.', moves: { more: 1.2 } },
+  { t: 6, scene: 'board', say: 'Some flights are cancelled. It’s too hot for them to take off.', moves: { c1: .3, c2: 1 } },
+  { t: 10, scene: 'runway', say: 'These planes would need a longer runway. There isn’t one.', moves: { more: 1.2 } },
   { t: 14.2, scene: 'ask', say: 'But why? What does heat do to air?', moves: { ask: .9 } },
   { t: 17.6, scene: 'esn', say: 'Our own engine has a riddle, too.' },
   { t: 20.2, scene: 'esn', say: 'High up, its fan gets far less air.', moves: { high: .4 } },
