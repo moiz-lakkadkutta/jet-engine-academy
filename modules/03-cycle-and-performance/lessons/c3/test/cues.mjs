@@ -7,9 +7,9 @@ import { serve, open, chromium, UNIT } from './serve.mjs';
 const srv = await serve(), BASE = `http://127.0.0.1:${srv.address().port}/`, W = UNIT + 'watch.html?mute';
 let pass = 0, fail = 0; const ok = (n, c, info = '') => { if (c) pass++; else { fail++; console.log(`FAIL ${n}${info ? ': ' + info : ''}`); } };
 const browser = await chromium.launch({ headless: true });
-/* to step n from the step before it, as a learner goes: a question not answered yet asks for a second press */
-const onTo = async (page, n) => { for (let k = 0; k < 2; k++) { await page.click('#next'); await page.waitForTimeout(250); if (await page.evaluate(n => { const a = window.__lesson.B[n - 1].ask, q = document.querySelector('#askq'), d = document.createElement('i'); d.innerHTML = a ? a.q : ''; return !!q && q.textContent === d.textContent; }, n)) return; } };
-const sentence = (page, n) => page.waitForFunction(n => [...document.querySelectorAll('#cap .s')].findIndex(s => s.classList.contains('on')) === n, n, { timeout: 20000 });
+/* to step n from the step before it, as a learner goes: a question not answered yet asks for a second press,
+   and the step that asks before it tells (find: in lesson.js) is answered first */
+const onTo = async (page, n) => { const tap = await page.evaluate(i => LESSON.steps[i].find ? LESSON.steps[i].ask.ans : -1, n - 2); if (tap >= 0) { await page.click(`.ask .choices button[data-j="${tap}"]`); await page.waitForTimeout(400); } for (let k = 0; k < 2; k++) { await page.click('#next'); await page.waitForTimeout(250); if (await page.evaluate(n => { const a = window.__lesson.B[n - 1].ask, q = document.querySelector('#askq'), d = document.createElement('i'); d.innerHTML = a ? a.q : ''; return !!q && q.textContent === d.textContent; }, n)) return; } };
 try {
   /* (a) per step whose picture is new: play, and at each sentence the parts cued up to it are in, the later ones out */
   { const { page, ctx } = await open(browser, BASE, W); await page.waitForFunction(() => window.__lesson);
@@ -19,14 +19,14 @@ try {
       if (!b.fresh || !b.cues.length) return;
       const { page, ctx, errors } = await open(browser, BASE, W); await page.waitForFunction(() => window.__lesson);
       await page.evaluate(i => window.__lesson.go(i), i); await page.waitForTimeout(900);
-      await page.click('#play');
-      for (let s = 0; s < B[i].n; s++) {
-        await sentence(page, s);
-        const st = await page.$$eval('.pic svg [data-at]', els => els.map(e => [+e.dataset.at, e.classList.contains('at')]));
-        const wrong = st.filter(([at, on]) => (at <= s) !== on);
-        ok(`a: step ${i + 1} sentence ${s}: parts cued up to it shown, later ones hidden`, !wrong.length, JSON.stringify(wrong));
-      }
-      await page.click('#play');   // pause
+      /* the page keeps the list itself, so a busy computer cannot look late or miss a sentence: which parts show while each sentence stands. It presses pause as the last one comes */
+      await page.evaluate(([i, n]) => { window.__cues = {}; new MutationObserver(() => { const S = [...document.querySelectorAll('#cap .s')], s = S.findIndex(e => e.classList.contains('on')); if (s < 0 || S.length !== n || __lesson.idx() !== i || window.__cues.end) return;
+        __cues[s] = [...document.querySelectorAll('.pic svg [data-at]')].map(e => [+e.dataset.at, e.classList.contains('at')]); if (s === n - 1) { __cues.end = true; document.querySelector('#play').click(); } }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['class'] }); }, [i, b.n]);
+      const tap = await page.evaluate(i => LESSON.steps[i].find ? LESSON.steps[i].ask.ans : -1, i); if (tap >= 0) await page.click(`.ask .choices button[data-j="${tap}"]`); else await page.click('#play');   // a line that answers a tap is said after the tap
+      await page.waitForFunction(() => window.__cues.end, null, { timeout: 120000 }).catch(() => {});
+      const log = await page.evaluate(() => window.__cues);
+      for (let s = 0; s < b.n; s++) { const wrong = log[s] && log[s].filter(([at, on]) => (at <= s) !== on);
+        ok(`a: step ${i + 1} sentence ${s}: parts cued up to it shown, later ones hidden`, !!wrong && !!log[s].length && !wrong.length, wrong ? JSON.stringify(wrong) : 'the sentence never came'); }
       ok(`a: step ${i + 1} paused: every part shows`, await page.$$eval('.pic [data-at]', a => a.every(e => e.classList.contains('at'))));
       ok(`a: step ${i + 1}: no page errors`, !errors.length, errors.join('; ')); await ctx.close();
     })); }
@@ -82,12 +82,12 @@ try {
     await ctx.close(); }
 
   /* (p) keyboard: Tab from the question reaches the answer (the guess, the formula and a number step) */
-  for (const [n, w] of [[2, 390], [4, 390], [5, 390], [6, 1280], [9, 390], [10, 1280], [12, 390], [4, 1280]]) {
+  for (const [n, w] of [[2, 390], [4, 390], [5, 390], [6, 1280], [9, 390], [10, 1280], [11, 390], [11, 1280], [12, 390], [4, 1280]]) {
     const { page, ctx } = await open(browser, BASE, W.replace('?mute', `?mute#step=${n - 1}`), { width: w, height: w < 1024 ? 844 : 800 }); await page.waitForFunction(() => window.__lesson);
-    await onTo(page, n); await page.waitForTimeout(1200); await page.focus('#askq');
+    await onTo(page, n); await page.waitForTimeout(1200); { const at = await page.evaluate(() => __lesson.idx()) + 1; ok(`p: Next reaches step ${n} at ${w}`, at === n, `step ${at}`); } await page.focus('#askq');
     const seq = [];
     for (let i = 0; i < 2; i++) { await page.keyboard.press('Tab'); seq.push(await page.evaluate(() => { const e = document.activeElement; return e.id === 'numIn' ? 'input' : e.matches('.ask form button[type=submit]') ? 'check' : e.matches('.ask .choices button') ? 'choice' + e.dataset.j : e.matches('.ask input') ? 'input' : e.id || e.tagName; })); }
-    ok(`p: step ${n} at ${w}: Tab from the question reaches the answer`, [2, 6, 9].includes(n) ? seq.join() === 'choice0,choice1' : seq[0] === 'input', seq.join());
+    ok(`p: step ${n} at ${w}: Tab from the question reaches the answer`, [2, 6, 9, 11].includes(n) ? seq.join() === 'choice0,choice1' : seq[0] === 'input', seq.join());
     await ctx.close(); }
 } finally { await browser.close(); srv.close(); }
 console.log(`c3 cues: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

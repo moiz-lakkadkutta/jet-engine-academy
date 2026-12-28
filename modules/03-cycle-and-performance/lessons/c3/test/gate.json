@@ -4,13 +4,20 @@
     {"run": "keyboard.mjs", "args": ["--width", "{width}"]},
     {"run": "labels.mjs"},
     {"run": "marking.mjs"},
+    {"run": "missions.mjs"},
+    {"run": "open.mjs", "args": ["--width", "{width}"]},
+    {"run": "quiet.mjs"},
     {"run": "referee.mjs"},
-    {"run": "replies.mjs"}
+    {"run": "replies.mjs"},
+    {"run": "short.mjs"},
+    {"run": "visitor.mjs"},
+    {"run": "wake3d.mjs"}
   ],
   "helpers": {
     "serve.mjs": "the page server and page opener the tests share",
     "frames.mjs": "takes pictures for a design review; checks nothing",
     "copy.mjs": "writes copy.md, the list of the lesson's words; checks nothing",
-    "routes.mjs": "run by unit-page.mjs"
+    "routes.mjs": "run by unit-page.mjs",
+    "voiced.mjs": "the built page without and with a stand-in recording, for open, visitor and quiet; checks nothing"
   }
 }
