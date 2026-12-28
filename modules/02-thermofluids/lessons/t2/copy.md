@@ -5,7 +5,7 @@
 ## Watch
 
 - **Title:** Why can’t we have it all back?
-- **Tag:** t2 · Watch · 4 min to listen, about 12 with the questions
+- **Tag:** t2 · Watch · 4 min to listen, about 13 with the questions
 - **Chapters:** 17 MW / One way only / The ceiling / Your turn
 
 ### Step 1
@@ -30,7 +30,14 @@
 
 ### Step 3
 
-- **Spoken:** Film a hot cup of tea going cold. Its heat spreads into the room. Now play the film backwards. The heat gathers again, and the tea turns hot. The first law allows both. So energy can’t tell us which is real. We need a second quantity: entropy. It measures how far energy has spread, to where it can do less.
+- **Prompt, before the answer:** Here is a film of hot tea. It goes cold. Beside it, the same film runs backwards.
+- **Question:** Energy is never made and never lost. Which film breaks that law?
+- **Choice 1:** Only the backwards film → It looks very odd, yes. But count the heat: the tea gains it, and the room gives it. Is any missing?
+- **Choice 2 (right):** Neither of them
+- **Choice 3:** Both of them → When tea cools, its heat goes into the room. It has moved, but it is not lost. Now count the backwards film too.
+- **Hints:** Follow the heat. Where is it before, and where is it after? / In one film the tea gives heat to the room. In the other, the room gives it back.
+- **After the answer:** Neither. In both films the heat only moves between the tea and the room. None is made and none is lost.
+- **Spoken, after the answer:** Film a hot cup of tea going cold. Its heat spreads into the room. Now play the film backwards. The heat gathers again, and the tea turns hot. The first law allows both. So energy can’t tell us which is real. We need a second quantity: entropy. It measures how far energy has spread, to where it can do less.
 - **Explain again:** In the backwards film, not one joule is created or destroyed. The room gives up exactly the heat that the tea gains. So the first law has no objection. But nobody has ever seen it happen. Nature has a direction, and energy alone cannot tell you which way it points. Entropy can: it rises when energy spreads out to where it is cooler and can do less.
 - **Picture labels:** forwards / backwards / energy: ✓ / energy: ✓ / real / never
 - **Sign in the picture:** two drawn triangles that point left, beside “backwards”: the rewind sign. It is a shape, not a letter.
@@ -161,7 +168,7 @@ No heat engine working between these two temperatures can do better. Engineers c
 
 ### Step 14
 
-- **Spoken:** What does making entropy cost? Multiply the entropy made by the outside temperature: that work is lost for good. At take-off, the fan puts 40.5 megawatts into the air sent round the core. Of that, 3.2 is lost as work. That energy is still there, in warmer air. Energy is never used up. The chance to use it is.
+- **Spoken:** What does making entropy cost? Take the entropy made, and multiply it by the outside temperature: that work is lost for good. At take-off, the fan puts 40.5 megawatts into the air sent round the core. Of that, 3.2 is lost as work. That energy is still there, in warmer air. Energy is never used up. The chance to use it is.
 - **Explain again:** For each kilogram: 288.15 K × 11.7 J/(kg·K) = 3.37 kJ. The fan pushes 954 kg of air round the core every second, so at take-off about 3.2 MW is lost. Both power numbers are for that air alone. Take-off burns far more fuel than cruise, so the fan’s power can be larger than all the fuel power at cruise. The extra 3.8 degrees hold 3.7 MW, a little more than is lost. Part of that warmth can still do work, because it sits above the outside temperature. Here Δs is all entropy made, because no heat crosses the fan. In a cooler it is not: heat carries entropy out of the gas. Why the outside temperature? To get rid of extra entropy you must throw heat into the outside air, and that is the temperature it leaves at. Every loss in the engine sends this same kind of bill: friction, mixing, leaks. The largest is combustion. Burning goes only one way. It turns the fuel’s chemical energy, almost all of which could have been work, into heat. Only part of that heat can become work. So burning makes a lot of entropy.
 - **Picture labels:** fan, bypass air: 40.5 MW / lost: 3.2 MW / warmer air
 - **Picture description:** The fan’s 40.5 megawatts at take-off as one bar. A slice of 3.2 megawatts is lost for good: the outside temperature times the entropy made. The energy is still there, in warmer air.
@@ -746,17 +753,17 @@ No heat engine working between these two temperatures can do better. Engineers c
 - t2 · Why can’t we have it all back?
 - At cruise, the jet engine ESN 011 burns fuel worth 26.5 MW, and its thrust does 9.5 MW of work. The other 17 MW still exist, in the air behind it. The second law of thermodynamics says why the engine can never have them all back, and how much is out of reach. Work through the four parts in order. For engineering students there is also an optional exam depth part.
 - 1 · Checkearlier skills, 4 min
-- 2 · Watchabout 12 min with questions
-- 3 · Practise0 of 6 mastered, 15 min per skill
+- 2 · Watchabout 13 min with questions
+- 3 · Practise0 of 6 mastered, 6 min per mission
 - 4 · Dodesign task, 8 min
 - 1 · Check what you already know
 - Two questions from earlier units, on your own: converting units (f1), and the temperature rise from the work (t1). About 4 min. If you miss one, you get a link to the lesson that teaches it.
 - Start the check
 - 2 · Watch
-- About 12 min with the questions; 4 min of that is listening. You find the limit on every heat engine yourself, then use it on ESN 011.
+- About 13 min with the questions; 4 min of that is listening. You find the limit on every heat engine yourself, then use it on ESN 011.
 - ▶ Watch: Why can’t we have it all back?
 - 3 · Practise
-- There are six skills. All six take about 60 to 90 min, best over several days. A good first sitting is one skill: the first, Entropy change of a gas, takes about ten problems, 15 min or more. Here for the story? Go straight to the design task. Your progress saves, so stop whenever you like. Each skill starts as a worked example, then guided (the formula skill: with the first step shown), then on your own; three clean answers on your own master it, with every type of problem in the skill done clean once (a right answer on a later try, or with a hint, does not add to the count). Fresh numbers and different machines every time.
+- Six missions, one for each skill. Three right answers finish a mission and build a part of an engine that lives on ESN 011’s hot exhaust. A miss costs nothing. Your progress saves, so stop whenever you like. About 36 min for all six, about 6 min each. Here for the story? Go straight to the design task. To master a skill, practise more until it sticks. That is extra. At least 49 problems in all, with fresh numbers and different machines every time. Each skill starts as a worked example, then guided (the formula skill: with the first step shown), then on your own. Three clean answers on your own master it, with every type of problem in the skill done clean once. A right answer on a later try, or with a hint, counts for the mission, but not for mastery.
 - Start practising
 - 4 · Do: win back the exhaust
 - Choose the best boiler temperature for a second engine that runs on hot exhaust. Predict first, then explore a live model. To pass, also check one boiler by hand. About 8 min. Only here for the story? Explore the model, and skip the numbers. For exams, go on to the optional exam depth part.
@@ -990,8 +997,8 @@ No heat engine working between these two temperatures can do better. Engineers c
 - Outside the worked examples, ${…} of ${…} clean (right on the first try, with no hint and no worked solution): ${…} %.
 - Your results: ${…} answer${…}, ${…} right in the end. ${…}
 - earlier skills, 4 min
-- about 12 min with questions
-- ${…} of ${…} mastered, 15 min per skill
+- about 13 min with questions
+- ${…} of ${…} mastered, 6 min per mission
 - design task, 8 min
 - ${…} to review today : skills you mastered earlier, mixed. About ${…} min ›
 - Next review: ${…} . Come back then: the review page will be ready ›
@@ -1060,3 +1067,30 @@ No heat engine working between these two temperatures can do better. Engineers c
 - Your prediction, ${…} kelvin, is outlined.
 - height: share kept
 - area: work
+
+## Added on 28 December 2026
+
+### The opening (fun/open.js)
+
+- Paris, 1824. Steam engines are changing the world.
+- They pump water out of mines, and push ships across the sea.
+- People make them better almost by chance.
+- Then a young engineer, Sadi Carnot, asks a bigger question.
+- How much work can a fire give? Is there a limit?
+- Carnot writes a thin book. Hardly anyone notices.
+- But the answer in it still holds, for every engine that runs on heat.
+- What was it? Let’s find out.
+- And where does all the heat of our own engine go?
+
+### The missions (fun/missions.js)
+
+- Why can’t we keep it all? · You know why some heat must always leave.
+- What do the dials tell you? · You can find how much a gas’s entropy changes.
+- How good could it be? · You can say how warm the gas leaves a perfect machine.
+- What does a leak make? · You can find the entropy made when heat flows to the cold.
+- Can the inventor be right? · You can find the most work any heat engine can give.
+- What is gone for good? · You can find the work a machine loses for good.
+- Turn the formula round · You can rearrange the second-law formulas.
+- Win back the exhaust · You can choose the boiler that wins the most work.
+
+The words of the 3D engine stand in fun/keep3d.js: they follow from what the learner does.
