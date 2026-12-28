@@ -7340,8 +7340,8 @@ const B = [
 { ch: 1, pic: P.both, get picNarrow() { return P.phone(P.both, P.bothShort); },
   ask: { q: `At take-off ESN 011’s TSFC is ${f(C.tsfcTO, 1)}. At cruise it is ${f(C.tsfc, 1)}. What does that tell the airline?`, choices: ['It is better at take-off: each kilonewton costs less fuel there', 'It is no better at take-off: the air comes in at a different speed', 'It makes less thrust at take-off, so it needs less fuel'], ans: 1,
     hints: ['It is the same engine. What is different about the air that comes in?'],
-    whyNot: ['Each kilonewton does cost less fuel there. But that comes from the flight speed, not a better engine.', '', `It makes far more thrust at take-off: ${f(C.FTO, 1)} kN against ${f(C.F, 2)} kN.`],
-    why: `At take-off the air is still. At cruise it comes in at ${V} m/s, and making fast air faster takes more energy for the same push. So compare two engines at the same height and flight speed.` },
+    whyNot: ['A kilonewton costs less fuel there. But that is the flight speed, not the engine.', '', `It makes far more thrust at take-off: ${f(C.FTO, 1)} kN, not ${f(C.F, 2)}.`],
+    why: `At take-off the air is still. At cruise it comes in at ${V} m/s. Speeding up fast air takes more energy for the same push. So compare engines at the same height and flight speed.` },
   more: `Take one kilogram of air and make it 10 m/s faster. The push is the same whether the air was still or moving. The energy is not: from still air it takes ${f(KE(0))} joules, from ${V} m/s it takes ${f(KE(C.V0))}. That energy comes from the fuel, so each kilonewton costs more in flight. Height changes the air’s temperature and pressure too, but the speed is the larger effect.`,
   tone: 'curious', say: `At cruise, the reading in grams is ${f(C.tsfc, 1)}. At take-off, the same engine reads ${f(C.tsfcTO, 1)}... about half! What does that tell the airline?` },
 

@@ -83,7 +83,7 @@ One source, read in full on 28 December 2026: Smithsonian National Air and Space
 | In the opening | In the source |
 |---|---|
 | 1986, a runway in California | "lifted off from Edwards Air Force Base, California, at 8:01:44 a.m. … on December 14, 1986" |
-| Almost three quarters of its weight is fuel | "3,181 kilograms (7,011 pounds) of fuel aboard at takeoff amounted to 72.3 percent of its gross takeoff weight" |
+| Almost three quarters of its weight... is fuel! | "3,181 kilograms (7,011 pounds) of fuel aboard at takeoff amounted to 72.3 percent of its gross takeoff weight" |
 | Around the world without one stop | "the first nonstop, non-refueled flight around the world" |
 | Nine days later it lands where it began | "Nine days later it returned"; "they landed a few hours later at Edwards Air Force Base" |
 | Both pilots are safe | "both were in remarkably good condition at the end of the flight" |

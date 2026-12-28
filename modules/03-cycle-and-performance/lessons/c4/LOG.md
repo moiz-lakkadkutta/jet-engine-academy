@@ -166,3 +166,11 @@ Design:
 - A miss costs nothing, an opened solution does not count for a mission, and stored progress keeps its shape.
 
 - **The 3D button lay on a word.** At step 10, once answered, "Try the trade" covered "wind: 101 m/s" at 375x667 and 390x664 (another ant's tip; the gate passed without seeing it). The drawing now starts under the button (`fun/trade3d.js`). `test/trade3d.mjs` has a new part, `clear`: four phones and 1280, steps 10 and 11, with each part of the drawing; its planted fault `covers` is caught.
+
+## The recorded voice (sample/c4-voice, 28 December 2026)
+
+- Hope speaks the opening (28.8 s) and the 13 Watch lines (201.8 s): 22 kbps, 827 kB, page 1.86 MB. `voice.js` and `fun/open-voice.js` are written by a script that refuses a caption whose words are not the recorded ones. Do not run `build-voice.mjs` on this unit: it would record another voice.
+- Captions follow the recording, with figures and short forms on the screen. The opening's times and moves are the recording's, so a visitor without sound sees it at the same pace.
+- Replies, hints and "Explain again" are text only; step 10's prompt has its clip of silence. Without the two files the lesson is whole, with the browser's voice.
+- After a second wrong answer the reply ended below a phone's screen in steps 5 and 9: both are shorter, and what was cut stands in "Explain again". `test/visitor.mjs`, part `twice`, looks at three phone sizes.
+- The brief had the flight speed as 237.35 m/s; the lesson uses 237.2.
