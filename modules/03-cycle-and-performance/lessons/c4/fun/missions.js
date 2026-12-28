@@ -59,5 +59,5 @@ JF.missions({ unit: 'c4', list: M, picture, told: () => !!JF.told && JF.told(),
 /* three right answers finish a mission: three types, easy to harder.
      tsfc: TSFC, fuel flow, American unit. specific: specific thrust, air flow, jet speed. trip: fuel, saving, limit.
      link: TSFC, from three efficiencies, efficiency needed. derive: air flow, a formula put into another, propulsive efficiency */
-JF.short({ order: { 'c4.tsfc': [3, 1, 2], 'c4.specific': [6, 1, 2], 'c4.trip': [3, 1, 2], 'c4.link': [3, 1, 2], 'c4.derive': [1, 5, 10] } });
+JF.short({ order: { 'c4.tsfc': [3, 1, 2], 'c4.specific': [6, 1, 2], 'c4.trip': [3, 1, 2], 'c4.link': [6, 1, 2], 'c4.derive': [1, 5, 10] } });
 })();
