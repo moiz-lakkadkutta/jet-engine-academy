@@ -10,7 +10,7 @@
 @media (prefers-reduced-motion:no-preference){html:not(.rm) .c2-runs .cm-air{animation:c2-flow .8s linear infinite}html:not(.rm) .c2-runs .cm-turn{animation:c2-turn .7s linear infinite}html:not(.rm) .c2-runs .cm-fire{animation:c2-fire .5s ease-in-out infinite alternate}}
 @keyframes c2-flow{to{stroke-dashoffset:-16}}@keyframes c2-turn{to{stroke-dashoffset:-18}}@keyframes c2-fire{from{opacity:.82}to{opacity:1}}
 /* the small picture beside the mission's name: wide and low */
-@media (max-width:599.98px){.fun-now .fun-pic{height:32px}}
+.fun-now .fun-pic.c2-ps{height:32px}
 
 /* the pictures (pics/*.js), on the stage only: there the ground is always dark */
 .u-page .u-stage :is(.pic,.u-fig) svg.c2.c2 .heat{fill:var(--fun-comb);fill-opacity:.2}

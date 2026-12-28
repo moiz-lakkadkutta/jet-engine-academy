@@ -6815,7 +6815,7 @@ html.rm .fun-toast button,html.rm .fun-pic *{animation:none!important}
 @media (prefers-reduced-motion:no-preference){html:not(.rm) .c2-runs .cm-air{animation:c2-flow .8s linear infinite}html:not(.rm) .c2-runs .cm-turn{animation:c2-turn .7s linear infinite}html:not(.rm) .c2-runs .cm-fire{animation:c2-fire .5s ease-in-out infinite alternate}}
 @keyframes c2-flow{to{stroke-dashoffset:-16}}@keyframes c2-turn{to{stroke-dashoffset:-18}}@keyframes c2-fire{from{opacity:.82}to{opacity:1}}
 
-@media (max-width:599.98px){.fun-now .fun-pic{height:32px}}
+.fun-now .fun-pic.c2-ps{height:32px}
 
 
 .u-page .u-stage :is(.pic,.u-fig) svg.c2.c2 .heat{fill:var(--fun-comb);fill-opacity:.2}
@@ -7023,11 +7023,11 @@ const ESN = svg('esn', 'ESN 011, the course’s big airliner engine, cut open. T
 <g class="o-on k-ask"><circle cx="336" cy="292" r="29" fill="var(--jo-paper)"/><text class="w" x="336" y="306" text-anchor="middle" style="font:400 42px var(--f-serif)">?</text></g>`);
 
 const LINES = [
-  { t: 0, scene: 'town', say: 'Switzerland, 1939. A town gets a new kind of power machine.' },
+  { t: 0, scene: 'town', say: 'Switzerland, 1939. A town gets a new kind of machine to make electricity.' },
   { t: 4.7, scene: 'hall', say: 'It squeezes air, burns fuel in it, and the hot gas pushes a turbine round.', moves: { squeeze: .4, burn: 1.6, push: 3.1 } },
   { t: 10, scene: 'hall', say: 'Most of that push goes straight back into the squeeze.', moves: { back: .5 } },
   { t: 13.8, scene: 'split', say: 'Only about a sixth of the heat becomes electricity.', moves: { sixth: .7 } },
-  { t: 17.4, scene: 'town', say: 'But it works. It stays ready for 63 years.', moves: { years: 1.4 } },
+  { t: 17.4, scene: 'town', say: 'But it works. It stays in service for 63 years.', moves: { years: 1.4 } },
   { t: 20.8, scene: 'esn', say: 'Our own engine takes the same three steps.' },
   { t: 23.8, scene: 'esn', say: 'So how much of a fire can an engine turn into work?', moves: { ask: .4 } },
   { t: 27.8, scene: 'esn', say: 'And what decides it?' }];
@@ -7128,8 +7128,8 @@ const hook = svg(480, 330, `The same ${Qf} megawatt fire twice. In the open air 
   `${cue(0, `${g('c2-top', fire(104, 124))}${g('c2-up', txt(BX, 40, `${f(C.Wf, 2)} kg/s of fuel`))}`)}
   ${cue(1, `${g('c2-top', heatBar(54, flow('fa') + flow('fb'), 'heat1'))}${g('c2-dn', by('heat1', txt(BX, 106, `${Qf} MW of heat`, 'b')))}`)}
   ${cue(2, `${g('c2-open', by('fire', txt(104, 28, 'in the open', 'k', 'middle')))}${g('c2-dn2 c2-w0', txt(BX, 136, 'work: 0', 'b'))}`)}
-  ${cue(3, `${g('c2-dn2 c2-ax', '<path class="ax" d="M10 168H470"/>')}<path class="ax c2-v" d="M283 6V104" display="none"/>${g('c2-lo', `${core(14, 238, `<g transform="translate(-14 -238)">${flow('ca')}${flow('cb')}</g>`)}${heatBar(222, '', 'heat2')}`)}${g('c2-lcap', by('core', txt(116, 324, 'in ESN 011’s core', 'k', 'middle')))}${g('c2-lup', by('heat2', txt(BX, 212, 'the same heat')))}`)}
-  ${cue(4, g('c2-lo', ASK) + g('c2-ldn', by('heat2', txt(BX, 270, 'part becomes work', 'b'))))}`, { defs: PAN + coreDefs + lin('c2-w', '', [[0, INK, .95], [1, INK, 0]]), css: MOVE + HEAT + NARROW + STRIP + SMALL });
+  ${cue(3, `${g('c2-dn2 c2-ax', '<path class="ax" d="M10 168H470"/>')}<path class="ax c2-v" d="M283 6V104" display="none"/>${g('c2-lo', `${core(14, 238, `<g transform="translate(-14 -238)">${flow('ca')}${flow('cb')}</g>`)}${heatBar(222, '', 'heat2')}`)}${g('c2-lcap', by('core', txt(116, 324, 'in ESN 011’s core', 'k', 'middle')))}${g('c2-lup', by('heat2', txt(BX, 212, 'the same heat')))}${g('c2-ldn', by('heat2', txt(BX, 270, 'part becomes work', 'b')))}`)}
+  ${cue(4, g('c2-lo', ASK))}`, { defs: PAN + coreDefs + lin('c2-w', '', [[0, INK, .95], [1, INK, 0]]), css: MOVE + HEAT + NARROW + STRIP + SMALL });
 
 const w = BW * C.L.eta;
 const eta = svg(480, 236, `ESN 011’s core and its ${Qf} megawatts of heat as a bar. The share that a perfect core turns into work is the question.`,
@@ -9109,7 +9109,7 @@ html.u-short .u-seg > a{margin-top:var(--sp-3)}
   };
   const status = () => {
     const st = P.state(), m = SKILLS.filter(id => P.skill(id).mastered).length;
-    const parts = [...(PRE.length ? [['check', 'Check', st.done['c2.check'], st.done['c2.check'] ? 'done' : 'earlier skills']] : []), ['watch', 'Watch', st.done['c2.watch'], st.done['c2.watch'] ? 'watched' : '≈ 4 min'], ['practise', 'Practise', m === SKILLS.length, `${m} of ${SKILLS.length} mastered`], ['do', 'Do', st.done['c2.design'], st.done['c2.design'] ? 'passed' : 'design task']];
+    const parts = [...(PRE.length ? [['check', 'Check', st.done['c2.check'], st.done['c2.check'] ? 'done' : 'earlier skills']] : []), ['watch', 'Watch', st.done['c2.watch'], st.done['c2.watch'] ? 'watched' : '≈ 14 min'], ['practise', 'Practise', m === SKILLS.length, `${m} of ${SKILLS.length} mastered`], ['do', 'Do', st.done['c2.design'], st.done['c2.design'] ? 'passed' : 'design task']];
     $('#parts').innerHTML = parts.map(([id, t, ok, sub], i) => `<li><a href="#${id}" class="${ok ? 'ok' : ''}"><b>${i + 1} · ${t}</b>${sub}</a></li>`).join('');
     const due = P.due().length, nr = nextReview();
     $('#due').hidden = !due && !nr; $('#due').innerHTML = due ? `<strong>${due} to review today</strong>: skills you mastered earlier, mixed. About ${Math.max(2, due)} min ›` : `<strong>Next review: ${nr}</strong>. Come back then: the review page will be ready ›`;

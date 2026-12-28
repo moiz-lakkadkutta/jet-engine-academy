@@ -69,11 +69,11 @@ The power station of Neuchatel, Switzerland. Source: the ASME brochure for Inter
 
 | The opening says or shows | The brochure | Page |
 |---|---|---|
-| Switzerland, 1939; a town gets a new kind of power machine | ordered by the Municipal Power Station of Neuchatel; "goes into operation" 1939 | 4, 5 |
+| Switzerland, 1939; a town gets a new kind of machine to make electricity | ordered by the Municipal Power Station of Neuchatel; "goes into operation" 1939 | 4, 5 |
 | It squeezes air, burns fuel in it, and the hot gas pushes a turbine round | layout drawing: compressor, one combustor above, gas turbine, generator on one shaft | 3 |
 | Most of that push goes straight back into the squeeze | the turbine gives 15,400 kW; the compressor takes 11,400 of them (74 %); 4,000 kW are left | 4 |
 | Only about a sixth of the heat becomes electricity | efficiency 17.4 %; the drawing's band is 17.4 % of the stream | 4 |
-| It stays ready for 63 years; in service until 2002 | a standby unit; 63 years in service, shut down on 18 August 2002 | 2, 4 |
+| It stays in service for 63 years; in service until 2002 | a standby unit; 63 years in service, shut down on 18 August 2002 | 2, 4 |
 | a lit door in the rock beside the town | the plant stands in a bomb-proof cavern | 4 |
 
 - **Not said, because it is not so or not known:** never "the first gas turbine" (earlier ones existed; this was the first for commercial electric power), never "it lights the town every night" (it was a standby set), and "fuel", not which fuel. No person is named.

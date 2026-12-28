@@ -75,8 +75,8 @@ const hook = svg(480, 330, `The same ${Qf} megawatt fire twice. In the open air 
   `${cue(0, `${g('c2-top', fire(104, 124))}${g('c2-up', txt(BX, 40, `${f(C.Wf, 2)} kg/s of fuel`))}`)}
   ${cue(1, `${g('c2-top', heatBar(54, flow('fa') + flow('fb'), 'heat1'))}${g('c2-dn', by('heat1', txt(BX, 106, `${Qf} MW of heat`, 'b')))}`)}
   ${cue(2, `${g('c2-open', by('fire', txt(104, 28, 'in the open', 'k', 'middle')))}${g('c2-dn2 c2-w0', txt(BX, 136, 'work: 0', 'b'))}`)}
-  ${cue(3, `${g('c2-dn2 c2-ax', '<path class="ax" d="M10 168H470"/>')}<path class="ax c2-v" d="M283 6V104" display="none"/>${g('c2-lo', `${core(14, 238, `<g transform="translate(-14 -238)">${flow('ca')}${flow('cb')}</g>`)}${heatBar(222, '', 'heat2')}`)}${g('c2-lcap', by('core', txt(116, 324, 'in ESN 011’s core', 'k', 'middle')))}${g('c2-lup', by('heat2', txt(BX, 212, 'the same heat')))}`)}
-  ${cue(4, g('c2-lo', ASK) + g('c2-ldn', by('heat2', txt(BX, 270, 'part becomes work', 'b'))))}`, { defs: PAN + coreDefs + lin('c2-w', '', [[0, INK, .95], [1, INK, 0]]), css: MOVE + HEAT + NARROW + STRIP + SMALL });
+  ${cue(3, `${g('c2-dn2 c2-ax', '<path class="ax" d="M10 168H470"/>')}<path class="ax c2-v" d="M283 6V104" display="none"/>${g('c2-lo', `${core(14, 238, `<g transform="translate(-14 -238)">${flow('ca')}${flow('cb')}</g>`)}${heatBar(222, '', 'heat2')}`)}${g('c2-lcap', by('core', txt(116, 324, 'in ESN 011’s core', 'k', 'middle')))}${g('c2-lup', by('heat2', txt(BX, 212, 'the same heat')))}${g('c2-ldn', by('heat2', txt(BX, 270, 'part becomes work', 'b')))}`)}
+  ${cue(4, g('c2-lo', ASK))}`, { defs: PAN + coreDefs + lin('c2-w', '', [[0, INK, .95], [1, INK, 0]]), css: MOVE + HEAT + NARROW + STRIP + SMALL });
 /* step 9: the same core, today's words and bars */
 const w = BW * C.L.eta;
 const eta = svg(480, 236, `ESN 011’s core and its ${Qf} megawatts of heat as a bar. The share that a perfect core turns into work is the question.`,

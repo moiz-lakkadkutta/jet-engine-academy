@@ -3,7 +3,7 @@
    The facts are the ASME landmark brochure's and no more than that (landmark no. 135, text of 1988, reprinted 2007; pages and address in brief.md):
    ordered by the town of Neuchatel's power station, in operation from 1939, a standby set, shut down in 2002 after 63 years; the turbine gives 15,400 kW and the
    compressor takes 11,400 of them; 17.4 % of the heat becomes electricity.
-   So: "gets a new kind of power machine" and "stays ready", never "the first gas turbine" or "lights the town every night". No person is named.
+   So: "gets a new kind of machine to make electricity" and "stays in service", never "the first gas turbine" or "lights the town every night". No person is named.
    And no answer: how much a perfect engine could turn into work, and what decides it, are the lesson's own questions. */
 (function () {
 'use strict';
@@ -54,11 +54,11 @@ const ESN = svg('esn', 'ESN 011, the course’s big airliner engine, cut open. T
 <g class="o-on k-ask"><circle cx="336" cy="292" r="29" fill="var(--jo-paper)"/><text class="w" x="336" y="306" text-anchor="middle" style="font:400 42px var(--f-serif)">?</text></g>`);
 
 const LINES = [
-  { t: 0, scene: 'town', say: 'Switzerland, 1939. A town gets a new kind of power machine.' },
+  { t: 0, scene: 'town', say: 'Switzerland, 1939. A town gets a new kind of machine to make electricity.' },
   { t: 4.7, scene: 'hall', say: 'It squeezes air, burns fuel in it, and the hot gas pushes a turbine round.', moves: { squeeze: .4, burn: 1.6, push: 3.1 } },
   { t: 10, scene: 'hall', say: 'Most of that push goes straight back into the squeeze.', moves: { back: .5 } },
   { t: 13.8, scene: 'split', say: 'Only about a sixth of the heat becomes electricity.', moves: { sixth: .7 } },
-  { t: 17.4, scene: 'town', say: 'But it works. It stays ready for 63 years.', moves: { years: 1.4 } },
+  { t: 17.4, scene: 'town', say: 'But it works. It stays in service for 63 years.', moves: { years: 1.4 } },
   { t: 20.8, scene: 'esn', say: 'Our own engine takes the same three steps.' },
   { t: 23.8, scene: 'esn', say: 'So how much of a fire can an engine turn into work?', moves: { ask: .4 } },
   { t: 27.8, scene: 'esn', say: 'And what decides it?' }];
