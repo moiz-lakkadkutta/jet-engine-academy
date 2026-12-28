@@ -30,7 +30,7 @@ async function none(html, size, ok) { const at = `at ${size.join('x')}`, p = awa
   ok(!p.errs.length, `${at}: page error ${p.errs[0]}`); await p.context().close(); }
 /* a unit with one */
 async function some(html, size, ok) { const at = `at ${size.join('x')}`, phone = size[0] < 600, both = (s, w) => { if (phone && !s.asks) ok(s.seen && s.next, `${at}, ${w}, step ${s.step}: the note (${s.seen ? 'whole' : 'not in view'}) and Next (${s.next ? 'whole' : 'not in view'}) are on the screen together`); };
-  const plain = async p => { for (let k = 0; k < 8; k++) { await tap(p, '#next'); const s = await look(p); if (!s.asks) return s; } return look(p); };
+  const plain = async p => { const most = 2 * await p.evaluate(() => LESSON.steps.length); for (let k = 0; k < most; k++) { await tap(p, '#next'); const s = await look(p); if (!s.asks) return s; } const s = await look(p); ok(false, `${at}: no step without a question after ${most} taps on Next (step ${s.step})`); return s; };
   await Promise.all([
     (async () => { const p = await visit(html, size, 'bad'); await tap(p, '#play'); let s = await look(p); ok(NOTE.test(s.notes) && /Try the recording again/.test(s.notes) && s.said > 0, `${at}: the recording does not play, and the note says "${s.notes}"`); both(s, 'it does not play');
       s = await plain(p); ok(NOTE.test(s.notes), `${at}, step ${s.step}: the note stays until it is closed`); both(s, 'further on');
