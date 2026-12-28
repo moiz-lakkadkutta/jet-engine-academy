@@ -55,13 +55,13 @@ const ESN = svg('esn', 'ESN 011, the course’s big airliner engine, cut open. T
 
 const LINES = [
   { t: 0, scene: 'town', say: 'Switzerland, 1939. A town gets a new kind of machine to make electricity.' },
-  { t: 4.7, scene: 'hall', say: 'It squeezes air, burns fuel in it, and the hot gas pushes a turbine round.', moves: { squeeze: .4, burn: 1.6, push: 3.1 } },
-  { t: 10, scene: 'hall', say: 'Most of that push goes straight back into the squeeze.', moves: { back: .5 } },
-  { t: 13.8, scene: 'split', say: 'Only about a sixth of the heat becomes electricity.', moves: { sixth: .7 } },
-  { t: 17.4, scene: 'town', say: 'But it works. It stays in service for 63 years.', moves: { years: 1.4 } },
-  { t: 20.8, scene: 'esn', say: 'Our own engine takes the same three steps.' },
-  { t: 23.8, scene: 'esn', say: 'So how much of a fire can an engine turn into work?', moves: { ask: .4 } },
-  { t: 27.8, scene: 'esn', say: 'And what decides it?' }];
+  { t: 5.9, scene: 'hall', say: 'It squeezes air... burns fuel in it... and the hot gas pushes a turbine round.', moves: { squeeze: 0.22, burn: 1.54, push: 3.57 } },
+  { t: 11.43, scene: 'hall', say: 'Most of that push goes straight back into the squeeze!', moves: { back: 1.28 } },
+  { t: 14.84, scene: 'split', say: 'Only about a sixth of the heat becomes electricity.', moves: { sixth: 0.61 } },
+  { t: 18.13, scene: 'town', say: 'But it works! It stays in service for 63 years.', moves: { years: 2.35 } },
+  { t: 22.69, scene: 'esn', say: 'Our own engine takes the same three steps.' },
+  { t: 25.35, scene: 'esn', say: 'So how much of a fire... can an engine turn into work?', moves: { ask: 0.5 } },
+  { t: 29.56, scene: 'esn', say: 'And what decides it?' }];
 
 const mix = (a, p, b) => `color-mix(in srgb,var(--jo-${a}) ${p}%,var(--jo-${b}))`;
 const CSS = `.jo{--jo-back:linear-gradient(var(--jo-top),${mix('high', 55, 'top')} 52%,var(--jo-top))}.jo[data-scene=town]{--jo-back:var(--jo-top)}
@@ -74,7 +74,7 @@ const CSS = `.jo{--jo-back:linear-gradient(var(--jo-top),${mix('high', 55, 'top'
 @keyframes c2o-turn{to{stroke-dashoffset:-18}}
 @media (max-height:480px) and (min-width:560px){.jo .c2w{clip-path:url(#jo-c2frame)}}`;
 
-window.JetOpen.make({ id: 'c2', lines: LINES, end: 30, css: CSS, voice: () => window.C2_OPEN_VOICE,
+window.JetOpen.make({ id: 'c2', lines: LINES, end: 30.65, css: CSS, voice: () => window.C2_OPEN_VOICE,
   safe: { from: 4, to: 4, text: 'In service until 2002.' },
   scenes: { town: TOWN, hall: HALL, split: SPLIT, esn: ESN },
   card: { title: 'Meet ESN 011', who: 'This is ESN 011, the airliner engine you help to build and test in this course.',

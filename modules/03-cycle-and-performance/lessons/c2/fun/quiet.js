@@ -1,8 +1,8 @@
 /* c2 · step 11 waits for a tap (kit/fun/find.js), and until then its line is a short prompt. When the lesson speaks with a recorded voice, the
-   prompt gets a clip of silence: without one the browser's own voice would read it, and the lesson would have two voices. No recording yet:
-   then nothing here speaks or is silenced, and the browser's voice reads the prompt as it reads the rest.
-   The clip is f1's (lessons/f1/fun/find.js): 3 s of Opus; t: when the caption's sentence is marked. Loaded after kit/fun/find.js and, once there
-   is one, after voice.js; on the unit page the voice comes later through __lesson.setVoice (kit/lesson/unit.js). */
+   prompt gets a clip of silence: without one the browser's own voice would read it, and the lesson would have two voices. Without a
+   recording nothing here speaks or is silenced, and the browser's voice reads the prompt as it reads the rest.
+   The clip is f1's (lessons/f1/fun/find.js): 3 s of Opus; t: when the caption's sentence is marked. Loaded after voice.js and
+   kit/fun/find.js; on the unit page the voice comes later through __lesson.setVoice (kit/lesson/unit.js). */
 (function () {
 'use strict';
 const steps = window.LESSON.steps, at = steps.findIndex(s => s.find), step = steps[at], here = () => !window.__lesson || window.__lesson.idx() === at;

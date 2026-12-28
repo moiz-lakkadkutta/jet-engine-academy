@@ -11,16 +11,16 @@ const SRC = ['ESN 011 numbers: JetRef (kit/reference/), take-off: pressure ratio
 
 const B = [
 { ch: 0, pic: P.hook, tone: ['warmly', null, null, null, 'curious'],
-  say: `At take-off, ESN 011 burns ${f(C.Wf, 2)} kilograms of fuel every second. That is a fire of ${f(C.Q)} megawatts. Light the same fire in the open air, and you get hot air but no work. Inside the engine, part of the heat becomes work. How much could even a perfect engine turn into work?`,
+  say: `At take-off, ESN 011 burns ${f(C.Wf, 2)} kilograms of fuel... every second! That is a fire of ${f(C.Q)} megawatts. Light the same fire in the open air, and you get hot air, but no work. Inside the engine, part of the heat becomes work. How much could even a perfect engine turn into work?`,
   more: `Burning fuel gives heat: ${f(C.Wf, 3)} kg/s × ${f(C.LHV, 1)} MJ/kg = ${f(C.Q)} MW. Work is the useful part: it turns the fan and speeds up the air. A bonfire warms the air around it and pushes nothing along. An engine does something to the air before it lights the fire, and something after. This unit finds what, and how large the useful share can ever be.` },
 { ch: 0, pic: P.hook,
   ask: { guess: true, q: 'With no losses anywhere, how much of the fire’s heat could ESN 011’s core turn into work?', choices: ['About a third', 'About two thirds', 'Nearly all of it'], ans: 1,
     whyNot: ['Real engines do manage less. The perfect limit is higher.', '', 'Even with no friction and no leaks, some heat is lost to the sky.'],
     why: 'The best share is about two thirds, even with perfect parts: the exhaust leaves hot. What sets the share is the next question.' },
-  tone: 'encouraging', say: 'Guess first. How much could become work, at best?' },
+  tone: 'encouraging', say: 'Take a guess first. How much could become work, at best?' },
 
 { ch: 1, pic: P.loop,
-  say: `Follow one kilogram of air. Squeeze it, and it gets hot before any fuel burns. Burn fuel at that high pressure: heat goes in, so entropy, the bottom axis, grows. Let the hot gas expand, pushing as it goes. It leaves still hot, and the sky cools it.`,
+  say: `Follow one kilogram of air. Squeeze it, and it gets hot... before any fuel burns! Burn fuel at that high pressure: heat goes in, so entropy, the bottom axis, grows. Let the hot gas expand, pushing as it goes. It leaves still hot, and the sky cools it.`,
   more: `Each side of the loop is a part you know. The compressors squeeze. The combustor burns. The turbines and the nozzle let the gas expand. The last side is the sky’s: the exhaust mixes away, and fresh cool air comes in at the front. Engineers call this loop the ideal Brayton cycle. Up the page is temperature. Along the page is entropy, s, which grows when heat goes in. A perfect squeeze adds no heat, so its line goes straight up.` },
 { ch: 1, pic: P.squeeze,
   eq: [['a|T₃|v', 'e|=|o', 'b|T₂|v', 'x|×|o', `r|r<sup>${EX}</sup>|v`]],
@@ -37,7 +37,7 @@ const B = [
 { ch: 2, pic: P.books,
   eq: [['w|w|v', 'e|=|o', 'i|q<sub>in</sub>|v', 'm|−|o', 'o|q<sub>out</sub>|v']],
   eqAt: { 0: [['w|work|v', 'e|=|o', 'q|heat in − heat out|v']], 1: [['q|heat|v', 'e|=|o', 'd|cp × temperature rise|v']], 2: [['i|q<sub>in</sub>|v', 'e|=|o', 'c|cp(T₄ − T₃)|v']], 3: [['o|q<sub>out</sub>|v', 'e|=|o', 'd|cp(T₉ − T₂)|v']], 4: [['w|w|v', 'e|=|o', 'i|q<sub>in</sub>|v', 'm|−|o', 'o|q<sub>out</sub>|v']] },
-  say: `Now do the books. Warming one kilogram by one kelvin takes a fixed heat, called cp. The fire heats the squeezed air up to T four, the flame temperature. The exhaust carries heat away as it cools to the outside temperature. What is not thrown away has become work.`,
+  say: `Now do the books. Warming one kilogram by one kelvin takes a fixed heat, called cp. The fire heats the squeezed air up to T four, the flame temperature. The exhaust carries heat away as it cools to the outside temperature. What is not thrown away... has become work.`,
   more: `T₄ is the temperature of the mixed gas as it leaves the combustor. The burning itself is hotter still, but this is what leaves for the turbine. (The perfect loop has no cooling air. In the real ESN 011, cooling air brings the gas down to ${f(C.T41)} K by the first spinning blades.) Heating a kilogram costs cp for each kelvin, and here cp is ${f(C.cp, 4)} kJ/(kg·K). Heat in: ${f(C.cp, 4)} × (${f(L.T4, 1)} − ${f(L.T3, 1)}) = ${f(L.qin)} kJ. The expansion divides the temperature by the same ${f(L.tau, 3)} the squeeze multiplied it by, so the gas leaves at T₉ = ${f(L.T9)} K. Heat thrown away: ${f(C.cp, 4)} × (${f(L.T9, 1)} − ${f(L.T2, 1)}) = ${f(L.qout)} kJ. The rest, ${f(L.w)} kJ, is work. On this diagram, area is heat, so you can see the shares.` },
 { ch: 2, pic: P.eff,
   eq: [['n|η|v', 'e|=|o', 'w|work ÷ heat in|v']],
@@ -55,12 +55,12 @@ const B = [
     traps: [['T2/T3', 'That is the fraction: the share thrown away. η is 1 minus it.'], ['1 - T3/T2', 'Inverted: that is below zero. The fraction is 1/τ, the cold temperature over the hot one.'], ['T3/T2', 'That is τ itself. η is 1 − 1/τ.'], ['T3 - T2', 'That is a difference. The fraction left over is a ratio of the two.']],
     why: 'T₄ − T₃ = τ × (T₉ − T₂), so T₉ − T₂ cancels and the fraction is 1/τ. Since τ = T₃/T₂, that is T₂/T₃. So η = 1 − T₂/T₃: four temperatures became two.' },
   more: 'Look at the two upright lines. The left one is the squeeze: it takes T₂ up to T₃. The right one is the expansion: it takes T₄ down to T₉. Both cross the same two pressures, so both have the same temperature ratio. That one fact makes the long formula short.',
-  say: 'The squeeze multiplies the temperature by a number we call tau. The expansion divides it by the same number. Your turn. Use that to make your formula shorter.' },
+  say: 'The squeeze multiplies the temperature by a number we call tau. The expansion divides it by the same number! Your turn. Use that to make your formula shorter.' },
 { ch: 2, pic: P.cancel,
   eq: [['n|η|v', 'e|=|o', '1|1|n', 'm|−|o', `r|1/r<sup>${EX}</sup>|v`]],
   eqAt: { 0: [['n|η|v', 'e|=|o', '1|1|n', 'm|−|o', 'y|T₂/T₃|v']], 3: [['n|η|v', 'e|=|o', '1|1|n', 'm|−|o', `r|1/r<sup>${EX}</sup>|v`]] },
   tone: ['curious'],
-  say: `Look at what is missing. The flame temperature has cancelled out. What is left is the outside temperature over the squeezed temperature. With one cp all the way round, that depends only on how hard you squeeze.`,
+  say: `Look at what is missing. The flame temperature has cancelled out! What is left is the outside temperature, over the squeezed temperature. With one cp all the way round, that depends only on how hard you squeeze.`,
   more: `The shared number is τ (tau): τ = r^${EX}, which is ${f(L.tau, 3)} for ESN 011. The heat thrown away is always the heat in divided by τ, whatever the flame temperature. That leaves η = 1 − 1/τ, and 1/τ is T₂/T₃. A bigger pressure ratio makes τ bigger and the wasted share smaller.` },
 { ch: 2, pic: P.eta,
   eq: [['n|η|v', 'e|=|o', '1|1|n', 'm|−|o', `r|1/r<sup>${EX}</sup>|v`]],
@@ -85,16 +85,16 @@ const B = [
     why: 'It grows, then falls. A bigger share of less and less heat gives less work in the end.' },
   eq: [['w|w|v', 'e|=|o', 'i|q<sub>in</sub>|v', 'm|−|o', 'o|q<sub>out</sub>|v']],
   eqAt: { 0: [['n|η|v', 'e|=|o', '1|1|n', 'm|−|o', `r|1/r<sup>${EX}</sup>|v`]], 3: [['w|w|v', 'e|=|o', 'i|q<sub>in</sub>|v', 'm|−|o', 'o|q<sub>out</sub>|v']] },
-  say: `So why not squeeze for ever? Each extra squeeze buys less than the one before. The air also arrives at the flame already hotter, which leaves less room to add heat. So the work from each kilogram peaks, then falls slowly: the top is nearly flat.`,
+  say: `So why not squeeze for ever? Each extra squeeze buys less than the one before. The air also arrives at the flame already hotter, which leaves less room to add heat. So the work from each kilogram peaks... then falls slowly: the top is nearly flat.`,
   more: `Squeeze very little and almost all the heat leaves in the exhaust. Squeeze very hard and the air arrives nearly as hot as the flame, so there is little room left to burn fuel. The most work lies between. For ESN 011’s flame it is ${f(C.PK.w)} kJ from each kilogram, at a pressure ratio of ${f(C.rPk, 1)}.` },
 { ch: 3, pic: P.past, picNarrow: P.pastNarrow,
   eq: [['a|at the peak: T₃|v', 'e|=|o', 'b|√(T₂T₄)|v']],
   eqAt: { 0: [['a|T₃ × T₉|v', 'e|=|o', 'b|T₂ × T₄|v']], 1: [['a|2 + 8|v', 'g|&gt;|o', 'b|4 + 4|v']], 2: [['a|at the peak: T₃|v', 'e|=|o', 'b|√(T₂T₄)|v']] },
-  say: `Squeezed temperature times exhaust temperature is fixed. Two times eight and four times four both make sixteen, but two plus eight is the bigger sum. The work is most when the sum is least: when the two are equal. ESN 011 sits well past this perfect loop’s peak, but the top is flat.`,
+  say: `Squeezed temperature, times exhaust temperature, is fixed. Two times eight, and four times four, both make sixteen... but two plus eight is the bigger sum. The work is most when the sum is least: when the two are equal. ESN 011 sits well past this perfect loop’s peak, but the top is flat.`,
   more: `Why equal? The work is w = cp(T₄ + T₂ − (T₃ + T₉)). T₂ and T₄ are fixed, so the work is most when T₃ + T₉ is least. The product T₃ × T₉ always equals T₂ × T₄. Two numbers with a fixed product have the smallest sum when they are equal: 2 × 8 and 4 × 4 both make 16, but 2 + 8 is 10 and 4 + 4 is 8. So T₃ = T₉ = √(T₂T₄). For ESN 011 that is √(${f(C.T2, 2)} × ${f(C.T4, 1)}) = ${f(C.T3pk)} K. Going on to ${f(C.OPR)} gives up ${f(C.workGiven, 1)} % of the work and lifts the efficiency from ${f(100 * C.PK.eta, 1)} % to ${PCT} %. Those are the numbers for this perfect loop: real losses move the peak (unit c5).` },
 { ch: 3, pic: P.end, card: { kick: 'Next', title: 'Practise, then design', body: 'Loops for the first jets, power stations, helicopter engines and helium turbines, with fresh numbers each time. Then find the gentlest squeeze that does ESN 011’s job.', cta: { href: 'index.html#practise', label: 'Start practising ›' } },
   tone: 'warmly',
-  say: `Squeeze first, then burn. The squeeze sets the share of the fire that becomes work. The flame sets how much work each kilogram carries. Now practise on other engines, then find the gentlest squeeze that turns ${GOAL} percent into work.` }
+  say: `Squeeze first, then burn. The squeeze sets the share of the fire that becomes work. The flame sets how much work each kilogram carries. Now practise on other engines... then find the gentlest squeeze that turns ${GOAL} percent into work.` }
 ];
 
 window.LESSON = {

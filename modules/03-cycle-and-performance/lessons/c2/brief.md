@@ -70,8 +70,8 @@ The power station of Neuchatel, Switzerland. Source: the ASME brochure for Inter
 | The opening says or shows | The brochure | Page |
 |---|---|---|
 | Switzerland, 1939; a town gets a new kind of machine to make electricity | ordered by the Municipal Power Station of Neuchatel; "goes into operation" 1939 | 4, 5 |
-| It squeezes air, burns fuel in it, and the hot gas pushes a turbine round | layout drawing: compressor, one combustor above, gas turbine, generator on one shaft | 3 |
-| Most of that push goes straight back into the squeeze | the turbine gives 15,400 kW; the compressor takes 11,400 of them (74 %); 4,000 kW are left | 4 |
+| It squeezes air... burns fuel in it... and the hot gas pushes a turbine round | layout drawing: compressor, one combustor above, gas turbine, generator on one shaft | 3 |
+| Most of that push goes straight back into the squeeze! | the turbine gives 15,400 kW; the compressor takes 11,400 of them (74 %); 4,000 kW are left | 4 |
 | Only about a sixth of the heat becomes electricity | efficiency 17.4 %; the drawing's band is 17.4 % of the stream | 4 |
 | It stays in service for 63 years; in service until 2002 | a standby unit; 63 years in service, shut down on 18 August 2002 | 2, 4 |
 | a lit door in the rock beside the town | the plant stands in a bomb-proof cavern | 4 |
@@ -79,10 +79,11 @@ The power station of Neuchatel, Switzerland. Source: the ASME brochure for Inter
 - **Not said, because it is not so or not known:** never "the first gas turbine" (earlier ones existed; this was the first for commercial electric power), never "it lights the town every night" (it was a standby set), and "fuel", not which fuel. No person is named.
 - **Drawn, not true to life:** the town, the lake and the mountains are a simple picture of the place, not a view of it. The machine shows the arrangement, not the shapes or the size.
 - **The missions** build the same arrangement. The control desk and the power line are there for the story.
+- **The voice.** The opening and the Watch are spoken by Hope (ElevenLabs, voice uYXf8XasLslADfZ2MB4u, eleven_v4), one clip a step: `fun/open-voice.js` and `voice.js`, both written by a script from the finished recordings, never by hand and never by `build-voice.mjs`. Replies, hints and "Explain again" are text only. Without the two files the browser's voice reads everything. If a recording is broken or refused, the opening goes on in silence.
 
 ## Step 11 asks first
 
-Before the tap the page shows and says only the short prompt. The work curve, its peak and the picture's description wait too (`fun/quiet.js`, `.told` in `pics/curves.js`). With a recording, the prompt has a clip of silence, so there is one voice. A recording that will not play leaves the step silent; the captions go on.
+Before the tap the page shows and says only the short prompt. The work curve, its peak and the picture's description wait too (`fun/quiet.js`, `.told` in `pics/curves.js`). With a recording, the prompt has a clip of silence, so there is one voice. If the recording of a Watch line will not play, the browser's voice reads that line, and a note says so with a button to try again (kit/lesson/unit.js).
 
 ## Split the heat, in 3D (fun/split3d.js)
 
