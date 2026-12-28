@@ -7011,8 +7011,8 @@ const B = [
 
 { ch: 2, pic: P.two, ask: { q: `At cruise the air is at ${f(T.Tc, 1)} K, ${f(T.drop)} degrees colder than on the runway. Is each cubic metre of it heavier than on the runway, or lighter?${story('Guess, or go on.', 10, 'Skip to the picture that shows the answer')}`, choices: ['Heavier', 'Lighter', 'The same'], ans: 1,
     hints: ['ρ = p ÷ (RT). Which two things have changed up there?'],
-    whyNot: ['The cold does pack the air. But the pressure is lower up there, and that spreads it. The temperature in kelvin falls by about a quarter. Does the pressure fall by more than that, or less?', '', 'The cold packs the air, and the low pressure spreads it. They cancel only if both fall by the same share. The temperature in kelvin falls by about a quarter. Does the pressure fall by more than that?'],
-    why: 'Two things change with height. The air is colder, which packs it. The pressure is far lower, which spreads it much more. So the air is thinner. Engineers say it is less dense. Colder air is denser, unless its pressure falls by more.' },
+    whyNot: ['The cold does pack the air. Does the low pressure spread it by more, or by less?', '', 'The temperature in kelvin falls by about a quarter. Does the pressure fall by the same share?'],
+    why: 'The cold packs the air, but the far lower pressure spreads it much more. So it is less dense. Colder air is denser, unless its pressure falls by more.' },
   tone: 'curious', say: `At cruise the air is ${f(T.drop)} degrees colder than on the runway. Is each cubic metre heavier there, or lighter?`,
   more: 'Many people know that cold air is heavy, and that is true in one room. But a room has one pressure. Climb, and there is less air above you to press down.' },
 { ch: 2, pic: P.cruise, eq: [['r|ρ|v', 'eq|=|o', 'a|p/(RT)|v']],
@@ -7030,7 +7030,7 @@ const B = [
 
 { ch: 3, pic: P.lid, find: 'Your turn first: one question about two boxes. Then comes the answer.',
   ask: { q: `One kilogram of air must get one degree warmer. Once in a locked box, once under a lid that can slide up. Which takes more heat?${story('Guess, or go on.', 12)}`, choices: ['The locked box', 'The box with the sliding lid', 'Both the same'], ans: 1,
-    whyNot: ['In the locked box, all the heat goes to the air. In the other box, warm air takes more room. What must it move to get it?', '', 'The air gets one degree warmer in both, yes. But in one box something also moves. Does moving it come free?'],
+    whyNot: ['There, all the heat goes to the air. In the other box, what must warm air move to get more room?', '', 'One degree in both, yes. But in one box something also moves. Is that free?'],
     hints: ['Warm air takes more room, if it can. What happens to the lid?', 'Pushing a lid up is work. Where does the energy for it come from?'],
     why: 'The sliding lid costs more. The air warms by the same one degree, and it also pushes the lid up. That push is work, and the heat pays for it.' },
   eq: [['k|1 kg, 1 degree|v']], eqDone: [['cp|cp|v', 'm|−|o', 'cv|cv|v', 'eq|=|o', 'r|R|v']], eqAt: { get 0() { return window.JetFind && window.JetFind.told() ? this[6] : ONE; }, 2: [['cv|cv|v']], 5: [['cp|cp|v', 'gt|>|o', 'cv|cv|v']], 6: [['cp|cp|v', 'm|−|o', 'cv|cv|v', 'eq|=|o', 'r|R|v']] },
