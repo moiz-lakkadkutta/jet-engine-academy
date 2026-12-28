@@ -158,3 +158,9 @@ Design:
 - L1, L2 fixed: the lines of steps 4 and 8 have more air in the low drawings. L4 fixed: step 4's second box arrives empty with “Their unit is pounds of fuel”. No new words.
 - L3 not changed: the opening picture in exam depth is KCR-38, shared.
 - The referee's 5 Medium and 11 Low were closed in round 1's copy review (above).
+
+## The new style, 2026-12-28 (draft, not for main before the owner's yes)
+- New: the opening, seven missions, the shorter Practise, the 3D part "Try the trade", step 10 asks before it tells. What each is and where its facts come from: `brief.md`.
+- Old faults repaired. Pictures and board of steps 4, 6 and 8 ran one sentence ahead of the voice. Replies of steps 2, 5 and 9 ended below a phone's screen. The Watch's introduction told step 9's answer. The Do said 8 minutes and asks for four sums by hand: now 12.
+- `skills.js`: only the order in which a running mission asks its types is new. Without a mission every problem is the same as on main, compared as data with the same seeds.
+- A miss costs nothing, an opened solution does not count for a mission, and stored progress keeps its shape.

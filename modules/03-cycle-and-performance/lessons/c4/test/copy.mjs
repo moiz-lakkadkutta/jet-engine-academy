@@ -2,7 +2,7 @@
 //   node modules/03-cycle-and-performance/lessons/c4/test/copy.mjs > modules/03-cycle-and-performance/lessons/c4/copy.md
 // Watch: every step's narration, "explained again", question, choices, hints, feedback and the end card; picture
 // descriptions; the unit page's text; and, for practice, every problem type once (seeded), with its labels, hints,
-// trap messages and sense checks. Numbers are filled in, as the learner sees them.
+// trap messages and sense checks; the missions, the opening and the 3D part. Numbers are filled in, as the learner sees them.
 import { serve, open, chromium, UNIT } from './serve.mjs';
 const srv = await serve(), BASE = `http://127.0.0.1:${srv.address().port}/`, b = await chromium.launch();
 const cell = t => String(t ?? '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').replace(/\|/g, '\\|').trim();
@@ -34,6 +34,10 @@ try {
     /* the opening, line by line, and its card */
     (await p.evaluate(() => JetOpen.page.LINES.map(l => l.say))).forEach((l, i) => row('Opening', `sentence ${i + 1}`, l)); await p.evaluate(() => { localStorage.clear(); JetOpen.page.play(); }); await p.waitForSelector('.jo'); const last = await p.evaluate(() => [...document.querySelectorAll('.jo button')].map(b => b.innerText)); tell('Opening', 'buttons', last);
     await p.locator('.jo button', { hasText: 'Skip' }).click(); await p.waitForTimeout(300); tell('Opening', 'card', await p.evaluate(() => [document.querySelector('.jo')?.innerText || ''])); await c.close(); }
+  /* the 3D part (fun/trade3d.js), at step 11: every sentence it can say, from each of its 90 settings, first with nothing found, then with everything found */
+  { const { buildUnit } = await import('../../../../../tools/build-units.mjs'), html = buildUnit(UNIT.replace(/\/$/, '')).html, at = BASE + 'modules/03-cycle-and-performance/units/c4.html', { page: q } = await open(b, BASE, UNIT + 'index.html'); await q.route(u => u.href.split('#')[0].split('?')[0] === at, r => r.fulfill({ contentType: 'text/html; charset=utf-8', body: html })); await q.goto(at + '?mute=1#watch&step=11'); await q.waitForFunction(() => window.__lesson && window.C4Trade3D); await q.locator('.jv-open:not([hidden])').click(); await q.waitForSelector('.jv:not([hidden]) input[type=range]');
+    tell('3D · Try the trade', 'text', await q.evaluate(() => { const box = document.querySelector('.jv:not([hidden])'), T = window.C4Trade3D, out = new Set(); box.innerText.split('\n').forEach(l => out.add(l.trim())); box.querySelectorAll('[aria-label]').forEach(e => out.add(e.getAttribute('aria-label')));
+      for (let k = 0; k < 8; k++) for (let x = T.X.min; x <= T.X.max; x += T.X.step) for (let h = T.H.min; h <= T.H.max; h++) { const s = { x, h, found: [0, 1, 2].map(i => !!(k >> i & 1)), just: 0 }; out.add(T.say(s)); T.rest(s); out.add(T.say(s)); } for (const [x, h] of [[100, 8], [250, 8], [500, 5]]) out.add(T.label({ x, h })); for (let x = T.X.min; x <= T.X.max; x += T.X.step) out.add(T.name(x)); return [...out]; })); await q.context().close(); }
   /* everything the design task can say, read from its own settings with a prediction of 95 */
   await u.page.reload(); await u.page.waitForTimeout(400);
   const Q = await u.page.evaluate(() => { let c; const D = window.C4Do; window.C4Do = Object.assign((x, y) => { c = y; }, D); document.querySelector('#do .mount button').click(); window.C4Do = D; const o = [], add = (k, v) => o.push([k, v]), A = c.answer, K = window.C4;

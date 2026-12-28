@@ -99,4 +99,32 @@ One source, read in full on 28 December 2026: Smithsonian National Air and Space
 
 Step 10 used to say at once where the extra fuel goes. Now the learner says it first. The line is unchanged and answers the tap (`kit/fun/find.js`). Before the tap the picture shows two engines and no wind. With a recording the prompt gets a clip of silence, so the lesson keeps one voice (`fun/quiet.js`).
 
+The Watch's introduction on the unit page used to say that the engine that burns least isn't always the best. That is step 9's answer, so it now says what the learner will do.
+
 Replies of steps 2, 5 and 9 ended below a phone's screen. They are shorter; steps 5 and 9 say the rest in "Explain again".
+
+## The missions (`fun/missions.js`)
+
+An airliner is made ready, with ESN 011 under its wing. Watch: the fuselage. `c4.tsfc`: fuel meter. `c4.specific`: fan. `c4.trip`: wing tank. `c4.link`: burner. `c4.derive`: flight computer. Do: tail. With all seven it flies. Three right answers of three types finish a skill's mission. Mastery is unchanged and is said apart. In `c4.link` the first problem is the easier one that gives the overall efficiency.
+
+## To play with: "Try the trade" (`fun/trade3d.js`, on `kit/fun/view3d.js`)
+
+One thrust all the time, ESN 011's at cruise. The learner sets the engine, from big and gentle to small and fierce, and the hours of flight. The fan and a tank with the fuel stand side by side, to one scale. Three things to find: a fan under 1.5 m, 8 hours on 40 tonnes or less, and how far the small fan flies on 40 tonnes. No setting does the first two at once.
+
+- **Where:** step 10 once its question is answered, and step 11, which has no question. Never at a question.
+- **No later answer shows.** The panel tells no efficiency (step 12 asks) and no TSFC. The engine moves in steps of 50 m/s, too coarse for the Do.
+- **Assumed, and said on the panel:** one jet from each engine, cruise only, 800 kg of fuel in a cubic metre, ESN 011's shape at every size. The limits 1.5 m and 40 t are made up for the game.
+- Buttons and keys do everything. With reduced motion nothing moves by itself. Without WebGL there is no button and the drawings stay.
+
+## The time: about 60 minutes (it said 35)
+
+Counted as for f1, f2 and c1: every part once, with three right answers for each skill.
+
+| Part | Counted | Minutes |
+|---|---|---|
+| Check | 2 questions from c1 and f1 | 3 |
+| Watch | 4 min to listen, 9 questions | 14 |
+| Practise | 5 skills × 3 right answers = 15 problems, about 2 min each | 30 |
+| Do | a prediction, 4 sums by hand at about 2 min each, the model, one reason | 12 |
+
+Together 59, said as 60. The Do said 8 before; nobody had counted its sums. It is an estimate: nobody has been timed on c4. **Not counted:** the opening (about 30 seconds), the 3D part, exam depth, and practising until it sticks.
