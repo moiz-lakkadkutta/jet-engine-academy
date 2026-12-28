@@ -91,7 +91,7 @@ NASA's advanced turboprop, 1973 to 1987. Two sources, both NASA's own:
 - The opening names no company. It does not say that the propeller never went into service (fuel got cheap again; B), because it asks a question about engines, not about markets.
 - **A trap that stays closed:** step 6 asks which engine burns less, the wide or the narrow one. So the opening never says wide, narrow, big, slow or "more air".
 - Simple shapes. The propeller, 2.7 m across, is drawn to the scale of the aircraft's body. The coins and the five drops are pictures of "three times" and "a fifth", not of a price or a tank.
-- **The voice.** `fun/open-voice.js` holds no recording yet; the browser's voice reads. With a recording, step 11's prompt stays silent (`fun/quiet.js`) and replies are text only. `test/voiced.mjs` gives the tests the page in both states.
+- **The voice.** The opening and the Watch are spoken by Hope (ElevenLabs, voice uYXf8XasLslADfZ2MB4u, eleven_v4), one clip a step: `fun/open-voice.js` and `voice.js`, both written by a script from the finished recordings, never by hand and never by `build-voice.mjs`. Step 11's prompt stays silent (`fun/quiet.js`). Replies, hints and "Explain again" are text only. Without the two files the browser's voice reads everything. `test/voiced.mjs` gives the tests the page in both states.
 
 ## The act-first step
 

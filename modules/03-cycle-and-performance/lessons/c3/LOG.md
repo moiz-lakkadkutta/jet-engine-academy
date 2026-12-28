@@ -90,3 +90,12 @@ Counted the way f1, f2, f3 and c1 were: every part once, with three right answer
 | Do | a prediction, the steps by hand, the answer | 10 |
 
 - The parts add up to 57; the whole is rounded to five minutes, as in every lesson. It is an estimate: nobody has been timed on c3, and 2 minutes a problem is an assumption. **Not counted:** the opening, the fan in 3D, exam depth, and practising until it sticks.
+
+## The recorded voice (sample/c3-voice, 28 December 2026)
+
+- Hope speaks the opening (25.8 s) and the 14 Watch lines (202.7 s): 22 kbps, 822 kB, page 1.86 MB. `voice.js` and `fun/open-voice.js` are written by a script that refuses a caption whose words are not the recorded ones. Do not run `build-voice.mjs` on this unit: it would record another voice.
+- Captions follow the recording, with figures and short forms on the screen. Step 1 says "our engine, ESN 011", step 11 "our engine's jets … 82 percent pushes". The opening's times and moves are the recording's, so a visitor without sound sees it at the same pace.
+- Replies, hints and "Explain again" are text only; step 11's prompt has its clip of silence. Without the two files the lesson is whole, with the browser's voice.
+- **`test/open.mjs`, stricter in two places.** Each move of the opening is held against the second its word is heard in the recording, not only against the page's own table (planted: "a fifth less" 0.8 s before "a fifth"). The frames of letter `s` begin 400 ms early, not 40, so its planted fault shows on a busy computer too.
+- **`test/wake3d.mjs` failed once at 360 x 640 and passed on the retry:** "82 % pushes" under the 3D button in step 6. Measured frame by frame: the words spring into place when the answer comes, pass behind the button for less than a second, and end clear of it, on the page before the recording too. The test looked in the moment before they began to move. It waits for 30 still frames in a row now; what it checks is unchanged.
+- **Not tested:** the sound by ear, a real phone, Safari, a screen reader.

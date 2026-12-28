@@ -42,20 +42,20 @@ const ESN = svg('esn', 'ESN 011, the course’s airliner engine, cut open. Fuel 
 <g class="o-on k-fan"><circle class="glow" cx="105" cy="${EY + 126}" r="15" fill="none" stroke="var(--jo-sun)" stroke-width="4"/><path d="M105 ${EY + 143}V292" stroke="var(--jo-sun)" stroke-width="3"/><text x="105" y="314" text-anchor="middle">a better fan?</text></g>`);
 
 const LINES = [
-  { t: 0, scene: 'price', say: 'It’s 1973. Jet fuel suddenly costs three times as much.', moves: { more: 2.4 } },
-  { t: 4.6, scene: 'paper', say: 'So engineers at NASA go back to the propeller.' },
-  { t: 8.7, scene: 'paper', say: '“Never again,” some people say.', moves: { never: 0 } },
-  { t: 11.6, scene: 'fly', say: 'But in 1987 it flies, on the wing of a small jet!', moves: { here: 1.8 } },
-  { t: 16.8, scene: 'fly', say: 'And it needs at least a fifth less fuel than the jet engines of its time.', moves: { less: .4 } },
-  { t: 22.4, scene: 'esn', say: 'So what does a jet engine do with all that fuel?', moves: { what: 1.6 } },
-  { t: 27.2, scene: 'esn', say: 'Let’s follow it through our engine... and build a better fan.', moves: { fan: 2.4 } }];
+  { t: 0, scene: 'price', say: 'It’s 1973. Jet fuel suddenly costs... three times as much.', moves: { more: 3.54 } },
+  { t: 5.14, scene: 'paper', say: 'So engineers at NASA go back... to the propeller.' },
+  { t: 8.29, scene: 'paper', say: '“Never again,” some people say.', moves: { never: 0 } },
+  { t: 10.72, scene: 'fly', say: 'But in 1987, it flies, on the wing of a small jet!', moves: { here: 2.3 } },
+  { t: 14.91, scene: 'fly', say: 'And it needs at least a fifth less fuel than the jet engines of its time.', moves: { less: 1.21 } },
+  { t: 19.46, scene: 'esn', say: 'So what does a jet engine do with all that fuel?', moves: { what: 1.75 } },
+  { t: 22.59, scene: 'esn', say: 'Let’s follow it through our engine... and build a better fan.', moves: { fan: 2.5 } }];
 
 const CSS = `.jo{--jo-push:var(--fun-fuel,#ffc02e)}
 .jo .pr{animation:c3o-turn .34s linear infinite}.jo .back{animation:c3o-back 90s linear both}.jo .fuel{animation:c3o-fuel .8s linear infinite}
 .jo .pile{transform:translateY(-26px);transition:transform .5s ease-in}.m-more .pile{transform:none}
 @keyframes c3o-turn{0%,100%{transform:scaleY(1)}50%{transform:scaleY(-1)}}@keyframes c3o-back{from{transform:translateX(-120px)}to{transform:translateX(555px)}}@keyframes c3o-fuel{to{stroke-dashoffset:-18}}`;
 
-window.JetOpen.make({ id: 'c3', lines: LINES, end: 31.8, css: CSS, voice: () => window.C3_OPEN_VOICE,
+window.JetOpen.make({ id: 'c3', lines: LINES, end: 25.75, css: CSS, voice: () => window.C3_OPEN_VOICE,
   scenes: { price: PRICE, paper: PAPER, fly: FLY, esn: ESN },
   card: { title: 'Meet ESN 011', who: 'This is ESN 011, the airliner engine you help to build and test in this course.',
     can: 'At the end you can follow the fuel’s power through an engine, say how much of it pushes and how much is lost, and find the smallest fan that reaches a goal.' } });
