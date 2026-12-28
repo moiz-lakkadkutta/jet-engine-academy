@@ -126,7 +126,7 @@ const B = [
 ];
 
 window.LESSON = {
-  id: 'm2-watch', v: 2, title: 'Three numbers judge any stage', tag: 'm2 · Watch · 4 min to listen, about 12 with the questions',
+  id: 'm2-watch', v: 2, title: 'Three numbers judge any stage', tag: 'm2 · Watch · 4 min to listen, about 15 with the questions',
   chapters: [`${f(M.ratio)} times the work`, 'Divide by U', 'Who shares the pressure change', 'One chart'], steps: B, sources: SRC, back: 'index.html', backLabel: 'Back to the unit', keyHref: 'index.html#key',
   recap: ['Loading ψ = Δh₀/U²: the work per kilogram for the blade’s speed. It is also the change in swirl over U. You derived it.', 'Flow coefficient φ = Cx/U: the axial speed, counted in blade speeds.', 'Reaction R: the rotor’s share of the static enthalpy change. With no swirl on one side, R = 1 − ψ/2.', 'A turbine can carry a much higher loading, because its pressure falls through both rows.', 'φ and ψ place a stage on the Smith chart. A larger radius moves it down and to the left.'],
   next: { label: 'Next', title: 'start practising', href: 'index.html#practise' },

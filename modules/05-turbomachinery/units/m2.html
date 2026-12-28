@@ -1650,7 +1650,7 @@ header .hkeys{display:none;font-size:var(--fs-min);color:var(--ink-3)}
       deep: Object.freeze(['t2.exam']), gate: Object.freeze(['t2.design']),
       page: 'modules/02-thermofluids/units/t2.html' }),
 
-    m2: Object.freeze({ id: 'm2', title: 'Three numbers judge any stage', minutes: 50, skills: Object.freeze(['m2.phi', 'm2.psi', 'm2.react', 'm2.angles', 'm2.size', 'm2.derive']),
+    m2: Object.freeze({ id: 'm2', title: 'Three numbers judge any stage', minutes: 70, skills: Object.freeze(['m2.phi', 'm2.psi', 'm2.react', 'm2.angles', 'm2.size', 'm2.derive']),
       deep: Object.freeze(['m2.eff', 'm2.exam']), gate: Object.freeze(['m2.design']),
       page: 'modules/05-turbomachinery/units/m2.html' }),
 
@@ -6964,7 +6964,7 @@ const drum = (x, y, w, h) => `<g transform="translate(${x} ${y})"><path d="M${-w
 const screw = (x, y) => `<g transform="translate(${x} ${y})"><path class="screw" d="M-3-15Q5-8 0 0Q-5 8 3 15Q8 8 0 0Q-8-8-3-15Z" fill="var(--jo-sun)"/></g>`;
 const rod = (x1, x2, y) => `<path d="M${x1} ${y}H${x2}" stroke="var(--jo-metal-1)" stroke-width="5"/>`;
 const HULL = 'M20 170C20 128 40 118 90 116H250C310 118 356 142 388 170C356 198 310 222 250 224H90C40 222 20 212 20 170Z';
-const THREE = svg('three', 'The boat from above. First one turbine turns one shaft. Then three turbines share the work, each on its own shaft.',
+const THREE = svg('three', 'The boat from above. First, one turbine turned one shaft. Now three turbines share the work, each on its own shaft.',
   `${wave(66, 1, 'metal-2', .3)}<g class="hz">${wave(276, 2, 'metal-2', .3)}</g><path d="${HULL}" fill="var(--jo-metal-4)" stroke="var(--jo-metal-1)" stroke-width="3"/>
 <g class="one">${rod(4, 180, 170)}${screw(6, 170)}${drum(210, 170, 88, 72)}<text x="210" y="262" text-anchor="middle">one turbine</text></g>
 <g class="o-on k-three">${rod(4, 150, 138)}${rod(-6, 150, 170)}${rod(4, 150, 202)}${screw(6, 138)}${screw(-4, 170)}${screw(6, 202)}${drum(178, 138, 60, 24)}${drum(178, 202, 60, 27)}${drum(178, 170, 66, 31)}<text x="200" y="262" text-anchor="middle">three share the work</text></g>`);
@@ -6986,7 +6986,7 @@ const LINES = [
   { t: 0, scene: 'fleet', say: 'This really happened. It is 1897, and the navy’s great ships lie in long rows.' },
   { t: 5.6, scene: 'fleet', say: 'A tiny boat races past them all!', moves: { dash: 0, name: 1.3 } },
   { t: 8.9, scene: 'inside', say: 'Inside, steam blows through wheels of blades. That is a turbine.', moves: { turbine: 3 } },
-  { t: 13.3, scene: 'three', say: 'First, it had one turbine. Then three shared the work.', moves: { three: 2.2 } },
+  { t: 13.3, scene: 'three', say: 'First, it had one turbine. Now three share the work.', moves: { three: 2.2 } },
   { t: 17.5, scene: 'wheel', say: 'So how much can you ask... of one wheel of blades?', moves: { ask: 1.6 } },
   { t: 21.4, scene: 'esn', say: 'Our own engine has a turbine too, right behind the fire.', moves: { here: 1.3 } },
   { t: 25.3, scene: 'esn', say: 'How do you judge it? With three numbers. Let’s find them!', moves: { phi: 0.3, psi: 0.8, share: 1.3 } }];
@@ -7312,7 +7312,7 @@ const B = [
 ];
 
 window.LESSON = {
-  id: 'm2-watch', v: 2, title: 'Three numbers judge any stage', tag: 'm2 · Watch · 4 min to listen, about 12 with the questions',
+  id: 'm2-watch', v: 2, title: 'Three numbers judge any stage', tag: 'm2 · Watch · 4 min to listen, about 15 with the questions',
   chapters: [`${f(M.ratio)} times the work`, 'Divide by U', 'Who shares the pressure change', 'One chart'], steps: B, sources: SRC, back: 'index.html', backLabel: 'Back to the unit', keyHref: 'index.html#key',
   recap: ['Loading ψ = Δh₀/U²: the work per kilogram for the blade’s speed. It is also the change in swirl over U. You derived it.', 'Flow coefficient φ = Cx/U: the axial speed, counted in blade speeds.', 'Reaction R: the rotor’s share of the static enthalpy change. With no swirl on one side, R = 1 − ψ/2.', 'A turbine can carry a much higher loading, because its pressure falls through both rows.', 'φ and ψ place a stage on the Smith chart. A larger radius moves it down and to the left.'],
   next: { label: 'Next', title: 'start practising', href: 'index.html#practise' },
@@ -9016,8 +9016,8 @@ html.u-short .u-seg > a{margin-top:var(--sp-3)}
   <ol class="parts" id="parts"></ol>
 
   <section class="part" id="check"><h2>1 · Check what you already know</h2><p class="why">3 questions, on your own: the speed of a blade tip (unit f1), then the exit triangle and work from Euler’s equation (unit m1). About 5 min. If you miss one, you get a link to the lesson that teaches it.</p><div class="mount"></div></section>
-  <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">About 12 min with the questions, 4 of them listening. You derive the loading yourself, then judge one stage of ESN 011’s turbine with it. In this unit, 1 and 2 mean just before and just after the rotor, for a turbine too: unit m1 calls them 2 and 3.</p><div class="mount"><a class="btn primary" href="#watch">▶ Watch: Three numbers judge any stage</a></div></section>
-  <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">Six skills. Each starts as a worked example, then guided (the formula skill: with the first step shown), then on your own; three clean answers on your own master it, with every type of problem in the skill done clean once (a right answer on a later try, or with a hint, does not add to the count). Fresh numbers and different machines every time: fans, compressors, turbines, pumps and turbochargers. About 35 to 50 min in total: your progress saves, so stop whenever you like.</p><div class="mount"></div></section>
+  <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">About 15 min with the questions; 4 min to listen. You derive the loading yourself, then judge one stage of ESN 011’s turbine with it. In this unit, 1 and 2 mean just before and just after the rotor, for a turbine too: unit m1 calls them 2 and 3.</p><div class="mount"><a class="btn primary" href="#watch">▶ Watch: Three numbers judge any stage</a></div></section>
+  <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">Six missions, one for each skill. Three right answers finish a mission and build a part of ESN 011’s turbine test. A miss costs nothing. Your progress saves, so stop whenever you like. About 35 min in all, about 6 min each. To master a skill, practise more until it sticks. That is extra. At least 41 problems in all, with fresh numbers and different machines every time: fans, compressors, turbines, pumps and turbochargers. Each skill starts as a worked example, then guided (the formula skill: with the first step shown), then on your own. Three clean answers on your own master it, with every type of problem in the skill done clean once. A right answer on a later try, or with a hint, counts for the mission, but not for mastery.</p><p class="why"><strong>A good goal for today:</strong> the first two missions. You can then find φ and ψ, the two numbers of the chart. Missions 3 to 5 lead to the design in the Do. Mission 6 does the same work in letters.</p><div class="mount"></div></section>
   <section class="part" id="do"><h2>4 · Do: place the turbine on the chart</h2><p class="why">Choose the stages and the radius of ESN 011’s high-pressure turbine. Predict them, work out seven numbers by hand, then test your design on the chart. About 15 min.</p><div class="mount"></div></section>
 
   <section class="part" id="deep"><h2>5 · Going further: exam depth <span class="opt">optional</span></h2><p class="why">For engineering students: where the reaction formula comes from, both stages on an h-s diagram, and how the chart’s efficiency is worked out. About 8 min to read. Two optional skills follow: about 10 min for a first problem in each. Nothing here counts towards mastery.</p><div class="deep"></div>
@@ -9123,7 +9123,7 @@ html.u-short .u-seg > a{margin-top:var(--sp-3)}
   const KEY = 'jet-m2-do', half = () => { try { const d = JSON.parse(localStorage.getItem(KEY)); return d && d.passed ? 'one question left' : d && d.pred ? 'in progress' : ''; } catch (e) { return ''; } };
   const status = () => {
     const st = P.state(), m = SKILLS.filter(id => P.skill(id).mastered).length;
-    const parts = [['check', 'Check', st.done['m2.check'], st.done['m2.check'] ? 'done' : '3 questions, 5 min'], ['watch', 'Watch', st.done['m2.watch'], st.done['m2.watch'] ? 'watched' : 'about 12 min'], ['practise', 'Practise', m === SKILLS.length, `${m} of ${SKILLS.length} mastered`], ['do', 'Do', st.done['m2.design'], st.done['m2.design'] ? 'passed' : half() || 'design task, 15 min']];
+    const parts = [['check', 'Check', st.done['m2.check'], st.done['m2.check'] ? 'done' : '3 questions, 5 min'], ['watch', 'Watch', st.done['m2.watch'], st.done['m2.watch'] ? 'watched' : 'about 15 min'], ['practise', 'Practise', m === SKILLS.length, `${m} of ${SKILLS.length} mastered`], ['do', 'Do', st.done['m2.design'], st.done['m2.design'] ? 'passed' : half() || 'design task, 15 min']];
     const nextId = (parts.find(p => !p[2]) || [])[0];
 
     document.querySelectorAll('section.part .mount > .btn').forEach(b => b.classList.toggle('primary', b.closest('section.part').id === nextId));

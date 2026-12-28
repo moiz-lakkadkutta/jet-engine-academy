@@ -31,7 +31,7 @@ const drum = (x, y, w, h) => `<g transform="translate(${x} ${y})"><path d="M${-w
 const screw = (x, y) => `<g transform="translate(${x} ${y})"><path class="screw" d="M-3-15Q5-8 0 0Q-5 8 3 15Q8 8 0 0Q-8-8-3-15Z" fill="var(--jo-sun)"/></g>`;
 const rod = (x1, x2, y) => `<path d="M${x1} ${y}H${x2}" stroke="var(--jo-metal-1)" stroke-width="5"/>`;
 const HULL = 'M20 170C20 128 40 118 90 116H250C310 118 356 142 388 170C356 198 310 222 250 224H90C40 222 20 212 20 170Z';
-const THREE = svg('three', 'The boat from above. First one turbine turns one shaft. Then three turbines share the work, each on its own shaft.',
+const THREE = svg('three', 'The boat from above. First, one turbine turned one shaft. Now three turbines share the work, each on its own shaft.',
   `${wave(66, 1, 'metal-2', .3)}<g class="hz">${wave(276, 2, 'metal-2', .3)}</g><path d="${HULL}" fill="var(--jo-metal-4)" stroke="var(--jo-metal-1)" stroke-width="3"/>
 <g class="one">${rod(4, 180, 170)}${screw(6, 170)}${drum(210, 170, 88, 72)}<text x="210" y="262" text-anchor="middle">one turbine</text></g>
 <g class="o-on k-three">${rod(4, 150, 138)}${rod(-6, 150, 170)}${rod(4, 150, 202)}${screw(6, 138)}${screw(-4, 170)}${screw(6, 202)}${drum(178, 138, 60, 24)}${drum(178, 202, 60, 27)}${drum(178, 170, 66, 31)}<text x="200" y="262" text-anchor="middle">three share the work</text></g>`);
@@ -53,7 +53,7 @@ const LINES = [
   { t: 0, scene: 'fleet', say: 'This really happened. It is 1897, and the navy’s great ships lie in long rows.' },
   { t: 5.6, scene: 'fleet', say: 'A tiny boat races past them all!', moves: { dash: 0, name: 1.3 } },
   { t: 8.9, scene: 'inside', say: 'Inside, steam blows through wheels of blades. That is a turbine.', moves: { turbine: 3 } },
-  { t: 13.3, scene: 'three', say: 'First, it had one turbine. Then three shared the work.', moves: { three: 2.2 } },
+  { t: 13.3, scene: 'three', say: 'First, it had one turbine. Now three share the work.', moves: { three: 2.2 } },
   { t: 17.5, scene: 'wheel', say: 'So how much can you ask... of one wheel of blades?', moves: { ask: 1.6 } },
   { t: 21.4, scene: 'esn', say: 'Our own engine has a turbine too, right behind the fire.', moves: { here: 1.3 } },
   { t: 25.3, scene: 'esn', say: 'How do you judge it? With three numbers. Let’s find them!', moves: { phi: 0.3, psi: 0.8, share: 1.3 } }];
