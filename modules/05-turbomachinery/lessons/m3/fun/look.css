@@ -14,4 +14,5 @@
 .u-page.u-asks .u-stage:has(> .jv-open:not([hidden])) > #u-ws,.u-asks .u-stage:has(> .jv-open:not([hidden])) > #u-ws{padding-top:32px}}
 
 /* the small picture beside the mission's name: on a phone a little higher, so its parts can be told apart */
-@media (max-width:599.98px){.fun-now .fun-pic{height:30px}}
+@media (max-width:599.98px){.fun-now .fun-pic{height:28px}}
+@media (min-width:380px) and (max-width:599.98px){.fun-now>span:last-child{max-width:112px}}   /* a long name takes two lines and stays off the heading */

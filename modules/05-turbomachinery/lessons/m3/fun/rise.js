@@ -6,10 +6,12 @@
 const phone = () => matchMedia('(max-width:599.98px)').matches, scroller = e => e && e.closest('.u-scroll'), frame = () => new Promise(f => requestAnimationFrame(f));
 /* until these stand still: the kit scrolls a reply into view smoothly, and the sheet slides */
 const still = async els => { let was = '', same = 0; for (let i = 0; i < 180 && same < 6; i++) { await frame(); const now = els.map(e => e.getBoundingClientRect()).map(r => `${Math.round(r.top)} ${Math.round(r.bottom)}`).join(); same = now === was ? same + 1 : 0; was = now; } };
-/* first: what must stand right under the tabs once the sheet is up */
-const up = async first => { const sc = scroller(first); if (!sc || !sc.tall || !phone()) return false; sc.tall(true); await still([first, sc]); if (!first.isConnected) return false;
+/* first: what must stand right under the tabs once the sheet is up. last, if given: where the text ends; when all of it has room as it is, the sheet stays down */
+const up = async (first, last) => { const sc = scroller(first); if (!sc || !sc.tall || !phone()) return false; const tabs = sc.querySelector('.u-seg:not([hidden])'), need = last ? last.getBoundingClientRect().bottom - first.getBoundingClientRect().top : Infinity;
+  if (need > sc.clientHeight - (tabs ? tabs.offsetHeight : 0) - 28) sc.tall(true); await still([first, sc]); if (!first.isConnected) return false;
   const seg = sc.querySelector('.u-seg:not([hidden])'), lo = sc.getBoundingClientRect().top + (seg ? seg.offsetHeight : 0) + 12; sc.scrollTop += Math.round(first.getBoundingClientRect().top - lo); return true; };
-const down = e => { const sc = scroller(e); if (sc && sc.tall) sc.tall(false); };
+/* done once the sheet is down: only then does scrolling land where it should */
+const down = async e => { const sc = scroller(e); if (!sc || !sc.tall) return; sc.tall(false); await still([sc]); };
 window.M3Rise = { up, down };
 let turn = 0; const look = async ask => { const my = ++turn, fb = ask.querySelector('.fb'), go = ask.querySelector(':scope > .go'), seen = () => [fb, go].filter(e => e && !e.hidden && e.offsetParent); if (!phone() || !seen().length) return;
   await still(seen()); const E = seen(), sc = scroller(ask); if (my !== turn || !E.length || !sc) return; const S = sc.getBoundingClientRect(); if (Math.max(...E.map(e => e.getBoundingClientRect().bottom)) <= Math.min(S.bottom, innerHeight)) return;

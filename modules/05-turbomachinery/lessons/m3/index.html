@@ -282,7 +282,7 @@
     q('form.predict').onsubmit = e => { e.preventDefault(); const a = read(q('#dpn').value), msg = badN(a);
       if (msg) { q('.fbp').innerHTML = msg; q('#dpn').focus({ preventScroll: true }); requestAnimationFrame(() => q('.fbp').scrollIntoView({ block: 'nearest', behavior: 'auto' })); return; }
       pred = a; if (!(saved() || {}).pred) saved({ pred, hand: 0 }); q('form.predict').querySelectorAll('input, button').forEach(x => { x.disabled = true; });
-      q('.fbp').innerHTML = `<p><strong>Prediction saved: ${f(a)} stage${a > 1 ? 's' : ''}.</strong></p>`; q('.tools').hidden = false; hands(); if (!(saved() || {}).hand) requestAnimationFrame(() => M3Rise.up(q('.fbp'))); };   // the saved prediction, the task's numbers and the first box together
+      q('.fbp').innerHTML = `<p><strong>Prediction saved: ${f(a)} stage${a > 1 ? 's' : ''}.</strong></p>`; q('.tools').hidden = false; hands(); if (!(saved() || {}).hand) requestAnimationFrame(() => M3Rise.up(q('.fbp'), q('.hand form'))); };   // the saved prediction, the task's numbers and the first box together
     /* the scratch pad and the calculator, as in Practise */
     const pad = { strokes: [], text: '', calc: '' }, panel = k => q('.panel.' + k), vals = [['new total work', A.NEW_DH, 'J/kg'], ['shaft speed N', M.N2, 'rpm'], ['mean radius r', A.RM, 'm'], ['φ', A.PHI, '']];
     const boxNow = () => [...el.querySelectorAll('.hand input:not(:disabled), #dap:not(:disabled)')].find(x => x.offsetParent), calc = () => { if (!panel('calc').hidden) LP.calcPanel(panel('calc'), pad, { vals }, boxNow()); };
@@ -312,7 +312,7 @@
       const bad = () => setTimeout(() => { inp.setAttribute('aria-invalid', 'true'); inp.focus({ preventScroll: true }); inp.select(); }, 0);
       fm.onsubmit = e => { e.preventDefault(); const raw = inp.value, uc = s.unit && LP.unitCheck ? LP.unitCheck(raw, s.unit) : null;
         if (uc) { say(p, uc.ask ? '' : 'bad', uc.ask ? `${uc.ask} Not counted as wrong.` : `<strong>Not yet.</strong> ${uc.wrong}`); bad(); return near(p); }
-        const m = M.judge(s, raw); if (!m) { keep({ typed: { ...((saved() || {}).typed || {}), [s.k]: raw.trim() } }); end(); M3Rise.down(el); return next(i); }
+        const m = M.judge(s, raw); if (!m) { keep({ typed: { ...((saved() || {}).typed || {}), [s.k]: raw.trim() } }); end(); next(i); M3Rise.down(el).then(() => { const w = q('.hand').lastElementChild; if (w && q('.model').hidden) near(w.previousElementSibling); }); return; }
         if (m.note) { say(p, '', `${m.msg} Not counted as wrong.`); inp.focus({ preventScroll: true }); return near(p); }
         miss++; say(p, 'bad', `<strong>Not yet.</strong> ${m.msg}${miss > 1 ? ' <button type="button" class="mini show">Show me this step</button>' : ''}`); bad(); near(p);
         const b = p.querySelector('.show'); if (b) b.onclick = () => { say(p, '', `<strong>Worked:</strong> ${s.work} Type the result in the box to go on.`); inp.focus({ preventScroll: true }); inp.select(); near(p); }; };

@@ -57,7 +57,8 @@ if (process.argv.includes('--own')) { await b.close(); console.log(`m3 phones, n
 /* each fault is looked for on one screen and in one place: [part, what, text, with, the failure it must give, the steps or skills it needs]. It counts only when
    that failure is not there without the fault */
 const plants = [
-  ['watch', 'a wrong choice that leaves its reply where it falls', 'if (ROOT && next && ROOT.closest(\'.u-scroll\')) return choice(btn, next); reveal(', 'if (ROOT) { const sc = ROOT.closest(\'.u-scroll\'); setTimeout(() => { sc.scrollTop = 0; fb.style.marginTop = \'900px\'; }, 60); return; } reveal(', /step 10, wrong choice/, [10]],
+  ['watch', 'a wrong choice that leaves its reply where it falls', 'if (ROOT && next && ROOT.closest(\'.u-scroll\')) return choice(btn, next); reveal(', 'if (ROOT) { const sc = ROOT.closest(\'.u-scroll\'); setTimeout(() => { sc.scrollTop = 0; fb.style.cssText = \'position:fixed;top:900px\'; }, 60); return; } reveal(', /step 10, wrong choice/, [10]],
+  ...(W < 600 ? [['watch', 'a long reply for which the sheet does not rise', 'sc.tall(true); await still([first, sc]);', 'await still([first, sc]);', /step 2, guess \d, and Continue: .*\.go/, [2]]] : []),   /* a desktop has no sheet that rises */
   ['watch', 'Continue below the screen', 'go.focus({ preventScroll: true }); show(); };', 'go.style.marginTop = \'900px\'; show(); };', /step 8, the right answer, and Continue: .*\.go/, [8]],
   ['practise', 'a reply that is not brought into view', 'const showFb = (fb, box) => requestAnimationFrame(() => {', 'const showFb = (fb, box) => (() => { fb.style.marginTop = \'900px\'; })(() => {', /a named mistake/, ['m3.count']],
   ['practise', 'something over the way on', '.fun-toast{position:fixed;', '#practise .item > .go{pointer-events:none}.fun-toast{position:fixed;', /the end, and the way on/, ['m3.count']],

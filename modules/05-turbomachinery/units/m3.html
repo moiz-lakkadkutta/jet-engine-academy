@@ -6488,7 +6488,8 @@ html.rm .fun-toast button,html.rm .fun-pic *{animation:none!important}
 .u-page.u-asks .u-stage:has(> .jv-open:not([hidden])) > #u-ws,.u-asks .u-stage:has(> .jv-open:not([hidden])) > #u-ws{padding-top:32px}}
 
 
-@media (max-width:599.98px){.fun-now .fun-pic{height:30px}}
+@media (max-width:599.98px){.fun-now .fun-pic{height:28px}}
+@media (min-width:380px) and (max-width:599.98px){.fun-now>span:last-child{max-width:112px}}
 </style>
 <script data-src="modules/05-turbomachinery/lessons/m3/fun/rise.js">
 
@@ -6500,9 +6501,11 @@ const phone = () => matchMedia('(max-width:599.98px)').matches, scroller = e => 
 
 const still = async els => { let was = '', same = 0; for (let i = 0; i < 180 && same < 6; i++) { await frame(); const now = els.map(e => e.getBoundingClientRect()).map(r => `${Math.round(r.top)} ${Math.round(r.bottom)}`).join(); same = now === was ? same + 1 : 0; was = now; } };
 
-const up = async first => { const sc = scroller(first); if (!sc || !sc.tall || !phone()) return false; sc.tall(true); await still([first, sc]); if (!first.isConnected) return false;
+const up = async (first, last) => { const sc = scroller(first); if (!sc || !sc.tall || !phone()) return false; const tabs = sc.querySelector('.u-seg:not([hidden])'), need = last ? last.getBoundingClientRect().bottom - first.getBoundingClientRect().top : Infinity;
+  if (need > sc.clientHeight - (tabs ? tabs.offsetHeight : 0) - 28) sc.tall(true); await still([first, sc]); if (!first.isConnected) return false;
   const seg = sc.querySelector('.u-seg:not([hidden])'), lo = sc.getBoundingClientRect().top + (seg ? seg.offsetHeight : 0) + 12; sc.scrollTop += Math.round(first.getBoundingClientRect().top - lo); return true; };
-const down = e => { const sc = scroller(e); if (sc && sc.tall) sc.tall(false); };
+
+const down = async e => { const sc = scroller(e); if (!sc || !sc.tall) return; sc.tall(false); await still([sc]); };
 window.M3Rise = { up, down };
 let turn = 0; const look = async ask => { const my = ++turn, fb = ask.querySelector('.fb'), go = ask.querySelector(':scope > .go'), seen = () => [fb, go].filter(e => e && !e.hidden && e.offsetParent); if (!phone() || !seen().length) return;
   await still(seen()); const E = seen(), sc = scroller(ask); if (my !== turn || !E.length || !sc) return; const S = sc.getBoundingClientRect(); if (Math.max(...E.map(e => e.getBoundingClientRect().bottom)) <= Math.min(S.bottom, innerHeight)) return;
@@ -6703,7 +6706,7 @@ const WORK = svg('work', 'The compressor again, whole, with all its eight rows o
 const E = window.M3_ENGINE, EW = 336, EH = r1(EW * E.h / E.w), BX = i => 78 + i * 42, bar = i => 16 + i * 10;
 const ESN = svg('esn', 'ESN 011, the course’s big airliner engine, cut open, with a ring round its compressor. Under it, rows of blades come in one after the other, and the air behind each row is squeezed a little more.',
   `<image href="${E.src}" x="32" y="-6" width="${EW}" height="${EH}"/><text x="352" y="30" text-anchor="middle" style="font-size:20px">ESN 011</text><g class="o-on k-ours"><ellipse class="glow" cx="${r1(32 + 458 / 900 * EW)}" cy="${r1(-6 + 282 / 594 * EH)}" rx="42" ry="33" fill="none" stroke="var(--jo-sun)" stroke-width="4"/></g>
-<path d="M40 318H360" stroke="var(--jo-metal-3)" stroke-width="4" stroke-linecap="round"/>${Array.from({ length: 7 }, (_, i) => `<g class="o-on k-${i ? 'stack' : 'one'} pile" style="--i:${i}"><rect x="${BX(i) - 17}" y="${318 - bar(i)}" width="34" height="${bar(i)}" fill="var(--jo-cool)" opacity="${r1(.35 + i * .09)}"/><path d="${blade(BX(i) - 1, 300, 13)}" fill="var(--jo-metal-1)" stroke="var(--jo-top)" stroke-width="1.5"/></g>`).join('')}<g class="o-on k-one"><text x="60" y="262" text-anchor="middle">one row</text></g><g class="o-on k-stack"><text x="352" y="232" text-anchor="end">more and more</text></g>`);
+<path d="M40 318H360" stroke="var(--jo-metal-3)" stroke-width="4" stroke-linecap="round"/>${Array.from({ length: 7 }, (_, i) => `<g class="o-on k-${i ? 'stack' : 'one'} pile" style="--i:${i}"><rect x="${BX(i) - 17}" y="${318 - bar(i)}" width="34" height="${bar(i)}" fill="var(--jo-cool)" opacity="${r1(.35 + i * .09)}"/><path d="${blade(BX(i) - 1, 300, 13)}" fill="var(--jo-metal-1)" stroke="var(--jo-top)" stroke-width="1.5"/></g>`).join('')}<g class="o-on k-one"><text x="60" y="262" text-anchor="middle" style="font-size:22px">one row</text></g><g class="o-on k-stack"><text x="352" y="232" text-anchor="end" style="font-size:22px">more and more</text></g>`);
 
 const LINES = [
   { t: 0, scene: 'plan', say: 'This really happened. In 1938, two engineers want to squeeze air with spinning blades.', moves: { year: 1.7 } },
@@ -6716,7 +6719,7 @@ const LINES = [
 
 const CSS = `.jo{--jo-plan:var(--fun-plan,#8fbcf0);--jo-blue:color-mix(in srgb,var(--jo-high) 62%,var(--jo-top));--jo-back:linear-gradient(var(--jo-top),color-mix(in srgb,var(--jo-metal-3) 52%,var(--jo-top)) 52%,var(--jo-top))}
 .jo .tn{animation:m3o-turn .34s linear infinite}.jo .more{transition-delay:calc(var(--i)*.13s)}.jo .pile{transition-delay:calc(var(--i)*.2s)}
-.jo .sh{opacity:0}.m-bang .sh{animation:m3o-fly 1.1s cubic-bezier(.2,.7,.5,1) both}.m-bang .lost,.m-bang .stopA{opacity:0;transition:opacity .12s}.m-bang .keep .tn{animation-play-state:paused}.m-bang .mach{animation:m3o-jolt .09s linear 7 alternate}.m-bang .burst{animation:m3o-burst .9s ease-out both;transform-origin:192px 146px}
+.jo .sh{opacity:0;transform-box:fill-box;transform-origin:center}.m-bang .sh{animation:m3o-fly 1.1s cubic-bezier(.2,.7,.5,1) both}.m-bang .lost,.m-bang .stopA{opacity:0;transition:opacity .12s}.m-bang .s-run .keep .tn{animation-play-state:paused}.m-bang .mach{animation:m3o-jolt .09s linear 7 alternate}.m-bang .burst{animation:m3o-burst .9s ease-out both;transform-origin:192px 146px}
 .jo .tipoff{transform:translate(70px,150px) rotate(74deg);transform-origin:194px 90px}
 .jo .hand{transform-origin:330px 26px;transform:rotate(-95deg);transition:transform 1.4s ease-out}.m-works .hand{transform:rotate(60deg)}
 @keyframes m3o-turn{to{transform:translateY(17px)}}@keyframes m3o-fly{from{opacity:1;transform:none}to{opacity:1;transform:translate(var(--dx),var(--dy)) rotate(var(--r))}}@keyframes m3o-jolt{from{transform:translate(-3px,1px)}to{transform:translate(3px,-2px)}}@keyframes m3o-burst{from{opacity:1;transform:scale(.3)}60%{opacity:1}to{opacity:0;transform:scale(1.5)}}
@@ -8900,7 +8903,7 @@ html.u-short .u-seg > a{margin-top:var(--sp-3)}
     q('form.predict').onsubmit = e => { e.preventDefault(); const a = read(q('#dpn').value), msg = badN(a);
       if (msg) { q('.fbp').innerHTML = msg; q('#dpn').focus({ preventScroll: true }); requestAnimationFrame(() => q('.fbp').scrollIntoView({ block: 'nearest', behavior: 'auto' })); return; }
       pred = a; if (!(saved() || {}).pred) saved({ pred, hand: 0 }); q('form.predict').querySelectorAll('input, button').forEach(x => { x.disabled = true; });
-      q('.fbp').innerHTML = `<p><strong>Prediction saved: ${f(a)} stage${a > 1 ? 's' : ''}.</strong></p>`; q('.tools').hidden = false; hands(); if (!(saved() || {}).hand) requestAnimationFrame(() => M3Rise.up(q('.fbp'))); };
+      q('.fbp').innerHTML = `<p><strong>Prediction saved: ${f(a)} stage${a > 1 ? 's' : ''}.</strong></p>`; q('.tools').hidden = false; hands(); if (!(saved() || {}).hand) requestAnimationFrame(() => M3Rise.up(q('.fbp'), q('.hand form'))); };
 
     const pad = { strokes: [], text: '', calc: '' }, panel = k => q('.panel.' + k), vals = [['new total work', A.NEW_DH, 'J/kg'], ['shaft speed N', M.N2, 'rpm'], ['mean radius r', A.RM, 'm'], ['φ', A.PHI, '']];
     const boxNow = () => [...el.querySelectorAll('.hand input:not(:disabled), #dap:not(:disabled)')].find(x => x.offsetParent), calc = () => { if (!panel('calc').hidden) LP.calcPanel(panel('calc'), pad, { vals }, boxNow()); };
@@ -8930,7 +8933,7 @@ html.u-short .u-seg > a{margin-top:var(--sp-3)}
       const bad = () => setTimeout(() => { inp.setAttribute('aria-invalid', 'true'); inp.focus({ preventScroll: true }); inp.select(); }, 0);
       fm.onsubmit = e => { e.preventDefault(); const raw = inp.value, uc = s.unit && LP.unitCheck ? LP.unitCheck(raw, s.unit) : null;
         if (uc) { say(p, uc.ask ? '' : 'bad', uc.ask ? `${uc.ask} Not counted as wrong.` : `<strong>Not yet.</strong> ${uc.wrong}`); bad(); return near(p); }
-        const m = M.judge(s, raw); if (!m) { keep({ typed: { ...((saved() || {}).typed || {}), [s.k]: raw.trim() } }); end(); M3Rise.down(el); return next(i); }
+        const m = M.judge(s, raw); if (!m) { keep({ typed: { ...((saved() || {}).typed || {}), [s.k]: raw.trim() } }); end(); next(i); M3Rise.down(el).then(() => { const w = q('.hand').lastElementChild; if (w && q('.model').hidden) near(w.previousElementSibling); }); return; }
         if (m.note) { say(p, '', `${m.msg} Not counted as wrong.`); inp.focus({ preventScroll: true }); return near(p); }
         miss++; say(p, 'bad', `<strong>Not yet.</strong> ${m.msg}${miss > 1 ? ' <button type="button" class="mini show">Show me this step</button>' : ''}`); bad(); near(p);
         const b = p.querySelector('.show'); if (b) b.onclick = () => { say(p, '', `<strong>Worked:</strong> ${s.work} Type the result in the box to go on.`); inp.focus({ preventScroll: true }); inp.select(); near(p); }; };
