@@ -25,7 +25,7 @@ const B = [
 { ch: 0, pic: P.hook,
   ask: { guess: true, q: 'What stops one compressor stage from doing much more work?', choices: ['The turbine cannot supply more power', 'The blades would break', 'The air would stop following the blades'], ans: 2,
     whyNot: ['Fewer stages would need the same total power.', 'Strength limits the blade speed. But the air gives up first.', ''],
-    why: 'The air sets the limit. In that machine, too, the blades were not too weak: the air had stopped following them. Next: why.' },
+    why: 'The air sets the limit. The wrecked blades were not too weak, either: the air had stopped following them. Next: why.' },
   tone: 'encouraging', say: 'Guess first. What limits one compressor stage?' },
 
 /* the learner says what the wider passage does; the explanation (and "Explain again") waits for that tap: kit/fun/find.js */
