@@ -53,12 +53,12 @@ const ESN = svg('esn', 'ESN 011, the course’s big airliner engine, cut open. A
 
 const LINES = [
   { t: 0, scene: 'mars', say: 'April 2021. A tiny helicopter stands on Mars.' },
-  { t: 3.7, scene: 'mars', say: 'The air there is so thin... there’s hardly anything to push on.', moves: { thin: .5 } },
-  { t: 7.8, scene: 'mars', say: 'Its blades start to spin. Fast. Much faster than helicopter blades on Earth.', moves: { spin: .3 } },
-  { t: 12.7, scene: 'mars', say: 'And it flies! Thirty-nine seconds, on another planet.', moves: { fly: .2 } },
-  { t: 16.4, scene: 'blade', say: 'So how much work does a spinning blade do on the air?', moves: { ask: 1.4 } },
-  { t: 19.8, scene: 'esn', say: 'Our own engine’s fan gives the air more than forty megawatts.', moves: { mw: 1.2 } },
-  { t: 23.3, scene: 'esn', say: 'One equation works for both. Let’s find it.', moves: { one: .2 } }];
+  { t: 5.1, scene: 'mars', say: 'The air there is so thin... there’s hardly anything to push on.', moves: { thin: 1.25 } },
+  { t: 9.71, scene: 'mars', say: 'Its blades start to spin. Fast! Much faster than helicopter blades on Earth.', moves: { spin: 1.18 } },
+  { t: 15.65, scene: 'mars', say: 'And it flies! Thirty-nine seconds, on another planet.', moves: { fly: 0.32 } },
+  { t: 20.56, scene: 'blade', say: 'So how much work does a spinning blade do on the air?', moves: { ask: 0.43 } },
+  { t: 24.28, scene: 'esn', say: 'Our own engine’s fan gives the air more than forty megawatts.', moves: { mw: 2.14 } },
+  { t: 28.29, scene: 'esn', say: 'One equation works for both. Let’s find it.', moves: { one: 0.18 } }];
 
 /* the dust in the sky, the rust of the ground and the dark of the carbon are mixed from the opening's own colours */
 const mix = (a, p, b) => `color-mix(in srgb,var(--jo-${a}) ${p}%,var(--jo-${b}))`;
@@ -71,7 +71,7 @@ const CSS = `.jo{--jo-m1tan:${mix('sun', 48, 'tail')};--jo-m1high:${mix('m1tan',
 @keyframes m1o-turn{50%{transform:scaleX(-1)}}@keyframes m1o-sweep{from{transform:rotate(2deg)}to{transform:rotate(-3deg)}}
 @media (max-height:480px) and (min-width:560px){.jo .m1w{clip-path:url(#jo-m1frame)}}`;
 
-window.JetOpen.make({ id: 'm1', lines: LINES, end: 26.4, css: CSS, voice: () => window.M1_OPEN_VOICE,
+window.JetOpen.make({ id: 'm1', lines: LINES, end: 30.7, css: CSS, voice: () => window.M1_OPEN_VOICE,
   scenes: { mars: MARS, blade: CLOSE, esn: ESN },
   card: { title: 'Meet ESN 011', who: 'This is ESN 011, the airliner engine you help to build and test in this course.',
     can: 'At the end you can find the work a fan, a turbocharger or a turbine does on each kilogram of air. You can tell when a blade asks too much of the air, and find the slowest fan that still works.' } });
