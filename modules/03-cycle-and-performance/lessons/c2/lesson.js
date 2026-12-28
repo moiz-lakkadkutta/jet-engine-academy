@@ -77,7 +77,12 @@ const B = [
     whyNot: ['This is the usual guess. But the flame temperature cancelled out of η: only the pressure ratio is left.', '', 'More heat is thrown away, but more heat goes in too, in the same proportion.'],
     why: `It stays at ${PCT} %. The loop gets bigger, but the shares stay the same. What the hotter flame buys is work from each kilogram: ${f(H.w)} kJ instead of ${f(L.w)} kJ. So a smaller, lighter core can do the same job. In a real core, with losses, a hotter flame does raise the core’s efficiency a little (unit c5). The whole engine gains only if the extra work drives a bigger fan (unit c6).` },
   tone: 'curious', say: 'Now make the flame hotter, with the same squeeze. Is the loop more efficient?' },
-{ ch: 3, pic: P.curves, picNarrow: P.curvesNarrow,
+/* the learner says first what happens to the work; the line (and "Explain again") waits for that tap: kit/fun/find.js, fun/quiet.js */
+{ ch: 3, pic: P.curves, picNarrow: P.curvesNarrow, find: 'Your turn first: what happens to the work from each kilogram?',
+  ask: { q: 'Keep the flame as it is, and squeeze harder and harder. What happens to the work you get from each kilogram of air?', choices: ['It keeps growing', 'It grows, then falls', 'It stays the same'], ans: 1,
+    whyNot: ['The share keeps growing, but the share of what? Think how hot the air is when it reaches the flame.', '', 'That is what the flame did to the share. Here the squeeze changes, and with it the heat you can still add.'],
+    hints: ['Work is a share of the heat you put in. The squeeze makes the share bigger. What does it do to the heat in?', 'The flame stays at the same temperature. The air arrives hotter and hotter. How much room is left to add heat?'],
+    why: 'It grows, then falls. A bigger share of less and less heat gives less work in the end.' },
   eq: [['w|w|v', 'e|=|o', 'i|q<sub>in</sub>|v', 'm|−|o', 'o|q<sub>out</sub>|v']],
   eqAt: { 0: [['n|η|v', 'e|=|o', '1|1|n', 'm|−|o', `r|1/r<sup>${EX}</sup>|v`]], 3: [['w|w|v', 'e|=|o', 'i|q<sub>in</sub>|v', 'm|−|o', 'o|q<sub>out</sub>|v']] },
   say: `So why not squeeze for ever? Each extra squeeze buys less than the one before. The air also arrives at the flame already hotter, which leaves less room to add heat. So the work from each kilogram peaks, then falls slowly: the top is nearly flat.`,
