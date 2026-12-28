@@ -6638,6 +6638,9 @@ html.rm .fun-toast button,html.rm .fun-pic *{animation:none!important}
 .fun-mini .fun-pic .fun-far{stroke-width:2.500}
 .fun-runs .t3-spin{animation:t3f-spin 1.1s linear infinite;transform-box:fill-box;transform-origin:50% 50%}.fun-runs .t3-glow{animation:t3f-glow .7s ease-in-out infinite alternate}
 @keyframes t3f-spin{to{transform:rotate(360deg)}}@keyframes t3f-glow{to{opacity:.55}}
+
+
+@media (min-width:380px) and (max-width:599.98px){.fun-now>span:last-child{max-width:112px}}
 </style>
 <script data-src="kit/fun/open.js">
 
@@ -6979,7 +6982,7 @@ const B = [
   more: `${f(T.Wcr)} kg/s is ${f(100 * T.share)} % of ${f(T.Wto)} kg/s. If the fan only turned slower, it would still get ${f(100 * T.N)} %. So most of the change has another cause.` },
 { ch: 0, pic: P.fans, ask: { guess: true, q: `At cruise the fan gets only ${f(100 * T.share)} % of the air it took in at take-off, each second. What is the main reason?<span class="qs">Any guess will do: it is not marked.</span>`, choices: ['The fan turns much slower at cruise', 'The air itself is different up there', 'The engine is flying too fast to swallow the air'], ans: 1,
   whyNot: [`It turns a little slower, at ${f(100 * T.N)} % of the speed. That explains only a small part.`, '', 'Flying fast helps: it packs the air together in front of the engine.'],
-  why: `The slower fan explains only a small part: it still turns at ${f(100 * T.N)} % of the speed. Flying fast helps: it packs the air in front of the engine. So look at the air itself. What is different about it up there? We test that next.` },
+  why: `The slower fan explains only a small part: it still turns at ${f(100 * T.N)} % of the speed. Flying fast helps: it packs the air. So what is different about the air itself?` },
   tone: 'encouraging', say: 'Guess first. Where did the air go?' },
 
 { ch: 1, pic: P.press,
@@ -6996,9 +6999,9 @@ const B = [
   ask: { q: 'Density, ρ, is the mass in each cubic metre: ρ = m ÷ V. Start from pV = mRT. Write ρ using only p, R and T.' + story('The idea: more pressure packs the gas, more heat spreads it.', 8), expr: 'p/(R*T)', vars: { p: [20000, 400000], R: [180, 2100], T: [215, 900] }, formulaHint: capT,
     hints: ['You want m ÷ V on one side. Divide both sides of pV = mRT by V.', 'Now p = (m ÷ V) × RT = ρRT. Divide by RT.'],
     traps: [['R*T/p', 'Turned over: that is the room one kilogram takes, in m³/kg. Which units does density have?'], ['p/R*T', 'Brackets: divide by the whole of RT.'], ['p*R*T', 'This grows when the gas gets hotter. At one pressure, does hot gas get denser?'], ['p/T', 'R is still there: divide by R too.']],
-    why: 'Start from pV = mRT.<br>Divide both sides by V: p = (m ÷ V) × RT.<br>m ÷ V is ρ, so p = ρRT.<br>Divide both sides by RT: ρ = p ÷ (RT).<br>More pressure packs the gas together. More heat spreads it out. V is gone: it does not matter how much space you look at.<br>So hot air is thin, and thin air gives wings less lift. That is why some planes could not take off on a very hot day in Phoenix.' },
+    why: 'Divide pV = mRT by V: p = (m ÷ V) × RT.<br>m ÷ V is ρ, so p = ρRT.<br>Divide by RT: ρ = p ÷ (RT).<br>Pressure packs the gas, heat spreads it. So hot air is thin, and lifts wings less. That is why some planes in Phoenix could not take off.' },
   tone: 'encouraging', say: 'Your turn. Density, rho, is the mass in each cubic metre. Write it from the gas law.',
-  more: 'Density is how tightly the gas is packed. pV = mRT has m and V in it, and you want m ÷ V. One division gets you there.' },
+  more: 'Density is how tightly the gas is packed. pV = mRT has m and V in it, and you want m ÷ V. One division gets you there, and V is gone: it does not matter how much space you look at.' },
 
 { ch: 2, pic: P.two, ask: { q: `At cruise the air is at ${f(T.Tc, 1)} K, ${f(T.drop)} degrees colder than on the runway. Is each cubic metre of it heavier than on the runway, or lighter?${story('Guess, or go on.', 10, 'Skip to the picture that shows the answer')}`, choices: ['Heavier', 'Lighter', 'The same'], ans: 1,
     hints: ['ρ = p ÷ (RT). Which two things have changed up there?'],
