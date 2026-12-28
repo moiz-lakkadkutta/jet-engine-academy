@@ -97,7 +97,7 @@ const B = [
 ];
 
 window.LESSON = {
-  id: 't3-watch', v: 2, title: 'Where did the air go?', tag: 't3 · Watch · 4 min to listen, about 12 with the questions',
+  id: 't3-watch', v: 2, title: 'Where did the air go?', tag: 't3 · Watch · 4 min to listen, about 15 with the questions',
   chapters: ['The missing air', 'Count the gas', 'Up there', 'What a degree costs'], steps: B, sources: SRC, back: 'index.html', backLabel: 'Back to the unit', keyHref: 'index.html#key',
   recap: ['Gas law: pV = mRT. Pressure in pascals from empty space (add the outside pressure to a gauge reading), temperature in kelvin. Each gas has its own R.', 'A sealed gas keeps m and R, so pV ÷ T stays the same: p₁V₁/T₁ = p₂V₂/T₂.', `Density ρ = p ÷ (RT). At ESN 011’s cruise altitude it is ${f(T.rhoC, 3)} kg/m³, ${f(100 * T.left)} % of the runway’s. Colder air is denser, unless its pressure falls by more.`, 'cp − cv = R, because a gas that can push its surroundings away also does work. γ = cp ÷ cv, and cp = γR ÷ (γ − 1).', `cp climbs with temperature. Take the average of the two ends, then use w = cp ΔT: ${f(T.w)} kJ for each kilogram in ESN 011’s core compressors.`],
   next: { label: 'Next', title: 'start practising', href: 'index.html#practise' },

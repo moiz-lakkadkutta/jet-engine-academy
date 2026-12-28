@@ -1674,7 +1674,7 @@ header .hkeys{display:none;font-size:var(--fs-min);color:var(--ink-3)}
       deep: Object.freeze([]), gate: Object.freeze(['f3.design']),
       page: 'modules/00-foundations/units/f3.html' }),
 
-    t3: Object.freeze({ id: 't3', title: 'Where did the air go?', minutes: 90, skills: Object.freeze(['t3.mass', 't3.state', 't3.rho', 't3.gamma', 't3.meancp', 't3.derive']),
+    t3: Object.freeze({ id: 't3', title: 'Where did the air go?', minutes: 70, skills: Object.freeze(['t3.mass', 't3.state', 't3.rho', 't3.gamma', 't3.meancp', 't3.derive']),
       deep: Object.freeze(['t3.exam']), gate: Object.freeze(['t3.design']),
       page: 'modules/02-thermofluids/units/t3.html' })
   });
@@ -7051,7 +7051,7 @@ const B = [
 ];
 
 window.LESSON = {
-  id: 't3-watch', v: 2, title: 'Where did the air go?', tag: 't3 · Watch · 4 min to listen, about 12 with the questions',
+  id: 't3-watch', v: 2, title: 'Where did the air go?', tag: 't3 · Watch · 4 min to listen, about 15 with the questions',
   chapters: ['The missing air', 'Count the gas', 'Up there', 'What a degree costs'], steps: B, sources: SRC, back: 'index.html', backLabel: 'Back to the unit', keyHref: 'index.html#key',
   recap: ['Gas law: pV = mRT. Pressure in pascals from empty space (add the outside pressure to a gauge reading), temperature in kelvin. Each gas has its own R.', 'A sealed gas keeps m and R, so pV ÷ T stays the same: p₁V₁/T₁ = p₂V₂/T₂.', `Density ρ = p ÷ (RT). At ESN 011’s cruise altitude it is ${f(T.rhoC, 3)} kg/m³, ${f(100 * T.left)} % of the runway’s. Colder air is denser, unless its pressure falls by more.`, 'cp − cv = R, because a gas that can push its surroundings away also does work. γ = cp ÷ cv, and cp = γR ÷ (γ − 1).', `cp climbs with temperature. Take the average of the two ends, then use w = cp ΔT: ${f(T.w)} kJ for each kilogram in ESN 011’s core compressors.`],
   next: { label: 'Next', title: 'start practising', href: 'index.html#practise' },
@@ -7996,7 +7996,7 @@ function line() {
   if (form === 'open') {
     const q = massIn(s.T, s.p) / M0;
     if (place_ === 'runway') return `One cubic metre on the runway, on a standard day: ${f(M0, 3)} kg of air. Now take the box somewhere else.`;
-    if (place_ === 'phoenix') return `As hot as Phoenix that day. The box is the same, but it holds ${f(100 * (1 - q))} % less air. Wings and engines get less, too.`;
+    if (place_ === 'phoenix') return `As hot as Phoenix that day. Same box, ${f(100 * (1 - q))} % less air in it. Wings and engines get less, too.`;
     if (place_ === 'cruise') return `Where ESN 011 cruises: only ${f(massIn(s.T, s.p), 3)} kg. The cold packs the air. The low pressure spreads it far more.`;
     return q > 1.005 ? 'More air has come in: it is packed more tightly here.' : q < .995 ? 'Some of the air has left: it is spread out more here.' : 'As much air as on the runway.';
   }
@@ -8773,8 +8773,8 @@ html.u-short .u-seg > a{margin-top:var(--sp-3)}
   <ol class="parts" id="parts"></ol>
 
   <section class="part" id="check"><h2>1 · Check what you already know</h2><p class="why">Two questions from earlier units, on your own: converting units (f1), and the work that squeezes air (t1). About 4 min. If you miss one, you get a link to the lesson that teaches it.</p><div class="mount"></div></section>
-  <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">About 12 min with the questions, 4 of them listening. You write the formula for density yourself, then use it on the air where ESN 011 cruises.</p><div class="mount"><a class="btn primary" href="#watch">▶ Watch: Where did the air go?</a></div></section>
-  <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">Here for the story? <a href="#do">Skip to the cooler</a>. Six missions, one for each skill. Three right answers finish a mission and build a part of ESN 011’s high-altitude test room. A miss costs nothing. Your progress saves, so stop whenever you like. About 50 min for all six, about 8 min each. To master a skill, practise more until it sticks. That is extra, and best over several days. Each skill starts as a worked example, then guided (the formula skill: with the first step shown), then on your own. Three clean answers on your own master it, with every type of problem in it done clean once. A right answer on a later try, or with a hint, counts for the mission, but not for mastery.</p><p class="why"><strong>A good goal for today:</strong> the first mission. You can then say how many kilograms of air are in a tyre, a tank or a cabin.</p><div class="mount"></div></section>
+  <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">About 15 min with the questions, 4 of them listening. You write the formula for density yourself, then use it on the air where ESN 011 cruises.</p><div class="mount"><a class="btn primary" href="#watch">▶ Watch: Where did the air go?</a></div></section>
+  <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">Here for the story? <a href="#do">Skip to the cooler</a>. Six missions, one for each skill. Three right answers finish a mission and build a part of ESN 011’s high-altitude test room. A miss costs nothing. Your progress saves, so stop whenever you like. About 45 min for all six, 7 to 8 min each. To master a skill, practise more until it sticks. That is extra, and best over several days. Each skill starts as a worked example, then guided (the formula skill: with the first step shown), then on your own. Three clean answers on your own master it, with every type of problem in it done clean once. A right answer on a later try, or with a hint, counts for the mission, but not for mastery.</p><p class="why"><strong>A good goal for today:</strong> the first mission. You can then say how many kilograms of air are in a tyre, a tank or a cabin.</p><div class="mount"></div></section>
   <section class="part" id="do"><h2>4 · Do: how much cooler is too much?</h2><p class="why">Choose an air cooler for a ground version of ESN 011. Predict first, then explore a live model. To pass, also check one cooler by hand. About 8 min. Only here for the story? Explore the model, and skip the numbers. For exams, go on to the optional <a href="#deep">exam depth part</a>.</p><div class="mount"></div></section>
 
   <section class="part" id="deep"><h2>5 · Going further: exam depth <span class="opt">optional</span></h2><p class="why">Optional, and not needed to master the unit. Three exam questions about the power of a compressor: two start from a gas’s molar mass, and one uses a table of enthalpy. About 30 min. Four short notes first.</p>
@@ -8895,7 +8895,7 @@ html.u-short .u-seg > a{margin-top:var(--sp-3)}
   };
   const status = () => {
     const st = P.state(), m = SKILLS.filter(id => P.skill(id).mastered).length;
-    const parts = [['check', 'Check', st.done['t3.check'], st.done['t3.check'] ? 'done' : 'earlier skills, 4 min'], ['watch', 'Watch', st.done['t3.watch'], st.done['t3.watch'] ? 'watched' : 'about 12 min with questions'], ['practise', 'Practise', m === SKILLS.length, `${m} of ${SKILLS.length} mastered, 15 min per skill`], ['do', 'Do', st.done['t3.design'], st.done['t3.design'] ? 'passed' : 'design task, 8 min']];
+    const parts = [['check', 'Check', st.done['t3.check'], st.done['t3.check'] ? 'done' : 'earlier skills, 4 min'], ['watch', 'Watch', st.done['t3.watch'], st.done['t3.watch'] ? 'watched' : 'about 15 min with questions'], ['practise', 'Practise', m === SKILLS.length, `${m} of ${SKILLS.length} mastered`], ['do', 'Do', st.done['t3.design'], st.done['t3.design'] ? 'passed' : 'design task, 8 min']];
     const nextId = (parts.find(p => !p[2]) || [])[0];
 
     document.querySelectorAll('section.part .mount > .btn').forEach(b => b.classList.toggle('primary', b.closest('section.part').id === nextId));

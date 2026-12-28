@@ -18,7 +18,7 @@ A sealed bag of crisps swells in the cabin as the aircraft climbs. No air got in
 
 **The wrong belief the learner tests:** "Cold air is denser, so the air at cruise is denser." The first half is true at equal pressure. At cruise the cold alone would make air 1.32 times denser, but the pressure is only 0.235 of sea level, and pressure wins. It is asked before the lesson gives it away (step 7), and again in Practise with a number the learner doesn't need.
 
-## Watch (≤ 4 min to listen, about 10 with the questions)
+## Watch (4 min to listen, about 15 with the questions)
 
 At most 545 spoken words, at most two new symbols per step.
 

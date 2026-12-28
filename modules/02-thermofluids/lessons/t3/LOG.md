@@ -6,7 +6,7 @@
 | Skeleton | about 21:05 | Factory, `--force` because brief.md was there. |
 | Build and unit checks | from 21:05, end not recorded | Numbers, 6 skills, 16 Watch steps, 16 pictures with the model, own design-task flow, tests. The split was not timed. |
 
-Listening time is an estimate: 528 spoken words at about 138 words a minute is just under 4 minutes. No voice was made. The 12 min for the Watch, 15 min a skill and 8 min for the Do are estimates too; nobody has timed them.
+Listening time is an estimate: 528 spoken words at about 138 words a minute is just under 4 minutes. No voice was made. The page then said 12 min for the Watch, 15 min a skill and 8 min for the Do: estimates, replaced on 28 December (below).
 
 ## Changes from the approved brief
 
@@ -180,3 +180,17 @@ Listening time is an estimate: 528 spoken words at about 138 words a minute is j
 - Added: the Phoenix opening, eight missions, three right answers to finish one, the question before step 11, the glass box at steps 6, 10 and 11. Every step, problem, skill and stored progress stays.
 - A second reader found that a lid freed after a locked warm-up stayed still, though the warmer air would push it up at once. Now changing the lid brings new air. "The two cancel" was said when only one thing had changed; a slider beside a place took its name but not its numbers; "flights are cancelled" sounded like all flights. All repaired.
 - skills.js: only the choice of the next problem type asks the running mission first. Without missions (review page, other lessons) it works as before.
+
+### The time: about 70 minutes
+
+Counted the way f1's, f2's, f3's and t1's were: every part once, with three right answers for each skill.
+
+| Part | Counted | Minutes |
+|---|---|---|
+| Check | 2 questions | 4 |
+| Watch | 4 min to listen, 7 questions | 15 |
+| Practise | 6 skills × 3 right answers = 18 problems, about 2½ min each | 45 |
+| Do | a prediction, the live model, one cooler by hand | 8 |
+
+- Together 72, said as "about 70". It is an estimate: nobody has been timed on t3. 2½ minutes a problem is an assumption, longer than the 2 minutes of f3 and t1, because most of these problems have two or three steps with units to change.
+- The page said 90 before, for mastering all six skills. **Not counted:** the opening (half a minute), the glass box, practising until it sticks, and exam depth (30 min, optional).

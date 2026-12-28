@@ -74,7 +74,7 @@ function line() {
   if (form === 'open') {
     const q = massIn(s.T, s.p) / M0;
     if (place_ === 'runway') return `One cubic metre on the runway, on a standard day: ${f(M0, 3)} kg of air. Now take the box somewhere else.`;
-    if (place_ === 'phoenix') return `As hot as Phoenix that day. The box is the same, but it holds ${f(100 * (1 - q))} % less air. Wings and engines get less, too.`;
+    if (place_ === 'phoenix') return `As hot as Phoenix that day. Same box, ${f(100 * (1 - q))} % less air in it. Wings and engines get less, too.`;
     if (place_ === 'cruise') return `Where ESN 011 cruises: only ${f(massIn(s.T, s.p), 3)} kg. The cold packs the air. The low pressure spreads it far more.`;
     return q > 1.005 ? 'More air has come in: it is packed more tightly here.' : q < .995 ? 'Some of the air has left: it is spread out more here.' : 'As much air as on the runway.';
   }
