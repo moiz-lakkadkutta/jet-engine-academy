@@ -6341,7 +6341,7 @@ const engine = (x, y, r) => { const L = 62, p = (a, b) => `${(x + a).toFixed(1)}
 const lanes = (x, y, h, len, n, gap, t, dash = gap * .55) => Array.from({ length: n }, (_, i) => { const yy = n === 1 ? y : y - h + 2 * h * i / (n - 1); return `<path class="air run" style="--p:${gap};--t:${t}s;stroke-dasharray:${dash.toFixed(0)} ${(gap - dash).toFixed(0)}" d="M${(x + (i % 2) * 7).toFixed(1)} ${yy.toFixed(1)}h${(len - (i % 2) * 7).toFixed(1)}"/>`; }).join('');
 
 
-const split = (x, y, w, h, s, id) => `<rect x="${x}" y="${y}" width="${(w * s).toFixed(1)}" height="${h}" class="solid pu"/><rect x="${(x + w * s).toFixed(1)}" y="${y}" width="${(w * (1 - s)).toFixed(1)}" height="${h}" class="wk"/><rect x="${(x + w * s).toFixed(1)}" y="${y}" width="${(w * (1 - s)).toFixed(1)}" height="${h}" fill="url(#${id})"/><rect x="${x}" y="${y}" width="${w.toFixed(1)}" height="${h}" class="ln2"/>`;
+const split = (x, y, w, h, s, id, got = 'solid pu', rest = 'wk') => `<rect x="${x}" y="${y}" width="${(w * s).toFixed(1)}" height="${h}" class="${got}"/>${rest && `<rect x="${(x + w * s).toFixed(1)}" y="${y}" width="${(w * (1 - s)).toFixed(1)}" height="${h}" class="${rest}"/>`}<rect x="${(x + w * s).toFixed(1)}" y="${y}" width="${(w * (1 - s)).toFixed(1)}" height="${h}" fill="url(#${id})"/><rect x="${x}" y="${y}" width="${w.toFixed(1)}" height="${h}" class="ln2"/>`;
 const d = pts => 'M' + pts.map(p => p.map(v => v.toFixed(1)).join(' ')).join('L');
 Object.assign(P, { cue, txt, svg, hatchDef, arrow, engine, lanes, split, d, f, STYLE });
 })();
@@ -6450,9 +6450,9 @@ P.fansStill = svg(480, 236, 'Two fans seen from the front. The old one takes in 
 }
 {
 
-  const x0 = 8, w = 464, row = (y, a, n, s) => `${txt(x0, y, a, '')}${txt(472, y, n, 'b', 'end')}${split(x0, y + 7, w, 14, s, 'c3e')}`;
+  const x0 = 8, w = 464, row = (y, a, n, s, ...kind) => `${txt(x0, y, a, '')}${txt(472, y, n, 'b', 'end')}${split(x0, y + 7, w, 14, s, 'c3e', ...kind)}`;
   P.end = svg(480, 226, `The fuel’s power passes through two jobs: ${pc(C.th)} becomes moving air, and ${pc(C.pr)} of that pushes the aircraft. Multiplied, ${pc(C.ov)} of the fuel’s power pushes. The design task: the smallest fan that turns ${pc(C.A.GOAL)} of the added power into thrust power.`,
-    `${cue(0, row(22, 'fuel into moving air', pc(C.th), C.th))}${cue(1, row(72, 'moving air into push', pc(C.pr), C.pr))}${cue(2, row(122, 'fuel into push', `${pc(C.th)} × ${pc(C.pr)} = ${pc(C.ov)}`, C.ov))}
+    `${cue(0, row(22, 'fuel into moving air', pc(C.th), C.th, 'tint', ''))}${cue(1, row(72, 'moving air into push', pc(C.pr), C.pr))}${cue(2, row(122, 'fuel into push', `${pc(C.th)} × ${pc(C.pr)} = ${pc(C.ov)}`, C.ov, 'solid pu', ''))}
     ${cue(3, `${fan(38, 190, 34)}${txt(88, 184, 'your design task', 'hd')}${txt(88, 214, `how big a fan for ${pc(C.A.GOAL)}?`)}`)}`, { defs: hatchDef('c3e') });
 }
 })();
