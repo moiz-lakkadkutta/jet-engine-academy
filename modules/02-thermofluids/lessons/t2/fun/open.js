@@ -115,5 +115,5 @@ const CSS = `.jo{${mix('wood-1', 'jo-sun', 58, 'jo-metal-2')}${mix('wood-2', 'fu
 window.JetOpen.make({ id: 't2', lines: LINES, end: 32.4, css: CSS, voice: () => window.T2_OPEN_VOICE,
   scenes: { paris: PARIS, steam: STEAM, desk: DESK, fire: FIRE, book: BOOK, every: EVERY, ask: ASK, esn: ESN },
   card: { title: 'Meet ESN 011', who: 'This is ESN 011, the airliner engine you help to build and test in this course.',
-    can: 'At the end you can tell how much heat any engine must give away, how much entropy a real machine makes, what that costs, and how to win work back from hot exhaust.' } });
+    can: 'At the end you can find the most work any engine can give, how much entropy a real machine makes, what that costs, and how to win work back from hot exhaust.' } });
 })();
