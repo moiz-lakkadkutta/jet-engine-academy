@@ -12,6 +12,7 @@
     {"run": "open.mjs", "args": ["--width", "{width}"]},
     {"run": "quiet.mjs"},
     {"run": "referee.mjs"},
+    {"run": "replies.mjs"},
     {"run": "routes.mjs"},
     {"run": "short.mjs"},
     {"run": "stage.mjs"},

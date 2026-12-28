@@ -23,10 +23,10 @@
 - **Picture description:** ESN 011 cut open at cruise, with its power drawn as streams. Fuel worth 26.5 megawatts goes into the engine. 9.5 megawatts of thrust power push the aircraft forward, through the engine’s mount. The other 17 megawatts leave at the back and spread out in the air behind, but still exist.
 - **Description, answered:** ESN 011’s power at cruise. The other 17 megawatts still exist, but heat can never all become work.
 - **Question:** The other 17 MW still exist, in the air behind the engine. Why can’t the engine turn all of it into thrust power?
-- **Choice 1:** It could: today’s engines are just not good enough yet → Better engines do win some of it back. But there is a part no engine can ever win, and you can calculate it.
-- **Choice 2:** The energy gets used up inside the engine → Energy is never used up: that is the first law. All of it can still be found, mostly as warm air.
+- **Choice 1:** It could: today’s engines are just not good enough yet → Better engines win some back, but never all.
+- **Choice 2:** The energy gets used up inside the engine → Energy is never used up. It is still there, mostly as warm air.
 - **Choice 3 (right):** Heat can never all be turned into work, by any engine
-- **After the answer:** Energy is never used up, and better design wins back only part of it. No engine, however good, can turn all of its heat into work. That is the second law of thermodynamics. The rest of this lesson shows why, and how much is out of reach.
+- **After the answer:** No engine, however good, can turn all of its heat into work. That is the second law of thermodynamics.
 
 ### Step 3
 
@@ -75,7 +75,7 @@
 ### Step 7
 
 - **Spoken:** Your turn. The best engine makes no entropy: the entropy that comes in goes out. What share of the heat becomes work?
-- **Explain again:** Two lines are enough. Energy: W = Qh − Qc. Entropy: Qh/Th = Qc/Tc, so Qc/Qh = Tc/Th. Put the second into the first. A real engine makes extra entropy, so it must throw away more heat than this.
+- **Explain again:** Two lines are enough. Energy: W = Qh − Qc. Entropy: Qh/Th = Qc/Tc, so Qc/Qh = Tc/Th. Put the second into the first. Skill or money cannot change this limit: only the two temperatures count. A real engine makes extra entropy, so it must throw away more heat than this.
 - **Picture labels:** Th / Qh / W / Tc / Qc / W/Qh = ?
 - **Picture description:** A perfect heat engine: heat Qh in at temperature Th, work W out, heat Qc out at temperature Tc. The same entropy goes in and out. The share W over Qh is the unknown.
 - **Description, answered:** A perfect heat engine: the share of heat that becomes work is 1 minus Tc over Th.
@@ -90,8 +90,7 @@
 - **After the answer:** 
 W = Qh − Qc, so W/Qh = 1 − Qc/Qh.
 Qh/Th = Qc/Tc, so Qc/Qh = Tc/Th.
-Put the second line into the first: W/Qh = 1 − Tc/Th.
-No heat engine working between these two temperatures can do better. Engineers call it the Carnot efficiency. Skill or money cannot change it: only the two temperatures count.
+So W/Qh = 1 − Tc/Th, the Carnot efficiency. No heat engine between these two temperatures can do better.
 
 ### Step 8
 
