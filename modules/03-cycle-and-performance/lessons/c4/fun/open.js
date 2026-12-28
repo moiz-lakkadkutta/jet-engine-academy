@@ -77,14 +77,14 @@ const E = window.C4_ENGINE,ESN =svg('esn','ESN 011, the course’s big airliner 
 
 /* the one table of times; a recording brings its own */
 const LINES=[
-  { t: .1, scene: 'roll', say: 'It’s 1986. A strange aircraft rolls down a runway in California.', moves: { roll: 2.1 } },
-  { t: 5, scene: 'tanks', say: 'Almost three quarters of its weight is fuel.', moves: { fill: .3 } },
-  { t: 8.2, scene: 'globe', say: 'It flies all the way around the world, without one stop.', moves: { round: 0 } },
-  { t: 12.4, scene: 'land', say: 'Nine days later, it lands where it began.', moves: { down: .9 } },
-  { t: 15.6, scene: 'safe', say: 'Both pilots are safe.', moves: { both: .1 } },
-  { t: 17.7, scene: 'tanks', say: 'Only 48 kilograms of fuel are left.', moves: { left: .3 } },
-  { t: 20.8, scene: 'cost', say: 'So how much fuel does a push cost?', moves: { ask: .5 } },
-  { t: 23.8, scene: 'esn', say: 'Let’s ask our own engine, ESN 011.', moves: { ours: .4 } }];
+  { t: 0, scene: 'roll', say: 'This really happened, in 1986. A strange aircraft rolls down a runway in California.', moves: { roll: 4.59 } },
+  { t: 7.23, scene: 'tanks', say: 'Almost three quarters of its weight... is fuel!', moves: { fill: 0.43 } },
+  { t: 10.66, scene: 'globe', say: 'And it flies all the way around the world, without one stop.', moves: { round: 0.25 } },
+  { t: 14.74, scene: 'land', say: 'Nine days later, it lands where it began.', moves: { down: 1 } },
+  { t: 17.4, scene: 'safe', say: 'Both pilots are safe.', moves: { both: 0 } },
+  { t: 19.64, scene: 'tanks', say: 'Only 48 kilograms of fuel are left!', moves: { left: 0.36 } },
+  { t: 22.89, scene: 'cost', say: 'So how much fuel does a push cost?', moves: { ask: 0.5 } },
+  { t: 25.86, scene: 'esn', say: 'Let’s ask our own engine, ESN 011.', moves: { ours: 0.43 } }];
 
 const mix=s=>s.split(' ').map(m=>{ const [n,a,p,b]=m.split(','); return `--jo-${n}:color-mix(in srgb,var(--jo-${a}) ${p}%,var(--jo-${b}))`; }).join(';');
 const CSS = `.jo{${mix('rose,tail,50,high gold,sun,74,tail hill1,high,60,rose brown,tail,50,metal-4 hill2,brown,55,top sand1,gold,62,metal-3 sand2,brown,62,metal-3 road,metal-3,50,top pale,sun,45,text deep,sun,62,tail sea,cold,45,high land,ok,38,metal-3 suit,high,35,top dusk,high,55,top')};--jo-back:var(--jo-top)}
@@ -97,7 +97,7 @@ const CSS = `.jo{${mix('rose,tail,50,high gold,sun,74,tail hill1,high,60,rose br
 @keyframes jo-spin{to{transform:rotate(360deg)}}@keyframes jo-hum{from{transform:translateY(-.5px)}to{transform:translateY(.5px)}}@keyframes jo-round{to{opacity:.9}}
 @media (max-height:480px) and (min-width:560px){.jo .cut{clip-path:url(#jo-cut)}}`;
 
-window.JetOpen.make({ id: 'c4', lines: LINES, end: 27.4, css: CSS, voice: () => window.C4_OPEN_VOICE, safe: { from: 2, to: 3, text: 'Both pilots came home safe.' },
+window.JetOpen.make({ id: 'c4', lines: LINES, end: 28.79, css: CSS, voice: () => window.C4_OPEN_VOICE, safe: { from: 2, to: 3, text: 'Both pilots came home safe.' },
   scenes: { roll: ROLL,tanks: TANKS,globe: GLOBE,land: DOWN,safe: SAFE,cost: COST,esn: ESN },
   card: { title: 'Meet ESN 011', who: 'This is ESN 011, the airliner engine you help to build and test in this course.',
     can: 'At the end you can work out how much fuel an engine burns for its push, how much push it gets from its air, and the fuel for a whole flight. Then you choose an engine that keeps to an airline’s fuel limit.' } });
