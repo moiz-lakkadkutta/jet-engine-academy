@@ -55,13 +55,13 @@ const ESN = svg('esn', 'ESN 011, the course’s big airliner engine, cut open, w
 <path d="M40 318H360" stroke="var(--jo-metal-3)" stroke-width="4" stroke-linecap="round"/>${Array.from({ length: 7 }, (_, i) => `<g class="o-on k-${i ? 'stack' : 'one'} pile" style="--i:${i}"><rect x="${BX(i) - 17}" y="${318 - bar(i)}" width="34" height="${bar(i)}" fill="var(--jo-cool)" opacity="${r1(.35 + i * .09)}"/><path d="${blade(BX(i) - 1, 300, 13)}" fill="var(--jo-metal-1)" stroke="var(--jo-top)" stroke-width="1.5"/></g>`).join('')}<g class="o-on k-one"><text x="60" y="262" text-anchor="middle" style="font-size:22px">one row</text></g><g class="o-on k-stack"><text x="352" y="232" text-anchor="end" style="font-size:22px">more and more</text></g>`);
 
 const LINES = [
-  { t: 0, scene: 'plan', say: 'This really happened. In 1938, two engineers want to squeeze air with spinning blades.', moves: { year: 1.7 } },
-  { t: 5.7, scene: 'plan', say: 'One row isn’t enough. So they plan eight, one behind the other.', moves: { rows: 2.1 } },
-  { t: 10.2, scene: 'run', say: 'The first tests go well. Then, in one run... the blades are wrecked!', moves: { bang: 3.5 } },
-  { t: 15.4, scene: 'bit', say: 'Too weak? One engineer thinks so, and gives up.', moves: { weak: 0.1 } },
-  { t: 19.2, scene: 'work', say: 'Others go on, and make the machine better. So what broke those blades?', moves: { works: 1.3, what: 2.9 } },
-  { t: 24, scene: 'esn', say: 'Our engine squeezes air that way, too.', moves: { ours: 0.6 } },
-  { t: 27.1, scene: 'esn', say: 'Let’s find out how much one row can do... and then stack them ourselves!', moves: { one: 1, stack: 2.9 } }];
+  { t: 0, scene: 'plan', say: 'This really happened. In 1938, two engineers want to squeeze air with spinning blades.', moves: { year: 1.86 } },
+  { t: 6.27, scene: 'plan', say: 'One row isn’t enough. So they plan eight, one behind the other.', moves: { rows: 2.12 } },
+  { t: 10.76, scene: 'run', say: 'The first tests go well. Then, in one run... the blades are wrecked!', moves: { bang: 3.48 } },
+  { t: 16.15, scene: 'bit', say: 'Too weak? One engineer thinks so, and gives up.', moves: { weak: 0.22 } },
+  { t: 19.88, scene: 'work', say: 'Others go on, and make the machine better. So what broke those blades?', moves: { works: 1.43, what: 2.68 } },
+  { t: 24.67, scene: 'esn', say: 'Our engine squeezes air that way, too.', moves: { ours: 0.19 } },
+  { t: 26.92, scene: 'esn', say: 'Let’s find out how much one row can do... and then stack them ourselves!', moves: { one: 0.96, stack: 2.39 } }];
 
 const CSS = `.jo{--jo-plan:var(--fun-plan,#8fbcf0);--jo-blue:color-mix(in srgb,var(--jo-high) 62%,var(--jo-top));--jo-back:linear-gradient(var(--jo-top),color-mix(in srgb,var(--jo-metal-3) 52%,var(--jo-top)) 52%,var(--jo-top))}
 .jo .tn{animation:m3o-turn .34s linear infinite}.jo .more{transition-delay:calc(var(--i)*.13s)}.jo .pile{transition-delay:calc(var(--i)*.2s)}
@@ -71,7 +71,7 @@ const CSS = `.jo{--jo-plan:var(--fun-plan,#8fbcf0);--jo-blue:color-mix(in srgb,v
 @keyframes m3o-turn{to{transform:translateY(17px)}}@keyframes m3o-fly{from{opacity:1;transform:none}to{opacity:1;transform:translate(var(--dx),var(--dy)) rotate(var(--r))}}@keyframes m3o-jolt{from{transform:translate(-3px,1px)}to{transform:translate(3px,-2px)}}@keyframes m3o-burst{from{opacity:1;transform:scale(.3)}60%{opacity:1}to{opacity:0;transform:scale(1.5)}}
 @media (prefers-reduced-motion:reduce){.m-bang .sh{opacity:1!important;transform:translate(var(--dx),var(--dy)) rotate(var(--r))}}html.rm .m-bang .sh{opacity:1!important;transform:translate(var(--dx),var(--dy)) rotate(var(--r))}`;
 
-window.JetOpen.make({ id: 'm3', lines: LINES, end: 32, css: CSS, voice: () => window.M3_OPEN_VOICE,
+window.JetOpen.make({ id: 'm3', lines: LINES, end: 30.39, css: CSS, voice: () => window.M3_OPEN_VOICE,
   scenes: { plan: PLAN, run: RUN, bit: BIT, work: WORK, esn: ESN },
   card: { title: 'Meet ESN 011', who: 'This is ESN 011, the airliner engine you help to build and test in this course. Its compressor squeezes the air before the fire.',
     can: 'At the end you can say how much one stage can do, count the stages a compressor needs, and find how hot the air gets and how long the blades are.' } });

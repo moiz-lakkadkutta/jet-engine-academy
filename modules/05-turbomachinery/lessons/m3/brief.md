@@ -126,6 +126,6 @@ Eight missions build ESN 011's high-pressure compressor: drum (Watch), still van
 
 The step asks what the wider passage does to the air. Its explanation, its equation, its picture and its 3D button wait for the answer (`kit/fun/find.js`; `fun/quiet.js` keeps the recorded voice silent there). Step 2's reply no longer says "slow it too much", which was the answer to it.
 
-**The voice.** The captions are written to be spoken by a recorded voice. There is no recording yet; until then the browser's voice reads them.
+**The voice.** Hope speaks the opening (30.4 s) and the 16 Watch lines (221 s): `voice.js` and `fun/open-voice.js`. The captions are her words, with figures and symbols on the screen. The opening's pictures move at the word they belong to. Replies, hints and "Explain again" are text only. Where the recording can't play, the browser's voice reads.
 
 **The check's questions** come from `fun/m1-check.js`: three of m1's skills, cut out word for word by `fun/from-m1.mjs`, so that the page need not carry m1's other eight. `test/from-m1.mjs` compares both files, draw by draw.

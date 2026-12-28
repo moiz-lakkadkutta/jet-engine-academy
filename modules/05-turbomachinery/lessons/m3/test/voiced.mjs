@@ -1,7 +1,7 @@
 /* m3's built page in its two states, for the tests that share it (checks nothing itself):
      BARE     without a recording: the browser's own voice reads everything
      VOICED   with one. REAL: the page's own recording. As long as the page has none, a stand-in takes its place: silent clips under the lesson's own
-              lines, put where tools/build-units.mjs puts the Watch's, and where the opening looks for its own (window.M3_OPEN_VOICE: m3 has no fun/open-voice.js yet). It shows how the page behaves, not how it sounds */
+              lines, put where tools/build-units.mjs puts the Watch's, and where the opening looks for its own (window.M3_OPEN_VOICE, fun/open-voice.js). It shows how the page behaves, not how it sounds */
 import { readFileSync } from 'node:fs';
 const root = new URL('../../../../../', import.meta.url), HTML = readFileSync(new URL('modules/05-turbomachinery/units/m3.html', root), 'utf8');
 const { loadUnit } = await import(new URL('docs/lessons/voice/build-voice.mjs', root)), { LP, steps } = loadUnit('modules/05-turbomachinery/lessons/m3');

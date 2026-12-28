@@ -50,3 +50,11 @@ Counted the way f2's and f3's were: every part once, with three right answers fo
 | Do | a prediction, the steps by hand, the answer | 12 |
 
 - It is an estimate: nobody has been timed on m3, and 2 minutes a problem is an assumption. **Not counted:** the opening, the 3D parts, and practising until it sticks.
+
+## The recorded voice (sample/m3-voice, 28 December 2026)
+
+- Hope speaks the opening (30.4 s) and the 16 Watch lines (221 s): 22 kbps, 906 kB, page 1.90 MB. `voice.js` and `fun/open-voice.js` are written by a script that refuses a caption whose words are not the recorded ones. Do not run `build-voice.mjs` on this unit: it would record another voice.
+- No caption changed: they already were the recorded words. The opening's times and moves are now the recording's, so a visitor without sound sees it at the same pace.
+- Replies, hints and "Explain again" are text only; step 3's prompt has its clip of silence. Without the two files the lesson is whole, with the browser's voice.
+- **`test/open.mjs`:** each of the nine picture moves is held against its own word and the time the recording says it, and the page's recording against the table; three new planted faults. Letter `s` now holds the frame back 400 ms: with 40 ms its planted fault could be missed on a busy computer.
+- **`test/phones.mjs`:** both wrong choices in one visit, in both orders, at 375x667 too, with a planted fault. It found one: in step 3, after choice 3 and then 1, Continue lay just under the screen at 375x667 and 360x640. The reply to choice 1 is a sentence shorter; the explanation after it says the same ("More room, so the air slows down").

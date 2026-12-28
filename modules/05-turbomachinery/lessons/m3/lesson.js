@@ -32,7 +32,7 @@ const B = [
 { ch: 1, pic: P.hill, find: 'Your turn first: what happens to the air in here?',
   eq: [['w|speed|v', 'a|?|o', 'n|and|u', 'p|pressure|v', 'b|?|o']], eqDone: [['w|speed|v', 'a|↓|o', 'n|so|u', 'p|pressure|v', 'b|↑|o']],
   ask: { q: 'Air flows between two compressor blades. The passage gets wider towards the back. What does the air do there?', choices: ['It speeds up, and its pressure falls', 'It slows down, and its pressure rises', 'It slows down, and its pressure falls'], ans: 1,
-    whyNot: ['That happens in a passage that gets narrower. Here the same air has more and more room.', '', 'Yes, it slows down. But the energy of its speed can’t vanish.'],
+    whyNot: ['That happens in a passage that gets narrower.', '', 'Yes, it slows down. But the energy of its speed can’t vanish.'],
     hints: ['Think of a river. Where is the water slower: where the river is narrow, or where it is wide?', 'The air gives up some of its speed. In a compressor, that energy is used to squeeze it.'],
     why: 'More room, so the air slows down. The energy of its speed turns into pressure.' },
   say: 'The passage between two compressor blades gets wider. So the air slows down, and its pressure rises. That pressure pushes back on the air. Along the blade lies a thin layer of slow air. If the pressure rises too steeply, this slow layer stops... and turns back! Then the flow breaks away.',
