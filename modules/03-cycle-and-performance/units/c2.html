@@ -6448,7 +6448,8 @@ window.C2Do = function (el, c) {
       if (+b.dataset.k !== x.ans) { b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); b.tabIndex = -1; fw.className = 'fbw fb bad'; fw.innerHTML = `<strong>Not that one.</strong> ${x.whyNot[+b.dataset.k]}`; w.querySelector('button:not([aria-disabled])')?.focus(); return; }
       w.querySelectorAll('button').forEach(z => { z.setAttribute('aria-disabled', 'true'); z.setAttribute('aria-pressed', String(z === b)); if (z !== b) z.tabIndex = -1; }); b.classList.add('chosen');
       fw.className = 'fbw fb ok'; fw.innerHTML = `<strong>Yes.</strong> ${x.why}`; c.done();
-      const d = document.createElement('div'); d.className = 'endcard'; d.innerHTML = c.end(); w.after(d); const a = d.querySelector('a'); if (a) setTimeout(() => { fw.scrollIntoView({ block: 'start', behavior: 'auto' }); a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest', behavior: 'auto' }); }, 50); }; });
+      const d = document.createElement('div'); d.className = 'endcard'; d.innerHTML = c.end(); w.after(d); const a = d.querySelector('a'); if (a) setTimeout(async () => { const R = window.C2Rise; if (R && await R.up(fw)) { a.addEventListener('click', () => R.down(fw)); a.focus({ preventScroll: true }); return; }
+        fw.scrollIntoView({ block: 'start', behavior: 'auto' }); a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest', behavior: 'auto' }); }, 50); }; });
     fb.scrollIntoView({ block: 'nearest', behavior: 'auto' }); const b0 = w.querySelector('button'); b0.focus({ preventScroll: true }); b0.scrollIntoView({ block: 'nearest', behavior: 'auto' }); };
   q('#dpred').focus();
 };
@@ -6839,6 +6840,9 @@ const still = async els => { let was = '', same = 0; for (let i = 0; i < 180 && 
 const up = async first => { const sc = scroller(first); if (!sc || !sc.tall || !phone()) return false;
   sc.tall(true); await still([first, sc]); if (!first.isConnected) return false;
   const seg = sc.querySelector('.u-seg:not([hidden])'), lo = sc.getBoundingClientRect().top + (seg ? seg.offsetHeight : 0) + 12; sc.scrollTop += Math.round(first.getBoundingClientRect().top - lo); return true; };
+
+const down = e => { const sc = scroller(e); if (sc && sc.tall) sc.tall(false); };
+window.C2Rise = { up, down };
 let turn = 0; const look = async ask => { const my = ++turn, fb = ask.querySelector('.fb'), go = ask.querySelector(':scope > .go'), seen = () => [fb, go].filter(e => e && !e.hidden && e.offsetParent); if (!phone() || !seen().length) return;
   await still(seen()); const E = seen(), sc = scroller(ask); if (my !== turn || !E.length || !sc) return; const S = sc.getBoundingClientRect(); if (Math.max(...E.map(e => e.getBoundingClientRect().bottom)) <= Math.min(S.bottom, innerHeight)) return;
 

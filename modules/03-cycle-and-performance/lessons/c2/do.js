@@ -81,7 +81,8 @@ window.C2Do = function (el, c) {
       if (+b.dataset.k !== x.ans) { b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); b.tabIndex = -1; fw.className = 'fbw fb bad'; fw.innerHTML = `<strong>Not that one.</strong> ${x.whyNot[+b.dataset.k]}`; w.querySelector('button:not([aria-disabled])')?.focus(); return; }
       w.querySelectorAll('button').forEach(z => { z.setAttribute('aria-disabled', 'true'); z.setAttribute('aria-pressed', String(z === b)); if (z !== b) z.tabIndex = -1; }); b.classList.add('chosen');
       fw.className = 'fbw fb ok'; fw.innerHTML = `<strong>Yes.</strong> ${x.why}`; c.done();
-      const d = document.createElement('div'); d.className = 'endcard'; d.innerHTML = c.end(); w.after(d); const a = d.querySelector('a'); if (a) setTimeout(() => { fw.scrollIntoView({ block: 'start', behavior: 'auto' }); a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest', behavior: 'auto' }); }, 50); }; });
+      const d = document.createElement('div'); d.className = 'endcard'; d.innerHTML = c.end(); w.after(d); const a = d.querySelector('a'); if (a) setTimeout(async () => { const R = window.C2Rise; if (R && await R.up(fw)) { a.addEventListener('click', () => R.down(fw)); a.focus({ preventScroll: true }); return; }   // a phone: the explanation from its first line, not the button below it
+        fw.scrollIntoView({ block: 'start', behavior: 'auto' }); a.focus({ preventScroll: true }); a.scrollIntoView({ block: 'nearest', behavior: 'auto' }); }, 50); }; });
     fb.scrollIntoView({ block: 'nearest', behavior: 'auto' }); const b0 = w.querySelector('button'); b0.focus({ preventScroll: true }); b0.scrollIntoView({ block: 'nearest', behavior: 'auto' }); };
   q('#dpred').focus();
 };
