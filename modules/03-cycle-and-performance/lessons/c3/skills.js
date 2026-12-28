@@ -11,7 +11,11 @@ const K = window.JetSkillsRT;
 const { sig, cycle, span } = K;
 const S = {};
 let PIN = null;   // a redraw keeps its variant: only the numbers change
-const pv = (key, a, o) => { if (PIN !== null) { K.LASTV = key + ':' + PIN; K.LASTN = a.length; return a[PIN]; } if (o && o.first) { K.LASTV = key + ':0'; K.LASTN = a.length; return a[0]; } return cycle(key, a); };
+/* a running mission (kit/fun/short.js) says which type comes next: three types, easy to harder. Otherwise the worked example takes the first,
+   and the rest come round in a cycle. The review page has no missions */
+const kind = (key, a) => window.JetFun && window.JetFun.kind ? window.JetFun.kind(key, a) : -1;
+const pv = (key, a, o) => { if (PIN !== null) { K.LASTV = key + ':' + PIN; K.LASTN = a.length; return a[PIN]; } const m = kind(key, a), i = m >= 0 ? m : o && o.first ? 0 : -1; if (i < 0) return cycle(key, a);
+  if (m >= 0) K.bags[key] = []; K.LASTV = key + ':' + i; K.LASTN = a.length; return a[i]; };
 const figs = n => v => v ? +v.toPrecision(n) : 0, g4 = figs(4), s3 = v => v === 0 ? 0 : 0.5 * 10 ** (Math.floor(Math.log10(Math.abs(v))) - 2);
 const pc = n => +(100 * n).toFixed(1);
 const WATTS = 'That is in watts. A megawatt is 1,000,000 W: divide by 1,000,000.', KILO = 'That is in kilowatts. Divide by 1,000 for megawatts.';
@@ -270,6 +274,7 @@ S['c3.derive'] = {
         work: ['Vj − V₀ = V₀(2/n − 1) − V₀ = V₀(2/n − 2)', 'ṁ = F ÷ (Vj − V₀) = F/[V₀(2/n − 2)]'], show: 'ṁ = F/[V₀(2/n − 2)]: as n gets close to 1, the air flow grows without limit.' }
     ];
     items.forEach(p => { p.ctx += inBox(p); });
+    { const i = kind('c3.derive', items); if (i >= 0) { K.LASTV = 'c3.derive:' + i; K.LASTN = items.length; return items[i]; } }   // a running mission chooses first
     if (o && o.first === false && !o.solo && !o.proof) { const i = Math.floor(Math.random() * 3); K.LASTV = 'c3.derive:' + i; K.LASTN = items.length; return items[i]; }
     /* the opening rearrangements are done: the next guided formula is the shortest one that cancels (V₀, with k), before the harder ones */
     const J = window.JetPractice; if (o && o.proof && !o.solo && J && J.skill && ++tries % 100 < 60) {   /* the page draws up to 60 times for one problem; when it looks for another type it draws on, and gets it */ const d = J.skill('c3.derive'), i = items.findIndex(p => p.expr === '2/(1 + k)'); if (!(d.recent || []).some(v => +String(v).split(':').pop() >= 4)) { K.LASTV = 'c3.derive:' + i; K.LASTN = items.length; return items[i]; } }

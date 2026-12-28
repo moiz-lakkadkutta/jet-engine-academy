@@ -88,7 +88,12 @@ const B = [
     why: 'ηp = 2V₀/(Vj + V₀). Divide the top and the bottom by V₀ and it reads 2/(1 + Vj/V₀), the way most books print it.' },
   tone: 'encouraging', say: 'Now write what is left.',
   more: 'You can test a formula with easy numbers. If the jet leaves at the flight speed, Vj = V₀, nothing is left in the wake, so the share must be 1. If the jet is much faster, the share must be small.' },
-{ ch: 2, pic: P.eta, get picNarrow() { return phone('eta'); },
+/* the learner says what happens at equal speeds; the explanation (and "Explain again") waits for that tap: kit/fun/find.js */
+{ ch: 2, pic: P.eta, get picNarrow() { return phone('eta'); }, find: 'Your turn first: what happens when the two speeds are equal?',
+  ask: { q: 'Make the jet slower and slower, until it leaves only as fast as the aircraft flies. What happens then?', choices: ['Nothing is wasted, and it still pushes', 'Nothing is wasted, and nothing pushes', 'All of it is wasted'], ans: 1,
+    whyNot: ['Nothing is wasted, that part is right. But a push needs air that leaves faster than it came. Here it gains no speed at all.', '', 'Seen from the ground, that air stands still again behind the aircraft. So it leaves no wake.'],
+    hints: ['How much speed does each kilogram of air gain? The push comes from that.', 'Now watch from the ground. How fast does the air behind the aircraft move?'],
+    why: 'No wake, so no waste. But also no speed gained, so no push. A real engine must leave some wake behind.' },
   eq: [['p|η<sub>p</sub>|v', 'e|=|o', 'r|2/(1 + Vj/V₀)|v']],
   say: `Only the ratio of the two speeds is left. A jet no faster than the aircraft would waste nothing, but it would not push either. An early turbojet’s jet left at about ${f(C.tj.x, 1)} times the flight speed, and only ${f(100 * C.tj.eta)} percent pushed. ESN 011’s jets are gentler, so ${f(100 * C.pr)} percent does.`,
   more: `The curve is for one jet. ESN 011 has two jets at different speeds, so its point comes from the powers themselves: ${f(C.push, 2)} ÷ ${f(C.add, 2)} = ${PR} %. Put all its air into one jet with the same thrust and the formula gives ${f(100 * C.one.eta, 1)} %. The two are close but not the same: two unequal jets always leave a little more behind than one even jet. The point stands at ${f(C.one.x, 2)}, the ratio for all its air in one jet. Its real jets are on either side: the bypass jet at ${f(C.V19e / C.V0, 2)} and the core jet at ${f(C.A.V9 / C.V0, 2)}.` },

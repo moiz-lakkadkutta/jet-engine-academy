@@ -1,0 +1,12 @@
+/* c3, its own colours on top of kit/fun/look.css. The lesson's one idea in two colours: what pushes is gold, and what is left behind in the wake is
+   green-blue, on the test engine, in the 3D part and in the pictures of the Watch. The words, and where each part stands, say the same. */
+:root{--fun-dusk:#5b3a4a}   /* the horizon: a runway before sunrise */
+.fun-pic .fun-far{stroke-width:1;opacity:.5}
+.fun-mini .fun-pic .fun-far{stroke-width:2.500}
+.fun-pic .c3-zoom{stroke:var(--fun-plan);stroke-width:1;stroke-dasharray:2 5;opacity:.6}
+.fun-runs .c3-spin{animation:c3f-spin .5s steps(2,end) infinite}.fun-runs .c3-fire{animation:c3f-fire .5s ease-in-out infinite alternate}.fun-runs .c3-fuel{animation:c3f-fuel .7s linear infinite}
+@keyframes c3f-spin{50%{opacity:.55}}@keyframes c3f-fire{to{opacity:.65}}@keyframes c3f-fuel{to{stroke-dashoffset:-14}}
+
+/* the pictures (pics/*.js), on the stage only: there the ground is always dark */
+.u-page .u-stage :is(.pic,.u-fig,.dpic) svg.c3.c3 .pu{fill:var(--fun-fuel)}
+.u-page .u-stage :is(.pic,.u-fig,.dpic) svg.c3.c3 .wk{fill:var(--fun-flow);fill-opacity:.32}
