@@ -72,7 +72,7 @@ Panel round 2, decisions:
 - **What failed first:** the lines of the wake lay on a spiral (one number set both place and angle); the lower burner of the drawing ran into the shaft; the 3D button covered the chapter's name at 360 px, so its name is shorter now; the opening put "never again" before NASA's return to the propeller, but it was said after it.
 - **Not tested:** a real phone's speed in 3D, and how the browser's voice sounds.
 
-### The time: about 60 minutes (it said 35)
+### The time: about 55 minutes (it said 35)
 
 Counted the way f1, f2, f3 and c1 were: every part once, with three right answers for each skill.
 
@@ -83,4 +83,4 @@ Counted the way f1, f2, f3 and c1 were: every part once, with three right answer
 | Practise | 5 skills × 3 right answers = 15 problems, about 2 min each | 30 |
 | Do | a prediction, the steps by hand, the answer | 10 |
 
-- It is an estimate: nobody has been timed on c3, and 2 minutes a problem is an assumption. **Not counted:** the opening, the fan in 3D, exam depth, and practising until it sticks.
+- The parts add up to 57; the whole is rounded to five minutes, as in every lesson. It is an estimate: nobody has been timed on c3, and 2 minutes a problem is an assumption. **Not counted:** the opening, the fan in 3D, exam depth, and practising until it sticks.
