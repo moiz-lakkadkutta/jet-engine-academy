@@ -12,3 +12,6 @@
 @media (max-width:599.98px){.u-page .u-stage .jv-open{top:6px;left:var(--sp-4);right:auto}
 .u-stage:has(> .jv-open:not([hidden])) > .u-chap{opacity:0}
 .u-page.u-asks .u-stage:has(> .jv-open:not([hidden])) > #u-ws,.u-asks .u-stage:has(> .jv-open:not([hidden])) > #u-ws{padding-top:32px}}
+
+/* the small picture beside the mission's name: on a phone a little higher, so its parts can be told apart */
+@media (max-width:599.98px){.fun-now .fun-pic{height:30px}}

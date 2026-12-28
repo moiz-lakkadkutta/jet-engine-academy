@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- built by tools/build-units.mjs from modules/05-turbomachinery/lessons/m3/ (index.html, watch.html); inlined: kit/ui/tokens.css, kit/lesson/player.css, kit/ui/temp.js, kit/story/story.js, kit/course/concepts.js, kit/course/course.js, kit/reference/reference.js, kit/lesson/player.js, kit/lesson/skills-runtime.js, docs/lessons/foundations/skills.js, modules/05-turbomachinery/lessons/m3/fun/m1-check.js, modules/05-turbomachinery/lessons/m1/calc.js, modules/05-turbomachinery/lessons/m3/skills.js, kit/lesson/practice.js, modules/05-turbomachinery/lessons/m3/calc.js, kit/lesson/pics.js, modules/05-turbomachinery/lessons/m3/pics/common.js, modules/05-turbomachinery/lessons/m3/pics/do.js, kit/fun/missions.js, kit/fun/short.js, modules/05-turbomachinery/lessons/m3/fun/missions.js, kit/fun/look.css, modules/05-turbomachinery/lessons/m3/fun/look.css, kit/fun/open.js, modules/05-turbomachinery/lessons/m3/fun/engine-picture.js, modules/05-turbomachinery/lessons/m3/fun/open.js, modules/05-turbomachinery/lessons/m3/pics/hook.js, modules/05-turbomachinery/lessons/m3/pics/stage.js, modules/05-turbomachinery/lessons/m3/lesson.js, kit/fun/find.js, modules/05-turbomachinery/lessons/m3/fun/quiet.js, kit/3d/geom.js, kit/3d/stage.js, kit/fun/view3d.js, modules/05-turbomachinery/lessons/m3/fun/stack3d.js, kit/ui/theme.js, kit/lesson/unit.css, kit/fonts/inter-tight.woff2, kit/fonts/instrument-serif.woff2, kit/fonts/jetbrains-mono.woff2, kit/fonts/fonts.json. Edit the sources, not this file. -->
+<!-- built by tools/build-units.mjs from modules/05-turbomachinery/lessons/m3/ (index.html, watch.html); inlined: kit/ui/tokens.css, kit/lesson/player.css, kit/ui/temp.js, kit/story/story.js, kit/course/concepts.js, kit/course/course.js, kit/reference/reference.js, kit/lesson/player.js, kit/lesson/skills-runtime.js, docs/lessons/foundations/skills.js, modules/05-turbomachinery/lessons/m3/fun/m1-check.js, modules/05-turbomachinery/lessons/m1/calc.js, modules/05-turbomachinery/lessons/m3/skills.js, kit/lesson/practice.js, modules/05-turbomachinery/lessons/m3/calc.js, kit/lesson/pics.js, modules/05-turbomachinery/lessons/m3/pics/common.js, modules/05-turbomachinery/lessons/m3/pics/do.js, kit/fun/missions.js, kit/fun/short.js, modules/05-turbomachinery/lessons/m3/fun/missions.js, kit/fun/look.css, modules/05-turbomachinery/lessons/m3/fun/look.css, modules/05-turbomachinery/lessons/m3/fun/rise.js, kit/fun/open.js, modules/05-turbomachinery/lessons/m3/fun/engine-picture.js, modules/05-turbomachinery/lessons/m3/fun/open.js, modules/05-turbomachinery/lessons/m3/pics/hook.js, modules/05-turbomachinery/lessons/m3/pics/stage.js, modules/05-turbomachinery/lessons/m3/lesson.js, kit/fun/find.js, modules/05-turbomachinery/lessons/m3/fun/quiet.js, kit/3d/geom.js, kit/3d/stage.js, kit/fun/view3d.js, modules/05-turbomachinery/lessons/m3/fun/stack3d.js, kit/ui/theme.js, kit/lesson/unit.css, kit/fonts/inter-tight.woff2, kit/fonts/instrument-serif.woff2, kit/fonts/jetbrains-mono.woff2, kit/fonts/fonts.json. Edit the sources, not this file. -->
 <html lang="en">
 <head>
 <script>(function(){var d=document.documentElement,m=/(?:^#|[&,;])theme[=-](light|dark)\b/.exec(location.hash),t=m&&m[1];if(!t)try{t=localStorage.getItem('jet-theme')}catch(e){}if(t==='light'||t==='dark')d.classList.add('theme-'+t)})();</script>
@@ -6336,7 +6336,7 @@ const M = [
   { key: 'm3.poly', where: 'practise', part: 'thermometer', c: '--fun-warn', name: 'How hot does it come out?', can: 'You can find how hot squeezed air gets.', icon: 'M10 14V5A2 2 0 0 1 14 5V14A4.500 4.500 0 1 1 10 14M12 9V17' },
   { key: 'm3.height', where: 'practise', part: 'casing', c: '--fun-comp', name: 'Shorter and shorter', can: 'You can find how long a blade must be.', icon: 'M3 4L21 8V11L3 7ZM3 20L21 16V13L3 17Z' },
   { key: 'm3.derive', where: 'practise', part: 'control computer', c: '--fun-violet', name: 'One line for every engine', can: 'You can work out a stage in letters.', icon: 'M4 5H20V16H4ZM9 20H15M12 16V20M8 12L11 9L13 11L16 8' },
-  { key: 'design', where: 'do', part: 'front vanes', c: '--fun-comb', solid: true, name: 'A bigger job for the compressor', can: 'You can design a compressor within two limits.', icon: 'M7 3H10L17 21H14ZM12 3V6M12 18V21' }
+  { key: 'design', where: 'do', part: 'front vanes', c: '--fun-comb', solid: true, name: 'A bigger job', can: 'You can design a compressor within two limits.', icon: 'M7 3H10L17 21H14ZM12 3V6M12 18V21' }
 ];
 
 
@@ -6486,7 +6486,32 @@ html.rm .fun-toast button,html.rm .fun-pic *{animation:none!important}
 @media (max-width:599.98px){.u-page .u-stage .jv-open{top:6px;left:var(--sp-4);right:auto}
 .u-stage:has(> .jv-open:not([hidden])) > .u-chap{opacity:0}
 .u-page.u-asks .u-stage:has(> .jv-open:not([hidden])) > #u-ws,.u-asks .u-stage:has(> .jv-open:not([hidden])) > #u-ws{padding-top:32px}}
+
+
+@media (max-width:599.98px){.fun-now .fun-pic{height:30px}}
 </style>
+<script data-src="modules/05-turbomachinery/lessons/m3/fun/rise.js">
+
+
+
+(function () {
+'use strict';
+const phone = () => matchMedia('(max-width:599.98px)').matches, scroller = e => e && e.closest('.u-scroll'), frame = () => new Promise(f => requestAnimationFrame(f));
+
+const still = async els => { let was = '', same = 0; for (let i = 0; i < 180 && same < 6; i++) { await frame(); const now = els.map(e => e.getBoundingClientRect()).map(r => `${Math.round(r.top)} ${Math.round(r.bottom)}`).join(); same = now === was ? same + 1 : 0; was = now; } };
+
+const up = async first => { const sc = scroller(first); if (!sc || !sc.tall || !phone()) return false; sc.tall(true); await still([first, sc]); if (!first.isConnected) return false;
+  const seg = sc.querySelector('.u-seg:not([hidden])'), lo = sc.getBoundingClientRect().top + (seg ? seg.offsetHeight : 0) + 12; sc.scrollTop += Math.round(first.getBoundingClientRect().top - lo); return true; };
+const down = e => { const sc = scroller(e); if (sc && sc.tall) sc.tall(false); };
+window.M3Rise = { up, down };
+let turn = 0; const look = async ask => { const my = ++turn, fb = ask.querySelector('.fb'), go = ask.querySelector(':scope > .go'), seen = () => [fb, go].filter(e => e && !e.hidden && e.offsetParent); if (!phone() || !seen().length) return;
+  await still(seen()); const E = seen(), sc = scroller(ask); if (my !== turn || !E.length || !sc) return; const S = sc.getBoundingClientRect(); if (Math.max(...E.map(e => e.getBoundingClientRect().bottom)) <= Math.min(S.bottom, innerHeight)) return;
+
+  await up(go && !go.hidden ? fb : ask.querySelector('form') || fb); };
+const begin = () => { const watch = document.getElementById('watch'); if (watch) new MutationObserver(L => { const ask = L.map(m => (m.target.nodeType === 1 ? m.target : m.target.parentElement)?.closest('.fb')?.parentElement).find(a => a && a.matches('.ask:not(#u-mirror)')); if (ask) look(ask); }).observe(watch, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden'] }); };
+if (document.readyState === 'loading') addEventListener('DOMContentLoaded', begin); else begin();
+})();
+</script>
 <script data-src="kit/fun/open.js">
 
 
@@ -6872,7 +6897,7 @@ const B = [
 { ch: 1, pic: P.hill, find: 'Your turn first: what happens to the air in here?',
   eq: [['w|speed|v', 'a|?|o', 'n|and|u', 'p|pressure|v', 'b|?|o']], eqDone: [['w|speed|v', 'a|↓|o', 'n|so|u', 'p|pressure|v', 'b|↑|o']],
   ask: { q: 'Air flows between two compressor blades. The passage gets wider towards the back. What does the air do there?', choices: ['It speeds up, and its pressure falls', 'It slows down, and its pressure rises', 'It slows down, and its pressure falls'], ans: 1,
-    whyNot: ['That happens in a passage that gets narrower. Here the same air has more and more room.', '', 'Yes, it slows down. But where does the energy of its speed go? It doesn’t vanish.'],
+    whyNot: ['That happens in a passage that gets narrower. Here the same air has more and more room.', '', 'Yes, it slows down. But the energy of its speed can’t vanish.'],
     hints: ['Think of a river. Where is the water slower: where the river is narrow, or where it is wide?', 'The air gives up some of its speed. In a compressor, that energy is used to squeeze it.'],
     why: 'More room, so the air slows down. The energy of its speed turns into pressure.' },
   say: 'The passage between two compressor blades gets wider. So the air slows down, and its pressure rises. That pressure pushes back on the air. Along the blade lies a thin layer of slow air. If the pressure rises too steeply, this slow layer stops... and turns back! Then the flow breaks away.',
@@ -6899,7 +6924,7 @@ const B = [
     hints: [`Coming out, half of 1 − ψ is ${f(t2, 2)}. So W₂/U = √(${f(A.PHI, 2)}² + ${f(t2, 2)}²).`, 'Then divide W₂/U by W₁/U. The blade speed cancels.'],
     traps: [[1 / tr, 'Inverted: W₂, coming out, goes on top.'], [tr * tr, 'Take the square root of each sum before you divide.'], [t2 / t1, 'That leaves out φ. Each speed has a part along the shaft too.'], [tw2, 'That is W₂/U. Divide it by W₁/U.'], [tw1, 'That is W₁/U, which you know already. Find W₂/U, then divide W₂ by W₁.'],
       [Math.hypot(A.PHI, 1 - A.TRY) / Math.hypot(A.PHI, 1 + A.TRY), 'Take half of 1 + ψ and half of 1 − ψ.'], [(A.PHI + t2) / (A.PHI + t1), 'The two parts stand at a right angle. Square them, add, then take the root.'], [A.DH_MIN, `${f(A.DH_MIN, 2)} is the limit. Work out the ratio of this stage.`]],
-    why: `W₂/U = √(${f(A.PHI, 2)}² + ${f(t2, 2)}²) = ${f(tw2, 3)}. Divide by ${f(tw1, 3)}: W₂/W₁ is ${f(tr, 2)}. That is below ${f(A.DH_MIN, 2)}, so the air slows down too much. Try less in the same way: ψ = ${f(A.TRY2, 1)} gives ${f(M.deH(A.PHI, A.TRY2), 2)}, and ψ = ${f(A.PSI, 2)} gives ${f(M.deH(A.PHI, A.PSI), 2)}. So at this φ, the rule allows a loading of about ${f(A.PSI, 2)}.` },
+    why: `W₂/U = √(${f(A.PHI, 2)}² + ${f(t2, 2)}²) = ${f(tw2, 3)}. Divide by ${f(tw1, 3)}: W₂/W₁ is ${f(tr, 2)}. Below ${f(A.DH_MIN, 2)}: it slows too much. ψ = ${f(A.TRY2, 1)} gives ${f(M.deH(A.PHI, A.TRY2), 2)}, ψ = ${f(A.PSI, 2)} gives ${f(M.deH(A.PHI, A.PSI), 2)}. So here ψ may be about ${f(A.PSI, 2)}.` },
   say: 'Coming out, the air keeps φ. Across, take ψ from 1, and half of that is left. How large is W₂ over W₁?',
   more: `Another case in full, with φ = ${f(A.PHI, 2)} and ψ = ${f(A.PSI, 2)}. Going in, half of 1 + ψ is ${f(a1, 3)}. So W₁/U = √(${f(A.PHI, 2)}² + ${f(a1, 3)}²) = ${f(M.w1(A.PHI, A.PSI), 3)}. Coming out, half of 1 − ψ is ${f(a2, 3)}. So W₂/U = √(${f(A.PHI, 2)}² + ${f(a2, 3)}²) = ${f(M.w2(A.PHI, A.PSI), 3)}. Divide: W₂/W₁ = ${f(M.deH(A.PHI, A.PSI), 3)}, just inside the limit. Many books give angles from the shaft’s direction instead: the tangent of the angle is the side across ÷ φ. Here the air comes in at ${f(b1)}° and leaves at ${f(b2)}°.` },
 { ch: 1, pic: P.trade,
@@ -8875,7 +8900,7 @@ html.u-short .u-seg > a{margin-top:var(--sp-3)}
     q('form.predict').onsubmit = e => { e.preventDefault(); const a = read(q('#dpn').value), msg = badN(a);
       if (msg) { q('.fbp').innerHTML = msg; q('#dpn').focus({ preventScroll: true }); requestAnimationFrame(() => q('.fbp').scrollIntoView({ block: 'nearest', behavior: 'auto' })); return; }
       pred = a; if (!(saved() || {}).pred) saved({ pred, hand: 0 }); q('form.predict').querySelectorAll('input, button').forEach(x => { x.disabled = true; });
-      q('.fbp').innerHTML = `<p><strong>Prediction saved: ${f(a)} stage${a > 1 ? 's' : ''}.</strong></p>`; q('.tools').hidden = false; hands(); };
+      q('.fbp').innerHTML = `<p><strong>Prediction saved: ${f(a)} stage${a > 1 ? 's' : ''}.</strong></p>`; q('.tools').hidden = false; hands(); if (!(saved() || {}).hand) requestAnimationFrame(() => M3Rise.up(q('.fbp'))); };
 
     const pad = { strokes: [], text: '', calc: '' }, panel = k => q('.panel.' + k), vals = [['new total work', A.NEW_DH, 'J/kg'], ['shaft speed N', M.N2, 'rpm'], ['mean radius r', A.RM, 'm'], ['φ', A.PHI, '']];
     const boxNow = () => [...el.querySelectorAll('.hand input:not(:disabled), #dap:not(:disabled)')].find(x => x.offsetParent), calc = () => { if (!panel('calc').hidden) LP.calcPanel(panel('calc'), pad, { vals }, boxNow()); };
@@ -8905,7 +8930,7 @@ html.u-short .u-seg > a{margin-top:var(--sp-3)}
       const bad = () => setTimeout(() => { inp.setAttribute('aria-invalid', 'true'); inp.focus({ preventScroll: true }); inp.select(); }, 0);
       fm.onsubmit = e => { e.preventDefault(); const raw = inp.value, uc = s.unit && LP.unitCheck ? LP.unitCheck(raw, s.unit) : null;
         if (uc) { say(p, uc.ask ? '' : 'bad', uc.ask ? `${uc.ask} Not counted as wrong.` : `<strong>Not yet.</strong> ${uc.wrong}`); bad(); return near(p); }
-        const m = M.judge(s, raw); if (!m) { keep({ typed: { ...((saved() || {}).typed || {}), [s.k]: raw.trim() } }); end(); return next(i); }
+        const m = M.judge(s, raw); if (!m) { keep({ typed: { ...((saved() || {}).typed || {}), [s.k]: raw.trim() } }); end(); M3Rise.down(el); return next(i); }
         if (m.note) { say(p, '', `${m.msg} Not counted as wrong.`); inp.focus({ preventScroll: true }); return near(p); }
         miss++; say(p, 'bad', `<strong>Not yet.</strong> ${m.msg}${miss > 1 ? ' <button type="button" class="mini show">Show me this step</button>' : ''}`); bad(); near(p);
         const b = p.querySelector('.show'); if (b) b.onclick = () => { say(p, '', `<strong>Worked:</strong> ${s.work} Type the result in the box to go on.`); inp.focus({ preventScroll: true }); inp.select(); near(p); }; };
@@ -8939,11 +8964,12 @@ html.u-short .u-seg > a{margin-top:var(--sp-3)}
         if (+b.dataset.k !== ex.ans) { b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); b.tabIndex = -1; near(tellW('bad', `<p><strong>Not that one.</strong> ${ex.whyNot[+b.dataset.k]}</p>`)); return; }
         w.querySelectorAll('button').forEach(x => { x.setAttribute('aria-disabled', 'true'); x.setAttribute('aria-pressed', String(x === b)); if (x !== b) x.tabIndex = -1; }); b.classList.add('chosen');
         const pt = M.needs(BN - 1), less = M.task(BN - 1, pt / 100);
-        const fw = tellW('ok', `<p><strong>Yes.</strong> Eleven stages need φ = ${p2(pt)} to keep the air on the blades. Then the first blades meet air at Mach ${PIC.mach(less)}, over our limit of ${f(A.M_MAX, 2)}. So one limit asks for more φ, the other for less, and twelve is the first count that leaves room between them. It is close: with a Mach limit of ${f(M.CLOSE, 2)}, eleven would pass.</p><p>Our Mach limit is for the middle of the blade. At the tips of this design, the air arrives at about Mach ${f(M.tipMach(BN, M.best / 100, A.NEW_DH), 1)}. That is an estimate. So even these blades need care.</p><p>Real engines can do better. The GEnx-1B’s high-pressure compressor has ten stages (EASA data sheet IM.E.102). Thin blades, shaped for air faster than sound, let the front stages run past our Mach limit. A faster blade also does more work at the same loading.</p>`);
+        const fw = tellW('ok', `<p><strong>Yes.</strong> Eleven stages need φ = ${p2(pt)} to keep the air on the blades. Then the first blades meet air at Mach ${PIC.mach(less)}, over our limit of ${f(A.M_MAX, 2)}. So one limit asks for more φ, the other for less, and twelve is the first count that leaves room between them. It is close: with a Mach limit of ${f(M.CLOSE, 2)}, eleven would pass.</p>`);
         P.mark('m3.design'); saved(null);
-        const e2 = document.createElement('div'); e2.className = 'endcard'; e2.innerHTML = doEnd(); w.after(e2); top(fw);
+        const e2 = document.createElement('div'); e2.className = 'endcard'; e2.innerHTML = doEnd(); w.after(e2);
+        const real = document.createElement('details'); real.className = 'assume'; real.innerHTML = `<summary>The blade tips, and real engines</summary><p>Our Mach limit is for the middle of the blade. At the tips of this design, the air arrives at about Mach ${f(M.tipMach(BN, M.best / 100, A.NEW_DH), 1)}. That is an estimate. So even these blades need care.</p><p>Real engines can do better. The GEnx-1B’s high-pressure compressor has ten stages (EASA data sheet IM.E.102). Thin blades, shaped for air faster than sound, let the front stages run past our Mach limit. A faster blade also does more work at the same loading.</p>`; e2.after(real); top(fw);
       });
-      w.querySelector('button').focus({ preventScroll: true }); top(fb);
+      w.querySelector('button').focus({ preventScroll: true }); top(fb); requestAnimationFrame(() => M3Rise.up(fb));
     };
 
     const old = saved();

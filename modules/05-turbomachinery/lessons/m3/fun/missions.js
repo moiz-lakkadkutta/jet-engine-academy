@@ -14,7 +14,7 @@ const M = [
   { key: 'm3.poly', where: 'practise', part: 'thermometer', c: '--fun-warn', name: 'How hot does it come out?', can: 'You can find how hot squeezed air gets.', icon: 'M10 14V5A2 2 0 0 1 14 5V14A4.500 4.500 0 1 1 10 14M12 9V17' },
   { key: 'm3.height', where: 'practise', part: 'casing', c: '--fun-comp', name: 'Shorter and shorter', can: 'You can find how long a blade must be.', icon: 'M3 4L21 8V11L3 7ZM3 20L21 16V13L3 17Z' },
   { key: 'm3.derive', where: 'practise', part: 'control computer', c: '--fun-violet', name: 'One line for every engine', can: 'You can work out a stage in letters.', icon: 'M4 5H20V16H4ZM9 20H15M12 16V20M8 12L11 9L13 11L16 8' },
-  { key: 'design', where: 'do', part: 'front vanes', c: '--fun-comb', solid: true, name: 'A bigger job for the compressor', can: 'You can design a compressor within two limits.', icon: 'M7 3H10L17 21H14ZM12 3V6M12 18V21' }
+  { key: 'design', where: 'do', part: 'front vanes', c: '--fun-comb', solid: true, name: 'A bigger job', can: 'You can design a compressor within two limits.', icon: 'M7 3H10L17 21H14ZM12 3V6M12 18V21' }
 ];
 
 /* ---- the picture: the compressor above, seen from the side with its top and bottom cut open, and the engine below it ---- */

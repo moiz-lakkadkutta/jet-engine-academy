@@ -81,7 +81,7 @@
 <script src="pics/do.js"></script>
 <script src="../../../../kit/fun/missions.js"></script><script src="../../../../kit/fun/short.js"></script><script src="fun/missions.js"></script>
 <link rel="stylesheet" href="../../../../kit/fun/look.css"><link rel="stylesheet" href="fun/look.css">
-<script src="../../../../kit/fun/open.js"></script><script src="fun/engine-picture.js"></script><script src="fun/open.js"></script>
+<script src="fun/rise.js"></script><script src="../../../../kit/fun/open.js"></script><script src="fun/engine-picture.js"></script><script src="fun/open.js"></script>
 </head>
 <body>
 <a class="skip" href="#parts">Skip to the unit’s parts</a>
@@ -282,7 +282,7 @@
     q('form.predict').onsubmit = e => { e.preventDefault(); const a = read(q('#dpn').value), msg = badN(a);
       if (msg) { q('.fbp').innerHTML = msg; q('#dpn').focus({ preventScroll: true }); requestAnimationFrame(() => q('.fbp').scrollIntoView({ block: 'nearest', behavior: 'auto' })); return; }
       pred = a; if (!(saved() || {}).pred) saved({ pred, hand: 0 }); q('form.predict').querySelectorAll('input, button').forEach(x => { x.disabled = true; });
-      q('.fbp').innerHTML = `<p><strong>Prediction saved: ${f(a)} stage${a > 1 ? 's' : ''}.</strong></p>`; q('.tools').hidden = false; hands(); };
+      q('.fbp').innerHTML = `<p><strong>Prediction saved: ${f(a)} stage${a > 1 ? 's' : ''}.</strong></p>`; q('.tools').hidden = false; hands(); if (!(saved() || {}).hand) requestAnimationFrame(() => M3Rise.up(q('.fbp'))); };   // the saved prediction, the task's numbers and the first box together
     /* the scratch pad and the calculator, as in Practise */
     const pad = { strokes: [], text: '', calc: '' }, panel = k => q('.panel.' + k), vals = [['new total work', A.NEW_DH, 'J/kg'], ['shaft speed N', M.N2, 'rpm'], ['mean radius r', A.RM, 'm'], ['φ', A.PHI, '']];
     const boxNow = () => [...el.querySelectorAll('.hand input:not(:disabled), #dap:not(:disabled)')].find(x => x.offsetParent), calc = () => { if (!panel('calc').hidden) LP.calcPanel(panel('calc'), pad, { vals }, boxNow()); };
@@ -312,7 +312,7 @@
       const bad = () => setTimeout(() => { inp.setAttribute('aria-invalid', 'true'); inp.focus({ preventScroll: true }); inp.select(); }, 0);
       fm.onsubmit = e => { e.preventDefault(); const raw = inp.value, uc = s.unit && LP.unitCheck ? LP.unitCheck(raw, s.unit) : null;
         if (uc) { say(p, uc.ask ? '' : 'bad', uc.ask ? `${uc.ask} Not counted as wrong.` : `<strong>Not yet.</strong> ${uc.wrong}`); bad(); return near(p); }
-        const m = M.judge(s, raw); if (!m) { keep({ typed: { ...((saved() || {}).typed || {}), [s.k]: raw.trim() } }); end(); return next(i); }
+        const m = M.judge(s, raw); if (!m) { keep({ typed: { ...((saved() || {}).typed || {}), [s.k]: raw.trim() } }); end(); M3Rise.down(el); return next(i); }
         if (m.note) { say(p, '', `${m.msg} Not counted as wrong.`); inp.focus({ preventScroll: true }); return near(p); }
         miss++; say(p, 'bad', `<strong>Not yet.</strong> ${m.msg}${miss > 1 ? ' <button type="button" class="mini show">Show me this step</button>' : ''}`); bad(); near(p);
         const b = p.querySelector('.show'); if (b) b.onclick = () => { say(p, '', `<strong>Worked:</strong> ${s.work} Type the result in the box to go on.`); inp.focus({ preventScroll: true }); inp.select(); near(p); }; };
@@ -346,11 +346,12 @@
         if (+b.dataset.k !== ex.ans) { b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); b.tabIndex = -1; near(tellW('bad', `<p><strong>Not that one.</strong> ${ex.whyNot[+b.dataset.k]}</p>`)); return; }
         w.querySelectorAll('button').forEach(x => { x.setAttribute('aria-disabled', 'true'); x.setAttribute('aria-pressed', String(x === b)); if (x !== b) x.tabIndex = -1; }); b.classList.add('chosen');
         const pt = M.needs(BN - 1), less = M.task(BN - 1, pt / 100);
-        const fw = tellW('ok', `<p><strong>Yes.</strong> Eleven stages need φ = ${p2(pt)} to keep the air on the blades. Then the first blades meet air at Mach ${PIC.mach(less)}, over our limit of ${f(A.M_MAX, 2)}. So one limit asks for more φ, the other for less, and twelve is the first count that leaves room between them. It is close: with a Mach limit of ${f(M.CLOSE, 2)}, eleven would pass.</p><p>Our Mach limit is for the middle of the blade. At the tips of this design, the air arrives at about Mach ${f(M.tipMach(BN, M.best / 100, A.NEW_DH), 1)}. That is an estimate. So even these blades need care.</p><p>Real engines can do better. The GEnx-1B’s high-pressure compressor has ten stages (EASA data sheet IM.E.102). Thin blades, shaped for air faster than sound, let the front stages run past our Mach limit. A faster blade also does more work at the same loading.</p>`);
+        const fw = tellW('ok', `<p><strong>Yes.</strong> Eleven stages need φ = ${p2(pt)} to keep the air on the blades. Then the first blades meet air at Mach ${PIC.mach(less)}, over our limit of ${f(A.M_MAX, 2)}. So one limit asks for more φ, the other for less, and twelve is the first count that leaves room between them. It is close: with a Mach limit of ${f(M.CLOSE, 2)}, eleven would pass.</p>`);
         P.mark('m3.design'); saved(null);
-        const e2 = document.createElement('div'); e2.className = 'endcard'; e2.innerHTML = doEnd(); w.after(e2); top(fw);   // the explanation has the focus and is read first; the way on is the next Tab
+        const e2 = document.createElement('div'); e2.className = 'endcard'; e2.innerHTML = doEnd(); w.after(e2);
+        const real = document.createElement('details'); real.className = 'assume'; real.innerHTML = `<summary>The blade tips, and real engines</summary><p>Our Mach limit is for the middle of the blade. At the tips of this design, the air arrives at about Mach ${f(M.tipMach(BN, M.best / 100, A.NEW_DH), 1)}. That is an estimate. So even these blades need care.</p><p>Real engines can do better. The GEnx-1B’s high-pressure compressor has ten stages (EASA data sheet IM.E.102). Thin blades, shaped for air faster than sound, let the front stages run past our Mach limit. A faster blade also does more work at the same loading.</p>`; e2.after(real); top(fw);   // the explanation has the focus and is read first; the way on is the next Tab
       });
-      w.querySelector('button').focus({ preventScroll: true }); top(fb);
+      w.querySelector('button').focus({ preventScroll: true }); top(fb); requestAnimationFrame(() => M3Rise.up(fb));   // the verdict, the last question and its replies are text: the sheet gives them the room
     };
     /* back after a break: the saved prediction, the hand steps already done, then the design that passed */
     const old = saved();
