@@ -932,7 +932,8 @@ So W/Qh = 1 − Tc/Th, the Carnot efficiency. No heat engine between these two t
 - If you meant °C, add 273.15.
 - “${…}” reads as ${…} K. ${…}The boiler must be clearly hotter than the outside air, ${…} K, or the engine has nothing to work with. Predict again.
 - The exhaust is at ${…} K and must be clearly hotter than the boiler, or no heat flows. Predict again.
-- Prediction saved: ${…} K. The model starts at the nearest step. Move the boiler and watch the area: it is the work. Only here for the story? Explore, and skip the numbers.
+- Prediction saved: ${…} K. The model starts at the nearest step. Move the boiler and watch the area: it is the work.
+- To pass: check one boiler by hand. Only here for the story? Explore, and skip the numbers.
 - The model shows the work near your ${…} K, so work out a boiler at ${…} K instead.
 - At ${…} K, a right and a wrong method happen to give the same number. So work out a boiler at ${…} K instead.
 - Work out your own boiler, at ${…} K.
