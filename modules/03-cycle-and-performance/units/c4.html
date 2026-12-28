@@ -8380,7 +8380,9 @@ const D = document, V = root.JetView3D, P = root.C4P, icon = V && V.icon;
 if (!V || !root.Jet3D || !root.JetESN011) return;
 const HOME = { az: -38, pol: 78, zoom: 1 }, RAD = Math.PI / 180;
 const css = k => getComputedStyle(D.body).getPropertyValue(k).trim();
+
 const CSS = `
+@media (max-width:599.98px){html.u-asks .u-page .u-stage:has(> .jv-open:not([hidden])){padding-top:30px}}
 .t3d .jv-top{padding-top:0}
 @media (max-width:599.98px) and (min-height:560px){.t3d .jv-view{flex-basis:auto;min-height:clamp(170px,calc(100dvh - 432px),420px)}}
 .t3d-tag{position:absolute;left:0;top:0;font:600 14px/1 var(--f-ui);color:var(--ink);pointer-events:none;white-space:nowrap;text-shadow:0 0 3px var(--stage),0 0 3px var(--stage),0 0 5px var(--stage)}

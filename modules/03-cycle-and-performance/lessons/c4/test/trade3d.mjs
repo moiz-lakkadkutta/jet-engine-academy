@@ -17,6 +17,7 @@ const PLANTS = {   // [the part that must fail, what is there, what the fault ma
   early: ['when', "(told ? 'wind' : null)", "'wind'"],                                       // beside the open question
   asleep: ['when', 'D.body.dataset.route = D.body.dataset.route;', ''],                      // nobody wakes the button after the answer
   asks: ['when', "b.pic === P.trade && !b.ask", "(b.pic === P.trade || b.pic === P.prop)"],  // at step 12's question
+  covers: ['clear', '{padding-top:30px}', '{}'],                                             // the button lies on the wind of step 10's drawing
   small: ['scene', 'z = d / 2 / TIP,', 'z = .4 + d / 4 / TIP,'],                             // the fan shrinks, but not to scale
   level: ['scene', 'B.fuel.scale.y = level(t)', 'B.fuel.scale.y = level(40)'],               // the fuel stands still
   thick: ['scene', 'rIn * Math.sqrt(C.V0 / vOut)', 'rIn'],                                   // the wake keeps its width
@@ -128,6 +129,17 @@ const PARTS = {
     pg = await page(); await enter(pg); await pg.click('.t3d-hold'); await quiet(pg, 'held still: nothing is drawn'); await put(pg, 100, 3); await quiet(pg, 'held still: it follows, then rests'); await pg.click('.t3d-hold'); await until(pg, () => C4Trade3D.state().running, 'it goes on'); await pg.click('.jv-x'); await quiet(pg, 'closed: nothing is drawn'); await pg.end();
     pg = await page({ init: () => { const g = HTMLCanvasElement.prototype.getContext; HTMLCanvasElement.prototype.getContext = function (k, ...a) { return /webgl/.test(k) ? null : g.call(this, k, ...a); }; } }); ok(await pg.evaluate(() => JetView3D.ready()) === false, 'no WebGL'); await turn(pg); ok(!await pg.locator('.jv-open:visible').count() && !pg.asked && await pg.locator('#u-ws .pic svg').count() === 1, 'no WebGL: no button, three.js not asked for, the drawing as before'); await pg.end();
     pg = await page({ noThree: true }); await pg.evaluate(() => JetView3D.ready()); await turn(pg); ok(pg.asked > 0 && !await pg.locator('.jv-open:visible').count(), 'three.js does not come: no button'); await pg.end(); },
+
+  /* ---------- the button lies on no word of the board: step 10 answered and step 11, with each part of the drawing ---------- */
+  async clear() { for (const [w, h] of WIDTH > 600 ? [[1280, 800]] : [[390, 664], [375, 667], [360, 640], [320, 640]]) { let views = 0; const under = [];
+    for (const step of [10, 11]) { const pg = await page({ step, width: w, height: h }); if (step === 10) await pg.click(`.ask:not(#u-mirror) .choices button[data-j="${await pg.evaluate(() => LESSON.steps[9].ask.ans)}"]`); await pg.waitForSelector('.jv-open:not([hidden])');
+      const parts = await pg.evaluate(() => Math.max(...[...document.querySelectorAll('.u-watchstage .pic svg [data-at]')].map(e => +e.dataset.at || 0)));
+      for (let k = 0; k <= parts; k++) { await pg.evaluate(k => document.querySelectorAll('.u-watchstage .pic svg [data-at]').forEach(e => e.classList.toggle('at', (+e.dataset.at || 0) <= k)), k); await pg.waitForTimeout(900);
+        const r = await pg.evaluate(() => { const B = document.querySelector('.jv-open'), b = B.querySelector('span').getBoundingClientRect(), hit = []; let n = 0; const T = document.createTreeWalker(document.querySelector('#u-stage'), 4);
+          while (T.nextNode()) { const t = T.currentNode, e = t.parentElement; if (!t.textContent.trim() || B.contains(t) || e.closest('style,script,defs') || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue; const g = document.createRange(); g.selectNodeContents(t);
+            for (const x of g.getClientRects()) { n++; const air = x.height * .2; if (Math.min(x.right, b.right) > Math.max(x.left, b.left) && Math.min(x.bottom - air, b.bottom) > Math.max(x.top + air, b.top)) hit.push(t.textContent.trim()); } } return { n, hit }; });
+        views++; if (!r.n) under.push(`step ${step}, part ${k}: no words found`); for (const t of r.hit) under.push(`step ${step}, part ${k}: ${t}`); } await pg.end(); }
+    ok(views > 4 && !under.length, `${w}x${h}: the button lies on no word, ${views} views ${under.slice(0, 4).join('; ')}`); } },
 
   /* ---------- the sizes ---------- */
   async fits() { for (const [w, h] of WIDTH > 600 ? [[1280, 800]] : [[390, 664], [360, 640]]) {

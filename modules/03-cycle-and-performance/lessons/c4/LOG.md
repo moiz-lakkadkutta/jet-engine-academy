@@ -164,3 +164,5 @@ Design:
 - Old faults repaired. Pictures and board of steps 4, 6 and 8 ran one sentence ahead of the voice. Replies of steps 2, 5 and 9 ended below a phone's screen. The Watch's introduction told step 9's answer. The Do said 8 minutes and asks for four sums by hand: now 12.
 - `skills.js`: only the order in which a running mission asks its types is new. Without a mission every problem is the same as on main, compared as data with the same seeds.
 - A miss costs nothing, an opened solution does not count for a mission, and stored progress keeps its shape.
+
+- **The 3D button lay on a word.** At step 10, once answered, "Try the trade" covered "wind: 101 m/s" at 375x667 and 390x664 (another ant's tip; the gate passed without seeing it). The drawing now starts under the button (`fun/trade3d.js`). `test/trade3d.mjs` has a new part, `clear`: four phones and 1280, steps 10 and 11, with each part of the drawing; its planted fault `covers` is caught.
