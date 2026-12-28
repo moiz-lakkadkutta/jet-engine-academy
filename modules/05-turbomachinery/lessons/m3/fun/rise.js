@@ -1,6 +1,7 @@
-/* m3 on a small phone: a reply that has no room under the picture. The sheet rises for it, as it does for the calculator (scroller.tall, kit/lesson/unit.js), so the
-   whole reply and the button to go on are on the screen; it falls again when the learner goes on. A reply that fits changes nothing, nor does a larger screen.
-   Watch: by itself, after every reply. The Do calls M3Rise.up and M3Rise.down where its long texts come (index.html). */
+/* m3 on a small phone: a text that has no room under the picture. The sheet rises for it, as it does for the calculator (scroller.tall, kit/lesson/unit.js), so that
+   the whole text is on the screen; it falls again when the learner goes on. A text that fits changes nothing, nor does a larger screen.
+   Watch: by itself, for a reply to an answer that is not right yet. An answered question keeps its picture in view (kit/lesson/test/visible.mjs), so those
+   replies are short instead. The Do calls M3Rise.up and M3Rise.down where its long texts come (index.html). */
 (function () {
 'use strict';
 const phone = () => matchMedia('(max-width:599.98px)').matches, scroller = e => e && e.closest('.u-scroll'), frame = () => new Promise(f => requestAnimationFrame(f));
@@ -13,10 +14,10 @@ const up = async (first, last) => { const sc = scroller(first); if (!sc || !sc.t
 /* done once the sheet is down: only then does scrolling land where it should */
 const down = async e => { const sc = scroller(e); if (!sc || !sc.tall) return; sc.tall(false); await still([sc]); };
 window.M3Rise = { up, down };
-let turn = 0; const look = async ask => { const my = ++turn, fb = ask.querySelector('.fb'), go = ask.querySelector(':scope > .go'), seen = () => [fb, go].filter(e => e && !e.hidden && e.offsetParent); if (!phone() || !seen().length) return;
-  await still(seen()); const E = seen(), sc = scroller(ask); if (my !== turn || !E.length || !sc) return; const S = sc.getBoundingClientRect(); if (Math.max(...E.map(e => e.getBoundingClientRect().bottom)) <= Math.min(S.bottom, innerHeight)) return;
-  /* before the answer is right, the box stays above its reply */
-  await up(go && !go.hidden ? fb : ask.querySelector('form') || fb); };
+let turn = 0; const look = async ask => { const my = ++turn, fb = ask.querySelector('.fb'), go = ask.querySelector(':scope > .go'), seen = () => [fb, go].filter(e => e && !e.hidden && e.offsetParent); if (!phone() || !seen().length || !go.hidden) return;
+  await still(seen()); const E = seen(), sc = scroller(ask); if (my !== turn || !E.length || !sc || !go.hidden) return; const S = sc.getBoundingClientRect(); if (Math.max(...E.map(e => e.getBoundingClientRect().bottom)) <= Math.min(S.bottom, innerHeight)) return;
+  /* the box stays above its reply */
+  await up(ask.querySelector('form') || fb); };
 const begin = () => { const watch = document.getElementById('watch'); if (watch) new MutationObserver(L => { const ask = L.map(m => (m.target.nodeType === 1 ? m.target : m.target.parentElement)?.closest('.fb')?.parentElement).find(a => a && a.matches('.ask:not(#u-mirror)')); if (ask) look(ask); }).observe(watch, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden'] }); };
 if (document.readyState === 'loading') addEventListener('DOMContentLoaded', begin); else begin();   // this file stands in the page's head
 })();

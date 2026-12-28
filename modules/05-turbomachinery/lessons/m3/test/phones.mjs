@@ -5,6 +5,7 @@
              ratio wrong and right, the end with its one or two ways on; and the solution opened, with its way on
    do        the prediction, each step by hand (a named mistake, the second miss with its button, the worked step, "Right." and the next box), the verdict,
              every reply to a design that does not pass, the right one (12 stages, φ 0.54), and the closing question
+   After a guess in step 2, Continue may follow below a long reply; the reply itself may not.
    A reply that is taller than the room it has cannot be whole: that is a failure here too, and the line says by how much.
    Then a fault is planted for each and must be caught. The page is built in memory from the sources. No sound. Last line: "m3 phones: N passed, M failed". */
 import { chromium } from './serve.mjs'; import { buildUnit } from '../../../../../tools/build-units.mjs';
@@ -24,7 +25,8 @@ const checks = {
   async watch(html, ok, size, only) { const T = size.join('x'), jobs = []; for (const [n, kind] of Object.entries(ASKS)) if (!only || only.includes(+n)) for (const way of kind === 'guess' ? [[0], [1], [2]] : kind === 'choice' ? ['a', 'b', 'both'] : ['slips', 'solution']) jobs.push([+n, kind, way]);
     await pool(jobs, async (n, kind, way) => { const p = await open(html, size, '#watch'), tag = `${T} step ${n}`; await p.waitForFunction(() => window.__lesson); const B = await p.evaluate(() => __lesson.B.map((b, i) => b.ask ? i + 1 : 0).filter(Boolean).join()); ok(B === Object.keys(ASKS).join(), `the questions stand at steps ${B}`); await p.evaluate(i => __lesson.go(i), n - 1); await p.waitForSelector(`${Q} h2`); await p.waitForTimeout(400);
       const a = await p.evaluate(i => { const a = __lesson.B[i].ask; return { ans: a.ans, right: a.expr || a.num, traps: (a.traps || []).map(t => t[0]), find: !!__lesson.B[i].find }; }, n - 1), see = async (what, ...more) => { const o = await off(p, `${Q} .fb`, ...more); ok(!o, `${tag}, ${what}: ${o}`); }, pick = j => p.locator(`${Q} .choices button[data-j="${j}"]`).click(), type = async v => { await p.fill(`${Q} #numIn`, fig(v)); await p.press(`${Q} #numIn`, 'Enter'); }, GO = `${Q} .go`, SOL = `${Q} [data-t=sol]`;
-      if (kind === 'guess') { await pick(way[0]); await see(`guess ${way[0] + 1}, and Continue`, GO); }
+      if (kind === 'guess') { await pick(way[0]); /* the kit puts Continue after a reply that is too long to stand above it (.u-read; kit/lesson/test/small.mjs): then the reply, whole, is what must be there */
+        const long = await p.evaluate(q => !!document.querySelector(q).closest('.u-read'), `${Q} .fb`); await see(`guess ${way[0] + 1}${long ? '' : ', and Continue'}`, ...(long ? [] : [GO])); }
       else if (kind === 'choice') { const no = [0, 1, 2].filter(j => j !== a.ans), first = way === 'b' ? no[1] : no[0]; await pick(first); await see(`wrong choice ${first + 1}`, ...(a.find ? [] : [SOL])); if (way === 'both') { await pick(no[1]); await see('the second miss, and Continue', GO); } else { await pick(a.ans); await see('the right choice, and Continue', GO); } }
       else if (way === 'solution') { await type(7777); await see('a plain miss, and the way to the solution', SOL); await p.locator(SOL).click(); await see('the worked solution, and Continue', GO); }
       else { for (const [i, t] of a.traps.entries()) { await type(t); await see(`mistake ${i + 1}, ${fig(t)}`); } await type(typeof a.right === 'string' ? a.right : +a.right.toPrecision(4)); await see('the right answer, and Continue', GO); }
@@ -58,7 +60,7 @@ if (process.argv.includes('--own')) { await b.close(); console.log(`m3 phones, n
    that failure is not there without the fault */
 const plants = [
   ['watch', 'a wrong choice that leaves its reply where it falls', 'if (ROOT && next && ROOT.closest(\'.u-scroll\')) return choice(btn, next); reveal(', 'if (ROOT) { const sc = ROOT.closest(\'.u-scroll\'); setTimeout(() => { sc.scrollTop = 0; fb.style.cssText = \'position:fixed;top:900px\'; }, 60); return; } reveal(', /step 10, wrong choice/, [10]],
-  ...(W < 600 ? [['watch', 'a long reply for which the sheet does not rise', 'sc.tall(true); await still([first, sc]);', 'await still([first, sc]);', /step 2, guess \d, and Continue: .*\.go/, [2]]] : []),   /* a desktop has no sheet that rises */
+  ...(W < 600 ? [['watch', 'a guess with a reply longer than the room', 'the air had stopped following them. Next: why.', 'the air had stopped following them. Next: why. '.repeat(5), /step 2, guess \d: \.fb/, [2]], ['do', 'a long text for which the sheet does not rise', '- 28) sc.tall(true);', '- 28) sc.tall;', /the right design, and the first reason/]] : []),   /* a desktop has no sheet that rises */
   ['watch', 'Continue below the screen', 'go.focus({ preventScroll: true }); show(); };', 'go.style.marginTop = \'900px\'; show(); };', /step 8, the right answer, and Continue: .*\.go/, [8]],
   ['practise', 'a reply that is not brought into view', 'const showFb = (fb, box) => requestAnimationFrame(() => {', 'const showFb = (fb, box) => (() => { fb.style.marginTop = \'900px\'; })(() => {', /a named mistake/, ['m3.count']],
   ['practise', 'something over the way on', '.fun-toast{position:fixed;', '#practise .item > .go{pointer-events:none}.fun-toast{position:fixed;', /the end, and the way on/, ['m3.count']],

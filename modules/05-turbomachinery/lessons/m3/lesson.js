@@ -24,8 +24,8 @@ const B = [
   more: `A stage is one row of moving blades (the rotor) and one row of still vanes (the stator). The turbine and the compressor are joined by the shaft, so the turbine drives the compressor and must supply all the power it uses. The turbine’s two stages are the ones you met in unit m2. The ${f(M.N)} compressor stages are the design we work out here: the course does not say how many ESN 011 has. The GEnx-1B, a real engine of this size, has ten. Its front blades are thin and shaped for air faster than sound, so one stage can do more. The design task comes back to this.` },
 { ch: 0, pic: P.hook,
   ask: { guess: true, q: 'What stops one compressor stage from doing much more work?', choices: ['The turbine cannot supply more power', 'The blades would break', 'The air would stop following the blades'], ans: 2,
-    whyNot: ['The turbine’s power is the same however you share it. Fewer stages would need no more power in total.', 'Strength does limit the blade speed. But at this speed, something else limits the work first.', ''],
-    why: 'The air sets the limit. In 1938, engineers designed a new compressor with eight rows. In a test, its blades were wrecked. One of them thought the machine was too weak. That was wrong: the air had stopped following the blades. The next steps show why that happens, and put a number on it.' },
+    whyNot: ['Fewer stages would need the same total power.', 'Strength limits the blade speed. But the air gives up first.', ''],
+    why: 'The air sets the limit. In 1938, too, the blades were not too weak: the air had stopped following them. Next: why.' },
   tone: 'encouraging', say: 'Guess first. What limits one compressor stage?' },
 
 /* the learner says what the wider passage does; the explanation (and "Explain again") waits for that tap: kit/fun/find.js */
@@ -59,7 +59,7 @@ const B = [
     hints: [`Coming out, half of 1 − ψ is ${f(t2, 2)}. So W₂/U = √(${f(A.PHI, 2)}² + ${f(t2, 2)}²).`, 'Then divide W₂/U by W₁/U. The blade speed cancels.'],
     traps: [[1 / tr, 'Inverted: W₂, coming out, goes on top.'], [tr * tr, 'Take the square root of each sum before you divide.'], [t2 / t1, 'That leaves out φ. Each speed has a part along the shaft too.'], [tw2, 'That is W₂/U. Divide it by W₁/U.'], [tw1, 'That is W₁/U, which you know already. Find W₂/U, then divide W₂ by W₁.'],
       [Math.hypot(A.PHI, 1 - A.TRY) / Math.hypot(A.PHI, 1 + A.TRY), 'Take half of 1 + ψ and half of 1 − ψ.'], [(A.PHI + t2) / (A.PHI + t1), 'The two parts stand at a right angle. Square them, add, then take the root.'], [A.DH_MIN, `${f(A.DH_MIN, 2)} is the limit. Work out the ratio of this stage.`]],
-    why: `W₂/U = √(${f(A.PHI, 2)}² + ${f(t2, 2)}²) = ${f(tw2, 3)}. Divide by ${f(tw1, 3)}: W₂/W₁ is ${f(tr, 2)}. Below ${f(A.DH_MIN, 2)}: it slows too much. ψ = ${f(A.TRY2, 1)} gives ${f(M.deH(A.PHI, A.TRY2), 2)}, ψ = ${f(A.PSI, 2)} gives ${f(M.deH(A.PHI, A.PSI), 2)}. So here ψ may be about ${f(A.PSI, 2)}.` },
+    why: `W₂/U = √(${f(A.PHI, 2)}² + ${f(t2, 2)}²) = ${f(tw2, 3)}. Divide by ${f(tw1, 3)}: W₂/W₁ is ${f(tr, 2)}, below ${f(A.DH_MIN, 2)}: too low. ψ = ${f(A.TRY2, 1)} gives ${f(M.deH(A.PHI, A.TRY2), 2)}, ψ = ${f(A.PSI, 2)} gives ${f(M.deH(A.PHI, A.PSI), 2)}. So here ψ may be about ${f(A.PSI, 2)}.` },
   say: 'Coming out, the air keeps φ. Across, take ψ from 1, and half of that is left. How large is W₂ over W₁?',
   more: `Another case in full, with φ = ${f(A.PHI, 2)} and ψ = ${f(A.PSI, 2)}. Going in, half of 1 + ψ is ${f(a1, 3)}. So W₁/U = √(${f(A.PHI, 2)}² + ${f(a1, 3)}²) = ${f(M.w1(A.PHI, A.PSI), 3)}. Coming out, half of 1 − ψ is ${f(a2, 3)}. So W₂/U = √(${f(A.PHI, 2)}² + ${f(a2, 3)}²) = ${f(M.w2(A.PHI, A.PSI), 3)}. Divide: W₂/W₁ = ${f(M.deH(A.PHI, A.PSI), 3)}, just inside the limit. Many books give angles from the shaft’s direction instead: the tangent of the angle is the side across ÷ φ. Here the air comes in at ${f(b1)}° and leaves at ${f(b2)}°.` },
 { ch: 1, pic: P.trade,
