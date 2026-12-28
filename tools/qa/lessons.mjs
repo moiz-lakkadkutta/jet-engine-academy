@@ -29,6 +29,7 @@
     14. kit/lesson/test/visible.mjs     what a learner must see and reach: focus, reasons, calculator, sense check, long questions (browser)
     15. kit/lesson/test/home.mjs        the unit's home: a row for every part, Exam depth too, and times that agree with the parts (browser)
     15b. kit/lesson/test/voice-note.mjs  what the Watch says about the voice: nothing without a recording, the truth when one fails (browser)
+    15c. kit/lesson/test/find-reply.mjs  a lesson whose Watch asks before it tells (find: in lesson.js): after the last answer the whole reply is on the screen (browser)
     15c. kit/lesson/test/reply-quiet.mjs  one voice in a lesson: beside a recording, replies and Explain again are text only (browser)
     16. kit/lesson/test/swipe.mjs       a real finger on a phone: a swipe on the sheet's text raises it, then scrolls, then lowers it (browser)
    then lists the steps that are still manual. Browser jobs retry once; a second failure prints the log path and the
@@ -111,6 +112,7 @@ export async function run(ARG = {}) {
   for (const d of units) if (built.some(u => u.unit === name(d))) job(`${name(d)} layout in small windows`, 'kit/lesson/test/layout.mjs', { browser: true, args: [name(d)] });
   for (const d of units) if (built.some(u => u.unit === name(d))) job(`${name(d)} stored progress`, 'kit/lesson/test/progress.mjs', { browser: true, args: [name(d)] });
   for (const d of units) if (built.some(u => u.unit === name(d))) job(`${name(d)} what the Watch says about the voice`, 'kit/lesson/test/voice-note.mjs', { browser: true, args: [name(d)] });
+  for (const d of units) if (built.some(u => u.unit === name(d)) && /[{,]\s*find: *['"`]/.test(fs.readFileSync(path.join(ROOT, d, 'lesson.js'), 'utf8'))) job(`${name(d)} the reply after asking first`, 'kit/lesson/test/find-reply.mjs', { browser: true, args: [name(d)] });
   for (const d of units) if (built.some(u => u.unit === name(d))) job(`${name(d)} one voice for lines and replies`, 'kit/lesson/test/reply-quiet.mjs', { browser: true, args: [name(d)] });
   for (const d of units) if (built.some(u => u.unit === name(d))) job(`${name(d)} letters with a mark above`, 'kit/lesson/test/glyphs.mjs', { browser: true, args: [name(d)] });
   for (const d of units) if (built.some(u => u.unit === name(d))) job(`${name(d)} question clear of the pinned answer row`, 'kit/lesson/test/pinned.mjs', { browser: true, args: [name(d)] });

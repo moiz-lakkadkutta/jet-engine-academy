@@ -19,7 +19,7 @@ try {
       if (!b.fresh || !b.cues.length) return;
       const { page, ctx, errors } = await open(browser, BASE, W); await page.waitForFunction(() => window.__lesson);
       await page.evaluate(i => window.__lesson.go(i), i); await page.waitForTimeout(900);
-      await page.click('#play');
+      const tap = await page.evaluate(i => LESSON.steps[i].find ? LESSON.steps[i].ask.ans : -1, i); if (tap >= 0) await page.click(`.ask .choices button[data-j="${tap}"]`); else await page.click('#play');   // a line that answers a tap is said after the tap
       for (let s = 0; s < B[i].n; s++) {
         await sentence(page, s);
         const st = await page.$$eval('.pic svg [data-at]', els => els.map(e => [+e.dataset.at, e.classList.contains('at')]));

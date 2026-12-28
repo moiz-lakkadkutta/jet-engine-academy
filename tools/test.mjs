@@ -24,7 +24,7 @@ const steps = [
   ['kit 3D geometry self-test', ['kit/3d/geom.js'], { counted: true }],
   ['kit 3D stage shell self-test', ['kit/ui/stage3d.js'], { counted: true }],
   ['kit 3D purity, state and pages', ['kit/3d/test.mjs'], { counted: true }],
-  ['knowledge tree physics model', ['knowledge-tree/src/physics-model.js']],
+  ['knowledge tree physics model', ['knowledge-tree/src/physics-model.js'], { counted: true, alone: true }],   // exits 0 on a failure; alone: two of its checks have a limit in ms
   /* JetRef (kit/reference): the drift test recomputes ESN 011 from the tree model without writing and compares every
      model entry exactly after rounding to its sig; every value has a source; no orphan or missing keys. Regenerate
      with node tools/reference.mjs. */
