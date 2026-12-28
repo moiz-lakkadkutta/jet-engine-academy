@@ -53,15 +53,15 @@ const ESN = svg('esn', 'ESN 011, the course’s big airliner engine, cut open fr
 <g class="k-low"><text x="200" y="292" text-anchor="middle">at take-off: lots of air</text></g><g class="o-on k-high"><text class="t-high" x="200" y="292" text-anchor="middle">high up: far less air</text></g><g class="o-on k-where"><text x="50" y="184" text-anchor="middle" style="font:400 74px var(--f-serif);fill:var(--jo-sun)">?</text></g>`);
 
 const LINES = [
-  { t: .12, scene: 'heat', say: 'Phoenix, Arizona. June 2017.' },
-  { t: 3.1, scene: 'heat', say: 'The air is at forty-eight degrees.', moves: { hot: .7 } },
-  { t: 6, scene: 'board', say: 'Some flights are cancelled. It’s too hot for them to take off.', moves: { c1: .3, c2: 1 } },
-  { t: 10, scene: 'runway', say: 'These planes would need a longer runway. There isn’t one.', moves: { more: 1.2 } },
-  { t: 14.2, scene: 'ask', say: 'But why? What does heat do to air?', moves: { ask: .9 } },
-  { t: 17.6, scene: 'esn', say: 'Our own engine has a riddle, too.' },
-  { t: 20.2, scene: 'esn', say: 'High up, its fan gets far less air.', moves: { high: .4 } },
-  { t: 23.1, scene: 'esn', say: 'It’s the same fan. So where did the air go?', moves: { where: 1.6 } },
-  { t: 26.6, scene: 'esn', say: 'Let’s find out.' }];
+  { t: 0, scene: 'heat', say: 'This really happened in Phoenix, Arizona. June 2017.' },
+  { t: 5.24, scene: 'heat', say: 'The air is at forty-eight degrees!', moves: { hot: 0.86 } },
+  { t: 8.18, scene: 'board', say: 'Some flights are cancelled. It’s too hot for them to take off.', moves: { c1: 0.83, c2: 1.77 } },
+  { t: 12.15, scene: 'runway', say: 'These planes would need a longer runway. There isn’t one.', moves: { more: 0.86 } },
+  { t: 15.92, scene: 'ask', say: 'But why? What does heat do to air?', moves: { ask: 0.98 } },
+  { t: 19.27, scene: 'esn', say: 'Our own engine has a riddle, too.' },
+  { t: 21.46, scene: 'esn', say: 'High up, its fan gets far less air.', moves: { high: 0 } },
+  { t: 24.29, scene: 'esn', say: 'It’s the same fan. So where did the air go?', moves: { where: 1.78 } },
+  { t: 27.7, scene: 'esn', say: 'Let’s find out.' }];
 
 /* sand, haze and cactus green are mixed from the page's own colours */
 const mix = (n, a, p, b) => `--jo-${n}:color-mix(in srgb,var(--${a}) ${p}%,var(--${b}));`;
@@ -74,7 +74,7 @@ const CSS = `.jo{--jo-white:#fffaf0;${mix('sky2', 'jo-sun', 34, 'jo-high')}${mix
 @media (max-height:480px) and (min-width:560px){.jo .o-say span{padding:6px 16px;border-radius:14px;background:color-mix(in srgb,var(--jo-top) 86%,transparent)}}
 @keyframes t3o-hz{from{transform:translateX(-50px)}to{transform:translateX(50px)}}@keyframes t3o-ray{50%{opacity:.35}}@keyframes t3o-jig{from{translate:-3px -2px}to{translate:3px 3px}}`;
 
-window.JetOpen.make({ id: 't3', lines: LINES, end: 28.4, css: CSS, voice: () => window.T3_OPEN_VOICE,
+window.JetOpen.make({ id: 't3', lines: LINES, end: 28.5, css: CSS, voice: () => window.T3_OPEN_VOICE,
   scenes: { heat: HEAT, board: BOARD, runway: RUNWAY, ask: ASK, esn: ESN },
   card: { title: 'Meet ESN 011', who: 'This is ESN 011, the airliner engine you help to build and test in this course.',
     can: 'At the end you can count the air in any space, say why a fan gets less of it high up, find what each degree of heat costs, and choose a cooler for our engine.' } });

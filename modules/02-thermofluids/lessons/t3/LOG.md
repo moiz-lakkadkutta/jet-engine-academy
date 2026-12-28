@@ -201,3 +201,10 @@ Counted the way f1's, f2's, f3's and t1's were: every part once, with three righ
 
 - Together 72, said as "about 70". It is an estimate: nobody has been timed on t3. 2½ minutes a problem is an assumption, longer than the 2 minutes of f3 and t1, because most of these problems have two or three steps with units to change.
 - The page said 90 before, for mastering all six skills. **Not counted:** the opening (half a minute), the glass box, practising until it sticks, and exam depth (30 min, optional).
+
+## The recorded voice (28 December 2026)
+
+- Hope speaks the opening (28.5 s) and the 16 Watch lines (211.9 s): 22 kbps, 862 kB, page 1.87 MB. `voice.js` and `fun/open-voice.js` are written by a script that refuses a caption whose words are not the recorded ones. Do not run `build-voice.mjs` on this unit: it would record another voice.
+- Captions follow the recording, with figures and short forms on the screen. The opening's times and moves are the recording's: each thing on the drawing comes with its spoken word, and a visitor without sound sees it at the same pace.
+- Replies, hints and "Explain again" are text only; step 11's prompt has its clip of silence. Without the two files the lesson is whole, with the browser's voice.
+- `test/visitor.mjs` looks at every reply at 375x667 too, after one and after two wrong answers.

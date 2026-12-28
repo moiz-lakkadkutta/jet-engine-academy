@@ -143,14 +143,14 @@ Phoenix, 20 June 2017. All four pages were read on 28 December 2026.
 
 | Words | Source |
 |---|---|
-| "Phoenix, Arizona. June 2017." "The air is at forty-eight degrees." | National Weather Service Phoenix, https://www.weather.gov/psr/June2017ClimateData: "119 °F on June 20 Set Record High". 119 °F is 48 °C; NASA Earth Observatory gives both, https://science.nasa.gov/earth/earth-observatory/heat-broils-the-american-southwest-90443/ |
+| "This really happened in Phoenix, Arizona. June 2017." "The air is at forty-eight degrees!" | National Weather Service Phoenix, https://www.weather.gov/psr/June2017ClimateData: "119 °F on June 20 Set Record High". 119 °F is 48 °C; NASA Earth Observatory gives both, https://science.nasa.gov/earth/earth-observatory/heat-broils-the-american-southwest-90443/ |
 | "Some flights are cancelled. It’s too hot for them to take off." "These planes would need a longer runway. There isn’t one." | NOAA Climate.gov, https://www.climate.gov/news-features/event-tracker/hot-temperatures-roast-western-united-states: "The heat caused multiple canceled flights out of Phoenix International Airport. … the planes would have needed a longer runway, which was not available in Phoenix" |
 | Step 7, after the answer: thin air gives wings less lift | The same NOAA page, and the FAA's "Myth-Buster: Extreme Heat and Flying", https://www.faa.gov/summer-travel/summer-slice: "Because hot air is less dense than cold air, it’s harder for an aircraft’s wings to generate lift." |
 
 - **Left out:** airlines also keep to a highest safe temperature for each aircraft (FAA, the same page). NASA says that people in the region died of the heat; the opening speaks only of the airport and makes no joke of the heat. No airline and no aircraft type is named.
 - **Not from a source:** the drawings. The airliner is a simple shape, the runway and its missing piece are not to scale, and the board with two of three flights cancelled only stands for "some".
 - **It asks and does not answer.** That hot air is thin comes at step 7.
-- **The voice.** Nothing is recorded yet, so the browser's own voice reads. A recording goes into `voice.js` and `fun/open-voice.js`; then step 11's prompt stays silent (`fun/quiet.js`) and replies are text only. If a recording breaks or is refused, the page goes on in silence with its captions: the browser's voice reads only on a page without a recording.
+- **The voice.** The opening and the Watch are spoken by Hope (ElevenLabs, voice uYXf8XasLslADfZ2MB4u, eleven_v4), one clip a step: `fun/open-voice.js` and `voice.js`, both written by a script from the finished recordings, never by hand and never by `build-voice.mjs`. Step 11's prompt stays silent (`fun/quiet.js`); replies, hints and "Explain again" are text only. If a recording breaks or is refused, the page goes on in silence with its captions: the browser's voice reads only on a page without these two files.
 
 ## The missions
 
