@@ -101,3 +101,4 @@ Merged main 32d15f9 (the player update). Changed for it:
 - **A fault of this work, found by test/short.mjs:** a sentence taken out of Practise was still looked up by the page's script, and Practise stopped. No photo had shown it.
 - **Voice:** t2 has no recording. The page is ready for one (fun/quiet.js, fun/open-voice.js); the browser's voice reads meanwhile.
 - **Tests changed because step 3 asks:** cues, keys, home and stage answer step 3 first, then check everything they checked before; none asks for less.
+- **Repaired after the first runs at 1280 and a full run of the opening:** the longer second sentence of the opening lay on the bright water of the mine on phones (contrast 3.5); the water now fades out above the words. On a phone on its side the sunset behind the first sentence is darker. test/missions.mjs asked for a problem picture beside t2.derive, which never has one; it now checks all six skills, both ways, with a planted fault.
