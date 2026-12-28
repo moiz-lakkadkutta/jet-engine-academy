@@ -82,17 +82,17 @@ const ESN = svg('esn', 'ESN 011, the course’s big airliner engine, cut open an
 <g class="o-on k-gas"><path class="glow" d="M252 146L560 96V300L262 206Z" fill="url(#jo-gas)" filter="url(#jo-soft)" style="mix-blend-mode:screen"/>${arrow(300, 156, 'out', 'white-hot', 0)}${arrow(306, 190, 'out', 'hot', 1)}</g>
 <g class="o-on k-where"><text x="352" y="132" text-anchor="middle" style="font:400 84px var(--f-serif);fill:var(--jo-sun)">?</text></g><text x="96" y="44" text-anchor="middle" style="font-size:22px">ESN 011</text>${cap(330, 262, 'hot gas', 'k-gas')}`).replace('<defs>', '<defs>' + rad('back2', [[0, 'high', .9], [1, 'high', 0]]));
 
-/* the times are for a calm reading; a recording brings its own (fun/open-voice.js) */
+/* times and moves are the recording's (fun/open-voice.js), written here by the same script, so that a visitor without sound sees it at the same pace */
 const LINES = [
-  { t: .2, scene: 'paris', say: 'Paris, 1824. Steam engines are changing the world.' },
-  { t: 4.3, scene: 'steam', say: 'They pump water out of mines, and push ships across the sea.', moves: { mine: .6, ship: 2 } },
-  { t: 7.9, scene: 'steam', say: 'People make them better almost by chance.', moves: { luck: 1.3 } },
-  { t: 10.7, scene: 'desk', say: 'Then a young engineer, Sadi Carnot, asks a bigger question.', moves: { name: 1.5 } },
-  { t: 14.6, scene: 'fire', say: 'How much work can a fire give? Is there a limit?', moves: { rise: .3, lid: 2.6 } },
-  { t: 18.6, scene: 'book', say: 'Carnot writes a thin book. Hardly anyone notices.', moves: { thin: .6, web: 2 } },
-  { t: 22.1, scene: 'every', say: 'But the answer in it still holds, for every engine that runs on heat.', moves: { e1: 1.9, e2: 2.6, e3: 3.3 } },
-  { t: 26.6, scene: 'ask', say: 'What was it? Let’s find out.' },
-  { t: 29, scene: 'esn', say: 'And where does all the heat of our own engine go?', moves: { gas: .5, where: 2.2 } }];
+  { t: 0, scene: 'paris', say: 'Paris, 1824. Steam engines are changing the world.' },
+  { t: 5.14, scene: 'steam', say: 'They pump water out of mines, and push ships across the sea.', moves: { mine: 0.22, ship: 1.83 } },
+  { t: 8.8, scene: 'steam', say: 'But people make them better... almost by chance.', moves: { luck: 2 } },
+  { t: 12.75, scene: 'desk', say: 'Then a young engineer, Sadi Carnot, asks a bigger question.', moves: { name: 1.36 } },
+  { t: 17.27, scene: 'fire', say: 'How much work can a fire give? Is there a limit?', moves: { rise: 0.36, lid: 1.98 } },
+  { t: 20.96, scene: 'book', say: 'Carnot writes a thin book. Hardly anyone notices.', moves: { thin: 0.96, web: 1.94 } },
+  { t: 24.94, scene: 'every', say: 'But the answer in it still holds, for every engine that runs on heat!', moves: { e1: 2.18, e2: 3.07, e3: 3.39 } },
+  { t: 29.44, scene: 'ask', say: 'What was it? Let’s find out.' },
+  { t: 32.03, scene: 'esn', say: 'And where does all the heat of our own engine go?', moves: { gas: 0.57, where: 1.18 } }];
 
 const mix = (n, a, p, b) => `--jo-${n}:color-mix(in srgb,var(--${a}) ${p}%,var(--${b}));`;
 const CSS = `.jo{${mix('wood-1', 'jo-sun', 58, 'jo-metal-2')}${mix('wood-2', 'fun-comb', 46, 'jo-metal-4')}${mix('wood-3', 'fun-comb', 24, 'jo-top')}${mix('brick', 'jo-tail', 44, 'jo-metal-4')}${mix('far', 'fun-flow', 9, 'jo-high')}${mix('mid', 'jo-far', 46, 'jo-top')}${mix('near', 'jo-far', 20, 'jo-top')}${mix('dusk', 'jo-tail', 50, 'jo-high')}${mix('room', 'fun-comb', 9, 'jo-top')}${mix('skin', 'jo-tail', 40, 'jo-paper')}${mix('hair', 'fun-comb', 30, 'jo-top')}--jo-white:var(--temp-6)}
@@ -112,7 +112,7 @@ const CSS = `.jo{${mix('wood-1', 'jo-sun', 58, 'jo-metal-2')}${mix('wood-2', 'fu
 @keyframes t2o-beam{from{transform:rotate(7deg)}to{transform:rotate(-7deg)}}@keyframes t2o-rod{from{transform:translateY(-6px)}to{transform:translateY(6px)}}
 @keyframes t2o-ship{from{transform:rotate(-1.5deg)}to{transform:rotate(1.5deg)}}@keyframes t2o-turn{to{transform:rotate(360deg)}}`;
 
-window.JetOpen.make({ id: 't2', lines: LINES, end: 32.4, css: CSS, voice: () => window.T2_OPEN_VOICE,
+window.JetOpen.make({ id: 't2', lines: LINES, end: 34.4, css: CSS, voice: () => window.T2_OPEN_VOICE,
   scenes: { paris: PARIS, steam: STEAM, desk: DESK, fire: FIRE, book: BOOK, every: EVERY, ask: ASK, esn: ESN },
   card: { title: 'Meet ESN 011', who: 'This is ESN 011, the airliner engine you help to build and test in this course.',
     can: 'At the end you can find the most work any engine can give, how much entropy a real machine makes, what that costs, and how to win work back from hot exhaust.' } });

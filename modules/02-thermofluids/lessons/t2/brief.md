@@ -28,7 +28,7 @@ Every number from calc.js (JetRef + declared assumptions). Spoken sentences ≤ 
 
 ## The lesson as a story you build (28 December 2026)
 
-Nothing of the lesson is gone: every Watch step, skill id, problem type and the Do are the same. Two spoken texts are clearer (steps 3 and 14): step 3 has a short prompt before its question, step 14 says "take the entropy made, and multiply it by the outside temperature".
+Nothing of the lesson is gone: every Watch step, skill id, problem type and the Do are the same. The spoken texts say the same in the words of the recording. Two were made clearer before it (steps 3 and 14): step 3 has a short prompt before its question, step 14 says "take the entropy made, and multiply it by the outside temperature".
 
 - **Missions** (`fun/missions.js`): eight parts of a second engine that lives on ESN 011's hot exhaust, the one the Do designs. Watch: exhaust duct. `t2.ds`: gauges. `t2.perfect`: turbine. `t2.heat`: boiler. `t2.ceiling`: cooler. `t2.lost`: generator. `t2.derive`: pump. The Do: thermostat. With all eight it runs and lights a small town.
 - **Shorter Practise:** three right answers of three types finish a mission. The full practice stands behind "Practise more".
@@ -47,6 +47,8 @@ Nothing of the lesson is gone: every Watch step, skill id, problem type and the 
 | the answer holds for every engine that runs on heat | "applicable not only to steam-engines but to all imaginable heat-engines"; the motive power "is fixed solely by the temperatures of the bodies" | 43 to 44, 68 |
 
 Not said, because the source says otherwise: that Carnot was the first to ask ("The question has often been raised", page 42). And one thing the lesson corrects without naming it: Carnot still took heat for a substance that is never used up. That was wrong (page 5); the limit was right.
+
+**The voice:** the opening and the Watch are spoken by Hope (ElevenLabs, voice uYXf8XasLslADfZ2MB4u, eleven_v4), one clip a step: `fun/open-voice.js` and `voice.js`, both written by a script from the finished recordings, never by hand and never by `build-voice.mjs`. Replies, hints and "Explain again" are text only. Without the two files the browser's voice reads everything. If a recording is broken or refused, the opening goes on in silence, and the Watch says so and offers to try again.
 
 ## Skills (6)
 
