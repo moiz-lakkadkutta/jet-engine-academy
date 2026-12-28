@@ -6838,18 +6838,15 @@ const phone = () => matchMedia('(max-width:599.98px)').matches && innerHeight > 
 
 const still = async els => { let was = '', same = 0; for (let i = 0; i < 180 && same < 6; i++) { await frame(); const now = els.map(e => e.getBoundingClientRect()).map(r => `${Math.round(r.top)} ${Math.round(r.bottom)}`).join(); same = now === was ? same + 1 : 0; was = now; } };
 
-const up = async (first, then) => { const sc = scroller(first); if (!sc || !sc.tall || !phone()) return false;
-  sc.tall(true); if (then) then.focus({ preventScroll: true }); await still([first, sc]); if (!first.isConnected) return false;
-  const seg = sc.querySelector('.u-seg:not([hidden])'), lo = sc.getBoundingClientRect().top + (seg ? seg.offsetHeight : 0) + 12; sc.scrollTop += Math.round(first.getBoundingClientRect().top - lo);
-  if (then && document.activeElement === then && then.getBoundingClientRect().bottom > sc.getBoundingClientRect().bottom + 1) first.focus({ preventScroll: true });
-  return true; };
+const up = async first => { const sc = scroller(first); if (!sc || !sc.tall || !phone()) return false;
+  sc.tall(true); await still([first, sc]); if (!first.isConnected) return false;
+  const seg = sc.querySelector('.u-seg:not([hidden])'), lo = sc.getBoundingClientRect().top + (seg ? seg.offsetHeight : 0) + 12; sc.scrollTop += Math.round(first.getBoundingClientRect().top - lo); return true; };
 
 const down = e => { const sc = scroller(e); if (sc && sc.tall) sc.tall(false); };
 window.C2Rise = { up, down };
-let turn = 0, last = null, when = 0; const look = async ask => { const my = ++turn, fb = ask.querySelector('.fb'), go = ask.querySelector(':scope > .go'), seen = () => [fb, go].filter(e => e && !e.hidden && e.offsetParent); if (!phone() || !seen().length) return;
-  await still(seen()); const E = seen(), sc = scroller(ask); if (my !== turn || !E.length || !sc) return; const S = sc.getBoundingClientRect(); if (Math.max(...E.map(e => e.getBoundingClientRect().bottom)) <= Math.min(S.bottom, innerHeight)) return;
-
-  if (go && !go.hidden) await up(fb, document.activeElement === fb ? go : null); else await up(ask.querySelector('form') || fb); };
+let turn = 0, last = null, when = 0; const look = async ask => { const my = ++turn, fb = ask.querySelector('.fb'), go = ask.querySelector(':scope > .go'), seen = () => [fb, go].filter(e => e && !e.hidden && e.offsetParent); if (!phone() || !seen().length || go && !go.hidden) return;
+  await still(seen()); const E = seen(), sc = scroller(ask); if (my !== turn || !E.length || !sc || go && !go.hidden) return; const S = sc.getBoundingClientRect(); if (Math.max(...E.map(e => e.getBoundingClientRect().bottom)) <= Math.min(S.bottom, innerHeight)) return;
+  await up(ask.querySelector('form') || fb); };
 
 addEventListener('resize', () => { if (last && last.isConnected && performance.now() - when < 1500) look(last); });
 const begin = () => { const watch = document.getElementById('watch'); if (watch) new MutationObserver(L => { const ask = L.map(m => (m.target.nodeType === 1 ? m.target : m.target.parentElement)?.closest('.fb')?.parentElement).find(a => a && a.matches('.ask:not(#u-mirror)')); if (ask) { last = ask; when = performance.now(); look(ask); } }).observe(watch, { subtree: true, childList: true, attributes: true, attributeFilter: ['hidden'] }); };
@@ -7188,8 +7185,8 @@ const B = [
   more: `Burning fuel gives heat: ${f(C.Wf, 3)} kg/s × ${f(C.LHV, 1)} MJ/kg = ${f(C.Q)} MW. Work is the useful part: it turns the fan and speeds up the air. A bonfire warms the air around it and pushes nothing along. An engine does something to the air before it lights the fire, and something after. This unit finds what, and how large the useful share can ever be.` },
 { ch: 0, pic: P.hook,
   ask: { guess: true, q: 'With no losses anywhere, how much of the fire’s heat could ESN 011’s core turn into work?', choices: ['About a third', 'About two thirds', 'Nearly all of it'], ans: 1,
-    whyNot: ['Real engines manage less than the perfect limit, so this is a sensible guess. The perfect limit is higher.', '', 'Even with no friction and no leaks, the exhaust must leave hot. That heat is lost to the sky.'],
-    why: 'The best share is about two thirds. It is not all of it, even with perfect parts: the exhaust has to leave, and it leaves hot. What sets the share is the next question.' },
+    whyNot: ['A sensible guess: real engines manage less. The perfect limit is higher.', '', 'Even with no friction and no leaks, some heat is lost to the sky.'],
+    why: 'The best share is about two thirds, even with perfect parts: the exhaust leaves hot. What sets the share is the next question.' },
   tone: 'encouraging', say: 'Guess first. How much could become work, at best?' },
 
 { ch: 1, pic: P.loop,
@@ -7241,14 +7238,14 @@ const B = [
     vals: [['pressure ratio r', C.OPR, ''], ['exponent', C.k, '']],
     hints: [`Work out ${f(C.OPR)}^${EX} first. You met it when you squeezed the air.`, 'Then 1 minus 1 over that number, times 100 for a percentage.'],
     traps: [[C.lostPct, 'That is the share thrown away. Take it from 100 %.'], [L.eta, 'That is the fraction. Multiply by 100 for a percentage.'], [100 * (1 - 1 / C.OPR), `You divided by the pressure ratio itself. Raise it to the power ${EX} first.`], [100 * (1 - C.T2 / C.T4), 'That uses the flame temperature, Carnot’s limit. The flame temperature cancelled: use the pressure ratio.'], [100 * (L.tau - 1), `η = 1 − 1 ÷ ${f(C.OPR)}^${EX}: divide 1 by that number, then subtract.`]],
-    why: `1 − 1 ÷ ${f(L.tau, 3)} = ${f(L.eta, 3)}, so ${PCT} %. Of the ${f(C.Q, 1)} MW fire, a perfect core could turn ${f(C.Qwork, 1)} MW into work. The other ${f(C.Qlost, 1)} MW leaves in the exhaust. Hot air takes more heat to warm than cold air. Count that, and perfect parts reach about ${f(C.etaReal)} %. Real parts lose more (unit c5).` },
+    why: `1 − 1 ÷ ${f(L.tau, 3)} = ${f(L.eta, 3)}, so ${PCT} %. Of the ${f(C.Q, 1)} MW fire, a perfect core could turn ${f(C.Qwork, 1)} MW into work. The other ${f(C.Qlost, 1)} MW leaves in the exhaust. Real parts lose more (unit c5).` },
   say: 'So, back to the fire. What share could ESN 011 turn into work, at best?' },
 
 { ch: 3, pic: P.hotter,
   ask: { q: `Keep the pressure ratio at ${f(C.OPR)}, but make the flame ${f(C.A.HOTTER)} K hotter. In the perfect loop, what happens to the efficiency?`, choices: ['It rises: a hotter fire is a better fire', 'It stays the same', 'It falls: more heat is thrown away'], ans: 1,
     hints: ['Look at the formula you just used. Is the flame temperature in it?'],
     whyNot: ['This is the usual guess. But the flame temperature cancelled out of η: only the pressure ratio is left.', '', 'More heat is thrown away, but more heat goes in too, in the same proportion.'],
-    why: `It stays at ${PCT} %. The loop gets bigger, but the shares stay the same. What the hotter flame buys is work from each kilogram: ${f(H.w)} kJ instead of ${f(L.w)} kJ. So a smaller, lighter core can do the same job. In a real core, with losses, a hotter flame does raise the core’s efficiency a little (unit c5). The whole engine gains only if the extra work drives a bigger fan (unit c6).` },
+    why: `It stays at ${PCT} %. The loop gets bigger, but the shares stay the same. The hotter flame buys work from each kilogram: ${f(H.w)} kJ instead of ${f(L.w)} kJ. So a smaller, lighter core can do the same job.` },
   tone: 'curious', say: 'Now make the flame hotter, with the same squeeze. Is the loop more efficient?' },
 
 { ch: 3, pic: P.curves, picNarrow: P.curvesNarrow, find: 'Your turn first: what happens to the work from each kilogram?',
@@ -9084,6 +9081,7 @@ html.u-short .u-seg > a{margin-top:var(--sp-3)}
       <li>Real air takes more heat to warm when it is hot. With perfect parts and real air, ESN 011’s loop turns about <span id="etareal"></span> % of its heat into work, not 65 %, and the design task’s 60 % would need a clearly harder squeeze than the perfect loop does. Real losses change both again: unit c5.</li>
       <li>With calculus (optional): put T₉ = T₂T₄/T₃ into the work, w = cp(T₄ + T₂ − T₃ − T₂T₄/T₃). Only T₃ changes. The slope of −T₃ is −1, and the slope of −T₂T₄/T₃ is +T₂T₄/T₃². So dw/dT₃ = cp(T₂T₄/T₃² − 1). It is zero when T₃² = T₂T₄: the peak.</li>
       <li>Where the work goes: at take-off <span id="coreflow"></span> Most of the core’s work turns the fan that moves that air. This unit’s efficiency is the core’s share of heat into work, not the whole engine’s: unit c3 follows the work to the thrust.</li>
+      <li>In a real core, with losses, a hotter flame does raise the core’s efficiency a little (unit c5). The whole engine gains only if the extra work drives a bigger fan (unit c6).</li>
       <li>Real losses: unit c5. The whole engine, with its bypass air: unit c6.</li>
     </ul>
 

@@ -15,8 +15,8 @@ const B = [
   more: `Burning fuel gives heat: ${f(C.Wf, 3)} kg/s × ${f(C.LHV, 1)} MJ/kg = ${f(C.Q)} MW. Work is the useful part: it turns the fan and speeds up the air. A bonfire warms the air around it and pushes nothing along. An engine does something to the air before it lights the fire, and something after. This unit finds what, and how large the useful share can ever be.` },
 { ch: 0, pic: P.hook,
   ask: { guess: true, q: 'With no losses anywhere, how much of the fire’s heat could ESN 011’s core turn into work?', choices: ['About a third', 'About two thirds', 'Nearly all of it'], ans: 1,
-    whyNot: ['Real engines manage less than the perfect limit, so this is a sensible guess. The perfect limit is higher.', '', 'Even with no friction and no leaks, the exhaust must leave hot. That heat is lost to the sky.'],
-    why: 'The best share is about two thirds. It is not all of it, even with perfect parts: the exhaust has to leave, and it leaves hot. What sets the share is the next question.' },
+    whyNot: ['A sensible guess: real engines manage less. The perfect limit is higher.', '', 'Even with no friction and no leaks, some heat is lost to the sky.'],
+    why: 'The best share is about two thirds, even with perfect parts: the exhaust leaves hot. What sets the share is the next question.' },
   tone: 'encouraging', say: 'Guess first. How much could become work, at best?' },
 
 { ch: 1, pic: P.loop,
@@ -68,14 +68,14 @@ const B = [
     vals: [['pressure ratio r', C.OPR, ''], ['exponent', C.k, '']],
     hints: [`Work out ${f(C.OPR)}^${EX} first. You met it when you squeezed the air.`, 'Then 1 minus 1 over that number, times 100 for a percentage.'],
     traps: [[C.lostPct, 'That is the share thrown away. Take it from 100 %.'], [L.eta, 'That is the fraction. Multiply by 100 for a percentage.'], [100 * (1 - 1 / C.OPR), `You divided by the pressure ratio itself. Raise it to the power ${EX} first.`], [100 * (1 - C.T2 / C.T4), 'That uses the flame temperature, Carnot’s limit. The flame temperature cancelled: use the pressure ratio.'], [100 * (L.tau - 1), `η = 1 − 1 ÷ ${f(C.OPR)}^${EX}: divide 1 by that number, then subtract.`]],
-    why: `1 − 1 ÷ ${f(L.tau, 3)} = ${f(L.eta, 3)}, so ${PCT} %. Of the ${f(C.Q, 1)} MW fire, a perfect core could turn ${f(C.Qwork, 1)} MW into work. The other ${f(C.Qlost, 1)} MW leaves in the exhaust. Hot air takes more heat to warm than cold air. Count that, and perfect parts reach about ${f(C.etaReal)} %. Real parts lose more (unit c5).` },
+    why: `1 − 1 ÷ ${f(L.tau, 3)} = ${f(L.eta, 3)}, so ${PCT} %. Of the ${f(C.Q, 1)} MW fire, a perfect core could turn ${f(C.Qwork, 1)} MW into work. The other ${f(C.Qlost, 1)} MW leaves in the exhaust. Real parts lose more (unit c5).` },
   say: 'So, back to the fire. What share could ESN 011 turn into work, at best?' },
 
 { ch: 3, pic: P.hotter,
   ask: { q: `Keep the pressure ratio at ${f(C.OPR)}, but make the flame ${f(C.A.HOTTER)} K hotter. In the perfect loop, what happens to the efficiency?`, choices: ['It rises: a hotter fire is a better fire', 'It stays the same', 'It falls: more heat is thrown away'], ans: 1,
     hints: ['Look at the formula you just used. Is the flame temperature in it?'],
     whyNot: ['This is the usual guess. But the flame temperature cancelled out of η: only the pressure ratio is left.', '', 'More heat is thrown away, but more heat goes in too, in the same proportion.'],
-    why: `It stays at ${PCT} %. The loop gets bigger, but the shares stay the same. What the hotter flame buys is work from each kilogram: ${f(H.w)} kJ instead of ${f(L.w)} kJ. So a smaller, lighter core can do the same job. In a real core, with losses, a hotter flame does raise the core’s efficiency a little (unit c5). The whole engine gains only if the extra work drives a bigger fan (unit c6).` },
+    why: `It stays at ${PCT} %. The loop gets bigger, but the shares stay the same. The hotter flame buys work from each kilogram: ${f(H.w)} kJ instead of ${f(L.w)} kJ. So a smaller, lighter core can do the same job.` },
   tone: 'curious', say: 'Now make the flame hotter, with the same squeeze. Is the loop more efficient?' },
 /* the learner says first what happens to the work; the line (and "Explain again") waits for that tap: kit/fun/find.js, fun/quiet.js */
 { ch: 3, pic: P.curves, picNarrow: P.curvesNarrow, find: 'Your turn first: what happens to the work from each kilogram?',
