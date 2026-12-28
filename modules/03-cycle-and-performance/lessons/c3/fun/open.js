@@ -36,7 +36,7 @@ const FLY = svg('fly', 'A small white jet in flight, with a blue stripe. Its two
 
 /* --- 4 · our own engine: the course's 3D engine, drawn once by fun/engine-picture.mjs. The fuel goes in; where does it go? --- */
 const E = window.C3_ENGINE, EW = 380, EH = r1(EW * E.h / E.w), EY = 44;
-const ESN = svg('esn', 'ESN 011, the course’s big airliner engine, cut open. Fuel runs into its fire. A question mark stands behind it.', `<image href="${E.src}" x="10" y="${EY}" width="${EW}" height="${EH}"/><text x="60" y="66" text-anchor="middle" style="font-size:20px">ESN 011</text>
+const ESN = svg('esn', 'ESN 011, the course’s airliner engine, cut open. Fuel runs into its fire. A question mark stands behind it.', `<image href="${E.src}" x="10" y="${EY}" width="${EW}" height="${EH}"/><text x="60" y="66" text-anchor="middle" style="font-size:20px">ESN 011</text>
 <path d="M236-10V${EY + 88}" stroke="var(--jo-top)" stroke-width="12" stroke-linecap="round" opacity=".7"/><path class="fuel" d="M236-10V${EY + 88}" stroke="var(--jo-push)" stroke-width="6" stroke-linecap="round" stroke-dasharray="9 9"/>${drop(262, 24, .9)}<text x="280" y="32">fuel</text>
 <g class="o-on k-what"><text x="352" y="${EY + 118}" text-anchor="middle" style="font-size:52px;fill:var(--jo-sun)">?</text></g>
 <g class="o-on k-fan"><circle class="glow" cx="105" cy="${EY + 126}" r="15" fill="none" stroke="var(--jo-sun)" stroke-width="4"/><path d="M105 ${EY + 143}V292" stroke="var(--jo-sun)" stroke-width="3"/><text x="105" y="314" text-anchor="middle">a better fan?</text></g>`);
@@ -51,11 +51,11 @@ const LINES = [
   { t: 27.2, scene: 'esn', say: 'Let’s follow it through our engine... and build a better fan.', moves: { fan: 2.4 } }];
 
 const CSS = `.jo{--jo-push:var(--fun-fuel,#ffc02e)}
-.jo .pr{animation:c3o-turn .34s linear infinite}.jo .back{animation:c3o-back 16s linear infinite alternate}.jo .fuel{animation:c3o-fuel .8s linear infinite}
+.jo .pr{animation:c3o-turn .34s linear infinite}.jo .back{animation:c3o-back 90s linear both}.jo .fuel{animation:c3o-fuel .8s linear infinite}
 .jo .pile{transform:translateY(-26px);transition:transform .5s ease-in}.m-more .pile{transform:none}
-@keyframes c3o-turn{0%,100%{transform:scaleY(1)}50%{transform:scaleY(-1)}}@keyframes c3o-back{from{transform:translateX(-30px)}to{transform:translateX(90px)}}@keyframes c3o-fuel{to{stroke-dashoffset:-18}}`;
+@keyframes c3o-turn{0%,100%{transform:scaleY(1)}50%{transform:scaleY(-1)}}@keyframes c3o-back{from{transform:translateX(-120px)}to{transform:translateX(555px)}}@keyframes c3o-fuel{to{stroke-dashoffset:-18}}`;
 
-window.JetOpen.make({ id: 'c3', lines: LINES, end: 32.6, css: CSS, voice: () => window.C3_OPEN_VOICE,
+window.JetOpen.make({ id: 'c3', lines: LINES, end: 31.8, css: CSS, voice: () => window.C3_OPEN_VOICE,
   scenes: { price: PRICE, paper: PAPER, fly: FLY, esn: ESN },
   card: { title: 'Meet ESN 011', who: 'This is ESN 011, the airliner engine you help to build and test in this course.',
     can: 'At the end you can follow the fuel’s power through an engine, say how much of it pushes and how much is lost, and find the smallest fan that reaches a goal.' } });

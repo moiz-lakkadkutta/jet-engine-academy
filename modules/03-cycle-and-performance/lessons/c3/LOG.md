@@ -70,6 +70,7 @@ Panel round 2, decisions:
 - **`skills.js`:** `pv` and `c3.derive` ask `kit/fun/short.js` first which type comes next. Only this lesson and the review page load the file; the review page has no missions, so nothing changes there.
 - **What pushes is gold and what stays in the wake is green-blue** in the pictures (`pu`, `wk`). The solid and the hatched bar still say it without colour.
 - **What failed first:** the lines of the wake lay on a spiral (one number set both place and angle); the lower burner of the drawing ran into the shaft; the 3D button covered the chapter's name at 360 px, so its name is shorter now; the opening put "never again" before NASA's return to the propeller, but it was said after it.
+- **What its own test found in the opening:** the clouds turned round after 16 s, so the aeroplane seemed to fly backwards; they drift one way now. The engine's description for a screen reader said "big", a hint at step 6's answer; the word is gone. The opening was 32.6 s by its table, over the 32 s it may last; it is 31.8 s now.
 - **Not tested:** a real phone's speed in 3D, and how the browser's voice sounds.
 
 ### The time: about 55 minutes (it said 35)
