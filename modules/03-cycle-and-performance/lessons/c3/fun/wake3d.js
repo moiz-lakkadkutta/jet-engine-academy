@@ -127,7 +127,7 @@ function made(b) { box = b; const hold = D.createElement('button'); hold.type = 
 const past = new Set(), Q = '.ask:not(#u-mirror)';   // the questions answered so far, by step
 const when = () => { const l = root.__lesson, on = V.step(); if (!l || !on) return null; const i = l.idx(), a = l.B[i].ask, go = a && D.querySelector(Q + ' .go'); if (go && !go.hidden && !go.closest('[hidden]')) past.add(i); const k = formOf({ pic: on, ask: a }, P, past.has(i)); return k && `${k} ${i}`; };
 V.start(() => { panel = V.panel({ id: 'c3w', title: 'Same push, another fan', label: '3D engine in flight. Its fan can be narrower or wider; behind it is the wake.', closeLabel: 'Close Same push, another fan', css: CSS, say: SAY, side: SIDE,
-  button: () => 'Try another fan', when, home: () => HOME, build, place, frame, drawn, made, opened: show });
+  button: () => 'Fan in 3D', when, home: () => HOME, build, place, frame, drawn, made, opened: show });
   /* the panel's button listens to the picture and the address; an answer changes neither. So when the question's box changes what when() says, the page's
      route is written again, as it is: that wakes the button and changes nothing */
   const ask = D.querySelector(Q); let was = when(); const look = () => { const now = when(); if (now !== was) { was = now; D.body.dataset.route = D.body.dataset.route; } }; if (ask) new MutationObserver(look).observe(ask, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] }); });

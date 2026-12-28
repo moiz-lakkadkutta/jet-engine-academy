@@ -7179,7 +7179,7 @@ const JET = `<path d="M306 150L342 78H368L360 156Z" fill="url(#jo-fu)"/><path d=
 <g transform="translate(140 206)"><ellipse class="disc" rx="8" ry="29" fill="var(--jo-metal-1)" opacity=".32"/><g class="pr" fill="var(--jo-metal-1)" stroke="var(--jo-top)" stroke-width=".8"><path d="M-2-3C-8-14-6-24 2-29C5-20 4-10 2-3Z"/><path d="M-2 3C-8 14-6 24 2 29C5 20 4 10 2 3Z"/><path d="M-2-2C-6-8-6-14-3-20C2-15 2-8 2-2Z"/><path d="M-2 2C-6 8-6 14-3 20C2 15 2 8 2 2Z"/></g><path d="M2-6C-6-6-13-3-15 0C-13 3-6 6 2 6Z" fill="var(--jo-tail)"/></g>`;
 const FLY = svg('fly', 'A small white jet in flight, with a blue stripe. Its two engines are at the tail. In front of its left wing turns a propeller with curved blades. Of five drops of fuel, one is not needed.', `<defs>${lin('fu', [[0, 'text'], [1, 'metal-2']])}</defs><g class="back">${cloud(60, 60, 1.1, .5)}${cloud(330, 300, 1.5, .5)}${cloud(620, 40, 1.4, .45)}${cloud(-190, 290, 1.4, .5)}</g>
 <g class="bob">${JET}<g class="o-on k-here"><path d="M112 252L132 236" stroke="var(--jo-sun)" stroke-width="4" stroke-linecap="round"/><text x="106" y="272" text-anchor="middle">the propeller</text></g></g>
-<g class="o-on k-less"><g>${[0, 1, 2, 3].map(i => drop(60 + 38 * i, 34, 1.1)).join('')}${drop(212, 34, 1.1, 'fill="none" stroke="var(--jo-push)" stroke-width="2.500" stroke-dasharray="4 4"')}</g><text x="236" y="33">less than a jet</text><text x="236" y="54">engine then</text></g>`);
+<g class="o-on k-less"><g>${[0, 1, 2, 3].map(i => drop(60 + 38 * i, 34, 1.1)).join('')}${drop(212, 34, 1.1, 'fill="none" stroke="var(--jo-push)" stroke-width="2.500" stroke-dasharray="4 4"')}</g><text x="236" y="42">a fifth less</text></g>`);
 
 
 const E = window.C3_ENGINE, EW = 380, EH = r1(EW * E.h / E.w), EY = 44;
@@ -7191,18 +7191,18 @@ const ESN = svg('esn', 'ESN 011, the course’s big airliner engine, cut open. F
 const LINES = [
   { t: 0, scene: 'price', say: 'It’s 1973. Jet fuel suddenly costs three times as much.', moves: { more: 2.4 } },
   { t: 4.6, scene: 'paper', say: 'So engineers at NASA go back to the propeller.' },
-  { t: 8.7, scene: 'paper', say: '“Never again,” some people had said.', moves: { never: 0 } },
+  { t: 8.7, scene: 'paper', say: '“Never again,” some people say.', moves: { never: 0 } },
   { t: 11.6, scene: 'fly', say: 'But in 1987 it flies, on the wing of a small jet!', moves: { here: 1.8 } },
-  { t: 16.8, scene: 'fly', say: 'And it needs at least a fifth less fuel.', moves: { less: .4 } },
-  { t: 20.8, scene: 'esn', say: 'So what does a jet engine do with all that fuel?', moves: { what: 1.6 } },
-  { t: 25.6, scene: 'esn', say: 'Let’s follow it through our engine... and build a better fan.', moves: { fan: 2.4 } }];
+  { t: 16.8, scene: 'fly', say: 'And it needs at least a fifth less fuel than the jet engines of its time.', moves: { less: .4 } },
+  { t: 22.4, scene: 'esn', say: 'So what does a jet engine do with all that fuel?', moves: { what: 1.6 } },
+  { t: 27.2, scene: 'esn', say: 'Let’s follow it through our engine... and build a better fan.', moves: { fan: 2.4 } }];
 
 const CSS = `.jo{--jo-push:var(--fun-fuel,#ffc02e)}
 .jo .pr{animation:c3o-turn .34s linear infinite}.jo .back{animation:c3o-back 16s linear infinite alternate}.jo .fuel{animation:c3o-fuel .8s linear infinite}
 .jo .pile{transform:translateY(-26px);transition:transform .5s ease-in}.m-more .pile{transform:none}
 @keyframes c3o-turn{0%,100%{transform:scaleY(1)}50%{transform:scaleY(-1)}}@keyframes c3o-back{from{transform:translateX(-30px)}to{transform:translateX(90px)}}@keyframes c3o-fuel{to{stroke-dashoffset:-18}}`;
 
-window.JetOpen.make({ id: 'c3', lines: LINES, end: 31, css: CSS, voice: () => window.C3_OPEN_VOICE,
+window.JetOpen.make({ id: 'c3', lines: LINES, end: 32.6, css: CSS, voice: () => window.C3_OPEN_VOICE,
   scenes: { price: PRICE, paper: PAPER, fly: FLY, esn: ESN },
   card: { title: 'Meet ESN 011', who: 'This is ESN 011, the airliner engine you help to build and test in this course.',
     can: 'At the end you can follow the fuel’s power through an engine, say how much of it pushes and how much is lost, and find the smallest fan that reaches a goal.' } });
@@ -8395,7 +8395,7 @@ function made(b) { box = b; const hold = D.createElement('button'); hold.type = 
 const past = new Set(), Q = '.ask:not(#u-mirror)';
 const when = () => { const l = root.__lesson, on = V.step(); if (!l || !on) return null; const i = l.idx(), a = l.B[i].ask, go = a && D.querySelector(Q + ' .go'); if (go && !go.hidden && !go.closest('[hidden]')) past.add(i); const k = formOf({ pic: on, ask: a }, P, past.has(i)); return k && `${k} ${i}`; };
 V.start(() => { panel = V.panel({ id: 'c3w', title: 'Same push, another fan', label: '3D engine in flight. Its fan can be narrower or wider; behind it is the wake.', closeLabel: 'Close Same push, another fan', css: CSS, say: SAY, side: SIDE,
-  button: () => 'Try another fan', when, home: () => HOME, build, place, frame, drawn, made, opened: show });
+  button: () => 'Fan in 3D', when, home: () => HOME, build, place, frame, drawn, made, opened: show });
 
 
   const ask = D.querySelector(Q); let was = when(); const look = () => { const now = when(); if (now !== was) { was = now; D.body.dataset.route = D.body.dataset.route; } }; if (ask) new MutationObserver(look).observe(ask, { childList: true, subtree: true, attributes: true, attributeFilter: ['hidden'] }); });
