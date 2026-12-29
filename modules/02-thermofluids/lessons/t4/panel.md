@@ -135,3 +135,127 @@ Written by `node tools/panel.mjs --unit t4` (docs/lessons/testing/personas.md, "
 | P3 | 8 | 5 | 8 | 6 | 6 | complete | 1 | $3.43 | `bc8c4f7d4d9e` |
 | P13 | 7 | 8 | 6 | 6 | 8 | complete | 1 | $2.56 | `c35d440b434e` |
 | novice | 7 | 8 | 8 | 8 | 7 | complete | 1 | $3.00 | `02674b15ab70` |
+
+## Round 2 · attempt 1 · FAIL
+
+- Date: 2026-12-29 · model: opus · prompt hash: `7339e6dbb6b8` · cost this run: $25.05
+- Panel: P1 P2 P4 P5 P6 P3 P13, and the learning gate (novice: P1, cold)
+- Page: built, modules/02-thermofluids/units/t4.html (f752bdc3db02)
+- Counts toward the 3-round cap: yes
+
+### Findings (one row per finding, most severe first)
+
+| # | Severity | Persona | Step | What | Fix |
+|---|---|---|---|---|---|
+| 1 | High | P1 | Practise, t4.throat intro | The mission opens with a dense paragraph (two rules, a substitution, ½ρV₂² × (1 − (A₂ ÷ A₁)²), Venturi) that its first problem, air from a still room, does not need; the panel also opens scrolled mid-paragraph with the title and count hidden (p09.png) | Cut the intro to two short lines, show the area-ratio formula only with the meter problem, and open the panel at the skill title |
+| 2 | High | P4 | Do, live model table | At 3.4 m it shows a fall of 5,564 Pa and 567 mm beside "Air flow our rule would report (true: 1,060) 1,095 kg/s", but 5,564 Pa in the rule gives 1,060; the 1,095 comes from the real fall of 5,936 Pa, which is shown only in a fold after the pass | Show two labelled columns, by our rule and real with air squeezed, each with speed, fall and water step, or add the real fall next to the 1,095 |
+| 3 | High | P6 | Practise, all five missions | A mission finishes without one unaided problem: a mistake-free U-tube run went worked, guided, guided, then "Mission finished", and the first of the three right answers can be only a division by 1,000, although the page promises "then on your own" and the home then says "You can..." beside "0 of 5 skills mastered" | Make the third problem of each mission on your own, with one answer box and no step labels, and do not count the worked example as 1 of 3 |
+| 4 | High | P6 | Do, live model and final answer | The narrowest duct is found by moving the slider until it prints "✓ 100 or less" (one press of +0.5 from 2.9 m gave the answer 3.4 m), so the learner never turns the 100 m/s limit into an area and a diameter, and never goes from a water step to kg/s although the end card claims it | Before the model opens, ask for the smallest area and diameter at 100 m/s by hand, use the model only to confirm, and add one step from a given water step to kg/s |
+| 5 | High | P3 | Unit page, Exam depth | The unit has no exam-depth part although t3 has one; Bernoulli with height, two-liquid or sloping manometers, a discharge coefficient in a sum and the 1 + M²/4 correction are never practised | Add an optional exam-depth part with three multi-step questions on these topics |
+| 6 | High | P13 | Unit page, "Here for the story? Go straight to Watch." | The link for story seekers skips the Pitot opening, and Watch step 8 then mentions "Pitot's two tubes" to someone who never met Pitot | Play the opening when this link is tapped, and introduce Pitot in a few words at step 8 |
+| 7 | Medium | P1 | Unit page and Practise after all missions | Right after "The wind tunnel is running" the page says "0 of 5 skills mastered, 1 of 23 problem types done", and the main button leads to "Types of problem done: 0 of 5, At least 7 more problems", so 15 finished problems feel worth nothing (e01.png) | Lead with what was finished, call mastery an optional second round, and offer one small dated step such as "Tomorrow: 1 skill, 5 min" |
+| 8 | Medium | P1 | Do, live model | At 3.4 m it shows a fall of 5,564 Pa and "Air flow our rule would report 1,095 (true: 1,060)", but 5,564 Pa put into the rule gives 1,060; the real fall of 5,936 Pa is named only in a closed fold after the pass | Show the real reading beside the rule's reading in that row, or move the row into the explanation after the pass |
+| 9 | Medium | P1 | Practise, sense checks in number skills | The sense check gives the range of all possible problems, for example "About 135 to 398 kPa" for an answer of 206 kPa, so it does not teach how to check your own number although the exit task asks for it | Use a quick estimate from the problem's own numbers, for example "11 m of water is about 110 kPa, plus about 100 for the air" |
+| 10 | Medium | P1 | Watch, step 11 | One step carries mass flow, areas, air from rest and air already moving, then a sum; the answer box is ready while the picture shows only "kg each second", and the Right reply adds a new area-ratio formula without steps (w11.png, w11b.png) | Split the step in two, show the fall formula when the question opens, and move the backwards formula to Explain again |
+| 11 | Medium | P1 | Practise, t4.depth water tower step 1 | Answering 9,810 in the kPa box gives "check the k (kilo) prefixes, for example kJ against J", an energy example in a pressure problem | Add a trap for this step: "That is in pascals. Divide by 1,000 for kPa." |
+| 12 | Medium | P2 | Practise, all number missions | Every mission problem is pre-split into steps, so a mission can finish with no solo problem; the correct final answer 37.8 typed in step 1 was refused, and on skill 3 the first unsplit problem was the eighth | Make the third mission problem a solo one with a single answer box, and bring the steps back only after a miss |
+| 13 | Medium | P2 | Watch step 6 and other long steps, phone with sound off | The caption shows three lines and cuts the key Bernoulli sentence and its conditions; opening it covers the picture | Show the caption sentence by sentence, or put the key sentence and conditions in the first three lines |
+| 14 | Medium | P2 | Practise, Read a U-tube, guided steps | Forgetting mm to m gives "check the k (kilo) prefixes, for example kJ against J", and using water's density for mercury gives only "Check this step's calculation", though better messages exist on the final answer | Copy the final-answer slip messages onto the matching guided steps and let them win over the generic 1,000 times message |
+| 15 | Medium | P2 | Practise, after a finished mission | Extra practice on skill 3 opens with 0 of 6 types done and "At least 8 more problems" after three right answers, which feels like starting again | Show the mission as credit first and give a small next goal, such as one clean problem today |
+| 16 | Medium | P4 | Do, closing answer | The limit of 100 m/s is checked with the constant-density speed of 95.3 m/s; with the full gas law the air at 3.4 m runs at 99.5 m/s, so the answer holds by only 0.5 m/s and the page never says so | Add one sentence to the closing text: the real speed is 99.5 m/s, still under 100 but close |
+| 17 | Medium | P4 | Watch step 12, Explain again and recap | "Up to about 100 metres per second you can trust it" gives no accuracy; a speed tube is about 1 % high there, but the same rule as a flow meter is already 3.3 % high at 95 m/s | State the accuracy for each use and say that the flow error is larger because the density in the duct falls |
+| 18 | Medium | P4 | Watch step 4 and Practise t4.depth width problem | "Each square metre carries only the water straight above it" is true only for straight walls and fails for a wide tank on a thin pipe, such as the water tower in Practise | Limit the reason to straight-sided tanks and add that water at one level in connected still water has one pressure, whatever the shape |
+| 19 | Medium | P4 | Watch steps 6, 10 and 11, pressure bars | Bars drawn from a baseline show the pressure falling by about half, while the 980 Pa of step 11 is about 1 % of atmospheric pressure; no scale note is shown | Add "not to scale" or a broken bar, or label the bars as pressure above a chosen level |
+| 20 | Medium | P5 | Watch, steps 1 and 3-13 at 200% zoom | The lesson text is cut to two lines (step 6 needs nine); "Show all the text" is ten more Shift+Tabs back from the step 11 answer box, covers part of the picture and closes again at every step | Show the full text at this size, or remember that it was opened, and place the button next to the step controls in focus order |
+| 21 | Medium | P5 | Do, after the last question | Focus jumps to "Practise one skill" at y=440-484 in a 450-high window, so only about 10 px of the focused button shows, and it skips past "The full answer" | Scroll the focused link fully into view, or put focus on the reply so the full answer comes next |
+| 22 | Medium | P6 | Practise, t4.throat third mission problem (pressure in the narrow place) | The check of the belief "narrow means higher pressure" labels its first box "How far it falls", which gives the direction away; the brief calls this problem unguided | Ask it without step labels, or use a neutral label such as "Change in pressure" and ask first whether it is higher or lower |
+| 23 | Medium | P6 | Do, live model readings | At 2.9 m the model shows a fall of 10,512 Pa and "Air flow our rule would report: 1,135 kg/s", but our rule applied to 10,512 Pa gives 1,060 kg/s; the flow uses a different compressible fall that is not shown until a fold after the task | Show the real fall beside the reported flow with one line on why they differ, or move that row to the closing explanation |
+| 24 | Medium | P6 | Watch, steps 8 and 9 | The harder two-stage river sum (mm to Pa to speed) comes before the one-step aircraft sum, and no speed from a pressure is worked with numbers before either | Work one short speed example in step 7's reply, or ask the aircraft sum before the river sum |
+| 25 | Medium | P6 | Watch, step 12, and Do | The limit of the rule is only told: step 12 asks nothing, and in the Do the model's tick or cross applies the limit for the learner, although the exit task includes using one limit | Add one quick question at step 12, such as which of three speeds the rule can be trusted for, or whether the rule reads too high or too low at cruise |
+| 26 | Medium | P3 | Practise, t4.throat | The mission finished without the Venturi meter problem (two areas and a pressure fall to kg/s), the most exam-like type; it came only after reopening the finished skill | Make the Venturi meter the third problem of the mission, or say at the finish that this type is still waiting |
+| 27 | Medium | P3 | Practise, t4.derive | The page promises to derive the formulas, but the problems state the law and guided ones print the starting line, so it is only rearranging; no type asks for the Venturi mass flow with both areas | Add one derivation from Bernoulli and continuity to the mass flow, with the assumptions chosen by the learner |
+| 28 | Medium | P3 | Watch, step 10 | Three dashed streams enter the duct but only the middle one crosses the narrow part, which contradicts the answer that the same kilograms must get through | Draw all three streams through the narrow part, closer together and with longer dashes |
+| 29 | Medium | P3 | Do, prediction and hand sums | A learner who solves for the diameter directly and predicts 3.4 m is told only that it is close to the limit and is sent to sums at 3.8 m; the inverse sum is never asked for or credited | Offer a hand step that finds the smallest area and diameter from the flow and 100 m/s, or credit it after the pass |
+| 30 | Medium | P13 | Opening to Review | Right after "So how can a tube feel speed?" the main path asks for a kg/s to lb/h conversion and a gas-law density, so the mood breaks and a casual learner leaves | Lead from the opening into Watch, or offer "Watch first" beside the check |
+| 31 | Medium | P13 | Watch step 2 | After the guess, the text says the air stops but the picture stays the same runway drawing, so the key idea is told and not shown until step 7 | After the guess, animate air filling the tube and stopping at its mouth |
+| 32 | Medium | P13 | Watch step 7 | A no-maths viewer must type a square-root formula with brackets, and nothing says it can be skipped | Add a visible "Show me and go on" choice, or let the learner pick the formula from three |
+| 33 | Medium | P13 | Practise skill 4, The narrow place | The intro is about ten dense sentences with the area-ratio formula, but the first problem needs only the still-room case | Show only the still-room rule first and bring in the area-ratio formula when a problem needs it |
+| 34 | Medium | novice | Watch steps 6 and 7 | Step 6 packs energy per cubic metre, pascal as joule, the rule and four conditions into one caption, then step 7 asks for V from D = ½ρV² with no rearranging example; I got it wrong | Split step 6 in two and show one short rearranging example before step 7 |
+| 35 | Medium | novice | Practise skill 4, The narrow place | The opening paragraph gives two rules, a substitution, the area-ratio formula and the word Venturi before a first problem that does not need the area ratio | Show only the still-room rule first and bring in the area-ratio formula when a problem needs it |
+| 36 | Medium | novice | Do, area of the duct | The task needs the area of a circle, which this unit never recalls; I used the diameter as the radius and needed the feedback and Hint | Add a one-line reminder of area from diameter, or a circle-area question in Review |
+| 37 | Medium | novice | Do, whole task | The story says you get the speed from the reading, but every hand step goes from speed to pressure to water step, and the final duct can be found by clicking +0.1 until the tick shows | Add one hand step that gives a water step and asks for the speed and the kg/s |
+| 38 | Low | P1 | Practise, t4.derive speed | Typing sqrt(D/2r) gets only "Check it line by line on the scratch pad", though the slip of putting the 2 below has its own reply when typed as sqrt(D/(2*r)) | Catch D/2r with the same bracket reminder or the same named reply |
+| 39 | Low | P1 | Review, question 1 (f1 units) | Multiplying by 4.4482 instead of dividing gives only "Check your working", a cold start on the first question of the unit | Name the slip: "One lbf is more than one newton, so the number must get smaller: divide." |
+| 40 | Low | P2 | End of the Do, Practise one skill | The button opens an already finished formula problem whose main button is "Next mission: Measure ESN 011's breath", the task just passed | Open a fresh problem in the weakest skill and hide the Do button once the Do is passed |
+| 41 | Low | P2 | Practise against Watch, rounding | Watch accepts 1.5 for 1.50 and 3.9 for 3.92, but Practise stops 2.7 and asks for 2.70 | Accept a dropped trailing zero when the value is right to 3 figures |
+| 42 | Low | P2 | Formula keypad, Watch step 7 and skill 5 | The keypad has no digits although the answer needs a 2, and the root key adds no bracket, which invites the root-over-one-factor slip | Add a 2 key and make the root key insert an opening bracket |
+| 43 | Low | P2 | Review question 2 and unit home | After "Right." I skipped the "Can that be right?" tap, and with every mission done the home page still says "Continue: Review" | Count the check as done once both answers are right, or say that one tap is left |
+| 44 | Low | P4 | Practise t4.speed, thin-air problem | The mountain rescue helicopter can be drawn with air of 0.62 kg/m³ (about 6,600 m) and speeds up to 98 m/s, which is not believable for a helicopter | Use a turboprop aircraft, or limit the helicopter to about 0.9 kg/m³ and 70 m/s |
+| 45 | Low | P4 | Do, prediction message | The code says "The model starts at 2.8 m: a narrower duct would be smaller than the fan", but 2.8 m is already smaller than the 2.82 m fan | Start the slider at 2.9 m or reword the message |
+| 46 | Low | P4 | Watch step 1 drawing | The dashed line to the dial starts beside the tube and does not touch it, so the pressure line looks disconnected | Join the dashed line to the top of the tube |
+| 47 | Low | P5 | All parts, part links at the top | The Review, Watch, Practise and Do links start at y=40 under a bar that ends at about y=52, so the focus ring loses its top edge | Move the links below the bar or add scroll padding equal to its height |
+| 48 | Low | P5 | Watch, chapter line on the picture | "Chapter 3 of 4 · Moving air" is 14 px text at 50% opacity, calculated at about 3.4:1 to 4.8:1 on the gradient | Raise the opacity to about 0.72, as the captions use |
+| 49 | Low | P5 | Practise, t4.column air-filter problem | Leaving the step in mm gives "check the k (kilo) prefixes, for example kJ against J" instead of the millimetre advice | Add the existing millimetre trap to the second step of the filter problem |
+| 50 | Low | P5 | Watch, step 10 | "Right." enters the live region but the region is empty when checked afterwards, and the caption changes 4 ms later, so a screen reader may never say the verdict; not confirmed with a real one | Keep the reply in a live region that survives the replay |
+| 51 | Low | P5 | Practise, t4.depth first problem | The answer field is announced as "Pressure in kPa in kPa" | Leave out the added unit when the label already names it |
+| 52 | Low | P6 | Practise, t4.depth tower problem | Typing 9,810 for kPa gives "check the k (kilo) prefixes, for example kJ against J" in a pressure problem, and the fire-hose version replies about "the tap" | Use kPa against Pa in the example, and say "at the hose" in the fire-hose version |
+| 53 | Low | P3 | Unit page, textbook table | The entries name chapters only by topic, with no chapter or section numbers, so they are slow to look up | Give chapter and section numbers with the edition |
+| 54 | Low | P3 | Practise, duct figure | The duct widens again through an almost vertical wall, where real flow would separate; a Venturi has a long gentle exit | Redraw the figure with a longer, gentler widening part |
+| 55 | Low | P13 | Practise, sense checks | A range such as "About 18 to 53 m" appears after an answer of 37.16 m without saying what it covers | Say "Problems like this give 18 to 53 m", or compare with the learner's own answer |
+| 56 | Low | P13 | Practise skill 1, guided problem | A kPa slip gets the hint "for example kJ against J", a unit that is not in the problem | Use "kPa against Pa" in pressure problems |
+| 57 | Low | novice | Watch step 7 | √(D÷2r) got only a general message, while √(D÷(2r)) got the useful one about the ½ going on top | Give the same targeted message for the version without inner brackets |
+| 58 | Low | novice | Practise skill 5 | The page writes ½ everywhere but rejects a typed ½ and asks for 0.5; it was not counted as wrong | Accept ½ as 0.5 |
+| 59 | Low | novice | Unit page after finishing | After the whole unit it says 0 of 5 skills mastered and 6 of 23 problem types done, which feels deflating | Lead with 7 of 7 missions finished and show mastery as an optional next goal |
+
+### Learning gate (novice: P1, no prior context, Watch to Do)
+
+- Status: complete · exit task completed: **yes**
+- First-try results:
+  - Review 1, Chain unit factors \| right \| 50100 lbf
+  - Review 2, Density from pressure and temperature \| wrong \| 7.26, used °C instead of kelvin
+  - Watch step 2, air at the tube opening (guess) \| wrong \| flows in and out again at the back
+  - Watch step 4, two tanks \| wrong \| the wide tank
+  - Watch step 5, second U-tube \| right \| 3.92 kPa
+  - Watch step 7, write V \| wrong \| √(D÷2r)
+  - Watch step 8, river speed \| right \| 1.5 m/s
+  - Watch step 9, aircraft speed \| wrong \| 2.53, left the pressure in kPa
+  - Watch step 10, lowest pressure in the duct \| wrong \| the wide part before it narrows
+  - Watch step 11, fall in pressure \| wrong \| 245 Pa, squared the difference of the speeds
+  - Skill 1, diver, worked example \| right \| 154 kPa
+  - Skill 1, fire hose tank height \| wrong \| 9810 in the first box, Pa instead of kPa
+  - Skill 1, diver's computer \| right \| 65.73 then 162 kPa
+  - Skill 2, air filter, worked example \| right \| 824 Pa
+  - Skill 2, test rig step \| right \| 0.4271 m then 427 mm
+  - Skill 2, mercury gauge \| right \| 59750 Pa then 59.7 kPa
+  - Skill 3, wind tunnel, worked example \| right \| 21.9 m/s
+  - Skill 3, small aircraft \| wrong \| 1656 Pa, forgot the ½
+  - Skill 3, new reading to new speed \| wrong \| 81.6 m/s, scaled without the square root
+  - Skill 4, fan and duct, worked example \| right \| 15.5 kg/s
+  - Skill 4, wind tunnel test part \| wrong \| 1422 Pa, left out the first speed
+  - Skill 4, cooling air duct \| right \| 1.368 then 10.0 kPa
+  - Skill 5, write h \| wrong \| D/r*g without brackets; the page did not count it and credited D/(r*g) as a first try
+  - Skill 5, write V \| wrong \| √(2D)÷r, density outside the root
+  - Skill 5, write p1 − p2 \| right \| ½r(V2²−V1²), retyped with 0.5 after a free reminder
+  - Do, predict the duct \| wrong \| 2.5 m was refused as smaller than the fan, then 3.0 m; the answer is 3.4 m
+  - Do, area of the duct \| wrong \| 28.3 m², used the diameter as the radius
+  - Do, speed in the duct \| right \| 122.4 m/s
+  - Do, fall in pressure \| right \| 9180 Pa
+  - Do, step of water \| right \| 936 mm
+  - Do, narrowest duct \| right \| 3.4 m, found by stepping the live model
+  - Do, why not a much wider duct \| right \| the reading would be small, so harder to read exactly
+- Stuck points:
+  - Watch step 7, write V \| the first message only said to check line by line; Hint 1 (multiply by 2, divide by r) got me to √(2D÷r) after a second wrong try
+  - Do, area of the duct \| did not remember how to get a circle's area from its diameter; the feedback and the Hint gave π × diameter² ÷ 4
+
+### Scores (1–10) and cost
+
+| Persona | Clarity | Depth | Engagement | Come back | Trust | Status | Attempts | Cost | Prompt hash |
+|---|---|---|---|---|---|---|---|---|---|
+| P1 | 7 | 9 | 8 | 6 | 8 | complete | 1 | $3.29 | `fdf5a078cdc3` |
+| P2 | 8 | 8 | 8 | 7 | 9 | complete | 1 | $3.17 | `9136a637eae2` |
+| P4 | 9 | 8 | 7 | 7 | 8 | complete | 1 | $2.61 | `669f7543388a` |
+| P5 | 8 | 8 | 7 | 8 | 9 | complete | 1 | $3.88 | `8a05278e19fa` |
+| P6 | 8 | 7 | 8 | 7 | 7 | complete | 1 | $3.32 | `76e4432876ef` |
+| P3 | 9 | 5 | 8 | 6 | 8 | complete | 1 | $3.08 | `bc8c4f7d4d9e` |
+| P13 | 7 | 9 | 7 | 7 | 9 | complete | 1 | $2.65 | `c35d440b434e` |
+| novice | 8 | 9 | 8 | 7 | 9 | complete | 1 | $3.05 | `02674b15ab70` |
