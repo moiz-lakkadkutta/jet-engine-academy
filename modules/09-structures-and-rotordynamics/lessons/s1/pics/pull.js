@@ -2,7 +2,7 @@
    The blade is ESN 011's own, to scale along its length. No picture shows a number before its question is answered. */
 (function () {
 'use strict';
-const C = window.S1, P = window.S1P, { cue, q0, q1, txt, arrow: pull, disc, blade, fan, two, f, mix, r1, INK, STAGE } = P;
+const C = window.S1, P = window.S1P, { cue, q0, q1, txt, arrow: pull, disc, neck, blade, fan, two, f, mix, r1, INK, STAGE } = P;
 /* an airliner from the side, 200 wide, its nose to the left */
 const plane = `<path class="edge" fill="url(#s1-ti)" d="M0 21C2 11 14 5 32 4H150L174-24H190L184 5C196 6 202 9 202 12C190 21 168 27 148 28H26C9 28 1 26 0 21Z"/><path class="edge" fill="url(#s1-hub)" d="M72 18H112L152 42H136ZM160 9H186L202 0H190Z"/><path class="edge" fill="url(#s1-hub)" d="M82 27H106V38H82Q77 32 82 27Z"/><path d="M30 13H142" style="stroke:${mix(8)};stroke-width:3.5;stroke-dasharray:3.5 4;fill:none"/><path d="M8 13L18 9V14Z" style="fill:${mix(8)}"/>`;
 two('hook', 312, `The fan of ESN 011 from the front, turning, with one of its ${f(C.N)} blades marked. Beside it, the same blade hangs from its root. What mass, hanging from it, would pull just as hard?`, 'The same blade with an airliner of about 80 tonnes hanging from it: that pulls just as hard.', g => { const s = g.short, x = s ? 184 : 354, k = s ? .34 : 1;
@@ -24,7 +24,7 @@ two('omega', 250, `A circle with its angle marked in radians. One full turn is 2
   ${cue(5, `${q0(txt(tx, s ? 80 : 176, 'ω = ? rad/s', 'big'))}${q1(txt(tx, s ? 80 : 176, `ω = ${f(C.w)} rad/s`, 'big'))}`)}`; });
 
 two('pull', 268, `The blade in its disc. Its mass is ${f(C.m)} kilograms, and its centre of mass is ${f(C.r, 2)} metres from the axis. How hard does it pull?`, `The blade pulls on the disc with ${f(C.FkN)} kilonewtons, outwards.`, g => { const s = g.short, y = s ? 40 : 104, h = s ? 13 : 26, c = g.X(C.r), H = C.hub * g.px, b = s ? 80 : 214;
-  return `${disc(g.ax, y, s ? 38 : 92)}${blade(g.X(C.hub), g.X(C.tip), y, h)}
+  return `${neck(g.ax + (s ? 34 : 84), g.X(C.hub) + 1, y, h * .9)}${disc(g.ax, y, s ? 38 : 92)}${blade(g.X(C.hub), g.X(C.tip), y, h)}
   ${cue(1, `<path class="ln2" d="M${g.ax} ${b}H${c}M${g.ax} ${b - (s ? 4 : 7)}v${s ? 8 : 14}M${c} ${b - (s ? 4 : 7)}v${s ? 8 : 14}"/><path class="dash" d="M${c} ${y}V${b}"/>${txt((g.ax + c) / 2 + (s ? 14 : 24), b + (s ? 14 : 30), `r = ${f(C.r, 2)} m`, '', 'middle')}`)}
   ${cue(2, `<circle cx="${c}" cy="${y}" r="${s ? 4 : 7}" style="fill:${INK};stroke:${STAGE};stroke-width:${s ? 1.5 : 2.5}"/>`)}${cue(1, txt(c + (s ? 8 : 14), s ? 72 : 172, `m = ${f(C.m)} kg`))}
   ${cue(3, `${pull(g.X(.1), y, g.X(.41), y, s ? 8 : 15)}${s ? `${q0(txt(272, 18, 'F = ?', 'big', 'end'))}${q1(txt(272, 18, `F = ${f(C.FkN)} kN`, 'big', 'end'))}` : `${q0(txt(g.X(.44), 40, 'F = ?', 'big'))}${q1(txt(g.X(.44), 40, `F = ${f(C.FkN)} kN`, 'big'))}`}`)}`; });

@@ -5951,6 +5951,8 @@ const pull = (x, y, x2, y2, w = 12) => { const n = Math.hypot(x2 - x, y2 - y), u
 
 const disc = (x, y, r) => { const a = r * .62, s = r * .07; return `<path class="edge" fill="url(#s1-hub)" d="M${x} ${r1(y - r)}A${r} ${r} 0 0 1 ${x} ${r1(y + r)}V${r1(y + a * .5)}A${r1(a * .5)} ${r1(a * .5)} 0 0 0 ${x} ${r1(y - a * .5)}Z"/><path class="ln2" d="M${x} ${r1(y - s * 1.6)}V${r1(y + s * 1.6)}M${r1(x - s)} ${y}H${r1(x + s * 1.6)}"/>`; };
 
+const neck = (x0, x1, y, h) => `<path class="edge" fill="url(#s1-hub)" d="M${r1(x0)} ${r1(y - h)}H${r1(x1)}V${r1(y + h)}H${r1(x0)}Z"/>`;
+
 const bar = (x0, x1, y, h0, h1 = h0, fill = 's1-ti', cls = 'edge') => `<path class="${cls}" fill="${fill ? `url(#${fill})` : 'none'}" d="M${x0} ${r1(y - h0)}L${x1} ${r1(y - h1)}V${r1(y + h1)}L${x0} ${r1(y + h0)}Z"/>`;
 
 const blade = (x0, x1, y, h) => { const L = x1 - x0, X = u => r1(x0 + u * L), Y = v => r1(y + v * h), front = `C${X(.3)} ${Y(-.62)} ${X(.45)} ${Y(-1.15)} ${X(.72)} ${Y(-1)}S${X(.95)} ${Y(-.5)} ${X(1)} ${Y(-.42)}`;
@@ -5969,7 +5971,7 @@ const LEAN = 'html:not(.u-lean) svg.s1.s1 .s1-up{display:none}html:not(.u-lean) 
 const twin = (tall, low, css = '') => { const k = css + tall + low; if (!twins.has(k)) { const a = split(tall), b = split(low);
   twins.set(k, `${a.head}<defs>${a.defs}${b.defs}</defs><style>${a.css}${b.css.replace(STYLE, '')}svg.s1.s1 .s1-side{display:none}@media ${TURNED}{svg.s1.s1 .s1-up{display:none}svg.s1.s1 .s1-side{display:inline}}${css}</style><g class="s1-up">${a.body}</g><g class="s1-side">${b.body}</g></svg>`); } return twins.get(k); };
 const phone = (tall, low, lean) => (typeof innerHeight !== 'number' ? tall : Math.max(innerWidth, innerHeight) >= 800 ? twin(tall, low) : lean ? twin(tall, low, LEAN) : low);
-Object.assign(P, { INK, INK2, STAGE, mix, r1, cue, q0, q1, txt, svg, arrow: pull, disc, bar, blade, fan, two, phone, f });
+Object.assign(P, { INK, INK2, STAGE, mix, r1, cue, q0, q1, txt, svg, arrow: pull, disc, neck, bar, blade, fan, two, phone, f });
 })();
 </script>
 <script data-src="modules/09-structures-and-rotordynamics/lessons/s1/pics/pull.js">
@@ -5977,7 +5979,7 @@ Object.assign(P, { INK, INK2, STAGE, mix, r1, cue, q0, q1, txt, svg, arrow: pull
 
 (function () {
 'use strict';
-const C = window.S1, P = window.S1P, { cue, q0, q1, txt, arrow: pull, disc, blade, fan, two, f, mix, r1, INK, STAGE } = P;
+const C = window.S1, P = window.S1P, { cue, q0, q1, txt, arrow: pull, disc, neck, blade, fan, two, f, mix, r1, INK, STAGE } = P;
 
 const plane = `<path class="edge" fill="url(#s1-ti)" d="M0 21C2 11 14 5 32 4H150L174-24H190L184 5C196 6 202 9 202 12C190 21 168 27 148 28H26C9 28 1 26 0 21Z"/><path class="edge" fill="url(#s1-hub)" d="M72 18H112L152 42H136ZM160 9H186L202 0H190Z"/><path class="edge" fill="url(#s1-hub)" d="M82 27H106V38H82Q77 32 82 27Z"/><path d="M30 13H142" style="stroke:${mix(8)};stroke-width:3.5;stroke-dasharray:3.5 4;fill:none"/><path d="M8 13L18 9V14Z" style="fill:${mix(8)}"/>`;
 two('hook', 312, `The fan of ESN 011 from the front, turning, with one of its ${f(C.N)} blades marked. Beside it, the same blade hangs from its root. What mass, hanging from it, would pull just as hard?`, 'The same blade with an airliner of about 80 tonnes hanging from it: that pulls just as hard.', g => { const s = g.short, x = s ? 184 : 354, k = s ? .34 : 1;
@@ -5999,7 +6001,7 @@ two('omega', 250, `A circle with its angle marked in radians. One full turn is 2
   ${cue(5, `${q0(txt(tx, s ? 80 : 176, 'ω = ? rad/s', 'big'))}${q1(txt(tx, s ? 80 : 176, `ω = ${f(C.w)} rad/s`, 'big'))}`)}`; });
 
 two('pull', 268, `The blade in its disc. Its mass is ${f(C.m)} kilograms, and its centre of mass is ${f(C.r, 2)} metres from the axis. How hard does it pull?`, `The blade pulls on the disc with ${f(C.FkN)} kilonewtons, outwards.`, g => { const s = g.short, y = s ? 40 : 104, h = s ? 13 : 26, c = g.X(C.r), H = C.hub * g.px, b = s ? 80 : 214;
-  return `${disc(g.ax, y, s ? 38 : 92)}${blade(g.X(C.hub), g.X(C.tip), y, h)}
+  return `${neck(g.ax + (s ? 34 : 84), g.X(C.hub) + 1, y, h * .9)}${disc(g.ax, y, s ? 38 : 92)}${blade(g.X(C.hub), g.X(C.tip), y, h)}
   ${cue(1, `<path class="ln2" d="M${g.ax} ${b}H${c}M${g.ax} ${b - (s ? 4 : 7)}v${s ? 8 : 14}M${c} ${b - (s ? 4 : 7)}v${s ? 8 : 14}"/><path class="dash" d="M${c} ${y}V${b}"/>${txt((g.ax + c) / 2 + (s ? 14 : 24), b + (s ? 14 : 30), `r = ${f(C.r, 2)} m`, '', 'middle')}`)}
   ${cue(2, `<circle cx="${c}" cy="${y}" r="${s ? 4 : 7}" style="fill:${INK};stroke:${STAGE};stroke-width:${s ? 1.5 : 2.5}"/>`)}${cue(1, txt(c + (s ? 8 : 14), s ? 72 : 172, `m = ${f(C.m)} kg`))}
   ${cue(3, `${pull(g.X(.1), y, g.X(.41), y, s ? 8 : 15)}${s ? `${q0(txt(272, 18, 'F = ?', 'big', 'end'))}${q1(txt(272, 18, `F = ${f(C.FkN)} kN`, 'big', 'end'))}` : `${q0(txt(g.X(.44), 40, 'F = ?', 'big'))}${q1(txt(g.X(.44), 40, `F = ${f(C.FkN)} kN`, 'big'))}`}`)}`; });
@@ -6065,7 +6067,7 @@ two('end', 262, `The fan of ESN 011 with all its ${f(C.N)} blades, turning. Thre
 
 P.doModel = (p, known = 9) => { const o = C.task(p), all = known > 1, X = v => r1(24 + v * 300), y = 78, h = 44, x0 = X(C.hub), x1 = X(C.tip), bx = 20, W = 440, by = 212, x = v => r1(bx + W * v / 600), n = known < 0 ? '?' : f(p);
   return P.svg(480, 330, `A titanium blade, dashed: straight, the same from root to tip. ${known < 0 ? 'You predict first how big its tip may be.' : `Yours has a tip of ${n} percent of the root’s area.`} ${all ? `At twice the take-off pull its root carries ${f(o.s2, 1)} megapascals, ${o.ok ? 'within' : 'over'} the limit of ${f(A.LIMIT)}.` : 'Its stress is still a question.'}`,
-    `${P.disc(24, y, 74)}${bar(x0, x1, y, h, h, '', 'dash')}${bar(x0, x1, y, h, known < 0 ? h : h * p / 100)}${txt(x0 + 6, 152, 'root 100 %', 'k')}${txt(476, 152, `tip ${n} %`, 'b', 'end')}
+    `${P.neck(88, x0 + 1, y, h * .9)}${P.disc(24, y, 74)}${bar(x0, x1, y, h, h, '', 'dash')}${bar(x0, x1, y, h, known < 0 ? h : h * p / 100)}${txt(x0 + 6, 152, 'root 100 %', 'k')}${txt(476, 152, `tip ${n} %`, 'b', 'end')}
     ${txt(bx, by - 14, 'stress at twice the pull', 'k')}<rect x="${bx}" y="${by}" width="${W}" height="26" class="soft"/>${all ? `<rect x="${bx}" y="${by}" width="${r1(W * o.s2 / 600)}" height="26" class="str"${o.ok ? '' : ' style="fill-opacity:.5"'}/>` : ''}<path class="ln" d="M${x(A.LIMIT)} ${by - 8}V${by + 36}"/>${txt(bx, by + 64, all ? `${f(o.s2, 1)} MPa ${o.ok ? '✓' : '✗'}` : '? MPa', 'b')}${txt(x(A.LIMIT) + 8, by + 64, `limit ${f(A.LIMIT)}`, '', 'middle')}`, { css: DOCSS }); };
 
 const DOCSS = '.item .dpic svg.s1.s1 text{fill:var(--s-ink,var(--ink));stroke:var(--surface)}.item .dpic svg.s1.s1 text.k{fill:var(--s-ink-2,var(--ink-2))}.item .dpic svg.s1.s1 .ln{stroke:var(--s-ink,var(--ink))}.item .dpic svg.s1.s1 :is(.ln2,.dash){stroke:var(--s-ink-2,var(--ink-2))}.item .dpic svg.s1.s1 :is(.soft,.str){fill:var(--s-ink,var(--ink))}';
@@ -6675,12 +6677,12 @@ const FAN = svg('fan', 'The fan of the engine from the front, turning: 22 wide, 
 
 
 const arrow = (w, h) => `M${-w / 2} 0V${-h + w * 1.6}H${-w * 1.2}L0 ${-h}L${w * 1.2} ${-h + w * 1.6}H${w / 2}V0Z`;
-const upright = `<g transform="rotate(-90) scale(1.9)"><path d="${BL}" fill="url(#jo-cf)" stroke="var(--jo-top)" stroke-width=".8"/><path d="${EDGE}" fill="none" stroke="var(--jo-metal-1)" stroke-width="2" stroke-linecap="round"/></g>`;
+const upright = `<g transform="rotate(-80.500) scale(1.9)"><path d="${BL}" fill="url(#jo-cf)" stroke="var(--jo-top)" stroke-width=".8"/><path d="${EDGE}" fill="none" stroke="var(--jo-metal-1)" stroke-width="2" stroke-linecap="round"/></g>`;
 const PULL = svg('pull', 'One blade in its disc, turning. A golden arrow shows how it pulls outwards. Then the arrow gets twice as long.', `${defs}<g transform="translate(150 316)"><g class="whirl" fill="none" stroke="var(--jo-cool)" stroke-width="3" stroke-linecap="round" opacity=".6">${[96, 132, 168, 204].map((r, i) => `<path d="M${r1(r * Math.cos(-2.3 + i * .05))} ${r1(r * Math.sin(-2.3 + i * .05))}A${r} ${r} 0 0 1 ${r1(r * Math.cos(-1.78))} ${r1(r * Math.sin(-1.78))}"/>`).join('')}</g>${upright}<path d="M-64 0A64 64 0 0 1 64 0V30H-64Z" fill="url(#jo-disc)" stroke="var(--jo-top)"/><path d="M-13-50H13L18-34H-18Z" ${c('metal-1')}/></g>
 <g transform="translate(290 270)"><path class="grow" d="${arrow(26, 104)}" fill="url(#jo-gold)"/><g class="o-on k-twice"><path d="${arrow(26, 104)}" fill="url(#jo-gold)" transform="translate(0 -110)"/></g></g><text x="290" y="298" ${big}>pull</text><g class="o-on k-twice"><text x="348" y="112" ${big}>twice</text></g>`);
 
 
-const ASK = svg('ask', 'A blade hangs from its root. What hangs from the blade is a question mark.', `${defs}<rect x="110" y="6" width="180" height="22" rx="5" fill="url(#jo-disc)"/><g class="bob"><g transform="translate(200 6) rotate(90) scale(1.600)"><path d="${BL}" fill="url(#jo-cf)" stroke="var(--jo-top)" stroke-width=".8"/><path d="${EDGE}" fill="none" stroke="var(--jo-metal-1)" stroke-width="2" stroke-linecap="round"/></g><path d="M200 160V214" stroke="var(--jo-metal-1)" stroke-width="4"/><path d="M150 214H250L268 304H132Z" fill="url(#jo-gold)"/>${ask('q', 200, 262)}</g>`);
+const ASK = svg('ask', 'A blade hangs from its root. What hangs from the blade is a question mark.', `${defs}<rect x="110" y="6" width="180" height="22" rx="5" fill="url(#jo-disc)"/><g class="bob"><g transform="translate(200 -6) rotate(99.500) scale(1.600)"><path d="${BL}" fill="url(#jo-cf)" stroke="var(--jo-top)" stroke-width=".8"/><path d="${EDGE}" fill="none" stroke="var(--jo-metal-1)" stroke-width="2" stroke-linecap="round"/></g><path d="M200 150V214" stroke="var(--jo-metal-1)" stroke-width="4"/><path d="M150 214H250L268 304H132Z" fill="url(#jo-gold)"/>${ask('q', 200, 262)}</g>`);
 const E = window.S1_ENGINE, ESN = svg('esn', 'ESN 011, the course’s big airliner engine, cut open, and a question mark beside it.', `<image href="${E.src}" x="2" y="22" width="396" height="${r1(396 * E.h / E.w)}"/><text x="318" y="42" ${big}>ESN 011</text>${ask('ours', 334, 286)}`);
 
 

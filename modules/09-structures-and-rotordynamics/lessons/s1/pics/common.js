@@ -34,6 +34,8 @@ const svg = (w, h, label, body, o = {}) => own(`<svg class="s1" viewBox="0 0 ${w
 const pull = (x, y, x2, y2, w = 12) => { const n = Math.hypot(x2 - x, y2 - y), ux = (x2 - x) / n, uy = (y2 - y) / n, h = Math.min(w * 1.7, n * .55), p = (u, v) => `${r1(x + ux * u - uy * v)} ${r1(y + uy * u + ux * v)}`; return `<path class="pull" d="M${p(0, -w / 2)}L${p(n - h, -w / 2)}L${p(n - h, -w * 1.15)}L${p(n, 0)}L${p(n - h, w * 1.15)}L${p(n - h, w / 2)}L${p(0, w / 2)}Z"/>`; };
 /* the disc's right half, its edge at x + r, lit from above; a cross marks the axis */
 const disc = (x, y, r) => { const a = r * .62, s = r * .07; return `<path class="edge" fill="url(#s1-hub)" d="M${x} ${r1(y - r)}A${r} ${r} 0 0 1 ${x} ${r1(y + r)}V${r1(y + a * .5)}A${r1(a * .5)} ${r1(a * .5)} 0 0 0 ${x} ${r1(y - a * .5)}Z"/><path class="ln2" d="M${x} ${r1(y - s * 1.6)}V${r1(y + s * 1.6)}M${r1(x - s)} ${y}H${r1(x + s * 1.6)}"/>`; };
+/* the piece of the disc that reaches out to the blade's root, from x0 to x1, half as high as h */
+const neck = (x0, x1, y, h) => `<path class="edge" fill="url(#s1-hub)" d="M${r1(x0)} ${r1(y - h)}H${r1(x1)}V${r1(y + h)}H${r1(x0)}Z"/>`;
 /* a plain blade from x0 to x1 about the line y: half as high as h0 at the root, h1 at the tip */
 const bar = (x0, x1, y, h0, h1 = h0, fill = 's1-ti', cls = 'edge') => `<path class="${cls}" fill="${fill ? `url(#${fill})` : 'none'}" d="M${x0} ${r1(y - h0)}L${x1} ${r1(y - h1)}V${r1(y + h1)}L${x0} ${r1(y + h0)}Z"/>`;
 /* ESN 011's own blade: carbon fibre, swept, with a bright metal edge in front */
@@ -53,5 +55,5 @@ const LEAN = 'html:not(.u-lean) svg.s1.s1 .s1-up{display:none}html:not(.u-lean) 
 const twin = (tall, low, css = '') => { const k = css + tall + low; if (!twins.has(k)) { const a = split(tall), b = split(low);
   twins.set(k, `${a.head}<defs>${a.defs}${b.defs}</defs><style>${a.css}${b.css.replace(STYLE, '')}svg.s1.s1 .s1-side{display:none}@media ${TURNED}{svg.s1.s1 .s1-up{display:none}svg.s1.s1 .s1-side{display:inline}}${css}</style><g class="s1-up">${a.body}</g><g class="s1-side">${b.body}</g></svg>`); } return twins.get(k); };
 const phone = (tall, low, lean) => (typeof innerHeight !== 'number' ? tall : Math.max(innerWidth, innerHeight) >= 800 ? twin(tall, low) : lean ? twin(tall, low, LEAN) : low);
-Object.assign(P, { INK, INK2, STAGE, mix, r1, cue, q0, q1, txt, svg, arrow: pull, disc, bar, blade, fan, two, phone, f });
+Object.assign(P, { INK, INK2, STAGE, mix, r1, cue, q0, q1, txt, svg, arrow: pull, disc, neck, bar, blade, fan, two, phone, f });
 })();
