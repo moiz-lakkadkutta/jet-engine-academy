@@ -50,7 +50,7 @@ const RIGHT = 'right = id => Math.min(NEED, sk(id).right || 0)', plants = [
   ['mission', 'a miss costs a right answer', RIGHT, 'right = id => Math.min(NEED, sk(id).clean || 0)', /a miss in each: after answer/],
   ['mission', 'one kind all three times', 'const k = ORDER[id][right(id)];', 'const k = ORDER[id][0];', /three kinds/],
   ['mission', 'two problems of a mission changed over', "'b1.count': [1, 7, 3]", "'b1.count': [1, 3, 7]", /three kinds/],
-  ['derive', 'the worked example is the problem itself', "if (now >= 0 && o && o.first === undefined && !o.solo)", 'if (false)', /does not give the answer/],
+  ['derive', 'the worked example is the problem itself', 'ex = own ? F.offMission(draw) : draw();', 'ex = draw();', /does not give the answer/],
   ['mission', 'the rules are back above the problem', '.item.fun-short .meta :is(.streaklab,.streak,.todo),', '', /no rules/],
   ['mission', 'no way to practise more', 'go.nextElementSibling.onclick = run;', 'go.nextElementSibling.remove();', /two ways on/],
   ['not', 'an opened solution counts', RIGHT, 'right = id => Math.min(NEED, sk(id).tries || 0)', /an opened solution/],

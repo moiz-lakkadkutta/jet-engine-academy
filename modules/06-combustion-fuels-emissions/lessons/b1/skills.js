@@ -193,10 +193,7 @@ S['b1.derive'] = {
     items.forEach(it => Object.assign(it, WAY[it.m]));
     /* the first pair (Your turn, then guided) are the two plain rearrangements; after that every type comes round. A mission asks by type */
     const Z = window.JetPractice && window.JetPractice.skill ? window.JetPractice.skill('b1.derive') : null, met = t => ((Z && Z.seen) || []).includes('m:' + t);
-    const now = asked('b1.derive', items);
-    /* a mission pins the problem, but not the formula worked above it (the kit asks for that one with neither first nor solo): there another one of the same method, else the answer stands over the question */
-    if (now >= 0 && o && o.first === undefined && !o.solo) { const like = items.map((x, i) => i).filter(i => i !== now && items[i].m === items[now].m), i = like[Math.floor(Math.random() * like.length)]; K.LASTV = 'b1.derive:' + i; K.LASTN = items.length; return items[i]; }
-    if (now >= 0) return pv('b1.derive', items, o);
+    if (asked('b1.derive', items) >= 0) return pv('b1.derive', items, o);
     if (o && o.first === false && !o.solo && (!o.proof || (Z && Z.stage === 1 && !met('recipe') && !met('put')))) { let i = Math.floor(Math.random() * 2); if (o.proof && Z.w0 === 'b1.derive:' + i) i = 1 - i; K.LASTV = 'b1.derive:' + i; K.LASTN = items.length; return items[i]; }
     return pv('b1.derive', items, o);
   }
