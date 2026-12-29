@@ -69,7 +69,7 @@ const SIDE = `<div class="l3d-low"><div class="l3d-row"><p class="l3d-clock"><b>
 /* ---------- what is going on ---------- */
 let box, panel = null, s = fresh(), held = false, B = null;
 const $ = q => box.querySelector(q), $$ = q => [...box.querySelectorAll(q)], put = (e, t) => { if (e.textContent !== t) e.textContent = t; };
-function clock() { const run = s.from != null, t = s.time != null ? s.time : run ? s.t : null; put($('.l3d-clock b'), t == null ? '–' : `${sec(t)} s`); put($('.l3d-clock span'), t == null ? 'clock' : s.time == null ? 'running' : 'to full power'); const pts = (run ? s.trace : []).concat(run && s.time == null ? [[s.t, s.n]] : []).filter(p => p[0] <= SPAN); $('.tr .ln').setAttribute('d', pts.map(([a, b], i) => `${i ? 'L' : 'M'}${X(a).toFixed(1)} ${Y(b).toFixed(1)}`).join('')); }
+function clock() { const run = s.from != null, t = s.time != null ? s.time : run ? s.t : null; put($('.l3d-clock b'), t == null ? '–' : `${sec(t)} s`); put($('.l3d-clock span'), t == null ? 'clock' : s.time == null ? 'running' : `to ${A.GOAL} % thrust`); const pts = (run ? s.trace : []).concat(run && s.time == null ? [[s.t, s.n]] : []).filter(p => p[0] <= SPAN); $('.tr .ln').setAttribute('d', pts.map(([a, b], i) => `${i ? 'L' : 'M'}${X(a).toFixed(1)} ${Y(b).toFixed(1)}`).join('')); }
 function show() {
   const view = $('.jv-view'), g = STOPS.indexOf(s.goal);
   for (const [k, v, is, long] of [['g', g, s.goal === 100 ? 'full' : `${s.goal} % speed`, s.goal === 100 ? 'full power' : `${s.goal} percent speed`], ['w', s.w, KINDS[s.w], KINDS[s.w]]]) { const e = $('#l3d-l' + k); if (+e.value !== v) e.value = v; e.setAttribute('aria-valuetext', long); put($(`label[for=l3d-l${k}] b`), is); }

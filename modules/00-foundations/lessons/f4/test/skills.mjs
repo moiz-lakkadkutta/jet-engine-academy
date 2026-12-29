@@ -26,7 +26,7 @@ function run(d, n, ids, deep) { const bad = [], seen = {}; let c = 0; const LP =
     for (const f of [3, 4]) { const v = again(id, k, p, false)(P3(f)); if (Math.abs(v - p.ans) > tol) fail(`${f} figures all the way give ${v}, refused beside ${p.ans} ± ${tol.toPrecision(2)}`); }
     for (const [t, m] of p.traps) if (Math.abs(t - p.ans) <= tol || Math.abs(P3(3)(t) - p.ans) <= tol) fail(`slip marked right: ${t} (${m})`);
     if (!(p.ans > 0) || p.ans > 20000) fail('answer out of reach ' + p.ans); }
-  for (const id of ids) if (n >= 200 && seen[id].size !== (id === 'f4.derive' ? 9 : 3)) bad.push(`${id}: ${seen[id].size} types seen`);
+  for (const id of ids) if (n >= 200 && seen[id].size !== (id === 'f4.derive' ? 10 : 3)) bad.push(`${id}: ${seen[id].size} types seen`);
   return { c, bad }; }
 const ids = only ? [only] : ['f4.torque', 'f4.rate', 'f4.after', 'f4.wait', 'f4.derive'], d = load(SRC);
 if (process.argv.includes('--show')) { for (const id of ids) for (let i = 1; i < 10; i++) { const p = d.JetSkills[id].gen(seeded(i * 31)); console.log(`\n[${p.variant}] ${p.ctx}`); console.log('   ' + (p.steps ? p.steps.map(s => `${s.label}: ${s.show} = ${(+s.v.toPrecision(4))} ${s.unit}`).join(' | ') + ` ± ${p.tol.toPrecision(2)}` : p.work.join(' | ') + ' | ' + p.show)); } process.exit(0); }

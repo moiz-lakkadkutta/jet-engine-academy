@@ -127,3 +127,124 @@ Written by `node tools/panel.mjs --unit f4` (docs/lessons/testing/personas.md, "
 | P3 | 9 | 5 | 8 | 7 | 8 | complete | 1 | $3.40 | `0e7c5e04d1fd` |
 | P8 | 9 | 7 | 7 | 7 | 7 | complete | 1 | $2.65 | `52afc1860f00` |
 | novice | 8 | 8 | 8 | 8 | 8 | complete | 1 | $3.10 | `02db3e3543cc` |
+
+## Round 2 · attempt 1 · FAIL
+
+- Date: 2026-12-29 · model: opus · prompt hash: `968e11ccf09e` · cost this run: $23.91
+- Panel: P1 P2 P4 P5 P6 P3 P8, and the learning gate (novice: P1, cold)
+- Page: built, modules/00-foundations/units/f4.html (b6c8cd49baff)
+- Counts toward the 3-round cap: yes
+
+### Findings (one row per finding, most severe first)
+
+| # | Severity | Persona | Step | What | Fix |
+|---|---|---|---|---|---|
+| 1 | High | P1 | Watch step 10 | The handover from climb to last stretch is introduced inside the question text, with two rules and four numbers, while the picture shows only the last stretch; I got 2.98 s by pressing keys without understanding | Show the two-part graph with the meeting point marked before this question, then ask only for the time of the last stretch |
+| 2 | High | P2 | Practise, number skills 1 to 4 | Correct two-figure answers inside the tolerance are stopped every time (7.9 for 7.92, 58 for 58.3), 14 times in missions 2 to 4, each with a three-line message, while Watch step 7 accepts 62 for 62.5 | Accept a two-figure answer inside the tolerance and show the 3-figure value as Watch does, or remind once per mission in one short line |
+| 3 | High | P6 | Practise, all five missions | The third and last problem of every mission is still "Guided" (all steps named in order) or "first step shown", even after a clean second answer, so a learner finishes all missions and sees "You can work out how long the wait is" without one unaided solution; "On your own" sits behind the secondary button "Practise more until it sticks" | Make the third problem of each mission "On your own" with one answer box and the steps available on request, or soften the "You can" claim until one unaided answer is given |
+| 4 | High | P3 | Watch, steps 4 to 9 | Spare torque ÷ J and rate = gap ÷ τ are never joined in symbols; the fan's τ = 1.3 s just appears, so a learner cannot say how τ depends on J | Show spare torque = k × gap, so J dω/dt = k × gap and τ = J/k, and add one question on it |
+| 5 | High | P3 | Watch, steps 7 and 8 | The differential equation is never solved: the exponential is stated, and the "write it in letters" question repeats the equation shown large on the step before | Add an optional derivation by separating variables and integrating, and ask for a step of it instead of a copy |
+| 6 | Medium | P1 | Watch step 11 | The formula climb = (79.2 − 47.6) ÷ 16 uses 47.6, but neither the caption nor Explain again says that 47.6 % speed is where the engine makes 15 % thrust | Label the start dot "47.6 % speed = 15 % thrust" and say it in the caption |
+| 7 | Medium | P1 | Practise skill 5, first problem | The worked example promises the same method but only builds (A − B)/J, while my problem needed r = G/τ rearranged for τ | Pair each rearranging problem with a worked example that really does something to both sides |
+| 8 | Medium | P1 | Practise skill 5, second problem | The second problem was already the hardest curve, S − (S − n)e^(−t/T), and the method line and fallback feedback about both sides do not fit building a curve | Serve the plain G e^(−t/T) curve first and give curve problems their own method line: gap, share left, then add to or take from the goal |
+| 9 | Medium | P1 | Unit front page after finishing | With all seven missions done, Practise has no tick and reads "0 of 5 skills mastered, 1 of 15 problem types done", which feels like failure after an hour | Lead with "5 of 5 missions finished", tick the part, and show mastery as a separate optional next level |
+| 10 | Medium | P1 | Do, step "Now turn it round" | One box needs three operations in a row (5 − 2.98, × 16, 79.2 − 32.3), and the 79.2 % is not among the givens | Split it into time left for the climb, how far it climbs, and start speed, or add 79.2 % to the givens |
+| 11 | Medium | P1 | Practise skill 4, climb and last stretch problem | The four-step two-part problem has no graph; the side picture stays on the test stand | Show the small two-part curve from the Do task beside this problem and fill it in step by step |
+| 12 | Medium | P2 | Review question 1 and Watch step 6 | The rounding reminder hides real mistakes: 2 (forgot the mass of one litre, answer about 1.67) gets "Close: 2 gives only 1 significant figure" although a named reply for that slip exists, and 3 for 3.5 gets "that is the answer rounded" | Check named slips before the rounding reminder, and do not call a one-figure value rounded when it is more than 5 % off |
+| 13 | Medium | P2 | Do, hand step 1 | 21, the correct rounding of 20.8, is marked "Not yet. Gap ÷ τ = climb, so gap = climb × τ" as if the method were wrong, while 3 for 2.98 in the next step is only "Close" and free | Give every correctly rounded value the free "Close, give 3 figures" reply, also when it lies outside the step's tolerance |
+| 14 | Medium | P2 | Do, opening screen on a phone | The prediction box is docked at the bottom while the brief is cut off after three lines, so the question "What is the lowest fan speed on the approach" is out of sight and the learner predicts without reading it | Put the question first in the brief, or show it in the docked box above the input |
+| 15 | Medium | P2 | Practise skill 5, third problem | T ln G/g counts as a miss and gets only "Check it line by line on the scratch pad", with no word about brackets, while A-B/J gets a free bracket message | Recognise ln G/g without brackets and reply free of charge: put the ratio in brackets, ln(G/g) |
+| 16 | Medium | P4 | Practise skills 2 to 4, fan problems | Fan draws break the limit Watch teaches (at most 16 % of take-off speed each second): my worked example was 28 % away with τ 1.1 s, so 25 %/s at the start; about a third of fan draws exceed 16 %/s and the worst reach about 36 %/s | Limit the fan draws so that gap ÷ τ stays at or below 16 %/s, or name another machine with its own limit |
+| 17 | Medium | P4 | Watch step 11 | The formula climb = (79.2 − 47.6) ÷ 16 uses 47.6 with no source; neither the narration nor Explain again says that 47.6 % speed is where ESN 011 makes 15 % thrust, so % speed and % thrust are easy to mix up | Say in the main step that at 15 % thrust the fan already turns at 47.6 % speed, and label the start point in the picture |
+| 18 | Medium | P5 | Do, hand steps 3 and 4 | At 200% zoom focus moves to an answer box at y 437-481 on a 450 px screen, so only its top edge shows (85-below.png), seen on both runs | After each reply scroll until the focused box and its Check button are fully visible, even if the reply above is partly cut |
+| 19 | Medium | P5 | Do, final explanation | Focus jumps to Practise one skill at y 910-954 while the long answer fills the screen, so no focus ring is visible and a screen reader may be pulled off the explanation (87-end.png) | Keep focus on the feedback text and let the learner tab on to the link |
+| 20 | Medium | P5 | Watch, captions on all long steps | At 200% zoom only two lines of the text show, the box had closed again by step 3 after I opened it, and its button is 9 Shift+Tabs back from the answer box on step 7 | Remember the open state across steps and put a show text control inside the question card |
+| 21 | Medium | P5 | Practise and Watch, calculator | The open calculator fills the zoomed screen, the question scrolls away and the given numbers come after all the keys (55-calc2.png) | Put the given numbers directly under the calculator display, above the keys |
+| 22 | Medium | P5 | Practise skill 5 and Watch step 8 | t and T, and G and g, differ only in case and the keys are labelled just t and T, so many screen readers would say them the same way | Give the keys spoken labels such as small t, time and capital T, time constant, and say the same in the Use line |
+| 23 | Medium | P6 | Do, steps 1 to 4 | Watch already showed the same engine's gap 20.8 %, last stretch 2.98 s and 4.96 s from 47.6 % speed, so steps 1 and 2 repeat known numbers, the prediction can be read off, and the four headed steps supply the whole plan | Change one input for the Do (another τ, climb rate or time limit), or ask the learner to choose the order of the steps before the boxes appear |
+| 24 | Medium | P6 | Practise, skill 5, first problem | The worked example "a different formula, the same method" only builds (A − B)/J, while the stated method is doing the same to both sides and the task is to rearrange r = G/τ, so the method is never modelled; the same method line also sits under build-a-curve tasks where it does not fit | Pair a rearranging task with a rearranging example, and give building tasks their own method line |
+| 25 | Medium | P3 | Practise and unit page | No Exam depth part and no problem with torque varying with speed (t = J∫dω/ΔQ) or τ found from data, so practice stops short of a turbomachinery exam | Add an optional Exam depth part with two or three such problems |
+| 26 | Medium | P3 | Practise, skill 5 on your own | The slip G-G*t/T (first rate kept for all time) gets only "Check it line by line on the scratch pad", though Watch has a specific message for it | Reuse the Watch slip messages in the skill 5 curve problems |
+| 27 | Medium | P8 | Watch steps 2, 4 and 9 | The main path blames the heavy fan for the wait and the last stretch, but ESN 011's own load curve with 300 kg·m² and turbine torque held gives a fan-only τ of about 0.2 s, not 1.3 s; that the core sets the pace is said only under Explain again, slower | Say in the step 9 narration that the core is still speeding up, so τ = 1.3 s belongs to the whole engine, and soften the guess reply about the heavy fan |
+| 28 | Medium | P8 | Watch step 4 | Spare torque 13.07 kN·m has no scale, though the engine model gives about 34 kN·m on the shaft at 15 % thrust and 184 kN·m at take-off, and the 2,600 rpm take-off speed is not stated | Add one line comparing the spare torque with the shaft torque at the start and at take-off, and state 2,600 rpm |
+| 29 | Medium | novice | Watch steps 10-11 | The point where the climb meets the last stretch first appears inside a question, then step 11 shows (79.2 − 47.6) ÷ 16 with neither number explained in the caption and no question on the climb; the slower explanation adds several extra facts | Mark 79.2 % and the 47.6 % start (15 % thrust) on the curve and ask the learner for the climb time before showing the total |
+| 30 | Low | P1 | Do, final explanation | The winning moment is a block of about 20 narrow lines, and it pushes the "Design task passed" message to the bottom edge of the screen | Put the passed message first, keep two sentences, and fold the rest under More |
+| 31 | Low | P1 | Watch step 2, guess | After my guess it says "Here is what actually happens", but the picture does not move | Let the thrust needle climb to 95 % over about 5 seconds after the guess |
+| 32 | Low | P1 | Watch step 6, tea question | Typing 3 for 3.5 is answered "Close: that is the answer rounded", though 3.5 does not round to 3 | Accept only a correctly rounded value as close |
+| 33 | Low | P2 | Practise skill 1 | All three problems of the mission use the same large airliner fan shaft with new numbers, which feels repetitive | Use a different machine for the second and third problem, as skill 2 does |
+| 34 | Low | P2 | Review question 1 on a phone | The graph is only about 115 px wide and the learner must read two circles from it | Draw the graph wider on phones or let a tap enlarge it |
+| 35 | Low | P2 | Do, final why question | The reply after the right choice is one unbroken paragraph that fills the phone sheet, so it gets skipped | Show two short sentences first and put the rest behind More |
+| 36 | Low | P2 | Watch on a phone with the voice off | Captions show only three lines and hide the rest behind an arrow, so a skipping learner misses the instruction, for example "Press ln, and multiply by tau" | Open the full caption by default when the voice is off, or put the instruction sentence first |
+| 37 | Low | P4 | Watch step 4 | The spare torque of 13.07 kN·m is given to four figures as if it were engine data, but it is worked back from the assumed 16 %/s climb and the lesson never says so | Add one sentence in Explain again and in Sources: this torque follows from our assumed climb rate |
+| 38 | Low | P4 | Watch step 3 picture | The full white bar is the turbine torque but its only label is "spare", so the whole bar reads as spare torque | Label the bar "turbine" and mark only the part past the dashed line as spare, in another tone |
+| 39 | Low | P4 | Watch step 6 | The physically correct signed answer −3.5 °C/min is marked wrong with only "Check your working", while Practise accepts −2.06 for the same kind of question | Accept the negative value in Watch too, or ask for the rate without a sign |
+| 40 | Low | P4 | Watch step 4 | The 300 kg·m² is called the inertia of "the fan and its shaft", but the reference file defines it as the whole low-pressure spool, with booster and turbine | Say "the fan and everything on its shaft" |
+| 41 | Low | P5 | Review | After leaving at 1 of 2 and coming back, the check restarted at question 1 although the unit page says your place is kept | Save the finished review question, or say that Review starts again |
+| 42 | Low | P5 | Practise, step boxes | Each box is described by the whole question and the rounding note, so a screen reader may repeat all of it at every step | Describe later boxes only by their own working line |
+| 43 | Low | P5 | Practise, mission message | The You built message covers the Foundations link and the page title at the top (57.png) | Place it where it covers no control |
+| 44 | Low | P5 | Watch step 9 question | Numbers and units split over lines at zoom, such as 1.3 then s and 10 then % (38-w9.png) | Use a non-breaking space between each number and its unit |
+| 45 | Low | P5 | Parts bar in Review, Watch and Practise | When reached by Tab, the top 12 px of the focused part link sits under the top bar, so the focus ring is cut (11-review-tab.png) | Add scroll padding equal to the height of the top bar |
+| 46 | Low | P6 | Watch, step 8 of 12 | The formula question asks for the line shown on the step before, with only G and T swapped in, so it tests copying more than understanding | Ask for the temperature of the tea in letters, or for the part of the gap that is gone |
+| 47 | Low | P6 | Watch, step 7 of 12 | e and the curve arrive as a recipe; why the curve follows from rate = gap ÷ τ, and the link to the slope in f2, is only in the optional "Explain again, slower" | Put one sentence of the slope check into the main narration, or ask the learner to compare the slope with gap ÷ τ at one point |
+| 48 | Low | P3 | Watch step 8 and Practise skill 5 | exp(-t/T) is refused with a request to rewrite it as e^(...), although the unit's own notation table lists exp(−t/τ) | Accept exp(...) as the same as e^(...) |
+| 49 | Low | P3 | Practise, skill 5, waiting-time formula | The line under the keys says "Use G, g and T, with π (or pi) and numbers" but the answer needs ln | Add ln to that line when ln is allowed |
+| 50 | Low | P3 | Watch, steps 7 and 8 | Exponents are shown as e^(−t/τ) with a caret, even in the large on-screen equation | Show a real superscript and keep the caret form for typing only |
+| 51 | Low | P8 | Do, prediction check | It calls 25 % idle on the ground, the slowest this engine runs, but ESN 011's engine model gives 29.7 % at its lowest lever setting, and 25 % is missing from the listed assumptions | Use the model's idle speed, or list 25 % as an assumption under Sources |
+| 52 | Low | P8 | Do, closing explanation | 47 % passes by 0.01 s and the text says a real designer leaves a margin, but the only reason given is the slow start | Add one sentence naming bleed air, power offtake, wear and altitude as reasons for margin |
+| 53 | Low | P8 | Practise, skill 4 climb problems | A large airliner engine can take up to about 10 s in the generated problems with no word on the 5-second rule just taught | Add a sense-check line saying whether the start is one where the 5-second rule applies |
+| 54 | Low | P8 | Watch, 3D lever panel (read from code, not seen) | The clock is labelled to full power but stops at 95 % thrust | Label it to 95 % thrust |
+| 55 | Low | novice | Watch step 7 | The worked example stops at the gap left (54.5 °C) but the question asks for the tea's temperature, so copying the pattern gives 42.5 instead of 62.5 | Finish the example with + 20 = 74.5 °C, or ask for the gap first |
+| 56 | Low | novice | Watch step 4 | The first calculation gives torque in kN·m and nothing on the step says to change it to N·m before a miss | Add 1 kN·m = 1,000 N·m to the picture or caption |
+| 57 | Low | novice | Practise tab | With all five missions built and the engine running, the Practise tab still has no tick while the other three do | Show a missions-done mark, separate from mastery |
+| 58 | Low | novice | Do, final feedback | About 24 lines of text come before Design task passed, which lands at the bottom edge of a 1280×800 screen | Put the pass message first and fold the real-engine notes under More |
+
+### Learning gate (novice: P1, no prior context, Watch to Do)
+
+- Status: complete · exit task completed: **yes**
+- First-try results:
+  - Review 1, slope at an instant \| wrong \| 0.333, left in litres per second
+  - Review 2, tip speed and rpm \| right \| 228000 rpm
+  - Watch step 2, guess first \| right \| about 5 seconds
+  - Watch step 4, speed-up \| wrong \| 0.0436, did not change kN·m to N·m
+  - Watch step 6, tea cooling rate \| right \| 3.5 °C/min
+  - Watch step 7, tea after 10 minutes \| wrong \| 42.5, gave the gap and not the temperature
+  - Watch step 8, gap formula \| right \| G*e^(-t/T)
+  - Watch step 9, second halving \| wrong \| 3.6 s, each halving takes longer
+  - Watch step 10, last stretch time \| right \| 2.98 s
+  - Practise skill 1, worked example \| right \| 36.1 rad/s²
+  - Practise skill 1, driving and holding torque \| right \| 9.75 kN·m then 39.0 rad/s²
+  - Practise skill 1, time to gain 70 rpm \| wrong \| 1.17 for the speed gained, forgot 2π
+  - Practise skill 2, worked example \| right \| 1.71 °C/min
+  - Practise skill 2, find τ \| right \| gap 440 then 5.5 s
+  - Practise skill 2, speed at a given rate \| right \| gap 10.0 then 72.0 %
+  - Practise skill 3, worked example \| right \| 8.36 °C
+  - Practise skill 3, blade temperature \| wrong \| 1002, added the gap when it should be subtracted
+  - Practise skill 3, change in oil temperature \| right \| 33.6 °C
+  - Practise skill 4, worked example \| right \| 2.25 s
+  - Practise skill 4, oil cooling time \| right \| 103 min
+  - Practise skill 4, climb plus last stretch \| wrong \| 2.76 s for the climb, ran it all the way to 100 %
+  - Practise skill 5, speed-up formula \| right \| (A-B)/J, after a free reminder about brackets
+  - Practise skill 5, gap formula \| right \| G*e^(-t/T)
+  - Practise skill 5, time formula \| right \| T*ln((H-R)/(L-R))
+  - Do, prediction \| wrong \| 50 %, 3 too high
+  - Do, gap where the last stretch begins \| right \| 20.8 %
+  - Do, last stretch time \| right \| 2.98 s
+  - Do, whole answer from 50 % \| right \| 4.81 s
+  - Do, speed for exactly 5 seconds \| right \| 46.9 %
+  - Do, lowest whole-number speed \| right \| 47 %
+  - Do, why not 70 % on every approach \| right \| it would push too hard, the aircraft must slow down and sink
+- Stuck points:
+  - none
+
+### Scores (1–10) and cost
+
+| Persona | Clarity | Depth | Engagement | Come back | Trust | Status | Attempts | Cost | Prompt hash |
+|---|---|---|---|---|---|---|---|---|---|
+| P1 | 7 | 8 | 8 | 7 | 9 | complete | 1 | $3.70 | `044f1f57ed34` |
+| P2 | 7 | 8 | 7 | 6 | 7 | complete | 1 | $2.62 | `6cd4004f355a` |
+| P4 | 8 | 7 | 7 | 7 | 8 | complete | 1 | $3.07 | `82bda81359a7` |
+| P5 | 8 | 8 | 8 | 8 | 8 | complete | 1 | $3.54 | `8fc3e37174ea` |
+| P6 | 8 | 7 | 8 | 7 | 8 | complete | 1 | $2.46 | `c832a3f258d5` |
+| P3 | 9 | 5 | 8 | 7 | 8 | complete | 1 | $2.44 | `0e7c5e04d1fd` |
+| P8 | 9 | 8 | 8 | 8 | 8 | complete | 1 | $3.28 | `52afc1860f00` |
+| novice | 8 | 9 | 8 | 8 | 9 | complete | 1 | $2.82 | `02db3e3543cc` |

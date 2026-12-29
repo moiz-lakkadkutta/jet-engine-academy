@@ -31,5 +31,5 @@ const tea = t => A_.ROOM + left(A_.TEA0 - A_.ROOM, t, A_.TEATAU);               
 window.F4 = { A: A_, N1, J, W1, rate, torque, rpmS, left, wait, hand, END, last, time, speed, spare, xLow, ANS, tea,
   t15: time(A_.N15), tGround: time(A_.GROUND), climbT: (100 - hand - A_.N15) / A_.CLIMB,      // s from 15 % thrust, from idle on the ground; the climb's own share of the first
   e1: Math.exp(-1), e2: Math.exp(-2), G0: A_.TEA0 - A_.ROOM, cool: (A_.TEA0 - A_.ROOM) / A_.TEATAU, tea10: tea(10), half: wait(20, 10),
-  gap5: left(A_.TEA0 - A_.ROOM, 5, A_.TEATAU), thrustUp: A_.UP };   // the tea's first gap, °C; its first rate, °C per minute; °C after 10 minutes; s to halve a gap
+  gap5: left(A_.TEA0 - A_.ROOM, 5, A_.TEATAU), tea5: tea(5), thrustUp: A_.UP };   // the tea's first gap, °C; its first rate, °C per minute; °C after 10 minutes; s to halve a gap; the gap and the tea after 5 minutes, °C
 })();
