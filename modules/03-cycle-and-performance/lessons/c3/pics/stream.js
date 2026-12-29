@@ -6,11 +6,12 @@
 const C = window.C3, P = window.C3P, { cue, txt, svg, hatchDef, arrow, engine, f } = P;
 const S = 5.6, Y = 66, hF = C.fuel * S, hA = C.add * S, hP = C.push * S, hW = hA - hP, hH = C.heat * S;
 const X0 = 8, X1 = 122, X2 = 300, yH = Y + hA + 30, yW = Y + hP + 12, n = v => v.toFixed(1), two = v => `${f(v, 2)} MW`;
+const WAKE = `M${X2} ${n(Y + hP)}C${X2 + 18} ${n(Y + hP)} ${X2 + 12} ${n(yW)} ${X2 + 30} ${n(yW)}H420V${n(yW + hW)}H${X2 + 30}C${X2 + 12} ${n(yW + hW)} ${X2 + 18} ${n(Y + hA)} ${X2} ${n(Y + hA)}Z`;
 const band = { fuel: `<rect data-k="fuel" x="${X0}" y="${Y}" width="${X1 - X0}" height="${n(hF)}" class="tint"/><rect x="${X0}" y="${Y}" width="${X1 - X0}" height="${n(hF)}" class="ln2"/>`,
   add: `<path data-k="add" d="M${X1} ${Y}H${X2}V${n(Y + hA)}H${X1}Z" class="tint"/><path d="M${X1} ${Y}H${X2}M${X1} ${n(Y + hA)}H${X2}" class="ln2"/>`,
   heat: `<path data-k="heat" d="M${X1} ${n(Y + hA)}C${X1 + 34} ${n(Y + hA)} ${X1 + 22} ${n(yH)} ${X1 + 56} ${n(yH)}H${X2}V${n(yH + hH)}H${X1 + 56}C${X1 + 22} ${n(yH + hH)} ${X1 + 34} ${n(Y + hF)} ${X1} ${n(Y + hF)}Z" fill="url(#c3h)"/><path d="M${X1} ${n(Y + hA)}C${X1 + 34} ${n(Y + hA)} ${X1 + 22} ${n(yH)} ${X1 + 56} ${n(yH)}H${X2}V${n(yH + hH)}H${X1 + 56}C${X1 + 22} ${n(yH + hH)} ${X1 + 34} ${n(Y + hF)} ${X1} ${n(Y + hF)}" class="ln2"/>`,
-  push: `<path data-k="push" d="M${X2} ${Y}H440V${Y - 9}L474 ${n(Y + hP / 2)}L440 ${n(Y + hP + 9)}V${n(Y + hP)}H${X2}Z" class="solid"/>`,
-  wake: `<path data-k="wake" d="M${X2} ${n(Y + hP)}C${X2 + 18} ${n(Y + hP)} ${X2 + 12} ${n(yW)} ${X2 + 30} ${n(yW)}H420V${n(yW + hW)}H${X2 + 30}C${X2 + 12} ${n(yW + hW)} ${X2 + 18} ${n(Y + hA)} ${X2} ${n(Y + hA)}Z" fill="url(#c3h)"/><path d="M${X2} ${n(Y + hP)}C${X2 + 18} ${n(Y + hP)} ${X2 + 12} ${n(yW)} ${X2 + 30} ${n(yW)}H420V${n(yW + hW)}H${X2 + 30}C${X2 + 12} ${n(yW + hW)} ${X2 + 18} ${n(Y + hA)} ${X2} ${n(Y + hA)}" class="ln2"/>` };
+  push: `<path data-k="push" d="M${X2} ${Y}H440V${Y - 9}L474 ${n(Y + hP / 2)}L440 ${n(Y + hP + 9)}V${n(Y + hP)}H${X2}Z" class="solid pu"/>`,
+  wake: `<path class="wk" d="${WAKE}"/><path data-k="wake" d="M${X2} ${n(Y + hP)}C${X2 + 18} ${n(Y + hP)} ${X2 + 12} ${n(yW)} ${X2 + 30} ${n(yW)}H420V${n(yW + hW)}H${X2 + 30}C${X2 + 12} ${n(yW + hW)} ${X2 + 18} ${n(Y + hA)} ${X2} ${n(Y + hA)}Z" fill="url(#c3h)"/><path d="M${X2} ${n(Y + hP)}C${X2 + 18} ${n(Y + hP)} ${X2 + 12} ${n(yW)} ${X2 + 30} ${n(yW)}H420V${n(yW + hW)}H${X2 + 30}C${X2 + 12} ${n(yW + hW)} ${X2 + 18} ${n(Y + hA)} ${X2} ${n(Y + hA)}" class="ln2"/>` };
 const pair = (x, y, a, b) => `${txt(x, y, a, 'k')}${txt(x, y + 26, b, 'b')}`;
 const lab = { fuel: pair(X0, 24, 'fuel', two(C.fuel)), add: pair(X1 + 24, 24, 'added to the air', two(C.add)), heat: pair(X2 + 12, yH + hH / 2 - 6, 'left as heat', two(C.heat)), push: pair(X2 + 24, 24, 'thrust power', two(C.push)), wake: pair(X2 + 12, yW + hW + 26, 'left in the wake', two(C.wake)) };
 const O = { stage: 'stream', defs: hatchDef('c3h') }, H = 262;

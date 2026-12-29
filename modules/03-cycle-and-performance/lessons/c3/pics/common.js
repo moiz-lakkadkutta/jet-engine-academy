@@ -19,6 +19,7 @@ svg.c3.c3 .ln2{stroke:var(--tri-2,var(--ink-2));stroke-width:2;fill:none;stroke-
 svg.c3.c3 .dash{stroke:var(--tri-2,var(--ink-2));stroke-width:2;fill:none;stroke-dasharray:6 5}
 svg.c3.c3 .pt{fill:var(--stage,var(--surface));stroke:var(--tri-1,var(--ink));stroke-width:3}
 svg.c3.c3 .tint{fill:var(--tri-1,var(--ink));fill-opacity:.24;stroke:none}
+svg.c3.c3 .wk{fill:none;stroke:none}
 svg.c3.c3 .solid{fill:var(--tri-1,var(--ink));stroke:none}
 svg.c3.c3 .hatch{stroke:var(--tri-2,var(--ink-2));stroke-width:1.8}
 svg.c3.c3 .body{fill:var(--stage-raise,var(--tile));stroke:var(--tri-1,var(--ink));stroke-width:2.5;stroke-linejoin:round}
@@ -44,8 +45,9 @@ const engine = (x, y, r) => { const L = 62, p = (a, b) => `${(x + a).toFixed(1)}
   return `<path class="body" d="M${p(0, -r)}C${p(12, -r - 6)} ${p(40, -r - 4)} ${p(L, -r * .82)}L${p(L, -q)}L${p(L + 16, 0)}L${p(L, q)}L${p(L, r * .82)}C${p(40, r + 4)} ${p(12, r + 6)} ${p(0, r)}Z"/><path class="ln2" d="M${p(12, -r)}V${(y + r).toFixed(1)}"/>`; };
 /* moving air: n lanes of dashes between y − h and y + h, from x to x + len. gap: the dash pitch; t: seconds for one pitch */
 const lanes = (x, y, h, len, n, gap, t, dash = gap * .55) => Array.from({ length: n }, (_, i) => { const yy = n === 1 ? y : y - h + 2 * h * i / (n - 1); return `<path class="air run" style="--p:${gap};--t:${t}s;stroke-dasharray:${dash.toFixed(0)} ${(gap - dash).toFixed(0)}" d="M${(x + (i % 2) * 7).toFixed(1)} ${yy.toFixed(1)}h${(len - (i % 2) * 7).toFixed(1)}"/>`; }).join('');
-/* a power bar w wide that splits into push (solid) and lost (hatch) at share s */
-const split = (x, y, w, h, s, id) => `<rect x="${x}" y="${y}" width="${(w * s).toFixed(1)}" height="${h}" class="solid"/><rect x="${(x + w * s).toFixed(1)}" y="${y}" width="${(w * (1 - s)).toFixed(1)}" height="${h}" fill="url(#${id})"/><rect x="${x}" y="${y}" width="${w.toFixed(1)}" height="${h}" class="ln2"/>`;
+/* a power bar w wide that splits into push (solid) and lost (hatch) at share s. pu marks what pushes and wk what is left in the wake: fun/look.css
+   gives the two their colours on the stage. A bar of another kind says so: got and rest are the classes of its two parts */
+const split = (x, y, w, h, s, id, got = 'solid pu', rest = 'wk') => `<rect x="${x}" y="${y}" width="${(w * s).toFixed(1)}" height="${h}" class="${got}"/>${rest && `<rect x="${(x + w * s).toFixed(1)}" y="${y}" width="${(w * (1 - s)).toFixed(1)}" height="${h}" class="${rest}"/>`}<rect x="${(x + w * s).toFixed(1)}" y="${y}" width="${(w * (1 - s)).toFixed(1)}" height="${h}" fill="url(#${id})"/><rect x="${x}" y="${y}" width="${w.toFixed(1)}" height="${h}" class="ln2"/>`;
 const d = pts => 'M' + pts.map(p => p.map(v => v.toFixed(1)).join(' ')).join('L');
 Object.assign(P, { cue, txt, svg, hatchDef, arrow, engine, lanes, split, d, f, STYLE });
 })();
