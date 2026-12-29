@@ -3070,7 +3070,10 @@ const normFormula = t => String(t).replace(/(\d),(\d)/g, '$1.$2').replace(/:/g, 
   .replace(/[₀-₉]/g, c => String(SUB.indexOf(c))).replace(/tan\s*\(\s*(?:α|alpha|a)\s*(\d)\s*\)/gi, 'ta$1').replace(/tan\s*(?:α|alpha)\s*(\d)/gi, 'ta$1').replace(/tan\s*\(\s*(?:β|beta|b)\s*(\d)\s*\)/gi, 't$1').replace(/tan\s*(?:β|beta|b)\s*(\d)/gi, 't$1').replace(/φ|phi/gi, 'phi').replace(/ψ|psi/gi, 'psi').replace(/omega/gi, 'w').replace(/theta/gi, 'θ').replace(/delta ?h0?/gi, 'dh').replace(/\b[dD]h0\b/g, 'dh').replace(/Δh0?/g, 'dh').replace(/[ωΩ]/g, 'w')
   .replace(/[Vv]_?θ_?(\d)/g, 'V$1').replace(/(?<![A-Za-z])Vt(\d)(?!\d)/g, 'V$1').replace(/[Ww]_?θ_?(\d)/g, 'Wt$1').replace(/([A-Za-z])_(\d)/g, '$1$2').replace(/[·⋅]/g, '*').replace(/²/g, '^2').replace(/³/g, '^3');
 const PRETTY = { phi: 'φ', psi: 'ψ', t1: 'tan β₁', t2: 'tan β₂', t3: 'tan β₃', ta1: 'tan α₁', ta2: 'tan α₂', Wt1: 'Wθ₁', Wt2: 'Wθ₂', Wt3: 'Wθ₃', w: 'ω', r1: 'r₁', r2: 'r₂', V1: 'Vθ₁', V2: 'Vθ₂', V3: 'Vθ₃', U1: 'U₁', U2: 'U₂', dh: 'Δh₀' };
+
+const plainV = text => !/Vθ/.test(text || '');
 LP.prettyVar = v => PRETTY[v] || String(v).replace(/(\d)$/, d => SUB[+d]);
+LP.nameIn = text => { const plain = plainV(text); return v => plain && /^V[1-3]$/.test(v) ? 'V' + SUB[+v[1]] : LP.prettyVar(v); };
 
 
 
@@ -3079,7 +3082,7 @@ const keyVars = (vars, text) => { const flat = x => String(x).replace(/<[^>]+>/g
   const at = v => { if (k < 0 && /^a$/i.test(v)) return 1e9;    const n = [flat(LP.prettyVar(v)), v, ...(v === 'm' ? ['ṁ'] : v === 'rho' ? ['ρ'] : [])].map(x => t.search(new RegExp(`(?<![A-Za-zθṁ])${x.replace(/[^\p{L}\p{N} ]/gu, '\\$&')}(?![A-Za-zθ0-9])`, 'u'))).filter(x => x >= 0); return n.length ? Math.min(...n) : 1e9; };
   return Object.keys(vars).map((v, n) => [at(v), n, v]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]); };
 LP.andList = a => a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`;
-LP.formulaHelp = (vars, text, trig) => `<div class="symkeys" role="group" aria-label="Symbol keys">${[...keyVars(vars, text).map(v => LP.prettyVar(v)).filter(v => !/^pi$/i.test(v)).map(v => [v, aloud(v).trim()]), ...(/\bln\b/.test(text || '') ? [['ln', 'natural log']] : []), ...(trig ? [['sin', 'sine'], ['cos', 'cosine']] : []), ...Object.entries(SIGNS)].map(([k, say]) => `<button type="button" class="mini" data-sym="${esc(k)}" aria-label="${esc(say)}">${esc(k)}</button>`).join('')}</div><p class="vars">Use ${LP.andList(keyVars(vars, text).map(v => `<code>${LP.prettyVar(v)}</code>`))}, with ${trig ? 'sin, cos, ' : ''}π (or pi) and numbers. ${Object.keys(vars).some(v => LP.prettyVar(v) !== v) ? `Plain letters work too: ${keyVars(vars, text).map(v => `<code>${/^Vθ/.test(LP.prettyVar(v)) ? 'Vt' + v[1] : v}</code>`).join(' ')}.` : ''}</p>`;
+LP.formulaHelp = (vars, text, trig) => { const name = LP.nameIn(text); return `<div class="symkeys" role="group" aria-label="Symbol keys">${[...keyVars(vars, text).map(v => name(v)).filter(v => !/^pi$/i.test(v)).map(v => [v, aloud(v).trim()]), ...(/\bln\b/.test(text || '') ? [['ln', 'natural log']] : []), ...(trig ? [['sin', 'sine'], ['cos', 'cosine']] : []), ...Object.entries(SIGNS)].map(([k, say]) => `<button type="button" class="mini" data-sym="${esc(k)}" aria-label="${esc(say)}">${esc(k)}</button>`).join('')}</div><p class="vars">Use ${LP.andList(keyVars(vars, text).map(v => `<code>${name(v)}</code>`))}, with ${trig ? 'sin, cos, ' : ''}π (or pi) and numbers. ${Object.keys(vars).some(v => name(v) !== v) ? `Plain letters work too: ${keyVars(vars, text).map(v => `<code>${/^Vθ/.test(name(v)) ? 'Vt' + v[1] : v}</code>`).join(' ')}.` : ''}</p>`; };
 LP.bindSymkeys = (root, input) => root.querySelectorAll('[data-sym]').forEach(b => b.onclick = () => {
   const t = b.dataset.sym, a = input.selectionStart ?? input.value.length, z = input.selectionEnd ?? a;
   input.value = input.value.slice(0, a) + t + input.value.slice(z); input.setSelectionRange(a + t.length, a + t.length); input.focus();
@@ -3109,7 +3112,7 @@ LP.formulaMatch = (src, expr, vars) => {
   return false;
 };
 
-LP.vTip = (src, vars) => { const said = LP.vTip.said || (LP.vTip.said = new Set((() => { try { return JSON.parse(sessionStorage.getItem('jet-vtip') || '[]'); } catch (e) { return []; } })())); const ds = [...new Set([...String(src).matchAll(/(?<![A-Za-zθ_])V_?([1-3₁-₃])(?![\d₀-₉])/g)].map(m => '₁₂₃'.includes(m[1]) ? '₁₂₃'.indexOf(m[1]) + 1 : +m[1]))].filter(d => vars && ('V' + d) in vars && !said.has(d)).sort(); if (!ds.length) return ''; ds.forEach(d => said.add(d)); try { sessionStorage.setItem('jet-vtip', JSON.stringify([...said])); } catch (e) { } const A = f => ds.map(f).join(' and '); return ` Note: ${A(d => 'V' + SUB[d])} ${ds.length > 1 ? 'were' : 'was'} read as ${A(d => 'Vθ' + SUB[d])}, the swirl. In this course ${A(d => 'V' + SUB[d])} ${ds.length > 1 ? 'are absolute speeds' : 'is the absolute speed'}: next time type ${A(d => 'Vt' + d)} (or ${A(d => 'Vθ' + d)}).`; };
+LP.vTip = (src, vars, text) => { if (plainV(text)) return ''; const said = LP.vTip.said || (LP.vTip.said = new Set((() => { try { return JSON.parse(sessionStorage.getItem('jet-vtip') || '[]'); } catch (e) { return []; } })())); const ds = [...new Set([...String(src).matchAll(/(?<![A-Za-zθ_])V_?([1-3₁-₃])(?![\d₀-₉])/g)].map(m => '₁₂₃'.includes(m[1]) ? '₁₂₃'.indexOf(m[1]) + 1 : +m[1]))].filter(d => vars && ('V' + d) in vars && !said.has(d)).sort(); if (!ds.length) return ''; ds.forEach(d => said.add(d)); try { sessionStorage.setItem('jet-vtip', JSON.stringify([...said])); } catch (e) { } const A = f => ds.map(f).join(' and '); return ` Note: ${A(d => 'V' + SUB[d])} ${ds.length > 1 ? 'were' : 'was'} read as ${A(d => 'Vθ' + SUB[d])}, the swirl. In this course ${A(d => 'V' + SUB[d])} ${ds.length > 1 ? 'are absolute speeds' : 'is the absolute speed'}: next time type ${A(d => 'Vt' + d)} (or ${A(d => 'Vθ' + d)}).`; };
 
 LP.bracketNote = src => { const bal = (src.match(/\(/g) || []).length - (src.match(/\)/g) || []).length, open = []; [...src].forEach((c, k) => { if (c === '(') open.push(k); else if (c === ')') open.pop(); }); const w = /sqrt/.test(src) ? 'sqrt' : '√', rt = open.some(k => /(?:√|sqrt)\s*$/.test(src.slice(0, k)));
   return bal > 0 ? `${bal === 1 ? 'One ( is' : bal + ' ( are'} not closed: close every bracket you open${rt ? `, also the one after ${w}` : ''}.` : bal < 0 ? `There ${bal === -1 ? 'is one )' : 'are ' + -bal + ' )'} more than (: remove ${bal === -1 ? 'it' : 'them'}, or add the ( ${bal === -1 ? 'it closes' : 'they close'}.` : ''; };
@@ -3799,7 +3802,7 @@ function start() {
       const src = numIn.value.trim();
       if (!src) return soft('Type a formula first.');
       let ok = false;
-      try { ok = LP.formulaMatch(src, a.expr, a.vars); } catch (err) { const bn = LP.bracketNote(src); if (bn) return soft(`${bn} Not counted as wrong.`); return soft((LP.formulaHint(src, { text: a.q, vars: a.vars, formulaHint: a.formulaHint }) || (/Unknown symbol/.test(err.message) ? `${err.message}. Use only ${Object.keys(a.vars).map(LP.prettyVar).join(', ')}, π, numbers, + − × ÷ ^ √ and brackets.` : `${err.message}.`)) + ' Not counted as wrong.'); }
+      try { ok = LP.formulaMatch(src, a.expr, a.vars); } catch (err) { const bn = LP.bracketNote(src); if (bn) return soft(`${bn} Not counted as wrong.`); return soft((LP.formulaHint(src, { text: a.q, vars: a.vars, formulaHint: a.formulaHint }) || (/Unknown symbol/.test(err.message) ? `${err.message}. Use only ${Object.keys(a.vars).map(LP.nameIn(a.q)).join(', ')}, π, numbers, + − × ÷ ^ √ and brackets.` : `${err.message}.`)) + ' Not counted as wrong.'); }
       const un = ok && LP.unfinished(src, a.unfinished, a.vars); if (un) { st.uns = (st.uns || 0) + 1; if (st.uns >= 3) offer(); soft(un); return numIn.focus({ preventScroll: true }); }
       if (ok) return finish(true, ok === 'loose' ? 'Right. ' + LP.LOOSE : 'Right.');
       const trap = (a.traps || []).find(([t]) => { try { return sameFormula(src, t, a.vars); } catch (err) { return false; } });
@@ -5001,8 +5004,8 @@ const pickKind = (S, id, want, o) => { const z = ST.skills[id] || {}, rec = [...
   return best || ok2 || ok3 || any; };
 
 
-const example = (S, id, P) => { const F = window.JetFun, own = F && F.aside, avoid = [P.variant, ...(own ? F.asks(id) : [])], draw = () => fresh(S, id, {}, avoid);
-  let ex = null; for (let i = 0; i < 30; i++) { ex = own ? F.aside(draw) : draw(); if (!P.m || ex.m === P.m) break; } return ex; };
+const example = (S, id, P) => { const F = window.JetFun, own = F && F.offMission, avoid = [P.variant, ...(own ? F.asks(id) : [])], draw = () => fresh(S, id, {}, avoid);
+  let ex = null; for (let i = 0; i < 200; i++) { ex = own ? F.offMission(draw) : draw(); if (!P.m || ex.m === P.m) break; } return ex; };
 
 const LASTK = {};
 const remember = (id, v, forms) => { const n = Math.max(1, Math.min(6, (forms || 4) - 1)), a = recent[id] || (recent[id] = []); a.push(v); while (a.length > n) a.shift(); const z = ST.skills[id]; if (z) { z.recent = [...(z.recent || []), v].slice(-n); } };
@@ -5266,9 +5269,9 @@ function item(el, id, stage, done, meta, opts = {}) {
   if (solo && formula) $('form.final').onsubmit = e => {
     e.preventDefault(); const src = $('form.final input').value.trim(); if (!src) return;
     let ok; try { ok = LP.formulaMatch(src, P.expr, P.vars); } catch (err) { const bal = (src.match(/\(/g) || []).length - (src.match(/\)/g) || []).length, open = []; [...src].forEach((c, k) => { if (c === '(') open.push(k); else if (c === ')') open.pop(); }); const rt = open.some(k => /(?:√|sqrt)\s*$/.test(src.slice(0, k)));
-      return say(`<strong>${esc(LP.formulaHint(src, { text: `${P.ask} ${P.ctx}`, vars: P.vars, formulaHint: P.formulaHint || S.formulaHint }) || (bal > 0 ? `${bal === 1 ? 'One ( is' : bal + ' ( are'} not closed: close every bracket you open${rt ? `, also the one after ${/sqrt/.test(src) ? 'sqrt' : '√'}` : ''}.` : bal < 0 ? `There ${bal === -1 ? 'is one )' : 'are ' + -bal + ' )'} more than (: remove ${bal === -1 ? 'it' : 'them'}, or add the ( ${bal === -1 ? 'it closes' : 'they close'}.` : rt && /\)/.test(err.message) && /(?:√|sqrt)\s*[^(\s]/.test(src) ? `${/sqrt/.test(src) ? 'sqrt' : '√'} covers only what comes right after it: write ${/sqrt/.test(src) ? 'sqrt' : '√'}( … ) around everything under the root.` : err.message + '.'))}</strong>${!/Unknown symbol/.test(err.message) ? '' : ` Use only ${Object.keys(P.vars).map(LP.prettyVar).join(', ')}, π, numbers, + − × ÷ ^ √ and brackets.`} Not counted as wrong.`, false); }
+      return say(`<strong>${esc(LP.formulaHint(src, { text: `${P.ask} ${P.ctx}`, vars: P.vars, formulaHint: P.formulaHint || S.formulaHint }) || (bal > 0 ? `${bal === 1 ? 'One ( is' : bal + ' ( are'} not closed: close every bracket you open${rt ? `, also the one after ${/sqrt/.test(src) ? 'sqrt' : '√'}` : ''}.` : bal < 0 ? `There ${bal === -1 ? 'is one )' : 'are ' + -bal + ' )'} more than (: remove ${bal === -1 ? 'it' : 'them'}, or add the ( ${bal === -1 ? 'it closes' : 'they close'}.` : rt && /\)/.test(err.message) && /(?:√|sqrt)\s*[^(\s]/.test(src) ? `${/sqrt/.test(src) ? 'sqrt' : '√'} covers only what comes right after it: write ${/sqrt/.test(src) ? 'sqrt' : '√'}( … ) around everything under the root.` : err.message + '.'))}</strong>${!/Unknown symbol/.test(err.message) ? '' : ` Use only ${Object.keys(P.vars).map(LP.nameIn(`${P.ctx} ${P.ask}`)).join(', ')}, π, numbers, + − × ÷ ^ √ and brackets.`} Not counted as wrong.`, false); }
     const un = ok && LP.unfinished(src, P.unfinished ?? S.unfinished, P.vars); if (un) { st.uns = (st.uns || 0) + 1; if (st.uns >= 3) $('[data-t=sol]').hidden = false; $('form.final input').focus({ preventScroll: true }); return say(un + (st.uns >= 3 ? SOLB : ''), false, true); }
-    if (ok) { say(rightWhy() + (ok === 'loose' ? ' ' + LP.LOOSE : '') + LP.vTip(src, P.vars)); return end(true); }
+    if (ok) { say(rightWhy() + (ok === 'loose' ? ' ' + LP.LOOSE : '') + LP.vTip(src, P.vars, `${P.ctx} ${P.ask}`)); return end(true); }
     const t = (P.traps || []).find(([f]) => { try { return LP.sameFormula(src, f, P.vars); } catch (err) { return false; } });
     const F = '(?:[^\\s+\\-−*×/÷()=^]+(?:\\^\\S+)?|\\([^()]*\\))', srcN = src.replace(/÷/g, '/').replace(/×/g, '*'), br = srcN.replace(new RegExp(`/\\s*(${F}(?:\\s*[*×·]?\\s*${F})+)`), (m, d) => /^[^\s+\-−*×/÷()=^]$/.test(d) ? m : `/(${d})`);
     const top = s => s.replace(/^([^()\/]*[+\-−][^()\/]*?)\s*\/\s*(.+)$/, '($1)/$2');
@@ -6692,8 +6695,8 @@ JF.short = ({ order: ORDER }) => {
   const kind = (id, a) => { if (!drawing || !running(id)) return -1; const k = ORDER[id][right(id)]; if (typeof k === 'number') return k;
     const of = a.map((x, i) => x.m === k && !x.easy ? i : -1).filter(i => i >= 0); return of[Math.floor(Math.random() * of.length)]; };
 
-  const aside = draw => { const was = drawing; drawing = false; try { return draw(); } finally { drawing = was; } }, asks = id => running(id) ? ORDER[id].filter(k => typeof k === 'number').map(k => `${id}:${k}`) : [];
-  Object.assign(JF, { NEED, right, finished, kind, aside, asks });
+  const offMission = draw => { const was = drawing; drawing = false; try { return draw(); } finally { drawing = was; } }, asks = id => running(id) ? ORDER[id].filter(k => typeof k === 'number').map(k => `${id}:${k}`) : [];
+  Object.assign(JF, { NEED, right, finished, kind, offMission, asks });
   const draws = e => e.target.closest?.('#practise :is(.go, .skillnav button)');
   D.addEventListener('click', e => { if (draws(e)) { drawing = true; setTimeout(() => { drawing = false; }, 0); } }, true);
   D.addEventListener('click', () => { drawing = false; });
@@ -9926,6 +9929,9 @@ let resumeDone = false; const stepLinked = +(/(?:^#|[&,;])step=(\d+)/.exec(locat
 
 new MutationObserver(() => { const card = $('#u-resume'); [...stage.children].forEach(e => { if (e !== card) e.inert = !card.hidden; }); }).observe($('#u-resume'), { attributes: true, attributeFilter: ['hidden'] });
 function hideResume() { resumeDone = true; const card = $('#u-resume'); if (card.hidden) return; const had = card.contains(D.activeElement); card.hidden = true; if (had) $('#next').focus({ preventScroll: true }); }
+
+
+D.addEventListener('click', e => { if ($('#u-resume').hidden || !window.__lesson || !e.target.closest?.('#next')) return; e.stopPropagation(); hideResume(); __lesson.go(1); }, true);
 function maybeResume() {
   if (resumeDone || !window.__lesson || !storageOK) return;
   if (stepLinked) { resumeDone = true; return; }
