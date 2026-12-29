@@ -43,6 +43,10 @@ try {
   for (const e of fs.readdirSync(ROOT, { withFileTypes: true })) if (!skip.has(e.name)) fs.cpSync(path.join(ROOT, e.name), path.join(copy, e.name), { recursive: true, filter: s => !skip.has(path.basename(s)) });
   if (fs.existsSync(ROOT + 'tools/qa/node_modules')) fs.symlinkSync(fs.realpathSync(ROOT + 'tools/qa/node_modules'), path.join(copy, 'tools/qa/node_modules'));
   const go = (...a) => spawnSync(process.execPath, a, { cwd: copy, encoding: 'utf8', env: { ...process.env, SWARM_SLOT: 'none', NODE_OPTIONS: '' }, maxBuffer: 64 << 20 }), gate = () => go('tools/qa/gates.mjs', '--units', 'm1', '--own'), own = path.join(copy, units.find(u => u.endsWith('/m1/')), 'test');
+  /* in the copy m1's list is cut to one test, skills.mjs (node, seconds): this checks the way to the gate; m1's other tests run in the gate itself */
+  const list = path.join(own, 'gate.json'), G = JSON.parse(fs.readFileSync(list, 'utf8')), one = G.tests.filter(t => t.run === 'skills.mjs');
+  if (one.length !== 1) throw new Error(`OWN_TEST_EXAMPLE: skills.mjs is ${one.length} times in m1's test/gate.json, expected once. Fix: name another quick node test here`);
+  for (const f of [...G.tests.map(t => t.run).filter(f => f !== 'skills.mjs'), ...Object.keys(G.helpers || {})]) fs.rmSync(path.join(own, f)); fs.writeFileSync(list, JSON.stringify({ tests: one }));
   const a = gate(); ok(a.status === 0 && /own tests only\): 1 tests/.test(a.stdout), 'm1\'s own test passes in the copy', (a.stdout + a.stderr).slice(-300));
   fs.appendFileSync(path.join(own, 'skills.mjs'), '\n'); const s = fs.readFileSync(path.join(own, 'skills.mjs'), 'utf8'); fs.writeFileSync(path.join(own, 'skills.mjs'), s.replace(/process\.exit\([^)]*\)/, "(console.log('FAIL planted'), process.exit(1))"));
   const b = gate(); ok(b.status === 1 && /FAIL planted/.test(b.stdout), 'with a planted fault in it the gate fails, and names it', (b.stdout + b.stderr).slice(-300));

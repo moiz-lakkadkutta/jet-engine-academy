@@ -160,6 +160,18 @@ try {
   await ctx.clock.setFixedTime(T0);
   await pg.goto(url(UNIT.page + '#practise'));
   await pg.waitForSelector(UNIT.practise + ' input', { timeout: 15000 });
+  /* where Practise opens: at the first mission not finished, by name. This learner has three right answers in m1.euler and has mastered or
+     finished the skills before OPENS, so m1.euler's mission is done; then the learner picks m1.euler, to master it. The same rule is worked out
+     here from the stored record, and once more on a page with a planted fault, which must open somewhere else */
+  const OPENS = 'm1.derive', opened = p => p.evaluate(() => window.__practice && window.__practice.id);
+  const due = await pg.evaluate(sel => { const S = JSON.parse(localStorage.getItem('jet-course-skills')).skills; return [...document.querySelectorAll(sel + ' .skillnav button[data-s]')].map(b => b.dataset.s).find(id => !(S[id] && (S[id].mastered || S[id].right >= 3))); }, UNIT.practise);
+  const at = await opened(pg);
+  ok(at === OPENS && due === OPENS, `Practise opens at ${OPENS}, the first mission not finished`, { opened: at, firstNotFinished: due });
+  { const c = await browser.newContext({ viewport: VPS[vpName], storageState: await ctx.storageState() }), p = await c.newPage(); await c.clock.setFixedTime(T0); let put = 0;
+    await c.route(u => u.href.split('#')[0] === url(UNIT.page), async r => { const h = await (await r.fetch()).text(); r.fulfill({ contentType: 'text/html; charset=utf-8', body: h.replace('ids.find(running)', () => { put++; return 'ids.filter(running).pop()'; }) }); });
+    await p.goto(url(UNIT.page + '#practise')); await p.waitForSelector(UNIT.practise + ' input', { timeout: 15000 }); const wrong = await opened(p);
+    ok(put === 1 && !!wrong && wrong !== OPENS, 'planted: a Practise that opens at the last open mission is seen', { put, opened: wrong }); await c.close(); }
+  await pg.locator(UNIT.practise + ' .skillnav button[data-s="m1.euler"]').click();
   const item = await pg.evaluate(() => window.__practice && { id: window.__practice.id, stage: window.__practice.stage, ans: window.__practice.P.ans, multi: !!window.__practice.P.multi });
   ok(item && item.id === 'm1.euler' && item.stage === 2, 'Practise: m1.euler, on your own', item);
   if (item && item.multi) {
