@@ -19,13 +19,13 @@ two('turn', 292, 'One blade, its root in a disc. A dashed line shows where the b
 
 two('omega', 250, `A circle with its angle marked in radians. One full turn is 2π radians. The fan turns at ${f(C.rpm)} revolutions per minute. What angle is that each second?`, `The fan turns by ${f(C.w)} radians each second.`, g => { const s = g.short, x = s ? 48 : 112, y = s ? 50 : 124, r = s ? 38 : 92, p = (a, k = 1) => `${r1(x + r * k * Math.cos(a))} ${r1(y - r * k * Math.sin(a))}`, tx = s ? 106 : 236;
   return `<circle cx="${x}" cy="${y}" r="${r}" class="ln2"/>${Array.from({ length: 6 }, (_, i) => `<path class="ax" d="M${p(i + 1, .9)}L${p(i + 1, 1.08)}"/>`).join('')}<path class="ln2" d="M${x} ${y}H${x + r}"/>
-  ${cue(1, `<path class="soft" d="M${x} ${y}L${p(0)}A${r} ${r} 0 0 0 ${p(1)}Z"/><path class="ln" d="M${x} ${y}L${p(1)}M${p(0)}A${r} ${r} 0 0 0 ${p(1)}"/>${txt(x + r * .34, y - r * .14, s ? '1' : '1 rad', s ? 'b' : 'b')}`)}
+  ${cue(1, `<path class="soft" d="M${x} ${y}L${p(0)}A${r} ${r} 0 0 0 ${p(1)}Z"/><path class="ln" d="M${x} ${y}L${p(1)}M${p(0)}A${r} ${r} 0 0 0 ${p(1)}"/>`)}${cue(3, txt(x + r * .34, y - r * .14, s ? '1' : '1 rad', 'b'))}
   ${cue(0, txt(tx, s ? 20 : 50, `${f(C.rpm)} rpm`, 'b'))}${cue(3, `<path class="dash" d="M${p(.12, 1.16)}A${r1(r * 1.16)} ${r1(r * 1.16)} 0 1 0 ${p(-.12, 1.16)}" marker-end="url(#s1-ah)"/>${txt(tx, s ? 46 : 104, '1 turn = 2π radians', 'k')}`)}
   ${cue(5, `${q0(txt(tx, s ? 80 : 176, 'ω = ? rad/s', 'big'))}${q1(txt(tx, s ? 80 : 176, `ω = ${f(C.w)} rad/s`, 'big'))}`)}`; });
 
 two('pull', 268, `The blade in its disc. Its mass is ${f(C.m)} kilograms, and its centre of mass is ${f(C.r, 2)} metres from the axis. How hard does it pull?`, `The blade pulls on the disc with ${f(C.FkN)} kilonewtons, outwards.`, g => { const s = g.short, y = s ? 40 : 104, h = s ? 13 : 26, c = g.X(C.r), H = C.hub * g.px, b = s ? 80 : 214;
   return `${disc(g.ax, y, s ? 38 : 92)}${blade(g.X(C.hub), g.X(C.tip), y, h)}
   ${cue(1, `<path class="ln2" d="M${g.ax} ${b}H${c}M${g.ax} ${b - (s ? 4 : 7)}v${s ? 8 : 14}M${c} ${b - (s ? 4 : 7)}v${s ? 8 : 14}"/><path class="dash" d="M${c} ${y}V${b}"/>${txt((g.ax + c) / 2 + (s ? 14 : 24), b + (s ? 14 : 30), `r = ${f(C.r, 2)} m`, '', 'middle')}`)}
-  ${cue(2, `<circle cx="${c}" cy="${y}" r="${s ? 4 : 7}" style="fill:${INK};stroke:${STAGE};stroke-width:${s ? 1.5 : 2.5}"/>${txt(c + (s ? 8 : 14), s ? 72 : 172, `m = ${f(C.m)} kg`)}`)}
+  ${cue(2, `<circle cx="${c}" cy="${y}" r="${s ? 4 : 7}" style="fill:${INK};stroke:${STAGE};stroke-width:${s ? 1.5 : 2.5}"/>`)}${cue(1, txt(c + (s ? 8 : 14), s ? 72 : 172, `m = ${f(C.m)} kg`))}
   ${cue(3, `${pull(g.X(.1), y, g.X(.41), y, s ? 8 : 15)}${s ? `${q0(txt(272, 18, 'F = ?', 'big', 'end'))}${q1(txt(272, 18, `F = ${f(C.FkN)} kN`, 'big', 'end'))}` : `${q0(txt(g.X(.44), 40, 'F = ?', 'big'))}${q1(txt(g.X(.44), 40, `F = ${f(C.FkN)} kN`, 'big'))}`}`)}`; });
 })();

@@ -44,10 +44,10 @@ const B = [
     hints: ['Twice as thick: what happens to the area? And what happens to the mass?'],
     whyNot: ['The area doubles, that is right. But look at the mass too.', '', 'The pull doubles, that is right. But look at the area too.'],
     why: 'Twice the metal at the root, but also twice the mass that pulls on it. The two cancel.' },
-  tone: ['excited', null, null, null, 'curious'], say: `That is ${f(C.tonnes)} tonnes, on one blade! Its root shares the pull out over an area. For ESN 011, that is ${f(cm(A.ROOT))} square centimetres. The pull divided by the area is the stress: ${f(C.root)} megapascals. Would a thicker blade have less?`,
+  tone: ['excited', null, null, null, 'curious'], say: `That is like ${f(C.tonnes)} tonnes, hanging from one blade! Its root shares the pull out over an area. For ESN 011, that is ${f(cm(A.ROOT))} square centimetres. The pull divided by the area is the stress: ${f(C.root)} megapascals. Would a thicker blade have less?`,
   more: `One megapascal is one newton on each square millimetre. ${f(cm(A.ROOT))} square centimetres are ${f(A.ROOT * 1e6)} square millimetres, and ${f(C.FkN)} kilonewtons are shared out over them. A material has a stress that it can carry and a stress that breaks it. So engineers compare stress, not pull.` },
 { ch: 2, get pic() { return P.cancel; }, get picNarrow() { return P.phone(P.cancel, P.cancelShort); },
-  eq: [['s|σ|v', 'e|=|o', 'r|pull ÷ A|v']], eqAt: { 0: [['s|σ|v', 'e|=|o', 'r|pull ÷ A|v']], 3: [['m|m|v', 'e|=|o', 'd|ρ × A × L|v']], 4: [['s|σ|v', 'e|=|o', 'r|m × r × ω² ÷ A|v'], ['m|m|v', 'e2|=|o', 'd|ρ × A × L|v']] },
+  eq: [['s|σ|v', 'e|=|o', 'r|pull ÷ A|v']], eqAt: { 0: [['s|σ|v', 'e|=|o', 'r|pull ÷ A|v']], 4: [['m|m|v', 'e|=|o', 'd|ρ × A × L|v']], 5: [['s|σ|v', 'e|=|o', 'r|m × r × ω² ÷ A|v'], ['m|m|v', 'e2|=|o', 'd|ρ × A × L|v']] },
   ask: { q: 'A straight blade: m = ρ × A × L, and σ = m × r × ω² ÷ A. Write σ without m and without A. Type d for the density ρ.', expr: 'd*w^2*L*r', placeholder: 'your formula', vars: { d: [1500, 8000], w: [100, 900], L: [0.1, 2], r: [0.2, 3] }, formulaHint: src => /ρ|\brho\b/i.test(src) ? 'Type d for ρ.' : null,
     hints: ['Put ρ × A × L in the place of m.', 'A stands above and below the line, so it goes away.'],
     traps: [['d*w*L*r', 'ω is squared in the pull.'], ['d*L*r', 'The speed is missing: ω².'], ['d*w^2*r', 'The length L is missing: it is in the mass.'], ['d*w^2*L', 'The distance r is missing.']],
@@ -68,10 +68,10 @@ const B = [
     whyNot: ['A kilogram there is close to the axis. Does it pull as hard as one further out?', 'That helps. But is there a place where one kilogram pulls harder?', ''],
     hints: ['Each kilogram pulls with r × ω². Where is r biggest?'],
     why: 'At the tip, r is biggest, so each kilogram pulls hardest there.' },
-  say: 'At the tip! There, each kilogram is far from the axis, so it pulls hardest. And the root has to hold all the metal outside it. So good blades get slimmer towards the tip. The root keeps its full size, and has less to hold.',
+  say: 'At the tip! There, each kilogram is far from the axis, so it pulls hardest. And the root has to hold all the metal further out. So good blades get slimmer towards the tip. The root keeps its full size, and has less to hold.',
   more: 'Every place along the blade holds only what is further out. The tip holds almost nothing, so it can be thin. The root holds the whole blade, so it needs the most metal. A fan blade also has to push the air and to survive a bird, and that sets how thin it may be.' },
 { ch: 3, get pic() { return P.real; }, get picNarrow() { return P.phone(P.real, P.realShort, true); },
-  say: `Here is a real blade of titanium, from a NASA report. It gets slimmer towards its tip. At full speed, its root carries about ${f(C.nasaFA)} megapascals. Make it straight, with the same root... and it carries ${f(C.nasaBar)}!`,
+  say: `Here is a real blade of titanium, from a NASA report. It gets thinner towards its tip. At full speed, its root carries ${f(C.nasaFA)} megapascals on average. Make it straight, with the same root... and it carries ${f(C.nasaBar)}!`,
   more: `The report is from 1979, and the blade is ${f(C.NASA.len, 2)} metres long. At ${f(C.NASA.rpm)} rpm its root holds ${f(C.NASA.F / 1000)} kilonewtons on ${f(cm(C.NASA.A), 1)} square centimetres. The report itself gives a stress of ${f(C.NASA.s)} megapascals. The straight blade is our own sum, with the formula that you wrote.` },
 { ch: 3, get pic() { return P.light; }, get picNarrow() { return P.phone(P.light, P.lightShort); },
   eq: [['s|σ|v', 'e|=|o', 'r|ρ × ω² × L × r|v']],
@@ -83,7 +83,7 @@ const B = [
   tone: 'encouraging', say: 'There is one more way to help the root. Look at the formula: the density is in it. So use a lighter material! That is why our own blades are made of carbon fibre. How much does it save?' },
 
 { ch: 4, get pic() { return P.ring; }, get picNarrow() { return P.phone(P.ring, P.ringShort); },
-  eq: [['t|T|v', 'e|=|o', 'r|N × F ÷ 2π|v']], eqAt: { 0: [['a|all the pulls|v', 'e|=|o', 'r|N × F|v']], 4: [['t|T|v', 'e|=|o', 'r|N × F ÷ 2π|v']] },
+  eq: [['t|T|v', 'e|=|o', 'r|N × F ÷ 2π|v']], eqAt: { 0: [['a|all the pulls|v', 'e|=|o', 'r|N × F|v']], 5: [['t|T|v', 'e|=|o', 'r|N × F ÷ 2π|v']] },
   ask: { q: `${f(C.N)} blades pull on the ring, each with ${f(C.FkN, 1)} kN. What force T does each of the two cut faces carry?`, num: C.T, tol: 12, unit: 'kN', vals: [['N', C.N, ''], ['F', C.FkN, 'kN']],
     hints: ['First all the pulls: N × F.', 'Then ÷ 2π, which is about 6.28.'],
     traps: [[C.N * C.FkN / 2, 'That is the pull of half the blades. Most of it points across and cancels: ÷ 2π.'], [C.N * C.FkN / Math.PI, 'Two cut faces share it: ÷ 2π, not ÷ π.'], [C.N * C.FkN, 'That adds up all the pulls. They point in all directions: ÷ 2π.'], [C.N * C.FkN / 4, 'The pulls point in all directions: ÷ 2π, not ÷ 4.'], [C.FkN / (2 * Math.PI), 'All the blades pull on the ring: × N.']],
@@ -97,9 +97,9 @@ const B = [
     traps: [[C.ringOwn / 2, 'No half here: σ = ρ × v². The half belongs to energy.'], [A.TI * C.v / 1e6, 'v counts twice: multiply by v × v.'], [C.ringOwn * 1e6, 'That is in Pa. The question asks for MPa: ÷ 1,000,000.']],
     why: `${f(A.TI)} × ${f(C.v, 1)}² is ${f(C.ringOwn, 1)} MPa. The blades add ${f(C.ringBlades)} MPa on a section of ${f(cm(A.RING_A))} cm². Together: ${f(C.ringBlades + C.ringOwn)} MPa.` },
   more: `This ring is our own simple example, ${f(A.RING_R, 2)} metres in radius. A real disc is not a ring. It reaches further in and is thick near its middle, because its stress is highest there. A ring is only the first picture. It still shows what counts: the pull of the blades, and the disc’s own speed.`,
-  say: 'The ring turns too, so it pulls on itself. That stress is its density, times its own speed, squared. A real disc is not a thin ring. It is thick in the middle, where it has to carry the most. How much does our simple ring do to itself?' },
+  say: 'The ring turns too, so it pulls on itself. That gives a stress: its density, times the square of its speed. A real disc is not a thin ring. It is thick in the middle, where it has to carry the most. How much does our simple ring do to itself?' },
 { ch: 4, get pic() { return P.end; }, get picNarrow() { return P.phone(P.end, P.endShort, true); }, card: { kick: 'Next', title: 'Practise, then slim the blade', body: 'Fans, turbines, helicopters and a washing machine, with fresh numbers each time. Then find the shape of a titanium blade that holds twice the pull.', cta: { href: 'index.html#practise', label: 'Start practising ›' } },
-  tone: 'warmly', say: 'So why does ESN 011 not fly apart? Its blades are light. They get slimmer towards the tip. And no one lets the fan turn too fast. A thicker blade alone does not help. Now practise... then slim a blade yourself!' }
+  tone: 'warmly', say: 'So why does ESN 011 not fly apart? Its blades are light. Their tips are thin. And no one lets the fan turn too fast. A thicker blade alone does not help. Now practise... then slim a blade yourself!' }
 ];
 
 window.LESSON = {
