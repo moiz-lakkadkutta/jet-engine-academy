@@ -17,7 +17,9 @@ JF.short = ({ order: ORDER }) => {
   let drawing = false;
   const kind = (id, a) => { if (!drawing || !running(id)) return -1; const k = ORDER[id][right(id)]; if (typeof k === 'number') return k;
     const of = a.map((x, i) => x.m === k && !x.easy ? i : -1).filter(i => i >= 0); return of[Math.floor(Math.random() * of.length)]; };
-  Object.assign(JF, { NEED, right, finished, kind });
+  /* the worked example (practice.js, example): drawn without the mission's say, and away from the problems the mission names by their place */
+  const offMission = draw => { const was = drawing; drawing = false; try { return draw(); } finally { drawing = was; } }, asks = id => running(id) ? ORDER[id].filter(k => typeof k === 'number').map(k => `${id}:${k}`) : [];
+  Object.assign(JF, { NEED, right, finished, kind, offMission, asks });
   const draws = e => e.target.closest?.('#practise :is(.go, .skillnav button)');
   D.addEventListener('click', e => { if (draws(e)) { drawing = true; setTimeout(() => { drawing = false; }, 0); } }, true);
   D.addEventListener('click', () => { drawing = false; });
