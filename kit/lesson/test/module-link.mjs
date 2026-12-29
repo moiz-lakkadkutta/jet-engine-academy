@@ -5,6 +5,7 @@
    Also without a lesson (no card), and by a link followed inside the open page. Planted: the page without its reading of #c= is caught.
    Last line: "module link: N passed, M failed". */
 import { readFileSync, readdirSync } from 'node:fs'; import { chromium } from '../../../tools/qa/node_modules/playwright/index.mjs';
+import { pick } from './units.mjs'; pick(process.argv.slice(2));   // both chapters are always tested; a lesson named here must exist, or the test ends with exit 1
 const ROOT = new URL('../../../', import.meta.url).pathname; let passes = 0, fails = 0; const ok = (c, m, x) => { if (c) passes++; else { fails++; console.log(`FAIL ${m}${x === undefined ? '' : ' · got ' + JSON.stringify(x)}`); } };
 const PAGES = [
   { at: '06', id: 'b1', other: 'b2', name: /Combustion chemistry/, next: '.lfoot .btn-p', reads: [[".replace(/^c=/, '')", '']] },
