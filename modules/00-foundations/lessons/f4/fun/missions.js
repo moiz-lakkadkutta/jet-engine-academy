@@ -10,7 +10,7 @@ const M = [
   { key: 'f4.after', where: 'practise', part: 'fan', c: '--fun-fan', name: 'See into the future', can: 'You can work out a speed or a temperature after any time.', icon: 'M12 12Q10 6 14 3M12 12Q17 9 20.500 12M12 12Q15 17 12 21M12 12Q7 15 3.500 12M12 12Q7 8 8 4M12 10.500A1.500 1.500 0 1 0 12 13.500A1.500 1.500 0 1 0 12 10.500' },
   { key: 'f4.wait', where: 'practise', part: 'stopwatch', c: '--fun-tail', name: 'Stop the clock', can: 'You can work out how long the wait is.', icon: 'M12 6A7.500 7.500 0 1 0 12 21A7.500 7.500 0 1 0 12 6M10 3H14M12 3V6M12 13.500L15 10.500' },
   { key: 'f4.derive', where: 'practise', part: 'fuel computer', c: '--fun-violet', name: 'Teach the computer', can: 'You can write the rule for any gap in letters, and turn it round.', icon: 'M4 5H20V16H4ZM9 20H15M12 16V20M8 9H16M8 12.500H13' },
-  { key: 'design', where: 'do', part: 'lever', c: '--fun-fuel', solid: true, name: 'Answer within 5 seconds', can: 'You can choose the slowest fan speed that still answers in time.', icon: 'M10.500 8H13.500V18H19V21H5V18H10.500ZM12 2A3.500 3.500 0 1 1 12 9A3.500 3.500 0 1 1 12 2Z' }
+  { key: 'design', where: 'do', part: 'lever', c: '--fun-fuel', solid: true, name: 'Answer in time', can: 'You can choose the slowest fan speed that still answers in time.', icon: 'M10.500 8H13.500V18H19V21H5V18H10.500ZM12 2A3.500 3.500 0 1 1 12 9A3.500 3.500 0 1 1 12 2Z' }
 ];
 const EX = 152, EY = 112, S = .82, AT = `translate(${EX} ${EY}) scale(${S})`;
 const STAND = 'M26 8H454V24H436V226H454V238H400V226H418V24H262L254 44H214L206 24H62V226H80V238H26V226H44V24H26Z', TURB = 'M172-50H226V50H172Z', FAN = 'M-31 0Q-27-19 4-25Q-1-52 5-80.500H26Q30-52 29-25V25Q30 52 26 80.500H5Q-1 52 4 25Q-27 19-31 0Z';

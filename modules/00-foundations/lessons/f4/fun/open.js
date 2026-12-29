@@ -1,6 +1,6 @@
 /* f4 · the opening. The player is kit/fun/open.js. An everyday go-around, not one real flight (the brief says so on purpose: no accident, no person).
    Facts: 14 CFR 25.119 (landing climb) counts the thrust that is there 8 seconds after the levers start to move: ecfr.gov, text of 1 January 2026,
-   read on 29 December. The levers' half second is module 00's own. No hint at the answer: nothing here says heavy, slow or fade. */
+   read on 29 December 2026. The levers' half second is module 00's own. No hint at the answer: nothing here says heavy, slow or fade. */
 (function () {
 'use strict';
 const { lin, svg } = window.JetOpen.draw, c = n => `fill="var(--jo-${n})"`, u = n => `fill="url(#jo-${n})"`, s = (n, w) => `stroke="var(--jo-${n})" stroke-width="${w}"`, big = 'text-anchor="middle" style="font-size:22px"', range = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
@@ -26,7 +26,7 @@ const ASK = svg('ask', 'A clock face with eight seconds marked, and a question m
 /* the one table of times; a recording brings its own. moves: seconds after the sentence's start, at the word the thing belongs to */
 const LINES = [
   { t: 0, scene: 'down', say: 'An airliner comes in to land. The runway is close.', moves: { fly: .1 } },
-  { t: 4.4, scene: 'down', say: 'Then the pilot decides: not this time. We go round again.' },
+  { t: 4.4, scene: 'down', say: 'Then the pilot decides: not this time. We climb away and try again.' },
   { t: 9.2, scene: 'levers', say: 'The levers go forward, all the way. That takes half a second.', moves: { push: .8 } },
   { t: 14.2, scene: 'fan', say: 'But the full thrust is not there yet. One... two... three...', moves: { turn: .1, s1: 2.5, s2: 3.4, s3: 4.3 } },
   { t: 20.4, scene: 'away', say: 'Then it comes, and the aircraft climbs away.', moves: { up: .3 } },
@@ -40,5 +40,5 @@ const CSS = `.jo .edge{stroke:var(--jo-top);stroke-width:1.2;stroke-linejoin:rou
 
 window.JetOpen.make({ id: 'f4', lines: LINES, end: 32.5, css: CSS, voice: () => window.F4_OPEN_VOICE, scenes: { down: DOWN, levers: LEVERS, fan: FAN, away: AWAY, ask: ASK },
   safe: { from: 1, to: 4, text: 'Normal and safe. Every crew practises it.' },
-  card: { title: 'Meet ESN 011', who: 'This is ESN 011, the airliner engine you help to build and test in this course. Its answer to the levers may take 5 seconds, and no more.', can: 'At the end you can work out how long an engine takes to answer, and choose how slowly its fan may turn before a landing.' } });
+  card: { title: 'Meet ESN 011', who: 'This is ESN 011, the airliner engine you help to build and test in this course. A rule says how fast it must answer the levers.', can: 'At the end you can work out how long an engine takes to answer, and choose how slowly its fan may turn before a landing.' } });
 })();

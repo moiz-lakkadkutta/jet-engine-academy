@@ -4874,7 +4874,7 @@ S['f4.wait'] = {
         steps: [{ label: 'Gap where the last stretch begins', show: `${sig(c)} %/s × ${sig(tau)} s`, v: h, unit: '%', traps: [[c / tau, 'Gap ÷ τ = climb, so gap = climb × τ.']] }, { label: 'Time of the climb', show: q1 => `(100 − ${sig(n0)} − ${q1(h)}) ÷ ${sig(c)} %/s`, work: q1 => (100 - n0 - q1(h)) / c, v: tc, unit: 's', traps: [[(100 - n0) / c, 'The climb stops where the last stretch begins: take that gap away too.']] },
           { label: 'Time of the last stretch', show: q1 => `${sig(tau)} s × ln(${q1(h)}/${sig(g1)})`, work: q1 => tau * Math.log(q1(h) / g1), v: tl, unit: 's', traps: [[tau * Math.log10(q), 'That is the log key. Use ln.']] }, { label: 'In all', show: q1 => `${q1(tc)} + ${q1(tl)} s`, work: q1 => q1(tc) + q1(tl), v: t, unit: 's' }],
         ask: 'Time in all', ans: t, unit: 's', tol: rel(t, TOL), within: [1, 200], rough: [three(tc) + three(tl), (100 - n0 - three(h)) / c + tau * Math.log(three(h) / g1)], traps: [[tc, 'That is only the climb. Add the last stretch.'], [tl, 'That is only the last stretch. Add the climb.'], [(100 - n0 - g1) / c, 'That climbs steadily to the end. Near full speed the rate falls.'], [tc + tau * Math.log10(q), 'That is the log key. Use ln.'], [(100 - n0) / c + tl, 'The climb stops where the last stretch begins: take that gap away too.']],
-        hints: ['The two parts meet where gap ÷ τ = the steady climb. So that gap = climb × τ.', 'Climb: distance to that gap ÷ rate.', 'Last stretch: τ × ln(first gap ÷ last gap).'], sense: 'The last few per cent often take as long as the whole climb.' }; }
+        hints: ['The two parts meet where gap ÷ τ = the steady climb. So that gap = climb × τ.', 'Climb: distance to that gap ÷ rate.', 'Last stretch: τ × ln(first gap ÷ last gap).'], sense: 'The last stretch covers less speed than the climb, but it is slow for its size.' }; }
     const m = thing(r, o), g1 = Math.max(1, Math.round(m.gap * span(r, 0.12, 0.6, 0.02))), q = m.gap / g1, t = m.tau * Math.log(q), end = m.goal - m.dir * g1;
     const lnStep = { label: 'ln of the ratio', show: `ln(${sig(m.gap)}/${sig(g1)})`, v: Math.log(q), unit: '', traps: [[Math.log10(q), 'That is the log key. Use ln.'], [q, 'That is the ratio. Now press ln.']] }, tStep = { label: 'Time', show: q1 => `${sig(m.tau)} ${m.U} × ${q1(Math.log(q))}`, work: q1 => m.tau * q1(Math.log(q)), v: t, unit: m.U };
     const traps = [[Math.log(q), 'That is in time constants. Multiply by τ.'], [m.tau * Math.log10(q), 'That is the log key. Use ln.'], [m.tau * q, 'Press ln on the ratio before you multiply by τ.'], [m.tau * (1 - g1 / m.gap), 'That keeps the first rate all the time. The rate falls as the gap shrinks.']], hints = ['Divide the first gap by the last gap.', 'Press ln on that, then multiply by τ.'];
@@ -6603,7 +6603,7 @@ const M = [
   { key: 'f4.after', where: 'practise', part: 'fan', c: '--fun-fan', name: 'See into the future', can: 'You can work out a speed or a temperature after any time.', icon: 'M12 12Q10 6 14 3M12 12Q17 9 20.500 12M12 12Q15 17 12 21M12 12Q7 15 3.500 12M12 12Q7 8 8 4M12 10.500A1.500 1.500 0 1 0 12 13.500A1.500 1.500 0 1 0 12 10.500' },
   { key: 'f4.wait', where: 'practise', part: 'stopwatch', c: '--fun-tail', name: 'Stop the clock', can: 'You can work out how long the wait is.', icon: 'M12 6A7.500 7.500 0 1 0 12 21A7.500 7.500 0 1 0 12 6M10 3H14M12 3V6M12 13.500L15 10.500' },
   { key: 'f4.derive', where: 'practise', part: 'fuel computer', c: '--fun-violet', name: 'Teach the computer', can: 'You can write the rule for any gap in letters, and turn it round.', icon: 'M4 5H20V16H4ZM9 20H15M12 16V20M8 9H16M8 12.500H13' },
-  { key: 'design', where: 'do', part: 'lever', c: '--fun-fuel', solid: true, name: 'Answer within 5 seconds', can: 'You can choose the slowest fan speed that still answers in time.', icon: 'M10.500 8H13.500V18H19V21H5V18H10.500ZM12 2A3.500 3.500 0 1 1 12 9A3.500 3.500 0 1 1 12 2Z' }
+  { key: 'design', where: 'do', part: 'lever', c: '--fun-fuel', solid: true, name: 'Answer in time', can: 'You can choose the slowest fan speed that still answers in time.', icon: 'M10.500 8H13.500V18H19V21H5V18H10.500ZM12 2A3.500 3.500 0 1 1 12 9A3.500 3.500 0 1 1 12 2Z' }
 ];
 const EX = 152, EY = 112, S = .82, AT = `translate(${EX} ${EY}) scale(${S})`;
 const STAND = 'M26 8H454V24H436V226H454V238H400V226H418V24H262L254 44H214L206 24H62V226H80V238H26V226H44V24H26Z', TURB = 'M172-50H226V50H172Z', FAN = 'M-31 0Q-27-19 4-25Q-1-52 5-80.500H26Q30-52 29-25V25Q30 52 26 80.500H5Q-1 52 4 25Q-27 19-31 0Z';
@@ -6907,7 +6907,7 @@ const ASK = svg('ask', 'A clock face with eight seconds marked, and a question m
 
 const LINES = [
   { t: 0, scene: 'down', say: 'An airliner comes in to land. The runway is close.', moves: { fly: .1 } },
-  { t: 4.4, scene: 'down', say: 'Then the pilot decides: not this time. We go round again.' },
+  { t: 4.4, scene: 'down', say: 'Then the pilot decides: not this time. We climb away and try again.' },
   { t: 9.2, scene: 'levers', say: 'The levers go forward, all the way. That takes half a second.', moves: { push: .8 } },
   { t: 14.2, scene: 'fan', say: 'But the full thrust is not there yet. One... two... three...', moves: { turn: .1, s1: 2.5, s2: 3.4, s3: 4.3 } },
   { t: 20.4, scene: 'away', say: 'Then it comes, and the aircraft climbs away.', moves: { up: .3 } },
@@ -6921,7 +6921,7 @@ const CSS = `.jo .edge{stroke:var(--jo-top);stroke-width:1.2;stroke-linejoin:rou
 
 window.JetOpen.make({ id: 'f4', lines: LINES, end: 32.5, css: CSS, voice: () => window.F4_OPEN_VOICE, scenes: { down: DOWN, levers: LEVERS, fan: FAN, away: AWAY, ask: ASK },
   safe: { from: 1, to: 4, text: 'Normal and safe. Every crew practises it.' },
-  card: { title: 'Meet ESN 011', who: 'This is ESN 011, the airliner engine you help to build and test in this course. Its answer to the levers may take 5 seconds, and no more.', can: 'At the end you can work out how long an engine takes to answer, and choose how slowly its fan may turn before a landing.' } });
+  card: { title: 'Meet ESN 011', who: 'This is ESN 011, the airliner engine you help to build and test in this course. A rule says how fast it must answer the levers.', can: 'At the end you can work out how long an engine takes to answer, and choose how slowly its fan may turn before a landing.' } });
 })();
 </script>
 <script data-src="modules/00-foundations/lessons/f4/pics/watch.js">
@@ -6930,26 +6930,26 @@ window.JetOpen.make({ id: 'f4', lines: LINES, end: 32.5, css: CSS, voice: () => 
 'use strict';
 const M = window.F4, A = M.A, P = window.F4P, { cue, q0, q1, txt, svg, arr, chart, dial, shaft, bar, f } = P;
 
-P.hook = svg(196, 'Two dials. The pilot has pushed the levers forward: the fuel dial is already high, the thrust dial is still low.',
-  `${dial(94, 92, 66, 88, 'fuel flow')}${dial(266, 92, 66, A.FROM, 'thrust')}${cue(3, txt(180, 190, 'waiting…', 'b', 'middle'))}`);
+P.hook = svg(196, 'Two dials. The levers are already fully forward, the thrust is still low.',
+  `${dial(94, 92, 66, 100, 'levers')}${dial(266, 92, 66, A.FROM, 'thrust')}${cue(3, txt(180, 190, 'waiting…', 'b', 'middle'))}`);
 P.guess = svg(196, `The thrust dial stands at ${A.FROM} percent. How long until it shows ${A.GOAL} percent?`,
   `${dial(180, 92, 66, A.FROM, 'thrust')}${txt(20, 186, `${A.FROM} %`, 'b')}${arr(76, 179, 274, 179)}${txt(344, 186, `${A.GOAL} %`, 'b', 'end')}`);
 
 P.torque = svg(220, 'One shaft. The turbine turns it, the fan and the compressors hold it back. When the turbine turns harder, the difference between the two is the spare torque.',
-  `${shaft(62)}${cue(0, `${bar(8, 156, 200, 'mid')}${txt(216, 173, 'fan holds back', 'k')}`)}${cue(1, bar(8, 186, 200, 'solid'))}${cue(3, `${bar(208, 186, 64, 'solid')}<path class="dash" d="M208 150V212"/>`)}${cue(4, txt(280, 203, 'spare', 'b'))}`);
+  `${shaft(62)}${cue(1, `${bar(8, 156, 200, 'mid')}${txt(216, 173, 'fan holds back', 'k')}`)}${cue(2, bar(8, 186, 200, 'solid'))}${cue(4, `${bar(208, 186, 64, 'solid')}<path class="dash" d="M208 150V212"/>`)}${cue(4, txt(280, 203, 'spare', 'b'))}`);
 
 P.inertia = svg(190, `ESN 011’s fan and its shaft have an inertia of ${f(M.J)} kilogram square metres. The spare torque is ${f(M.torque, 2)} kilonewton metres. How fast does the speed grow?`,
-  `${shaft(62)}${cue(1, txt(76, 34, `inertia ${f(M.J)} kg·m²`, 'b'))}${cue(2, txt(76, 106, `spare ${f(M.torque, 2)} kN·m`, 'b'))}<g>${q0(txt(76, 182, 'speeds up by ? rad/s²', 'b'))}${q1(txt(76, 182, `${f(1000 * M.torque / M.J, 1)} rad/s²`, 'b'))}</g>`, `The speed grows by ${f(1000 * M.torque / M.J, 1)} radians per second, every second.`);
+  `${shaft(62)}${cue(1, txt(76, 34, `inertia ${f(M.J)} kg·m²`, 'b'))}${cue(3, txt(76, 106, `spare ${f(M.torque, 2)} kN·m`, 'b'))}<g>${q0(txt(76, 182, 'speeds up by ? rad/s²', 'b'))}${q1(txt(76, 182, `${f(1000 * M.torque / M.J, 1)} rad/s²`, 'b'))}</g>`, `The speed grows by ${f(1000 * M.torque / M.J, 1)} radians per second, every second.`);
 
 P.limit = svg(190, 'The fuel the pilot asks for, and the fuel the engine gets. The fuel computer lets it rise only slowly. Why?',
   `<path class="ax" d="M20 20V150H346"/><path class="dash" d="M20 130H60V44H340"/>${txt(76, 36, 'the lever asks for this', 'k')}<path class="ln" d="M20 130H60C150 122 190 52 340 47"/>${txt(170, 128, 'the engine gets this', 'b')}${txt(346, 176, 'time', 'k', 'end')}`);
 
 { const C = chart(230, 60, 100, 'minutes', '°C', [0, 20, 40, 60], [20, 90]), room = `<path class="dash" d="M52 ${C.Y(A.ROOM).toFixed(1)}H346"/>`, gap = `<line class="ln" x1="62" y1="${(C.Y(A.TEA0) + 4).toFixed(1)}" x2="62" y2="${(C.Y(A.ROOM) - 4).toFixed(1)}" marker-end="url(#AH)"/>`;
 P.tea = svg(230, `A cup of tea at ${A.TEA0} degrees in a room at ${A.ROOM} degrees. The gap between them is ${M.G0} degrees. How fast does the tea cool at first?`,
-  `${C.axes}${room}${txt(344, C.Y(A.ROOM) - 8, 'room', 'k', 'end')}${C.dot(0, A.TEA0)}${cue(1, `${gap}${txt(74, C.Y(58), `gap ${M.G0} °C`, 'b')}`)}${q1(C.line(t => A.TEA0 - M.cool * t, 0, 14, 'dash', 1) + txt(150, C.Y(82), `${f(M.cool, 1)} °C a minute`, 'b'))}`, `The tea cools by ${f(M.cool, 1)} degrees a minute at first.`);
+  `${C.axes}${room}${txt(344, C.Y(A.ROOM) - 8, 'room', 'k', 'end')}${C.dot(0, A.TEA0)}${cue(4, `${gap}${txt(74, C.Y(58), `gap ${M.G0} °C`, 'b')}`)}${q1(C.line(t => A.TEA0 - M.cool * t, 0, 14, 'dash', 1) + txt(150, C.Y(82), `${f(M.cool, 1)} °C a minute`, 'b'))}`, `The tea cools by ${f(M.cool, 1)} degrees a minute at first.`);
 const two = [1, 2].map(k => `${C.dot(k * A.TEATAU, M.tea(k * A.TEATAU))}`);
 P.curve = svg(230, `The tea’s temperature against time. After ${A.TEATAU} minutes ${f(100 * M.e1)} percent of the gap is left, after ${2 * A.TEATAU} minutes ${f(100 * M.e2)} percent.`,
-  `${C.axes}${room}${C.line(M.tea, 0, 60)}${cue(1, `${two[0]}${txt(C.X(20) + 12, C.Y(M.tea(20)) - 6, `${f(100 * M.e1)} % left`, 'b')}`)}${cue(2, `${two[1]}${txt(C.X(40) + 4, C.Y(M.tea(40)) - 14, `${f(100 * M.e2)} % left`, 'b')}`)}${q1(C.dot(10, M.tea10))}`, `After 10 minutes the tea is at ${f(M.tea10, 1)} degrees.`); }
+  `${C.axes}${room}${C.line(M.tea, 0, 60)}${cue(0, `${two[0]}${txt(C.X(20) + 12, C.Y(M.tea(20)) - 6, `${f(100 * M.e1)} % left`, 'b')}`)}${cue(1, `${two[1]}${txt(C.X(40) + 4, C.Y(M.tea(40)) - 14, `${f(100 * M.e2)} % left`, 'b')}`)}${q1(C.dot(10, M.tea10))}`, `After 10 minutes the tea is at ${f(M.tea10, 1)} degrees.`); }
 
 P.letters = svg(210, 'A gap that shrinks with time, from G at the start. What is it after a time t?',
   (C => `<path class="ax" d="M52 24V170H350"/>${C.line(t => 100 * Math.exp(-t / 20), 0, 60)}${txt(20, 44, 'G', 'b')}<path class="dash" d="M${C.X(24).toFixed(1)} 170V${C.Y(100 * Math.exp(-1.2)).toFixed(1)}"/>${C.dot(24, 100 * Math.exp(-1.2))}${txt(C.X(24), 194, 't', 'b', 'middle')}${q0(txt(C.X(24) + 12, C.Y(44), 'gap = ?', 'b'))}${q1(txt(C.X(24) + 12, C.Y(44), 'G × e^(−t/τ)', 'b'))}${txt(350, 194, 'time', 'k', 'end')}`)(chart(210, 60, 105, '', '', [], [])));
@@ -6963,7 +6963,7 @@ P.wait = svg(220, `The last stretch: the gap to full speed shrinks from ${f(M.ha
 { const C = chart(230, 8, 100, 'seconds', '% speed', [0, 2, 4, 5, 8], [50, 100]), s = t => M.speed(A.N15, t), tc = M.climbT;
 const base = `${C.axes}<path class="dash" d="M52 ${C.Y(100).toFixed(1)}H346"/>`;
 P.whole = svg(230, `ESN 011’s fan speed after the lever moves, from ${A.FROM} percent thrust: a steady climb of ${f(tc, 1)} seconds, then the last stretch. ${A.GOAL} percent thrust comes after ${f(M.t15, 2)} seconds, just inside the ${A.RULE} seconds of the rule.`,
-  `${base}${cue(0, `${C.dot(0, A.N15)}${C.line(s, 0, tc, 'ln', 1)}${txt(C.X(tc) + 12, C.Y(66), 'climb', 'b')}`)}${cue(1, `${C.line(s, tc, 8)}${txt(344, C.Y(84), 'last stretch', 'b', 'end')}`)}${cue(2, `<path class="dash" d="M${C.X(A.RULE).toFixed(1)} 34V190"/>${C.dot(M.t15, A.N95)}${txt(C.X(A.RULE) + 8, C.Y(30), `${f(M.t15, 2)} s`, 'b')}`)}`);
+  `${base}${cue(1, `${C.dot(0, A.N15)}${C.line(s, 0, tc, 'ln', 1)}${txt(C.X(tc) + 12, C.Y(66), 'climb', 'b')}`)}${cue(3, `${C.line(s, tc, 8)}${txt(344, C.Y(84), 'last stretch', 'b', 'end')}`)}${cue(4, `<path class="dash" d="M${C.X(A.RULE).toFixed(1)} 34V190"/>${C.dot(M.t15, A.N95)}${txt(C.X(A.RULE) + 8, C.Y(30), `${f(M.t15, 2)} s`, 'b')}`)}`);
 P.end = svg(230, `Three starting speeds on the approach. The slower the fan turns, the later ${A.GOAL} percent thrust comes. Which is the slowest that still meets ${A.RULE} seconds?`,
   `${base}<path class="dash" d="M${C.X(A.RULE).toFixed(1)} 34V190"/>${[A.GROUND, 40, 60].map(n0 => C.line(t => M.speed(n0, t), 0, 8, 'ln')).join('')}${txt(344, C.Y(22), 'which start?', 'b', 'end')}`); }
 })();
@@ -6982,13 +6982,13 @@ const SRC = ['ESN 011 numbers: JetRef (kit/reference/), take-off fan speed and t
 
 const B = [
 { ch: 0, pic: P.hook, tone: ['curious', null, null, null],
-  say: 'A pilot is about to land, and decides to go round again. That is normal, and safe. The levers go forward... and the thrust is not there yet! Our engine, ESN 011, has to speed up first. How long does the pilot wait?',
-  more: `The rules for airliners count on this wait. The climb after a broken-off landing may only use the thrust that is there ${f(A.LAND)} seconds after the levers start to move. The engine has its own, stricter rule, and you will meet it now.` },
+  say: 'A pilot is about to land, but decides to climb away and try again. That is normal, and safe. The levers go forward... and the thrust is not there yet! Our engine, ESN 011, has to speed up first. How long does the pilot wait?',
+  more: `The rules for airliners count on this wait. The makers must show that the airliner can still climb after a broken-off landing. For that they may count only the thrust that is there ${f(A.LAND)} seconds after the levers start to move. The engine has its own, stricter rule, and you will meet it now.` },
 { ch: 0, pic: P.guess,
   ask: { guess: true, q: `ESN 011 makes ${f(A.FROM)} % of its take-off thrust. The levers go fully forward. How long until it makes ${f(A.GOAL)} %?`, choices: ['About half a second', 'About 5 seconds', 'About 20 seconds'], ans: 1,
-    whyNot: ['The fuel can rise that fast, but the heavy fan cannot.', '', 'That is far too long: the rule for engines allows 5 seconds.'],
+    whyNot: ['The levers can move that fast. The heavy fan cannot speed up that fast.', '', 'That is far too long: the rule for engines allows 5 seconds.'],
     why: `You will work it out: ${f(M.t15, 2)} seconds in our model. The rule allows ${f(A.RULE)} seconds, standing still on the ground.` },
-  tone: 'encouraging', say: 'Guess first. How long does it take, from almost no thrust to almost all of it?' },
+  tone: 'encouraging', say: 'Guess first. How long does it take, from a little thrust to almost all of it?' },
 
 { ch: 1, pic: P.torque, eq: [['s|spare torque|v', 'e|=|o', 'b|turbine − fan and compressor|v']],
   say: 'Torque is a turning force. The fan and its compressor hold the shaft back. The turbine turns it forward. At a steady speed, the two are equal. More fuel makes the turbine turn harder, and some torque is left over: the spare torque. Only that part speeds the fan up.',
@@ -7011,8 +7011,8 @@ const B = [
     hints: ['First the gap: tea − room.', 'Then gap ÷ τ.'],
     traps: [[A.TEA0 / A.TEATAU, 'Use the gap to the room, not the tea’s own temperature.'], [A.TEATAU / M.G0, 'Inverted: the gap goes on top.'], [M.G0 * A.TEATAU, 'Divide the gap by τ, do not multiply.'], [M.G0, 'That is the gap. Now divide it by τ.']],
     why: `The gap is ${f(A.TEA0)} − ${f(A.ROOM)} = ${f(M.G0)} °C. ${f(M.G0)} ÷ ${f(A.TEATAU)} = ${f(M.cool, 1)} °C each minute. Later the gap is smaller, so the tea cools more slowly.` },
-  more: 'τ is the Greek letter tau. It is the time the whole change would take if the first rate never slowed down. A big mug has a longer τ than a small cup. The rule works in both directions: a cold drink warms up to the room in the same way.',
-  tone: 'curious', say: 'Near full speed, another rule takes over. A cup of tea shows it. Hot tea cools fast. Lukewarm tea cools slowly. What counts is the gap to the room. The rate is the gap, divided by the time constant, tau. How fast does this tea cool?' },
+  more: 'τ is the Greek letter tau. It is the time the whole change would take if the first rate never slowed down. A big mug has a longer τ than a small cup. The rule works in both directions: a cold drink warms up to the room in the same way. Then you take the gap away from the goal: a drink still 5 °C below a room at ${f(A.ROOM)} °C is at ${f(A.ROOM - 5)} °C.',
+  tone: 'curious', say: 'Near full speed, another rule takes over. A cup of tea shows it. Hot tea cools fast. Tea that is only a little warm cools slowly. What counts is the gap to the room. The rate is the gap, divided by the time constant, tau. How fast does this tea cool?' },
 { ch: 2, pic: P.curve, eq: [['g|gap left|v', 'e|=|o', 'b|first gap × e^(−t/τ)|v']],
   ask: { q: `The first gap is ${f(M.G0)} °C, the room is at ${f(A.ROOM)} °C and τ is ${f(A.TEATAU)} minutes. How hot is the tea after 10 minutes?`, num: M.tea10, tol: 0.35, unit: '°C',
     vals: [['first gap', M.G0, '°C'], ['room', A.ROOM, '°C'], ['τ', A.TEATAU, 'min'], ['e', 2.718, '']],
@@ -7020,7 +7020,7 @@ const B = [
     traps: [[M.tea10 - A.ROOM, 'That is the gap that is left. Add the room’s temperature.'], [A.TEA0 * Math.exp(-0.5), 'Shrink the gap, not the tea’s own temperature. Then add the room.'], [A.TEA0 - 10 * M.cool, 'That keeps the first rate for all 10 minutes. The rate falls as the gap shrinks.'], [A.ROOM + M.G0 * (1 - Math.exp(-0.5)), 'That is the part that is gone. You want the part that is left.'], [A.ROOM + M.G0 * M.e2, 'The power is −t/τ, so −10/20, not −20/10.']],
     why: `2.718^(−0.5) is ${f(Math.exp(-0.5), 3)}. The gap left is ${f(M.G0)} × ${f(Math.exp(-0.5), 3)} = ${f(M.tea10 - A.ROOM, 1)} °C, so the tea is at ${f(M.tea10, 1)} °C.` },
   more: `Why e? Something that shrinks at a rate equal to its own size, divided by τ, always follows this curve. The number e is about 2.718. A minus in the power means divide: e^(−1) is 1 ÷ 2.718, or ${f(M.e1, 2)}. After three τ only ${f(100 * M.e1 ** 3)} percent of the gap is left.`,
-  say: `Wait one tau, and ${f(100 * M.e1)} percent of the gap is left. Wait two, and ${f(100 * M.e2)} percent is left. The number behind it is e, about 2.718. Raise it to minus time over tau, and you get the share that is left. How hot is the tea after ten minutes?` },
+  say: `Wait one tau, and ${f(100 * M.e1)} percent of the gap is left. Wait two, and ${f(100 * M.e2)} percent is left. The number behind it is called e: about 2.718. Raise it to minus time over tau, and you get the share that is left. How hot is the tea after ten minutes?` },
 { ch: 2, pic: P.letters,
   ask: { q: 'A gap starts at G and shrinks with the time constant τ. Write the gap that is left after a time t. Type T for τ.', expr: 'G*e^(-t/T)', placeholder: 'your formula', vars: { G: [5, 80], e: [2.718, 2.718], t: [1, 9], T: [1, 20] }, formulaHint: src => /exp/i.test(src) ? 'Write exp(…) as e^(…).' : null,
     hints: ['Start with G. Multiply it by the share that is left.', 'The share is e to a power. The power is minus time over τ, in brackets.'],
@@ -7034,8 +7034,8 @@ const B = [
     hints: ['With half the gap, the fan also speeds up only half as fast.'],
     whyNot: ['Half the gap, yes. But the fan now also closes it at half the rate.', '', 'The rate halves, but so does the gap. The two cancel.'],
     why: `Half the gap at half the rate takes the same time. So every halving takes ${f(M.half, 1)} s, and two take ${f(2 * M.half, 1)} s.` },
-  more: 'Why does the spare torque fade for a fan? As it speeds up, the fan pushes more air and holds the shaft back harder. Close to the new speed, almost nothing is left over. The gap to the new speed plays the part of the gap between the tea and the room.',
-  tone: 'curious', say: 'Our fan does the same. The closer it gets to its new speed, the less spare torque is left. So the last part is slow. The gap falls by half. How long does the next half take?' },
+  more: 'Why does the spare torque fade for a fan? As it speeds up, the fan pushes more air and holds the shaft back harder. Close to the new speed, the spare torque is roughly in step with the gap: half the gap, half the spare torque. The inertia stays the same. So the rate is in step with the gap too, and that is the tea’s rule: rate = gap ÷ τ.',
+  tone: 'curious', say: 'Our fan does the same. The closer it gets to its new speed, the less spare torque is left. So the last part is slow. The gap falls by half. How long until it falls by half again?' },
 { ch: 3, pic: P.wait, eq: [['t|time|v', 'e|=|o', 'b|τ × ln(first gap ÷ last gap)|v']],
   ask: { q: `The last stretch starts with a gap of ${f(M.hand, 1)} % and ends at ${f(M.END, 1)} %, where ESN 011 makes ${f(A.GOAL)} % thrust. τ is ${f(A.TAU, 1)} s. How long does it take?`, num: M.last, tol: 0.03, unit: 's',
     vals: [['first gap', M.hand, '%'], ['last gap', M.END, '%'], ['τ', A.TAU, 's']],
@@ -7043,10 +7043,10 @@ const B = [
     traps: [[Math.log(M.hand / M.END), 'That is in time constants. Multiply by τ for seconds.'], [A.TAU * Math.log10(M.hand / M.END), 'That is the log key. Use ln.'], [A.TAU * M.hand / M.END, 'Press ln on the ratio before you multiply by τ.'], [Math.log(M.hand / M.END) / A.TAU, 'Multiply by τ, do not divide.'], [(M.hand - M.END) / A.CLIMB, 'That is the steady climb. On the last stretch the rate falls.']],
     why: `${f(M.hand, 1)} ÷ ${f(M.END, 1)} = ${f(M.hand / M.END, 2)}, and ln of that is ${f(Math.log(M.hand / M.END), 3)}. Times ${f(A.TAU, 1)} s, that is ${f(M.last, 2)} s.` },
   more: `ln asks: to what power must I raise e to get this number? It undoes e, as a square root undoes a square. Take the curve, divide by the first gap, and use ln on both sides: the time comes out. The last stretch starts at ${f(M.hand, 1)} percent, because there the gap divided by τ is exactly ${f(A.CLIMB)} percent each second.`,
-  say: 'Now turn the question round: how long until the gap is small enough? The key called l n undoes e. Divide the first gap by the last one. Press l n, and multiply by tau.' },
+  say: 'Now turn the question round: how long until the gap is small enough? The key called l n undoes the number e. Divide the first gap by the last one. Press l n, and multiply by tau.' },
 { ch: 3, pic: P.whole,
-  say: `Put the two parts together. First a steady climb: about ${f(M.climbT, 0)} seconds. Then the last stretch: about ${f(M.last, 0)} more. To two decimals, ${f(M.t15, 2)} seconds in all. The engine rule allows ${f(A.RULE)}. That was close!`,
-  more: `The rule: from flight idle, or at most ${f(A.FROM)} percent thrust, to ${f(A.GOAL)} percent in no more than ${f(A.RULE)} seconds, standing still. That is ${f(A.N15, 1)} to ${f(A.N95, 1)} percent of the fan’s take-off speed. From idle on the ground, at ${f(A.GROUND)} percent speed, it takes ${f(M.tGround, 1)} seconds. The rule does not start there. A real engine does not switch from one part to the other so sharply.` },
+  say: `Put the two parts together. First a steady climb: about ${f(M.climbT, 0)} seconds. It ends where the gap, divided by tau, gives that same rate. Then the last stretch: about ${f(M.last, 0)} more. To two decimals, ${f(M.t15, 2)} seconds in all. The engine rule allows ${f(A.RULE)}. Only just in time!`,
+  more: `The parts meet where gap ÷ τ is ${f(A.CLIMB)} % each second: at a gap of ${f(A.CLIMB)} × ${f(A.TAU, 1)} = ${f(M.hand, 1)} %. So the climb goes from ${f(A.N15, 1)} % up to 100 − ${f(M.hand, 1)} = ${f(100 - M.hand, 1)} %. That is ${f(100 - M.hand - A.N15, 1)} %, and ÷ ${f(A.CLIMB)} it takes ${f(M.climbT, 2)} seconds. The rule asks for ${f(A.GOAL)} % thrust in no more than ${f(A.RULE)} seconds, standing still. It starts from flight idle. An engine without a fixed flight idle starts from at most ${f(A.FROM)} % thrust. From idle on the ground, at ${f(A.GROUND)} percent speed, it takes ${f(M.tGround, 1)} seconds. The rule does not start there. A real engine does not switch from one part to the other so sharply.` },
 { ch: 3, pic: P.end, card: { kick: 'Next', title: 'Practise, then set the approach', body: `Tea, fans, hot blades and flywheels, with fresh numbers each time. Then find the slowest fan speed for the approach that still answers in ${f(A.RULE)} seconds.`, cta: { href: 'index.html#practise', label: 'Start practising ›' } },
   tone: 'warmly', say: `Spare torque, divided by inertia, sets the climb. Near the end, the gap divided by tau sets the pace. Now practise... then choose: how slowly may the fan turn on the approach, and still answer in ${f(A.RULE)} seconds?` }
 ];
@@ -7060,7 +7060,7 @@ window.LESSON = {
     `Time = τ × ln(first gap ÷ last gap). ESN 011 needs ${f(M.t15, 2)} s from ${f(A.FROM)} % to ${f(A.GOAL)} % thrust in our model, and the rule allows ${f(A.RULE)} s.`],
   next: { label: 'Next', title: 'start practising', href: 'index.html#practise' },
   calc: { J: M.J, torque: M.torque, torqueN: 1000 * M.torque, acc, rpmS: M.rpmS, climb: A.CLIMB, TAU: A.TAU, turn: 2 * Math.PI, FROM: A.FROM, GOAL: A.GOAL, RULE: A.RULE, LAND: A.LAND, N95: A.N95, N15: A.N15, GROUND: A.GROUND, tea0: A.TEA0, room: A.ROOM, teaTau: A.TEATAU, G0: M.G0, cool: M.cool, tea10: M.tea10, gap10: M.tea10 - A.ROOM, share10: Math.exp(-0.5),
-    e1: M.e1, e1p: 100 * M.e1, e2p: 100 * M.e2, e3p: 100 * M.e1 ** 3, half: M.half, half15: 1.5 * M.half, half2: 2 * M.half, half4: 4 * M.half, hand: M.hand, END: M.END, ratio: M.hand / M.END, lnr: Math.log(M.hand / M.END), last: M.last, climbT: M.climbT, t15: M.t15, tGround: M.tGround },
+    e1: M.e1, e1p: 100 * M.e1, e2p: 100 * M.e2, e3p: 100 * M.e1 ** 3, half: M.half, half15: 1.5 * M.half, half2: 2 * M.half, half4: 4 * M.half, hand: M.hand, END: M.END, ratio: M.hand / M.END, lnr: Math.log(M.hand / M.END), last: M.last, climbT: M.climbT, up: 100 - M.hand, climbs: 100 - M.hand - A.N15, colder: A.ROOM - 5, t15: M.t15, tGround: M.tGround },
   lit: [0, 0.5, 1, 2, 2.718, 5, 10, 20, 40, 50, 60, 100, 1000],
   asserts: [['the guess: about 5 s', Math.abs(M.t15 - 5) < 0.2], ['inside the rule from 15 % thrust', M.t15 <= A.RULE], ['the climb is the torque over the inertia', Math.abs(acc / M.W1 * 100 - A.CLIMB) < 1e-9], ['the two parts meet at one rate', Math.abs(M.hand / A.TAU - A.CLIMB) < 1e-9], ['climb and last stretch make the whole', Math.abs(M.climbT + M.last - M.t15) < 1e-9], ['the gap at 95 % thrust', Math.abs(M.END - 2.1) < 1e-9]],
   referee: []
@@ -8797,7 +8797,7 @@ html.u-short .u-seg > a{margin-top:var(--sp-3)}
   <ol class="parts" id="parts"></ol>
 
   <section class="part" id="check"><h2>1 · Check what you already know</h2><p class="why">2 questions from earlier units, on your own. About 3 min. If you miss one, you get a link to the lesson that teaches it.</p><div class="mount"></div></section>
-  <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">About 12 min with the questions; 3 min to listen. You find out why a heavy fan cannot jump to full speed, and work out how long it takes: first with torque, then with a cup of tea.</p><div class="mount"><a class="btn primary" href="#watch">▶ Watch: Why an engine answers slowly</a></div></section>
+  <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">About 12 min with the questions; 3 min to listen. You find out what holds the engine back, and work out how long it takes: first with torque, then with a cup of tea.</p><div class="mount"><a class="btn primary" href="#watch">▶ Watch: Why an engine answers slowly</a></div></section>
   <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">Five missions, one for each skill. Three right answers finish a mission and build a part of an engine test stand. A miss costs nothing. Your progress saves on this device, so stop whenever you like: one mission is enough for today. About 30 min for all five, about 6 min each. To master a skill, practise more until it sticks. That is extra. Each skill starts as a worked example, then guided, then on your own. Three clean answers on your own master it, and every type of problem in the skill must be done clean once; a guided one counts too. A right answer on a later try, or with a hint, counts for the mission, but not for mastery.</p><div class="mount"></div></section>
   <section class="part" id="do"><h2>4 · Do: How slow may it turn on the approach?</h2><p class="why">Choose the slowest fan speed for the approach that still gives thrust in time. Predict it, check it by hand, then test it on a live model. About 12 min.</p><div class="mount"></div></section>
 
@@ -8853,6 +8853,7 @@ html.u-short .u-seg > a{margin-top:var(--sp-3)}
     <dl>
       <dt>Torque</dt><dd>a turning force, in newton metres (N·m): the force times its distance from the middle of the shaft. 1 kN·m = 1,000 N·m.</dd>
       <dt>Spare torque</dt><dd>the torque that is left over: what drives the shaft, minus what holds it back. Only this part changes the speed.</dd>
+      <dt>Speed-up</dt><dd>how much the spin grows every second, in rad/s². Textbooks call it angular acceleration.</dd>
       <dt>Inertia, J</dt><dd>how hard a spin is to change, in kg·m². Mass counts more the further out it sits.</dd>
       <dt>rad/s, rad/s²</dt><dd>a spin, and how much the spin grows every second. 1 rpm = 2π ÷ 60 rad/s; π is about 3.142 (unit f1).</dd>
       <dt>Gap</dt><dd>how far something still is from its goal: tea from the temperature of the room, a fan from its new speed.</dd>
@@ -8866,6 +8867,8 @@ html.u-short .u-seg > a{margin-top:var(--sp-3)}
       <dt>A, B</dt><dd>the torque that drives a shaft, and the torque that holds it back.</dd>
       <dt>r</dt><dd>a rate: how fast something changes now.</dd>
       <dt>% speed</dt><dd>the fan’s speed as a share of its take-off speed.</dd>
+      <dt>Last stretch</dt><dd>the last part of the speed-up, where the rate is gap ÷ τ and gets smaller and smaller.</dd>
+      <dt>Broken-off landing</dt><dd>the pilot does not land, but climbs away and tries again. Pilots call it a go-around.</dd>
       <dt>Approach</dt><dd>the last minutes of a flight before landing.</dd>
       <dt>Clean answer</dt><dd>right on the first try, with no hints and no worked solution. Three clean answers on your own, with every type of problem in the skill done clean once, master a skill.</dd>
     </dl>
@@ -8877,7 +8880,7 @@ html.u-short .u-seg > a{margin-top:var(--sp-3)}
   const P = window.JetPractice, SK = window.JetSkills, M = window.F4, f = window.LP.f;
   const PRE = ['f2.slope','f1.spin'], SKILLS = ['f4.torque','f4.rate','f4.after','f4.wait','f4.derive'];
   const $ = s => document.querySelector(s);
-  $('#lede').textContent = `A pilot pushes the levers forward, and has to wait. ESN 011’s fan is heavy: it needs ${f(M.t15, 1)} seconds from almost no thrust to almost all of it. The rule allows ${f(M.A.RULE)}. Find out why it takes so long, and how to work it out. Go through the parts in order.`;
+  $('#lede').textContent = `A pilot pushes the levers forward, and has to wait. Find out what the engine is doing in that time, and how to work out how long it takes. Go through the parts in order.`;
 
 
   const nextReview = () => { const ds = Object.values(P.state().skills).filter(s => s.mastered && s.due).map(s => Math.max(1, Math.round((s.due - Date.now()) / 864e5))); if (!ds.length) return ''; const d = Math.min(...ds), n = ds.filter(x => x === d).length; return `${d === 1 ? 'tomorrow' : 'in ' + d + ' days'}, ${n} skill${n > 1 ? 's' : ''}`; };
@@ -8922,14 +8925,14 @@ html.u-short .u-seg > a{margin-top:var(--sp-3)}
   const endHTML = () => { const n = SKILLS.filter(id => P.skill(id).mastered).length, all = n === SKILLS.length; return `<p role="status"><strong>Design task passed ✓ ESN 011 answers in time, in the simple model.</strong> ${all ? 'Every skill is mastered too: the unit is mastered.' : `You used the whole unit in one design. ${n ? `${n} of ${SKILLS.length} skills mastered.` : ''} A small next step: ${n ? 'one more' : 'one'} skill, now or tomorrow. Your progress is saved.`}</p><p class="ways"><a class="btn primary" href="${all ? '#gate' : '#practise'}">${all ? 'See your progress ›' : 'Practise one skill ›'}</a></p>`; };
   startBtn('#do', st0['f4.design'] ? 'Design task passed ✓ · open it again' : 'Open the design task', m => F4Do(m, {
     heading: 'Test it on the live model',
-    brief: `ESN 011 is on the approach. If the pilot breaks off the landing, it must make ${f(A.GOAL)} % thrust within <strong>${f(A.RULE)} seconds</strong>. The fan then turns at ${f(A.N95, 1)} % of its take-off speed. It climbs steadily by ${f(A.CLIMB)} % each second. When its gap to 100 %, divided by τ, is down to that same rate, the last stretch begins. There τ is ${f(A.TAU, 1)} s.</p><p class="ctx"><strong>What is the lowest fan speed on the approach, in whole percent, that still answers in time?</strong></p><p class="ctx">Predict first.`,
+    brief: `ESN 011 is on the approach. The pilot may break off the landing. We use the engine rule as our goal: ${f(A.GOAL)} % thrust within <strong>${f(A.RULE)} seconds</strong>. The rule is tested standing still on the ground, so our fan speeds are for that too. At ${f(A.GOAL)} % thrust the fan turns at ${f(A.N95, 1)} % of its take-off speed. It climbs steadily by ${f(A.CLIMB)} % each second. When its gap to 100 %, divided by τ, is down to that same rate, the last stretch begins. There τ is ${f(A.TAU, 1)} s.</p><p class="ctx"><strong>What is the lowest fan speed on the approach, in whole percent, that still answers in time?</strong></p><p class="ctx">Predict first.`,
     unit: '%', vals: [['steady climb', A.CLIMB, '%/s'], ['τ', A.TAU, 's'], ['fan speed at 95 % thrust', A.N95, '%'], ['time allowed', A.RULE, 's']],
-    predict: { label: 'Your prediction of the lowest fan speed', check: v => v < A.GROUND ? `${f(A.GROUND)} % is idle on the ground, the slowest this engine runs. Predict a bigger number.` : v > 79 ? `From there the fan is already in its last stretch, and answers in about 3 seconds. It may turn more slowly. Predict a smaller number.` : '' },
+    predict: { label: 'Your prediction of the lowest fan speed', check: v => v < A.GROUND ? `${f(A.GROUND)} % is idle on the ground, the slowest this engine runs. Predict a bigger number.` : v > 79 ? `From there the fan is already in its last stretch, and answers in less than 3 seconds. It may turn more slowly. Predict a smaller number.` : '' },
     hand: v => { const tc = (up - v) / A.CLIMB, T = tc + M.last, L2 = f(M.last, 2);
       return [{ head: 'Where the last stretch begins', given: [gC, gT], label: 'At which gap is gap ÷ τ the same as the steady climb? Gap =', unit: '%', ans: M.hand, tol: 0.06, help: 'Gap ÷ τ = climb, so gap = climb × τ.', work: `${f(A.CLIMB)} %/s × ${f(A.TAU, 1)} s = ${f(M.hand, 1)} %.`,
           traps: [[A.CLIMB / A.TAU, 'Multiply by τ, do not divide: gap ÷ τ = climb.'], [up, 'That is the fan speed there. The question asks for the gap to 100 %.']], right: `The fan climbs steadily up to ${f(up, 1)} %. Then the last stretch begins.` },
         { head: 'The time for the last stretch', given: [['first gap', `${f(M.hand, 1)} %`], ['goal', `${f(A.N95, 1)} % speed`], gT], label: `How long does the last stretch take, until the fan is at ${f(A.N95, 1)} %? Time =`, unit: 's', ans: M.last, tol: 0.03, help: `Time = τ × ln(first gap ÷ last gap). The last gap is 100 − ${f(A.N95, 1)}.`, work: `The last gap is 100 − ${f(A.N95, 1)} = ${f(M.END, 1)} %. ${f(M.hand, 1)} ÷ ${f(M.END, 1)} = ${f(M.hand / M.END, 3)}, ln gives ${f(Math.log(M.hand / M.END), 3)}, and × ${f(A.TAU, 1)} s is ${f(M.last, 3)} s.`,
-          traps: [[M.last / A.TAU, 'That is in time constants. Multiply by τ.'], [A.TAU * Math.log10(M.hand / M.END), 'That is the log key. Use ln.'], [A.TAU * Math.log(100 / A.N95), 'ln works on the gaps, not on the speeds.'], [A.TAU * Math.log(M.hand), 'Divide by the last gap first.']], right: `${L2} seconds: more than half of the ${f(A.RULE)}, for the last ${f(M.hand)} % or so of the speed.` },
+          traps: [[M.last / A.TAU, 'That is in time constants. Multiply by τ.'], [A.TAU * Math.log10(M.hand / M.END), 'That is the log key. Use ln.'], [A.TAU * Math.log(100 / A.N95), 'ln works on the gaps, not on the speeds.'], [A.TAU * Math.log(M.hand), 'Divide by the last gap first.']], right: `${L2} seconds: more than half of the ${f(A.RULE)}, to gain less than ${f(Math.ceil(A.N95 - up))} % of the speed.` },
         { head: 'Your own prediction', given: [['your start', `${nf(v)} %`], gC, gH, ['last stretch', `${L2} s`]], label: `Starting at ${nf(v)} %, how long does the whole answer take? Time =`, unit: 's', ans: T, tol: Math.max(0.04, 0.008 * T), help: 'Climb: the distance to where the last stretch begins, ÷ the climb rate. Then add the last stretch.', work: `(100 − ${f(M.hand, 1)} − ${nf(v)}) ÷ ${f(A.CLIMB)} = ${f(tc, 3)} s. Add ${L2} s: ${f(tc + M.last, 2)} s.`,
           traps: [[tc, 'That is only the climb. Add the last stretch.'], [(100 - v) / A.CLIMB + M.last, `The climb stops at a gap of ${f(M.hand, 1)} %: take that away too.`], [(A.N95 - v) / A.CLIMB, 'That climbs steadily to the end. Near full speed the rate falls.']].filter(([x]) => Math.abs(x - T) > 0.08), right: `${f(T, 2)} s: ${T <= A.RULE ? 'in time. Could the fan turn more slowly still?' : `too late. The rule allows ${f(A.RULE)} s.`}` },
         { head: 'Now turn it round', given: [['time allowed', `${f(A.RULE)} s`], ['last stretch', `${L2} s`], gC, gH], label: `From which fan speed does it take exactly ${f(A.RULE)} seconds? Fan speed =`, unit: '%', ans: M.xLow, tol: 0.3, help: `First the time that is left for the climb: ${f(A.RULE)} − ${L2} s. × ${f(A.CLIMB)} % gives how far it climbs. Take that and the ${f(M.hand, 1)} % away from 100.`, work: `${f(A.RULE)} − ${L2} = ${f(A.RULE - M.last, 2)} s for the climb. × ${f(A.CLIMB)} = ${f(A.CLIMB * +(A.RULE - M.last).toFixed(2), 1)} %. 100 − ${f(M.hand, 1)} − ${f(A.CLIMB * +(A.RULE - M.last).toFixed(2), 1)} = ${f(100 - M.hand - A.CLIMB * +(A.RULE - M.last).toFixed(2), 1)} %.`,
@@ -8942,7 +8945,7 @@ html.u-short .u-seg > a{margin-top:var(--sp-3)}
     predNote: p => { const o = Math.round((p - ANS) * 10) / 10; return `From ${ANS} % it takes ${s2(ANS)} seconds; from ${ANS - 1} % it takes ${s2(ANS - 1)}, just too late. ${!o || exact(p) ? 'Your prediction was right.' : `Your prediction, ${nf(p)}, was ${f(Math.abs(o), o % 1 ? 1 : 0)} too ${o > 0 ? 'high' : 'low'}.`}`; },
     explain: { need: 'Write a sentence first. It is not marked: you compare it with the full answer.', skip: 'Continue without writing', listOnly: 'A full answer names each of these:', list: 'a faster fan makes more thrust; on the approach the aircraft must slow down and sink; so that thrust has to be held back; and it burns more fuel.', write: 'First, in your own words: a faster fan answers sooner. So why not keep it at 70 % on every approach? One or two sentences.', q: 'A fan at 70 % would answer sooner. Why not fly every approach like that?', ans: 1,
       choices: ['The fan would have more inertia', 'It would push too hard: the aircraft must slow down and sink', 'The last stretch would take longer'], whyNot: ['The inertia is the mass and where it sits. It does not change with the speed.', '', `The last stretch is the same from every start: ${f(M.last, 2)} s. What else does a faster fan do?`],
-      why: `More speed means more thrust, and more fuel. On the approach that thrust works against the pilot. So designers choose a speed just high enough to answer in time. Yours, ${ANS} %, is a little under ${f(A.N15, 1)} %, where ESN 011 makes ${f(A.FROM)} % thrust and the rule starts to count. Real engines often keep a faster idle for the approach than on the ground, for this reason. A real fan also starts more slowly than our steady climb. So a real designer leaves a margin and aims higher.` },
+      why: `More speed means more thrust, and more fuel. On the approach that thrust works against the pilot. So designers choose a speed just high enough to answer in time. Yours, ${ANS} %, is a little under ${f(A.N15, 1)} %, where ESN 011 makes ${f(A.FROM)} % thrust. The rule allows a start from at most ${f(A.FROM)} % thrust, so yours fits. Real engines often keep a faster idle for the approach than on the ground, for this reason. A real fan also starts more slowly than our steady climb. So a real designer leaves a margin and aims higher.` },
     end: endHTML, done: () => P.mark('f4.design')
   }));
   if (location.hash === '#practise') $('#practise .mount button').click();

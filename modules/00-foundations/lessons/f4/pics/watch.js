@@ -2,27 +2,27 @@
 (function () {
 'use strict';
 const M = window.F4, A = M.A, P = window.F4P, { cue, q0, q1, txt, svg, arr, chart, dial, shaft, bar, f } = P;
-/* 0, 1: the levers are forward, the fuel is there, the thrust is not */
-P.hook = svg(196, 'Two dials. The pilot has pushed the levers forward: the fuel dial is already high, the thrust dial is still low.',
-  `${dial(94, 92, 66, 88, 'fuel flow')}${dial(266, 92, 66, A.FROM, 'thrust')}${cue(3, txt(180, 190, 'waiting…', 'b', 'middle'))}`);
+/* 0, 1: the levers are forward, the thrust is not there */
+P.hook = svg(196, 'Two dials. The levers are already fully forward, the thrust is still low.',
+  `${dial(94, 92, 66, 100, 'levers')}${dial(266, 92, 66, A.FROM, 'thrust')}${cue(3, txt(180, 190, 'waiting…', 'b', 'middle'))}`);
 P.guess = svg(196, `The thrust dial stands at ${A.FROM} percent. How long until it shows ${A.GOAL} percent?`,
   `${dial(180, 92, 66, A.FROM, 'thrust')}${txt(20, 186, `${A.FROM} %`, 'b')}${arr(76, 179, 274, 179)}${txt(344, 186, `${A.GOAL} %`, 'b', 'end')}`);
 /* 2: two torques on one shaft; what is left over speeds it up */
 P.torque = svg(220, 'One shaft. The turbine turns it, the fan and the compressors hold it back. When the turbine turns harder, the difference between the two is the spare torque.',
-  `${shaft(62)}${cue(0, `${bar(8, 156, 200, 'mid')}${txt(216, 173, 'fan holds back', 'k')}`)}${cue(1, bar(8, 186, 200, 'solid'))}${cue(3, `${bar(208, 186, 64, 'solid')}<path class="dash" d="M208 150V212"/>`)}${cue(4, txt(280, 203, 'spare', 'b'))}`);
+  `${shaft(62)}${cue(1, `${bar(8, 156, 200, 'mid')}${txt(216, 173, 'fan holds back', 'k')}`)}${cue(2, bar(8, 186, 200, 'solid'))}${cue(4, `${bar(208, 186, 64, 'solid')}<path class="dash" d="M208 150V212"/>`)}${cue(4, txt(280, 203, 'spare', 'b'))}`);
 /* 3: how hard a heavy fan is to speed up */
 P.inertia = svg(190, `ESN 011’s fan and its shaft have an inertia of ${f(M.J)} kilogram square metres. The spare torque is ${f(M.torque, 2)} kilonewton metres. How fast does the speed grow?`,
-  `${shaft(62)}${cue(1, txt(76, 34, `inertia ${f(M.J)} kg·m²`, 'b'))}${cue(2, txt(76, 106, `spare ${f(M.torque, 2)} kN·m`, 'b'))}<g>${q0(txt(76, 182, 'speeds up by ? rad/s²', 'b'))}${q1(txt(76, 182, `${f(1000 * M.torque / M.J, 1)} rad/s²`, 'b'))}</g>`, `The speed grows by ${f(1000 * M.torque / M.J, 1)} radians per second, every second.`);
+  `${shaft(62)}${cue(1, txt(76, 34, `inertia ${f(M.J)} kg·m²`, 'b'))}${cue(3, txt(76, 106, `spare ${f(M.torque, 2)} kN·m`, 'b'))}<g>${q0(txt(76, 182, 'speeds up by ? rad/s²', 'b'))}${q1(txt(76, 182, `${f(1000 * M.torque / M.J, 1)} rad/s²`, 'b'))}</g>`, `The speed grows by ${f(1000 * M.torque / M.J, 1)} radians per second, every second.`);
 /* 4: why the fuel computer holds back */
 P.limit = svg(190, 'The fuel the pilot asks for, and the fuel the engine gets. The fuel computer lets it rise only slowly. Why?',
   `<path class="ax" d="M20 20V150H346"/><path class="dash" d="M20 130H60V44H340"/>${txt(76, 36, 'the lever asks for this', 'k')}<path class="ln" d="M20 130H60C150 122 190 52 340 47"/>${txt(170, 128, 'the engine gets this', 'b')}${txt(346, 176, 'time', 'k', 'end')}`);
 /* 5, 6: the tea. The gap to the room is what counts */
 { const C = chart(230, 60, 100, 'minutes', '°C', [0, 20, 40, 60], [20, 90]), room = `<path class="dash" d="M52 ${C.Y(A.ROOM).toFixed(1)}H346"/>`, gap = `<line class="ln" x1="62" y1="${(C.Y(A.TEA0) + 4).toFixed(1)}" x2="62" y2="${(C.Y(A.ROOM) - 4).toFixed(1)}" marker-end="url(#AH)"/>`;
 P.tea = svg(230, `A cup of tea at ${A.TEA0} degrees in a room at ${A.ROOM} degrees. The gap between them is ${M.G0} degrees. How fast does the tea cool at first?`,
-  `${C.axes}${room}${txt(344, C.Y(A.ROOM) - 8, 'room', 'k', 'end')}${C.dot(0, A.TEA0)}${cue(1, `${gap}${txt(74, C.Y(58), `gap ${M.G0} °C`, 'b')}`)}${q1(C.line(t => A.TEA0 - M.cool * t, 0, 14, 'dash', 1) + txt(150, C.Y(82), `${f(M.cool, 1)} °C a minute`, 'b'))}`, `The tea cools by ${f(M.cool, 1)} degrees a minute at first.`);
+  `${C.axes}${room}${txt(344, C.Y(A.ROOM) - 8, 'room', 'k', 'end')}${C.dot(0, A.TEA0)}${cue(4, `${gap}${txt(74, C.Y(58), `gap ${M.G0} °C`, 'b')}`)}${q1(C.line(t => A.TEA0 - M.cool * t, 0, 14, 'dash', 1) + txt(150, C.Y(82), `${f(M.cool, 1)} °C a minute`, 'b'))}`, `The tea cools by ${f(M.cool, 1)} degrees a minute at first.`);
 const two = [1, 2].map(k => `${C.dot(k * A.TEATAU, M.tea(k * A.TEATAU))}`);
 P.curve = svg(230, `The tea’s temperature against time. After ${A.TEATAU} minutes ${f(100 * M.e1)} percent of the gap is left, after ${2 * A.TEATAU} minutes ${f(100 * M.e2)} percent.`,
-  `${C.axes}${room}${C.line(M.tea, 0, 60)}${cue(1, `${two[0]}${txt(C.X(20) + 12, C.Y(M.tea(20)) - 6, `${f(100 * M.e1)} % left`, 'b')}`)}${cue(2, `${two[1]}${txt(C.X(40) + 4, C.Y(M.tea(40)) - 14, `${f(100 * M.e2)} % left`, 'b')}`)}${q1(C.dot(10, M.tea10))}`, `After 10 minutes the tea is at ${f(M.tea10, 1)} degrees.`); }
+  `${C.axes}${room}${C.line(M.tea, 0, 60)}${cue(0, `${two[0]}${txt(C.X(20) + 12, C.Y(M.tea(20)) - 6, `${f(100 * M.e1)} % left`, 'b')}`)}${cue(1, `${two[1]}${txt(C.X(40) + 4, C.Y(M.tea(40)) - 14, `${f(100 * M.e2)} % left`, 'b')}`)}${q1(C.dot(10, M.tea10))}`, `After 10 minutes the tea is at ${f(M.tea10, 1)} degrees.`); }
 /* 7: the curve in letters */
 P.letters = svg(210, 'A gap that shrinks with time, from G at the start. What is it after a time t?',
   (C => `<path class="ax" d="M52 24V170H350"/>${C.line(t => 100 * Math.exp(-t / 20), 0, 60)}${txt(20, 44, 'G', 'b')}<path class="dash" d="M${C.X(24).toFixed(1)} 170V${C.Y(100 * Math.exp(-1.2)).toFixed(1)}"/>${C.dot(24, 100 * Math.exp(-1.2))}${txt(C.X(24), 194, 't', 'b', 'middle')}${q0(txt(C.X(24) + 12, C.Y(44), 'gap = ?', 'b'))}${q1(txt(C.X(24) + 12, C.Y(44), 'G × e^(−t/τ)', 'b'))}${txt(350, 194, 'time', 'k', 'end')}`)(chart(210, 60, 105, '', '', [], [])));
@@ -36,7 +36,7 @@ P.wait = svg(220, `The last stretch: the gap to full speed shrinks from ${f(M.ha
 { const C = chart(230, 8, 100, 'seconds', '% speed', [0, 2, 4, 5, 8], [50, 100]), s = t => M.speed(A.N15, t), tc = M.climbT;
 const base = `${C.axes}<path class="dash" d="M52 ${C.Y(100).toFixed(1)}H346"/>`;
 P.whole = svg(230, `ESN 011’s fan speed after the lever moves, from ${A.FROM} percent thrust: a steady climb of ${f(tc, 1)} seconds, then the last stretch. ${A.GOAL} percent thrust comes after ${f(M.t15, 2)} seconds, just inside the ${A.RULE} seconds of the rule.`,
-  `${base}${cue(0, `${C.dot(0, A.N15)}${C.line(s, 0, tc, 'ln', 1)}${txt(C.X(tc) + 12, C.Y(66), 'climb', 'b')}`)}${cue(1, `${C.line(s, tc, 8)}${txt(344, C.Y(84), 'last stretch', 'b', 'end')}`)}${cue(2, `<path class="dash" d="M${C.X(A.RULE).toFixed(1)} 34V190"/>${C.dot(M.t15, A.N95)}${txt(C.X(A.RULE) + 8, C.Y(30), `${f(M.t15, 2)} s`, 'b')}`)}`);
+  `${base}${cue(1, `${C.dot(0, A.N15)}${C.line(s, 0, tc, 'ln', 1)}${txt(C.X(tc) + 12, C.Y(66), 'climb', 'b')}`)}${cue(3, `${C.line(s, tc, 8)}${txt(344, C.Y(84), 'last stretch', 'b', 'end')}`)}${cue(4, `<path class="dash" d="M${C.X(A.RULE).toFixed(1)} 34V190"/>${C.dot(M.t15, A.N95)}${txt(C.X(A.RULE) + 8, C.Y(30), `${f(M.t15, 2)} s`, 'b')}`)}`);
 P.end = svg(230, `Three starting speeds on the approach. The slower the fan turns, the later ${A.GOAL} percent thrust comes. Which is the slowest that still meets ${A.RULE} seconds?`,
   `${base}<path class="dash" d="M${C.X(A.RULE).toFixed(1)} 34V190"/>${[A.GROUND, 40, 60].map(n0 => C.line(t => M.speed(n0, t), 0, 8, 'ln')).join('')}${txt(344, C.Y(22), 'which start?', 'b', 'end')}`); }
 })();
