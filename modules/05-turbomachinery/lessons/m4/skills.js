@@ -38,6 +38,8 @@ const problems = (key, kinds, make) => (r, o) => { const k = pv(key, kinds, o); 
 
 const tell = (solo, t) => solo ? '' : ' ' + t, two = v => v.toFixed(2), rt = Math.sqrt;
 const REF = 'The standard day is 288.15 K and 101.325 kPa.';
+/* the pressure behind a booster that has warmed the air to T: from about 288 K outside, with small steps that waste 8 to 14 % of the work */
+const boosted = (r, T) => Math.floor(P0 * (1 + span(r, 0.86, 0.92, 0.01) * (T / T0 - 1)) ** 3.5);
 
 /* ---------- m4.corr: corrected flow W√(T/288.15) ÷ (P/101.325), corrected speed N ÷ √(T/288.15) ---------- */
 S['m4.corr'] = {
@@ -46,18 +48,20 @@ S['m4.corr'] = {
     const T = { hpc: () => span(r, 310, 390, 1), fan: () => span(r, 248, 318, 1), speed: () => span(r, 310, 390, 1), turbo: () => span(r, 270, 318, 1), back: () => span(r, 250, 318, 1) }[k](), q = rt(T / T0);
     if (Math.abs(q - 1) < 0.02) return null;
     const root = { label: '√(T ÷ 288.15 K) (4 decimals)', show: `√(${sig(T)} K ÷ 288.15 K)`, v: q, unit: '', tol4: true, traps: [[T / T0, 'Take the square root of the temperature ratio.'], [1 / q, 'Inverted: the measured temperature goes on top.']] };
-    if (k === 'speed') { const N = span(r, 7200, 15800, 10), P = span(r, 120, 260, 1), a = N / q, tol = rel(a, 0.007), near = soft([N / f3(q), N / f3(rt(f3(T / T0)))], a, tol);
+    if (k === 'speed') { const N = span(r, 7200, 15800, 10), P = boosted(r, T), a = N / q, tol = rel(a, 0.007), near = soft([N / f3(q), N / f3(rt(f3(T / T0)))], a, tol);
       return { m: 'speed', tri: { T, N }, ctx: `The shaft of a high-pressure compressor turns at ${sig(N)} rpm. The air comes in at ${sig(T)} K and ${sig(P)} kPa. What is its corrected speed? ${REF}${tell(solo, 'Corrected speed = N ÷ √(T ÷ 288.15 K).')}`,
         givens: [['shaft speed N', N, 'rpm'], ['inlet temperature T', T, 'K'], ['inlet pressure P', P, 'kPa']],
         steps: [root, { label: 'Corrected speed', show: `${sig(N)} rpm ÷ ${q.toFixed(4)}`, v: a, unit: 'rpm', tol, traps: near }], ask: 'Corrected speed', ans: a, unit: 'rpm', tol,
         traps: [[N * q, 'For the speed, divide by the square root. Only the flow is multiplied by it.'], [N / (T / T0), 'Take the square root of the temperature ratio.'], [N * q / (P / P0), 'That is the rule for the flow. The speed needs only the temperature.'], [N / q / (P / P0), 'The pressure does not change the corrected speed.'], ...near],
         hints: ['What matters is the blade speed compared with the speed of sound. That depends on the temperature only.', 'The speed of sound goes with √T.', 'Divide the shaft speed by √(T ÷ 288.15 K).'],
         sense: `The air is hotter than on the standard day, so the corrected speed is lower than the real one. You did not need the pressure.` }; }
-    const back = k === 'back', P = { hpc: () => span(r, 115, 260, 1), fan: () => span(r, 68, 99, 0.5), turbo: () => span(r, 70, 99, 0.5), back: () => span(r, 70, 99, 0.5) }[k](), d = P / P0;
+    const back = k === 'back', P = { hpc: () => boosted(r, T), fan: () => span(r, 68, 99, 0.5), turbo: () => span(r, 70, 99, 0.5), back: () => span(r, 70, 99, 0.5) }[k](), d = P / P0;
     const W = { hpc: () => span(r, 38, 125, 0.5), fan: () => span(r, 180, 1250, 5), turbo: () => span(r, 0.12, 0.62, 0.01), back: () => span(r, 200, 1300, 5) }[k](), w0 = fix(W, k === 'turbo' ? 2 : 1), a = back ? w0 * d / q : w0 * q / d, tol = rel(a, 0.007), near1 = Math.abs(a / w0 - 1) < 0.01;
     const ctx = { hpc: `Probes in front of a high-pressure compressor measure ${sig(w0)} kg/s of air at ${sig(T)} K and ${sig(P)} kPa.`, fan: `The fan of an engine takes in ${sig(w0)} kg/s of air at ${sig(T)} K and ${sig(P)} kPa.`, turbo: `The compressor of a truck’s turbocharger takes in ${sig(w0)} kg/s of air at ${sig(T)} K and ${sig(P)} kPa.`,
       back: `An engine’s map gives a corrected flow of ${sig(w0)} kg/s. Today the air comes in at ${sig(T)} K and ${sig(P)} kPa.` }[k];
     const rule = back ? 'Measured flow = corrected flow × (P ÷ 101.325 kPa) ÷ √(T ÷ 288.15 K).' : 'Corrected flow = W × √(T ÷ 288.15 K) ÷ (P ÷ 101.325 kPa).', g = (Q, D) => back ? w0 * D / Q : w0 * Q / D;
+    /* why the flow differs: the density (P/T), and the speed of sound (√T). On a cold day at low pressure the two pull different ways */
+    const dense = d / (q * q), more = back ? a > w0 : a < w0, air = () => (dense > 1) === more ? `Today’s air is ${dense > 1 ? 'denser' : 'thinner'} than on a standard day.` : `Today’s air is a little ${dense > 1 ? 'denser' : 'thinner'} than on a standard day, but sound travels ${q < 1 ? 'more slowly' : 'faster'} in it, and that counts more here.`;
     return { m: back ? 'back' : 'flow', tri: { T, P, W: w0, back }, ctx: `${ctx} ${back ? 'How much air really flows, in kg/s?' : 'What is the corrected flow?'} ${REF}${tell(solo, rule)}`,
       givens: [[back ? 'corrected flow' : 'flow W', w0, 'kg/s'], ['inlet temperature T', T, 'K'], ['inlet pressure P', P, 'kPa']],
       steps: [root, { label: 'P ÷ 101.325 kPa (4 decimals)', show: `${sig(P)} kPa ÷ 101.325 kPa`, v: d, unit: '', tol4: true, traps: [[1 / d, 'Inverted: the measured pressure goes on top.']] },
@@ -65,7 +69,7 @@ S['m4.corr'] = {
       ask: back ? 'Measured flow' : 'Corrected flow', ans: a, unit: 'kg/s', tol,
       traps: [[g(q, 1 / d), back ? 'Turn the pressure round: denser air today means more kilograms.' : 'Turn the pressure round: divide by P ÷ 101.325 kPa.'], [g(1 / q, d), back ? 'Turn the temperature round: divide by √(T ÷ 288.15 K).' : 'Turn the temperature round: multiply by √(T ÷ 288.15 K).'], [g(q * q, d), 'Take the square root of the temperature ratio.'], [g(q, 1), 'You left out the pressure.'], [g(1, d), 'You left out the temperature.'], ...(back ? [[w0 * q / d, 'That corrects the flow once more. Here the corrected flow is given: turn the rule round.']] : [])],
       hints: [back ? 'The corrected flow is what would flow on a standard day. You want today’s flow.' : 'What would flow at the same point on a standard day?', 'Use the square root of the temperature ratio, and the pressure ratio as it is.', rule],
-      sense: near1 ? 'Temperature and pressure nearly cancel today, so the two flows are almost equal.' : { hpc: a < w0 ? 'The booster has already squeezed this air, so the corrected flow is smaller than the measured one.' : 'The booster has made this air hot, but not very dense, so the corrected flow is larger than the measured one.', fan: a > w0 ? 'Today’s air is thinner than on a standard day. On a standard day, more would flow.' : 'Today’s air is denser than on a standard day. On a standard day, less would flow.', turbo: 'A truck’s turbocharger takes a fraction of a kilogram each second.', back: a < w0 ? 'Today’s air is thinner than on a standard day, so fewer kilograms flow.' : 'Today’s air is denser than on a standard day, so more kilograms flow.' }[k] };
+      sense: near1 ? 'Temperature and pressure nearly cancel today, so the two flows are almost equal.' : { hpc: 'The booster has already squeezed this air, so the corrected flow is smaller than the measured one.', fan: `${air()} ${a > w0 ? 'On a standard day, more would flow.' : 'On a standard day, less would flow.'}`, turbo: 'A truck’s turbocharger takes a fraction of a kilogram each second.', back: `${air()} ${a < w0 ? 'So fewer kilograms flow than on a standard day.' : 'So more kilograms flow than on a standard day.'}` }[k] };
   })
 };
 
@@ -106,7 +110,7 @@ S['m4.line'] = {
     if (T4a > 1950) return null;
     const pr0 = A.PR * B.w / A.w * rt(tb / ta); let [p1, w1, t1, w2, t2] = [A.PR, A.w, ta, B.w, tb], [T1, t4, T2, u4] = [Ta, T4a, Tb, T4b];
     if (up) [p1, w1, t1, w2, t2] = [fix(pr0, 1), B.w, tb, A.w, ta];
-    let P2 = 0, W2 = 0, wc = w2; if (k === 'measured') { P2 = rnd(span(r, 120, 190, 1)); W2 = fix(w2 * (P2 / P0) / rt(T2 / T0), 1); wc = W2 * rt(T2 / T0) / (P2 / P0); }
+    let P2 = 0, W2 = 0, wc = w2; if (k === 'measured') { P2 = boosted(r, T2); W2 = fix(w2 * (P2 / P0) / rt(T2 / T0), 1); wc = W2 * rt(T2 / T0) / (P2 / P0); }
     const wr = wc / w1, q = rt(t2 / t1), a = p1 * wr * q, tol = rel(a, 0.012), who = k === 'power' ? 'The compressor of a power station’s gas turbine' : 'A high-pressure compressor';
     const S4 = v => temps ? sig(v) : two(v), at = (T, v) => temps ? `T₄ is ${sig(v)} K and the compressor’s inlet is at ${sig(T)} K` : '';
     const one = temps ? `the gas at the turbine has ${sig(t4)} K and the air at the compressor’s inlet ${sig(T1)} K` : `T₄ ÷ T₂₅ is ${two(t1)}`, other = temps ? `the gas has ${sig(u4)} K and the inlet air ${sig(T2)} K` : `T₄ ÷ T₂₅ is ${two(t2)}`;
