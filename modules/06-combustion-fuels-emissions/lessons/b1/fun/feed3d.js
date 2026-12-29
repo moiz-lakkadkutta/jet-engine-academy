@@ -69,7 +69,7 @@ const set = (k, v) => { const n = clamp(+v, LIM[k]); if (n === s[k]) return; s[k
 /* ---------- the scene: a burner with two pipes; what comes out hangs in rows above the flame ---------- */
 const FY = .62, R = { C: .105, H: .062, O: .09 }, COL = { C: '#e79a2b', H: '#f7e3bd', O: '#6fa8f5', X: '#5d5d63' };
 /* a molecule's atoms: [kind, x, y] around its middle */
-const MOL = { ch4: [['C', 0, 0], ['H', -.12, .09], ['H', .12, .09], ['H', -.12, -.09], ['H', .12, -.09]], co2: [['C', 0, 0], ['O', -.17, 0], ['O', .17, 0]], h2o: [['O', 0, .02], ['H', -.1, -.07], ['H', .1, -.07]], o2: [['O', -.08, 0], ['O', .08, 0]], co: [['C', -.08, 0], ['O', .09, 0]], h2: [['H', -.055, 0], ['H', .055, 0]], soot: [['X', 0, 0]] };
+const MOL = { ch4: [['C', 0, 0], ['H', -.12, .09], ['H', .12, .09], ['H', -.12, -.09], ['H', .12, -.09]], co2: [['C', 0, 0], ['O', -.145, 0], ['O', .145, 0]], h2o: [['O', 0, .02], ['H', -.1, -.07], ['H', .1, -.07]], o2: [['O', -.08, 0], ['O', .08, 0]], co: [['C', -.08, 0], ['O', .09, 0]], h2: [['H', -.055, 0], ['H', .055, 0]], soot: [['X', 0, 0]] };
 const MOST = 16 + 32 + 4, ROW = 5;
 function build(c) {
   const { T, J, scene, view } = c, C = h => new T.Color(h).convertSRGBToLinear(), add = (g, m, x = 0, y = 0, z = 0, to = scene) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); to.add(o); return o; }, std = (col, metalness, roughness) => new T.MeshStandardMaterial({ color: C(col), metalness, roughness });
@@ -98,7 +98,7 @@ function frame(c, dt) {
   let i = 0; const one = (kind, x, y, z) => { for (const [a, dx, dy] of MOL[kind]) { const r = a === 'X' ? .12 : R[a]; B.atoms.setMatrixAt(i, B.m4.compose(B.v3.set(x + dx, y + dy, z), B.q, B.sc.set(r, r, r))); B.atoms.setColorAt(i++, B.col[a]); } };
   const go = ease(clock / .45), up = ease((clock - .42) / .58);
   if (clock < .45 && lit) { for (let j = 0; j < s.fuel; j++) one('ch4', -1.35 + go * 1.35, FY + (1 - go) * (.35 + j * .3), 0); for (let j = 0; j < s.ox; j++) one('o2', (1.15 + (j % 3) * .24) * (1 - go), FY + (1 - go) * (.3 + Math.floor(j / 3) * .2), ((j % 2) - .5) * .2 * (1 - go)); }
-  else { const out = ['co2', 'h2o', 'o2', 'co', 'h2', 'soot', 'ch4'].flatMap(q => Array(b[q]).fill(q)), n = out.length, rows = Math.ceil(n / ROW); out.forEach((q, j) => { const r = Math.floor(j / ROW), len = Math.min(ROW, n - r * ROW), x = (j % ROW - (len - 1) / 2) * .52, y = (lit ? 1.62 : 1.1) + (rows - 1 - r) * .34, e = lit ? up : 1; one(q, x * e, FY + (y - FY) * e, 0); }); }
+  else { const out = ['co2', 'h2o', 'o2', 'co', 'h2', 'soot', 'ch4'].flatMap(q => Array(b[q]).fill(q)), n = out.length, rows = Math.ceil(n / ROW); out.forEach((q, j) => { const r = Math.floor(j / ROW), len = Math.min(ROW, n - r * ROW), x = (j % ROW - (len - 1) / 2) * .56, y = (lit ? 1.62 : 1.1) + (rows - 1 - r) * .34, e = lit ? up : 1; one(q, x * e, FY + (y - FY) * e, 0); }); }
   for (let j = i; j < MOST; j++) B.atoms.setMatrixAt(j, B.m4.makeScale(0, 0, 0)); B.atoms.instanceMatrix.needsUpdate = true; B.atoms.instanceColor.needsUpdate = true;
   B.smoke.visible = b.soot > 0 && up > .3; B.smoke.children.forEach((p, j) => { const t = j / 6; p.position.set(.18 * Math.sin(j * 2.1 + B.t * .8) + .1 * t, 1.25 + t * 1.5, -.45); const z = (.5 + t * .75) * (.7 + b.soot * .1); p.scale.set(z, z, 1); p.material.opacity = (.62 - t * .3) * up; });
   return clock < 1;
