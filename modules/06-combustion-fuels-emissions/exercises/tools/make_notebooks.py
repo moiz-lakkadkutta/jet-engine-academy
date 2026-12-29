@@ -117,11 +117,11 @@ print(f'air needed to burn the fuel: {need:.0f} kg/s, about {100*need/swallowed:
 print(f'CO2 made: {fuel*co2_per_kg:.1f} kg/s,  water: {fuel*h2o_per_kg:.1f} kg/s')'''),
         ('Fuel against a battery',
          'Jet fuel holds about 43 MJ/kg. A good lithium-ion pack holds about 250 Wh/kg. How many times more energy per kilogram does the fuel carry?',
-         '''lhv = 43.2e6      # J/kg
+         '''lhv = 43.1e6      # J/kg
 battery = 250 * 3600  # J/kg
 ''',
          'Divide. Then remember that an engine turns only about 35 to 40 % of the fuel energy into useful work, a motor about 90 %.',
-         '''lhv, battery = 43.2e6, 250 * 3600
+         '''lhv, battery = 43.1e6, 250 * 3600
 print(f'ratio of stored energy: {lhv/battery:.0f}x;  ratio of useful work (0.38 vs 0.9): {lhv*0.38/(battery*0.9):.0f}x')'''),
     ],
     '**What you found.** One kilogram of kerosene needs about 14.6 kg of air and makes 3.16 kg of CO2 and 1.24 kg of water. '
@@ -137,12 +137,13 @@ NB.append(notebook(
      'find the fuel-air ratio that gives a turbine-entry temperature of 1,870 K'],
     '''import numpy as np, cantera as ct, matplotlib.pyplot as plt
 AIR = 'O2:1, N2:3.76'
-reitz = ct.Solution('nDodecane_Reitz.yaml', 'nDodecane_IG')     # n-dodecane, a stand-in for Jet A
+JETA = ct.Species('JetA', {'C': 12, 'H': 23})                    # Jet A, sprayed in as a liquid at 25 C:
+JETA.thermo = ct.ConstantCp(200, 6000, ct.one_atm, (298.15, -303.403e6, 0, 0))   # its enthalpy stays -303.4 kJ/mol, however hot the air is
 gri = {s.name: s for s in ct.Species.list_from_file('gri30.yaml')}
 
 def gas(products):
-    """A gas with n-dodecane plus the named product species (gri30 thermo)."""
-    return ct.Solution(thermo='ideal-gas', species=[reitz.species('c12h26')] + [gri[n] for n in products])
+    """A gas with Jet A plus the named product species (gri30 thermo)."""
+    return ct.Solution(thermo='ideal-gas', species=[JETA] + [gri[n] for n in products])
 
 FULL = ['O2', 'N2', 'CO2', 'H2O', 'CO', 'H2', 'OH', 'O', 'H', 'HO2']
 print('ready, Cantera', ct.__version__)''',
@@ -154,11 +155,11 @@ print('ready, Cantera', ct.__version__)''',
     # set T, P and the mixture, then equilibrate at constant enthalpy and pressure
     ...
 ''',
-         '`g.TP = T3, Pbar*1e5`, `g.set_equivalence_ratio(phi, "c12h26", AIR)`, `g.equilibrate("HP")`, return `g.T`.',
+         '`g.TP = T3, Pbar*1e5`, `g.set_equivalence_ratio(phi, "JetA", AIR)`, `g.equilibrate("HP")`, return `g.T`.',
          '''def tad(phi, T3, Pbar, species=FULL):
     g = gas(species)
     g.TP = T3, Pbar * 1e5
-    g.set_equivalence_ratio(phi, 'c12h26', AIR)
+    g.set_equivalence_ratio(phi, 'JetA', AIR)
     g.equilibrate('HP')
     return g.T
 
@@ -168,11 +169,11 @@ T40 = [tad(p, 900, 40) for p in phis]
 plt.plot(phis, T1, label='300 K, 1 bar'); plt.plot(phis, T40, label='900 K, 40 bar (take-off)')
 plt.xlabel('equivalence ratio phi'); plt.ylabel('adiabatic flame temperature, K'); plt.legend(); plt.grid(alpha=.3); plt.show()
 print(f'peak at 300 K/1 bar: phi = {phis[int(np.argmax(T1))]}, {max(T1):.0f} K')
-# checkpoints from the module tables (within 15 K)
-for phi, T3, P, want in [(1.0, 300, 1, 2286), (0.5, 900, 40, 2018), (1.0, 900, 40, 2718), (1.0, 900, 1, 2551)]:
-    print(phi, T3, P, round(tad(phi, T3, P)), 'table', want)'''),
+# checkpoints from NASA CEA (within 5 K)
+for phi, T3, P, want in [(1.0, 300, 1, 2277), (0.5, 900, 40, 1973), (1.0, 900, 40, 2662), (1.0, 900, 1, 2509)]:
+    print(phi, T3, P, round(tad(phi, T3, P)), 'NASA CEA', want)'''),
         ('Switch dissociation off',
-         'Allow only CO2, H2O, O2 and N2 in the products (lean side). Does the flame at phi = 1, 900 K get hotter by 20 K, 170 K or 500 K?',
+         'Allow only CO2, H2O, O2 and N2 in the products (lean side). Does the flame at phi = 1, 900 K get hotter by 20 K, 150 K or 500 K at 40 bar?',
          '''NODISS = ['O2', 'N2', 'CO2', 'H2O']
 # compare tad(1.0, 900, 1, NODISS), tad(1.0, 900, 1), tad(1.0, 900, 40)
 ''',
@@ -181,7 +182,7 @@ for phi, T3, P, want in [(1.0, 300, 1, 2286), (0.5, 900, 40, 2018), (1.0, 900, 4
 t_nd, t1, t40 = tad(1.0, 900, 1, NODISS), tad(1.0, 900, 1), tad(1.0, 900, 40)
 print(f'no dissociation {t_nd:.0f} K;  equilibrium at 1 bar {t1:.0f} K (-{t_nd-t1:.0f});  at 40 bar {t40:.0f} K (-{t_nd-t40:.0f})')'''),
         ('Find the recipe for the turbine',
-         'The turbine can take 1,870 K on average. At take-off (900 K, 40 bar), is the overall phi nearer 0.3, 0.42 or 0.6?',
+         'The turbine can take 1,870 K on average. At take-off (900 K, 40 bar), is the overall phi nearer 0.3, 0.44 or 0.6?',
          '''# bisection on phi between 0.2 and 1.0 so that tad(phi, 900, 40) = 1870
 ''',
          'Loop 40 times: try the middle; if it is too hot, move the top down.',
@@ -198,14 +199,14 @@ print(f'phi = {phi_T4:.3f}, fuel-air ratio = {phi_T4*far_st:.4f}')'''),
          '''# equilibrate a FULL gas at phi = 1, then print the mole fractions of every species above 1 ppm
 ''',
          '`for n, x in zip(g.species_names, g.X): ...`',
-         '''g = gas(FULL); g.TP = 900, 40e5; g.set_equivalence_ratio(1.0, 'c12h26', AIR); g.equilibrate('HP')
+         '''g = gas(FULL); g.TP = 900, 40e5; g.set_equivalence_ratio(1.0, 'JetA', AIR); g.equilibrate('HP')
 items = sorted([(x, n) for n, x in zip(g.species_names, g.X) if x > 1e-6], reverse=True)
 names = [n for x, n in items]; vals = [x for x, n in items]
 plt.bar(names, vals); plt.yscale('log'); plt.ylabel('mole fraction'); plt.title(f'Equilibrium at phi = 1, {g.T:.0f} K'); plt.show()
 print({n: f'{x:.2e}' for x, n in items})'''),
     ],
-    '**What you found.** Flames peak slightly rich (about phi 1.05) because dissociation hurts most where oxygen is plentiful; pressure gives back about 170 K at phi = 1. '
-    'Take-off runs at about phi 0.42 overall. Back to **b2**.'))
+    '**What you found.** Flames peak slightly rich (about phi 1.05) because dissociation hurts most where oxygen is plentiful; pressure gives back about 150 K at phi = 1. '
+    'Take-off runs at about phi 0.44 overall. Back to **b2**.'))
 
 # ---------------------------------------------------------------- 03
 NB.append(notebook(
@@ -287,19 +288,20 @@ NB.append(notebook(
      'map NO against phi and residence time and convert to an emission index', 'see how quench speed sets NOx in a rich-quench-lean combustor'],
     '''import numpy as np, cantera as ct, matplotlib.pyplot as plt
 AIR = 'O2:1, N2:3.76'
-reitz = ct.Solution('nDodecane_Reitz.yaml', 'nDodecane_IG')
+JETA = ct.Species('JetA', {'C': 12, 'H': 23})                    # Jet A, sprayed in as a liquid at 25 C:
+JETA.thermo = ct.ConstantCp(200, 6000, ct.one_atm, (298.15, -303.403e6, 0, 0))   # its enthalpy stays -303.4 kJ/mol, however hot the air is
 grisp = {s.name: s for s in ct.Species.list_from_file('gri30.yaml')}
 EQ = ['O2', 'N2', 'CO2', 'H2O', 'CO', 'H2', 'OH', 'O', 'H', 'HO2']
 
 def burnt(phi, T3=900, Pbar=40):
-    """Equilibrium products of n-dodecane (no nitrogen chemistry), as a gas object."""
-    g = ct.Solution(thermo='ideal-gas', species=[reitz.species('c12h26')] + [grisp[n] for n in EQ])
-    g.TP = T3, Pbar * 1e5; g.set_equivalence_ratio(phi, 'c12h26', AIR); g.equilibrate('HP')
+    """Equilibrium products of Jet A (no nitrogen chemistry), as a gas object."""
+    g = ct.Solution(thermo='ideal-gas', species=[JETA] + [grisp[n] for n in EQ])
+    g.TP = T3, Pbar * 1e5; g.set_equivalence_ratio(phi, 'JetA', AIR); g.equilibrate('HP')
     return g
 print('ready')''',
     [
         ('Zeldovich by hand',
-         'At 900 K inlet and 40 bar, how much faster is NO made at phi 0.9 than at phi 0.6: 3 times, 30 times or 300 times?',
+         'At 900 K inlet and 40 bar, how much faster is NO made at phi 0.9 than at phi 0.6: 3 times, 90 times or 3,000 times?',
          '''def zeldovich_ppm_per_ms(g):
     # d[NO]/dt = 2 k1 [O][N2], k1 = 1.8e14 exp(-38370/T) cm3/(mol s); concentrations in mol/cm3
     ...
@@ -321,7 +323,7 @@ for phi in (0.6, 0.8, 0.9, 1.0):
          'Make `gri = ct.Solution("gri30.yaml")`, set `gri.TPX = g.T, g.P, {name: x for the species gri has}`, use `IdealGasConstPressureReactor(gri, energy="off")`.',
          '''def gri_ppm_per_ms(g, dt=5e-5):
     gri = ct.Solution('gri30.yaml')
-    gri.TPX = g.T, g.P, {n: x for n, x in zip(g.species_names, g.X) if n in gri.species_names and x > 0 and n != 'c12h26'}
+    gri.TPX = g.T, g.P, {n: x for n, x in zip(g.species_names, g.X) if n in gri.species_names and x > 0}
     r = ct.IdealGasConstPressureReactor(gri, energy='off', clone=False)
     ct.ReactorNet([r]).advance(dt)
     return r.phase['NO'].X[0] * 1e6 / (dt * 1e3)
@@ -365,14 +367,14 @@ grid = np.array(grid)
 for i, t in enumerate(times): plt.semilogy(phis, np.maximum(grid[:, i], 1e-2), 'o-', label=f'{t} ms')
 plt.xlabel('phi'); plt.ylabel('NO, ppm'); plt.legend(title='tail time'); plt.grid(alpha=.3, which='both'); plt.show()'''),
         ('From ppm to an emission index',
-         'Our combustor leaves at phi 0.42 overall. If the exit holds 100 ppm NO (as NO2 by mass), is EI nearer 5, 15 or 50 g/kg fuel?',
+         'Our combustor leaves at phi 0.44 overall. If the exit holds 100 ppm NO (as NO2 by mass), is EI nearer 5, 15 or 50 g/kg fuel?',
          '''def ei(ppm, far, mw=46.01):
     ...
 ''',
          'EI = x (MW / MW_air) (1 + FAR) / FAR × 1000 g/kg.',
          '''def ei(ppm, far, mw=46.01):
     return ppm * 1e-6 * (mw / 28.96) * (1 + far) / far * 1000
-print(f'100 ppm at FAR 0.029 -> {ei(100, 0.029):.1f} g/kg;  580 ppm -> {ei(580, 0.029):.1f} g/kg')'''),
+print(f'100 ppm at FAR 0.0304 -> {ei(100, 0.0304):.1f} g/kg;  580 ppm -> {ei(580, 0.0304):.1f} g/kg')'''),
         ('Rich, then quench fast or slow',
          'A rich zone at phi 1.6 is diluted to phi 0.5. If the air goes in one gulp, three steps or ten steps, which makes the least NO?',
          '''# start from equilibrium at phi 1.6 (900 K, 40 bar, propane in gri30) and run 1 ms
@@ -402,7 +404,7 @@ print(f'100 ppm at FAR 0.029 -> {ei(100, 0.029):.1f} g/kg;  580 ppm -> {ei(580, 
 for n in (1, 3, 10):
     no, T = rql(n); print(f'{n:2d} steps: NO {no:6.1f} ppm at the exit ({T:.0f} K)')'''),
     ],
-    '**What you found.** Thermal NO grows by about 40 times between phi 0.6 and 0.9 and keeps growing with time; the hand formula lands within about a factor of 2 of GRI-Mech. '
+    '**What you found.** Thermal NO grows about 90 times faster at phi 0.9 than at phi 0.6 and keeps growing with time; the hand formula lands within about a factor of 2 of GRI-Mech. '
     'A slow quench lingers near phi 1 and makes far more NO than a fast one. Back to **b8** and **b9**.'))
 
 # ---------------------------------------------------------------- 05
@@ -419,7 +421,7 @@ def e_ice(T):   # Pa, Murphy & Koop (2005)
 def e_liq(T):   # Pa, Murphy & Koop (2005)
     return np.exp(54.842763 - 6763.22 / T - 4.210 * np.log(T) + 0.000367 * T
                   + np.tanh(0.0415 * (T - 218.8)) * (53.878 - 1331.22 / T - 9.44523 * np.log(T) + 0.014025 * T))
-FUELS = {'kerosene': (1.24, 43.2e6), 'paraffinic SAF': (1.36, 44.1e6), 'hydrogen': (8.94, 120e6)}
+FUELS = {'kerosene': (1.24, 43.1e6), 'paraffinic SAF': (1.36, 44.1e6), 'hydrogen': (8.94, 120e6)}
 print(f'e_liq(233 K) = {e_liq(233.15):.2f} Pa, e_ice = {e_ice(233.15):.2f} Pa')''',
     [
         ('The slope of the mixing line',
@@ -481,7 +483,7 @@ for zi, Ti, pi, ri in zip(z, Tz, pz, rhi):
     e0 = ri * e_ice(Ti); f = forms(Ti, e0, G(pi, 0.35))
     print(f'{zi:6.0f} m  FL{zi/30.48:4.0f}  {Ti-273.15:6.1f} C  RHi {ri:4.2f}  ' + ('persistent' if f and ri >= 1 else 'short-lived' if f else 'none'))'''),
     ],
-    '**What you found.** G is about 1.78 Pa/K and T_LM about -41 °C at 250 hPa; a more efficient engine and hydrogen both make contrails in warmer air. '
+    '**What you found.** G is about 1.79 Pa/K and T_LM about -41 °C at 250 hPa; a more efficient engine and hydrogen both make contrails in warmer air. '
     'Only the ice-supersaturated slice keeps them, which is why flying a few thousand feet higher or lower can avoid most of the warming. Back to **b14**.'))
 
 # ---------------------------------------------------------------- 06
@@ -645,7 +647,7 @@ NB.append(notebook(
     ['size a flame zone from first principles', 'test RQL and lean staged concepts against NOx, blowout, self-ignition and sound',
      'say what changes with 100 % paraffinic SAF'],
     '''import json, os, numpy as np
-FAR_ST, CP, LHV = 0.0684, 1250.0, 43.2e6
+FAR_ST, CP, LHV = 0.0684, 1300.0, 43.1e6
 def caep8(pi):   # Dp/Foo limit, g/kN, for engines above 89 kN (ICAO Annex 16 Vol II, CAEP/8)
     return 7.88 + 1.408 * pi if pi <= 30 else (-9.88 + 2 * pi if pi <= 104.7 else 32 + 1.6 * pi)
 here = os.getcwd()
@@ -655,13 +657,13 @@ for p in ('../assets/b-data.json', 'assets/b-data.json', '../../assets/b-data.js
 print('CAEP/8 limits:', {pi: round(caep8(pi), 1) for pi in (22, 40, 60)}, '| ignition table loaded:', data is not None)''',
     [
         ('Engine A: fuel flow and zone recipe',
-         'Engine A: 83 kg/s through the core, T3 900 K, T4 1,870 K. If 20 % of the air enters at the dome, is the dome zone lean, near 1, or rich at take-off?',
-         '''ma, T3, T4 = 83.0, 900.0, 1870.0
+         'Engine A: 84.8 kg/s through the combustor, T3 900 K, T4 1,873 K. If 20 % of the air enters at the dome, is the dome zone lean, near 1, or rich at take-off?',
+         '''ma, T3, T4 = 84.8, 899.6, 1873.2
 # far from an energy balance: far * LHV * 0.999 = (1 + far) * CP * (T4 - T3)
 # then phi overall, and phi in a zone that gets a fraction f of the air: phi / f
 ''',
          'Solve the energy balance for far. With 20 % dome air and 20 % primary jets, the flame zone sees about 30 % of the air.',
-         '''ma, T3, T4 = 83.0, 900.0, 1870.0
+         '''ma, T3, T4 = 84.8, 899.6, 1873.2
 far = CP * (T4 - T3) / (LHV * 0.999 - CP * (T4 - T3))
 phi = far / FAR_ST
 print(f'FAR {far:.4f}, phi overall {phi:.2f}, fuel {far*ma:.2f} kg/s')
@@ -703,10 +705,10 @@ for name, T3x, P3x in [('A', 900, 40), ('B', 760, 22), ('C', 1000, 60)]:
     t = tau_ms(T3x, P3x); print(f'engine {name}: fuse about {t:.3f} ms -> margin over a 0.2 ms premixer {t/0.2:.1f}x')'''),
         ('NOx margins',
          'Engine A emits about 48 g/kN on the LTO cycle with a conventional design. How much margin is that to CAEP/8?',
-         '''# margin = 1 - Dp/Foo / limit; try conventional 48, RQL 31, lean staged 17 g/kN (the page's Certify it tool)
+         '''# margin = 1 - Dp/Foo / limit; try conventional 48, RQL 28, lean staged 15 g/kN (the page's Certify it tool)
 ''',
          'The limit at pressure ratio 40 is 70.1 g/kN.',
-         '''for name, dp in [('conventional', 48), ('RQL', 31), ('lean staged', 17)]:
+         '''for name, dp in [('conventional', 48), ('RQL', 28), ('lean staged', 15)]:
     print(f'{name:13s}: margin at pi 40 = {1 - dp/caep8(40):.0%}, at pi 60 (same design, NOx up about 1.6x) = {1 - 1.6*dp/caep8(60):.0%}')'''),
     ],
     '**Now write the memo.** Use `capstone_memo_template.md`. The rubric and model answers are in `capstone_brief.md` under folded sections: open them only after you have written yours.'))
