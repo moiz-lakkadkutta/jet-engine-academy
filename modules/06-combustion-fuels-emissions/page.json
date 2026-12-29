@@ -1,12 +1,19 @@
 {
   "name": "Combustion, fuels & emissions",
   "entry": "modules/06-combustion-fuels-emissions/index.html",
-  "build": null,
+  "build": "python3 modules/06-combustion-fuels-emissions/tools/build.py",
   "legacy": true,
   "sources": [
-    "modules/06-combustion-fuels-emissions/index.html"
+    "modules/06-combustion-fuels-emissions/index.html",
+    "modules/06-combustion-fuels-emissions/tools/build.py"
   ],
-  "deps": [],
+  "deps": [
+    "kit/story/story.js",
+    "kit/course/concepts.js",
+    "kit/course/course.js",
+    "kit/course/unit-card.js",
+    "kit/course/unit-card.css"
+  ],
   "cdn": [
     "https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js",
     "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js",
@@ -171,14 +178,16 @@
     }
   ],
   "hash": {
-    "sources": "f26ce01402b79073bc1a074f8582c064177a9a9f25d1021419f2324fa4a5bee6",
-    "out": "f26ce01402b79073bc1a074f8582c064177a9a9f25d1021419f2324fa4a5bee6",
-    "deps": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    "sources": "57d2ce812e31fa3fb3865fe81b04fae0cc539dfa2a21e88e7309b152f571ddfc",
+    "out": "e01c62e77fdb8979579e3cdfce29d4e230026ec82382c43c114559286a8ccd5d",
+    "deps": "f08698aa5235c44ca5061cc3a885ef4d486fd1c67137dcee5244d7674ba4841c"
   },
   "preflight": {
-    "needs": [],
+    "needs": [
+      "python3"
+    ],
     "missing": [],
-    "note": "No build: index.html is the authored file (tools/check_inline.py only checks it)."
+    "note": "index.html is the authored file. The build only puts the current kit/course code between its markers (tools/check_inline.py checks the combustor model)."
   },
   "qa": {
     "routeNav": "hashchange",

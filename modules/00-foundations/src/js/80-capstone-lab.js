@@ -23,7 +23,7 @@ function capDone(k) { const s = capState()[k]; return !!(s && s.ok && s.verdict 
 function signoffLines() { return CAPCARDS.map((c, k) => { const s = capState()[k] || {}; return `${k + 1}. ${C[c.f].short} · ${VERDICTS[c.verdict]}: ${c.line(s.v || [])}`; }); }
 function sheetText() {
   const d = new Date(); const date = d.toISOString().slice(0, 10);
-  return ['DESIGN REVIEW: 3.4 m FAN BLADE', '='.repeat(31), '', ...signoffLines(), '', 'Actions required:', '  1. Stiffen the blade to at least 67 Hz at rest (2-per-turn resonance).', '  2. Hold approach idle at 53% fan speed to meet the 5-second rule.', '', 'Reviewed by: you', 'Date: ' + date].join('\n');
+  return ['DESIGN REVIEW: 3.4 m FAN BLADE', '='.repeat(31), '', ...signoffLines(), '', 'Actions required:', '  1. Stiffen the blade to at least 67 Hz at rest (2-per-turn resonance).', '  2. Hold approach idle at 41% fan speed to meet the 5-second rule.', '', 'Reviewed by: you', 'Date: ' + date].join('\n');
 }
 function renderCapstone(ph, body) {
   ph.innerHTML = `<div class="meta"><span class="lvp">Apply it</span><span>Nine checks · about 40 min</span></div><h1 class="q1" tabindex="-1">The fan-blade design review</h1><p class="eyebrow">Every tool, used for real</p>`;
@@ -73,7 +73,7 @@ function renderCapstone(ph, body) {
     sign.innerHTML = '';
     if (all) {
       if (!capState().done) { capState().done = 1; saveFS(); updateCount(); }
-      const so = el('div', 'signoff'); so.innerHTML = `<h3>Design review: 3.4 m fan blade</h3><ol>${signoffLines().map(l => `<li>${esc(l.replace(/^\d+\.\s/, ''))}</li>`).join('')}</ol><p><b>Actions required:</b> stiffen the blade to at least 67 Hz at rest; hold approach idle at 53% fan speed.</p><p class="small">Reviewed by: you · ${new Date().toISOString().slice(0, 10)}</p>`;
+      const so = el('div', 'signoff'); so.innerHTML = `<h3>Design review: 3.4 m fan blade</h3><ol>${signoffLines().map(l => `<li>${esc(l.replace(/^\d+\.\s/, ''))}</li>`).join('')}</ol><p><b>Actions required:</b> stiffen the blade to at least 67 Hz at rest; hold approach idle at 41% fan speed.</p><p class="small">Reviewed by: you · ${new Date().toISOString().slice(0, 10)}</p>`;
       sign.appendChild(so);
       const pre = el('pre', 'sheetout'); pre.textContent = sheetText(); sign.appendChild(pre);
       const r = el('div', 'btnrow'); sign.appendChild(r);
@@ -130,13 +130,13 @@ function capStage(cap, k, ph) {
     G.ring0.visible = true; G.ring0.scale.setScalar(RT3); G.ring0.position.set(fx + .02, fy, 0);
     if (!ph || !(done5 || done6)) lab([fx, fy + RT3 * k + .22, 0], 'the 3.40 m fan', 'acc'); if (!ph) lab([fx, fy - RT3 - .2, 0], 'today ' + NUM.D + ' m');
     if (done5) lab([fx + .3, fy + .9 * k, .6], '1 · blade: stiffen to 67 Hz', 'acc');
-    if (done6) lab([1.2 * k, fy - .2, .6], '2 · approach idle 53%', 'acc');
+    if (done6) lab([1.2 * k, fy - .2, .6], '2 · approach idle 41%', 'acc');
     return;
   }
   /* inside a card: the lesson's own labels give way to the variant's givens, and to its answer once the card is signed */
   G.alab.length = 0; hideArrows(0); G.ring.visible = false; G.sonic.visible = false;
   const K = STAGE.st.capK, dn = capDone(K), T = [['1.70 m · 2,300 rpm: tip speed?', `${fmt(CAP.U, 1)} m/s · Mach ${fmt(CAP.mach, 2)}`], ['175 m/s inflow meets the tip', `tip feels Mach ${fmt(CAP.wm, 2)} at ${fmt(CAP.beta, 1)}°`], ['15 kg at 1.15 m, 2,300 rpm: pull?', `root pull ${fmt(CAP.F)} kN, about 100 tonnes`],
-    ['45 cm² root, 50 MPa shear, limit 300', `von Mises ${fmt(CAP.vm)} MPa, under 300`], ['52 Hz at rest, S = 1.5, runs to 2,300 rpm', `fail: crossing at ${fmt(CAP.N2)} rpm · stiffen to 67 Hz`], ['τ = 1.5 s from 25% fan speed · rule 5 s', `fail: ${fmt(CAP.t95, 2)} s · approach idle 53%`],
+    ['45 cm² root, 50 MPa shear, limit 300', `von Mises ${fmt(CAP.vm)} MPa, under 300`], ['52 Hz at rest, S = 1.5, runs to 2,300 rpm', `fail: crossing at ${fmt(CAP.N2)} rpm · stiffen to 67 Hz`], ['τ = 1.5 s from 25% fan speed · rule 5 s', `fail: ${fmt(CAP.t95, 2)} s · approach idle 41%`],
     ['β = 3, η = 30,000 flights: 1 in 1,000?', `retire at ${fmt(CAP.life)} flights`], [`waste ${fmt(CAPA, 2)}/D² + ${fmt(F13.k, 2)} D MW`, `best ${fmt(CAP.Dopt, 2)} m · ${fmt(VAR.D, 1)} m costs ${fmt(CAP.cost)} kW`], ['titanium bore 120 mm, α = 2.9 mm²/s', `τ₁ ${fmt(CAP.tau)} s · soak ${fmt(CAP.soak)} min`]][K];
   if (!T) return; const P = { f1: [fx, fy - RT3 * k - .25, 0], f3: [fx, fy + 1.2 * k, .9], f4: [1.6 * k, fy + .9, .3], f6: [0, 1.45, 4.0], f7: [0, 1.6, 12.5], f11: [6.55, .45, 0], f13: [.45, 1.9, 10], f12: [-6, 1.3, -6] }[cr];
   if (cr === 'f1') { G.ring.visible = true; G.ring.scale.setScalar(RT3 * k); G.ring.position.set(fx, fy, 0); setArrow(0, [fx, fy + RT3 * k, 0], [0, 0, -CAP.U / 200], '#ff4f00', dn ? 'tip speed' : '?', 'acc'); }

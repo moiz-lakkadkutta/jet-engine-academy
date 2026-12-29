@@ -50,7 +50,7 @@ The toolkit every later module leans on: algebra and units, calculus, linear alg
 | f2 Calculus | Speedometer and odometer | Take-off, the thirstiest moment, burns under 2% of the fuel |
 | f5 Forces | A shopping trolley pushing back; a balloon let go | The nozzle is pushed backwards; at full thrust the front mount pulls the engine down |
 | f3 Vectors | Rain hitting your face when you run | A parked engine's blade tips feel Mach 1.3 |
-| f4 ODEs | A cup of tea cooling | Add the milk now for hotter tea later; 80% fan speed is only half the thrust |
+| f4 ODEs | A cup of tea cooling | Add the milk now for hotter tea later; 80% fan speed is only about 59% of the thrust |
 | f6 Vibration | A child on a swing | Spin faster, past resonance, and the shaking calms down |
 | f7 Probability | A weather forecast | Armour the places with no bullet holes; a 99% accurate alarm is wrong 10 times in 11 |
 | f9 Python | A calculator that remembers every step | 0.1 + 0.2 is not 0.3 |
