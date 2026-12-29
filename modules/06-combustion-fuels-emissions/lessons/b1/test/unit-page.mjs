@@ -105,7 +105,11 @@ const jd = await pg.evaluate(() => { let s = 5; const r = () => (s = (s * 16807)
 ok(jd.rich > 20 && jd.lean > 20 && jd.none > 20 && !jd.bad, `verdict questions: ${jd.rich} rich flames, ${jd.lean} lean ones, ${jd.none} first problems without one, ${jd.bad} wrong`);
 const hr = await pg.evaluate(() => { let one = 0, bad = []; for (const k of ['count', 'weigh', 'air', 'phi']) for (let i = 0; i < 500; i++) { const p = JetSkills['b1.' + k].gen(Math.random, { solo: i % 2 > 0 }), t = JSON.stringify([p.ctx, p.sense, p.hints, p.steps]); if (/(?<![\d.,])1 molecules\b|NaN|undefined|Infinity|(?<![\d.,])1 × 12\b/.test(t)) bad.push(p.ctx.slice(0, 80)); one++; } return { one, bad }; }); ok(hr.one === 2000 && !hr.bad.length, `the problems' words: ${hr.one} read, never “1 molecules”, “1 × 12” or a number that is none (${hr.bad.length} wrong${hr.bad[0] ? ': ' + hr.bad[0] : ''})`);
 // each skill shows its own figure, symbols only: oxygen's share of the air, which every air problem gives, is the one number in them
-ok(await pg.evaluate(() => ['count', 'weigh', 'air', 'phi', 'derive'].every(k => { const p = JetSkills['b1.' + k].gen(Math.random, { solo: true }), h = JetSkills['b1.' + k].pic(p); return p.tri && /<svg/.test(h) && !/<text[^>]*>[^<]*\d{2}/.test(h.replace(/oxygen 23\.3 %/g, 'oxygen')); })), 'each skill has its figure, without values');
+{ const r = await pg.evaluate(() => { const fine = h => /<svg/.test(h) && !/<text[^>]*>[^<]*\d{2}/.test(h.replace(/oxygen 23\.3 %/g, 'oxygen')), S = k => JetSkills['b1.' + k], D = S('derive'), own = new Set();
+    const four = ['count', 'weigh', 'air', 'phi'].every(k => { const p = S(k).gen(Math.random, { solo: true }); return p.tri && fine(S(k).pic(p)); });
+    /* a formula has the figure of its own quantities: the kit asks `stage`, and an own `pic` would hide it */
+    const twelve = Array.from({ length: 12 }, (_, i) => D.stage({ variant: 'b1.derive:' + i })); twelve.forEach(h => own.add(h)); return { four, twelve: twelve.every(fine), own: own.size, plain: !D.pic && !D.gen(Math.random, { solo: true }).tri }; });
+  ok(r.four, 'each number skill has its figure, without values'); ok(r.twelve && r.own === 4 && r.plain, `each of the twelve formulas has a figure, without values: ${r.own} different ones, and no fixed one hides them`); }
 await pg.evaluate(() => { document.querySelector('#reset').click(); }); await pg.focus('#reset'); await pg.locator('#reset').blur(); ok(/^Reset/.test(await pg.innerText('#reset')), 'leaving the reset button disarms it');
 
 // the key opens from #key
