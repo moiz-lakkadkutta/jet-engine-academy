@@ -1,0 +1,7 @@
+{
+  "tests": [
+    {"run":"referee.mjs"},
+    {"run":"routes.mjs"}
+  ],
+  "helpers": {}
+}
