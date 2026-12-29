@@ -11,6 +11,7 @@ const A_ = {                         // declared assumptions (plan v2 rule 10)
   CLIMB: 16,                         // % of take-off speed per second: the fastest climb the fuel computer allows. About the slowest that still meets the 5-second rule from 15 % thrust
   N95: 97.9, N15: 47.6,              // % speed for 95 % and for 15 % of take-off thrust: ESN 011's engine model, standing on the ground (not in JetRef; pinned by test/referee.mjs)
   GROUND: 25,                        // % speed at idle on the ground, as on module 00's page. The 5-second rule does not start there
+  UP: 57,                            // % thrust where the climb ends, at 79.2 % speed: the same engine model, pinned by the same test
   RULE: 5, GOAL: 95, FROM: 15,       // 14 CFR 33.73(b): from flight idle, or at most 15 % thrust, to 95 % in not over 5 s, standing still
   LAND: 8,                           // 14 CFR 25.119: the climb after a broken-off landing counts the thrust that is there 8 s after the levers start to move
   TEA0: 90, ROOM: 20, TEATAU: 20     // °C, °C, minutes: a cup of tea, as on module 00's page
@@ -29,5 +30,6 @@ const spare = A_.RULE - last, xLow = 100 - hand - A_.CLIMB * spare, ANS = Math.c
 const tea = t => A_.ROOM + left(A_.TEA0 - A_.ROOM, t, A_.TEATAU);                                // °C after t minutes
 window.F4 = { A: A_, N1, J, W1, rate, torque, rpmS, left, wait, hand, END, last, time, speed, spare, xLow, ANS, tea,
   t15: time(A_.N15), tGround: time(A_.GROUND), climbT: (100 - hand - A_.N15) / A_.CLIMB,      // s from 15 % thrust, from idle on the ground; the climb's own share of the first
-  e1: Math.exp(-1), e2: Math.exp(-2), G0: A_.TEA0 - A_.ROOM, cool: (A_.TEA0 - A_.ROOM) / A_.TEATAU, tea10: tea(10), half: wait(20, 10) };   // the tea's first gap, °C; its first rate, °C per minute; °C after 10 minutes; s to halve a gap
+  e1: Math.exp(-1), e2: Math.exp(-2), G0: A_.TEA0 - A_.ROOM, cool: (A_.TEA0 - A_.ROOM) / A_.TEATAU, tea10: tea(10), half: wait(20, 10),
+  gap5: left(A_.TEA0 - A_.ROOM, 5, A_.TEATAU), thrustUp: A_.UP };   // the tea's first gap, °C; its first rate, °C per minute; °C after 10 minutes; s to halve a gap
 })();
