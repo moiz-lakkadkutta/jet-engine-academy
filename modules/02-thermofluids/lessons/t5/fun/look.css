@@ -16,4 +16,4 @@
   & .water{stroke:color-mix(in srgb,var(--fun-fan) 72%,var(--ink))}
   & .wet{fill:color-mix(in srgb,var(--fun-fan) 72%,var(--ink))}
 }
-.u-page .u-stage :is(.pic,.u-fig) svg.t5.t5[aria-label*="The fuel brings"] .ink{fill:var(--fun-fuel)}
+.u-page .u-stage :is(.pic,.u-fig) svg.t5.t5:is([aria-label*="The fuel brings"],[aria-label*="megawatts warm the air"]) .ink{fill:var(--fun-fuel)}

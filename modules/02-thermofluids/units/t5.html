@@ -4871,7 +4871,9 @@ S['t5.derive'] = {
       { m: 'energy', ctx: 'An engine stands still. Its fuel brings the power Q. The power K leaves as speed, and no shaft crosses the line. The rest warms ṁ kilograms each second, with heat capacity cp. Write the rise in temperature. Type m and cp.', ask: 'ΔT =', expr: '(Q - K)/(m*cp)', vars: { Q: [900, 2000], K: [100, 500], m: [2, 20], cp: [1.1, 5] }, traps: [['Q/(m*cp)', 'Part of the power leaves as speed. Subtract it first.'], ['(Q + K)/(m*cp)', 'The speed takes its share away: subtract it.'], ['Q - K/(m*cp)', 'Brackets: divide the whole of what is left.'], ['(Q - K)/m*cp', 'Brackets: divide by the whole of ṁcp.'], ['(Q - K)/m', 'You left out cp: divide by it too.'], ['(Q - K)*m*cp', 'Divide by ṁcp, do not multiply.']], hints: ['Energy in = energy out: Q = K + ṁcpΔT.', 'First take K away, then divide by ṁcp.'], work: ['Q = K + ṁcpΔT', 'Subtract K: Q − K = ṁcpΔT', 'Divide by ṁcp: ΔT = (Q − K) ÷ (ṁcp)'], show: 'ΔT = (Q − K) ÷ (ṁcp)' },
       { m: 'energy', ctx: 'A flame inside a duct warms ṁ kilograms of air each second by D degrees. Each kilogram of fuel gives the heat H. The fuel’s own kilograms are too few to count. Write how much fuel burns each second. Type m, cp, D and H.', ask: 'fuel =', expr: 'm*cp*D/H', vars: { m: [2, 40], cp: [1.1, 5], D: [20, 90], H: [500, 3000] }, traps: [['H/(m*cp*D)', 'Turned over: divide the heat you need by the heat of one kilogram.'], ['m*cp*D', 'That is the heat you need. How many kilograms of fuel bring it?'], ['m*D/H', 'You left out cp: each kilogram takes cp for each degree.'], ['m*cp*D*H', 'Divide by H, do not multiply.']], hints: ['The heat needed each second is ṁcpD.', 'Each kilogram of fuel brings H.'], work: ['Heat needed each second: ṁcpD', 'Heat that the fuel brings: fuel × H', 'Divide by H: fuel = ṁcpD ÷ H'], show: 'fuel = ṁcpD ÷ H' }
     ];
-    if (o && o.solo === false && o.proof === false) { const i = Math.floor(r() * 2); K.LASTV = 't5.derive:' + i; K.LASTN = list.length; return list[i]; }
+
+    const told = window.JetFun && window.JetFun.kind ? window.JetFun.kind('t5.derive', list) : -1;
+    if (told < 0 && o && o.solo === false && o.proof === false) { const i = Math.floor(r() * 2); K.LASTV = 't5.derive:' + i; K.LASTN = list.length; return list[i]; }
     return pv('t5.derive', list, o);
   }
 };
@@ -6654,7 +6656,7 @@ const M = [
   { key: 't5.turn', where: 'practise', part: 'reverser vanes', c: '--fun-fan', name: 'Turn the stream', can: 'You can find the push from a stream that is turned.', icon: 'M3 18H9Q17 18 17 9V4M12 8L17 3L22 8' },
   { key: 't5.bolts', where: 'practise', part: 'nozzle', c: '--fun-plane', solid: true, name: 'Hold on to the nozzle', can: 'You can find what the bolts of a nozzle must hold.', icon: 'M3 5L20 9V15L3 19Z' },
   { key: 't5.energy', where: 'practise', part: 'thermometer', c: '--fun-comb', name: 'Follow the heat', can: 'You can find how much a stream warms.', icon: 'M10 4A2 2 0 0 1 14 4V13A4.500 4.500 0 1 1 10 13ZM12 8V16' },
-  { key: 't5.derive', where: 'practise', part: 'stand computer', c: '--fun-violet', name: 'Write the rules yourself', can: 'You can turn these formulas round and build new ones.', icon: 'M4 5H20V16H4ZM9 20H15M12 16V20M8 9H16M8 12.500H13' },
+  { key: 't5.derive', where: 'practise', part: 'computer', c: '--fun-violet', name: 'Write the rules yourself', can: 'You can turn these formulas round and build new ones.', icon: 'M4 5H20V16H4ZM9 20H15M12 16V20M8 9H16M8 12.500H13' },
   { key: 'design', where: 'do', part: 'push meter', c: '--fun-tail', name: 'Pull back, but not too far', can: 'You can find the smallest turn that pulls hard enough.', icon: 'M4 17A9 9 0 1 1 20 17ZM12 14L7 9M7 13H8M12 8V9' }
 ];
 
@@ -6804,7 +6806,7 @@ html.rm .fun-toast button,html.rm .fun-pic *{animation:none!important}
   & .water{stroke:color-mix(in srgb,var(--fun-fan) 72%,var(--ink))}
   & .wet{fill:color-mix(in srgb,var(--fun-fan) 72%,var(--ink))}
 }
-.u-page .u-stage :is(.pic,.u-fig) svg.t5.t5[aria-label*="The fuel brings"] .ink{fill:var(--fun-fuel)}
+.u-page .u-stage :is(.pic,.u-fig) svg.t5.t5:is([aria-label*="The fuel brings"],[aria-label*="megawatts warm the air"]) .ink{fill:var(--fun-fuel)}
 </style>
 <script data-src="kit/fun/open.js">
 
@@ -7090,7 +7092,7 @@ const B = [
   ask: { q: `Water shoots forwards out of a fire hose’s nozzle. Which way does the water push the nozzle?${story('Guess, or go on.', 11)}`, choices: ['Backwards, onto the hose', 'Forwards, off the hose', 'Neither way'], ans: 1,
     hints: ['Two things push on the nozzle. Which is larger: the pressure behind it, or the change in ṁV?'],
     whyNot: ['Speeding up does push back. But the pressure pushes the other way. Which wins?', '', 'They are not equal. Compare pA with ṁ(V₂ − V₁).'],
-    why: `Forwards! Pressure: ${f(T.pHk, 1)} kPa × ${f(T.A1, 6)} m² = ${f(T.push1, 1)} N.<br>Speeding up takes ${f(T.mH, 2)} × (${f(A.VN)} − ${f(T.V1, 2)}) = ${f(T.mom, 1)} N.<br>${f(T.push1, 1)} − ${f(T.mom, 1)} = ${f(T.hold)} N, off the hose.` },
+    why: `Forwards! Pressure: ${f(T.pHk, 1)} kPa × ${f(T.A1, 6)} m² = ${f(T.push1, 1)} N.<br>Speeding up takes ${f(T.mH, 2)} × (${f(A.VN)} − ${f(T.V1, 2)}) = ${f(T.mom, 1)} N.<br>${f(T.push1, 1)} − ${f(T.mom, 1)} = ${f(T.hold)} N is left.` },
   tone: 'curious', say: 'Here is a fire hose, with its nozzle screwed on. The water shoots out forwards. Which way does it push the nozzle?',
   more: 'The firefighter still feels the hose push back. That is another line: around the hose and the nozzle together, up to a bend behind them. This one runs around the nozzle alone, and cuts through the threads. So it tells you what the threads must hold.' },
 
@@ -8014,7 +8016,7 @@ const FIND = [['none', 0, 'no push'], ['plate', 90, 'a flat plate’s push'], ['
 const start = () => ({ d: 40, split: false, got: {} });
 const bend = (s, d) => { s.d = Math.min(180, Math.max(0, Math.round(d / STEP) * STEP)); for (const [k, v] of FIND) if (v === s.d) s.got[k] = true; return s; };
 
-const R = .62, IN = 2.3, OUT = 1.7;
+const R = .62, IN = 2.3, OUT = 1.55;
 const at = (q, d) => { const t = d * RAD; if (q <= 0) return [q * IN, 0]; const a = t * Math.min(q, 1), x = t ? R * Math.sin(a) : 0, y = t ? R * (1 - Math.cos(a)) : 0, l = q > 1 ? (q - 1) * OUT : 0; return [x + l * Math.cos(t), y + l * Math.sin(t)]; };
 const formOf = (p, P, answered) => p && p === P.bend && answered ? 'bend' : null;
 const PURE = { MV, STEP, FIND, along, push, side, start, bend, at, formOf };
@@ -8025,6 +8027,8 @@ if (!V || !root.Jet3D) return;
 const HOME = { az: -18, pol: 72, zoom: 1 }, answered = () => !!D.querySelector('.ask .go:not([hidden])');
 const n = v => f(v).replace('-', '−');
 const CSS = `
+@media (max-width:599.98px){html.u-asks .u-page .u-stage:has(> .jv-open:not([hidden])){padding-top:30px}}
+@media (max-width:359.98px){html.u-asks .u-page .u-stage:has(> .jv-open:not([hidden])){padding-top:44px}}
 .n3d{--n-line:var(--fun-go,#ffb443);--n-water:var(--fun-fan,#7cc4ff)}
 .n3d-tag{position:absolute;left:0;top:0;font:600 14px/1 var(--f-ui);color:var(--ink);pointer-events:none;white-space:nowrap;text-shadow:0 0 3px var(--stage),0 0 3px var(--stage),0 0 6px var(--stage)}
 .n3d-say{display:grid;align-items:center;min-height:62px;margin:0;padding:0 var(--sp-4);text-align:center;font-size:15px;line-height:1.35}.n3d-say p{margin:0 auto;max-width:36em}
@@ -8032,7 +8036,7 @@ const CSS = `
 .n3d-read{display:flex;justify-content:space-between;gap:var(--sp-2);font-size:14px;line-height:1.3}.n3d-read p{margin:0;white-space:nowrap}
 .n3d-read span{display:block;color:var(--ink-2)}.n3d-read b{font:500 20px/1.25 var(--f-mono);font-variant-numeric:tabular-nums}
 .n3d-low{padding-top:var(--sp-2)}.n3d-low label{display:flex;justify-content:space-between;font-weight:500;line-height:20px}.n3d-low label b{font:500 15px/20px var(--f-mono)}
-.n3d-low input{display:block;width:100%;height:var(--ctl-h);margin:-6px 0 -4px;accent-color:var(--n-line);cursor:pointer;touch-action:pan-y}
+.n3d-low input{position:relative;display:block;width:100%;height:var(--ctl-h);margin:-6px 0 -4px;accent-color:var(--n-line);cursor:pointer;touch-action:pan-y}
 .n3d-row{display:flex;gap:6px}.n3d-row button{flex:1 1 auto;padding:0 9px}.n3d-row button[aria-pressed=true]{background:var(--stage-raise);border:2px solid var(--n-line)}
 .n3d-find{display:flex;flex-wrap:wrap;gap:2px var(--sp-4);margin:var(--sp-2) 0 0;padding:0;list-style:none;font-size:14px;line-height:20px;color:var(--ink-2)}.n3d-find li::before{content:"○ "}.n3d-find li.on{color:var(--ink)}.n3d-find li.on::before{content:"✓ ";color:var(--n-line)}
 .n3d-note{margin:0 auto;max-width:560px;padding:var(--sp-2) var(--sp-4) 0;text-align:center;font-size:14px;color:var(--ink-2)}
@@ -8083,7 +8087,9 @@ function build(c) {
   B = { T, tubes: [tube(), tube()], vanes: [vane(), vane()], drops, in: arrow(ink), out: [arrow(ink), arrow(ink)], push: arrow(hot), side: arrow(grey), tags, m4: new T.Matrix4(), v3: new T.Vector3(), drawn: '' }; now = null;
 }
 
-const aim = (g, x, y, len, a) => { g.visible = len > .03; g.position.set(x, y, g.position.z); g.rotation.z = a; const L = Math.max(.02, len - .2); g.getObjectByName('rod').scale.x = L; g.getObjectByName('tip').position.x = L + .1; };
+const aim = (g, x, y, len, a) => { g.visible = len > .03; g.position.set(x, y, g.position.z); g.rotation.z = a; const k = Math.min(1, len / .45), L = Math.max(.001, len - .22 * k), rod = g.getObjectByName('rod'), tip = g.getObjectByName('tip'); rod.scale.set(L, k, k); tip.scale.setScalar(k); tip.position.x = L + .1 * k; };
+
+const GAP = .34, beside = (d, l, gap) => { const t = d * RAD, [x, y] = at(2, d); return [x - l * Math.cos(t) - gap * Math.sin(t), y - l * Math.sin(t) + gap * Math.cos(t)]; };
 function shapes(d, w) {
   const { T } = B, key = `${d.toFixed(2)} ${w}`; if (key === B.drawn) return; B.drawn = key;
   [1, -1].forEach((s, i) => { const on = i === 0 || w; B.tubes[i].visible = B.vanes[i].visible = on; if (!on) return;
@@ -8102,13 +8108,13 @@ function frame(c, dt) {
   const d = now.d, w = s.split, t = d * RAD; shapes(d, w);
   for (let i = 0; i < DROPS; i++) { const q = -1 + 3 * ((i / DROPS + ph / 3) % 1), [x, y] = at(q, d), g = w && i % 2 ? -1 : 1, a = i * 2.4, r = (w ? .05 : .085) * Math.sqrt((i * .618) % 1); B.drops.setMatrixAt(i, B.m4.makeTranslation(x - r * Math.sin(a) * Math.sin(t * Math.min(1, Math.max(0, q))), g * (y + r * Math.sin(a)) + (w ? .075 * g : 0), r * Math.cos(a))); }
   B.drops.instanceMatrix.needsUpdate = true;
-  const [ex, ey] = at(2, d); aim(B.in, -IN + .35, .34, MV * K, 0); B.out.forEach((g, i) => { const z = i ? -1 : 1; if (i && !w) { g.visible = false; return; } aim(g, ex + .08 * Math.cos(t), z * (ey + .08 * Math.sin(t)) + (w ? .075 * z : 0), MV * K * (w ? .5 : 1), z * t); });
+  const len = MV * K * (w ? .5 : 1), [ox, oy] = beside(d, len, GAP); aim(B.in, -IN + .35, -GAP, MV * K, 0); B.out.forEach((g, i) => { const z = i ? -1 : 1; if (i && !w) { g.visible = false; return; } aim(g, ox, z * oy + (w ? .075 * z : 0), len, z * t); });
   const vx = R + .2, vy = w ? 0 : -.55; aim(B.push, vx, vy, push(d) * K, 0); aim(B.side, vx, vy, side(d, w) * K, -Math.PI / 2);
   B.push.position.z = B.side.position.z = W2 + .1; return off || (!calm && stir > 0);
 }
 
-function drawn(c) { const w = c.view.clientWidth, h = c.view.clientHeight, d = now ? now.d : s.d, t_ = d * RAD, [ex, ey] = at(2, d), L = MV * K * (s.split ? .5 : 1) * .5 + .08, off = .24 + .26 * Math.sin(t_), P_ = push(d) * K, py = s.split ? 0 : -.55;
-  const spot = { arrives: [-IN + .9, .62, 0], leaves: [ex + L * Math.cos(t_) + off * Math.sin(t_), ey + L * Math.sin(t_) - off * Math.cos(t_), 0], push: P_ < .9 ? [R + .55 + P_, py, W2] : [R + .3 + P_ / 2, py - .28, W2] };
+function drawn(c) { const w = c.view.clientWidth, h = c.view.clientHeight, d = now ? now.d : s.d, t_ = d * RAD, P_ = push(d) * K, py = s.split ? 0 : -.55;
+  const spot = { arrives: [-IN + .9, -GAP - .28, 0], leaves: [...beside(d, MV * K * (s.split ? .25 : .5), GAP + .26 + .24 * Math.sin(t_)), 0], push: P_ < .9 ? [R + .64 + P_, py, W2] : [R + .3 + P_ / 2, py - .28, W2] };
   for (const t of B.tags) { const p = B.v3.set(...spot[t.t]).project(c.cam), tw = t.w || (t.w = t.el.offsetWidth), x = Math.min(w - tw / 2 - 4, Math.max(tw / 2 + 4, (p.x + 1) * w / 2)), y = (1 - p.y) * h / 2, ok = y > 9 && y < h - 9 && (t.t !== 'push' || P_ > .12);
     t.el.style.visibility = ok ? '' : 'hidden'; t.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; } }
 

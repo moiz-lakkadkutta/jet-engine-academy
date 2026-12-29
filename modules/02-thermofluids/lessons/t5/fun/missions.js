@@ -9,7 +9,7 @@ const M = [
   { key: 't5.turn', where: 'practise', part: 'reverser vanes', c: '--fun-fan', name: 'Turn the stream', can: 'You can find the push from a stream that is turned.', icon: 'M3 18H9Q17 18 17 9V4M12 8L17 3L22 8' },
   { key: 't5.bolts', where: 'practise', part: 'nozzle', c: '--fun-plane', solid: true, name: 'Hold on to the nozzle', can: 'You can find what the bolts of a nozzle must hold.', icon: 'M3 5L20 9V15L3 19Z' },
   { key: 't5.energy', where: 'practise', part: 'thermometer', c: '--fun-comb', name: 'Follow the heat', can: 'You can find how much a stream warms.', icon: 'M10 4A2 2 0 0 1 14 4V13A4.500 4.500 0 1 1 10 13ZM12 8V16' },
-  { key: 't5.derive', where: 'practise', part: 'stand computer', c: '--fun-violet', name: 'Write the rules yourself', can: 'You can turn these formulas round and build new ones.', icon: 'M4 5H20V16H4ZM9 20H15M12 16V20M8 9H16M8 12.500H13' },
+  { key: 't5.derive', where: 'practise', part: 'computer', c: '--fun-violet', name: 'Write the rules yourself', can: 'You can turn these formulas round and build new ones.', icon: 'M4 5H20V16H4ZM9 20H15M12 16V20M8 9H16M8 12.500H13' },
   { key: 'design', where: 'do', part: 'push meter', c: '--fun-tail', name: 'Pull back, but not too far', can: 'You can find the smallest turn that pulls hard enough.', icon: 'M4 17A9 9 0 1 1 20 17ZM12 14L7 9M7 13H8M12 8V9' }
 ];
 

@@ -13,7 +13,7 @@ const FIND = [['none', 0, 'no push'], ['plate', 90, 'a flat plate’s push'], ['
 const start = () => ({ d: 40, split: false, got: {} });
 const bend = (s, d) => { s.d = Math.min(180, Math.max(0, Math.round(d / STEP) * STEP)); for (const [k, v] of FIND) if (v === s.d) s.got[k] = true; return s; };
 /* the middle of the water, from where it meets the vane: q runs from -1 (far left) over 0..1 (round the bend) to 2. Radius R, then straight on */
-const R = .62, IN = 2.3, OUT = 1.7;
+const R = .62, IN = 2.3, OUT = 1.55;
 const at = (q, d) => { const t = d * RAD; if (q <= 0) return [q * IN, 0]; const a = t * Math.min(q, 1), x = t ? R * Math.sin(a) : 0, y = t ? R * (1 - Math.cos(a)) : 0, l = q > 1 ? (q - 1) * OUT : 0; return [x + l * Math.cos(t), y + l * Math.sin(t)]; };
 const formOf = (p, P, answered) => p && p === P.bend && answered ? 'bend' : null;
 const PURE = { MV, STEP, FIND, along, push, side, start, bend, at, formOf };
@@ -24,6 +24,8 @@ if (!V || !root.Jet3D) return;
 const HOME = { az: -18, pol: 72, zoom: 1 }, answered = () => !!D.querySelector('.ask .go:not([hidden])');
 const n = v => f(v).replace('-', '−');
 const CSS = `
+@media (max-width:599.98px){html.u-asks .u-page .u-stage:has(> .jv-open:not([hidden])){padding-top:30px}}
+@media (max-width:359.98px){html.u-asks .u-page .u-stage:has(> .jv-open:not([hidden])){padding-top:44px}}
 .n3d{--n-line:var(--fun-go,#ffb443);--n-water:var(--fun-fan,#7cc4ff)}
 .n3d-tag{position:absolute;left:0;top:0;font:600 14px/1 var(--f-ui);color:var(--ink);pointer-events:none;white-space:nowrap;text-shadow:0 0 3px var(--stage),0 0 3px var(--stage),0 0 6px var(--stage)}
 .n3d-say{display:grid;align-items:center;min-height:62px;margin:0;padding:0 var(--sp-4);text-align:center;font-size:15px;line-height:1.35}.n3d-say p{margin:0 auto;max-width:36em}
@@ -31,7 +33,7 @@ const CSS = `
 .n3d-read{display:flex;justify-content:space-between;gap:var(--sp-2);font-size:14px;line-height:1.3}.n3d-read p{margin:0;white-space:nowrap}
 .n3d-read span{display:block;color:var(--ink-2)}.n3d-read b{font:500 20px/1.25 var(--f-mono);font-variant-numeric:tabular-nums}
 .n3d-low{padding-top:var(--sp-2)}.n3d-low label{display:flex;justify-content:space-between;font-weight:500;line-height:20px}.n3d-low label b{font:500 15px/20px var(--f-mono)}
-.n3d-low input{display:block;width:100%;height:var(--ctl-h);margin:-6px 0 -4px;accent-color:var(--n-line);cursor:pointer;touch-action:pan-y}
+.n3d-low input{position:relative;display:block;width:100%;height:var(--ctl-h);margin:-6px 0 -4px;accent-color:var(--n-line);cursor:pointer;touch-action:pan-y}
 .n3d-row{display:flex;gap:6px}.n3d-row button{flex:1 1 auto;padding:0 9px}.n3d-row button[aria-pressed=true]{background:var(--stage-raise);border:2px solid var(--n-line)}
 .n3d-find{display:flex;flex-wrap:wrap;gap:2px var(--sp-4);margin:var(--sp-2) 0 0;padding:0;list-style:none;font-size:14px;line-height:20px;color:var(--ink-2)}.n3d-find li::before{content:"○ "}.n3d-find li.on{color:var(--ink)}.n3d-find li.on::before{content:"✓ ";color:var(--n-line)}
 .n3d-note{margin:0 auto;max-width:560px;padding:var(--sp-2) var(--sp-4) 0;text-align:center;font-size:14px;color:var(--ink-2)}
@@ -81,8 +83,10 @@ function build(c) {
   const tags = ['arrives', 'leaves', 'push'].map(t => { const el = D.createElement('span'); el.className = 'n3d-tag'; el.setAttribute('aria-hidden', 'true'); el.textContent = t; view.append(el); return { t, el }; });
   B = { T, tubes: [tube(), tube()], vanes: [vane(), vane()], drops, in: arrow(ink), out: [arrow(ink), arrow(ink)], push: arrow(hot), side: arrow(grey), tags, m4: new T.Matrix4(), v3: new T.Vector3(), drawn: '' }; now = null;
 }
-/* the arrow from (x, y), len long, at the angle a (radians) */
-const aim = (g, x, y, len, a) => { g.visible = len > .03; g.position.set(x, y, g.position.z); g.rotation.z = a; const L = Math.max(.02, len - .2); g.getObjectByName('rod').scale.x = L; g.getObjectByName('tip').position.x = L + .1; };
+/* the arrow from (x, y), len long, at the angle a (radians). A short one is smaller all over, so that its length stays true */
+const aim = (g, x, y, len, a) => { g.visible = len > .03; g.position.set(x, y, g.position.z); g.rotation.z = a; const k = Math.min(1, len / .45), L = Math.max(.001, len - .22 * k), rod = g.getObjectByName('rod'), tip = g.getObjectByName('tip'); rod.scale.set(L, k, k); tip.scale.setScalar(k); tip.position.x = L + .1 * k; };
+/* the arrow of the water that leaves runs beside its last piece, on the inside of the bend: GAP from the middle, and its end is the water's end */
+const GAP = .34, beside = (d, l, gap) => { const t = d * RAD, [x, y] = at(2, d); return [x - l * Math.cos(t) - gap * Math.sin(t), y - l * Math.sin(t) + gap * Math.cos(t)]; };
 function shapes(d, w) {
   const { T } = B, key = `${d.toFixed(2)} ${w}`; if (key === B.drawn) return; B.drawn = key;
   [1, -1].forEach((s, i) => { const on = i === 0 || w; B.tubes[i].visible = B.vanes[i].visible = on; if (!on) return;
@@ -101,13 +105,13 @@ function frame(c, dt) {
   const d = now.d, w = s.split, t = d * RAD; shapes(d, w);
   for (let i = 0; i < DROPS; i++) { const q = -1 + 3 * ((i / DROPS + ph / 3) % 1), [x, y] = at(q, d), g = w && i % 2 ? -1 : 1, a = i * 2.4, r = (w ? .05 : .085) * Math.sqrt((i * .618) % 1); B.drops.setMatrixAt(i, B.m4.makeTranslation(x - r * Math.sin(a) * Math.sin(t * Math.min(1, Math.max(0, q))), g * (y + r * Math.sin(a)) + (w ? .075 * g : 0), r * Math.cos(a))); }
   B.drops.instanceMatrix.needsUpdate = true;
-  const [ex, ey] = at(2, d); aim(B.in, -IN + .35, .34, MV * K, 0); B.out.forEach((g, i) => { const z = i ? -1 : 1; if (i && !w) { g.visible = false; return; } aim(g, ex + .08 * Math.cos(t), z * (ey + .08 * Math.sin(t)) + (w ? .075 * z : 0), MV * K * (w ? .5 : 1), z * t); });
+  const len = MV * K * (w ? .5 : 1), [ox, oy] = beside(d, len, GAP); aim(B.in, -IN + .35, -GAP, MV * K, 0); B.out.forEach((g, i) => { const z = i ? -1 : 1; if (i && !w) { g.visible = false; return; } aim(g, ox, z * oy + (w ? .075 * z : 0), len, z * t); });
   const vx = R + .2, vy = w ? 0 : -.55; aim(B.push, vx, vy, push(d) * K, 0); aim(B.side, vx, vy, side(d, w) * K, -Math.PI / 2);
   B.push.position.z = B.side.position.z = W2 + .1; return off || (!calm && stir > 0);
 }
-/* the words stand clear of their arrows: "leaves" on the outside of the bend, "push" past its tip while it is short, then under it */
-function drawn(c) { const w = c.view.clientWidth, h = c.view.clientHeight, d = now ? now.d : s.d, t_ = d * RAD, [ex, ey] = at(2, d), L = MV * K * (s.split ? .5 : 1) * .5 + .08, off = .24 + .26 * Math.sin(t_), P_ = push(d) * K, py = s.split ? 0 : -.55;
-  const spot = { arrives: [-IN + .9, .62, 0], leaves: [ex + L * Math.cos(t_) + off * Math.sin(t_), ey + L * Math.sin(t_) - off * Math.cos(t_), 0], push: P_ < .9 ? [R + .55 + P_, py, W2] : [R + .3 + P_ / 2, py - .28, W2] };
+/* the words stand clear of their arrows: "arrives" under its own, "leaves" on the far side of its own from the water, "push" past its tip while it is short, then under it */
+function drawn(c) { const w = c.view.clientWidth, h = c.view.clientHeight, d = now ? now.d : s.d, t_ = d * RAD, P_ = push(d) * K, py = s.split ? 0 : -.55;
+  const spot = { arrives: [-IN + .9, -GAP - .28, 0], leaves: [...beside(d, MV * K * (s.split ? .25 : .5), GAP + .26 + .24 * Math.sin(t_)), 0], push: P_ < .9 ? [R + .64 + P_, py, W2] : [R + .3 + P_ / 2, py - .28, W2] };
   for (const t of B.tags) { const p = B.v3.set(...spot[t.t]).project(c.cam), tw = t.w || (t.w = t.el.offsetWidth), x = Math.min(w - tw / 2 - 4, Math.max(tw / 2 + 4, (p.x + 1) * w / 2)), y = (1 - p.y) * h / 2, ok = y > 9 && y < h - 9 && (t.t !== 'push' || P_ > .12);
     t.el.style.visibility = ok ? '' : 'hidden'; t.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; } }
 
