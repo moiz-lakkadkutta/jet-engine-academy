@@ -9,7 +9,7 @@ const SRC = ['ESN 011 numbers: JetRef (kit/reference/): take-off air flow, cruis
   'The rule is for one path, without friction, while the density stays the same. Where it stops is worked out with the gas law for squeezed air (γ = 1.4)',
   'Anderson, Fundamentals of Aerodynamics, the chapter on incompressible flow; White, Fluid Mechanics, the chapters on pressure and on the Bernoulli equation',
   'FAA, Pilot’s Handbook of Aeronautical Knowledge, chapter 8: the pitot-static system'];
-const two = (a, b, lean) => () => P.phone(P[a], P[b], lean);
+const two = (a, b, lean) => () => a === 'end' ? P[b] : P.phone(P[a], P[b], lean);   // step 13 shares a phone's screen with its card: always the low drawing
 const step = (pic, low, o, lean) => { Object.defineProperty(o, 'picNarrow', { enumerable: true, get: two(pic, low, lean) }); return { ...Object.getOwnPropertyDescriptors(o), pic: { enumerable: true, value: P[pic] } }; };
 const S = (pic, low, o, lean) => Object.defineProperties({}, step(pic, low, o, lean));
 
@@ -48,8 +48,8 @@ S('utube', 'utubeShort', { ch: 1,
   more: `Look at the level of the lower surface. Up to there the water in both legs is the same, so it is in balance. Above that level, only the right leg has water. That extra column has to be held up by the extra push on the left. So the difference is ρ × g × the whole step. The gas in the tubes has a weight too, but it is about 800 times lighter than water, so it is left out.` }),
 
 S('follow', 'followShort', { ch: 2,
-  eq: [['p|p|v', 'a|+|o', `v|${HF}|v`, 'e|=|o', 's|the same all along|v']],
-  eqAt: { 0: [['p|p|v']], 3: [['p|p|v', 'a|+|o', `v|${HF}|v`]], 5: [['p|p|v', 'a|+|o', `v|${HF}|v`, 'e|=|o', 's|the same all along|v']] },
+  eq: [['p|p|v', 'a|+|o', `v|${HF}|v`, 'e|=|o', 's|the same|v']],
+  eqAt: { 0: [['p|p|v']], 3: [['p|p|v', 'a|+|o', `v|${HF}|v`]], 5: [['p|p|v', 'a|+|o', `v|${HF}|v`, 'e|=|o', 's|the same|v']] },
   say: `Now let the air move. Follow one cubic metre of it. High pressure behind, lower pressure ahead: it speeds up. The pressure it loses becomes energy of motion: half ρ V squared. A pascal is a joule in each cubic metre, so this is a sum of energies. It stays the same. That holds without friction, along one path, while the air is not squeezed.`,
   more: `In unit t1, one kilogram of moving air had the energy V²/2. A cubic metre has ρ kilograms, so it has ${HF}. The push behind it is larger than the push in front, and the difference does work on it. For one cubic metre, that work is p₁ − p₂. So p₁ − p₂ = ½ρ(V₂² − V₁²). Move the terms, and p + ${HF} is the same at both places. This is Bernoulli’s equation. Why is a pascal a joule in a cubic metre? A newton on a square metre, times a metre over a metre, is a newton metre in a cubic metre. The air stays at about one height here, so its weight does not count.` }, true),
 S('mouth', 'mouthShort', { ch: 2,
@@ -93,18 +93,18 @@ S('duct', 'ductShort', { ch: 3, find: 'Your turn first: where is the pressure lo
   say: 'The same kilograms must get through less space, so the air is faster there. And speed is paid for with pressure. So in the narrow part, the pressure is lowest!',
   more: `It feels wrong, because people in a narrow door get pushed together. But people slow down at a door. Air does not pile up: every second the same mass leaves the narrow part as comes in. So it must be faster there. What makes it faster? A higher pressure behind it than in front of it. So the pressure falls on the way in, and it rises again on the way out, when the air slows down.` }),
 S('areas', 'areasShort', { ch: 3,
-  eq: [['p|fall in pressure|v', 'e|=|o', 'v|½ρ(V₂² − V₁²)|v']],
-  eqAt: { 0: [['m|kg each second|v']], 1: [['m|kg each second|v', 'e|=|o', 'a|ρ × A × V|v']], 2: [['l|A₁ × V₁|v', 'e|=|o', 'r|A₂ × V₂|v']], 3: [['p|fall in pressure|v', 'e|=|o', 'v|½ρ(V₂² − 0)|v']], 4: [['p|fall in pressure|v', 'e|=|o', 'v|½ρ(V₂² − V₁²)|v']] },
+  eq: [['p|fall|v', 'e|=|o', 'v|½ρ(V₂² − V₁²)|v']],
+  eqAt: { 0: [['m|kg each second|v']], 1: [['m|kg each second|v', 'e|=|o', 'a|ρ × A × V|v']], 2: [['l|A₁ × V₁|v', 'e|=|o', 'r|A₂ × V₂|v']], 3: [['p|fall|v', 'e|=|o', 'v|½ρ(V₂² − 0)|v']], 4: [['p|fall|v', 'e|=|o', 'v|½ρ(V₂² − V₁²)|v']] },
   ask: { q: `The air speeds up from ${f(A.V1)} m/s to ${f(C.V2)} m/s in the narrow part. Its density stays ${f(C.rho0, 3)} ${RHO}. How far does its pressure fall, in Pa?`, num: C.drop, tol: 10, unit: 'Pa',
     vals: [['V₁', A.V1, 'm/s'], ['V₂', C.V2, 'm/s'], ['air ρ', C.rho0, RHO]],
     hints: ['p + ½ρV² is the same before and in the narrow part. So the fall is what ½ρV² gains.', 'Fall = ½ × ρ × (V₂² − V₁²). Square each speed first.'],
     traps: [[C.q(C.V2 - A.V1), 'Square each speed first, then subtract: V₂² − V₁² is not (V₂ − V₁)².'], [C.q(C.V2), 'You left out V₁: the air was moving already. Subtract ½ρV₁².'], [2 * C.drop, 'Mind the ½.'], [C.drop / C.rho0, 'You left out the density: ½ρ(V₂² − V₁²).'], [C.q(A.V1), 'That is ½ρV₁², before the narrow part. The fall is ½ρV₂² minus that.'], [C.drop / 1000, 'That is in kPa. The question asks for Pa.']],
     why: `½ × ${f(C.rho0, 3)} × (${f(C.V2 ** 2)} − ${f(A.V1 ** 2)}) = ${f(C.drop)} Pa. It works backwards too. V₁ = V₂ × A₂ ÷ A₁, so the fall is ½ρV₂² × (1 − (A₂ ÷ A₁)²). Measure the fall, and you know the speed, and then the kilograms each second.` },
   tone: ['curious', null, null, null, null, 'encouraging'],
-  say: `How fast, exactly? The same kilograms pass everywhere: ρ times area, times speed. Leave ${f(100 * A.SHARE)} percent of the area, and ${f(A.V1)} metres per second becomes ${f(C.V2)}. From a still room, the first speed is zero, and the whole of it shows as the fall in pressure. Here the air already moves. How far does its pressure fall?`,
+  say: `How fast, exactly? The same kilograms pass everywhere: ρ times area, times speed. Leave ${f(100 * A.SHARE)} percent of the area, and ${f(A.V1)} metres per second becomes ${f(C.V2)}. From a still room, the first speed is zero, and all of half ρ V squared shows as the fall. Here the air already moves. How far does its pressure fall?`,
   more: `In one second, a slug of air as long as V moves through the area A. Its volume is A × V, and its mass is ρ × A × V. That is the mass flow. As long as the density stays the same, A₁ × V₁ = A₂ × V₂. So ${f(A.V1)} divided by ${f(A.SHARE, 1)} gives ${f(C.V2)}. If the air comes from a large, still room, V₁ is zero. That is how a test stand measures how much an engine breathes.` }),
 S('limit', 'limitShort', { ch: 3, tone: ['serious', null, null, null],
-  eq: [['r|speed by our rule|v', 'e|>|o', 't|true speed|v']],
+  eq: [['r|our speed|v', 'e|>|o', 't|true speed|v']],
   say: `Our rule has a limit. Very fast air is squeezed as it stops, and pushes harder than the rule expects. At cruise, the speed comes out ${f(C.offC)} percent too high. A later unit repairs that.`,
   more: `On the runway the error is small. At ${f(A.VTO)} metres per second a real tube reads ${f(C.real80)} pascals and not ${f(A.READ)}. The rule makes ${f(C.v80, 1)} metres per second of that: ${f(C.off80, 1)} percent too high. At cruise a real tube reads ${f(C.realC / 1000, 1)} kilopascals, and the rule says ${f(C.vRule)} metres per second instead of ${f(C.Vc)}. Up to about ${f(A.VMAX)} metres per second you can trust it. There is a second catch. A plain dial always uses the density at sea level. In the thin air at cruise, ${f(A.READ / 1000, 2)} kilopascals would mean ${f(C.vThin)} metres per second by our rule, not ${f(A.VTO)}. So pilots know two speeds: the one on the dial and the true one. Unit t8 brings the gas law for squeezed air.` }, true),
 S('end', 'endShort', { ch: 3, card: { kick: 'Next', title: 'Practise, then measure ESN 011’s breath', body: 'Divers, air filters, boats, wind tunnels and water pipes, with fresh numbers each time. Then choose the duct that measures how much air our engine takes in.', cta: { href: 'index.html#practise', label: 'Start practising ›' } },

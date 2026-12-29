@@ -5,7 +5,7 @@
 (function (root) {
 'use strict';
 /* ---------- the rules ---------- */
-const S = { min: 31, max: 100, step: 1 }, FINDS = [1, 3, 8], NEAR = .045;      // percent of the area that is left; the falls to find, in the entry's ½ρV²; how near counts
+const S = { min: 31, max: 100, step: 1 }, FINDS = [1, 3, 8], NEAR = .042;      // percent of the area that is left; the falls to find, in the entry's ½ρV²; how near counts
 const L = 3, R0 = .66, STAND = [-2.15, 0, 2.15], TOP = 2.4, UNIT = .2;           // half the duct's length, its radius, where the tubes stand, the water's height at the entry above the axis, and the height of one ½ρV²
 const soft = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
 const share = (x, s) => 1 - (1 - s / 100) * soft((1.75 - Math.abs(x)) / 1.35);    // of the entry's area, at x
@@ -20,7 +20,7 @@ const rest = st => { const i = spot(st.s); if (i >= 0 && !st.found[i]) { st.foun
 const x1 = v => v.toFixed(1);
 function say(st) {
   const { s, found, just } = st, next = found.findIndex(f => !f), k = FINDS[next];
-  const go = next < 0 ? 'Twice the speed costs three, and three times the speed costs eight: the speed counts squared.' : `Now find a fall of ${k} × the entry’s ½ρV².`;
+  const go = next < 0 ? 'Twice the speed costs 3, three times costs 8: the speed counts squared.' : `Now find a fall of ${k} × the entry’s ½ρV².`;
   if (s === 100) return `A straight duct: the water stands equally high in all three tubes. ${go}`;
   return `${just >= 0 ? 'Found it! ' : ''}${s} % of the area, so ${x1(speed(s))} times the speed. The middle tube stands ${fall(s) < 1 ? 'a little' : fall(s) < 5 ? 'much' : 'far'} lower. ${go}`;
 }

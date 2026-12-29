@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- built by tools/build-units.mjs from modules/02-thermofluids/lessons/t4/ (index.html, watch.html); inlined: kit/ui/tokens.css, kit/lesson/player.css, kit/story/story.js, kit/course/concepts.js, kit/course/course.js, kit/reference/reference.js, kit/lesson/player.js, kit/lesson/skills-runtime.js, docs/lessons/foundations/skills.js, modules/02-thermofluids/lessons/t3/skills.js, modules/02-thermofluids/lessons/t4/skills.js, kit/lesson/practice.js, modules/02-thermofluids/lessons/t4/calc.js, kit/ui/temp.js, kit/lesson/pics.js, modules/02-thermofluids/lessons/t4/pics/common.js, modules/02-thermofluids/lessons/t4/pics/hook.js, modules/02-thermofluids/lessons/t4/pics/do.js, modules/02-thermofluids/lessons/t4/do.js, kit/fun/missions.js, kit/fun/short.js, modules/02-thermofluids/lessons/t4/fun/missions.js, kit/fun/look.css, modules/02-thermofluids/lessons/t4/fun/look.css, kit/fun/open.js, modules/02-thermofluids/lessons/t4/fun/open-voice.js, modules/02-thermofluids/lessons/t4/fun/open.js, modules/02-thermofluids/lessons/t4/pics/water.js, modules/02-thermofluids/lessons/t4/pics/tube.js, modules/02-thermofluids/lessons/t4/pics/duct.js, modules/02-thermofluids/lessons/t4/lesson.js, kit/fun/find.js, modules/02-thermofluids/lessons/t4/fun/quiet.js, kit/3d/geom.js, kit/3d/stage.js, kit/fun/view3d.js, modules/02-thermofluids/lessons/t4/fun/duct3d.js, kit/ui/theme.js, kit/lesson/unit.css, kit/fonts/inter-tight.woff2, kit/fonts/instrument-serif.woff2, kit/fonts/jetbrains-mono.woff2, kit/fonts/fonts.json. Edit the sources, not this file. -->
+<!-- built by tools/build-units.mjs from modules/02-thermofluids/lessons/t4/ (index.html, watch.html); inlined: kit/ui/tokens.css, kit/lesson/player.css, kit/story/story.js, kit/course/concepts.js, kit/course/course.js, kit/reference/reference.js, kit/lesson/player.js, kit/lesson/skills-runtime.js, docs/lessons/foundations/skills.js, modules/02-thermofluids/lessons/t3/skills.js, modules/02-thermofluids/lessons/t4/skills.js, kit/lesson/practice.js, modules/02-thermofluids/lessons/t4/calc.js, kit/ui/temp.js, kit/lesson/pics.js, modules/02-thermofluids/lessons/t4/pics/common.js, modules/02-thermofluids/lessons/t4/pics/hook.js, modules/02-thermofluids/lessons/t4/pics/sym.js, modules/02-thermofluids/lessons/t4/pics/do.js, modules/02-thermofluids/lessons/t4/do.js, kit/fun/missions.js, kit/fun/short.js, modules/02-thermofluids/lessons/t4/fun/missions.js, kit/fun/look.css, modules/02-thermofluids/lessons/t4/fun/look.css, kit/fun/open.js, modules/02-thermofluids/lessons/t4/fun/open-voice.js, modules/02-thermofluids/lessons/t4/fun/open.js, modules/02-thermofluids/lessons/t4/pics/water.js, modules/02-thermofluids/lessons/t4/pics/tube.js, modules/02-thermofluids/lessons/t4/pics/duct.js, modules/02-thermofluids/lessons/t4/lesson.js, kit/fun/find.js, modules/02-thermofluids/lessons/t4/fun/quiet.js, kit/3d/geom.js, kit/3d/stage.js, kit/fun/view3d.js, modules/02-thermofluids/lessons/t4/fun/duct3d.js, kit/ui/theme.js, kit/lesson/unit.css, kit/fonts/inter-tight.woff2, kit/fonts/instrument-serif.woff2, kit/fonts/jetbrains-mono.woff2, kit/fonts/fonts.json. Edit the sources, not this file. -->
 <html lang="en">
 <head>
 <script>(function(){var d=document.documentElement,m=/(?:^#|[&,;])theme[=-](light|dark)\b/.exec(location.hash),t=m&&m[1];if(!t)try{t=localStorage.getItem('jet-theme')}catch(e){}if(t==='light'||t==='dark')d.classList.add('theme-'+t)})();</script>
@@ -4785,6 +4785,8 @@ S['t4.derive'] = {
   title: 'Rearrange the pressure rules', unit: 't4', kind: 'formula',
   intro: 'Every formula here comes from three lines of the Watch: ρgh for depth, ½ρV² for air that is stopped, and A₁V₁ = A₂V₂ for a narrow place. Type r for the density ρ and D for a pressure difference. sqrt(…) is the square root.',
   formulaHint: src => /ρ|rho/i.test(src) ? 'Type r for the density ρ.' : /Δ|delta/i.test(src) ? 'Type D for the pressure difference.' : /½/.test(src) ? 'Type 0.5 for the ½, or divide by 2.' : null,
+
+  stage: P => { const F = window.T4P && window.T4P.sym, i = +String(P.variant).split(':').pop(); return F ? F[['depth', 'column', 'depth', 'speed', 'river', 'river', 'throat', 'throat', 'throat', 'room'][i]] || '' : ''; },
   gen(r, o) {
     const D = [200, 60000], rr = [0.4, 1300], g = [3, 10], h = [0.1, 40], V = [5, 90], A = [0.1, 9], start = o && o.solo === false && o.proof === false, list = [
       { m: 'depth', ctx: 'The extra pressure D below a surface is D = r × g × h: density, gravity, depth. Write the depth h.', ask: 'h =', expr: 'D/(r*g)', vars: { D, r: rr, g }, traps: [['r*g/D', 'Turned over: divide D by r × g.'], ['D/r*g', 'Brackets: divide by the whole of r × g.'], ['D*r*g', 'Divide by r × g, do not multiply.'], ['D/r', 'You left out g: divide by g too.'], ['D/g', 'You left out the density: divide by r too.']], hints: ['Divide both sides by r × g.'], work: ['h × rg = D (the rule, with h first)', 'Divide both sides by rg: h = D ÷ (rg)'], show: 'h = D ÷ (rg)' },
@@ -4798,13 +4800,20 @@ S['t4.derive'] = {
       { m: 'narrow', ctx: 'Air at the speed V1 enters a narrow part. The narrow part keeps the share s of the area, so V₂ = V1 ÷ s. Write the fall in pressure using only r, V1 and s.', ask: 'p₁ − p₂ =', expr: 'r*V1^2*(1/s^2 - 1)/2', vars: { r: rr, V1: V, s: [0.25, 0.85] }, traps: [['r*V1^2*(1/s - 1)/2', 'Square the whole of V₁ ÷ s: the share is squared too.'], ['r*V1^2*(1/s^2 - 1)', 'Mind the ½.'], ['r*V1^2/s^2/2', 'The air was moving already: subtract ½rV₁².'], ['r*V1^2*(1/s - 1)^2/2', 'Square each speed first, then subtract.'], ['r*V1^2*(1 - s^2)/2', 'That would make the air slower: V₂ is V₁ ÷ s, not V₁ × s.']], hints: ['Start from ½r(V₂² − V₁²) and put V₁ ÷ s in place of V₂.', 'Then V₁² is in both terms.'], work: ['p₁ − p₂ = ½r(V₂² − V₁²)', 'V₂ = V₁ ÷ s: p₁ − p₂ = ½r(V₁² ÷ s² − V₁²)', 'Take V₁² out: p₁ − p₂ = ½rV₁²(1 ÷ s² − 1)'], show: 'p₁ − p₂ = ½rV₁²(1 ÷ s² − 1)' },
       { m: 'narrow', ctx: 'An engine breathes from a still room through a duct of area A. The pressure at the wall is D below the room’s, so D = ½ × r × V². The mass flow is r × A × V. Write the mass flow using only A, D and r.', ask: 'ṁ =', expr: 'A*sqrt(2*D*r)', vars: { A, D, r: rr }, traps: [['r*A*2*D/r', 'Take the square root for V.'], ['A*sqrt(2*D/r)', 'That is cubic metres each second. Multiply by the density r.'], ['A*sqrt(D*r)', 'Mind the ½: V² is 2D ÷ r.'], ['r*A*sqrt(D/(2*r))', 'The ½ goes over as a 2 on top.'], ['sqrt(2*A*D*r)', 'The area stays outside the root.']], hints: ['First V = √(2D ÷ r).', 'Then put it into r × A × V. You may leave r outside the root.'], work: ['V = √(2D ÷ r)', 'ṁ = r × A × V = r × A × √(2D ÷ r)', 'r × √(1 ÷ r) = √r, so ṁ = A√(2Dr)'], show: 'ṁ = A√(2Dr)' }
     ];
-    if (start) { const i = Math.floor(r() * 2); K.LASTV = 't4.derive:' + i; K.LASTN = list.length; return list[i]; }
+    const give = i => { K.LASTV = 't4.derive:' + i; K.LASTN = list.length; return list[i]; };
+    const m = (start || !o || !['first', 'solo', 'proof', 'review'].some(k => o[k] !== undefined)) && window.JetFun && window.JetFun.kind ? window.JetFun.kind('t4.derive', list) : -1;
+    if (start) return give(m >= 0 ? m : Math.floor(r() * 2));
+
+    if (m >= 0 && !(o && (o.first || o.solo || o.proof || o.review))) return give(Math.floor(r() * 3));
     return pv('t4.derive', list, o);
   }
 };
 function pick(r, a) { return a[Math.floor(r() * a.length)]; }
 
 K.add(S);
+
+const FIG = { 't4.speed:1': 'river', 't4.throat:1': 'room' };
+['depth', 'column', 'speed', 'throat'].forEach(k => { const s = window.JetSkills['t4.' + k], g1 = s.gen, all = () => window.T4P && window.T4P.sym; s.pic = P => all()[FIG[P.variant] || k]; s.gen = (r, o) => { const p = g1(r, o); if (all()) p.tri = true; return p; }; });
 })();
 </script>
 <script data-src="kit/lesson/practice.js">
@@ -6257,6 +6266,31 @@ P.endShort = short(105, LE, `${strip(94, 0, 280, 30)}<g data-obj="aircraft">${no
   ${cue(1, `<path class="air" d="M0 74H128"/><circle cx="146" cy="74" r="6" class="bar"/>${txt(0, 90, 'the air stops: a push', 'tp b')}`)}${cue(0, `${still(dial(30, 32, 28, .72, 't4-hand'))}${txt(66, 26, `${f(C.A.VTO)} m/s`, 'tv b')}`)}`, { css: CSS });
 })();
 </script>
+<script data-src="modules/02-thermofluids/lessons/t4/pics/sym.js">
+
+
+(function () {
+'use strict';
+const P = window.T4P, { txt, svg, spd, push, water, uTube: utube, span, ductWall: duct } = P;
+
+const pipe = (x, a, y0, yw, y1, bent) => bent ? `<path class="water" d="M${x - a} ${yw}H${x + a}V${y1}Q${x + a} ${y1 + 2 * a} ${x - a} ${y1 + 2 * a}H${x - 5 * a}V${y1}H${x - a}Z"/><path class="top" d="M${x - a} ${yw}h${2 * a}"/><path class="glass" d="M${x - a} ${y0}V${y1}H${x - 5 * a}M${x + a} ${y0}V${y1}Q${x + a} ${y1 + 2 * a} ${x - a} ${y1 + 2 * a}H${x - 5 * a}"/>`
+  : `<rect x="${x - a}" y="${yw}" width="${2 * a}" height="${y1 - yw}" class="water"/><path class="top" d="M${x - a} ${yw}h${2 * a}"/><path class="glass" d="M${x - a} ${y0}V${y1}M${x + a} ${y0}V${y1}"/>`;
+P.sym = {
+  depth: svg(480, 190, 'A tank with liquid of the density rho. The outside air presses on the surface. At the depth h the liquid adds rho times g times h.',
+    `${water(20, 40, 210, 176)}<path class="glass" d="M20 24V176H230V24"/>${push(80, 4, 80, 34)}${txt(96, 26, 'outside air', 'k')}${txt(76, 100, 'ρ', 'big')}${span(252, 40, 170)}${txt(270, 112, 'depth h', 'b')}<circle cx="190" cy="168" r="6" class="bar"/>${txt(270, 172, 'adds ρgh', 'tp b')}`),
+  column: svg(480, 200, 'A U-tube with liquid of the density rho. The higher pressure pushes on the left side. The step h goes from the lower surface to the higher one.',
+    `${utube(70, 30, 140, 24, 44, 128, 66)}${push(82, 2, 82, 60)}${txt(56, 54, 'push', 'tp', 'end')}<path class="dash" d="M96 128H190M164 66H190"/>${span(190, 66, 128)}${txt(210, 104, 'step h', 'b')}${txt(210, 176, 'liquid ρ', 'tw')}`),
+  speed: svg(480, 170, 'A tube, open to the front, in a stream of air with the speed V and the density rho. The air stops in its mouth. There the pressure is higher by the difference D.',
+    `<path class="metal" d="M210 58H470V74H210ZM210 112H470V128H210Z"/><path class="air" d="M8 24H470M8 160H470"/>${spd(20, 82, 93)}${spd(104, 166, 93)}${txt(20, 76, 'V, ρ', 'tv b')}<circle cx="200" cy="93" r="14" class="bar"/>${txt(234, 101, 'higher by D', 'tp b')}`),
+  river: svg(480, 190, 'A straight and a bent tube in water that flows with the speed V. In the bent tube, which faces the stream, the water stands higher by h.',
+    `${water(6, 86, 468, 180)}<path class="air slow" d="M14 112H110M330 126H466M330 160H466"/>${spd(24, 104, 148)}${txt(24, 138, 'V', 'tv b')}${pipe(170, 9, 6, 86, 150)}${pipe(276, 9, 6, 34, 142, true)}<path class="dash" d="M180 86H330M288 34H330"/>${span(318, 34, 86)}${txt(336, 68, 'h', 'b')}`),
+  throat: svg(480, 176, 'A duct that gets narrow. Before it the area is A one, the speed V one and the pressure p one. In the narrow part they are A two, V two and p two.',
+    `${duct(8, 472, 88, 64, 34, 210, 320)}${spd(20, 66, 116)}${spd(214, 306, 104)}${txt(20, 62, 'A₁, V₁', 'tv b')}${txt(20, 92, 'p₁', 'tp b')}${txt(214, 82, 'A₂, V₂', 'tv b')}${txt(300, 82, 'p₂', 'tp b')}`),
+  room: svg(480, 176, 'Air goes from a still room into a duct of the area A. In the duct it has the speed V, and the pressure at the wall is below the room’s by the difference D.',
+    `<path class="glass" d="M150 4C150 40 176 54 210 54H470M150 172C150 136 176 122 210 122H470"/>${txt(8, 80, 'still room', 'k')}<path class="air slow" d="M20 100H200"/>${spd(230, 316, 104)}${txt(230, 88, 'A, V', 'tv b')}<path class="ln2" d="M380 54V28"/>${txt(330, 22, 'lower by D', 'tp b')}`)
+};
+})();
+</script>
 <script data-src="modules/02-thermofluids/lessons/t4/pics/do.js">
 
 
@@ -6292,7 +6326,7 @@ window.T4Do = function (el, c) {
     <div class="hand"></div>
     <div class="tools"><button type="button" class="tool" data-t="pad" aria-expanded="false">✎ Scratch pad</button> <button type="button" class="tool" data-t="calc" aria-expanded="false">Calculator</button></div><div class="panels"><div class="panel pad" hidden></div><div class="panel calc" hidden></div></div>
     <div class="model" hidden><h3 class="dh">${c.heading}</h3>
-      <div class="slider"><label for="dsl">${c.slider.label}</label> <button type="button" class="mini" data-d="-5" aria-label="0.5 lower">−0.5</button><button type="button" class="mini" data-d="-1" aria-label="0.1 lower">−0.1</button><input id="dsl" type="range" min="${c.slider.min}" max="${c.slider.max}" step="${c.slider.step}" value="${c.slider.value}"><button type="button" class="mini" data-d="1" aria-label="0.1 higher">+0.1</button><button type="button" class="mini" data-d="5" aria-label="0.5 higher">+0.5</button> <output for="dsl"></output><span class="live" aria-hidden="true"></span></div>
+      <div class="slider"><label for="dsl">${c.slider.label}</label> <button type="button" class="mini" data-d="-10" aria-label="0.5 lower">−0.5</button><button type="button" class="mini" data-d="-1" aria-label="0.1 lower">−0.1</button><input id="dsl" type="range" min="${c.slider.min}" max="${c.slider.max}" step="${c.slider.step}" value="${c.slider.value}"><button type="button" class="mini" data-d="1" aria-label="0.1 higher">+0.1</button><button type="button" class="mini" data-d="10" aria-label="0.5 higher">+0.5</button> <output for="dsl"></output><span class="live" aria-hidden="true"></span></div>
       <div class="dz"><div class="dpic"></div><div class="dread"></div></div>
       <p class="sum" aria-live="polite"></p>
       <form class="num-row final"><label for="dans">${c.ask} =</label> <input id="dans" inputmode="decimal" autocomplete="off" aria-describedby="dfb">${u} <button class="btn primary" type="submit">Check</button></form>
@@ -6320,7 +6354,7 @@ window.T4Do = function (el, c) {
   rng.oninput = draw; q('.dpic').model = { at: x => c.model(x).svg, min: +rng.min, max: +rng.max };
   const ask = (x, known) => { q('.dpic').innerHTML = c.model(x, known).svg; };
   ask(+rng.value, -1);
-  el.querySelectorAll('[data-d]').forEach(b => { b.onclick = () => set(+rng.value + b.dataset.d * c.slider.step); });
+  el.querySelectorAll('[data-d]').forEach(b => { const d = +b.dataset.d; b.onclick = () => set(+rng.value + (Math.abs(d) === 10 ? d / 2 : d) * c.slider.step); });
   const lock = form => form.querySelectorAll('input, button').forEach(x => { x.disabled = true; });
   const open = said => { q('.model').hidden = false; set(c.at(pred)); rng.focus({ preventScroll: true }); if (said) { view(said, q('.dz')); return; } q('.model .dh').scrollIntoView({ block: 'start', behavior: 'auto' }); };
   const st = { strokes: [], text: '', calc: '' }, box = k => q('.panel.' + k); LP.escClose(el);
@@ -7013,7 +7047,7 @@ P.ductShort = short(105, LD, `${duct(2, 278, 76, 26, 12, 108, 172)}<g class="q0"
 const LA = `The same duct with numbers. The narrow part has ${f(100 * A.SHARE)} percent of the area. The air runs at ${f(A.V1)} metres per second before it and at ${f(C.V2)} in it. How far does the pressure fall?`, DA = `In the narrow part the pressure is ${f(C.drop)} pascals lower.`;
 P.areas = svg(480, 316, LA, `${cue(0, duct(8, 472, 190, 70, 42, 200, 300))}${cue(1, `<path class="dash" d="M46 120V260M206 148V232"/>${txt(46, 288, 'area 100 %', 'k', 'middle').replace('x="46.0"', 'x="66.0"')}`)}
   ${cue(2, `${txt(250, 262, `area ${f(100 * A.SHARE)} %`, 'k', 'middle')}${spd(64, 118, 206)}${spd(218, 296, 206)}${txt(60, 182, `${f(A.V1)} m/s`, 'tv b')}${txt(256, 186, `${f(C.V2)} m/s`, 'tv b', 'middle')}`)}
-  ${cue(5, `<rect x="64" y="20" width="34" height="84" class="bar"/><rect x="233" y="64" width="34" height="68" class="bar"/><path class="dash" d="M98 20H292"/><path class="ln2" d="M250 20V60M243 26L250 20L257 26M243 54L250 60L257 54"/><g class="q0">${txt(276, 50, 'fall = ? Pa', 'tp b')}</g><g class="q1">${txt(276, 50, `fall = ${f(C.drop)} Pa`, 'tp b')}</g>`)}`, { done: DA });
+  ${cue(5, `<rect x="64" y="20" width="34" height="84" class="bar"/><rect x="233" y="64" width="34" height="40" class="bar"/><path class="ln2" d="M56 104H292"/><path class="dash" d="M98 20H292"/><path class="ln2" d="M250 20V60M243 26L250 20L257 26M243 54L250 60L257 54"/><g class="q0">${txt(276, 50, 'fall = ? Pa', 'tp b')}</g><g class="q1">${txt(276, 50, `fall = ${f(C.drop)} Pa`, 'tp b')}</g>`)}`, { done: DA });
 P.areasShort = short(76, LA, `${cue(0, duct(2, 278, 38, 24, 14.4, 108, 172))}${cue(1, `<path class="dash" d="M10 14V62"/>${txt(0, 75, 'area 100 %', 'k')}`)}${cue(2, `<path class="dash" d="M112 24V52"/>${txt(140, 75, `area ${f(100 * A.SHARE)} %`, 'k', 'middle')}${txt(18, 43, `${f(A.V1)} m/s`, 'tv b')}${txt(140, 43, `${f(C.V2)} m/s`, 'tv b', 'middle')}`)}
   ${cue(5, `<g class="q0">${txt(280, 11, 'fall = ? Pa', 'tp b', 'end')}</g><g class="q1">${txt(280, 11, `fall = ${f(C.drop)} Pa`, 'tp b', 'end')}</g>`)}`, { done: DA });
 const LL = `At cruise the aircraft flies at ${f(C.Vc)} metres per second. The rule makes ${f(C.vRule)} of the tube’s reading: ${f(C.offC)} percent too high.`, k = 1.36, W1 = C.Vc * k, W2 = C.vRule * k;
@@ -7034,7 +7068,7 @@ const SRC = ['ESN 011 numbers: JetRef (kit/reference/): take-off air flow, cruis
   'The rule is for one path, without friction, while the density stays the same. Where it stops is worked out with the gas law for squeezed air (γ = 1.4)',
   'Anderson, Fundamentals of Aerodynamics, the chapter on incompressible flow; White, Fluid Mechanics, the chapters on pressure and on the Bernoulli equation',
   'FAA, Pilot’s Handbook of Aeronautical Knowledge, chapter 8: the pitot-static system'];
-const two = (a, b, lean) => () => P.phone(P[a], P[b], lean);
+const two = (a, b, lean) => () => a === 'end' ? P[b] : P.phone(P[a], P[b], lean);
 const step = (pic, low, o, lean) => { Object.defineProperty(o, 'picNarrow', { enumerable: true, get: two(pic, low, lean) }); return { ...Object.getOwnPropertyDescriptors(o), pic: { enumerable: true, value: P[pic] } }; };
 const S = (pic, low, o, lean) => Object.defineProperties({}, step(pic, low, o, lean));
 
@@ -7073,8 +7107,8 @@ S('utube', 'utubeShort', { ch: 1,
   more: `Look at the level of the lower surface. Up to there the water in both legs is the same, so it is in balance. Above that level, only the right leg has water. That extra column has to be held up by the extra push on the left. So the difference is ρ × g × the whole step. The gas in the tubes has a weight too, but it is about 800 times lighter than water, so it is left out.` }),
 
 S('follow', 'followShort', { ch: 2,
-  eq: [['p|p|v', 'a|+|o', `v|${HF}|v`, 'e|=|o', 's|the same all along|v']],
-  eqAt: { 0: [['p|p|v']], 3: [['p|p|v', 'a|+|o', `v|${HF}|v`]], 5: [['p|p|v', 'a|+|o', `v|${HF}|v`, 'e|=|o', 's|the same all along|v']] },
+  eq: [['p|p|v', 'a|+|o', `v|${HF}|v`, 'e|=|o', 's|the same|v']],
+  eqAt: { 0: [['p|p|v']], 3: [['p|p|v', 'a|+|o', `v|${HF}|v`]], 5: [['p|p|v', 'a|+|o', `v|${HF}|v`, 'e|=|o', 's|the same|v']] },
   say: `Now let the air move. Follow one cubic metre of it. High pressure behind, lower pressure ahead: it speeds up. The pressure it loses becomes energy of motion: half ρ V squared. A pascal is a joule in each cubic metre, so this is a sum of energies. It stays the same. That holds without friction, along one path, while the air is not squeezed.`,
   more: `In unit t1, one kilogram of moving air had the energy V²/2. A cubic metre has ρ kilograms, so it has ${HF}. The push behind it is larger than the push in front, and the difference does work on it. For one cubic metre, that work is p₁ − p₂. So p₁ − p₂ = ½ρ(V₂² − V₁²). Move the terms, and p + ${HF} is the same at both places. This is Bernoulli’s equation. Why is a pascal a joule in a cubic metre? A newton on a square metre, times a metre over a metre, is a newton metre in a cubic metre. The air stays at about one height here, so its weight does not count.` }, true),
 S('mouth', 'mouthShort', { ch: 2,
@@ -7118,8 +7152,8 @@ S('duct', 'ductShort', { ch: 3, find: 'Your turn first: where is the pressure lo
   say: 'The same kilograms must get through less space, so the air is faster there. And speed is paid for with pressure. So in the narrow part, the pressure is lowest!',
   more: `It feels wrong, because people in a narrow door get pushed together. But people slow down at a door. Air does not pile up: every second the same mass leaves the narrow part as comes in. So it must be faster there. What makes it faster? A higher pressure behind it than in front of it. So the pressure falls on the way in, and it rises again on the way out, when the air slows down.` }),
 S('areas', 'areasShort', { ch: 3,
-  eq: [['p|fall in pressure|v', 'e|=|o', 'v|½ρ(V₂² − V₁²)|v']],
-  eqAt: { 0: [['m|kg each second|v']], 1: [['m|kg each second|v', 'e|=|o', 'a|ρ × A × V|v']], 2: [['l|A₁ × V₁|v', 'e|=|o', 'r|A₂ × V₂|v']], 3: [['p|fall in pressure|v', 'e|=|o', 'v|½ρ(V₂² − 0)|v']], 4: [['p|fall in pressure|v', 'e|=|o', 'v|½ρ(V₂² − V₁²)|v']] },
+  eq: [['p|fall|v', 'e|=|o', 'v|½ρ(V₂² − V₁²)|v']],
+  eqAt: { 0: [['m|kg each second|v']], 1: [['m|kg each second|v', 'e|=|o', 'a|ρ × A × V|v']], 2: [['l|A₁ × V₁|v', 'e|=|o', 'r|A₂ × V₂|v']], 3: [['p|fall|v', 'e|=|o', 'v|½ρ(V₂² − 0)|v']], 4: [['p|fall|v', 'e|=|o', 'v|½ρ(V₂² − V₁²)|v']] },
   ask: { q: `The air speeds up from ${f(A.V1)} m/s to ${f(C.V2)} m/s in the narrow part. Its density stays ${f(C.rho0, 3)} ${RHO}. How far does its pressure fall, in Pa?`, num: C.drop, tol: 10, unit: 'Pa',
     vals: [['V₁', A.V1, 'm/s'], ['V₂', C.V2, 'm/s'], ['air ρ', C.rho0, RHO]],
     hints: ['p + ½ρV² is the same before and in the narrow part. So the fall is what ½ρV² gains.', 'Fall = ½ × ρ × (V₂² − V₁²). Square each speed first.'],
@@ -7129,7 +7163,7 @@ S('areas', 'areasShort', { ch: 3,
   say: `How fast, exactly? The same kilograms pass everywhere: ρ times area, times speed. Leave ${f(100 * A.SHARE)} percent of the area, and ${f(A.V1)} metres per second becomes ${f(C.V2)}. From a still room, the first speed is zero, and the whole of it shows as the fall in pressure. Here the air already moves. How far does its pressure fall?`,
   more: `In one second, a slug of air as long as V moves through the area A. Its volume is A × V, and its mass is ρ × A × V. That is the mass flow. As long as the density stays the same, A₁ × V₁ = A₂ × V₂. So ${f(A.V1)} divided by ${f(A.SHARE, 1)} gives ${f(C.V2)}. If the air comes from a large, still room, V₁ is zero. That is how a test stand measures how much an engine breathes.` }),
 S('limit', 'limitShort', { ch: 3, tone: ['serious', null, null, null],
-  eq: [['r|speed by our rule|v', 'e|>|o', 't|true speed|v']],
+  eq: [['r|our speed|v', 'e|>|o', 't|true speed|v']],
   say: `Our rule has a limit. Very fast air is squeezed as it stops, and pushes harder than the rule expects. At cruise, the speed comes out ${f(C.offC)} percent too high. A later unit repairs that.`,
   more: `On the runway the error is small. At ${f(A.VTO)} metres per second a real tube reads ${f(C.real80)} pascals and not ${f(A.READ)}. The rule makes ${f(C.v80, 1)} metres per second of that: ${f(C.off80, 1)} percent too high. At cruise a real tube reads ${f(C.realC / 1000, 1)} kilopascals, and the rule says ${f(C.vRule)} metres per second instead of ${f(C.Vc)}. Up to about ${f(A.VMAX)} metres per second you can trust it. There is a second catch. A plain dial always uses the density at sea level. In the thin air at cruise, ${f(A.READ / 1000, 2)} kilopascals would mean ${f(C.vThin)} metres per second by our rule, not ${f(A.VTO)}. So pilots know two speeds: the one on the dial and the true one. Unit t8 brings the gas law for squeezed air.` }, true),
 S('end', 'endShort', { ch: 3, card: { kick: 'Next', title: 'Practise, then measure ESN 011’s breath', body: 'Divers, air filters, boats, wind tunnels and water pipes, with fresh numbers each time. Then choose the duct that measures how much air our engine takes in.', cta: { href: 'index.html#practise', label: 'Start practising ›' } },

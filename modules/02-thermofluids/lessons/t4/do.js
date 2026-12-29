@@ -18,7 +18,7 @@ window.T4Do = function (el, c) {
     <div class="hand"></div>
     <div class="tools"><button type="button" class="tool" data-t="pad" aria-expanded="false">✎ Scratch pad</button> <button type="button" class="tool" data-t="calc" aria-expanded="false">Calculator</button></div><div class="panels"><div class="panel pad" hidden></div><div class="panel calc" hidden></div></div>
     <div class="model" hidden><h3 class="dh">${c.heading}</h3>
-      <div class="slider"><label for="dsl">${c.slider.label}</label> <button type="button" class="mini" data-d="-5" aria-label="0.5 lower">−0.5</button><button type="button" class="mini" data-d="-1" aria-label="0.1 lower">−0.1</button><input id="dsl" type="range" min="${c.slider.min}" max="${c.slider.max}" step="${c.slider.step}" value="${c.slider.value}"><button type="button" class="mini" data-d="1" aria-label="0.1 higher">+0.1</button><button type="button" class="mini" data-d="5" aria-label="0.5 higher">+0.5</button> <output for="dsl"></output><span class="live" aria-hidden="true"></span></div>
+      <div class="slider"><label for="dsl">${c.slider.label}</label> <button type="button" class="mini" data-d="-10" aria-label="0.5 lower">−0.5</button><button type="button" class="mini" data-d="-1" aria-label="0.1 lower">−0.1</button><input id="dsl" type="range" min="${c.slider.min}" max="${c.slider.max}" step="${c.slider.step}" value="${c.slider.value}"><button type="button" class="mini" data-d="1" aria-label="0.1 higher">+0.1</button><button type="button" class="mini" data-d="10" aria-label="0.5 higher">+0.5</button> <output for="dsl"></output><span class="live" aria-hidden="true"></span></div>
       <div class="dz"><div class="dpic"></div><div class="dread"></div></div>
       <p class="sum" aria-live="polite"></p>
       <form class="num-row final"><label for="dans">${c.ask} =</label> <input id="dans" inputmode="decimal" autocomplete="off" aria-describedby="dfb">${u} <button class="btn primary" type="submit">Check</button></form>
@@ -46,7 +46,7 @@ window.T4Do = function (el, c) {
   rng.oninput = draw; q('.dpic').model = { at: x => c.model(x).svg, min: +rng.min, max: +rng.max };   // a unit page frames its stage for the whole range (kit/lesson/unit.js)
   const ask = (x, known) => { q('.dpic').innerHTML = c.model(x, known).svg; };   // the picture follows the prediction, and each hand step fills in its number
   ask(+rng.value, -1);   // no prediction yet: no specific thrust in the picture either
-  el.querySelectorAll('[data-d]').forEach(b => { b.onclick = () => set(+rng.value + b.dataset.d * c.slider.step); });
+  el.querySelectorAll('[data-d]').forEach(b => { const d = +b.dataset.d; b.onclick = () => set(+rng.value + (Math.abs(d) === 10 ? d / 2 : d) * c.slider.step); });
   const lock = form => form.querySelectorAll('input, button').forEach(x => { x.disabled = true; });
   const open = said => { q('.model').hidden = false; set(c.at(pred)); rng.focus({ preventScroll: true }); if (said) { view(said, q('.dz')); return; } q('.model .dh').scrollIntoView({ block: 'start', behavior: 'auto' }); };   // the heading at the top, so the slider and the picture show together
   const st = { strokes: [], text: '', calc: '' }, box = k => q('.panel.' + k); LP.escClose(el);

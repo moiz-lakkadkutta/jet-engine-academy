@@ -174,6 +174,8 @@ S['t4.derive'] = {
   title: 'Rearrange the pressure rules', unit: 't4', kind: 'formula',
   intro: 'Every formula here comes from three lines of the Watch: ρgh for depth, ½ρV² for air that is stopped, and A₁V₁ = A₂V₂ for a narrow place. Type r for the density ρ and D for a pressure difference. sqrt(…) is the square root.',
   formulaHint: src => /ρ|rho/i.test(src) ? 'Type r for the density ρ.' : /Δ|delta/i.test(src) ? 'Type D for the pressure difference.' : /½/.test(src) ? 'Type 0.5 for the ½, or divide by 2.' : null,
+  /* beside a formula the unit page's stage shows the figure of its quantities, symbols only, in the order of the list below */
+  stage: P => { const F = window.T4P && window.T4P.sym, i = +String(P.variant).split(':').pop(); return F ? F[['depth', 'column', 'depth', 'speed', 'river', 'river', 'throat', 'throat', 'throat', 'room'][i]] || '' : ''; },
   gen(r, o) {
     const D = [200, 60000], rr = [0.4, 1300], g = [3, 10], h = [0.1, 40], V = [5, 90], A = [0.1, 9], start = o && o.solo === false && o.proof === false, list = [
       { m: 'depth', ctx: 'The extra pressure D below a surface is D = r × g × h: density, gravity, depth. Write the depth h.', ask: 'h =', expr: 'D/(r*g)', vars: { D, r: rr, g }, traps: [['r*g/D', 'Turned over: divide D by r × g.'], ['D/r*g', 'Brackets: divide by the whole of r × g.'], ['D*r*g', 'Divide by r × g, do not multiply.'], ['D/r', 'You left out g: divide by g too.'], ['D/g', 'You left out the density: divide by r too.']], hints: ['Divide both sides by r × g.'], work: ['h × rg = D (the rule, with h first)', 'Divide both sides by rg: h = D ÷ (rg)'], show: 'h = D ÷ (rg)' },
@@ -187,11 +189,18 @@ S['t4.derive'] = {
       { m: 'narrow', ctx: 'Air at the speed V1 enters a narrow part. The narrow part keeps the share s of the area, so V₂ = V1 ÷ s. Write the fall in pressure using only r, V1 and s.', ask: 'p₁ − p₂ =', expr: 'r*V1^2*(1/s^2 - 1)/2', vars: { r: rr, V1: V, s: [0.25, 0.85] }, traps: [['r*V1^2*(1/s - 1)/2', 'Square the whole of V₁ ÷ s: the share is squared too.'], ['r*V1^2*(1/s^2 - 1)', 'Mind the ½.'], ['r*V1^2/s^2/2', 'The air was moving already: subtract ½rV₁².'], ['r*V1^2*(1/s - 1)^2/2', 'Square each speed first, then subtract.'], ['r*V1^2*(1 - s^2)/2', 'That would make the air slower: V₂ is V₁ ÷ s, not V₁ × s.']], hints: ['Start from ½r(V₂² − V₁²) and put V₁ ÷ s in place of V₂.', 'Then V₁² is in both terms.'], work: ['p₁ − p₂ = ½r(V₂² − V₁²)', 'V₂ = V₁ ÷ s: p₁ − p₂ = ½r(V₁² ÷ s² − V₁²)', 'Take V₁² out: p₁ − p₂ = ½rV₁²(1 ÷ s² − 1)'], show: 'p₁ − p₂ = ½rV₁²(1 ÷ s² − 1)' },
       { m: 'narrow', ctx: 'An engine breathes from a still room through a duct of area A. The pressure at the wall is D below the room’s, so D = ½ × r × V². The mass flow is r × A × V. Write the mass flow using only A, D and r.', ask: 'ṁ =', expr: 'A*sqrt(2*D*r)', vars: { A, D, r: rr }, traps: [['r*A*2*D/r', 'Take the square root for V.'], ['A*sqrt(2*D/r)', 'That is cubic metres each second. Multiply by the density r.'], ['A*sqrt(D*r)', 'Mind the ½: V² is 2D ÷ r.'], ['r*A*sqrt(D/(2*r))', 'The ½ goes over as a 2 on top.'], ['sqrt(2*A*D*r)', 'The area stays outside the root.']], hints: ['First V = √(2D ÷ r).', 'Then put it into r × A × V. You may leave r outside the root.'], work: ['V = √(2D ÷ r)', 'ṁ = r × A × V = r × A × √(2D ÷ r)', 'r × √(1 ÷ r) = √r, so ṁ = A√(2Dr)'], show: 'ṁ = A√(2Dr)' }
     ];
-    if (start) { const i = Math.floor(r() * 2); K.LASTV = 't4.derive:' + i; K.LASTN = list.length; return list[i]; }
+    const give = i => { K.LASTV = 't4.derive:' + i; K.LASTN = list.length; return list[i]; };
+    const m = (start || !o || !['first', 'solo', 'proof', 'review'].some(k => o[k] !== undefined)) && window.JetFun && window.JetFun.kind ? window.JetFun.kind('t4.derive', list) : -1;
+    if (start) return give(m >= 0 ? m : Math.floor(r() * 2));
+    /* asked with no wishes at all, while a mission runs: this is the worked example beside the question. The mission has no say in it, or the example would be the question itself */
+    if (m >= 0 && !(o && (o.first || o.solo || o.proof || o.review))) return give(Math.floor(r() * 3));
     return pv('t4.derive', list, o);
   }
 };
 function pick(r, a) { return a[Math.floor(r() * a.length)]; }
 
 K.add(S);
+/* where the unit's pictures are loaded, a number problem shows its own figure, symbols only (`tri` is the runtime's switch for `pic`) */
+const FIG = { 't4.speed:1': 'river', 't4.throat:1': 'room' };
+['depth', 'column', 'speed', 'throat'].forEach(k => { const s = window.JetSkills['t4.' + k], g1 = s.gen, all = () => window.T4P && window.T4P.sym; s.pic = P => all()[FIG[P.variant] || k]; s.gen = (r, o) => { const p = g1(r, o); if (all()) p.tri = true; return p; }; });
 })();
