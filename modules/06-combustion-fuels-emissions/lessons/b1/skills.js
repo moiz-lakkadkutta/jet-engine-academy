@@ -212,6 +212,7 @@ Object.values(S).forEach(s => { const g0 = s.gen, one = (r, o) => { const p = g0
   /* a count that comes out whole is printed and judged as one: 4 molecules, not 4.000 */
   s.gen = s.raw = (r, o) => { let p = one(r, o); if (s.kind !== 'formula' && again(p)) { PIN = +String(K.LASTV).split(':').pop(); try { for (let n = 0; n < 200 && again(p); n++) p = one(r, o); } finally { PIN = null; } } if (s === S['b1.count'] && Number.isInteger(p.ans)) p.whole = true; if (s.kind !== 'formula') (p.steps || []).slice(0, -1).forEach(x => { if (x.unit === '' && Number.isInteger(x.v)) x.whole = true; }); return p; }; });
 K.add(S);
-/* where the unit's pictures are loaded, a number problem shows its own figure, symbols only (`tri` is the runtime's switch for `pic`) */
-Object.keys(S).forEach(id => { const s = window.JetSkills[id], g1 = s.gen, sym = () => window.B1P && window.B1P.sym && window.B1P.sym[id.slice(3)]; s.pic = sym; s.gen = (r, o) => { const p = g1(r, o); if (sym()) p.tri = true; [p, ...(p.steps || [])].forEach(x => { delete x.tight; }); return p; }; });
+/* where the unit's pictures are loaded, a number problem shows its own figure, symbols only (`tri` is the runtime's switch for `pic`);
+   a skill with `stage` chooses a figure for each formula, and an own `pic` would hide it */
+Object.keys(S).forEach(id => { const s = window.JetSkills[id], g1 = s.gen, sym = () => window.B1P && window.B1P.sym && window.B1P.sym[id.slice(3)]; if (!s.stage) s.pic = sym; s.gen = (r, o) => { const p = g1(r, o); if (!s.stage && sym()) p.tri = true; [p, ...(p.steps || [])].forEach(x => { delete x.tight; }); return p; }; });
 })();
