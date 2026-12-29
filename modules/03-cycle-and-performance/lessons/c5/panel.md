@@ -189,7 +189,7 @@ Written by `node tools/panel.mjs --unit c5` (docs/lessons/testing/personas.md, "
 | 38 | Medium | novice | Do, end screen | The promised running engine appears only as a small banner that disappears; the main picture stays a bar chart and the button leads back to Practise | Show the running engine large on the Do page when the task is passed, or link to it **[left: LATER.md]** |
 | 39 | Medium | novice | Practise tab and unit page | After all five missions the Practise tab has no tick and the page says "0 of 5 skills mastered", which feels like failure | Show "5 of 5 missions finished" with a tick first, and mastery as an extra below **[shared: mastery and missions, kit]** |
 | 40 | Low | P1 | Review question 1 against Watch | Review uses T₂ to T₃ and r, Watch uses T₁ to T₂ and PR, and k is never linked to (γ − 1)/γ in the main narration | Add one line in Watch saying k is the (γ − 1)/γ from the Review, and that the numbering restarts here **[shared: the Review’s problems are those of the earlier units]** |
-| 41 | Low | P1 | Do, prediction step at 1280×800 | The tops of the Scratch pad and Calculator buttons are cut off under the prediction box | Add space below the prediction box **[to check]** |
+| 41 | Low | P1 | Do, prediction step at 1280×800 | The tops of the Scratch pad and Calculator buttons are cut off under the prediction box | Add space below the prediction box **[fixed: the tools start below the strip of the answer bar]** |
 | 42 | Low | P2 | Start of the unit | After "Start the unit" a film and then a second full-screen card, Meet ESN 011, cover the first question | Merge the card into the end of the film, or show it only once per course **[shared: opening and card, kit]** |
 | 43 | Low | P2 | Do, live model | The exact limit 14.58 is already found by hand, so the slider only confirms the rounding down to 14.5 and feels like an extra chore | Give the slider a new question, such as what better blades would allow **[left: LATER.md]** |
 | 44 | Low | P2 | Practise skill 2, extra heat | The worked line reads 813.5 − 748.5 = 65.04 K, but the numbers shown give 65.0 | Show 65.0 K, or say that unrounded values were used **[left: LATER.md]** |
@@ -210,7 +210,7 @@ Written by `node tools/panel.mjs --unit c5` (docs/lessons/testing/personas.md, "
 | 59 | Low | P7 | Do and Review wording | "The highest that keeps the limit" and "in one go" are idiomatic | Write "the highest that stays within the limit" and "in one step" **[fixed in part: "stays within the limit"]** |
 | 60 | Low | P7 | Watch step 10, voice | Spoken "divided by k" can be heard as K, kelvin | Say "divided by the exponent k" **[fixed: "divided by the old exponent, k", in text and voice]** |
 | 61 | Low | novice | Practise, skill 4 worked example | Step 1 shows 1,078 K but step 2 uses 1,077.8, so the numbers do not seem to match | Show 1,077.8 K in step 1 **[left: LATER.md]** |
-| 62 | Low | novice | Do, first screen | The tops of the Scratch pad and Calculator buttons are cut off by the answer bar at 1280×800 | Add space between the answer bar and the tool buttons **[to check]** |
+| 62 | Low | novice | Do, first screen | The tops of the Scratch pad and Calculator buttons are cut off by the answer bar at 1280×800 | Add space between the answer bar and the tool buttons **[fixed: the tools start below the strip of the answer bar]** |
 
 ### Learning gate (novice: P1, no prior context, Watch to Do)
 
