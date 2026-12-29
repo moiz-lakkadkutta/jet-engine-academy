@@ -4518,7 +4518,7 @@ const graph = P => { const g = P.graph; if (!g) return ''; const X = i => +(OX +
   if (g.kind === 'area') body = `<path d="M${X(0)} ${Y(g.j1)}H${X(g.i1)}L${X(g.i2)} ${Y(g.j2)}" class="c flow"/>${[[0, g.j1], [g.i1, g.j1], [g.i2, g.j2]].map(([i, j]) => `<circle cx="${X(i)}" cy="${Y(j)}" r="6" class="d"/>`).join('')}`;
   else { const k = (g.j2 - g.j1) / (g.i2 - g.i1), line = i => g.b + k * i, at = Array.from({ length: 61 }, (_, i) => i / 10).map(i => [i, line(i) - g.b * ((i - g.i0) / g.i0) ** 2]).filter(q => q[1] <= 6.3 && q[1] >= -0.001), lo = Math.max(0, -g.b / k), hi = Math.min(6, (6.2 - g.b) / k);
     body = `<path d="M${at.map(([i, j]) => `${X(i)} ${Y(j)}`).join('L')}" class="c amount"/>${ln(X(lo), Y(line(lo)), X(hi), Y(line(hi)), 't')}<circle cx="${X(g.i0)}" cy="${Y(line(g.i0))}" r="6" class="d"/>${[[g.i1, g.j1], [g.i2, g.j2]].map(([i, j]) => `<circle cx="${X(i)}" cy="${Y(j)}" r="8" class="o"/>`).join('')}`; }
-  return `<svg class="f2g" viewBox="0 0 ${GW} ${GH}" role="img" aria-label="${g.says}"><style>${CSS}</style>${net}${body}${t(6, 26, `${g.name}, ${g.unit}`)}${t(X(6), OY + 90, 'time, s', 'end')}</svg>`; };
+  return `<svg class="f2g" viewBox="0 0 ${GW} ${GH}" role="img" aria-label="${g.says}"><style>${CSS}</style>${net}${body}${t(OX, 20, `${g.name}, ${g.unit}`)}${t(X(6), OY + 90, 'time, s', 'end')}</svg>`; };
 S['f2.slope'].pic = S['f2.area'].pic = graph;
 
 K.add(S);
