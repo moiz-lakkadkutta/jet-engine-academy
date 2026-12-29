@@ -16,7 +16,7 @@ const PLANTS = {   // [the part that must fail, what is there, what the fault ma
   early: ['when', "(told ? 'duct' : null)", "'duct'"],                                        // beside the open question
   asleep: ['when', 'D.body.dataset.route = D.body.dataset.route;', ''],                       // nobody wakes the button after the answer
   asks: ['when', "b.pic === P.limit ? 'limit' : null", "b.pic ? 'limit' : null"],             // at questions as well
-  covers: ['clear', ['{padding-top:30px}', '{padding-top:28px}'], '{}'],                                         // the button lies on the bars of step 10's drawing
+  covers: ['clear', '{padding-top:30px}', '{}'],                                              // the button lies on the bars of step 10's drawing
   crowds: ['clear', '{padding-top:28px}', '{}'],                                              // on a narrow phone it lies on the chapter's name
   neck: ['scene', 'r = R0 * Math.sqrt(share(x, s)) * g.k', 'r = R0 * share(x, s) * g.k'],      // the narrow part is not to scale
   level: ['scene', 'h = level(t.x, s);', 'h = level(0, s);'],                                 // the water falls in all three tubes
@@ -128,9 +128,10 @@ const PARTS = {
       for (let k = 0; k <= parts; k++) { await pg.evaluate(k => document.querySelectorAll('.u-watchstage .pic svg [data-at]').forEach(e => e.classList.toggle('at', (+e.dataset.at || 0) <= k)), k); await pg.waitForTimeout(900);
         const r = await pg.evaluate(() => { const B = document.querySelector('.jv-open'), b = B.querySelector('span').getBoundingClientRect(), hit = []; let n = 0; const T = document.createTreeWalker(document.querySelector('#u-stage'), 4);
           while (T.nextNode()) { const t = T.currentNode, e = t.parentElement; if (!t.textContent.trim() || B.contains(t) || e.closest('style,script,defs') || !e.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue; const g = document.createRange(); g.selectNodeContents(t);
-            for (const x of g.getClientRects()) { n++; const air = x.height * .2; if (Math.min(x.right, b.right) > Math.max(x.left, b.left) && Math.min(x.bottom - air, b.bottom) > Math.max(x.top + air, b.top)) hit.push(t.textContent.trim()); } } return { n, hit }; });
+            for (const x of g.getClientRects()) { n++; const air = x.height * .2; if (Math.min(x.right, b.right) > Math.max(x.left, b.left) && Math.min(x.bottom - air, b.bottom) > Math.max(x.top + air, b.top)) hit.push(t.textContent.trim()); } }
+          for (const e of document.querySelectorAll('#u-stage .pic svg rect.bar')) { const x = e.getBoundingClientRect(); if (x.width && e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && Math.min(x.right, b.right) > Math.max(x.left, b.left) && Math.min(x.bottom, b.bottom) > Math.max(x.top, b.top)) hit.push('a bar of pressure'); } return { n, hit }; });
         views++; if (!r.n) under.push(`step ${step}, part ${k}: no words found`); for (const t of r.hit) under.push(`step ${step}, part ${k}: ${t}`); } await pg.end(); }
-    ok(views > 4 && !under.length, `${w}x${h}: the button lies on no word, ${views} views ${under.slice(0, 4).join('; ')}`); } },
+    ok(views > 4 && !under.length, `${w}x${h}: the button lies on no word and no bar, ${views} views ${under.slice(0, 4).join('; ')}`); } },
 
   /* ---------- the sizes ---------- */
   async fits() { for (const [w, h] of WIDTH > 600 ? [[1280, 800]] : [[390, 664], [360, 640]]) {
