@@ -4748,12 +4748,12 @@ S['t4.throat'] = {
   gen(r, o) { const k = pv('t4.throat', ['duct', 'room', 'pipe', 'gauge', 'meter'], o); return fair(() => S['t4.throat'].make(r, k, o)); },
   make(r, k, o) {
     const say = (...a) => a[tell('t4.throat', k, o, a.length)], half = (rho, a, b) => rho * (b * b - a * a) / 2, SQ = 'Square each speed first, then subtract: V₂² − V₁² is not (V₂ − V₁)².', NO1 = 'You left out V₁: the air was moving already. The fall is ½ρ(V₂² − V₁²).', H2 = 'Mind the ½: the fall is ½ρ(V₂² − V₁²).';
-    if (k === 'duct') { const s = span(r, 40, 80, 5), V = span(r, 12, +(98 * s / 100).toFixed(0), 1), rho = span(r, 1.18, 1.24, 0.01), W = V * 100 / s, v = half(rho, V, W);
+    if (k === 'duct') { const s = span(r, 40, 80, 5), V = span(r, 14, +(98 * s / 100).toFixed(0), 1), rho = span(r, 1.18, 1.24, 0.01), W = V * 100 / s, v = half(rho, V, W);
       return { ctx: say(`Air flows through a duct at ${sig(V)} m/s. Then the duct narrows to ${sig(s)} % of its area. The density stays ${sig(rho)} kg/m³. How far does the pressure fall, in Pa?`, `In a wind tunnel the air comes in at ${sig(V)} m/s. The test part has ${sig(s)} % of the inlet’s area. The density is ${sig(rho)} kg/m³ all the way. By how many pascals is the pressure lower there?`),
         givens: [['speed V₁', V, 'm/s'], ['area left', s, '%'], ['air ρ', rho, 'kg/m³']], ways: q => { const w = q(W); return [rho * q(q(w * w) - q(V * V)) / 2, q(rho * q(w * w) / 2) - q(rho * V * V / 2), q(rho * w * w / 2) - q(rho * V * V / 2), q(rho / 2) * q((w - V) * (w + V))]; },
         steps: [{ label: 'Speed in the narrow part', show: `V₂ = ${sig(V)} ÷ ${sig(s / 100)}`, v: W, unit: 'm/s', tol: tl(W, 0.006), traps: [[V * s / 100, 'Less area means faster: divide by the share, do not multiply.']] }, { label: 'Fall in pressure', show: `½ × ${sig(rho)} × (${n5(W)}² − ${sig(V)}²)`, v, unit: 'Pa', tol: tl(v, 0.015) }],
         ask: 'Fall in pressure', ans: v, unit: 'Pa', tol: tl(v, 0.015), traps: [[half(rho, 0, W - V), SQ], [half(rho, 0, W), NO1], [2 * v, H2], [Math.abs(half(rho, V, V * s / 100)), 'Less area means faster air: divide by the share.']],
-        hints: ['A₁V₁ = A₂V₂ gives the speed in the narrow part.', 'Fall = ½ρ(V₂² − V₁²).'], sense: 'About 48 to 4,950 Pa. Faster air, lower pressure.' }; }
+        hints: ['A₁V₁ = A₂V₂ gives the speed in the narrow part.', 'Fall = ½ρ(V₂² − V₁²).'], sense: 'About 65 to 4,950 Pa. Faster air, lower pressure.' }; }
     if (k === 'room') { const A = span(r, 0.2, 2.4, 0.05), rho = 1.2, V = span(r, 25, 95, 1), dp = +(rho * V * V / 2).toPrecision(3), W = Math.sqrt(2 * dp / rho), v = rho * A * W;
       return { ctx: say(`A fan pulls air from a still room into a smooth duct of ${sig(A)} m². A hole in the duct’s wall shows a pressure ${sig(dp)} Pa below the room’s. The density is 1.2 kg/m³. How many kilograms of air pass each second?`, `A small jet engine runs on a test stand. It breathes from a still hall through a round duct of ${sig(A)} m². The pressure at the duct’s wall is ${sig(dp)} Pa below the hall’s, and the density is 1.2 kg/m³. How much air does it take in, in kg/s?`),
         givens: [['duct area A', A, 'm²'], ['fall in pressure', dp, 'Pa'], ['air ρ', rho, 'kg/m³']], ways: q => { const w = q(Math.sqrt(q(2 * dp / rho))); return [rho * A * w, q(rho * A) * w, rho * q(A * w)]; },
@@ -6261,7 +6261,7 @@ P.hookShort = short(105, L, `${cue(0, `${strip(94, 0, 280, 30)}<g data-obj="airc
   ${cue(1, `${dial(30, 32, 28, .72, 't4-hand')}${txt(64, 18, 'speed', 'k')}`)}${cue(2, `<path class="dash" d="M196 64V32H64"/>${probe(152, 74, .58)}${txt(146, 79, 'the tube', 'b', 'end')}`)}`, { css: CSS });
 const LE = `The same nose. The air in front of the tube stands still and pushes harder there, and the dial shows ${f(C.A.VTO)} metres per second.`;
 P.end = svg(480, 300, LE, `${strip(262, 6, 474)}<g data-obj="aircraft">${nose(214, 158, 1.26)}</g>${probe(196, 204, 1.26)}
-  ${cue(1, `<path class="air" d="M6 204H150"/><circle cx="184" cy="204" r="13" class="bar"/>${txt(6, 236, 'the air stops: a push', 'tp b')}`)}${cue(0, `<path class="dash" d="M282 186V74H142"/>${still(dial(80, 74, 56, .72, 't4-hand'))}${txt(152, 60, `${f(C.A.VTO)} m/s`, 'tv big')}`)}`, { css: CSS });
+  ${cue(1, `<path class="air" d="M6 204H150"/><circle cx="184" cy="204" r="13" class="bar"/>${txt(6, 244, 'the air stops', 'tp b w')}`)}${cue(0, `<path class="dash" d="M282 186V74H142"/>${still(dial(80, 74, 56, .72, 't4-hand'))}${txt(152, 60, `${f(C.A.VTO)} m/s`, 'tv big w')}`)}`, { css: CSS + 'svg.t4.t4 text.w{font-size:30px}' });
 P.endShort = short(105, LE, `${strip(94, 0, 280, 30)}<g data-obj="aircraft">${nose(164, 52, .58)}</g>${probe(152, 74, .58)}
   ${cue(1, `<path class="air" d="M0 74H128"/><circle cx="146" cy="74" r="6" class="bar"/>${txt(0, 90, 'the air stops: a push', 'tp b')}`)}${cue(0, `${still(dial(30, 32, 28, .72, 't4-hand'))}${txt(66, 26, `${f(C.A.VTO)} m/s`, 'tv b')}`)}`, { css: CSS });
 })();
@@ -7074,19 +7074,19 @@ const S = (pic, low, o, lean) => Object.defineProperties({}, step(pic, low, o, l
 
 const B = [
 S('hook', 'hookShort', { ch: 0, tone: ['excited', null, null, null],
-  say: 'Our engine, ESN 011, pushes its aircraft down the runway. In the cockpit, the speed climbs. It comes from a small tube at the nose. Nothing in it turns.',
+  say: 'Our engine, ESN 011, pushes its aircraft down the runway. In the cockpit, the speed climbs. That reading comes from a small tube at the nose. Nothing in it turns.',
   more: 'A car counts how fast its wheels turn. An aircraft in the air has no wheels on the ground, and it needs its speed through the air, not over the ground. So every airliner carries a thin tube that points forward. A line leads from the tube to an instrument in the cockpit. There is no propeller and no wheel in the tube, only air.' }, true),
 S('hook', 'hookShort', { ch: 0,
   ask: { guess: true, q: 'The tube is open at the front. What does the air do when it meets the opening?', choices: ['It flows in and out again at the back', 'It stops in the opening', 'It gets faster on its way in'], ans: 1,
     whyNot: ['The tube has no way out at the back: it ends at an instrument.', '', 'The tube is full of air already. There is no room to rush in.'],
     why: 'The tube ends at an instrument, so it is soon full. Then no more air can get in, and the air at the opening has to stop. What that does is the story of this lesson.' },
-  say: 'So picture the air that meets the open end of that tube. What does it do there? Take a guess!' }),
+  say: 'So picture the air that meets the open end of that tube. What does the air do there? Take a guess!' }),
 
 S('depth', 'depthShort', { ch: 1,
   eq: [['p|extra pressure|v', 'e|=|o', 'w|ρ × g × h|v']],
   eqAt: { 0: [['p|extra pressure|v']], 2: [['p|extra pressure|v', 'e|=|o', 'w|ρ × g × h|v']], 3: [['w|ρ × g × h|v', 'e|=|o', `p|${f(C.pDeep / 1000, 1)} kPa|v`]] },
   tone: [null, null, null, null, 'amazed'],
-  say: `Start with water that stands still. Go deeper, and more water rests on you. The extra pressure is ρ g h: density, times gravity, times depth. ${f(A.DEEP)} metres down, that is ${f(C.pDeep / 1000)} kilopascals. Almost a second atmosphere, on top of the first!`,
+  say: `Start with water that stands still. Go deeper, and more water rests on you. The extra pressure is ρ g h: density, times gravity, times depth. ${f(A.DEEP)} metres down, that is about ${f(C.pDeep / 1000)} kilopascals. That is almost as much as the push of all the air above us!`,
   more: `Think of a column of water that stands on one square metre of the bottom. It is ${f(A.DEEP)} metres high, so it holds ${f(A.DEEP)} cubic metres, and each has a mass of ${f(A.RHOW)} kilograms. Gravity pulls on each kilogram with ${A.G} newtons. That makes ${f(C.pDeep)} newtons on one square metre: ${f(C.pDeep)} pascals. The outside air presses on the surface with ${f(A.PSL / 1000, 1)} kilopascals of its own, and that is added to it. ρ is the Greek letter rho, the density from unit t3.` }, true),
 S('tanks', 'tanksShort', { ch: 1,
   eq: [['p|extra pressure|v', 'e|=|o', 'w|ρ × g × h|v']],
@@ -7103,13 +7103,13 @@ S('utube', 'utubeShort', { ch: 1,
     traps: [[C.p2, 'That is in pascals. The question asks for kPa: divide by 1,000.'], [C.p2 / 2000, 'Use the whole step between the two surfaces, not half of it.'], [A.MM2 / 1000, 'You left out g: density × g × height.'], [C.p2 / 100, 'Check the thousands: 1,000 mm are 1 m, and 1,000 Pa are 1 kPa.'], [C.p2 / 10000, 'Check the thousands: 1,000 mm are 1 m, and 1,000 Pa are 1 kPa.'], [C.p1 / 1000, 'That is the first tube. The question asks about the second.']],
     why: `${f(A.RHOW)} × ${A.G} × ${f(A.MM2 / 1000, 1)} = ${f(C.p2)} Pa, and that is ${f(C.p2 / 1000, 2)} kPa. Four times the step is four times the pressure difference.` },
   tone: [null, null, null, null, 'encouraging'],
-  say: `Now bend a tube into a U, and pour in some water. Push on one side, and the water steps up on the other. That step in height shows the difference in pressure. ${f(A.MM1)} millimetres of water is ${f(C.p1)} pascals. Your turn: read this one.`,
+  say: `Now bend a tube into a U, and pour in some water. Push on one side, and the water steps up on the other. That step in height shows the difference in pressure. ${f(A.MM1)} millimetres of water is ${f(C.p1)} pascals. Your turn: read the second tube.`,
   more: `Look at the level of the lower surface. Up to there the water in both legs is the same, so it is in balance. Above that level, only the right leg has water. That extra column has to be held up by the extra push on the left. So the difference is ρ × g × the whole step. The gas in the tubes has a weight too, but it is about 800 times lighter than water, so it is left out.` }),
 
 S('follow', 'followShort', { ch: 2,
   eq: [['p|p|v', 'a|+|o', `v|${HF}|v`, 'e|=|o', 's|the same|v']],
   eqAt: { 0: [['p|p|v']], 3: [['p|p|v', 'a|+|o', `v|${HF}|v`]], 5: [['p|p|v', 'a|+|o', `v|${HF}|v`, 'e|=|o', 's|the same|v']] },
-  say: `Now let the air move. Follow one cubic metre of it. High pressure behind, lower pressure ahead: it speeds up. The pressure it loses becomes energy of motion: half ρ V squared. A pascal is a joule in each cubic metre, so this is a sum of energies. It stays the same. That holds without friction, along one path, while the air is not squeezed.`,
+  say: `Now let the air move. Follow one cubic metre of it. High pressure behind, lower pressure ahead: it speeds up. The pressure it loses becomes energy of motion: half ρ V squared. A pascal is a joule in each cubic metre, so we can add the two. Pressure plus half ρ V squared stays the same. That holds without friction, along one path, while the air is not squeezed.`,
   more: `In unit t1, one kilogram of moving air had the energy V²/2. A cubic metre has ρ kilograms, so it has ${HF}. The push behind it is larger than the push in front, and the difference does work on it. For one cubic metre, that work is p₁ − p₂. So p₁ − p₂ = ½ρ(V₂² − V₁²). Move the terms, and p + ${HF} is the same at both places. This is Bernoulli’s equation. Why is a pascal a joule in a cubic metre? A newton on a square metre, times a metre over a metre, is a newton metre in a cubic metre. The air stays at about one height here, so its weight does not count.` }, true),
 S('mouth', 'mouthShort', { ch: 2,
   eq: [['d|D|v', 'e|=|o', `v|${HF}|v`]],
@@ -7119,7 +7119,7 @@ S('mouth', 'mouthShort', { ch: 2,
     traps: [['2*D/r', 'That is V². Take the square root of it.'], ['sqrt(D/r)', 'Mind the ½: multiply D by 2 first.'], ['sqrt(D/(2*r))', 'The ½ goes over as a 2 on top, not below.'], ['sqrt(2*D)/r', 'The density belongs under the root too.'], ['sqrt(2*D*r)', 'Divide by the density, do not multiply.'], ['sqrt(r/(2*D))', 'Turned over: 2D goes on top.']],
     why: 'V = √(2D ÷ ρ). From D = ½ρV²: times 2, divided by ρ, then the root. Four times the pressure difference is only twice the speed.' },
   tone: [null, 'amazed', null, null, 'encouraging'],
-  say: `Back to the mouth of the tube. There, the air stops! All its motion turns into pressure: half ρ V squared more than around it. So a pressure difference tells you a speed. Turn the formula round, and write V.`,
+  say: `Back to the mouth of the tube. There, the air stops! All its motion turns into extra pressure: half ρ V squared more than in the air around the tube. So a pressure difference tells you a speed. Call that difference D, turn the formula round, and write V.`,
   more: `Follow one path of air that runs straight into the mouth. Far in front it has the pressure p and the speed V. In the mouth its speed is zero. The sum stays the same, so the pressure there is p + ${HF}. Small holes in the side of the aircraft, where the air slides past, take the pressure p. The instrument compares the two. Seen from the aircraft, the still air outside comes towards it at the speed V, and that is why the rule works for a moving tube too.` }),
 S('river', 'riverShort', { ch: 2,
   eq: [['w|ρ × g × h|v', 'e|=|o', `v|${HF}|v`]],
@@ -7129,7 +7129,7 @@ S('river', 'riverShort', { ch: 2,
     traps: [[C.vR ** 2, 'That is V². Take the square root of it.'], [C.vR / Math.SQRT2, 'Mind the ½: V² is twice the difference ÷ ρ.'], [Math.sqrt(2 * A.G * A.HR), 'The height is in millimetres. Divide by 1,000 for metres.'], [C.speed(C.pR), 'That used the density of air. Here water flows past the tube.'], [C.pR / 1000, 'That is the pressure difference in kPa. Now turn it into a speed.'], [C.pR, 'That is the pressure difference in Pa. Now turn it into a speed.']],
     why: `${f(A.RHOW)} × ${A.G} × ${f(A.HR / 1000, 3)} = ${f(C.pR)} Pa. Then √(2 × ${f(C.pR)} ÷ ${f(A.RHOW)}) = ${f(C.vR, 2)} m/s, a brisk walk. The density of the water cancels: V = √(2gh).` },
   tone: [null, null, 'encouraging'],
-  say: `Now you can read the tube in the river. Suppose the water stands ${f(A.HR)} millimetres higher in the bent one. How fast is the river?`,
+  say: `Now you can read Pitot’s two tubes in the river. Suppose the water stands ${f(A.HR)} millimetres higher in the bent tube. How fast is the river?`,
   more: `The straight tube shows the pressure of the river that flows past. The bent tube catches the water and stops it. So its pressure is ${HF} higher, and that lifts the water in it. The lift stops when the extra column presses back just as hard: ρ × g × h.` }),
 S('run', 'runShort', { ch: 2,
   eq: [['v|V|v', 'e|=|o', 'r|√(2D ÷ ρ)|v']],
@@ -7139,7 +7139,7 @@ S('run', 'runShort', { ch: 2,
     traps: [[C.vA ** 2, 'That is V². Take the square root of it.'], [C.vA / Math.SQRT2, 'Mind the ½: V² is twice the difference ÷ ρ.'], [C.speed(A.READ / 1000), 'The difference is in kPa. Multiply by 1,000 for Pa.'], [Math.sqrt(2 * A.READ), 'Divide by the density before the square root.'], [C.speed(A.READ, A.RHOW), 'That used the density of water. Here air flows past the tube.'], [Math.sqrt(2 * A.READ * C.rho0), 'Divide by the density, do not multiply.']],
     why: `√(2 × ${f(A.READ)} ÷ ${f(C.rho0, 3)}) = ${f(C.vA, 1)} m/s, about ${f(C.vA * 3.6)} km/h: fast enough for an airliner to take off. You read the same pressure in the U-tube, as ${f(A.MM2)} mm of water. So 40 cm of water shows the speed of a take-off.` },
   tone: ['excited', null, 'encouraging'],
-  say: `And now our aircraft, on the runway. The tube reads ${f(A.READ / 1000, 2)} kilopascals. By our rule, how fast is it rolling?`,
+  say: `And now our aircraft, on the runway. The tube reads ${f(A.READ / 1000, 2)} kilopascals more than the air around it. By our rule, how fast is the aircraft?`,
   more: `The rule needs the density of the air that flows past, not the density of water. The water in a U-tube only shows the pressure. The two densities do different jobs: the liquid’s for reading a height, and the air’s for the speed. In wind, the tube shows the speed through the air. The speed over the ground is then a little different.` }),
 
 
@@ -7149,7 +7149,7 @@ S('duct', 'ductShort', { ch: 3, find: 'Your turn first: where is the pressure lo
     hints: ['The same kilograms must get through the narrow part every second. What must the air do there?'],
     why: 'In the narrow part. Listen to the reason.' },
   tone: [null, null, 'amazed'],
-  say: 'The same kilograms must get through less space, so the air is faster there. And speed is paid for with pressure. So in the narrow part, the pressure is lowest!',
+  say: 'Each second, the same kilograms must get through the narrow part, so the air is faster there. And to gain speed, the air gives up pressure. So in the narrow part, the pressure is lowest!',
   more: `It feels wrong, because people in a narrow door get pushed together. But people slow down at a door. Air does not pile up: every second the same mass leaves the narrow part as comes in. So it must be faster there. What makes it faster? A higher pressure behind it than in front of it. So the pressure falls on the way in, and it rises again on the way out, when the air slows down.` }),
 S('areas', 'areasShort', { ch: 3,
   eq: [['p|fall|v', 'e|=|o', 'v|½ρ(V₂² − V₁²)|v']],
@@ -7160,11 +7160,11 @@ S('areas', 'areasShort', { ch: 3,
     traps: [[C.q(C.V2 - A.V1), 'Square each speed first, then subtract: V₂² − V₁² is not (V₂ − V₁)².'], [C.q(C.V2), 'You left out V₁: the air was moving already. Subtract ½ρV₁².'], [2 * C.drop, 'Mind the ½.'], [C.drop / C.rho0, 'You left out the density: ½ρ(V₂² − V₁²).'], [C.q(A.V1), 'That is ½ρV₁², before the narrow part. The fall is ½ρV₂² minus that.'], [C.drop / 1000, 'That is in kPa. The question asks for Pa.']],
     why: `½ × ${f(C.rho0, 3)} × (${f(C.V2 ** 2)} − ${f(A.V1 ** 2)}) = ${f(C.drop)} Pa. It works backwards too. V₁ = V₂ × A₂ ÷ A₁, so the fall is ½ρV₂² × (1 − (A₂ ÷ A₁)²). Measure the fall, and you know the speed, and then the kilograms each second.` },
   tone: ['curious', null, null, null, null, 'encouraging'],
-  say: `How fast, exactly? The same kilograms pass everywhere: ρ times area, times speed. Leave ${f(100 * A.SHARE)} percent of the area, and ${f(A.V1)} metres per second becomes ${f(C.V2)}. From a still room, the first speed is zero, and the whole of it shows as the fall in pressure. Here the air already moves. How far does its pressure fall?`,
+  say: `How fast, exactly? Each second, the same kilograms pass everywhere: ρ times area, times speed. Cut the area to ${f(100 * A.SHARE)} percent, and ${f(A.V1)} metres per second becomes ${f(C.V2)}. If the air starts from rest, its pressure falls by the whole half ρ V squared. But here, the air is already moving. How far does its pressure fall?`,
   more: `In one second, a slug of air as long as V moves through the area A. Its volume is A × V, and its mass is ρ × A × V. That is the mass flow. As long as the density stays the same, A₁ × V₁ = A₂ × V₂. So ${f(A.V1)} divided by ${f(A.SHARE, 1)} gives ${f(C.V2)}. If the air comes from a large, still room, V₁ is zero. That is how a test stand measures how much an engine breathes.` }),
 S('limit', 'limitShort', { ch: 3, tone: ['serious', null, null, null],
   eq: [['r|our speed|v', 'e|>|o', 't|true speed|v']],
-  say: `Our rule has a limit. Very fast air is squeezed as it stops, and pushes harder than the rule expects. At cruise, the speed comes out ${f(C.offC)} percent too high. A later unit repairs that.`,
+  say: `Our rule has a limit. Very fast air is squeezed as it stops, and pushes harder than the rule expects. At cruise, high and fast, our rule makes the speed about ${f(C.offC)} percent too high. A later unit repairs that.`,
   more: `On the runway the error is small. At ${f(A.VTO)} metres per second a real tube reads ${f(C.real80)} pascals and not ${f(A.READ)}. The rule makes ${f(C.v80, 1)} metres per second of that: ${f(C.off80, 1)} percent too high. At cruise a real tube reads ${f(C.realC / 1000, 1)} kilopascals, and the rule says ${f(C.vRule)} metres per second instead of ${f(C.Vc)}. Up to about ${f(A.VMAX)} metres per second you can trust it. There is a second catch. A plain dial always uses the density at sea level. In the thin air at cruise, ${f(A.READ / 1000, 2)} kilopascals would mean ${f(C.vThin)} metres per second by our rule, not ${f(A.VTO)}. So pilots know two speeds: the one on the dial and the true one. Unit t8 brings the gas law for squeezed air.` }, true),
 S('end', 'endShort', { ch: 3, card: { kick: 'Next', title: 'Practise, then measure ESN 011’s breath', body: 'Divers, air filters, boats, wind tunnels and water pipes, with fresh numbers each time. Then choose the duct that measures how much air our engine takes in.', cta: { href: 'index.html#practise', label: 'Start practising ›' } },
   tone: ['warmly', null, null, 'encouraging'],
@@ -8063,7 +8063,7 @@ root.JetView3D = { ...PURE, panel, step, start, ready, icon, RM, phone };
 (function (root) {
 'use strict';
 
-const S = { min: 31, max: 100, step: 1 }, FINDS = [1, 3, 8], NEAR = .045;
+const S = { min: 31, max: 100, step: 1 }, FINDS = [1, 3, 8], NEAR = .042;
 const L = 3, R0 = .66, STAND = [-2.15, 0, 2.15], TOP = 2.4, UNIT = .2;
 const soft = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
 const share = (x, s) => 1 - (1 - s / 100) * soft((1.75 - Math.abs(x)) / 1.35);
@@ -8078,7 +8078,7 @@ const rest = st => { const i = spot(st.s); if (i >= 0 && !st.found[i]) { st.foun
 const x1 = v => v.toFixed(1);
 function say(st) {
   const { s, found, just } = st, next = found.findIndex(f => !f), k = FINDS[next];
-  const go = next < 0 ? 'Twice the speed costs three, and three times the speed costs eight: the speed counts squared.' : `Now find a fall of ${k} × the entry’s ½ρV².`;
+  const go = next < 0 ? 'Twice the speed costs 3, three times costs 8: the speed counts squared.' : `Now find a fall of ${k} × the entry’s ½ρV².`;
   if (s === 100) return `A straight duct: the water stands equally high in all three tubes. ${go}`;
   return `${just >= 0 ? 'Found it! ' : ''}${s} % of the area, so ${x1(speed(s))} times the speed. The middle tube stands ${fall(s) < 1 ? 'a little' : fall(s) < 5 ? 'much' : 'far'} lower. ${go}`;
 }

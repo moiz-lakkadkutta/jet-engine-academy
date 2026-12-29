@@ -9,15 +9,17 @@
     {"run": "marking.mjs"},
     {"run": "missions.mjs", "args": ["--width", "{width}"]},
     {"run": "open.mjs", "args": ["--width", "{width}"]},
+    {"run": "phones.mjs", "args": ["--own"]},
+    {"run": "phones.mjs", "args": ["--planted"]},
     {"run": "quiet.mjs"},
     {"run": "referee.mjs"},
+    {"run": "routes.mjs", "args": ["20000"]},
     {"run": "short.mjs", "args": ["--own", "--width", "{width}"]},
     {"run": "short.mjs", "args": ["--planted", "--width", "{width}"]},
     {"run": "visitor.mjs"}
   ],
   "helpers": {
     "serve.mjs": "the page server and page opener the tests share",
-    "voiced.mjs": "the built page without and with a recording, for visitor and quiet; checks nothing",
-    "routes.mjs": "run by unit-page.mjs"
+    "voiced.mjs": "the built page without and with a recording, for visitor and quiet; checks nothing"
   }
 }

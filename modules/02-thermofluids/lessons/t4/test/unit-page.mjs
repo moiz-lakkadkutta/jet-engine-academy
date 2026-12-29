@@ -1,7 +1,6 @@
 // The t4 unit page. The checks every unit page passes, then t4's own: every problem and every formula, the design task's graded hand checks and its messages.
 //   node modules/02-thermofluids/lessons/t4/test/unit-page.mjs           (the lessons gate runs it: node tools/qa/qa.mjs lessons --unit t4)
 import { chromium } from '../../../../../tools/qa/node_modules/playwright/index.mjs';
-import { spawnSync } from 'node:child_process';
 import { marking } from './marking.mjs';
 import { doView } from './do-view.mjs';
 const page = new URL('../index.html', import.meta.url).href;
@@ -64,8 +63,7 @@ await pg.reload(); const fs = await pg.evaluate(() => { const S = JetSkills['t4.
   for (let i = 0; i < 400; i++) { const p = S.gen(r, { solo: true }); if (seen[p.expr]) continue; seen[p.expr] = p.m; if (!LP.formulaMatch(p.expr, p.expr, p.vars)) bad.push(p.expr); p.traps.forEach(([t]) => { let m = false; try { m = LP.formulaMatch(t, p.expr, p.vars); } catch (e) { bad.push('unreadable ' + t); } if (m) bad.push(p.expr + ' = trap ' + t); }); }
   for (let i = 0; i < 60; i++) open.add(S.gen(r, { first: false, solo: false, proof: false }).m); return { n: Object.keys(seen).length, bad, open: [...open].join() }; });
 ok(fs.n === 10 && !fs.bad.length, `10 formulas, each right answer accepted and every trap told apart (${fs.n}${fs.bad.length ? ': ' + fs.bad.join('; ') : ''})`); ok(fs.open === 'depth', `the formula skill opens with plain rearrangements (${fs.open})`);
-// every problem: the numbers and the messages (routes.mjs), then typed as a learner types them (marking.mjs)
-{ const r = spawnSync(process.execPath, [new URL('./routes.mjs', import.meta.url).pathname, '2000'], { encoding: 'utf8' }); ok(r.status === 0 && / 0 kinds of fault/.test(r.stdout), `Practise, 2,000 draws of each skill: ${r.stdout.trim().split('\n').slice(-3).join(' / ').slice(0, 300)}`); }
+// every kind of problem, typed as a learner types it (marking.mjs); the numbers by every route are routes.mjs, a test of its own
 { const m = marking(100); ok(Object.keys(m.variants).length === 19 && !m.bad, `Practise, typed: ${m.right} right values, ${m.slips} named mistakes, ${m.problems} problems of ${Object.keys(m.variants).length} kinds, ${m.bad} judged wrongly`); }
 
 // the key opens from #key
