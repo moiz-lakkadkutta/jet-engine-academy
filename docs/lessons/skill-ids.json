@@ -88,6 +88,11 @@
     "t3.mass",
     "t3.meancp",
     "t3.rho",
-    "t3.state"
+    "t3.state",
+    "t5.bolts",
+    "t5.derive",
+    "t5.energy",
+    "t5.mass",
+    "t5.turn"
   ]
 }
