@@ -87,9 +87,9 @@ def test_rk4_beats_euler_on_spool_up():
 
 
 def test_spool_t95():
-    n95 = 100 * 0.95 ** (1 / 3)
+    n95 = 100 * 0.95 ** (1 / 2.4)
     t95 = -1.3 * math.log((100 - n95) / 75)
-    assert t95 == pytest.approx(4.927, abs=1e-3)
+    assert t95 == pytest.approx(4.639, abs=1e-3)
 
 
 def test_trapz_cumulative_fuel():
