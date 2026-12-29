@@ -6576,7 +6576,8 @@ Object.assign(P, { f, r1, STYLE, txt, arr, cue, svg, map, hot, mid, end, q1: h =
 'use strict';
 const M = window.M4, P = window.M4P, A = M.A, { txt, arr, svg, map, hot, f, r1, mid, end } = P, L = M.LO, S = M.speed(L, A.WEAR), ROOT = P.ROOT = ' style="--stage:var(--surface)"';
 const box = map([34.8, 38.6, 9.6, 12.9], { x: 22, y: 16, w: 420, h: 158 }), edge = v => M.surge(v, A.WEAR);
-const base = `${box.axes}${box.across('corrected flow →')}<path d="${box.path(edge, 34.9, 38.5)}" class="dash" style="stroke-width:3"/><path d="${box.line(S)}" class="ln2"/>${txt(36, box.Y(edge(36.4)) - 14, 'surge line, worn')}${txt(box.X(34.8) + 8, 172 - 8, '↑ pressure ratio', 'k')}`;
+
+const base = `${box.axes}${txt(22, 206, 'corrected flow →', 'k')}<path d="${box.path(edge, 34.9, 38.5)}" class="dash" style="stroke-width:3"/><path d="${box.line(S)}" class="ln2"/>${txt(36, box.Y(edge(36.4)) - 14, 'surge line, worn')}${txt(box.X(34.8) + 8, 172 - 8, '↑ pressure ratio', 'k')}`;
 
 P.left = o => o.surge ? '0' : f(o.okS ? Math.max(o.SM * 100, 100 * A.RESERVE) : Math.min(o.SM * 100, 100 * A.RESERVE - 0.1), 1);
 const bar = (y, v, max, lim, name, word, col) => { const x = 22, w = 420, X = q => x + Math.min(Math.max(q / max, 0), 1) * w; return `${txt(x, y - 10, name)}${txt(x + w, y - 10, word, 'b', end)}<rect x="${x}" y="${y}" width="${w}" height="14" rx="3" class="ln2"/><rect x="${x}" y="${y}" width="${r1(X(v) - x)}" height="14" rx="3" style="fill:${col};stroke:none"/>${lim ? `<path d="M${r1(X(lim))} ${y - 1}v19" class="ln"/>` : ''}`; };

@@ -45,7 +45,8 @@ try {
   await page.keyboard.press('PageUp'); ok(await val('#dsl') === v0 + 50, 'Page Up moves the gas by 50 K');
   await page.keyboard.press('PageDown'); await page.keyboard.press('ArrowRight'); ok(await val('#dsl') === v0 + 10, 'Page Down moves it back, and an arrow key moves 10 K');
   ok(await tabTo(page, () => document.activeElement.matches('#do button[data-s="dsl"][data-d="10"]'), null, 8), 'Tab reaches the button that adds 10 K'); await page.keyboard.press('Space'); ok(await val('#dsl') === v0 + 20, 'Space on it adds 10 K');
-  await page.keyboard.press('Shift+Tab'); ok(await on(page, '#dsl'), 'Shift+Tab goes back to the gas slider');
+  /* the slider stands before its four buttons (tester round 1, finding 58): −50, −10, +10, so three steps back, and not one more */
+  for (let i = 0; i < 3; i++) await page.keyboard.press('Shift+Tab'); ok(await on(page, '#dsl'), 'Shift+Tab goes back past −10 and −50 to the gas slider');
   for (let k = await val('#dsl'); k < 1870; k += 10) await page.keyboard.press('ArrowRight');
   ok(await val('#dsl') === 1870 && /^1,870 kelvin: the compressor surges\./.test(await page.getAttribute('#dsl', 'aria-valuetext')), 'arrow keys move the gas slider to 1,870 K, and it says that the compressor surges');
   ok(await tabTo(page, () => document.activeElement.matches('#dsb'), null, 8), 'Tab reaches the bleed slider');
