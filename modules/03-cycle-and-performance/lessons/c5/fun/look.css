@@ -1,0 +1,15 @@
+/* c5, its own colours on top of kit/fun/look.css. In every picture the ink is what a perfect squeeze needs, and orange (with an edge) is the extra a real one costs. The words
+   and the edge say the same. The engine of the missions: air is blue, fire orange, the turbine gold. */
+:root{--fun-dusk:#5d4a34}   /* the horizon: a summer morning in the north */
+.fun-pic .fun-far{stroke-width:1.4;opacity:.55}
+.fun-pic .c5-case{fill:color-mix(in srgb,var(--fun-case) 52%,var(--fun-sky));stroke:var(--fun-sky)}
+.fun-pic .c5-pipe{fill:none;stroke:color-mix(in srgb,var(--fun-case) 52%,var(--fun-sky));stroke-width:13}
+.fun-mini .fun-pic .fun-bp{stroke-width:5;stroke-dasharray:none}.fun-mini .fun-pic .fun-far{opacity:.5;stroke-width:3}
+.fun-mini .fun-pic .fun-bp.next{fill:var(--fun-c)}
+@media (max-width:599.98px){.fun-now .fun-pic{height:34px}}
+.fun-flies .c5-turn{animation:c5-turn .5s linear infinite}
+.c5-go{stroke-dasharray:12 12;animation:c5-go .8s linear infinite}
+.fun-flies .c5-fire{animation:c5-fire .5s ease-in-out infinite alternate;transform-box:fill-box;transform-origin:0 50%}
+@keyframes c5-turn{to{stroke-dashoffset:-13.2}}@keyframes c5-go{to{stroke-dashoffset:-24}}@keyframes c5-fire{from{transform:scale(.9,.86)}}
+@media (prefers-reduced-motion:reduce){.c5-turn,.c5-go,.c5-fire{animation:none!important}}
+html.rm :is(.c5-turn,.c5-go,.c5-fire){animation:none!important}
