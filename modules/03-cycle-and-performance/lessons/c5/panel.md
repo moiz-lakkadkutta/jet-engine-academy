@@ -208,7 +208,7 @@ Written by `node tools/panel.mjs --unit c5` (docs/lessons/testing/personas.md, "
 | 57 | Low | P7 | Review question 1 | Review uses T₂ before, T₃ after and r, while the unit uses T₁, T₂ and PR for the same quantities | Use the unit's symbols or add one line that maps them **[shared: the Review’s problems are those of the earlier units]** |
 | 58 | Low | P7 | Do, final explanation | "Start 26 K hotter, and the end is much more than that hotter" is hard to parse for a non-native reader | Write "If the air starts 26 K hotter, it ends much more than 26 K hotter" **[fixed]** |
 | 59 | Low | P7 | Do and Review wording | "The highest that keeps the limit" and "in one go" are idiomatic | Write "the highest that stays within the limit" and "in one step" **[fixed in part: "stays within the limit"]** |
-| 60 | Low | P7 | Watch step 10, voice | Spoken "divided by k" can be heard as K, kelvin | Say "divided by the exponent k" **[fixed: "divided by the old exponent, k", in text and voice]** |
+| 60 | Low | P7 | Watch step 10, voice | Spoken "divided by k" can be heard as K, kelvin | Say "divided by the exponent k" **[fixed: "divided by k, the exponent of the perfect squeeze", in text and voice]** |
 | 61 | Low | novice | Practise, skill 4 worked example | Step 1 shows 1,078 K but step 2 uses 1,077.8, so the numbers do not seem to match | Show 1,077.8 K in step 1 **[left: LATER.md]** |
 | 62 | Low | novice | Do, first screen | The tops of the Scratch pad and Calculator buttons are cut off by the answer bar at 1280×800 | Add space between the answer bar and the tool buttons **[fixed: the tools start below the strip of the answer bar]** |
 
