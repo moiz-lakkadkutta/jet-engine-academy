@@ -6946,7 +6946,7 @@ P.limit = svg(190, 'The fuel the pilot asks for, and the fuel the engine gets. T
 
 { const C = chart(230, 60, 100, 'minutes', '°C', [0, 20, 40, 60], [20, 90]), room = `<path class="dash" d="M52 ${C.Y(A.ROOM).toFixed(1)}H346"/>`, gap = `<line class="ln" x1="62" y1="${(C.Y(A.TEA0) + 4).toFixed(1)}" x2="62" y2="${(C.Y(A.ROOM) - 4).toFixed(1)}" marker-end="url(#AH)"/>`;
 P.tea = svg(230, `A cup of tea at ${A.TEA0} degrees in a room at ${A.ROOM} degrees. The gap between them is ${M.G0} degrees. How fast does the tea cool at first?`,
-  `${C.axes}${room}${txt(344, C.Y(A.ROOM) - 8, 'room', 'k', 'end')}${C.dot(0, A.TEA0)}${cue(4, `${gap}${txt(74, C.Y(58), `gap ${M.G0} °C`, 'b')}`)}${q1(C.line(t => A.TEA0 - M.cool * t, 0, 14, 'dash', 1) + txt(150, C.Y(82), `${f(M.cool, 1)} °C a minute`, 'b'))}`, `The tea cools by ${f(M.cool, 1)} degrees a minute at first.`);
+  `${C.axes}${room}${txt(344, C.Y(A.ROOM) - 8, 'room', 'k', 'end')}${C.dot(0, A.TEA0)}${cue(4, `${gap}${txt(74, C.Y(27), `gap ${M.G0} °C`, 'b')}`)}${q1(C.line(t => A.TEA0 - M.cool * t, 0, 14, 'dash', 1) + txt(150, C.Y(82), `${f(M.cool, 1)} °C a minute`, 'b'))}`, `The tea cools by ${f(M.cool, 1)} degrees a minute at first.`);
 const two = [1, 2].map(k => `${C.dot(k * A.TEATAU, M.tea(k * A.TEATAU))}`);
 P.curve = svg(230, `The tea’s temperature against time. After ${A.TEATAU} minutes ${f(100 * M.e1)} percent of the gap is left, after ${2 * A.TEATAU} minutes ${f(100 * M.e2)} percent.`,
   `${C.axes}${room}${C.line(M.tea, 0, 60)}${cue(0, `${two[0]}${txt(C.X(20) + 12, C.Y(M.tea(20)) - 6, `${f(100 * M.e1)} % left`, 'b')}`)}${cue(1, `${two[1]}${txt(C.X(40) + 4, C.Y(M.tea(40)) - 14, `${f(100 * M.e2)} % left`, 'b')}`)}${q1(C.dot(10, M.tea10))}`, `After 10 minutes the tea is at ${f(M.tea10, 1)} degrees.`); }
@@ -6958,12 +6958,12 @@ P.letters = svg(210, 'A gap that shrinks with time, from G at the start. What is
 P.fan = svg(220, 'The fan close to its new speed. The gap that is left gets smaller, and the fan speeds up more and more slowly. The gap halves again and again.',
   `${C.axes}${goal}${C.line(g, 0, 5)}${cue(1, C.dot(0, n0))}${q1([1, 2, 3].map(k => C.dot(k * M.half, g(k * M.half))).join('') + txt(200, C.Y(62), `half every ${f(M.half, 1)} s`, 'b', 'middle'))}`, `The gap halves every ${f(M.half, 1)} seconds.`);
 P.wait = svg(220, `The last stretch: the gap to full speed shrinks from ${f(M.hand, 1)} to ${f(M.END, 1)} percent. How long does it take?`,
-  `${C.axes}${goal}${C.line(g, 0, 5)}${C.dot(0, n0)}${txt(70, C.Y(n0) + 26, `gap ${f(M.hand, 1)} %`, 'b')}${q0(txt(344, C.Y(62), `until gap ${f(M.END, 1)} %: ?`, 'b', 'end'))}${q1(`${C.dot(M.last, A.N95)}${txt(344, C.Y(70), `gap ${f(M.END, 1)} % at ${f(M.last, 2)} s`, 'b', 'end')}`)}`, `The last stretch takes ${f(M.last, 2)} seconds.`); }
+  `${C.axes}${goal}${C.line(g, 0, 5)}${C.dot(0, n0)}${txt(70, C.Y(n0) + 26, `gap ${f(M.hand, 1)} %`, 'b')}${q0(txt(344, C.Y(62), `until gap ${f(M.END, 1)} %: ?`, 'b', 'end'))}${q1(`${C.dot(M.last, A.N95)}${txt(344, C.Y(38), `gap ${f(M.END, 1)} % at ${f(M.last, 2)} s`, 'b', 'end')}`)}`, `The last stretch takes ${f(M.last, 2)} seconds.`); }
 
 { const C = chart(230, 8, 100, 'seconds', '% speed', [0, 2, 4, 5, 8], [50, 100]), s = t => M.speed(A.N15, t), tc = M.climbT;
 const base = `${C.axes}<path class="dash" d="M52 ${C.Y(100).toFixed(1)}H346"/>`;
 P.whole = svg(230, `ESN 011’s fan speed after the lever moves, from ${A.FROM} percent thrust: a steady climb of ${f(tc, 1)} seconds, then the last stretch. ${A.GOAL} percent thrust comes after ${f(M.t15, 2)} seconds, just inside the ${A.RULE} seconds of the rule.`,
-  `${base}${cue(1, `${C.dot(0, A.N15)}${C.line(s, 0, tc, 'ln', 1)}${txt(C.X(1) + 12, C.Y(56), 'climb', 'b')}`)}${cue(3, `${C.line(s, tc, 8)}${txt(C.X(A.RULE) - 6, C.Y(74), 'last stretch', 'b', 'end')}`)}${cue(4, `<path class="dash" d="M${C.X(A.RULE).toFixed(1)} 34V190"/>${C.dot(M.t15, A.N95)}${txt(C.X(A.RULE) + 8, C.Y(30), `${f(M.t15, 2)} s`, 'b')}`)}`);
+  `${base}${cue(1, `${C.dot(0, A.N15)}${C.line(s, 0, tc, 'ln', 1)}${txt(C.X(1) + 12, C.Y(32), 'climb', 'b')}`)}${cue(3, `${C.line(s, tc, 8)}${txt(C.X(A.RULE) - 6, C.Y(57), 'last stretch', 'b', 'end')}`)}${cue(4, `<path class="dash" d="M${C.X(A.RULE).toFixed(1)} 34V190"/>${C.dot(M.t15, A.N95)}${txt(C.X(A.RULE) + 8, C.Y(30), `${f(M.t15, 2)} s`, 'b')}`)}`);
 P.end = svg(230, `Three starting speeds on the approach. The slower the fan turns, the later ${A.GOAL} percent thrust comes. Which is the slowest that still meets ${A.RULE} seconds?`,
   `${base}<path class="dash" d="M${C.X(A.RULE).toFixed(1)} 34V190"/>${[A.GROUND, 40, 60].map(n0 => C.line(t => M.speed(n0, t), 0, 8, 'ln')).join('')}${txt(C.X(A.RULE) - 8, C.Y(18), 'which start?', 'b', 'end')}`); }
 })();
@@ -6990,10 +6990,10 @@ const B = [
     why: `You will work it out: ${f(M.t15, 2)} seconds in our model. The rule allows ${f(A.RULE)} seconds, standing still on the ground.` },
   tone: 'encouraging', say: 'Guess first. How long does it take, from a little thrust to almost all of it?' },
 
-{ ch: 1, pic: P.torque, eq: [['s|spare torque|v', 'e|=|o', 'b|turbine − fan and compressor|v']],
+{ ch: 1, pic: P.torque, eq: [['s|spare torque|v', 'e|=|o', 'b|turbine − fan|v']],
   say: 'Torque is a turning force. The fan and its compressor hold the shaft back. The turbine turns it forward. At a steady speed, the two are equal. More fuel makes the turbine turn harder, and some torque is left over: the spare torque. Only that part speeds the fan up.',
   more: 'Think of a bicycle. At a steady speed, your legs only balance the wind. To go faster you must push harder than the wind does, and only the extra push speeds you up. Torque is measured in newton metres: the force times its distance from the middle of the shaft.' },
-{ ch: 1, pic: P.inertia, eq: [['a|speed-up|v', 'e|=|o', 'b|spare torque ÷ inertia|v']],
+{ ch: 1, pic: P.inertia, eq: [['a|speed-up|v', 'e|=|o', 'b|spare ÷ inertia|v']],
   ask: { q: `The fan and its shaft have an inertia of ${f(M.J)} kg·m². The spare torque is ${f(M.torque, 2)} kN·m. By how many rad/s does the speed grow, every second?`, num: acc, tol: acc * 0.01, unit: 'rad/s²',
     vals: [['spare torque', M.torque, 'kN·m'], ['inertia', M.J, 'kg·m²']],
     hints: ['Spare torque ÷ inertia.', 'Change kN·m into N·m first: × 1,000.'],
@@ -7036,7 +7036,7 @@ const B = [
     why: `Half the gap at half the rate takes the same time. So every halving takes ${f(M.half, 1)} s, and two take ${f(2 * M.half, 1)} s.` },
   more: 'Why does the spare torque fade for a fan? As it speeds up, the fan pushes more air and holds the shaft back harder. Close to the new speed, the spare torque is roughly in step with the gap: half the gap, half the spare torque. The inertia stays the same. So the rate is in step with the gap too, and that is the tea’s rule: rate = gap ÷ τ.',
   tone: 'curious', say: 'Our fan does the same. The closer it gets to its new speed, the less spare torque is left. So the last part is slow. The gap falls by half. How long until it falls by half again?' },
-{ ch: 3, pic: P.wait, eq: [['t|time|v', 'e|=|o', 'b|τ × ln(first gap ÷ last gap)|v']],
+{ ch: 3, pic: P.wait, eq: [['t|time|v', 'e|=|o', 'b|τ × ln(first ÷ last gap)|v']],
   ask: { q: `The last stretch starts with a gap of ${f(M.hand, 1)} % and ends at ${f(M.END, 1)} %, where ESN 011 makes ${f(A.GOAL)} % thrust. τ is ${f(A.TAU, 1)} s. How long does it take?`, num: M.last, tol: 0.03, unit: 's',
     vals: [['first gap', M.hand, '%'], ['last gap', M.END, '%'], ['τ', A.TAU, 's']],
     hints: ['First divide the gaps: first ÷ last.', 'Press ln, then multiply by τ.'],
