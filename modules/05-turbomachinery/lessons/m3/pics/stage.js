@@ -7,14 +7,14 @@ const M = window.M3, P = window.M3P, { txt, arr, cue, svg, f, r1, q1, q0, pair, 
    2: that pressure pushes back. 3: the slow layer on the blade. 4: it stops and turns back: one shape that lifts (its d moves; a browser that cannot do that swaps
    two shapes). 5: the flow breaks away. */
 { const y0 = 190, held = `M20 ${y0}V184C150 182 260 179 360 177S530 171 620 168V${y0}Z`, up = `M20 ${y0}V184C190 181 290 178 360 146S530 96 620 90V${y0}Z`, TURNS = 'svg:has([data-at="4"].at)';
-  P.hill = svg(640, 300, 'The passage between two compressor blades, drawn straight. It gets wider, so the air slows down and its pressure rises. A thin layer of slow air lies along the blade. When the pressure rises too steeply, that layer stops and turns back, and the flow breaks away from the blade.',
+  P.hill = svg(640, 300, 'The passage between two compressor blades, drawn straight. It gets wider towards the back. What does the air do there?',
     `${cue(0, `<path d="M20 84L620 24V10H20Z" class="soft"/><rect x="20" y="${y0}" width="600" height="14" class="soft"/>`)}
-     ${cue(1, `${arr(30, 126, 170, 121, { q: 'rel' })}${arr(250, 110, 344, 102, { q: 'rel' })}${arr(430, 82, 492, 76, { q: 'rel' })}${txt(36, 110, 'fast', '', { q: 'rel' })}${txt(536, 72, 'slow', '', { q: 'rel' })}<path d="M20 288L620 228V292H20Z" class="soft"/>${txt(28, 250, 'pressure rises', ink)}`)}
+     ${q0(`${arr(30, 126, 170, 121, { q: 'rel' })}${txt(36, 110, 'air', '', { q: 'rel' })}${txt(470, 112, '?', 'big', mid)}`)}${q1(`${cue(1, `${arr(30, 126, 170, 121, { q: 'rel' })}${arr(250, 110, 344, 102, { q: 'rel' })}${arr(430, 82, 492, 76, { q: 'rel' })}${txt(36, 110, 'fast', '', { q: 'rel' })}${txt(536, 72, 'slow', '', { q: 'rel' })}<path d="M20 288L620 228V292H20Z" class="soft"/>${txt(28, 250, 'pressure rises', ink)}`)}
      ${cue(2, arr(604, 272, 480, 272))}
      ${cue(3, `<path d="${held}" class="slow held"/>`)}
      ${cue(4, `<path d="${up}" class="slow swap"/><g class="lift">${arr(590, 176, 462, 180)}</g>`)}
-     ${cue(5, `<g class="lift">${txt(436, 158, 'breaks away', 'b')}</g>`)}`,
-    { css: `${TURNS} .held{display:none}@supports (d:path("M0 0")){${TURNS} .held{display:inline;d:path("${up}")}.swap{display:none}}@media (prefers-reduced-motion:no-preference){${TURNS} .held{transition:d 1s ease-in-out}${TURNS} .lift{animation:m3in .5s ease-out .5s both}}@keyframes m3in{from{opacity:0}to{opacity:1}}` }); }
+     ${cue(5, `<g class="lift">${txt(436, 158, 'breaks away', 'b')}</g>`)}`)}`,
+    { cls: 'ans', done: 'The passage between two compressor blades, drawn straight. It gets wider, so the air slows down and its pressure rises. A thin layer of slow air lies along the blade. When the pressure rises too steeply, that layer stops and turns back, and the flow breaks away from the blade.', css: `${TURNS} .held{display:none}@supports (d:path("M0 0")){${TURNS} .held{display:inline;d:path("${up}")}.swap{display:none}}@media (prefers-reduced-motion:no-preference){${TURNS} .held{transition:d 1s ease-in-out}${TURNS} .lift{animation:m3in .5s ease-out .5s both}}@keyframes m3in{from{opacity:0}to{opacity:1}}` }); }
 /* RULE. The two speeds from one point. 1: W₁ and W₂. 2: the arc at 72 percent of W₁; W₂ may not end inside it. */
 { const s = 230, x = 160, y = 206, p = pair(x, y, s, A.PHI, A.PSI), k = A.DH_MIN, R = k * Math.hypot(p.X - x, y - p.a), at = d => `${r1(x + R * Math.cos(d))} ${r1(y - R * Math.sin(d))}`, up = Math.atan2(y - p.a, p.X - x);
   P.rule = svg(640, 254, `The air’s speed as the moving blade sees it: a longer arrow W₁ going in and a shorter arrow W₂ coming out, from one point. A dashed arc marks ${f(k * 100)} percent of W₁. W₂ just reaches it: it may not be shorter.`,

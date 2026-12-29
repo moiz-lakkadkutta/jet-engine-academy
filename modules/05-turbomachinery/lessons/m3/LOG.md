@@ -26,3 +26,35 @@
   - Do: too few stages gets the limit that fails at the typed φ, no longer φ 0.58; the closing question asks why. The assumptions are folded; the φ buttons read 0.05 and 0.01.
   - Step 13: a note under the bars. "Explain again" of steps 4 and 11: the check is for mid-blade; the turbine's larger radius.
   - The exit level no longer names the first and last stage's pressure ratios: the design task does not ask for them. The symbols list says that unit m4 is about stall and surge.
+
+## An opening, missions, a shorter Practise and 3D (28 December 2026)
+
+- **Built:** `fun/open.js` (seven sentences, about 32 s), `fun/missions.js`, `fun/stack3d.js`, `fun/engine-picture.js` (made by `fun/engine-picture.mjs`, 46 kB), `fun/quiet.js`, `fun/m1-check.js`. What each says and shows, and the sources: `brief.md`.
+- **Unchanged:** every step, question, skill, type of problem, control and the Do. `skills.js` has one changed line (`pv`): a running mission says which type comes next.
+- **Changed words:** step 3 has a question before its explanation. Step 2's reply tells the end of the opening's story. A few captions are shorter or livelier, so that they can be spoken.
+- **Failed first:** the 3D button did not come after step 3's answer, because the picture is not drawn again there. The stack opened with the passage's camera; the test found it. The stack said "about 18 times" with eleven stages of 51 kJ, where the lesson says 17: at step 13 each stage now does the lesson's own 50.4 kJ.
+- **Replies on a small phone:** some ended below the screen (step 2 by up to 164 px). The replies of steps 2, 3 and 6 are shorter; step 2's end of the 1938 story also stands in step 3's "explain again". After a missed guess in step 2 the reply is whole, and Continue follows below it, as the kit does for every long reply. For a reply to an answer that is not right yet, and for the Do's saved prediction and last question, the sheet rises, as it does for the calculator (`fun/rise.js`). It first rose for answered questions too; the shared test `visible.mjs` refused that, because it hid the picture. The Do's notes on blade tips and real engines stand folded under the way back.
+- **Found by the opening's test:** in the picture of the better machine the blades stood still, because the state "broken" still held there. The pieces that fly out turned about the picture's corner, not about themselves. Two labels were 13 px at 360x640; now they are over 14.
+- **Found by the review:** step 2's reply dated the wreck to 1938. The compressor was designed in 1938 and tested later, and the reports give the wreck no date, so the reply now says "The wrecked blades" ("In that machine" stood under ESN 011’s own compressor and read as if its blades had broken). And no test saw the blades break too early (0.4 s instead of 3.5 s, while the voice still says that the first tests go well): `open.mjs` now compares that moment with where its words stand in the sentence, with this fault planted.
+- **Not tested:** Safari, a real phone, the frame time of the 3D on a phone. Nobody has heard the captions spoken.
+
+### The time: about 65 minutes
+
+Counted the way f2's and f3's were: every part once, with three right answers for each skill.
+
+| Part | Counted | Minutes |
+|---|---|---|
+| Check | 3 questions | 5 |
+| Watch | 4 min to listen, 8 questions | 15 |
+| Practise | 6 skills × 3 right answers = 18 problems, about 2 min each | 35 |
+| Do | a prediction, the steps by hand, the answer | 12 |
+
+- It is an estimate: nobody has been timed on m3, and 2 minutes a problem is an assumption. **Not counted:** the opening, the 3D parts, and practising until it sticks.
+
+## The recorded voice (sample/m3-voice, 28 December 2026)
+
+- Hope speaks the opening (30.4 s) and the 16 Watch lines (221 s): 22 kbps, 906 kB, page 1.90 MB. `voice.js` and `fun/open-voice.js` are written by a script that refuses a caption whose words are not the recorded ones. Do not run `build-voice.mjs` on this unit: it would record another voice.
+- No caption changed: they already were the recorded words. The opening's times and moves are now the recording's, so a visitor without sound sees it at the same pace.
+- Replies, hints and "Explain again" are text only; step 3's prompt has its clip of silence. Without the two files the lesson is whole, with the browser's voice.
+- **`test/open.mjs`:** each of the nine picture moves is held against its own word and the time the recording says it, and the page's recording against the table; three new planted faults. Letter `s` now holds the frame back 400 ms: with 40 ms its planted fault could be missed on a busy computer.
+- **`test/phones.mjs`:** both wrong choices in one visit, in both orders, at 375x667 too, with a planted fault. It found one: in step 3, after choice 3 and then 1, Continue lay just under the screen at 375x667 and 360x640. The reply to choice 1 is a sentence shorter; the explanation after it says the same ("More room, so the air slows down").

@@ -10,7 +10,10 @@ const K = window.JetSkillsRT;
 const { PI, cp, gam, sig, sigz, cycle, span, rel, LP } = K;
 const RATIO = '(ratio, no unit)', EX = gam / (gam - 1), RG = LP.ref('const.R');   // 3.5, and the gas constant of air
 const S = {}, MIN = 0.72;   // de Haller's limit
-const pv = (key, a, o) => { if (o && o.first) { K.LASTV = key + ':0'; K.LASTN = a.length; return a[0]; } return cycle(key, a); };
+/* a running mission (kit/fun/short.js) says which type comes next: three types, easy to harder. Otherwise the worked example takes the first,
+   and the rest come round in a cycle. The review page has no missions */
+const pv = (key, a, o) => { const m = window.JetFun && window.JetFun.kind ? window.JetFun.kind(key, a) : -1, i = m >= 0 ? m : o && o.first ? 0 : -1; if (i < 0) return cycle(key, a);
+  if (m >= 0) K.bags[key] = []; K.LASTV = key + ':' + i; K.LASTN = a.length; return a[i]; };
 const rnd = (v, s = 1) => Math.round(v / s) * s, fix = (v, d) => +v.toFixed(d), g5 = v => sig(v, 5);
 const rpmFor = (U, r, s = 10) => rnd(U * 60 / (2 * PI * r), s);
 

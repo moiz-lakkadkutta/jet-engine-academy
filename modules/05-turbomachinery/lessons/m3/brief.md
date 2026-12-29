@@ -12,12 +12,12 @@ Unit id `m3` · module `05-turbomachinery` · exit level **L3**. Topic bank row 
 
 ESN 011's two high-pressure turbine stages (m2) drive its whole high-pressure compressor. Same shaft, same speed, nearly the same power. Yet the compressor needs eleven stages to use what two turbine stages supply. Why so many? The calculation answers it: the limit on slowing the air caps the loading of a compressor stage at about 0.37, so each stage takes about 52 kJ/kg of the 554 kJ/kg, and 554 ÷ 52 is more than ten.
 
-## Watch (≤ 4 min to listen, about 10 with the questions)
+## Watch (≤ 4 min to listen, about 15 with the questions)
 
 | Ch | Steps | What happens |
 |---|---|---|
 | 0 · Two stages drive eleven | hook, guess | The two turbine stages and the compressor on one shaft; guess what limits a compressor stage (never marked) |
-| 1 · Uphill air | 4 | The passage widens, the air slows, the pressure rises; the slow air at the wall turns back first; de Haller's limit, W₂/W₁ of at least about 0.72, becomes a limit on ψ: the learner works out W₂/W₁ for a loading of 0.5 (number ask, 0.65: too low), and the reply gives the loading the rule allows, about 0.37. The last of the four steps also says what φ does: a faster axial flow slows down by a smaller share, so ψ may be higher, but the air meets the blade closer to the speed of sound. Its "explained again" works one case in full: W₁/U = √(φ² + ((1 + ψ)/2)²), W₂/U = √(φ² + ((1 − ψ)/2)²) at R = 0.5 |
+| 1 · Uphill air | 4 | The learner says what a wider passage does to the air (choices), before the step explains it: the air slows, the pressure rises; the slow air at the wall turns back first; de Haller's limit, W₂/W₁ of at least about 0.72, becomes a limit on ψ: the learner works out W₂/W₁ for a loading of 0.5 (number ask, 0.65: too low), and the reply gives the loading the rule allows, about 0.37. The last of the four steps also says what φ does: a faster axial flow slows down by a smaller share, so ψ may be higher, but the air meets the blade closer to the speed of sound. Its "explained again" works one case in full: W₁/U = √(φ² + ((1 + ψ)/2)²), W₂/U = √(φ² + ((1 − ψ)/2)²) at R = 0.5 |
 | 2 · Count the stages | 4 | Work per stage ψU² (number ask); stages = total work ÷ stage work (the learner derives n, formula ask; then number ask, rounded up) |
 | 3 · Same work, less squeeze | 3 | Stage pressure ratio from the work and the inlet temperature (number ask, first stage); the last stage does the same work on hotter air and gets a smaller ratio; ratios multiply to 17.3. Two things the practice asks for are said here, each with a worked case in "explained again": the temperature rise of a whole compressor from its pressure ratio and efficiency, and why blades get shorter towards the back (denser air, the same mass flow, so less area) |
 
@@ -84,3 +84,48 @@ Core P1, P2, P4, P5, P6, plus:
 - **Taught before tested** (c2's lesson): `m3.limit` in Watch chapter 1, `m3.count` in chapter 2, `m3.stage`, `m3.poly` and `m3.height` in chapter 3. The Do's φ trade is chapter 1. The diffusion factor is not a skill here: m1's optional exam depth already practises it. Name it once in "explain again" as the measure designers use next to de Haller.
 - **Checked by hand:** at φ 0.55, ψ 0.37 and R 0.5, W₁/U = 0.8785 and W₂/U = 0.6338, so W₂/W₁ = 0.721: just inside the limit.
 - **From m2's panel:** the Do must ask for hand-worked values, not only a slider position. The formulas are not printed in problems the learner does alone. A practice picture shows this problem's own triangle, not the opening picture.
+
+# The lesson since December 2026: opening, missions, 3D, a shorter Practise
+
+## The opening, fact by fact (28 December 2026)
+
+The machine is the eight-stage axial-flow compressor of the NACA, designed at Langley in 1938. Sources, all by NASA or the NACA, with the page numbers printed on the page:
+
+- **SP-4305**: J. R. Hansen, *Engineer in Charge: A History of the Langley Aeronautical Laboratory, 1917–1958*, 1987.
+- **SP-4306**: V. P. Dawson, *Engines and Innovation: Lewis Laboratory and American Propulsion Technology*, 1991.
+- **Report 758**: J. T. Sinnette Jr., O. W. Schey, J. A. King, *Performance of NACA Eight-Stage Axial-Flow Compressor Designed on the Basis of Airfoil Theory*, dated 1 August 1944.
+
+| Said or drawn | The source | Where |
+|---|---|---|
+| In 1938, two engineers want to squeeze air with spinning blades | designed by two engineers, named there, in 1938 | SP-4305 p. 221; SP-4306 p. 139 |
+| They plan eight rows, one behind the other | eight stages | Report 758 p. 1, figures 1 to 3 on p. 3 |
+| The first tests go well | the first tests showed that the machine had high potential | SP-4305 p. 222 |
+| In one run, the blades are wrecked | the blades were destroyed during a run in which the compressor stalled | SP-4305 p. 222 |
+| Too weak? One engineer thinks so, and gives up | he believed, incorrectly, that a weakness of the structure would prevent success, and abandoned the project | SP-4305 p. 222 |
+| Others go on, and make the machine better | others went on refining the design (87 percent efficiency at a pressure ratio of 3.42) | SP-4305 p. 222; Report 758 p. 1 |
+| What broke those blades? | not answered in the opening. Step 2's reply says it: the air had stopped following the blades. Step 3's "explain again" says how. The source's word, stall, stands in the symbols list only (GLOSSARY.md) | SP-4305 p. 222 |
+
+- **Our own words, not the source's:** "One row isn't enough". It is what this lesson shows. The sources say nothing about anyone being hurt, so the opening says nothing about it either.
+- **Drawn, not photographed:** the machine follows figure 2 of Report 758 (the upper half of its casing taken off), simplified and not to scale. The source doesn't say which rows broke: the picture breaks the four in the middle. "Rows" are the moving rows; the still vanes between them are left out of the drawing.
+- **What we don't know:** Report 758 describes tests in 1941 and 1942 that a blade failure at 11,000 rpm ended (pp. 2, 6, 13). That may be the same wreck, so the opening does not say that the machine worked after it. The gauge and the whole compressor in that picture stand for the better design, not for one dated test.
+- Nobody is named: not in the opening, and not in the Watch.
+
+## The missions (`fun/missions.js`)
+
+Eight missions build ESN 011's high-pressure compressor: drum (Watch), still vanes (`m3.count`), pressure gauge (`m3.stage`), moving blades (`m3.limit`), thermometer (`m3.poly`), casing (`m3.height`), control computer (`m3.derive`), front vanes (the Do). Then the engine runs. Three right answers of three types finish a skill's mission; mastering it is a longer way, as before. The blades' lengths come from `calc.js`, drawn 1.5 times too long.
+
+## The passage and the stack in 3D (`fun/stack3d.js`)
+
+- **Step 3, after its question, and step 4:** air between moving blades. The slider sets by how many degrees the blades turn the air. The inlet angle is the lesson's (φ 0.55, ψ 0.37) and the axial speed stays the same, so W₂/W₁ is cos β₁ ÷ cos β₂. At 21° the air keeps 72 percent of its speed; at 22° it turns back. Step 3 shows no number, because the rule comes in step 4.
+- **Step 11:** add stages and set the work of each. One stage can do at most 52.06 kJ/kg (the lesson rounds the loading to 0.37: 51.7). Ten stages at 52 reach 520 kJ/kg; eleven at 51 reach 561.
+- **Step 13:** the lesson's own stages, 50.4 kJ/kg each, one after another: 1.48 down to 1.20, together about 17.
+- **Assumed for the picture:** where on the blade the slow air starts and how far it lifts, 26 blades in a row, and all stages giving up at the same work. The page says that a real row has more blades.
+- It never stands at a step that asks, and never names the Do's 610 kJ/kg or its φ.
+
+## The learner acts first (step 3)
+
+The step asks what the wider passage does to the air. Its explanation, its equation, its picture and its 3D button wait for the answer (`kit/fun/find.js`; `fun/quiet.js` keeps the recorded voice silent there). Step 2's reply no longer says "slow it too much", which was the answer to it.
+
+**The voice.** Hope speaks the opening (30.4 s) and the 16 Watch lines (221 s): `voice.js` and `fun/open-voice.js`. The captions are her words, with figures and symbols on the screen. The opening's pictures move at the word they belong to. Replies, hints and "Explain again" are text only. Where the recording can't play, the browser's voice reads.
+
+**The check's questions** come from `fun/m1-check.js`: three of m1's skills, cut out word for word by `fun/from-m1.mjs`, so that the page need not carry m1's other eight. `test/from-m1.mjs` compares both files, draw by draw.
