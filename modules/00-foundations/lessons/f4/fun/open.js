@@ -25,20 +25,20 @@ const ASK = svg('ask', 'A clock face with eight seconds marked, and a question m
 
 /* the one table of times; a recording brings its own. moves: seconds after the sentence's start, at the word the thing belongs to */
 const LINES = [
-  { t: 0, scene: 'down', say: 'An airliner comes in to land. The runway is close.', moves: { fly: .1 } },
-  { t: 4.4, scene: 'down', say: 'Then the pilot decides: not this time. We climb away and try again.' },
-  { t: 9.2, scene: 'levers', say: 'The levers go forward, all the way. That takes half a second.', moves: { push: .8 } },
-  { t: 14.2, scene: 'fan', say: 'But the full thrust is not there yet. One... two... three...', moves: { turn: .1, s1: 2.5, s2: 3.4, s3: 4.3 } },
-  { t: 20.4, scene: 'away', say: 'Then it comes, and the aircraft climbs away.', moves: { up: .3 } },
-  { t: 24.2, scene: 'ask', say: 'The rules for airliners even plan for this wait: eight seconds.', moves: { eight: 3 } },
-  { t: 29, scene: 'ask', say: 'So what is the engine doing all that time?', moves: { ask: .4 } }];
+  { t: 0, scene: 'down', say: 'An airliner comes in to land. The runway is close.', moves: { fly: 0.21 } },
+  { t: 3.81, scene: 'down', say: 'Then the pilot decides: not this time. We climb away and try again.' },
+  { t: 8.81, scene: 'levers', say: 'The levers go forward, all the way. That takes half a second.', moves: { push: 0.79 } },
+  { t: 12.82, scene: 'fan', say: 'But the full thrust is not there yet. One... two... three...', moves: { turn: 0.14, s1: 2.48, s2: 3.55, s3: 4.4 } },
+  { t: 18.57, scene: 'away', say: 'Then it comes, and the aircraft climbs away.', moves: { up: 0.09 } },
+  { t: 21.84, scene: 'ask', say: 'The rules for airliners even plan for this wait: eight seconds.', moves: { eight: 2.71 } },
+  { t: 26.24, scene: 'ask', say: 'So what is the engine doing all that time?', moves: { ask: 0.43 } }];
 const CSS = `.jo .edge{stroke:var(--jo-top);stroke-width:1.2;stroke-linejoin:round}.jo{--jo-hill:color-mix(in srgb,var(--jo-high) 55%,var(--jo-top))}
 .jo .fly{transform:translate(150px,-58px)}.jo.m-fly .fly{transform:none;transition:transform 8.5s linear}
 .jo .lev{transform:rotate(38deg)}.jo.m-push .lev{transform:rotate(-34deg);transition:transform .5s ease-in-out}
 .jo.m-turn .rot{animation:f4-turn 7s cubic-bezier(.5,0,.8,.6) both}@keyframes f4-turn{to{transform:rotate(1500deg)}}
 .jo .up{transform:translate(70px,46px)}.jo.m-up .up{transform:translate(-26px,-22px);transition:transform 4s ease-in}`;
 
-window.JetOpen.make({ id: 'f4', lines: LINES, end: 32.5, css: CSS, voice: () => window.F4_OPEN_VOICE, scenes: { down: DOWN, levers: LEVERS, fan: FAN, away: AWAY, ask: ASK },
+window.JetOpen.make({ id: 'f4', lines: LINES, end: 28.6, css: CSS, voice: () => window.F4_OPEN_VOICE, scenes: { down: DOWN, levers: LEVERS, fan: FAN, away: AWAY, ask: ASK },
   safe: { from: 1, to: 4, text: 'Normal and safe. Every crew practises it.' },
   card: { title: 'Meet ESN 011', who: 'This is ESN 011, the airliner engine you help to build and test in this course. A rule says how fast it must answer the levers.', can: 'At the end you can work out how long an engine takes to answer, and choose how slowly its fan may turn before a landing.' } });
 })();
