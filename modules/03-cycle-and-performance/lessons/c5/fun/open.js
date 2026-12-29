@@ -38,15 +38,15 @@ const ESN = () => { const e = window.JetPics.engineCut({ p: 'jo-e', spin: '.6s' 
 
 /* the one table of times; a recording brings its own */
 const LINES = [
-  { t: 0, scene: 'shop', say: 'Norway, 1903. A Norwegian engineer wants an engine without pistons.', moves: { sheet: 1.6 } },
-  { t: 5.4, scene: 'flow', say: 'A compressor squeezes air, fire heats it, and the hot gas turns a turbine.', moves: { air: 0.4, fire: 2.1, gas: 3.4 } },
-  { t: 11.2, scene: 'want', say: 'But the turbine must drive the compressor.', moves: { give: 0.4 } },
-  { t: 14, scene: 'want', say: 'And the compressor wants more than the turbine can give!', moves: { need: 0.5, more: 1.7 } },
-  { t: 17.8, scene: 'both', say: 'So he changes both.', moves: { one: 0.5, two: 1.1 } },
-  { t: 20.2, scene: 'run', say: 'Then, one morning in June, the engine runs, and something is left over!', moves: { runs: 1.6, left: 3.4 } },
-  { t: 25.2, scene: 'run', say: 'Eleven horsepower.', moves: { hp: 0 } },
-  { t: 27.2, scene: 'esn', say: 'Every squeeze has its price.', moves: { ring: 0.4 } },
-  { t: 29.6, scene: 'esn', say: 'What makes it so high?', moves: { ask: 0.4 } }];
+  { t: 0, scene: 'shop', say: 'Norway, 1903. A Norwegian engineer wants an engine without pistons.', moves: { sheet: 3.11 } },
+  { t: 6.08, scene: 'flow', say: 'A compressor squeezes air, fire heats it, and the hot gas turns a turbine.', moves: { air: 1.14, fire: 2, gas: 3.5 } },
+  { t: 11.73, scene: 'want', say: 'But the turbine must drive the compressor.', moves: { give: 1.07 } },
+  { t: 14.27, scene: 'want', say: 'And the compressor wants more than the turbine can give!', moves: { need: 0.74, more: 1 } },
+  { t: 17.56, scene: 'both', say: 'So he changes both.', moves: { one: 0.39, two: 0.75 } },
+  { t: 19.42, scene: 'run', say: 'Then, one morning in June, the engine runs, and something is left over!', moves: { runs: 2.29, left: 3.68 } },
+  { t: 24.47, scene: 'run', say: 'Eleven horsepower.', moves: { hp: 0 } },
+  { t: 26.7, scene: 'esn', say: 'Every squeeze has its price.', moves: { ring: 0.29 } },
+  { t: 29.06, scene: 'esn', say: 'What makes it so high?', moves: { ask: 0.25 } }];
 const mix = s => s.split(' ').map(m => { const [n, a, p, b] = m.split(','); return `--jo-${n}:color-mix(in srgb,var(--jo-${a}) ${p}%,var(--jo-${b}))`; }).join(';');
 const CSS = `.jo{${mix('gold,sun,70,text rose,tail,45,high brown,tail,45,metal-4 pale,sun,45,text plank,brown,72,sun plank2,brown,70,top wall,plank,34,top floor,plank2,70,top hill,high,62,top water,high,60,cold coat,metal-3,55,top cap,metal-4,70,top skin,paper,70,tail')}}
 .jo :is([data-x],.k-x){}
@@ -61,7 +61,7 @@ const CSS = `.jo{${mix('gold,sun,70,text rose,tail,45,high brown,tail,45,metal-4
 @keyframes jo-flow{to{stroke-dashoffset:-26}}@keyframes jo-turn{to{stroke-dashoffset:-13.2}}
 @media (max-height:480px) and (min-width:560px){.jo .cut{clip-path:inset(0 0 0 0)}}`.replace('.jo :is([data-x],.k-x){}\n', '');
 
-window.JetOpen.make({ id: 'c5', lines: LINES, end: 32.4, css: CSS, voice: () => window.C5_OPEN_VOICE, scenes: { shop: SHOP, flow: FLOW, want: WANT, both: BOTH, run: RUN, esn: ESN() },
+window.JetOpen.make({ id: 'c5', lines: LINES, end: 30.36, css: CSS, voice: () => window.C5_OPEN_VOICE, scenes: { shop: SHOP, flow: FLOW, want: WANT, both: BOTH, run: RUN, esn: ESN() },
   card: { title: 'Meet ESN 011', who: 'This is ESN 011, the airliner engine you help to build and test in this course.',
     can: 'At the end you can work out how hot a real compressor makes the air, how much work its losses cost, and how a turbine wins some of it back. Then you find how hard ESN 011 may squeeze on a hot day.' } });
 })();
