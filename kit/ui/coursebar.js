@@ -146,7 +146,15 @@
 
   /* ---------------------------------------------------------------- the progress-code dialog */
   let dlg = null;
-  function plural(n) { return n + (n === 1 ? ' concept' : ' concepts'); }
+  function plural(n, one) { return n + ' ' + (one || 'concept') + (n === 1 ? '' : 's'); }
+  /* what a pasted code added: 'Added 2 concepts and practice for 3 skills.' ('' when only the finale line, or nothing) */
+  function addedText(r) {
+    const p = [];
+    if (r.added) p.push(plural(r.added));
+    if (r.practice) p.push('practice for ' + plural(r.practice, 'skill'));
+    if (r.steps) p.push(plural(r.steps, 'completed step'));
+    return p.length ? 'Added ' + (p.length > 1 ? p.slice(0, -1).join(', ') + ' and ' : '') + p[p.length - 1] + '.' : '';
+  }
   function openCode(opener) {
     lastOpener = opener || D.activeElement;
     if (dlg) dlg.remove();
@@ -155,9 +163,9 @@
     back.appendChild(dlg);
     const hd = h('h2', { id: 'jcb-dlg-h', tabindex: '-1' }, 'Progress code');
     dlg.appendChild(hd);
-    const code = C.code();
+    const code = C.fullCode();
     dlg.appendChild(h('p', null, code ? 'Your progress as one line of text. Paste it into the course in another browser to carry your progress there.'
-      : 'You have not learned any concepts in this browser yet, so there is no code to copy.'));
+      : 'There is no progress in this browser yet, so there is no code to copy.'));
     const out = h('input', { class: 'jcb-field', type: 'text', readonly: '', value: code, 'aria-label': 'Your progress code' });
     const copy = h('button', { class: 'jcb-btn jcb-primary', type: 'button' }, 'Copy code');
     const copyMsg = h('p', { class: 'jcb-msg', 'aria-live': 'polite' });
@@ -180,9 +188,10 @@
       const r = C.applyCode(inp.value);
       if (!r.ok) { msg.textContent = r.error + ' Nothing changed.'; msg.classList.add('jcb-err'); return; }
       msg.classList.remove('jcb-err');
-      msg.textContent = r.added ? 'Added ' + plural(r.added) + '.' + (r.ownEngine ? ' The finale line is signed.' : '')
-        : (r.ownEngine ? 'The finale line is signed.' : 'Nothing new: this browser already has all of it.');
-      if (r.added || r.ownEngine) root.dispatchEvent(new root.CustomEvent('jet:progress', { detail: { added: r.added } }));
+      const added = addedText(r), fresh = !!added || r.ownEngine;
+      msg.textContent = [added, r.ownEngine ? 'The finale line is signed.' : '', fresh ? '' : 'Nothing new: this browser already has all of it.',
+        fresh && !r.saved ? 'This browser cannot save it, so it lasts only until you close this page.' : ''].filter(Boolean).join(' ');
+      if (fresh) root.dispatchEvent(new root.CustomEvent('jet:progress', { detail: { added: r.added } }));
     });
     inp.addEventListener('keydown', e => { if (e.key === 'Enter') go.click(); });
     const close = h('button', { class: 'jcb-btn', type: 'button' }, 'Close');
