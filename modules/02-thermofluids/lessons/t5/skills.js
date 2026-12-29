@@ -1,160 +1,240 @@
-/* Jet Engine Academy · unit t5 skills (plan v2 §3). SKELETON (tools/new-unit.mjs, 2026-12-29): each generator below is a
-   placeholder that passes the checks; replace it with the skill's own problems on many machines (rule 7).
+/* Jet Engine Academy · unit t5 skills (plan v2 §3): a line drawn around a part, and what crosses it: kilograms, push, energy.
    Loaded after the runtime, kit/lesson/skills-runtime.js, which documents the problem format and the rules.
-   Skill ids are frozen once merged: a renamed id needs an entry in the migration map. */
+   Skill ids are frozen once learners have progress on them: a renamed id needs an entry in the migration map.
+   Water and air keep their speed in a turn here (no friction), as the Watch says; every part is held still. fair() redraws a problem where a
+   named mistake would land on, or near, a right value; late() redraws one that right 3-figure working would miss. test/routes.mjs draws thousands. */
 (function () {
 'use strict';
-const K = window.JetSkillsRT;
-const { sig, span, cycle, rel } = K;
-const S = {};
-/* the types of a skill in turn: gen(r, o) { return pv('key', [() => …, () => …], o)(); } A mission asks for its own three (kit/fun/short.js, order in fun/missions.js), the full practice draws as always */
-const pv = (key, a, o) => { const m = window.JetFun && window.JetFun.kind ? window.JetFun.kind(key, a) : -1, i = m >= 0 ? m : o && o.first ? 0 : -1; if (i < 0) return cycle(key, a); if (m >= 0) K.bags[key] = []; K.LASTV = key + ':' + i; K.LASTN = a.length; return a[i]; };
+const K = window.JetSkillsRT, { cp, sig, cycle } = K, span = (...a) => +K.span(...a).toFixed(6), D = Math.PI / 180, cosd = d => Math.cos(d * D), sind = d => Math.sin(d * D);
+const S = {}, LHV = K.LP.ref('const.LHV'), KG = 'kg/s';
+/* a running mission (kit/fun/short.js) says which type comes next; otherwise the worked example takes the first, and the rest come round in a cycle */
+const pv = (key, a, o) => { const m = window.JetFun && window.JetFun.kind ? window.JetFun.kind(key, a) : -1, i = m >= 0 ? m : o && o.first ? 0 : -1; if (i < 0) return cycle(key, a);
+  if (m >= 0) K.bags[key] = []; K.LASTV = key + ':' + i; K.LASTN = a.length; return a[i]; };
+const s3 = v => v === 0 ? 0 : 0.5 * 10 ** (Math.floor(Math.log10(Math.abs(v))) - 2), r3 = v => +v.toPrecision(3), r4 = v => +v.toPrecision(4);
+const tl = (v, p = 0.01) => Math.max(Math.abs(v) * p, s3(v) * 1.001);
+const mixed = T => T.some(([t, m]) => [t, r3(t)].some(y => T.reduce((a, b) => Math.abs(b[0] - y) < Math.abs(a[0] - y) ? b : a)[1] !== m));
+const fair = make => { for (let i = 0; i < 500; i++) { const p = make(), hit = (v, tol, T) => (T || []).some(([t]) => Math.min(Math.abs(t - v), Math.abs(r3(t) - v)) <= 1.55 * tol);
+  if (!p.redraw && !mixed(p.traps) && r3(p.ans) !== 1000 && !hit(p.ans, p.tol, p.traps) && !p.steps.some(s => hit(s.v, s.tol, s.traps) || s.key && s.traps && mixed(s.traps))) return p; } throw new Error('t5 skills: no fair draw'); };
+/* right working with each of n in-between values in full, to 4 or to 3 figures must land on the answer */
+const late = (n, way, v, tol) => { for (let b = 0; b < 3 ** n; b++) for (const x of way((i, y) => { const f = Math.floor(b / 3 ** i) % 3; return f ? +y.toPrecision(5 - f) : y; })) if (Math.abs(x - v) > tol || Math.abs(r3(x) - v) > tol) return true; return false; };
+const KEEP = 'Keep full precision, or at least 4 figures, until the last step. Give 3 figures.';
+/* which story a problem tells: the next one each time the learner has finished a problem since (JetPractice's count) */
+const TOLD = {}, tell = (id, k, o, n) => { if (o && o.story !== undefined) return o.story % n; const J = window.JetPractice, t = J && J.skill ? (J.skill(id) || {}).tries : undefined; if (typeof t !== 'number') return o && o.solo ? 1 % n : 0;
+  const key = id + k, a = TOLD[key]; if (!a) TOLD[key] = { t, i: t % n }; else if (a.t !== t) { a.t = t; a.i = (a.i + 1) % n; } return TOLD[key].i; };
+const area = d => Math.PI * d * d / 4;
+const areaStep = (mm, label) => { const A = area(mm / 1000); return { label, show: `π × ${sig(mm / 1000)}² ÷ 4`, v: A, unit: 'm²', tol: tl(A), traps: [[4 * A, 'That used the diameter as the radius. Area = π × d² ÷ 4.'], [A * 1e6, 'That is in mm². Turn the diameter into metres first.'], [A * 4 / Math.PI, 'That is a square. A round opening has π × d² ÷ 4.']] }; };
 
+/* ---------- kilograms ---------- */
 S['t5.mass'] = {
-  title: "Balance the kilograms", unit: 't5',
-  /* placeholder generator (mass = mass flow × time) with three types, easy to harder; replace with this skill's own problems */
-  gen(r, o) {
-    const m = span(r, 20, 1500, 1), t = span(r, 10, 600, 1), M = m * t, hints = ['Mass = mass flow × time.', 'kg/s × s = kg.'];
-    return pv('t5.mass', [
-      () => ({ ctx: `Placeholder problem. A duct passes ${sig(m)} kg/s of air for ${sig(t)} s. How many kilograms of air pass?`,
-        givens: [['mass flow ṁ', m, 'kg/s'], ['time t', t, 's']],
-        steps: [{ label: 'Mass', show: `${sig(m)} kg/s × ${sig(t)} s`, v: M, unit: 'kg' }],
-        ask: 'Mass', ans: M, unit: 'kg', tol: rel(M, 0.005),
-        traps: [[m / t, 'Multiply, do not divide: kg/s × s = kg.'], [M * 60, 'The time is already in seconds: no factor of 60.']],
-        hints, sense: 'Placeholder sense check: answers here run from 100 to 1,000,000 kg.' }),
-      () => ({ ctx: `Placeholder problem. A duct passes ${sig(m)} kg/s of air. In what time do ${sig(M)} kg pass?`,
-        givens: [['mass flow ṁ', m, 'kg/s'], ['mass M', M, 'kg']],
-        steps: [{ label: 'Time', show: `${sig(M)} kg ÷ ${sig(m)} kg/s`, v: t, unit: 's' }],
-        ask: 'Time', ans: t, unit: 's', tol: rel(t, 0.005),
-        traps: [[m / M, 'Inverted: divide the mass by the mass flow.'], [t / 60, 'That is in minutes. Give it in seconds.']],
-        hints, sense: 'Placeholder sense check: answers here run from 9 to 601 s.' }),
-      () => ({ ctx: `Placeholder problem. ${sig(M)} kg of air pass through a duct in ${sig(t)} s. What is the mass flow?`,
-        givens: [['mass M', M, 'kg'], ['time t', t, 's']],
-        steps: [{ label: 'Mass flow', show: `${sig(M)} kg ÷ ${sig(t)} s`, v: m, unit: 'kg/s' }],
-        ask: 'Mass flow', ans: m, unit: 'kg/s', tol: rel(m, 0.005),
-        traps: [[t / M, 'Inverted: divide the mass by the time.'], [m * 60, 'That is for one minute. Give it for one second.']],
-        hints, sense: 'Placeholder sense check: answers here run from 19 to 1,501 kg/s.' })
-    ], o)();
+  title: 'Balance the kilograms', unit: 't5',
+  intro: `Draw a line around the part. When it runs steadily, the kilograms that go in each second also come out. One stream carries ṁ = ρAV: density × area × speed. ${KEEP}`,
+  gen(r, o) { const k = pv('t5.mass', ['pipe', 'bleed', 'burner', 'heat', 'join'], o); return fair(() => S['t5.mass'].make(r, k, o)); },
+  make(r, k, o) {
+    const say = (...a) => a[tell('t5.mass', k, o, a.length)];
+    if (k === 'pipe') {
+      const d = span(r, 40, 120, 5), V = span(r, 1.5, 6, 0.1), A = area(d / 1000), v = 1000 * A * V, tol = tl(v);
+      return { redraw: late(1, q => [1000 * q(0, A) * V], v, tol), ctx: say(`A pump station fills a fire engine through a round hose, ${sig(d)} mm across inside. The water flows at ${sig(V)} m/s. Water has 1,000 kg in each cubic metre. How many kilograms of water arrive each second?`,
+          `Cooling water runs through a round pipe to an engine test stand. The pipe is ${sig(d)} mm across inside, and the water moves at ${sig(V)} m/s. Its density is 1,000 kg/m³. How many kilograms pass each second?`),
+        givens: [['diameter d', d, 'mm'], ['speed V', V, 'm/s'], ['density ρ', 1000, 'kg/m³']], steps: [areaStep(d, 'Area'), { label: 'Kilograms each second', show: `ṁ = ρAV = 1,000 × ${sig(A)} × ${sig(V)}`, v, unit: KG, tol }],
+        ask: 'Mass flow ṁ', ans: v, unit: KG, tol, multi: true, traps: [[4 * v, 'That used the diameter as the radius. Area = π × d² ÷ 4.'], [v / 1000, 'That is the volume, in m³ each second. Multiply by the density.'], [v * 4 / Math.PI, 'That is a square opening. A round one has π × d² ÷ 4.'], [v * 1e6, 'The diameter was in mm. Turn it into metres first.']],
+        hints: ['Area first: π × d² ÷ 4, with d in metres.', 'Then ṁ = ρAV.'], sense: 'About 2 to 70 kg. One litre of water is one kilogram, so this is also litres each second.' };
+    }
+    if (k === 'bleed') {
+      const W = span(r, 35, 95, 1), a = span(r, 2, 6, 0.1), b = span(r, 3, 9, 0.1), rho = span(r, 9, 16, 0.5), V = span(r, 105, 145, 1), out = W - a - b, A = r3(out / rho / V), v = out / (rho * A), tol = tl(v);
+      return { redraw: late(2, q => [q(0, out) / q(1, rho * A), q(0, out) / rho / A], v, tol), ctx: say(`A compressor takes in ${sig(W)} kg of air each second. On the way, ${sig(a)} kg/s are led away to the cabin and ${sig(b)} kg/s to cool the turbine. The rest leaves through a ring of ${sig(A)} m², where its density is ${sig(rho)} kg/m³. How fast does it leave?`,
+          `An engineer draws a line around a compressor on a test stand. ${sig(W)} kg/s of air cross it going in. Two pipes take ${sig(a)} kg/s and ${sig(b)} kg/s out at the side. All the other air leaves at the end, through ${sig(A)} m², at a density of ${sig(rho)} kg/m³. What is its speed there?`),
+        givens: [['air in', W, KG], ['led away', a, KG], ['and', b, KG], ['exit area A', A, 'm²'], ['exit density ρ', rho, 'kg/m³']],
+        steps: [{ label: 'Air that is left', show: `${sig(W)} − ${sig(a)} − ${sig(b)}`, v: out, unit: KG, tol: tl(out), traps: [[W + a + b, 'The two pipes take air out of the box: subtract them.'], [W - a, 'There is a second pipe. Subtract both.'], [W - b, 'There is a second pipe. Subtract both.']] }, { label: 'Exit speed', show: `V = ṁ ÷ (ρA) = ${sig(out)} ÷ (${sig(rho)} × ${sig(A)})`, v, unit: 'm/s', tol }],
+        ask: 'Exit speed V', ans: v, unit: 'm/s', tol, multi: true, traps: [[W / (rho * A), 'That is all the air. Some of it left through the two pipes: subtract it first.'], [(W + a + b) / (rho * A), 'The two pipes take air out of the box: subtract them.'], [out / A, 'You left out the density: V = ṁ ÷ (ρA).'], [out * rho * A, 'Divide by ρA: from ṁ = ρAV follows V = ṁ ÷ (ρA).']],
+        hints: ['What goes in each second also comes out. Subtract the two pipes.', 'V = ṁ ÷ (ρA).'], sense: 'About 100 to 150 m/s: a usual speed for air that leaves a compressor.' };
+    }
+    if (k === 'burner') {
+      const W = span(r, 18, 60, 1), f = span(r, 0.4, 1.4, 0.05), rho = span(r, 0.4, 0.6, 0.01), V = span(r, 250, 420, 5), out = W + f, A = r3(out / rho / V), v = out / (rho * A), tol = tl(v);
+      return { ctx: say(`A small jet engine takes in ${sig(W)} kg/s of air and burns ${sig(f)} kg/s of fuel. The hot gas leaves through a nozzle of ${sig(A)} m². Its density there is ${sig(rho)} kg/m³. How fast does the gas leave?`,
+          `On a test stand, ${sig(W)} kg of air and ${sig(f)} kg of fuel go into an engine every second. All of it leaves through one round opening of ${sig(A)} m², as gas with a density of ${sig(rho)} kg/m³. What is the speed of that gas?`), redraw: late(2, q => [q(0, out) / q(1, rho * A), q(0, out) / rho / A], v, tol),
+        givens: [['air in', W, KG], ['fuel in', f, KG], ['exit area A', A, 'm²'], ['exit density ρ', rho, 'kg/m³']],
+        steps: [{ label: 'Gas out', show: `${sig(W)} + ${sig(f)}`, v: out, unit: KG, tol: tl(out, 0.005), traps: [[W - f, 'The fuel goes into the box as well: add it.']] }, { label: 'Exit speed', show: `V = ṁ ÷ (ρA) = ${sig(out)} ÷ (${sig(rho)} × ${sig(A)})`, v, unit: 'm/s', tol }],
+        ask: 'Exit speed V', ans: v, unit: 'm/s', tol, multi: true, traps: [[W / (rho * A), 'That leaves out the fuel. It goes in, so it also comes out: add it.'], [(W - f) / (rho * A), 'The fuel goes into the box as well: add it.'], [out / A, 'You left out the density: V = ṁ ÷ (ρA).'], [out * rho * A, 'Divide by ρA: from ṁ = ρAV follows V = ṁ ÷ (ρA).']],
+        hints: ['Two streams go in: air and fuel. Together they come out.', 'V = ṁ ÷ (ρA).'], sense: 'About 250 to 420 m/s. The fuel adds only 1 to 8 % to the kilograms: its work is the heat.' };
+    }
+    if (k === 'heat') {
+      const p = span(r, 100, 104, 0.5), a = span(r, 1.12, 1.24, 0.01), b = span(r, 0.55, 0.85, 0.01), V = span(r, 8, 24, 0.5), v = V * a / b, tol = tl(v);
+      return { redraw: late(1, q => [V * q(0, a / b), q(0, V * a) / b], v, tol), ctx: say(`A straight duct with a heater in it brings warm air to a hall. Everywhere it is just as wide. The air enters at ${sig(V)} m/s, with ${sig(a)} kg in each cubic metre. Behind the heater there are only ${sig(b)} kg in each cubic metre. The pressure is ${sig(p)} kPa. How fast does the air leave?`,
+          `Air at ${sig(p)} kPa flows into a drying tunnel at ${sig(V)} m/s. Its density is ${sig(a)} kg/m³. Burners outside the tunnel wall warm it, and at the end its density is ${sig(b)} kg/m³. The tunnel is equally wide all along. What is the speed of the air at the end?`),
+        givens: [['speed in V₁', V, 'm/s'], ['density in ρ₁', a, 'kg/m³'], ['density out ρ₂', b, 'kg/m³'], ['pressure', p, 'kPa']],
+        steps: [{ label: 'Density ratio', show: `ρ₁ ÷ ρ₂ = ${sig(a)} ÷ ${sig(b)}`, v: a / b, unit: '', tol: tl(a / b), traps: [[b / a, 'The ratio is turned over. Lighter air must move faster to carry the same kilograms.']] }, { label: 'Speed out', show: `V₂ = V₁ × ρ₁ ÷ ρ₂ = ${sig(V)} × ${sig(a / b)}`, v, unit: 'm/s', tol }],
+        ask: 'Speed out V₂', ans: v, unit: 'm/s', tol, traps: [[V, 'Same width, but not the same speed: each cubic metre is lighter now. Which stays the same, the cubic metres or the kilograms?'], [V * b / a, 'The ratio is turned over. Lighter air must move faster to carry the same kilograms.'], [V * a, 'That is the kilograms through each square metre. Divide by the density at the end.']],
+        hints: ['The kilograms each second stay the same: ρ₁AV₁ = ρ₂AV₂.', 'The area is the same on both sides, so it cancels. You do not need the pressure.'], sense: 'About 10 to 53 m/s: faster by as much as the air got lighter.' };
+    }
+    const a = span(r, 0.05, 0.12, 0.005), b = span(r, 0.03, 0.08, 0.005), Va = span(r, 8, 16, 0.5), Vb = span(r, 5, 14, 0.5), da = span(r, 1.0, 1.1, 0.01), db = span(r, 1.2, 1.3, 0.01), dc = span(r, 1.12, 1.18, 0.01), c = span(r, 0.1, 0.2, 0.01), m1 = da * a * Va, m2 = db * b * Vb, sum = m1 + m2, v = sum / (dc * c), tol = tl(v, 0.012);
+    return { redraw: a === b || late(3, q => [q(2, q(0, m1) + q(1, m2)) / (dc * c)], v, tol), ctx: say(`An aircraft’s cabin air is mixed in a box. Warm air comes in through ${sig(a)} m² at ${sig(Va)} m/s, with ${sig(da)} kg in each cubic metre. Cold air comes in through ${sig(b)} m² at ${sig(Vb)} m/s, with ${sig(db)} kg in each. The mix leaves through one duct of ${sig(c)} m², with ${sig(dc)} kg in each cubic metre. How fast?`,
+        `Two ducts join in a test hall. The first has ${sig(a)} m², air of ${sig(da)} kg/m³ at ${sig(Va)} m/s. The second has ${sig(b)} m², air of ${sig(db)} kg/m³ at ${sig(Vb)} m/s. The joined duct has ${sig(c)} m², and the air in it ${sig(dc)} kg/m³. How fast does the air move in the joined duct?`),
+      givens: [['A₁', a, 'm²'], ['V₁', Va, 'm/s'], ['ρ₁', da, 'kg/m³'], ['A₂', b, 'm²'], ['V₂', Vb, 'm/s'], ['ρ₂', db, 'kg/m³'], ['A₃', c, 'm²'], ['ρ₃', dc, 'kg/m³']],
+      steps: [{ label: 'First stream', show: `${sig(da)} × ${sig(a)} × ${sig(Va)}`, v: m1, unit: KG, tol: tl(m1) }, { label: 'Second stream', show: `${sig(db)} × ${sig(b)} × ${sig(Vb)}`, v: m2, unit: KG, tol: tl(m2) }, { label: 'Speed of the mix', show: `V₃ = (ṁ₁ + ṁ₂) ÷ (ρ₃A₃) = ${sig(sum)} ÷ (${sig(dc)} × ${sig(c)})`, v, unit: 'm/s', tol }],
+      ask: 'Speed V₃', ans: v, unit: 'm/s', tol, multi: true, traps: [[Va + Vb, 'Speeds do not add up. Kilograms do: work out each stream’s ρAV.'], [(Va + Vb) / 2, 'That is the average of the speeds. Add the kilograms, then divide by ρ₃A₃.'], [m1 / (dc * c), 'That is the first stream alone. Add the second.'], [m2 / (dc * c), 'That is the second stream alone. Add the first.'], [sum / c, 'You left out the density of the mix: divide by ρ₃A₃.']],
+      hints: ['Work out the kilograms of each stream: ṁ = ρAV.', 'Both go out through one duct: V₃ = (ṁ₁ + ṁ₂) ÷ (ρ₃A₃).'], sense: 'About 3 to 28 m/s. Both streams’ kilograms leave through one opening.' };
   }
 };
 
+/* ---------- push from a stream that is turned ---------- */
+const PLUS = 'The sign is turned round: it is 1 − cos θ. A stream that comes back pushes hardest.', SINE = 'That used sin θ, the part to the side. Along the jet it is cos θ.', LEAVES = 'That is only what leaves. The push is what arrives minus what leaves.';
 S['t5.turn'] = {
-  title: "Push from a stream that is turned", unit: 't5',
-  /* placeholder generator (mass = mass flow × time) with three types, easy to harder; replace with this skill's own problems */
-  gen(r, o) {
-    const m = span(r, 20, 1500, 1), t = span(r, 10, 600, 1), M = m * t, hints = ['Mass = mass flow × time.', 'kg/s × s = kg.'];
-    return pv('t5.turn', [
-      () => ({ ctx: `Placeholder problem. A duct passes ${sig(m)} kg/s of air for ${sig(t)} s. How many kilograms of air pass?`,
-        givens: [['mass flow ṁ', m, 'kg/s'], ['time t', t, 's']],
-        steps: [{ label: 'Mass', show: `${sig(m)} kg/s × ${sig(t)} s`, v: M, unit: 'kg' }],
-        ask: 'Mass', ans: M, unit: 'kg', tol: rel(M, 0.005),
-        traps: [[m / t, 'Multiply, do not divide: kg/s × s = kg.'], [M * 60, 'The time is already in seconds: no factor of 60.']],
-        hints, sense: 'Placeholder sense check: answers here run from 100 to 1,000,000 kg.' }),
-      () => ({ ctx: `Placeholder problem. A duct passes ${sig(m)} kg/s of air. In what time do ${sig(M)} kg pass?`,
-        givens: [['mass flow ṁ', m, 'kg/s'], ['mass M', M, 'kg']],
-        steps: [{ label: 'Time', show: `${sig(M)} kg ÷ ${sig(m)} kg/s`, v: t, unit: 's' }],
-        ask: 'Time', ans: t, unit: 's', tol: rel(t, 0.005),
-        traps: [[m / M, 'Inverted: divide the mass by the mass flow.'], [t / 60, 'That is in minutes. Give it in seconds.']],
-        hints, sense: 'Placeholder sense check: answers here run from 9 to 601 s.' }),
-      () => ({ ctx: `Placeholder problem. ${sig(M)} kg of air pass through a duct in ${sig(t)} s. What is the mass flow?`,
-        givens: [['mass M', M, 'kg'], ['time t', t, 's']],
-        steps: [{ label: 'Mass flow', show: `${sig(M)} kg ÷ ${sig(t)} s`, v: m, unit: 'kg/s' }],
-        ask: 'Mass flow', ans: m, unit: 'kg/s', tol: rel(m, 0.005),
-        traps: [[t / M, 'Inverted: divide the mass by the time.'], [m * 60, 'That is for one minute. Give it for one second.']],
-        hints, sense: 'Placeholder sense check: answers here run from 19 to 1,501 kg/s.' })
-    ], o)();
+  title: 'Push from a stream that is turned', unit: 't5',
+  intro: `Push = what arrives − what leaves, along one direction. A stream carries ṁV. Turned by an angle θ, counted from straight on, it leaves with ṁV × cos θ along the jet: less than zero once it comes back. So the push is ṁV(1 − cos θ). ${KEEP}`,
+  gen(r, o) { const k = pv('t5.turn', ['cup', 'wall', 'chute', 'hose', 'engine'], o); return fair(() => S['t5.turn'].make(r, k, o)); },
+  make(r, k, o) {
+    const say = (...a) => a[tell('t5.turn', k, o, a.length)];
+    const beam = (mV, t) => [{ label: 'The jet’s ṁV', show: '', v: mV, unit: 'N', tol: tl(mV) }, { label: '1 − cos θ', show: `1 − cos ${sig(t)}°`, v: 1 - cosd(t), unit: '', tol: tl(1 - cosd(t)), traps: [[1 + cosd(t), PLUS], [cosd(t), 'That is cos θ alone. Take it away from 1.'], [sind(t), SINE]] }];
+    const slips = (mV, t) => [[mV * (1 + cosd(t)), PLUS], [mV * sind(t), SINE], [mV, 'That is the jet’s own ṁV, the push of a flat plate. This stream is turned by another angle: multiply by 1 − cos θ.'], [mV * Math.abs(cosd(t)), LEAVES]];
+    if (k === 'cup') {
+      const m = span(r, 3, 45, 0.5), V = span(r, 18, 60, 1), t = span(r, 150, 172, 1), mV = m * V, v = mV * (1 - cosd(t)), tol = tl(v), st = beam(mV, t); st[0].show = `${sig(m)} × ${sig(V)}`;
+      return { redraw: late(2, q => [q(0, mV) * q(1, 1 - cosd(t))], v, tol), ctx: say(`A water wheel’s bucket is held still for a test. A jet of ${sig(m)} kg/s hits it at ${sig(V)} m/s. The bucket turns the water by ${sig(t)}°, almost back the way it came. There is no friction. How hard does the water push the bucket along the jet?`,
+          `A round steel cup stands in front of a nozzle. ${sig(m)} kg of water hit it each second, at ${sig(V)} m/s. They leave just as fast, turned by ${sig(t)}°. What is the push on the cup, along the jet?`),
+        givens: [['mass flow ṁ', m, KG], ['speed V', V, 'm/s'], ['turned by θ', t, '°']], steps: [...st, { label: 'Push', show: `F = ṁV(1 − cos θ) = ${sig(mV)} × ${sig(1 - cosd(t))}`, v, unit: 'N', tol }],
+        ask: 'Push F', ans: v, unit: 'N', tol, multi: true, traps: slips(mV, t), hints: ['The jet arrives with ṁV. It leaves with ṁV × cos θ along the jet, and past 90° that is below zero.', 'F = ṁV(1 − cos θ).'], sense: 'Nearly 2 × ṁV: the water is stopped, and then thrown back.' };
+    }
+    if (k === 'wall') {
+      const m = span(r, 2, 16, 0.5), V = span(r, 12, 45, 1), h = span(r, 5, 30, 1), v = m * V, tol = tl(v);
+      return { ctx: say(`A garden wall is cleaned with a jet of water: ${sig(m)} kg/s at ${sig(V)} m/s, straight at the wall. All the water runs off to the sides. The wall is ${sig(h)} cm thick. How hard does the water push the wall?`,
+          `A flat steel plate, ${sig(h)} mm thick, stands across a jet of water. The jet brings ${sig(m)} kg each second, at ${sig(V)} m/s. The water leaves along the plate, to all sides. What is the push on the plate?`),
+        givens: [['mass flow ṁ', m, KG], ['speed V', V, 'm/s'], ['thickness', h, tell('t5.turn', k, o, 2) ? 'mm' : 'cm']], steps: [{ label: 'What leaves along the jet', show: 'ṁV × cos 90° = 0', v: 0, unit: 'N', tol: 0.5, traps: [[v, 'That is what arrives. Turned by 90°, how much speed is left along the jet?']] }, { label: 'Push', show: `F = ṁV − 0 = ${sig(m)} × ${sig(V)}`, v, unit: 'N', tol }],
+        ask: 'Push F', ans: v, unit: 'N', tol, traps: [[2 * v, 'That is for water that comes straight back. Here it leaves to the side.'], [v * V / 2, 'That is the power of the jet. The push is ṁ × V.'], [m * V * V, 'That multiplied by the speed twice. ṁ is already in kilograms each second.'], [v * h, 'The thickness does not matter: only what crosses the line counts.']],
+        hints: ['Along the jet, the water brings ṁV. How much of that is left when it leaves to the side?', 'F = ṁV. You do not need the thickness.'], sense: 'About 24 to 720 N. Only the speed along the jet counts, so water that leaves to the side takes nothing away.' };
+    }
+    if (k === 'chute') {
+      const m = span(r, 8, 60, 1), V = span(r, 14, 40, 1), t = span(r, 35, 75, 1), mV = m * V, v = mV * (1 - cosd(t)), tol = tl(v, 0.012), st = beam(mV, t); st[0].show = `${sig(m)} × ${sig(V)}`;
+      return { redraw: late(3, q => [q(0, mV) * q(1, 1 - q(2, cosd(t)))], v, tol), ctx: say(`A snow blower throws ${sig(m)} kg of snow each second at ${sig(V)} m/s. A smooth plate at the end turns the stream by ${sig(t)}°. The snow keeps its speed. How hard does it push the plate along its first direction?`,
+          `Air from an engine blows over a wing flap. Each second ${sig(m)} kg arrive at ${sig(V)} m/s. The flap turns the air down by ${sig(t)}°, and the air stays just as fast. What is the push on the flap along the direction the air came from?`),
+        givens: [['mass flow ṁ', m, KG], ['speed V', V, 'm/s'], ['turned by θ', t, '°']], steps: [...st, { label: 'Push', show: `F = ṁV(1 − cos θ) = ${sig(mV)} × ${sig(1 - cosd(t))}`, v, unit: 'N', tol }],
+        ask: 'Push F', ans: v, unit: 'N', tol, multi: true, traps: slips(mV, t), hints: ['The stream still moves on: it leaves with ṁV × cos θ along its first direction.', 'F = ṁV(1 − cos θ).'], sense: 'Less than ṁV: the stream is turned by less than 90°, so part of its push goes on with it.' };
+    }
+    if (k === 'hose') {
+      const d = span(r, 12, 40, 1), V = span(r, 15, 38, 1), t = [120, 135, 150, 180][Math.floor(r() * 4)], A = area(d / 1000), m = 1000 * A * V, mV = m * V, v = mV * (1 - cosd(t)), tol = tl(v, 0.015);
+      return { redraw: late(3, q => [q(1, 1000 * q(0, A) * V) * V * q(2, 1 - cosd(t))], v, tol), ctx: say(`A round jet of water, ${sig(d)} mm across, hits a curved shield at ${sig(V)} m/s. The shield turns it by ${sig(t)}°. Water has 1,000 kg in each cubic metre, and there is no friction. How hard is the shield pushed along the jet?`,
+          `At a science fair, a round nozzle of ${sig(d)} mm shoots water at ${sig(V)} m/s into a smooth bowl. The water comes out turned by ${sig(t)}°, just as fast. Its density is 1,000 kg/m³. What is the push on the bowl along the jet?`),
+        givens: [['diameter d', d, 'mm'], ['speed V', V, 'm/s'], ['turned by θ', t, '°'], ['density ρ', 1000, 'kg/m³']],
+        steps: [areaStep(d, 'Area of the jet'), { label: 'Kilograms each second', show: `ρAV = 1,000 × ${sig(A)} × ${sig(V)}`, v: m, unit: KG, tol: tl(m), traps: [[m / 1000, 'That is in m³ each second. Multiply by the density.']] }, { label: 'Push', show: `F = ṁV(1 − cos θ) = ${sig(m)} × ${sig(V)} × ${sig(1 - cosd(t))}`, v, unit: 'N', tol }],
+        ask: 'Push F', ans: v, unit: 'N', tol, multi: true, traps: [...slips(mV, t).filter(([x]) => x > 1e-6), [4 * v, 'That used the diameter as the radius. Area = π × d² ÷ 4.'], [m * (1 - cosd(t)), 'You left out one V: ṁ = ρAV, and the push is ṁ × V × (1 − cos θ).']],
+        hints: ['Find the kilograms first: ṁ = ρAV, with A = π × d² ÷ 4.', 'Then F = ṁV(1 − cos θ).'], sense: 'About 38 to 3,630 N. Twice the speed gives four times the push: more kilograms arrive, and each is faster.' };
+    }
+    const fan = span(r, 60, 280, 1), core = r3(fan * span(r, 0.14, 0.24, 0.01)), t = span(r, 118, 150, 1), back = fan * -cosd(t), v = back - core, tol = tl(v, 0.015);
+    return { redraw: v < 0.12 * fan || late(1, q => [q(0, back) - core], v, tol), ctx: say(`A turbofan stands still on a test stand. Straight out of the back, its fan air would push with ${sig(fan)} kN and its core jet with ${sig(core)} kN. Now vanes turn all the fan air by ${sig(t)}°. The core jet still leaves straight out of the back. How hard does the engine pull backwards?`,
+        `An engineer tests a reverser. The aircraft is parked, so the air far in front is at rest. The fan jet carries a ṁV of ${sig(fan)} kN and is turned by ${sig(t)}° from straight back. The hot core jet, ${sig(core)} kN, is not turned. What is the net pull backwards?`),
+      givens: [['fan jet', fan, 'kN'], ['core jet', core, 'kN'], ['fan air turned by θ', t, '°']], steps: [{ label: 'Fan air, backward pull', show: `${sig(fan)} × cos ${sig(t)}° = −${sig(back)}, so backwards`, v: back, unit: 'kN', tol: tl(back), traps: [[fan * (1 - cosd(t)), 'Around the whole engine, the air arrives from rest and brings nothing: leave out the 1.'], [fan * sind(t), SINE]] }, { label: 'Net pull backwards', show: `${sig(back)} − ${sig(core)}`, v, unit: 'kN', tol }],
+      ask: 'Net pull backwards', ans: v, unit: 'kN', tol, multi: true, traps: [[back, 'That is the fan air alone. The core jet still pushes forwards: subtract it.'], [back + core, 'The core jet is not turned, so it pushes forwards. Subtract it.'], [fan * (1 - cosd(t)) - core, 'Around the whole engine, the air arrives from rest and brings nothing: leave out the 1.'], [(fan + core) * -cosd(t), 'Only the fan air is turned. The core jet goes straight on.'], [fan * sind(t) - core, SINE]],
+      hints: ['The air far in front is at rest, so only what leaves counts. Forwards or backwards: give each jet its sign.', 'Backward pull = fan jet × −cos θ − core jet.'], sense: 'Well below the forward push: only part of the fan’s push turns round, and the core works against it.' };
   }
 };
 
+/* ---------- pressure at the openings ---------- */
+const GA = 'above the outside air', KP = 'The pressure is in kPa. Multiply by 1,000 for Pa.', MPLUS = 'The change in ṁV is on the wrong side. The stream leaves faster than it came, so it takes push away: subtract.';
 S['t5.bolts'] = {
-  title: "Force on a part with pressure at its openings", unit: 't5',
-  /* placeholder generator (mass = mass flow × time) with three types, easy to harder; replace with this skill's own problems */
-  gen(r, o) {
-    const m = span(r, 20, 1500, 1), t = span(r, 10, 600, 1), M = m * t, hints = ['Mass = mass flow × time.', 'kg/s × s = kg.'];
-    return pv('t5.bolts', [
-      () => ({ ctx: `Placeholder problem. A duct passes ${sig(m)} kg/s of air for ${sig(t)} s. How many kilograms of air pass?`,
-        givens: [['mass flow ṁ', m, 'kg/s'], ['time t', t, 's']],
-        steps: [{ label: 'Mass', show: `${sig(m)} kg/s × ${sig(t)} s`, v: M, unit: 'kg' }],
-        ask: 'Mass', ans: M, unit: 'kg', tol: rel(M, 0.005),
-        traps: [[m / t, 'Multiply, do not divide: kg/s × s = kg.'], [M * 60, 'The time is already in seconds: no factor of 60.']],
-        hints, sense: 'Placeholder sense check: answers here run from 100 to 1,000,000 kg.' }),
-      () => ({ ctx: `Placeholder problem. A duct passes ${sig(m)} kg/s of air. In what time do ${sig(M)} kg pass?`,
-        givens: [['mass flow ṁ', m, 'kg/s'], ['mass M', M, 'kg']],
-        steps: [{ label: 'Time', show: `${sig(M)} kg ÷ ${sig(m)} kg/s`, v: t, unit: 's' }],
-        ask: 'Time', ans: t, unit: 's', tol: rel(t, 0.005),
-        traps: [[m / M, 'Inverted: divide the mass by the mass flow.'], [t / 60, 'That is in minutes. Give it in seconds.']],
-        hints, sense: 'Placeholder sense check: answers here run from 9 to 601 s.' }),
-      () => ({ ctx: `Placeholder problem. ${sig(M)} kg of air pass through a duct in ${sig(t)} s. What is the mass flow?`,
-        givens: [['mass M', M, 'kg'], ['time t', t, 's']],
-        steps: [{ label: 'Mass flow', show: `${sig(M)} kg ÷ ${sig(t)} s`, v: m, unit: 'kg/s' }],
-        ask: 'Mass flow', ans: m, unit: 'kg/s', tol: rel(m, 0.005),
-        traps: [[t / M, 'Inverted: divide the mass by the time.'], [m * 60, 'That is for one minute. Give it for one second.']],
-        hints, sense: 'Placeholder sense check: answers here run from 19 to 1,501 kg/s.' })
-    ], o)();
+  title: 'Force on a part with pressure at its openings', unit: 't5',
+  intro: `Two things push along the stream. Pressure ${GA}, times the area of an opening, pushes into the box. And momentum: what arrives minus what leaves. So F = pA + ṁV₁ − ṁV₂ when the exit is open to the air. ${KEEP}`,
+  gen(r, o) { const k = pv('t5.bolts', ['nozzle', 'bend', 'neck', 'duct'], o); return fair(() => S['t5.bolts'].make(r, k, o)); },
+  make(r, k, o) {
+    const say = (...a) => a[tell('t5.bolts', k, o, a.length)];
+    if (k === 'bend') {
+      const d = span(r, 80, 250, 10), V = span(r, 2, 7, 0.1), p = span(r, 40, 220, 5), A = area(d / 1000), m = 1000 * A * V, P = p * 1000 * A, mV = m * V, v = P + mV, tol = tl(v);
+      return { redraw: mV < 0.05 * v || late(3, q => [q(0, p * 1000 * A) + q(1, q(2, m) * V)], v, tol), ctx: say(`A water pipe turns a corner of 90°. Inside it is ${sig(d)} mm across. The water enters the corner at ${sig(V)} m/s, and its pressure there is ${sig(p)} kPa ${GA}. It leaves to the side. How hard does the water push the corner along the direction it came from?`,
+          `Under a street, a round pipe of ${sig(d)} mm bends by 90°. The pressure where the water enters the bend is ${sig(p)} kPa ${GA}, its speed ${sig(V)} m/s. What is the force of the water on the bend, along the pipe that leads in?`),
+        givens: [['diameter d', d, 'mm'], ['speed V', V, 'm/s'], [`pressure p, ${GA}`, p, 'kPa'], ['density ρ', 1000, 'kg/m³']],
+        steps: [areaStep(d, 'Area of the pipe'), { label: 'Push of the pressure', show: `pA = ${sig(p)} × 1,000 × ${sig(A)}`, v: P, unit: 'N', tol: tl(P), traps: [[P / 1000, KP]] }, { label: 'Momentum that arrives', show: `ṁV = ρAV² = 1,000 × ${sig(A)} × ${sig(V)}²`, v: mV, unit: 'N', tol: tl(mV), traps: [[m, 'That is ṁ, in kg/s. Multiply by V once more.']] }, { label: 'Force', show: `${sig(P)} + ${sig(mV)} − 0`, v, unit: 'N', tol }],
+        ask: 'Force F', ans: v, unit: 'N', tol, multi: true, traps: [[P, 'That is the pressure alone. The water also brings momentum along this direction.'], [mV, 'That is the momentum alone. The pressure pushes too.'], [P - mV, 'Both push the same way here: the water arrives and leaves to the side, so add its ṁV.'], [4 * v, 'That used the diameter as the radius. Area = π × d² ÷ 4.'], [p * A + mV, KP]],
+        hints: ['Along the pipe that leads in, two things push: the pressure pA, and the momentum ṁV that arrives.', 'The water leaves to the side, so it takes nothing away along this direction. F = pA + ṁV.'], sense: 'Mostly pressure. This is why bends in big water pipes are held by blocks of concrete.' };
+    }
+    if (k === 'duct') {
+      const A = span(r, 0.2, 0.6, 0.01), m = span(r, 20, 70, 1), V1 = r3(m / (span(r, 1.25, 1.4, 0.01) * A)), V2 = span(r, 190, 270, 5), p = span(r, 18, 40, 0.5), P = p * 1000 * A, dm = m * (V2 - V1), v = (P - dm) / 1000, tol = tl(v, 0.02);
+      return { redraw: V1 > 0.6 * V2 || v < 0.6 || P < 1.25 * dm || late(2, q => [(q(0, P) - q(1, dm)) / 1000], v, tol), ctx: say(`On a test rig, air flows through a nozzle that is bolted to a duct. It enters through ${sig(A)} m² at ${sig(V1)} m/s, at a pressure of ${sig(p)} kPa ${GA}. It leaves into the open at ${sig(V2)} m/s. The flow is ${sig(m)} kg/s. How hard does the air push the nozzle along the stream?`,
+          `A wind tunnel ends in a narrowing piece, open to the air at its end. ${sig(m)} kg/s of air enter it at ${sig(V1)} m/s and leave at ${sig(V2)} m/s. Where they enter, the area is ${sig(A)} m² and the pressure ${sig(p)} kPa ${GA}. What is the force of the air on that piece, along the stream?`),
+        givens: [['area in A₁', A, 'm²'], [`pressure in p₁, ${GA}`, p, 'kPa'], ['mass flow ṁ', m, KG], ['speed in V₁', V1, 'm/s'], ['speed out V₂', V2, 'm/s']],
+        steps: [{ label: 'Push of the pressure', show: `p₁A₁ = ${sig(p)} × ${sig(A)}`, v: P / 1000, unit: 'kN', tol: tl(P / 1000) }, { label: 'Momentum taken away', show: `ṁ(V₂ − V₁) = ${sig(m)} × (${sig(V2)} − ${sig(V1)}) ÷ 1,000`, v: dm / 1000, unit: 'kN', tol: tl(dm / 1000), traps: [[dm, 'That is in newtons. Divide by 1,000 for kN.'], [m * V2 / 1000, 'The air already had some speed when it came in: use V₂ − V₁.']] }, { label: 'Force', show: `${sig(P / 1000)} − ${sig(dm / 1000)}`, v, unit: 'kN', tol }],
+        ask: 'Force F', ans: v, unit: 'kN', tol, multi: true, traps: [[(P + dm) / 1000, MPLUS], [P / 1000, 'That is the pressure alone. The air also speeds up, and that takes push away.'], [dm / 1000, 'That is the momentum alone. The pressure pushes too.'], [(P - m * V2) / 1000, 'You left out the momentum that arrives, ṁV₁.'], [v * 1000, 'That is in newtons. Divide by 1,000 for kN.']],
+        hints: ['kPa × m² gives kN. The exit is open, so there is no extra pressure there.', 'F = p₁A₁ − ṁ(V₂ − V₁), all in kN.'], sense: 'Along the stream: the air pushes the narrowing piece away from the duct, so the bolts are pulled.' };
+    }
+    const water = k === 'nozzle', d1 = water ? span(r, 45, 80, 5) : span(r, 120, 260, 10), d2 = water ? span(r, 16, 28, 1) : span(r, 0.55, 0.72, 0.01) * d1, A1 = area(d1 / 1000), A2 = area(Math.round(d2) / 1000), V2 = water ? span(r, 18, 36, 1) : span(r, 6, 11, 0.5), m = r4(1000 * A2 * V2), V1 = r3(m / 1000 / A1), p2 = water ? 0 : span(r, 60, 160, 5), p1 = r4(p2 + (V2 * V2 - V1 * V1) / 2), P1 = p1 * 1000 * A1, P2 = p2 * 1000 * A2, dm = m * (V2 - V1), v = P1 - P2 - dm, tol = tl(v, 0.015);
+    if (water) return { redraw: late(3, q => [q(0, p1 * 1000 * q(2, A1)) - q(1, dm)], v, tol), ctx: say(`A fire hose is ${sig(d1)} mm across inside. ${sig(m)} kg/s of water come through it at ${sig(V1)} m/s, at a pressure of ${sig(p1)} kPa ${GA}. A nozzle is screwed on, and the water leaves it into the open at ${sig(V2)} m/s. How hard does the water push the nozzle forwards, along the stream?`,
+          `A street cleaner screws a narrow nozzle onto a hose of ${sig(d1)} mm. In the hose the water has ${sig(p1)} kPa ${GA} and moves at ${sig(V1)} m/s. It shoots into the open at ${sig(V2)} m/s. ${sig(m)} kg pass each second. What is the force of the water on the nozzle, along the stream?`),
+        givens: [['hose, diameter', d1, 'mm'], [`pressure p₁, ${GA}`, p1, 'kPa'], ['mass flow ṁ', m, KG], ['speed in V₁', V1, 'm/s'], ['speed out V₂', V2, 'm/s']],
+        steps: [areaStep(d1, 'Area of the hose'), { label: 'Push of the pressure', show: `p₁A₁ = ${sig(p1)} × 1,000 × ${sig(A1)}`, v: P1, unit: 'N', tol: tl(P1), traps: [[P1 / 1000, KP]] }, { label: 'Momentum taken away', show: `ṁ(V₂ − V₁) = ${sig(m)} × (${sig(V2)} − ${sig(V1)})`, v: dm, unit: 'N', tol: tl(dm), traps: [[m * V2, 'The water already moved when it came in: use V₂ − V₁.']] }, { label: 'Force', show: `${sig(P1)} − ${sig(dm)}`, v, unit: 'N', tol }],
+        ask: 'Force F', ans: v, unit: 'N', tol, multi: true, traps: [[P1 + dm, MPLUS], [P1, 'That is the pressure alone. The water also speeds up, and that takes push away.'], [dm, 'That is the momentum alone. The pressure pushes too.'], [P1 - m * V2, 'You left out the momentum that arrives, ṁV₁.'], [4 * P1 - dm, 'That used the diameter as the radius. Area = π × d² ÷ 4.'], [p1 * A1 - dm, KP]],
+        hints: ['The pressure pushes the nozzle forwards with p₁A₁. The exit is open to the air, so nothing is added there.', 'The water leaves faster than it came. That takes ṁ(V₂ − V₁) away.'], sense: 'Forwards, off the hose. The threads must hold the nozzle on, not hold it back.' };
+    const dd = Math.round(d2);
+    return { redraw: late(3, q => [q(0, P1) - q(1, P2) - q(2, dm)], v, tol) || v < 0.2 * P1, ctx: say(`A water pipe gets narrower, from ${sig(d1)} mm to ${sig(dd)} mm across. ${sig(m)} kg/s flow through. Before the narrow piece: ${sig(V1)} m/s and ${sig(p1)} kPa. After it: ${sig(V2)} m/s and ${sig(p2)} kPa. Both pressures are counted ${GA}. How hard does the water push the narrow piece along the stream?`,
+        `In a pump room, a cone joins a pipe of ${sig(d1)} mm to one of ${sig(dd)} mm. ${sig(m)} kg/s of water enter the cone at ${sig(V1)} m/s and leave at ${sig(V2)} m/s. The pressure is ${sig(p1)} kPa before it and ${sig(p2)} kPa after it, both ${GA}. What is the force of the water on the cone, along the stream?`),
+      givens: [['wide, diameter', d1, 'mm'], ['narrow, diameter', dd, 'mm'], ['mass flow ṁ', m, KG], ['V₁', V1, 'm/s'], ['V₂', V2, 'm/s'], [`p₁, ${GA}`, p1, 'kPa'], [`p₂, ${GA}`, p2, 'kPa']],
+      steps: [{ label: 'Pressure push going in', show: `p₁A₁ = ${sig(p1)} × 1,000 × ${sig(A1)}`, v: P1, unit: 'N', tol: tl(P1), traps: [[P1 / 1000, KP], [4 * P1, 'That used the diameter as the radius. Area = π × d² ÷ 4.']] }, { label: 'Pressure push coming out', show: `p₂A₂ = ${sig(p2)} × 1,000 × ${sig(A2)}`, v: P2, unit: 'N', tol: tl(P2), traps: [[P2 / 1000, KP], [p2 * 1000 * A1, 'Use the narrow pipe’s own area here.']] }, { label: 'Momentum taken away', show: `ṁ(V₂ − V₁) = ${sig(m)} × (${sig(V2)} − ${sig(V1)})`, v: dm, unit: 'N', tol: tl(dm, 0.012) }, { label: 'Force', show: `${sig(P1)} − ${sig(P2)} − ${sig(dm)}`, v, unit: 'N', tol }],
+      ask: 'Force F', ans: v, unit: 'N', tol, multi: true, traps: [[P1 - dm, 'The far opening has pressure too, and it pushes back into the box: subtract p₂A₂.'], [P1 + P2 - dm, 'The pressure at the far opening pushes back, against the stream: subtract it.'], [P1 - P2 + dm, MPLUS], [P1 - P2, 'You left out the momentum: the water leaves faster than it came.'], [4 * (P1 - P2) - dm, 'That used the diameter as the radius. Area = π × d² ÷ 4.']],
+      hints: ['Pressure pushes into the box at both openings: p₁A₁ along the stream, p₂A₂ against it.', 'F = p₁A₁ − p₂A₂ − ṁ(V₂ − V₁).'], sense: 'Along the stream, towards the narrow pipe. Most of it is pressure on the wide side.' };
   }
 };
 
+/* ---------- energy of several streams ---------- */
+const MJK = 'MJ and kJ got mixed. 1 MJ is 1,000 kJ.';
 S['t5.energy'] = {
-  title: "Balance the energy of several streams", unit: 't5',
-  /* placeholder generator (mass = mass flow × time) with three types, easy to harder; replace with this skill's own problems */
-  gen(r, o) {
-    const m = span(r, 20, 1500, 1), t = span(r, 10, 600, 1), M = m * t, hints = ['Mass = mass flow × time.', 'kg/s × s = kg.'];
-    return pv('t5.energy', [
-      () => ({ ctx: `Placeholder problem. A duct passes ${sig(m)} kg/s of air for ${sig(t)} s. How many kilograms of air pass?`,
-        givens: [['mass flow ṁ', m, 'kg/s'], ['time t', t, 's']],
-        steps: [{ label: 'Mass', show: `${sig(m)} kg/s × ${sig(t)} s`, v: M, unit: 'kg' }],
-        ask: 'Mass', ans: M, unit: 'kg', tol: rel(M, 0.005),
-        traps: [[m / t, 'Multiply, do not divide: kg/s × s = kg.'], [M * 60, 'The time is already in seconds: no factor of 60.']],
-        hints, sense: 'Placeholder sense check: answers here run from 100 to 1,000,000 kg.' }),
-      () => ({ ctx: `Placeholder problem. A duct passes ${sig(m)} kg/s of air. In what time do ${sig(M)} kg pass?`,
-        givens: [['mass flow ṁ', m, 'kg/s'], ['mass M', M, 'kg']],
-        steps: [{ label: 'Time', show: `${sig(M)} kg ÷ ${sig(m)} kg/s`, v: t, unit: 's' }],
-        ask: 'Time', ans: t, unit: 's', tol: rel(t, 0.005),
-        traps: [[m / M, 'Inverted: divide the mass by the mass flow.'], [t / 60, 'That is in minutes. Give it in seconds.']],
-        hints, sense: 'Placeholder sense check: answers here run from 9 to 601 s.' }),
-      () => ({ ctx: `Placeholder problem. ${sig(M)} kg of air pass through a duct in ${sig(t)} s. What is the mass flow?`,
-        givens: [['mass M', M, 'kg'], ['time t', t, 's']],
-        steps: [{ label: 'Mass flow', show: `${sig(M)} kg ÷ ${sig(t)} s`, v: m, unit: 'kg/s' }],
-        ask: 'Mass flow', ans: m, unit: 'kg/s', tol: rel(m, 0.005),
-        traps: [[t / M, 'Inverted: divide the mass by the time.'], [m * 60, 'That is for one minute. Give it for one second.']],
-        hints, sense: 'Placeholder sense check: answers here run from 19 to 1,501 kg/s.' })
-    ], o)();
+  title: 'Balance the energy of several streams', unit: 't5',
+  intro: `What goes in each second also comes out. Fuel brings ṁ × 43.1 MJ for each kilogram. Streams carry heat, ṁ × cp × T, and speed. For air here, cp = ${sig(cp / 1000, 5)} kJ/(kg·K), and the few hundredths of fuel in it do not change that. ${KEEP}`,
+  gen(r, o) { const k = pv('t5.energy', ['mix', 'burner', 'stand', 'fuel'], o); return fair(() => S['t5.energy'].make(r, k, o)); },
+  make(r, k, o) {
+    const say = (...a) => a[tell('t5.energy', k, o, a.length)], c = cp / 1000;
+    if (k === 'mix') {
+      const m1 = span(r, 2, 9, 0.1), m2 = span(r, 0.6, 4, 0.1), t1 = span(r, -5, 16, 1), t2 = span(r, 60, 140, 1), v = (m1 * t1 + m2 * t2) / (m1 + m2), tol = Math.max(tl(v), 0.25), neg = t => (t < 0 ? '−' + sig(-t) : sig(t));
+      return { redraw: v < 12 || Math.abs(m1 - m2) < 0.8 || late(2, q => [q(0, m1 * t1 + m2 * t2) / q(1, m1 + m2)], v, tol), ctx: say(`Hot air from an engine is mixed with cold outside air for the cabin. ${sig(m1)} kg/s come in at ${neg(t1)} °C and ${sig(m2)} kg/s at ${neg(t2)} °C. No heat gets through the walls, and the speeds are low. How warm is the mix?`,
+          `Two ducts meet in a box: ${sig(m2)} kg/s of hot air at ${neg(t2)} °C, and ${sig(m1)} kg/s of cold air at ${neg(t1)} °C. The box is well insulated, and the air moves slowly. At what temperature does the mixed air leave?`),
+        givens: [['cold air', m1, KG], ['its temperature', t1, '°C'], ['hot air', m2, KG], ['its temperature', t2, '°C']],
+        steps: [{ label: 'Air out', show: `${sig(m1)} + ${sig(m2)}`, v: m1 + m2, unit: KG, tol: tl(m1 + m2) }, { label: 'Temperature of the mix', show: `(${sig(m1)} × ${neg(t1)} + ${sig(m2)} × ${neg(t2)}) ÷ ${sig(m1 + m2)}`, v, unit: '°C', tol }],
+        ask: 'Temperature of the mix', ans: v, unit: '°C', tol, multi: true, traps: [[(t1 + t2) / 2, 'That is the plain average. There is not equally much of both: weigh each temperature with its kilograms.'], [(m2 * t1 + m1 * t2) / (m1 + m2), 'The kilograms are swapped. Each temperature goes with its own stream.'], [m1 * t1 + m2 * t2, 'Divide by the kilograms of both streams together.']],
+        hints: ['Energy in = energy out: ṁ₁cpT₁ + ṁ₂cpT₂ = (ṁ₁ + ṁ₂)cpT. The cp cancels.', 'T = (ṁ₁T₁ + ṁ₂T₂) ÷ (ṁ₁ + ṁ₂). °C works here, because both sides are counted from the same zero.'], sense: 'Between the two, and nearer to the bigger stream.' };
+    }
+    if (k === 'burner') {
+      const m = span(r, 6, 30, 0.5), f = span(r, 4, 26, 1) / 1000, t = span(r, 5, 25, 1), Q = f * LHV * 1000, W = m + f, d = Q / (W * c), v = t + d, tol = Math.max(tl(v), 0.3);
+      return { redraw: d < 18 || d > 60 || late(2, q => [t + q(1, q(0, Q) / (W * c)), t + q(1, q(0, Q) / (m * c))], v, tol), ctx: say(`In winter a big tent is heated. A burner sits inside the air duct. ${sig(m)} kg/s of air enter at ${sig(t)} °C, and ${sig(f * 1000)} grams of fuel burn in it every second. Each kilogram of fuel gives ${sig(LHV)} MJ. The speeds are low. How warm is the air behind the burner?`,
+          `Before a test, a duct is warmed. Fuel burns right in the stream of air: ${sig(f * 1000)} g/s of it, with ${sig(LHV)} MJ in each kilogram. The air comes at ${sig(m)} kg/s and ${sig(t)} °C, slowly. What temperature does it leave with?`),
+        givens: [['air', m, KG], ['air in', t, '°C'], ['fuel', f * 1000, 'g/s'], ['heat of the fuel', LHV, 'MJ/kg'], ['cp', c, 'kJ/(kg·K)']],
+        steps: [{ label: 'Heat from the fuel', show: `${sig(f)} kg/s × ${sig(LHV)} × 1,000 kJ/kg`, v: Q, unit: 'kW', tol: tl(Q), traps: [[Q / 1000, 'That is in MW. Multiply by 1,000 for kW.'], [Q * 1000, 'The fuel is in grams. Divide by 1,000 for kilograms.']] }, { label: 'Warmer by', show: `${sig(Q)} ÷ (${sig(W)} × ${sig(c)})`, v: d, unit: 'K', tol: tl(d) }, { label: 'Temperature out', show: `${sig(t)} + ${sig(d)}`, v, unit: '°C', tol }],
+        ask: 'Temperature out', ans: v, unit: '°C', tol, multi: true, traps: [[d, 'That is how much warmer it gets. Add the temperature it came with.'], [v + 273.15, 'That is in kelvin. The question asks for °C.'], [d + 273.15, 'A rise is the same number in °C and in K: do not add 273.15 to it.'], [d - t, 'The air gets warmer: add the rise.']],
+        hints: ['The fuel’s heat, ṁ × 43.1 MJ/kg, goes into the air. Use kJ, and kilograms of fuel.', 'Rise = heat ÷ (ṁ × cp). Then add it to the temperature going in.'], sense: 'About 23 to 85 °C. A few grams of fuel each second warm tonnes of air each hour.' };
+    }
+    if (k === 'stand') {
+      const W = span(r, 120, 900, 10), f = r3(W * span(r, 0.0024, 0.0045, 0.0001)), Q = f * LHV, KE = r3(Q * span(r, 0.28, 0.42, 0.01)), H = Q - KE, v = H * 1000 / ((W + f) * c), tol = tl(v, 0.015), n = span(r, 4, 9, 1), Wc = W / (1 + n);
+      return { redraw: late(2, q => [q(1, q(0, Q) - KE) * 1000 / ((W + f) * c), q(1, q(0, Q) - KE) * 1000 / (W * c)], v, tol), ctx: say(`A turbofan runs on a test stand. It takes in ${sig(W)} kg/s of air and burns ${sig(f)} kg/s of fuel, with ${sig(LHV)} MJ in each kilogram. ${sig(KE)} MW leave as the speed of the jets. For each kilogram through its core, ${sig(n)} go around it. By how many degrees does the air get warmer, averaged over all of it?`,
+          `Draw a line around a whole engine that stands still. In go ${sig(W)} kg/s of air, ${sig(n)} parts of it around the core for each part through it, and ${sig(f)} kg/s of fuel of ${sig(LHV)} MJ/kg. No shaft crosses the line, and no heat gets through the walls. The jets carry ${sig(KE)} MW as speed. What is the average rise in temperature of everything that leaves?`),
+        givens: [['air', W, KG], ['fuel', f, KG], ['heat of the fuel', LHV, 'MJ/kg'], ['leaves as speed', KE, 'MW'], ['bypass ratio', n, ''], ['cp', c, 'kJ/(kg·K)']],
+        steps: [{ label: 'Fuel’s power', show: `${sig(f)} × ${sig(LHV)}`, v: Q, unit: 'MW', tol: tl(Q) }, { label: 'Left to warm the air', show: `${sig(Q)} − ${sig(KE)}`, v: H, unit: 'MW', tol: tl(H, 0.012), traps: [[Q + KE, 'The speed takes its share away: subtract it.']] }, { label: 'Average rise', show: `${sig(H)} × 1,000 ÷ (${sig(W + f)} × ${sig(c)})`, v, unit: 'K', tol }],
+        ask: 'Average rise', ans: v, unit: 'K', tol, multi: true, traps: [[Q * 1000 / ((W + f) * c), 'Part of the fuel’s power leaves as speed. Subtract it first.'], [(Q + KE) * 1000 / ((W + f) * c), 'The speed takes its share away: subtract it.'], [H * 1000 / ((Wc + f) * c), 'That warms the core’s air alone. The question averages over all the air.'], [v / 1000, MJK], [v + 273.15, 'A rise is the same number in °C and in K: do not add 273.15 to it.']],
+        hints: ['Fuel’s power in = power that leaves as speed + power that warms the air.', 'Rise = what is left ÷ (all the kilograms × cp). You do not need the bypass ratio.'], sense: 'Tens of degrees, not hundreds. The core’s gas is hot, but far more cool air goes around it.' };
+    }
+    const m = span(r, 8, 40, 1), t1 = span(r, 5, 20, 1), t2 = span(r, 45, 75, 1), H = m * c * (t2 - t1), v = H / LHV, tol = tl(v);
+    return { redraw: late(1, q => [q(0, H) / LHV], v, tol), ctx: say(`A paint shop needs ${sig(m)} kg/s of air at ${sig(t2)} °C. It comes in at ${sig(t1)} °C, and fuel burns right in the stream. Each kilogram of fuel gives ${sig(LHV)} MJ. The speeds are low, and the fuel’s own kilograms are too few to count. How many grams of fuel are needed each second?`,
+        `Engineers warm the air for an icing test after the ice has formed: ${sig(m)} kg/s, from ${sig(t1)} °C to ${sig(t2)} °C, with a flame inside the duct. The fuel has ${sig(LHV)} MJ in each kilogram, and adds almost nothing to the mass. How much fuel do they burn, in grams each second?`),
+      givens: [['air', m, KG], ['in', t1, '°C'], ['out', t2, '°C'], ['heat of the fuel', LHV, 'MJ/kg'], ['cp', c, 'kJ/(kg·K)']],
+      steps: [{ label: 'Heat needed', show: `${sig(m)} × ${sig(c)} × (${sig(t2)} − ${sig(t1)})`, v: H, unit: 'kW', tol: tl(H), traps: [[m * c * t2, 'Use the rise in temperature, not the temperature at the end.'], [m * c * (t2 - t1 + 273.15), 'A rise is the same number in °C and in K: do not add 273.15 to it.']] }, { label: 'Fuel each second', show: `${sig(H)} kJ/s ÷ ${sig(LHV)} kJ/g`, v, unit: 'g/s', tol }],
+      ask: 'Fuel', ans: v, unit: 'g/s', tol, multi: true, traps: [[v / 1000, 'That is in kilograms. Multiply by 1,000 for grams.'], [m * c * t2 / LHV, 'Use the rise in temperature, not the temperature at the end.'], [m * c * (t2 + t1) / LHV, 'Subtract the temperatures: the air already has the first one.']],
+      hints: ['The air needs ṁ × cp × the rise, in kJ each second.', '43.1 MJ/kg is the same as 43.1 kJ for each gram.'], sense: 'About 5 to 65 g each second: a small glass of fuel every few seconds, at most.' };
   }
 };
 
+/* ---------- formulas ---------- */
 S['t5.derive'] = {
-  title: "Rearrange and derive", unit: 't5', kind: 'formula',
-  /* placeholder pool: 8 rearrangements, one method; replace with this skill's own derivations */
+  title: 'Rearrange and derive', unit: 't5', kind: 'formula',
+  intro: 'Every formula here comes from the Watch: ṁ = ρAV, push = what arrives − what leaves, and energy in = energy out. Type m for ṁ, rho for ρ and th for θ.',
   gen(r, o) {
-    return pv('t5.derive', [
-      { m: 'solve', ctx: 'Placeholder. Power is force times speed: P = FV. Write the speed V using P and F.', ask: 'V =', expr: 'P/F', vars: { P: [1000, 900000], F: [100, 90000] },
-        traps: [['F/P', 'Inverted: divide the power by the force.'], ['P*F', 'Divide, do not multiply.']], hints: ['Divide both sides of P = FV by F.'],
-        work: ['P = FV', 'Divide both sides by F:', 'V = P/F'], show: 'V = P/F' },
-      { m: 'solve', ctx: 'Placeholder. Power is force times speed: P = FV. Write the force F using P and V.', ask: 'F =', expr: 'P/V', vars: { P: [1000, 900000], V: [10, 900] },
-        traps: [['V/P', 'Inverted: divide the power by the speed.'], ['P*V', 'Divide, do not multiply.']], hints: ['Divide both sides of P = FV by V.'],
-        work: ['P = FV', 'Divide both sides by V:', 'F = P/V'], show: 'F = P/V' },
-      { m: 'solve', ctx: 'Placeholder. Volume flow is area times speed: Q = AV. Write the speed V using Q and A.', ask: 'V =', expr: 'Q/A', vars: { Q: [1, 900], A: [0.1, 9] },
-        traps: [['A/Q', 'Inverted: divide the volume flow by the area.'], ['Q*A', 'Divide, do not multiply.']], hints: ['Divide both sides of Q = AV by A.'],
-        work: ['Q = AV', 'Divide both sides by A:', 'V = Q/A'], show: 'V = Q/A' },
-      { m: 'solve', ctx: 'Placeholder. Volume flow is area times speed: Q = AV. Write the area A using Q and V.', ask: 'A =', expr: 'Q/V', vars: { Q: [1, 900], V: [10, 900] },
-        traps: [['V/Q', 'Inverted: divide the volume flow by the speed.'], ['Q*V', 'Divide, do not multiply.']], hints: ['Divide both sides of Q = AV by V.'],
-        work: ['Q = AV', 'Divide both sides by V:', 'A = Q/V'], show: 'A = Q/V' },
-      { m: 'solve', ctx: 'Placeholder. Distance is speed times time: s = vt. Write the time t using s and v.', ask: 't =', expr: 's/v', vars: { s: [100, 90000], v: [10, 900] },
-        traps: [['v/s', 'Inverted: divide the distance by the speed.'], ['s*v', 'Divide, do not multiply.']], hints: ['Divide both sides of s = vt by v.'],
-        work: ['s = vt', 'Divide both sides by v:', 't = s/v'], show: 't = s/v' },
-      { m: 'solve', ctx: 'Placeholder. Distance is speed times time: s = vt. Write the speed v using s and t.', ask: 'v =', expr: 's/t', vars: { s: [100, 90000], t: [1, 900] },
-        traps: [['t/s', 'Inverted: divide the distance by the time.'], ['s*t', 'Divide, do not multiply.']], hints: ['Divide both sides of s = vt by t.'],
-        work: ['s = vt', 'Divide both sides by t:', 'v = s/t'], show: 'v = s/t' },
-      { m: 'solve', ctx: 'Placeholder. Speed after a steady push: v = u + at. Write the push a using v, u and t.', ask: 'a =', expr: '(v - u)/t', vars: { v: [100, 900], u: [0, 90], t: [1, 90] },
-        traps: [['v - u/t', 'Brackets: the whole change v − u is divided by t.'], ['(u - v)/t', 'Order: the change is v − u.']], hints: ['Subtract u from both sides, then divide by t.'],
-        work: ['v = u + at', 'Subtract u from both sides: v − u = at', 'Divide both sides by t: a = (v − u)/t'], show: 'a = (v − u)/t' },
-      { m: 'solve', ctx: 'Placeholder. Speed after a steady push: v = u + at. Write the time t using v, u and a.', ask: 't =', expr: '(v - u)/a', vars: { v: [100, 900], u: [0, 90], a: [1, 90] },
-        traps: [['v - u/a', 'Brackets: the whole change v − u is divided by a.'], ['(u - v)/a', 'Order: the change is v − u.']], hints: ['Subtract u from both sides, then divide by a.'],
-        work: ['v = u + at', 'Subtract u from both sides: v − u = at', 'Divide both sides by a: t = (v − u)/a'], show: 't = (v − u)/a' }
-    ], o);
+    const m = [2, 80], V = [10, 300], A = [0.01, 0.6], rho = [0.4, 16], th = [100, 175], F = [100, 900], th2 = [30, 80];
+    const list = [
+      { m: 'solve', ctx: 'A stream carries ṁ = ρAV. You know ṁ, ρ and the area A. Write its speed V.', ask: 'V =', expr: 'm/(rho*A)', vars: { m, rho, A }, traps: [['rho*A/m', 'Turned over: divide ṁ by ρA.'], ['m/rho*A', 'Brackets: divide by the whole of ρA.'], ['m*rho*A', 'Divide by ρA, do not multiply.'], ['m/A', 'You left out ρ: divide by it too.'], ['m/rho', 'You left out A: divide by it too.']], hints: ['Divide both sides by ρA.'], work: ['V × ρA = ṁ (the rule, with V first)', 'Divide both sides by ρA: V = ṁ ÷ (ρA)'], show: 'V = ṁ ÷ (ρA)' },
+      { m: 'solve', ctx: 'Air is heated in a straight duct. The area stays the same, so ρ₁V₁ = ρ₂V₂. Write the speed at the end, V₂, from V₁, ρ₁ and ρ₂. Type rho1 and rho2.', ask: 'V₂ =', expr: 'rho1*V1/rho2', vars: { V1: [5, 60], rho1: [1.1, 1.6], rho2: [0.4, 0.9] }, traps: [['rho2*V1/rho1', 'Turned over: lighter air must move faster.'], ['V1', 'The kilograms stay the same, not the speed.'], ['rho1*V1', 'Divide by ρ₂ as well.'], ['rho1*V1*rho2', 'Divide by ρ₂, do not multiply.']], hints: ['Divide both sides by ρ₂.'], work: ['ρ₂ × V₂ = ρ₁V₁', 'Divide both sides by ρ₂: V₂ = ρ₁V₁ ÷ ρ₂'], show: 'V₂ = ρ₁V₁ ÷ ρ₂' },
+      { m: 'push', ctx: 'A jet with mass flow ṁ and speed V hits a bucket that is held still. It leaves just as fast, turned by the angle θ from straight on. Write the push on the bucket along the jet.', ask: 'F =', expr: 'm*V*(1 - cos(th))', vars: { m, V, th }, traps: [['m*V*(1 + cos(th))', PLUS], ['m*V*cos(th)', 'That is only what leaves. Push = what arrives − what leaves.'], ['m*V*(cos(th) - 1)', 'Order: what arrives minus what leaves.'], ['m*V*(1 - sin(th))', SINE], ['m*V*sin(th)', SINE], ['m*V', 'That is what arrives. Now subtract what leaves along the jet.'], ['m*V - cos(th)', 'What leaves is ṁV × cos θ, not cos θ alone.']], hints: ['What arrives along the jet: ṁV.', 'What leaves along the jet: ṁV × cos θ. Subtract it.'], work: ['Arrives along the jet: ṁV', 'Leaves along the jet: ṁV × cos θ', 'Push = ṁV − ṁV cos θ = ṁV(1 − cos θ)'], show: 'F = ṁV(1 − cos θ)' },
+      { m: 'push', ctx: 'A curved shield is held still in a jet. The push on it is F = ṁV(1 − cos θ). You measured F, ṁ and θ. Write the jet’s speed V.', ask: 'V =', expr: 'F/(m*(1 - cos(th)))', vars: { F, m, th }, traps: [['F/m*(1 - cos(th))', 'Brackets: divide by the whole of ṁ(1 − cos θ).'], ['F*(1 - cos(th))/m', 'Divide by 1 − cos θ, do not multiply.'], ['F/m', 'You left out 1 − cos θ: divide by it too.'], ['m*(1 - cos(th))/F', 'Turned over.'], ['F/(m*(1 + cos(th)))', PLUS]], hints: ['Divide both sides by everything that stands beside V.'], work: ['V × ṁ(1 − cos θ) = F', 'Divide both sides by ṁ(1 − cos θ)'], show: 'V = F ÷ (ṁ(1 − cos θ))' },
+      { m: 'push', ctx: 'You want a push F from a jet with ṁ and V, on a bucket held still: F = ṁV(1 − cos θ). How far must the water turn? Write cos θ.', ask: 'cos θ =', expr: '1 - F/(m*V)', vars: { F: [500, 1500], m: [20, 60], V: [30, 60] }, traps: [['F/(m*V) - 1', 'The sign is turned round: move cos θ to one side first.'], ['F/(m*V)', 'That is 1 − cos θ. One more step.'], ['1 + F/(m*V)', 'You added. Take cos θ to one side again: does F ÷ (ṁV) come with a plus or a minus?'], ['1 - m*V/F', 'Turned over: divide F by ṁV.'], ['1 - F/m*V', 'Brackets: divide by the whole of ṁV.']], hints: ['First divide by ṁV: F ÷ (ṁV) = 1 − cos θ.', 'Then add cos θ and subtract F ÷ (ṁV).'], work: ['F ÷ (ṁV) = 1 − cos θ', 'Add cos θ on both sides, and subtract F ÷ (ṁV): cos θ = 1 − F ÷ (ṁV)'], show: 'cos θ = 1 − F ÷ (ṁV)' },
+      { m: 'push', ctx: 'Water enters a nozzle through area A at speed V₁, with pressure p above the outside air. It leaves into the open at V₂. The mass flow is ṁ. Write the force of the water on the nozzle, along the stream.', ask: 'F =', expr: 'p*A + m*V1 - m*V2', vars: { p: [200000, 600000], A: [0.002, 0.005], m: [5, 20], V1: [2, 6], V2: [15, 35] }, traps: [['p*A - m*V1 + m*V2', MPLUS], ['p*A - m*V2', 'You left out the momentum that arrives, ṁV₁.'], ['p*A', 'That is the pressure alone. The water also speeds up.'], ['m*V1 - m*V2', 'You left out the pressure push, pA.'], ['m*V2 - m*V1', 'You left out the pressure push, pA, and the order is turned round: what arrives minus what leaves.'], ['p*A + m*V1 + m*V2', 'What leaves counts as minus.']], hints: ['Two things go in along the stream: the pressure push pA, and the momentum ṁV₁.', 'What leaves is ṁV₂. Subtract it.'], work: ['In along the stream: pA + ṁV₁', 'Out along the stream: ṁV₂, and no extra pressure in the open', 'F = pA + ṁV₁ − ṁV₂'], show: 'F = pA + ṁV₁ − ṁV₂' },
+      { m: 'energy', ctx: 'Two streams of air mix in a well-insulated box: ṁ₁ at T₁ and ṁ₂ at T₂. Speeds are low, and cp is the same for both. Write the temperature of the mix. Type m1, m2, T1 and T2.', ask: 'T =', expr: '(m1*T1 + m2*T2)/(m1 + m2)', vars: { m1: [1, 9], m2: [1, 9], T1: [260, 300], T2: [340, 480] }, traps: [['(T1 + T2)/2', 'That is the plain average. Weigh each temperature with its kilograms.'], ['m1*T1 + m2*T2', 'Divide by all the kilograms: ṁ₁ + ṁ₂.'], ['m1*T1 + m2*T2/(m1 + m2)', 'Brackets: divide the whole sum.'], ['(m1*T2 + m2*T1)/(m1 + m2)', 'The kilograms are swapped: each temperature goes with its own stream.']], hints: ['Energy in: ṁ₁cpT₁ + ṁ₂cpT₂. Energy out: (ṁ₁ + ṁ₂)cpT.', 'cp cancels. Divide by ṁ₁ + ṁ₂.'], work: ['ṁ₁cpT₁ + ṁ₂cpT₂ = (ṁ₁ + ṁ₂)cpT', 'Divide by cp: ṁ₁T₁ + ṁ₂T₂ = (ṁ₁ + ṁ₂)T', 'Divide by ṁ₁ + ṁ₂'], show: 'T = (ṁ₁T₁ + ṁ₂T₂) ÷ (ṁ₁ + ṁ₂)' },
+      { m: 'solve', ctx: 'An opening must carry ṁ kilograms each second, at a speed V. The density is ρ. How large must it be? Write its area A.', ask: 'A =', expr: 'm/(rho*V)', vars: { m, rho, V }, traps: [['rho*V/m', 'Turned over: divide ṁ by ρV.'], ['m/rho*V', 'Brackets: divide by the whole of ρV.'], ['m*rho*V', 'Divide by ρV, do not multiply.'], ['m/V', 'You left out ρ: divide by it too.'], ['m/rho', 'You left out V: divide by it too.']], hints: ['Start from ṁ = ρAV. Divide both sides by ρV.'], work: ['A × ρV = ṁ (the rule, with A first)', 'Divide both sides by ρV: A = ṁ ÷ (ρV)'], show: 'A = ṁ ÷ (ρV)' },
+      { m: 'energy', ctx: 'An engine stands still. Its fuel brings the power Q. The power K leaves as speed, and no shaft crosses the line. The rest warms ṁ kilograms each second, with heat capacity cp. Write the rise in temperature. Type m and cp.', ask: 'ΔT =', expr: '(Q - K)/(m*cp)', vars: { Q: [900, 2000], K: [100, 500], m: [2, 20], cp: [1.1, 5] }, traps: [['Q/(m*cp)', 'Part of the power leaves as speed. Subtract it first.'], ['(Q + K)/(m*cp)', 'The speed takes its share away: subtract it.'], ['Q - K/(m*cp)', 'Brackets: divide the whole of what is left.'], ['(Q - K)/m*cp', 'Brackets: divide by the whole of ṁcp.'], ['(Q - K)/m', 'You left out cp: divide by it too.'], ['(Q - K)*m*cp', 'Divide by ṁcp, do not multiply.']], hints: ['Energy in = energy out: Q = K + ṁcpΔT.', 'First take K away, then divide by ṁcp.'], work: ['Q = K + ṁcpΔT', 'Subtract K: Q − K = ṁcpΔT', 'Divide by ṁcp: ΔT = (Q − K) ÷ (ṁcp)'], show: 'ΔT = (Q − K) ÷ (ṁcp)' },
+      { m: 'energy', ctx: 'A flame inside a duct warms ṁ kilograms of air each second by D degrees. Each kilogram of fuel gives the heat H. The fuel’s own kilograms are too few to count. Write how much fuel burns each second. Type m, cp, D and H.', ask: 'fuel =', expr: 'm*cp*D/H', vars: { m: [2, 40], cp: [1.1, 5], D: [20, 90], H: [500, 3000] }, traps: [['H/(m*cp*D)', 'Turned over: divide the heat you need by the heat of one kilogram.'], ['m*cp*D', 'That is the heat you need. How many kilograms of fuel bring it?'], ['m*D/H', 'You left out cp: each kilogram takes cp for each degree.'], ['m*cp*D*H', 'Divide by H, do not multiply.']], hints: ['The heat needed each second is ṁcpD.', 'Each kilogram of fuel brings H.'], work: ['Heat needed each second: ṁcpD', 'Heat that the fuel brings: fuel × H', 'Divide by H: fuel = ṁcpD ÷ H'], show: 'fuel = ṁcpD ÷ H' }
+    ];
+    if (o && o.solo === false && o.proof === false) { const i = Math.floor(r() * 2); K.LASTV = 't5.derive:' + i; K.LASTN = list.length; return list[i]; }
+    return pv('t5.derive', list, o);
   }
 };
-
-
 K.add(S);
 })();

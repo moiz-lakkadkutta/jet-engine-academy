@@ -1,3 +1,19 @@
-/* t5, its own colours on top of kit/fun/look.css. SKELETON (tools/new-unit.mjs, 2026-12-29). One colour per quantity, the same in the
-   missions, the Watch and the Do; temperatures keep JetTemp's colours. A word, a tick or a shape always says the same as a colour. */
-.fun-mini .fun-pic .fun-bp{stroke-width:7;stroke-dasharray:none}   /* 30 px high beside a heading */
+/* t5, its own colours on top of kit/fun/look.css. The line around the part is amber wherever it stands: in the missions, the Watch and the 3D part. Water and the fan's
+   air are blue, fuel is gold. Push stays in the ink. A word, a dash or an arrow always says the same as the colour. Temperatures keep JetTemp's colours. */
+.fun-pic .fun-far{stroke-width:1;opacity:.5}
+.fun-pic g[transform] .fun-far{stroke-width:1.6}
+.fun-pic [data-plan]:not(.next):not([data-plan=watch]){fill:color-mix(in srgb,var(--fun-plan) 14%,var(--fun-sky))}
+.fun-pic [data-plan=watch]{fill:none!important}
+.fun-mini .fun-pic .fun-bp{stroke-width:6;stroke-dasharray:none}.fun-mini .fun-pic .fun-far{opacity:.6}
+.fun-mini .fun-pic .fun-bp.next{fill:var(--fun-c)}
+@media (max-width:599.98px){.fun-now .fun-pic{height:34px}}
+.t5-flow{animation:t5-flow .7s linear infinite}.t5-air{animation:t5-air .5s linear infinite;animation-delay:calc(var(--i)*-.17s)}
+@keyframes t5-flow{to{stroke-dashoffset:-13}}@keyframes t5-air{to{stroke-dashoffset:-22}}
+@media (prefers-reduced-motion:reduce){.t5-flow,.t5-air{animation:none}}html.rm :is(.t5-flow,.t5-air){animation:none}
+/* the pictures (pics/*.js), on the stage only: there the ground is always dark */
+.u-page .u-stage :is(.pic,.u-fig) svg.t5.t5{
+  & .cv{stroke:var(--fun-go)}
+  & .water{stroke:color-mix(in srgb,var(--fun-fan) 72%,var(--ink))}
+  & .wet{fill:color-mix(in srgb,var(--fun-fan) 72%,var(--ink))}
+}
+.u-page .u-stage :is(.pic,.u-fig) svg.t5.t5[aria-label*="The fuel brings"] .ink{fill:var(--fun-fuel)}
