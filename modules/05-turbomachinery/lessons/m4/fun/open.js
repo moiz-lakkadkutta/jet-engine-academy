@@ -38,8 +38,8 @@ const LINES = [
   { t: 11.6, scene: 'tank', say: 'So a computer spends some of it, four times a second.', moves: { comp: .4, four: 2.1 } },
   { t: 15.4, scene: 'push', say: 'And the engine pushes up to a tenth harder!', moves: { more: 1.1 } },
   { t: 18.6, scene: 'edge', say: 'But how far is too far? To be sure, they even push the engine over the edge, on purpose.', moves: { far: .6, over: 4.1 } },
-  { t: 24.6, scene: 'edge', say: 'In those flights, with the computer on watch, that never happens by accident.', moves: { watch: .5 } },
-  { t: 28.3, scene: 'esn', say: 'So where is that edge? Let’s find it in our own engine!', moves: { where: .5, ours: 2.2 } }];
+  { t: 24.6, scene: 'edge', say: 'In those flights, with the computer on watch, that never happens by accident.', moves: { watch: 1.1 } },
+  { t: 28.3, scene: 'esn', say: 'So where is that edge? Let’s find it in our own engine!', moves: { where: .5, ours: 2.8 } }];
 
 const CSS = `.jo .bob{animation:m4o-bob 3.2s ease-in-out infinite alternate}.jo .cl{animation:m4o-cl 5s linear infinite;animation-delay:calc(var(--i)*-1.3s)}.jo .fl{transform-origin:-142px 3px;animation:m4o-fl .22s ease-in-out infinite alternate}.jo .fl.big{transform:scale(1)}.m-more .fl.big{animation:m4o-big .22s ease-in-out infinite alternate}
 .jo .lvl{transform-origin:112px 269px;transition:transform 3s linear}.m-comp .lvl{transform:scaleY(.62)}.m-comp .k-calm{opacity:0}.jo .wave{stroke-dasharray:180;animation:m4o-wave 1s linear infinite}.jo .tick{animation:m4o-tick 1s linear infinite;animation-delay:calc(var(--i)*.25s)}
@@ -48,5 +48,5 @@ const CSS = `.jo .bob{animation:m4o-bob 3.2s ease-in-out infinite alternate}.jo 
 
 window.JetOpen.make({ id: 'm4', lines: LINES, end: 32.5, css: CSS, voice: () => window.M4_OPEN_VOICE, scenes: { fly: FLY, tank: TANK, push: PUSH, edge: EDGE, esn: ESN },
   card: { title: 'Meet ESN 011', who: 'This is ESN 011, the airliner engine you help to build and test in this course. A computer decides how fast its fuel may rise.',
-    can: 'At the end you can read a compressor map, say how far the engine is from the edge, and find how hot the gas may get before the air turns back.' } });
+    can: 'At the end you can read a compressor map, say how far the engine is from the edge, and find how hot the gas may get.' } });
 })();

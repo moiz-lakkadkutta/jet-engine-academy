@@ -12,7 +12,7 @@ Unit id `m4` · module `05-turbomachinery` · exit level **L3**. Topic bank row 
 
 ESN 011 runs on the test stand at 30 % of its thrust. The test asks for full power, at once. The fuel can rise in a moment, but the heavy rotor needs seconds. How much fuel is too much? The calculation answers it: the choked turbine lets hotter gas through only at a higher pressure, and on this map the compressor gives up at 1,653 K, before the gas reaches its own limit of 1,873 K. (Not a broken-off landing: f4 tells that.)
 
-## The opening (about 27 s): the reserve NASA spent
+## The opening (about 32 s): the reserve NASA spent
 
 1. "In the 1980s, NASA flies a jet with a bold idea."
 2. "Every jet engine keeps a reserve, for bad moments."

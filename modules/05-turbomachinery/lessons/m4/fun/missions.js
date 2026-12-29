@@ -29,7 +29,7 @@ const PART = {
   'm4.corr': { line: PROBE, built: () => fill(PROBE, '--fun-fan') },
   'm4.margin': { line: `M${GX - 12} ${GY}a12 12 0 1 1 24 0a12 12 0 1 1-24 0Z`, built: () => `<path d="M${GX} ${GY + 11}V${CY - 38}" stroke="var(--fun-case)" stroke-width="4"/><circle cx="${GX}" cy="${GY}" r="10.500" fill="var(--fun-sky)" stroke="var(--fun-fuel)" stroke-width="3.500"/><path class="fun-needle" style="transform-origin:${GX}px ${GY}px" d="M${GX - 1.5} ${GY}L${GX} ${GY - 7.5}L${GX + 1.5} ${GY}Z" fill="var(--fun-text)"/>` },
   'm4.line': { line: NOZ, built: () => fill(NOZ, '--fun-vanes') },
-  'm4.fuel': { line: FUEL + BURN, built: () => `${fill(BURN, '--fun-comb', ' fill-opacity=".55"')}${fill(FUEL, '--fun-comb')}` },
+  'm4.fuel': { line: FUEL + BURN, built: () => `${fill(BURN, '--fun-comb', ' fill-opacity=".8"')}${fill(FUEL, '--fun-comb')}` },
   'm4.derive': { line: 'M324 14H376V52H324ZM346 52H354V160H346Z', built: () => '<path d="M350 52V160" stroke="var(--fun-violet)" stroke-width="4"/><rect x="324" y="14" width="52" height="38" rx="5" fill="var(--fun-violet)" stroke="var(--fun-sky)" stroke-width="1.500"/><rect x="329" y="19" width="42" height="28" rx="2" fill="var(--fun-sky)"/><path d="M334 42L366 26" stroke="var(--fun-text)" stroke-width="2" stroke-dasharray="3 3"/><path d="M334 45Q352 42 364 34" fill="none" stroke="var(--fun-fuel)" stroke-width="2.500"/>' },
   design: { line: BLEED, built: () => fill(BLEED, '--fun-warn') }
 };
