@@ -51,14 +51,14 @@ const NOSE = svg('nose', 'The nose of an airliner in the air. A thin tube on it 
 /* the one table of times; a recording brings its own. moves: seconds after the sentence's start, at the word the thing belongs to */
 const LINES = [
   { t: 0, scene: 'paris', say: 'Paris, 1732.' },
-  { t: 2.6, scene: 'paris', say: 'Henri Pitot wants to know how fast a river runs.', moves: { ask: 1.7 } },
-  { t: 6.4, scene: 'none', say: 'He has no clock with him. No measuring rope.', moves: { no1: 0.9, no2: 2.4 } },
-  { t: 10.2, scene: 'tubes', say: 'Just two glass tubes.', moves: { one: 0.4, two: 0.7 } },
-  { t: 12.6, scene: 'tubes', say: 'One is straight. One is bent at the bottom, to face the stream.' },
-  { t: 17.6, scene: 'tubes', say: 'He lowers them into the water... and looks.', moves: { dip: 0.4, wet: 1.5 } },
-  { t: 21.4, scene: 'tubes', say: 'In the bent one, the water climbs!', moves: { climb: 1.2 } },
-  { t: 24.8, scene: 'nose', say: 'Today, every airliner carries a tube like that.', moves: { here: 1.9 } },
-  { t: 28.6, scene: 'nose', say: 'So how can a tube feel speed?', moves: { how: 0.4 } }];
+  { t: 2.5, scene: 'paris', say: 'Henri Pitot wants to know how fast a river runs.', moves: { ask: 1.57 } },
+  { t: 6.06, scene: 'none', say: 'He has no clock with him. No measuring rope.', moves: { no1: 0.5, no2: 2.26 } },
+  { t: 9.27, scene: 'tubes', say: 'Just two glass tubes.', moves: { one: 0.4, two: 0.93 } },
+  { t: 11.49, scene: 'tubes', say: 'One is straight. One is bent at the bottom, to face the stream.' },
+  { t: 15.83, scene: 'tubes', say: 'He lowers them into the water... and looks.', moves: { dip: 0.14, wet: 0.93 } },
+  { t: 19.1, scene: 'tubes', say: 'In the bent one, the water climbs!', moves: { climb: 1.38 } },
+  { t: 22.25, scene: 'nose', say: 'Today, every airliner carries a tube like that.', moves: { here: 1.79 } },
+  { t: 25.35, scene: 'nose', say: 'So how can a tube feel speed?', moves: { how: 0.36 } }];
 
 const mix = s => s.split(' ').map(m => { const [n, a, p, b] = m.split(','); return `--jo-${n}:color-mix(in srgb,var(--jo-${a}) ${p}%,var(--jo-${b}))`; }).join(';');
 const CSS = `.jo{${mix('rose,tail,46,high gold,sun,70,tail brown,tail,45,metal-4 plank,sun,34,metal-4 sea,cold,48,high deepsea,cold,18,top pale,text,72,cool wet,cool,86,high house1,high,62,metal-4 house2,high,40,metal-4 coat,port,52,metal-4 skin,sun,34,paper')}}
@@ -69,7 +69,7 @@ const CSS = `.jo{${mix('rose,tail,46,high gold,sun,70,tail brown,tail,45,metal-4
 @keyframes jo-flow{to{stroke-dashoffset:-94}}@keyframes jo-run{to{stroke-dashoffset:-94}}@keyframes jo-fast{to{stroke-dashoffset:-126}}
 @media (max-height:480px) and (min-width:560px){.jo .cut{clip-path:url(#jo-cut)}}`;
 
-window.JetOpen.make({ id: 't4', lines: LINES, end: 32, css: CSS, voice: () => window.T4_OPEN_VOICE, scenes: { paris: PARIS, none: NONE, tubes: TUBES, nose: NOSE },
+window.JetOpen.make({ id: 't4', lines: LINES, end: 27.78, css: CSS, voice: () => window.T4_OPEN_VOICE, scenes: { paris: PARIS, none: NONE, tubes: TUBES, nose: NOSE },
   card: { title: 'Meet ESN 011', who: 'This is ESN 011, the airliner engine you help to build and test in this course. Its aircraft carries such a tube, too.',
     can: 'At the end you can read a pressure from water in a bent tube, turn it into a speed, and find where a narrow duct has its lowest pressure. Then you measure how much air our engine takes in.' } });
 })();
