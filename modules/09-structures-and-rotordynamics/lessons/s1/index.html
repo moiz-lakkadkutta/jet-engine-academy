@@ -210,7 +210,7 @@
     $('#reset').onclick = () => { if (confirmReset()) { P.reset(); S1Do.forget(); location.reload(); } };
   };
   // two clicks to reset, no browser dialog
-  let armed = false; const confirmReset = () => { if (armed) return true; armed = true; $('#reset').textContent = 'Click again to wipe all progress'; return false; };
+  let armed = false; const confirmReset = () => { if (armed) return true; armed = true; const b = $('#reset'), t = b.textContent; b.setAttribute('aria-live', 'polite'); b.textContent = 'Click again to wipe all progress'; b.addEventListener('blur', () => { armed = false; b.textContent = t; }, { once: true }); return false; };   // leaving the button disarms it
   P.on(status); status();
 
   const startBtn = (sel, label, fn) => { const m = $(sel + ' .mount'); if (!m) return; m.innerHTML = `<button class="btn primary">${label}</button>`; m.firstChild.onclick = () => fn(m); };

@@ -104,7 +104,7 @@ const B = [
 
 window.LESSON = {
   id: 's1-watch', v: 2, title: 'The pull on a spinning blade', tag: 's1 · Watch · 4 min to listen, about 14 with the questions',
-  chapters: ['One blade', 'The pull', 'Stress', 'What helps', 'What holds them'], steps: B, sources: SRC, back: 'index.html', backLabel: 'Back to the unit', keyHref: 'index.html#key',
+  chapters: ['One blade', 'The pull', 'Stress', 'What helps', 'The ring'], steps: B, sources: SRC, back: 'index.html', backLabel: 'Back to the unit', keyHref: 'index.html#key',
   recap: [`The pull of a spinning part: F = m × r × ω², with r to its centre of mass and ω in rad/s. One fan blade of ESN 011 pulls with ${f(C.FkN)} kN at take-off, like ${f(C.tonnes)} tonnes hanging from it.`,
     'Stress is pull ÷ area. For a straight blade σ = ρ × ω² × L × r: the area cancels, so a thicker blade has the same stress.',
     `The pull grows with the speed squared. Twice the pull needs only ${f(C.up, 2)} times the speed.`,
