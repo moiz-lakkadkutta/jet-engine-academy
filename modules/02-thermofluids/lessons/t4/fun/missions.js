@@ -6,7 +6,7 @@
 const JF = window.JetFun;
 const M = [
   { key: 'watch', where: 'watch', part: 'speed tube', c: '--fun-plane', name: 'Feel the wind', can: 'You know how a tube with no moving parts can feel speed.', icon: 'M3 14H15V5M3 10H11V5M18 9H22M18 14H21' },
-  { key: 't4.depth', where: 'practise', part: 'water tank', c: '--fun-fan', name: 'Go deep', can: 'You can find the pressure under water, and the depth from a pressure.', icon: 'M4 4V20H20V4M4 9Q8 6 12 9T20 9M12 12V17M9.500 15L12 17.500L14.500 15' },
+  { key: 't4.depth', where: 'practise', part: 'water tank', c: '--fun-fan', name: 'Go deep', can: 'You can find the pressure under water, and the depth.', icon: 'M4 4V20H20V4M4 9Q8 6 12 9T20 9M12 12V17M9.500 15L12 17.500L14.500 15' },
   { key: 't4.column', where: 'practise', part: 'pressure gauge', c: '--fun-tail', name: 'Make water talk', can: 'You can read a pressure from the water in a bent tube.', icon: 'M6 3V15A6 6 0 0 0 18 15V3M10 3V15A2 2 0 0 0 14 15V3M6 14H10M14 7H18' },
   { key: 't4.speed', where: 'practise', part: 'speed dial', c: '--fun-fuel', name: 'Turn a push into a speed', can: 'You can turn a pressure difference into a speed, and back.', icon: 'M4 17A9 9 0 1 1 20 17ZM12 14L16 8M7 13H8M12 8V9' },
   { key: 't4.throat', where: 'practise', part: 'mouth', c: '--fun-comb', solid: true, name: 'Squeeze the wind through', can: 'You can find how far the pressure falls in a narrow place.', icon: 'M3 3Q9 4 12 8H21V16H12Q9 20 3 21Z' },
