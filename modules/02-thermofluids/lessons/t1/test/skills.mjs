@@ -61,4 +61,10 @@ says(['t1.work', 't1.dT', 't1.power', 't1.sfee']);
   { let n = 0, no = 0; for (const o of [{ solo: true }, {}]) for (let k = 1; k <= 400; k++) { const p = ctx.JetSkills['t1.work'].gen(rng(k * 7919), o), g = G(p), slip = Math.abs(g[1] - g[0]); if (hard(p.traps).length !== p.traps.length) no++; if (!p.traps.some(t => Math.abs(t[0] - slip) < 1e-9)) continue; n++; const m = ctx.judge(p, null, slip.toFixed(1)); if (!m || !m.trap || !/cp/.test(m.msg)) no++; }
     ok(n > 100 && !no, `t1.work: the temperature difference alone (cp = 1) is always told about cp, never about rounding (${no} of ${n})`); }
 }
+{ /* "Close, but 0.45 % off" is said only where the value is close: at most 0.6 % from the right one. With natural gas (cp 2,100 to 2,300) the rise
+     alone is less than half of the work. Planted: the reply for air given for every gas */
+  const IDS = Object.keys(ctx.JetSkills).filter(k => k.startsWith('t1.')), far = () => { let n = 0, gas = 0; const bad = []; for (const id of IDS) for (const o of [{}, { solo: true }, { first: true }]) for (let i = 1; i <= 400; i++) { const p = ctx.JetSkills[id].gen(rng(i * 7919), o); if (p.expr) continue; if (/natural gas/.test(p.ctx)) gas++;
+      for (const [x, ts] of [[p.ans, p.traps], ...p.steps.map(s => [s.v, s.traps])]) for (const t of ts || []) if (/0\.45 %/.test(t[1])) { n++; if (Math.abs(t[0] / x - 1) > 0.006) bad.push(`${p.variant}: ${r(t[0], 4)} for ${r(x, 4)}`); } } return { n, gas, bad }; };
+  const a = far(); ok(a.n > 1000 && a.gas > 100 && !a.bad.length, `"close, 0.45 % off" is said only of a close value (${a.bad.length} of ${a.n}; ${a.gas} problems with natural gas)${a.bad.length ? ': ' + a.bad[0] : ''}`);
+  const src = readFileSync(new URL('../skills.js', import.meta.url), 'utf8'), old = src.replaceAll("gas === 'air' ? CP1 : RISE", 'CP1'); IDS.forEach(k => { delete ctx.JetSkills[k]; }); vm.runInContext(old, ctx); const b = far(); ok(old !== src && b.bad.length > 0, `planted: the reply for air given for every gas is seen (${b.bad.length}, ${b.bad[0] || 'nothing'})`); }
 console.log(`t1 skills: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
