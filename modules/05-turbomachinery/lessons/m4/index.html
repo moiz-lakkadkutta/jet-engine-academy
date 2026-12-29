@@ -36,6 +36,7 @@
   .item.design .concl{margin:0 0 var(--sp-3)}@media (max-width:599.98px){.u-page .u-sheet .item.design .concl{scroll-margin-top:60px}}.item.design .fbw:empty{display:none}.item.design .fbw:focus{outline:none;box-shadow:var(--focus-ring)}.item.design .fbw p{margin:0}.item.design .fbw p+p{margin-top:var(--sp-3)}
   .item.design form.two{display:grid;grid-template-columns:auto auto minmax(max-content,1fr);gap:var(--sp-2) var(--sp-3);align-items:center;margin:var(--sp-3) 0}.item.design form.two input{width:6em}.item.design form.two .btn{grid-column:1/-1;justify-self:start}
   .item.design .hand h3{margin:var(--sp-4) 0 var(--sp-2);font:600 var(--fs-body,1rem)/1.4 var(--f-ui)}.item.design .hand .choices{display:grid;gap:8px;margin-block:8px}.item.design .hand .fbs:empty{display:none}.item.design .tools{margin:var(--sp-3) 0 0}.item.design .model{margin-top:var(--sp-3)}.item.design .mini.show{display:block;margin-top:var(--sp-2);padding-inline:var(--sp-3)}
+  .u-page .item.design .slider>.mini.m10{grid-area:m10}.u-page .item.design .slider>.mini.m1{grid-area:m1}.u-page .item.design .slider>.mini.p1{grid-area:p1}.u-page .item.design .slider>.mini.p10{grid-area:p10}   /* the kit places steps of 1 and 10; these sliders have others */
   .item.design .predq{margin:0 0 var(--sp-2)}.item.design .predict .choices{display:grid;gap:8px}
   .item.design input[type=range]{accent-color:var(--s-ink)}
   .u-page .item.design .slider .mini{white-space:nowrap;padding-inline:2px}.item.design .assume summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}.item.design .assume summary::after{content:"+";margin-left:var(--sp-2);font-size:22px;font-weight:300}.item.design .assume[open] summary::after{content:"−"}
@@ -237,12 +238,12 @@
   let doEnd = null;
   const endHTML = () => { const ms = SKILLS.filter(id => P.skill(id).mastered).length, nr = nextReview(); return `<p role="status"><strong>Design task passed ✓</strong> ${ms === SKILLS.length ? `All ${SKILLS.length} skills are mastered too: the unit is mastered.` : `Still to master in Practise: ${SKILLS.length - ms} of ${SKILLS.length} skills.`}${nr ? ` Next review: ${nr}.` : ''}</p><p><a class="btn primary" href="${ms === SKILLS.length ? '#gate' : '#practise'}">${ms === SKILLS.length ? 'See your progress ›' : 'Back to Practise ›'}</a></p>`; };
   P.on(() => { const ec = $('#do .endcard'); if (ec && doEnd && !ec.contains(document.activeElement)) ec.innerHTML = doEnd(); });
-  const slide = (id, label, min, max, step, value, d, big, unit) => `<div class="slider top"><label for="${id}">${label}</label> <button type="button" class="mini" data-s="${id}" data-d="-${big}" aria-label="${label} ${big} ${unit} lower">−${big}</button><button type="button" class="mini" data-s="${id}" data-d="-${d}" aria-label="${label} ${d} ${unit} lower">−${d}</button><input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${value}"><button type="button" class="mini" data-s="${id}" data-d="${d}" aria-label="${label} ${d} ${unit} higher">+${d}</button><button type="button" class="mini" data-s="${id}" data-d="${big}" aria-label="${label} ${big} ${unit} higher">+${big}</button> <output for="${id}"></output>`;
+  const slide = (id, label, min, max, step, value, d, big, unit) => `<div class="slider top"><label for="${id}">${label}</label> <button type="button" class="mini m10" data-s="${id}" data-d="-${big}" aria-label="${label} ${big} ${unit} lower">−${big}</button><button type="button" class="mini m1" data-s="${id}" data-d="-${d}" aria-label="${label} ${d} ${unit} lower">−${d}</button><input id="${id}" type="range" min="${min}" max="${max}" step="${step}" value="${value}"><button type="button" class="mini p1" data-s="${id}" data-d="${d}" aria-label="${label} ${d} ${unit} higher">+${d}</button><button type="button" class="mini p10" data-s="${id}" data-d="${big}" aria-label="${label} ${big} ${unit} higher">+${big}</button> <output for="${id}"></output>`;
   const design = el => {
     doEnd = endHTML; const intro = $('#do .why'); if (intro) intro.hidden = true;
     el.innerHTML = `<div class="item design">
       <p class="ctx">${brief}</p>
-      <div class="predict"><p class="predq" id="dpq"><strong>Predict first: which bleed is best?</strong></p><div class="choices" role="group" aria-labelledby="dpq">${PICK.map((t, k) => `<button type="button" data-p="${k}" aria-pressed="false">${t}</button>`).join('')}</div></div>
+      <div class="predict"><p class="predq" id="dpq"><strong>Predict first: which bleed is best?</strong></p><div class="choices judge" role="group" aria-labelledby="dpq">${PICK.map((t, k) => `<button type="button" data-p="${k}" aria-pressed="false">${t}</button>`).join('')}</div></div>
       <div class="fbp" id="dfbp" aria-live="polite"></div>
       <p class="ctx more">${more}</p>
       <details class="assume"><summary>What we assume</summary><p class="ctx">${assume}</p></details>
@@ -254,7 +255,7 @@
         ${slide('dsb', 'Bleed', 0, A.B_MAX, 1, 0, 1, 5, 'percent')}</div>
         <div class="dz"><div class="dpic"></div><div class="dread"></div></div>
         <p class="sum"></p><p class="vh say" aria-live="polite"></p>
-        <form class="final two"><label for="dap">Best gas temperature, with <span class="fn"></span> % bleed =</label> <input id="dap" inputmode="decimal" autocomplete="off" aria-describedby="dfb"> <span>K</span><button class="btn primary" type="submit">Check my design</button></form>
+        <form class="final two"><label for="dap">Best gas, with <span class="fn"></span> %&nbsp;bleed&nbsp;=</label> <input id="dap" inputmode="decimal" autocomplete="off" aria-describedby="dfb"> <span>K</span><button class="btn primary" type="submit">Check my design</button></form>
         <p class="fb" id="dfb" hidden aria-live="polite"></p>
         <div class="whyq" hidden></div>
       </div></div>`;
@@ -266,8 +267,9 @@
       q('.dpic').innerHTML = m.svg; q('.dread').innerHTML = m.rows.map(([k, v, u, ok]) => `<div class="rd ${ok === undefined ? '' : ok ? 'ok' : 'no'}"><span>${k}</span><strong>${v}</strong> ${u}</div>`).join('');
       const line = `${head[0].toUpperCase()}${head.slice(1)}: ${m.summary.replace(/ percent/g, ' %')}`; q('.sum').textContent = line;   // on the page at once; spoken once the learner stops, and not over a slider's own value
       clearTimeout(sumT); sumT = setTimeout(() => { if (document.activeElement !== rng && document.activeElement !== rb) q('.say').textContent = line; }, 600); };
-    const move = (r, d) => { r.value = Math.min(+r.max, Math.max(+r.min, +r.value + d)); draw(); };
-    for (const [r, big] of [[rng, 50], [rb, 5]]) { r.oninput = draw; r.addEventListener('keydown', e => { if (e.key !== 'PageUp' && e.key !== 'PageDown') return; e.preventDefault(); move(r, e.key === 'PageUp' ? big : -big); }); }
+    const moved = () => { if (!q('#dap').disabled) { fb.hidden = true; q('#dap').removeAttribute('aria-invalid'); } draw(); };   // an old reply speaks of the old setting
+    const move = (r, d) => { r.value = Math.min(+r.max, Math.max(+r.min, +r.value + d)); moved(); };
+    for (const [r, big] of [[rng, 50], [rb, 5]]) { r.oninput = moved; r.addEventListener('keydown', e => { if (e.key !== 'PageUp' && e.key !== 'PageDown') return; e.preventDefault(); move(r, e.key === 'PageUp' ? big : -big); }); }
     q('.dpic').model = { at: x => model(x, +rb.value).svg, min: T0, max: T1 };   // a unit page frames its stage for the whole range (kit/lesson/unit.js)
     q('.dpic').innerHTML = PIC.doModel(0);
     el.querySelectorAll('[data-s]').forEach(b => { b.onclick = () => move(q('#' + b.dataset.s), +b.dataset.d); });
