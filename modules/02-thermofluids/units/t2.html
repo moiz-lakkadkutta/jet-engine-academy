@@ -5207,7 +5207,7 @@ const pickKind = (S, id, want, o) => { const z = ST.skills[id] || {}, rec = [...
 
 
 const example = (S, id, P) => { const F = window.JetFun, own = F && F.offMission, avoid = [P.variant, ...(own ? F.asks(id) : [])], draw = () => fresh(S, id, {}, avoid);
-  let ex = null; for (let i = 0; i < 30; i++) { ex = own ? F.offMission(draw) : draw(); if (!P.m || ex.m === P.m) break; } return ex; };
+  let ex = null; for (let i = 0; i < 200; i++) { ex = own ? F.offMission(draw) : draw(); if (!P.m || ex.m === P.m) break; } return ex; };
 
 const LASTK = {};
 const remember = (id, v, forms) => { const n = Math.max(1, Math.min(6, (forms || 4) - 1)), a = recent[id] || (recent[id] = []); a.push(v); while (a.length > n) a.shift(); const z = ST.skills[id]; if (z) { z.recent = [...(z.recent || []), v].slice(-n); } };
@@ -9811,6 +9811,9 @@ let resumeDone = false; const stepLinked = +(/(?:^#|[&,;])step=(\d+)/.exec(locat
 
 new MutationObserver(() => { const card = $('#u-resume'); [...stage.children].forEach(e => { if (e !== card) e.inert = !card.hidden; }); }).observe($('#u-resume'), { attributes: true, attributeFilter: ['hidden'] });
 function hideResume() { resumeDone = true; const card = $('#u-resume'); if (card.hidden) return; const had = card.contains(D.activeElement); card.hidden = true; if (had) $('#next').focus({ preventScroll: true }); }
+
+
+D.addEventListener('click', e => { if ($('#u-resume').hidden || !window.__lesson || !e.target.closest?.('#next')) return; e.stopPropagation(); hideResume(); __lesson.go(1); }, true);
 function maybeResume() {
   if (resumeDone || !window.__lesson || !storageOK) return;
   if (stepLinked) { resumeDone = true; return; }
