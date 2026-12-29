@@ -32,21 +32,21 @@ const ESN = svg('esn', 'ESN 011, the course’s big airliner engine, cut open, w
 
 /* the one table of times for the browser's voice; the recording brings its own */
 const LINES = [
-  { t: 0, scene: 'fly', say: 'In the 1980s, NASA flies a jet with a bold idea.', moves: { year: .5 } },
-  { t: 4.1, scene: 'tank', say: 'Every jet engine keeps a reserve, for bad moments.' },
-  { t: 7.7, scene: 'tank', say: 'But on a calm flight, part of that reserve isn’t needed.', moves: { calm: 2.6 } },
-  { t: 11.6, scene: 'tank', say: 'So a computer spends some of it, four times a second.', moves: { comp: .4, four: 2.1 } },
-  { t: 15.4, scene: 'push', say: 'And the engine pushes up to a tenth harder!', moves: { more: 1.1 } },
-  { t: 18.6, scene: 'edge', say: 'But how far is too far? To be sure, they even push the engine over the edge, on purpose.', moves: { far: .6, over: 4.1 } },
-  { t: 24.6, scene: 'edge', say: 'In those flights, with the computer on watch, that never happens by accident.', moves: { watch: 1.1 } },
-  { t: 28.3, scene: 'esn', say: 'So where is that edge? Let’s find it in our own engine!', moves: { where: .5, ours: 2.8 } }];
+  { t: 0, scene: 'fly', say: 'In the 1980s, NASA flies a jet with a bold idea.', moves: { year: 0.29 } },
+  { t: 4.28, scene: 'tank', say: 'Every jet engine keeps a reserve, for bad moments.' },
+  { t: 7.59, scene: 'tank', say: 'But on a calm flight, part of that reserve isn’t needed.', moves: { calm: 1.36 } },
+  { t: 11.04, scene: 'tank', say: 'So a computer spends some of it, four times a second.', moves: { comp: 0.47, four: 1.75 } },
+  { t: 14.63, scene: 'push', say: 'And the engine pushes up to a tenth harder!', moves: { more: 0.61 } },
+  { t: 17.66, scene: 'edge', say: 'But how far is too far? To be sure, they even push the engine over the edge, on purpose.', moves: { far: 0.71, over: 4.31 } },
+  { t: 24.07, scene: 'edge', say: 'In those flights, with the computer on watch, that never happens by accident.', moves: { watch: 1.36 } },
+  { t: 28.79, scene: 'esn', say: 'So where is that edge? Let’s find it in our own engine!', moves: { where: 0.36, ours: 2.23 } }];
 
 const CSS = `.jo .bob{animation:m4o-bob 3.2s ease-in-out infinite alternate}.jo .cl{animation:m4o-cl 5s linear infinite;animation-delay:calc(var(--i)*-1.3s)}.jo .fl{transform-origin:-142px 3px;animation:m4o-fl .22s ease-in-out infinite alternate}.jo .fl.big{transform:scale(1)}.m-more .fl.big{animation:m4o-big .22s ease-in-out infinite alternate}
 .jo .lvl{transform-origin:112px 269px;transition:transform 3s linear}.m-comp .lvl{transform:scaleY(.62)}.m-comp .k-calm{opacity:0}.jo .wave{stroke-dasharray:180;animation:m4o-wave 1s linear infinite}.jo .tick{animation:m4o-tick 1s linear infinite;animation-delay:calc(var(--i)*.25s)}
 .jo .ball{transform:translate(70px,234px);transition:transform 1.1s ease-in}.m-far .ball{transform:translate(196px,196px)}.m-watch .k-over{opacity:0!important}.m-over .ball{transform:translate(318px,270px)}.m-watch .ball{transform:translate(180px,206px)}
 @keyframes m4o-bob{from{transform:translateY(-5px)}to{transform:translateY(6px)}}@keyframes m4o-cl{from{transform:translateX(150px)}to{transform:translateX(-150px)}}@keyframes m4o-fl{from{transform:scaleX(.55)}to{transform:scaleX(.7)}}@keyframes m4o-big{from{transform:scale(1.05,1.05)}to{transform:scale(1.35,1.2)}}@keyframes m4o-wave{from{stroke-dashoffset:180}to{stroke-dashoffset:0}}@keyframes m4o-tick{0%,60%,100%{opacity:.3}15%{opacity:1}}`;
 
-window.JetOpen.make({ id: 'm4', lines: LINES, end: 32.5, css: CSS, voice: () => window.M4_OPEN_VOICE, scenes: { fly: FLY, tank: TANK, push: PUSH, edge: EDGE, esn: ESN },
+window.JetOpen.make({ id: 'm4', lines: LINES, end: 31.96, css: CSS, voice: () => window.M4_OPEN_VOICE, scenes: { fly: FLY, tank: TANK, push: PUSH, edge: EDGE, esn: ESN },
   card: { title: 'Meet ESN 011', who: 'This is ESN 011, the airliner engine you help to build and test in this course. A computer decides how fast its fuel may rise.',
     can: 'At the end you can read a compressor map, say how far the engine is from the edge, and find how hot the gas may get.' } });
 })();
