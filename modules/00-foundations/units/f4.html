@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- built by tools/build-units.mjs from modules/00-foundations/lessons/f4/ (index.html, watch.html); inlined: kit/ui/tokens.css, kit/lesson/player.css, kit/story/story.js, kit/course/concepts.js, kit/course/course.js, kit/reference/reference.js, kit/lesson/player.js, kit/lesson/skills-runtime.js, modules/00-foundations/lessons/f2/skills.js, modules/00-foundations/lessons/f1/skills.js, modules/00-foundations/lessons/f4/skills.js, kit/lesson/practice.js, modules/00-foundations/lessons/f4/calc.js, kit/ui/temp.js, kit/lesson/pics.js, modules/00-foundations/lessons/f4/pics/common.js, modules/00-foundations/lessons/f4/pics/do.js, modules/00-foundations/lessons/f4/do.js, kit/fun/missions.js, kit/fun/short.js, modules/00-foundations/lessons/f4/fun/missions.js, kit/fun/look.css, modules/00-foundations/lessons/f4/fun/look.css, kit/fun/open.js, modules/00-foundations/lessons/f4/fun/open-voice.js, modules/00-foundations/lessons/f4/fun/open.js, modules/00-foundations/lessons/f4/pics/watch.js, modules/00-foundations/lessons/f4/lesson.js, kit/fun/find.js, modules/00-foundations/lessons/f4/fun/quiet.js, kit/ui/theme.js, kit/lesson/unit.css, kit/fonts/inter-tight.woff2, kit/fonts/instrument-serif.woff2, kit/fonts/jetbrains-mono.woff2, kit/fonts/fonts.json. Edit the sources, not this file. -->
+<!-- built by tools/build-units.mjs from modules/00-foundations/lessons/f4/ (index.html, watch.html); inlined: kit/ui/tokens.css, kit/lesson/player.css, kit/story/story.js, kit/course/concepts.js, kit/course/course.js, kit/reference/reference.js, kit/lesson/player.js, kit/lesson/skills-runtime.js, modules/00-foundations/lessons/f2/skills.js, modules/00-foundations/lessons/f1/skills.js, modules/00-foundations/lessons/f4/skills.js, kit/lesson/practice.js, modules/00-foundations/lessons/f4/calc.js, kit/ui/temp.js, kit/lesson/pics.js, modules/00-foundations/lessons/f4/pics/common.js, modules/00-foundations/lessons/f4/pics/do.js, modules/00-foundations/lessons/f4/do.js, kit/fun/missions.js, kit/fun/short.js, modules/00-foundations/lessons/f4/fun/missions.js, kit/fun/look.css, modules/00-foundations/lessons/f4/fun/look.css, kit/fun/open.js, modules/00-foundations/lessons/f4/fun/open-voice.js, modules/00-foundations/lessons/f4/fun/open.js, modules/00-foundations/lessons/f4/pics/watch.js, modules/00-foundations/lessons/f4/lesson.js, kit/fun/find.js, modules/00-foundations/lessons/f4/fun/quiet.js, kit/3d/geom.js, kit/3d/stage.js, kit/fun/view3d.js, kit/fun/esn011.js, modules/00-foundations/lessons/f4/fun/lever3d.js, kit/ui/theme.js, kit/lesson/unit.css, kit/fonts/inter-tight.woff2, kit/fonts/instrument-serif.woff2, kit/fonts/jetbrains-mono.woff2, kit/fonts/fonts.json. Edit the sources, not this file. -->
 <html lang="en">
 <head>
 <script>(function(){var d=document.documentElement,m=/(?:^#|[&,;])theme[=-](light|dark)\b/.exec(location.hash),t=m&&m[1];if(!t)try{t=localStorage.getItem('jet-theme')}catch(e){}if(t==='light'||t==='dark')d.classList.add('theme-'+t)})();</script>
@@ -7045,7 +7045,7 @@ const B = [
   more: `ln asks: to what power must I raise e to get this number? It undoes e, as a square root undoes a square. Take the curve, divide by the first gap, and use ln on both sides: the time comes out. The last stretch starts at ${f(M.hand, 1)} percent, because there the gap divided by τ is exactly ${f(A.CLIMB)} percent each second.`,
   say: 'Now turn the question round: how long until the gap is small enough? The key called l n undoes e. Divide the first gap by the last one. Press l n, and multiply by tau.' },
 { ch: 3, pic: P.whole,
-  say: `Put the two parts together. First a steady climb: ${f(M.climbT, 1)} seconds. Then the last stretch: ${f(M.last, 1)} seconds. In all, ${f(M.t15, 2)} seconds. The engine rule allows ${f(A.RULE)}. That was close!`,
+  say: `Put the two parts together. First a steady climb: about ${f(M.climbT, 0)} seconds. Then the last stretch: about ${f(M.last, 0)} more. To two decimals, ${f(M.t15, 2)} seconds in all. The engine rule allows ${f(A.RULE)}. That was close!`,
   more: `The rule: from flight idle, or at most ${f(A.FROM)} percent thrust, to ${f(A.GOAL)} percent in no more than ${f(A.RULE)} seconds, standing still. That is ${f(A.N15, 1)} to ${f(A.N95, 1)} percent of the fan’s take-off speed. From idle on the ground, at ${f(A.GROUND)} percent speed, it takes ${f(M.tGround, 1)} seconds. The rule does not start there. A real engine does not switch from one part to the other so sharply.` },
 { ch: 3, pic: P.end, card: { kick: 'Next', title: 'Practise, then set the approach', body: `Tea, fans, hot blades and flywheels, with fresh numbers each time. Then find the slowest fan speed for the approach that still answers in ${f(A.RULE)} seconds.`, cta: { href: 'index.html#practise', label: 'Start practising ›' } },
   tone: 'warmly', say: `Spare torque, divided by inertia, sets the climb. Near the end, the gap divided by tau sets the pace. Now practise... then choose: how slowly may the fan turn on the approach, and still answer in ${f(A.RULE)} seconds?` }
@@ -7111,6 +7111,1003 @@ const quiet = v => { if (v && v.clips && Object.keys(v.clips).length) v.clips[st
 
 let L; Object.defineProperty(window, '__lesson', { configurable: true, enumerable: true, get: () => L, set: x => { L = x; const give = x && x.setVoice; if (give) x.setVoice = v => give(quiet(v)); } });
 })();
+</script>
+<script data-src="kit/3d/geom.js">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.JetGeom = api;
+  if (typeof require === 'function' && typeof module === 'object' && require.main === module) {
+    const r = api.selfTest(); process.exitCode = r.fail.length ? 1 : 0;
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+  const VERSION = '1.0.0';
+  const DEG = Math.PI / 180;
+  const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+
+
+  function crPiece(P) {
+    if (P.length < 3) return P.map(p => p.slice());
+    const out = [], n = P.length;
+    const get = i => i < 0 ? [2 * P[0][0] - P[1][0], 2 * P[0][1] - P[1][1]] : i >= n ? [2 * P[n - 1][0] - P[n - 2][0], 2 * P[n - 1][1] - P[n - 2][1]] : P[i];
+    const tj = (ti, a, b) => ti + Math.pow(Math.hypot(b[0] - a[0], b[1] - a[1]) || 1e-6, 0.5);
+    for (let i = 0; i < n - 1; i++) {
+      const p0 = get(i - 1), p1 = P[i], p2 = P[i + 1], p3 = get(i + 2);
+      const t0 = 0, t1 = tj(t0, p0, p1), t2 = tj(t1, p1, p2), t3 = tj(t2, p2, p3);
+      for (let s = 0; s < 6; s++) {
+        const t = t1 + (t2 - t1) * s / 6;
+        const L = (a, b, ta, tb) => [((tb - t) * a[0] + (t - ta) * b[0]) / (tb - ta), ((tb - t) * a[1] + (t - ta) * b[1]) / (tb - ta)];
+        const A1 = L(p0, p1, t0, t1), A2 = L(p1, p2, t1, t2), A3 = L(p2, p3, t2, t3);
+        const B1 = L(A1, A2, t0, t2), B2 = L(A2, A3, t1, t3);
+        out.push(L(B1, B2, t1, t2));
+      }
+    }
+    out.push(P[n - 1].slice());
+    return out;
+  }
+  function smoothLine(P, corners) {
+    corners = corners || [];
+    const cut = [0];
+    P.forEach((p, i) => { if (i > 0 && i < P.length - 1 && corners.some(c => Math.abs(c - p[0]) < 1e-6)) cut.push(i); });
+    cut.push(P.length - 1);
+    let out = [];
+    for (let k = 0; k < cut.length - 1; k++) {
+      const piece = crPiece(P.slice(cut[k], cut[k + 1] + 1));
+      out = out.concat(k ? piece.slice(1) : piece);
+    }
+    return out;
+  }
+
+
+  function radiusAt(line, x) {
+    const n = line.length;
+    if (x <= line[0][0]) return line[0][1];
+    if (x >= line[n - 1][0]) return line[n - 1][1];
+    let lo = 0, hi = n - 1;
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (line[m][0] <= x) lo = m; else hi = m; }
+    const a = line[lo], b = line[hi], dx = b[0] - a[0];
+    return dx < 1e-9 ? Math.max(a[1], b[1]) : a[1] + (b[1] - a[1]) * (x - a[0]) / dx;
+  }
+  function sliceLine(line, x0, x1) {
+    const out = [[x0, radiusAt(line, x0)]];
+    line.forEach(p => { if (p[0] > x0 + 1e-6 && p[0] < x1 - 1e-6) out.push(p.slice()); });
+    out.push([x1, radiusAt(line, x1)]);
+    return out;
+  }
+
+  function simplify(P, tol) {
+    if (P.length < 3) return P;
+    const keep = new Array(P.length).fill(false); keep[0] = keep[P.length - 1] = true;
+    (function rec(a, b) {
+      let md = 0, mi = -1; const [x0, y0] = P[a], [x1, y1] = P[b]; const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy) || 1e-9;
+      for (let i = a + 1; i < b; i++) { const d = Math.abs(dy * P[i][0] - dx * P[i][1] + x1 * y0 - y1 * x0) / len; if (d > md) { md = d; mi = i; } }
+      if (md > tol) { keep[mi] = true; rec(a, mi); rec(mi, b); }
+    })(0, P.length - 1);
+    return P.filter((p, i) => keep[i]);
+  }
+  function simplifyClosed(P, tol) {
+    let k = 1, md = 0; P.forEach((p, i) => { const d = Math.hypot(p[0] - P[0][0], p[1] - P[0][1]); if (d > md) { md = d; k = i; } });
+    const a = simplify(P.slice(0, k + 1), tol), b = simplify(P.slice(k).concat([P[0]]), tol);
+    return a.concat(b.slice(1, -1));
+  }
+  const signedArea = P => { let a = 0; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; a += p[0] * q[1] - q[0] * p[1]; } return a / 2; };
+
+
+
+  function offsetLoop(line, th, side) {
+    const n = line.length, off = [];
+    const segN = i => { const dx = line[i + 1][0] - line[i][0], dr = line[i + 1][1] - line[i][1], l = Math.hypot(dx, dr) || 1e-9; return [-dr / l, dx / l]; };
+    for (let i = 0; i < n; i++) {
+      let nx, nr;
+      if (i === 0) [nx, nr] = segN(0); else if (i === n - 1) [nx, nr] = segN(n - 2);
+      else {
+        const a = segN(i - 1), b = segN(i); nx = a[0] + b[0]; nr = a[1] + b[1]; const l = Math.hypot(nx, nr) || 1e-9; nx /= l; nr /= l;
+        const c = Math.max(0.5, nx * b[0] + nr * b[1]); nx /= c; nr /= c;
+      }
+      off.push([line[i][0] + nx * th * side, Math.max(0, line[i][1] + nr * th * side)]);
+    }
+    let pts = line.map(p => p.slice()).concat(off.slice().reverse());
+    let tags = [];
+    for (let i = 0; i < n - 1; i++) tags.push('a');
+    tags.push('e');
+    for (let i = 0; i < n - 1; i++) tags.push('b');
+    tags.push('e');
+    if (signedArea(pts) < 0) { pts = pts.reverse(); const t = tags.slice(0, -1).reverse(); t.push(tags[tags.length - 1]); tags = t; }
+    return { pts, tags, base: line, off };
+  }
+
+  function bandLoop(lower, upper) {
+    const up = upper.slice(); if (Math.hypot(up[0][0] - lower[0][0], up[0][1] - lower[0][1]) < 1e-9) up.shift();
+    const pts = lower.map(p => p.slice()).concat(up.reverse().map(p => p.slice()));
+    const tags = pts.map((p, i) => i < lower.length - 1 ? 'a' : 'b');
+    return { pts, tags };
+  }
+
+  function axisLoop(line) {
+    const pts = [[line[0][0], 0]].concat(line.filter(p => true).map(p => p.slice()));
+    if (line[line.length - 1][1] > 1e-6) pts.push([line[line.length - 1][0], 0]);
+    const tags = pts.map(() => 'a');
+    return { pts: signedArea(pts) < 0 ? pts.reverse() : pts, tags };
+  }
+  const rectLoop = (x0, x1, r0, r1) => ({ pts: [[x0, r0], [x1, r0], [x1, r1], [x0, r1]], tags: ['a', 'e', 'b', 'e'] });
+
+
+  function section(chord, staggerDeg, camberDeg, tc, n) {
+    const m = 0.5 * Math.tan(camberDeg * Math.PI / 180 / 4);
+    const up = [], lo = [], us = [];
+    for (let k = 0; k <= n; k++) {
+      const u = (1 - Math.cos(Math.PI * k / n)) / 2;
+      const yc = 4 * m * u * (1 - u);
+      const yt = 5 * tc * (0.2969 * Math.sqrt(u) - 0.1260 * u - 0.3516 * u * u + 0.2843 * u * u * u - 0.1036 * u * u * u * u);
+      up.push([u, yc + yt]); lo.push([u, yc - yt]); us.push(u);
+    }
+    const s = staggerDeg * Math.PI / 180, cs = Math.cos(s), sn = Math.sin(s);
+    const loop = [], uu = [];
+    const put = (p, u) => { const x = p[0] - 0.5, y = p[1]; loop.push([chord * (x * cs - y * sn), chord * (x * sn + y * cs)]); uu.push(u); };
+    for (let k = 0; k <= n; k++) put(up[k], us[k]);
+    for (let k = n - 1; k >= 1; k--) put(lo[k], us[k]);
+    return { loop, u: uu, n };
+  }
+  const quad3 = (h, m, t, s) => h * (2 * s - 1) * (s - 1) + m * 4 * s * (1 - s) + t * s * (2 * s - 1);
+
+  function spanAt(a, s) {
+    if (a.length === 3) return quad3(a[0], a[1], a[2], s);
+    const n = a.length - 1, u = clamp(s, 0, 1) * n, i = Math.min(n - 1, Math.floor(u)), t = u - i;
+    const p0 = a[Math.max(0, i - 1)], p1 = a[i], p2 = a[i + 1], p3 = a[Math.min(n, i + 2)];
+    return 0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t * t * t);
+  }
+
+
+
+  function loftBlade(P, J, n, opts) {
+    opts = opts || {};
+    const pos = [], idx = [], lead = [];
+    const rings = [];
+    for (let j = 0; j < J; j++) {
+      const s = j / (J - 1);
+      const q = k => spanAt(P[k], s);
+      const sec = section(q('chord'), q('stagger'), q('camber'), q('tc'), n);
+      const span = P.radius ? q('radius') : s;
+      const sw = P.sweep ? q('sweep') : 0, ln = P.lean ? q('lean') : 0;
+      const ring = [];
+      sec.loop.forEach((p, k) => {
+        let a = p[0] + sw + (opts.x || 0), b = p[1] + ln, y = span, z = b;
+        if (opts.wrap) { y = span * Math.cos(b / span); z = span * Math.sin(b / span); }
+        ring.push(pos.length / 3); pos.push(a, y, z); lead.push(sec.u[k] < 0.08 ? 1 : 0);
+      });
+      rings.push(ring);
+    }
+    const M = rings[0].length;
+    for (let j = 0; j < J - 1; j++) for (let k = 0; k < M; k++) {
+      const a = rings[j][k], b = rings[j][(k + 1) % M], c = rings[j + 1][(k + 1) % M], d = rings[j + 1][k];
+      idx.push(a, d, b, b, d, c);
+    }
+
+    const cap = (ring, flip) => {
+      const base = pos.length / 3;
+      ring.forEach(i => { pos.push(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]); lead.push(lead[i]); });
+      const U = k => base + k, Lo = k => k === 0 ? base : k === n ? base + n : base + 2 * n - k;
+      for (let k = 0; k < n; k++) {
+        const t1 = [U(k), U(k + 1), Lo(k + 1)], t2 = [U(k), Lo(k + 1), Lo(k)];
+        [t1, t2].forEach(t => { if (t[0] === t[1] || t[1] === t[2] || t[0] === t[2]) return; if (flip) idx.push(t[0], t[2], t[1]); else idx.push(t[0], t[1], t[2]); });
+      }
+    };
+    cap(rings[J - 1], false);
+    if (opts.rootCap !== false) cap(rings[0], true);
+    return { pos, idx, lead };
+  }
+
+
+
+
+
+
+
+  function revolveArrays(loop, p0, p1, segs, o, triangulate) {
+    o = o || {};
+    const pts = loop.pts, tags = loop.tags || pts.map(() => 'a'), N = pts.length;
+    const full = (p1 - p0) >= 359.999;
+    const ns = Math.max(2, Math.ceil(segs * (p1 - p0) / 360));
+    const A0 = p0 * DEG, dA = (p1 - p0) * DEG / ns;
+    const B = [0, 1, 2].map(() => ({ pos: [], nor: [], uv: [], col: [], idx: [] }));
+    const en = [];
+    for (let i = 0; i < N; i++) { const a = pts[i], b = pts[(i + 1) % N]; const dx = b[0] - a[0], dr = b[1] - a[1], l = Math.hypot(dx, dr) || 1e-9; en.push([dr / l, -dx / l]); }
+    const cosLim = Math.cos(40 * DEG);
+    const vn = (i, e) => { const a = en[(i - 1 + N) % N], b = en[i]; if (a[0] * b[0] + a[1] * b[1] > cosLim) { const x = a[0] + b[0], y = a[1] + b[1], l = Math.hypot(x, y) || 1; return [x / l, y / l]; } return en[e]; };
+    const cfn = o.colorFn;
+    for (let i = 0; i < N; i++) {
+      const j = (i + 1) % N, pa = pts[i], pb = pts[j];
+      if (pa[1] < 1e-6 && pb[1] < 1e-6) continue;
+      if (Math.hypot(pb[0] - pa[0], pb[1] - pa[1]) < 1e-7) continue;
+      const na = vn(i, i), nb = (() => { const a = en[i], b = en[j]; if (a[0] * b[0] + a[1] * b[1] > cosLim) { const x = a[0] + b[0], y = a[1] + b[1], l = Math.hypot(x, y) || 1; return [x / l, y / l]; } return en[i]; })();
+      const bk = B[(o.gasTag && tags[i] === o.gasTag) ? 2 : 0];
+      const base = bk.pos.length / 3;
+      const ca = cfn ? cfn(pa[0]) : null, cb = cfn ? cfn(pb[0]) : null;
+      for (let k = 0; k <= ns; k++) {
+        const ph = A0 + k * dA, c = Math.cos(ph), s = Math.sin(ph);
+        bk.pos.push(pa[0], pa[1] * c, pa[1] * s, pb[0], pb[1] * c, pb[1] * s);
+        bk.nor.push(na[0], na[1] * c, na[1] * s, nb[0], nb[1] * c, nb[1] * s);
+        bk.uv.push(pa[0] * 3, ph * Math.max(pa[1], .05) * 3, pb[0] * 3, ph * Math.max(pb[1], .05) * 3);
+        if (ca) bk.col.push(ca.r, ca.g, ca.b, cb.r, cb.g, cb.b); else bk.col.push(1, 1, 1, 1, 1, 1);
+      }
+
+      const ph = A0 + dA * .5, c = Math.cos(ph), s = Math.sin(ph);
+      const want = [en[i][0], en[i][1] * c, en[i][1] * s];
+      const P = q => [bk.pos[q * 3], bk.pos[q * 3 + 1], bk.pos[q * 3 + 2]];
+      const triN = (a, b, d) => { const A = P(a), Bv = P(b), C = P(d); const u = [Bv[0] - A[0], Bv[1] - A[1], Bv[2] - A[2]], v = [C[0] - A[0], C[1] - A[1], C[2] - A[2]]; return [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; };
+      const a0 = base, b0 = base + 1, a1 = base + 2, b1 = base + 3;
+      const n1 = triN(a0, b0, b1), n2 = triN(a0, b1, a1);
+      const m1 = Math.hypot(...n1), m2 = Math.hypot(...n2);
+      const nn = m1 > m2 ? n1 : n2;
+      const flip = (nn[0] * want[0] + nn[1] * want[1] + nn[2] * want[2]) < 0;
+      const degA = pa[1] < 1e-6, degB = pb[1] < 1e-6;
+      for (let k = 0; k < ns; k++) {
+        const A = base + 2 * k, Bq = A + 1, A2 = A + 2, B2 = A + 3;
+        if (!degB) flip ? bk.idx.push(A, B2, Bq) : bk.idx.push(A, Bq, B2);
+        if (!degA) flip ? bk.idx.push(A, A2, B2) : bk.idx.push(A, B2, A2);
+      }
+    }
+    if (!full) {
+      if (typeof triangulate !== 'function') throw new Error('JetGeom.revolveArrays: a part turn needs a triangulate(contour) function');
+      const faces = triangulate(pts.map(p => [p[0], p[1]]));
+      [[p0, 1], [p1, -1]].forEach(([pd, sg]) => {
+        const ph = pd * DEG, c = Math.cos(ph), s = Math.sin(ph);
+        const nrm = [0, s * sg, -c * sg];
+        const bk = B[1], base = bk.pos.length / 3;
+        pts.forEach(p => { bk.pos.push(p[0], p[1] * c, p[1] * s); bk.nor.push(nrm[0], nrm[1], nrm[2]); bk.uv.push(p[0], p[1]); const cc = cfn ? cfn(p[0]) : null; cc ? bk.col.push(cc.r, cc.g, cc.b) : bk.col.push(1, 1, 1); });
+        faces.forEach(f => {
+          const A = [pts[f[0]][0], pts[f[0]][1] * c, pts[f[0]][1] * s], Bp = [pts[f[1]][0], pts[f[1]][1] * c, pts[f[1]][1] * s], C = [pts[f[2]][0], pts[f[2]][1] * c, pts[f[2]][1] * s];
+          const u = [Bp[0] - A[0], Bp[1] - A[1], Bp[2] - A[2]], v = [C[0] - A[0], C[1] - A[1], C[2] - A[2]];
+          const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+          if (n[0] * nrm[0] + n[1] * nrm[1] + n[2] * nrm[2] < 0) bk.idx.push(base + f[0], base + f[2], base + f[1]); else bk.idx.push(base + f[0], base + f[1], base + f[2]);
+        });
+      });
+    }
+    return B;
+  }
+
+
+  function selfTest(log) {
+    const pass = [], fail = [];
+    const ok = (name, c, info) => (c ? pass : fail).push(name + (c || info == null ? '' : '  (' + info + ')'));
+    const deepFrozenCopy = v => JSON.parse(JSON.stringify(v));
+    const line = [[-3.2, .7], [-2.9, .7], [-2.3, .7], [-2.1, .62], [-1.9, .52], [-1.4, .58], [-.15, .68], [.05, .46], [.85, .46], [1, .62]];
+    const before = deepFrozenCopy(line);
+    const sm = smoothLine(line, [-.15, .05, .85]);
+    ok('smoothLine keeps the end points', sm[0][0] === line[0][0] && sm[sm.length - 1][0] === 1);
+    ok('smoothLine keeps the corners sharp', [-.15, .05, .85].every(x => sm.some(p => Math.abs(p[0] - x) < 1e-12)));
+
+    ok('smoothLine: 6 samples per segment, short pieces kept', sm.length === (6 * 6 + 1) + 1 + 1 + 1, sm.length);
+    ok('smoothLine does not change its input', JSON.stringify(line) === JSON.stringify(before));
+    ok('radiusAt interpolates and clamps', Math.abs(radiusAt(line, -2.2) - .66) < 1e-12 && radiusAt(line, -9) === .7 && radiusAt(line, 9) === .62);
+    ok('radiusAt at a vertical step takes the larger radius', radiusAt([[0, 1], [0, 2], [1, 2]], 0) === 1 && radiusAt([[0, 1], [1e-12, 2], [1, 2]], 5e-13) === 2);
+    const sl = sliceLine(line, -2.2, 0);
+    ok('sliceLine starts and ends on the cut', sl[0][0] === -2.2 && sl[sl.length - 1][0] === 0);
+    const ol = offsetLoop(sm, .03, 1);
+    ok('offsetLoop is closed and counter-clockwise', ol.pts.length === 2 * sm.length && signedArea(ol.pts) > 0);
+    ok('offsetLoop tags: one per edge, two end caps', ol.tags.length === ol.pts.length && ol.tags.filter(t => t === 'e').length === 2);
+    const ax = axisLoop(line);
+    ok('axisLoop is counter-clockwise and reaches the axis', signedArea(ax.pts) > 0 && ax.pts.filter(p => p[1] === 0).length === 2);
+    const rl = rectLoop(0, 1, .2, .3);
+    ok('rectLoop area', Math.abs(Math.abs(signedArea(rl.pts)) - .1) < 1e-12);
+    ok('simplify keeps ends and drops collinear points', simplify([[0, 0], [1, 0], [2, 0], [3, 1]], 1e-6).length === 3);
+    const sec = section(1, 30, 20, .1, 8);
+    ok('section: 2n points, chord 1 at stagger 30', sec.loop.length === 16 && Math.abs(Math.hypot(sec.loop[8][0] - sec.loop[0][0], sec.loop[8][1] - sec.loop[0][1]) - 1) < 2e-3);
+    ok('spanAt: 3 stations is the quadratic through them', [0, .5, 1].every((s, i) => Math.abs(spanAt([1, 3, 2], s) - [1, 3, 2][i]) < 1e-12));
+    ok('spanAt: 5 stations pass through the stations', [0, .25, .5, .75, 1].every((s, i) => Math.abs(spanAt([1, 2, 4, 3, 5], s) - [1, 2, 4, 3, 5][i]) < 1e-12));
+    const fam = { chord: [1, 1, 1], stagger: [30, 41, 52], camber: [30, 21, 12], tc: [.08, .06, .04] };
+    const bl = loftBlade(fam, 4, 6, { rootCap: false });
+    ok('loftBlade: vertex and index counts', bl.pos.length === 3 * (4 * 12 + 12) && bl.idx.length === 6 * 12 * 3 + 3 * 2 * 6 - 6 && bl.lead.length === bl.pos.length / 3, bl.pos.length + '/' + bl.idx.length);
+    ok('loftBlade: every index is a vertex', bl.idx.every(i => i >= 0 && i < bl.pos.length / 3));
+    const B = revolveArrays(ol, 0, 360, 32, { gasTag: 'a' });
+    ok('revolveArrays: full turn has no end caps', B[1].pos.length === 0 && B[0].pos.length > 0 && B[2].pos.length > 0);
+    ok('revolveArrays: normals are unit length', B[0].nor.every((v, i, a) => i % 3 || Math.abs(Math.hypot(a[i], a[i + 1], a[i + 2]) - 1) < 1e-9));
+    let threw = false; try { revolveArrays(ol, 0, 180, 32, {}); } catch (e) { threw = true; }
+    ok('revolveArrays: a part turn without a triangulator says so', threw);
+    const fan = c => { const f = []; for (let i = 1; i < c.length - 1; i++) f.push([0, i, i + 1]); return f; };
+    const H = revolveArrays(rectLoop(0, 1, .2, .3), 0, 90, 32, {}, fan);
+    ok('revolveArrays: a quarter turn has two end caps of 2 triangles', H[1].idx.length === 12 && H[0].idx.length === 4 * 8 * 6, H[0].idx.length);
+    const again = revolveArrays(ol, 0, 360, 32, { gasTag: 'a' });
+    ok('revolveArrays is deterministic', JSON.stringify(again) === JSON.stringify(B));
+    if (log !== false && typeof console !== 'undefined') {
+      pass.forEach(x => console.log('  ok   ' + x)); fail.forEach(x => console.log('  FAIL ' + x));
+      console.log('JetGeom ' + VERSION + ': ' + pass.length + ' passed, ' + fail.length + ' failed');
+    }
+    return { pass, fail };
+  }
+
+  return Object.freeze({
+    VERSION, DEG,
+    crPiece, smoothLine, radiusAt, sliceLine, simplify, simplifyClosed, signedArea,
+    offsetLoop, bandLoop, axisLoop, rectLoop,
+    section, aerofoil: section, quad3, spanAt, loftBlade, revolveArrays,
+    selfTest
+  });
+});
+</script>
+<script data-src="kit/3d/stage.js">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+(function (root, factory) {
+  const geom = (typeof module === 'object' && module.exports && typeof require === 'function') ? require('./geom.js') : root.JetGeom;
+  const api = factory(root, geom);
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.Jet3D = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (root, JetGeom) {
+  'use strict';
+  const VERSION = '1.0.0';
+  const DEG = Math.PI / 180;
+  const DEFAULTS = Object.freeze({ fov: 30, exposure: 1.05, envBlur: 0.04, clear: 0x0c0f14, polarMin: 38, polarMax: 122, dprDesktop: 2, dprPhone: 1.5, dampingFactor: 0.08, rotateSpeed: 0.6 });
+
+  let lib = null;
+
+  const three = () => { const T = lib || root.THREE; if (!T) throw new Error('Jet3D: three.js is not loaded'); return T; };
+  function use(T) { lib = T; return api; }
+  const col = hex => new (three().Color)(hex);
+
+
+
+  function revolveSolid(loop, p0, p1, segs, o) {
+    const T3 = three();
+    const tri = contour => T3.ShapeUtils.triangulateShape(contour.map(p => new T3.Vector2(p[0], p[1])), []);
+    return packBuckets(JetGeom.revolveArrays(loop, p0, p1, segs, o, tri));
+  }
+  function packBuckets(B) {
+    const T3 = three();
+    const g = new T3.BufferGeometry();
+    const pos = [], nor = [], uv = [], cl = [], idx = [];
+    let off = 0; const groups = [];
+    B.forEach((b, m) => {
+      const vb = pos.length / 3;
+      pos.push(...b.pos); nor.push(...b.nor); uv.push(...b.uv); cl.push(...b.col);
+      if (b.idx.length) { groups.push([idx.length, b.idx.length, m]); for (let i = 0; i < b.idx.length; i++) idx.push(b.idx[i] + vb); }
+    });
+    g.setAttribute('position', new T3.Float32BufferAttribute(pos, 3));
+    g.setAttribute('normal', new T3.Float32BufferAttribute(nor, 3));
+    g.setAttribute('uv', new T3.Float32BufferAttribute(uv, 2));
+    g.setAttribute('color', new T3.Float32BufferAttribute(cl, 3));
+    g.setIndex(pos.length / 3 > 65535 ? new T3.Uint32BufferAttribute(idx, 1) : new T3.Uint16BufferAttribute(idx, 1));
+    groups.forEach(([s, c, m]) => g.addGroup(s, c, m));
+    g.computeBoundingSphere(); g.computeBoundingBox();
+    return g;
+  }
+
+  function mergeByMaterial(items) {
+    const T3 = three();
+    const byMat = new Map();
+    items.forEach(({ geo, mats }) => geo.groups.forEach(gr => {
+      const m = mats[gr.materialIndex] || mats[0];
+      if (!byMat.has(m)) byMat.set(m, []);
+      byMat.get(m).push([geo, gr.start, gr.count]);
+    }));
+    const pos = [], nor = [], uv = [], cl = [], idx = [], groups = [], mats = [];
+    const vbase = new Map();
+    items.forEach(({ geo }) => {
+      vbase.set(geo, pos.length / 3);
+      const a = geo.attributes;
+      pos.push(...a.position.array); nor.push(...a.normal.array); uv.push(...a.uv.array); cl.push(...a.color.array);
+    });
+    byMat.forEach((list, m) => {
+      const s = idx.length;
+      list.forEach(([geo, st, cnt]) => { const ix = geo.index.array, vb = vbase.get(geo); for (let i = st; i < st + cnt; i++) idx.push(ix[i] + vb); });
+      groups.push([s, idx.length - s, mats.length]); mats.push(m);
+    });
+    const g = new T3.BufferGeometry();
+    g.setAttribute('position', new T3.Float32BufferAttribute(pos, 3));
+    g.setAttribute('normal', new T3.Float32BufferAttribute(nor, 3));
+    g.setAttribute('uv', new T3.Float32BufferAttribute(uv, 2));
+    g.setAttribute('color', new T3.Float32BufferAttribute(cl, 3));
+    g.setIndex(pos.length / 3 > 65535 ? new T3.Uint32BufferAttribute(idx, 1) : new T3.Uint16BufferAttribute(idx, 1));
+    groups.forEach(([s, c, m]) => g.addGroup(s, c, m));
+    g.computeBoundingSphere(); g.computeBoundingBox();
+    items.forEach(({ geo }) => geo.dispose());
+    return { geo: g, mats };
+  }
+  function concatGeos(list) {
+    const T3 = three();
+    const pos = [], nor = [], idx = []; let vb = 0;
+    list.forEach(g => { const p = g.attributes.position.array, nn = g.attributes.normal.array; pos.push(...p); nor.push(...nn); const n = p.length / 3; if (g.index) { const ix = g.index.array; for (let i = 0; i < ix.length; i++) idx.push(ix[i] + vb); } else for (let i = 0; i < n; i++) idx.push(vb + i); vb += n; g.dispose(); });
+    const out = new T3.BufferGeometry(); out.setAttribute('position', new T3.Float32BufferAttribute(pos, 3)); out.setAttribute('normal', new T3.Float32BufferAttribute(nor, 3)); out.setIndex(idx); out.computeBoundingSphere(); return out;
+  }
+
+  function bladeGeo(arr, withLead) {
+    const T3 = three();
+    const g = new T3.BufferGeometry();
+    g.setAttribute('position', new T3.Float32BufferAttribute(arr.pos, 3));
+    g.setIndex(arr.idx);
+    if (withLead) {
+      const tiC = col('#8f969e'), le = col('#c9ced4'); const c = [];
+      arr.lead.forEach(v => { const k = v ? le : tiC; c.push(k.r, k.g, k.b); });
+      g.setAttribute('color', new T3.Float32BufferAttribute(c, 3));
+    }
+    g.computeVertexNormals(); g.computeBoundingSphere();
+    return g;
+  }
+
+
+  function canvasTex(w, h, draw, srgb) {
+    const T3 = three();
+    const c = root.document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext && c.getContext('2d');
+    if (x) { try { draw(x, w, h); } catch (e) {} }
+    const t = new T3.CanvasTexture(c);
+    if (srgb) t.encoding = T3.sRGBEncoding;
+    return t;
+  }
+  function dotTex() {
+    const T3 = three();
+    const t = canvasTex(64, 64, (x, w, h) => { x.fillStyle = '#3a3f46'; x.fillRect(0, 0, w, h); x.fillStyle = '#1e2126'; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { x.beginPath(); x.arc(8 + i * 16 + (j % 2) * 8, 8 + j * 16, 3.2, 0, 7); x.fill(); } }, true);
+    t.wrapS = t.wrapT = T3.RepeatWrapping; t.repeat.set(4, 4); return t;
+  }
+  function spiralTex() {
+    const t = canvasTex(256, 256, (x, w, h) => {
+      x.fillStyle = '#22262c'; x.fillRect(0, 0, w, h);
+
+      x.strokeStyle = '#f4f1ea'; x.lineWidth = 18; x.lineCap = 'round';
+      x.beginPath(); for (let i = 0; i <= 60; i++) { const k = i / 60; x.lineTo(k * w, ((k * 1.5) % 1) * h); if (((k * 1.5) % 1) > .97) { x.stroke(); x.beginPath(); } } x.stroke();
+    }, true);
+    return t;
+  }
+
+
+
+
+  const MATDEF = Object.freeze({
+    paint: { c: '#e9e6df', m: 0, r: .42, phys: 1, cc: .6, ccr: .25 },
+    paintSatin: { c: '#e9e6df', m: 0, r: .55, phys: 1, cc: .3, ccr: .4 },
+    alu: { c: '#dfe3e8', m: 1, r: .12, env: 1.0 },
+    ti: { c: '#8f969e', m: 1, r: .34, env: 1.1 },
+    steel: { c: '#7c838b', m: 1, r: .40 },
+    nickel: { c: '#6e6a66', m: 1, r: .48 },
+    nickelT: { c: '#ffffff', m: 1, r: .48, vc: 1 },
+    linerGas: { c: '#2a2e34', m: 0, r: .85, map: 'dots' },
+    composite: { c: '#ffffff', m: 0, r: .5, map: 'spiral' },
+    liner: { c: '#3a2a22', m: .6, r: .6, e: '#ff5a1f', ek: 2.6 },
+    cold: { c: '#3c6ea8', m: 0, r: .6 }, amber: { c: '#c9963a', m: 0, r: .6 }, red: { c: '#c4472b', m: 0, r: .6 },
+    fadec: { c: '#1d2126', m: .3, r: .55 },
+    bolt: { c: '#b9bec5', m: 1, r: .25 },
+    groove: { c: '#5d6066', m: 0, r: .6 },
+    harness: { c: '#2b3036', m: .2, r: .5 },
+    status: { c: '#123322', m: 0, r: .4, e: '#6cffb0', ek: 1.6 },
+    fan: { c: '#ffffff', m: 1, r: .34, vc: 1, env: 1.1 },
+    bladeC: { c: '#8f969e', m: 1, r: .36 },
+    bladeS: { c: '#7c838b', m: 1, r: .42 },
+    hpt: { c: '#6e6a66', m: 1, r: .45, e: '#ff3d00', ek: .9 },
+    lpt: { c: '#6e6a66', m: 1, r: .48, e: '#ff3d00', ek: .18 },
+    dmetal: { c: '#aab1b9', m: 1, r: .3 },
+    dhole: { c: '#15110f', m: 0, r: .9 }
+  });
+
+
+  function materials(defs, opts) {
+    defs = defs || MATDEF; opts = opts || {};
+    const cache = new Map(), tex = {};
+    function make(key, part, role, heatT, spool, grp) {
+      const T3 = three();
+      const ck = [key, part, role, spool || '', heatT == null ? '' : Math.round(heatT * 3), grp || ''].join('|');
+      if (cache.has(ck)) return cache.get(ck);
+      const d = defs[key];
+      const P = { color: col(d.c), metalness: d.m, roughness: d.r, side: T3.FrontSide };
+      const m = d.phys ? new T3.MeshPhysicalMaterial(Object.assign(P, { clearcoat: d.cc, clearcoatRoughness: d.ccr })) : new T3.MeshStandardMaterial(P);
+      if (d.vc) m.vertexColors = true;
+      if (d.map === 'dots') { tex.dots = tex.dots || dotTex(); m.map = tex.dots; m.roughnessMap = tex.dots; }
+      if (d.map === 'spiral') { tex.spiral = tex.spiral || spiralTex(); m.map = tex.spiral; }
+      m.envMapIntensity = (d.env || 0.9);
+      const rec = { m, key, part, role, grp: grp || null, spool: spool || null, base: m.color.clone(), baseM: d.m, baseR: d.r, env: m.envMapIntensity, e: d.e ? col(d.e) : null, ek: d.ek || 0, heatT: heatT == null ? .1 : heatT, k: { dim: 1, heat: 0, hov: 0, tint: 0, fade: 1 } };
+      m.userData.rec = rec;
+      if (opts.onMake) opts.onMake(rec);
+      cache.set(ck, m);
+      return m;
+    }
+    return { make, cache, tex, defs, clear: () => cache.clear() };
+  }
+
+
+
+  const createGL = () => ({ r: null, composer: null, bloom: null, final: null, pmrem: null, ok: false, lost: false });
+
+  const FinalShader = Object.freeze({
+    uniforms: { tDiffuse: { value: null }, uRes: { value: null }, uCenter: { value: null }, uFrame: { value: 0 }, uGrain: { value: 1 } },
+    vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+    fragmentShader: `uniform sampler2D tDiffuse;uniform vec2 uRes;uniform vec2 uCenter;uniform float uFrame;uniform float uGrain;varying vec2 vUv;
+vec3 aces(vec3 x){return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.0,1.0);}
+vec3 toSRGB(vec3 c){vec3 lo=c*12.92;vec3 hi=1.055*pow(max(c,vec3(0.0)),vec3(1.0/2.4))-0.055;return mix(lo,hi,step(vec3(0.0031308),c));}
+void main(){vec3 c=texture2D(tDiffuse,vUv).rgb*1.05;c=aces(c);
+ float hd=0.5*length(uRes);float d=length(gl_FragCoord.xy-uCenter)/hd;c*=1.0-0.22*smoothstep(0.55,1.05,d);
+ float n=fract(sin(dot(gl_FragCoord.xy+vec2(uFrame*0.618,uFrame*0.377),vec2(12.9898,78.233)))*43758.5453);
+ c*=1.0+(n-0.5)*0.024*uGrain;
+ gl_FragColor=vec4(toSRGB(c),1.0);}`
+  });
+
+
+  function makeRenderer(GL, canvas, tier, opts) {
+    const T3 = three(); opts = opts || {};
+    const useComposer = tier !== 'low' && T3.EffectComposer && T3.RenderPass && T3.UnrealBloomPass && T3.ShaderPass;
+    const r = new T3.WebGLRenderer({ canvas, antialias: !useComposer, alpha: false, powerPreference: 'high-performance' });
+    r.outputEncoding = T3.sRGBEncoding;
+    r.physicallyCorrectLights = false;
+    r.setClearColor(opts.clear != null ? opts.clear : DEFAULTS.clear, 1);
+    GL.r = r;
+    GL.isGL2 = !!(r.capabilities && r.capabilities.isWebGL2);
+    return { r, useComposer };
+  }
+
+  function toneMap(r, exposure) { const T3 = three(); r.toneMapping = T3.ACESFilmicToneMapping; r.toneMappingExposure = exposure != null ? exposure : DEFAULTS.exposure; }
+
+
+  function setupComposer(GL, scene, cam, tierName, w, h, dpr, opts) {
+    const T3 = three(); opts = opts || {};
+    disposeComposer(GL);
+    const r = GL.r;
+    let type = T3.HalfFloatType;
+    if (!GL.isGL2 && !(r.extensions.has('OES_texture_half_float') && r.extensions.has('EXT_color_buffer_half_float'))) type = T3.UnsignedByteType;
+    if (GL.isGL2 && !r.extensions.has('EXT_color_buffer_float') && !r.extensions.has('EXT_color_buffer_half_float')) type = T3.UnsignedByteType;
+    const rt = new T3.WebGLRenderTarget(Math.round(w * dpr), Math.round(h * dpr), { type, samples: GL.isGL2 ? 4 : 0 });
+    const c = new T3.EffectComposer(r, rt);
+    c.addPass(new T3.RenderPass(scene, cam));
+    const div = tierName === 'high' ? 2 : 4;
+    const bloom = new T3.UnrealBloomPass(new T3.Vector2(Math.round(w * dpr / div), Math.round(h * dpr / div)), tierName === 'high' ? .55 : .45, .65, .92);
+    c.addPass(bloom);
+    const fin = new T3.ShaderPass(opts.final || FinalShader);
+    fin.uniforms.uRes.value = new T3.Vector2(w * dpr, h * dpr); fin.uniforms.uCenter.value = new T3.Vector2(w * dpr / 2, h * dpr / 2);
+    c.addPass(fin);
+    r.toneMapping = T3.NoToneMapping;
+    GL.composer = c; GL.bloom = bloom; GL.final = fin; GL.bloomDiv = div; GL.finalShader = opts.final || FinalShader;
+  }
+  function disposeComposer(GL) {
+    if (!GL.composer) return;
+    try { GL.composer.renderTarget1.dispose(); GL.composer.renderTarget2.dispose(); GL.bloom.dispose && GL.bloom.dispose(); } catch (e) {}
+    GL.composer = null; GL.bloom = null; GL.final = null;
+    if (GL.r) toneMap(GL.r);
+  }
+
+
+
+  function checkShaders(GL, cam, list) {
+    const T3 = three();
+    const r = GL.r; if (!r || !r.info || !r.info.programs) return [];
+    const bad = [];
+    const test = (mat, geo, inst, name) => {
+      const before = r.info.programs.length;
+      const sc = new T3.Scene();
+      const m = inst ? new T3.InstancedMesh(geo, mat, 1) : new T3.Mesh(geo, mat);
+      sc.add(m);
+      try { r.compile(sc, cam); } catch (e) { bad.push(name); return false; }
+      const progs = r.info.programs.slice(before);
+      const fail = progs.some(p => p.diagnostics && p.diagnostics.runnable === false);
+      if (fail) bad.push(name);
+      return !fail;
+    };
+    (list || []).forEach(([n, mesh, inst]) => {
+      if (!mesh) return;
+      if (!test(mesh.material, mesh.geometry, inst, n)) { mesh.visible = false; mesh.userData.broken = true; }
+    });
+    if (GL.final) {
+      const FS = GL.finalShader || FinalShader;
+      const pm = new T3.ShaderMaterial({ uniforms: T3.UniformsUtils.clone(FS.uniforms), vertexShader: FS.vertexShader, fragmentShader: FS.fragmentShader });
+      if (!test(pm, new T3.PlaneGeometry(1, 1), 0, 'final')) disposeComposer(GL);
+    }
+    return bad;
+  }
+
+
+  function environment(r, scene, opts) {
+    const T3 = three(); opts = opts || {};
+    try {
+      const pm = new T3.PMREMGenerator(r);
+      const tex = pm.fromScene(new T3.RoomEnvironment(), opts.blur != null ? opts.blur : DEFAULTS.envBlur).texture;
+      scene.environment = tex;
+      if (opts.gl) opts.gl.pmrem = pm; else pm.dispose();
+      return tex;
+    } catch (e) { if (opts.onError) opts.onError(e); return null; }
+  }
+
+  const api = Object.freeze({
+    VERSION, DEG, DEFAULTS, use, three,
+    revolveSolid, packBuckets, mergeByMaterial, concatGeos, bladeGeo,
+    canvasTex, dotTex, spiralTex, MATDEF, materials,
+    createGL, FinalShader, makeRenderer, toneMap, setupComposer, disposeComposer, checkShaders, environment
+  });
+  return api;
+});
+</script>
+<script data-src="kit/fun/view3d.js">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+(function (root) {
+'use strict';
+const DEG = Math.PI / 180, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const POLAR = [38, 100], ZOOM = [1, 4];
+const orbit = (v, daz, dpol) => ({ ...v, az: ((v.az + daz + 180) % 360 + 360) % 360 - 180, pol: clamp(v.pol + dpol, POLAR[0], POLAR[1]) });
+const zoomBy = (v, k) => ({ ...v, zoom: clamp(v.zoom * k, ZOOM[0], ZOOM[1]) });
+
+const keyView = (v, key) => ({ ArrowLeft: () => orbit(v, 5, 0), ArrowRight: () => orbit(v, -5, 0), ArrowUp: () => orbit(v, 0, 5), ArrowDown: () => orbit(v, 0, -5),
+  '+': () => zoomBy(v, 1.25), '=': () => zoomBy(v, 1.25), '-': () => zoomBy(v, 1 / 1.25) }[key] || (() => null))();
+
+const watchdog = (s, ms, cap) => { s = ms > 33 ? { ...s, slow: s.slow + 1, fast: 0 } : ms < 20 ? { ...s, slow: 0, fast: s.fast + 1 } : { ...s, slow: 0, fast: 0 };
+  if (s.slow >= 30) return { dpr: Math.max(1, s.dpr - .25), slow: 0, fast: 0 };
+  if (s.fast >= 120) return { dpr: Math.min(cap, s.dpr + .25), slow: 0, fast: 0 }; return s; };
+
+const fit = (w, h, aspect, fov) => Math.max(w / aspect, h) / Math.tan(fov / 2 * DEG);
+const PURE = { POLAR, ZOOM, orbit, zoomBy, keyView, watchdog, fit };
+if (typeof document === 'undefined') { root.JetView3D = PURE; return; }
+
+const D = document, CDN = 'https://cdn.jsdelivr.net/npm/three@0.147.0/';
+const LIBS = [['build/three.min.js', 'sha384-vV17nr/rMaJqmeZkFUzXLpHdQ+ME5QHKdydaqqN+3Ga39RJlNrTatJxHwGV4ml2C'],
+  ['examples/js/environments/RoomEnvironment.js', 'sha384-NG9Vjao8FDKsRPhzsQGvMRSCrkgzJlysZlYZ69P52mH1tEpkurCHq0M8jbSP7/gl']];
+const script = ([path, integrity]) => new Promise((res, rej) => { const s = D.createElement('script'); s.src = CDN + path; s.integrity = integrity; s.crossOrigin = 'anonymous'; s.onload = res; s.onerror = () => { s.remove(); rej(new Error('three.js did not load')); }; D.head.append(s); });
+const webgl = () => { try { const g = D.createElement('canvas').getContext('webgl2'); if (!g) return false; const x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return true; } catch (e) { return false; } };
+let asked = null;
+const ready = () => asked = asked || (async () => { if (!webgl()) return false; try { if (!root.THREE) await script(LIBS[0]); if (!root.THREE.RoomEnvironment) await script(LIBS[1]); return true; } catch (e) { asked = null; return false; } })();
+const RM = () => matchMedia('(prefers-reduced-motion:reduce)').matches || D.documentElement.classList.contains('rm');
+const phone = () => matchMedia('(max-width:599.98px),(max-height:520px)').matches;
+const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+
+const CSS = `
+.jv-open{position:absolute;top:0;right:var(--sp-3);z-index:var(--z-hint);display:flex;align-items:center;min-height:var(--ctl-h);padding:0;border:0;background:none;color:var(--ink);font:500 15px var(--f-ui);cursor:pointer;border-radius:var(--r-pill)}
+.jv-open span{display:flex;align-items:center;gap:var(--sp-2);height:34px;box-sizing:border-box;padding:0 var(--sp-3);border-radius:inherit;border:1px solid var(--fun-go,var(--ink-2));background:var(--stage-raise)}
+.jv-open[hidden],.jv[hidden],.jv [hidden]{display:none!important}
+.jv-open svg,.jv button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.jv{position:absolute;top:0;left:0;bottom:0;width:calc(100% - var(--u-sheet-w));z-index:var(--z-panel);display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;background:var(--stage);color:var(--ink);font:16px/1.4 var(--f-ui)}
+.jv-top{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);padding:var(--sp-1) var(--sp-3) 0 var(--sp-4)}
+.jv h2{margin:0;font:600 18px/1.3 var(--f-ui);color:var(--ink)}.jv h2:focus{outline:none}
+.jv button{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);min-width:var(--ctl-h);min-height:var(--ctl-h);padding:0 var(--sp-3);border-radius:var(--r-pill);border:1px solid var(--ink-2);background:transparent;color:var(--ink);font:500 15px var(--f-ui);cursor:pointer;touch-action:manipulation}
+.jv button.ic{padding:0}
+.jv button.go{background:var(--fun-go,var(--ink));border-color:var(--fun-go,var(--ink));color:var(--fun-on-go,var(--stage));font-weight:600}
+.jv-fix{position:sticky;top:0;z-index:1;flex:1 0 auto;display:flex;flex-direction:column;background:var(--stage)}
+.jv-side{display:contents}
+.jv-view{position:relative;flex:1 0 170px;min-height:170px;margin:0 var(--sp-2);border-radius:var(--r-m);overflow:hidden;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.jv-view:active{cursor:grabbing}
+.jv-view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.jv :is(button,input,.jv-view):focus-visible,.jv-open:focus-visible{outline:3px solid var(--focus);outline-offset:-1px}
+.jv-lost{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:var(--sp-3);background:var(--stage)}.jv-lost p{margin:0}
+.jv-turn{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:var(--sp-2) var(--sp-3) var(--sp-4)}
+.jv{scroll-padding-top:240px}
+@media (max-width:599.98px),(max-height:520px){.jv{width:100%}}
+@media (max-width:599.98px){.jv-open{align-items:flex-start;font-size:14px;right:var(--sp-2)}.jv-open span{height:28px;margin-top:3px;padding:0 10px;gap:6px}}
+@media (max-height:520px){.jv{scroll-padding-top:200px}.jv-view{flex-basis:120px;min-height:112px}}
+@media (max-height:520px) and (min-width:560px){.jv{display:grid;overflow:hidden;grid-template:auto minmax(0,1fr) / minmax(0,1fr) minmax(0,1fr);grid-template-areas:"top top" "fix side"}.jv-top{grid-area:top}.jv-fix{grid-area:fix;position:static;min-height:0}.jv-side{grid-area:side;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain}}`;
+const TURNS = [['left', 'Turn left', 'M15 5l-7 7 7 7', 'ArrowLeft'], ['right', 'Turn right', 'M9 5l7 7-7 7', 'ArrowRight'], ['up', 'Tip up', 'M5 15l7-7 7 7', 'ArrowUp'], ['down', 'Tip down', 'M5 9l7 7 7-7', 'ArrowDown'],
+  ['out', 'Zoom out', 'M5 12h14', '-'], ['in', 'Zoom in', 'M5 12h14M12 5v14', '+'], ['reset', 'Back to the first view', 'M4 5v5h5M4.6 10A8 8 0 1 1 4 13', 'Home']];
+let styled = false;
+
+function panel(o) {
+  const main = D.getElementById('u-main'), stage = D.getElementById('u-stage'), sheet = D.getElementById('u-sheet'); if (!main || !stage || !sheet) return null;
+  if (!styled) { styled = true; const s = D.createElement('style'); s.textContent = CSS; D.head.append(s); }
+  if (o.css) { const s = D.createElement('style'); s.textContent = o.css; D.head.append(s); }
+  let box = null, view, canvas, ctx = null, v = null, key = null, openB = null, broken = false, raf = 0, tPrev = 0, seen = true, dog = null, frames = 0, ms = [], cost = [];
+  const $ = s => box.querySelector(s), isOpen = () => !!box && !box.hidden, cap = () => Math.min(root.devicePixelRatio || 1, phone() ? 1.5 : 2);
+  const awake = () => ctx && isOpen() && !D.hidden && seen;
+
+
+  function build() {
+    const T = root.THREE, J = root.Jet3D, GL = J.createGL(); canvas = D.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true'); view.prepend(canvas);
+    const { r } = J.makeRenderer(GL, canvas, 'low', { clear: new T.Color(getComputedStyle(box).backgroundColor) }); J.toneMap(r);
+    const scene = new T.Scene(), cam = new T.PerspectiveCamera(J.DEFAULTS.fov, 1, .1, 80); J.environment(r, scene);
+    ctx = { T, J, r, scene, cam, view, box }; dog = { dpr: cap(), slow: 0, fast: 0 };
+    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (ctx && ctx.r === r) { stop(); $('.jv-lost').hidden = false; } });
+    o.build(ctx); size();
+  }
+  function drop() { if (!ctx) return; stop(); const c = ctx; ctx = null; c.scene.traverse(x => { if (x.geometry) x.geometry.dispose(); if (x.material) [].concat(x.material).forEach(m => { if (m.map) m.map.dispose(); m.dispose(); }); }); if (c.scene.environment) c.scene.environment.dispose(); c.r.dispose(); canvas.remove(); }
+  function size() { if (!ctx) return; const w = view.clientWidth, h = view.clientHeight; if (!w || !h) return; ctx.r.setPixelRatio(dog.dpr); ctx.r.setSize(w, h, false); ctx.cam.aspect = w / h; ask(); }
+  const place = () => { o.place(ctx, v); ctx.cam.zoom = v.zoom; ctx.cam.updateProjectionMatrix(); ctx.cam.updateMatrixWorld(); };
+  function frame(t) {
+    raf = 0; if (!awake()) return;
+    const dt = tPrev ? Math.min(t - tPrev, 100) : 0, gap = tPrev ? t - tPrev : 0, was = dog.dpr, t0 = performance.now(); tPrev = t;
+    const on = o.frame(ctx, dt); place(); ctx.r.render(ctx.scene, ctx.cam); if (o.drawn) o.drawn(ctx); frames++;
+    cost.push(performance.now() - t0); if (cost.length > 240) cost.shift();
+    if (on && gap) { ms.push(gap); if (ms.length > 240) ms.shift(); dog = watchdog(dog, gap, cap()); if (dog.dpr !== was) size(); }
+    if (on) { if (!raf) raf = requestAnimationFrame(frame); } else tPrev = 0;
+  }
+  const ask = () => { if (!raf && awake()) raf = requestAnimationFrame(frame); };
+  const stop = () => { if (raf) cancelAnimationFrame(raf); raf = 0; tPrev = 0; };
+  const look = n => { if (n) { v = n; ask(); } }, home = () => ({ ...o.home(key) });
+  const press = k => k === 'Home' || k === '0' ? home() : keyView(v, k);
+
+
+  function hands() {
+    const on = new Map(); let start = null, moved = false, last = null;
+    const gap = () => { const [a, b] = [...on.values()]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; };
+    const reset = () => { last = null; look(home()); if (o.reset) o.reset(); };
+    view.addEventListener('pointerdown', e => { if (e.button || e.target.closest('button')) return; try { view.setPointerCapture(e.pointerId); } catch (x) {  } on.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (on.size === 1) { start = { x: e.clientX, y: e.clientY }; moved = false; } else moved = true; });
+    view.addEventListener('pointermove', e => { const p = on.get(e.pointerId); if (!p) return; const n = { x: e.clientX, y: e.clientY };
+      if (on.size === 2) { const was = gap(); on.set(e.pointerId, n); look(zoomBy(v, gap() / was)); return; }
+      if (!moved && Math.hypot(n.x - start.x, n.y - start.y) < 8) return;
+      const k = 200 / Math.max(260, view.clientHeight) / v.zoom; moved = true; on.set(e.pointerId, n); look(orbit(v, -(n.x - p.x) * k, -(n.y - p.y) * k)); });
+    const up = e => { if (!on.delete(e.pointerId)) return; if (e.type !== 'pointerup' || moved || on.size || !ctx) return;
+      const n = { x: e.clientX, y: e.clientY, t: e.timeStamp };
+      if (last && n.t - last.t < 320 && Math.hypot(n.x - last.x, n.y - last.y) < 28) { reset(); return; }
+      last = n; if (!o.tap) return; const b = view.getBoundingClientRect(), ray = new ctx.T.Raycaster(); place(); ctx.scene.updateMatrixWorld();
+      ray.setFromCamera(new ctx.T.Vector2((n.x - b.left) / b.width * 2 - 1, 1 - (n.y - b.top) / b.height * 2), ctx.cam); o.tap(ctx, ray); };
+    view.addEventListener('pointerup', up); view.addEventListener('pointercancel', up);
+    view.addEventListener('dblclick', e => { if (!e.target.closest('button') && ctx) reset(); });
+    view.addEventListener('wheel', e => { if (!e.ctrlKey && D.activeElement !== view) return; e.preventDefault(); look(zoomBy(v, Math.exp(-e.deltaY * .003))); }, { passive: false });
+    view.addEventListener('gesturestart', e => e.preventDefault());
+    view.addEventListener('keydown', e => { if (e.target !== view || e.ctrlKey || e.metaKey || e.altKey) return; const n = press(e.key); if (n) { e.preventDefault(); look(n); if ((e.key === 'Home' || e.key === '0') && o.reset) o.reset(); } });
+  }
+
+
+  function make() {
+    box = D.createElement('section'); box.className = 'jv ' + o.id; box.id = o.id; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-labelledby', o.id + '-h');
+    box.innerHTML = `<div class="jv-top"><h2 id="${o.id}-h" tabindex="-1">${o.title}</h2><button type="button" class="ic jv-x" aria-label="${o.closeLabel}">${icon('M6 6l12 12M18 6L6 18')}</button></div>
+    <div class="jv-fix"><div class="jv-view" tabindex="0" role="application" aria-label="${o.label} Arrow keys turn it, plus and minus zoom, Home goes back to the first view."><div class="jv-lost" hidden><p>The 3D view stopped.</p><button type="button">Reload view</button></div></div>${o.say}</div>
+    <div class="jv-side">${o.side}<div class="jv-turn" role="group" aria-label="Turn and zoom">${TURNS.map(([id, name, d]) => `<button type="button" class="ic" data-t="${id}" aria-label="${name}">${icon(d)}</button>`).join('')}</div></div>`;
+    main.append(box); view = $('.jv-view'); hands();
+    $('.jv-x').onclick = () => close(true);
+    box.querySelectorAll('[data-t]').forEach(b => { const k = TURNS.find(t => t[0] === b.dataset.t)[3]; b.onclick = () => { for (let i = 0; i < (k.startsWith('Arrow') ? 3 : 1); i++) v = press(k) || v; look(v); if (k === 'Home' && o.reset) o.reset(); }; });
+    $('.jv-lost button').onclick = () => { drop(); $('.jv-lost').hidden = true; build(); view.focus({ preventScroll: true }); };
+    box.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); } });
+    new ResizeObserver(() => { cover(); size(); }).observe(view);
+    new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; if (seen) ask(); else stop(); }).observe(view);
+    D.addEventListener('visibilitychange', () => { if (D.hidden) stop(); else ask(); });
+    if (o.made) o.made(box);
+  }
+
+  const cover = () => { const on = isOpen(); stage.inert = on; sheet.inert = on && phone(); };
+  function open() {
+    const k = o.when(); if (k == null) return; if (!box) make(); if (root.__lesson) root.__lesson.pause();
+    key = k; box.hidden = false; v = home(); cover(); box.scrollTop = 0;
+    try { o.opened(key, box); if (!ctx) build(); else size(); ask(); } catch (e) { console.warn('3D view: ' + e.message); drop(); close(true); broken = true; openB.remove(); openB = null; return; }
+    $('h2').focus({ preventScroll: true });
+  }
+  function close(back) { if (!isOpen()) return; box.hidden = true; stop(); cover(); if (o.closed) o.closed(); if (back && openB && !openB.hidden) openB.focus({ preventScroll: true }); }
+
+
+  function sync() {
+    const k = o.when(); if (isOpen() && k !== key) close(false);
+    if (k == null) { if (openB) openB.hidden = true; return; }
+    ready().then(ok => { if (!ok || broken || o.when() == null) return;
+      if (!openB) { openB = D.createElement('button'); openB.type = 'button'; openB.className = 'jv-open'; openB.setAttribute('aria-haspopup', 'dialog'); openB.onclick = open; stage.append(openB); }
+      openB.innerHTML = `<span>${icon('M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5')}${o.button(o.when())}</span>`;
+      openB.hidden = false; });
+  }
+  const pic = D.querySelector('#u-ws .pic'); if (!pic) return null;
+  new MutationObserver(sync).observe(pic, { childList: true, attributes: true, attributeFilter: ['hidden'] });
+  new MutationObserver(sync).observe(D.body, { attributes: true, attributeFilter: ['data-route'] });
+  addEventListener('hashchange', sync); sync();
+  return { open, close, ask, look, isOpen, view: () => ({ ...v }), ctx: () => ctx, state: () => ({ open: isOpen(), key, v: { ...v }, frames, running: !!raf, ms: ms.slice(), cost: cost.slice(), dpr: dog && dog.dpr, tris: ctx ? ctx.r.info.render.triangles : 0, calls: ctx ? ctx.r.info.render.calls : 0 }) };
+}
+
+const step = () => { const l = root.__lesson; if (!l || l.ended() || D.body.dataset.route !== 'watch') return null; const b = l.B[l.idx()] || {}; return b.drawn || b.pic || null; };
+const start = fn => { if (D.readyState === 'complete') fn(); else addEventListener('load', () => setTimeout(fn, 0)); };
+root.JetView3D = { ...PURE, panel, step, start, ready, icon, RM, phone };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script data-src="kit/fun/esn011.js">
+
+
+
+
+
+
+
+
+
+(function (root) {
+'use strict';
+const LINES = {
+  lip: [[-5.00,1.93],[-4.96,2.01],[-4.80,2.10],[-4.55,2.17],[-4.25,2.22],[-4.25,1.89],[-4.50,1.84],[-4.70,1.82],[-4.90,1.85],[-4.98,1.89]],
+  fanCaseIn: [[-4.25,1.89],[-3.90,1.97],[-3.75,2.00],[-3.20,2.00],[-2.60,1.99],[-1.80,1.97],[-0.80,1.92],[0.00,1.86],[0.60,1.80]],
+  cowlOut: [[-4.25,2.22],[-3.50,2.30],[-2.60,2.30],[-1.50,2.26],[-0.50,2.14],[0.20,1.98],[0.60,1.89]],
+  spinner: [[-4.45,0.00],[-4.40,0.10],[-4.25,0.27],[-4.05,0.42],[-3.85,0.52],[-3.78,0.55]],
+  coreCowlOut: [[-2.98,0.95],[-2.92,1.02],[-2.60,1.12],[-2.00,1.21],[-1.20,1.26],[0.00,1.28],[0.60,1.26],[1.40,1.30],[2.20,1.32],[2.70,1.27],[3.00,1.15],[3.30,1.00]],
+  coreOuter: [[-2.98,0.95],[-2.90,0.92],[-2.30,0.88],[-2.10,0.85],[-1.90,0.82],[-1.40,0.795],[-1.00,0.775],[-0.60,0.762],[-0.15,0.755],[0.05,0.98],[0.85,0.98],[1.00,0.87],[1.40,0.91],[1.50,0.94],[2.00,1.04],[2.60,1.15],[2.70,1.15],[3.00,1.06],[3.30,0.96]],
+  coreInner: [[-3.20,0.70],[-2.90,0.70],[-2.30,0.70],[-2.10,0.62],[-1.90,0.52],[-1.40,0.615],[-0.80,0.685],[-0.15,0.700],[0.05,0.46],[0.85,0.46],[1.00,0.73],[1.40,0.70],[1.50,0.68],[2.60,0.60],[2.70,0.60]],
+  plug: [[2.70,0.60],[2.95,0.60],[3.30,0.52],[3.80,0.32],[4.30,0.10],[4.50,0.00]]
+};
+const FAN = { radius: [.52,.886,1.2525,1.619,1.985], chord: [.46,.58,.66,.70,.66], stagger: [16,30,44,55,63], camber: [42,28,16,8,3], tc: [.10,.07,.05,.035,.025], sweep: [0,-.035,-.06,-.02,.10], lean: [0,.02,.05,.09,.15] };
+const FAN_X = -3.51, OUTER = [150, 360], INNER = [105, 360];
+
+const sameAsTree = src => { const bare = s => s.replace(/\s+/g, '').replace(/(^|[^\d])\./g, '$10.').replace(/(\.\d*?)0+(?=[^\d]|$)/g, '$1').replace(/\.(?=[^\d]|$)/g, ''), all = bare(src), has = (k, v) => all.includes(bare(`${k}: ${JSON.stringify(v)}`));
+  return [...Object.entries(LINES), ...Object.entries(FAN)].filter(([k, v]) => !has(k, v)).map(([k]) => k).concat(all.includes(bare(`FAN_X = ${FAN_X}`)) && all.includes(bare(`outer: ${JSON.stringify(OUTER)}, inner: ${JSON.stringify(INNER)}`)) ? [] : ['FAN_X or the cut']); };
+
+function make({ T, J, blades }) {
+  const G = root.JetGeom, group = new T.Group(), lin = c => new T.Color(c).convertSRGBToLinear(), put = (o, to = group) => { to.add(o); return o; };
+  const line = (k, a, b) => { const l = G.simplify(G.smoothLine(LINES[k], /^core(Out|In)/.test(k) ? [-.15, .05, .85, 1] : []), .012); return a == null ? l : G.sliceLine(l, a, b); };
+  const mat = (c, m, r, o = {}) => new T.MeshStandardMaterial({ color: lin(c), metalness: m, roughness: r, ...o });
+  const M = { lip: mat('#e6eaef', .85, .22), white: mat('#eceae4', 0, .42), blue: mat('#2c62a6', 0, .6, { emissive: lin('#1f5fae'), emissiveIntensity: .3 }), edge: mat('#7db4ea', 0, .6), steel: mat('#aeb6bf', .7, .38),
+    hot: mat('#b5532f', .2, .5, { emissive: lin('#ff5a1f') }), fire: new T.MeshBasicMaterial({ color: lin('#ffb347'), toneMapped: false }) };
+  const items = [], add = (loop, cut, m, cap = m, gas = m, segs = 40) => items.push({ geo: J.revolveSolid(loop, cut[0], cut[1], segs, { gasTag: 'a' }), mats: [m, cap, gas] }), FULL = [0, 360];
+  add({ pts: G.simplify(G.smoothLine([5, 6, 7, 8, 9, 0, 1, 2, 3, 4].map(i => LINES.lip[i])), .006) }, FULL, M.lip, M.lip, M.lip, 56);
+  add(G.offsetLoop(line('fanCaseIn', -4.25, -2.2), .05, 1), INNER, M.steel, M.edge, M.blue); add(G.offsetLoop(line('fanCaseIn', -2.2, .6), .05, 1), INNER, M.steel, M.edge, M.steel);
+  add(G.offsetLoop(line('cowlOut'), .035, -1), OUTER, M.white, M.edge); add(G.offsetLoop(line('coreCowlOut'), .035, -1), OUTER, M.white, M.hot);
+  add(G.offsetLoop(line('coreOuter', -2.98, -.15), .05, 1), INNER, M.steel, M.edge); add(G.offsetLoop(line('coreOuter', -.15, 3.3), .05, 1), INNER, M.hot);
+  add(G.offsetLoop(line('coreInner', -3.2, -.15), .05, -1), FULL, M.steel); add(G.offsetLoop(line('coreInner', -.15, 2.7), .05, -1), FULL, M.hot); add(G.axisLoop(line('plug')), FULL, M.steel);
+  add(G.offsetLoop([[.14, .82], [.22, .9], [.75, .9], [.98, .865]], .02, 1), INNER, M.fire); add(G.offsetLoop([[.14, .62], [.22, .54], [.75, .54], [.98, .725]], .02, -1), INNER, M.fire);
+  const all = J.mergeByMaterial(items); put(new T.Mesh(all.geo, all.mats));
+
+
+  const at = new T.Matrix4(), m1 = new T.Matrix4(), rows = (P, m, list) => { const g = J.bladeGeo(G.loftBlade({ chord: [1, 1, 1], ...P }, 2, 3, { rootCap: false }), false), n = list.reduce((a, r) => a + r[1], 0), im = new T.InstancedMesh(g, m, n); let i = 0;
+    for (const [x, k, chord] of list) { const a = G.radiusAt(LINES.coreInner, x) - .01, b = G.radiusAt(LINES.coreOuter, x) - .01; for (let j = 0; j < k; j++) im.setMatrixAt(i++, at.makeRotationX(j / k * 2 * Math.PI).multiply(m1.makeTranslation(x, a, 0)).multiply(m1.makeScale(chord, b - a, chord))); } im.frustumCulled = false; put(im); };
+  rows({ stagger: [30, 41, 52], camber: [30, 21, 12], tc: [.08, .06, .04] }, M.steel, [[-2.7, 30, .14], [-2.4, 30, .14], [-1.75, 28, .14], [-1.35, 30, .13], [-.95, 32, .12], [-.55, 34, .11]]);
+  rows({ stagger: [-26, -35, -44], camber: [85, 72.5, 60], tc: [.18, .15, .12] }, M.hot, [[1.2, 34, .16], [1.7, 34, .18], [2.1, 34, .18], [2.5, 40, .18]]);
+
+
+  const fan = put(new T.Group()), bg = J.bladeGeo(G.loftBlade(FAN, 6, 5, { wrap: true, x: FAN_X }), false), im = new T.InstancedMesh(bg, mat('#a9c9ec', .5, .36, { emissive: lin('#2f78c8'), emissiveIntensity: .1, side: T.DoubleSide }), blades);
+  for (let i = 0; i < blades; i++) im.setMatrixAt(i, at.makeRotationX(i / blades * 2 * Math.PI)); im.frustumCulled = false; put(im, fan);
+  const nose = new T.LatheGeometry(LINES.spinner.map(([x, r]) => new T.Vector2(r, -x)), 40); nose.rotateZ(Math.PI / 2);
+  const curl = J.canvasTex(256, 128, (g, w, h) => { g.fillStyle = '#f3f5f7'; g.fillRect(0, 0, w, h); g.strokeStyle = '#27466e'; g.lineWidth = 13; for (const k of [0, w]) { g.beginPath(); g.moveTo(k - w, h * .1); g.lineTo(k + w * .25, h * .95); g.stroke(); } }, true);
+  put(new T.Mesh(nose, new T.MeshStandardMaterial({ map: curl, roughness: .4, side: T.DoubleSide })), fan); const back = put(new T.Mesh(new T.CylinderGeometry(.7, .55, .53, 40).rotateZ(-Math.PI / 2), M.steel), fan); back.position.x = -3.515;
+  const air = put(new T.Mesh(new T.CircleGeometry(1.84, 56).rotateY(-Math.PI / 2), new T.MeshBasicMaterial({ color: lin('#2f7fdc'), transparent: true, opacity: .26, depthWrite: false, toneMapped: false, side: T.DoubleSide }))); air.position.x = -4.5; air.renderOrder = 2;
+  const plume = new T.CylinderGeometry(.35, .9, 1, 32, 1, true).rotateZ(-Math.PI / 2).translate(.5, 0, 0), fade = []; for (let i = 0; i < plume.attributes.position.count; i++) { const c = plume.attributes.position.getX(i) > .5 ? 0 : 1; fade.push(c, c, c); } plume.setAttribute('color', new T.Float32BufferAttribute(fade, 3));
+  const jet = put(new T.Mesh(plume, new T.MeshBasicMaterial({ color: lin('#ff9a4a'), vertexColors: true, transparent: true, opacity: .6, depthWrite: false, toneMapped: false, blending: T.AdditiveBlending, side: T.DoubleSide }))); jet.position.x = 3.3;
+  const cold = lin('#5b3a2c'), glow = lin('#ffb347');
+  return { group, blades: im.count, turn: a => { fan.rotation.x = -a; }, burn: k => { M.hot.emissiveIntensity = k ? .35 + .75 * k : 0; M.fire.color.copy(cold).lerp(glow, k ? .55 + .45 * k : 0); jet.visible = k > 0; jet.scale.set(.6 + 2.2 * k, 1, 1); } };
+}
+root.JetESN011 = { LINES, FAN, FAN_X, sameAsTree, make };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script data-src="modules/00-foundations/lessons/f4/fun/lever3d.js">
+
+
+
+
+
+
+
+(function (root) {
+'use strict';
+const M = root.F4, A = M.A;
+
+
+const TICK = 'M4 12l6 6L20 6', STOPS = [25, 40, 60, 80, 100], WEIGHT = [.5, 1, 2], KINDS = ['half as heavy', 'like ESN 011', 'twice as heavy'], SPAN = 14;
+const FINDS = ['Full power from 25 %', `Under ${A.RULE} s`, `From 25 % under ${A.RULE} s`];
+const fresh = () => ({ goal: 25, w: 1, n: 25, t: 0, from: null, time: null, last: null, found: [false, false, false], just: 0, trace: [] });
+const rate = (n, goal, k) => { const g = goal - n; return Math.sign(g) * Math.min(A.CLIMB, Math.abs(g) / A.TAU) / k; };
+
+const set = (s, o) => { s.just = 0; if (o.w != null && o.w !== s.w) { s.w = o.w; s.goal = 25; s.n = 25; s.from = s.time = null; s.trace = []; s.t = 0; }
+  if (o.goal != null && o.goal !== s.goal) { s.goal = o.goal; if (o.goal === 100 && s.n < 90) { s.from = s.n; s.t = 0; s.time = null; s.trace = [[0, s.n]]; } else s.from = null; } return s; };
+
+const step = (s, dt) => { const k = WEIGHT[s.w]; for (let left = dt; left > 1e-9;) { const h = Math.min(.005, left), was = s.n; s.n += rate(s.n, s.goal, k) * h; left -= h;
+    if (s.from != null && s.time == null) { s.t += h; if (s.n >= A.N95) { s.time = s.t - h * (s.n - A.N95) / Math.max(1e-9, s.n - was); s.last = s.time; done(s); } if (!s.trace.length || s.t - s.trace[s.trace.length - 1][0] >= .08 || s.time != null) s.trace.push([s.time == null ? s.t : s.time, s.n]); } }
+  if (Math.abs(s.goal - s.n) < .05) s.n = s.goal; return s; };
+const done = s => { const low = s.from < 26, quick = s.time < A.RULE; [low, quick, low && quick].forEach((y, i) => { if (y && !s.found[i]) { s.found[i] = true; s.just++; } }); };
+const moving = s => s.n !== s.goal, sec = v => v.toFixed(1);
+function say(s) {
+  const next = s.found.every(Boolean) ? 'Less inertia, or a faster start: both make the wait shorter.' : !s.found[0] ? 'Start at 25 %. Push the lever to full, and watch the clock.' : !s.found[1] ? `Can you get there in under ${A.RULE} seconds? Try a faster start.` : `Now from 25 % in under ${A.RULE} seconds. What must change?`;
+  if (s.from != null && s.time == null) return 'The lever is at full. The fan is on its way...';
+  if (s.time != null && s.goal === 100) return `${s.just > 1 ? 'Two at once! ' : s.just ? 'Found it! ' : ''}From ${Math.round(s.from)} % it took ${sec(s.time)} seconds. ${next}`;
+  return moving(s) ? 'The fan slows down. That takes time too.' : s.n > 90 ? `Full power. Pull the lever back, then try again.` : next;
+}
+const label = s => `3D view. ESN 011 on a stand, its fan ${KINDS[s.w]}. The lever asks for ${s.goal} percent of take-off speed${moving(s) ? ', and the fan is still on its way' : ', and the fan turns at that speed'}.`;
+const formOf = (b, P) => !b || b.ask ? null : b.pic === P.limit ? 'limit' : b.pic === P.whole ? 'whole' : null;
+const PURE = { STOPS, WEIGHT, KINDS, FINDS, SPAN, fresh, rate, set, step, say, label, moving, formOf };
+if (typeof document === 'undefined') { root.F4Lever3D = PURE; return; }
+
+const D = document, V = root.JetView3D, P = root.F4P, icon = V && V.icon;
+if (!V || !root.Jet3D || !root.JetESN011) return;
+const HOME = { az: -52, pol: 80, zoom: 1 }, RAD = Math.PI / 180, css = k => getComputedStyle(D.body).getPropertyValue(k).trim();
+const CSS = `.l3d .jv-top{padding-top:0}
+@media (max-width:599.98px) and (min-height:560px){.l3d .jv-view{flex-basis:auto;min-height:clamp(160px,calc(100dvh - 452px),400px)}}
+.jv button.l3d-hold{position:absolute;right:4px;top:4px;border:0;background:var(--stage)}
+.l3d-say{display:grid;align-items:center;min-height:64px;margin:0;padding:0 var(--sp-3);text-align:center;font-size:15px;line-height:1.35}.l3d-say p{margin:0;text-wrap:balance}
+.l3d-low{width:100%;max-width:760px;margin:0 auto;box-sizing:border-box;padding:0 var(--sp-3);display:grid;gap:6px}
+.l3d-row{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:var(--sp-3);align-items:center}
+.l3d-clock{margin:0;padding:3px 0 3px 10px;border-left:4px solid var(--fun-tail);border-radius:var(--r-s);background:var(--stage-raise);font-size:14px;line-height:20px}.l3d-clock b{display:block;font:600 26px/32px var(--f-ui);font-variant-numeric:tabular-nums}
+.l3d-row svg.tr{display:block;width:100%;height:84px;overflow:visible}.l3d-row svg.tr text{font:14px var(--f-ui);fill:var(--ink-2)}
+.l3d-ls{display:grid;gap:4px var(--sp-5)}
+.l3d-l{display:grid;grid-template-columns:8.4em 44px minmax(0,1fr) 44px;align-items:center;gap:0 4px;font-size:14px;line-height:18px;border-radius:var(--r-s)}
+.l3d-l label b{display:block;white-space:nowrap;font-weight:600;font-size:15px}.l3d-l button{padding:0;font-size:20px}
+.l3d-l input{width:100%;height:var(--ctl-h);margin:0;cursor:pointer;touch-action:pan-y;accent-color:var(--fun-fuel)}.l3d-l input[id=l3d-lw]{accent-color:var(--fun-fan)}
+.l3d .l3d-l input:focus-visible{outline:none;box-shadow:none}.l3d-l:has(input:focus-visible){outline:3px solid var(--focus)}
+.l3d-f{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:0 var(--sp-4);margin:0;padding:0;font-size:14px;line-height:22px}
+.l3d-low li svg{width:16px;height:16px;margin-right:4px;vertical-align:-3px;fill:none;stroke:var(--ink-2);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}.l3d-f li.got{font-weight:600}.l3d-low .got svg{stroke:var(--fun-flow);stroke-width:3}
+.l3d .jv-turn{padding:6px 8px}.l3d-note{order:1;max-width:46em;margin:0 auto;padding:0 var(--sp-4) var(--sp-4);text-align:center;font-size:14px;color:var(--ink-2)}
+@media (min-width:600px) and (min-height:600px){.l3d-say{font-size:17px}.l3d-ls{grid-template-columns:1fr 1fr}}`;
+const SAY = '<div class="l3d-say"><p role="status"></p></div>';
+const lever = (k, title, max, less, more) => `<div class="l3d-l"><label for="l3d-l${k}">${title}<b></b></label><button type="button" data-by="${k}-" aria-label="${less}">−</button><input id="l3d-l${k}" type="range" min="0" max="${max}" step="1"><button type="button" data-by="${k}+" aria-label="${more}">+</button></div>`;
+const X = t => 34 + t / SPAN * 260, Y = n => 66 - (n - 20) / 80 * 58;
+const SIDE = `<div class="l3d-low"><div class="l3d-row"><p class="l3d-clock"><b></b><span></span></p><svg class="tr" viewBox="0 0 300 84" aria-hidden="true"><path d="M34 4V66H298" fill="none" stroke="var(--ink-3)" stroke-width="1.500"/><path d="M34 ${Y(A.N95).toFixed(1)}H298M${X(A.RULE).toFixed(1)} 4V66" fill="none" stroke="var(--ink-2)" stroke-width="1.500" stroke-dasharray="5 4"/><text x="0" y="14">full</text><text x="${X(A.RULE).toFixed(1)}" y="82" text-anchor="middle">${A.RULE} s</text><text x="298" y="82" text-anchor="end">time</text><path class="ln" fill="none" stroke="var(--fun-fan)" stroke-width="3" stroke-linejoin="round"/></svg></div>
+<div class="l3d-ls">${lever('g', 'Power lever', STOPS.length - 1, 'Lever back', 'Lever forward')}${lever('w', 'Fan', 2, 'Lighter fan', 'Heavier fan')}</div>
+<ul class="l3d-f" aria-label="Three things to find">${FINDS.map(() => '<li></li>').join('')}</ul></div>
+<p class="l3d-note">The fan follows the lesson’s two rules, in real time: a steady climb first, then gap ÷ τ. The clock stops at ${A.GOAL} % thrust. Percentages are shares of the take-off speed. The turning you see is slower than the real fan, so that you can follow it. We assume that the fan slows down by the same rules, and that twice the inertia takes twice the time. Other fans than ESN 011’s are made up. A real engine starts more slowly still.</p>`;
+
+
+let box, panel = null, s = fresh(), held = false, B = null;
+const $ = q => box.querySelector(q), $$ = q => [...box.querySelectorAll(q)], put = (e, t) => { if (e.textContent !== t) e.textContent = t; };
+function clock() { const run = s.from != null, t = s.time != null ? s.time : run ? s.t : null; put($('.l3d-clock b'), t == null ? '–' : `${sec(t)} s`); put($('.l3d-clock span'), t == null ? 'clock' : s.time == null ? 'running' : 'to full power'); const pts = s.trace.concat(run && s.time == null ? [[s.t, s.n]] : []).filter(p => p[0] <= SPAN); $('.tr .ln').setAttribute('d', pts.map(([a, b], i) => `${i ? 'L' : 'M'}${X(a).toFixed(1)} ${Y(b).toFixed(1)}`).join('')); }
+function show() {
+  const view = $('.jv-view'), g = STOPS.indexOf(s.goal);
+  for (const [k, v, is, long] of [['g', g, s.goal === 100 ? 'full' : `${s.goal} % speed`, s.goal === 100 ? 'full power' : `${s.goal} percent speed`], ['w', s.w, KINDS[s.w], KINDS[s.w]]]) { const e = $('#l3d-l' + k); if (+e.value !== v) e.value = v; e.setAttribute('aria-valuetext', long); put($(`label[for=l3d-l${k}] b`), is); }
+  $$('.l3d-f li').forEach((e, i) => { const got = s.found[i]; if (e.was === got) return; e.was = got; e.className = got ? 'got' : ''; e.innerHTML = `${icon(got ? TICK : 'M12 4a8 8 0 1 1 0 16 8 8 0 0 1 0-16')}<span>${FINDS[i]}${got ? '<span class="vh">, found</span>' : ''}</span>`; });
+  const b = $('.l3d-hold'); b.hidden = V.RM(); if (b.was !== held) { b.was = held; b.setAttribute('aria-label', held ? 'Let it move' : 'Hold it still'); b.innerHTML = icon(held ? 'M8 5l11 7-11 7z' : 'M8 5v14M16 5v14'); }
+  view.keys = view.keys || view.getAttribute('aria-label').trim(); view.setAttribute('aria-label', `${label(s)} ${view.keys}`); clock(); put($('.l3d-say p'), say(s)); if (panel) panel.ask();
+}
+
+const move = o => { held = false; set(s, o); if (V.RM()) step(s, 60); show(); };
+
+
+const TIP = root.JetESN011.FAN.radius[4], LOW = 2.86, LANES = 30;
+const chance = i => { const x = Math.sin(i * 127.1 + 11.7) * 43758.5453; return x - Math.floor(x); }, soft = x => { x = Math.min(1, Math.max(0, x)); return x * x * (3 - 2 * x); };
+function build(c) {
+  const { T, J, scene } = c, lin = h => new T.Color(h).convertSRGBToLinear(), mesh = (g, m) => { const o = new T.Mesh(g, m); scene.add(o); return o; }, cube = (w, h, d, x, y, z) => new T.BoxGeometry(w, h, d).translate(x, y, z);
+  const sun = new T.DirectionalLight(0xfff0dc, 1.1); sun.position.set(-6, 8, 6); scene.add(sun, new T.HemisphereLight(0xcfe0f6, 0x1a2030, .45));
+  scene.background = J.canvasTex(4, 256, (g, w, h) => { const q = g.createLinearGradient(0, 0, 0, h); ['--fun-sky', '--fun-sky-2', '--fun-sky'].forEach((k, i) => q.addColorStop(i / 2, css(k))); g.fillStyle = q; g.fillRect(0, 0, w, h); }, true);
+  const eng = root.JetESN011.make({ T, J, blades: root.LP.ref('esn011.design.fanBlades') }), jet = new T.Group(); jet.name = 'engine'; jet.add(eng.group); scene.add(jet);
+  const saddle = (x, r) => new T.TorusGeometry(r, .09, 8, 28, 1.5).rotateZ(-Math.PI / 2 - .75).rotateY(Math.PI / 2).translate(x, 0, 0), legs = [saddle(-3.1, 2.4), saddle(-.7, 2.28), saddle(2.1, 1.42)];
+  for (const z of [-1.3, 1.3]) { legs.push(cube(6.6, .2, .24, -.5, -LOW + .1, z)); for (const [x, h] of [[-3.1, .92], [-.7, .98]]) legs.push(cube(.2, h, .2, x, -LOW + h / 2, z)); legs.push(cube(.18, 1.75, .18, 2.1, -LOW + .87, z * .72)); } for (const x of [-3.1, -.7, 2.1]) legs.push(cube(.24, .2, 2.7, x, -LOW + .1, 0));
+  mesh(J.concatGeos(legs), new T.MeshStandardMaterial({ color: lin('#8794a5'), metalness: .75, roughness: .42 }));
+  const dark = J.canvasTex(64, 64, (g, w) => { const q = g.createRadialGradient(w / 2, w / 2, w * .1, w / 2, w / 2, w / 2); q.addColorStop(0, 'rgba(3,8,18,.85)'); q.addColorStop(1, 'rgba(3,8,18,0)'); g.fillStyle = q; g.fillRect(0, 0, w, w); }); mesh(new T.PlaneGeometry(12, 7).rotateX(-Math.PI / 2).translate(-.3, -LOW, 0), new T.MeshBasicMaterial({ map: dark, transparent: true, depthWrite: false, toneMapped: false }));
+  const streaks = new T.InstancedMesh(new T.OctahedronGeometry(1, 1), new T.MeshBasicMaterial({ color: lin(css('--fun-fan')).lerp(lin('#ffffff'), .35), transparent: true, opacity: .75, depthWrite: false, toneMapped: false }), LANES * 8); streaks.frustumCulled = false; scene.add(streaks);
+  B = { eng, streaks, run: 0, m4: new T.Matrix4(), at: new T.Vector3(-1, -.25, 0) };
+}
+function place(c, v) { const { cam } = c, a = v.az * RAD, p = v.pol * RAD, r = V.fit(4.4, 3.2, cam.aspect, cam.fov) + 1.5, q = B.at; cam.position.set(q.x + r * Math.sin(p) * Math.sin(a), q.y + r * Math.cos(p), q.z + r * Math.sin(p) * Math.cos(a)); cam.lookAt(q); }
+function frame(c, dt) {
+  const calm = held || V.RM(), h = calm ? 0 : dt / 1000, was = s.time, going = moving(s); if (h) { step(s, h); clock(); if (s.time !== was || going && !moving(s)) show(); }
+  const n = s.n / 100; B.run += h * n; B.eng.turn(B.run * 9); B.eng.burn(.1 + .55 * n ** 2.4);
+  const { m4 } = B; let i = 0; for (const [x0, x1, r, pace] of [[-8.2, -3.9, TIP * .9, 3.4], [2.6, 9, TIP * .72, 6.4]]) { const gap = 2.6, len = .28 + .5 * n; for (let j = 0; j < LANES; j++) { const a = j * 2.39996, q = r * Math.sqrt((j + .5) / LANES); for (let g = (chance(j) * gap + B.run * pace) % gap; g < x1 - x0 && i < LANES * 8; g += gap) { const e = soft(g / .8) * soft((x1 - x0 - g) / 1.2) * (.25 + .75 * n); B.streaks.setMatrixAt(i++, m4.makeScale(len * e + 1e-4, .024 * e + 1e-4, .024 * e + 1e-4).setPosition(x0 + g, q * Math.sin(a), q * Math.cos(a))); } } }
+  B.streaks.count = i; B.streaks.instanceMatrix.needsUpdate = true; return !calm;
+}
+
+
+function made(b) { box = b; const hold = D.createElement('button'); hold.type = 'button'; hold.className = 'ic l3d-hold'; hold.onclick = () => { held = !held; show(); }; $('.jv-view').append(hold);
+  const to = (k, v) => move(k === 'g' ? { goal: STOPS[Math.min(STOPS.length - 1, Math.max(0, v))] } : { w: Math.min(2, Math.max(0, v)) });
+  for (const k of ['g', 'w']) { const r = $('#l3d-l' + k); r.oninput = () => to(k, +r.value); } $$('[data-by]').forEach(e => { e.onclick = () => { const [k, z] = e.dataset.by; to(k, (k === 'g' ? STOPS.indexOf(s.goal) : s.w) + (z === '+' ? 1 : -1)); }; }); }
+const when = () => { const l = root.__lesson; if (!l || !V.step()) return null; const k = formOf(l.B[l.idx()], P); return k && `${k} ${l.idx()}`; };
+V.start(() => { panel = V.panel({ id: 'l3d', title: 'Push the lever', label: '', closeLabel: 'Close Push the lever', css: CSS, say: SAY, side: SIDE, button: () => 'Push the lever', when, home: () => HOME, build, place, frame, made, opened: show }); });
+root.F4Lever3D = { ...PURE, scene: () => panel && panel.ctx() && panel.ctx().scene,
+  state: () => ({ ...(panel ? panel.state() : {}), s: { ...s, found: s.found.slice(), trace: s.trace.length }, held, said: box ? $('.l3d-say p').textContent : '', run: B && B.run }) };
+})(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script data-src="modules/00-foundations/lessons/f4/watch.html">window.LESSON.onEnd = () => window.JetPractice.mark('f4.watch');</script>
 <style data-src="kit/lesson/unit.css">
