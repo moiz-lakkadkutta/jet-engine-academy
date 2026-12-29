@@ -1,0 +1,6 @@
+{
+  "one": {
+    "f4.torque:1": "Measured over 20,000 draws of the skill: only 2 % of the answers have a 1-figure rounding near them that is not right. An answer such as 3.27 or 41 rounds to a value more than 2 % away, or to one inside the 0.8 % box.",
+    "f4.rate:1": "The answer is τ. It is drawn with one or two figures (2.5 s, 35 min), so its 1-figure rounding is the answer itself or more than 2 % away. Measured over 20,000 draws of the skill: none."
+  }
+}
