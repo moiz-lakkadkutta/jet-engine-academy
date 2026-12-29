@@ -92,7 +92,7 @@ S['s1.speed'] = {
   gen(r, o) {
     const FAN = ['A fan blade', 2200, 3400, 10, 300, 900, 10], TC = ['A turbocharger’s turbine blade', 60000, 120000, 500, 1, 4, .1], HP = ['A turbine blade', 9000, 14000, 50, 40, 140, 1], k = o && o.first ? FAN : pick(r, [FAN, TC, HP]), n1 = span(r, k[1], k[2], k[3]);
     return pv('s1.speed', [
-      () => { const F1 = span(r, k[4], k[5], k[6]), up = r() < .5, n2 = r2(n1 * (up ? span(r, 1.05, 1.3, .01) : span(r, .5, .9, .01)), k[3]), q = n2 / n1, F2 = F1 * q * q;
+      () => { const F1 = span(r, k[4], k[5], k[6]), up = r() < .5, n2 = r2(n1 * (up ? span(r, 1.13, 1.35, .01) : span(r, .5, .87, .01)) /* far enough from 1 that doubling the change is never within the limit */, k[3]), q = n2 / n1, F2 = F1 * q * q;
         return { ctx: `${k[0]} pulls on its root with ${sig(F1)} kN at ${sig(n1)} rpm. How hard does it pull at ${sig(n2)} rpm?`,
           givens: [['pull', F1, 'kN'], ['old speed', n1, 'rpm'], ['new speed', n2, 'rpm']],
           steps: [{ label: 'New speed ÷ old speed', show: `${sig(n2)} ÷ ${sig(n1)}`, v: q, unit: '' }, { label: 'New pull', show: `${sig(F1)} kN × ${sig(q)}²`, v: F2, unit: 'kN', traps: [[F1 * q, 'The pull grows with the speed squared: multiply by the ratio twice.']] }],
