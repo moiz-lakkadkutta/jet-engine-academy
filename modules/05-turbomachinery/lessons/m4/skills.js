@@ -82,7 +82,7 @@ S['m4.margin'] = {
     if (k === 'most') { const m = span(r, 10, 25, 1), a = s / (1 + m / 100), tol = rel(a, 0.006), who = 'A high-pressure compressor';
       return { m: 'most', tri: { s, most: true }, ctx: `${who} surges at a pressure ratio of ${two(s)} at today’s corrected flow. The rules ask for a surge margin of at least ${sig(m)} %. What is the highest pressure ratio it may work at?${tell(solo, 'Surge margin = (surge − working) ÷ working.')}`,
         givens: [['pressure ratio at surge', s, '', two(s)], ['surge margin asked for', m, '%']],
-        steps: [{ label: 'Surge ÷ working', show: `1 + ${sig(m)} ÷ 100`, v: 1 + m / 100, unit: '', tol: 0.0006 }, { label: 'Highest pressure ratio', show: `${two(s)} ÷ ${two(1 + m / 100)}`, v: a, unit: '', tol }], ask: 'Highest pressure ratio', ans: a, unit: RATIO, tol,
+        steps: [{ label: 'Surge ÷ working', show: `1 + ${sig(m)} ÷ 100`, v: 1 + m / 100, unit: '', tol: 0.0006 }, { label: 'Highest pressure ratio', show: `${two(s)} ÷ ${two(1 + m / 100)}`, v: a, unit: '', tol }], ask: 'Highest pressure ratio', limit: 'max', ans: a, unit: RATIO, tol,
         traps: [[s * (1 - m / 100), 'That takes the percent of the surge value. The margin counts from the working value: divide by 1 + margin.'], [s * (1 + m / 100), 'That lies above surge. Divide by 1 + margin.'], [s / (m / 100), 'Divide by 1 + margin, not by the margin alone.']],
         hints: ['The surge value is the working value plus the margin.', `So surge = working × (1 + ${sig(m)} ÷ 100).`, 'Divide the surge value by that.'],
         sense: 'Check it: add the margin to your answer and you are back at surge.' }; }
@@ -214,13 +214,13 @@ S['m4.greitzer'] = {
     const rule = 'B = U ÷ (2a) × √(V ÷ (A × L))', soundS = { label: 'Speed of sound a', show: `√(1.4 × 287.05 J/(kg·K) × ${sig(T)} K)`, v: a, unit: 'm/s', traps: [[GR * T, 'Take the square root.']] };
     const base = `Exam style. ${who} has the blade speed ${sig(U)} m/s, a duct of area ${sig(A)} m² and length ${sig(L)} m.`, sound = core ? `The air there has a static temperature of ${sig(T)} K.` : `The speed of sound there is ${sig(a)} m/s.`, use = `Use Greitzer’s ${rule}.`;
     const gv = [['blade speed U', U, 'm/s'], ['duct area A', A, 'm²'], ['duct length L', L, 'm']];
-    if (vol) { const z = crit / x, ans = A * L * z * z, tol = rel(ans, 0.02);
+    if (vol) { const z = crit / x, ans = A * L * z * z, tol = rel(ans, 0.017);
       return { m: 'volume', ctx: `${base} The tank behind it is not built yet. ${sound} Below B = 0.8 a single stage of this kind stalls but does not surge. ${use} How large may the tank be, in m³, so that B is just 0.8?`,
         givens: [...gv, ['speed of sound a', a, 'm/s'], ['highest B', 0.8, '']],
-        steps: [{ label: 'U ÷ (2a)', show: `${sig(U)} m/s ÷ (2 × ${sig(a)} m/s)`, v: x, unit: '', traps: [[2 * x, 'Divide by 2 × the speed of sound.']] }, { label: '√(V ÷ (A × L)) that gives B = 0.8', show: `0.8 ÷ ${sig(x)}`, v: z, unit: '', tol: rel(z, 0.012) }, { label: 'Volume V', show: `${sig(A)} m² × ${sig(L)} m × ${sig(z)}²`, v: ans, unit: 'm³', tol }], ask: 'Largest volume', ans, unit: 'm³', tol,
+        steps: [{ label: 'U ÷ (2a)', show: `${sig(U)} m/s ÷ (2 × ${sig(a)} m/s)`, v: x, unit: '', traps: [[2 * x, 'Divide by 2 × the speed of sound.']] }, { label: '√(V ÷ (A × L)) that gives B = 0.8', show: `0.8 ÷ ${sig(x)}`, v: z, unit: '', tol: rel(z, 0.012) }, { label: 'Volume V', show: `${sig(A)} m² × ${sig(L)} m × ${sig(z)}²`, v: ans, unit: 'm³', tol }], ask: 'Largest volume', limit: 'max', ans, unit: 'm³', tol,
         traps: [[A * L * z, 'Square it to get rid of the root.'], [z * z, 'That is V ÷ (A × L). Multiply by A × L.'], [ans / 4, 'Divide by 2a, not by a: the 2 is missing.'], [z * z / (A * L), 'Multiply by A × L, do not divide.']],
         hints: ['Put in what you know. Only √(V ÷ (A × L)) is unknown.', '√(V ÷ (A × L)) = B × 2a ÷ U.', 'Square it. Then multiply by A × L.'], sense: 'A larger tank stores more squeezed air. When the stage gives up, that air rushes back: surge.' }; }
-    const tol = rel(B, 0.015);
+    const tol = rel(B, 0.012);
     return { m: 'B', ctx: `${base} ${blows[0].toUpperCase() + blows.slice(1)} has a volume of ${sig(V)} m³. ${sound} ${use} ${k === 'rig' ? 'For a single stage, B above about 0.8 means surge, below it rotating stall.' : `For this machine, tests put the change from stall to surge at B = ${two(crit)}.`} Find B.`,
       givens: [...gv, ['volume behind it V', V, 'm³'], core ? ['static temperature', T, 'K'] : ['speed of sound a', a, 'm/s']],
       steps: [...(core ? [soundS] : []), { label: 'U ÷ (2a)', show: `${sig(U)} m/s ÷ (2 × ${sig(a)} m/s)`, v: x, unit: '', traps: [[2 * x, 'Divide by 2 × the speed of sound.']] }, { label: '√(V ÷ (A × L))', show: `√(${sig(V)} m³ ÷ (${sig(A)} m² × ${sig(L)} m))`, v: y, unit: '', traps: [[y * y, 'Take the square root.'], [1 / y, 'Inverted: the volume goes on top.']] }, { label: 'B', show: `${sig(x)} × ${sig(y)}`, v: B, unit: '', tol }],

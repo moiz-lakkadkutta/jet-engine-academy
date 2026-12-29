@@ -5228,7 +5228,7 @@ S['m4.margin'] = {
     if (k === 'most') { const m = span(r, 10, 25, 1), a = s / (1 + m / 100), tol = rel(a, 0.006), who = 'A high-pressure compressor';
       return { m: 'most', tri: { s, most: true }, ctx: `${who} surges at a pressure ratio of ${two(s)} at today’s corrected flow. The rules ask for a surge margin of at least ${sig(m)} %. What is the highest pressure ratio it may work at?${tell(solo, 'Surge margin = (surge − working) ÷ working.')}`,
         givens: [['pressure ratio at surge', s, '', two(s)], ['surge margin asked for', m, '%']],
-        steps: [{ label: 'Surge ÷ working', show: `1 + ${sig(m)} ÷ 100`, v: 1 + m / 100, unit: '', tol: 0.0006 }, { label: 'Highest pressure ratio', show: `${two(s)} ÷ ${two(1 + m / 100)}`, v: a, unit: '', tol }], ask: 'Highest pressure ratio', ans: a, unit: RATIO, tol,
+        steps: [{ label: 'Surge ÷ working', show: `1 + ${sig(m)} ÷ 100`, v: 1 + m / 100, unit: '', tol: 0.0006 }, { label: 'Highest pressure ratio', show: `${two(s)} ÷ ${two(1 + m / 100)}`, v: a, unit: '', tol }], ask: 'Highest pressure ratio', limit: 'max', ans: a, unit: RATIO, tol,
         traps: [[s * (1 - m / 100), 'That takes the percent of the surge value. The margin counts from the working value: divide by 1 + margin.'], [s * (1 + m / 100), 'That lies above surge. Divide by 1 + margin.'], [s / (m / 100), 'Divide by 1 + margin, not by the margin alone.']],
         hints: ['The surge value is the working value plus the margin.', `So surge = working × (1 + ${sig(m)} ÷ 100).`, 'Divide the surge value by that.'],
         sense: 'Check it: add the margin to your answer and you are back at surge.' }; }
@@ -5360,13 +5360,13 @@ S['m4.greitzer'] = {
     const rule = 'B = U ÷ (2a) × √(V ÷ (A × L))', soundS = { label: 'Speed of sound a', show: `√(1.4 × 287.05 J/(kg·K) × ${sig(T)} K)`, v: a, unit: 'm/s', traps: [[GR * T, 'Take the square root.']] };
     const base = `Exam style. ${who} has the blade speed ${sig(U)} m/s, a duct of area ${sig(A)} m² and length ${sig(L)} m.`, sound = core ? `The air there has a static temperature of ${sig(T)} K.` : `The speed of sound there is ${sig(a)} m/s.`, use = `Use Greitzer’s ${rule}.`;
     const gv = [['blade speed U', U, 'm/s'], ['duct area A', A, 'm²'], ['duct length L', L, 'm']];
-    if (vol) { const z = crit / x, ans = A * L * z * z, tol = rel(ans, 0.02);
+    if (vol) { const z = crit / x, ans = A * L * z * z, tol = rel(ans, 0.017);
       return { m: 'volume', ctx: `${base} The tank behind it is not built yet. ${sound} Below B = 0.8 a single stage of this kind stalls but does not surge. ${use} How large may the tank be, in m³, so that B is just 0.8?`,
         givens: [...gv, ['speed of sound a', a, 'm/s'], ['highest B', 0.8, '']],
-        steps: [{ label: 'U ÷ (2a)', show: `${sig(U)} m/s ÷ (2 × ${sig(a)} m/s)`, v: x, unit: '', traps: [[2 * x, 'Divide by 2 × the speed of sound.']] }, { label: '√(V ÷ (A × L)) that gives B = 0.8', show: `0.8 ÷ ${sig(x)}`, v: z, unit: '', tol: rel(z, 0.012) }, { label: 'Volume V', show: `${sig(A)} m² × ${sig(L)} m × ${sig(z)}²`, v: ans, unit: 'm³', tol }], ask: 'Largest volume', ans, unit: 'm³', tol,
+        steps: [{ label: 'U ÷ (2a)', show: `${sig(U)} m/s ÷ (2 × ${sig(a)} m/s)`, v: x, unit: '', traps: [[2 * x, 'Divide by 2 × the speed of sound.']] }, { label: '√(V ÷ (A × L)) that gives B = 0.8', show: `0.8 ÷ ${sig(x)}`, v: z, unit: '', tol: rel(z, 0.012) }, { label: 'Volume V', show: `${sig(A)} m² × ${sig(L)} m × ${sig(z)}²`, v: ans, unit: 'm³', tol }], ask: 'Largest volume', limit: 'max', ans, unit: 'm³', tol,
         traps: [[A * L * z, 'Square it to get rid of the root.'], [z * z, 'That is V ÷ (A × L). Multiply by A × L.'], [ans / 4, 'Divide by 2a, not by a: the 2 is missing.'], [z * z / (A * L), 'Multiply by A × L, do not divide.']],
         hints: ['Put in what you know. Only √(V ÷ (A × L)) is unknown.', '√(V ÷ (A × L)) = B × 2a ÷ U.', 'Square it. Then multiply by A × L.'], sense: 'A larger tank stores more squeezed air. When the stage gives up, that air rushes back: surge.' }; }
-    const tol = rel(B, 0.015);
+    const tol = rel(B, 0.012);
     return { m: 'B', ctx: `${base} ${blows[0].toUpperCase() + blows.slice(1)} has a volume of ${sig(V)} m³. ${sound} ${use} ${k === 'rig' ? 'For a single stage, B above about 0.8 means surge, below it rotating stall.' : `For this machine, tests put the change from stall to surge at B = ${two(crit)}.`} Find B.`,
       givens: [...gv, ['volume behind it V', V, 'm³'], core ? ['static temperature', T, 'K'] : ['speed of sound a', a, 'm/s']],
       steps: [...(core ? [soundS] : []), { label: 'U ÷ (2a)', show: `${sig(U)} m/s ÷ (2 × ${sig(a)} m/s)`, v: x, unit: '', traps: [[2 * x, 'Divide by 2 × the speed of sound.']] }, { label: '√(V ÷ (A × L))', show: `√(${sig(V)} m³ ÷ (${sig(A)} m² × ${sig(L)} m))`, v: y, unit: '', traps: [[y * y, 'Take the square root.'], [1 / y, 'Inverted: the volume goes on top.']] }, { label: 'B', show: `${sig(x)} × ${sig(y)}`, v: B, unit: '', tol }],
@@ -7174,10 +7174,12 @@ window.JetOpen.make({ id: 'm4', lines: LINES, end: 31.96, css: CSS, voice: () =>
 (function () {
 'use strict';
 const M = window.M4, P = window.M4P, { txt, arr, cue, svg, f, mid, end, hot } = P;
-const dial = (x, t, a, cls) => { const p = (d, r) => `${P.r1(x + r * Math.cos(d * Math.PI / 180))} ${P.r1(178 - r * Math.sin(d * Math.PI / 180))}`; return `<path d="M${p(200, 76)}A76 76 0 1 1 ${p(-20, 76)}" class="ln2"/>${[200, 156, 112, 68, 24, -20].map(d => `<path d="M${p(d, 66)}L${p(d, 76)}" class="ln2"/>`).join('')}<g class="${cls}" style="transform-origin:${x}px 178px"><path d="M${x} 178L${p(a, 58)}" class="edge"/></g><circle cx="${x}" cy="178" r="8" class="solid"/>${txt(x, 242, t, 'b', mid)}`; };
+
+const by = (o, t) => t.replace('<text ', `<text data-by="${o}" `);
+const dial = (x, t, a, cls) => { const p = (d, r) => `${P.r1(x + r * Math.cos(d * Math.PI / 180))} ${P.r1(178 - r * Math.sin(d * Math.PI / 180))}`; return `<g data-obj="${cls}"><path d="M${p(200, 76)}A76 76 0 1 1 ${p(-20, 76)}" class="ln2"/>${[200, 156, 112, 68, 24, -20].map(d => `<path d="M${p(d, 66)}L${p(d, 76)}" class="ln2"/>`).join('')}<g class="${cls}" style="transform-origin:${x}px 178px"><path d="M${x} 178L${p(a, 58)}" class="edge"/></g><circle cx="${x}" cy="178" r="8" class="solid"/></g>${by(cls, txt(x, 242, t, 'b', mid))}`; };
 
 P.hook = svg(640, 270, 'A thrust lever and two dials. The lever goes forward. The fuel needle jumps up at once. The needle of the shaft speed creeps up slowly.',
-  `${cue(0, `<path d="M40 214H176" class="ln"/><path d="M52 214A64 64 0 0 1 164 214" class="soft"/>`)}<g class="lever" style="transform-origin:108px 206px"><path d="M108 206V96" class="edge" style="stroke-width:9"/><rect x="82" y="72" width="52" height="28" rx="8" class="solid"/></g>${cue(1, txt(108, 246, 'thrust lever', 'b', mid))}
+  `<g data-obj="lever">${cue(0, `<path d="M40 214H176" class="ln"/><path d="M52 214A64 64 0 0 1 164 214" class="soft"/>`)}<g class="lever" style="transform-origin:108px 206px"><path d="M108 206V96" class="edge" style="stroke-width:9"/><rect x="82" y="72" width="52" height="28" rx="8" class="solid"/></g></g>${cue(1, by('lever', txt(108, 246, 'thrust lever', 'b', mid)))}
    ${cue(2, dial(320, 'fuel', 150, 'fuel'))}${cue(3, dial(530, 'shaft speed', 150, 'shaft'))}`,
   { css: '.lever{transform:rotate(26deg)}.fuel{transform:rotate(128deg)}.shaft{transform:rotate(30deg)}@media (prefers-reduced-motion:no-preference){.lever{animation:m4lev 7s ease-in-out infinite}.fuel{animation:m4fuel 7s ease-out infinite}.shaft{animation:m4shaft 7s linear infinite}}@keyframes m4lev{0%,12%{transform:rotate(-22deg)}18%,94%{transform:rotate(26deg)}100%{transform:rotate(-22deg)}}@keyframes m4fuel{0%,15%{transform:rotate(0)}20%,94%{transform:rotate(128deg)}100%{transform:rotate(0)}}@keyframes m4shaft{0%,18%{transform:rotate(0)}94%{transform:rotate(72deg)}100%{transform:rotate(0)}}' });
 
@@ -7262,6 +7264,7 @@ const SRC = ['ESN 011 at take-off and at 30 % of its take-off thrust, at sea lev
   'Saravanamuttoo, Rogers & Cohen, Gas Turbine Theory, ch. 5 and the chapters on off-design running'];
 const tie = [['p|PR|v', 'a|÷|o', 'w|(w × √(T₄/T₂₅))|v', 'e|=|o', 'k|fixed|u']];
 const T4r = LP.fr(['s|T₄ at surge|v'], ['n|T₄ now|v']);
+const sq = ['l|(|o', LP.fr(['a|PRs|v'], ['p|PR|v']), 'x|×|o', LP.fr(['w|w|v'], ['v|ws|v']), 'r|)²|o'];
 const both = [[LP.fr(['p|PR|v'], ['w|w √T₄ now|v']), 'e|=|o', LP.fr(['s|PRs|v'], ['v|ws √T₄ surge|v'])]];
 const corrB = [['c|w|v', 'e|=|o', 'w|W|v', 'x|×|o', LP.fr(['t|√(T/288.15)|v'], ['p|P/101.325|v'])]];
 
@@ -7320,7 +7323,7 @@ const B = [
     why: 'Up the line: less flow, more pressure, closer to surge.' },
   say: 'Hot gas takes up more room, so less of it fits through the nozzles. Air piles up behind the compressor. The pressure rises, and the flow falls. So the point climbs its speed line, towards surge.',
   more: `At the same pressure, the flow through choked nozzles goes with 1 ÷ √T₄. Take gas that jumps from ${f(L.T4)} K to ${f(M.JUMP)} K. The root of the temperature ratio is ${f(Math.sqrt(M.JUMP / L.T4), 3)}. So PR ÷ w must grow by that factor. On this map, the point moves from ${f(L.PR, 2)} up to ${f(M.to.p, 2)}, and the corrected flow falls from ${f(L.wc, 1)} to ${f(M.to.w, 1)} kg/s. Later, when the shaft speeds up, the point moves to a faster speed line and comes back to the working line. In a real engine, the air behind the compressor needs a few hundredths of a second to pile up. We leave that out.` },
-{ ch: 2, pic: P.rule, eq: both, eqDone: [[T4r, 'e|=|o', 'r|((PRs/PR) × (w/ws))²|v']],
+{ ch: 2, pic: P.rule, eq: both, eqDone: [[T4r, 'e|=|o', ...sq]],
   ask: { q: 'PR ÷ (w × √T₄) is the same now and at surge. Now, the point has PR and w. At surge, it has PRs and ws. Type T₄ at surge ÷ T₄ now.', expr: '((PRs/PR)*(w/ws))^2', placeholder: 'type a formula', vars: { PRs: [6, 26], PR: [5, 20], w: [20, 120], ws: [18, 110] },
     hints: ['The board has the rule for both points. Multiply both sides by what stands under the lines: PR × ws × √T₄ at surge = PRs × w × √T₄ now.', 'Get √(T₄ at surge ÷ T₄ now) on its own. It is (PRs ÷ PR) × (w ÷ ws). Then square it.'],
     traps: [['(PRs/PR)*(w/ws)', 'That is the square root of the temperature ratio. Square it.'], ['(PRs/PR)^2', 'The flow changes along the speed line too. Put w ÷ ws in.'], ['((PRs/PR)*(ws/w))^2', 'The flows are the wrong way round: less flow at surge leaves room for hotter gas.'], ['((PR/PRs)*(ws/w))^2', 'Inverted: at surge the gas is hotter than now, so the ratio is above 1.']],
@@ -7328,7 +7331,7 @@ const B = [
   tone: [null, null, 'encouraging'],
   say: 'The nozzles fix one number: the pressure ratio, divided by the corrected flow and by the root of the gas temperature. It is the same now and at surge. So how many times hotter is the gas at surge? Type the temperature ratio.',
   more: 'T₂₅ is missing here, because it stays nearly the same: the fan in front of the compressor hasn’t changed its speed yet. So it cancels when you divide one point by the other. The booster feels the lower flow too, and it has a surge line of its own. We leave that out. A short way uses only the surge margin: square 1 + margin. That way assumes that the flow stays the same, but along a speed line the flow falls. So use the end of the speed line. The surge margin is a safety number for steady running, not a point the engine goes to.' },
-{ ch: 2, pic: P.edge, eq: [['s|T₄ at surge|v', 'e|=|o', 'n|T₄ now|v', 'x|×|o', 'r|((PRs/PR) × (w/ws))²|v']], eqDone: [['s|T₄ at surge|v', 'e|=|o', `r|${f(M.T4s)} K|n`]],
+{ ch: 2, pic: P.edge, eq: [[T4r, 'e|=|o', ...sq]], eqDone: [['s|T₄ at surge|v', 'e|=|o', `r|${f(M.T4s)} K|n`]],
   ask: { q: `On this map, our speed line ends at a pressure ratio of ${f(E.p, 2)} and a corrected flow of ${f(E.w, 2)} kg/s. Now the point has ${f(L.PR, 2)}, ${f(L.wc, 1)} kg/s and gas of ${f(L.T4)} K. How hot is the gas at surge?`, num: M.T4s, tol: 12, unit: 'K',
     vals: [['PR', L.PR, ''], ['PRs', E.p, ''], ['w', L.wc, 'kg/s'], ['ws', E.w, 'kg/s'], ['T₄', L.T4, 'K']],
     hints: ['Put the numbers into your formula: ((PRs ÷ PR) × (w ÷ ws))².', `(${f(E.p, 2)} ÷ ${f(L.PR, 2)}) × (${f(L.wc, 1)} ÷ ${f(E.w, 2)}) is ${f(n, 4)}. Square it, then multiply by ${f(L.T4)} K.`],

@@ -14,6 +14,7 @@ const SRC = ['ESN 011 at take-off and at 30 % of its take-off thrust, at sea lev
   'Saravanamuttoo, Rogers & Cohen, Gas Turbine Theory, ch. 5 and the chapters on off-design running'];
 const tie = [['p|PR|v', 'a|÷|o', 'w|(w × √(T₄/T₂₅))|v', 'e|=|o', 'k|fixed|u']];
 const T4r = LP.fr(['s|T₄ at surge|v'], ['n|T₄ now|v']);
+const sq = ['l|(|o', LP.fr(['a|PRs|v'], ['p|PR|v']), 'x|×|o', LP.fr(['w|w|v'], ['v|ws|v']), 'r|)²|o'];   // ((PRs/PR) × (w/ws))² as fractions: on one line it is wider than a phone
 const both = [[LP.fr(['p|PR|v'], ['w|w √T₄ now|v']), 'e|=|o', LP.fr(['s|PRs|v'], ['v|ws √T₄ surge|v'])]];   // the rule at the two points: the learner turns it round
 const corrB = [['c|w|v', 'e|=|o', 'w|W|v', 'x|×|o', LP.fr(['t|√(T/288.15)|v'], ['p|P/101.325|v'])]];
 
@@ -72,7 +73,7 @@ const B = [
     why: 'Up the line: less flow, more pressure, closer to surge.' },
   say: 'Hot gas takes up more room, so less of it fits through the nozzles. Air piles up behind the compressor. The pressure rises, and the flow falls. So the point climbs its speed line, towards surge.',
   more: `At the same pressure, the flow through choked nozzles goes with 1 ÷ √T₄. Take gas that jumps from ${f(L.T4)} K to ${f(M.JUMP)} K. The root of the temperature ratio is ${f(Math.sqrt(M.JUMP / L.T4), 3)}. So PR ÷ w must grow by that factor. On this map, the point moves from ${f(L.PR, 2)} up to ${f(M.to.p, 2)}, and the corrected flow falls from ${f(L.wc, 1)} to ${f(M.to.w, 1)} kg/s. Later, when the shaft speeds up, the point moves to a faster speed line and comes back to the working line. In a real engine, the air behind the compressor needs a few hundredths of a second to pile up. We leave that out.` },
-{ ch: 2, pic: P.rule, eq: both, eqDone: [[T4r, 'e|=|o', 'r|((PRs/PR) × (w/ws))²|v']],
+{ ch: 2, pic: P.rule, eq: both, eqDone: [[T4r, 'e|=|o', ...sq]],
   ask: { q: 'PR ÷ (w × √T₄) is the same now and at surge. Now, the point has PR and w. At surge, it has PRs and ws. Type T₄ at surge ÷ T₄ now.', expr: '((PRs/PR)*(w/ws))^2', placeholder: 'type a formula', vars: { PRs: [6, 26], PR: [5, 20], w: [20, 120], ws: [18, 110] },
     hints: ['The board has the rule for both points. Multiply both sides by what stands under the lines: PR × ws × √T₄ at surge = PRs × w × √T₄ now.', 'Get √(T₄ at surge ÷ T₄ now) on its own. It is (PRs ÷ PR) × (w ÷ ws). Then square it.'],
     traps: [['(PRs/PR)*(w/ws)', 'That is the square root of the temperature ratio. Square it.'], ['(PRs/PR)^2', 'The flow changes along the speed line too. Put w ÷ ws in.'], ['((PRs/PR)*(ws/w))^2', 'The flows are the wrong way round: less flow at surge leaves room for hotter gas.'], ['((PR/PRs)*(ws/w))^2', 'Inverted: at surge the gas is hotter than now, so the ratio is above 1.']],
@@ -80,7 +81,7 @@ const B = [
   tone: [null, null, 'encouraging'],
   say: 'The nozzles fix one number: the pressure ratio, divided by the corrected flow and by the root of the gas temperature. It is the same now and at surge. So how many times hotter is the gas at surge? Type the temperature ratio.',
   more: 'T₂₅ is missing here, because it stays nearly the same: the fan in front of the compressor hasn’t changed its speed yet. So it cancels when you divide one point by the other. The booster feels the lower flow too, and it has a surge line of its own. We leave that out. A short way uses only the surge margin: square 1 + margin. That way assumes that the flow stays the same, but along a speed line the flow falls. So use the end of the speed line. The surge margin is a safety number for steady running, not a point the engine goes to.' },
-{ ch: 2, pic: P.edge, eq: [['s|T₄ at surge|v', 'e|=|o', 'n|T₄ now|v', 'x|×|o', 'r|((PRs/PR) × (w/ws))²|v']], eqDone: [['s|T₄ at surge|v', 'e|=|o', `r|${f(M.T4s)} K|n`]],
+{ ch: 2, pic: P.edge, eq: [[T4r, 'e|=|o', ...sq]], eqDone: [['s|T₄ at surge|v', 'e|=|o', `r|${f(M.T4s)} K|n`]],
   ask: { q: `On this map, our speed line ends at a pressure ratio of ${f(E.p, 2)} and a corrected flow of ${f(E.w, 2)} kg/s. Now the point has ${f(L.PR, 2)}, ${f(L.wc, 1)} kg/s and gas of ${f(L.T4)} K. How hot is the gas at surge?`, num: M.T4s, tol: 12, unit: 'K',
     vals: [['PR', L.PR, ''], ['PRs', E.p, ''], ['w', L.wc, 'kg/s'], ['ws', E.w, 'kg/s'], ['T₄', L.T4, 'K']],
     hints: ['Put the numbers into your formula: ((PRs ÷ PR) × (w ÷ ws))².', `(${f(E.p, 2)} ÷ ${f(L.PR, 2)}) × (${f(L.wc, 1)} ÷ ${f(E.w, 2)}) is ${f(n, 4)}. Square it, then multiply by ${f(L.T4)} K.`],
