@@ -77,6 +77,12 @@ function picsNames(root) {
   try { vm.runInContext(readFileSync(root + 'kit/lesson/pics.js', 'utf8'), ctx); } catch { return new Set(); }
   return new Set(Object.keys(ctx.JetPics || {}));
 }
+/* where the Check's skills are defined: the pages load only those files */
+function skillFiles(root, ids, skip) {
+  const scan = d => existsSync(d) ? readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? scan(d + e.name + '/') : e.name === 'skills.js' && d !== skip ? [d + e.name] : []) : [];
+  const all = [...scan(root + 'modules/'), ...scan(root + 'docs/lessons/')].map(f => ({ f: f.slice(root.length), ids: new Set([...readFileSync(f, 'utf8').matchAll(/\bS\[(['"])([^'"]+)\1\]\s*=(?!=)/g)].map(m => m[2])) }));
+  return [...new Set(ids.map(id => (all.find(x => x.ids.has(id)) || {}).f).filter(Boolean))];
+}
 function registeredIds(root, skip) {
   const ids = new Set(JSON.parse(readFileSync(root + 'docs/lessons/skill-ids.json', 'utf8')).ids || []);
   const scan = d => existsSync(d) ? readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? scan(d + e.name + '/') : e.name === 'skills.js' && d !== skip ? [d + e.name] : []) : [];
@@ -120,7 +126,7 @@ export function plan(root, id, o) {
     }
   }
   if (existsSync(root + dir) && !o.force) E('NEW_UNIT_EXISTS', `${dir} exists`, 'pass --force to replace the whole unit (its work is lost), or pick another id');
-  return { errs, b, mod, dir };
+  return { errs, b, mod, dir, load: skillFiles(root, b.review, root + dir) };
 }
 
 /* ---------- render ---------- */
@@ -136,9 +142,12 @@ export function render(p, date) {
     CHECK_SECTION: pre.length ? `  <section class="part" id="check"><h2>1 · Check what you already know</h2><p class="why">${pre.length} question${pre.length > 1 ? 's' : ''} from earlier units, on your own. If you miss one, you get a link to the lesson that teaches it.</p><div class="mount"></div></section>\n` : '',
     OUTCOMES: b.skills.map(s => `      <li>Placeholder outcome for this skill. <span class="opt">${s.title.replace(/</g, '&lt;')}</span></li>`).join('\n'),
     PICS_TAGS: '<script src="pics/common.js"></script>',
+    REVIEW_SKILLS: (p.load || []).map(f => `'${f}'`).join(', '), n_missions: b.skills.length + 2,
+    MISSIONS: b.skills.map((s, i) => `  { key: '${s.id}', where: 'practise', part: 'part ${i + 2}', c: '--fun-${['fuel', 'plane', 'comb', 'violet', 'fan', 'fuel'][i]}', name: 'Placeholder mission ${i + 1}', can: 'Placeholder: what you can do now.', icon: BOX },`).join('\n'),
+    ORDER: b.skills.map(s => `'${s.id}': ${s.kind === 'formula' ? "['solve', 'solve', 'solve']" : '[0, 1, 2]'}`).join(', '),
     SKILLS: b.skills.map(s => fill(T(`skill-${s.kind}.js`), { sid: s.id, stitle: JSON.stringify(s.title), id })).join('\n')
   };
-  const files = { 'calc.js': 'calc.js', 'lesson.js': 'lesson.js', 'pics/common.js': 'pics/common.js', 'skills.js': 'skills.js', 'index.html': 'index.html', 'watch.html': 'watch.html', 'test/unit-page.mjs': 'test/unit-page.mjs' };
+  const files = { 'calc.js': 'calc.js', 'lesson.js': 'lesson.js', 'pics/common.js': 'pics/common.js', 'skills.js': 'skills.js', 'index.html': 'index.html', 'watch.html': 'watch.html', ...Object.fromEntries(['look.css', 'missions.js', 'open.js', 'open-voice.js', 'quiet.js'].map(f => ['fun/' + f, 'fun/' + f])), 'test/unit-page.mjs': 'test/unit-page.mjs' };
   return { ...Object.fromEntries(Object.entries(files).map(([to, from]) => [to, fill(T(from), v)])), [ENTRY]: ENTRY_TEXT + '\n' };
 }
 /* ---------- at the merge: what is left to register, with the lines to paste ----------

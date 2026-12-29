@@ -23,7 +23,7 @@
   ol.parts{list-style:none;padding:0;margin:0 0 var(--sp-5);display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2)}
   ol.parts a{display:block;padding:var(--sp-2) var(--sp-3);border-radius:var(--r-m);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:var(--fs-min);line-height:1.35}
   ol.parts a b{display:block;font-size:var(--fs-body)}
-  ol.parts a.ok{border-color:var(--accent);background:var(--stage-raise)}
+  ol.parts a.ok{border-color:var(--ink-2);background:var(--stage-raise)}
   ol.parts a.ok b::after{content:" ✓";color:var(--accent-text)}
   @media (max-width:600px){ol.parts{grid-template-columns:1fr 1fr}}
   section.part{margin:var(--sp-6) 0;scroll-margin-top:var(--sp-4)}
@@ -54,10 +54,16 @@
 </style>
 <script src="../../../../kit/story/story.js"></script><script src="../../../../kit/course/concepts.js"></script><script src="../../../../kit/course/course.js"></script>
 <script src="../../../../kit/reference/reference.js"></script>
-<script>JetLessonPaths.loadRuntime('player.js', 'skills-runtime.js'); JetLessonPaths.loadUnit('docs/lessons/foundations/skills.js');</script>
+<script>JetLessonPaths.loadRuntime('player.js', 'skills-runtime.js'); JetLessonPaths.loadUnit({{REVIEW_SKILLS}});</script>
 <script src="skills.js"></script>
 <script>JetLessonPaths.loadRuntime('practice.js');</script>
 <script src="calc.js"></script>
+<script src="../../../../kit/ui/temp.js"></script>
+<script src="../../../../kit/lesson/pics.js"></script>
+{{PICS_TAGS}}
+<script src="../../../../kit/fun/missions.js"></script><script src="../../../../kit/fun/short.js"></script><script src="fun/missions.js"></script>
+<link rel="stylesheet" href="../../../../kit/fun/look.css"><link rel="stylesheet" href="fun/look.css">
+<script src="../../../../kit/fun/open.js"></script><script src="fun/open-voice.js"></script><script src="fun/open.js"></script>
 </head>
 <body>
 <!-- SKELETON (tools/new-unit.mjs, {{date}}): the unit page, made from the m1 template. Replace every Placeholder. -->
@@ -69,7 +75,7 @@
   <ol class="parts" id="parts"></ol>
 
 {{CHECK_SECTION}}  <section class="part" id="watch"><h2>{{n_watch}} · Watch</h2><p class="why">{{watch}} min to listen. Placeholder: what the learner does in the Watch.</p><div class="mount"><a class="btn primary" href="watch.html">▶ Watch: {{title}}</a></div></section>
-  <section class="part" id="practise"><h2>{{n_practise}} · Practise</h2><p class="why">{{n_skills}} skills. Each starts as a worked example, then guided, then on your own; three clean answers on your own master it. Fresh numbers every time: your progress saves, so stop whenever you like.</p><div class="mount"></div></section>
+  <section class="part" id="practise"><h2>{{n_practise}} · Practise</h2><p class="why">{{n_skills}} missions, one for each skill. Three right answers finish a mission and build a part of the placeholder machine. A miss costs nothing. Your progress saves, so stop whenever you like. Placeholder: about how long, in all and for each. To master a skill, practise more until it sticks: that is extra. Each skill starts as a worked example, then guided, then on your own; three clean answers on your own master it.</p><div class="mount"></div></section>
   <section class="part" id="do"><h2>{{n_do}} · Do: {{design}}</h2><p class="why">Predict first, then test it on a live model. Placeholder: about how long.</p><div class="mount"></div></section>
 
   <section class="gate" id="gate" aria-labelledby="gh"></section>

@@ -7,6 +7,8 @@
 const K = window.JetSkillsRT;
 const { sig, span, cycle, rel } = K;
 const S = {};
+/* the types of a skill in turn: gen(r, o) { return pv('key', [() => …, () => …], o)(); } A mission asks for its own three (kit/fun/short.js, order in fun/missions.js), the full practice draws as always */
+const pv = (key, a, o) => { const m = window.JetFun && window.JetFun.kind ? window.JetFun.kind(key, a) : -1, i = m >= 0 ? m : o && o.first ? 0 : -1; if (i < 0) return cycle(key, a); if (m >= 0) K.bags[key] = []; K.LASTV = key + ':' + i; K.LASTN = a.length; return a[i]; };
 
 {{SKILLS}}
 
