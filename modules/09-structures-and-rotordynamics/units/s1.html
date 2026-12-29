@@ -4539,7 +4539,7 @@ const own = src => /ρ|\brho\b/i.test(src) ? 'Type d for ρ.' : null, V = { d: [
 S['s1.derive'] = {
   title: 'Derive and turn round', unit: 's1', kind: 'formula', formulaHint: own,
   gen(r, o) {
-    return pv('s1.derive', [
+    const list = [
       { m: 'join', ctx: 'A straight blade has mass m = d × A × L. It pulls with F = m × r × ω². Its root has the area A. Write the stress s = F ÷ A using d, ω, L and r. (d is the density ρ.)', ask: 's =', expr: 'd*w^2*L*r', vars: vars('d w L r'),
         traps: [['d*w*L*r', 'ω is squared in the pull.'], ['d*L*r', 'The speed is missing: ω².'], ['d*w^2*r', 'The length is missing: the mass is d × A × L.'], ['d*w^2*L', 'The distance r is missing.']], hints: ['Put d × A × L in the place of m.', 'Then divide by A. What happens to A?'], work: ['F = d × A × L × r × ω²', 'Divide by A, and A cancels:', 's = d × ω² × L × r'], show: 's = d × ω² × L × r' },
       { m: 'solve', ctx: 'A spinning part pulls with F = m × r × ω². Write the mass m using F, r and ω.', ask: 'm =', expr: 'F/(r*w^2)', vars: vars('F r w'),
@@ -4558,7 +4558,11 @@ S['s1.derive'] = {
         traps: [['n*k', 'The pull grows with the speed squared. Take the root of k.'], ['n*k^2', 'The other way round: take the root of k.'], ['sqrt(n*k)', 'Only k goes under the root.'], ['n/sqrt(k)', 'More pull needs more speed: multiply.']], hints: ['Say the test turns x times as fast. Then the pull is x² times as big.', 'So x² = k. What is x?'], work: ['x times the speed gives x² times the pull', 'x² = k, so x = √k', 'test speed = n × √k'], show: 'test speed = n × √k' },
       { m: 'join', ctx: 'A ring holds N blades that each pull with F. Each cut face of the ring carries T = N × F ÷ (2π), and has the area A. Write the stress s = T ÷ A using N, F and A.', ask: 's =', expr: 'N*F/(2*pi*A)', vars: vars('N F A'),
         traps: [['N*F/(2*A)', 'Keep π: the pulls point in all directions.'], ['N*F*A/(2*pi)', 'Divide by the area A, do not multiply.'], ['N*F/(pi*A)', 'Keep the 2: two cut faces share the force.'], ['F/(2*pi*A)', 'All N blades pull on the ring.']], hints: ['Put N × F ÷ (2π) in the place of T.', 'Then divide by A: it goes below the line too.'], work: ['s = T ÷ A', 'Put in T = N × F ÷ (2π):', 's = N × F ÷ (2π × A)'], show: 's = N × F ÷ (2π × A)' }
-    ], o);
+    ];
+
+    const plain = !o || !Object.keys(o).length;
+    if (plain && window.JetFun && window.JetFun.kind && window.JetFun.kind('s1.derive', list) >= 0) { const i = Math.floor(r() * list.length); K.LASTV = 's1.derive:' + i; K.LASTN = list.length; return list[i]; }
+    return pv('s1.derive', list, o);
   }
 };
 
