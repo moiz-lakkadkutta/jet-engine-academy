@@ -1,3 +1,8 @@
-/* f4, its own colours on top of kit/fun/look.css. SKELETON (tools/new-unit.mjs, 2026-12-29). One colour per quantity, the same in the
-   missions, the Watch and the Do; temperatures keep JetTemp's colours. A word, a tick or a shape always says the same as a colour. */
-.fun-mini .fun-pic .fun-bp{stroke-width:7;stroke-dasharray:none}   /* 30 px high beside a heading */
+/* f4, its own colours on top of kit/fun/look.css. One colour per quantity, the same in the missions, the Watch and the Do: speed is blue, like the fan;
+   torque is orange, like the turbine that makes it. A word, a tick or a shape always says the same as a colour. */
+.fun-pic .fun-far{stroke-width:1;opacity:.5}
+.fun-pic g[transform] .fun-bp{stroke-width:2;stroke-dasharray:7 5}
+.fun-mini .fun-pic .fun-bp{stroke-width:6;stroke-dasharray:none}.fun-mini .fun-pic .fun-far{opacity:.6}.fun-mini .fun-pic .fun-bp.next{fill:var(--fun-c)}
+.fun-pic .f4-needle{transform:rotate(-70deg)}.fun-flies .f4-needle{transform:rotate(40deg);transition:transform 3s ease-out}
+.fun-flies .f4-hand{animation:f4-hand 6s linear infinite}@keyframes f4-hand{to{transform:rotate(360deg)}}
+@media (max-width:599.98px){.fun-now .fun-pic{height:34px}}

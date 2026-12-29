@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- built by tools/build-units.mjs from modules/00-foundations/lessons/f4/ (index.html, watch.html); inlined: kit/ui/tokens.css, kit/lesson/player.css, kit/story/story.js, kit/course/concepts.js, kit/course/course.js, kit/reference/reference.js, kit/lesson/player.js, kit/lesson/skills-runtime.js, modules/00-foundations/lessons/f2/skills.js, modules/00-foundations/lessons/f1/skills.js, modules/00-foundations/lessons/f4/skills.js, kit/lesson/practice.js, modules/00-foundations/lessons/f4/calc.js, kit/ui/temp.js, kit/lesson/pics.js, modules/00-foundations/lessons/f4/pics/common.js, kit/fun/missions.js, kit/fun/short.js, modules/00-foundations/lessons/f4/fun/missions.js, kit/fun/look.css, modules/00-foundations/lessons/f4/fun/look.css, kit/fun/open.js, modules/00-foundations/lessons/f4/fun/open-voice.js, modules/00-foundations/lessons/f4/fun/open.js, modules/00-foundations/lessons/f4/lesson.js, kit/fun/find.js, modules/00-foundations/lessons/f4/fun/quiet.js, kit/ui/theme.js, kit/lesson/unit.css, kit/fonts/inter-tight.woff2, kit/fonts/instrument-serif.woff2, kit/fonts/jetbrains-mono.woff2, kit/fonts/fonts.json. Edit the sources, not this file. -->
+<!-- built by tools/build-units.mjs from modules/00-foundations/lessons/f4/ (index.html, watch.html); inlined: kit/ui/tokens.css, kit/lesson/player.css, kit/story/story.js, kit/course/concepts.js, kit/course/course.js, kit/reference/reference.js, kit/lesson/player.js, kit/lesson/skills-runtime.js, modules/00-foundations/lessons/f2/skills.js, modules/00-foundations/lessons/f1/skills.js, modules/00-foundations/lessons/f4/skills.js, kit/lesson/practice.js, modules/00-foundations/lessons/f4/calc.js, kit/ui/temp.js, kit/lesson/pics.js, modules/00-foundations/lessons/f4/pics/common.js, modules/00-foundations/lessons/f4/pics/do.js, modules/00-foundations/lessons/f4/do.js, kit/fun/missions.js, kit/fun/short.js, modules/00-foundations/lessons/f4/fun/missions.js, kit/fun/look.css, modules/00-foundations/lessons/f4/fun/look.css, kit/fun/open.js, modules/00-foundations/lessons/f4/fun/open-voice.js, modules/00-foundations/lessons/f4/fun/open.js, modules/00-foundations/lessons/f4/pics/watch.js, modules/00-foundations/lessons/f4/lesson.js, kit/fun/find.js, modules/00-foundations/lessons/f4/fun/quiet.js, kit/ui/theme.js, kit/lesson/unit.css, kit/fonts/inter-tight.woff2, kit/fonts/instrument-serif.woff2, kit/fonts/jetbrains-mono.woff2, kit/fonts/fonts.json. Edit the sources, not this file. -->
 <html lang="en">
 <head>
 <script>(function(){var d=document.documentElement,m=/(?:^#|[&,;])theme[=-](light|dark)\b/.exec(location.hash),t=m&&m[1];if(!t)try{t=localStorage.getItem('jet-theme')}catch(e){}if(t==='light'||t==='dark')d.classList.add('theme-'+t)})();</script>
@@ -592,22 +592,23 @@ header .hkeys{display:none;font-size:var(--fs-min);color:var(--ink-3)}
 <style data-src="modules/00-foundations/lessons/f4/index.html">
   body{display:block}
   .wrap{max-width:880px;margin:0 auto;padding:var(--sp-5) var(--sp-4) var(--sp-6)}
-  .top{display:flex;align-items:baseline;gap:var(--sp-3);flex-wrap:wrap}
+  .top{display:flex;align-items:baseline;gap:var(--sp-3);flex-wrap:wrap;align-self:stretch}
   .top h1{font-family:var(--f-serif);font-weight:400;font-size:var(--fs-display);margin:0;flex:1}
   .top a{color:var(--ink-2);display:inline-flex;align-items:center;min-height:44px}
   .uid{font-family:var(--f-mono);font-size:.8em;letter-spacing:.02em}
   .lede{color:var(--ink-2);line-height:1.55;margin:var(--sp-3) 0 var(--sp-4)}
-  .due{display:block;padding:var(--sp-3) var(--sp-4);border-radius:var(--r-m);border:1px solid var(--accent);color:var(--ink);text-decoration:none;margin-bottom:var(--sp-4)}
+  .due{display:block;padding:var(--sp-3) var(--sp-4);border-radius:var(--r-m);border:1px solid var(--ink-2);color:var(--ink);text-decoration:none;margin-bottom:var(--sp-4)}
   .due[hidden]{display:none}
-  ol.parts{list-style:none;padding:0;margin:0 0 var(--sp-5);display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2)}
+  ol.parts{list-style:none;padding:0;margin:0 0 var(--sp-5);align-self:stretch;display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2)}
   ol.parts a{display:block;padding:var(--sp-2) var(--sp-3);border-radius:var(--r-m);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:var(--fs-min);line-height:1.35}
   ol.parts a b{display:block;font-size:var(--fs-body)}
   ol.parts a.ok{border-color:var(--ink-2);background:var(--stage-raise)}
-  ol.parts a.ok b::after{content:" ✓";color:var(--accent-text)}
+  ol.parts a.ok b::after{content:" ✓";color:var(--ink)}
   @media (max-width:600px){ol.parts{grid-template-columns:1fr 1fr}}
-  section.part{margin:var(--sp-6) 0;scroll-margin-top:var(--sp-4)}
+  section.part{margin:var(--sp-6) 0;scroll-margin-top:var(--sp-4);align-self:stretch}
   section.part h2{font-size:var(--fs-h3);font-weight:600;margin:0 0 var(--sp-1)}
   section.part .why{color:var(--ink-2);margin:0 0 var(--sp-3);font-size:var(--fs-body);line-height:1.5}
+  .mount > .btn{text-align:center;padding:10px var(--sp-4);line-height:1.3}
   .mount{display:flex;justify-content:center}
   .gate{color:var(--ink-2);line-height:1.55;border-top:1px solid var(--line);padding-top:var(--sp-4)}
   .gate:focus{outline:none;box-shadow:var(--focus-ring);border-radius:6px;padding-left:var(--sp-3);padding-right:var(--sp-3)}
@@ -617,7 +618,7 @@ header .hkeys{display:none;font-size:var(--fs-min);color:var(--ink-3)}
   @media (max-width:700px){.gate .skills li{flex-direction:column;gap:2px}.gate .skills li .st{color:var(--ink-3)}}
   .gate .skills li span:first-child{flex:1}
   .opt{font-size:var(--fs-min);font-weight:400;color:var(--ink-3);border:1px solid var(--line);border-radius:var(--r-pill);padding:0 var(--sp-2);margin-left:var(--sp-2)}
-  .key{margin:var(--sp-5) 0;color:var(--ink-2);line-height:1.5}
+  .key{margin:var(--sp-5) 0;color:var(--ink-2);line-height:1.5;align-self:stretch}
   .key summary{cursor:pointer;color:var(--ink);font-weight:600}
   .key dl{display:grid;grid-template-columns:9em 1fr;gap:var(--sp-2) var(--sp-3);margin:var(--sp-3) 0 0;font-size:var(--fs-min)}
   .key dt{color:var(--ink);font-weight:600}.key dd{margin:0}
@@ -629,7 +630,20 @@ header .hkeys{display:none;font-size:var(--fs-min);color:var(--ink-3)}
   .key th,.key td{text-align:left;padding:var(--sp-1) var(--sp-3) var(--sp-1) 0;border-bottom:1px solid var(--line);vertical-align:top}
   .key th{color:var(--ink);font-weight:600}
   .gate .res{margin:var(--sp-3) 0}
-  .mini-link{min-height:44px;background:none;border:none;color:var(--ink-3);text-decoration:underline;cursor:pointer;font:inherit;font-size:var(--fs-min)}
+  .item.design .rd.ok,.item.design .rd.no{box-shadow:none}
+  .item.design .dh{font:600 var(--fs-body) var(--f-ui);margin:var(--sp-4) 0 var(--sp-2);line-height:1.35}
+  .item.design label.dh{display:block}
+  .item.design .fbs:empty{display:none}
+  .item.design .choices.judge{display:grid;gap:var(--sp-2)}.item.design .choices.judge button{text-align:left;padding:var(--sp-2) var(--sp-4);line-height:1.4}
+  .item.design .mini.show{display:block;margin-top:var(--sp-2)}
+  .item.design .ways{display:flex;flex-wrap:wrap;gap:var(--sp-3)}
+  .item.design .tools{margin:var(--sp-3) 0}
+  @media (max-width:600px){.item.design .slider{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2)}.item.design .slider>*{order:1}.item.design .slider label{grid-column:1/-1;order:0}.item.design .slider input[type=range]{grid-column:1/-1;order:5}.item.design .slider .live,.item.design .slider output{grid-column:1/-1;order:6}}
+  .item.design .mini{min-width:48px;min-height:44px;border-radius:var(--r-pill);border:var(--s-border);background:var(--surface);color:var(--s-ink);font:600 var(--fs-min) var(--f-ui)}
+  .item.design input[type=range]{accent-color:var(--s-ink)}
+  @media (min-width:900px){.item.design .slider{position:static;background:transparent}}
+  .hand .choices{display:grid;gap:8px;margin-block:8px}
+  .mini-link{min-height:44px;background:none;border:none;padding-inline:0;color:var(--ink-3);text-decoration:underline;cursor:pointer;font:inherit;font-size:var(--fs-min)}
 </style>
 <script data-src="kit/story/story.js">
 
@@ -4756,157 +4770,149 @@ K.add(S);
 (function () {
 'use strict';
 const K = window.JetSkillsRT;
-const { sig, span, cycle, rel } = K;
-const S = {};
+const { sig, pick, span, cycle, rel } = K;
+const S = {}, E = 2.718, TOL = 0.015, RPM = 2 * Math.PI / 60;
 
 const pv = (key, a, o) => { const m = window.JetFun && window.JetFun.kind ? window.JetFun.kind(key, a) : -1, i = m >= 0 ? m : o && o.first ? 0 : -1; if (i < 0) return cycle(key, a); if (m >= 0) K.bags[key] = []; K.LASTV = key + ':' + i; K.LASTN = a.length; return a[i]; };
 
+const three = v => +v.toPrecision(3), fig3 = v => 0.5 * 10 ** (Math.floor(Math.log10(Math.abs(v))) - 2);
+const clear = (traps, v, tol) => (traps || []).every(([t]) => Math.abs(t - v) > 2 * tol && Math.abs(three(t) - v) > 1.5 * tol);
+const sound = p => (!p.within || (p.ans >= p.within[0] && p.ans <= p.within[1])) && (p.rough || []).every(x => Math.abs(x - p.ans) <= p.tol && Math.abs(three(x) - p.ans) <= p.tol) && clear(p.traps, p.ans, Math.max(p.tol, fig3(p.ans))) && p.steps.slice(0, -1).every(s => clear(s.traps, s.v, 0.01 * Math.abs(s.v)));
+
+const num = s => +s.replace(/,/g, '').replace('−', '-'), last = v => 10 ** -Math.max(0, Math.min(6, 3 - Math.floor(Math.log10(Math.abs(v)))));
+const written = s => { if (typeof s.show !== 'function') return true; const { show, work } = s; let n = 4; while (n < 7 && Math.abs(work(v => num(sig(v, n))) - num(sig(s.v))) > 0.5001 * last(s.v)) n++; s.show = show(v => sig(v, n)); delete s.work; return n < 7; };
+const drawn = (key, kinds, make) => (r, o) => { const k = pv(key, kinds, o); let p; for (let n = 0; n < 500; n++) { p = make(k, r, o); if (p.steps.map(written).every(Boolean) && sound(p)) break; } delete p.within; delete p.rough; return p; };
+const one = (r, o, list) => (o && o.first ? list[0] : pick(r, list));
+
+
+const SPIN = [{ n: 'The fan shaft of a large airliner engine', J: [150, 400, 10], a: [20, 50, 1], u: 'kN·m', k: 1000, N: [200, 900, 10] }, { n: 'A helicopter’s main rotor', J: [4000, 9000, 100], a: [0.8, 2.5, 0.1], u: 'kN·m', k: 1000, N: [40, 120, 5] },
+  { n: 'A steel flywheel', J: [40, 300, 5], a: [1, 6, 0.1], u: 'N·m', k: 1, N: [100, 900, 10] }, { n: 'The rotor of a cooling-water pump', J: [0.5, 4, 0.1], a: [15, 60, 1], u: 'N·m', k: 1, N: [200, 1400, 10] }, { n: 'A locomotive’s turbocharger', J: [0.1, 0.6, 0.02], a: [60, 250, 5], u: 'N·m', k: 1, N: [2000, 9000, 100] }];
 S['f4.torque'] = {
-  title: "Spare torque to rate of speed-up", unit: 'f4',
-
-  gen(r, o) {
-    const m = span(r, 20, 1500, 1), t = span(r, 10, 600, 1), M = m * t, hints = ['Mass = mass flow × time.', 'kg/s × s = kg.'];
-    return pv('f4.torque', [
-      () => ({ ctx: `Placeholder problem. A duct passes ${sig(m)} kg/s of air for ${sig(t)} s. How many kilograms of air pass?`,
-        givens: [['mass flow ṁ', m, 'kg/s'], ['time t', t, 's']],
-        steps: [{ label: 'Mass', show: `${sig(m)} kg/s × ${sig(t)} s`, v: M, unit: 'kg' }],
-        ask: 'Mass', ans: M, unit: 'kg', tol: rel(M, 0.005),
-        traps: [[m / t, 'Multiply, do not divide: kg/s × s = kg.'], [M * 60, 'The time is already in seconds: no factor of 60.']],
-        hints, sense: 'Placeholder sense check: answers here run from 100 to 1,000,000 kg.' }),
-      () => ({ ctx: `Placeholder problem. A duct passes ${sig(m)} kg/s of air. In what time do ${sig(M)} kg pass?`,
-        givens: [['mass flow ṁ', m, 'kg/s'], ['mass M', M, 'kg']],
-        steps: [{ label: 'Time', show: `${sig(M)} kg ÷ ${sig(m)} kg/s`, v: t, unit: 's' }],
-        ask: 'Time', ans: t, unit: 's', tol: rel(t, 0.005),
-        traps: [[m / M, 'Inverted: divide the mass by the mass flow.'], [t / 60, 'That is in minutes. Give it in seconds.']],
-        hints, sense: 'Placeholder sense check: answers here run from 9 to 601 s.' }),
-      () => ({ ctx: `Placeholder problem. ${sig(M)} kg of air pass through a duct in ${sig(t)} s. What is the mass flow?`,
-        givens: [['mass M', M, 'kg'], ['time t', t, 's']],
-        steps: [{ label: 'Mass flow', show: `${sig(M)} kg ÷ ${sig(t)} s`, v: m, unit: 'kg/s' }],
-        ask: 'Mass flow', ans: m, unit: 'kg/s', tol: rel(m, 0.005),
-        traps: [[t / M, 'Inverted: divide the mass by the time.'], [m * 60, 'That is for one minute. Give it for one second.']],
-        hints, sense: 'Placeholder sense check: answers here run from 19 to 1,501 kg/s.' })
-    ], o)();
-  }
+  title: 'Spare torque to rate of speed-up', unit: 'f4',
+  gen: drawn('f4.torque', ['spare', 'two', 'time'], (kind, r, o) => {
+    const m = one(r, o, SPIN), J = +span(r, ...m.J).toFixed(2), T = three(J * span(r, ...m.a) / m.k), a = T * m.k / J, big = m.k > 1, U = m.u, N = v => `${sig(v)} ${U}`, inNm = v => (big ? `${sig(v)} × 1,000 N·m` : `${sig(v)} N·m`);
+    const slips = (x, q) => [[x / a * T / J, 'That is with kilonewton metres. Change them into newton metres: × 1,000.', big], [x / a * J / (T * m.k), 'Inverted: put the torque on top and the inertia below.', true]].filter(t => t[2] && q).map(t => t.slice(0, 2));
+    const hints = ['Speed-up = spare torque ÷ inertia.', big ? 'Change kN·m into N·m first: × 1,000.' : 'N·m ÷ kg·m² gives rad/s, every second.'];
+    if (kind === 'spare') return { ctx: `${m.n} has an inertia of ${sig(J)} kg·m². The spare torque is ${N(T)}. How fast does its speed grow?`,
+      givens: [['spare torque', T, U], ['inertia J', J, 'kg·m²']], steps: [{ label: 'Speed-up', show: `${inNm(T)} ÷ ${sig(J)} kg·m²`, v: a, unit: 'rad/s²' }],
+      ask: 'Speed-up', ans: a, unit: 'rad/s²', tol: rel(a, TOL), traps: [...slips(a, 1), [T * m.k * J, 'Divide, do not multiply: more inertia means a slower speed-up.']], hints, sense: 'More spare torque makes it quicker, more inertia makes it slower. rad/s² means rad/s more, every second.' };
+    if (kind === 'two') { const H = three(T * span(r, 1.2, 4, 0.1)), D = +(H + T).toPrecision(4), sp = D - H, b = sp * m.k / J;
+      return { ctx: `${m.n} has an inertia of ${sig(J)} kg·m². It is driven with ${N(D)}, and the load holds it back with ${N(H)}. How fast does its speed grow?`,
+        givens: [['driving torque', D, U], ['torque that holds back', H, U], ['inertia J', J, 'kg·m²']],
+        steps: [{ label: 'Spare torque', show: `${sig(D)} ${U} − ${sig(H)} ${U}`, v: sp, unit: U, traps: [[D + H, 'The load holds back: take it away, do not add it.']] }, { label: 'Speed-up', show: q => `${big ? `${q(sp)} × 1,000 N·m` : `${q(sp)} N·m`} ÷ ${sig(J)} kg·m²`, work: q => q(sp) * m.k / J, v: b, unit: 'rad/s²' }],
+        ask: 'Speed-up', ans: b, unit: 'rad/s²', tol: rel(b, TOL), rough: [three(sp) * m.k / J], traps: [[D * m.k / J, 'That uses the whole driving torque. Only the spare part speeds it up.'], [(D + H) * m.k / J, 'The load holds back: take it away, do not add it.'], ...slips(b, 1)],
+        hints: ['First find the spare torque: driving torque − torque that holds back.', ...hints], sense: 'Only the torque that is left over speeds a shaft up. With none left, the speed stays the same.' }; }
+    const dN = span(r, ...m.N), dw = dN * RPM, t = dw / a;
+    return { ctx: `${m.n} has an inertia of ${sig(J)} kg·m². A steady spare torque of ${N(T)} speeds it up. How long does it take to gain ${sig(dN)} rpm?`,
+      givens: [['spare torque', T, U], ['inertia J', J, 'kg·m²'], ['speed gained', dN, 'rpm']],
+      steps: [{ label: 'Speed-up', show: `${inNm(T)} ÷ ${sig(J)} kg·m²`, v: a, unit: 'rad/s²', traps: slips(a, 1) }, { label: 'Speed gained', show: `${sig(dN)} rpm × 2π ÷ 60`, v: dw, unit: 'rad/s', traps: [[dN / 60, 'That is turns each second. Multiply by 2π for rad/s.'], [dN * 2 * Math.PI, 'That is for one minute. Divide by 60.']] },
+        { label: 'Time', show: q => `${q(dw)} rad/s ÷ ${q(a)} rad/s²`, work: q => q(dw) / q(a), v: t, unit: 's' }],
+      ask: 'Time', ans: t, unit: 's', tol: rel(t, TOL), within: [0.3, 300], rough: [three(dw) / three(a)], traps: [[dN / a, 'The speed is still in rpm. Change it into rad/s: × 2π ÷ 60.'], [dN / 60 / a, 'That is turns each second. Multiply by 2π for rad/s.'], [a / dw, 'Inverted: speed gained ÷ speed-up.']],
+      hints: ['First the speed-up: spare torque ÷ inertia.', 'Change the speed gained into rad/s: × 2π ÷ 60. Then divide it by the speed-up.'], sense: 'Twice the inertia takes twice the time. Twice the spare torque takes half.' };
+  })
 };
 
+
+const TH = [{ n: 'A cup of tea', it: 'the tea', v: 'temperature', g: 'the room', u: '°C', tu: 'min', tw: 'minutes', dir: -1, goal: [16, 26, 1], gap: [40, 72, 1], tau: [15, 35, 1] },
+  { n: 'A fan near its new speed', it: 'the fan', v: 'speed', g: 'the new speed', u: '%', tu: 's', tw: 'seconds', dir: 1, goal: [80, 100, 1], gap: [12, 30, 1], tau: [0.8, 2.4, 0.1] },
+  { n: 'A turbine blade in hot gas', it: 'the blade', v: 'temperature', g: 'its final temperature', u: '°C', tu: 's', tw: 'seconds', dir: 1, goal: [820, 1000, 10], gap: [200, 600, 10], tau: [2, 9, 0.5] },
+  { n: 'The oil of a stopped engine', it: 'the oil', v: 'temperature', g: 'the air outside', u: '°C', tu: 'min', tw: 'minutes', dir: -1, goal: [5, 28, 1], gap: [60, 100, 1], tau: [40, 95, 5] },
+  { n: 'A temperature sensor in an engine’s inlet', it: 'the sensor', v: 'reading', g: 'the air', u: '°C', tu: 's', tw: 'seconds', dir: 1, goal: [18, 45, 1], gap: [10, 17, 1], tau: [1.5, 6, 0.5] },
+  { n: 'A turbine disc in a stopped engine', it: 'the disc', v: 'temperature', g: 'the air around it', u: '°C', tu: 'min', tw: 'minutes', dir: -1, goal: [15, 35, 1], gap: [250, 480, 10], tau: [25, 80, 5] }];
+const thing = (r, o) => { const m = one(r, o, TH), goal = span(r, ...m.goal), gap = span(r, ...m.gap), tau = +span(r, ...m.tau).toFixed(1); return { ...m, goal, gap, tau, now: goal - m.dir * gap, diff: (a, b) => (m.dir < 0 ? `${sig(a)} − ${sig(b)}` : `${sig(b)} − ${sig(a)}`), U: m.tu === 'min' ? 'min' : 's' }; };
+const at = m => `${m.n} is at ${sig(m.now)} ${m.u}. ${m.g[0].toUpperCase() + m.g.slice(1)} is ${m.g.startsWith('the new') || m.g.startsWith('its') ? '' : 'at '}${sig(m.goal)} ${m.u}.`;
+const goalGiven = m => [m.g, m.goal, m.u];
 S['f4.rate'] = {
-  title: "Rate from the gap and τ", unit: 'f4',
-
-  gen(r, o) {
-    const m = span(r, 20, 1500, 1), t = span(r, 10, 600, 1), M = m * t, hints = ['Mass = mass flow × time.', 'kg/s × s = kg.'];
-    return pv('f4.rate', [
-      () => ({ ctx: `Placeholder problem. A duct passes ${sig(m)} kg/s of air for ${sig(t)} s. How many kilograms of air pass?`,
-        givens: [['mass flow ṁ', m, 'kg/s'], ['time t', t, 's']],
-        steps: [{ label: 'Mass', show: `${sig(m)} kg/s × ${sig(t)} s`, v: M, unit: 'kg' }],
-        ask: 'Mass', ans: M, unit: 'kg', tol: rel(M, 0.005),
-        traps: [[m / t, 'Multiply, do not divide: kg/s × s = kg.'], [M * 60, 'The time is already in seconds: no factor of 60.']],
-        hints, sense: 'Placeholder sense check: answers here run from 100 to 1,000,000 kg.' }),
-      () => ({ ctx: `Placeholder problem. A duct passes ${sig(m)} kg/s of air. In what time do ${sig(M)} kg pass?`,
-        givens: [['mass flow ṁ', m, 'kg/s'], ['mass M', M, 'kg']],
-        steps: [{ label: 'Time', show: `${sig(M)} kg ÷ ${sig(m)} kg/s`, v: t, unit: 's' }],
-        ask: 'Time', ans: t, unit: 's', tol: rel(t, 0.005),
-        traps: [[m / M, 'Inverted: divide the mass by the mass flow.'], [t / 60, 'That is in minutes. Give it in seconds.']],
-        hints, sense: 'Placeholder sense check: answers here run from 9 to 601 s.' }),
-      () => ({ ctx: `Placeholder problem. ${sig(M)} kg of air pass through a duct in ${sig(t)} s. What is the mass flow?`,
-        givens: [['mass M', M, 'kg'], ['time t', t, 's']],
-        steps: [{ label: 'Mass flow', show: `${sig(M)} kg ÷ ${sig(t)} s`, v: m, unit: 'kg/s' }],
-        ask: 'Mass flow', ans: m, unit: 'kg/s', tol: rel(m, 0.005),
-        traps: [[t / M, 'Inverted: divide the mass by the time.'], [m * 60, 'That is for one minute. Give it for one second.']],
-        hints, sense: 'Placeholder sense check: answers here run from 19 to 1,501 kg/s.' })
-    ], o)();
-  }
+  title: 'Rate from the gap and τ', unit: 'f4',
+  gen: drawn('f4.rate', ['rate', 'tau', 'where'], (kind, r, o) => {
+    const m = thing(r, o), R = m.gap / m.tau, ru = `${m.u}/${m.U}`, gapStep = { label: 'Gap', show: `${m.diff(m.now, m.goal)} ${m.u}`, v: m.gap, unit: m.u, traps: [[m.now + m.goal, 'The gap is the difference: subtract, do not add.']] };
+    const hints = ['First the gap: the difference between the value now and the goal.', 'Rate = gap ÷ τ.'];
+    if (kind === 'rate') return { ctx: `${at(m)} The time constant τ is ${sig(m.tau)} ${m.tw}. How fast does the ${m.v} change now?`,
+      givens: [[`${m.v} now`, m.now, m.u], goalGiven(m), ['τ', m.tau, m.U]], steps: [gapStep, { label: 'Rate', show: `${sig(m.gap)} ${m.u} ÷ ${sig(m.tau)} ${m.U}`, v: R, unit: ru }],
+      ask: 'Rate, without a sign', ans: R, unit: ru, tol: rel(R, TOL), traps: [[m.now / m.tau, `Use the gap to ${m.g}, not the ${m.v} itself.`], [m.tau / m.gap, 'Inverted: the gap goes on top.'], [m.gap * m.tau, 'Divide the gap by τ, do not multiply.']], hints, sense: 'A wide gap changes fast, a small one slowly. A long τ makes everything slower.' };
+    const R3 = three(R);
+    if (kind === 'tau') { const tau = m.gap / R3; return { ctx: `${at(m)} At this moment the ${m.v} changes by ${sig(R3)} ${m.u} each ${m.U === 's' ? 'second' : 'minute'}. What is the time constant τ?`,
+      givens: [[`${m.v} now`, m.now, m.u], goalGiven(m), ['rate now', R3, ru]], steps: [gapStep, { label: 'τ', show: `${sig(m.gap)} ${m.u} ÷ ${sig(R3)} ${ru}`, v: tau, unit: m.U }],
+      ask: 'τ', ans: tau, unit: m.U, tol: rel(tau, TOL), traps: [[R3 / m.gap, 'Inverted: gap ÷ rate gives a time.'], [m.now / R3, `Use the gap to ${m.g}, not the ${m.v} itself.`], [m.gap * R3, 'Divide the gap by the rate, do not multiply.']], hints: [hints[0], 'Rate = gap ÷ τ, so τ = gap ÷ rate.'], sense: 'τ is the time the whole change would take, if the rate never slowed down.' }; }
+    const g2 = Math.max(1, Math.round(m.gap * span(r, 0.25, 0.7, 0.05))), Rw = three(g2 / m.tau), gw = Rw * m.tau, V = m.goal - m.dir * gw;
+    return { ctx: `${m.n} ${m.dir < 0 ? 'cools' : 'rises'} towards ${sig(m.goal)} ${m.u} with a time constant τ of ${sig(m.tau)} ${m.tw}. At what ${m.v} does it change by ${sig(Rw)} ${m.u} each ${m.U === 's' ? 'second' : 'minute'}?`,
+      givens: [['goal', m.goal, m.u], ['τ', m.tau, m.U], ['rate', Rw, ru]], steps: [{ label: 'Gap at that moment', show: `${sig(Rw)} ${ru} × ${sig(m.tau)} ${m.U}`, v: gw, unit: m.u, traps: [[Rw / m.tau, 'Rate = gap ÷ τ, so gap = rate × τ.']] },
+        { label: m.v[0].toUpperCase() + m.v.slice(1), show: q => `${sig(m.goal)} ${m.dir < 0 ? '+' : '−'} ${q(gw)} ${m.u}`, work: q => m.goal - m.dir * q(gw), v: V, unit: m.u }],
+      ask: m.v[0].toUpperCase() + m.v.slice(1), ans: V, unit: m.u, tol: Math.max(0.006 * V, 0.02 * gw), rough: [m.goal - m.dir * three(gw)], within: [1, 5000], traps: [[gw, `That is the gap. ${m.dir < 0 ? 'Add it to' : 'Take it from'} the goal.`], [m.goal + m.dir * gw, m.dir < 0 ? 'It comes from above: add the gap to the goal.' : 'It comes from below: take the gap from the goal.']],
+      hints: ['Rate = gap ÷ τ, so gap = rate × τ.', m.dir < 0 ? 'It is still above its goal by that gap: add it.' : 'It is still below its goal by that gap: subtract it.'], sense: 'The slower the change, the closer it is to its goal.' };
+  })
 };
-
 S['f4.after'] = {
-  title: "Value after a given time", unit: 'f4',
-
-  gen(r, o) {
-    const m = span(r, 20, 1500, 1), t = span(r, 10, 600, 1), M = m * t, hints = ['Mass = mass flow × time.', 'kg/s × s = kg.'];
-    return pv('f4.after', [
-      () => ({ ctx: `Placeholder problem. A duct passes ${sig(m)} kg/s of air for ${sig(t)} s. How many kilograms of air pass?`,
-        givens: [['mass flow ṁ', m, 'kg/s'], ['time t', t, 's']],
-        steps: [{ label: 'Mass', show: `${sig(m)} kg/s × ${sig(t)} s`, v: M, unit: 'kg' }],
-        ask: 'Mass', ans: M, unit: 'kg', tol: rel(M, 0.005),
-        traps: [[m / t, 'Multiply, do not divide: kg/s × s = kg.'], [M * 60, 'The time is already in seconds: no factor of 60.']],
-        hints, sense: 'Placeholder sense check: answers here run from 100 to 1,000,000 kg.' }),
-      () => ({ ctx: `Placeholder problem. A duct passes ${sig(m)} kg/s of air. In what time do ${sig(M)} kg pass?`,
-        givens: [['mass flow ṁ', m, 'kg/s'], ['mass M', M, 'kg']],
-        steps: [{ label: 'Time', show: `${sig(M)} kg ÷ ${sig(m)} kg/s`, v: t, unit: 's' }],
-        ask: 'Time', ans: t, unit: 's', tol: rel(t, 0.005),
-        traps: [[m / M, 'Inverted: divide the mass by the mass flow.'], [t / 60, 'That is in minutes. Give it in seconds.']],
-        hints, sense: 'Placeholder sense check: answers here run from 9 to 601 s.' }),
-      () => ({ ctx: `Placeholder problem. ${sig(M)} kg of air pass through a duct in ${sig(t)} s. What is the mass flow?`,
-        givens: [['mass M', M, 'kg'], ['time t', t, 's']],
-        steps: [{ label: 'Mass flow', show: `${sig(M)} kg ÷ ${sig(t)} s`, v: m, unit: 'kg/s' }],
-        ask: 'Mass flow', ans: m, unit: 'kg/s', tol: rel(m, 0.005),
-        traps: [[t / M, 'Inverted: divide the mass by the time.'], [m * 60, 'That is for one minute. Give it for one second.']],
-        hints, sense: 'Placeholder sense check: answers here run from 19 to 1,501 kg/s.' })
-    ], o)();
-  }
+  title: 'Value after a given time', unit: 'f4',
+  gen: drawn('f4.after', ['gap', 'value', 'gained'], (kind, r, o) => {
+    const m = thing(r, o), q0 = m.tau >= 10 ? 1 : 0.1, t = +(Math.max(q0, Math.round(m.tau * span(r, 0.3, 2.2, 0.1) / q0) * q0)).toFixed(1), x = t / m.tau, s = E ** -x, left = m.gap * s, V = m.goal - m.dir * left;
+    const share = { label: 'Share that is left', show: `2.718^(−${sig(t)}/${sig(m.tau)})`, v: s, unit: '', traps: [[1 / s, 'The power needs its minus: the gap shrinks.'], [E ** -(1 / x), 'Inverted: the time goes on top, τ below.'], [1 - s, 'That is the share that is gone.']] };
+    const gl = { label: 'Gap that is left', show: q => `${sig(m.gap)} ${m.u} × ${q(s)}`, work: q => m.gap * q(s), v: left, unit: m.u }, gapStep = { label: 'First gap', show: `${m.diff(m.now, m.goal)} ${m.u}`, v: m.gap, unit: m.u, traps: [[m.now + m.goal, 'The gap is the difference: subtract, do not add.']] };
+    const hints = ['Share left = 2.718^(−time/τ). Put the power in brackets.', 'Gap left = first gap × share left.'];
+    if (kind === 'gap') return { ctx: `${m.n} is ${sig(m.gap)} ${m.u} away from its final ${m.v}. The time constant τ is ${sig(m.tau)} ${m.tw}. How far away is it ${sig(t)} ${m.tw} later?`,
+      givens: [['first gap', m.gap, m.u], ['τ', m.tau, m.U], ['time', t, m.U], ['e', E, '']], steps: [share, { ...gl, label: 'Gap that is left' }], ask: 'Gap that is left', ans: left, unit: m.u, tol: rel(left, TOL), rough: [m.gap * three(s)],
+      traps: [[m.gap * (1 - s), 'That is the part that is gone. You want the part that is left.'], [m.gap / s, 'The power needs its minus: the gap shrinks.'], [m.gap * E ** -(1 / x), 'Inverted: the time goes on top, τ below.'], ...(x < 1 ? [[m.gap * (1 - x), 'That keeps the first rate all the time. The rate falls as the gap shrinks.']] : [])], hints, sense: 'After one τ about 37 % of the gap is left, after two about 14 %.' };
+    if (kind === 'value') return { ctx: `${at(m)} The time constant τ is ${sig(m.tau)} ${m.tw}. What is the ${m.v} after ${sig(t)} ${m.tw}?`,
+      givens: [[`${m.v} now`, m.now, m.u], goalGiven(m), ['τ', m.tau, m.U], ['time', t, m.U], ['e', E, '']],
+      steps: [gapStep, share, gl, { label: `${m.v[0].toUpperCase() + m.v.slice(1)} then`, show: q => `${sig(m.goal)} ${m.dir < 0 ? '+' : '−'} ${q(left)} ${m.u}`, work: q => m.goal - m.dir * q(left), v: V, unit: m.u }],
+      ask: `${m.v[0].toUpperCase() + m.v.slice(1)} then`, ans: V, unit: m.u, tol: Math.max(0.006 * V, 0.015 * left), rough: [m.goal - m.dir * three(m.gap * three(s))], within: [1, 5000],
+      traps: [[left, `That is the gap that is left. ${m.dir < 0 ? 'Add it to' : 'Take it from'} the goal.`], [m.goal - m.dir * m.gap * (1 - s), 'That uses the part that is gone. The gap that is left is what counts.'], [m.now * s, `Shrink the gap, not the ${m.v} itself.`], [m.goal + m.dir * left, m.dir < 0 ? 'It is still above its goal: add the gap.' : 'It is still below its goal: subtract the gap.']],
+      hints: ['First the gap to the goal.', ...hints, m.dir < 0 ? 'It is still above its goal by the gap that is left.' : 'It is still below its goal by the gap that is left.'], sense: `The answer lies between the ${m.v} now and the goal.` };
+    const w = m.gap - left; return { ctx: `${at(m)} The time constant τ is ${sig(m.tau)} ${m.tw}. By how much does the ${m.v} change in the first ${sig(t)} ${m.tw}?`,
+      givens: [[`${m.v} now`, m.now, m.u], goalGiven(m), ['τ', m.tau, m.U], ['time', t, m.U], ['e', E, '']], steps: [gapStep, share, gl, { label: 'Change', show: q => `${sig(m.gap)} − ${q(left)} ${m.u}`, work: q => m.gap - q(left), v: w, unit: m.u }],
+      ask: 'Change, without a sign', ans: w, unit: m.u, tol: rel(w, 0.02), rough: [m.gap - three(m.gap * three(s))], traps: [[left, 'That is the gap that is left. The change is the part that is gone.'], ...(x < 1 ? [[m.gap * x, 'That keeps the first rate all the time. The rate falls as the gap shrinks.']] : []), [V, `That is the ${m.v} then. The question asks for the change.`]],
+      hints: ['First the gap to the goal.', ...hints, 'Change = first gap − gap that is left.'], sense: 'After one τ about 63 % of the gap is gone. It can never change by more than the first gap.' };
+  })
 };
-
+const PLANT = [{ n: 'A large airliner engine', c: [10, 16, 0.5], tau: [1, 1.5, 0.1], from: [25, 50, 1] }, { n: 'A helicopter engine', c: [14, 22, 0.5], tau: [0.7, 1.1, 0.1], from: [40, 62, 1] }, { n: 'A business-jet engine', c: [12, 20, 0.5], tau: [0.8, 1.2, 0.1], from: [30, 55, 1] }, { n: 'A gas turbine in a power station', c: [2, 5, 0.1], tau: [3, 6, 0.1], from: [30, 60, 1] }];
 S['f4.wait'] = {
-  title: "Time until a value is reached", unit: 'f4',
-
-  gen(r, o) {
-    const m = span(r, 20, 1500, 1), t = span(r, 10, 600, 1), M = m * t, hints = ['Mass = mass flow × time.', 'kg/s × s = kg.'];
-    return pv('f4.wait', [
-      () => ({ ctx: `Placeholder problem. A duct passes ${sig(m)} kg/s of air for ${sig(t)} s. How many kilograms of air pass?`,
-        givens: [['mass flow ṁ', m, 'kg/s'], ['time t', t, 's']],
-        steps: [{ label: 'Mass', show: `${sig(m)} kg/s × ${sig(t)} s`, v: M, unit: 'kg' }],
-        ask: 'Mass', ans: M, unit: 'kg', tol: rel(M, 0.005),
-        traps: [[m / t, 'Multiply, do not divide: kg/s × s = kg.'], [M * 60, 'The time is already in seconds: no factor of 60.']],
-        hints, sense: 'Placeholder sense check: answers here run from 100 to 1,000,000 kg.' }),
-      () => ({ ctx: `Placeholder problem. A duct passes ${sig(m)} kg/s of air. In what time do ${sig(M)} kg pass?`,
-        givens: [['mass flow ṁ', m, 'kg/s'], ['mass M', M, 'kg']],
-        steps: [{ label: 'Time', show: `${sig(M)} kg ÷ ${sig(m)} kg/s`, v: t, unit: 's' }],
-        ask: 'Time', ans: t, unit: 's', tol: rel(t, 0.005),
-        traps: [[m / M, 'Inverted: divide the mass by the mass flow.'], [t / 60, 'That is in minutes. Give it in seconds.']],
-        hints, sense: 'Placeholder sense check: answers here run from 9 to 601 s.' }),
-      () => ({ ctx: `Placeholder problem. ${sig(M)} kg of air pass through a duct in ${sig(t)} s. What is the mass flow?`,
-        givens: [['mass M', M, 'kg'], ['time t', t, 's']],
-        steps: [{ label: 'Mass flow', show: `${sig(M)} kg ÷ ${sig(t)} s`, v: m, unit: 'kg/s' }],
-        ask: 'Mass flow', ans: m, unit: 'kg/s', tol: rel(m, 0.005),
-        traps: [[t / M, 'Inverted: divide the mass by the time.'], [m * 60, 'That is for one minute. Give it for one second.']],
-        hints, sense: 'Placeholder sense check: answers here run from 19 to 1,501 kg/s.' })
-    ], o)();
-  }
+  title: 'Time until a value is reached', unit: 'f4',
+  gen: drawn('f4.wait', ['gaps', 'values', 'climb'], (kind, r, o) => {
+    if (kind === 'climb') { const m = one(r, o, PLANT), c = +span(r, ...m.c).toFixed(1), tau = +span(r, ...m.tau).toFixed(1), n0 = span(r, ...m.from), g1 = span(r, 1, 4, 0.5), h = +(c * tau).toFixed(4), tc = (100 - n0 - h) / c, q = h / g1, tl = tau * Math.log(q), t = tc + tl;
+      return { ctx: `${m.n} speeds up from ${sig(n0)} % to within ${sig(g1)} % of full speed. First it climbs steadily by ${sig(c)} % each second. When the gap ÷ τ is down to that same rate, the last stretch begins, with τ = ${sig(tau)} s. How long does it take in all?`,
+        givens: [['start', n0, '%'], ['steady climb', c, '%/s'], ['τ', tau, 's'], ['last gap', g1, '%']],
+        steps: [{ label: 'Gap where the last stretch begins', show: `${sig(c)} %/s × ${sig(tau)} s`, v: h, unit: '%', traps: [[c / tau, 'Gap ÷ τ = climb, so gap = climb × τ.']] }, { label: 'Time of the climb', show: q1 => `(100 − ${sig(n0)} − ${q1(h)}) ÷ ${sig(c)} %/s`, work: q1 => (100 - n0 - q1(h)) / c, v: tc, unit: 's', traps: [[(100 - n0) / c, 'The climb stops where the last stretch begins: take that gap away too.']] },
+          { label: 'Time of the last stretch', show: q1 => `${sig(tau)} s × ln(${q1(h)}/${sig(g1)})`, work: q1 => tau * Math.log(q1(h) / g1), v: tl, unit: 's', traps: [[tau * Math.log10(q), 'That is the log key. Use ln.']] }, { label: 'In all', show: q1 => `${q1(tc)} + ${q1(tl)} s`, work: q1 => q1(tc) + q1(tl), v: t, unit: 's' }],
+        ask: 'Time in all', ans: t, unit: 's', tol: rel(t, TOL), within: [1, 200], rough: [three(tc) + three(tl), (100 - n0 - three(h)) / c + tau * Math.log(three(h) / g1)], traps: [[tc, 'That is only the climb. Add the last stretch.'], [tl, 'That is only the last stretch. Add the climb.'], [(100 - n0 - g1) / c, 'That climbs steadily to the end. Near full speed the rate falls.'], [tc + tau * Math.log10(q), 'That is the log key. Use ln.'], [(100 - n0) / c + tl, 'The climb stops where the last stretch begins: take that gap away too.']],
+        hints: ['The two parts meet where gap ÷ τ = the steady climb. So that gap = climb × τ.', 'Climb: distance to that gap ÷ rate.', 'Last stretch: τ × ln(first gap ÷ last gap).'], sense: 'The last few per cent often take as long as the whole climb.' }; }
+    const m = thing(r, o), g1 = Math.max(1, Math.round(m.gap * span(r, 0.12, 0.6, 0.02))), q = m.gap / g1, t = m.tau * Math.log(q), end = m.goal - m.dir * g1;
+    const lnStep = { label: 'ln of the ratio', show: `ln(${sig(m.gap)}/${sig(g1)})`, v: Math.log(q), unit: '', traps: [[Math.log10(q), 'That is the log key. Use ln.'], [q, 'That is the ratio. Now press ln.']] }, tStep = { label: 'Time', show: q1 => `${sig(m.tau)} ${m.U} × ${q1(Math.log(q))}`, work: q1 => m.tau * q1(Math.log(q)), v: t, unit: m.U };
+    const traps = [[Math.log(q), 'That is in time constants. Multiply by τ.'], [m.tau * Math.log10(q), 'That is the log key. Use ln.'], [m.tau * q, 'Press ln on the ratio before you multiply by τ.'], [m.tau * (1 - g1 / m.gap), 'That keeps the first rate all the time. The rate falls as the gap shrinks.']], hints = ['Divide the first gap by the last gap.', 'Press ln on that, then multiply by τ.'];
+    if (kind === 'gaps') return { ctx: `${m.n} is ${sig(m.gap)} ${m.u} away from its final ${m.v}. The time constant τ is ${sig(m.tau)} ${m.tw}. How long until it is only ${sig(g1)} ${m.u} away?`,
+      givens: [['first gap', m.gap, m.u], ['last gap', g1, m.u], ['τ', m.tau, m.U]], steps: [lnStep, tStep], ask: 'Time', ans: t, unit: m.U, tol: rel(t, TOL), rough: [m.tau * three(Math.log(q)), m.tau * Math.log(three(q))], traps, hints, sense: 'Every halving of the gap takes the same time, about 0.7 τ.' };
+    return { ctx: `${at(m)} The time constant τ is ${sig(m.tau)} ${m.tw}. How long until the ${m.v} is ${sig(end)} ${m.u}?`,
+      givens: [[`${m.v} now`, m.now, m.u], goalGiven(m), [`${m.v} wanted`, end, m.u], ['τ', m.tau, m.U]], steps: [{ label: 'First gap', show: `${m.diff(m.now, m.goal)} ${m.u}`, v: m.gap, unit: m.u, traps: [[m.now + m.goal, 'The gap is the difference: subtract, do not add.']] }, { label: 'Last gap', show: `${m.diff(end, m.goal)} ${m.u}`, v: g1, unit: m.u, traps: [[Math.abs(m.now - end), 'That is how far it moves. The last gap is what is still missing at the end.']] }, lnStep, tStep],
+      ask: 'Time', ans: t, unit: m.U, tol: rel(t, TOL), within: [0.1, 1000], rough: [m.tau * three(Math.log(q)), m.tau * Math.log(three(q))], traps: [...traps, [m.tau * Math.abs(Math.log(m.now / end)), `Use the gaps to ${m.g}, not the ${m.v} itself.`]], hints: [`First both gaps to ${m.g}: at the start and at the end.`, ...hints], sense: 'Every halving of the gap takes the same time, about 0.7 τ.' };
+  })
 };
 
-S['f4.derive'] = {
-  title: "Write and rearrange rate rules and curves", unit: 'f4', kind: 'formula',
 
+const e = [E, E], T = [2, 30], t = [1, 40], EXP = src => (/exp/i.test(src) ? 'Write exp(…) as e^(…).' : null), TT = 'Type T for τ.';
+S['f4.derive'] = {
+  title: 'Write and rearrange rate rules and curves', unit: 'f4', kind: 'formula', formulaHint: EXP,
   gen(r, o) {
     return pv('f4.derive', [
-      { m: 'solve', ctx: 'Placeholder. Power is force times speed: P = FV. Write the speed V using P and F.', ask: 'V =', expr: 'P/F', vars: { P: [1000, 900000], F: [100, 90000] },
-        traps: [['F/P', 'Inverted: divide the power by the force.'], ['P*F', 'Divide, do not multiply.']], hints: ['Divide both sides of P = FV by F.'],
-        work: ['P = FV', 'Divide both sides by F:', 'V = P/F'], show: 'V = P/F' },
-      { m: 'solve', ctx: 'Placeholder. Power is force times speed: P = FV. Write the force F using P and V.', ask: 'F =', expr: 'P/V', vars: { P: [1000, 900000], V: [10, 900] },
-        traps: [['V/P', 'Inverted: divide the power by the speed.'], ['P*V', 'Divide, do not multiply.']], hints: ['Divide both sides of P = FV by V.'],
-        work: ['P = FV', 'Divide both sides by V:', 'F = P/V'], show: 'F = P/V' },
-      { m: 'solve', ctx: 'Placeholder. Volume flow is area times speed: Q = AV. Write the speed V using Q and A.', ask: 'V =', expr: 'Q/A', vars: { Q: [1, 900], A: [0.1, 9] },
-        traps: [['A/Q', 'Inverted: divide the volume flow by the area.'], ['Q*A', 'Divide, do not multiply.']], hints: ['Divide both sides of Q = AV by A.'],
-        work: ['Q = AV', 'Divide both sides by A:', 'V = Q/A'], show: 'V = Q/A' },
-      { m: 'solve', ctx: 'Placeholder. Volume flow is area times speed: Q = AV. Write the area A using Q and V.', ask: 'A =', expr: 'Q/V', vars: { Q: [1, 900], V: [10, 900] },
-        traps: [['V/Q', 'Inverted: divide the volume flow by the speed.'], ['Q*V', 'Divide, do not multiply.']], hints: ['Divide both sides of Q = AV by V.'],
-        work: ['Q = AV', 'Divide both sides by V:', 'A = Q/V'], show: 'A = Q/V' },
-      { m: 'solve', ctx: 'Placeholder. Distance is speed times time: s = vt. Write the time t using s and v.', ask: 't =', expr: 's/v', vars: { s: [100, 90000], v: [10, 900] },
-        traps: [['v/s', 'Inverted: divide the distance by the speed.'], ['s*v', 'Divide, do not multiply.']], hints: ['Divide both sides of s = vt by v.'],
-        work: ['s = vt', 'Divide both sides by v:', 't = s/v'], show: 't = s/v' },
-      { m: 'solve', ctx: 'Placeholder. Distance is speed times time: s = vt. Write the speed v using s and t.', ask: 'v =', expr: 's/t', vars: { s: [100, 90000], t: [1, 900] },
-        traps: [['t/s', 'Inverted: divide the distance by the time.'], ['s*t', 'Divide, do not multiply.']], hints: ['Divide both sides of s = vt by t.'],
-        work: ['s = vt', 'Divide both sides by t:', 'v = s/t'], show: 'v = s/t' },
-      { m: 'solve', ctx: 'Placeholder. Speed after a steady push: v = u + at. Write the push a using v, u and t.', ask: 'a =', expr: '(v - u)/t', vars: { v: [100, 900], u: [0, 90], t: [1, 90] },
-        traps: [['v - u/t', 'Brackets: the whole change v − u is divided by t.'], ['(u - v)/t', 'Order: the change is v − u.']], hints: ['Subtract u from both sides, then divide by t.'],
-        work: ['v = u + at', 'Subtract u from both sides: v − u = at', 'Divide both sides by t: a = (v − u)/t'], show: 'a = (v − u)/t' },
-      { m: 'solve', ctx: 'Placeholder. Speed after a steady push: v = u + at. Write the time t using v, u and a.', ask: 't =', expr: '(v - u)/a', vars: { v: [100, 900], u: [0, 90], a: [1, 90] },
-        traps: [['v - u/a', 'Brackets: the whole change v − u is divided by a.'], ['(u - v)/a', 'Order: the change is v − u.']], hints: ['Subtract u from both sides, then divide by a.'],
-        work: ['v = u + at', 'Subtract u from both sides: v − u = at', 'Divide both sides by a: t = (v − u)/a'], show: 't = (v − u)/a' }
+      { m: 'rate', ctx: `A drink at the temperature H stands in a room at the temperature R. Its time constant is τ. Write how fast it cools now, without a sign. ${TT}`, ask: 'rate =', expr: '(H - R)/T', vars: { H: [50, 95], R: [15, 28], T },
+        traps: [['H/T', 'Use the gap to the room, H − R.'], ['(R - H)/T', 'The drink is the hotter one: H − R.'], ['H - R/T', 'Brackets: the whole gap is divided by τ.'], ['(H - R)*T', 'Divide the gap by τ, do not multiply.'], ['T/(H - R)', 'Inverted: the gap goes on top.']], hints: ['The gap is H − R.', 'Rate = gap ÷ τ.'], work: ['The gap to the room is H − R.', 'Rate = gap ÷ τ'], show: 'rate = (H − R)/τ' },
+      { m: 'curve', ctx: `A fan is a gap G below its new speed. The gap closes with the time constant τ. Write the gap that is left after a time t. ${TT}`, ask: 'gap =', expr: 'G*e^(-t/T)', vars: { G: [10, 60], e, t, T },
+        traps: [['G*e^(t/T)', 'Without the minus the gap grows.'], ['G*e^(-T/t)', 'Inverted: the time goes on top, τ below.'], ['G*(1 - e^(-t/T))', 'That is the part that is gone.'], ['G*e^-t/T', 'Put the whole power in brackets: e^(−t/T).'], ['e^(-t/T)', 'That is only the share. Multiply it by G.']], hints: ['Gap left = first gap × share left.', 'Share left = e to the power −t/τ.'], work: ['Share left = e^(−t/τ)', 'Multiply by the first gap:'], show: 'gap = G × e^(−t/τ)' },
+      { m: 'time', ctx: `A gap shrinks from G to g with the time constant τ. Write the time this takes. Use ln. ${TT}`, ask: 't =', expr: 'T*ln(G/g)', vars: { G: [40, 90], g: [2, 30], T },
+        traps: [['T*ln(g/G)', 'Inverted: the first gap goes on top, or the time is negative.'], ['ln(G/g)/T', 'Multiply by τ, do not divide.'], ['ln(G/g)', 'That is in time constants. Multiply by τ.'], ['T*log(G/g)', 'Use ln, not log.'], ['T*G/g', 'Press ln on the ratio first.'], ['T*ln(G - g)', 'Divide the gaps, do not subtract them.']], hints: ['Start from g = G × e^(−t/τ) and divide by G.', 'ln undoes e. Then multiply by τ.'], work: ['g = G × e^(−t/τ)', 'Turn it round: G/g = e^(t/τ)', 'Use ln on both sides: ln(G/g) = t/τ'], show: 't = τ × ln(G/g)' },
+      { m: 'rate', ctx: 'A turbine drives a shaft with the torque A. The fan holds it back with the torque B. The inertia is J. Write how fast the shaft speeds up.', ask: 'speed-up =', expr: '(A - B)/J', vars: { A: [20, 90], B: [2, 18], J: [2, 40] },
+        traps: [['A/J', 'Only the spare torque speeds it up: A − B.'], ['A - B/J', 'Brackets: the whole spare torque is divided by J.'], ['(A + B)/J', 'The fan holds back: subtract B.'], ['(B - A)/J', 'The turbine is the stronger one here: A − B.'], ['J/(A - B)', 'Inverted: put the torque on top.']], hints: ['The spare torque is A − B.', 'Speed-up = spare torque ÷ inertia.'], work: ['Spare torque = A − B', 'Divide by the inertia:'], show: 'speed-up = (A − B)/J' },
+      { m: 'curve', ctx: `A drink starts at the temperature H in a room at R. Its time constant is τ. Write its temperature after a time t. ${TT}`, ask: 'temperature =', expr: 'R + (H - R)*e^(-t/T)', vars: { R: [15, 28], H: [50, 95], e, t, T },
+        traps: [['(H - R)*e^(-t/T)', 'That is the gap. Add the room’s temperature.'], ['H*e^(-t/T)', 'Shrink the gap, not the temperature. Then add the room.'], ['R + H*e^(-t/T)', 'The first gap is H − R, not H.'], ['R + (H - R)*e^(t/T)', 'Without the minus the gap grows.'], ['H - (H - R)*e^(-t/T)', 'Start from the room and add the gap that is left.']], hints: ['The first gap is H − R. It shrinks by e^(−t/τ).', 'The drink is warmer than the room by the gap that is left.'], work: ['First gap = H − R', 'Gap left = (H − R) × e^(−t/τ)', 'Add the room’s temperature:'], show: 'temperature = R + (H − R) × e^(−t/τ)' },
+      { m: 'time', ctx: `Oil at the temperature H cools in air at R, with the time constant τ. Write the time until it is at L. Use ln. ${TT}`, ask: 't =', expr: 'T*ln((H - R)/(L - R))', vars: { H: [90, 130], R: [5, 25], L: [35, 80], T },
+        traps: [['T*ln(H/L)', 'Use the gaps to the air: H − R and L − R.'], ['T*ln((L - R)/(H - R))', 'Inverted: the first gap goes on top.'], ['ln((H - R)/(L - R))', 'That is in time constants. Multiply by τ.'], ['T*ln((H - R)/(H - L))', 'The last gap is what is still missing: L − R.'], ['T*log((H - R)/(L - R))', 'Use ln, not log.']], hints: ['The first gap is H − R, the last gap is L − R.', 'Time = τ × ln(first gap ÷ last gap).'], work: ['First gap = H − R, last gap = L − R', 'Time = τ × ln(first gap ÷ last gap)'], show: 't = τ × ln((H − R)/(L − R))' },
+      { m: 'rate', ctx: `A sensor is a gap G away from the air’s temperature. At that moment its reading changes at the rate r. Write its time constant τ.`, ask: 'τ =', expr: 'G/r', vars: { G: [5, 40], r: [0.5, 9] },
+        traps: [['r/G', 'Inverted: a gap ÷ a rate gives a time.'], ['G*r', 'Divide the gap by the rate, do not multiply.']], hints: ['Rate = gap ÷ τ. Multiply both sides by τ, then divide by r.'], work: ['r = G/τ', 'Multiply both sides by τ: rτ = G', 'Divide both sides by r:'], show: 'τ = G/r' },
+      { m: 'curve', ctx: `A fan starts at the speed n. Its new speed is S, which is higher. The time constant is τ. Write its speed after a time t. ${TT}`, ask: 'speed =', expr: 'S - (S - n)*e^(-t/T)', vars: { S: [80, 100], n: [40, 70], e, t, T },
+        traps: [['(S - n)*e^(-t/T)', 'That is the gap. Take it away from S.'], ['S + (S - n)*e^(-t/T)', 'The fan is still below S: subtract the gap.'], ['S - n*e^(-t/T)', 'The first gap is S − n, not n.'], ['n + (S - n)*e^(-t/T)', 'Start from S and take away the gap that is left.'], ['S*(1 - e^(-t/T))', 'That starts from a standstill. This fan starts at n: the first gap is S − n.']], hints: ['The first gap is S − n. It shrinks by e^(−t/τ).', 'The fan is slower than S by the gap that is left.'], work: ['First gap = S − n', 'Gap left = (S − n) × e^(−t/τ)', 'Take it away from S:'], show: 'speed = S − (S − n) × e^(−t/τ)' },
+      { m: 'time', ctx: 'A gap shrinks from G to g in the time t. Write the time constant τ. Use ln.', ask: 'τ =', expr: 't/ln(G/g)', vars: { G: [40, 90], g: [2, 30], t },
+        traps: [['t*ln(G/g)', 'Divide the time by ln(G/g), do not multiply.'], ['ln(G/g)/t', 'Inverted: the time goes on top.'], ['t/ln(g/G)', 'The first gap goes on top, or τ is negative.'], ['t/log(G/g)', 'Use ln, not log.'], ['t*g/G', 'Use ln on the ratio of the gaps.']], hints: ['Start from t = τ × ln(G/g).', 'Divide both sides by ln(G/g).'], work: ['t = τ × ln(G/g)', 'Divide both sides by ln(G/g):'], show: 'τ = t/ln(G/g)' }
     ], o);
   }
 };
-
-
 K.add(S);
 })();
 </script>
@@ -5635,15 +5641,35 @@ window.JetPractice = { toQuestion, settle: openPart,
 
 
 
+
+
 (function () {
 'use strict';
 const LP = window.LP, R = LP.ref;
 const A_ = {
-  MIN: 60
+  TAU: 1.3,
+  CLIMB: 16,
+  N95: 97.9, N15: 47.6,
+  GROUND: 25,
+  RULE: 5, GOAL: 95, FROM: 15,
+  LAND: 8,
+  TEA0: 90, ROOM: 20, TEATAU: 20
 };
-const W = R('esn011.takeoff.W2');
-const perMin = W * A_.MIN;
-window.F4 = { A: A_, W, perMin };
+const N1 = R('esn011.takeoff.N1'), J = R('esn011.design.J_LP'), W1 = N1 * 2 * Math.PI / 60;
+
+const rate = A_.CLIMB / 100 * W1, torque = J * rate / 1000, rpmS = A_.CLIMB / 100 * N1;
+
+const left = (g, t, tau = A_.TAU) => g * Math.exp(-t / tau), wait = (g0, g1, tau = A_.TAU) => tau * Math.log(g0 / g1);
+const hand = A_.CLIMB * A_.TAU, END = 100 - A_.N95, last = wait(hand, END);
+
+const time = (n0, n1 = A_.N95) => { const g0 = 100 - n0, g1 = 100 - n1; return g1 >= hand ? (g0 - g1) / A_.CLIMB : Math.max(0, g0 - hand) / A_.CLIMB + wait(Math.min(g0, hand), g1); };
+const speed = (n0, t) => { const g0 = 100 - n0, tc = Math.max(0, g0 - hand) / A_.CLIMB; return t < tc ? n0 + A_.CLIMB * t : 100 - left(Math.min(g0, hand), t - tc); };
+
+const spare = A_.RULE - last, xLow = 100 - hand - A_.CLIMB * spare, ANS = Math.ceil(xLow);
+const tea = t => A_.ROOM + left(A_.TEA0 - A_.ROOM, t, A_.TEATAU);
+window.F4 = { A: A_, N1, J, W1, rate, torque, rpmS, left, wait, hand, END, last, time, speed, spare, xLow, ANS, tea,
+  t15: time(A_.N15), tGround: time(A_.GROUND), climbT: (100 - hand - A_.N15) / A_.CLIMB,
+  e1: Math.exp(-1), e2: Math.exp(-2), G0: A_.TEA0 - A_.ROOM, cool: (A_.TEA0 - A_.ROOM) / A_.TEATAU, tea10: tea(10), half: wait(20, 10) };
 })();
 </script>
 <script data-src="kit/ui/temp.js">
@@ -6234,14 +6260,170 @@ return Object.freeze({
 
 
 
+(function () {
+'use strict';
+const LP = window.LP, J = window.JetPics, M = window.F4, A = M.A, f = LP.f, P = window.F4P = window.F4P || {};
+const INK = 'var(--tri-1,var(--ink))', INK2 = 'var(--tri-2,var(--ink-2))', INK3 = 'var(--tri-3,var(--ink-3))', STAGE = 'var(--stage,var(--surface))';
+const STYLE = `.item svg.f4.f4{--stage:var(--surface)}
+svg.f4.f4 text{font:20px var(--f-ui);paint-order:stroke;stroke:${STAGE};stroke-width:5px;stroke-linejoin:round;fill:${INK}}
+svg.f4.f4 text.k{fill:${INK2}}svg.f4.f4 text.b{font-weight:600}svg.f4.f4 text.big{font-size:28px;font-weight:600}
+svg.f4.f4 .ln{stroke:${INK};stroke-width:3.5;fill:none;stroke-linejoin:round;stroke-linecap:round}
+svg.f4.f4 .ax{stroke:${INK3};stroke-width:2;fill:none}svg.f4.f4 .dash{stroke:${INK2};stroke-width:2;fill:none;stroke-dasharray:6 5}
+svg.f4.f4 .solid{fill:${INK};stroke:none}svg.f4.f4 .soft{fill:${INK};fill-opacity:.16;stroke:none}svg.f4.f4 .mid{fill:${INK};fill-opacity:.42;stroke:none}
+svg.f4.f4 .pt{fill:${STAGE};stroke:${INK};stroke-width:3}
+${J.revealCss('svg.f4.f4', 'f4swell')}`;
+const cue = (at, h) => `<g data-at="${at}">${h}</g>`, q0 = h => `<g class="q0">${h}</g>`, q1 = h => `<g class="q1">${h}</g>`;
+const txt = (x, y, s, cls = '', anchor) => `<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}"${cls ? ` class="${cls}"` : ''}${anchor ? ` text-anchor="${anchor}"` : ''}>${s}</text>`;
+let n = 0; const svg = (h, label, body, done) => { const id = `f4-ah${++n}`; return `<svg class="f4" viewBox="0 0 360 ${h}" role="img" aria-label="${label}"${done ? ` data-label-done="${done}"` : ''}><style>${STYLE}</style>${J.ARROW(id)}${body.replace(/#AH/g, '#' + id)}</svg>`; };
+const arr = (x1, y1, x2, y2, w = 3) => `<line class="ln" x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" style="stroke-width:${w}" marker-end="url(#AH)"/>`;
+
+const chart = (h, xm, ym, xt, yt, ticksX, ticksY) => { const X = v => 52 + 294 * v / xm, Y = v => h - 40 - (h - 74) * v / ym, line = (g, a, b, cls = 'ln', k = 60) => `<path class="${cls}" d="${Array.from({ length: k + 1 }, (_, i) => { const t = a + (b - a) * i / k; return `${i ? 'L' : 'M'}${X(t).toFixed(1)} ${Y(g(t)).toFixed(1)}`; }).join('')}"/>`;
+  return { X, Y, line, axes: `<path class="ax" d="M52 34V${h - 40}H350"/>${ticksY.map(v => `<path class="ax" d="M46 ${Y(v).toFixed(1)}h6"/>${txt(42, Y(v) + 7, f(v), 'k', 'end')}`).join('')}${ticksX.map(v => `<path class="ax" d="M${X(v).toFixed(1)} ${h - 40}v6"/>${txt(X(v), h - 16, f(v), 'k', 'middle')}`).join('')}${txt(6, 20, yt, 'k')}${txt(350, h - 48, xt, 'k', 'end')}`,
+    dot: (x, y) => `<circle class="pt" cx="${X(x).toFixed(1)}" cy="${Y(y).toFixed(1)}" r="6.5"/>` }; };
+
+const dial = (x, y, r, v, name) => { const at = p => { const a = (210 - 2.4 * p) * Math.PI / 180; return [x + r * Math.cos(a), y - r * Math.sin(a)]; }, [a, b] = at(0), [c, d] = at(100), a1 = (210 - 2.4 * v) * Math.PI / 180;
+  return `<path class="ax" style="stroke-width:5" d="M${a.toFixed(1)} ${b.toFixed(1)}A${r} ${r} 0 1 1 ${c.toFixed(1)} ${d.toFixed(1)}"/><line class="ln" x1="${x}" y1="${y}" x2="${(x + (r - 10) * Math.cos(a1)).toFixed(1)}" y2="${(y - (r - 10) * Math.sin(a1)).toFixed(1)}"/><circle class="solid" cx="${x}" cy="${y}" r="5"/>${txt(x, y + r + 12, name, 'k', 'middle')}`; };
+
+const shaft = (y, k = '') => `<rect class="mid" x="62" y="${y - 5}" width="236" height="10" rx="3"/><rect class="soft" x="40" y="${y - 54}" width="22" height="108" rx="5"/><rect class="soft" x="298" y="${y - 34}" width="22" height="68" rx="5"/>${txt(8, y + 78, 'fan', 'k')}${txt(352, y + 78, 'turbine', 'k', 'end')}${k}`;
+const bar = (x, y, w, cls, s) => `<rect class="${cls}" x="${x}" y="${y}" width="${w}" height="20" rx="2"/>${s || ''}`;
+Object.assign(P, { cue, q0, q1, txt, svg, arr, chart, dial, shaft, bar, f });
+})();
+</script>
+<script data-src="modules/00-foundations/lessons/f4/pics/do.js">
+
+
 
 (function () {
 'use strict';
-const LP = window.LP, J = window.JetPics, M = window.F4, f = LP.f, P = window.F4P = window.F4P || {};
+const M = window.F4, A = M.A, P = window.F4P, { txt, svg, chart, f } = P;
+P.doModel = (n0, known = 9) => {
+  const C = chart(250, 8, 100, 'seconds', '% speed', [0, 2, 4, 5, 8], [25, 50, 75, 100]), T = M.time(n0), ok = T <= A.RULE, all = known > 2, y = C.Y(100 - M.hand);
+  return svg(250, known < 0 ? `A chart of fan speed against time, with a line at ${A.RULE} seconds. You choose the speed at the start.` : `The fan starts at ${f(n0)} percent. ${all ? `It makes ${A.GOAL} percent thrust after ${f(T, 2)} seconds, ${ok ? 'inside' : 'outside'} the ${A.RULE} seconds.` : 'How long it takes is for you to work out.'}`,
+    `${C.axes}<path class="dash" d="M52 ${C.Y(A.N95).toFixed(1)}H346"/><path class="ln" d="M${C.X(A.RULE).toFixed(1)} 34V210"/>${txt(C.X(A.RULE) + 8, C.Y(6), `${A.RULE} s`, 'b')}
+    ${known > 0 && !all ? `<path class="dash" d="M52 ${y.toFixed(1)}H346"/>${txt(344, y + 20, 'last stretch', 'k', 'end')}` : ''}${all ? C.line(t => M.speed(n0, t), 0, 8) + C.dot(T, A.N95) : ''}${known < 0 ? txt(66, C.Y(45), 'start = ?', 'b') : C.dot(0, n0) + txt(66, C.Y(n0) + 24, `${f(n0, n0 % 1 ? 1 : 0)} %`, 'b')}
+    ${all ? txt(344, C.Y(44), `${f(T, 2)} s ${ok ? '✓' : '✗'}`, 'big', 'end') : ''}<style>${DOCSS}</style>`);
+};
 
-P.hook = `<svg viewBox="0 0 400 160" role="img" aria-label="Placeholder picture: air flows into the engine at ${f(M.W)} kilograms per second."><style>${J.PICSTYLE}</style>${J.ARROW('f4-ah')}
-  <line class="a" x1="40" y1="80" x2="300" y2="80" stroke-width="${J.ASTROKE}" marker-end="url(#f4-ah)"/>
-  <g data-at="1"><text class="k" x="40" y="60">air in: ${f(M.W)} kg/s</text></g></svg>`;
+const DOCSS = '.item .dpic svg.f4.f4 text{fill:var(--s-ink,var(--ink));stroke:var(--surface)}.item .dpic svg.f4.f4 text.k{fill:var(--s-ink-2,var(--ink-2))}.item .dpic svg.f4.f4 .ln{stroke:var(--s-ink,var(--ink))}.item .dpic svg.f4.f4 :is(.dash,.ax){stroke:var(--s-ink-2,var(--ink-2))}.item .dpic svg.f4.f4 .pt{fill:var(--surface);stroke:var(--s-ink,var(--ink))}';
+})();
+</script>
+<script data-src="modules/00-foundations/lessons/f4/do.js">
+
+
+
+
+
+(function () {
+'use strict';
+const LP = window.LP, f = LP.f;
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const rightOf = (s, v) => typeof s.right === 'function' ? s.right(v) : s.right;
+const read = raw => { const r = LP.nums(raw); return r.length ? r[0] : NaN; };
+const KEY = 'f4-do', kept = () => { try { return JSON.parse(sessionStorage.getItem(KEY)) || null; } catch (e) { return null; } }, keep = o => { try { o ? sessionStorage.setItem(KEY, JSON.stringify(o)) : sessionStorage.removeItem(KEY); } catch (e) {  } };
+const figs = raw => ((LP.joinGroups(raw).replace(/,/g, '').match(/\d+(\.\d+)?/) || [''])[0].replace('.', '').replace(/^0+/, '')).length;
+window.F4Do = function (el, c) {
+  const u = c.unit ? ` <span>${c.unit}</span>` : '';
+  el.innerHTML = `<div class="item design">
+    <p class="ctx">${c.brief}</p>
+    <form class="num-row predict"><label for="dpred">${c.predict.label} =</label> <input id="dpred" inputmode="decimal" autocomplete="off" aria-describedby="dfbp">${u} <button class="btn primary" type="submit">Save my prediction</button></form>
+    <div class="fbp" id="dfbp" aria-live="polite"></div>
+    <div class="hand"></div>
+    <div class="tools"><button type="button" class="tool" data-t="pad" aria-expanded="false">✎ Scratch pad</button> <button type="button" class="tool" data-t="calc" aria-expanded="false">Calculator</button></div><div class="panels"><div class="panel pad" hidden></div><div class="panel calc" hidden></div></div>
+    <div class="model" hidden><h3 class="dh">${c.heading}</h3>
+      <div class="slider"><label for="dsl">${c.slider.label}</label> <button type="button" class="mini" data-d="-10" aria-label="10 lower">−10</button><button type="button" class="mini" data-d="-1" aria-label="1 lower">−1</button><input id="dsl" type="range" min="${c.slider.min}" max="${c.slider.max}" step="${c.slider.step}" value="${c.slider.value}"><button type="button" class="mini" data-d="1" aria-label="1 higher">+1</button><button type="button" class="mini" data-d="10" aria-label="10 higher">+10</button> <output for="dsl"></output><span class="live" aria-hidden="true"></span></div>
+      <div class="dz"><div class="dpic"></div><div class="dread"></div></div>
+      <p class="sum" aria-live="polite"></p>
+      <form class="num-row final"><label for="dans">${c.ask} =</label> <input id="dans" inputmode="decimal" autocomplete="off" aria-describedby="dfb">${u} <button class="btn primary" type="submit">Check</button></form>
+      <p class="fb" id="dfb" hidden aria-live="polite"></p>
+      <div class="whyq" hidden></div>
+    </div></div>`;
+  const q = s => el.querySelector(s), rng = q('#dsl'), fb = q('#dfb');
+
+
+  let shown = 0;
+  const view = (p, also) => { const go = () => { if (!p.isConnected) return; const sc = el.closest('.u-scroll'), seg = sc && sc.querySelector('.u-seg:not([hidden])'), S = sc ? sc.getBoundingClientRect() : { top: 0, bottom: innerHeight }, sl = q('.slider'), cs = getComputedStyle(sl);
+      let lo = S.top + (seg ? seg.offsetHeight : 0) + 8; if (cs.position === 'sticky' && sl.parentElement.contains(p)) lo = Math.max(lo, S.top + (parseFloat(cs.top) || 0) + sl.offsetHeight + 8);
+      const hi = Math.min(S.bottom, innerHeight) - 12, r = p.getBoundingClientRect(), a = also && also.isConnected ? also.getBoundingClientRect() : r, end = Math.max(r.bottom, a.bottom); let dy = Math.max(0, end - hi);
+      if (a.top < r.top && a.top - dy < lo && end - (a.top - lo) <= hi) dy = a.top - lo; if (r.top - dy < lo) dy = r.top - lo;
+      if (Math.abs(dy) > 1) (sc || document.scrollingElement).scrollBy({ top: dy, behavior: 'instant' }); };
+    clearTimeout(shown); go(); shown = setTimeout(() => { go(); shown = setTimeout(go, 120); }, 30); };
+  const say = (p, k, h) => { p.className = 'fbs fb' + (k ? ' ' + k : ''); p.innerHTML = h; };
+  let pred = null, sumT = 0;
+  const set = v => { rng.value = Math.min(c.slider.max, Math.max(c.slider.min, v)); draw(); };
+  const draw = () => { const x = +rng.value, m = c.model(x), t = `${f(x)}${c.slider.unit ? ' ' + c.slider.unit : ''}`;
+    q('output').textContent = t; rng.setAttribute('aria-valuetext', `${t}: ${m.summary}`); q('.live').textContent = m.short;
+    q('.dpic').innerHTML = m.svg; q('.dread').innerHTML = m.rows.map(([k, v, un, ok]) => `<div class="rd ${ok === undefined ? '' : ok ? 'ok' : 'no'}"><span>${k}</span><strong>${v}</strong> ${un}${ok === undefined ? '' : ok ? ' ✓' : ' ✗'}</div>`).join('');
+    clearTimeout(sumT); sumT = setTimeout(() => { if (document.activeElement !== rng) q('.sum').textContent = `${t}: ${m.summary}`; }, 600); };
+  rng.addEventListener('keydown', e => { if (e.key !== 'PageUp' && e.key !== 'PageDown') return; e.preventDefault(); set(+rng.value + (e.key === 'PageUp' ? 10 : -10) * c.slider.step); });
+  rng.oninput = draw; q('.dpic').model = { at: x => c.model(x).svg, min: +rng.min, max: +rng.max };
+  const ask = (x, known) => { q('.dpic').innerHTML = c.model(x, known).svg; };
+  ask(+rng.value, -1);
+  el.querySelectorAll('[data-d]').forEach(b => { b.onclick = () => set(+rng.value + b.dataset.d * c.slider.step); });
+  const lock = form => form.querySelectorAll('input, button').forEach(x => { x.disabled = true; });
+  const open = said => { q('.model').hidden = false; set(Math.round(pred)); rng.focus({ preventScroll: true }); if (said) { view(said, q('.dz')); return; } q('.model .dh').scrollIntoView({ block: 'start', behavior: 'auto' }); };
+  const st = { strokes: [], text: '', calc: '' }, box = k => q('.panel.' + k); LP.escClose(el);
+  const answerIn = () => el.querySelector('.hand form:last-of-type input:not(:disabled), form.predict input:not(:disabled), form.final input:not(:disabled)');
+  el.querySelectorAll('.tool').forEach(t => { t.onclick = () => { const k = t.dataset.t, p = box(k), on = p.hidden; p.hidden = !on; t.setAttribute('aria-expanded', String(on));
+    if (on) { k === 'pad' ? LP.padPanel(p, st) : LP.calcPanel(p, st, { vals: c.vals || [] }, answerIn()); p.querySelector(k === 'calc' ? 'input' : 'textarea').focus(); p.scrollIntoView({ block: 'nearest', behavior: 'auto' }); } }; });
+
+  const pick = (list, i, said) => { const s = list[i], h = document.createElement('h3'), w = document.createElement('div'), p = document.createElement('p'); h.className = 'dh'; h.id = 'dhand' + i; h.textContent = s.q; w.className = 'choices judge'; w.setAttribute('role', 'group'); w.setAttribute('aria-labelledby', h.id); p.className = 'fbs'; p.id = h.id + 'f'; p.setAttribute('aria-live', 'polite');
+    w.innerHTML = s.choices.map((t, k) => `<button type="button" data-k="${k}">${t}</button>`).join(''); q('.hand').append(h, w, p);
+    w.querySelectorAll('button').forEach(b => { b.onclick = () => { if (b.getAttribute('aria-disabled') === 'true') return;
+      if (+b.dataset.k !== s.ans) { b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); say(p, 'bad', `<strong>Not that one.</strong> ${s.whyNot[+b.dataset.k]}`); view(p, b); return; }
+      w.querySelectorAll('button').forEach(z => { z.setAttribute('aria-disabled', 'true'); z.setAttribute('aria-pressed', String(z === b)); z.tabIndex = -1; }); b.classList.add('chosen'); say(p, 'ok', `<strong>Yes.</strong> ${s.right}`); keep({ pred, n: i + 1 }); hands(list, i + 1, p); }; });
+    w.querySelector('button').focus({ preventScroll: true }); if (said) view(said, w); else w.scrollIntoView({ block: 'nearest', behavior: 'auto' }); };
+
+  const hands = (list, i = 0, said) => { if (i >= list.length) { open(said); return; } ask(pred, i);
+    if (list[i].choices) return pick(list, i, said);
+    const s = list[i], fm = document.createElement('form'), p = document.createElement('p'), id = 'dhand' + i; fm.className = 'num-row hand-row'; let miss = 0;
+    const h = document.createElement('h3'); h.className = 'dh'; h.textContent = s.head; p.className = 'fbs'; p.id = id + 'f'; p.setAttribute('aria-live', 'polite');
+    const gv = document.createElement('ul'); gv.className = 'givens'; gv.innerHTML = (s.given || []).map(([k, v]) => `<li>${k} = <strong>${v}</strong></li>`).join('');
+    const okv = v => s.ok ? s.ok(v) : Math.abs(v - s.ans) <= s.tol;
+    fm.innerHTML = `<label for="${id}">${s.label}</label> <input id="${id}" inputmode="decimal" autocomplete="off" aria-describedby="${id}f">${s.unit ? ` <span>${s.unit}</span>` : ''} <button class="btn primary" type="submit">Check</button> <button type="button" class="mini hint">Hint</button>`;
+    fm.querySelector('.hint').onclick = () => { say(p, '', `<strong>Hint:</strong> ${s.help}`); fm.querySelector('input').focus({ preventScroll: true }); view(p, fm); };
+    q('.hand').append(h, ...(s.given ? [gv] : []), fm, p); if (!box('calc').hidden) LP.calcPanel(box('calc'), st, { vals: c.vals || [] }, fm.querySelector('input')); const inp = fm.querySelector('input');
+    fm.onsubmit = e => { e.preventDefault(); const raw = inp.value, v = read(raw);
+      if (!Number.isFinite(v)) { say(p, '', 'Type a number first.'); view(p, fm); return; }
+      const uc = s.unit && LP.unitCheck ? LP.unitCheck(raw, s.unit) : null; if (uc) { say(p, uc.ask ? '' : 'bad', uc.ask ? uc.ask + ' Not counted as wrong.' : `<strong>Not yet.</strong> ${uc.wrong}`); view(p, fm); return; }
+      const no = s.refuse && s.refuse(v); if (no) { miss++; say(p, 'bad', `<strong>Not yet.</strong> ${no}${miss > 1 ? ' <button type="button" class="mini show">Show me this step</button>' : ''}`); inp.select(); worked(); view(p, fm); return; }
+      if (okv(v) && figs(raw) < 3) { say(p, '', 'Close. Give 3 figures, so that the next step stays exact. Not counted as wrong.'); inp.select(); view(p, fm); return; }
+      if (okv(v)) { keep({ pred, n: i + 1 }); lock(fm); say(p, 'ok', `<strong>Right.</strong> ${rightOf(s, v)}`); hands(list, i + 1, p); return; }
+      const tr = s.traps.filter(([t]) => Math.abs(v - t) <= Math.max(s.tol, Math.abs(t) * 0.006)).sort((a, b) => Math.abs(v - a[0]) - Math.abs(v - b[0]))[0];
+      miss++; say(p, 'bad', `<strong>Not yet.</strong> ${tr ? tr[1] : s.help}${miss > 1 ? ' <button type="button" class="mini show">Show me this step</button>' : ''}`); inp.select(); worked(); view(p, fm); };
+    const worked = () => { const b = p.querySelector('.show'); if (b) b.onclick = () => { say(p, '', `<strong>Worked:</strong> ${s.work} Type the result in the box to go on.`); inp.focus({ preventScroll: true }); inp.select(); view(p, fm); }; };
+    inp.focus({ preventScroll: true }); if (said) view(said, q('.tools')); else fm.scrollIntoView({ block: 'nearest', behavior: 'auto' }); };
+  q('form.predict').onsubmit = e => { e.preventDefault(); const raw = q('#dpred').value, v = read(raw);
+    if (!Number.isFinite(v)) { q('.fbp').textContent = 'Type a number first: your best estimate is fine.'; view(q('.fbp'), q('form.predict')); return; }
+    const m = c.predict.check(v, esc(raw.trim())); if (m) { q('.fbp').innerHTML = m; view(q('.fbp'), q('form.predict')); return; }
+    pred = v; lock(q('form.predict')); q('.fbp').innerHTML = `<p><strong>Prediction saved: ${f(v, v % 1 ? 1 : 0)}${c.unit ? ' ' + c.unit : ''}.</strong></p>`; keep({ pred, n: 0 }); hands(c.hand(v), 0, q('.fbp')); };
+  q('form.final').onsubmit = e => { e.preventDefault(); const raw = q('#dans').value, v = read(raw); fb.hidden = false; fb.classList.remove('good', 'ok', 'bad');
+    if (!Number.isFinite(v)) { fb.textContent = 'Type a number first.'; view(fb, q('form.final')); return; }
+    if (v !== c.answer) { fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> ${c.wrong(v)}`; if (Number.isInteger(v) && v >= c.slider.min && v <= c.slider.max) set(v); q('#dans').select(); view(fb, q('form.final')); return; }
+    fb.classList.add('good', 'ok'); fb.innerHTML = `<strong>Right.</strong> ${c.predNote(pred)}`; set(v); lock(q('form.final'));
+    const w = q('.whyq'), x = c.explain; w.hidden = false;
+    keep(null);
+    const choose = () => { const own = (w.querySelector('textarea') || {}).value || '';
+    w.innerHTML = `<h3 class="dh" id="whyq">${x.q}</h3><div class="choices judge" role="group" aria-labelledby="whyq">${x.choices.map((t, k) => `<button type="button" data-k="${k}">${t}</button>`).join('')}</div><p class="fbw" aria-live="polite"></p>`;
+    const fw = w.querySelector('.fbw');
+    w.querySelectorAll('button').forEach(b => { b.onclick = () => { if (b.getAttribute('aria-disabled') === 'true') return;
+      if (+b.dataset.k !== x.ans) { b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); fw.className = 'fbw fb bad'; fw.innerHTML = `<strong>Not that one.</strong> ${x.whyNot[+b.dataset.k]}`; view(fw, b); return; }
+      w.querySelectorAll('button').forEach(z => { z.setAttribute('aria-disabled', 'true'); z.setAttribute('aria-pressed', String(z === b)); if (z !== b) z.tabIndex = -1; }); b.classList.add('chosen');
+      fw.className = 'fbw fb ok'; fw.innerHTML = `<strong>Yes.</strong> ${x.why}${own.trim() ? `<br><strong>You wrote:</strong> ${esc(own.trim())}<br><strong>Check it against this list:</strong> ${x.list}` : `<br><strong>${x.listOnly}</strong> ${x.list}`}`; c.done();
+      const d = document.createElement('div'); d.className = 'endcard'; d.innerHTML = c.end(); w.after(d); const a = d.querySelector('a'); if (a) setTimeout(() => { a.focus({ preventScroll: true }); view(fw, d); }, 50); }; });
+    const b0 = w.querySelector('button'); b0.focus({ preventScroll: true }); view(w.querySelector('h3'), w.querySelector('.choices')); };
+    if (!x.write) { choose(); return; }
+    w.innerHTML = `<div class="pad"><label class="dh" for="dwrite">${x.write}</label><textarea id="dwrite" rows="3"></textarea></div><p class="fbs" id="dwritef" aria-live="polite"></p><p><button type="button" class="btn primary">Continue</button></p>`; w.querySelector('textarea').setAttribute('aria-describedby', 'dwritef');
+
+    const t = w.querySelector('textarea'), go = w.querySelector('button'), wrote = () => (t.value.match(/[\p{L}\d]+/gu) || []).length >= 3; let asked = false; t.oninput = () => { go.textContent = asked && !wrote() ? x.skip : 'Continue'; };
+    go.onclick = () => { if (asked || wrote()) return choose(); asked = true; say(w.querySelector('#dwritef'), '', x.need); go.textContent = x.skip; t.focus({ preventScroll: true }); view(w.querySelector('#dwritef'), go); }; t.focus({ preventScroll: true }); view(fb, w); };
+
+  const k0 = kept(), list0 = k0 && Number.isFinite(k0.pred) && !c.predict.check(k0.pred, '') ? c.hand(k0.pred) : null;
+  if (list0) { pred = k0.pred; q('#dpred').value = String(pred); lock(q('form.predict')); q('.fbp').innerHTML = `<p><strong>Your saved prediction: ${f(pred, pred % 1 ? 1 : 0)}${c.unit ? ' ' + c.unit : ''}.</strong> <button type="button" class="mini again">Start again</button></p>`;
+    q('.again').onclick = () => { keep(null); window.F4Do(el, c); };
+    const n = Math.min(k0.n || 0, list0.length); list0.slice(0, n).forEach(s => { const h = document.createElement('h3'), p = document.createElement('p'); h.className = 'dh'; h.textContent = s.head || s.q; say(p, 'ok', rightOf(s)); q('.hand').append(h, p); }); hands(list0, n); return; }
+  q('#dpred').focus();
+};
+window.F4Do.forget = () => keep(null);
 })();
 </script>
 <script data-src="kit/fun/missions.js">
@@ -6413,37 +6595,53 @@ JF.short = ({ order: ORDER }) => {
 
 (function () {
 'use strict';
-const JF = window.JetFun, BOX = 'M4 4H20V20H4Z';
+const JF = window.JetFun;
 const M = [
-  { key: 'watch', where: 'watch', part: 'part 1', c: '--fun-fan', name: 'Placeholder mission: the Watch', can: 'Placeholder: what you know after the Watch.', icon: BOX },
-  { key: 'f4.torque', where: 'practise', part: 'part 2', c: '--fun-fuel', name: 'Placeholder mission 1', can: 'Placeholder: what you can do now.', icon: BOX },
-  { key: 'f4.rate', where: 'practise', part: 'part 3', c: '--fun-plane', name: 'Placeholder mission 2', can: 'Placeholder: what you can do now.', icon: BOX },
-  { key: 'f4.after', where: 'practise', part: 'part 4', c: '--fun-comb', name: 'Placeholder mission 3', can: 'Placeholder: what you can do now.', icon: BOX },
-  { key: 'f4.wait', where: 'practise', part: 'part 5', c: '--fun-violet', name: 'Placeholder mission 4', can: 'Placeholder: what you can do now.', icon: BOX },
-  { key: 'f4.derive', where: 'practise', part: 'part 6', c: '--fun-fan', name: 'Placeholder mission 5', can: 'Placeholder: what you can do now.', icon: BOX },
-  { key: 'design', where: 'do', part: 'part 7', c: '--fun-tail', name: 'Placeholder mission: the design task', can: 'Placeholder: what you can design now.', icon: BOX }
+  { key: 'watch', where: 'watch', part: 'stand', c: '--fun-plane', name: 'Find out what holds it back', can: 'You know why an engine cannot answer at once.', icon: 'M4 21V5H20V21M2 21H8M16 21H22M9 5V10H15V5' },
+  { key: 'f4.torque', where: 'practise', part: 'turbine', c: '--fun-comb', name: 'Spin up the heavy one', can: 'You can find how fast a shaft speeds up.', icon: 'M5 12A7 7 0 1 1 12 19M12 19L15.500 16M12 19L15.500 22M12 9.500A2.500 2.500 0 1 0 12 14.500A2.500 2.500 0 1 0 12 9.500' },
+  { key: 'f4.rate', where: 'practise', part: 'oil gauge', c: '--fun-fuel', name: 'Read the gap', can: 'You can tell how fast something changes right now.', icon: 'M4 17A9 9 0 1 1 20 17ZM12 14L16 8M7 13H8M12 8V9' },
+  { key: 'f4.after', where: 'practise', part: 'fan', c: '--fun-fan', name: 'See into the future', can: 'You can work out a speed or a temperature after any time.', icon: 'M12 12Q10 6 14 3M12 12Q17 9 20.500 12M12 12Q15 17 12 21M12 12Q7 15 3.500 12M12 12Q7 8 8 4M12 10.500A1.500 1.500 0 1 0 12 13.500A1.500 1.500 0 1 0 12 10.500' },
+  { key: 'f4.wait', where: 'practise', part: 'stopwatch', c: '--fun-tail', name: 'Stop the clock', can: 'You can work out how long the wait is.', icon: 'M12 6A7.500 7.500 0 1 0 12 21A7.500 7.500 0 1 0 12 6M10 3H14M12 3V6M12 13.500L15 10.500' },
+  { key: 'f4.derive', where: 'practise', part: 'fuel computer', c: '--fun-violet', name: 'Teach the computer', can: 'You can write the rule for any gap in letters, and turn it round.', icon: 'M4 5H20V16H4ZM9 20H15M12 16V20M8 9H16M8 12.500H13' },
+  { key: 'design', where: 'do', part: 'lever', c: '--fun-fuel', solid: true, name: 'Answer within 5 seconds', can: 'You can choose the slowest fan speed that still answers in time.', icon: 'M10.500 8H13.500V18H19V21H5V18H10.500ZM12 2A3.500 3.500 0 1 1 12 9A3.500 3.500 0 1 1 12 2Z' }
 ];
+const EX = 152, EY = 112, S = .82, AT = `translate(${EX} ${EY}) scale(${S})`;
+const STAND = 'M26 8H454V24H436V226H454V238H400V226H418V24H262L254 44H214L206 24H62V226H80V238H26V226H44V24H26Z', TURB = 'M172-50H226V50H172Z', FAN = 'M-31 0Q-27-19 4-25Q-1-52 5-80.500H26Q30-52 29-25V25Q30 52 26 80.500H5Q-1 52 4 25Q-27 19-31 0Z';
+const ring = (x, y, r) => `M${x - r} ${y}A${r} ${r} 0 1 1 ${x + r} ${y}A${r} ${r} 0 1 1 ${x - r} ${y}Z`, GAUGE = ring(116, 214, 21), WATCH = `${ring(184, 216, 19)}M178 190H190V196H178Z`, BOX = 'M226 194H300V236H226Z', LEVER = 'M328 226H376V237H328ZM347 226L362 197L368 200L356 226ZM357 197A8 8 0 1 1 373 197A8 8 0 1 1 357 197Z';
+const edge = 'stroke="var(--fun-sky)" stroke-width="1.200" stroke-linejoin="round"', mix = (c, k) => `color-mix(in srgb,var(${c}) ${k}%,var(--fun-sky))`;
 
+const metal = (id, c, layer, clip) => { const e = window.JetPics.engineCut({ p: id, spin: '.6s' }); return `<style>${e.css}</style><g transform="${AT}" style="--tri-1:var(${c})"><defs>${e.defs}<clipPath id="${id}k"><path d="${clip}"/></clipPath></defs><g clip-path="url(#${id}k)">${e[layer]}</g></g>`; };
 
-const w = 460 / M.length, line = i => { const x = +(10 + i * w).toFixed(1), y = x + +(w - 8).toFixed(1); return `M${x} 80H${y}V168H${x}Z`; };
-function picture({ got, all, next, fresh }) {
-  const on = m => got.includes(m.key), names = f => M.filter(f).map(m => m.part).join(', ');
-  const label = all ? 'Placeholder: every part is built.' : `Placeholder picture. ${got.length ? `Built: ${names(on)}. ` : ''}Still a blueprint: ${names(m => !on(m))}.`;
-  return `<svg class="fun-pic${all ? ' fun-flies' : ''}" viewBox="0 0 480 248" role="img" aria-label="${label}">${M.map((m, i) => on(m)
-    ? `<g data-part="${m.key}"${fresh === m.key ? ' class="fun-new"' : ''}><path d="${line(i)}" fill="var(${m.c})"/></g>`
-    : `<path data-plan="${m.key}" class="fun-bp${next === m.key ? ' next' : ''}" style="--fun-c:var(${m.c})" d="${line(i)}"/>`).join('')}</svg>`;
+const PART = {
+  watch: { line: STAND, built: () => `<path d="${STAND}" fill="${mix('--fun-plane', 70)}" ${edge}/><path d="M66 8L82 24L98 8L114 24L130 8L146 24L162 8L178 24L194 8L210 24M262 24L278 8L294 24L310 8L326 24L342 8L358 24L374 8L390 24L406 8" fill="none" stroke="var(--fun-sky)" stroke-width="2"/>` },
+  'f4.torque': { line: TURB, hot: 1, built: id => metal(id + 'b', '--fun-comb', 'core', TURB) },
+  'f4.after': { line: FAN, hot: 1, built: id => metal(id + 'n', '--fun-fan', 'front', FAN) },
+  'f4.rate': { line: GAUGE, built: () => `<path d="${GAUGE}" fill="var(--fun-sky)" stroke="var(--fun-fuel)" stroke-width="4"/><path d="M102 218H107M106 204L109 207M116 199V204M126 204L123 207M130 218H125" stroke="var(--fun-text)" stroke-width="2"/><path class="f4-needle" style="transform-origin:116px 218px" d="M116 218V203" stroke="var(--fun-text)" stroke-width="3" stroke-linecap="round"/>` },
+  'f4.wait': { line: WATCH, built: () => `<path d="${WATCH}" fill="var(--fun-paper)" stroke="var(--fun-tail)" stroke-width="4"/><path class="f4-hand" style="transform-origin:184px 216px" d="M184 216V203" stroke="var(--fun-sky)" stroke-width="3" stroke-linecap="round"/><circle cx="184" cy="216" r="2.500" fill="var(--fun-sky)"/>` },
+  'f4.derive': { line: BOX, built: () => `<path d="${BOX}" fill="var(--fun-violet)" ${edge}/><path d="M232 199H294V224H232Z" fill="var(--fun-sky)"/><path d="M236 220C246 219 250 204 290 203" fill="none" stroke="var(--fun-violet)" stroke-width="3"/><path d="M233 230H243M248 230H258M263 230H273" stroke="var(--fun-sky)" stroke-width="3"/>` },
+  design: { line: LEVER, built: () => `<path d="${LEVER}" fill="var(--fun-fuel)" ${edge}/>` }
+};
+const BACK = Object.keys(PART);
+function picture({ got, all, next, fresh, id, small }) {
+  const of = k => M.find(m => m.key === k), on = k => got.includes(k), names = f => M.filter(m => f(m.key)).map(m => m.part).join(', ');
+  const label = all ? 'ESN 011 runs on its test stand: the lever is forward, the fan takes in air, and the stopwatch counts.' : `ESN 011 on a test stand. ${got.length ? `Built: ${names(on)}. ` : ''}Still a blueprint: ${names(k => !on(k))}, and the rest of the engine.`;
+
+  const flat = k => `<path d="${PART[k].line}" fill="var(${of(k).c})" stroke="var(--fun-sky)" stroke-width="3"/>`, inEngine = (k, h) => PART[k].hot ? `<g transform="${AT}">${h}</g>` : h;
+  const part = k => !on(k) ? inEngine(k, `<path data-plan="${k}" class="fun-bp${next === k ? ' next' : ''}" style="--fun-c:var(${of(k).c})" d="${PART[k].line}"/>`)
+    : `<g data-part="${k}"${fresh === k ? ' class="fun-new"' : ''}>${small ? inEngine(k, flat(k)) : all && PART[k].hot ? '' : PART[k].built(id)}</g>`;
+  return `<svg class="fun-pic${all ? ' fun-flies' : ''}" viewBox="0 0 480 248" role="img" aria-label="${label}">${part(BACK[0])}<g transform="${AT}">${JF.engine(id, all && !small)}</g>${BACK.slice(1).map(part).join('')}</svg>`;
 }
-
 JF.missions({ unit: 'f4', list: M, picture, told: () => !!JF.told && JF.told(),
   words: {
-    none: ['Placeholder: build the machine', `${M.length} missions. Each one you finish builds a part.`],
-    some: n => [`${n} of ${M.length} parts built`, n === M.length - 1 ? 'One more, and it runs.' : 'Every mission you finish builds one more.'],
-    all: ['Placeholder: it runs', 'Every mission is finished. To master the unit, practise more until it sticks.'],
-    mastered: ['Placeholder: it runs', 'Every part of it stands on something you can do.'],
-    done: 'Placeholder: it runs!' } });
+    none: ['Build the test stand', 'Seven missions. Each one you finish builds a part. With all seven, the engine runs.'],
+    some: n => [`${n} of ${M.length} parts built`, n === M.length - 1 ? 'One more, and the engine runs.' : 'Every mission you finish builds one more.'],
+    all: ['The engine is running', 'Every mission is finished. To master the unit, practise more until it sticks.'],
+    mastered: ['The engine is running', 'Every part of the stand rests on something you can do.'],
+    done: 'The engine is running!' } });
 
 
-JF.short({ order: { 'f4.torque': [0, 1, 2], 'f4.rate': [0, 1, 2], 'f4.after': [0, 1, 2], 'f4.wait': [0, 1, 2], 'f4.derive': ['solve', 'solve', 'solve'] } });
+
+JF.short({ order: { 'f4.torque': [0, 1, 2], 'f4.rate': [0, 1, 2], 'f4.after': [0, 1, 2], 'f4.wait': [0, 1, 2], 'f4.derive': ['rate', 'curve', 'time'] } });
 })();
 </script>
 <style data-src="kit/fun/look.css">
@@ -6537,7 +6735,12 @@ html.rm .fun-toast button,html.rm .fun-pic *{animation:none!important}
 <style data-src="modules/00-foundations/lessons/f4/fun/look.css">
 
 
-.fun-mini .fun-pic .fun-bp{stroke-width:7;stroke-dasharray:none}
+.fun-pic .fun-far{stroke-width:1;opacity:.5}
+.fun-pic g[transform] .fun-bp{stroke-width:2;stroke-dasharray:7 5}
+.fun-mini .fun-pic .fun-bp{stroke-width:6;stroke-dasharray:none}.fun-mini .fun-pic .fun-far{opacity:.6}.fun-mini .fun-pic .fun-bp.next{fill:var(--fun-c)}
+.fun-pic .f4-needle{transform:rotate(-70deg)}.fun-flies .f4-needle{transform:rotate(40deg);transition:transform 3s ease-out}
+.fun-flies .f4-hand{animation:f4-hand 6s linear infinite}@keyframes f4-hand{to{transform:rotate(360deg)}}
+@media (max-width:599.98px){.fun-now .fun-pic{height:34px}}
 </style>
 <script data-src="kit/fun/open.js">
 
@@ -6678,21 +6881,91 @@ window.F4_OPEN_VOICE = null;
 <script data-src="modules/00-foundations/lessons/f4/fun/open.js">
 
 
+
 (function () {
 'use strict';
-const { svg } = window.JetOpen.draw, c = n => `fill="var(--jo-${n})"`, big = 'text-anchor="middle" style="font-size:22px"';
-const STORY = svg('story', 'Placeholder picture: a machine that starts to move.', `<g class="go"><rect x="120" y="120" width="160" height="90" rx="12" ${c('metal-1')}/></g><text x="200" y="260" ${big}>Placeholder</text>`);
-const ASK = svg('ask', 'Placeholder picture: a question mark.', `<g class="o-on k-ask"><circle cx="200" cy="150" r="60" ${c('paper')}/><text class="w" x="200" y="178" text-anchor="middle" style="font:400 84px var(--f-serif)">?</text></g>`);
+const { lin, svg } = window.JetOpen.draw, c = n => `fill="var(--jo-${n})"`, u = n => `fill="url(#jo-${n})"`, s = (n, w) => `stroke="var(--jo-${n})" stroke-width="${w}"`, big = 'text-anchor="middle" style="font-size:22px"', range = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join('');
+const wide = 'x="-900" width="2200"';
+
+const plane = gear => `<path d="M206 22L230-16H250L243 27Z" ${c('tail')}/><path d="M0 40C5 29 22 21 46 20H192C216 20 240 24 254 27C240 37 214 45 188 45H32C12 45 1 45 0 40Z" ${u('hull')} class="edge"/><path d="M16 31L27 25L40 24V31Z" ${c('ink')}/><path d="M56 29H196" ${s('metal-3', 4)} stroke-dasharray="4 5"/>
+  <path d="M222 28L254 20L262 24L236 34Z" ${c('metal-2')}/><path d="M88 38L144 37L184 58L170 61L100 47Z" ${c('metal-2')} class="edge"/><rect x="92" y="47" width="42" height="17" rx="8" ${c('metal-1')} class="edge"/><path d="M134 50L144 53V59L134 62Z" ${c('metal-3')}/>
+  ${gear ? `<path d="M42 45V60M152 52V66" ${s('metal-2', 3)}/><circle cx="42" cy="62" r="5" ${c('ink')}/><circle cx="148" cy="68" r="6" ${c('ink')}/><circle cx="158" cy="68" r="6" ${c('ink')}/>` : ''}<circle cx="96" cy="46" r="3" ${c('text')} class="glow"/>`;
+const field = `<rect ${wide} y="-700" height="970" ${u('dusk')}/><g ${c('hill')}><path d="M-900 262L-500 232L-220 250L40 226L250 248L480 230L900 252L1300 238V270H-900Z"/></g><rect ${wide} y="262" height="900" ${u('ground')}/><path d="M-300 306H250L330 286H-120Z" ${c('metal-4')}/><path d="M-40 297H20M60 296H120M160 295H214" ${s('text', 3)}/>${range(9, i => `<circle cx="${-60 + i * 48}" cy="${311 - i * 2.4}" r="3" ${c('sun')} class="glow"/>`)}`;
+const DEFS = `<defs>${lin('dusk', [['0%', 'top'], ['62%', 'high'], ['88%', 'tail', .75], ['100%', 'sun']])}${lin('ground', [['0%', 'metal-4'], ['40%', 'top']])}${lin('hull', [['0%', 'text'], ['45%', 'metal-1'], ['100%', 'metal-3']])}${lin('knob', [['0%', 'metal-1'], ['100%', 'metal-3']])}</defs>`;
+const DOWN = svg('down', 'Evening at an airport. An airliner with its wheels down sinks towards the runway lights.', `${DEFS}${field}<g class="fly"><g transform="translate(96 132) rotate(-3 130 30)">${plane(1)}</g></g>`);
+
+const lever = (x, o) => `<g class="lev" style="transform-origin:${x}px 262px"><path d="M${x} 262V128" ${s(o ? 'metal-3' : 'metal-2', 13)} stroke-linecap="round"/><rect x="${x - 25}" y="100" width="50" height="34" rx="14" ${u('knob')} class="edge"/></g>`;
+const LEVERS = svg('levers', 'Two levers between the pilots’ seats. They move from idle at the back all the way forward.', `<path d="M66 262A134 134 0 0 1 334 262Z" ${c('metal-4')} class="edge"/><path d="M96 262A104 104 0 0 1 304 262" fill="none" ${s('metal-3', 3)} stroke-dasharray="2 11"/>${lever(216, 1)}${lever(190)}<rect x="40" y="258" width="320" height="58" rx="12" ${c('metal-3')} class="edge"/><text x="86" y="294" text-anchor="middle">full</text><text x="314" y="294" text-anchor="middle">idle</text>`);
+
+const blade = `<path d="M-5-27C-20-60-14-92 4-108C20-104 24-98 25-94C10-80 8-52 7-26Z"/>`;
+const FAN = svg('fan', 'The front of an engine. Its big fan turns, slowly at first. The seconds are counted: one, two, three.', `<circle cx="200" cy="138" r="130" ${c('metal-3')}/><circle cx="200" cy="138" r="130" fill="none" ${s('metal-1', 11)}/><circle cx="200" cy="138" r="114" ${c('top')}/><g transform="translate(200 138)"><g class="rot">${range(18, i => `<g transform="rotate(${i * 20})" ${c(i % 2 ? 'metal-2' : 'metal-1')}>${blade}</g>`)}<circle r="30" ${c('metal-4')}/><path d="M0-16A16 16 0 0 1 16 0A8 8 0 0 1 0 0A8 8 0 0 0-16 0" fill="none" ${s('text', 5)} stroke-linecap="round"/></g></g>
+  ${[1, 2, 3].map((n, i) => `<g class="o-on k-s${n}"><circle cx="${116 + i * 84}" cy="306" r="25" ${c('paper')}/><text class="w" x="${116 + i * 84}" y="316" text-anchor="middle" style="font-size:28px">${n}</text></g>`).join('')}`);
+const AWAY = svg('away', 'The airliner climbs away from the runway, its wheels up.', `${field}<g class="up"><g transform="translate(70 96) rotate(13 130 30)">${plane(0)}</g></g>`);
+const ASK = svg('ask', 'A clock face with eight seconds marked, and a question mark.', `<circle cx="200" cy="158" r="118" ${c('metal-4')}/><circle cx="200" cy="158" r="118" fill="none" ${s('metal-1', 8)}/>${range(12, i => `<path d="M200 54V${i % 3 ? 64 : 72}" ${s('metal-1', 4)} transform="rotate(${i * 30} 200 158)"/>`)}<path class="o-on k-eight" d="M200 158V62A96 96 0 0 1 ${(200 + 96 * Math.sin(48 * Math.PI / 180)).toFixed(1)} ${(158 - 96 * Math.cos(48 * Math.PI / 180)).toFixed(1)}Z" ${c('sun')}/><text class="o-on k-eight" x="200" y="312" ${big}>8 seconds</text>
+  <g class="o-on k-ask"><circle cx="200" cy="158" r="52" ${c('paper')}/><text class="w" x="200" y="184" text-anchor="middle" style="font:400 74px var(--f-serif)">?</text></g>`);
 
 
 const LINES = [
-  { t: 0, scene: 'story', say: 'Placeholder. This really happened, and it begins with one machine.', moves: { go: 1.5 } },
-  { t: 5, scene: 'story', say: 'Placeholder. Then something surprising follows.' },
-  { t: 9, scene: 'ask', say: 'Placeholder. So what is the question of this unit?', moves: { ask: 0.5 } }];
-const CSS = `.jo .go{transition:transform 1.4s ease-out;transform:translateX(-60px)}.m-go .go{transform:none}`;
+  { t: 0, scene: 'down', say: 'An airliner comes in to land. The runway is close.', moves: { fly: .1 } },
+  { t: 4.4, scene: 'down', say: 'Then the pilot decides: not this time. We go round again.' },
+  { t: 9.2, scene: 'levers', say: 'The levers go forward, all the way. That takes half a second.', moves: { push: .8 } },
+  { t: 14.2, scene: 'fan', say: 'But the full thrust is not there yet. One... two... three...', moves: { turn: .1, s1: 2.5, s2: 3.4, s3: 4.3 } },
+  { t: 20.4, scene: 'away', say: 'Then it comes, and the aircraft climbs away.', moves: { up: .3 } },
+  { t: 24.2, scene: 'ask', say: 'The rules for airliners even plan for this wait: eight seconds.', moves: { eight: 3 } },
+  { t: 29, scene: 'ask', say: 'So what is the engine doing all that time?', moves: { ask: .4 } }];
+const CSS = `.jo .edge{stroke:var(--jo-top);stroke-width:1.2;stroke-linejoin:round}.jo{--jo-hill:color-mix(in srgb,var(--jo-high) 55%,var(--jo-top))}
+.jo .fly{transform:translate(150px,-58px)}.jo.m-fly .fly{transform:none;transition:transform 8.5s linear}
+.jo .lev{transform:rotate(38deg)}.jo.m-push .lev{transform:rotate(-34deg);transition:transform .5s ease-in-out}
+.jo.m-turn .rot{animation:f4-turn 7s cubic-bezier(.5,0,.8,.6) both}@keyframes f4-turn{to{transform:rotate(1500deg)}}
+.jo .up{transform:translate(70px,46px)}.jo.m-up .up{transform:translate(-26px,-22px);transition:transform 4s ease-in}`;
 
-window.JetOpen.make({ id: 'f4', lines: LINES, end: 13, css: CSS, voice: () => window.F4_OPEN_VOICE, scenes: { story: STORY, ask: ASK },
-  card: { title: 'Meet ESN 011', who: 'This is ESN 011, the airliner engine you help to build and test in this course.', can: 'Placeholder: what you can do at the end of this unit.' } });
+window.JetOpen.make({ id: 'f4', lines: LINES, end: 32.5, css: CSS, voice: () => window.F4_OPEN_VOICE, scenes: { down: DOWN, levers: LEVERS, fan: FAN, away: AWAY, ask: ASK },
+  safe: { from: 1, to: 4, text: 'Normal and safe. Every crew practises it.' },
+  card: { title: 'Meet ESN 011', who: 'This is ESN 011, the airliner engine you help to build and test in this course. Its answer to the levers may take 5 seconds, and no more.', can: 'At the end you can work out how long an engine takes to answer, and choose how slowly its fan may turn before a landing.' } });
+})();
+</script>
+<script data-src="modules/00-foundations/lessons/f4/pics/watch.js">
+
+(function () {
+'use strict';
+const M = window.F4, A = M.A, P = window.F4P, { cue, q0, q1, txt, svg, arr, chart, dial, shaft, bar, f } = P;
+
+P.hook = svg(196, 'Two dials. The pilot has pushed the levers forward: the fuel dial is already high, the thrust dial is still low.',
+  `${dial(94, 92, 66, 88, 'fuel flow')}${dial(266, 92, 66, A.FROM, 'thrust')}${cue(3, txt(180, 190, 'waiting…', 'b', 'middle'))}`);
+P.guess = svg(196, `The thrust dial stands at ${A.FROM} percent. How long until it shows ${A.GOAL} percent?`,
+  `${dial(180, 92, 66, A.FROM, 'thrust')}${txt(20, 186, `${A.FROM} %`, 'b')}${arr(76, 179, 274, 179)}${txt(344, 186, `${A.GOAL} %`, 'b', 'end')}`);
+
+P.torque = svg(220, 'One shaft. The turbine turns it, the fan and the compressors hold it back. When the turbine turns harder, the difference between the two is the spare torque.',
+  `${shaft(62)}${cue(0, `${bar(8, 156, 200, 'mid')}${txt(216, 173, 'fan holds back', 'k')}`)}${cue(1, bar(8, 186, 200, 'solid'))}${cue(3, `${bar(208, 186, 64, 'solid')}<path class="dash" d="M208 150V212"/>`)}${cue(4, txt(280, 203, 'spare', 'b'))}`);
+
+P.inertia = svg(190, `ESN 011’s fan and its shaft have an inertia of ${f(M.J)} kilogram square metres. The spare torque is ${f(M.torque, 2)} kilonewton metres. How fast does the speed grow?`,
+  `${shaft(62)}${cue(1, txt(76, 34, `inertia ${f(M.J)} kg·m²`, 'b'))}${cue(2, txt(76, 106, `spare ${f(M.torque, 2)} kN·m`, 'b'))}<g>${q0(txt(76, 182, 'speeds up by ? rad/s²', 'b'))}${q1(txt(76, 182, `${f(1000 * M.torque / M.J, 1)} rad/s²`, 'b'))}</g>`, `The speed grows by ${f(1000 * M.torque / M.J, 1)} radians per second, every second.`);
+
+P.limit = svg(190, 'The fuel the pilot asks for, and the fuel the engine gets. The fuel computer lets it rise only slowly. Why?',
+  `<path class="ax" d="M20 20V150H346"/><path class="dash" d="M20 130H60V44H340"/>${txt(76, 36, 'the lever asks for this', 'k')}<path class="ln" d="M20 130H60C150 122 190 52 340 47"/>${txt(170, 128, 'the engine gets this', 'b')}${txt(346, 176, 'time', 'k', 'end')}`);
+
+{ const C = chart(230, 60, 100, 'minutes', '°C', [0, 20, 40, 60], [20, 90]), room = `<path class="dash" d="M52 ${C.Y(A.ROOM).toFixed(1)}H346"/>`, gap = `<line class="ln" x1="62" y1="${(C.Y(A.TEA0) + 4).toFixed(1)}" x2="62" y2="${(C.Y(A.ROOM) - 4).toFixed(1)}" marker-end="url(#AH)"/>`;
+P.tea = svg(230, `A cup of tea at ${A.TEA0} degrees in a room at ${A.ROOM} degrees. The gap between them is ${M.G0} degrees. How fast does the tea cool at first?`,
+  `${C.axes}${room}${txt(344, C.Y(A.ROOM) - 8, 'room', 'k', 'end')}${C.dot(0, A.TEA0)}${cue(1, `${gap}${txt(74, C.Y(58), `gap ${M.G0} °C`, 'b')}`)}${q1(C.line(t => A.TEA0 - M.cool * t, 0, 14, 'dash', 1) + txt(150, C.Y(82), `${f(M.cool, 1)} °C a minute`, 'b'))}`, `The tea cools by ${f(M.cool, 1)} degrees a minute at first.`);
+const two = [1, 2].map(k => `${C.dot(k * A.TEATAU, M.tea(k * A.TEATAU))}`);
+P.curve = svg(230, `The tea’s temperature against time. After ${A.TEATAU} minutes ${f(100 * M.e1)} percent of the gap is left, after ${2 * A.TEATAU} minutes ${f(100 * M.e2)} percent.`,
+  `${C.axes}${room}${C.line(M.tea, 0, 60)}${cue(1, `${two[0]}${txt(C.X(20) + 12, C.Y(M.tea(20)) - 6, `${f(100 * M.e1)} % left`, 'b')}`)}${cue(2, `${two[1]}${txt(C.X(40) + 4, C.Y(M.tea(40)) - 14, `${f(100 * M.e2)} % left`, 'b')}`)}${q1(C.dot(10, M.tea10))}`, `After 10 minutes the tea is at ${f(M.tea10, 1)} degrees.`); }
+
+P.letters = svg(210, 'A gap that shrinks with time, from G at the start. What is it after a time t?',
+  (C => `<path class="ax" d="M52 24V170H350"/>${C.line(t => 100 * Math.exp(-t / 20), 0, 60)}${txt(20, 44, 'G', 'b')}<path class="dash" d="M${C.X(24).toFixed(1)} 170V${C.Y(100 * Math.exp(-1.2)).toFixed(1)}"/>${C.dot(24, 100 * Math.exp(-1.2))}${txt(C.X(24), 194, 't', 'b', 'middle')}${q0(txt(C.X(24) + 12, C.Y(44), 'gap = ?', 'b'))}${q1(txt(C.X(24) + 12, C.Y(44), 'G × e^(−t/τ)', 'b'))}${txt(350, 194, 'time', 'k', 'end')}`)(chart(210, 60, 105, '', '', [], [])));
+
+{ const C = chart(220, 5, 100, 'seconds', '% speed', [0, 1, 2, 3, 4, 5], [50, 100]), goal = `<path class="dash" d="M52 ${C.Y(100).toFixed(1)}H346"/>`, n0 = 100 - M.hand, g = t => 100 - M.left(M.hand, t);
+P.fan = svg(220, 'The fan close to its new speed. The gap that is left gets smaller, and the fan speeds up more and more slowly. The gap halves again and again.',
+  `${C.axes}${goal}${C.line(g, 0, 5)}${cue(1, C.dot(0, n0))}${q1([1, 2, 3].map(k => C.dot(k * M.half, g(k * M.half))).join('') + txt(200, C.Y(62), `half every ${f(M.half, 1)} s`, 'b', 'middle'))}`, `The gap halves every ${f(M.half, 1)} seconds.`);
+P.wait = svg(220, `The last stretch: the gap to full speed shrinks from ${f(M.hand, 1)} to ${f(M.END, 1)} percent. How long does it take?`,
+  `${C.axes}${goal}${C.line(g, 0, 5)}${C.dot(0, n0)}${txt(70, C.Y(n0) + 26, `gap ${f(M.hand, 1)} %`, 'b')}${q0(txt(344, C.Y(70), `until gap ${f(M.END, 1)} %: ?`, 'b', 'end'))}${q1(`${C.dot(M.last, A.N95)}${txt(344, C.Y(70), `gap ${f(M.END, 1)} % at ${f(M.last, 2)} s`, 'b', 'end')}`)}`, `The last stretch takes ${f(M.last, 2)} seconds.`); }
+
+{ const C = chart(230, 8, 100, 'seconds', '% speed', [0, 2, 4, 5, 8], [50, 100]), s = t => M.speed(A.N15, t), tc = M.climbT;
+const base = `${C.axes}<path class="dash" d="M52 ${C.Y(100).toFixed(1)}H346"/>`;
+P.whole = svg(230, `ESN 011’s fan speed after the lever moves, from ${A.FROM} percent thrust: a steady climb of ${f(tc, 1)} seconds, then the last stretch. ${A.GOAL} percent thrust comes after ${f(M.t15, 2)} seconds, just inside the ${A.RULE} seconds of the rule.`,
+  `${base}${cue(0, `${C.dot(0, A.N15)}${C.line(s, 0, tc, 'ln', 1)}${txt(C.X(tc) + 12, C.Y(66), 'climb', 'b')}`)}${cue(1, `${C.line(s, tc, 8)}${txt(344, C.Y(84), 'last stretch', 'b', 'end')}`)}${cue(2, `<path class="dash" d="M${C.X(A.RULE).toFixed(1)} 34V190"/>${C.dot(M.t15, A.N95)}${txt(C.X(A.RULE) + 8, C.Y(30), `${f(M.t15, 2)} s`, 'b')}`)}`);
+P.end = svg(230, `Three starting speeds on the approach. The slower the fan turns, the later ${A.GOAL} percent thrust comes. Which is the slowest that still meets ${A.RULE} seconds?`,
+  `${base}<path class="dash" d="M${C.X(A.RULE).toFixed(1)} 34V190"/>${[A.GROUND, 40, 60].map(n0 => C.line(t => M.speed(n0, t), 0, 8, 'ln')).join('')}${txt(344, C.Y(22), 'which start?', 'b', 'end')}`); }
 })();
 </script>
 <script data-src="modules/00-foundations/lessons/f4/lesson.js">
@@ -6701,37 +6974,95 @@ window.JetOpen.make({ id: 'f4', lines: LINES, end: 13, css: CSS, voice: () => wi
 
 (function () {
 'use strict';
-const LP = window.LP, M = window.F4, f = LP.f, P = window.F4P;
-const SRC = ['ESN 011 numbers: JetRef (kit/reference/), take-off mass flow',
-  'Placeholder: the textbook chapters this unit follows'];
+const LP = window.LP, M = window.F4, A = M.A, f = LP.f, P = window.F4P, acc = 1000 * M.torque / M.J;
+const SRC = ['ESN 011 numbers: JetRef (kit/reference/), take-off fan speed and the inertia of the fan’s shaft; fan speed against thrust from the course’s engine model, standing on the ground',
+  `Assumptions: the fuel computer allows at most ${f(A.CLIMB)} % of take-off speed each second; time constant ${f(A.TAU, 1)} s near the end. A real engine starts more slowly still`,
+  '14 CFR 33.73(b), power or thrust response, and 14 CFR 25.119, landing climb: ecfr.gov, text of 1 January 2026',
+  'Saravanamuttoo et al., Gas Turbine Theory, the chapter on off-design performance (transients); Walsh and Fletcher, Gas Turbine Performance, the chapter on transient performance'];
 
 const B = [
-{ ch: 0, pic: P.hook,
-  say: `Placeholder hook. At take-off, our engine takes in ${f(M.W)} kilograms of air every second. What question does that number raise?` },
-{ ch: 0, pic: P.hook, ask: { guess: true, q: 'Placeholder guess. Where does most of that air go after the fan?', choices: ['Round the core, through the bypass duct', 'Through the core', 'Out through the side of the engine'], ans: 0,
-    whyNot: ['', 'Placeholder: why this choice is wrong.', 'Placeholder: why this choice is wrong.'],
-    why: 'Placeholder: the explanation after the guess.' },
-  say: 'Guess first. Where does most of the air go?' },
-{ ch: 1, pic: P.hook,
-  find: 'Your turn first: one question about the air. Then comes the answer.',
-  ask: { q: `Placeholder question. The engine takes in ${f(M.W)} kg/s. How many kilograms of air pass through it in one minute?`, num: M.perMin, tol: M.perMin * 0.005, unit: 'kg',
-    vals: [['mass flow', M.W, 'kg/s'], ['time', M.A.MIN, 's']],
-    hints: ['Mass = mass flow × time.', 'kg/s × s = kg.'],
-    traps: [[M.W / M.A.MIN, 'Multiply, do not divide: kg/s × s = kg.'], [M.W * M.A.MIN * M.A.MIN, 'One minute is 60 seconds, not an hour.']],
-    why: `${f(M.W)} kg/s × ${f(M.A.MIN)} s = ${f(M.perMin)} kg.` },
-  tone: 'encouraging', say: 'Placeholder. Mass flow times time gives the mass. A minute is sixty seconds.' },
-{ ch: 1, pic: P.hook, card: { kick: 'Next', title: 'Practise, then the design task', body: 'Placeholder: what the learner does next.', cta: { href: 'index.html#practise', label: 'Start practising ›' } },
-  tone: 'warmly', say: 'Placeholder ending. Now practise it, then try the design task.' }
+{ ch: 0, pic: P.hook, tone: ['curious', null, null, null],
+  say: 'A pilot is about to land, and decides to go round again. That is normal, and safe. The levers go forward... and the thrust is not there yet! Our engine, ESN 011, has to speed up first. How long does the pilot wait?',
+  more: `The rules for airliners count on this wait. The climb after a broken-off landing may only use the thrust that is there ${f(A.LAND)} seconds after the levers start to move. The engine has its own, stricter rule, and you will meet it now.` },
+{ ch: 0, pic: P.guess,
+  ask: { guess: true, q: `ESN 011 makes ${f(A.FROM)} % of its take-off thrust. The levers go fully forward. How long until it makes ${f(A.GOAL)} %?`, choices: ['About half a second', 'About 5 seconds', 'About 20 seconds'], ans: 1,
+    whyNot: ['The fuel can rise that fast, but the heavy fan cannot.', '', 'That is far too long: the rule for engines allows 5 seconds.'],
+    why: `You will work it out: ${f(M.t15, 2)} seconds in our model. The rule allows ${f(A.RULE)} seconds, standing still on the ground.` },
+  tone: 'encouraging', say: 'Guess first. How long does it take, from almost no thrust to almost all of it?' },
+
+{ ch: 1, pic: P.torque, eq: [['s|spare torque|v', 'e|=|o', 'b|turbine − fan and compressor|v']],
+  say: 'Torque is a turning force. The fan and its compressor hold the shaft back. The turbine turns it forward. At a steady speed, the two are equal. More fuel makes the turbine turn harder, and some torque is left over: the spare torque. Only that part speeds the fan up.',
+  more: 'Think of a bicycle. At a steady speed, your legs only balance the wind. To go faster you must push harder than the wind does, and only the extra push speeds you up. Torque is measured in newton metres: the force times its distance from the middle of the shaft.' },
+{ ch: 1, pic: P.inertia, eq: [['a|speed-up|v', 'e|=|o', 'b|spare torque ÷ inertia|v']],
+  ask: { q: `The fan and its shaft have an inertia of ${f(M.J)} kg·m². The spare torque is ${f(M.torque, 2)} kN·m. By how many rad/s does the speed grow, every second?`, num: acc, tol: acc * 0.01, unit: 'rad/s²',
+    vals: [['spare torque', M.torque, 'kN·m'], ['inertia', M.J, 'kg·m²']],
+    hints: ['Spare torque ÷ inertia.', 'Change kN·m into N·m first: × 1,000.'],
+    traps: [[M.torque / M.J, 'That is with kilonewton metres. Change them into newton metres: × 1,000.'], [M.J / (1000 * M.torque), 'Inverted: put the torque on top and the inertia below.'], [M.J / M.torque, 'Inverted: put the torque on top and the inertia below.'], [M.torque * M.J, 'Divide, do not multiply: more inertia means a slower speed-up.'], [M.rpmS, 'That is in rpm each second. The question asks for rad/s each second.']],
+    why: `${f(1000 * M.torque)} N·m ÷ ${f(M.J)} kg·m² = ${f(acc, 1)} rad/s every second. That is ${f(M.rpmS)} rpm more each second, or ${f(A.CLIMB)} % of the take-off speed.` },
+  more: `Inertia says how hard it is to change a spin. It counts the mass, and also how far out the mass sits: twice as far out counts four times. That is why a wide fan answers slowly. The unit rad/s is the spin from unit f1: one turn is about ${f(2 * Math.PI, 2)} radians.`,
+  tone: 'encouraging', say: 'How fast does it speed up? That depends on the inertia: how hard a spin is to change. A wide, heavy fan has a lot. Divide the spare torque by the inertia. Your turn!' },
+{ ch: 1, pic: P.limit,
+  say: `So why not simply give it more fuel? Too much, too soon, and the engine gets too hot, or its compressor stops pumping smoothly. So a computer lets the fuel rise slowly. In our model, the fan gains at most ${f(A.CLIMB)} percent of its take-off speed, every second.`,
+  more: `When a compressor stops pumping smoothly, the air can even run backwards. Engineers call that surge, and unit m4 is about it. The ${f(A.CLIMB)} percent is our own assumption. It is about the slowest climb that still meets the engine rule. A real engine is slower at low speed and quicker in the middle.` },
+
+{ ch: 2, pic: P.tea, eq: [['r|rate|v', 'e|=|o', 'b|gap ÷ τ|v']],
+  ask: { q: `The tea is at ${f(A.TEA0)} °C and the room at ${f(A.ROOM)} °C. The time constant τ is ${f(A.TEATAU)} minutes. How fast does the tea cool now?`, num: M.cool, tol: 0.02, unit: '°C/min',
+    vals: [['tea', A.TEA0, '°C'], ['room', A.ROOM, '°C'], ['τ', A.TEATAU, 'min']],
+    hints: ['First the gap: tea − room.', 'Then gap ÷ τ.'],
+    traps: [[A.TEA0 / A.TEATAU, 'Use the gap to the room, not the tea’s own temperature.'], [A.TEATAU / M.G0, 'Inverted: the gap goes on top.'], [M.G0 * A.TEATAU, 'Divide the gap by τ, do not multiply.'], [M.G0, 'That is the gap. Now divide it by τ.']],
+    why: `The gap is ${f(A.TEA0)} − ${f(A.ROOM)} = ${f(M.G0)} °C. ${f(M.G0)} ÷ ${f(A.TEATAU)} = ${f(M.cool, 1)} °C each minute. Later the gap is smaller, so the tea cools more slowly.` },
+  more: 'τ is the Greek letter tau. It is the time the whole change would take if the first rate never slowed down. A big mug has a longer τ than a small cup. The rule works in both directions: a cold drink warms up to the room in the same way.',
+  tone: 'curious', say: 'Near full speed, another rule takes over. A cup of tea shows it. Hot tea cools fast. Lukewarm tea cools slowly. What counts is the gap to the room. The rate is the gap, divided by the time constant, tau. How fast does this tea cool?' },
+{ ch: 2, pic: P.curve, eq: [['g|gap left|v', 'e|=|o', 'b|first gap × e^(−t/τ)|v']],
+  ask: { q: `The first gap is ${f(M.G0)} °C, the room is at ${f(A.ROOM)} °C and τ is ${f(A.TEATAU)} minutes. How hot is the tea after 10 minutes?`, num: M.tea10, tol: 0.35, unit: '°C',
+    vals: [['first gap', M.G0, '°C'], ['room', A.ROOM, '°C'], ['τ', A.TEATAU, 'min'], ['e', 2.718, '']],
+    hints: ['10 ÷ 20 is half a τ. Type 2.718^(−0.5) and multiply by the first gap.', 'That is the gap. The tea is that much warmer than the room.'],
+    traps: [[M.tea10 - A.ROOM, 'That is the gap that is left. Add the room’s temperature.'], [A.TEA0 * Math.exp(-0.5), 'Shrink the gap, not the tea’s own temperature. Then add the room.'], [A.TEA0 - 10 * M.cool, 'That keeps the first rate for all 10 minutes. The rate falls as the gap shrinks.'], [A.ROOM + M.G0 * (1 - Math.exp(-0.5)), 'That is the part that is gone. You want the part that is left.'], [A.ROOM + M.G0 * M.e2, 'The power is −t/τ, so −10/20, not −20/10.']],
+    why: `2.718^(−0.5) is ${f(Math.exp(-0.5), 3)}. The gap left is ${f(M.G0)} × ${f(Math.exp(-0.5), 3)} = ${f(M.tea10 - A.ROOM, 1)} °C, so the tea is at ${f(M.tea10, 1)} °C.` },
+  more: `Why e? Something that shrinks at a rate equal to its own size, divided by τ, always follows this curve. The number e is about 2.718. A minus in the power means divide: e^(−1) is 1 ÷ 2.718, or ${f(M.e1, 2)}. After three τ only ${f(100 * M.e1 ** 3)} percent of the gap is left.`,
+  say: `Wait one tau, and ${f(100 * M.e1)} percent of the gap is left. Wait two, and ${f(100 * M.e2)} percent is left. The number behind it is e, about 2.718. Raise it to minus time over tau, and you get the share that is left. How hot is the tea after ten minutes?` },
+{ ch: 2, pic: P.letters,
+  ask: { q: 'A gap starts at G and shrinks with the time constant τ. Write the gap that is left after a time t. Type T for τ.', expr: 'G*e^(-t/T)', placeholder: 'your formula', vars: { G: [5, 80], e: [2.718, 2.718], t: [1, 9], T: [1, 20] }, formulaHint: src => /exp/i.test(src) ? 'Write exp(…) as e^(…).' : null,
+    hints: ['Start with G. Multiply it by the share that is left.', 'The share is e to a power. The power is minus time over τ, in brackets.'],
+    traps: [['G*e^(t/T)', 'Without the minus the gap grows.'], ['G*e^(-T/t)', 'Inverted: the time goes on top, τ below.'], ['G*e^-t/T', 'Put the whole power in brackets: e^(−t/T).'], ['G*(1-e^(-t/T))', 'That is the part that is gone. You want what is left.'], ['e^(-t/T)', 'That is only the share. Multiply it by the first gap, G.'], ['G/T', 'That is the first rate, not the gap after a time t.'], ['G-G*t/T', 'That keeps the first rate all the time. The rate falls as the gap shrinks.']],
+    why: 'Gap = G × e^(−t/τ). At the start t is 0, the share is 1, and the gap is G. Later the share gets smaller, but never quite reaches 0.' },
+  more: 'You can check it with the slope from unit f2. The slope of this curve, at any time, is the gap at that time divided by τ, with a minus because it falls. That is the rule you started from. A rule for a rate, like this one, is called a differential equation. The curve is its solution.',
+  tone: 'encouraging', say: 'Now write it in letters, for any gap. The same line works for tea, for a hot blade, and for our fan.' },
+
+{ ch: 3, pic: P.fan,
+  ask: { q: `Near full speed the fan’s τ is ${f(A.TAU, 1)} s. The gap falls from 20 % to 10 % in ${f(M.half, 1)} s. When is it down to 5 %, counted from the start?`, choices: [`After ${f(1.5 * M.half, 2)} s: half the gap takes half the time`, `After ${f(2 * M.half, 1)} s: every halving takes the same time`, `After ${f(4 * M.half, 1)} s: each halving takes longer than the last`], ans: 1,
+    hints: ['With half the gap, the fan also speeds up only half as fast.'],
+    whyNot: ['Half the gap, yes. But the fan now also closes it at half the rate.', '', 'The rate halves, but so does the gap. The two cancel.'],
+    why: `Half the gap at half the rate takes the same time. So every halving takes ${f(M.half, 1)} s, and two take ${f(2 * M.half, 1)} s.` },
+  more: 'Why does the spare torque fade for a fan? As it speeds up, the fan pushes more air and holds the shaft back harder. Close to the new speed, almost nothing is left over. The gap to the new speed plays the part of the gap between the tea and the room.',
+  tone: 'curious', say: 'Our fan does the same. The closer it gets to its new speed, the less spare torque is left. So the last part is slow. The gap falls by half. How long does the next half take?' },
+{ ch: 3, pic: P.wait, eq: [['t|time|v', 'e|=|o', 'b|τ × ln(first gap ÷ last gap)|v']],
+  ask: { q: `The last stretch starts with a gap of ${f(M.hand, 1)} % and ends at ${f(M.END, 1)} %, where ESN 011 makes ${f(A.GOAL)} % thrust. τ is ${f(A.TAU, 1)} s. How long does it take?`, num: M.last, tol: 0.03, unit: 's',
+    vals: [['first gap', M.hand, '%'], ['last gap', M.END, '%'], ['τ', A.TAU, 's']],
+    hints: ['First divide the gaps: first ÷ last.', 'Press ln, then multiply by τ.'],
+    traps: [[Math.log(M.hand / M.END), 'That is in time constants. Multiply by τ for seconds.'], [A.TAU * Math.log10(M.hand / M.END), 'That is the log key. Use ln.'], [A.TAU * M.hand / M.END, 'Press ln on the ratio before you multiply by τ.'], [Math.log(M.hand / M.END) / A.TAU, 'Multiply by τ, do not divide.'], [(M.hand - M.END) / A.CLIMB, 'That is the steady climb. On the last stretch the rate falls.']],
+    why: `${f(M.hand, 1)} ÷ ${f(M.END, 1)} = ${f(M.hand / M.END, 2)}, and ln of that is ${f(Math.log(M.hand / M.END), 3)}. Times ${f(A.TAU, 1)} s, that is ${f(M.last, 2)} s.` },
+  more: `ln asks: to what power must I raise e to get this number? It undoes e, as a square root undoes a square. Take the curve, divide by the first gap, and use ln on both sides: the time comes out. The last stretch starts at ${f(M.hand, 1)} percent, because there the gap divided by τ is exactly ${f(A.CLIMB)} percent each second.`,
+  say: 'Now turn the question round: how long until the gap is small enough? The key called l n undoes e. Divide the first gap by the last one. Press l n, and multiply by tau.' },
+{ ch: 3, pic: P.whole,
+  say: `Put the two parts together. First a steady climb: ${f(M.climbT, 1)} seconds. Then the last stretch: ${f(M.last, 1)} seconds. In all, ${f(M.t15, 2)} seconds. The engine rule allows ${f(A.RULE)}. That was close!`,
+  more: `The rule: from flight idle, or at most ${f(A.FROM)} percent thrust, to ${f(A.GOAL)} percent in no more than ${f(A.RULE)} seconds, standing still. That is ${f(A.N15, 1)} to ${f(A.N95, 1)} percent of the fan’s take-off speed. From idle on the ground, at ${f(A.GROUND)} percent speed, it takes ${f(M.tGround, 1)} seconds. The rule does not start there. A real engine does not switch from one part to the other so sharply.` },
+{ ch: 3, pic: P.end, card: { kick: 'Next', title: 'Practise, then set the approach', body: `Tea, fans, hot blades and flywheels, with fresh numbers each time. Then find the slowest fan speed for the approach that still answers in ${f(A.RULE)} seconds.`, cta: { href: 'index.html#practise', label: 'Start practising ›' } },
+  tone: 'warmly', say: `Spare torque, divided by inertia, sets the climb. Near the end, the gap divided by tau sets the pace. Now practise... then choose: how slowly may the fan turn on the approach, and still answer in ${f(A.RULE)} seconds?` }
 ];
 
 window.LESSON = {
-  id: 'f4-watch', v: 2, title: 'Why an engine answers slowly', tag: 'f4 · Watch · 4 min to listen',
-  chapters: ['The question', 'Your turn'], steps: B, sources: SRC, back: 'index.html', backLabel: 'Back to the unit', keyHref: 'index.html#key',
-  recap: ['Placeholder: the first thing to remember.', 'Placeholder: the second thing to remember.'],
+  id: 'f4-watch', v: 2, title: 'Why an engine answers slowly', tag: 'f4 · Watch · 3 min to listen, about 12 with the questions',
+  chapters: ['The levers', 'Spare torque', 'The gap that fades', 'How long?'], steps: B, sources: SRC, back: 'index.html', backLabel: 'Back to the unit', keyHref: 'index.html#key',
+  recap: ['Spare torque ÷ inertia = how fast a spin speeds up. A heavy, wide fan needs time.',
+    'Near the goal, rate = gap ÷ τ. The smaller the gap, the slower it closes.',
+    `Gap left = first gap × e^(−t/τ): ${f(100 * M.e1)} % after one τ, ${f(100 * M.e2)} % after two.`,
+    `Time = τ × ln(first gap ÷ last gap). ESN 011 needs ${f(M.t15, 2)} s from ${f(A.FROM)} % to ${f(A.GOAL)} % thrust in our model, and the rule allows ${f(A.RULE)} s.`],
   next: { label: 'Next', title: 'start practising', href: 'index.html#practise' },
-  calc: { W: M.W, MIN: M.A.MIN, perMin: M.perMin },
-  lit: [0, 1, 2],
-  asserts: [['placeholder: one minute is 60 seconds', M.A.MIN === 60]],
+  calc: { J: M.J, torque: M.torque, torqueN: 1000 * M.torque, acc, rpmS: M.rpmS, climb: A.CLIMB, TAU: A.TAU, turn: 2 * Math.PI, FROM: A.FROM, GOAL: A.GOAL, RULE: A.RULE, LAND: A.LAND, N95: A.N95, N15: A.N15, GROUND: A.GROUND, tea0: A.TEA0, room: A.ROOM, teaTau: A.TEATAU, G0: M.G0, cool: M.cool, tea10: M.tea10, gap10: M.tea10 - A.ROOM, share10: Math.exp(-0.5),
+    e1: M.e1, e1p: 100 * M.e1, e2p: 100 * M.e2, e3p: 100 * M.e1 ** 3, half: M.half, half15: 1.5 * M.half, half2: 2 * M.half, half4: 4 * M.half, hand: M.hand, END: M.END, ratio: M.hand / M.END, lnr: Math.log(M.hand / M.END), last: M.last, climbT: M.climbT, t15: M.t15, tGround: M.tGround },
+  lit: [0, 0.5, 1, 2, 2.718, 5, 10, 20, 40, 50, 60, 100, 1000],
+  asserts: [['the guess: about 5 s', Math.abs(M.t15 - 5) < 0.2], ['inside the rule from 15 % thrust', M.t15 <= A.RULE], ['the climb is the torque over the inertia', Math.abs(acc / M.W1 * 100 - A.CLIMB) < 1e-9], ['the two parts meet at one rate', Math.abs(M.hand / A.TAU - A.CLIMB) < 1e-9], ['climb and last stretch make the whole', Math.abs(M.climbT + M.last - M.t15) < 1e-9], ['the gap at 95 % thrust', Math.abs(M.END - 2.1) < 1e-9]],
   referee: []
 };
 })();
@@ -7461,54 +7792,85 @@ html.u-short .u-seg > a{margin-top:var(--sp-3)}
 </style>
 </head>
 <body>
-<!-- SKELETON (tools/new-unit.mjs, 2026-12-29): the unit page, made from the m1 template. Replace every Placeholder. -->
+<!-- f4 unit page, from the m1 template (tools/new-unit.mjs): Check, Watch, Practise, Do. The numbers come from calc.js. -->
 <div class="wrap" id="main">
   <div class="top"><h1><span class="uid">f4</span> · Why an engine answers slowly</h1><a href="../../../docs/lessons/index.html" data-unit-href="docs/lessons/index.html">All units</a></div>
   <p class="lede" id="lede"></p>
   <a class="due" id="due" href="../../../docs/lessons/review/index.html" data-unit-href="docs/lessons/review/index.html" hidden></a>
   <ol class="parts" id="parts"></ol>
 
-  <section class="part" id="check"><h2>1 · Check what you already know</h2><p class="why">2 questions from earlier units, on your own. If you miss one, you get a link to the lesson that teaches it.</p><div class="mount"></div></section>
-  <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">4 min to listen. Placeholder: what the learner does in the Watch.</p><div class="mount"><a class="btn primary" href="#watch">▶ Watch: Why an engine answers slowly</a></div></section>
-  <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">5 missions, one for each skill. Three right answers finish a mission and build a part of the placeholder machine. A miss costs nothing. Your progress saves, so stop whenever you like. Placeholder: about how long, in all and for each. To master a skill, practise more until it sticks: that is extra. Each skill starts as a worked example, then guided, then on your own; three clean answers on your own master it.</p><div class="mount"></div></section>
-  <section class="part" id="do"><h2>4 · Do: How slow may it turn on the approach?</h2><p class="why">Predict first, then test it on a live model. Placeholder: about how long.</p><div class="mount"></div></section>
+  <section class="part" id="check"><h2>1 · Check what you already know</h2><p class="why">2 questions from earlier units, on your own. About 3 min. If you miss one, you get a link to the lesson that teaches it.</p><div class="mount"></div></section>
+  <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">About 12 min with the questions; 3 min to listen. You find out why a heavy fan cannot jump to full speed, and work out how long it takes: first with torque, then with a cup of tea.</p><div class="mount"><a class="btn primary" href="#watch">▶ Watch: Why an engine answers slowly</a></div></section>
+  <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">Five missions, one for each skill. Three right answers finish a mission and build a part of an engine test stand. A miss costs nothing. Your progress saves on this device, so stop whenever you like: one mission is enough for today. About 30 min for all five, about 6 min each. To master a skill, practise more until it sticks. That is extra. Each skill starts as a worked example, then guided, then on your own. Three clean answers on your own master it, and every type of problem in the skill must be done clean once; a guided one counts too. A right answer on a later try, or with a hint, counts for the mission, but not for mastery.</p><div class="mount"></div></section>
+  <section class="part" id="do"><h2>4 · Do: How slow may it turn on the approach?</h2><p class="why">Choose the slowest fan speed for the approach that still gives thrust in time. Predict it, check it by hand, then test it on a live model. About 12 min.</p><div class="mount"></div></section>
 
   <section class="gate" id="gate" aria-labelledby="gh"></section>
   <details class="key" id="outcomes"><summary>Learning outcomes, textbook chapters and notation</summary>
     <h3>When you master this unit, you can</h3>
     <ol>
-      <li>Placeholder outcome for this skill. <span class="opt">Spare torque to rate of speed-up</span></li>
-      <li>Placeholder outcome for this skill. <span class="opt">Rate from the gap and τ</span></li>
-      <li>Placeholder outcome for this skill. <span class="opt">Value after a given time</span></li>
-      <li>Placeholder outcome for this skill. <span class="opt">Time until a value is reached</span></li>
-      <li>Placeholder outcome for this skill. <span class="opt">Write and rearrange rate rules and curves</span></li>
-      <li>Placeholder: use them together in the design task. <span class="opt">Design task</span></li>
+      <li>Find how fast a shaft speeds up from its spare torque and its inertia, and how long it takes to gain a speed. <span class="opt">Spare torque to rate of speed-up</span></li>
+      <li>Find how fast something changes from its gap and its time constant, and turn that round. <span class="opt">Rate from the gap and τ</span></li>
+      <li>Work out a temperature or a speed after a given time. <span class="opt">Value after a given time</span></li>
+      <li>Work out how long it takes to reach a value, also for an engine that first climbs steadily. <span class="opt">Time until a value is reached</span></li>
+      <li>Write these rules and curves in letters, and rearrange them. <span class="opt">Write and rearrange rate rules and curves</span></li>
+      <li>Use them together: find the slowest fan speed that still answers in time. <span class="opt">Design task</span></li>
     </ol>
     <p>How mastery is shown: every skill needs three clean answers on your own (right on the first try, with no hints and no worked solution), on fresh numbers, with every type of problem in it done clean once, plus the design task. Mastered skills come back for review after 1, 3, 10, 30 and 60 days.</p>
 
     <h3>Where this is in the textbooks</h3>
     <div class="tw"><table>
-      <thead><tr><th scope="col">Topic</th><th scope="col">Placeholder textbook</th></tr></thead>
+      <thead><tr><th scope="col">Topic</th><th scope="col">Engineering mathematics</th><th scope="col">Gas turbines</th></tr></thead>
       <tbody>
-        <tr><td>Placeholder topic</td><td>Placeholder chapter</td></tr>
+        <tr><td>Spare torque and inertia</td><td>any dynamics text, rotation about a fixed axis</td><td>Saravanamuttoo et al., Gas Turbine Theory, the part on transient behaviour in off-design performance</td></tr>
+        <tr><td>rate = gap ÷ τ and its curve</td><td>Stroud, Engineering Mathematics, first-order differential equations; Kreyszig, Advanced Engineering Mathematics, ch. 1</td><td>Walsh and Fletcher, Gas Turbine Performance, the chapter on transient performance</td></tr>
       </tbody>
     </table></div>
+
+    <h3>If your textbook uses other symbols</h3>
+    <div class="tw"><table>
+      <thead><tr><th scope="col">Here</th><th scope="col">In textbooks</th></tr></thead>
+      <tbody>
+        <tr><td>rate = gap ÷ τ</td><td>dx/dt = (x∞ − x)/τ, or τ dx/dt + x = x∞. x∞ is the final value. Engineers call it a first-order lag.</td></tr>
+        <tr><td>e^(−t/τ)</td><td>exp(−t/τ).</td></tr>
+        <tr><td>speed-up = spare torque ÷ J</td><td>J dω/dt = ΔQ, or I α = ΣT. ω is the spin in rad/s; torque is Q, T, M or τ. Here τ is always a time.</td></tr>
+        <tr><td>ln</td><td>logₑ. In some books log alone means ln.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>More about these ideas</h3>
+    <ul>
+      <li>The two parts of the speed-up are a simple model. In a real engine the fan starts slowly, because there is little spare torque at low speed. It is quickest in the middle, and slows down near the end. Its inner shaft and its outer shaft also speed up at different rates.</li>
+      <li>The time constant τ of a real engine is not one fixed number. It changes with speed, height and flight speed. Near one speed, one value is close enough.</li>
+      <li>Something with a spring in it can also swing past its goal and come back. It then needs a second time number. That is not in this unit.</li>
+    </ul>
 
     <h3>Sources</h3>
     <ul>
       <li>ESN 011’s numbers come from the course reference engine, JetRef. ESN 011’s numbers on this page and in the lesson are computed from it, never typed in.</li>
-      <li>Placeholder: the textbooks this unit follows.</li>
+      <li>The fan speeds for 95 % and 15 % thrust come from the course’s engine model, standing on the ground.</li>
+      <li>Our own assumptions: the fastest climb the fuel computer allows, and the time constant near full speed. The climb is about the slowest that still meets the rule.</li>
+      <li>The rules: 14 CFR 33.73(b), power or thrust response, and 14 CFR 25.119, landing climb. Read at ecfr.gov, text of 1 January 2026.</li>
     </ul>
   </details>
   <details class="key" id="key"><summary>Symbols and words used in this unit</summary>
     <dl>
-      <dt>ṁ (m dot)</dt><dd>mass flow, kg/s.</dd>
-      <dt>t</dt><dd>time, s.</dd>
-      <dt>P, F, V</dt><dd>placeholder: power (W), force (N) and speed (m/s); P = FV.</dd>
-      <dt>Q, A</dt><dd>placeholder: volume flow (m³/s) and area (m²); Q = AV.</dd>
-      <dt>s, v, u, a</dt><dd>placeholder: distance (m), speed (m/s), starting speed (m/s) and steady push, as acceleration (m/s²).</dd>
+      <dt>Torque</dt><dd>a turning force, in newton metres (N·m): the force times its distance from the middle of the shaft. 1 kN·m = 1,000 N·m.</dd>
+      <dt>Spare torque</dt><dd>the torque that is left over: what drives the shaft, minus what holds it back. Only this part changes the speed.</dd>
+      <dt>Inertia, J</dt><dd>how hard a spin is to change, in kg·m². Mass counts more the further out it sits.</dd>
+      <dt>rad/s, rad/s²</dt><dd>a spin, and how much the spin grows every second. 1 rpm = 2π ÷ 60 rad/s; π is about 3.142 (unit f1).</dd>
+      <dt>Gap</dt><dd>how far something still is from its goal: tea from the temperature of the room, a fan from its new speed.</dd>
+      <dt>τ (tau)</dt><dd>the time constant: the time the whole change would take if the first rate never slowed down. Type T for τ in a formula.</dd>
+      <dt>e</dt><dd>the number 2.718…. e^(−t/τ) is the share of the gap that is left after a time t. Type it as e^(-t/T), with the brackets. On the calculator, use 2.718.</dd>
+      <dt>ln</dt><dd>the natural logarithm: the power to which e must be raised to give a number. ln undoes e.</dd>
+      <dt>t</dt><dd>time, in seconds or minutes.</dd>
+      <dt>G, g</dt><dd>the first gap and the last gap.</dd>
+      <dt>H, R, L</dt><dd>the temperature at the start, of the room or the air, and at the end.</dd>
+      <dt>S, n</dt><dd>the new speed of a fan, and its speed at the start.</dd>
+      <dt>A, B</dt><dd>the torque that drives a shaft, and the torque that holds it back.</dd>
+      <dt>r</dt><dd>a rate: how fast something changes now.</dd>
+      <dt>% speed</dt><dd>the fan’s speed as a share of its take-off speed.</dd>
+      <dt>Approach</dt><dd>the last minutes of a flight before landing.</dd>
       <dt>Clean answer</dt><dd>right on the first try, with no hints and no worked solution. Three clean answers on your own, with every type of problem in the skill done clean once, master a skill.</dd>
-      <dt>ISA</dt><dd>International Standard Atmosphere, sea level 288.15 K, 101,325 Pa.</dd>
     </dl>
   </details>
 
@@ -7518,7 +7880,7 @@ html.u-short .u-seg > a{margin-top:var(--sp-3)}
   const P = window.JetPractice, SK = window.JetSkills, M = window.F4, f = window.LP.f;
   const PRE = ['f2.slope','f1.spin'], SKILLS = ['f4.torque','f4.rate','f4.after','f4.wait','f4.derive'];
   const $ = s => document.querySelector(s);
-  $('#lede').textContent = `Placeholder lede. At take-off, ESN 011 takes in ${f(M.W)} kg of air every second. Work through the parts in order.`;
+  $('#lede').textContent = `A pilot pushes the levers forward, and has to wait. ESN 011’s fan is heavy: it needs ${f(M.t15, 1)} seconds from almost no thrust to almost all of it. The rule allows ${f(M.A.RULE)}. Find out why it takes so long, and how to work it out. Go through the parts in order.`;
 
 
   const nextReview = () => { const ds = Object.values(P.state().skills).filter(s => s.mastered && s.due).map(s => Math.max(1, Math.round((s.due - Date.now()) / 864e5))); if (!ds.length) return ''; const d = Math.min(...ds), n = ds.filter(x => x === d).length; return `${d === 1 ? 'tomorrow' : 'in ' + d + ' days'}, ${n} skill${n > 1 ? 's' : ''}`; };
@@ -7531,7 +7893,7 @@ html.u-short .u-seg > a{margin-top:var(--sp-3)}
   };
   const status = () => {
     const st = P.state(), m = SKILLS.filter(id => P.skill(id).mastered).length;
-    const parts = [...(PRE.length ? [['check', 'Check', st.done['f4.check'], st.done['f4.check'] ? 'done' : 'earlier skills']] : []), ['watch', 'Watch', st.done['f4.watch'], st.done['f4.watch'] ? 'watched' : '≈ 4 min'], ['practise', 'Practise', m === SKILLS.length, `${m} of ${SKILLS.length} mastered`], ['do', 'Do', st.done['f4.design'], st.done['f4.design'] ? 'passed' : 'design task']];
+    const parts = [...(PRE.length ? [['check', 'Check', st.done['f4.check'], st.done['f4.check'] ? 'done' : 'earlier skills']] : []), ['watch', 'Watch', st.done['f4.watch'], st.done['f4.watch'] ? 'watched' : '≈ 12 min'], ['practise', 'Practise', m === SKILLS.length, `${m} of ${SKILLS.length} mastered`], ['do', 'Do', st.done['f4.design'], st.done['f4.design'] ? 'passed' : 'design task']];
     $('#parts').innerHTML = parts.map(([id, t, ok, sub], i) => `<li><a href="#${id}" class="${ok ? 'ok' : ''}"><b>${i + 1} · ${t}</b>${sub}</a></li>`).join('');
     const due = P.due().length, nr = nextReview();
     $('#due').hidden = !due && !nr; $('#due').innerHTML = due ? `<strong>${due} to review today</strong>: skills you mastered earlier, mixed. About ${Math.max(2, due)} min ›` : `<strong>Next review: ${nr}</strong>. Come back then: the review page will be ready ›`;
@@ -7540,7 +7902,7 @@ html.u-short .u-seg > a{margin-top:var(--sp-3)}
     $('#gate').innerHTML = `<h2 class="gh" id="gh">Your progress</h2><p><strong>${all ? 'Unit mastered.' : 'To master this unit'}</strong> ${all ? 'Every skill now comes back for review after 1, 3, 10, 30 and 60 days.' : 'get each skill right three times on your own (right on the first try, no help), with every type of problem in it done clean once, and pass the design task.'}</p>
       <ul class="skills">${SKILLS.map(id => { const s = P.skill(id); return `<li><span>${P.ring(id)}${SK[id].title}<span class="vh">: </span></span><span class="st">${s.mastered ? 'mastered ✓' : ['worked example', SK[id].kind === 'formula' ? 'first step shown' : 'guided', 'on your own'][Math.min(s.stage, 2)] + ` · <span role="img" aria-label="${s.streak} of 3 clean answers on your own">${'●'.repeat(s.streak)}${'○'.repeat(3 - s.streak)}</span>`}${s.counted ? ` · ${s.clean || 0} of ${s.counted} clean` : ''}</span></li>`; }).join('')}<li><span>Design task</span><span>${st.done['f4.design'] ? 'passed ✓' : 'not yet'}</span></li></ul>${results()}
       <button class="mini-link" id="reset">Reset my progress for all units</button>`;
-    $('#reset').onclick = () => { if (confirmReset()) { P.reset(); location.reload(); } };
+    $('#reset').onclick = () => { if (confirmReset()) { P.reset(); F4Do.forget(); location.reload(); } };
   };
 
   let armed = false; const confirmReset = () => { if (armed) return true; armed = true; $('#reset').textContent = 'Click again to wipe all progress'; return false; };
@@ -7558,29 +7920,33 @@ html.u-short .u-seg > a{margin-top:var(--sp-3)}
   addEventListener('hashchange', openKey); openKey();
 
 
-  const row = (k, v, u, ok) => [k, v, u, ok];
-  const GOAL = M.perMin * 5;
-  startBtn('#do', st0['f4.design'] ? 'Design task passed ✓ · open it again' : 'Open the design task', m => P.design(m, {
-    key: 'f4.design',
-    end: () => '<p role="status"><strong>Design task passed ✓</strong></p><p><a class="btn primary" href="#gate">See your progress ›</a></p>',
-    brief: `Placeholder brief. ESN 011 takes in ${f(M.W)} kg/s at take-off.</p><p class="ctx"><strong>How many whole minutes until at least ${f(GOAL)} kg of air has passed?</strong></p><p class="ctx">Predict first, then test your prediction on the live model.`,
-    predict: 'Your prediction, in minutes',
-    maxPredict: 60,
-    tooHigh: 'Placeholder: that is more than the slider allows. Predict a smaller number of minutes.',
-    afterPredict: 'Now move the time and watch the mass.',
-    predictLow: 'Placeholder: why fewer minutes fall short.',
-    predictHigh: 'Placeholder: why more minutes than that are not needed.',
-    answer: 5,
-    slider: { label: 'Time', min: 1, max: 10, step: 1, value: 1, unit: 'min' },
-    model: n => { const kg = M.perMin * n, ok = kg >= GOAL; return { svg: '',
-      short: `${f(kg)} kg: ${ok ? '✓ enough' : '✗ not yet'}`,
-      summary: `${f(kg)} kg of air after ${f(n)} min, ${ok ? 'enough' : 'not enough'}.`, rows: [row('Mass of air', f(kg), 'kg', ok)] }; },
-    ask: 'Whole minutes', unit: 'min', lo: 5, hi: 5,
-    low: 'Placeholder: not enough air yet. Go longer.',
-    high: 'Placeholder: that is enough, but you can stop sooner.',
-    why: 'Placeholder: the explanation after the design task.',
-    explain: { q: 'Placeholder: why does the mass grow in equal steps?', ans: 0, choices: ['The mass flow is steady', 'The air gets denser', 'The engine speeds up'],
-      whyNot: ['', 'Placeholder: why this choice is wrong.', 'Placeholder: why this choice is wrong.'] }
+  const A = M.A, ANS = M.ANS, row = (k, v, u, ok) => [k, v, u, ok], nf = v => f(v, v % 1 ? 1 : 0), s2 = v => f(M.time(v), 2), up = 100 - M.hand, exact = v => Math.abs(v - M.xLow) < 0.1 && v % 1;
+  const gC = ['steady climb', `${f(A.CLIMB)} %/s`], gT = ['τ', `${f(A.TAU, 1)} s`], gH = ['last stretch begins at a gap of', `${f(M.hand, 1)} %`];
+  const endHTML = () => { const n = SKILLS.filter(id => P.skill(id).mastered).length, all = n === SKILLS.length; return `<p role="status"><strong>Design task passed ✓ ESN 011 answers in time, in the simple model.</strong> ${all ? 'Every skill is mastered too: the unit is mastered.' : `You used the whole unit in one design. ${n ? `${n} of ${SKILLS.length} skills mastered.` : ''} A small next step: ${n ? 'one more' : 'one'} skill, now or tomorrow. Your progress is saved.`}</p><p class="ways"><a class="btn primary" href="${all ? '#gate' : '#practise'}">${all ? 'See your progress ›' : 'Practise one skill ›'}</a></p>`; };
+  startBtn('#do', st0['f4.design'] ? 'Design task passed ✓ · open it again' : 'Open the design task', m => F4Do(m, {
+    heading: 'Test it on the live model',
+    brief: `ESN 011 is on the approach. If the pilot breaks off the landing, it must make ${f(A.GOAL)} % thrust within <strong>${f(A.RULE)} seconds</strong>. The fan then turns at ${f(A.N95, 1)} % of its take-off speed. It climbs steadily by ${f(A.CLIMB)} % each second. When its gap to 100 %, divided by τ, is down to that same rate, the last stretch begins. There τ is ${f(A.TAU, 1)} s.</p><p class="ctx"><strong>What is the lowest fan speed on the approach, in whole percent, that still answers in time?</strong></p><p class="ctx">Predict first.`,
+    unit: '%', vals: [['steady climb', A.CLIMB, '%/s'], ['τ', A.TAU, 's'], ['fan speed at 95 % thrust', A.N95, '%'], ['time allowed', A.RULE, 's']],
+    predict: { label: 'Your prediction of the lowest fan speed', check: v => v < A.GROUND ? `${f(A.GROUND)} % is idle on the ground, the slowest this engine runs. Predict a bigger number.` : v > 79 ? `From there the fan is already in its last stretch, and answers in about 3 seconds. It may turn more slowly. Predict a smaller number.` : '' },
+    hand: v => { const tc = (up - v) / A.CLIMB, T = tc + M.last, L2 = f(M.last, 2);
+      return [{ head: 'Where the last stretch begins', given: [gC, gT], label: 'At which gap is gap ÷ τ the same as the steady climb? Gap =', unit: '%', ans: M.hand, tol: 0.06, help: 'Gap ÷ τ = climb, so gap = climb × τ.', work: `${f(A.CLIMB)} %/s × ${f(A.TAU, 1)} s = ${f(M.hand, 1)} %.`,
+          traps: [[A.CLIMB / A.TAU, 'Multiply by τ, do not divide: gap ÷ τ = climb.'], [up, 'That is the fan speed there. The question asks for the gap to 100 %.']], right: `The fan climbs steadily up to ${f(up, 1)} %. Then the last stretch begins.` },
+        { head: 'The time for the last stretch', given: [['first gap', `${f(M.hand, 1)} %`], ['goal', `${f(A.N95, 1)} % speed`], gT], label: `How long does the last stretch take, until the fan is at ${f(A.N95, 1)} %? Time =`, unit: 's', ans: M.last, tol: 0.03, help: `Time = τ × ln(first gap ÷ last gap). The last gap is 100 − ${f(A.N95, 1)}.`, work: `The last gap is 100 − ${f(A.N95, 1)} = ${f(M.END, 1)} %. ${f(M.hand, 1)} ÷ ${f(M.END, 1)} = ${f(M.hand / M.END, 3)}, ln gives ${f(Math.log(M.hand / M.END), 3)}, and × ${f(A.TAU, 1)} s is ${f(M.last, 3)} s.`,
+          traps: [[M.last / A.TAU, 'That is in time constants. Multiply by τ.'], [A.TAU * Math.log10(M.hand / M.END), 'That is the log key. Use ln.'], [A.TAU * Math.log(100 / A.N95), 'ln works on the gaps, not on the speeds.'], [A.TAU * Math.log(M.hand), 'Divide by the last gap first.']], right: `${L2} seconds: more than half of the ${f(A.RULE)}, for the last ${f(M.hand)} % or so of the speed.` },
+        { head: 'Your own prediction', given: [['your start', `${nf(v)} %`], gC, gH, ['last stretch', `${L2} s`]], label: `Starting at ${nf(v)} %, how long does the whole answer take? Time =`, unit: 's', ans: T, tol: Math.max(0.04, 0.008 * T), help: 'Climb: the distance to where the last stretch begins, ÷ the climb rate. Then add the last stretch.', work: `(100 − ${f(M.hand, 1)} − ${nf(v)}) ÷ ${f(A.CLIMB)} = ${f(tc, 3)} s. Add ${L2} s: ${f(tc + M.last, 2)} s.`,
+          traps: [[tc, 'That is only the climb. Add the last stretch.'], [(100 - v) / A.CLIMB + M.last, `The climb stops at a gap of ${f(M.hand, 1)} %: take that away too.`], [(A.N95 - v) / A.CLIMB, 'That climbs steadily to the end. Near full speed the rate falls.']].filter(([x]) => Math.abs(x - T) > 0.08), right: `${f(T, 2)} s: ${T <= A.RULE ? 'in time. Could the fan turn more slowly still?' : `too late. The rule allows ${f(A.RULE)} s.`}` },
+        { head: 'Now turn it round', given: [['time allowed', `${f(A.RULE)} s`], ['last stretch', `${L2} s`], gC, gH], label: `From which fan speed does it take exactly ${f(A.RULE)} seconds? Fan speed =`, unit: '%', ans: M.xLow, tol: 0.3, help: `First the time that is left for the climb: ${f(A.RULE)} − ${L2} s. × ${f(A.CLIMB)} % gives how far it climbs. Take that and the ${f(M.hand, 1)} % away from 100.`, work: `${f(A.RULE)} − ${L2} = ${f(A.RULE - M.last, 2)} s for the climb. × ${f(A.CLIMB)} = ${f(A.CLIMB * +(A.RULE - M.last).toFixed(2), 1)} %. 100 − ${f(M.hand, 1)} − ${f(A.CLIMB * +(A.RULE - M.last).toFixed(2), 1)} = ${f(100 - M.hand - A.CLIMB * +(A.RULE - M.last).toFixed(2), 1)} %.`,
+          traps: [[A.CLIMB * M.spare, 'That is how far it climbs. Take it away from the speed where the climb ends.'], [100 - A.CLIMB * M.spare, `The climb ends at a gap of ${f(M.hand, 1)} %: take that away too.`], [up - A.CLIMB * A.RULE, `The climb has only the time that the last stretch leaves: ${f(A.RULE)} − ${L2} s.`], [A.N95 - A.CLIMB * M.spare, `The climb ends at ${f(up, 1)} %, not at ${f(A.N95, 1)} %.`]], right: 'Now test it on the live model: which whole number is the lowest that still answers in time?' }]; },
+    slider: { label: 'Fan speed on the approach', min: A.GROUND, max: 79, step: 1, value: 60, unit: '%' },
+    model: (n, known) => { const T = M.time(n), ok = T <= A.RULE; return { svg: F4P.doModel(n, known), short: `${f(T, 2)} s: ${ok ? '✓ in time' : '✗ too late'}`,
+      summary: `${f(A.GOAL)} % thrust comes after ${f(T, 2)} seconds, ${ok ? 'in time' : 'too late'}.`, rows: [row('Time to 95 % thrust', f(T, 2), 's', ok), row('Steady climb', f(T - M.last, 2), 's'), row('Last stretch', f(M.last, 2), 's')] }; },
+    ask: 'Lowest whole-number fan speed', answer: ANS,
+    wrong: v => exact(v) ? `${f(v, 1)} is about the exact limit. The task asks for a whole number that still answers in time: a lowest value is rounded up.` : v <= 0 ? 'A fan speed is more than 0.' : v % 1 ? 'Give a whole number.' : v < M.xLow ? `From ${f(v)} % it takes ${s2(v)} seconds: too late. Go higher.` : `From ${f(v)} % it takes ${s2(Math.min(v, A.N95))} seconds. That is in time, but the fan may turn more slowly. Go lower.${v === ANS + 1 ? ` If your own working gave ${f(v)}, early rounding moved it: use ${f(A.N95, 1)} % for the goal, and keep at least 3 figures.` : ''}`,
+    predNote: p => { const o = Math.round((p - ANS) * 10) / 10; return `From ${ANS} % it takes ${s2(ANS)} seconds; from ${ANS - 1} % it takes ${s2(ANS - 1)}, just too late. ${!o || exact(p) ? 'Your prediction was right.' : `Your prediction, ${nf(p)}, was ${f(Math.abs(o), o % 1 ? 1 : 0)} too ${o > 0 ? 'high' : 'low'}.`}`; },
+    explain: { need: 'Write a sentence first. It is not marked: you compare it with the full answer.', skip: 'Continue without writing', listOnly: 'A full answer names each of these:', list: 'a faster fan makes more thrust; on the approach the aircraft must slow down and sink; so that thrust has to be held back; and it burns more fuel.', write: 'First, in your own words: a faster fan answers sooner. So why not keep it at 70 % on every approach? One or two sentences.', q: 'A fan at 70 % would answer sooner. Why not fly every approach like that?', ans: 1,
+      choices: ['The fan would have more inertia', 'It would push too hard: the aircraft must slow down and sink', 'The last stretch would take longer'], whyNot: ['The inertia is the mass and where it sits. It does not change with the speed.', '', `The last stretch is the same from every start: ${f(M.last, 2)} s. What else does a faster fan do?`],
+      why: `More speed means more thrust, and more fuel. On the approach that thrust works against the pilot. So designers choose a speed just high enough to answer in time. Yours, ${ANS} %, is a little under ${f(A.N15, 1)} %, where ESN 011 makes ${f(A.FROM)} % thrust and the rule starts to count. Real engines often keep a faster idle for the approach than on the ground, for this reason. A real fan also starts more slowly than our steady climb. So a real designer leaves a margin and aims higher.` },
+    end: endHTML, done: () => P.mark('f4.design')
   }));
   if (location.hash === '#practise') $('#practise .mount button').click();
 })();
