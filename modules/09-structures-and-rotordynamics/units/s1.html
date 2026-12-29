@@ -7777,7 +7777,7 @@ function build(c) {
 }
 
 function paint(p) { if (B.painted === p) return; B.painted = p; for (let i = 0; i < B.pos.count; i++) { const s = p * carries(HUB + B.pos.getX(i) / K); B.c.copy(B.cool).lerp(B.hot, Math.max(0, Math.min(1, s))); B.col.set([B.c.r, B.c.g, B.c.b], i * 3); } B.attr.needsUpdate = true; const l = Math.max(.22, .22 + p * .66); B.rod.scale.x = l - .18; B.head.position.x = l; B.ar.visible = p > .004; }
-function place(c, v) { v.az = Math.max(-75, Math.min(75, v.az)); const { cam } = c, a = v.az * Math.PI / 180, p = v.pol * Math.PI / 180, s = TIP * K + .06, r = V.fit(s, s * .96, cam.aspect, cam.fov) + .1; cam.position.set(r * Math.sin(p) * Math.sin(a), r * Math.cos(p), r * Math.sin(p) * Math.cos(a)); cam.lookAt(0, 0, 0); }
+function place(c, v) { v.az = Math.max(-75, Math.min(75, v.az)); const { cam } = c, a = v.az * Math.PI / 180, p = v.pol * Math.PI / 180, s = TIP * K + .06, r = V.fit(s * 1.06, s * 1.08, cam.aspect, cam.fov) + .1; cam.position.set(r * Math.sin(p) * Math.sin(a), r * Math.cos(p), r * Math.sin(p) * Math.cos(a)); cam.lookAt(0, 0, 0); }
 function frame(c, dt) {
   const calm = V.RM(), to = spun ? pullOf(n) / 100 : 0, was = cur; cur = calm || Math.abs(to - cur) < .002 ? to : cur + (to - cur) * (1 - Math.exp(-dt / 260)); paint(cur);
   const w = calm ? 0 : Math.sqrt(cur); ang = (ang + w * dt * .0042) % (2 * Math.PI); B.g.rotation.z = ang + .32; return w > .001 || cur !== was;
