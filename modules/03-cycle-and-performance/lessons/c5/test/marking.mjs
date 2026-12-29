@@ -1,6 +1,7 @@
 // Every problem judged by the page's own judgeNum (practice.js), on the answer shown alone and in every box of the steps: the right value in
 // full, to 4 and to 3 figures is right; every named mistake is refused and answered with a named mistake. Every "keep 4 figures" message is a
 // soft one (it never names a mistake and never takes a right answer), and typed as it stands it is what the learner reads.
+// The highest pressure ratio is a limit: right rounded down, and rounded up it gets the free note that says why.
 // Then a fault is planted for each and must be caught.
 //   node modules/03-cycle-and-performance/lessons/c5/test/marking.mjs [problems per variant]     (unit-page.mjs runs it without the plants; skills.mjs takes its world)
 import vm from 'node:vm'; import { readFileSync } from 'node:fs'; import { createRequire } from 'node:module'; import { pathToFileURL } from 'node:url';
@@ -24,12 +25,16 @@ export const soft = t => !!(t[2] && t[2].soft);
 export const box = (p, i) => { const st = p.steps[i], last = i === p.steps.length - 1, up = new Set(p.steps.slice(0, i).flatMap(x => (x.traps || []).filter(t => !soft(t)).map(t => t[1])));
   const t = last ? p.tol : st.tol || Math.max(Math.abs(st.v) * 0.01, 1e-9), more = last ? p.traps : [], gone = more.filter(x => up.has(x[1])).map(x => x[0]); return { v: st.v, t, unit: st.unit ?? p.unit, last, ctx: `${st.label} ${st.show}`, pool: [...(st.traps || []), ...more.filter(x => !up.has(x[1]) && !gone.some(g => Math.abs(g - x[0]) <= t))] }; };
 export const marking = (N = 200, edit) => {
-  const ctx = world(edit), T = { problems: 0, right: 0, slips: 0, keeps: 0, bad: 0 }, V = {};
+  const ctx = world(edit), T = { problems: 0, right: 0, slips: 0, keeps: 0, limits: 0, bad: 0 }, V = {};
   for (const id of NUMBER) for (const o of [{ solo: true }, {}]) for (let i = 1; i <= N * 14; i++) { const p = ctx.JetSkills[id].gen(rng(i * 7919), o), c = V[p.variant] = V[p.variant] || { bad: 0, ex: '' }; T.problems++;
     const wrong = x => { c.bad++; T.bad++; c.ex = c.ex || x; };
     if ([p, ...p.steps].some(x => (x.traps || []).some(t => KEEP.test(t[1]) !== soft(t)))) wrong('a keep-4 message that is not soft, or a soft message of another kind');
     for (const [k, a, w] of [[null, p.ans, null], ...p.steps.map((x, k) => [k, x.v, box(p, k)])]) { const at = k == null ? 'answer' : 'box ' + (k + 1);
-      for (const n of [12, 4, 3]) { const t = n > 4 ? String(+a.toPrecision(12)) : typed(a, n); T.right++; const m = ctx.judge(p, t, w); if (m) wrong(`${at} ${a}, typed ${t}: ${m.msg.slice(0, 60)}`); }
+      const lim = p.limit && (!w || w.last);
+      if (!lim && (!w || w.last) && /^(Highest|Lowest|Largest|Smallest)\b/.test(p.ask)) wrong(`${at}: "${p.ask}" has no limit`);
+      if (lim) for (const n of [4, 3]) { T.limits++; const t = typed(ctx.LP.limitTo(a, p.limit, n, true), n), m = ctx.judge(p, t, w), near = +t - a <= 1e-5 * a;   /* up to 0.001 % over is what a calculator's 6 figures give, and is right */
+        if (near ? +t > a && m : !(m && m.close && m.free && /is rounded up, and that goes past the limit/.test(m.msg))) wrong(`${at} ${a}: ${t}, past the limit, got "${m ? m.msg.slice(0, 60) : 'right'}"`); }
+      for (const n of [12, 4, 3]) { const t = n > 4 ? String(+a.toPrecision(12)) : typed(lim ? ctx.LP.limitTo(a, p.limit, n) : a, n); T.right++; const m = ctx.judge(p, t, w); if (m) wrong(`${at} ${a}, typed ${t}: ${m.msg.slice(0, 60)}`); }
       for (const x of w ? w.pool : p.traps) { const t = String(+x[0].toPrecision(soft(x) ? 12 : 5)); if (x[0] <= 0 || /e/.test(t)) { wrong(`${at} ${a}: the mistake ${x[0]} cannot be typed`); continue; } const m = ctx.judge(p, t, w);
         if (soft(x)) { T.keeps++; if (!m) wrong(`${at} ${a}: ${t} has the keep-4 message and is marked right`); else if (m.trap) wrong(`${at} ${a}: ${t}, 3-figure working, is called a mistake: ${m.msg.slice(0, 60)}`); continue; }
         T.slips++; if (!m) wrong(`${at} ${a}: the mistake ${t} is marked right`); else if (!m.trap && !m.close) wrong(`${at} ${a}: the mistake ${t} is not named: ${m.msg.slice(0, 60)}`); } } }
@@ -43,8 +48,9 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) { const r = marking
     ['a mistake inside the tolerance of the answer', 'skills.js', 'const p = g1(r, o); p.traps', 'const p = g1(r, o); p.traps.push([p.ans * 1.001, \'x\']); p.traps', /^answer .*: the mistake .* is marked right/],
     ['a mistake inside the tolerance of a box', 'skills.js', 'const p = g1(r, o); p.traps', 'const p = g1(r, o); p.steps[0].traps.push([p.steps[0].v * 1.001, \'x\']); p.traps', /^box 1 .*: the mistake .* is marked right/],
     ['a keep-4 message that is not soft', 'skills.js', '[v, KEEP, { soft: true }]', '[v, KEEP]', /not soft/],
+    ['the highest pressure ratio without its limit', 'skills.js', "limit: 'max', ans: R,", 'ans: R,', /has no limit/],
     ['marking that takes nothing to 3 figures', 'practice.js', 'const ok = x => Math.abs(x - ans) <= tol;', 'const ok = x => Math.abs(x - ans) <= tol / 1e4;', /typed .*: Close/]
   ]; let caught = 0;
   for (const [what, file, a, z, says] of plants) { let n = 0; const m = marking(6, (t, f) => { if (f !== file) return t; n = t.split(a).length - 1; return t.replace(a, () => z); }), ex = Object.values(m.variants).map(v => v.ex).filter(x => says.test(x));
     if (n !== 1) { fail++; console.log(`FAIL planted: "${what}" finds its place ${n} times`); } else if (says.test(own) || !ex.length) { fail++; console.log(`FAIL planted: ${what} is not caught`); } else caught++; }
-  console.log(`c5 marking: ${r.problems} problems, ${n} variants, ${r.right} right values, ${r.slips} named mistakes and ${r.keeps} values with the keep-4 message typed, ${r.bad} judged wrongly; ${caught} of ${plants.length} planted faults caught; ${fail ? fail + ' failed' : 'all passed'}`); process.exit(fail ? 1 : 0); }
+  console.log(`c5 marking: ${r.problems} problems, ${n} variants, ${r.right} right values, ${r.slips} named mistakes and ${r.keeps} values with the keep-4 message typed, ${r.limits} values past a limit, ${r.bad} judged wrongly; ${caught} of ${plants.length} planted faults caught; ${fail ? fail + ' failed' : 'all passed'}`); process.exit(fail ? 1 : 0); }

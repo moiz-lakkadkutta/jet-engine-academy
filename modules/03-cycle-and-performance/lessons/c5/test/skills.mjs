@@ -28,13 +28,16 @@ export const sweep = (ids, N, edit) => { const W = world(edit), bad = {}, c = { 
   for (const id of ids) { const seen = {}, done = {}; for (let i = 1; i <= N; i++) { const p = W.JetSkills[id].gen(rng(i * 7919 + id.length), i % 5 ? { solo: true } : {}); let k = p.variant; seen[k] = (seen[k] || 0) + 1; c.problems++;
       const no = (what, ex) => { const b = bad[`${id} ${p.m}: ${what}`] = bad[`${id} ${p.m}: ${what}`] || { n: 0, ex }; b.n++; };
       if (id === 'c5.derive') { if (done[p.expr]) continue; done[p.expr] = 1; if (/undefined|NaN/.test(JSON.stringify(p))) no('broken text', p.ctx); c.checks += formula(W, p, no); continue; }
+      /* a highest value is typed rounded down (limit: 'max'); past it, only the kit's free note is a fair reply */
+      const lim = (v, n) => p.limit ? W.LP.limitTo(v, p.limit, n) : v, past = m => p.limit && m.free && m.close && /past the limit|above the highest value/.test(m.msg);
       const L = p.steps[p.steps.length - 1], J = (t, w) => { c.checks++; return W.judge(p, t, w); };
       if (/undefined|NaN|Infinity/.test(JSON.stringify([p.ctx, p.givens, p.hints, p.sense, p.steps.map(s => [s.label, s.show, s.v])]))) no('broken text', p.ctx); c.checks++;
       if (!(Math.abs(L.v - p.ans) <= 1e-9 * Math.abs(p.ans))) no('the last step is not the answer', `${L.v}, ${p.ans}`);
       if (!p.via(v => v).every(v => Math.abs(v - p.ans) <= 1e-9 * Math.abs(p.ans))) no('a taught route in full does not give the answer', `${p.via(v => v)}, ${p.ans}`);
-      { const t = typed(p.ans, 3), m = J(t); if (m) no('the answer to 3 figures is refused', `${t} for ${p.ans}: ${m.msg}`); }
-      p.steps.forEach((s, j) => { const t = typed(s.v, 3), m = J(t, box(p, j)); if (m) no(`step ${j + 1} to 3 figures is refused`, `${t} for ${s.v}: ${m.msg}`); });
-      for (const f of [0, 5, 4]) p.via(f ? figs(f) : v => v).forEach((v, j) => { for (const t of [full(v), typed(v, 5), typed(v, 4), typed(v, 3)]) { const m = J(t); if (m) no(`route ${j + 1}, worked ${f ? `to ${f} figures` : 'in full'}, is refused`, `${t} for ${p.ans}: ${m.msg}`); } });
+      { const t = typed(lim(p.ans, 3), 3), m = J(t); if (m) no('the answer to 3 figures is refused', `${t} for ${p.ans}: ${m.msg}`); }
+      p.steps.forEach((s, j) => { const t = typed(s === L ? lim(s.v, 3) : s.v, 3), m = J(t, box(p, j)); if (m) no(`step ${j + 1} to 3 figures is refused`, `${t} for ${s.v}: ${m.msg}`); });
+      for (const f of [0, 5, 4]) p.via(f ? figs(f) : v => v).forEach((v, j) => { if (p.limit) { const t = typed(lim(v, 3), 3), m = J(t); if (m) no(`route ${j + 1}, worked ${f ? `to ${f} figures` : 'in full'} and rounded down, is refused`, `${t} for ${p.ans}: ${m.msg}`); }
+        for (const t of [full(v), typed(v, 5), typed(v, 4), typed(v, 3)]) { const m = J(t); if (m && !past(m)) no(`route ${j + 1}, worked ${f ? `to ${f} figures` : 'in full'}, is refused`, `${t} for ${p.ans}: ${m.msg}`); } });
       p.via(figs(3)).forEach((v, j) => { for (const t of [full(v), typed(v, 4), typed(v, 3)]) for (const w of [null, box(p, p.steps.length - 1)]) { const m = J(t, w); c.three++; if (!m) continue; if (KEEP.test(m.msg) && !m.trap) { c.kept++; continue; } if (m.close) { c.kept++; const q = /boxes above/.test(m.msg) ? 'values rounded in the boxes above' : /cut off/.test(m.msg) ? 'cut off, not rounded' : /figure/.test(m.msg) ? 'too few figures' : m.msg; c.notes[q] = (c.notes[q] || 0) + 1; continue; } no(`route ${j + 1}, worked to 3 figures, ${m.trap ? 'is called a mistake' : 'gets no word about figures'}`, `${t} for ${p.ans}: ${m.msg}`); } });
       /* rounded to 3 figures a mistake can lie nearer to another one: then the other's name is the fair reply */
       const near = (traps, w, msg, t, x) => (w ? w.pool : p.traps).some(o => o[1] === msg && Math.abs(o[0] - t) < Math.abs(x[0] - t));
@@ -44,7 +47,7 @@ export const sweep = (ids, N, edit) => { const W = world(edit), bad = {}, c = { 
       /* a measured exit worked with one k: the problem says that cp is kept at one value */
       if (id === 'c5.meas') { c.checks++; if (!/one cp for all temperatures/.test(p.ctx)) no('the one cp is not said', p.ctx); }
       slips(p.traps, null, 'answer'); p.steps.forEach((s, j) => slips(s.traps || [], box(p, j), `step ${j + 1}`));
-      if (i % 10 === 0) { const a = typed(p.ans, 4), u = p.unit && p.unit[0] !== '(' ? p.unit : ''; for (const t of [` ${a} `, a.replace('.', ','), `= ${a}`, `T2 = ${a}`, `T₂ = ${a}`, `η=${a}`, `≈${a}`, ...(u ? [`${a}${u}`, `${a} ${u}`, ...(u === 'K' ? [`${a} kelvin`] : u === '%' ? [`${a} percent`] : [])] : []), ...(+a >= 1000 ? [`${a[0]},${a.slice(1)}`, `${a[0]} ${a.slice(1)}`] : [])]) { const m = J(t); if (m) no('a typed form is not read', `"${t}" for ${p.ans}: ${m.msg}`); } } }
+      if (i % 10 === 0) { const a = typed(lim(p.ans, 4), 4), u = p.unit && p.unit[0] !== '(' ? p.unit : ''; for (const t of [` ${a} `, a.replace('.', ','), `= ${a}`, `T2 = ${a}`, `T₂ = ${a}`, `η=${a}`, `≈${a}`, ...(u ? [`${a}${u}`, `${a} ${u}`, ...(u === 'K' ? [`${a} kelvin`] : u === '%' ? [`${a} percent`] : [])] : []), ...(+a >= 1000 ? [`${a[0]},${a.slice(1)}`, `${a[0]} ${a.slice(1)}`] : [])]) { const m = J(t); if (m) no('a typed form is not read', `"${t}" for ${p.ans}: ${m.msg}`); } } }
     const k = Object.values(seen); c.checks++; if (k.length !== TYPES[id] || Math.min(...k) < 0.7 * N / TYPES[id]) bad[`${id}: not every type comes evenly`] = { n: 1, ex: JSON.stringify(seen) }; }
   return { ...c, bad }; };
 if (process.argv[2] === '--part') process.on('message', ([ids, N]) => { process.send(sweep(ids, N), () => process.exit(0)); });
@@ -63,6 +66,7 @@ else if (process.argv[1] === fileURLToPath(import.meta.url)) { const N = +proces
     ['c5.turb', 'a mistake that is right', 'skills.js', LAST, 'const p = g1(r, o); p.traps.push([p.ans * 1.0005, \'x\']); p.traps', /answer, a mistake is marked right/],
     ['c5.exit', 'a last step that is not the answer', 'skills.js', LAST, 'const p = g1(r, o); p.steps[p.steps.length - 1].v *= 1.001; p.traps', /the last step is not the answer/],
     ['c5.poly', 'a route that ends elsewhere', 'skills.js', 'via: c => [d.T * c(Math.pow(d.r, c(x))), d.T * c(B)]', 'via: c => [d.T * c(Math.pow(d.r, c(k))), d.T * c(B)]', /a taught route in full/],
+    ['c5.poly', 'a draw where 4-figure working ends past the limit', 'skills.js', '!!p.limit && [5, 4]', 'false && [5, 4]', /worked to 4 figures and rounded down, is refused/],
     ['c5.poly', 'a type that never comes', 'skills.js', 'if (i < 0) return cycle(key, a);', 'if (i < 0) return cycle(key, a.slice(1));', /not every type comes/],
     ['c5.derive', 'a formula mistake that equals the answer', 'skills.js', "['T1*PR^k', 'That is a perfect compressor.", "['PR^(k/e)*T1', 'That is a perfect compressor.", /a mistake equals the answer/],
     ['c5.derive', 'η that is not read', 'player.js', "src.replace(/η|(?<![A-Za-z])eta(?![a-z])/gi, 'n')", 'src', /formula, η/],
