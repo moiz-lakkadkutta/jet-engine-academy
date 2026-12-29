@@ -137,3 +137,126 @@ Written by `node tools/panel.mjs --unit b1` (docs/lessons/testing/personas.md, "
 | P3 | 8 | 5 | 8 | 6 | 6 | complete | 1 | $3.02 | `59539af76b14` |
 | P13 | 7 | 8 | 6 | 6 | 8 | complete | 1 | $1.66 | `7e3d58128643` |
 | novice | 7 | 8 | 8 | 7 | 7 | complete | 1 | $2.93 | `4e3adcb2b313` |
+
+## Round 2 · attempt 1 · FAIL
+
+- Date: 2026-12-29 · model: opus · prompt hash: `647dce126b97` · cost this run: $21.68
+- Panel: P1 P2 P4 P5 P6 P3 P13, and the learning gate (novice: P1, cold)
+- Page: built, modules/06-combustion-fuels-emissions/units/b1.html (20f542384020)
+- Counts toward the 3-round cap: yes
+
+### Findings (one row per finding, most severe first)
+
+| # | Severity | Persona | Step | What | Fix |
+|---|---|---|---|---|---|
+| 1 | High | P1 | Practise, mission 5 (b1.derive) | The only worked example rearranges φ = mf × L/ma, then problem 2 asks the learner to build 44c/(12c + h) from nothing but "One fuel molecule weighs 12c + h"; a rusty learner gives up here (p23.png) | Open the mission with a worked CO₂ or oxygen formula that goes from the kerosene numbers to letters, and put rearranging φ later |
+| 2 | High | P2 | Watch step 3 (kerosene O₂) | Typing 17.8 on a fresh load is bounced with "Give at least 3 significant figures", although it has 3, while the coarser 18 is accepted with "To 3 figures it is 17.8" | Widen the tolerance from 0.03 to at least 0.05 so 17.8 is right, and check every Watch answer for the same fault |
+| 3 | High | P6 | Practise, all five missions | Every mission finished on worked, guided and guided problems (formulas: first step shown each time), even after clean guided answers; after 15 right answers all five skills had 0 clean answers on my own, yet the page says "You can count the oxygen that a fuel needs" and "The combustor is burning" | Make the third answer of each mission unaided (one box, no step labels), with the steps coming back only after a miss; or soften the "You can" claim until one unaided answer is right |
+| 4 | High | P3 | Unit page, Exam depth | The unit has no Exam depth section, and the hardest number problem I met was a three-step φ with cooling air removed, well below a multi-part exam question | Add an optional Exam depth section with three or four multi-part problems in exam style |
+| 5 | High | P3 | Watch step 6 and Practise, air | The balanced reaction with 3.76 N₂ is never written, and no problem asks for exhaust composition, wet or dry, or excess air, which are standard exam questions | Show the full equation once in the notes and add product mole fraction and excess air problems at exam depth |
+| 6 | High | P13 | Unit page, link "Here for the story? Go straight to Watch." | On fresh progress the link opens Watch on a still picture and never plays the 1969 smoke film, so the story learner misses the story (02a.png against 03b.png) | Play the opening from this link too when it has not been seen, then land on Watch step 1 |
+| 7 | High | P13 | Watch steps 2 to 8 | Six of seven steps in a row ask for a typed number or formula, and step 7 asks for c + h/4 beside a mostly text picture, so a no-maths viewer is likely to leave before the smoke chapter (v2-s7.png) | Make step 7 optional or a choice question, and offer a visible "just show me" on the number steps |
+| 8 | Medium | P1 | Practise, mission 2 (b1.weigh), guided step "CO₂ for each kg of fuel" | Typing 44 ÷ 114 = 0.386 gets only "Check this step's calculation", though Watch step 4 names the same slip (p10.png) | Give this step the Watch message: that is one CO₂, each fuel molecule makes 8 |
+| 9 | Medium | P1 | Unit page after everything is finished | With all missions done and the combustor burning, it says "0 of 5 skills mastered, 1 of 20 problem types done", Practise has no tick, and the main button asks for more practice with no teaser for the next unit (u3.png) | Lead with "5 of 5 missions done", show mastery as an optional extra, and add one line and a link for what comes next |
+| 10 | Medium | P1 | Practise, end of each mission | Permission to stop ("one mission is enough for today") is hidden behind More, and the mission end pushes "Next mission" as the big button (p07.png) | Add a line at mission end: good place to stop, your place is saved, next mission about 6 min |
+| 11 | Medium | P1 | Practise, mission 4 (b1.phi), worked example | Watch defines φ as fuel ÷ fuel on screen, but the first problem brings in air needed ÷ air there is inside a seven-line question (p18.png) | Show both forms of φ side by side in the picture and cut the definition from the question text |
+| 12 | Medium | P1 | Watch, step 4 | "So our fuel molecule weighs 167" appears with no sum on screen or in Explain again, while CO₂ gets its full 12 + 2 × 16 = 44 (w05b.png) | Show 12 × 12 + 23 × 1 = 167 in the picture |
+| 13 | Medium | P2 | Watch step 8, Practise and Do | The rounding rule is inconsistent: 0.44 for φ is right in Watch but gets "Give 3 figures" in the Do, and Practise refuses 0.36 until 0.360 is typed | Use one rule everywhere, and accept a dropped final zero when the value is within tolerance |
+| 14 | Medium | P2 | Unit page after finishing | After all five missions and the Do, the page says "0 of 5 skills mastered · 1 of 20 problem types done", which reads as failure | Lead with what is finished (5 of 5 missions, design task passed) and show mastery as an optional next level |
+| 15 | Medium | P2 | Practise, guided problems | Up to four locked boxes per problem even if the learner can do it in one go, and four of five missions ended without any "On your own" problem | Let a learner type the final answer straight away, and make the third problem of a mission "On your own" |
+| 16 | Medium | P2 | Watch on a phone, captions | Captions are cut to three lines behind a small arrow, so with the sound off the explanation needed for the question is easily missed | Show the full caption when voice is off, or put the key sentence above the question |
+| 17 | Medium | P4 | Practise, b1.phi (left and air types) and b1.air (most type) | Whole-combustor air is said to go "into the flame", even at idle with a wanted φ of 0.27, where a uniform kerosene flame would not burn; the air skill also says "Real flames in gas turbines get more air than this", which contradicts the rich front of step 12 and the Do | Say "into the combustor" and "overall φ" for whole engines, keep "flame" for the front, and change the sense line to "A gas turbine's whole combustor gets more air than this" |
+| 18 | Medium | P4 | Watch step 12 and Do explanation | The trade is given as smoke against relight only; leaning the front from φ 1.77 to 1.23 moves it towards the hottest mixture and raises NOx, and many modern combustors keep a rich front without visible smoke by mixing fast | Add one or two sentences in "Explain again" and the Do's closing text: more air there also makes the front hotter and forms more nitrogen oxides, and some modern engines stay rich and mix very fast, in a later unit |
+| 19 | Medium | P5 | Do, after the final choice question | Focus jumps to the link "Practise one skill ›" at y=814 in a 450 px high window, so no focus ring is visible while the long explanation is on screen, and Enter would leave the page unread (56-do-end.png) | Move focus to the explanation or its heading, or scroll the focused link into view |
+| 20 | Medium | P5 | Practise and Watch at 200% zoom | The picture keeps about 55% of the width, so the question sits in a narrow column and the answer box starts partly or fully below the screen (32-p2.png, 38-weigh3.png) | Below about 900 px wide, shrink the picture to a strip or add a "Hide picture" button that is remembered |
+| 21 | Medium | P5 | Watch, caption panel with voice off | The explanation is cut to two lines mid-sentence, the panel is closed again on the next step, and when open it covers half of the before/after picture in step 12 (25-w12.png, 26-caption-open.png) | With voice off, show the full text by default below the picture, or remember that the learner opened it |
+| 22 | Medium | P5 | Do, prediction and hand-step boxes | The unit is loose text after the box and is not in the label or description, for example "Air =" then kg/s, while Practise labels say "in kg", so a screen reader user in the box may not hear the unit | Add the unit to each input's accessible name, as Practise does |
+| 23 | Medium | P5 | Practise, after a right answer | The fixed "Next" and "Practise more" buttons cut off the sense check at 200% and the question at 640 px, and leave almost no content visible at 320x256 (35-mission.png, 60-640.png, 61-320.png) | Do not fix the buttons to the screen in short windows, and let them follow the text |
+| 24 | Medium | P5 | Practise, b1.derive, first problem | The inverted answer p*L/ma for mf gets only "Check it line by line on the scratch pad", although other slips in the unit are named exactly (44-derive-wrong.png) | Add a message for the inverted form: more air can burn more fuel, so ma belongs on top |
+| 25 | Medium | P6 | Practise, b1.phi mission "Lean or rich?" | The mission never asks for the verdict; the sense check tells it ("Above 1: rich"), and then the page claims "You can tell what a flame has too much of"; the good question "What leaves this flame?" appears only in extra practice | Ask the verdict question after φ in at least one mission problem, before the sense check shows it |
+| 26 | Medium | P6 | Do, last step on the live model | The answer 36 % can be read off by pressing −1 until "no smoke" turns to "smoke"; the key calculation 0.443 ÷ 1.25 is never asked for, although the exit task says by hand | Add a hand step "Which share gives φ = 1.25 in the front?" before the slider opens, and use the slider only to check it |
+| 27 | Medium | P6 | Practise, all skills | The brief says the wrong beliefs are asked again in Practise, but no practice problem covers "more fuel, more heat" or smoke with air to spare; each gets one multiple-choice question in Watch | Add a short verdict question on each to b1.phi, for example what happens to the heat when a rich flame gets more fuel |
+| 28 | Medium | P3 | Watch step 10 and Practise, φ | Rich burning is only described: the one third heat loss at φ = 2 has no working or heat values, and no problem asks for the CO and CO₂ of a rich flame | Add a worked rich case with the oxygen sharing rule and heat values, then one problem on it |
+| 29 | Medium | P3 | Practise, formula skill | The complete air to fuel ratio formula is given in the notes but learners are only asked for its pieces separately | Add one problem that asks for the whole formula in c, h and the oxygen share |
+| 30 | Medium | P3 | Practise, count skill | The first problem was 352 × 4, and mastery needs at least 39 problems with no visible way to test out | Offer a short test-out per skill that starts at the hardest problem type |
+| 31 | Medium | P13 | Opening to Review | Straight after "So why does a fire make smoke?" the learner must convert 71 m/s to km/h, which has nothing to do with fire (04.png) | Go from the opening to Watch and offer the check later, or use a check about fuel or fire |
+| 32 | Medium | P13 | Watch captions on a phone, step 5 | Captions are cut after three lines, and opening them covers the whole "out" bar while the text says 4.4 kg comes out (v2-cap.png) | Show one sentence at a time, or move the picture up when the text opens |
+| 33 | Medium | P13 | Practise, skill 5, first problem | The first formula problem brings mf, ma, L and "type p for φ" together, and an upside-down answer gets only "Check it line by line on the scratch pad" (v2-sk5.png) | Start with the same formula in words or numbers, and give the upside-down answer its own message |
+| 34 | Medium | novice | Practise skill 3, petrol C₈H₁₆ problem, step 2 | One box asks for "Oxygen for each kg of fuel" but needs four operations, (8 + 16 ÷ 4) × 32 ÷ 112, which Watch only showed; hint 1 just restates the step (p11.png) | Split it into count O₂, weigh O₂, divide by fuel weight, and make hint 1 say how to start |
+| 35 | Medium | novice | Practise skill 5, first problem | Rearranging φ = mf × L/ma comes with no practice in Watch, mf reads like m times f, φ must be typed as p, and a wrong answer gets only generic feedback (p15.png) | Start with a number version or a one-step rearrangement, use subscripts, and give feedback for the common wrong shuffles |
+| 36 | Medium | novice | Practise tab and unit page after finishing | All five missions and the Do task are done, yet Practise has no tick and the page says "0 of 5 skills mastered" (d10.png, e1.png) | Show "5 of 5 missions done" with a tick first, and mastery as a separate extra goal |
+| 37 | Low | P1 | Practise, mission 1, guided oxygen problem | The steps give 8 and 4.500, then the last line uses 2 × 12.5 without showing where 12.5 comes from (p05.png) | Write 2 × (8 + 4.5) and drop the trailing zeros |
+| 38 | Low | P1 | Practise, mission 3 (b1.air), worked example | A random draw gave fuel flow 23.3 kg/s beside oxygen 23.3 %, so one number had two meanings (p14.png) | Exclude fuel flows close to 23.3 from the draw |
+| 39 | Low | P1 | Practise, mission 5, worked example label | It is headed "A different formula, the same method", but it is the same formula as the question, φ = mf × L/ma (p21.png) | Change the label to "The same formula, solved for something else" |
+| 40 | Low | P1 | Do, hand checks | The three hand sums appear one after another with no count, so the end is not visible (d03.png) | Label them Step 1 of 3, 2 of 3 and 3 of 3 |
+| 41 | Low | P1 | Do, ending | The combustor lighting up is only a small banner at the top while the panel fills with a long paragraph; the big burning picture is only on the unit page (d07.png) | Show the burning combustor in the main picture when the Do is passed, and shorten the closing text |
+| 42 | Low | P2 | Practise skill 3, step "Oxygen for each kg of fuel" | Typing the O₂ count (12.5) or its total weight (400) only gives "Check this step's calculation" | Add named slips: "That counts O₂ molecules: multiply by 32, then divide by the fuel's weight" and "Now divide by the weight of the fuel molecule" |
+| 43 | Low | P2 | Do, first screen on a phone | The prediction box is pinned in view while the question "What is the smallest share of the air" is below the fold, so a fast reader guesses blind | Put the question first in the brief, or next to the pinned box |
+| 44 | Low | P4 | Practise, b1.phi, share of oxygen left at idle | Feedback says the spare air "keeps the gas cool enough for the turbine", but at idle the turbine is far from its limit and the mix is lean because little fuel is flowing | Give the idle case its own sense line: little fuel is burned at idle, so most of the oxygen is left |
+| 45 | Low | P4 | Practise, b1.weigh, rocket stage with hydrogen | The stage is said to burn its hydrogen completely with 8 kg of oxygen per kg; real hydrogen stages run fuel-rich at about 5 to 6 | Use a hydrogen test burner, or add "real rockets carry less oxygen than this, on purpose" |
+| 46 | Low | P4 | Watch step 6, air for 1 kg of kerosene | The common textbook value 14.7 is refused with only "Check your working on the scratch pad" | Add a free note for 14.7: some books give this for a slightly different fuel or air; with the numbers here it is 14.6 |
+| 47 | Low | P5 | Practise, b1.derive headings | "Worked example" and "Your turn" are not headings, while the whole task text with its symbol list is one very long heading | Make the two labels headings and keep the symbol list outside the heading |
+| 48 | Low | P5 | Practise, b1.derive worked example | The label says "a different formula", but the example rearranges the same relation φ = mf × L/ma for another quantity (43-derive.png) | Say "the same formula, solved for another quantity" |
+| 49 | Low | P5 | Practise, mission finished message | The "You built..." message covers the back link and the page title for 6 seconds at 200% zoom (36-next.png) | Place it over the picture, or make it smaller in narrow windows |
+| 50 | Low | P5 | Practise, b1.weigh picture | Blue and orange parts of the bars show which atoms came from the fuel and which from the air, but neither the picture nor its description says so (36-next.png) | Add a short key and say it in the description |
+| 51 | Low | P5 | Review, on arrival | The heading "1 · Check what you already know" has focus but its top is cut off by the fixed header (09-review.png) | Increase the scroll margin so that the heading stops below the header |
+| 52 | Low | P6 | Watch step 8, then b1.phi and Do | φ is defined as fuel ÷ fuel the air can burn, then Practise and Do use air needed ÷ air there is; one sentence links them and the learner never shows that they are equal | Have the learner work out φ both ways once, or use one form throughout |
+| 53 | Low | P6 | Watch step 11 | The wrong options are weak: "The nitrogen in the air burns to smoke" follows straight after the narration says smoke is mostly carbon, so the right answer is found by elimination | Use options learners really believe, such as "the fuel is dirty" or "the air passes too fast to be used" |
+| 54 | Low | P6 | Review | The only question converts kg/s to lb/h, which b1 never uses; the unit needs percentages and dividing by a decimal | Add or swap in a question such as "3.4 is 23.3 % of what?" |
+| 55 | Low | P3 | Practise, weigh skill, hydrogen problem | A hydrogen rocket problem is shown beside a bar picture with CO₂ coming out, although hydrogen makes none | Use a water-only picture for hydrogen problems |
+| 56 | Low | P13 | Watch step 8 | Phi is shown only as a fraction and a grey bar, so lean and rich stay words and not something seen (v2-s8.png) | Add a small lean flame and a smoky rich flame at the two ends of the bar |
+| 57 | Low | novice | Practise skill 4, worked example | The second way to find φ (air needed ÷ air there is) is explained inside an eight-line question (p12.png) | Move it to a short note or picture above the question |
+| 58 | Low | novice | Do, live model | The smallest share can be found by clicking the slider until the smoke clears, so the last answer needs no hand calculation (d7.png) | Ask for the share by hand before the slider opens |
+| 59 | Low | novice | Practise skill 1 picture | The picture stays on methane with 2 O₂ while the questions are about propane and petrol, so a novice may copy the 2 (p3.png) | Label it "example: methane" or draw the fuel in the question |
+
+### Learning gate (novice: P1, no prior context, Watch to Do)
+
+- Status: complete · exit task completed: **yes**
+- First-try results:
+  - Review, chain unit factors \| right \| 8968 lb/h
+  - Watch step 1, guess the CO₂ \| wrong \| about 1 kg
+  - Watch step 2, O₂ for methane \| wrong \| 4, counted atoms not molecules
+  - Watch step 3, O₂ for kerosene \| right \| 17.75
+  - Watch step 4, CO₂ per kg of fuel \| wrong \| 528, did not divide by 167
+  - Watch step 6, air per kg of fuel \| wrong \| 0.79, multiplied by 0.233
+  - Watch step 7, O₂ formula \| wrong \| c + h/2
+  - Watch step 8, φ at take-off \| right \| 0.443
+  - Watch step 10, twice the fuel \| wrong \| heat stays the same
+  - Watch step 11, why it still smokes \| right \| not all of the air is where the fuel is
+  - Practise skill 1, water from propane \| right \| 484
+  - Practise skill 1, O₂ for petrol \| right \| 8, 4.5, 25
+  - Practise skill 1, O₂ left over \| right \| 5, 1055, 1372
+  - Practise skill 2, oxygen taken from the air \| right \| 99.7 kg
+  - Practise skill 2, CO₂ from a tank of petrol \| right \| 114, 8, 3.09, 118 kg
+  - Practise skill 2, fuel from CO₂ \| right \| 140, 3.14, 592 kg
+  - Practise skill 3, air for methane \| right \| 244 kg/s
+  - Practise skill 3, most fuel the air can burn \| wrong \| 25.6 for the oxygen, divided by 0.233 instead of multiplying
+  - Practise skill 3, air for petrol C₈H₁₆ \| wrong \| 1.714 for the oxygen, used 16 instead of 32
+  - Practise skill 4, oxygen left \| right \| 48, then 47.97 after a free rounding reminder
+  - Practise skill 4, φ in a 1960s front \| right \| 1.708, then 1.6 and 1.60 after a free rounding reminder
+  - Practise skill 4, φ at cruise with cooling air \| wrong \| 6.33, took the cooling air itself
+  - Practise skill 5, rearrange for mf \| wrong \| p*L/ma
+  - Practise skill 5, CO₂ formula \| wrong \| 44*c, forgot to divide by the fuel weight
+  - Practise skill 5, φ in the front \| right \| mf*L/(s*ma)
+  - Do, prediction \| wrong \| 50 %
+  - Do, air the fuel needs \| right \| 37.6 kg/s
+  - Do, φ of the whole combustor \| right \| 0.443
+  - Do, φ of the front \| wrong \| 0.111, multiplied by the share
+  - Do, smallest share \| right \| 36 %, found with the slider
+  - Do, why not all the air to the front \| right \| very lean, and hard to light again
+- Stuck points:
+  - Practise skill 3, petrol C₈H₁₆, step 2 \| Did not know how to build the oxygen per kg; hint 1 did not help, and "Show how" gave the sum
+  - Practise skill 5, rearrange for mf \| Shuffled the letters wrongly and the feedback was generic; the hint "Multiply both sides by ma, then divide by L" got me through
+
+### Scores (1–10) and cost
+
+| Persona | Clarity | Depth | Engagement | Come back | Trust | Status | Attempts | Cost | Prompt hash |
+|---|---|---|---|---|---|---|---|---|---|
+| P1 | 8 | 8 | 8 | 7 | 9 | complete | 1 | $3.02 | `349e2bae3522` |
+| P2 | 8 | 8 | 7 | 6 | 8 | complete | 1 | $2.87 | `a9ac94836b61` |
+| P4 | 9 | 7 | 8 | 7 | 7 | complete | 1 | $2.37 | `0aed9ff96ef0` |
+| P5 | 8 | 7 | 8 | 8 | 9 | complete | 1 | $3.19 | `42803ec01962` |
+| P6 | 8 | 7 | 8 | 7 | 7 | complete | 1 | $3.12 | `c536643bfad7` |
+| P3 | 9 | 5 | 7 | 6 | 8 | complete | 1 | $2.41 | `59539af76b14` |
+| P13 | 7 | 8 | 7 | 6 | 8 | complete | 1 | $2.02 | `7e3d58128643` |
+| novice | 8 | 8 | 8 | 7 | 9 | complete | 1 | $2.68 | `4e3adcb2b313` |

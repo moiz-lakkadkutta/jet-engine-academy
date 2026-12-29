@@ -24,6 +24,8 @@ const S = p => p.evaluate(() => { const it = document.querySelector('#practise .
 const next = async (p, more) => { await p.locator(more ? '#practise .fun-more' : '#practise .item > .go').click(); await p.waitForFunction(() => document.querySelector('#practise .item > .go')?.hidden !== false); };
 const sol = async p => { await wrong(p); await wrong(p, '0.0456'); await p.click('#practise .item [data-t=sol]'); await p.waitForFunction(() => document.querySelector('#practise .item > .go')?.hidden === false); };
 const parts = {
+  /* the mission "Lean or rich?": the learner gives the verdict on the rich flame before any words give it away */
+  async verdict(html, ok) { const p = await open(html); await p.click('#practise .skillnav button[data-s="b1.phi"]'); await p.waitForTimeout(50); await right(p); await p.waitForTimeout(30); await next(p); const v = await p.evaluate(() => ({ asks: !!__practice.P.judge, told: /Above 1: rich/.test(document.querySelector('#practise .item').innerText) })); ok(v.asks && !v.told, `b1.phi 2: the verdict is asked, and not told before (${JSON.stringify(v)})`); const k = await right(p); ok(/phi$/.test(k), `b1.phi 2: the verdict can be answered (${k})`); await shut(p, ok); },
   /* a mission's formula: the worked example above it is another formula, five fresh starts each */
   async derive(html, ok) { for (let k = 0; k < 5; k++) { const p = await open(html); await p.click('#practise .skillnav button[data-s="b1.derive"]'); await p.waitForTimeout(50); for (let i = 0; i < 3; i++) { const a = await S(p), n = await p.locator('#practise .worked').count(); ok(a.ex && (i || n === 1), `b1.derive ${i + 1}: the worked example does not give the answer of the problem under it (${n} example)`); await right(p); await p.waitForTimeout(30); if (i < 2) await next(p); } await shut(p, ok); } },
   async mission(html, ok, few) { const jobs = IDS.slice(0, few ? 1 : 9).flatMap(id => [[id, false], [id, true]]); await Promise.all([0, 1, 2, 3].map(async () => { while (jobs.length) { const [id, miss] = jobs.shift(), tag = `${id}${miss ? ', a miss in each' : ''}`, p = await open(html), kinds = []; await p.click(`#practise .skillnav button[data-s="${id}"]`); await p.waitForTimeout(50);
@@ -50,6 +52,7 @@ const RIGHT = 'right = id => Math.min(NEED, sk(id).right || 0)', plants = [
   ['mission', 'a miss costs a right answer', RIGHT, 'right = id => Math.min(NEED, sk(id).clean || 0)', /a miss in each: after answer/],
   ['mission', 'one kind all three times', 'const k = ORDER[id][right(id)];', 'const k = ORDER[id][0];', /three kinds/],
   ['mission', 'two problems of a mission changed over', "'b1.count': [1, 7, 3]", "'b1.count': [1, 3, 7]", /three kinds/],
+  ['verdict', 'no verdict in the mission', "o.first && asked('b1.phi', []) < 0 ? undefined", 'asked(\'b1.phi\', []) >= 0 ? undefined', /the verdict is asked/],
   ['derive', 'the worked example is the problem itself', 'ex = own ? F.offMission(draw) : draw();', 'ex = draw();', /does not give the answer/],
   ['mission', 'the rules are back above the problem', '.item.fun-short .meta :is(.streaklab,.streak,.todo),', '', /no rules/],
   ['mission', 'no way to practise more', 'go.nextElementSibling.onclick = run;', 'go.nextElementSibling.remove();', /two ways on/],
