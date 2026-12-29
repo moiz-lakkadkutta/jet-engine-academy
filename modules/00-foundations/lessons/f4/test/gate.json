@@ -1,0 +1,6 @@
+{
+  "tests": [
+    {"run": "referee.mjs"},
+    {"run": "skills.mjs"}
+  ]
+}

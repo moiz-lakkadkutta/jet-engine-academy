@@ -18,6 +18,8 @@ function judge(F) { const A = F.A, bad = [], near = (what, a, b, tol) => { if (!
   c('the rule holds from 15 % thrust', +(F.t15 <= A.RULE), 1, 0); c('the answer lies under 15 % thrust', +(F.ANS < A.N15), 1, 0);
   c('the two parts meet at one rate', F.hand / A.TAU, A.CLIMB, 1e-9);
   let v = A.TEA0; for (let i = 0; i < 2e5; i++) v += (A.ROOM - v) / A.TEATAU * 1e-4; c('tea after 20 minutes', F.tea(20), v, 2e-3);
+  /* the design task by hand: every step kept to 3 or to 4 figures, or exact, must still end at the same whole per cent */
+  for (const r3 of [v => +v.toPrecision(3), v => +v.toPrecision(4), v => v]) { const h = r3(A.CLIMB * A.TAU), l = r3(A.TAU * Math.log(r3(h / r3(100 - A.N95)))), climb = r3(A.CLIMB * r3(A.RULE - l)); c('the hand route ends at the answer', Math.ceil(r3(100 - h - climb)), F.ANS, 0); }
   return { n, bad }; }
 const r = judge(calc(s => s)); let fail = r.bad.length; for (const b of r.bad) console.log('FAIL ' + b);
 const PLANTS = [['thrust with speed cubed', 'N95: 97.9', 'N95: 98.3'], ['the climb left out', 'Math.max(0, g0 - hand) / A_.CLIMB + wait', '0 + wait'], ['log to the base 10', 'tau * Math.log(', 'tau * Math.log10('], ['degrees for radians', '2 * Math.PI / 60;', '360 / 60;'], ['the answer rounded down', 'Math.ceil(xLow)', 'Math.floor(xLow)']];
