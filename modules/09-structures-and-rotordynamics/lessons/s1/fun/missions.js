@@ -9,7 +9,7 @@ const M = [
   { key: 's1.root', where: 'practise', part: 'blade roots', c: '--fun-tail', name: 'Save the root', can: 'You can find the stress where a blade is held.', icon: 'M8 3H16V11L20 15V21H4V15L8 11Z' },
   { key: 's1.speed', where: 'practise', part: 'speed dial', c: '--fun-fan', name: 'How fast is too fast?', can: 'You can find the speed for a test, and the speed limit.', icon: 'M4 17A9 9 0 1 1 20 17ZM12 14L16 8M7 13H8M12 8V9' },
   { key: 's1.ring', where: 'practise', part: 'disc', c: '--fun-flow', name: 'Hold them all', can: 'You can find the force in the ring that holds the blades.', icon: 'M12 3A9 9 0 1 0 12 21A9 9 0 1 0 12 3M12 8A4 4 0 1 0 12 16A4 4 0 1 0 12 8' },
-  { key: 's1.derive', where: 'practise', part: 'computer', c: '--fun-violet', name: 'Make the area vanish', can: 'You can derive the formulas and turn them round.', icon: 'M4 5H20V16H4ZM9 20H15M12 16V20M8 9H16M8 12.500H13' },
+  { key: 's1.derive', where: 'practise', part: 'computer', c: '--fun-violet', name: 'Derive it yourself', can: 'You can derive the formulas and turn them round.', icon: 'M4 5H20V16H4ZM9 20H15M12 16V20M8 9H16M8 12.500H13' },
   { key: 'design', where: 'do', part: 'safety wall', c: '--fun-comb', solid: true, name: 'Slim the blade', can: 'You can shape a blade that holds twice the pull.', icon: 'M5 4H19L14 20H10Z' }
 ];
 /* ---- the picture: disc and blades turn about (240, 118) ---- */

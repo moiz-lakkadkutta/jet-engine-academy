@@ -14,7 +14,7 @@ const PARTS = { 'watch': ['motor', 'Find what helps a blade', 'You know what hel
   's1.root': ['blade roots', 'Save the root', 'You can find the stress where a blade is held.'],
   's1.speed': ['speed dial', 'How fast is too fast?', 'You can find the speed for a test, and the speed limit.'],
   's1.ring': ['disc', 'Hold them all', 'You can find the force in the ring that holds the blades.'],
-  's1.derive': ['computer', 'Make the area vanish', 'You can derive the formulas and turn them round.'],
+  's1.derive': ['computer', 'Derive it yourself', 'You can derive the formulas and turn them round.'],
   'design': ['safety wall', 'Slim the blade', 'You can shape a blade that holds twice the pull.'] };
 const KEYS = Object.keys(PARTS), SK = KEYS.filter(k => k.startsWith('s1.')), b = await chromium.launch({ args: ['--mute-audio'] });
 const open = async (html, hash = '') => { const c = await b.newContext({ viewport: { width: W, height: H }, hasTouch: W < 600, reducedMotion: 'reduce', colorScheme: 'dark' }), p = await c.newPage(); p.setDefaultTimeout(8000); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
