@@ -35,7 +35,7 @@ const LINES = [
   { t: 5.4, scene: 'trails', say: 'Behind them hang long, black trails of smoke.', moves: { trail: 0.6 } },
   { t: 8.9, scene: 'people', say: 'People on the ground have had enough!', moves: { crowd: 0.2 } },
   { t: 11.6, scene: 'engine', say: 'So engineers go back to one part of the engine... the part where the fire is.', moves: { glow: 2.8 } },
-  { t: 17, scene: 'clean', say: 'They change that part, not the fuel... and the smoke is gone.', moves: { fade: 2.6 } },
+  { t: 17, scene: 'clean', say: 'They change that part, not the fuel... and the black trails are gone.', moves: { fade: 2.6 } },
   { t: 21.6, scene: 'why', say: 'So why does a fire make smoke?', moves: { ask: 0.7 } },
   { t: 24.2, scene: 'ours', say: 'Our own engine has a fire in it, too.', moves: { lit: 0.9 } },
   { t: 27, scene: 'ours', say: 'Let’s find out what a fire needs!', moves: { needs: 0.6 } }];

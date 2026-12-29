@@ -61,7 +61,7 @@ Three right answers finish a mission.
 | weigh | kg of CO₂, water or oxygen for each kg of fuel; CO₂ of a flight | molecules compared instead of weights; carbon counted without its oxygen; 32 against 16 |
 | air | kg of air per kg of fuel, fuel-air ratio, air needed each second | stops at oxygen; × 0.233; 21 % instead of 23.3 %; ratio upside down |
 | phi | φ from fuel and air; the share of oxygen left (1 − φ, only when lean); air from φ | ratio upside down; φ taken as the share left; air of the whole core instead of the combustor |
-| derive | O₂ = x + y/4; air per kg from x and y; φ from flows | as above |
+| derive | O₂ = c + h/4; air per kg from x and y; φ from flows | as above |
 
 Hydrogen has no carbon: 0 kg of CO₂ is a true answer, so it is asked only for water, oxygen and air. No "mole" anywhere: we count molecules and use their weights. It is said once that chemists count in moles.
 
@@ -83,7 +83,7 @@ Hydrogen has no carbon: 0 kg of CO₂ is a true answer, so it is asked only for 
 | 4 | Weights 12, 1, 16. Fuel 167, CO₂ 44 | kg CO₂ per kg fuel: 3.16 |
 | 5 | The rest of the sum: 1 + 3.40 oxygen = 3.16 + 1.24 water. Nothing is lost (answers step 1) | none |
 | 6 | Oxygen is 23.3 % of the air's mass; nitrogen only comes along and gets hot | kg of air: 14.6 |
-| 7 | Turn it over: the perfect fuel-air ratio, 0.0685, for any fuel | formula: air per kg |
+| 7 | Turn it over: the perfect fuel-air ratio, 0.0685, for any fuel | formula: O₂ = c + h/4 (the full formula for air is in Practise: too much for P13 here) |
 | 8 | Compare any fire with it: φ. Below 1 lean, above 1 rich | φ of ESN 011 at take-off: 0.443 |
 | 9 | Lean: 56 % of the oxygen leaves the combustor unused. That is on purpose: it keeps the gas cool enough for the turbine (b2) | none |
 | 10 | **Asks first:** same air, twice the fuel. What happens to the heat? Then: the oxygen is shared, much of the carbon gets one O instead of two (CO). In a real flame the mixing is uneven, and some carbon gets no oxygen at all: soot | double / the same / less |

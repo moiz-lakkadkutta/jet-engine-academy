@@ -207,7 +207,8 @@ const fit = (o, ans) => { const typed = vs => vs.flatMap(v => [...ways.map(c => 
   o.tight = (o.traps || []).some(([x]) => Math.abs(x - ans) <= 1.51 * o.tol || Math.abs(figs(3)(x) - ans) <= 1.21 * o.tol); };
 const again = p => [p, ...(p.steps || [])].some((o, i, all) => { const a = o.ans ?? o.v; return o.tight || a !== undefined && [...(o.traps || []), ...(i && i === all.length - 1 ? p.traps || [] : [])].some(([t]) => Math.abs(t - a) <= least(o) || (o === p && Math.abs(figs(3)(t) - a) <= least(o))); });
 Object.values(S).forEach(s => { const g0 = s.gen, one = (r, o) => { const p = g0(r, o); if (p.via) fit(p, p.ans); (p.steps || []).forEach(x => { if (x.via) fit(x, x.v); else x.tol = least(x); }); return p; };
-  s.gen = s.raw = (r, o) => { let p = one(r, o); if (s.kind !== 'formula' && again(p)) { PIN = +String(K.LASTV).split(':').pop(); try { for (let n = 0; n < 200 && again(p); n++) p = one(r, o); } finally { PIN = null; } } return p; }; });
+  /* a count that comes out whole is printed and judged as one: 4 molecules, not 4.000 */
+  s.gen = s.raw = (r, o) => { let p = one(r, o); if (s.kind !== 'formula' && again(p)) { PIN = +String(K.LASTV).split(':').pop(); try { for (let n = 0; n < 200 && again(p); n++) p = one(r, o); } finally { PIN = null; } } if (s === S['b1.count'] && Number.isInteger(p.ans)) p.whole = true; if (s.kind !== 'formula') (p.steps || []).slice(0, -1).forEach(x => { if (x.unit === '' && Number.isInteger(x.v)) x.whole = true; }); return p; }; });
 K.add(S);
 /* where the unit's pictures are loaded, a number problem shows its own figure, symbols only (`tri` is the runtime's switch for `pic`) */
 Object.keys(S).forEach(id => { const s = window.JetSkills[id], g1 = s.gen, sym = () => window.B1P && window.B1P.sym && window.B1P.sym[id.slice(3)]; s.pic = sym; s.gen = (r, o) => { const p = g1(r, o); if (sym()) p.tri = true; [p, ...(p.steps || [])].forEach(x => { delete x.tight; }); return p; }; });

@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- built by tools/build-units.mjs from modules/06-combustion-fuels-emissions/lessons/b1/ (index.html, watch.html); inlined: kit/ui/tokens.css, kit/lesson/player.css, kit/story/story.js, kit/course/concepts.js, kit/course/course.js, kit/reference/reference.js, kit/lesson/player.js, kit/lesson/skills-runtime.js, docs/lessons/foundations/skills.js, modules/06-combustion-fuels-emissions/lessons/b1/skills.js, kit/lesson/practice.js, modules/06-combustion-fuels-emissions/lessons/b1/calc.js, kit/ui/temp.js, kit/lesson/pics.js, modules/06-combustion-fuels-emissions/lessons/b1/pics/common.js, modules/06-combustion-fuels-emissions/lessons/b1/pics/atoms.js, modules/06-combustion-fuels-emissions/lessons/b1/pics/fire.js, modules/06-combustion-fuels-emissions/lessons/b1/pics/do.js, modules/06-combustion-fuels-emissions/lessons/b1/do.js, kit/fun/missions.js, kit/fun/short.js, modules/06-combustion-fuels-emissions/lessons/b1/fun/missions.js, kit/fun/look.css, modules/06-combustion-fuels-emissions/lessons/b1/fun/look.css, kit/fun/open.js, modules/06-combustion-fuels-emissions/lessons/b1/fun/open-voice.js, modules/06-combustion-fuels-emissions/lessons/b1/fun/open.js, modules/06-combustion-fuels-emissions/lessons/b1/lesson.js, kit/fun/find.js, modules/06-combustion-fuels-emissions/lessons/b1/fun/quiet.js, kit/ui/theme.js, kit/lesson/unit.css, kit/fonts/inter-tight.woff2, kit/fonts/instrument-serif.woff2, kit/fonts/jetbrains-mono.woff2, kit/fonts/fonts.json. Edit the sources, not this file. -->
+<!-- built by tools/build-units.mjs from modules/06-combustion-fuels-emissions/lessons/b1/ (index.html, watch.html); inlined: kit/ui/tokens.css, kit/lesson/player.css, kit/story/story.js, kit/course/concepts.js, kit/course/course.js, kit/reference/reference.js, kit/lesson/player.js, kit/lesson/skills-runtime.js, docs/lessons/foundations/skills.js, modules/06-combustion-fuels-emissions/lessons/b1/skills.js, kit/lesson/practice.js, modules/06-combustion-fuels-emissions/lessons/b1/calc.js, kit/ui/temp.js, kit/lesson/pics.js, modules/06-combustion-fuels-emissions/lessons/b1/pics/common.js, modules/06-combustion-fuels-emissions/lessons/b1/pics/atoms.js, modules/06-combustion-fuels-emissions/lessons/b1/pics/fire.js, modules/06-combustion-fuels-emissions/lessons/b1/pics/do.js, modules/06-combustion-fuels-emissions/lessons/b1/do.js, kit/fun/missions.js, kit/fun/short.js, modules/06-combustion-fuels-emissions/lessons/b1/fun/missions.js, kit/fun/look.css, modules/06-combustion-fuels-emissions/lessons/b1/fun/look.css, kit/fun/open.js, modules/06-combustion-fuels-emissions/lessons/b1/fun/open-voice.js, modules/06-combustion-fuels-emissions/lessons/b1/fun/open.js, modules/06-combustion-fuels-emissions/lessons/b1/lesson.js, kit/fun/find.js, modules/06-combustion-fuels-emissions/lessons/b1/fun/quiet.js, kit/3d/geom.js, kit/3d/stage.js, kit/fun/view3d.js, modules/06-combustion-fuels-emissions/lessons/b1/fun/feed3d.js, kit/ui/theme.js, kit/lesson/unit.css, kit/fonts/inter-tight.woff2, kit/fonts/instrument-serif.woff2, kit/fonts/jetbrains-mono.woff2, kit/fonts/fonts.json. Edit the sources, not this file. -->
 <html lang="en">
 <head>
 <script>(function(){var d=document.documentElement,m=/(?:^#|[&,;])theme[=-](light|dark)\b/.exec(location.hash),t=m&&m[1];if(!t)try{t=localStorage.getItem('jet-theme')}catch(e){}if(t==='light'||t==='dark')d.classList.add('theme-'+t)})();</script>
@@ -4473,7 +4473,8 @@ const fit = (o, ans) => { const typed = vs => vs.flatMap(v => [...ways.map(c => 
   o.tight = (o.traps || []).some(([x]) => Math.abs(x - ans) <= 1.51 * o.tol || Math.abs(figs(3)(x) - ans) <= 1.21 * o.tol); };
 const again = p => [p, ...(p.steps || [])].some((o, i, all) => { const a = o.ans ?? o.v; return o.tight || a !== undefined && [...(o.traps || []), ...(i && i === all.length - 1 ? p.traps || [] : [])].some(([t]) => Math.abs(t - a) <= least(o) || (o === p && Math.abs(figs(3)(t) - a) <= least(o))); });
 Object.values(S).forEach(s => { const g0 = s.gen, one = (r, o) => { const p = g0(r, o); if (p.via) fit(p, p.ans); (p.steps || []).forEach(x => { if (x.via) fit(x, x.v); else x.tol = least(x); }); return p; };
-  s.gen = s.raw = (r, o) => { let p = one(r, o); if (s.kind !== 'formula' && again(p)) { PIN = +String(K.LASTV).split(':').pop(); try { for (let n = 0; n < 200 && again(p); n++) p = one(r, o); } finally { PIN = null; } } return p; }; });
+
+  s.gen = s.raw = (r, o) => { let p = one(r, o); if (s.kind !== 'formula' && again(p)) { PIN = +String(K.LASTV).split(':').pop(); try { for (let n = 0; n < 200 && again(p); n++) p = one(r, o); } finally { PIN = null; } } if (s === S['b1.count'] && Number.isInteger(p.ans)) p.whole = true; if (s.kind !== 'formula') (p.steps || []).slice(0, -1).forEach(x => { if (x.unit === '' && Number.isInteger(x.v)) x.whole = true; }); return p; }; });
 K.add(S);
 
 Object.keys(S).forEach(id => { const s = window.JetSkills[id], g1 = s.gen, sym = () => window.B1P && window.B1P.sym && window.B1P.sym[id.slice(3)]; s.pic = sym; s.gen = (r, o) => { const p = g1(r, o); if (sym()) p.tri = true; [p, ...(p.steps || [])].forEach(x => { delete x.tight; }); return p; }; });
@@ -5835,7 +5836,7 @@ svg.b1.b1 .wall{stroke:${INK2};stroke-width:4;fill:none;stroke-linejoin:round;st
 svg.b1.b1 .air{stroke:${INK};stroke-width:2.5;fill:none;stroke-linecap:round}
 svg.b1.b1 :is(.fuel,.at-C){fill:${INK}}svg.b1.b1 .ox{fill:${INK};fill-opacity:.42}svg.b1.b1 .ni{fill:${INK};fill-opacity:.14}svg.b1.b1 .soot{fill:${INK};fill-opacity:.62}
 svg.b1.b1 .at{stroke:${INK2};stroke-width:1.6}svg.b1.b1 .at-H{fill:${STAGE}}svg.b1.b1 .at-O{fill:color-mix(in srgb,${INK} 34%,${STAGE})}
-svg.b1.b1 text.l{font:600 13px var(--f-ui);stroke:none;text-anchor:middle}svg.b1.b1 text.l-C{fill:${STAGE}}
+svg.b1.b1 .l{fill:none;stroke:${INK};stroke-width:.2}svg.b1.b1 .l-C{stroke:${STAGE}}
 svg.b1.b1 .zone{fill:${INK};fill-opacity:.12}svg.b1.b1 .zone2{fill:${INK};fill-opacity:.05}
 ${J.revealCss('svg.b1.b1', 'b1swell')}`;
 const cue = (at, h, hi) => `<g${at == null ? '' : ` data-at="${at}"`}${hi == null ? '' : ` data-hi="${hi}"`}>${h}</g>`;
@@ -5858,7 +5859,9 @@ const twin = (tall, low, css = '') => { const k = css + tall + low; if (!twins.h
 const phone = (tall, low, lean) => (typeof innerHeight !== 'number' ? tall : Math.max(innerWidth, innerHeight) >= 800 ? twin(tall, low) : lean ? twin(tall, low, LEAN) : low);
 
 
-const ball = (x, y, r, k) => `<circle class="at at-${k}" cx="${(+x).toFixed(1)}" cy="${(+y).toFixed(1)}" r="${(+r).toFixed(1)}"/>${r >= 6.5 ? `<text class="l l-${k}" style="font-size:${Math.max(9, r * 1.15).toFixed(1)}px" x="${(+x).toFixed(1)}" y="${(y + Math.max(9, r * 1.15) * .36).toFixed(1)}">${k}</text>` : ''}`;
+
+const LETTER = { C: 'M.36 -.3A.46 .46 0 1 0 .36 .3', O: 'M0 -.46A.46 .46 0 1 1 0 .46A.46 .46 0 1 1 0 -.46Z', H: 'M-.32 -.44V.44M.32 -.44V.44M-.32 0H.32' };
+const ball = (x, y, r, k) => `<circle class="at at-${k}" cx="${(+x).toFixed(1)}" cy="${(+y).toFixed(1)}" r="${(+r).toFixed(1)}"/>${r >= 6 ? `<path class="l l-${k}" transform="translate(${(+x).toFixed(1)} ${(+y).toFixed(1)}) scale(${(r * .92).toFixed(1)})" d="${LETTER[k]}"/>` : ''}`;
 const mol = {
   co2: (x, y, r) => ball(x - r * 1.75, y, r, 'O') + ball(x + r * 1.75, y, r, 'O') + ball(x, y, r, 'C'),
   co: (x, y, r) => ball(x + r * .9, y, r, 'O') + ball(x - r * .9, y, r, 'C'),
@@ -5883,6 +5886,8 @@ Object.assign(P, { short, phone, INK, INK2, STAGE, STYLE, cue, txt, svg, arr, ba
 (function () {
 'use strict';
 const B = window.B1, P = window.B1P, { cue, txt, svg, arr, mol, stack, drop, flame, short, f } = P, K = B.K, M = B.CH4, L = {}, D = {};
+
+const CO2 = [[K.x * 12 / K.m, 'fuel'], [K.co2 - K.x * 12 / K.m, 'ox']], H2O = [[K.y / K.m, 'fuel'], [K.h2o - K.y / K.m, 'ox']], edge = (x, y, h) => `<path class="ln" d="M${x.toFixed(1)} ${y - 3}v${h + 6}"/>`;
 const q = (a, b) => `<g class="q0">${a}</g><g class="q1">${b}</g>`;
 
 L.hook = 'One kilogram of kerosene burns in a flame. Carbon dioxide comes out. How many kilograms?'; D.hook = `One kilogram of kerosene burns, and ${f(K.co2, 2)} kilograms of carbon dioxide come out.`;
@@ -5890,23 +5895,23 @@ P.hook = svg(480, 190, L.hook, `${cue(1, `${drop(66, 46, 62)}${txt(66, 142, '1 k
 P.hookShort = short(68, L.hook, `${cue(1, `${drop(16, 5, 30)}${txt(36, 22, '1 kg', 'big')}${txt(0, 58, 'kerosene', 'k')}${arr(80, 26, 100, 26)}${flame(124, 48, .8)}`)}${cue(2, `${arr(146, 26, 166, 26)}${mol.co2(206, 22, 11)}`)}${cue(4, q(txt(206, 58, '? kg CO₂', 'b', 'middle'), txt(206, 58, '3 kg and more', 'b', 'middle')))}`, { done: 'More than 3 kilograms of carbon dioxide come out.' });
 
 L.methane = 'One methane molecule: a carbon atom with four hydrogen atoms. After the fire, the carbon has two oxygen atoms, and each pair of hydrogens has one. How many oxygen molecules went in?'; D.methane = 'One methane and two oxygen molecules make one carbon dioxide and two waters.';
-P.methane = svg(480, 214, L.methane, `${cue(1, `${mol.ch4(56, 62, 21)}${txt(56, 136, 'CH₄', 'b', 'middle')}`)}${cue(3, arr(232, 62, 286, 62))}${cue(4, `${mol.co2(384, 34, 18)}${txt(446, 42, 'CO₂', 'b')}`)}${cue(5, `${mol.h2o(350, 100, 18)}${mol.h2o(414, 100, 18)}${txt(446, 108, 'H₂O', 'b')}`)}${cue(6, `${txt(112, 70, '+', 'big', 'middle')}${q(txt(178, 72, '? O₂', 'big', 'middle'), mol.o2(178, 40, 18) + mol.o2(178, 88, 18) + txt(178, 136, '2 O₂', 'b', 'middle'))}`)}${cue(2, txt(240, 190, 'the same atoms, before and after', 'k', 'middle'))}`.replace(/446/g, '432').replace(/384/g, '360').replace('350, 100', '330, 100'), { done: D.methane });
+P.methane = svg(480, 214, L.methane, `${cue(1, `${mol.ch4(56, 62, 21)}${txt(56, 136, 'CH₄', 'b', 'middle')}`)}${cue(3, arr(226, 62, 272, 62))}${cue(4, `${mol.co2(352, 30, 18)}${txt(424, 38, 'CO₂', 'b')}`)}${cue(5, `${mol.h2o(316, 96, 18)}${mol.h2o(384, 96, 18)}${txt(424, 104, 'H₂O', 'b')}`)}${cue(6, `${txt(112, 70, '+', 'big', 'middle')}${q(txt(174, 72, '? O₂', 'big', 'middle'), mol.o2(174, 40, 18) + mol.o2(174, 88, 18) + txt(174, 136, '2 O₂', 'b', 'middle'))}`)}${cue(2, txt(240, 190, 'the same atoms, before and after', 'k', 'middle'))}`, { done: D.methane });
 P.methaneShort = short(68, L.methane, `${cue(1, `${mol.ch4(18, 24, 11)}${txt(18, 60, 'CH₄', 'b', 'middle')}`)}${cue(3, arr(128, 26, 148, 26))}${cue(4, `${mol.co2(184, 25, 9.5)}${txt(184, 60, 'CO₂', 'b', 'middle')}`)}${cue(5, `${mol.h2o(228, 25, 9.5)}${mol.h2o(262, 25, 9.5)}${txt(245, 60, '2 H₂O', 'b', 'middle')}`)}${cue(6, `${txt(46, 31, '+', 'b', 'middle')}${q(txt(88, 32, '? O₂', 'big', 'middle'), mol.o2(70, 25, 9.5) + mol.o2(108, 25, 9.5) + txt(88, 60, '2 O₂', 'b', 'middle'))}`)}`, { done: D.methane });
 
 L.kero = `The average molecule of kerosene: a chain of ${K.x} carbon atoms with ${K.y} hydrogen atoms. ${K.x} carbon dioxides and ${f(K.water, 1)} waters come out. How many oxygen molecules does it need?`; D.kero = `One average kerosene molecule needs ${f(K.n, 2)} oxygen molecules.`;
 P.kero = svg(480, 212, L.kero, `${cue(1, `${mol.kero(240, 46, 19)}${txt(240, 112, 'C₁₂H₂₃', 'big', 'middle')}`)}${cue(2, `${txt(8, 152, `makes ${K.x} CO₂ and ${f(K.water, 1)} H₂O`, 'k')}`)}${cue(4, q(txt(8, 194, 'needs ? O₂', 'big'), txt(8, 194, `needs ${K.x} + ${f(K.y / 4, 2)} = ${f(K.n, 2)} O₂`, 'big')))}`, { done: D.kero });
-P.keroShort = short(68, L.kero, `${cue(1, `${mol.kero(96, 16, 8.6)}${txt(202, 21, 'C₁₂H₂₃', 'big')}`)}${cue(2, txt(0, 47, `makes ${K.x} CO₂ and ${f(K.water, 1)} H₂O`, 'k'))}${cue(4, q(txt(0, 65, 'needs ? O₂', 'b'), txt(0, 65, `needs ${K.x} + ${f(K.y / 4, 2)} = ${f(K.n, 2)} O₂`, 'b')))}`, { done: D.kero });
+P.keroShort = short(68, L.kero, `${cue(1, `${mol.kero(76, 16, 7)}${txt(164, 21, 'C₁₂H₂₃', 'big')}`)}${cue(2, txt(0, 48, `makes ${K.x} CO₂ and ${f(K.water, 1)} H₂O`, 'k'))}${cue(4, q(txt(0, 66, 'needs ? O₂', 'b'), txt(0, 66, `needs ${K.x} + ${f(K.y / 4, 2)} = ${f(K.n, 2)} O₂`, 'b')))}`, { done: D.kero });
 
 const W = K.x * K.wC;
 L.weigh = `Weights: carbon 12, hydrogen 1, oxygen 16. One fuel molecule weighs ${K.m}. One carbon dioxide weighs ${K.wC}, and ${K.x} of them come out. How much is that for one kilogram of fuel?`; D.weigh = `${W} divided by ${K.m} is ${f(K.co2, 2)}: one kilogram of fuel makes ${f(K.co2, 2)} kilograms of carbon dioxide.`;
-P.weigh = svg(480, 226, L.weigh, `${cue(1, `${P.ball(30, 24, 18, 'C')}${txt(56, 32, '12')}${P.ball(170, 24, 13, 'H')}${txt(192, 32, '1')}${P.ball(310, 24, 18, 'O')}${txt(336, 32, '16')}`)}${cue(2, `${txt(8, 82, `C₁₂H₂₃ weighs ${K.m}`, 'b')}${stack(8, 94, 24, .86, [[K.m, 'fuel']])}`)}${cue(3, txt(8, 152, `each CO₂ weighs 12 + 2 × 16 = ${K.wC}`))}${cue(5, q(txt(8, 206, `${K.x} CO₂ for each: ? kg from 1 kg`, 'b'), stack(8, 164, 24, .86, [[W, 'ox']]) + txt(8, 216, `${W} ÷ ${K.m} = ${f(K.co2, 2)} kg from 1 kg`, 'b')))}`, { done: D.weigh });
-P.weighShort = short(69, L.weigh, `${cue(1, txt(0, 13, 'C 12 · H 1 · O 16', 'k'))}${cue(2, txt(0, 31, `C₁₂H₂₃ weighs ${K.m}`, 'b'))}${cue(3, txt(280, 31, `CO₂ weighs ${K.wC}`, 'b', 'end'))}${cue(5, q(txt(0, 60, `${K.x} CO₂: ? kg from 1 kg of fuel`, 'b'), stack(0, 38, 7, .53, [[K.m, 'fuel']]) + stack(0, 38, 7, .53, [[W, 'ox']]).replace(/^/, '') + txt(0, 64, `${W} ÷ ${K.m} = ${f(K.co2, 2)} kg from 1 kg`, 'b')))}`, { done: D.weigh });
+P.weigh = svg(480, 226, L.weigh, `${cue(1, `${P.ball(30, 24, 18, 'C')}${txt(56, 32, '12')}${P.ball(170, 24, 13, 'H')}${txt(192, 32, '1')}${P.ball(310, 24, 18, 'O')}${txt(336, 32, '16')}`)}${cue(2, `${txt(8, 82, `C₁₂H₂₃ weighs ${K.m}`, 'b')}${stack(8, 94, 24, .86, [[K.m, 'fuel']])}`)}${cue(3, txt(8, 152, `each CO₂ weighs 12 + 2 × 16 = ${K.wC}`))}${cue(5, q(txt(8, 206, `${K.x} CO₂ for each: ? kg from 1 kg`, 'b'), stack(8, 164, 24, .86, [[K.x * 12, 'fuel'], [K.x * 32, 'ox']]) + txt(8, 216, `${W} ÷ ${K.m} = ${f(K.co2, 2)} kg from 1 kg`, 'b')))}`, { done: D.weigh });
+P.weighShort = short(69, L.weigh, `${cue(1, txt(0, 13, 'C 12 · H 1 · O 16', 'k'))}${cue(2, txt(0, 31, `C₁₂H₂₃ weighs ${K.m}`, 'b'))}${cue(3, txt(280, 31, `CO₂ weighs ${K.wC}`, 'b', 'end'))}${cue(5, q(txt(0, 60, `${K.x} CO₂: ? kg from 1 kg of fuel`, 'b'), stack(0, 38, 7, .53, [[K.x * 12, 'fuel'], [K.x * 32, 'ox']]) + txt(0, 64, `${W} ÷ ${K.m} = ${f(K.co2, 2)} kg from 1 kg`, 'b')))}`, { done: D.weigh });
 
 { const s = 100, tot = 1 + K.o;
-L.sum = `Two bars of the same length. In: 1 kilogram of fuel and ${f(K.o, 2)} kilograms of oxygen. Out: ${f(K.co2, 2)} kilograms of carbon dioxide and ${f(K.h2o, 2)} kilograms of water. Both are ${f(tot, 2)} kilograms.`;
-P.sum = svg(480, 206, L.sum, `${txt(8, 26, 'in', 'b')}${stack(8, 36, 34, s, [[1, 'fuel']])}${txt(58, 96, 'fuel 1', '', 'middle')}${cue(3, `${stack(8 + s, 36, 34, s, [[K.o, 'ox']])}${txt(278, 96, `oxygen ${f(K.o, 2)}`, '', 'middle')}`)}${cue(0, `${txt(8, 130, 'out', 'b')}${stack(8, 140, 34, s, [[K.co2, 'ox']])}${txt(166, 200, `CO₂ ${f(K.co2, 2)}`, '', 'middle')}`)}${cue(4, `${stack(8 + s * K.co2, 140, 34, s, [[K.h2o, 'ni']])}${txt(386, 200, `water ${f(K.h2o, 2)}`, '', 'middle')}${txt(448, 26, `${f(tot, 2)} kg`, 'b', 'end')}${txt(448, 130, `${f(tot, 2)} kg`, 'b', 'end')}`)}`);
+L.sum = `Two bars of the same length. In: 1 kilogram of fuel and ${f(K.o, 2)} kilograms of oxygen. Out: ${f(K.co2, 2)} kilograms of carbon dioxide and ${f(K.h2o, 2)} kilograms of water. Both are ${f(tot, 2)} kilograms. The carbon and the hydrogen came from the fuel, the rest from the air.`;
+P.sum = svg(480, 206, L.sum, `${txt(8, 26, 'in', 'b')}${stack(8, 36, 34, s, [[1, 'fuel']])}${txt(58, 96, 'fuel 1', '', 'middle')}${cue(3, `${stack(8 + s, 36, 34, s, [[K.o, 'ox']])}${txt(278, 96, `oxygen ${f(K.o, 2)}`, '', 'middle')}`)}${cue(0, `${txt(8, 130, 'out', 'b')}${stack(8, 140, 34, s, CO2)}${txt(166, 200, `CO₂ ${f(K.co2, 2)}`, '', 'middle')}`)}${cue(4, `${stack(8 + s * K.co2, 140, 34, s, H2O)}${edge(8 + s * K.co2, 140, 34)}${txt(386, 200, `water ${f(K.h2o, 2)}`, '', 'middle')}${txt(448, 26, `${f(tot, 2)} kg`, 'b', 'end')}${txt(448, 130, `${f(tot, 2)} kg`, 'b', 'end')}`)}`);
 const t = 63;
-P.sumShort = short(104, L.sum, `${txt(0, 12, 'in', 'b')}${stack(0, 17, 13, t, [[1, 'fuel']])}${txt(31, 45, 'fuel 1', '', 'middle')}${cue(3, `${stack(t, 17, 13, t, [[K.o, 'ox']])}${txt(170, 45, `oxygen ${f(K.o, 2)}`, '', 'middle')}`)}${cue(0, `${txt(0, 65, 'out', 'b')}${stack(0, 70, 13, t, [[K.co2, 'ox']])}${txt(100, 99, `CO₂ ${f(K.co2, 2)}`, '', 'middle')}`)}${cue(4, `${stack(t * K.co2, 70, 13, t, [[K.h2o, 'ni']])}${txt(237, 99, `water ${f(K.h2o, 2)}`, '', 'middle')}${txt(277, 12, `${f(tot, 2)} kg`, 'b', 'end')}${txt(277, 65, `${f(tot, 2)} kg`, 'b', 'end')}`)}`); }
+P.sumShort = short(104, L.sum, `${txt(0, 12, 'in', 'b')}${stack(0, 17, 13, t, [[1, 'fuel']])}${txt(31, 45, 'fuel 1', '', 'middle')}${cue(3, `${stack(t, 17, 13, t, [[K.o, 'ox']])}${txt(170, 45, `oxygen ${f(K.o, 2)}`, '', 'middle')}`)}${cue(0, `${txt(0, 65, 'out', 'b')}${stack(0, 70, 13, t, CO2)}${txt(100, 99, `CO₂ ${f(K.co2, 2)}`, '', 'middle')}`)}${cue(4, `${stack(t * K.co2, 70, 13, t, H2O)}${edge(t * K.co2, 70, 13)}${txt(237, 99, `water ${f(K.h2o, 2)}`, '', 'middle')}${txt(277, 12, `${f(tot, 2)} kg`, 'b', 'end')}${txt(277, 65, `${f(tot, 2)} kg`, 'b', 'end')}`)}`); }
 
 L.any = 'Any fuel: c carbon atoms and h hydrogen atoms. It makes c carbon dioxides and h over 2 waters. How many oxygen molecules does it need?'; D.any = 'Any fuel needs c + h/4 oxygen molecules.';
 P.any = svg(480, 200, L.any, `${cue(0, txt(240, 40, 'C<tspan dy="7" font-size="20">c</tspan><tspan dy="-7">H</tspan><tspan dy="7" font-size="20">h</tspan>', 'big', 'middle'))}${cue(3, `${txt(8, 92, 'carbon: c CO₂')}${txt(8, 126, 'hydrogen: h/2 H₂O')}`)}${cue(4, q(txt(8, 180, 'needs ? O₂', 'big'), txt(8, 180, 'needs c + h/4 O₂', 'big')))}`, { done: D.any });
@@ -5916,7 +5921,7 @@ P.anyShort = short(68, L.any, `${cue(0, txt(0, 18, 'C<tspan dy="4" font-size="11
 const two = (h, h2, label, a, b) => P.phone(svg(480, h, label, a), short(h2, label, b));
 P.sym = {
   get count() { return two(150, 62, 'Fuel and oxygen make carbon dioxide and water: the same atoms before and after.', `${mol.ch4(44, 56, 18)}${txt(92, 64, '+', 'big', 'middle')}${mol.o2(140, 56, 17)}${arr(184, 56, 228, 56)}${mol.co2(290, 56, 17)}${txt(348, 64, '+', 'big', 'middle')}${mol.h2o(396, 56, 17)}${[[44, 'fuel'], [140, 'O₂'], [290, 'CO₂'], [396, 'H₂O']].map(([x, t]) => txt(x, 122, t, 'k', 'middle')).join('')}`, `${mol.ch4(20, 22, 10)}${txt(46, 28, '+', 'b', 'middle')}${mol.o2(76, 22, 10)}${arr(102, 22, 126, 22)}${mol.co2(164, 22, 10)}${txt(200, 28, '+', 'b', 'middle')}${mol.h2o(232, 22, 10)}${[[20, 'fuel'], [76, 'O₂'], [164, 'CO₂'], [232, 'H₂O']].map(([x, t]) => txt(x, 57, t, 'k', 'middle')).join('')}`); },
-  get weigh() { return two(150, 62, 'Two bars of the same length: fuel and oxygen go in, carbon dioxide and water come out.', `${stack(8, 10, 28, 100, [[1, 'fuel'], [3.4, 'ox']])}${txt(58, 64, 'fuel', 'k', 'middle')}${txt(278, 64, 'oxygen', 'k', 'middle')}${stack(8, 82, 28, 100, [[3.16, 'ox'], [1.24, 'ni']])}${txt(166, 136, 'CO₂', 'k', 'middle')}${txt(386, 136, 'water', 'k', 'middle')}`, `${stack(0, 2, 10, 63, [[1, 'fuel'], [3.4, 'ox']])}${txt(31, 27, 'fuel', 'k', 'middle')}${txt(170, 27, 'oxygen', 'k', 'middle')}${stack(0, 34, 10, 63, [[3.16, 'ox'], [1.24, 'ni']])}${txt(100, 59, 'CO₂', 'k', 'middle')}${txt(237, 59, 'water', 'k', 'middle')}`); },
+  get weigh() { return two(150, 62, 'Two bars of the same length: fuel and oxygen go in, carbon dioxide and water come out.', `${stack(8, 10, 28, 100, [[1, 'fuel'], [3.4, 'ox']])}${txt(58, 64, 'fuel', 'k', 'middle')}${txt(278, 64, 'oxygen', 'k', 'middle')}${stack(8, 82, 28, 100, [...CO2, ...H2O])}${edge(8 + 100 * K.co2, 82, 28)}${txt(166, 136, 'CO₂', 'k', 'middle')}${txt(386, 136, 'water', 'k', 'middle')}`, `${stack(0, 2, 10, 63, [[1, 'fuel'], [3.4, 'ox']])}${txt(31, 27, 'fuel', 'k', 'middle')}${txt(170, 27, 'oxygen', 'k', 'middle')}${stack(0, 34, 10, 63, [...CO2, ...H2O])}${edge(63 * K.co2, 34, 10)}${txt(100, 59, 'CO₂', 'k', 'middle')}${txt(237, 59, 'water', 'k', 'middle')}`); },
   get air() { return two(110, 50, 'A bar of air. A little less than a quarter is oxygen, the rest is nitrogen.', `${txt(8, 24, 'air, by mass', 'b')}${stack(8, 36, 30, 460, [[B.A.O2M, 'ox'], [1 - B.A.O2M, 'ni']])}${txt(8, 96, 'oxygen 23.3 %')}${txt(468, 96, 'nitrogen', 'k', 'end')}`, `${txt(0, 12, 'air, by mass', 'b')}${stack(0, 18, 11, 279, [[B.A.O2M, 'ox'], [1 - B.A.O2M, 'ni']])}${txt(0, 46, 'oxygen 23.3 %')}${txt(279, 46, 'nitrogen', 'k', 'end')}`); },
   get phi() { return P.scaleSym(); },
   get derive() { return P.phone(svg(480, 70, 'Any fuel: c carbon atoms and h hydrogen atoms.', txt(240, 46, 'C<tspan dy="7" font-size="20">c</tspan><tspan dy="-7">H</tspan><tspan dy="7" font-size="20">h</tspan><tspan dy="-7"> + O₂ → CO₂ + H₂O</tspan>', 'big', 'middle')), short(30, 'Any fuel: c carbon atoms and h hydrogen atoms.', txt(140, 19, 'C<tspan dy="4" font-size="11">c</tspan><tspan dy="-4">H</tspan><tspan dy="4" font-size="11">h</tspan><tspan dy="-4"> + O₂ → CO₂ + H₂O</tspan>', 'big', 'middle'))); }
@@ -5938,7 +5943,7 @@ P.airShort = short(69, L.air, `${cue(1, `${stack(0, 1, 11, 279, [[B.A.O2M, 'ox']
 const X = (p, x0, w) => x0 + w * p / 2, scale = (x0, y, w, h) => `<rect class="ni" x="${x0}" y="${y}" width="${w / 2}" height="${h}"/><rect class="soot" x="${x0 + w / 2}" y="${y}" width="${w / 2}" height="${h}"/><rect class="ln2" x="${x0}" y="${y}" width="${w}" height="${h}"/>`;
 const pin = (x, y, h) => `<path class="ln" d="M${x.toFixed(1)} ${y}v${h}"/>`;
 L.phi = `A line of phi from 0 to 2. At 1 nothing is left over. Below 1 is lean, above 1 is rich. ESN 011 at take-off burns ${f(T.Wf, 3)} kilograms of fuel each second, with ${f(T.air, 1)} kilograms of air. Where is it?`; D.phi = `ESN 011 at take-off has a phi of ${f(T.phi, 3)}: lean.`;
-P.phi = svg(480, 222, L.phi, `${cue(2, `${scale(10, 58, 460, 26)}${txt(10, 112, '0', 'k')}${txt(470, 112, '2', 'k', 'end')}`)}${cue(3, `${pin(240, 48, 46)}${txt(240, 112, '1', 'b', 'middle')}${txt(240, 34, 'φ = 1: nothing left', '', 'middle')}`)}${cue(4, txt(62, 112, 'lean'))}${cue(5, txt(418, 112, 'rich', '', 'end'))}${cue(6, `${txt(8, 158, `ESN 011: ${f(T.Wf, 3)} kg/s fuel, ${f(T.air, 1)} kg/s air`)}${q(txt(8, 204, 'φ = ?', 'big'), `<path class="ln" d="M${X(T.phi, 10, 460).toFixed(1)} 184V88" marker-end="url(#b1-ah)"/>${txt(130, 210, `φ = ${f(T.phi, 3)}: lean`, 'big')}`)}`)}`, { done: D.phi });
+P.phi = svg(480, 222, L.phi, `${cue(2, `${scale(10, 58, 460, 26)}${txt(10, 112, '0', 'k')}${txt(470, 112, '2', 'k', 'end')}`)}${cue(3, `${pin(240, 48, 46)}${txt(240, 112, '1', 'b', 'middle')}${txt(240, 34, 'φ = 1: nothing left', '', 'middle')}`)}${cue(4, txt(46, 112, 'lean'))}${cue(5, txt(418, 112, 'rich', '', 'end'))}${cue(6, `${txt(8, 206, `ESN 011: ${f(T.Wf, 3)} kg/s fuel, ${f(T.air, 1)} kg/s air`)}${q(txt(8, 160, 'φ = ?', 'big'), `<path class="ln" d="M${X(T.phi, 10, 460).toFixed(1)} 160V88" marker-end="url(#b1-ah)"/>${txt(128, 160, `φ = ${f(T.phi, 3)}: lean`, 'big')}`)}`)}`, { done: D.phi });
 P.phiShort = short(69, L.phi, `${cue(2, `${scale(0, 2, 279, 10)}${txt(0, 27, '0', 'k')}${txt(279, 27, '2', 'k', 'end')}`)}${cue(3, `${pin(139.5, 0, 14)}${txt(139.5, 27, '1', 'b', 'middle')}`)}${cue(4, txt(34, 27, 'lean'))}${cue(5, txt(245, 27, 'rich', '', 'end'))}${cue(6, `${txt(0, 47, `fuel ${f(T.Wf, 3)} kg/s, air ${f(T.air, 1)} kg/s`)}${q(txt(0, 66, 'φ = ?', 'b'), `${pin(X(T.phi, 0, 279), 0, 14)}${txt(0, 66, `ESN 011: φ = ${f(T.phi, 3)}, lean`, 'b')}`)}`)}`, { done: D.phi });
 P.scaleSym = () => { const l = 'A line of phi from 0 to 2. At 1 nothing is left over. Below 1 is lean: air to spare. Above 1 is rich: too much fuel.'; return P.phone(svg(480, 120, l, `${scale(10, 40, 460, 26)}${pin(240, 32, 42)}${txt(240, 24, 'φ = 1', 'b', 'middle')}${txt(10, 98, 'lean: air to spare')}${txt(470, 98, 'rich: too much fuel', '', 'end')}`), short(48, l, `${scale(0, 18, 279, 10)}${pin(139.5, 15, 16)}${txt(139.5, 11, 'φ = 1', 'b', 'middle')}${txt(0, 44, 'lean: spare air')}${txt(279, 44, 'rich: spare fuel', '', 'end')}`)); };
 
@@ -5962,8 +5967,8 @@ P.front = svg(480, 300, L.front, `${cue(1, `${comb(40, 74, 1.9, 1, 4, 1)}${txt(2
 P.frontShort = short(100, L.front, `${cue(1, `${comb(10, 25, .7, 1, 4, 1)}${txt(112, 22, 'rich at the front:', 'b')}${txt(112, 40, 'smoke', 'b')}`)}${cue(3, `${comb(10, 76, .7, 3, 2, 0)}${txt(112, 73, 'more air there:', 'b')}${txt(112, 91, 'no smoke', 'b')}`)}`);
 
 L.end = 'The recipe in three lines: count the atoms, weigh them, compare the air there is with the air it needs.';
-P.end = svg(480, 190, L.end, cue(0, `${mol.o2(48, 34, 17)}${txt(104, 42, 'count: c + h/4 O₂', 'b')}${stack(18, 82, 26, 14, [[1, 'fuel'], [3.4, 'ox']])}${txt(104, 103, `weigh: ${f(K.air, 1)} kg of air for 1 kg`, 'b')}${pin(48, 144, 30)}${txt(104, 167, 'compare: φ, lean or rich', 'b')}`));
-P.endShort = short(84, L.end, cue(0, `${mol.o2(18, 14, 9)}${txt(46, 19, 'count: c + h/4 O₂', 'b')}${stack(2, 34, 13, 8, [[1, 'fuel'], [3.4, 'ox']])}${txt(46, 46, `weigh: ${f(K.air, 1)} kg of air for 1 kg`, 'b')}${pin(18, 60, 16)}${txt(46, 73, 'compare: φ, lean or rich', 'b')}`));
+P.end = svg(480, 190, L.end, cue(0, `${mol.o2(48, 34, 17)}${txt(104, 42, 'count: c + h/4 O₂', 'b')}${stack(18, 82, 26, 14, [[1, 'fuel'], [3.4, 'ox']])}${txt(104, 103, `weigh: ${f(K.air, 1)} kg of air for 1 kg`, 'b')}${scale(18, 148, 61.6, 22)}${pin(48.8, 142, 34)}${txt(104, 167, 'compare: φ, lean or rich', 'b')}`));
+P.endShort = short(84, L.end, cue(0, `${mol.o2(18, 14, 9)}${txt(46, 19, 'count: c + h/4 O₂', 'b')}${stack(2, 34, 13, 8, [[1, 'fuel'], [3.4, 'ox']])}${txt(46, 46, `weigh: ${f(K.air, 1)} kg of air for 1 kg`, 'b')}${scale(2, 61, 35.2, 12)}${pin(19.6, 58, 18)}${txt(46, 73, 'compare: φ, lean or rich', 'b')}`));
 })();
 </script>
 <script data-src="modules/06-combustion-fuels-emissions/lessons/b1/pics/do.js">
@@ -6427,7 +6432,7 @@ html.rm .fun-toast button,html.rm .fun-pic *{animation:none!important}
   & :is(.fuel,.at-C){fill:var(--fun-fuel)}
   & .at-H{fill:color-mix(in srgb,var(--fun-fuel) 38%,var(--stage,var(--surface)))}
   & :is(.ox,.at-O){fill:var(--fun-fan);fill-opacity:1}
-  & text.l-O{fill:var(--stage,var(--surface))}
+  & .l-O{stroke:var(--stage,var(--surface))}
   & .air{stroke:var(--fun-fan)}
 }
 </style>
@@ -6605,7 +6610,7 @@ const LINES = [
   { t: 5.4, scene: 'trails', say: 'Behind them hang long, black trails of smoke.', moves: { trail: 0.6 } },
   { t: 8.9, scene: 'people', say: 'People on the ground have had enough!', moves: { crowd: 0.2 } },
   { t: 11.6, scene: 'engine', say: 'So engineers go back to one part of the engine... the part where the fire is.', moves: { glow: 2.8 } },
-  { t: 17, scene: 'clean', say: 'They change that part, not the fuel... and the smoke is gone.', moves: { fade: 2.6 } },
+  { t: 17, scene: 'clean', say: 'They change that part, not the fuel... and the black trails are gone.', moves: { fade: 2.6 } },
   { t: 21.6, scene: 'why', say: 'So why does a fire make smoke?', moves: { ask: 0.7 } },
   { t: 24.2, scene: 'ours', say: 'Our own engine has a fire in it, too.', moves: { lit: 0.9 } },
   { t: 27, scene: 'ours', say: 'Let’s find out what a fire needs!', moves: { needs: 0.6 } }];
@@ -6644,7 +6649,7 @@ const S = [
     hints: ['Count the oxygen atoms that come out: in one CO₂ and in two H₂O.', 'Each O₂ molecule brings two atoms.'],
     traps: [[4, 'Those are oxygen atoms. Each O₂ molecule brings two: divide by 2.'], [1, 'That is enough for the carbon. The hydrogen needs oxygen too.'], [3, 'Four hydrogens make two waters, with one oxygen atom each. That is one O₂, not two.'], [5, 'Four hydrogens need two oxygen atoms: that is one O₂.'], [1.5, 'Four hydrogens make two waters, not one.']],
     why: 'One CO₂ holds two oxygen atoms, and two H₂O hold one each. That is four atoms, so two O₂ molecules.' },
-  say: 'Start with a small fuel: methane. One carbon atom, four hydrogen atoms. Fire makes no new atoms, and loses none. It only puts them together in a new way. Each carbon leaves with two oxygen atoms. Every two hydrogens leave with one, as water. So how many oxygen molecules does one methane need?',
+  say: 'Start with a small fuel: methane. One carbon atom, four hydrogen atoms. Fire makes no new atoms, and loses none. It only puts them together in a new way. Each carbon leaves with two oxygen atoms. Every two hydrogens leave with one oxygen atom, as water. So how many oxygen molecules, with two atoms each, does one methane need?',
   more: 'Methane is most of the gas in a gas cooker. The small number in a formula counts the atoms in front of it: CH₄ has one carbon and four hydrogens. Oxygen in the air goes in pairs: O₂ is one molecule with two atoms. That is why the oxygen atoms are counted first, and then divided by two.' },
 { ch: 1, pic: P.kero, get picNarrow() { return P.phone(P.kero, P.keroShort); },
   ask: { q: `The average kerosene molecule is C₁₂H₂₃. It burns completely. How many oxygen molecules, O₂, does it need?`, num: K.n, tol: 0.03, unit: 'molecules',
@@ -6652,18 +6657,18 @@ const S = [
     hints: ['One O₂ for each carbon.', 'One O₂ is enough for four hydrogens: 23 ÷ 4.'],
     traps: [[2 * K.n, 'Those are oxygen atoms. Each O₂ molecule brings two: divide by 2.'], [K.x + K.y / 2, 'Two hydrogens need one oxygen atom, and an O₂ has two. So divide 23 by 4.'], [K.x, 'That is enough for the carbon. The hydrogen needs oxygen too.'], [K.x + K.y, 'One O₂ is enough for four hydrogens: divide 23 by 4.'], [K.y / 4, 'That is for the hydrogen. Add one O₂ for each carbon.']],
     why: `${K.x} for the carbon and ${f(K.y / 4, 2)} for the hydrogen: ${f(K.n, 2)} O₂.` },
-  say: 'Kerosene is a mix of hundreds of molecules. We take the average: twelve carbons, twenty-three hydrogens. It’s an average, so half a molecule is fine. Count again. How much oxygen does it need now?',
-  more: `A real tank holds small and large molecules together, and each delivery is a little different. For the heat and the air, only the average matters. This course takes C₁₂H₂₃, as NASA’s tables do. If half a molecule feels strange, take a thousand: a thousand fuel molecules need ${f(1000 * K.n)} oxygen molecules. Chemists count in the same way, in packs called moles.` },
+  say: 'Kerosene is a mix of hundreds of kinds of molecules. We take the average: twelve carbons, twenty-three hydrogens. It’s an average, so a part of a molecule is fine. Count again. How many oxygen molecules does it need now?',
+  more: `A real tank holds small and large molecules together, and each delivery is a little different. For the heat and the air, only the average matters. This course takes C₁₂H₂₃, as NASA’s tables do. If a part of a molecule feels strange, take a thousand: a thousand fuel molecules need ${f(1000 * K.n)} oxygen molecules. Chemists count in the same way, in packs called moles.` },
 { ch: 2, pic: P.weigh, get picNarrow() { return P.phone(P.weigh, P.weighShort); },
   ask: { q: `One fuel molecule weighs ${K.m}. It makes ${K.x} CO₂, and each weighs ${K.wC}. How many kilograms of CO₂ does one kilogram of fuel make?`, num: K.co2, tol: 0.017, unit: 'kg',
     vals: [['fuel molecule', K.m, ''], ['one CO₂', K.wC, '']],
     hints: [`All the CO₂ of one fuel molecule weighs ${K.x} × ${K.wC}.`, `Then compare that with ${K.m}: divide.`],
     traps: [[K.wC / K.m, `That is one CO₂. Each fuel molecule makes ${K.x}.`], [K.x * A.C / K.m, 'That is the carbon alone. The oxygen in the CO₂ weighs too.'], [K.m / W, 'Inverted: put the CO₂ on top.'], [W, `That is for one fuel molecule of weight ${K.m}. Divide by ${K.m}.`], [K.x, 'That compares molecules. They do not weigh the same.']],
     why: `${K.x} × ${K.wC} = ${W}, and ${W} ÷ ${K.m} = ${f(K.co2, 2)}. It is the same in kilograms: one kilogram of fuel makes ${f(K.co2, 2)} kilograms of CO₂.` },
-  say: 'Now we weigh. Carbon weighs 12, hydrogen 1, oxygen 16. So our fuel molecule weighs 167. And each CO₂ weighs 44. Twelve of them leave the fire. What does that make, for one kilogram of fuel?',
+  say: 'Now we weigh. Carbon weighs 12, hydrogen 1, oxygen 16. So our fuel molecule weighs 167. And each CO₂ weighs 44. Twelve of them leave the fire. How much CO₂ is that, for one kilogram of fuel?',
   more: `The weights are only compared with each other: a carbon atom is as heavy as twelve hydrogen atoms. So you need no unit, and you may read them as kilograms. ${K.m} kilograms of fuel make ${W} kilograms of CO₂. The exact weights are 12.011, 1.008 and 15.999: rounding them changes our results by less than half a percent.` },
 { ch: 2, pic: P.sum, get picNarrow() { return P.phone(P.sum, P.sumShort, true); },
-  tone: 'warmly', say: 'More than three kilograms, from one kilogram of fuel! Where does the rest come from? From the air. 3.4 kilograms of oxygen went in, too. Add it up: 4.4 kilograms in... and 4.4 out. Nothing is lost.',
+  tone: 'warmly', say: 'More than three kilograms, from one kilogram of fuel! Where does the rest come from? From the air. 3.4 kilograms of oxygen went in, too. Add it up: 4.4 kilograms in... and, with the water, 4.4 out. Nothing is lost.',
   more: `The oxygen: ${f(K.n, 2)} molecules of weight ${K.wO}, divided by ${K.m}, is ${f(K.o, 2)} kilograms. The water: ${f(K.water, 1)} molecules of weight ${K.wH}, divided by ${K.m}, is ${f(K.h2o, 2)} kilograms. So the engine makes more than a kilogram of water for each kilogram of fuel. You do not see it: it leaves as a hot gas.` },
 { ch: 3, pic: P.air, get picNarrow() { return P.phone(P.air, P.airShort); },
   ask: { q: `One kilogram of kerosene needs ${f(K.o, 2)} kg of oxygen. ${OX} % of the air’s mass is oxygen. How many kilograms of air does it need?`, num: K.air, tol: 0.075, unit: 'kg',
@@ -6678,7 +6683,7 @@ const S = [
     hints: ['Do it as you did for kerosene: first the carbon, then the hydrogen.', 'One O₂ for each carbon. One O₂ for every four hydrogens.'],
     traps: [['c + h/2', 'Two hydrogens need one oxygen atom, and an O₂ has two: divide h by 4.'], ['2*c + h/2', 'Those are oxygen atoms. Each O₂ has two: divide by 2.'], ['c + h', 'One O₂ is enough for four hydrogens: divide h by 4.'], ['c', 'That is enough for the carbon. The hydrogen needs oxygen too.'], ['(c + h)/4', 'Only the hydrogen is divided by 4: each carbon takes a whole O₂.']],
     why: `c + h/4. For methane that is 1 + 4/4 = 2. For kerosene it is ${K.x} + ${K.y}/4 = ${f(K.n, 2)}.` },
-  tone: 'encouraging', say: 'That is the recipe for kerosene. Every fuel has its own. The steps never change: count the oxygen, weigh it, and turn it into air. Now write the first line for any fuel, with c carbons and h hydrogens. How much oxygen does it need?',
+  tone: 'encouraging', say: 'That is the recipe for kerosene. Every fuel has its own. The steps never change: count the oxygen, weigh it, and turn it into air. Now write the first line for any fuel, with c carbons and h hydrogens. How many oxygen molecules does it need?',
   more: `The next lines work for any fuel too. The oxygen weighs ${K.wO} × (c + h/4), and the fuel ${A.C} × c + h. Divide them: that is the oxygen for one kilogram of fuel. Then divide by ${A.O2M}, and you have the air. You practise this later. Books call a mix with nothing left over “stoichiometric”.` },
 { ch: 4, pic: P.phi, get picNarrow() { return P.phone(P.phi, P.phiShort); },
   eq: [['p|φ|v', 'e|=|o', 'n|fuel you have ÷ fuel the air can burn|v']],
@@ -6690,7 +6695,7 @@ const S = [
   say: 'Now compare a real fire with its recipe. Take the fuel you have, and divide it by the fuel the air could burn. That number is phi. At 1, nothing is left over. Below 1, the mix is lean: there is air to spare. Above 1, it is rich: there is too much fuel. Where is our engine, at take-off?',
   more: `Phi is the Greek letter φ. Its full name is the equivalence ratio. You can also find it from the air: the air the fuel needs, divided by the air it has. Not all the core’s air goes into the combustor. In ESN 011, ${f(100 * B.COOL)} percent of it goes round it, to cool the turbine. The older table in this module’s main page reads a little lower than ${f(T.phi, 3)}.` },
 { ch: 4, pic: P.lean, get picNarrow() { return P.phone(P.lean, P.leanShort, true); },
-  say: 'Lean! The fire uses less than half of the oxygen. The rest leaves the combustor, unused. That is no waste. All that extra air keeps the gas cool enough for the turbine.',
+  say: 'Lean! The fire uses less than half of the oxygen. The rest leaves the combustor, the part with the fire, unused. That is no waste. All that extra air keeps the gas cool enough for the turbine.',
   more: `In a lean fire, φ is the share of the oxygen that is used. Here ${f(T.used)} percent is used, and ${f(T.left)} percent is left. With nothing left over, the gas would be far too hot for the turbine behind it. How hot, and why, is the next unit. At cruise the engine is leaner still, with a φ of ${f(B.CR.phi, 2)}.` },
 
 { ch: 5, pic: P.rich, get picNarrow() { return P.phone(P.rich, P.richShort); }, find: 'Your turn first: what happens to the heat? Then you hear the answer.',
@@ -6698,17 +6703,17 @@ const S = [
     whyNot: ['More fuel gives more heat only while there is oxygen for it. Is there any left?', 'All the oxygen is still used. But now it must be shared among more carbon. What can each carbon get?', ''],
     hints: ['How much oxygen is left for the second half of the fuel?', 'A carbon that gets one oxygen atom gives much less heat than one that gets two.'],
     why: `By about a third, in a simple model of how the oxygen is shared. That is why too much fuel makes a fire weaker, not stronger.` },
-  say: 'The heat goes down! There was no oxygen left for more fuel. Now twice as many carbons must share it. Many get only one oxygen, and leave as carbon monoxide. That gives far less heat. In a real flame, the mixing is uneven, too. Some carbon gets no oxygen at all. That is soot.',
+  say: 'The heat goes down! There was no oxygen left for more fuel. Now twice as many carbons must share the same oxygen. Many get only one oxygen, and leave as carbon monoxide. Each of those gives far less heat. In a real flame, the mixing is uneven, too. Some carbon gets no oxygen at all. That is soot.',
   more: `The simple model gives each carbon one oxygen atom first. What is left goes to the hydrogen, and then to the carbon monoxide. With φ = 2 the same air then gives about ${f(third)} percent less heat than with φ = 1. Carbon monoxide, CO, is a poisonous gas that can still burn. It leaves with energy that the engine never gets.` },
 { ch: 5, pic: P.why, get picNarrow() { return P.phone(P.why, P.whyAskShort); },
   ask: { q: 'An engine takes in more than twice the air its fuel needs, and still makes smoke. How can that be?', choices: ['Not all of the air is where the fuel is', 'So much air cools the fuel, and it cannot burn', 'The nitrogen in the air burns to smoke'], ans: 0,
     whyNot: ['', 'The fuel does burn: the engine is running. Look at where the air goes in, and where the fuel does.', 'Smoke is mostly carbon, and carbon comes from the fuel. Look at where the air goes in, and where the fuel does.'],
     hints: ['φ counts all the air and all the fuel. Do they all meet at the same place?'],
     why: 'The fuel goes in at the front. Most of the air joins later, further back. So the front can be rich, although the whole combustor is lean.' },
-  tone: 'curious', say: 'Back to those black trails. Smoke is mostly carbon that never found its oxygen. But our engine has more than twice the air it needs... and an engine like that can still smoke. How can that be?',
-  more: 'NASA measured the smoke of jet engines in those years: it was about 96 percent carbon. The grains are far smaller than a hair is wide. There is so little of it that the engine loses almost no energy. But you can see it for miles.' },
+  tone: 'curious', say: 'Back to those black trails. Smoke is mostly carbon that did not burn. But our engine has more than twice the air it needs... and an engine like that can still smoke. How can that be?',
+  more: 'A NASA report of 1971 says what the smoke was: about 96 percent carbon. The grains are far smaller than a hair is wide. There is so little of it that the engine loses almost no energy. But you can see it for miles.' },
 { ch: 5, pic: P.front, get picNarrow() { return P.phone(P.front, P.frontShort, true); },
-  say: 'Phi is only an average. Those old engines were rich at the front, on purpose. A rich flame is easier to light again, high up. So engineers led more air to the front... and the smoke went away. But now, lighting it again is harder. Every engine has to find its place between the two.',
+  say: 'Phi is only an average. Those old engines had a rich flame at the front of the combustor, on purpose. If the flame goes out high up, a rich one is easier to light again. Then engineers sent more air to the front... and the black trails went away. But a leaner flame is harder to light again. Every engine has to find its place between the two.',
   more: 'High up, the air is thin and cold, and a flame that goes out must light again there. A rich front helps with that. Engineers call the front of a combustor the primary zone. Letting more air into it is called leaning it out. How the air is shared out over the whole combustor is unit b3.' },
 { ch: 5, pic: P.end, get picNarrow() { return P.phone(P.end, P.endShort, true); }, card: { kick: 'Next', title: 'Practise, then clear the smoke', body: 'Airliners, cars, cookers, candles and a rocket, with fresh numbers each time. Then choose how much air goes to the front of a smoky flame.', cta: { href: 'index.html#practise', label: 'Start practising ›' } },
   tone: 'warmly', say: 'So, the recipe for fire: count the atoms, weigh them, and compare. Then ask where the air really is. Now it’s your turn. You’ll set the air for a smoky flame... and clear the smoke!' }
@@ -6724,7 +6729,7 @@ window.LESSON = {
   next: { label: 'Next', title: 'start practising', href: 'index.html#practise' },
   calc: { x: K.x, y: K.y, m: K.m, n: K.n, n1000: 1000 * K.n, y4: K.y / 4, water: K.water, wC: K.wC, wH: K.wH, wO: K.wO, W, o: K.o, co2: K.co2, h2o: K.h2o, air: K.air, far: K.far, n2: K.n2, tot: 1 + K.o, C: A.C, O: A.O, O2M: A.O2M, O2p: 100 * A.O2M, O2N: 100 * A.O2N, ch4: B.CH4.n,
     Wf: T.Wf, airTO: T.air, need: T.need, phi: T.phi, used: T.used, left: T.left, could: T.air / K.air, cool: 100 * B.COOL, phiCR: B.CR.phi, third },
-  lit: [0, 1, 2, 3, 4, 0.3, 96, 100, 12.011, 1.008, 15.999],
+  lit: [0, 1, 2, 3, 4, 0.3, 1971, 96, 100, 12.011, 1.008, 15.999],
   asserts: [['the guess: about 3 kg', Math.abs(K.co2 / 3 - 1) < 0.06], ['ICAO’s 3.16', Math.abs(K.co2 - 3.16) < 0.005], ['nothing is lost', Math.abs(1 + K.o - K.co2 - K.h2o) < 1e-12], ['less than a quarter of the air is oxygen', A.O2M < 0.25], ['4.4 kilograms', Math.abs(1 + K.o - 4.4) < 0.01],
     ['the fire uses less than half of the oxygen', T.used < 50 && T.used > 40], ['more than twice the air it needs', T.air > 2 * T.need], ['about a third less heat at phi 2', Math.abs(third - 33.3) < 1.5], ['the heat falls from the start', B.heat(1.02) < 1 && B.heat(1.25) < B.heat(1.05)],
     ['rounded weights change the results by less than half a percent', Math.abs((12 * (12.011 + 31.998) / (12 * 12.011 + 23 * 1.008)) / K.co2 - 1) < 0.005 && Math.abs((17.75 * 31.998 / (12 * 12.011 + 23 * 1.008)) / K.o - 1) < 0.005]],
@@ -6776,6 +6781,943 @@ const quiet = v => { if (v && v.clips && Object.keys(v.clips).length) v.clips[st
 
 let L; Object.defineProperty(window, '__lesson', { configurable: true, enumerable: true, get: () => L, set: x => { L = x; const give = x && x.setVoice; if (give) x.setVoice = v => give(quiet(v)); } });
 })();
+</script>
+<script data-src="kit/3d/geom.js">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.JetGeom = api;
+  if (typeof require === 'function' && typeof module === 'object' && require.main === module) {
+    const r = api.selfTest(); process.exitCode = r.fail.length ? 1 : 0;
+  }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  'use strict';
+  const VERSION = '1.0.0';
+  const DEG = Math.PI / 180;
+  const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
+
+
+  function crPiece(P) {
+    if (P.length < 3) return P.map(p => p.slice());
+    const out = [], n = P.length;
+    const get = i => i < 0 ? [2 * P[0][0] - P[1][0], 2 * P[0][1] - P[1][1]] : i >= n ? [2 * P[n - 1][0] - P[n - 2][0], 2 * P[n - 1][1] - P[n - 2][1]] : P[i];
+    const tj = (ti, a, b) => ti + Math.pow(Math.hypot(b[0] - a[0], b[1] - a[1]) || 1e-6, 0.5);
+    for (let i = 0; i < n - 1; i++) {
+      const p0 = get(i - 1), p1 = P[i], p2 = P[i + 1], p3 = get(i + 2);
+      const t0 = 0, t1 = tj(t0, p0, p1), t2 = tj(t1, p1, p2), t3 = tj(t2, p2, p3);
+      for (let s = 0; s < 6; s++) {
+        const t = t1 + (t2 - t1) * s / 6;
+        const L = (a, b, ta, tb) => [((tb - t) * a[0] + (t - ta) * b[0]) / (tb - ta), ((tb - t) * a[1] + (t - ta) * b[1]) / (tb - ta)];
+        const A1 = L(p0, p1, t0, t1), A2 = L(p1, p2, t1, t2), A3 = L(p2, p3, t2, t3);
+        const B1 = L(A1, A2, t0, t2), B2 = L(A2, A3, t1, t3);
+        out.push(L(B1, B2, t1, t2));
+      }
+    }
+    out.push(P[n - 1].slice());
+    return out;
+  }
+  function smoothLine(P, corners) {
+    corners = corners || [];
+    const cut = [0];
+    P.forEach((p, i) => { if (i > 0 && i < P.length - 1 && corners.some(c => Math.abs(c - p[0]) < 1e-6)) cut.push(i); });
+    cut.push(P.length - 1);
+    let out = [];
+    for (let k = 0; k < cut.length - 1; k++) {
+      const piece = crPiece(P.slice(cut[k], cut[k + 1] + 1));
+      out = out.concat(k ? piece.slice(1) : piece);
+    }
+    return out;
+  }
+
+
+  function radiusAt(line, x) {
+    const n = line.length;
+    if (x <= line[0][0]) return line[0][1];
+    if (x >= line[n - 1][0]) return line[n - 1][1];
+    let lo = 0, hi = n - 1;
+    while (hi - lo > 1) { const m = (lo + hi) >> 1; if (line[m][0] <= x) lo = m; else hi = m; }
+    const a = line[lo], b = line[hi], dx = b[0] - a[0];
+    return dx < 1e-9 ? Math.max(a[1], b[1]) : a[1] + (b[1] - a[1]) * (x - a[0]) / dx;
+  }
+  function sliceLine(line, x0, x1) {
+    const out = [[x0, radiusAt(line, x0)]];
+    line.forEach(p => { if (p[0] > x0 + 1e-6 && p[0] < x1 - 1e-6) out.push(p.slice()); });
+    out.push([x1, radiusAt(line, x1)]);
+    return out;
+  }
+
+  function simplify(P, tol) {
+    if (P.length < 3) return P;
+    const keep = new Array(P.length).fill(false); keep[0] = keep[P.length - 1] = true;
+    (function rec(a, b) {
+      let md = 0, mi = -1; const [x0, y0] = P[a], [x1, y1] = P[b]; const dx = x1 - x0, dy = y1 - y0, len = Math.hypot(dx, dy) || 1e-9;
+      for (let i = a + 1; i < b; i++) { const d = Math.abs(dy * P[i][0] - dx * P[i][1] + x1 * y0 - y1 * x0) / len; if (d > md) { md = d; mi = i; } }
+      if (md > tol) { keep[mi] = true; rec(a, mi); rec(mi, b); }
+    })(0, P.length - 1);
+    return P.filter((p, i) => keep[i]);
+  }
+  function simplifyClosed(P, tol) {
+    let k = 1, md = 0; P.forEach((p, i) => { const d = Math.hypot(p[0] - P[0][0], p[1] - P[0][1]); if (d > md) { md = d; k = i; } });
+    const a = simplify(P.slice(0, k + 1), tol), b = simplify(P.slice(k).concat([P[0]]), tol);
+    return a.concat(b.slice(1, -1));
+  }
+  const signedArea = P => { let a = 0; for (let i = 0; i < P.length; i++) { const p = P[i], q = P[(i + 1) % P.length]; a += p[0] * q[1] - q[0] * p[1]; } return a / 2; };
+
+
+
+  function offsetLoop(line, th, side) {
+    const n = line.length, off = [];
+    const segN = i => { const dx = line[i + 1][0] - line[i][0], dr = line[i + 1][1] - line[i][1], l = Math.hypot(dx, dr) || 1e-9; return [-dr / l, dx / l]; };
+    for (let i = 0; i < n; i++) {
+      let nx, nr;
+      if (i === 0) [nx, nr] = segN(0); else if (i === n - 1) [nx, nr] = segN(n - 2);
+      else {
+        const a = segN(i - 1), b = segN(i); nx = a[0] + b[0]; nr = a[1] + b[1]; const l = Math.hypot(nx, nr) || 1e-9; nx /= l; nr /= l;
+        const c = Math.max(0.5, nx * b[0] + nr * b[1]); nx /= c; nr /= c;
+      }
+      off.push([line[i][0] + nx * th * side, Math.max(0, line[i][1] + nr * th * side)]);
+    }
+    let pts = line.map(p => p.slice()).concat(off.slice().reverse());
+    let tags = [];
+    for (let i = 0; i < n - 1; i++) tags.push('a');
+    tags.push('e');
+    for (let i = 0; i < n - 1; i++) tags.push('b');
+    tags.push('e');
+    if (signedArea(pts) < 0) { pts = pts.reverse(); const t = tags.slice(0, -1).reverse(); t.push(tags[tags.length - 1]); tags = t; }
+    return { pts, tags, base: line, off };
+  }
+
+  function bandLoop(lower, upper) {
+    const up = upper.slice(); if (Math.hypot(up[0][0] - lower[0][0], up[0][1] - lower[0][1]) < 1e-9) up.shift();
+    const pts = lower.map(p => p.slice()).concat(up.reverse().map(p => p.slice()));
+    const tags = pts.map((p, i) => i < lower.length - 1 ? 'a' : 'b');
+    return { pts, tags };
+  }
+
+  function axisLoop(line) {
+    const pts = [[line[0][0], 0]].concat(line.filter(p => true).map(p => p.slice()));
+    if (line[line.length - 1][1] > 1e-6) pts.push([line[line.length - 1][0], 0]);
+    const tags = pts.map(() => 'a');
+    return { pts: signedArea(pts) < 0 ? pts.reverse() : pts, tags };
+  }
+  const rectLoop = (x0, x1, r0, r1) => ({ pts: [[x0, r0], [x1, r0], [x1, r1], [x0, r1]], tags: ['a', 'e', 'b', 'e'] });
+
+
+  function section(chord, staggerDeg, camberDeg, tc, n) {
+    const m = 0.5 * Math.tan(camberDeg * Math.PI / 180 / 4);
+    const up = [], lo = [], us = [];
+    for (let k = 0; k <= n; k++) {
+      const u = (1 - Math.cos(Math.PI * k / n)) / 2;
+      const yc = 4 * m * u * (1 - u);
+      const yt = 5 * tc * (0.2969 * Math.sqrt(u) - 0.1260 * u - 0.3516 * u * u + 0.2843 * u * u * u - 0.1036 * u * u * u * u);
+      up.push([u, yc + yt]); lo.push([u, yc - yt]); us.push(u);
+    }
+    const s = staggerDeg * Math.PI / 180, cs = Math.cos(s), sn = Math.sin(s);
+    const loop = [], uu = [];
+    const put = (p, u) => { const x = p[0] - 0.5, y = p[1]; loop.push([chord * (x * cs - y * sn), chord * (x * sn + y * cs)]); uu.push(u); };
+    for (let k = 0; k <= n; k++) put(up[k], us[k]);
+    for (let k = n - 1; k >= 1; k--) put(lo[k], us[k]);
+    return { loop, u: uu, n };
+  }
+  const quad3 = (h, m, t, s) => h * (2 * s - 1) * (s - 1) + m * 4 * s * (1 - s) + t * s * (2 * s - 1);
+
+  function spanAt(a, s) {
+    if (a.length === 3) return quad3(a[0], a[1], a[2], s);
+    const n = a.length - 1, u = clamp(s, 0, 1) * n, i = Math.min(n - 1, Math.floor(u)), t = u - i;
+    const p0 = a[Math.max(0, i - 1)], p1 = a[i], p2 = a[i + 1], p3 = a[Math.min(n, i + 2)];
+    return 0.5 * ((2 * p1) + (-p0 + p2) * t + (2 * p0 - 5 * p1 + 4 * p2 - p3) * t * t + (-p0 + 3 * p1 - 3 * p2 + p3) * t * t * t);
+  }
+
+
+
+  function loftBlade(P, J, n, opts) {
+    opts = opts || {};
+    const pos = [], idx = [], lead = [];
+    const rings = [];
+    for (let j = 0; j < J; j++) {
+      const s = j / (J - 1);
+      const q = k => spanAt(P[k], s);
+      const sec = section(q('chord'), q('stagger'), q('camber'), q('tc'), n);
+      const span = P.radius ? q('radius') : s;
+      const sw = P.sweep ? q('sweep') : 0, ln = P.lean ? q('lean') : 0;
+      const ring = [];
+      sec.loop.forEach((p, k) => {
+        let a = p[0] + sw + (opts.x || 0), b = p[1] + ln, y = span, z = b;
+        if (opts.wrap) { y = span * Math.cos(b / span); z = span * Math.sin(b / span); }
+        ring.push(pos.length / 3); pos.push(a, y, z); lead.push(sec.u[k] < 0.08 ? 1 : 0);
+      });
+      rings.push(ring);
+    }
+    const M = rings[0].length;
+    for (let j = 0; j < J - 1; j++) for (let k = 0; k < M; k++) {
+      const a = rings[j][k], b = rings[j][(k + 1) % M], c = rings[j + 1][(k + 1) % M], d = rings[j + 1][k];
+      idx.push(a, d, b, b, d, c);
+    }
+
+    const cap = (ring, flip) => {
+      const base = pos.length / 3;
+      ring.forEach(i => { pos.push(pos[i * 3], pos[i * 3 + 1], pos[i * 3 + 2]); lead.push(lead[i]); });
+      const U = k => base + k, Lo = k => k === 0 ? base : k === n ? base + n : base + 2 * n - k;
+      for (let k = 0; k < n; k++) {
+        const t1 = [U(k), U(k + 1), Lo(k + 1)], t2 = [U(k), Lo(k + 1), Lo(k)];
+        [t1, t2].forEach(t => { if (t[0] === t[1] || t[1] === t[2] || t[0] === t[2]) return; if (flip) idx.push(t[0], t[2], t[1]); else idx.push(t[0], t[1], t[2]); });
+      }
+    };
+    cap(rings[J - 1], false);
+    if (opts.rootCap !== false) cap(rings[0], true);
+    return { pos, idx, lead };
+  }
+
+
+
+
+
+
+
+  function revolveArrays(loop, p0, p1, segs, o, triangulate) {
+    o = o || {};
+    const pts = loop.pts, tags = loop.tags || pts.map(() => 'a'), N = pts.length;
+    const full = (p1 - p0) >= 359.999;
+    const ns = Math.max(2, Math.ceil(segs * (p1 - p0) / 360));
+    const A0 = p0 * DEG, dA = (p1 - p0) * DEG / ns;
+    const B = [0, 1, 2].map(() => ({ pos: [], nor: [], uv: [], col: [], idx: [] }));
+    const en = [];
+    for (let i = 0; i < N; i++) { const a = pts[i], b = pts[(i + 1) % N]; const dx = b[0] - a[0], dr = b[1] - a[1], l = Math.hypot(dx, dr) || 1e-9; en.push([dr / l, -dx / l]); }
+    const cosLim = Math.cos(40 * DEG);
+    const vn = (i, e) => { const a = en[(i - 1 + N) % N], b = en[i]; if (a[0] * b[0] + a[1] * b[1] > cosLim) { const x = a[0] + b[0], y = a[1] + b[1], l = Math.hypot(x, y) || 1; return [x / l, y / l]; } return en[e]; };
+    const cfn = o.colorFn;
+    for (let i = 0; i < N; i++) {
+      const j = (i + 1) % N, pa = pts[i], pb = pts[j];
+      if (pa[1] < 1e-6 && pb[1] < 1e-6) continue;
+      if (Math.hypot(pb[0] - pa[0], pb[1] - pa[1]) < 1e-7) continue;
+      const na = vn(i, i), nb = (() => { const a = en[i], b = en[j]; if (a[0] * b[0] + a[1] * b[1] > cosLim) { const x = a[0] + b[0], y = a[1] + b[1], l = Math.hypot(x, y) || 1; return [x / l, y / l]; } return en[i]; })();
+      const bk = B[(o.gasTag && tags[i] === o.gasTag) ? 2 : 0];
+      const base = bk.pos.length / 3;
+      const ca = cfn ? cfn(pa[0]) : null, cb = cfn ? cfn(pb[0]) : null;
+      for (let k = 0; k <= ns; k++) {
+        const ph = A0 + k * dA, c = Math.cos(ph), s = Math.sin(ph);
+        bk.pos.push(pa[0], pa[1] * c, pa[1] * s, pb[0], pb[1] * c, pb[1] * s);
+        bk.nor.push(na[0], na[1] * c, na[1] * s, nb[0], nb[1] * c, nb[1] * s);
+        bk.uv.push(pa[0] * 3, ph * Math.max(pa[1], .05) * 3, pb[0] * 3, ph * Math.max(pb[1], .05) * 3);
+        if (ca) bk.col.push(ca.r, ca.g, ca.b, cb.r, cb.g, cb.b); else bk.col.push(1, 1, 1, 1, 1, 1);
+      }
+
+      const ph = A0 + dA * .5, c = Math.cos(ph), s = Math.sin(ph);
+      const want = [en[i][0], en[i][1] * c, en[i][1] * s];
+      const P = q => [bk.pos[q * 3], bk.pos[q * 3 + 1], bk.pos[q * 3 + 2]];
+      const triN = (a, b, d) => { const A = P(a), Bv = P(b), C = P(d); const u = [Bv[0] - A[0], Bv[1] - A[1], Bv[2] - A[2]], v = [C[0] - A[0], C[1] - A[1], C[2] - A[2]]; return [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]]; };
+      const a0 = base, b0 = base + 1, a1 = base + 2, b1 = base + 3;
+      const n1 = triN(a0, b0, b1), n2 = triN(a0, b1, a1);
+      const m1 = Math.hypot(...n1), m2 = Math.hypot(...n2);
+      const nn = m1 > m2 ? n1 : n2;
+      const flip = (nn[0] * want[0] + nn[1] * want[1] + nn[2] * want[2]) < 0;
+      const degA = pa[1] < 1e-6, degB = pb[1] < 1e-6;
+      for (let k = 0; k < ns; k++) {
+        const A = base + 2 * k, Bq = A + 1, A2 = A + 2, B2 = A + 3;
+        if (!degB) flip ? bk.idx.push(A, B2, Bq) : bk.idx.push(A, Bq, B2);
+        if (!degA) flip ? bk.idx.push(A, A2, B2) : bk.idx.push(A, B2, A2);
+      }
+    }
+    if (!full) {
+      if (typeof triangulate !== 'function') throw new Error('JetGeom.revolveArrays: a part turn needs a triangulate(contour) function');
+      const faces = triangulate(pts.map(p => [p[0], p[1]]));
+      [[p0, 1], [p1, -1]].forEach(([pd, sg]) => {
+        const ph = pd * DEG, c = Math.cos(ph), s = Math.sin(ph);
+        const nrm = [0, s * sg, -c * sg];
+        const bk = B[1], base = bk.pos.length / 3;
+        pts.forEach(p => { bk.pos.push(p[0], p[1] * c, p[1] * s); bk.nor.push(nrm[0], nrm[1], nrm[2]); bk.uv.push(p[0], p[1]); const cc = cfn ? cfn(p[0]) : null; cc ? bk.col.push(cc.r, cc.g, cc.b) : bk.col.push(1, 1, 1); });
+        faces.forEach(f => {
+          const A = [pts[f[0]][0], pts[f[0]][1] * c, pts[f[0]][1] * s], Bp = [pts[f[1]][0], pts[f[1]][1] * c, pts[f[1]][1] * s], C = [pts[f[2]][0], pts[f[2]][1] * c, pts[f[2]][1] * s];
+          const u = [Bp[0] - A[0], Bp[1] - A[1], Bp[2] - A[2]], v = [C[0] - A[0], C[1] - A[1], C[2] - A[2]];
+          const n = [u[1] * v[2] - u[2] * v[1], u[2] * v[0] - u[0] * v[2], u[0] * v[1] - u[1] * v[0]];
+          if (n[0] * nrm[0] + n[1] * nrm[1] + n[2] * nrm[2] < 0) bk.idx.push(base + f[0], base + f[2], base + f[1]); else bk.idx.push(base + f[0], base + f[1], base + f[2]);
+        });
+      });
+    }
+    return B;
+  }
+
+
+  function selfTest(log) {
+    const pass = [], fail = [];
+    const ok = (name, c, info) => (c ? pass : fail).push(name + (c || info == null ? '' : '  (' + info + ')'));
+    const deepFrozenCopy = v => JSON.parse(JSON.stringify(v));
+    const line = [[-3.2, .7], [-2.9, .7], [-2.3, .7], [-2.1, .62], [-1.9, .52], [-1.4, .58], [-.15, .68], [.05, .46], [.85, .46], [1, .62]];
+    const before = deepFrozenCopy(line);
+    const sm = smoothLine(line, [-.15, .05, .85]);
+    ok('smoothLine keeps the end points', sm[0][0] === line[0][0] && sm[sm.length - 1][0] === 1);
+    ok('smoothLine keeps the corners sharp', [-.15, .05, .85].every(x => sm.some(p => Math.abs(p[0] - x) < 1e-12)));
+
+    ok('smoothLine: 6 samples per segment, short pieces kept', sm.length === (6 * 6 + 1) + 1 + 1 + 1, sm.length);
+    ok('smoothLine does not change its input', JSON.stringify(line) === JSON.stringify(before));
+    ok('radiusAt interpolates and clamps', Math.abs(radiusAt(line, -2.2) - .66) < 1e-12 && radiusAt(line, -9) === .7 && radiusAt(line, 9) === .62);
+    ok('radiusAt at a vertical step takes the larger radius', radiusAt([[0, 1], [0, 2], [1, 2]], 0) === 1 && radiusAt([[0, 1], [1e-12, 2], [1, 2]], 5e-13) === 2);
+    const sl = sliceLine(line, -2.2, 0);
+    ok('sliceLine starts and ends on the cut', sl[0][0] === -2.2 && sl[sl.length - 1][0] === 0);
+    const ol = offsetLoop(sm, .03, 1);
+    ok('offsetLoop is closed and counter-clockwise', ol.pts.length === 2 * sm.length && signedArea(ol.pts) > 0);
+    ok('offsetLoop tags: one per edge, two end caps', ol.tags.length === ol.pts.length && ol.tags.filter(t => t === 'e').length === 2);
+    const ax = axisLoop(line);
+    ok('axisLoop is counter-clockwise and reaches the axis', signedArea(ax.pts) > 0 && ax.pts.filter(p => p[1] === 0).length === 2);
+    const rl = rectLoop(0, 1, .2, .3);
+    ok('rectLoop area', Math.abs(Math.abs(signedArea(rl.pts)) - .1) < 1e-12);
+    ok('simplify keeps ends and drops collinear points', simplify([[0, 0], [1, 0], [2, 0], [3, 1]], 1e-6).length === 3);
+    const sec = section(1, 30, 20, .1, 8);
+    ok('section: 2n points, chord 1 at stagger 30', sec.loop.length === 16 && Math.abs(Math.hypot(sec.loop[8][0] - sec.loop[0][0], sec.loop[8][1] - sec.loop[0][1]) - 1) < 2e-3);
+    ok('spanAt: 3 stations is the quadratic through them', [0, .5, 1].every((s, i) => Math.abs(spanAt([1, 3, 2], s) - [1, 3, 2][i]) < 1e-12));
+    ok('spanAt: 5 stations pass through the stations', [0, .25, .5, .75, 1].every((s, i) => Math.abs(spanAt([1, 2, 4, 3, 5], s) - [1, 2, 4, 3, 5][i]) < 1e-12));
+    const fam = { chord: [1, 1, 1], stagger: [30, 41, 52], camber: [30, 21, 12], tc: [.08, .06, .04] };
+    const bl = loftBlade(fam, 4, 6, { rootCap: false });
+    ok('loftBlade: vertex and index counts', bl.pos.length === 3 * (4 * 12 + 12) && bl.idx.length === 6 * 12 * 3 + 3 * 2 * 6 - 6 && bl.lead.length === bl.pos.length / 3, bl.pos.length + '/' + bl.idx.length);
+    ok('loftBlade: every index is a vertex', bl.idx.every(i => i >= 0 && i < bl.pos.length / 3));
+    const B = revolveArrays(ol, 0, 360, 32, { gasTag: 'a' });
+    ok('revolveArrays: full turn has no end caps', B[1].pos.length === 0 && B[0].pos.length > 0 && B[2].pos.length > 0);
+    ok('revolveArrays: normals are unit length', B[0].nor.every((v, i, a) => i % 3 || Math.abs(Math.hypot(a[i], a[i + 1], a[i + 2]) - 1) < 1e-9));
+    let threw = false; try { revolveArrays(ol, 0, 180, 32, {}); } catch (e) { threw = true; }
+    ok('revolveArrays: a part turn without a triangulator says so', threw);
+    const fan = c => { const f = []; for (let i = 1; i < c.length - 1; i++) f.push([0, i, i + 1]); return f; };
+    const H = revolveArrays(rectLoop(0, 1, .2, .3), 0, 90, 32, {}, fan);
+    ok('revolveArrays: a quarter turn has two end caps of 2 triangles', H[1].idx.length === 12 && H[0].idx.length === 4 * 8 * 6, H[0].idx.length);
+    const again = revolveArrays(ol, 0, 360, 32, { gasTag: 'a' });
+    ok('revolveArrays is deterministic', JSON.stringify(again) === JSON.stringify(B));
+    if (log !== false && typeof console !== 'undefined') {
+      pass.forEach(x => console.log('  ok   ' + x)); fail.forEach(x => console.log('  FAIL ' + x));
+      console.log('JetGeom ' + VERSION + ': ' + pass.length + ' passed, ' + fail.length + ' failed');
+    }
+    return { pass, fail };
+  }
+
+  return Object.freeze({
+    VERSION, DEG,
+    crPiece, smoothLine, radiusAt, sliceLine, simplify, simplifyClosed, signedArea,
+    offsetLoop, bandLoop, axisLoop, rectLoop,
+    section, aerofoil: section, quad3, spanAt, loftBlade, revolveArrays,
+    selfTest
+  });
+});
+</script>
+<script data-src="kit/3d/stage.js">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+(function (root, factory) {
+  const geom = (typeof module === 'object' && module.exports && typeof require === 'function') ? require('./geom.js') : root.JetGeom;
+  const api = factory(root, geom);
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  else root.Jet3D = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (root, JetGeom) {
+  'use strict';
+  const VERSION = '1.0.0';
+  const DEG = Math.PI / 180;
+  const DEFAULTS = Object.freeze({ fov: 30, exposure: 1.05, envBlur: 0.04, clear: 0x0c0f14, polarMin: 38, polarMax: 122, dprDesktop: 2, dprPhone: 1.5, dampingFactor: 0.08, rotateSpeed: 0.6 });
+
+  let lib = null;
+
+  const three = () => { const T = lib || root.THREE; if (!T) throw new Error('Jet3D: three.js is not loaded'); return T; };
+  function use(T) { lib = T; return api; }
+  const col = hex => new (three().Color)(hex);
+
+
+
+  function revolveSolid(loop, p0, p1, segs, o) {
+    const T3 = three();
+    const tri = contour => T3.ShapeUtils.triangulateShape(contour.map(p => new T3.Vector2(p[0], p[1])), []);
+    return packBuckets(JetGeom.revolveArrays(loop, p0, p1, segs, o, tri));
+  }
+  function packBuckets(B) {
+    const T3 = three();
+    const g = new T3.BufferGeometry();
+    const pos = [], nor = [], uv = [], cl = [], idx = [];
+    let off = 0; const groups = [];
+    B.forEach((b, m) => {
+      const vb = pos.length / 3;
+      pos.push(...b.pos); nor.push(...b.nor); uv.push(...b.uv); cl.push(...b.col);
+      if (b.idx.length) { groups.push([idx.length, b.idx.length, m]); for (let i = 0; i < b.idx.length; i++) idx.push(b.idx[i] + vb); }
+    });
+    g.setAttribute('position', new T3.Float32BufferAttribute(pos, 3));
+    g.setAttribute('normal', new T3.Float32BufferAttribute(nor, 3));
+    g.setAttribute('uv', new T3.Float32BufferAttribute(uv, 2));
+    g.setAttribute('color', new T3.Float32BufferAttribute(cl, 3));
+    g.setIndex(pos.length / 3 > 65535 ? new T3.Uint32BufferAttribute(idx, 1) : new T3.Uint16BufferAttribute(idx, 1));
+    groups.forEach(([s, c, m]) => g.addGroup(s, c, m));
+    g.computeBoundingSphere(); g.computeBoundingBox();
+    return g;
+  }
+
+  function mergeByMaterial(items) {
+    const T3 = three();
+    const byMat = new Map();
+    items.forEach(({ geo, mats }) => geo.groups.forEach(gr => {
+      const m = mats[gr.materialIndex] || mats[0];
+      if (!byMat.has(m)) byMat.set(m, []);
+      byMat.get(m).push([geo, gr.start, gr.count]);
+    }));
+    const pos = [], nor = [], uv = [], cl = [], idx = [], groups = [], mats = [];
+    const vbase = new Map();
+    items.forEach(({ geo }) => {
+      vbase.set(geo, pos.length / 3);
+      const a = geo.attributes;
+      pos.push(...a.position.array); nor.push(...a.normal.array); uv.push(...a.uv.array); cl.push(...a.color.array);
+    });
+    byMat.forEach((list, m) => {
+      const s = idx.length;
+      list.forEach(([geo, st, cnt]) => { const ix = geo.index.array, vb = vbase.get(geo); for (let i = st; i < st + cnt; i++) idx.push(ix[i] + vb); });
+      groups.push([s, idx.length - s, mats.length]); mats.push(m);
+    });
+    const g = new T3.BufferGeometry();
+    g.setAttribute('position', new T3.Float32BufferAttribute(pos, 3));
+    g.setAttribute('normal', new T3.Float32BufferAttribute(nor, 3));
+    g.setAttribute('uv', new T3.Float32BufferAttribute(uv, 2));
+    g.setAttribute('color', new T3.Float32BufferAttribute(cl, 3));
+    g.setIndex(pos.length / 3 > 65535 ? new T3.Uint32BufferAttribute(idx, 1) : new T3.Uint16BufferAttribute(idx, 1));
+    groups.forEach(([s, c, m]) => g.addGroup(s, c, m));
+    g.computeBoundingSphere(); g.computeBoundingBox();
+    items.forEach(({ geo }) => geo.dispose());
+    return { geo: g, mats };
+  }
+  function concatGeos(list) {
+    const T3 = three();
+    const pos = [], nor = [], idx = []; let vb = 0;
+    list.forEach(g => { const p = g.attributes.position.array, nn = g.attributes.normal.array; pos.push(...p); nor.push(...nn); const n = p.length / 3; if (g.index) { const ix = g.index.array; for (let i = 0; i < ix.length; i++) idx.push(ix[i] + vb); } else for (let i = 0; i < n; i++) idx.push(vb + i); vb += n; g.dispose(); });
+    const out = new T3.BufferGeometry(); out.setAttribute('position', new T3.Float32BufferAttribute(pos, 3)); out.setAttribute('normal', new T3.Float32BufferAttribute(nor, 3)); out.setIndex(idx); out.computeBoundingSphere(); return out;
+  }
+
+  function bladeGeo(arr, withLead) {
+    const T3 = three();
+    const g = new T3.BufferGeometry();
+    g.setAttribute('position', new T3.Float32BufferAttribute(arr.pos, 3));
+    g.setIndex(arr.idx);
+    if (withLead) {
+      const tiC = col('#8f969e'), le = col('#c9ced4'); const c = [];
+      arr.lead.forEach(v => { const k = v ? le : tiC; c.push(k.r, k.g, k.b); });
+      g.setAttribute('color', new T3.Float32BufferAttribute(c, 3));
+    }
+    g.computeVertexNormals(); g.computeBoundingSphere();
+    return g;
+  }
+
+
+  function canvasTex(w, h, draw, srgb) {
+    const T3 = three();
+    const c = root.document.createElement('canvas'); c.width = w; c.height = h;
+    const x = c.getContext && c.getContext('2d');
+    if (x) { try { draw(x, w, h); } catch (e) {} }
+    const t = new T3.CanvasTexture(c);
+    if (srgb) t.encoding = T3.sRGBEncoding;
+    return t;
+  }
+  function dotTex() {
+    const T3 = three();
+    const t = canvasTex(64, 64, (x, w, h) => { x.fillStyle = '#3a3f46'; x.fillRect(0, 0, w, h); x.fillStyle = '#1e2126'; for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) { x.beginPath(); x.arc(8 + i * 16 + (j % 2) * 8, 8 + j * 16, 3.2, 0, 7); x.fill(); } }, true);
+    t.wrapS = t.wrapT = T3.RepeatWrapping; t.repeat.set(4, 4); return t;
+  }
+  function spiralTex() {
+    const t = canvasTex(256, 256, (x, w, h) => {
+      x.fillStyle = '#22262c'; x.fillRect(0, 0, w, h);
+
+      x.strokeStyle = '#f4f1ea'; x.lineWidth = 18; x.lineCap = 'round';
+      x.beginPath(); for (let i = 0; i <= 60; i++) { const k = i / 60; x.lineTo(k * w, ((k * 1.5) % 1) * h); if (((k * 1.5) % 1) > .97) { x.stroke(); x.beginPath(); } } x.stroke();
+    }, true);
+    return t;
+  }
+
+
+
+
+  const MATDEF = Object.freeze({
+    paint: { c: '#e9e6df', m: 0, r: .42, phys: 1, cc: .6, ccr: .25 },
+    paintSatin: { c: '#e9e6df', m: 0, r: .55, phys: 1, cc: .3, ccr: .4 },
+    alu: { c: '#dfe3e8', m: 1, r: .12, env: 1.0 },
+    ti: { c: '#8f969e', m: 1, r: .34, env: 1.1 },
+    steel: { c: '#7c838b', m: 1, r: .40 },
+    nickel: { c: '#6e6a66', m: 1, r: .48 },
+    nickelT: { c: '#ffffff', m: 1, r: .48, vc: 1 },
+    linerGas: { c: '#2a2e34', m: 0, r: .85, map: 'dots' },
+    composite: { c: '#ffffff', m: 0, r: .5, map: 'spiral' },
+    liner: { c: '#3a2a22', m: .6, r: .6, e: '#ff5a1f', ek: 2.6 },
+    cold: { c: '#3c6ea8', m: 0, r: .6 }, amber: { c: '#c9963a', m: 0, r: .6 }, red: { c: '#c4472b', m: 0, r: .6 },
+    fadec: { c: '#1d2126', m: .3, r: .55 },
+    bolt: { c: '#b9bec5', m: 1, r: .25 },
+    groove: { c: '#5d6066', m: 0, r: .6 },
+    harness: { c: '#2b3036', m: .2, r: .5 },
+    status: { c: '#123322', m: 0, r: .4, e: '#6cffb0', ek: 1.6 },
+    fan: { c: '#ffffff', m: 1, r: .34, vc: 1, env: 1.1 },
+    bladeC: { c: '#8f969e', m: 1, r: .36 },
+    bladeS: { c: '#7c838b', m: 1, r: .42 },
+    hpt: { c: '#6e6a66', m: 1, r: .45, e: '#ff3d00', ek: .9 },
+    lpt: { c: '#6e6a66', m: 1, r: .48, e: '#ff3d00', ek: .18 },
+    dmetal: { c: '#aab1b9', m: 1, r: .3 },
+    dhole: { c: '#15110f', m: 0, r: .9 }
+  });
+
+
+  function materials(defs, opts) {
+    defs = defs || MATDEF; opts = opts || {};
+    const cache = new Map(), tex = {};
+    function make(key, part, role, heatT, spool, grp) {
+      const T3 = three();
+      const ck = [key, part, role, spool || '', heatT == null ? '' : Math.round(heatT * 3), grp || ''].join('|');
+      if (cache.has(ck)) return cache.get(ck);
+      const d = defs[key];
+      const P = { color: col(d.c), metalness: d.m, roughness: d.r, side: T3.FrontSide };
+      const m = d.phys ? new T3.MeshPhysicalMaterial(Object.assign(P, { clearcoat: d.cc, clearcoatRoughness: d.ccr })) : new T3.MeshStandardMaterial(P);
+      if (d.vc) m.vertexColors = true;
+      if (d.map === 'dots') { tex.dots = tex.dots || dotTex(); m.map = tex.dots; m.roughnessMap = tex.dots; }
+      if (d.map === 'spiral') { tex.spiral = tex.spiral || spiralTex(); m.map = tex.spiral; }
+      m.envMapIntensity = (d.env || 0.9);
+      const rec = { m, key, part, role, grp: grp || null, spool: spool || null, base: m.color.clone(), baseM: d.m, baseR: d.r, env: m.envMapIntensity, e: d.e ? col(d.e) : null, ek: d.ek || 0, heatT: heatT == null ? .1 : heatT, k: { dim: 1, heat: 0, hov: 0, tint: 0, fade: 1 } };
+      m.userData.rec = rec;
+      if (opts.onMake) opts.onMake(rec);
+      cache.set(ck, m);
+      return m;
+    }
+    return { make, cache, tex, defs, clear: () => cache.clear() };
+  }
+
+
+
+  const createGL = () => ({ r: null, composer: null, bloom: null, final: null, pmrem: null, ok: false, lost: false });
+
+  const FinalShader = Object.freeze({
+    uniforms: { tDiffuse: { value: null }, uRes: { value: null }, uCenter: { value: null }, uFrame: { value: 0 }, uGrain: { value: 1 } },
+    vertexShader: 'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+    fragmentShader: `uniform sampler2D tDiffuse;uniform vec2 uRes;uniform vec2 uCenter;uniform float uFrame;uniform float uGrain;varying vec2 vUv;
+vec3 aces(vec3 x){return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14),0.0,1.0);}
+vec3 toSRGB(vec3 c){vec3 lo=c*12.92;vec3 hi=1.055*pow(max(c,vec3(0.0)),vec3(1.0/2.4))-0.055;return mix(lo,hi,step(vec3(0.0031308),c));}
+void main(){vec3 c=texture2D(tDiffuse,vUv).rgb*1.05;c=aces(c);
+ float hd=0.5*length(uRes);float d=length(gl_FragCoord.xy-uCenter)/hd;c*=1.0-0.22*smoothstep(0.55,1.05,d);
+ float n=fract(sin(dot(gl_FragCoord.xy+vec2(uFrame*0.618,uFrame*0.377),vec2(12.9898,78.233)))*43758.5453);
+ c*=1.0+(n-0.5)*0.024*uGrain;
+ gl_FragColor=vec4(toSRGB(c),1.0);}`
+  });
+
+
+  function makeRenderer(GL, canvas, tier, opts) {
+    const T3 = three(); opts = opts || {};
+    const useComposer = tier !== 'low' && T3.EffectComposer && T3.RenderPass && T3.UnrealBloomPass && T3.ShaderPass;
+    const r = new T3.WebGLRenderer({ canvas, antialias: !useComposer, alpha: false, powerPreference: 'high-performance' });
+    r.outputEncoding = T3.sRGBEncoding;
+    r.physicallyCorrectLights = false;
+    r.setClearColor(opts.clear != null ? opts.clear : DEFAULTS.clear, 1);
+    GL.r = r;
+    GL.isGL2 = !!(r.capabilities && r.capabilities.isWebGL2);
+    return { r, useComposer };
+  }
+
+  function toneMap(r, exposure) { const T3 = three(); r.toneMapping = T3.ACESFilmicToneMapping; r.toneMappingExposure = exposure != null ? exposure : DEFAULTS.exposure; }
+
+
+  function setupComposer(GL, scene, cam, tierName, w, h, dpr, opts) {
+    const T3 = three(); opts = opts || {};
+    disposeComposer(GL);
+    const r = GL.r;
+    let type = T3.HalfFloatType;
+    if (!GL.isGL2 && !(r.extensions.has('OES_texture_half_float') && r.extensions.has('EXT_color_buffer_half_float'))) type = T3.UnsignedByteType;
+    if (GL.isGL2 && !r.extensions.has('EXT_color_buffer_float') && !r.extensions.has('EXT_color_buffer_half_float')) type = T3.UnsignedByteType;
+    const rt = new T3.WebGLRenderTarget(Math.round(w * dpr), Math.round(h * dpr), { type, samples: GL.isGL2 ? 4 : 0 });
+    const c = new T3.EffectComposer(r, rt);
+    c.addPass(new T3.RenderPass(scene, cam));
+    const div = tierName === 'high' ? 2 : 4;
+    const bloom = new T3.UnrealBloomPass(new T3.Vector2(Math.round(w * dpr / div), Math.round(h * dpr / div)), tierName === 'high' ? .55 : .45, .65, .92);
+    c.addPass(bloom);
+    const fin = new T3.ShaderPass(opts.final || FinalShader);
+    fin.uniforms.uRes.value = new T3.Vector2(w * dpr, h * dpr); fin.uniforms.uCenter.value = new T3.Vector2(w * dpr / 2, h * dpr / 2);
+    c.addPass(fin);
+    r.toneMapping = T3.NoToneMapping;
+    GL.composer = c; GL.bloom = bloom; GL.final = fin; GL.bloomDiv = div; GL.finalShader = opts.final || FinalShader;
+  }
+  function disposeComposer(GL) {
+    if (!GL.composer) return;
+    try { GL.composer.renderTarget1.dispose(); GL.composer.renderTarget2.dispose(); GL.bloom.dispose && GL.bloom.dispose(); } catch (e) {}
+    GL.composer = null; GL.bloom = null; GL.final = null;
+    if (GL.r) toneMap(GL.r);
+  }
+
+
+
+  function checkShaders(GL, cam, list) {
+    const T3 = three();
+    const r = GL.r; if (!r || !r.info || !r.info.programs) return [];
+    const bad = [];
+    const test = (mat, geo, inst, name) => {
+      const before = r.info.programs.length;
+      const sc = new T3.Scene();
+      const m = inst ? new T3.InstancedMesh(geo, mat, 1) : new T3.Mesh(geo, mat);
+      sc.add(m);
+      try { r.compile(sc, cam); } catch (e) { bad.push(name); return false; }
+      const progs = r.info.programs.slice(before);
+      const fail = progs.some(p => p.diagnostics && p.diagnostics.runnable === false);
+      if (fail) bad.push(name);
+      return !fail;
+    };
+    (list || []).forEach(([n, mesh, inst]) => {
+      if (!mesh) return;
+      if (!test(mesh.material, mesh.geometry, inst, n)) { mesh.visible = false; mesh.userData.broken = true; }
+    });
+    if (GL.final) {
+      const FS = GL.finalShader || FinalShader;
+      const pm = new T3.ShaderMaterial({ uniforms: T3.UniformsUtils.clone(FS.uniforms), vertexShader: FS.vertexShader, fragmentShader: FS.fragmentShader });
+      if (!test(pm, new T3.PlaneGeometry(1, 1), 0, 'final')) disposeComposer(GL);
+    }
+    return bad;
+  }
+
+
+  function environment(r, scene, opts) {
+    const T3 = three(); opts = opts || {};
+    try {
+      const pm = new T3.PMREMGenerator(r);
+      const tex = pm.fromScene(new T3.RoomEnvironment(), opts.blur != null ? opts.blur : DEFAULTS.envBlur).texture;
+      scene.environment = tex;
+      if (opts.gl) opts.gl.pmrem = pm; else pm.dispose();
+      return tex;
+    } catch (e) { if (opts.onError) opts.onError(e); return null; }
+  }
+
+  const api = Object.freeze({
+    VERSION, DEG, DEFAULTS, use, three,
+    revolveSolid, packBuckets, mergeByMaterial, concatGeos, bladeGeo,
+    canvasTex, dotTex, spiralTex, MATDEF, materials,
+    createGL, FinalShader, makeRenderer, toneMap, setupComposer, disposeComposer, checkShaders, environment
+  });
+  return api;
+});
+</script>
+<script data-src="kit/fun/view3d.js">
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+(function (root) {
+'use strict';
+const DEG = Math.PI / 180, clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const POLAR = [38, 100], ZOOM = [1, 4];
+const orbit = (v, daz, dpol) => ({ ...v, az: ((v.az + daz + 180) % 360 + 360) % 360 - 180, pol: clamp(v.pol + dpol, POLAR[0], POLAR[1]) });
+const zoomBy = (v, k) => ({ ...v, zoom: clamp(v.zoom * k, ZOOM[0], ZOOM[1]) });
+
+const keyView = (v, key) => ({ ArrowLeft: () => orbit(v, 5, 0), ArrowRight: () => orbit(v, -5, 0), ArrowUp: () => orbit(v, 0, 5), ArrowDown: () => orbit(v, 0, -5),
+  '+': () => zoomBy(v, 1.25), '=': () => zoomBy(v, 1.25), '-': () => zoomBy(v, 1 / 1.25) }[key] || (() => null))();
+
+const watchdog = (s, ms, cap) => { s = ms > 33 ? { ...s, slow: s.slow + 1, fast: 0 } : ms < 20 ? { ...s, slow: 0, fast: s.fast + 1 } : { ...s, slow: 0, fast: 0 };
+  if (s.slow >= 30) return { dpr: Math.max(1, s.dpr - .25), slow: 0, fast: 0 };
+  if (s.fast >= 120) return { dpr: Math.min(cap, s.dpr + .25), slow: 0, fast: 0 }; return s; };
+
+const fit = (w, h, aspect, fov) => Math.max(w / aspect, h) / Math.tan(fov / 2 * DEG);
+const PURE = { POLAR, ZOOM, orbit, zoomBy, keyView, watchdog, fit };
+if (typeof document === 'undefined') { root.JetView3D = PURE; return; }
+
+const D = document, CDN = 'https://cdn.jsdelivr.net/npm/three@0.147.0/';
+const LIBS = [['build/three.min.js', 'sha384-vV17nr/rMaJqmeZkFUzXLpHdQ+ME5QHKdydaqqN+3Ga39RJlNrTatJxHwGV4ml2C'],
+  ['examples/js/environments/RoomEnvironment.js', 'sha384-NG9Vjao8FDKsRPhzsQGvMRSCrkgzJlysZlYZ69P52mH1tEpkurCHq0M8jbSP7/gl']];
+const script = ([path, integrity]) => new Promise((res, rej) => { const s = D.createElement('script'); s.src = CDN + path; s.integrity = integrity; s.crossOrigin = 'anonymous'; s.onload = res; s.onerror = () => { s.remove(); rej(new Error('three.js did not load')); }; D.head.append(s); });
+const webgl = () => { try { const g = D.createElement('canvas').getContext('webgl2'); if (!g) return false; const x = g.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return true; } catch (e) { return false; } };
+let asked = null;
+const ready = () => asked = asked || (async () => { if (!webgl()) return false; try { if (!root.THREE) await script(LIBS[0]); if (!root.THREE.RoomEnvironment) await script(LIBS[1]); return true; } catch (e) { asked = null; return false; } })();
+const RM = () => matchMedia('(prefers-reduced-motion:reduce)').matches || D.documentElement.classList.contains('rm');
+const phone = () => matchMedia('(max-width:599.98px),(max-height:520px)').matches;
+const icon = d => `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>`;
+
+const CSS = `
+.jv-open{position:absolute;top:0;right:var(--sp-3);z-index:var(--z-hint);display:flex;align-items:center;min-height:var(--ctl-h);padding:0;border:0;background:none;color:var(--ink);font:500 15px var(--f-ui);cursor:pointer;border-radius:var(--r-pill)}
+.jv-open span{display:flex;align-items:center;gap:var(--sp-2);height:34px;box-sizing:border-box;padding:0 var(--sp-3);border-radius:inherit;border:1px solid var(--fun-go,var(--ink-2));background:var(--stage-raise)}
+.jv-open[hidden],.jv[hidden],.jv [hidden]{display:none!important}
+.jv-open svg,.jv button svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.jv{position:absolute;top:0;left:0;bottom:0;width:calc(100% - var(--u-sheet-w));z-index:var(--z-panel);display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;background:var(--stage);color:var(--ink);font:16px/1.4 var(--f-ui)}
+.jv-top{display:flex;align-items:center;justify-content:space-between;gap:var(--sp-2);padding:var(--sp-1) var(--sp-3) 0 var(--sp-4)}
+.jv h2{margin:0;font:600 18px/1.3 var(--f-ui);color:var(--ink)}.jv h2:focus{outline:none}
+.jv button{display:inline-flex;align-items:center;justify-content:center;gap:var(--sp-2);min-width:var(--ctl-h);min-height:var(--ctl-h);padding:0 var(--sp-3);border-radius:var(--r-pill);border:1px solid var(--ink-2);background:transparent;color:var(--ink);font:500 15px var(--f-ui);cursor:pointer;touch-action:manipulation}
+.jv button.ic{padding:0}
+.jv button.go{background:var(--fun-go,var(--ink));border-color:var(--fun-go,var(--ink));color:var(--fun-on-go,var(--stage));font-weight:600}
+.jv-fix{position:sticky;top:0;z-index:1;flex:1 0 auto;display:flex;flex-direction:column;background:var(--stage)}
+.jv-side{display:contents}
+.jv-view{position:relative;flex:1 0 170px;min-height:170px;margin:0 var(--sp-2);border-radius:var(--r-m);overflow:hidden;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.jv-view:active{cursor:grabbing}
+.jv-view canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.jv :is(button,input,.jv-view):focus-visible,.jv-open:focus-visible{outline:3px solid var(--focus);outline-offset:-1px}
+.jv-lost{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;gap:var(--sp-3);background:var(--stage)}.jv-lost p{margin:0}
+.jv-turn{display:flex;flex-wrap:wrap;justify-content:center;gap:4px;padding:var(--sp-2) var(--sp-3) var(--sp-4)}
+.jv{scroll-padding-top:240px}
+@media (max-width:599.98px),(max-height:520px){.jv{width:100%}}
+@media (max-width:599.98px){.jv-open{align-items:flex-start;font-size:14px;right:var(--sp-2)}.jv-open span{height:28px;margin-top:3px;padding:0 10px;gap:6px}}
+@media (max-height:520px){.jv{scroll-padding-top:200px}.jv-view{flex-basis:120px;min-height:112px}}
+@media (max-height:520px) and (min-width:560px){.jv{display:grid;overflow:hidden;grid-template:auto minmax(0,1fr) / minmax(0,1fr) minmax(0,1fr);grid-template-areas:"top top" "fix side"}.jv-top{grid-area:top}.jv-fix{grid-area:fix;position:static;min-height:0}.jv-side{grid-area:side;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain}}`;
+const TURNS = [['left', 'Turn left', 'M15 5l-7 7 7 7', 'ArrowLeft'], ['right', 'Turn right', 'M9 5l7 7-7 7', 'ArrowRight'], ['up', 'Tip up', 'M5 15l7-7 7 7', 'ArrowUp'], ['down', 'Tip down', 'M5 9l7 7 7-7', 'ArrowDown'],
+  ['out', 'Zoom out', 'M5 12h14', '-'], ['in', 'Zoom in', 'M5 12h14M12 5v14', '+'], ['reset', 'Back to the first view', 'M4 5v5h5M4.6 10A8 8 0 1 1 4 13', 'Home']];
+let styled = false;
+
+function panel(o) {
+  const main = D.getElementById('u-main'), stage = D.getElementById('u-stage'), sheet = D.getElementById('u-sheet'); if (!main || !stage || !sheet) return null;
+  if (!styled) { styled = true; const s = D.createElement('style'); s.textContent = CSS; D.head.append(s); }
+  if (o.css) { const s = D.createElement('style'); s.textContent = o.css; D.head.append(s); }
+  let box = null, view, canvas, ctx = null, v = null, key = null, openB = null, broken = false, raf = 0, tPrev = 0, seen = true, dog = null, frames = 0, ms = [], cost = [];
+  const $ = s => box.querySelector(s), isOpen = () => !!box && !box.hidden, cap = () => Math.min(root.devicePixelRatio || 1, phone() ? 1.5 : 2);
+  const awake = () => ctx && isOpen() && !D.hidden && seen;
+
+
+  function build() {
+    const T = root.THREE, J = root.Jet3D, GL = J.createGL(); canvas = D.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true'); view.prepend(canvas);
+    const { r } = J.makeRenderer(GL, canvas, 'low', { clear: new T.Color(getComputedStyle(box).backgroundColor) }); J.toneMap(r);
+    const scene = new T.Scene(), cam = new T.PerspectiveCamera(J.DEFAULTS.fov, 1, .1, 80); J.environment(r, scene);
+    ctx = { T, J, r, scene, cam, view, box }; dog = { dpr: cap(), slow: 0, fast: 0 };
+    canvas.addEventListener('webglcontextlost', e => { e.preventDefault(); if (ctx && ctx.r === r) { stop(); $('.jv-lost').hidden = false; } });
+    o.build(ctx); size();
+  }
+  function drop() { if (!ctx) return; stop(); const c = ctx; ctx = null; c.scene.traverse(x => { if (x.geometry) x.geometry.dispose(); if (x.material) [].concat(x.material).forEach(m => { if (m.map) m.map.dispose(); m.dispose(); }); }); if (c.scene.environment) c.scene.environment.dispose(); c.r.dispose(); canvas.remove(); }
+  function size() { if (!ctx) return; const w = view.clientWidth, h = view.clientHeight; if (!w || !h) return; ctx.r.setPixelRatio(dog.dpr); ctx.r.setSize(w, h, false); ctx.cam.aspect = w / h; ask(); }
+  const place = () => { o.place(ctx, v); ctx.cam.zoom = v.zoom; ctx.cam.updateProjectionMatrix(); ctx.cam.updateMatrixWorld(); };
+  function frame(t) {
+    raf = 0; if (!awake()) return;
+    const dt = tPrev ? Math.min(t - tPrev, 100) : 0, gap = tPrev ? t - tPrev : 0, was = dog.dpr, t0 = performance.now(); tPrev = t;
+    const on = o.frame(ctx, dt); place(); ctx.r.render(ctx.scene, ctx.cam); if (o.drawn) o.drawn(ctx); frames++;
+    cost.push(performance.now() - t0); if (cost.length > 240) cost.shift();
+    if (on && gap) { ms.push(gap); if (ms.length > 240) ms.shift(); dog = watchdog(dog, gap, cap()); if (dog.dpr !== was) size(); }
+    if (on) { if (!raf) raf = requestAnimationFrame(frame); } else tPrev = 0;
+  }
+  const ask = () => { if (!raf && awake()) raf = requestAnimationFrame(frame); };
+  const stop = () => { if (raf) cancelAnimationFrame(raf); raf = 0; tPrev = 0; };
+  const look = n => { if (n) { v = n; ask(); } }, home = () => ({ ...o.home(key) });
+  const press = k => k === 'Home' || k === '0' ? home() : keyView(v, k);
+
+
+  function hands() {
+    const on = new Map(); let start = null, moved = false, last = null;
+    const gap = () => { const [a, b] = [...on.values()]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; };
+    const reset = () => { last = null; look(home()); if (o.reset) o.reset(); };
+    view.addEventListener('pointerdown', e => { if (e.button || e.target.closest('button')) return; try { view.setPointerCapture(e.pointerId); } catch (x) {  } on.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (on.size === 1) { start = { x: e.clientX, y: e.clientY }; moved = false; } else moved = true; });
+    view.addEventListener('pointermove', e => { const p = on.get(e.pointerId); if (!p) return; const n = { x: e.clientX, y: e.clientY };
+      if (on.size === 2) { const was = gap(); on.set(e.pointerId, n); look(zoomBy(v, gap() / was)); return; }
+      if (!moved && Math.hypot(n.x - start.x, n.y - start.y) < 8) return;
+      const k = 200 / Math.max(260, view.clientHeight) / v.zoom; moved = true; on.set(e.pointerId, n); look(orbit(v, -(n.x - p.x) * k, -(n.y - p.y) * k)); });
+    const up = e => { if (!on.delete(e.pointerId)) return; if (e.type !== 'pointerup' || moved || on.size || !ctx) return;
+      const n = { x: e.clientX, y: e.clientY, t: e.timeStamp };
+      if (last && n.t - last.t < 320 && Math.hypot(n.x - last.x, n.y - last.y) < 28) { reset(); return; }
+      last = n; if (!o.tap) return; const b = view.getBoundingClientRect(), ray = new ctx.T.Raycaster(); place(); ctx.scene.updateMatrixWorld();
+      ray.setFromCamera(new ctx.T.Vector2((n.x - b.left) / b.width * 2 - 1, 1 - (n.y - b.top) / b.height * 2), ctx.cam); o.tap(ctx, ray); };
+    view.addEventListener('pointerup', up); view.addEventListener('pointercancel', up);
+    view.addEventListener('dblclick', e => { if (!e.target.closest('button') && ctx) reset(); });
+    view.addEventListener('wheel', e => { if (!e.ctrlKey && D.activeElement !== view) return; e.preventDefault(); look(zoomBy(v, Math.exp(-e.deltaY * .003))); }, { passive: false });
+    view.addEventListener('gesturestart', e => e.preventDefault());
+    view.addEventListener('keydown', e => { if (e.target !== view || e.ctrlKey || e.metaKey || e.altKey) return; const n = press(e.key); if (n) { e.preventDefault(); look(n); if ((e.key === 'Home' || e.key === '0') && o.reset) o.reset(); } });
+  }
+
+
+  function make() {
+    box = D.createElement('section'); box.className = 'jv ' + o.id; box.id = o.id; box.hidden = true; box.setAttribute('role', 'dialog'); box.setAttribute('aria-labelledby', o.id + '-h');
+    box.innerHTML = `<div class="jv-top"><h2 id="${o.id}-h" tabindex="-1">${o.title}</h2><button type="button" class="ic jv-x" aria-label="${o.closeLabel}">${icon('M6 6l12 12M18 6L6 18')}</button></div>
+    <div class="jv-fix"><div class="jv-view" tabindex="0" role="application" aria-label="${o.label} Arrow keys turn it, plus and minus zoom, Home goes back to the first view."><div class="jv-lost" hidden><p>The 3D view stopped.</p><button type="button">Reload view</button></div></div>${o.say}</div>
+    <div class="jv-side">${o.side}<div class="jv-turn" role="group" aria-label="Turn and zoom">${TURNS.map(([id, name, d]) => `<button type="button" class="ic" data-t="${id}" aria-label="${name}">${icon(d)}</button>`).join('')}</div></div>`;
+    main.append(box); view = $('.jv-view'); hands();
+    $('.jv-x').onclick = () => close(true);
+    box.querySelectorAll('[data-t]').forEach(b => { const k = TURNS.find(t => t[0] === b.dataset.t)[3]; b.onclick = () => { for (let i = 0; i < (k.startsWith('Arrow') ? 3 : 1); i++) v = press(k) || v; look(v); if (k === 'Home' && o.reset) o.reset(); }; });
+    $('.jv-lost button').onclick = () => { drop(); $('.jv-lost').hidden = true; build(); view.focus({ preventScroll: true }); };
+    box.addEventListener('keydown', e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); close(true); } });
+    new ResizeObserver(() => { cover(); size(); }).observe(view);
+    new IntersectionObserver(es => { seen = es[es.length - 1].isIntersecting; if (seen) ask(); else stop(); }).observe(view);
+    D.addEventListener('visibilitychange', () => { if (D.hidden) stop(); else ask(); });
+    if (o.made) o.made(box);
+  }
+
+  const cover = () => { const on = isOpen(); stage.inert = on; sheet.inert = on && phone(); };
+  function open() {
+    const k = o.when(); if (k == null) return; if (!box) make(); if (root.__lesson) root.__lesson.pause();
+    key = k; box.hidden = false; v = home(); cover(); box.scrollTop = 0;
+    try { o.opened(key, box); if (!ctx) build(); else size(); ask(); } catch (e) { console.warn('3D view: ' + e.message); drop(); close(true); broken = true; openB.remove(); openB = null; return; }
+    $('h2').focus({ preventScroll: true });
+  }
+  function close(back) { if (!isOpen()) return; box.hidden = true; stop(); cover(); if (o.closed) o.closed(); if (back && openB && !openB.hidden) openB.focus({ preventScroll: true }); }
+
+
+  function sync() {
+    const k = o.when(); if (isOpen() && k !== key) close(false);
+    if (k == null) { if (openB) openB.hidden = true; return; }
+    ready().then(ok => { if (!ok || broken || o.when() == null) return;
+      if (!openB) { openB = D.createElement('button'); openB.type = 'button'; openB.className = 'jv-open'; openB.setAttribute('aria-haspopup', 'dialog'); openB.onclick = open; stage.append(openB); }
+      openB.innerHTML = `<span>${icon('M12 3l8 4.5v9L12 21l-8-4.5v-9zM12 12l8-4.5M12 12v9M12 12L4 7.5')}${o.button(o.when())}</span>`;
+      openB.hidden = false; });
+  }
+  const pic = D.querySelector('#u-ws .pic'); if (!pic) return null;
+  new MutationObserver(sync).observe(pic, { childList: true, attributes: true, attributeFilter: ['hidden'] });
+  new MutationObserver(sync).observe(D.body, { attributes: true, attributeFilter: ['data-route'] });
+  addEventListener('hashchange', sync); sync();
+  return { open, close, ask, look, isOpen, view: () => ({ ...v }), ctx: () => ctx, state: () => ({ open: isOpen(), key, v: { ...v }, frames, running: !!raf, ms: ms.slice(), cost: cost.slice(), dpr: dog && dog.dpr, tris: ctx ? ctx.r.info.render.triangles : 0, calls: ctx ? ctx.r.info.render.calls : 0 }) };
+}
+
+const step = () => { const l = root.__lesson; if (!l || l.ended() || D.body.dataset.route !== 'watch') return null; const b = l.B[l.idx()] || {}; return b.drawn || b.pic || null; };
+const start = fn => { if (D.readyState === 'complete') fn(); else addEventListener('load', () => setTimeout(fn, 0)); };
+root.JetView3D = { ...PURE, panel, step, start, ready, icon, RM, phone };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script data-src="modules/06-combustion-fuels-emissions/lessons/b1/fun/feed3d.js">
+
+
+
+
+(function (root) {
+'use strict';
+
+const LIM = { fuel: [1, 4], ox: [0, 16] }, NEED = 2, SOOT = 1.25;
+const clamp = (v, [a, b]) => Math.min(b, Math.max(a, Math.round(v)));
+
+function burn(m, n) {
+  if (!n) return { fire: false, co2: 0, h2o: 0, o2: 0, co: 0, h2: 0, soot: 0, ch4: m };
+  const short = Math.max(0, 2 * (NEED * m - n)), soot = NEED * m / n > SOOT ? Math.min(m, Math.floor(short / 4)) : 0, co = Math.min(m - soot, short - 2 * soot), h2 = short - 2 * soot - co;
+  return { fire: true, co2: m - soot - co, h2o: 2 * m - h2, o2: Math.max(0, n - NEED * m), co, h2, soot, ch4: 0 };
+}
+const found = (m, n) => { const b = burn(m, n); return !b.fire ? '' : n === NEED * m ? 'even' : n === 2 * NEED * m ? 'half' : b.soot ? 'smoke' : ''; };
+const FINDS = [['even', 'Nothing left over'], ['half', 'Half the oxygen left'], ['smoke', 'Smoke']];
+const PURE = { LIM, NEED, SOOT, burn, found, FINDS };
+if (typeof document === 'undefined') { root.B1Feed3D = PURE; return; }
+
+const D = document, V = root.JetView3D, P = root.B1P;
+if (!V || !root.Jet3D) return;
+const HOME = { az: -14, pol: 82, zoom: 1 };
+const CSS = `
+.f3d{--b-fuel:var(--fun-fuel,#ffb443);--b-ox:var(--fun-fan,#8fbcf0)}
+.f3d-tag{position:absolute;left:0;top:0;font:600 14px/1 var(--f-ui);color:var(--ink);pointer-events:none;white-space:nowrap;text-shadow:0 0 3px var(--stage),0 0 3px var(--stage),0 0 6px var(--stage)}
+.f3d-say{display:grid;align-items:center;min-height:62px;margin:0;padding:0 var(--sp-4);text-align:center;font-size:15px;line-height:1.35}.f3d-say p{margin:0 auto;max-width:36em}
+.f3d-box{width:100%;max-width:560px;margin:0 auto;box-sizing:border-box;padding:0 var(--sp-4)}
+.f3d-sum{margin:0;font-size:15px;line-height:21px;min-height:42px;text-align:center}
+.f3d-low{display:grid;gap:var(--sp-1);padding-top:var(--sp-1)}
+.f3d-low label{display:flex;justify-content:space-between;font-weight:500;line-height:20px}.f3d-low label b{font:500 15px/20px var(--f-mono)}
+.f3d-set{display:grid;grid-template-columns:44px 1fr 44px;gap:var(--sp-2);align-items:center}.f3d-set button{min-width:44px;padding:0;font-size:20px}
+.f3d-set input{display:block;width:100%;height:var(--ctl-h);margin:0;cursor:pointer;touch-action:pan-y}.f3d-fuel input{accent-color:var(--b-fuel)}.f3d-ox input{accent-color:var(--b-ox)}
+.f3d-finds{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:4px var(--sp-3);margin:var(--sp-2) 0 0;padding:0;font-size:14px;line-height:20px;color:var(--ink-2)}.f3d-finds .on{color:var(--ink);font-weight:600}
+.f3d-note{margin:0 auto;max-width:560px;padding:var(--sp-2) var(--sp-4) var(--sp-3);text-align:center;font-size:14px;color:var(--ink-2)}
+@media (max-width:599.98px) and (min-height:600px){.f3d .jv-view{flex-basis:clamp(170px,calc(100dvh - 420px),440px)}}
+@media (min-width:600px) and (min-height:600px){.f3d .jv-view{flex-basis:250px}}
+@media (min-width:600px) and (min-height:700px){.f3d-say{font-size:16px;min-height:54px}}`;
+const valve = (k, id, t) => `<div class="f3d-${k}"><label for="${id}"><span>${t}</span><b></b></label><div class="f3d-set"><button type="button" data-k="${k}" data-d="-1" aria-label="Less ${k === 'fuel' ? 'methane' : 'air'}">−</button><input id="${id}" type="range" step="1" min="${LIM[k][0]}" max="${LIM[k][1]}"><button type="button" data-k="${k}" data-d="1" aria-label="More ${k === 'fuel' ? 'methane' : 'air'}">+</button></div></div>`;
+const SAY = '<div class="f3d-say"><p role="status"></p></div>';
+const SIDE = `<div class="f3d-box"><p class="f3d-sum"></p></div><div class="f3d-box f3d-low">${valve('fuel', 'f3d-f', 'Fuel: methane, CH₄')}${valve('ox', 'f3d-o', 'Air: its oxygen, O₂')}<ul class="f3d-finds" aria-label="Can you find these three?">${FINDS.map(([k, t]) => `<li data-f="${k}"></li>`).join('')}</ul></div>
+<p class="f3d-note">A picture, not a measurement: the colours are chosen, and the smoke is drawn by a simple rule. The nitrogen of the air is left out: it goes through unchanged.</p>`;
+
+
+let box, panel = null, s = { fuel: 1, ox: 0 }, got = {}, key = '', said = '', clock = 1, B = null;
+const $ = q => box.querySelector(q), text = (e, t) => { if (e.textContent !== t) e.textContent = t; };
+const all3 = () => FINDS.every(([k]) => got[k]);
+function line() {
+  const b = burn(s.fuel, s.ox), w = found(s.fuel, s.ox), end = all3() ? ' You have found all three!' : '';
+  if (!b.fire) return 'No air, no fire. Open the air valve.';
+  if (w === 'even') return `Nothing is left over: every atom has found its place.${end}`;
+  if (w === 'half') return `Half of the oxygen is left over: lean. ESN 011 as a whole is leaner still.${end}`;
+  if (b.o2) return `Lean: ${b.o2} of the ${s.ox} O₂ ${b.o2 === 1 ? 'is' : 'are'} left over.`;
+  if (b.soot) return `Smoke! ${b.soot === 1 ? 'One carbon has' : `${b.soot} carbons have`} found no oxygen at all.${end}`;
+  return `Rich: ${b.co === 1 ? 'one carbon has' : `${b.co} carbons have`} only one oxygen. That is carbon monoxide.`;
+}
+const list = b => [['ch4', 'CH₄'], ['co2', 'CO₂'], ['h2o', 'H₂O'], ['o2', 'O₂'], ['co', 'CO'], ['h2', 'H₂'], ['soot', 'C']].filter(([k]) => b[k]).map(([k, t]) => `${b[k]} ${t}`).join(' + ');
+function words() {
+  const w = found(s.fuel, s.ox); if (w) got[w] = true;
+  const t = line(); if (t !== said) { said = t; $('.f3d-say p').textContent = t; }
+  text($('.f3d-sum'), `In: ${s.fuel} CH₄${s.ox ? ` + ${s.ox} O₂` : ''}. Out: ${list(burn(s.fuel, s.ox))}.`);
+  for (const [k, u, q] of [['fuel', 'CH₄', '#f3d-f'], ['ox', 'O₂', '#f3d-o']]) { $(q).value = s[k]; text($(`.f3d-${k} label b`), `${s[k]} ${u}`); $(q).setAttribute('aria-valuetext', `${s[k]} molecules`);
+    box.querySelectorAll(`[data-k=${k}]`).forEach(e => { const off = s[k] === LIM[k][e.dataset.d > 0 ? 1 : 0]; e.setAttribute('aria-disabled', String(off)); e.style.opacity = off ? .45 : ''; }); }
+  FINDS.forEach(([k, name]) => { const e = $(`[data-f=${k}]`); text(e, `${got[k] ? '✓' : '○'} ${name}`); e.classList.toggle('on', !!got[k]); });
+}
+const all = () => { words(); clock = V.RM() ? 1 : 0; if (panel) panel.ask(); };
+const set = (k, v) => { const n = clamp(+v, LIM[k]); if (n === s[k]) return; s[k] = n; all(); };
+
+
+const FY = .62, R = { C: .105, H: .062, O: .09 }, COL = { C: '#e79a2b', H: '#f7e3bd', O: '#6fa8f5', X: '#5d5d63' };
+
+const MOL = { ch4: [['C', 0, 0], ['H', -.12, .09], ['H', .12, .09], ['H', -.12, -.09], ['H', .12, -.09]], co2: [['C', 0, 0], ['O', -.17, 0], ['O', .17, 0]], h2o: [['O', 0, .02], ['H', -.1, -.07], ['H', .1, -.07]], o2: [['O', -.08, 0], ['O', .08, 0]], co: [['C', -.08, 0], ['O', .09, 0]], h2: [['H', -.055, 0], ['H', .055, 0]], soot: [['X', 0, 0]] };
+const MOST = 16 + 32 + 4, ROW = 5;
+function build(c) {
+  const { T, J, scene, view } = c, C = h => new T.Color(h).convertSRGBToLinear(), add = (g, m, x = 0, y = 0, z = 0, to = scene) => { const o = new T.Mesh(g, m); o.position.set(x, y, z); to.add(o); return o; }, std = (col, metalness, roughness) => new T.MeshStandardMaterial({ color: C(col), metalness, roughness });
+  const sun = new T.DirectionalLight(0xfff0dc, .9); sun.position.set(-3, 7, 6); const rim = new T.DirectionalLight(0x9cc2ff, .9); rim.position.set(4, 4, -7); scene.add(sun, rim, new T.HemisphereLight(0xcfd8e6, 0x1a1410, .45));
+  const soft = J.canvasTex(128, 128, g => { const r = g.createRadialGradient(64, 64, 0, 64, 64, 64); r.addColorStop(0, 'rgba(255,255,255,1)'); r.addColorStop(.4, 'rgba(255,255,255,.4)'); r.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = r; g.fillRect(0, 0, 128, 128); });
+  add(new T.CylinderGeometry(1.75, 1.75, .1, 96), new T.MeshStandardMaterial({ color: C('#101f3a'), roughness: 1, envMapIntensity: .25 }), 0, -.05, 0);
+  const steel = std('#aab6c8', 1, .32), brass = std('#c98f3c', 1, .26), blue = std('#5b8fdc', .7, .35);
+  add(new T.CylinderGeometry(.2, .27, .5, 48), steel, 0, .25, 0); add(new T.TorusGeometry(.2, .035, 16, 48), steel, 0, .5, 0).rotation.x = Math.PI / 2;
+  const wheels = [[-1, brass], [1, blue]].map(([d, m]) => { const p = add(new T.CylinderGeometry(.075, .075, 1.2, 24), steel, d * .8, .2, 0); p.rotation.z = Math.PI / 2; add(new T.SphereGeometry(.13, 24, 16), m, d * .95, .2, 0); add(new T.CylinderGeometry(.03, .03, .24, 12), m, d * .95, .38, 0); const w = add(new T.TorusGeometry(.16, .03, 12, 32), m, d * .95, .5, 0); w.rotation.x = Math.PI / 2; const bar = add(new T.BoxGeometry(.3, .03, .03), m, 0, 0, 0, w); bar.rotation.z = .4; return w; });
+  const lathe = (r, h) => new T.LatheGeometry([0, .1, .25, .45, .7, .88, 1].map((t, i) => new T.Vector2(r * [.45, .8, 1, .9, .5, .2, 0][i], h * t)), 40), fm = o => new T.MeshBasicMaterial({ transparent: true, opacity: o, depthWrite: false, blending: T.AdditiveBlending, toneMapped: false });
+  const flame = new T.Group(); flame.position.y = .5; scene.add(flame); const outer = add(lathe(.23, .8), fm(.55), 0, 0, 0, flame), inner = add(lathe(.12, .42), fm(.8), 0, .02, 0, flame);
+  const glow = new T.Sprite(new T.SpriteMaterial({ map: soft, color: C('#ff9a3c'), transparent: true, opacity: .4, depthWrite: false, blending: T.AdditiveBlending })); glow.position.y = .4; glow.scale.set(1.5, 1.7, 1); flame.add(glow);
+  const smoke = new T.Group(); scene.add(smoke); for (let i = 0; i < 7; i++) { const p = new T.Sprite(new T.SpriteMaterial({ map: soft, color: C('#77777d'), transparent: true, opacity: .5, depthWrite: false })); smoke.add(p); }
+  const atoms = new T.InstancedMesh(new T.SphereGeometry(1, 20, 14), new T.MeshStandardMaterial({ roughness: .45, metalness: 0 }), MOST); atoms.frustumCulled = false; const col = {}; for (const k in COL) col[k] = C(COL[k]); for (let i = 0; i < MOST; i++) atoms.setColorAt(i, col.C); scene.add(atoms);
+  view.querySelectorAll('.f3d-tag').forEach(t => t.remove());
+  const tags = [['methane', -.95, -.0], ['air', .95, -.0], ['smoke', 1, 1.5]].map(([t, x, y]) => { const el = D.createElement('span'); el.className = 'f3d-tag'; el.setAttribute('aria-hidden', 'true'); el.textContent = t; view.append(el); return { t, x, y, el }; });
+  B = { wheels, flame, outer, inner, glow, smoke, atoms, col, tags, C, m4: new T.Matrix4(), v3: new T.Vector3(), q: new T.Quaternion(), sc: new T.Vector3(), t: 0 };
+}
+function place(c, v) { const { cam } = c, a = v.az * Math.PI / 180, p = v.pol * Math.PI / 180, y = 1.36, r = V.fit(1.45, 1.62, cam.aspect, cam.fov) + .6; cam.position.set(r * Math.sin(p) * Math.sin(a), y + r * Math.cos(p), r * Math.sin(p) * Math.cos(a)); cam.lookAt(0, y, 0); }
+const ease = t => t < 0 ? 0 : t > 1 ? 1 : t * t * (3 - 2 * t);
+function frame(c, dt) {
+  const b = burn(s.fuel, s.ox), calm = V.RM(); if (calm) clock = 1; else if (clock < 1) { clock = Math.min(1, clock + dt / 2600); B.t += dt / 1000; }
+  const lit = b.fire ? 1 : 0, rich = b.co || b.soot, k = .8 + s.fuel * .08, w = Math.sin(B.t * 19) * .03 + Math.sin(B.t * 31) * .02;
+  B.flame.visible = !!lit; B.flame.scale.set(k, k * (1 + w), k); B.outer.material.color.copy(B.C(rich ? '#ff8a1e' : '#3f7dff')); B.inner.material.color.copy(B.C(rich ? '#ffd27a' : '#a9ccff')); B.glow.material.color.copy(B.C(rich ? '#ff8a1e' : '#4f86ff'));
+  B.wheels[0].rotation.z = s.fuel * .8; B.wheels[1].rotation.z = s.ox * .4;
+  let i = 0; const one = (kind, x, y, z) => { for (const [a, dx, dy] of MOL[kind]) { const r = a === 'X' ? .12 : R[a]; B.atoms.setMatrixAt(i, B.m4.compose(B.v3.set(x + dx, y + dy, z), B.q, B.sc.set(r, r, r))); B.atoms.setColorAt(i++, B.col[a]); } };
+  const go = ease(clock / .45), up = ease((clock - .42) / .58);
+  if (clock < .45 && lit) { for (let j = 0; j < s.fuel; j++) one('ch4', -1.35 + go * 1.35, FY + (1 - go) * (.35 + j * .3), 0); for (let j = 0; j < s.ox; j++) one('o2', (1.15 + (j % 3) * .24) * (1 - go), FY + (1 - go) * (.3 + Math.floor(j / 3) * .2), ((j % 2) - .5) * .2 * (1 - go)); }
+  else { const out = ['co2', 'h2o', 'o2', 'co', 'h2', 'soot', 'ch4'].flatMap(q => Array(b[q]).fill(q)), n = out.length, rows = Math.ceil(n / ROW); out.forEach((q, j) => { const r = Math.floor(j / ROW), len = Math.min(ROW, n - r * ROW), x = (j % ROW - (len - 1) / 2) * .52, y = (lit ? 1.62 : 1.1) + (rows - 1 - r) * .34, e = lit ? up : 1; one(q, x * e, FY + (y - FY) * e, 0); }); }
+  for (let j = i; j < MOST; j++) B.atoms.setMatrixAt(j, B.m4.makeScale(0, 0, 0)); B.atoms.instanceMatrix.needsUpdate = true; B.atoms.instanceColor.needsUpdate = true;
+  B.smoke.visible = b.soot > 0 && up > .3; B.smoke.children.forEach((p, j) => { const t = j / 6; p.position.set(.18 * Math.sin(j * 2.1 + B.t * .8) + .1 * t, 1.25 + t * 1.5, -.45); const z = (.5 + t * .75) * (.7 + b.soot * .1); p.scale.set(z, z, 1); p.material.opacity = (.62 - t * .3) * up; });
+  return clock < 1;
+}
+function drawn(c) { const w = c.view.clientWidth, h = c.view.clientHeight; for (const t of B.tags) { const p = B.v3.set(t.x, t.y, 0).project(c.cam), tw = t.w || (t.w = t.el.offsetWidth), x = (p.x + 1) * w / 2, y = (1 - p.y) * h / 2, ok = (t.t !== 'smoke' || B.smoke.visible) && x > tw / 2 + 2 && x < w - tw / 2 - 2 && y > 9 && y < h - 9; t.el.style.visibility = ok ? '' : 'hidden'; t.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; } }
+
+
+function made(b) { box = b; $('#f3d-f').oninput = e => set('fuel', e.target.value); $('#f3d-o').oninput = e => set('ox', e.target.value); box.querySelectorAll('[data-k]').forEach(e => { e.onclick = () => set(e.dataset.k, s[e.dataset.k] + +e.dataset.d); }); }
+function opened(k) { if (k !== key) { key = k; s = { fuel: 2, ox: 1 }; got = {}; said = ''; } all(); }
+V.start(() => { panel = V.panel({ id: 'f3d', title: 'Feed the flame', label: '3D burner with a flame. The molecules that come out hang above it.', closeLabel: 'Close the burner', css: CSS, say: SAY, side: SIDE,
+  button: () => 'Feed the flame', when: () => { const p = V.step(); return p && (p === P.front || p === P.end) ? 'feed' : null; }, home: () => HOME, build, place, frame, drawn, made, opened }); });
+root.B1Feed3D = { ...PURE, open: () => panel && panel.open(), close: () => panel && panel.close(), state: () => ({ ...(panel ? panel.state() : {}), s: { ...s }, got: { ...got }, said, clock }) };
+})(typeof window !== 'undefined' ? window : globalThis);
 </script>
 <script data-src="modules/06-combustion-fuels-emissions/lessons/b1/watch.html">window.LESSON.onEnd = () => window.JetPractice.mark('b1.watch');</script>
 <style data-src="kit/lesson/unit.css">

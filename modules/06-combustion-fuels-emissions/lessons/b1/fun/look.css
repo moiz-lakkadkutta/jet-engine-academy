@@ -1,5 +1,5 @@
 /* b1, its own colours on top of kit/fun/look.css. The lesson's two sides in two colours: fuel (carbon, hydrogen, a drop, the flame) is gold, air and its oxygen are
-   blue; nitrogen and water stay grey, soot is the ink. The same on the combustor of the missions. The letters, the words and the shapes say the same. */
+   blue, also in what comes out: carbon dioxide and water show which part came from which. Nitrogen stays grey, soot is the ink. The same on the combustor of the missions. The letters, the words and the shapes say the same. */
 .fun-pic [data-plan]:not(.next){fill:color-mix(in srgb,var(--fun-plan) 14%,var(--fun-sky))}
 .fun-mini .fun-pic .fun-bp{stroke-width:5;stroke-dasharray:none}.fun-mini .fun-pic .fun-bp.next{fill:var(--fun-c)}
 .b1-flow{animation:b1-flow .8s linear infinite}.b1-jet{animation:b1-jet .7s linear infinite}
@@ -13,6 +13,6 @@
   & :is(.fuel,.at-C){fill:var(--fun-fuel)}
   & .at-H{fill:color-mix(in srgb,var(--fun-fuel) 38%,var(--stage,var(--surface)))}
   & :is(.ox,.at-O){fill:var(--fun-fan);fill-opacity:1}
-  & text.l-O{fill:var(--stage,var(--surface))}
+  & .l-O{stroke:var(--stage,var(--surface))}
   & .air{stroke:var(--fun-fan)}
 }

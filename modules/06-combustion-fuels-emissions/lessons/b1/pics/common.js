@@ -17,7 +17,7 @@ svg.b1.b1 .wall{stroke:${INK2};stroke-width:4;fill:none;stroke-linejoin:round;st
 svg.b1.b1 .air{stroke:${INK};stroke-width:2.5;fill:none;stroke-linecap:round}
 svg.b1.b1 :is(.fuel,.at-C){fill:${INK}}svg.b1.b1 .ox{fill:${INK};fill-opacity:.42}svg.b1.b1 .ni{fill:${INK};fill-opacity:.14}svg.b1.b1 .soot{fill:${INK};fill-opacity:.62}
 svg.b1.b1 .at{stroke:${INK2};stroke-width:1.6}svg.b1.b1 .at-H{fill:${STAGE}}svg.b1.b1 .at-O{fill:color-mix(in srgb,${INK} 34%,${STAGE})}
-svg.b1.b1 text.l{font:600 13px var(--f-ui);stroke:none;text-anchor:middle}svg.b1.b1 text.l-C{fill:${STAGE}}
+svg.b1.b1 .l{fill:none;stroke:${INK};stroke-width:.2}svg.b1.b1 .l-C{stroke:${STAGE}}
 svg.b1.b1 .zone{fill:${INK};fill-opacity:.12}svg.b1.b1 .zone2{fill:${INK};fill-opacity:.05}
 ${J.revealCss('svg.b1.b1', 'b1swell')}`;
 const cue = (at, h, hi) => `<g${at == null ? '' : ` data-at="${at}"`}${hi == null ? '' : ` data-hi="${hi}"`}>${h}</g>`;
@@ -40,7 +40,9 @@ const twin = (tall, low, css = '') => { const k = css + tall + low; if (!twins.h
 const phone = (tall, low, lean) => (typeof innerHeight !== 'number' ? tall : Math.max(innerWidth, innerHeight) >= 800 ? twin(tall, low) : lean ? twin(tall, low, LEAN) : low);
 
 /* ---------- atoms: C, H, O; molecules are centred on (x, y), r is the big atoms' radius ---------- */
-const ball = (x, y, r, k) => `<circle class="at at-${k}" cx="${(+x).toFixed(1)}" cy="${(+y).toFixed(1)}" r="${(+r).toFixed(1)}"/>${r >= 6.5 ? `<text class="l l-${k}" style="font-size:${Math.max(9, r * 1.15).toFixed(1)}px" x="${(+x).toFixed(1)}" y="${(y + Math.max(9, r * 1.15) * .36).toFixed(1)}">${k}</text>` : ''}`;
+/* the letter in a ball is drawn, not set as text: the page moves and enlarges labels that touch the drawing (kit/lesson/unit.js), and a letter must stay in its ball. The formula beside every molecule is real text */
+const LETTER = { C: 'M.36 -.3A.46 .46 0 1 0 .36 .3', O: 'M0 -.46A.46 .46 0 1 1 0 .46A.46 .46 0 1 1 0 -.46Z', H: 'M-.32 -.44V.44M.32 -.44V.44M-.32 0H.32' };
+const ball = (x, y, r, k) => `<circle class="at at-${k}" cx="${(+x).toFixed(1)}" cy="${(+y).toFixed(1)}" r="${(+r).toFixed(1)}"/>${r >= 6 ? `<path class="l l-${k}" transform="translate(${(+x).toFixed(1)} ${(+y).toFixed(1)}) scale(${(r * .92).toFixed(1)})" d="${LETTER[k]}"/>` : ''}`;
 const mol = {
   co2: (x, y, r) => ball(x - r * 1.75, y, r, 'O') + ball(x + r * 1.75, y, r, 'O') + ball(x, y, r, 'C'),
   co: (x, y, r) => ball(x + r * .9, y, r, 'O') + ball(x - r * .9, y, r, 'C'),
