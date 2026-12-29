@@ -9845,6 +9845,9 @@ let resumeDone = false; const stepLinked = +(/(?:^#|[&,;])step=(\d+)/.exec(locat
 
 new MutationObserver(() => { const card = $('#u-resume'); [...stage.children].forEach(e => { if (e !== card) e.inert = !card.hidden; }); }).observe($('#u-resume'), { attributes: true, attributeFilter: ['hidden'] });
 function hideResume() { resumeDone = true; const card = $('#u-resume'); if (card.hidden) return; const had = card.contains(D.activeElement); card.hidden = true; if (had) $('#next').focus({ preventScroll: true }); }
+
+
+D.addEventListener('click', e => { if ($('#u-resume').hidden || !window.__lesson || !e.target.closest?.('#next')) return; e.stopPropagation(); hideResume(); __lesson.go(1); }, true);
 function maybeResume() {
   if (resumeDone || !window.__lesson || !storageOK) return;
   if (stepLinked) { resumeDone = true; return; }
