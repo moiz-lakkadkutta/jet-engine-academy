@@ -5966,8 +5966,8 @@ P.whyShort = short(82, L.why, `${cue(0, comb(24, 41, 1.18, 1, 4, 1))}${cue(1, `$
 P.whyAskShort = short(66, L.why, `${cue(0, comb(18, 33, .94, 1, 4, 1))}${cue(1, txt(280, 18, 'smoke: carbon', 'b', 'end'))}${cue(2, `${txt(280, 42, 'air: more', 'b', 'end')}${txt(280, 60, 'than twice', 'b', 'end')}`)}`);
 
 L.front = 'Two combustors cut open. Before: little air at the front, a rich flame, and smoke. After: more air at the front, and no smoke.';
-P.front = svg(480, 300, L.front, `${cue(1, `${comb(40, 74, 1.9, 1, 4, 1)}${txt(296, 52, 'before', 'k')}${txt(296, 82, 'rich at the front', 'b')}`)}${cue(3, `${comb(40, 222, 1.9, 3, 2, 0)}${txt(296, 200, 'after', 'k')}${txt(296, 230, 'more air there', 'b')}${txt(296, 260, 'no smoke')}`)}`);
-P.frontShort = short(100, L.front, `${cue(1, `${comb(10, 25, .7, 1, 4, 1)}${txt(112, 22, 'rich at the front:', 'b')}${txt(112, 40, 'smoke', 'b')}`)}${cue(3, `${comb(10, 76, .7, 3, 2, 0)}${txt(112, 73, 'more air there:', 'b')}${txt(112, 91, 'no smoke', 'b')}`)}`);
+P.front = svg(480, 300, L.front, `${cue(0, `${comb(40, 74, 1.9, 1, 4, 1)}${txt(296, 52, 'before', 'k')}`)}${cue(1, `${txt(296, 82, 'rich at the front', 'b')}`)}${cue(3, `${comb(40, 222, 1.9, 3, 2, 0)}${txt(296, 200, 'after', 'k')}${txt(296, 230, 'more air there', 'b')}${txt(296, 260, 'no smoke')}`)}`);
+P.frontShort = short(100, L.front, `${cue(0, comb(10, 25, .7, 1, 4, 1))}${cue(1, `${txt(112, 22, 'rich at the front:', 'b')}${txt(112, 40, 'smoke', 'b')}`)}${cue(3, `${comb(10, 76, .7, 3, 2, 0)}${txt(112, 73, 'more air there:', 'b')}${txt(112, 91, 'no smoke', 'b')}`)}`);
 
 L.end = 'The recipe in three lines: count the atoms, weigh them, compare the air there is with the air it needs.';
 P.end = svg(480, 190, L.end, cue(0, `${mol.o2(48, 34, 17)}${txt(104, 42, 'count: c + h/4 O₂', 'b')}${stack(18, 82, 26, 14, [[1, 'fuel'], [3.4, 'ox']])}${txt(104, 103, `weigh: ${f(K.air, 1)} kg of air for 1 kg`, 'b')}${scale(18, 148, 61.6, 22)}${pin(48.8, 142, 34)}${txt(104, 167, 'compare: φ, lean or rich', 'b')}`));

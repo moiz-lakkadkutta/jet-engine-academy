@@ -11,6 +11,8 @@ const srv = await serve(), BASE = `http://127.0.0.1:${srv.address().port}/`, W =
 let pass = 0, fail = 0, FAULT = null, FOUND = []; const ok = (n, c, info = '') => { const t = `${n}${info ? ': ' + info : ''}`; if (FAULT) { if (!c) FOUND.push(t); } else if (c) pass++; else { fail++; console.log('FAIL ' + t); } }, okAll = ok;
 const browser = await launch(), open = (b, base, url, o = {}) => openPage(b, base, url, { ...o, fault: FAULT });
 const sentence = (page, n) => page.waitForFunction(n => [...document.querySelectorAll('#cap .s')].findIndex(s => s.classList.contains('on')) === n, n, { timeout: 20000 });
+/* a part fades in from nothing at its sentence: look again until it is there, but only while sentence n is still the one being said */
+const soon = async (page, n, look) => { let v = 0; do { const on = () => page.evaluate(() => [...document.querySelectorAll('#cap .s')].findIndex(s => s.classList.contains('on'))); v = await look(); if (await on() !== n) return 0; if (v) return v; await page.waitForTimeout(80); } while (true); };
 /* on to step n; an unanswered question keeps Next on itself, so after a question the step is opened by the player */
 const fwd = (page, n) => asked.has(n - 1) ? page.evaluate(i => window.__lesson.go(i), n - 1) : page.click('#next'); const asked = new Set();
 /* shapes and words of the picture that can be seen now; every picture also has a frame without a colour (svg() in pics/common.js), which is nothing to see */
@@ -29,7 +31,7 @@ const parts = {
         await sentence(page, s);
         const st = await page.$$eval('.pic svg [data-at]', els => els.map(e => [+e.dataset.at, e.classList.contains('at')]));
         const wrong = st.filter(([at, on]) => (at <= s) !== on);
-        if (s === 0) ok(`a: step ${i + 1}: something is drawn from the first word`, await drawn(page) > 0);
+        if (s === 0) ok(`a: step ${i + 1}: something is drawn from the first word`, await soon(page, 0, () => drawn(page)) > 0);
         ok(`a: step ${i + 1} sentence ${s}: parts cued up to it shown, later ones hidden`, !wrong.length, JSON.stringify(wrong));
       }
       await page.click('#play');   // pause
@@ -47,7 +49,7 @@ const parts = {
     /* right after the tap: a shape or word of the answer drawing (q1) that is laid out, not hidden, at full opacity through all its groups, and inside the picture */
     const part = () => { const S = [...document.querySelectorAll('.pic svg')].find(e => e.getClientRects().length), P = S.getBoundingClientRect(); return [...S.querySelectorAll('.q1 :is(text,rect,path,circle)')].filter(e => { const r = e.getBoundingClientRect(); let o = 1; for (let x = e; x && x !== S.parentElement; x = x.parentElement) o *= +getComputedStyle(x).opacity; return e.getClientRects().length && r.width > 1 && r.height > 1 && getComputedStyle(e).visibility === 'visible' && o > .9 && r.left >= P.left - 1 && r.right <= P.right + 1 && r.top >= P.top - 1 && r.bottom <= P.bottom + 1; }).length; };
     await page.waitForFunction(part, null, { timeout: 1500 }).catch(() => {}); const drawn = await page.evaluate(part), t1 = await now(), early = await page.evaluate(() => [...document.querySelectorAll('#cap .s')].findIndex(s => s.classList.contains('on'))); ok('b: right after the tap a part of the answer is drawn', drawn > 0 && early >= 0 && early < 3, `${drawn} parts seen at sentence ${early}: ${t1.seen}`);
-    ok('b: the tap starts the line', /heat goes down/i.test(t1.cap) && t1.on, t1.cap); ok('b: and the picture has not run ahead of it', !/one oxygen|soot/.test(t1.seen), t1.seen); await sentence(page, 3).catch(() => {}); await page.waitForTimeout(700); /* the part fades in */ const t2 = await now(); ok('b: at its sentence comes the carbon monoxide, not yet the soot', /one oxygen/.test(t2.seen) && !/soot|heat: \?/.test(t2.seen), t2.seen); await ctx.close(); },
+    ok('b: the tap starts the line', /heat goes down/i.test(t1.cap) && t1.on, t1.cap); ok('b: and the picture has not run ahead of it', !/one oxygen|soot/.test(t1.seen), t1.seen); await sentence(page, 3).catch(() => {}); await soon(page, 3, async () => /one oxygen/.test((await now()).seen)); const t2 = await now(); ok('b: at its sentence comes the carbon monoxide, not yet the soot', /one oxygen/.test(t2.seen) && !/soot|heat: \?/.test(t2.seen), t2.seen); await ctx.close(); },
 
   /* (l) question steps */
   async l(only) {
