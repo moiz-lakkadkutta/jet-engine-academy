@@ -6,7 +6,13 @@
   "sources": [
     "modules/09-structures-and-rotordynamics/src/**"
   ],
-  "deps": [],
+  "deps": [
+    "kit/story/story.js",
+    "kit/course/concepts.js",
+    "kit/course/course.js",
+    "kit/course/unit-card.js",
+    "kit/course/unit-card.css"
+  ],
   "cdn": [
     "https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js",
     "https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js",
@@ -157,9 +163,9 @@
     }
   ],
   "hash": {
-    "sources": "ab0ed56ea603a3602a8523c74e9b69d0f39c5140717ddd76f851c4be6a7ea935",
-    "out": "e5822effa6a4599689e69a315d3f921ac82fa5239a190f1b3c99d019a9d67919",
-    "deps": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    "sources": "eb455c9e711b9574fe5543650a7913287764742a31096f5209f24c6fdb8fc096",
+    "out": "0fd009aea9e9aee1f7f622e81089fb0dad7109979ebf4bc639ea0da1cf19ee38",
+    "deps": "f08698aa5235c44ca5061cc3a885ef4d486fd1c67137dcee5244d7674ba4841c"
   },
   "preflight": {
     "needs": [

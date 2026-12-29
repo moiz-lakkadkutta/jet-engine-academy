@@ -191,18 +191,18 @@ INST.f4 = host => {
   function run() { tick(dt => { if (!host.isConnected) return false; sim.step(dt); upd(); if (P.t >= 10) { P.running = false; return false; } if (!P.running) return false; }); }
   function draw() {
     const x = sim.get(), Nt = x.Nt, N0 = P.N0, tau = P.tau;
-    const tTh = (() => { if (Nt < 100) return null; const N = Math.pow(.95, 1 / 3) * 100; return N0 >= N ? 0 : -tau * Math.log((100 - N) / (100 - N0)); })();
+    const tTh = (() => { if (Nt < 100) return null; return N0 >= N95 ? 0 : t95(tau, N0); })();
     pl.draw((p, g2, c) => {
       p.path([[0, Nt], [10, Nt]], c.ink3, 1.5, [5, 5]);
       p.fn(t => spoolN(t, tau, N0, Nt), 0, 10, c.ink3, 1.5);
-      p.fn(t => 100 * Math.pow(spoolN(t, tau, N0, Nt) / 100, 3), 0, 10, c.desk ? '#b85a0066' : '#ff9a3c55', 1.5);
-      if (P.t > 0) { p.fn(t => spoolN(t, tau, N0, Nt), 0, P.t, c.ink, 2.5); p.fn(t => 100 * Math.pow(spoolN(t, tau, N0, Nt) / 100, 3), 0, P.t, c.warm, 2.5); }
+      p.fn(t => thrPct(spoolN(t, tau, N0, Nt)), 0, 10, c.desk ? '#b85a0066' : '#ff9a3c55', 1.5);
+      if (P.t > 0) { p.fn(t => spoolN(t, tau, N0, Nt), 0, P.t, c.ink, 2.5); p.fn(t => thrPct(spoolN(t, tau, N0, Nt)), 0, P.t, c.warm, 2.5); }
       [[1, '63%'], [2, '86%'], [3, '95%']].forEach(([m, l]) => { const t = m * tau; if (t <= 10) { const v = spoolN(t, tau, N0, Nt); p.ring(t, v, c.ink2, 5); p.label(`${m}τ: ${l}`, p.x(t) + 8, p.y(v) + 14, c.ink2); } });
       if (tTh != null && tTh <= 10) { p.path([[tTh, 0], [tTh, 100]], tTh <= 5 ? c.cold : c.acc, 1.5, [3, 3]); p.label(`95% at ${fmt(tTh, 2)} s`, p.x(tTh) + (tTh > 3 ? -6 : 6), p.y(12), tTh <= 5 ? c.cold : c.accT, tTh > 3 ? 'right' : 'left'); }
       g2.save(); g2.fillStyle = '#ff4f0014'; g2.fillRect(p.x(5), p.y(105), p.x(10) - p.x(5), p.y(0) - p.y(105)); g2.restore(); p.path([[5, 0], [5, 105]], c.acc, 1, [2, 4]); p.label('too slow', p.x(7.5), p.y(50), c.accT, 'center');
       p.dot(P.t, x.N, c.acc, 6);
       p.label('fan speed', p.x(9.9), p.y(spoolN(9.9, tau, N0, Nt)) - 14, c.ink, 'right', { up: true });
-      p.label('thrust', p.x(9.9), p.y(100 * Math.pow(spoolN(9.9, tau, N0, Nt) / 100, 3)) + 14, c.warm, 'right');
+      p.label('thrust', p.x(9.9), p.y(thrPct(spoolN(9.9, tau, N0, Nt))) + 14, c.warm, 'right');
       p.setAlt(`Spool-up with time constant ${fmt(tau, 2)} s: fan speed ${fmt(x.N, 1)}% and thrust ${fmt(x.thrust, 1)}% at ${fmt(P.t, 1)} s. Thrust reaches 95% after ${tTh == null ? 'never' : fmt(tTh, 2) + ' s'}.`);
     });
   }
