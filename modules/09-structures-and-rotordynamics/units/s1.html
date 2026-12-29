@@ -4413,7 +4413,7 @@ S['s1.pull'] = {
     const hints = ['First turn rpm into rad/s: × 2π ÷ 60.', 'Then F = m × r × ω². ω is squared, r goes to the centre of mass.'];
     return pv('s1.pull', [
       () => { const q = draw([FAN, TURB, HELI, WASH]); return { ctx: `${q.k.what} has a mass of ${sig(q.m)} kg. Its centre of mass is ${sig(q.c)} m from the axis. It turns at ${sig(q.n)} rpm. How hard does it pull outwards?`,
-        givens: giv(q), steps: [omega(q.n), step(q)], ask: 'Pull', ans: q.F, unit: 'kN', tol: rel(q.F, .005), traps: base(q), hints, sense: 'The pull is thousands of times the part’s own weight: ω² is a big number.' }; },
+        givens: giv(q), steps: [omega(q.n), step(q)], ask: 'Pull', ans: q.F, unit: 'kN', tol: rel(q.F, .005), traps: base(q), hints, sense: q.k === WASH ? 'The pull is hundreds of times the towel’s own weight: that is how the water gets out.' : 'The pull is thousands of times the part’s own weight: ω² is a big number.' }; },
       () => { const q = draw([FAN, TURB, HELI]), t = q.F / G; return { ctx: `${q.k.what} of ${sig(q.m)} kg turns at ${sig(q.n)} rpm. Its centre of mass is ${sig(q.c)} m from the axis. How many tonnes, hanging from its root, would pull just as hard?`,
         givens: [...giv(q), ['gravity g', G, 'm/s²']],
         steps: [omega(q.n), step(q), { label: 'The same pull, hanging', show: `${sig(q.F)} kN ÷ ${G} m/s²`, v: t, unit: 't', traps: [[q.F * G, 'Divide by g: a mass × g gives a pull.']] }],
@@ -4444,7 +4444,7 @@ S['s1.root'] = {
         const L = span(r, ...Q.L), rm = r2(L * (Q.h + .5), k === 2 ? .5 : .005), tip = rm + L / 2, n = +rpmFor(span(r, Q.v[0], Q.v[1], 1), tip, Q.d).toFixed(1), w = om(n), rho = Q.mat[1], s = rho * w * w * L * rm / 1e6, t = span(r, ...Q.th);
         return { ctx: `A straight ${Q.mat[0]} ${Q.what} is ${sig(L)} m long and ${sig(t)} mm thick. Its middle is ${sig(rm)} m from the axis. It turns at ${sig(n)} rpm. What is the stress at its root?`,
           givens: [['density ρ', rho, 'kg/m³'], ['length L', L, 'm'], ['axis to its middle, r', rm, 'm'], ['speed', n, 'rpm'], ['thickness', t, 'mm']],
-          steps: [omega(n), { label: 'Stress σ = ρ × ω² × L × r', show: `${sig(rho)} kg/m³ × (${sig(w)} rad/s)² × ${sig(L)} m × ${sig(rm)} m ÷ 1,000,000`, v: s, unit: 'MPa' }],
+          steps: [omega(n), { label: 'Stress at the root', show: `${sig(rho)} kg/m³ × (${sig(w)} rad/s)² × ${sig(L)} m × ${sig(rm)} m ÷ 1,000,000`, v: s, unit: 'MPa' }],
           ask: 'Stress', ans: s, unit: 'MPa', tol: rel(s, .005),
           traps: [[s * t / 1000, 'The thickness is not needed. A thicker blade has more area, and just as much more pull.'], [s / (t / 1000), 'The thickness is not needed. A thicker blade has more area, and just as much more pull.'], [rho * w * w * L * tip / 1e6, 'Use the distance to the blade’s middle, not to its tip.'], [s / w, 'ω counts twice: multiply by ω × ω.'], [rho * n * n * L * rm / 1e6, 'Turn rpm into rad/s first: × 2π ÷ 60.'], [rho * (n / 60) ** 2 * L * rm / 1e6, 'That uses turns each second. ω is in radians each second: × 2π.'], [s * 1e6, 'That is in Pa. The question asks for MPa: ÷ 1,000,000.'], [s / L, 'The blade’s length is missing.'], [s / rm, 'The distance from the axis to the middle is missing.']],
           hints: ['A straight blade: the area cancels, so no thickness is needed. First turn rpm into rad/s.', 'σ = ρ × ω² × L × r, with r to the blade’s middle.'], sense: k === 2 ? 'A wind turbine turns slowly, so its blades carry only a few MPa like this.' : 'Metal fan and compressor blades carry a few hundred MPa like this.' }; },
@@ -4487,7 +4487,7 @@ S['s1.speed'] = {
       () => { const x = span(r, 1.2, 3, .1), n2 = n1 * Math.sqrt(x);
         return { ctx: `${k[0]} runs at up to ${sig(n1)} rpm. A test must pull on its root ${sig(x)} times as hard as that. How fast must the rig turn?`,
           givens: [['highest speed', n1, 'rpm'], ['pull, test ÷ highest', x, '']],
-          steps: [{ label: 'Speed ratio = √(pull ratio)', show: `√${sig(x)}`, v: Math.sqrt(x), unit: '', traps: [[x / 2, 'Take the square root, not half.']] }, { label: 'Test speed', show: `${sig(n1)} rpm × ${sig(Math.sqrt(x))}`, v: n2, unit: 'rpm' }],
+          steps: [{ label: 'Test speed ÷ highest speed', show: `√${sig(x)}`, v: Math.sqrt(x), unit: '', traps: [[x / 2, 'Take the square root, not half.']] }, { label: 'Test speed', show: `${sig(n1)} rpm × ${sig(Math.sqrt(x))}`, v: n2, unit: 'rpm' }],
           ask: 'Test speed', ans: n2, unit: 'rpm', tol: rel(n2, .005),
           traps: [[n1 * x, `${sig(x)} times the speed gives far more than ${sig(x)} times the pull. Take the square root.`], [n1 * x * x, 'The other way round: take the square root, do not square.'], [n1 / Math.sqrt(x), 'More pull needs more speed: multiply.'], [n1 * x / 2, 'Take the square root, not half.'], [n1 * x ** (1 / 3), 'The square root, not the cube root.']],
           hints: ['The pull changes with the speed squared. So the speed changes with a square root.', 'Test speed = highest speed × √(pull ratio).'], sense: 'Four times the pull needs only twice the speed.' }; },
@@ -4507,18 +4507,18 @@ S['s1.ring'] = {
   gen(r, o) {
     const FAN = ['fan', 16, 24, 500, 900, 10], TUR = ['turbine', 60, 80, 50, 130, 1], COM = ['compressor', 28, 44, 15, 60, 1], k = o && o.first ? FAN : pick(r, [FAN, TUR, COM]);
     const n = span(r, k[1], k[2], 1), F = span(r, k[3], k[4], k[5]), T = n * F / TAU, A = r2(T * 10 / span(r, 90, 220, 1), 1), s = T * 10 / A;
-    const face = { label: 'Force on each cut face', show: `${n} × ${sig(F)} kN ÷ 2π`, v: T, unit: 'kN', traps: [[n * F / 2, 'That is the pull of half the blades. Most of it points across and cancels: ÷ 2π.'], [n * F / PI, 'Two cut faces share it: ÷ 2π, not ÷ π.']] };
-    const half = [[n * F / 2, 'That is the pull of half the blades. Most of it points across and cancels: ÷ 2π.'], [n * F, 'That adds up all the pulls. They point in all directions: ÷ 2π.'], [n * F / PI, 'Two cut faces share it: ÷ 2π, not ÷ π.'], [n * F / 4, 'The pulls point in all directions: ÷ 2π, not ÷ 4.'], [F / TAU, 'All the blades pull on the ring: multiply by their number.']];
+    const face = { label: 'Force on each cut face', show: `${n} × ${sig(F)} kN ÷ (2π)`, v: T, unit: 'kN', traps: [[n * F / 2, 'That is the pull of half the blades. About a third of it points across and cancels, and two faces share the rest: ÷ (2π).'], [n * F / PI, 'Two cut faces share it: ÷ (2π), not ÷ π.'], [n * F / 2 * PI, 'Put 2π in brackets: ÷ (2 × π). Without them, the calculator multiplies by π.']] };
+    const half = [[n * F / 2, 'That is the pull of half the blades. About a third of it points across and cancels, and two faces share the rest: ÷ (2π).'], [n * F, 'That adds up all the pulls. They point in all directions: ÷ (2π).'], [n * F / PI, 'Two cut faces share it: ÷ (2π), not ÷ π.'], [n * F / 4, 'The pulls point in all directions: ÷ (2π), not ÷ 4.'], [F / TAU, 'All the blades pull on the ring: multiply by their number.'], [n * F / 2 * PI, 'Put 2π in brackets: ÷ (2 × π). Without them, the calculator multiplies by π.']];
     const at = f => half.map(([v, t]) => [v * f, t]);
     return pv('s1.ring', [
       () => ({ ctx: `A ${k[0]} has ${n} blades. Each one pulls on the ring that holds them with ${sig(F)} kN. Cut the ring in half in your mind. How much force does each of the two cut faces carry?`,
-        givens: [['blades N', n, ''], ['pull of each, F', F, 'kN']], steps: [{ label: 'All the pulls', show: `${n} × ${sig(F)} kN`, v: n * F, unit: 'kN' }, { ...face, show: `${sig(n * F)} kN ÷ 2π` }],
+        givens: [['blades N', n, ''], ['pull of each, F', F, 'kN']], steps: [{ label: 'All the pulls', show: `${n} × ${sig(F)} kN`, v: n * F, unit: 'kN' }, { ...face, show: `${sig(n * F)} kN ÷ (2π)` }],
         ask: 'Force on each face', ans: T, unit: 'kN', tol: rel(T, .005), traps: half,
-        hints: ['Each pull points outwards. In half a ring, the pulls to the left and to the right cancel.', 'What is left for each face: N × F ÷ 2π.'], sense: 'Each face carries about a sixth of all the pulls added up.' }),
+        hints: ['Each pull points outwards. In half a ring, the pulls to the left and to the right cancel.', 'What is left for each face: N × F ÷ (2π).'], sense: 'Each face carries about a sixth of all the pulls added up.' }),
       () => ({ ctx: `The ring of a ${k[0]} holds ${n} blades. Each pulls with ${sig(F)} kN. The ring’s section has an area of ${sig(A)} cm². What stress do the blades put in the ring?`,
         givens: [['blades N', n, ''], ['pull of each, F', F, 'kN'], ['section of the ring', A, 'cm²']], steps: [face, { label: 'Stress = force ÷ area', show: `${sig(T)} kN × 1,000 ÷ (${sig(A)} cm² × 100)`, v: s, unit: 'MPa', traps: [[T / A, 'Units: kN to N is × 1,000, and cm² to mm² is × 100.']] }],
         ask: 'Stress', ans: s, unit: 'MPa', tol: rel(s, .005), traps: [...at(10 / A), [T, 'That is the force in kN. Now divide it by the section.'], [s / 10, 'Units: turn kN into N, and cm² into mm².'], [s * 10, 'Check the area: how many mm² has one cm²?'], [s * 100, 'Turn cm² into mm².']],
-        hints: ['First the force on each cut face: N × F ÷ 2π.', 'Then ÷ the section: newtons ÷ mm² gives MPa.'], sense: 'That is only what the blades add. The ring’s own speed puts more stress in it.' }),
+        hints: ['First the force on each cut face: N × F ÷ (2π).', 'Then ÷ the section: newtons ÷ mm² gives MPa.'], sense: 'That is only what the blades add. The ring’s own speed puts more stress in it.' }),
       () => { const m = pick(r, [['titanium', 4430], ['steel', 7850], ['nickel alloy', 8200]]), v = span(r, 90, 230, 1), rad = span(r, .15, .6, .01), rpm = rpmFor(v, rad, 10), w = om(rpm), u = w * rad, own = m[1] * u * u / 1e6;
         return { ctx: `A thin ${m[0]} ring has a radius of ${sig(rad)} m and turns at ${sig(rpm)} rpm. It holds no blades. What stress does its own pull put in it?`,
           givens: [['density ρ', m[1], 'kg/m³'], ['radius', rad, 'm'], ['speed', rpm, 'rpm']], steps: [omega(rpm), { label: 'Rim speed v = ω × r', show: `${sig(w)} rad/s × ${sig(rad)} m`, v: u, unit: 'm/s' }, { label: 'Stress σ = ρ × v²', show: `${sig(m[1])} kg/m³ × (${sig(u)} m/s)² ÷ 1,000,000`, v: own, unit: 'MPa', traps: [[m[1] * u / 1e6, 'v counts twice: multiply by v × v.']] }],
@@ -4528,8 +4528,8 @@ S['s1.ring'] = {
         return { ctx: `A titanium ring holds the ${n} blades of a ${k[0]}. Each blade pulls with ${sig(F)} kN. The ring’s section is ${sig(A)} cm², and the ring moves at ${sig(v)} m/s. What is the whole stress in the ring?`,
           givens: [['blades N', n, ''], ['pull of each, F', F, 'kN'], ['section', A, 'cm²'], ['speed of the ring v', v, 'm/s'], ['density ρ', 4430, 'kg/m³']],
           steps: [face, { label: 'Stress from the blades', show: `${sig(T)} kN × 1,000 ÷ (${sig(A)} cm² × 100)`, v: s, unit: 'MPa' }, { label: 'Stress from the ring itself, ρ × v²', show: `4,430 kg/m³ × (${sig(v)} m/s)² ÷ 1,000,000`, v: own, unit: 'MPa' }, { label: 'Together', show: `${sig(s)} MPa + ${sig(own)} MPa`, v: all, unit: 'MPa' }],
-          ask: 'Whole stress', ans: all, unit: 'MPa', tol: rel(all, .005), traps: [[s, 'That is only what the blades do. The ring pulls on itself too: + ρ × v².'], [own, 'That is only the ring’s own part. Add what the blades do.'], [s * PI + own, 'Half the blades is not the answer: most of their pull points across and cancels: ÷ 2π.'], [2 * s + own, 'Two cut faces share the force: ÷ 2π, not ÷ π.'], [s + own / 2, 'No half here: σ = ρ × v².'], [Math.abs(s - own), 'Both parts pull the ring apart: add them.']],
-          hints: ['Two parts: what the blades do, and what the ring does to itself.', 'N × F ÷ 2π ÷ section, plus ρ × v².'], sense: 'The blades usually do more than the ring itself, but not always.' }; }
+          ask: 'Whole stress', ans: all, unit: 'MPa', tol: rel(all, .005), traps: [[s, 'That is only what the blades do. The ring pulls on itself too: + ρ × v².'], [own, 'That is only the ring’s own part. Add what the blades do.'], [s * PI + own, 'Half the blades is not the answer. About a third of their pull points across and cancels, and two faces share the rest: ÷ (2π).'], [s * PI * PI + own, 'Put 2π in brackets: ÷ (2 × π). Without them, the calculator multiplies by π.'], [2 * s + own, 'Two cut faces share the force: ÷ (2π), not ÷ π.'], [s + own / 2, 'No half here: σ = ρ × v².'], [Math.abs(s - own), 'Both parts pull the ring apart: add them.']],
+          hints: ['Two parts: what the blades do, and what the ring does to itself.', 'N × F ÷ (2π) ÷ section, plus ρ × v².'], sense: 'The blades usually do more than the ring itself, but not always.' }; }
     ], o)();
   }
 };
@@ -5311,7 +5311,7 @@ const A_ = {
   K_LO: 10, K_HI: 100
 };
 
-const NASA = { rpm: 4080, tip: 1.079, len: 0.762, F: 458166, A: 1.806e-3, s: 255.1 };
+const NASA = { rpm: 4080, tip: 1.079, len: 0.762, F: 458166, A: 1.806e-3, s: 255.1, kg: 3.674, tipT: 6.22e-3, tipC: 0.249, rootT: 14.5e-3, rootC: 0.163 };
 const N = R('esn011.design.fanBlades'), m = R('esn011.design.fanBladeMass'), r = R('esn011.design.fanBladeRcg'), D = R('esn011.design.fanD'), HT = R('esn011.design.fanHubTip');
 const rpm = R('esn011.takeoff.N1'), rpmC = R('esn011.cruise.N1'), g = A_.G;
 const om = n => 2 * PI * n / 60, w = om(rpm);
@@ -5330,7 +5330,7 @@ let ANS = A_.K_LO; for (let p = A_.K_LO; p <= A_.K_HI; p++) if (task(p).ok) ANS 
 window.S1 = { A: A_, NASA, N, m, r, D, rpm, rpmC, g, om, w, pull, F, FkN: F / 1000, tonnes, FC: pull(m, r, om(rpmC)) / 1000,
   tip, hub, L, mid, root: F / A_.ROOT / 1e6, bar, ti: bar(A_.TI), carbon: bar(A_.CARBON), taper, face, T: T / 1000, v,
   ringBlades: T / A_.RING_A / 1e6, ringOwn: A_.TI * v * v / 1e6, up: Math.sqrt(A_.RULE),
-  nasaFA: NASA.F / NASA.A / 1e6, nasaBar: bar(A_.TI, om(NASA.rpm), NASA.len, NASA.tip - NASA.len / 2), task, ANS };
+  nasaFA: NASA.F / NASA.A / 1e6, nasaKg: NASA.kg / (A_.TI * NASA.len * NASA.A), nasaBar: bar(A_.TI, om(NASA.rpm), NASA.len, NASA.tip - NASA.len / 2), task, ANS };
 })();
 </script>
 <script data-src="kit/ui/temp.js">
@@ -6064,7 +6064,7 @@ two('own', 262, `A ring that turns, its rim moving at ${f(C.v, 1)} metres per se
   ${cue(0, `<path class="ln" d="M${x} ${y - R - (s ? 7 : 14)}A${R + (s ? 7 : 14)} ${R + (s ? 7 : 14)} 0 0 1 ${r1(x + (R + (s ? 7 : 14)) * .8)} ${r1(y - (R + (s ? 7 : 14)) * .6)}" marker-end="url(#s1-ah)"/>${s ? '' : txt(x, y + 8, 'v', 'b', 'middle')}`)}
   ${cue(0, `${txt(bx, by - (s ? 8 : 14), 'stress in the ring', 'k')}<rect x="${bx}" y="${by}" width="${W}" height="${bh}" class="soft"/><rect x="${bx}" y="${by}" width="${r1(b)}" height="${bh}" class="str" style="fill-opacity:.55"/>${txt(bx, by + bh + (s ? 17 : 30), `blades ${f(C.ringBlades)}`)}`)}
   ${cue(4, `${q0(txt(bx + W, by + bh + (s ? 17 : 30), 'itself ?', 'b', 'end'))}${q1(`<rect x="${r1(bx + b + 1)}" y="${by}" width="${r1(C.ringOwn * k)}" height="${bh}" class="str"/>${txt(bx + W, by + bh + (s ? 17 : 30), `itself ${f(C.ringOwn)}`, 'b', 'end')}`)}`)}`; });
-two('end', 262, `The fan of ESN 011 with all its ${f(C.N)} blades, turning. Three things keep it together: light blades, thin tips, and a highest speed.`, '', g => { const s = g.short, tx = s ? 112 : 256, L = ['light blades', 'thin tips', 'a highest speed'];
+two('end', 262, `The fan of ESN 011 with all its ${f(C.N)} blades, turning. Three things keep it together: light blades, strong roots, and a highest speed.`, '', g => { const s = g.short, tx = s ? 112 : 256, L = ['light blades', 'strong roots', 'a highest speed'];
   return `${cue(0, fan(s ? 48 : 120, s ? 50 : 128, s ? 45 : 112))}${L.map((t, i) => { const y = s ? 26 + 28 * i : 78 + 58 * i, k = s ? .6 : 1; return cue(i + 1, `<path class="ln" d="M${tx} ${y - 7 * k}l${7 * k} ${8 * k}l${14 * k} ${-17 * k}"/>${txt(tx + (s ? 20 : 34), y, t, 'b')}`); }).join('')}`; });
 
 
@@ -6149,9 +6149,9 @@ window.S1Do = function (el, c) {
     if (list[i].choices) return pick(list, i, said);
     const s = list[i], fm = document.createElement('form'), p = document.createElement('p'), id = (proof ? 'dproof' : 'dhand') + i; fm.className = 'num-row hand-row'; let miss = 0;
     const h = document.createElement('h3'); h.className = 'dh'; h.textContent = s.head; p.className = 'fbs'; p.id = id + 'f'; p.setAttribute('aria-live', 'polite');
-    const gv = document.createElement('ul'); gv.className = 'givens'; gv.innerHTML = (s.given || []).map(([k, v]) => `<li>${k} = <strong>${v}</strong></li>`).join('');
+    const gv = document.createElement('ul'); gv.className = 'givens'; gv.id = id + 'g'; h.id = id + 'h'; gv.innerHTML = (s.given || []).map(([k, v]) => `<li>${k} = <strong>${v}</strong></li>`).join('');
     const okv = v => s.ok ? s.ok(v) : Math.abs(v - s.ans) <= s.tol;
-    fm.innerHTML = `<label for="${id}">${s.label}</label> <input id="${id}" inputmode="decimal" autocomplete="off" aria-describedby="${id}f">${s.unit ? ` <span>${s.unit}</span>` : ''} <button class="btn primary" type="submit">Check</button> <button type="button" class="mini hint">Hint</button>`;
+    fm.innerHTML = `<label for="${id}">${s.label}</label> <input id="${id}" inputmode="decimal" autocomplete="off" aria-describedby="${id}h ${id}g ${id}f">${s.unit ? ` <span>${s.unit}</span>` : ''} <button class="btn primary" type="submit">Check</button> <button type="button" class="mini hint">Hint</button>`;
     fm.querySelector('.hint').onclick = () => { say(p, '', `<strong>Hint:</strong> ${s.help}`); fm.querySelector('input').focus({ preventScroll: true }); view(p, fm); };
     place.append(h, ...(s.given ? [gv] : []), fm, p); if (!box('calc').hidden) LP.calcPanel(box('calc'), st, { vals: c.vals || [] }, fm.querySelector('input')); const inp = fm.querySelector('input');
     fm.onsubmit = e => { e.preventDefault(); const raw = inp.value, v = read(raw, s.ans);
@@ -6371,7 +6371,7 @@ JF.short = ({ order: ORDER }) => {
 'use strict';
 const JF = window.JetFun;
 const M = [
-  { key: 'watch', where: 'watch', part: 'motor', c: '--fun-case', solid: true, name: 'Find what helps a blade', can: 'You know why a thicker blade does not help, and what does.', icon: 'M4 20H20V15H4ZM9 15V9H15V15M12 9V4' },
+  { key: 'watch', where: 'watch', part: 'motor', c: '--fun-case', solid: true, name: 'Find what helps a blade', can: 'You know what helps a blade’s root, and what does not.', icon: 'M4 20H20V15H4ZM9 15V9H15V15M12 9V4' },
   { key: 's1.pull', where: 'practise', part: 'pair of blades', c: '--fun-fuel', name: 'How hard does it pull?', can: 'You can find the pull of anything that spins.', icon: 'M3 12H19M14 7L19 12L14 17' },
   { key: 's1.root', where: 'practise', part: 'blade roots', c: '--fun-tail', name: 'Save the root', can: 'You can find the stress where a blade is held.', icon: 'M8 3H16V11L20 15V21H4V15L8 11Z' },
   { key: 's1.speed', where: 'practise', part: 'speed dial', c: '--fun-fan', name: 'How fast is too fast?', can: 'You can find the speed for a test, and the speed limit.', icon: 'M4 17A9 9 0 1 1 20 17ZM12 14L16 8M7 13H8M12 8V9' },
@@ -6738,7 +6738,7 @@ const B = [
   eq: [['w|ω|v', 'e|=|o', 'r|2π × rpm ÷ 60|v']],
   ask: { q: `At take-off the fan turns at ${f(C.rpm)} rpm. How many radians is that each second? This is ω.`, num: C.w, tol: 0.6, unit: 'rad/s', vals: [['speed', C.rpm, 'rpm']],
     hints: ['First the turns each second: rpm ÷ 60.', 'Then × 2π, because one turn is 2π radians.'],
-    traps: [[C.rpm / 60, 'That is turns each second. One turn is 2π radians: × 2π.'], [C.rpm * 2 * Math.PI, 'That is the angle in one minute. Divide by 60.'], [C.rpm / 60 * Math.PI, 'One full turn is 2π radians, not π.'], [C.rpm / 60 * 360, 'That is in degrees. The question asks for radians: one turn is 2π.']],
+    traps: [[C.rpm / 60, 'That is turns each second. One turn is 2π radians: × 2π.'], [C.rpm * 2 * Math.PI, 'That is the angle in one minute. Divide by 60.'], [C.rpm / 60 * Math.PI, 'One full turn is 2π radians, not π.'], [C.rpm, 'That is still in rpm: ÷ 60, then × 2π.'], [C.rpm / 60 * 360, 'That is in degrees. The question asks for radians: one turn is 2π.']],
     why: `${f(C.rpm)} ÷ 60 = ${f(C.rpm / 60, 2)} turns each second. × 2π is ${f(C.w, 1)} rad/s.` },
   more: 'A radian is an angle: go round a circle for the length of its radius, and you have turned by one radian. All the way round is 2π radii, so one turn is 2π radians. With ω in radians, the speed of any point is ω × its distance from the axis.',
   tone: 'encouraging', say: 'First, how fast does it turn? Engineers count the angle that it turns in each second. They call it omega. One full turn is two pi radians. So take the turns in each second, times two pi. What is omega at take-off?' },
@@ -6752,7 +6752,7 @@ const B = [
   say: 'Now the pull. It is the mass, times its distance from the axis, times omega squared. Measure the distance to the blade’s centre of mass. How hard does our blade pull?' },
 
 { ch: 2, get pic() { return P.thick; }, get picNarrow() { return P.phone(P.thick, P.thickShort); },
-  eq: [['s|stress σ|v', 'e|=|o', 'r|pull ÷ area|v']], eqAt: { 0: [['s|stress σ|v', 'e|=|o', 'r|pull ÷ area|v']], 2: [['s|stress σ|v', 'e|=|o', `r|${f(C.FkN)} kN ÷ ${f(cm(A.ROOT))} cm²|v`]], 3: [['s|stress σ|v', 'e|=|o', `r|${f(C.root)} MPa|v`]] },
+  eq: [['s|stress σ|v', 'e|=|o', 'r|pull ÷ area|v']], eqAt: { 0: [['s|stress σ|v', 'e|=|o', 'r|pull ÷ area|v']], 2: [['s|stress σ|v', 'e|=|o', `r|${f(C.FkN)} kN ÷ ${f(cm(A.ROOT))} cm²|v`]], 3: [['s|stress σ|v', 'e|=|o', `r|${f(C.FkN)},000 N ÷ ${f(A.ROOT * 1e6)} mm² = ${f(C.root)} MPa|v`]] },
   ask: { q: 'Make a straight blade twice as thick, all along its length. What happens to the stress at its root?', choices: ['It halves', 'It stays the same', 'It doubles'], ans: 1,
     hints: ['Twice as thick: what happens to the area? And what happens to the mass?'],
     whyNot: ['The area doubles, that is right. But look at the mass too.', '', 'The pull doubles, that is right. But look at the area too.'],
@@ -6782,37 +6782,37 @@ const B = [
     hints: ['Each kilogram pulls with r × ω². Where is r biggest?'],
     why: 'At the tip, r is biggest, so each kilogram pulls hardest there.' },
   say: 'At the tip! There, each kilogram is far from the axis, so it pulls hardest. And the root has to hold all the metal further out. So good blades get slimmer towards the tip. The root keeps its full size, and has less to hold.',
-  more: 'Every place along the blade holds only what is further out. The tip holds almost nothing, so it can be thin. The root holds the whole blade, so it needs the most metal. A fan blade also has to push the air and to survive a bird, and that sets how thin it may be.' },
+  more: 'Every place along the blade holds only what is further out. The tip holds almost nothing, so it can be thin. The root holds the whole blade, so it needs the most metal. A thin tip is good for the air too: at take-off, the tips of a big fan move faster than sound. A fan blade also has to push the air and to survive a bird, and that sets how thin it may be.' },
 { ch: 3, get pic() { return P.real; }, get picNarrow() { return P.phone(P.real, P.realShort, true); },
   say: `Here is a real blade of titanium, from a NASA report. It gets thinner towards its tip. At full speed, its root carries ${f(C.nasaFA)} megapascals on average. Make it straight, with the same root... and it carries ${f(C.nasaBar)}!`,
-  more: `The report is from 1979, and the blade is ${f(C.NASA.len, 2)} metres long. At ${f(C.NASA.rpm)} rpm its root holds ${f(C.NASA.F / 1000)} kilonewtons on ${f(cm(C.NASA.A), 1)} square centimetres. The report itself gives a stress of ${f(C.NASA.s)} megapascals. The straight blade is our own sum, with the formula that you wrote.` },
+  more: `The report is from 1979, and the blade is ${f(C.NASA.len, 2)} metres long. At ${f(C.NASA.rpm)} rpm its root holds ${f(C.NASA.F / 1000)} kilonewtons on ${f(cm(C.NASA.A), 1)} square centimetres. The report itself gives a stress of ${f(C.NASA.s)} megapascals. The straight blade is our own sum, with the formula that you wrote. The real one is thinner at its tip, and about ${f(100 * (1 - C.nasaKg))} percent lighter than the straight one.` },
 { ch: 3, get pic() { return P.light; }, get picNarrow() { return P.phone(P.light, P.lightShort); },
   eq: [['s|σ|v', 'e|=|o', 'r|ρ × ω² × L × r|v']],
   ask: { q: `A straight titanium blade as long as ESN 011’s carries ${f(C.ti)} MPa at take-off. Titanium has a density of ${f(A.TI)} kg/m³, carbon fibre ${f(A.CARBON)} kg/m³. What does the same blade carry in carbon fibre?`, num: C.carbon, tol: 0.6, unit: 'MPa', vals: [['stress, titanium', C.ti, 'MPa'], ['ρ titanium', A.TI, 'kg/m³'], ['ρ carbon fibre', A.CARBON, 'kg/m³']],
     hints: ['Only ρ changes in the formula.', 'Stress in titanium × density of carbon fibre ÷ density of titanium.'],
     traps: [[C.ti * A.TI / A.CARBON, 'Inverted: the lighter material gives less stress.'], [C.ti - C.carbon, 'That is how much less it is. What is left?'], [C.ti * (A.CARBON / A.TI) ** 2, 'The density counts once.']],
-    why: `${f(A.CARBON)} ÷ ${f(A.TI)} is ${f(A.CARBON / A.TI, 3)}, and ${f(C.ti)} × ${f(A.CARBON / A.TI, 3)} is ${f(C.carbon)} MPa: only about a third.` },
-  more: `ESN 011’s own fan blades are carbon fibre with a titanium edge. Carbon fibre is strong along its fibres and weak across them. So a lower stress is good news, not yet a promise that the blade holds. Its layers must lie the right way.`,
+    why: `${f(A.CARBON)} ÷ ${f(A.TI)} is ${f(A.CARBON / A.TI, 3)}, and ${f(C.ti)} × ${f(A.CARBON / A.TI, 3)} is ${f(C.carbon)} MPa: only about a third. ESN 011’s own root carries ${f(C.root)} MPa, because its blade is no straight one: it is much wider than its root.` },
+  more: `ESN 011’s own fan blade holds about twice the metal of a straight carbon-fibre blade with the same root. So its root carries about twice the stress. ESN 011’s own fan blades are carbon fibre with a titanium edge. Carbon fibre is strong along its fibres and weak across them. So a lower stress is good news, not yet a promise that the blade holds. Its layers must lie the right way.`,
   tone: 'encouraging', say: 'There is one more way to help the root. Look at the formula: the density is in it. So use a lighter material! That is why our own blades are made of carbon fibre. How much does it save?' },
 
 { ch: 4, get pic() { return P.ring; }, get picNarrow() { return P.phone(P.ring, P.ringShort); },
-  eq: [['t|T|v', 'e|=|o', 'r|N × F ÷ 2π|v']], eqAt: { 0: [['a|all the pulls|v', 'e|=|o', 'r|N × F|v']], 5: [['t|T|v', 'e|=|o', 'r|N × F ÷ 2π|v']] },
+  eq: [['t|T|v', 'e|=|o', 'r|N × F ÷ (2π)|v']], eqAt: { 0: [['a|all the pulls|v', 'e|=|o', 'r|N × F|v']], 5: [['t|T|v', 'e|=|o', 'r|N × F ÷ (2π)|v']] },
   ask: { q: `${f(C.N)} blades pull on the ring, each with ${f(C.FkN, 1)} kN. What force T does each of the two cut faces carry?`, num: C.T, tol: 12, unit: 'kN', vals: [['N', C.N, ''], ['F', C.FkN, 'kN']],
-    hints: ['First all the pulls: N × F.', 'Then ÷ 2π, which is about 6.28.'],
-    traps: [[C.N * C.FkN / 2, 'That is the pull of half the blades. Most of it points across and cancels: ÷ 2π.'], [C.N * C.FkN / Math.PI, 'Two cut faces share it: ÷ 2π, not ÷ π.'], [C.N * C.FkN, 'That adds up all the pulls. They point in all directions: ÷ 2π.'], [C.N * C.FkN / 4, 'The pulls point in all directions: ÷ 2π, not ÷ 4.'], [C.FkN / (2 * Math.PI), 'All the blades pull on the ring: × N.']],
-    why: `${f(C.N)} × ${f(C.FkN, 1)} is ${f(C.N * C.FkN)} kN. ÷ 2π leaves ${f(C.T)} kN on each face: almost three times the pull of one blade.` },
-  more: `Why two pi? Spread all the pulls evenly round the ring. Then each metre of the ring gets N × F, divided by the length all the way round. For half a ring, the parts to the left and to the right cancel. What is left acts as if it pushed on the straight line across: two times the radius. Two faces share that. The radius goes away, and N × F ÷ 2π is left. With ${f(C.N)} single blades the force changes a little from place to place.`,
+    hints: ['First all the pulls: N × F.', 'Then ÷ (2π), which is about 6.28.'],
+    traps: [[C.N * C.FkN / 2, 'That is the pull of half the blades. About a third of it points across and cancels, and two faces share the rest: ÷ (2π).'], [C.N * C.FkN / Math.PI, 'Two cut faces share it: ÷ (2π), not ÷ π.'], [C.N * C.FkN, 'That adds up all the pulls. They point in all directions: ÷ (2π).'], [C.N * C.FkN / 4, 'The pulls point in all directions: ÷ (2π), not ÷ 4.'], [C.FkN / (2 * Math.PI), 'All the blades pull on the ring: × N.'], [C.N * C.FkN / 2 * Math.PI, 'Put 2π in brackets: ÷ (2 × π). Without them, the calculator multiplies by π.']],
+    why: `${f(C.N)} × ${f(C.FkN, 1)} is ${f(C.N * C.FkN)} kN. ÷ (2π) leaves ${f(C.T)} kN on each face: almost three times the pull of one blade. Why 2π? Half the blades pull on half the ring. About a third of that cancels, and two faces share the rest.` },
+  more: `Why two pi? Spread all the pulls evenly round the ring. Then each metre of the ring gets N × F, divided by the length all the way round. For half a ring, the parts to the left and to the right cancel. What is left acts as if it pushed on the straight line across: two times the radius. Two faces share that. The radius goes away, and N × F ÷ (2π) is left. With ${f(C.N)} single blades the force changes a little from place to place.`,
   tone: 'curious', say: `All ${f(C.N)} blades pull on one ring in the middle. They pull in all directions. So cut the ring in half, in your mind. The pulls to the left and to the right cancel. The two cut faces hold the rest. For each face, that is all the pulls, divided by two pi. How much is that?` },
 { ch: 4, get pic() { return P.own; }, get picNarrow() { return P.phone(P.own, P.ownShort); },
   eq: [['s|σ of the ring itself|v', 'e|=|o', 'r|ρ × v²|v']],
   ask: { q: `A simple titanium ring has a density of ${f(A.TI)} kg/m³, and it moves at ${f(C.v, 1)} m/s. What stress does it put in itself?`, num: C.ringOwn, tol: 0.25, unit: 'MPa', vals: [['ρ', A.TI, 'kg/m³'], ['v', C.v, 'm/s']],
     hints: ['v × v first, then × ρ.', 'That is in pascals. 1 MPa = 1,000,000 Pa.'],
-    traps: [[C.ringOwn / 2, 'No half here: σ = ρ × v². The half belongs to energy.'], [A.TI * C.v / 1e6, 'v counts twice: multiply by v × v.'], [C.ringOwn * 1e6, 'That is in Pa. The question asks for MPa: ÷ 1,000,000.']],
+    traps: [[C.ringOwn / 2, 'No half here: σ = ρ × v². The half belongs to energy.'], [A.TI * C.v / 1e6, 'v counts twice: multiply by v × v.'], [C.ringOwn * 1e3, '1 MPa is 1,000,000 Pa, so divide by 1,000,000.'], [C.ringOwn * 1e6, 'That is in Pa. The question asks for MPa: ÷ 1,000,000.']],
     why: `${f(A.TI)} × ${f(C.v, 1)}² is ${f(C.ringOwn, 1)} MPa. The blades add ${f(C.ringBlades)} MPa on a section of ${f(cm(A.RING_A))} cm². Together: ${f(C.ringBlades + C.ringOwn)} MPa.` },
-  more: `This ring is our own simple example, ${f(A.RING_R, 2)} metres in radius. A real disc is not a ring. It reaches further in and is thick near its middle, because its stress is highest there. A ring is only the first picture. It still shows what counts: the pull of the blades, and the disc’s own speed.`,
+  more: `This ring is our own simple example, ${f(A.RING_R, 2)} metres in radius. A real disc is not a ring. It reaches further in and is thick near its middle, because its stress is highest there. A ring is only the first picture. It still shows what counts: the pull of the blades, and the disc’s own speed. Where does ρ × v² come from? Each metre of the ring has the mass ρ × A. It pulls outwards with ρ × A × v² ÷ R. The same cut as before leaves that, times R, on each face. Divide by A, and ρ × v² is left.`,
   say: 'The ring turns too, so it pulls on itself. That gives a stress: its density, times the square of its speed. A real disc is not a thin ring. It is thick in the middle, where it has to carry the most. How much does our simple ring do to itself?' },
 { ch: 4, get pic() { return P.end; }, get picNarrow() { return P.phone(P.end, P.endShort, true); }, card: { kick: 'Next', title: 'Practise, then slim the blade', body: 'Fans, turbines, helicopters and a washing machine, with fresh numbers each time. Then find the shape of a titanium blade that holds twice the pull.', cta: { href: 'index.html#practise', label: 'Start practising ›' } },
-  tone: 'warmly', say: 'So why does ESN 011 not fly apart? Its blades are light. Their tips are thin. And no one lets the fan turn too fast. A thicker blade alone does not help. Now practise... then slim a blade yourself!' }
+  tone: 'warmly', say: 'So why does ESN 011 not fly apart? Its blades are light. Their roots are made to hold twice the pull. And no one lets the fan turn too fast. Making the whole blade thicker does not help. Now practise... then slim a blade yourself!' }
 ];
 
 window.LESSON = {
@@ -6821,15 +6821,15 @@ window.LESSON = {
   recap: [`The pull of a spinning part: F = m × r × ω², with r to its centre of mass and ω in rad/s. One fan blade of ESN 011 pulls with ${f(C.FkN)} kN at take-off, like ${f(C.tonnes)} tonnes hanging from it.`,
     'Stress is pull ÷ area. For a straight blade σ = ρ × ω² × L × r: the area cancels, so a thicker blade has the same stress.',
     `The pull grows with the speed squared. Twice the pull needs only ${f(C.up, 2)} times the speed.`,
-    'Three things help the root: a slimmer tip, a lighter material and a lower speed.',
-    `The ring that holds N blades carries N × F ÷ 2π on each cut face, and its own ρ × v² as well. A real disc is thick in the middle for that reason.`],
+    'Three things help the root: a slimmer tip, a lighter material and a lower speed. A shorter blade would help too, but a fan needs its size to move the air.',
+    `The ring that holds N blades carries N × F ÷ (2π) on each cut face, and its own ρ × v² as well. A real disc is thick in the middle for that reason.`],
   next: { label: 'Next', title: 'start practising', href: 'index.html#practise' },
   calc: { N: C.N, m: C.m, r: C.r, rpm: C.rpm, rps: C.rpm / 60, w: C.w, F: C.F, FkN: C.FkN, t: C.tonnes, tip: C.tip, L: C.L, mid: C.mid, root: C.root, rootA: cm(A.ROOT), rootMm: A.ROOT * 1e6, up: C.up, ten: 100 * (1.1 ** 2 - 1), ti: C.ti, carbon: C.carbon, TI: A.TI, CARBON: A.CARBON, share: A.CARBON / A.TI,
-    nFA: C.nasaFA, nBar: C.nasaBar, nLen: C.NASA.len, nRpm: C.NASA.rpm, nF: C.NASA.F / 1000, nA: cm(C.NASA.A), nS: C.NASA.s, NF: C.N * C.FkN, T: C.T, v: C.v, own: C.ringOwn, rb: C.ringBlades, both: C.ringBlades + C.ringOwn, half: C.N / 2, ringA: cm(A.RING_A), ringR: A.RING_R, less: 100 * (1 - C.nasaFA / C.nasaBar), cut: 100 * (1 - A.CARBON / A.TI) },
+    nFA: C.nasaFA, nBar: C.nasaBar, nLen: C.NASA.len, nRpm: C.NASA.rpm, nF: C.NASA.F / 1000, nA: cm(C.NASA.A), nS: C.NASA.s, NF: C.N * C.FkN, T: C.T, v: C.v, own: C.ringOwn, rb: C.ringBlades, both: C.ringBlades + C.ringOwn, half: C.N / 2, ringA: cm(A.RING_A), ringR: A.RING_R, less: 100 * (1 - C.nasaFA / C.nasaBar), nLight: 100 * (1 - C.nasaKg), rootN: Math.round(C.FkN) * 1000, cut: 100 * (1 - A.CARBON / A.TI) },
   lit: [0, 1, 2, 3, 4, 6.28, 8, 16, 60, 80, 800, 1000, 1000000, 1979, 1995, 7, 25, 7115, 33, 159594],
   asserts: [['the guess: about 80 tonnes', Math.abs(C.tonnes / 80 - 1) < 0.05], ['80 kg is a thousand times less', Math.abs(C.tonnes * 1000 / 80 / 1000 - 1) < 0.05], ['the real blade agrees with its own report within 1 %', Math.abs(C.nasaFA / C.NASA.s - 1) < 0.01], ['the straight one carries far more', C.nasaBar > 1.6 * C.nasaFA],
     ['carbon fibre: about a third', Math.abs(C.carbon / C.ti - 1 / 3) < 0.04], ['each face: almost three times one blade’s pull', C.T / C.FkN > 2.8 && C.T / C.FkN < 3], ['the same root stress as on module 00’s page', Math.abs(C.root - 204.6) < 0.05], ['the ring’s own stress is the smaller part', C.ringOwn < C.ringBlades],
-    ['twice as thick: the same stress', Math.abs(C.taper(1, 2 * A.ROOT).s / C.taper(1, A.ROOT).s - 1) < 1e-12], ['a straight blade is a blade with no taper', Math.abs(C.taper(1).s - C.ti) < 1e-9]],
+    ['ESN 011’s blade holds about twice the metal of a straight one with its root, and its root about twice the stress', Math.abs(C.m / (A.CARBON * A.ROOT * C.L) - 2) < 0.15 && Math.abs(C.root / C.carbon - 2) < 0.15], ['twice as thick: the same stress', Math.abs(C.taper(1, 2 * A.ROOT).s / C.taper(1, A.ROOT).s - 1) < 1e-12], ['a straight blade is a blade with no taper', Math.abs(C.taper(1).s - C.ti) < 1e-9]],
   referee: []
 };
 })();
@@ -7738,7 +7738,7 @@ const CSS = `
 .p3d-row{display:flex;gap:6px}.p3d-row>button{flex:1 1 44px;padding:0 4px}.p3d-row>.go{flex:2 1 auto;padding:0 12px}
 .p3d-found{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:0 var(--sp-4);margin:0;padding:0;font-size:14px;line-height:22px}.p3d-found .got{font-weight:600}
 .p3d-note{order:1;margin:0 auto;max-width:46em;padding:0 var(--sp-4) var(--sp-4);text-align:center;font-size:14px;color:var(--ink-2)}
-@media (max-width:599.98px) and (min-height:560px){.p3d .jv-view{flex-basis:auto;min-height:clamp(170px,calc(100dvh - 400px),420px)}}
+@media (max-width:599.98px) and (min-height:560px){.p3d .jv-view{flex-basis:auto;min-height:clamp(150px,calc(100dvh - 426px),420px)}}
 .p3d .jv-turn{padding:6px 8px}
 @media (min-width:600px) and (min-height:600px){.p3d-say{font-size:17px}}`;
 const SAY = '<div class="p3d-say"><p role="status"></p></div>';
@@ -8486,7 +8486,7 @@ html.u-short .u-seg > a{margin-top:var(--sp-3)}
   <ol class="parts" id="parts"></ol>
 
   <section class="part" id="check"><h2>1 · Check what you already know</h2><p class="why">2 questions from earlier units, on your own. About 3 min. If you miss one, you get a link to the lesson that teaches it.</p><div class="mount"></div></section>
-  <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">About 14 min with the questions; 4 min to listen. You work out how hard a fan blade pulls, find out why a thicker blade does not help, and see what does.</p><div class="mount"><a class="btn primary" href="#watch">▶ Watch: The pull on a spinning blade</a></div></section>
+  <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">About 14 min with the questions; 4 min to listen. You work out how hard a fan blade pulls, find out whether a thicker blade helps, and see what else does.</p><div class="mount"><a class="btn primary" href="#watch">▶ Watch: The pull on a spinning blade</a></div></section>
   <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">Five missions, one for each skill. Three right answers finish a mission and build a part of the test rig. A miss costs nothing. Your progress saves on this device, so stop whenever you like: one mission is enough for today. About 28 min for all five, about 6 min each. To master a skill, practise more until it sticks. That is extra. Each skill starts as a worked example, then guided, then on your own. Three clean answers on your own master it, and every type of problem in the skill must be done clean once; a guided one counts too. A right answer on a later try, or with a hint, counts for the mission, but not for mastery.</p><div class="mount"></div></section>
   <section class="part" id="do"><h2>4 · Do: Slim the blade</h2><p class="why">Predict how big a titanium blade’s tip may be, check two numbers by hand, find the answer on a live model, and prove it by hand. About 10 min.</p><div class="mount"></div></section>
 
@@ -8519,8 +8519,8 @@ html.u-short .u-seg > a{margin-top:var(--sp-3)}
         <tr><td>ω, angle turned each second</td><td>ω or Ω, angular velocity.</td></tr>
         <tr><td>Pull</td><td>Centrifugal load, centrifugal force or CF load.</td></tr>
         <tr><td>L and r in ρ × ω² × L × r</td><td>Tip radius minus root radius, and mean radius. As one step: ρ × ω² × (tip² − root²) ÷ 2. It is the same number.</td></tr>
-        <tr><td>σ = ρ × ω² × L × r</td><td>ρ × ω² × A ÷ 2π, where A is here the ring-shaped area that all the blades sweep. That is why engineers speak of “AN squared”.</td></tr>
-        <tr><td>N × F ÷ 2π</td><td>Hoop force or rim load; its stress is the hoop stress.</td></tr>
+        <tr><td>σ = ρ × ω² × L × r</td><td>ρ × ω² × A ÷ (2π), where A is here the ring-shaped area that all the blades sweep. That is why engineers speak of “AN squared”.</td></tr>
+        <tr><td>N × F ÷ (2π)</td><td>Hoop force or rim load; its stress is the hoop stress.</td></tr>
       </tbody>
     </table></div>
 
@@ -8530,7 +8530,8 @@ html.u-short .u-seg > a{margin-top:var(--sp-3)}
       <li>A real disc is not a ring. Its stress is highest at the hole in its middle, so it is thickest there. The page of this module on discs works with the full formula.</li>
       <li>Carbon fibre is strong only along its fibres. A stress of <span id="xcf"></span> MPa is what the blade must carry, not yet a proof that it can.</li>
       <li>The slimmer blade in the design task gets thinner evenly. Its area at the tip is a share k of the root’s. Then its stress is ρ × ω² × L × (hub radius × (1 + k) ÷ 2 + L × (1 + 2k) ÷ 6). With k = 1 this is the straight blade again.</li>
-      <li>The real titanium blade of the lesson, in that formula, gives its own stress with a tip of about 30 % of its root. The report does not say how it gets thinner, so this shows only that the size is right.</li>
+      <li>The real titanium blade of the lesson does not get slimmer evenly. From root to tip its thickness falls from 14.5 to 6.2 mm, but its chord, the distance from front edge to back edge, grows from 16 to 25 cm. The blade itself has a mass of 3.67 kg, about 60 % of a straight one with the same root. In the engine it also had a small shelf halfway along, which held it against the next blade.</li>
+      <li>ESN 011’s blade is not a straight one either. Its 12 kg give an average section of about 76 cm² in carbon fibre, almost twice its root of 40 cm². So its root carries almost twice the stress of a straight blade of carbon fibre: 205 MPa and not 107.</li>
     </ul>
 
     <h3>Sources</h3>
@@ -8539,7 +8540,7 @@ html.u-short .u-seg > a{margin-top:var(--sp-3)}
       <li>The root’s area of 40 cm², the simple ring (0.35 m in radius, 200 cm², titanium) and the limit of 400 MPa are this course’s own assumptions. Densities: titanium alloy Ti-6Al-4V 4,430 kg/m³, a carbon-fibre laminate 1,600 kg/m³.</li>
       <li>The rule of 1995: Federal Aviation Administration, final special conditions SC-33-ANE-08, Federal Register 60 (25), 7 February 1995, page 7115: the disc and fan blade retention system must withstand, without failure, a centrifugal load of two times the maximum load.</li>
       <li>The engine of 1995, its carbon-fibre fan blades and their number: GE Aerospace, “GE’s Composite Fan Blade Revolution Turns 20 Years Old” and “Thirty Years and 300 Million Flight Hours Later”.</li>
-      <li>The real titanium blade: NASA CR-159594 (General Electric, 1979), Table I: 4,080 rpm, 458,166 N on 18.06 cm².</li>
+      <li>The real titanium blade: NASA CR-159594 (General Electric, 1979), Table I: 4,080 rpm, 458,166 N on 18.06 cm², and the sizes and the mass above.</li>
       <li>The textbooks in the table above.</li>
     </ul>
   </details>
@@ -8561,7 +8562,7 @@ html.u-short .u-seg > a{margin-top:var(--sp-3)}
       <dt>σ (sigma)</dt><dd>stress: force ÷ area. s in the formula problems.</dd>
       <dt>MPa (megapascal)</dt><dd>a unit of stress: one newton on each square millimetre, or a million pascals.</dd>
       <dt>Straight blade</dt><dd>a blade with the same section from root to tip.</dd>
-      <dt>N, T</dt><dd>the number of blades, and the force on each cut face of the ring: N × F ÷ 2π.</dd>
+      <dt>N, T</dt><dd>the number of blades, and the force on each cut face of the ring: N × F ÷ (2π).</dd>
       <dt>v</dt><dd>speed of the ring, m/s: ω × its radius.</dd>
       <dt>n, k</dt><dd>in the formula problems: a speed in rpm, and how many times the pull.</dd>
       <dt>g</dt><dd>gravity, 9.81 m/s². A mass of one tonne pulls with 9.81 kN.</dd>
@@ -8616,11 +8617,11 @@ html.u-short .u-seg > a{margin-top:var(--sp-3)}
   addEventListener('hashchange', openKey); openKey();
 
 
-  const A = M.A, ANS = M.ANS, LIM = f(A.LIMIT), T = M.task, w1 = f(M.w, 1), sb = M.ti, best = T(ANS), row = (k, v, u, ok) => [k, v, u, ok];
+  const A = M.A, ANS = M.ANS, LIM = f(A.LIMIT), T = M.task, w1 = f(M.w, 1), sb = M.ti, best = T(ANS), ringT = M.face(M.N, best.F) / 1000, row = (k, v, u, ok) => [k, v, u, ok];
   const endHTML = () => { const n = SKILLS.filter(id => P.skill(id).mastered).length, all = n === SKILLS.length; return `<p role="status"><strong>Design task passed ✓ Your blade holds twice the pull.</strong> ${all ? 'Every skill is mastered too: the unit is mastered.' : `You used the whole unit in one design. ${n ? `${n} of ${SKILLS.length} skills mastered.` : ''} A small next step: ${n ? 'one more' : 'one'} skill, now or tomorrow. Your progress is saved.`}</p><p class="ways"><a class="btn primary" href="${all ? '#gate' : '#practise'}">${all ? 'See your progress ›' : 'Practise one skill ›'}</a></p>`; };
   startBtn('#do', st0['s1.design'] ? 'Design task passed ✓ · open it again' : 'Open the design task', m => S1Do(m, {
     heading: 'Test it on the live model',
-    brief: `Another fan gets blades of titanium. It has ESN 011’s size and speed: each blade is ${f(M.L, 3)} m long, its middle is ${f(M.mid, 4)} m from the axis, and ω is ${w1} rad/s at take-off. The root has an area of ${f(A.DO_ROOT * 1e4)} cm². The rule: at <strong>twice the take-off pull</strong>, the root may carry at most <strong>${LIM} MPa</strong>. You may make the blade thinner, evenly from root to tip. But a very thin tip is hard to make, so keep it as big as you can.</p><p class="ctx"><strong>What is the largest tip area that passes, as a whole percent of the root’s area?</strong> 100 % is a straight blade.</p><p class="ctx">Predict first.`,
+    brief: `Another fan gets blades of titanium. It has ESN 011’s size and speed: each blade is ${f(M.L, 3)} m long, its middle is ${f(M.mid, 4)} m from the axis, and ω is ${w1} rad/s at take-off. The root has an area of ${f(A.DO_ROOT * 1e4)} cm². The rule: at <strong>twice the take-off pull</strong>, the root may carry at most <strong>${LIM} MPa</strong>. Take the take-off speed as the highest that is allowed. You may make the blade thinner, evenly from root to tip. But a very thin tip is hard to make, so keep it as big as you can.</p><p class="ctx"><strong>What is the largest tip area that passes, as a whole percent of the root’s area?</strong> 100 % is a straight blade.</p><p class="ctx">Predict first.`,
     unit: '%', vals: [['ρ', A.TI, 'kg/m³'], ['ω', +M.w.toFixed(1), 'rad/s'], ['L', +M.L.toFixed(3), 'm'], ['r', +M.mid.toFixed(4), 'm'], ['limit', A.LIMIT, 'MPa']],
     predict: { label: 'Your prediction of the tip’s area', check: v => v < A.K_LO ? `The model starts at ${A.K_LO} %: a thinner tip is too hard to make. Predict a bigger number.` : v > A.K_HI ? 'More than 100 % would be a blade that gets thicker towards its tip. Predict a smaller number.' : '' },
     hand: () => [{ head: 'The straight blade first', given: [['ρ', `${f(A.TI)} kg/m³`], ['ω', `${w1} rad/s`], ['L', `${f(M.L, 3)} m`], ['r', `${f(M.mid, 4)} m`]], label: 'What stress does a straight blade carry at its root at take-off? Stress =', unit: 'MPa', ans: sb, tol: sb * .006, help: 'σ = ρ × ω² × L × r, then ÷ 1,000,000 for MPa.', work: `${f(A.TI)} × ${w1}² × ${f(M.L, 3)} × ${f(M.mid, 4)} ÷ 1,000,000 = ${f(sb, 1)} MPa.`,
@@ -8631,12 +8632,14 @@ html.u-short .u-seg > a{margin-top:var(--sp-3)}
     model: (p, known) => { const o = T(p); return { svg: window.S1P.doModel(p, known), short: `${f(o.s2, 1)} MPa: ${o.ok ? '✓ passes' : '✗ too much'}`, summary: `the root carries ${f(o.s2, 1)} MPa at twice the pull, ${o.ok ? 'within' : 'over'} the limit of ${LIM}. The blade’s mass is ${f(o.mass, 1)} kg, and its centre of mass is ${f(o.c, 4)} m from the axis.`,
       rows: [row('Stress at twice the pull', f(o.s2, 1), 'MPa', o.ok), row('Mass of the blade', f(o.mass, 2), 'kg'), row('Axis to its centre of mass', f(o.c, 4), 'm')] }; },
     ask: 'Largest tip area that passes', answer: ANS,
-    wrong: v => !Number.isInteger(v) ? 'Give a whole number.' : v < A.K_LO || v > A.K_HI ? `The model goes from ${A.K_LO} to ${A.K_HI} %.` : v > ANS ? `With ${f(v)} % the root carries ${f(T(v).s2, 1)} MPa at twice the pull. That is over ${LIM}: slim the tip more.` : `${f(v)} % passes, with ${f(T(v).s2, 1)} MPa. But a bigger tip passes too. Find the largest.`,
-    predNote: p => `${ANS} % gives ${f(best.s2, 1)} MPa, and ${ANS + 1} % would give ${f(T(ANS + 1).s2, 1)}. You predicted ${f(p, p % 1 ? 1 : 0)} %. Now prove it without the model’s own sum.`,
-    proof: [{ head: 'Prove it: the pull', given: [['mass', `${f(best.mass, 2)} kg`], ['axis to centre of mass', `${f(best.c, 4)} m`], ['ω', `${w1} rad/s`]], label: 'How hard does your blade pull at take-off? Pull =', unit: 'kN', ans: best.F / 1000, tol: best.F / 1000 * .006, help: 'F = m × r × ω², then ÷ 1,000 for kN.', work: `${f(best.mass, 2)} × ${f(best.c, 4)} × ${w1}² ÷ 1,000 = ${f(best.F / 1000)} kN.`,
+    wrong: v => !Number.isInteger(v) ? 'Give a whole number.' : v < A.K_LO || v > A.K_HI ? `The model goes from ${A.K_LO} to ${A.K_HI} %.` : v > ANS ? `With ${f(v)} % the root carries ${f(T(v).s2, 1)} MPa at twice the pull. That is over ${LIM}: slim the tip more.${v >= 65 && v <= 69 ? ` The ${f(A.LIMIT / (2 * sb), 3)} is the share of the stress that may stay. The metal near the root stays too, so the stress falls more slowly than the tip’s area.` : ''}` : `${f(v)} % passes, with ${f(T(v).s2, 1)} MPa. But a bigger tip passes too. Find the largest.`,
+    predNote: p => `${ANS} % gives ${f(best.s2, 1)} MPa, and ${ANS + 1} % would give ${f(T(ANS + 1).s2, 1)}. You predicted ${f(p, p % 1 ? 1 : 0)} %. ${p >= 65 && p <= 69 ? `The ${f(A.LIMIT / (2 * sb), 3)} was the share of the stress, not of the tip’s area. ` : ''}Now check the model’s stress by hand.`,
+    proof: [{ head: 'Check it by hand: the pull', given: [['mass', `${f(best.mass, 2)} kg`], ['axis to centre of mass', `${f(best.c, 4)} m`], ['ω', `${w1} rad/s`]], label: 'How hard does your blade pull at take-off? Pull =', unit: 'kN', ans: best.F / 1000, tol: best.F / 1000 * .006, help: 'F = m × r × ω², then ÷ 1,000 for kN.', work: `${f(best.mass, 2)} × ${f(best.c, 4)} × ${w1}² ÷ 1,000 = ${f(best.F / 1000)} kN.`,
         traps: [[best.F, 'That is in newtons. Divide by 1,000 for kN.'], [best.F / M.w / 1000, 'ω counts twice: multiply by ω × ω.'], [best.F / 500, 'That is at twice the pull already. First the pull at take-off.'], [best.mass * M.w ** 2 / 1000, 'The distance from the axis is missing.']], right: `${f(best.F / 1000)} kN. A straight blade would pull with ${f(T(100).F / 1000)} kN.` },
-      { head: 'Prove it: the stress', given: [['pull at take-off', `${f(best.F / 1000)} kN`], ['root area', `${f(A.DO_ROOT * 1e4)} cm²`]], label: 'What stress is that in the root at twice the pull? Stress =', unit: 'MPa', ans: best.s2, tol: best.s2 * .006, help: 'Twice the pull in newtons ÷ the area in mm². 1 cm² is 100 mm².', work: `2 × ${f(best.F / 1000)} × 1,000 ÷ (${f(A.DO_ROOT * 1e4)} × 100) = ${f(best.s2, 1)} MPa.`,
-        traps: [[best.s2 / 2, 'That is at take-off. The rule asks for twice the pull.'], [best.s2 * 100, 'Turn cm² into mm²: × 100.'], [best.s2 / 10, 'Units: kN to N is × 1,000, and cm² to mm² is × 100.'], [best.s2 * 10, '1 cm² is 100 mm², not 10.'], [best.s2 * 2, 'Double it only once.']], right: `${f(best.s2, 1)} MPa, under ${LIM}. Pull ÷ area says the same as the model.` }],
+      { head: 'Check it by hand: the stress', given: [['pull at take-off', `${f(best.F / 1000)} kN`], ['root area', `${f(A.DO_ROOT * 1e4)} cm²`]], label: 'What stress is that in the root at twice the pull? Stress =', unit: 'MPa', ans: best.s2, tol: best.s2 * .006, help: 'Twice the pull in newtons ÷ the area in mm². 1 cm² is 100 mm².', work: `2 × ${f(best.F / 1000)} × 1,000 ÷ (${f(A.DO_ROOT * 1e4)} × 100) = ${f(best.s2, 1)} MPa.`,
+        traps: [[best.s2 / 2, 'That is at take-off. The rule asks for twice the pull.'], [best.s2 * 100, 'Turn cm² into mm²: × 100.'], [best.s2 / 10, 'Units: kN to N is × 1,000, and cm² to mm² is × 100.'], [best.s2 * 10, '1 cm² is 100 mm², not 10.'], [best.s2 * 2, 'Double it only once.']], right: `${f(best.s2, 1)} MPa, under ${LIM}. Pull ÷ area says the same as the model.` },
+      { head: 'And the ring?', given: [['blades N', f(M.N)], ['pull of each at take-off', `${f(best.F / 1000)} kN`]], label: 'What force does each cut face of the ring carry at take-off? Force =', unit: 'kN', ans: ringT, tol: ringT * .006, help: 'N × F ÷ (2π).', work: `${f(M.N)} × ${f(best.F / 1000)} ÷ (2 × π) = ${f(ringT)} kN.`,
+        traps: [[ringT * Math.PI, 'That is the pull of half the blades. About a third of it points across and cancels, and two faces share the rest: ÷ (2π).'], [ringT * 2, 'Two cut faces share it: ÷ (2π), not ÷ π.'], [ringT * 2 * Math.PI, 'That adds up all the pulls. They point in all directions: ÷ (2π).'], [ringT / M.N, 'All the blades pull on the ring: × N.'], [ringT * Math.PI ** 2, 'Put 2π in brackets: ÷ (2 × π).']], right: `${f(ringT)} kN on each face. With straight blades it would be ${f(M.face(M.N, T(100).F) / 1000)}. A slimmer blade helps the ring too.` }],
     explain: { write: 'In your own words: why does a slimmer tip help the root so much?', need: 'Write a few words first. Your own sentence helps you remember it. Or go on without writing.', skip: 'Go on without writing', listOnly: 'A good answer says:', list: 'there is less mass to hold; the mass that is gone was far from the axis, where each kilogram pulls hardest; the root keeps its full area.',
       q: 'Why does a slimmer tip help the root so much?', ans: 1, choices: ['It gives the root a bigger area', 'It takes away mass, and just where each kilogram pulls hardest', 'It makes the blade turn more slowly'],
       whyNot: ['The root’s area did not change. What did?', '', 'The speed is the same. Look at the mass, and where it was.'], why: `Your blade has a mass of ${f(best.mass, 1)} kg instead of ${f(T(100).mass, 1)}, and its centre of mass moved inwards. So the disc holds less as well. It costs something: a thin tip bends more easily and is harder to make.` },

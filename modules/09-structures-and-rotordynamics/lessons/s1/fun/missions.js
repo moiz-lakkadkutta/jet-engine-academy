@@ -4,7 +4,7 @@
 'use strict';
 const JF = window.JetFun;
 const M = [
-  { key: 'watch', where: 'watch', part: 'motor', c: '--fun-case', solid: true, name: 'Find what helps a blade', can: 'You know why a thicker blade does not help, and what does.', icon: 'M4 20H20V15H4ZM9 15V9H15V15M12 9V4' },
+  { key: 'watch', where: 'watch', part: 'motor', c: '--fun-case', solid: true, name: 'Find what helps a blade', can: 'You know what helps a blade’s root, and what does not.', icon: 'M4 20H20V15H4ZM9 15V9H15V15M12 9V4' },
   { key: 's1.pull', where: 'practise', part: 'pair of blades', c: '--fun-fuel', name: 'How hard does it pull?', can: 'You can find the pull of anything that spins.', icon: 'M3 12H19M14 7L19 12L14 17' },
   { key: 's1.root', where: 'practise', part: 'blade roots', c: '--fun-tail', name: 'Save the root', can: 'You can find the stress where a blade is held.', icon: 'M8 3H16V11L20 15V21H4V15L8 11Z' },
   { key: 's1.speed', where: 'practise', part: 'speed dial', c: '--fun-fan', name: 'How fast is too fast?', can: 'You can find the speed for a test, and the speed limit.', icon: 'M4 17A9 9 0 1 1 20 17ZM12 14L16 8M7 13H8M12 8V9' },

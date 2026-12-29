@@ -35,7 +35,7 @@ const CSS = `
 .p3d-row{display:flex;gap:6px}.p3d-row>button{flex:1 1 44px;padding:0 4px}.p3d-row>.go{flex:2 1 auto;padding:0 12px}
 .p3d-found{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:0 var(--sp-4);margin:0;padding:0;font-size:14px;line-height:22px}.p3d-found .got{font-weight:600}
 .p3d-note{order:1;margin:0 auto;max-width:46em;padding:0 var(--sp-4) var(--sp-4);text-align:center;font-size:14px;color:var(--ink-2)}
-@media (max-width:599.98px) and (min-height:560px){.p3d .jv-view{flex-basis:auto;min-height:clamp(170px,calc(100dvh - 400px),420px)}}
+@media (max-width:599.98px) and (min-height:560px){.p3d .jv-view{flex-basis:auto;min-height:clamp(150px,calc(100dvh - 426px),420px)}}
 .p3d .jv-turn{padding:6px 8px}
 @media (min-width:600px) and (min-height:600px){.p3d-say{font-size:17px}}`;
 const SAY = '<div class="p3d-say"><p role="status"></p></div>';

@@ -18,7 +18,7 @@ const A_ = {                          // declared assumptions (plan v2 rule 10)
   K_LO: 10, K_HI: 100                 // %, the design task's slider: tip area as a share of the root's
 };
 /* a real titanium fan blade: NASA CR-159594 (General Electric, 1979), Table I */
-const NASA = { rpm: 4080, tip: 1.079, len: 0.762, F: 458166, A: 1.806e-3, s: 255.1 };
+const NASA = { rpm: 4080, tip: 1.079, len: 0.762, F: 458166, A: 1.806e-3, s: 255.1, kg: 3.674, tipT: 6.22e-3, tipC: 0.249, rootT: 14.5e-3, rootC: 0.163 };   // kg: the airfoil alone; thickness and chord at tip and root (the root's 0.57 in is 14.5 mm; the report's own metres are misprinted there)
 const N = R('esn011.design.fanBlades'), m = R('esn011.design.fanBladeMass'), r = R('esn011.design.fanBladeRcg'), D = R('esn011.design.fanD'), HT = R('esn011.design.fanHubTip');
 const rpm = R('esn011.takeoff.N1'), rpmC = R('esn011.cruise.N1'), g = A_.G;
 const om = n => 2 * PI * n / 60, w = om(rpm);                   // rad/s
@@ -37,5 +37,5 @@ let ANS = A_.K_LO; for (let p = A_.K_LO; p <= A_.K_HI; p++) if (task(p).ok) ANS 
 window.S1 = { A: A_, NASA, N, m, r, D, rpm, rpmC, g, om, w, pull, F, FkN: F / 1000, tonnes, FC: pull(m, r, om(rpmC)) / 1000,
   tip, hub, L, mid, root: F / A_.ROOT / 1e6, bar, ti: bar(A_.TI), carbon: bar(A_.CARBON), taper, face, T: T / 1000, v,
   ringBlades: T / A_.RING_A / 1e6, ringOwn: A_.TI * v * v / 1e6, up: Math.sqrt(A_.RULE),
-  nasaFA: NASA.F / NASA.A / 1e6, nasaBar: bar(A_.TI, om(NASA.rpm), NASA.len, NASA.tip - NASA.len / 2), task, ANS };
+  nasaFA: NASA.F / NASA.A / 1e6, nasaKg: NASA.kg / (A_.TI * NASA.len * NASA.A), nasaBar: bar(A_.TI, om(NASA.rpm), NASA.len, NASA.tip - NASA.len / 2), task, ANS };
 })();
