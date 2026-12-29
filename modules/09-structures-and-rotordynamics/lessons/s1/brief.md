@@ -66,7 +66,7 @@ Three right answers finish a mission.
 1. A thicker blade has less stress at its root (`s1.root`: the thickness is given and not needed).
 2. Twice the speed is twice the pull (`s1.speed`).
 3. The pull acts at the tip (`s1.pull`: the tip radius is given beside the centre's).
-4. The half ring carries N × F ÷ 2 (`s1.ring`: most of that pull is sideways and cancels).
+4. The half ring carries N × F ÷ 2 (`s1.ring`: about a third of that pull points across and cancels, and two faces share the rest: ÷ (2π)).
 **Slips with their own message:** rpm not turned into rad/s; ω not squared; mm for m; kN for N; diameter for radius; tip or hub radius for the middle; tonnes and kN.
 
 ## Do: design task "Slim the blade"
@@ -99,8 +99,8 @@ The slider alone cannot pass: steps 1 and 2 come first and are marked. The model
 
 **A real blade as a check, steps 8 and 9.** NASA CR-159594 (General Electric, 1979, https://ntrs.nasa.gov/api/citations/19790022124/downloads/19790022124.pdf), Table I, a titanium fan blade: 4,080 rpm, tip radius 1.079 m, length 0.762 m, root force 458,166 N, root area 1.806 × 10⁻³ m², root stress 255.1 MPa.
 - Force ÷ area = 253.7 MPa: agrees with its own stress.
-- The same blade, straight: 432.6 MPa. The real, tapered one has 41 % less.
-- The Do's formula gives 254 MPa at a tip of 30 %. I do not claim that is that blade's true taper: the report gives none.
+- The same blade, straight: 430 MPa, with the lesson's own density of 4,430 kg/m³. The real, tapered one has 41 % less.
+- The Do's formula gives 254 MPa at a tip of 30 %. That is not the blade's true shape. Table I gives it: thickness 14.5 mm at the root and 6.2 mm at the tip, chord 0.163 m and 0.249 m, 3.67 kg for the blade alone (about 60 % of a straight one).
 
 ## Exit level
 
