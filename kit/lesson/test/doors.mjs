@@ -68,7 +68,7 @@ async function doors(u, w, [mode, from, site]) {
   for (const v of await q.evaluate(() => __practice.P.expr) ? ['1', '2'] : ['987654', '123456']) { const box = item.locator('.chain li.blank input:not(:disabled), form.final input:not(:disabled)').locator('visible=true').first();   /* a problem with several steps brings them back after the first miss: the open box is a step's */ await box.fill(v); await box.press('Enter'); await q.waitForTimeout(150); }
   await q.click('.item [data-t=sol]'); await item.locator('> .go').click();
   if (await follow(q.locator('.doneall .ctx a'), 'Review, a missed skill')) { await at(q, site, X.page, 'Review, a missed skill', 'practise'); ok(await q.locator('#practise .mount').isVisible(), `${tag} Practise shows`); }
-  if (await follow(q.locator('#u-back'), 'Back')) { await at(q, site, mod.path, 'Back'); ok(new RegExp(`[#&](c=)?${id}(&|$)`).test(new URL(q.url()).hash), `${tag} Back opens the module at the concept`, new URL(q.url()).hash);
+  if (await follow(q.locator('#u-back'), 'Back')) { await at(q, site, mod.path, 'Back'); ok(new RegExp(`[#&](c=|concept=)?${id}(&|$)`).test(new URL(q.url()).hash), `${tag} Back opens the module at the concept`, new URL(q.url()).hash);
     const card = await toCard(q); ok(await card.count() && await card.isVisible(), `${tag} Back: the concept it opens has the unit's card`); }
   await go(q, site + X.page); if (w === 390) await q.click('#u-more');
   if (await follow(w === 390 ? q.locator('#u-menu a').first() : q.locator('#u-hub'), 'unit, to the hub')) await at(q, site, 'index.html', 'unit, to the hub');
