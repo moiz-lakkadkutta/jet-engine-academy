@@ -49,6 +49,8 @@ window.C5Do = function (el, c) {
   rng.oninput = draw; q('.dpic').model = { at: x => c.model(x).svg, min: +rng.min, max: +rng.max };   // a unit page frames its stage for the whole range (kit/lesson/unit.js)
   const ask = (x, known) => { q('.dpic').innerHTML = c.model(x, known).svg; };   // the picture follows the prediction, and each hand step fills in its number
   ask(+rng.value, -1);   // no prediction yet: no specific thrust in the picture either
+  /* a reply comes into view first, so on a very low screen (200 % zoom) the control with the focus can lie below it: the first key brings it into view */
+  el.addEventListener('keydown', () => { const t = document.activeElement, sc = el.closest('.u-scroll'); if (!t || t === document.body || !el.contains(t)) return; const r = t.getBoundingClientRect(), S = sc ? sc.getBoundingClientRect() : { top: 0, bottom: innerHeight }; if (r.bottom > Math.min(S.bottom, innerHeight) || r.top < S.top) t.scrollIntoView({ block: 'center', behavior: 'instant' }); }, true);
   el.querySelectorAll('[data-d]').forEach(b => { b.onclick = () => set(+rng.value + b.dataset.d * c.slider.step); });
   const lock = form => form.querySelectorAll('input, button').forEach(x => { x.disabled = true; });
   const open = said => { q('.model').hidden = false; set(tenth(pred) === c.answer && pred !== c.answer ? c.slider.value : tenth(pred)); rng.focus({ preventScroll: true }); if (said) { view(said, q('.dz')); return; } q('.model .dh').scrollIntoView({ block: 'start', behavior: 'auto' }); };   // the heading at the top, so the slider and the picture show together

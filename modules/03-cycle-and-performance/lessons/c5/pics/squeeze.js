@@ -38,7 +38,7 @@ put('esn', bars(`ESN 011’s high-pressure compressor. Air goes in at ${f(E.T1, 
   { n: `perfect, from ${f(E.T1, 1)} K`, v: `to ${K(E.Ts)}`, s: [[E.T1, E.Ts, 'pf']] }, { n: `real, e = ${f(E.e, 3)}`, v: `to ${K(E.T2)}`, q: 'to ? K', s: [[E.T1, E.Ts, 'pf']], s1: [[E.Ts, E.T2, 'ex']] }], E.T1, E.T2 * 1.01,
   { done: `The real air leaves at ${f(E.T2, 1)} kelvin, ${f(E.extra, 1)} kelvin hotter than perfect.` }));
 put('turb', bars('A turbine. The gas cools as it pushes. A perfect turbine has the longer fall, the real one a shorter fall: some work was not taken out, and that part is drawn in orange.', [
-  { n: 'perfect fall', s: [[0, 100, 'pf']], at: 0 }, { n: 'real fall', s: [[0, 90, 'pf'], [90, 100, 'ex']], at: 1 }], 0, 101));
+  { n: 'perfect fall', s: [[0, 100, 'pf']], at: 0 }, { n: 'real fall', v: 'orange: not taken out', s: [[0, 90, 'pf'], [90, 100, 'ex']], at: 1 }], 0, 101));
 
 /* ---- the whole against the number of steps: the points after the second wait for the answer ---- */
 { const N = [1, 2, 4, 8, 16], V = N.map(n => C.steps(X.r2, n, X.eta)), lim = X.limit;
