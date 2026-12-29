@@ -4303,7 +4303,7 @@ S['b1.count'] = {
   title: 'Count what a fuel needs and makes', unit: 'b1',
   gen(r, o) {
     const [m, k] = pv('b1.count', ['oxygen:gas', 'water:camp', 'back:petrol', 'left:camp', 'oxygen:kero', 'water:h2', 'left:gas', 'oxygen:petrol', 'back:wax', 'water:kero', 'oxygen:h2', 'left:kero'], o).split(':');
-    const e = fuel(r, k, o), N = m === 'oxygen' && o && o.first ? 2 : k === 'kero' ? 2 * span(r, 2, 60, 1) : span(r, 3, 160, 1), one = e.nO, all = N * one;
+    const e = fuel(r, k, o), N = m === 'oxygen' && o && o.first ? 2 : k === 'kero' || m === 'back' && e.y % 2 ? 2 * span(r, 2, 180, 1) : span(r, 3, 360, 1), one = e.nO, all = N * one;
     const ctx = `${sig(N)} molecules of ${e.name}, burn completely.`;
     if (m === 'water') { const ans = N * e.y / 2;
       return { m, ctx: `${ctx} How many molecules of water, H₂O, come out?`, givens: [['fuel molecules', N, ''], ['H atoms in each', e.y, '']],
@@ -4363,8 +4363,8 @@ S['b1.weigh'] = {
 
 
 const FLOW = {
-  air: { k: 'kero', a: 'An airliner’s engine at cruise', F: [0.4, 1.1, 0.01] }, biz: { k: 'kero', a: 'A business jet’s engine at take-off', F: [0.35, 0.7, 0.01] }, plant: { k: 'gas', a: 'A power station’s gas turbine', F: [8, 18, 0.1] }, ship: { k: 'kero', a: 'A ship’s gas turbine', F: [1.2, 2.2, 0.01] },
-  heat: { k: 'gas', a: 'A factory’s furnace', F: [0.2, 0.9, 0.01] }, h2: { k: 'h2', a: 'A test burner', F: [0.02, 0.09, 0.001] }
+  air: { k: 'kero', a: 'An airliner’s engine at cruise', F: [0.4, 1.1, 0.005] }, biz: { k: 'kero', a: 'A business jet’s engine at take-off', F: [0.35, 0.7, 0.001] }, plant: { k: 'gas', a: 'A power station’s gas turbine', F: [5, 25, 0.05] }, ship: { k: 'kero', a: 'A ship’s gas turbine', F: [1.2, 2.6, 0.001] },
+  heat: { k: 'gas', a: 'A factory’s furnace', F: [0.2, 1.4, 0.001] }, h2: { k: 'h2', a: 'A test burner', F: [0.02, 0.3, 0.001] }
 };
 S['b1.air'] = {
   title: 'Air for each kilogram of fuel', unit: 'b1',
@@ -4378,7 +4378,7 @@ S['b1.air'] = {
         ask: fit ? 'Fuel' : 'Air', ans, unit: 'kg', tol: rel(ans, 0.006), via,
         traps: fit ? [[Q * e.air, 'Fuel needs many times its own weight of air: divide.'], [Q / e.ox, 'That treats all the air as oxygen. Only 23.3 % of it is.'], [Q * 0.21 / e.ox, toAir[2][1]], [Q * OX, 'That is the oxygen in the air. How much fuel does it burn?'], [Q * 2 / e.air, 'An O₂ molecule weighs 2 × 16 = 32.']] : [[Q * e.ox, toAir[0][1]], ...toAir.slice(1).map(([c, t]) => [ans * c, t]), [e.air, `That is for one kilogram of fuel. There are ${sig(Q)}.`], [Q * (e.x + e.y / 2) * WO / e.m / OX, 'Each H₂O needs half an O₂: divide H by 4.'], [ans / 2, 'An O₂ molecule weighs 2 × 16 = 32.']],
         hints: ['First the oxygen for one kilogram of fuel, from the weights.', fit ? 'Then the air that holds it: divide by 0.233. How many times does that go into the air you have?' : 'Then the air that holds it: divide by 0.233. Then take all the fuel.'],
-        sense: `Fuels made of carbon and hydrogen need about 13 to 17 kg of air for each kilogram.${fit ? ` Here the fuel–air ratio is ${sig(1 / e.air, 3)}.` : ''}` }; }
+        sense: `Each kilogram of this fuel needs ${sig(e.air, 3)} kg of air. For fuels made of carbon and hydrogen it is always between 13 and 17.${fit ? ` Here the fuel–air ratio is ${sig(1 / e.air, 3)}.` : ''}` }; }
     const u = FLOW[k], e = fuel(r, u.k, o), ox = p3(e.ox), F = +span(r, ...u.F).toFixed(3), need = `One kilogram of ${e.n} needs ${sig(ox)} kg of oxygen.`;
     if (m === 'most') { const A = p3(F * ox / OX), ans = A * OX / ox, via = q => [q(A * OX) / ox, A / q(ox / OX)];
       return { m, ctx: `${u.a} runs on ${e.n}, and ${sig(A)} kg/s of air go into its flame. ${need} ${share} What is the most fuel that can burn completely, in kg/s?`, givens: [['air', A, 'kg/s'], ['oxygen for 1 kg of fuel', ox, 'kg'], SHARE],
@@ -4436,6 +4436,8 @@ const WAY = {
 };
 S['b1.derive'] = {
   title: 'Write the recipe for any fuel', unit: 'b1', kind: 'formula', formulaHint: src => /φ|ϕ|phi/i.test(src) ? 'Type p for φ.' : null,
+
+  stage: P => { const F = window.B1P && window.B1P.sym, i = +String(P.variant).split(':').pop(); return F ? F[['phi', 'phi', 'derive', 'weigh', 'weigh', 'weigh', 'derive', 'phi', 'phi', 'phi', 'air', 'derive'][i]] || '' : ''; },
   gen(r, o) {
     const c = [1, 16], h = [2, 34], mf = [0.1, 9], ma = [20, 90], L = [13, 18], p = [0.2, 1.9], s = [0.2, 0.9], key = t => ` <br>${t}`;
     const KF = 'mf: fuel each second', KA = 'ma: air each second', KL = 'L: air for 1 kg of fuel, by the recipe', FX = 'A fuel has c carbon atoms and h hydrogen atoms in each molecule.';
@@ -6644,7 +6646,7 @@ const S = [
   tone: 'curious', say: 'Our engine burns kerosene. Let’s burn just one kilogram of it, and catch everything that comes out. One of those things is carbon dioxide: CO₂. Guess first! How much of it will there be?',
   more: 'Kerosene is the fuel of nearly every jet airliner. Burning means that a fuel joins with oxygen and gives off heat. “Completely” means that no fuel is left, and nothing is only partly burned. Then a fuel of carbon and hydrogen makes just two things: carbon dioxide and water.' },
 { ch: 1, pic: P.methane, get picNarrow() { return P.phone(P.methane, P.methaneShort); },
-  ask: { q: 'One methane molecule, CH₄, burns completely: its carbon becomes CO₂, its four hydrogens become water, H₂O. How many oxygen molecules, O₂, does it need?', num: B.CH4.n, tol: 0.01, unit: 'molecules',
+  ask: { q: 'One methane molecule, CH₄, burns completely: its carbon becomes CO₂, its four hydrogens become water, H₂O. How many oxygen molecules, O₂, does it need?', num: B.CH4.n, tol: 0.01, unit: 'O₂',
     vals: [['carbon atoms', 1, ''], ['hydrogen atoms', 4, '']],
     hints: ['Count the oxygen atoms that come out: in one CO₂ and in two H₂O.', 'Each O₂ molecule brings two atoms.'],
     traps: [[4, 'Those are oxygen atoms. Each O₂ molecule brings two: divide by 2.'], [1, 'That is enough for the carbon. The hydrogen needs oxygen too.'], [3, 'Four hydrogens make two waters, with one oxygen atom each. That is one O₂, not two.'], [5, 'Four hydrogens need two oxygen atoms: that is one O₂.'], [1.5, 'Four hydrogens make two waters, not one.']],
@@ -6652,7 +6654,7 @@ const S = [
   say: 'Start with a small fuel: methane. One carbon atom, four hydrogen atoms. Fire makes no new atoms, and loses none. It only puts them together in a new way. Each carbon leaves with two oxygen atoms. Every two hydrogens leave with one oxygen atom, as water. So how many oxygen molecules, with two atoms each, does one methane need?',
   more: 'Methane is most of the gas in a gas cooker. The small number in a formula counts the atoms in front of it: CH₄ has one carbon and four hydrogens. Oxygen in the air goes in pairs: O₂ is one molecule with two atoms. That is why the oxygen atoms are counted first, and then divided by two.' },
 { ch: 1, pic: P.kero, get picNarrow() { return P.phone(P.kero, P.keroShort); },
-  ask: { q: `The average kerosene molecule is C₁₂H₂₃. It burns completely. How many oxygen molecules, O₂, does it need?`, num: K.n, tol: 0.03, unit: 'molecules',
+  ask: { q: `The average kerosene molecule is C₁₂H₂₃. It burns completely. How many oxygen molecules, O₂, does it need?`, num: K.n, tol: 0.03, unit: 'O₂',
     vals: [['carbon atoms', K.x, ''], ['hydrogen atoms', K.y, '']],
     hints: ['One O₂ for each carbon.', 'One O₂ is enough for four hydrogens: 23 ÷ 4.'],
     traps: [[2 * K.n, 'Those are oxygen atoms. Each O₂ molecule brings two: divide by 2.'], [K.x + K.y / 2, 'Two hydrogens need one oxygen atom, and an O₂ has two. So divide 23 by 4.'], [K.x, 'That is enough for the carbon. The hydrogen needs oxygen too.'], [K.x + K.y, 'One O₂ is enough for four hydrogens: divide 23 by 4.'], [K.y / 4, 'That is for the hydrogen. Add one O₂ for each carbon.']],
@@ -6686,8 +6688,8 @@ const S = [
   tone: 'encouraging', say: 'That is the recipe for kerosene. Every fuel has its own. The steps never change: count the oxygen, weigh it, and turn it into air. Now write the first line for any fuel, with c carbons and h hydrogens. How many oxygen molecules does it need?',
   more: `The next lines work for any fuel too. The oxygen weighs ${K.wO} × (c + h/4), and the fuel ${A.C} × c + h. Divide them: that is the oxygen for one kilogram of fuel. Then divide by ${A.O2M}, and you have the air. You practise this later. Books call a mix with nothing left over “stoichiometric”.` },
 { ch: 4, pic: P.phi, get picNarrow() { return P.phone(P.phi, P.phiShort); },
-  eq: [['p|φ|v', 'e|=|o', 'n|fuel you have ÷ fuel the air can burn|v']],
-  ask: { q: `At take-off ESN 011 burns ${f(T.Wf, 3)} kg of fuel each second. ${f(T.air, 1)} kg/s of air go into its combustor. Each kilogram of fuel needs ${f(K.air, 1)} kg of air. What is φ?`, num: T.phi, tol: 0.0032, unit: '(ratio)',
+  eq: [['p|φ|v', 'e|=|o', { f: [['a|fuel you have|v'], ['b|fuel the air can burn|v']] }]],
+  ask: { q: `At take-off ESN 011 burns ${f(T.Wf, 3)} kg of fuel each second. ${f(T.air, 1)} kg/s of air go into its combustor. Each kilogram of fuel needs ${f(K.air, 1)} kg of air. What is φ?`, num: T.phi, tol: 0.0032, unit: '(φ)',
     vals: [['fuel', T.Wf, 'kg/s'], ['air into the combustor', T.air, 'kg/s'], ['air for 1 kg of fuel', +K.air.toFixed(1), 'kg']],
     hints: [`First the fuel that this air could burn: ${f(T.air, 1)} ÷ ${f(K.air, 1)}.`, 'Then φ: the fuel you have, divided by that.'],
     traps: [[1 / T.phi, 'Inverted: put the fuel you have on top.'], [T.Wf / T.air, `That is the fuel–air ratio. Compare it with the recipe: × ${f(K.air, 1)}.`], [T.air / K.air, 'That is the fuel the air could burn. Now divide the fuel you have by it.'], [1 - T.phi, 'That is the share that is left over. φ is the fuel you have ÷ the fuel the air can burn.'], [100 * T.phi, 'That is in percent. Give φ itself.'], [T.need, 'That is the air the fuel needs. Divide it by the air there is.']],
@@ -7713,7 +7715,7 @@ function drawn(c) { const w = c.view.clientWidth, h = c.view.clientHeight; for (
 
 
 function made(b) { box = b; $('#f3d-f').oninput = e => set('fuel', e.target.value); $('#f3d-o').oninput = e => set('ox', e.target.value); box.querySelectorAll('[data-k]').forEach(e => { e.onclick = () => set(e.dataset.k, s[e.dataset.k] + +e.dataset.d); }); }
-function opened(k) { if (k !== key) { key = k; s = { fuel: 2, ox: 1 }; got = {}; said = ''; } all(); }
+function opened(k) { if (k !== key) { key = k; s = { fuel: 2, ox: 3 }; got = {}; said = ''; } all(); }
 V.start(() => { panel = V.panel({ id: 'f3d', title: 'Feed the flame', label: '3D burner with a flame. The molecules that come out hang above it.', closeLabel: 'Close the burner', css: CSS, say: SAY, side: SIDE,
   button: () => 'Feed the flame', when: () => { const p = V.step(); return p && (p === P.front || p === P.end) ? 'feed' : null; }, home: () => HOME, build, place, frame, drawn, made, opened }); });
 root.B1Feed3D = { ...PURE, open: () => panel && panel.open(), close: () => panel && panel.close(), state: () => ({ ...(panel ? panel.state() : {}), s: { ...s }, got: { ...got }, said, clock }) };

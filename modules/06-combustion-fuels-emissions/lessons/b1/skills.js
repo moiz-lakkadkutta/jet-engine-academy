@@ -37,7 +37,7 @@ S['b1.count'] = {
   title: 'Count what a fuel needs and makes', unit: 'b1',
   gen(r, o) {
     const [m, k] = pv('b1.count', ['oxygen:gas', 'water:camp', 'back:petrol', 'left:camp', 'oxygen:kero', 'water:h2', 'left:gas', 'oxygen:petrol', 'back:wax', 'water:kero', 'oxygen:h2', 'left:kero'], o).split(':');
-    const e = fuel(r, k, o), N = m === 'oxygen' && o && o.first ? 2 : k === 'kero' ? 2 * span(r, 2, 60, 1) : span(r, 3, 160, 1), one = e.nO, all = N * one;
+    const e = fuel(r, k, o), N = m === 'oxygen' && o && o.first ? 2 : k === 'kero' || m === 'back' && e.y % 2 ? 2 * span(r, 2, 180, 1) : span(r, 3, 360, 1), one = e.nO, all = N * one;
     const ctx = `${sig(N)} molecules of ${e.name}, burn completely.`;
     if (m === 'water') { const ans = N * e.y / 2;
       return { m, ctx: `${ctx} How many molecules of water, H₂O, come out?`, givens: [['fuel molecules', N, ''], ['H atoms in each', e.y, '']],
@@ -97,8 +97,8 @@ S['b1.weigh'] = {
 
 /* ---------- b1.air: the air a fuel needs ---------- */
 const FLOW = {
-  air: { k: 'kero', a: 'An airliner’s engine at cruise', F: [0.4, 1.1, 0.01] }, biz: { k: 'kero', a: 'A business jet’s engine at take-off', F: [0.35, 0.7, 0.01] }, plant: { k: 'gas', a: 'A power station’s gas turbine', F: [8, 18, 0.1] }, ship: { k: 'kero', a: 'A ship’s gas turbine', F: [1.2, 2.2, 0.01] },
-  heat: { k: 'gas', a: 'A factory’s furnace', F: [0.2, 0.9, 0.01] }, h2: { k: 'h2', a: 'A test burner', F: [0.02, 0.09, 0.001] }
+  air: { k: 'kero', a: 'An airliner’s engine at cruise', F: [0.4, 1.1, 0.005] }, biz: { k: 'kero', a: 'A business jet’s engine at take-off', F: [0.35, 0.7, 0.001] }, plant: { k: 'gas', a: 'A power station’s gas turbine', F: [5, 25, 0.05] }, ship: { k: 'kero', a: 'A ship’s gas turbine', F: [1.2, 2.6, 0.001] },
+  heat: { k: 'gas', a: 'A factory’s furnace', F: [0.2, 1.4, 0.001] }, h2: { k: 'h2', a: 'A test burner', F: [0.02, 0.3, 0.001] }
 };
 S['b1.air'] = {
   title: 'Air for each kilogram of fuel', unit: 'b1',
@@ -112,7 +112,7 @@ S['b1.air'] = {
         ask: fit ? 'Fuel' : 'Air', ans, unit: 'kg', tol: rel(ans, 0.006), via,
         traps: fit ? [[Q * e.air, 'Fuel needs many times its own weight of air: divide.'], [Q / e.ox, 'That treats all the air as oxygen. Only 23.3 % of it is.'], [Q * 0.21 / e.ox, toAir[2][1]], [Q * OX, 'That is the oxygen in the air. How much fuel does it burn?'], [Q * 2 / e.air, 'An O₂ molecule weighs 2 × 16 = 32.']] : [[Q * e.ox, toAir[0][1]], ...toAir.slice(1).map(([c, t]) => [ans * c, t]), [e.air, `That is for one kilogram of fuel. There are ${sig(Q)}.`], [Q * (e.x + e.y / 2) * WO / e.m / OX, 'Each H₂O needs half an O₂: divide H by 4.'], [ans / 2, 'An O₂ molecule weighs 2 × 16 = 32.']],
         hints: ['First the oxygen for one kilogram of fuel, from the weights.', fit ? 'Then the air that holds it: divide by 0.233. How many times does that go into the air you have?' : 'Then the air that holds it: divide by 0.233. Then take all the fuel.'],
-        sense: `Fuels made of carbon and hydrogen need about 13 to 17 kg of air for each kilogram.${fit ? ` Here the fuel–air ratio is ${sig(1 / e.air, 3)}.` : ''}` }; }
+        sense: `Each kilogram of this fuel needs ${sig(e.air, 3)} kg of air. For fuels made of carbon and hydrogen it is always between 13 and 17.${fit ? ` Here the fuel–air ratio is ${sig(1 / e.air, 3)}.` : ''}` }; }
     const u = FLOW[k], e = fuel(r, u.k, o), ox = p3(e.ox), F = +span(r, ...u.F).toFixed(3), need = `One kilogram of ${e.n} needs ${sig(ox)} kg of oxygen.`;
     if (m === 'most') { const A = p3(F * ox / OX), ans = A * OX / ox, via = q => [q(A * OX) / ox, A / q(ox / OX)];
       return { m, ctx: `${u.a} runs on ${e.n}, and ${sig(A)} kg/s of air go into its flame. ${need} ${share} What is the most fuel that can burn completely, in kg/s?`, givens: [['air', A, 'kg/s'], ['oxygen for 1 kg of fuel', ox, 'kg'], SHARE],
@@ -170,6 +170,8 @@ const WAY = {
 };
 S['b1.derive'] = {
   title: 'Write the recipe for any fuel', unit: 'b1', kind: 'formula', formulaHint: src => /φ|ϕ|phi/i.test(src) ? 'Type p for φ.' : null,
+  /* each formula has the figure of its own quantities */
+  stage: P => { const F = window.B1P && window.B1P.sym, i = +String(P.variant).split(':').pop(); return F ? F[['phi', 'phi', 'derive', 'weigh', 'weigh', 'weigh', 'derive', 'phi', 'phi', 'phi', 'air', 'derive'][i]] || '' : ''; },
   gen(r, o) {
     const c = [1, 16], h = [2, 34], mf = [0.1, 9], ma = [20, 90], L = [13, 18], p = [0.2, 1.9], s = [0.2, 0.9], key = t => ` <br>${t}`;
     const KF = 'mf: fuel each second', KA = 'ma: air each second', KL = 'L: air for 1 kg of fuel, by the recipe', FX = 'A fuel has c carbon atoms and h hydrogen atoms in each molecule.';

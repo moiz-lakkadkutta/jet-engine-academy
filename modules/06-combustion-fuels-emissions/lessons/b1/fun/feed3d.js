@@ -107,7 +107,7 @@ function drawn(c) { const w = c.view.clientWidth, h = c.view.clientHeight; for (
 
 /* ---------- the panel ---------- */
 function made(b) { box = b; $('#f3d-f').oninput = e => set('fuel', e.target.value); $('#f3d-o').oninput = e => set('ox', e.target.value); box.querySelectorAll('[data-k]').forEach(e => { e.onclick = () => set(e.dataset.k, s[e.dataset.k] + +e.dataset.d); }); }
-function opened(k) { if (k !== key) { key = k; s = { fuel: 2, ox: 1 }; got = {}; said = ''; } all(); }
+function opened(k) { if (k !== key) { key = k; s = { fuel: 2, ox: 3 }; got = {}; said = ''; } all(); }
 V.start(() => { panel = V.panel({ id: 'f3d', title: 'Feed the flame', label: '3D burner with a flame. The molecules that come out hang above it.', closeLabel: 'Close the burner', css: CSS, say: SAY, side: SIDE,
   button: () => 'Feed the flame', when: () => { const p = V.step(); return p && (p === P.front || p === P.end) ? 'feed' : null; }, home: () => HOME, build, place, frame, drawn, made, opened }); });
 root.B1Feed3D = { ...PURE, open: () => panel && panel.open(), close: () => panel && panel.close(), state: () => ({ ...(panel ? panel.state() : {}), s: { ...s }, got: { ...got }, said, clock }) };
