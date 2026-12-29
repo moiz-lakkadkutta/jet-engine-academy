@@ -15,8 +15,8 @@ const B = [
   pic: P.hook, picNarrow: P.hookN,
   tone: ['warmly', null, 'curious'], say: `At take-off, our engine's fan puts ${f(MW, 1)} megawatts into the bypass air alone. That is about ${f(M.cars)} car engines at full power. Where does it go?` },
 { ch: 0, pic: P.front, ask: { guess: true, q: 'A fan blade pushes on the air as it sweeps past. What does that push mostly change?', choices: ['The air is thrown backwards faster', 'The air is spun around the axis', 'The air is heated by friction'], ans: 1,
-  whyNot: ['Most of the backward speed comes later, when the air expands through the nozzle. The blade moves across the flow, so it pushes across the flow.', '', 'Friction and shock losses heat the air a little, under a tenth of the work. The blade is built to push, not to rub.'],
-  why: 'A blade is a wing moving across the flow. It pushes the air the way it moves: around the axis. The fan adds swirl, and the change in swirl measures the work. In the rotor, the static pressure rises as the air slows relative to the blade. The vanes behind it straighten the flow and raise the pressure a little more. Throwing the air backwards faster is mostly the nozzle’s job, later.' },
+  whyNot: ['That is mostly the nozzle’s job, later.', '', 'A little: under a tenth of the work.'],
+  why: 'The blade moves across the flow, so it pushes the air around the axis. That is swirl, and the change in swirl measures the work.' },
   tone: 'encouraging', say: 'Guess first. What does the blade’s push mostly change?' },
 
 { ch: 1, pic: P.spin, eq: [['L|spin per kg|v'], ['r|r|v', 'x|×|o', 'vt|Vθ|v']],
@@ -43,9 +43,14 @@ const B = [
   eqAt: { 0: [['pm|P/ṁ|v'], ['U2|ωr₂|v', 'V2|Vθ₂|v', 'mi|−|o', 'U1|ωr₁|v', 'V1|Vθ₁|v']], 1: [['dh|Δh₀|v'], ['U2|U₂|v', 'V2|Vθ₂|v', 'mi|−|o', 'U1|U₁|v', 'V1|Vθ₁|v']] },
   say: 'Omega times radius is just the blade speed, U. That is Euler’s equation for the work per kilogram, Δh₀. Work per kilogram is blade speed times swirl, out minus in. Every fan, compressor and turbine obeys it. It holds for steady flow along one streamline, with no heat added.',
   more: 'Euler’s equation needs nothing about the blade’s shape. Only the swirl the air carries in and out, and the blade speed where it happens. The shape decides how efficiently the swirl is made; Euler decides how much work it is.' },
-{ ch: 1, pic: P.noSwirl,
-  eq: [['dh|Δh₀|v'], ['U2|U|v', 'V2|Vθ₂|v']], st: [],
-  eqAt: { 0: [['dh|Δh₀|v'], ['U2|U₂|v', 'V2|Vθ₂|v', 'mi|−|o', 'U1|U₁|v', 'V1|0|n']], 2: [['dh|Δh₀|v'], ['U2|U|v', 'V2|Vθ₂|v']] },
+/* the learner finds the part that disappears; the recorded line, unchanged, is the answer to that tap: kit/fun/find.js, fun/quiet.js. Until then
+   the board keeps the whole equation and the picture strikes nothing out (pics/side.js); after it the board is eqDone at once */
+{ ch: 1, pic: P.noSwirl, find: 'Your turn first: pick an answer below. Then you hear why.',
+  eq: [['dh|Δh₀|v'], ['U2|U₂|v', 'V2|Vθ₂|v', 'mi|−|o', 'U1|U₁|v', 'V1|Vθ₁|v']], eqDone: [['dh|Δh₀|v'], ['U2|U|v', 'V2|Vθ₂|v']], st: [],
+  ask: { q: 'The air arrives at our fan without swirl. Which part of the equation disappears?', choices: ['U₂Vθ₂, for the air going out', 'U₁Vθ₁, for the air coming in', 'Neither: both parts stay'], ans: 1,
+    whyNot: ['That part is for the swirl the blade leaves behind it. Which part belongs to the air in front of the blade?', '', 'One of the two swirls is zero here. What is a blade speed times zero?'],
+    hints: ['1 is just before the blade, 2 is just after it.', 'Without swirl, Vθ is zero.'],
+    why: 'It is U₁Vθ₁. The air arrives without swirl, so Vθ₁ is zero, and U₁ times zero is zero.' },
   say: 'In our fan the air arrives with no swirl. At the tip, the air enters and leaves at the same radius, so U is the same at inlet and exit. So the work is simply U times the swirl the blade leaves in the air.',
   more: 'Why only the exit? The air arrives with no swirl, so the inlet term U₁Vθ₁ is zero. And at one radius U₁ = U₂, so a single U is enough. Whatever swirl the blade leaves in the air, times the blade speed, is the work per kilogram.' },
 
@@ -75,19 +80,19 @@ const B = [
 
 { ch: 3, pic: P.cas12, picNarrow: P.cas12n, eq: [[LP.fr(['w2|W₂|v'], ['w1|W₁|v'])], [`r|${f(T.DH, 2)}|n`]], eqAt: { 0: [['w1|W₁|v', 'ar|→|o', 'w2|W₂|v']], 3: [[LP.fr(['w2|W₂|v'], ['w1|W₁|v'])]], 5: [[LP.fr(['w2|W₂|v'], ['w1|W₁|v'])], [`r|${f(T.DH, 2)}|n`]] },
   tone: ['thoughtful'], say: `Most people expect the blade to speed the air up relative to itself. In fact the blade slows the air, as the blade sees it: from W₁, ${f(T.W1, 1)} metres per second, to W₂, ${f(T.W2, 1)} metres per second. Slowing the relative flow is how the rotor raises the static pressure. If the blade slows it too much against that rising pressure, the flow separates from the blade surface. The new arrow, V₂ at α₂, is the same exit air seen from the stator, which stands still. So W₂ over W₁ is ${f(T.DH, 2)}, above the limit of about ${f(M.A.DH_MIN, 2)}.`,
-  more: `In the blade’s own view, the passage between two blades is a duct that widens: a diffuser. Air entering a diffuser slows down, and its static pressure rises. If the duct widens too fast, the slow air next to the walls (the boundary layer) stops and turns back: that is separation, and the losses rise sharply. The ratio W₂/W₁, here ${f(T.DH, 2)}, measures how much the blade passage slows the flow. At this tip the relative flow arrives faster than sound (relative Mach number about ${f(T.Mrel, 2)}), so much of the slowing happens suddenly, across a shock wave in the passage. The de Haller rule comes from slower, subsonic blades: at a supersonic tip the shock sets much of the loss, and designers use W₂/W₁ only as a first check.` },
+  more: `In the blade’s own view, the passage between two blades is a duct that widens: a diffuser. Air entering a diffuser slows down, and its static pressure rises. If the duct widens too fast, the slow air next to the walls (the boundary layer) stops and turns back: that is separation, and the losses rise sharply. The ratio W₂/W₁, here ${f(T.DH, 2)}, measures how much the blade passage slows the flow. The vanes behind the rotor straighten the flow and raise the pressure a little more. At this tip the relative flow arrives faster than sound (relative Mach number about ${f(T.Mrel, 2)}), so much of the slowing happens suddenly, across a shock wave in the passage. The de Haller rule comes from slower, subsonic blades: at a supersonic tip the shock sets much of the loss, and designers use W₂/W₁ only as a first check.` },
 { ch: 3, pic: P.cas13, eq: [[LP.fr(['w2|W₂|v'], ['w1|W₁|v'])]],   // no number on the board: the gauge carries it, and it falls after the answer
  
   ask: { q: `de Haller’s rule of thumb: below about W₂/W₁ = ${f(M.A.DH_MIN, 2)} the flow tends to separate. Our tip is at ${f(T.DH, 2)}. Spin the fan slower but demand the same work. The ratio…`, choices: ['rises', 'falls', 'stays the same'], ans: 1, hints: ['Same work, smaller U: Δh₀ = UVθ₂, so what must the swirl Vθ₂ do? And what happens to the gap U − Vθ₂?'],
-    whyNot: ['A slower blade needs more swirl for the same work, so more turning and more slow-down, not less.', '', 'The work is the same, but it is now made with a lower U, so the swirl, and the triangle, must change.'],
-    why: 'Slower blade, same work: the swirl Δh₀ ÷ U must grow. More turning, more slow-down, a lower W₂/W₁. In the design task you will find how slow it can go. Watch the needle as the shaft slows.' },
+    whyNot: ['A slower blade needs more swirl. That slows the air more, not less.', '', 'The work is the same, but U is lower. So what must the swirl do?'],
+    why: 'Slower blade, same work: the swirl Δh₀ ÷ U must grow. More turning, more slow-down, a lower W₂/W₁. Watch the needle fall. In the design task you find how slow it can go.' },
   tone: 'curious', say: 'So what happens if we spin slower but ask for the same work?' },
 { ch: 3, pic: P.end, card: { kick: 'Next', title: 'Practise, then design', body: 'Fans, turbochargers and turbines with fresh numbers each time. Then find the slowest fan that still works.', cta: { href: 'index.html#practise', label: 'Start practising ›' } },
   tone: 'warmly', say: 'One equation set the swirl, the angles and the limit. Next, a slower fan needs a gearbox, or more low-pressure turbine stages. Now practise it on other machines, then design the slowest fan that still works.' }
 ];
 
 window.LESSON = {
-  id: 'm1-watch', v: 2, title: 'One equation runs every fan', tag: 'm1 · Watch · 4 min to listen, about 10 with the questions',
+  id: 'm1-watch', v: 2, title: 'One equation runs every fan', tag: 'm1 · Watch · 4 min to listen, about 12 with the questions',
   chapters: [`${f(MW, 1)} MW`, 'Derive it', 'The tip', 'What the blade feels'], steps: B, sources: SRC, back: 'index.html', backLabel: 'Back to the unit', keyHref: 'index.html#key',
   recap: ['Euler: Δh₀ = U₂Vθ₂ − U₁Vθ₁. You derived it from torque × ω.', 'Swirl needed = work ÷ blade speed.', 'Relative swirl = U − Vθ₂ sets the angle the blade sees.', `The blade slows the relative flow; below about W₂/W₁ = ${f(M.A.DH_MIN, 2)} the flow tends to separate (de Haller’s rule of thumb).`],
   next: { label: 'Next', title: 'start practising', href: 'index.html#practise' },

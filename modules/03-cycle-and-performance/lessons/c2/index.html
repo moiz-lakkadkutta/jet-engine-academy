@@ -79,6 +79,9 @@
 <script src="pics/curves.js"></script>
 <script src="pics/do.js"></script>
 <script src="do.js"></script>
+<script src="../../../../kit/fun/missions.js"></script><script src="../../../../kit/fun/short.js"></script><script src="fun/machine.js"></script><script src="fun/missions.js"></script>
+<link rel="stylesheet" href="../../../../kit/fun/look.css"><link rel="stylesheet" href="fun/look.css">
+<script src="fun/rise.js"></script><script src="../../../../kit/fun/open.js"></script><script src="fun/open-voice.js"></script><script src="fun/engine-picture.js"></script><script src="fun/open.js"></script>
 </head>
 <body>
 <!-- c2 unit page, from the m1 template (tools/new-unit.mjs): Check, Watch, Practise, Do. The numbers come from calc.js. -->
@@ -89,10 +92,10 @@
   <a class="due" id="due" data-unit-href="docs/lessons/review/index.html" hidden></a>
   <ol class="parts" id="parts"></ol>
 
-  <section class="part" id="check"><h2>1 · Check what you already know</h2><p class="why">2 questions from earlier units, on your own. If you miss one, you get a link to the lesson that teaches it.</p><div class="mount"></div></section>
-  <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">4 min to listen, about 12 with the questions. You follow one kilogram of air round the engine’s loop, work out how hot the squeeze makes it, and derive the efficiency yourself.</p><div class="mount"><a class="btn primary" href="watch.html">▶ Watch: Squeeze first, then burn</a></div></section>
-  <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">5 skills. Each starts as a worked example, then guided, then on your own; three clean answers on your own master it, with every type of problem in the skill done clean once. Expect about 8 problems for each skill: one or two skills a day is plenty. Fresh numbers every time: your progress saves, so stop whenever you like.</p><div class="mount"></div></section>
-  <section class="part" id="do"><h2>4 · Do: Design the gentlest squeeze</h2><p class="why">Predict the gentlest squeeze that does the job, check it by hand, then test it on a live loop. About 8 minutes.</p><div class="mount"></div></section>
+  <section class="part" id="check"><h2>1 · Check what you already know</h2><p class="why">2 questions from earlier units, on your own. If you miss one, you get a link to the lesson that teaches it. About 3 min.</p><div class="mount"></div></section>
+  <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">About 14 min with the questions; 3 min to listen. You follow one kilogram of air round the engine’s loop, work out how hot the squeeze makes it, and derive the efficiency yourself.</p><div class="mount"><a class="btn primary" href="watch.html">▶ Watch: Squeeze first, then burn</a></div></section>
+  <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">Five missions, one for each skill. Three right answers finish a mission and build a part of a power station. A miss costs nothing. Your progress saves, so stop whenever you like. About 30 min for all five, about 6 min each. To master a skill, practise more until it sticks. That is extra. At least 36 problems in all, with fresh numbers and different machines every time: the first jets, power stations, helicopter engines and helium turbines. Each skill starts as a worked example, then guided, then on your own. Three clean answers on your own master it, with every type of problem in the skill done clean once. A right answer on a later try, or with a hint, counts for the mission, but not for mastery.</p><div class="mount"></div></section>
+  <section class="part" id="do"><h2>4 · Do: Design the gentlest squeeze</h2><p class="why">Predict the gentlest squeeze that does the job, check it by hand, then test it on a live loop. About 10 min.</p><div class="mount"></div></section>
 
   <section class="gate" id="gate" aria-labelledby="gh"></section>
   <details class="key" id="outcomes"><summary>Learning outcomes, textbook chapters and notation</summary>
@@ -134,9 +137,10 @@
       <li>Where r to the power k comes from: in a perfect squeeze no heat goes in, so cp dT = v dP. Put v = RT/P in and integrate from P₂ to P₃.</li>
       <li>Divide the work by cpT₂ and it depends on two numbers only: r and T₄/T₂. Textbooks draw one curve for each T₄/T₂. A hotter flame moves the peak to a higher pressure ratio, r = (T₄/T₂)<sup>1/(2k)</sup>:<div class="fam" id="fam"></div></li>
       <li>Some small gas turbines use a recuperator: the hot exhaust warms the squeezed air before the fire. Then η is no longer 1 − 1/r<sup>k</sup>, and a gentle squeeze can be the better one. This unit’s loops have no heat recovery.</li>
-      <li>Real air takes more heat to warm when it is hot. With perfect parts and real air, ESN 011’s loop turns about <span id="etareal"></span> % of its heat into work, not 65 %, and the design task’s 60 % needs a pressure ratio of about <span id="rreal"></span>, not 25. Real losses change both again: unit c5.</li>
+      <li>Real air takes more heat to warm when it is hot. With perfect parts and real air, ESN 011’s loop turns about <span id="etareal"></span> % of its heat into work, not 65 %, and the design task’s 60 % would need a clearly harder squeeze than the perfect loop does. Real losses change both again: unit c5.</li>
       <li>With calculus (optional): put T₉ = T₂T₄/T₃ into the work, w = cp(T₄ + T₂ − T₃ − T₂T₄/T₃). Only T₃ changes. The slope of −T₃ is −1, and the slope of −T₂T₄/T₃ is +T₂T₄/T₃². So dw/dT₃ = cp(T₂T₄/T₃² − 1). It is zero when T₃² = T₂T₄: the peak.</li>
       <li>Where the work goes: at take-off <span id="coreflow"></span> Most of the core’s work turns the fan that moves that air. This unit’s efficiency is the core’s share of heat into work, not the whole engine’s: unit c3 follows the work to the thrust.</li>
+      <li>In a real core, with losses, a hotter flame does raise the core’s efficiency a little (unit c5). The whole engine gains only if the extra work drives a bigger fan (unit c6).</li>
       <li>Real losses: unit c5. The whole engine, with its bypass air: unit c6.</li>
     </ul>
 
@@ -192,7 +196,7 @@
   };
   const status = () => {
     const st = P.state(), m = SKILLS.filter(id => P.skill(id).mastered).length;
-    const parts = [...(PRE.length ? [['check', 'Check', st.done['c2.check'], st.done['c2.check'] ? 'done' : 'earlier skills']] : []), ['watch', 'Watch', st.done['c2.watch'], st.done['c2.watch'] ? 'watched' : '≈ 4 min'], ['practise', 'Practise', m === SKILLS.length, `${m} of ${SKILLS.length} mastered`], ['do', 'Do', st.done['c2.design'], st.done['c2.design'] ? 'passed' : 'design task']];
+    const parts = [...(PRE.length ? [['check', 'Check', st.done['c2.check'], st.done['c2.check'] ? 'done' : 'earlier skills']] : []), ['watch', 'Watch', st.done['c2.watch'], st.done['c2.watch'] ? 'watched' : '≈ 14 min'], ['practise', 'Practise', m === SKILLS.length, `${m} of ${SKILLS.length} mastered`], ['do', 'Do', st.done['c2.design'], st.done['c2.design'] ? 'passed' : 'design task']];
     $('#parts').innerHTML = parts.map(([id, t, ok, sub], i) => `<li><a href="#${id}" class="${ok ? 'ok' : ''}"><b>${i + 1} · ${t}</b>${sub}</a></li>`).join('');
     const due = P.due().length, nr = nextReview();
     $('#due').hidden = !due && !nr; $('#due').innerHTML = due ? `<strong>${due} to review today</strong>: skills you mastered earlier, mixed. About ${Math.max(2, due)} min ›` : `<strong>Next review: ${nr}</strong>. Come back then: the review page will be ready ›`;
@@ -207,7 +211,7 @@
   let armed = false; const confirmReset = () => { if (armed) return true; armed = true; const b = $('#reset'), t = b.textContent; b.setAttribute('aria-live', 'polite'); b.textContent = 'Click again to wipe all progress'; b.addEventListener('blur', () => { armed = false; b.textContent = t; }, { once: true }); return false; };   // leaving the button disarms it
   P.on(status); status();
 
-  $('#fam').innerHTML = C2P.family(); $('#etareal').textContent = f(M.etaReal); $('#rreal').textContent = f(M.rReal); $('#coreflow').textContent = `${f(M.core)} kg of air goes through ESN 011’s core each second, and ${f(M.BPR)} times as much goes round it.`;
+  $('#fam').innerHTML = C2P.family(); $('#etareal').textContent = f(M.etaReal); $('#coreflow').textContent = `${f(M.core)} kg of air goes through ESN 011’s core each second, and ${f(M.BPR)} times as much goes round it.`;
   const startBtn = (sel, label, fn) => { const m = $(sel + ' .mount'); if (!m) return; m.innerHTML = `<button class="btn primary">${label}</button>`; m.firstChild.onclick = () => fn(m); };
   const st0 = P.state().done;
   if (PRE.length) startBtn('#check', st0['c2.check'] ? 'Check done ✓ · take it again' : 'Start the check', m => P.check(m, PRE, { key: 'c2.check' }));
@@ -249,7 +253,7 @@
     explain: { q: `ESN 011 was built to ${f(M.OPR)}, not ${ANS}. What does the harder squeeze buy, and what does it cost?`, ans: 1,
       choices: ['More work from each kilogram, but a smaller share of the heat', 'A bigger share of the heat, but less work from each kilogram', 'A bigger share of the heat, and more work from each kilogram'],
       whyNot: [`The share: ${f(pct(ANS), 1)} % at ${ANS}, ${f(pct(M.OPR), 1)} % at ${f(M.OPR)}. Which way does it go?`, '', `The work from each kilogram: ${f(M.loop(ANS).w)} kJ/kg at ${ANS}, ${f(M.L.w)} kJ/kg at ${f(M.OPR)}. Which way does it go?`],
-      why: `In this perfect loop, going from ${ANS} to ${f(M.OPR)} lifts the share from ${f(pct(ANS), 1)} % to ${f(pct(M.OPR), 1)} %, and each kilogram makes ${f(M.L.w)} kJ instead of ${f(M.loop(ANS).w)} kJ. Fuel is burned for thousands of hours, so the bigger share wins. ${f(M.OPR)} is the take-off value. At cruise the engine squeezes about ${f(M.OPRcr)} times, after the intake has squeezed about ${f(M.ram, 1)} times, so the share is still about two thirds. The next limit is heat: in the real engine the last compressor discs live in air at about ${f(Math.round(M.T3real / 10) * 10)} K. Real parts also lose some work: unit c5.` },
+      why: `In this perfect loop, going from ${ANS} to ${f(M.OPR)} lifts the share from ${f(pct(ANS), 1)} % to ${f(pct(M.OPR), 1)} %, and each kilogram makes ${f(M.L.w)} kJ instead of ${f(M.loop(ANS).w)} kJ. Fuel is burned for thousands of hours, so the bigger share wins. ${f(M.OPR)} is the take-off value. At cruise the engine squeezes about ${f(M.OPRcr)} times, after the intake has squeezed about ${f(M.ram, 1)} times, so the share is still about two thirds. The next limit is heat: in the real engine the last compressor discs live in air at about ${f(Math.round(M.T3real / 10) * 10)} K. Real air takes more heat to warm when it is hot, so even with perfect parts it would need about ${f(M.rReal)} for ${goal} %. Real parts also lose some work: unit c5.` },
     end: endHTML, done: () => P.mark('c2.design')
   }));
   if (location.hash === '#practise') $('#practise .mount button').click();

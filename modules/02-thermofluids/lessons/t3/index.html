@@ -82,6 +82,9 @@
 <script src="pics/common.js"></script>
 <script src="pics/gas.js"></script>
 <script src="pics/do.js"></script>
+<script src="../../../../kit/fun/missions.js"></script><script src="../../../../kit/fun/short.js"></script><script src="fun/missions.js"></script>
+<link rel="stylesheet" href="../../../../kit/fun/look.css"><link rel="stylesheet" href="fun/look.css">
+<script src="../../../../kit/fun/open.js"></script><script src="fun/open-voice.js"></script><script src="fun/engine-picture.js"></script><script src="fun/open.js"></script>
 </head>
 <body>
 <a class="skip" href="#parts">Skip to the unit’s parts</a>
@@ -92,8 +95,8 @@
   <ol class="parts" id="parts"></ol>
 
   <section class="part" id="check"><h2>1 · Check what you already know</h2><p class="why">Two questions from earlier units, on your own: converting units (f1), and the work that squeezes air (t1). About 4 min. If you miss one, you get a link to the lesson that teaches it.</p><div class="mount"></div></section>
-  <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">About 12 min with the questions, 4 of them listening. You write the formula for density yourself, then use it on the air where ESN 011 cruises.</p><div class="mount"><a class="btn primary" href="watch.html">▶ Watch: Where did the air go?</a></div></section>
-  <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">Here for the story? <a href="#do">Skip to the cooler</a>. For engineers there are six skills, about 60 to 90 min in all, best over several days. <strong>A good first sitting is one skill:</strong> the first, Count the gas in a space, takes 15 min or so. Your progress saves, so stop whenever you like.</p><p class="why"><strong>The three circles stay empty at first.</strong> You meet each type of problem once with help, and only clean answers on your own fill a circle. A skill starts as a worked example, then guided (the formula skill: with the first step shown), then on your own. Three clean answers on your own master it, with every type of problem in it done clean once. A right answer on a later try, or with a hint, does not add to the count.</p><div class="mount"></div></section>
+  <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">About 15 min with the questions, 4 of them listening. You write the formula for density yourself, then use it on the air where ESN 011 cruises.</p><div class="mount"><a class="btn primary" href="watch.html">▶ Watch: Where did the air go?</a></div></section>
+  <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">Here for the story? <a href="#do">Skip to the cooler</a>. Six missions, one for each skill. Three right answers finish a mission and build a part of ESN 011’s high-altitude test room. A miss costs nothing. Your progress saves, so stop whenever you like. About 45 min for all six, 7 to 8 min each. To master a skill, practise more until it sticks. That is extra, and best over several days. Each skill starts as a worked example, then guided (the formula skill: with the first step shown), then on your own. Three clean answers on your own master it, with every type of problem in it done clean once. A right answer on a later try, or with a hint, counts for the mission, but not for mastery.</p><p class="why"><strong>A good goal for today:</strong> the first mission. You can then say how many kilograms of air are in a tyre, a tank or a cabin.</p><div class="mount"></div></section>
   <section class="part" id="do"><h2>4 · Do: how much cooler is too much?</h2><p class="why">Choose an air cooler for a ground version of ESN 011. Predict first, then explore a live model. To pass, also check one cooler by hand. About 8 min. Only here for the story? Explore the model, and skip the numbers. For exams, go on to the optional <a href="#deep">exam depth part</a>.</p><div class="mount"></div></section>
 
   <section class="part" id="deep"><h2>5 · Going further: exam depth <span class="opt">optional</span></h2><p class="why">Optional, and not needed to master the unit. Three exam questions about the power of a compressor: two start from a gas’s molar mass, and one uses a table of enthalpy. About 30 min. Four short notes first.</p>
@@ -214,7 +217,7 @@
   };
   const status = () => {
     const st = P.state(), m = SKILLS.filter(id => P.skill(id).mastered).length;
-    const parts = [['check', 'Check', st.done['t3.check'], st.done['t3.check'] ? 'done' : 'earlier skills, 4 min'], ['watch', 'Watch', st.done['t3.watch'], st.done['t3.watch'] ? 'watched' : 'about 12 min with questions'], ['practise', 'Practise', m === SKILLS.length, `${m} of ${SKILLS.length} mastered, 15 min per skill`], ['do', 'Do', st.done['t3.design'], st.done['t3.design'] ? 'passed' : 'design task, 8 min']];
+    const parts = [['check', 'Check', st.done['t3.check'], st.done['t3.check'] ? 'done' : 'earlier skills, 4 min'], ['watch', 'Watch', st.done['t3.watch'], st.done['t3.watch'] ? 'watched' : 'about 15 min with questions'], ['practise', 'Practise', m === SKILLS.length, `${m} of ${SKILLS.length} mastered`], ['do', 'Do', st.done['t3.design'], st.done['t3.design'] ? 'passed' : 'design task, 8 min']];
     const nextId = (parts.find(p => !p[2]) || [])[0];
     /* one primary action: only the part that is up next keeps a filled button (DESIGN §4, §13) */
     document.querySelectorAll('section.part .mount > .btn').forEach(b => b.classList.toggle('primary', b.closest('section.part').id === nextId));
@@ -337,7 +340,7 @@
       else if (v === ANS) {
         const note = pred === ANS ? 'You predicted it.' : `You predicted ${rw(pred)}${secret(pred) ? '.' : `: ${f(T.rho(pred), 3)} kg/m³.`}`;
         fb.innerHTML = `<strong>Right: ${rw(ANS)} give ${f(T.rho(ANS), 3)} kg/m³, ${f(100 * (T.gain - 1))} % denser than with no cooler.</strong> ${note}`; fb.classList.add('good'); bestDone = true; rng.value = ANS; draw(); lock(q('form.final'));
-        const w = q('.whyq'); w.hidden = false;
+        const w = q('.whyq'); w.hidden = false; if (handsDone) fb.after(w);   // the question asks for the slider: it stands under this reply, not below the hand steps
         const ex = { q: `After row ${f(ANS)} the air gets thinner again, although it is still getting colder. Why?`, ans: 1, choices: ['Each row takes away the same heat as the one before, but costs more pressure', 'Each row takes away less heat than the one before, but costs the same pressure', 'Each row takes away more heat than the one before, and cold air is less dense'],
           whyNot: ['Move the slider one row at a time. Which falls by the same amount each time: the temperature, or the pressure?', '', 'At the same pressure, colder air is denser. Move the slider one row at a time: does each row cool the air by more, or by less?'] };
         w.innerHTML = `<h3 id="whyq">${ex.q}</h3><div class="choices judge" role="group" aria-labelledby="whyq">${ex.choices.map((t, k) => `<button type="button" data-k="${k}">${t}</button>`).join('')}</div><p class="fbw" aria-live="polite"></p>`;
@@ -353,7 +356,7 @@
         w.querySelector('button').focus();
       } else if (v !== Math.round(v) || v < 0 || v > HI) bad(`<strong>Not yet.</strong> Give a whole number of rows, from 0 to ${HI}.`);
       else { rng.value = v; draw(); bad(secret(v) ? '<strong>Not yet.</strong> Compare the densities on both sides of this row.' : `<strong>Not yet.</strong> With ${rw(v)} the density is ${f(T.rho(v), 3)} kg/m³. ${v < ANS ? 'One more row still makes it denser.' : 'One row fewer makes it denser.'}`); }
-      requestAnimationFrame(() => fb.scrollIntoView({ block: 'nearest', behavior: 'auto' }));
+      requestAnimationFrame(() => fb.scrollIntoView({ block: bestDone ? 'start' : 'nearest', behavior: 'auto' }));   // with the question under it
     };
     q('.dpic').innerHTML = PIC.doModel(1, true, true);   // a unit page's stage shows a cooler from the start: one row, no readings before the prediction
     q('#dpred').focus();

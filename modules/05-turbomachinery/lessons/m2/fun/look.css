@@ -1,0 +1,13 @@
+/* m2, its own colours on top of kit/fun/look.css. The three numbers keep the lesson's quantity colours (kit/ui/tokens.css): φ is green like the axial
+   speed, ψ is pink like the swirl; R, a share, is violet. The letters and the words say the same. */
+:root{--fun-dusk:#16505c}   /* the horizon: the sea at dusk */
+.fun-pic .fun-far{stroke-width:1;opacity:.5}
+.fun-mini .fun-pic .fun-far{stroke-width:2.500}
+.fun-runs .fun-turn{animation:m2-turn .7s linear infinite}.fun-runs .fun-gas{animation:m2-gas .7s linear infinite}.fun-runs .fun-hum{animation:m2-hum .5s ease-in-out infinite alternate}
+@keyframes m2-turn{to{stroke-dashoffset:-24}}@keyframes m2-gas{to{stroke-dashoffset:-22}}@keyframes m2-hum{to{opacity:.45}}
+@media (prefers-reduced-motion:reduce){.fun-runs :is(.fun-turn,.fun-gas,.fun-hum){animation:none}}
+
+/* on a phone the button of the 3D stage stands beside the chapter's name (kit/fun/view3d.js). The name of chapter 3 needs that whole line, so at steps 9 and 10
+   the button goes under it at the right, and the equation, the top line there, makes room at the left */
+@media (max-width:599.98px){.u-page[data-g3d="share"] .u-stage .jv-open{top:29px}
+.u-page[data-g3d="share"] .u-stage:has(> .jv-open:not([hidden])) #eq{position:relative;left:0;margin-inline:0 auto;justify-content:flex-start;text-align:left;align-self:flex-start}}

@@ -10,7 +10,7 @@ const K = window.JetSkillsRT;
 const { PI, sig, sigz, pick, cycle, span, rel, deg } = K;
 const RATIO = '(ratio, no unit)';   // the course's unit for a number without one (m1)
 const S = {};
-const pv = (key, a, o) => { if (o && o.first) { K.LASTV = key + ':0'; K.LASTN = a.length; return a[0]; } return cycle(key, a); };
+const pv = (key, a, o) => { const m = window.JetFun && window.JetFun.kind ? window.JetFun.kind(key, a) : -1, i = m >= 0 ? m : o && o.first ? 0 : -1; if (i < 0) return cycle(key, a); if (m >= 0) K.bags[key] = []; K.LASTV = key + ':' + i; K.LASTN = a.length; return a[i]; };   // JetFun.kind (kit/fun/short.js): the type a mission asks for; without missions the draw is as before
 const rnd = (v, s = 1) => Math.round(v / s) * s, fix = (v, d) => +v.toFixed(d);
 const at = x => deg(Math.atan(x));
 /* the rpm that gives about the blade speed U at radius r, to the nearest `s` */

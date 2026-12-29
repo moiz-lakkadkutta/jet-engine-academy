@@ -84,3 +84,41 @@ Merged main 32d15f9 (the player update). Changed for it:
 5. Do: the verdict line fits one line at 360 px. Its words are unchanged; the letters and spaces stand slightly closer.
 
 `test/stage.mjs` checks 1 to 4, and 5 at 390 and 1280; on the page before these fixes it fails 7 times.
+
+## Opening, missions, 3D and an honest time, 28 December 2026
+
+- **The time: about 60 minutes,** counted the way f1's, f2's and t1's were: every part once, with three right answers for each skill.
+
+| Part | Counted | Minutes |
+|---|---|---|
+| Check | 2 questions from f1 and t1 | 4 |
+| Watch | 4 min to listen, 7 questions | 13 |
+| Practise | 6 skills x 3 right answers = 18 problems, about 2 min each | 36 |
+| Do | a prediction, one boiler by hand, the model | 8 |
+
+- The sum is 61; the page says "about 60". It is an estimate: nobody has been timed on t2, and 2 minutes a problem is an assumption. The page said 90 before, for mastering all six skills. **Not counted:** the opening (half a minute), the 3D engine, and practising until it sticks (at least 49 problems: a scripted learner who gets each one right needed 49 in six runs of six).
+- **Repaired on the way:** the Watch asked nothing before it told the answer of step 3; the picture of step 3 told a screen reader the end before the question. In step 14 "the entropy made by the outside temperature" could be heard as if the temperature made it.
+- **A fault of this work, found by test/short.mjs:** a sentence taken out of Practise was still looked up by the page's script, and Practise stopped. No photo had shown it.
+- **Voice:** t2 has no recording. The page is ready for one (fun/quiet.js, fun/open-voice.js); the browser's voice reads meanwhile.
+- **Tests changed because step 3 asks:** cues, keys, home and stage answer step 3 first, then check everything they checked before; none asks for less.
+- **Repaired after the first runs at 1280 and a full run of the opening:** the longer second sentence of the opening lay on the bright water of the mine on phones (contrast 3.5); the water now fades out above the words. On a phone on its side the sunset behind the first sentence is darker. test/missions.mjs asked for a problem picture beside t2.derive, which never has one; it now checks all six skills, both ways, with a planted fault.
+- **A test that failed on a busy computer:** in test/open.mjs the stand-in voice counted a sentence from the request, not from its start. The start comes about 0.3 s later while the page opens; over 0.37 s the page takes the sentence for cut off and reads it once more, as it should. The stand-in now counts from the start. The check is the same.
+- **Replies that ended below the screen on small phones** (steps 2 and 7, old): shorter. What step 7 lost stands in its “Explain again”. test/replies.mjs checks every choice, every named slip and the right answer of all seven questions on three phones, with planted faults.
+- **Found by the shared design check:** after the right tap in step 3 the picture showed no answer until the fourth sentence. “energy: ✓” now stands under both films at once; “real” and “never” still wait for their sentence.
+- **The 3D button lay on the chapter's name on small phones** (step 9 at 360, both at 320). Shorter names: “Keep it all?” and “Hot and cold”. test/keep3d.mjs now looks at 320 and 360 too.
+- **The Do on small phones (older than this work):** the reason after a wrong choice in the last question stood 12 to 181 px below the screen, and “Prediction saved” and the first “Right” were cut at the top. The page now brings each of them up. “Only here for the story?” moved from the prediction's reply to the calculations it speaks of, so that reply and slider fit together at 360x640. test/replies.mjs walks the Do in both orders and measures every reply and the box with the focus, with three planted faults.
+- **A planted fault that could escape by chance** in test/short.mjs is now a certain one; the check is unchanged. test/keep3d.mjs looks at 375 too.
+- **test/unit-page.mjs** read the boiler from the first paragraph above the calculations; “Only here for the story?” stands there now. It takes the paragraph that names the boiler; what it checks is unchanged.
+- **A planted fault in test/open.mjs that a busy computer could hide** (Play after Pause): each frame now says it began 400 ms ago, not 40. The check is unchanged and has more to withstand.
+- **Two wrong taps in one visit** (steps 5 and 13, older than this work): the second reply holds the reason and the whole explanation, and ended 8 to 70 px below the screen on three phones. Both are shorter now; “tea, coolers, engines, you” (step 5) and “no entropy made, and no heat crossing” (step 13) stand in “Explain again”. The earlier line here, that test/replies.mjs checks every choice, was true only for a first tap: it loaded the page again before each. It now also taps both wrong choices in one visit, in both orders; on the old words it fails 12 times.
+- **test/open.mjs** also checks that a move in the opening never comes before its word can be read, with the ship moved from 2 s to 0.1 s as the planted fault. Three later vehicles, the rising weight, the thin book and the gas run through their whole sentence and are not in that check.
+- **3D, step 6:** before the first turn the word “work” lay on the wheel's rim; it stays above it. Seen in pictures at 390, 360 and 1280, no test.
+
+## The recorded voice (sample/t2-voice, 28 December 2026)
+
+- Hope speaks the opening (34.4 s) and the 15 Watch lines (220 s): 22 kbps, 911 kB, page 1.92 MB. `voice.js` and `fun/open-voice.js` are written by a script that refuses a caption whose words are not the recorded ones. Do not run `build-voice.mjs` on this unit: it would record another voice.
+- Captions follow the recording, with figures and short forms on the screen. Step 11's third sentence starts with "Ln": the player finds a new sentence by its capital letter. No reply, hint or "Explain again" changed.
+- The opening's times and moves are the recording's, so a visitor without sound sees it at the same pace. Each move comes at its word. Two words were chosen again: the weight rises at "work", not at the first word, so that it is seen to start; the last question mark comes at "our own engine", because at "go" it would stand for 0.4 s.
+- Step 1's caption says "megawatts" once and then "MW", as the picture does. With the word three times it took a third line at 1280 px, and the picture above it shrank: `test/stage.mjs` saw it.
+- Step 13 now names all three choices: "cooler, hotter, or just as warm".
+- **test/open.mjs, two checks changed because there is a recording:** a move was held against a guess of when a quick reader gets to its word (17.5 letters a second), for seven moves. It is now held against the moment the word is spoken, for all thirteen; the ship moved to 0.1 s is still the planted fault. The length was "28 to 34 s, planned about 30"; it is now the recording's 34.4 s, and never more than 36; an end at 36.5 s is a new planted fault.

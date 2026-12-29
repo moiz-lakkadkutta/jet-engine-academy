@@ -61,3 +61,41 @@ Panel round 2, decisions:
 - After main f8a1f0a9 (#87), whose small-phone layout gives a step that asks nothing most of the screen: steps 1, 3, 7, 8, 11 and 13 show their larger drawing there (242 px and more at 360 × 640), not the low one made for 70 px. Taller phones and the steps with a question are as before.
 - The number and the arrow of the “Exam depth” row on the home list were too pale (contrast 4.25); they use the darker grey of the rows above now.
 - After the last design, wording and number reviews (on 3555cd39): step 3 shows the two jets while the voice names them, and step 7 shows why twice the speed means four times the energy; both parts leave when the powers come. Steps 7, 8 and 13 use their larger picture on every upright phone. Step 11's names and values stand together. Steps 3 and 7 are one sentence shorter; the sentence is in “Explain again, slower”. In the problems each efficiency has its own letter (ηth, ηp, ηo). Do's Scratch pad and Calculator follow the current step. Left as it is: the ≈ on a hint in Do, which c2 and c4 have too.
+
+## Opening, missions, 3D and a shorter Practise, 28 December 2026
+
+- **The Watch:** all 14 steps and their words are as before. Step 11 asks before it explains (`find:` in `lesson.js`); its old words answer the tap. Its chart stands empty until then.
+- **Missions** (`fun/missions.js`): seven, one for the Watch, each skill and the Do. Exam depth is not a mission.
+- **Practise:** three right answers of three kinds finish a mission. Finished is not mastered: the old ladder goes on behind it, unchanged.
+- **`skills.js`:** `pv` and `c3.derive` ask `kit/fun/short.js` first which type comes next. Only this lesson and the review page load the file; the review page has no missions, so nothing changes there.
+- **What pushes is gold and what stays in the wake is green-blue** in the pictures (`pu`, `wk`). The solid and the hatched bar still say it without colour.
+- **What failed first:** the lines of the wake lay on a spiral (one number set both place and angle); the lower burner of the drawing ran into the shaft; the 3D button covered the chapter's name at 360 px, so its name is shorter now; the opening put "never again" before NASA's return to the propeller, but it was said after it.
+- **What its own test found in the opening:** the clouds turned round after 16 s, so the aeroplane seemed to fly backwards; they drift one way now. The engine's description for a screen reader said "big", a hint at step 6's answer; the word is gone. The opening was 32.6 s by its table, over the 32 s it may last; it is 31.8 s now.
+- **Seen in the pictures, not by a test:** at 360 px the 3D button covered the end of step 11's formula once it was answered. The formula moves to the left there, as in c1; `wake3d.mjs` looks after the answer too now, with a fault planted for it.
+- **The reply to the first guess ended below the screen** (step 2, up to 44 px at 360 × 640, on main as well). It said "about a third" twice; it says it once now, and all of it is on the screen. `replies.mjs` checks it.
+- **A planted fault that chance could hide:** in `short.mjs`, "kinds that never come up" let the draw behind "Practise more" through, and with luck that one showed the last kind: caught 15 times of 16. It holds for every draw now: 16 of 16. The check itself is unchanged.
+- **Found by the review:** the home's row said 4 min for the Watch, because the home shows the first number of minutes in the part's text, and that was the time to listen. The text says "About 14 min" first now. `visitor.mjs` compares the home's rows with the parts, with the old text planted.
+- **Two misses in one visit (step 6):** the second reply joins that choice's words and the whole explanation, and ended up to 70 px below a small phone's screen (on main as well). Shorter words, the same numbers and reasons: whole at 390 x 664, 375 x 667 and 360 x 640, in both orders. `replies.mjs` taps both wrong choices of every such question (steps 6, 9, 11), with a longer explanation planted; on the old page it failed 6 times.
+- **Not tested:** a real phone's speed in 3D, and how the browser's voice sounds.
+
+### The time: about 55 minutes (it said 35)
+
+Counted the way f1, f2, f3 and c1 were: every part once, with three right answers for each skill.
+
+| Part | Counted | Minutes |
+|---|---|---|
+| Check | 2 questions from c1 and f1 | 3 |
+| Watch | 4 min to listen, 8 questions | 14 |
+| Practise | 5 skills × 3 right answers = 15 problems, about 2 min each | 30 |
+| Do | a prediction, the steps by hand, the answer | 10 |
+
+- The parts add up to 57; the whole is rounded to five minutes, as in every lesson. It is an estimate: nobody has been timed on c3, and 2 minutes a problem is an assumption. **Not counted:** the opening, the fan in 3D, exam depth, and practising until it sticks.
+
+## The recorded voice (sample/c3-voice, 28 December 2026)
+
+- Hope speaks the opening (25.8 s) and the 14 Watch lines (202.7 s): 22 kbps, 822 kB, page 1.86 MB. `voice.js` and `fun/open-voice.js` are written by a script that refuses a caption whose words are not the recorded ones. Do not run `build-voice.mjs` on this unit: it would record another voice.
+- Captions follow the recording, with figures and short forms on the screen. Step 1 says "our engine, ESN 011", step 11 "our engine's jets … 82 percent pushes". The opening's times and moves are the recording's, so a visitor without sound sees it at the same pace.
+- Replies, hints and "Explain again" are text only; step 11's prompt has its clip of silence. Without the two files the lesson is whole, with the browser's voice.
+- **`test/open.mjs`, stricter in two places.** Each move of the opening is held against the second its word is heard in the recording, not only against the page's own table (planted: "a fifth less" 0.8 s before "a fifth"). The frames of letter `s` begin 400 ms early, not 40, so its planted fault shows on a busy computer too.
+- **`test/wake3d.mjs` failed once at 360 x 640 and passed on the retry:** "82 % pushes" under the 3D button in step 6. Measured frame by frame: the words spring into place when the answer comes, pass behind the button for less than a second, and end clear of it, on the page before the recording too. The test looked in the moment before they began to move. It waits for 30 still frames in a row now; what it checks is unchanged.
+- **Not tested:** the sound by ear, a real phone, Safari, a screen reader.

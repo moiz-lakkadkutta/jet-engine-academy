@@ -76,7 +76,7 @@ const SIDE = (o = {}) => `<text x="76" y="40" text-anchor="middle" class="k">fro
   ${inlet}${ENVP}${helix('n')}${PARCELS.map(([a, l]) => parcel(a, l)).join('')}${cue(o.hero, parcel(HERO[1], 0, true))}
   <text data-k="sIn" x="${X0 + 2}" y="${L1}" data-q="axial">straight in</text><text data-k="sOut" x="${X1}" y="${L1}" text-anchor="end" data-q="swirl">swirling out</text>
   <text data-k="sLeg" x="${X1}" y="${L2}" text-anchor="end" data-q="swirl">spiralling round the axis</text>
-  <text x="${RING.x}" y="${L1 + 10}" text-anchor="middle" class="k" style="font-size:20px">turns drawn</text><text x="${RING.x}" y="${L1 + 34}" text-anchor="middle" class="k" style="font-size:20px">tighter than real</text>${ringHero()}`;
+  ${(o.lines || [[10, 'turns drawn'], [34, 'tighter than real']]).map(([y, t]) => `<text x="${RING.x}" y="${L1 + y}" text-anchor="middle" class="k" style="font-size:20px">${t}</text>`).join('')}${ringHero()}`;
 const TORQUE = c => cue(c, `<path data-k="tq" d="${arc(RING, R + 20, -.7, -2.45)}" class="n" stroke-width="${ASTROKE}" marker-end="url(#ahB)"/><text data-k="tqT" x="${RING.x}" y="${RING.y + 92}" text-anchor="middle" class="n">torque</text>`);   // neutral ink in steps 4 and 5: the voice's highlight says when it is "now"
 const SW = (q, s) => `<tspan data-q="${q}">${s}</tspan>`;
 
@@ -102,11 +102,12 @@ P.noSwirl = (() => {
   const { e, h } = TIPU(RING, 50), xa = XF - 9, xb = XF + 9, xm = XF, TW = 62;   // TW: the struck term's drawn width
   const mark = (x, lab, anchor) => `<line x1="${x}" y1="${AX}" x2="${x}" y2="${TIP + 3}" class="ink" stroke-width="3"/><text x="${anchor === 'end' ? x - 10 : x + 10}" y="128" class="k"${anchor === 'end' ? ' text-anchor="end"' : ''}>${lab}</text>`;
   const fly = dx => `<g class="fly late" style="--dx:${dx}px"><line x1="${xm}" y1="${AX}" x2="${xm}" y2="${TIP + 3}" class="ink" stroke-width="3"/></g>`;
-  return SVG('ESN 011’s fan from the front, small, with the blade tip moving at U, beside the same fan from the side. The air arrives straight, with no swirl, so the inlet term U1 times V theta 1 is zero. At the tip the air enters and leaves the blade at the same radius, r1 equal to r2, so U1 and U2 are one U. It leaves swirling, spiralling round the axis at that same radius, its turns drawn tighter than real so the spiral shows.',
-    `${CORE(RING)}${SIDE()}${OMEGA(RING)}<text data-k="UT" x="${n1(e[0] + 15)}" y="${n1(e[1] + 2)}" text-anchor="middle" data-q="blade">U</text>
+  /* the step asks first (find: in lesson.js): nothing is struck out or slid together until the answer is in (.post, pics/fan.js) */
+  return SVG('ESN 011’s fan from the front, small, with the blade tip moving at U, beside the same fan from the side. The air arrives straight along the axis and leaves swirling. Written above it: in, U1 times V theta 1; out, U2 times V theta 2.',
+    `${CORE(RING)}${SIDE({ lines: [[2, 'turns drawn'], [34, 'tighter'], [66, 'than real']] })}${OMEGA(RING)}<text data-k="UT" x="${n1(e[0] + 15)}" y="${n1(e[1] + 2)}" text-anchor="middle" data-q="blade">U</text>
     <text x="${X0}" y="70" class="k">in:</text><text x="${X0 + 34}" y="70" class="t1" textLength="${TW}" lengthAdjust="spacingAndGlyphs">${SW('blade', 'U₁')}${SW('swirl', 'Vθ₁')}</text><text x="${X1}" y="70" text-anchor="end" class="k">out: ${SW('blade', 'U₂')}${SW('swirl', 'Vθ₂')}</text>
-    ${cue({ at: 0, hi: 0 }, `<line x1="${X0 + 31}" y1="62" x2="${X0 + 37 + TW}" y2="62" class="strike"/><text x="${X0 + 44 + TW}" y="70" class="n">= 0</text>`, 'strk')}
+    <style>main:not(:has(.ask .go:not([hidden]))) svg.m1b .t1{opacity:1!important}</style><g class="post">${cue({ at: 0, hi: 0 }, `<line x1="${X0 + 31}" y1="62" x2="${X0 + 37 + TW}" y2="62" class="strike"/><text x="${X0 + 44 + TW}" y="70" class="n">= 0</text>`, 'strk')}
     <g class="sep" data-at="1">${mark(xa, 'r₁', 'end')}${mark(xb, 'r₂')}</g>
-    ${cue({ at: 1, hi: 1 }, `${fly(xa - xm)}${fly(xb - xm)}<text x="${X0}" y="${L3}" class="late"><tspan class="k">r₁ = r₂, so </tspan>${SW('blade', 'U₁ = U₂ = U')}</text>`, 'merge')}`, VB.noSwirl, h + TIPS());
+    ${cue({ at: 1, hi: 1 }, `${fly(xa - xm)}${fly(xb - xm)}<text x="${X0}" y="${L3}" class="late"><tspan class="k">r₁ = r₂, so </tspan>${SW('blade', 'U₁ = U₂ = U')}</text>`, 'merge')}</g>`, VB.noSwirl, h + TIPS(), 'Your answer is in. The air arrives straight, with no swirl, so the inlet term U1 times V theta 1 is zero. At the tip the air enters and leaves the blade at the same radius, r1 equal to r2, so U1 and U2 are one U. It leaves swirling, spiralling round the axis at that same radius, its turns drawn tighter than real so the spiral shows.');
 })();
 })();

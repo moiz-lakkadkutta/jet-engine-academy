@@ -17,6 +17,7 @@
      - takes the unit's concept (Back goes to the module page at #c=<concept>): window.LESSON.concept in lesson.js, else
        the unit id when it is a concept of the module (see moduleOf);
      - takes the comments out of every script and style it inlines (stripJs, stripCss); a licence notice stays;
+     - for a lesson that asks for it (<meta name="build" content="squeeze">), takes the spaces between tokens out too (squeeze);
      - drops the Google Fonts links and embeds the subset WOFF2 faces in kit/fonts/ as data: URLs (§13 "Fonts embedded");
      - adds the theme pre-paint snippet (first in <head>, DESIGN.md §2), JetTheme, JetStory, JetConcepts and JetCourse
        (the course bar's links carry #jp=…&deck=…).
@@ -90,6 +91,27 @@ const cssNotes = s => { const out = []; let i = 0;
 /* between two tokens an empty comment stays: a space there would change .a.b, and nothing would change 1px 2px */
 const apart = (t, a, b) => { const l = t[a - 1], n = t[b]; return space(l) || space(n) || /[{};,]/.test(l) || /[{};,]/.test(n); };
 export const stripCss = s => cutOut(s, cssNotes(s).filter(([a, b]) => b - a > 4 || apart(s, a, b)), (t, a, b) => apart(t, a, b) ? breaks(t.slice(a, b)) : '/**/');
+/* ---------- spaces: only for a lesson that asks for it, with this line in the <head> of its index.html ----------
+     <meta name="build" content="squeeze">
+   For a page that would not fit the budget otherwise (m1: 79 kB). Spaces and tabs between two tokens go; strings, templates,
+   regex literals, kept notices, names and line breaks stay, so an error still points at a readable line and no automatic
+   semicolon moves. The build proves each script: its syntax tree before and after must be the same, or the build fails. */
+export const wantsSqueeze = html => /<meta\s+name="build"\s+content="squeeze"\s*\/?>/.test((/<head[^>]*>([\s\S]*?)<\/head>/i.exec(html.replace(/<!--[\s\S]*?-->/g, '')) || [, ''])[1]);
+const PLACE = new Set(['start', 'end', 'loc', 'range', 'errors', 'comments', 'leadingComments', 'trailingComments', 'innerComments', 'tokens']);
+const treeOf = (s, name) => { try { return parser().babelParse(s, 'script.js', false); } catch (e) { if (/^UNIT_NO_PARSER/.test(e.message)) throw e; throw new Error(`${name}: the script does not parse (${e.message.split('\n')[0]})`); } };
+const shape = ast => JSON.stringify(ast.program, (k, v) => PLACE.has(k) ? undefined : k === 'extra' && v ? { raw: v.raw, parenthesized: v.parenthesized } : v);
+const LITERAL = new Set(['StringLiteral', 'TemplateElement', 'RegExpLiteral', 'DirectiveLiteral']), isWord = c => /[\w$#@\\]|[^\x00-\x7f]/.test(c);
+/* may the space between the characters l and r go? Not between two words, not where + + - - / or <! would become another token, not in 1 .x */
+const mayGo = (l, r) => /[\r\n]/.test(l) || /[\r\n]/.test(r) || !((isWord(l) && isWord(r)) || (l === r && '+-'.includes(l)) || l === '/' || r === '/' || (/\d/.test(l) && r === '.') || (l === '<' && r === '!'));
+export const sameTree = (a, b, name) => { if (shape(treeOf(a, name)) !== shape(treeOf(b, name))) throw new Error(`UNIT_SQUEEZE_CHANGED ${name}: without its spaces the script means something else. Fix: squeeze() in tools/build-units.mjs, or take the squeeze line out of the lesson's index.html`); return b; };
+export function squeeze(s, name = 'script') {
+  const ast = treeOf(s, name), keep = ast.comments.map(c => [c.start, c.end]);
+  (function walk(n) { if (!n || typeof n !== 'object') return; if (Array.isArray(n)) return n.forEach(walk); if (LITERAL.has(n.type)) keep.push([n.start, n.end]); for (const k in n) if (!PLACE.has(k) && k !== 'extra') walk(n[k]); })(ast.program);
+  keep.sort((a, b) => a[0] - b[0]); let out = '', at = 0;
+  const code = end => { out += s.slice(at, end).replace(/[ \t]+/g, (m, i) => mayGo(s[at + i - 1] ?? '\n', s[at + i + m.length] ?? '\n') ? '' : ' '); };
+  for (const [a, b] of keep) { if (a < at) continue; code(a); out += s.slice(a, b); at = b; }
+  code(s.length); return sameTree(s, out, name);
+}
 /* the comments still in a page's scripts and styles, by source */
 const CODE = /<(script|style)\b([^>]*)>([\s\S]*?)<\/\1>/gi, isJs = attrs => !/\bsrc=/.test(attrs.replace(/data-src=/g, '')) && !/\btype="(?!text\/javascript|module)/.test(attrs);
 export const commentsLeft = html => { const out = []; for (const m of html.replace(/^<!DOCTYPE[^>]*>\s*<!--[\s\S]*?-->/i, '').matchAll(CODE)) { const css = /^style$/i.test(m[1]); if (!css && !isJs(m[2])) continue;
@@ -158,7 +180,8 @@ export function buildUnit(dir) {
   const idx = read(dir + 'index.html', dir), watch = existsSync(join(ROOT, dir, 'watch.html')) ? read(dir + 'watch.html', dir) : '';
   const used = [], seen = new Set(), assets = [];
   const asset = (name, text) => { assets.push({ name, bytes: Buffer.byteLength(text) }); return text; };
-  const js = (p, from) => { const r = rel(resolve(ROOT, p)); if (seen.has(r)) return ''; seen.add(r); used.push(r); return `<script data-src="${r}">\n${asset(r, safeJs(stripJs(read(r, from), r)).replace(/\s+$/, ''))}\n</script>`; };
+  const code = wantsSqueeze(idx) ? (s, name) => squeeze(stripJs(s, name), name) : stripJs;
+  const js = (p, from) => { const r = rel(resolve(ROOT, p)); if (seen.has(r)) return ''; seen.add(r); used.push(r); return `<script data-src="${r}">\n${asset(r, safeJs(code(read(r, from), r)).replace(/\s+$/, ''))}\n</script>`; };
   const css = (p, from) => { const r = rel(resolve(ROOT, p)); if (seen.has(r)) return ''; seen.add(r); used.push(r); return `<style data-src="${r}">\n${asset(r, safeCss(stripCss(read(r, from))).replace(/\s+$/, ''))}\n</style>`; };
   const fromDir = (p, base) => rel(resolve(ROOT, base, p));
   let title = `${id} · unit`;
@@ -180,7 +203,7 @@ export function buildUnit(dir) {
       if (t.kind === 'inline') {
         const { files, rest } = resolverCalls(t.text);
         if (files.length) { files.forEach(f => head.push(/\.css$/.test(f) ? css(f, label) : js(f, label))); if (rest) throw new Error(`${dir}${label}.html: an inline script mixes JetLessonPaths loads with other code: ${t.text.trim().slice(0, 80)}`); continue; }
-        head.push(`<script data-src="${dir}${label}.html">${asset(`${dir}${label}.html <script>`, safeJs(stripJs(t.text, `${dir}${label}.html <script>`)))}</script>`);
+        head.push(`<script data-src="${dir}${label}.html">${asset(`${dir}${label}.html <script>`, safeJs(code(t.text, `${dir}${label}.html <script>`)))}</script>`);
       }
     }
   };
@@ -195,7 +218,7 @@ export function buildUnit(dir) {
     .replace(/<main\b([^>]*)>/, '<div$1>').replace(/<\/main>(?![\s\S]*<\/main>)/, '</div>')
     .replace(/\bdata-unit-href="([^"]+)"/g, (m, a) => `href="${posix.relative(outDir, a) || '.'}" ${m}`)
     .replace(/\bhref="watch\.html"/g, 'href="#watch"');
-  bodyHtml = bodyHtml.replace(CODE, (m, tag, attrs, text) => /^style$/i.test(tag) ? `<${tag}${attrs}>${stripCss(text)}</${tag}>` : isJs(attrs) ? `<${tag}${attrs}>${stripJs(text, `${dir}index.html <body> script`)}</${tag}>` : m);
+  bodyHtml = bodyHtml.replace(CODE, (m, tag, attrs, text) => /^style$/i.test(tag) ? `<${tag}${attrs}>${stripCss(text)}</${tag}>` : isJs(attrs) ? `<${tag}${attrs}>${code(text, `${dir}index.html <body> script`)}</${tag}>` : m);
   asset(`${dir}index.html <body>`, bodyHtml);
   const mod = moduleOf(dir, id), voice = voiceOf(dir);
   const unit = { id, title: (/<h1>[\s\S]*?·\s*([^<]+)<\/h1>/.exec(idx) || [, title])[1].trim(), path: out,
@@ -354,6 +377,16 @@ function selfTest() {
   C('.a{b:1} /*! kept */ /* never closed', '.a{b:1} /*! kept */', 'a notice stays; an open comment runs to the end');
   const page = '<style data-src="a.css">/* a */b{c:1}</style><!-- built by x -->\n<script data-src="a.js">/* b */d();</script><script type="application/json">{"k":"/* v */"}</script>';
   ok(commentsLeft(page).length === 2 && commentsLeft(page.replace('/* a */', '').replace('/* b */', '')).length === 0, 'a page that still has comments is found, named by its source; data is not code');
+  /* spaces: gone between tokens, kept wherever they mean something; a planted change of meaning fails the build */
+  const S = (src, want, m) => { let got; try { got = squeeze(src); } catch (e) { got = e.message; } ok(got === want, `${m}: ${JSON.stringify(got)}`); };
+  S('const a = 1,  b = { c : [ 2, 3 ] };\n\tif ( a ) {\n    f( a , b );\n  }', 'const a=1,b={c:[2,3]};\nif(a){\nf(a,b);\n}', 'spaces between tokens go, line breaks stay');
+  S("f( 'a  b', \"c  d\", `e  ${ x + 1 }  f\n   g`, /h  [ / ]  i/g );", "f('a  b',\"c  d\",`e  ${x+1}  f\n   g`, /h  [ / ]  i/g);", 'strings, templates and regex literals stay (and a space beside a slash)');
+  S('x = a + +b - -c + ++d - --e; y = a / /b/.c; z = 1 .toFixed( 2 ); w = a < !b; v = typeof a in b;', 'x=a+ +b- -c+ ++d- --e;y=a / /b/.c;z=1 .toFixed(2);w=a< !b;v=typeof a in b;', 'a space that keeps two tokens apart stays');
+  S('function f() {\n  return\n  1;\n}\nlet β = 2, c = β  in  d;', 'function f(){\nreturn\n1;\n}\nlet β=2,c=β in d;', 'return at the end of a line still ends there; letters outside ASCII are words');
+  S('/*! a  b */ f( );', '/*! a  b */ f();', 'a kept notice stays as it is');
+  for (const [a, b] of [['x = a + +b;', 'x=a++b;'], ['x = a - -b;', 'x=a-b;'], ["f('a  b');", "f('a b');"], ['f(`a  b`);', 'f(`a b`);'], ['(a, b);', '(a,c);'], ['return_ = 1\n+b', 'return_=1;+b']]) ok(/UNIT_SQUEEZE_CHANGED p\.js|p\.js: the script does not parse/.test((() => { try { sameTree(a, b, 'p.js'); return ''; } catch (e) { return e.message; } })()), `a changed meaning fails the build, named: ${a} -> ${b}`);
+  const ask = '<meta name="build" content="squeeze">';
+  ok(wantsSqueeze(`<head>${ask}</head><body></body>`) && !wantsSqueeze('<head></head><body></body>') && !wantsSqueeze(`<head><!-- ${ask} --></head>`) && !wantsSqueeze(`<head></head><body>${ask}</body>`), 'only the line in the head asks for it');
   /* every unit on disk builds, and the built m1 has its parts */
   for (const d of allUnits()) { let b = null; try { b = buildUnit(d); } catch (e) { console.log('     ' + e.message); }
     ok(b && !b.html.includes('kit/lesson/paths.js"') && !/fonts\.googleapis/.test(b.html.replace(/<!--[\s\S]*?-->/g, '').replace(/<script[\s\S]*?<\/script>/g, '')) && b.html.indexOf(PREPAINT) < b.html.indexOf('<meta'), `${d}: builds, no resolver, no CDN fonts, pre-paint first`);

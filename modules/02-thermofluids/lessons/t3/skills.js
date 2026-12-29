@@ -9,7 +9,10 @@
 'use strict';
 const K = window.JetSkillsRT, { cp, sig, cycle } = K, span = (...a) => +K.span(...a).toFixed(6);   // 0.105, never 0.10500000000000001
 const S = {}, RG = K.LP.ref('const.R'), K0 = 273.15, PA = 101.3, JK = 'J/(kg·K)';
-const pv = (key, a, o) => { if (o && o.first) { K.LASTV = key + ':0'; K.LASTN = a.length; return a[0]; } return cycle(key, a); };
+/* a running mission (kit/fun/short.js) says which type comes next: three types, easy to harder. Otherwise the worked example takes the first,
+   and the rest come round in a cycle. The review page has no missions */
+const pv = (key, a, o) => { const m = window.JetFun && window.JetFun.kind ? window.JetFun.kind(key, a) : -1, i = m >= 0 ? m : o && o.first ? 0 : -1; if (i < 0) return cycle(key, a);
+  if (m >= 0) K.bags[key] = []; K.LASTV = key + ':' + i; K.LASTN = a.length; return a[i]; };
 const rnd = (v, d) => +(Math.round(v / d) * d).toFixed(6), n5 = v => sig(v, 5);
 const s3 = v => v === 0 ? 0 : 0.5 * 10 ** (Math.floor(Math.log10(Math.abs(v))) - 2), r3 = v => +v.toPrecision(3);
 const tl = (v, p = 0.01) => Math.max(Math.abs(v) * p, s3(v) * 1.001);

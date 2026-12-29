@@ -10,8 +10,10 @@ const K = window.JetSkillsRT;
 const { cp, sig, span, rel, cycle } = K;
 const S = {};
 const RG = K.LP.ref('const.R'), CPH = K.LP.ref('const.cp_hot'), K0 = 273.15, ln = Math.log;
-/* o.first gives the first machine of the list, used for the worked example */
-const pv = (key, a, o) => { if (o && o.first) { K.LASTV = key + ':0'; K.LASTN = a.length; return a[0]; } return cycle(key, a); };
+/* a running mission (kit/fun/short.js) says which type comes next: three types, easy to harder. Otherwise o.first gives the first machine of the list, used for
+   the worked example, and the rest come round in a cycle. The review page has no missions */
+const pv = (key, a, o) => { const m = window.JetFun && window.JetFun.kind ? window.JetFun.kind(key, a) : -1, i = m >= 0 ? m : o && o.first ? 0 : -1; if (i < 0) return cycle(key, a);
+  if (m >= 0) K.bags[key] = []; K.LASTV = key + ':' + i; K.LASTN = a.length; return a[i]; };
 const s3 = v => v === 0 ? 0 : 0.5 * 10 ** (Math.floor(Math.log10(Math.abs(v))) - 2);
 const tc = v => Math.max(Math.abs(v) * 0.002, s3(v) * 1.001);   // a step: 0.2 %, never tighter than 3 significant figures
 const JK = 'J/(kg·K)', round = (v, d) => Math.round(v / d) * d;

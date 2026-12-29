@@ -12,7 +12,7 @@ Unit id `m2` · module `05-turbomachinery` · exit level **L3**. Topic bank row 
 
 One turbine stage in ESN 011 takes about 300 kJ out of every kilogram of gas. The fan tip puts about 42 kJ in. That is about 7 times the work per kilogram. Is the turbine blade only moving faster, or is it working harder? The calculation answers it: divide the work by U². Blade speed explains a factor of about 1.4; the other factor of about 5 is loading. The third number, reaction, shows why a turbine blade survives it: the pressure falls through both rows, so the flow stays attached.
 
-## Watch (≤ 4 min to listen, about 12 with the questions)
+## Watch (≤ 4 min to listen, about 15 with the questions)
 
 | Ch | Steps | What happens |
 |---|---|---|
@@ -74,3 +74,31 @@ Core P1, P2, P4, P5, P6, plus:
 - Compressor: tan β₁ = (R + ψ/2)/φ, tan β₂ = (R − ψ/2)/φ, tan α₁ = (1 − R − ψ/2)/φ, tan α₂ = (1 − R + ψ/2)/φ. Turbine rotor, inlet 1 and exit 2, swirl positive with rotation: Vθ₁/U = 1 − R + ψ/2, Vθ₂/U = 1 − R − ψ/2. ψ is a positive size for both. Say what Dixon calls the turbine stations (2 and 3) in the textbook map.
 - The reaction formula assumes a repeating stage: same Cx, and the same velocity in and out. Say so.
 - The module's m2 step (30-content-a.js:97) has the course's existing wording and typical ranges. Stay consistent with it.
+
+## The opening, fact by fact (28 December 2026)
+
+*Turbinia*, the first ship driven by a steam turbine, at the naval review of June 1897. Main source: Charles A. Parsons, *The Steam Turbine*, the Rede Lecture of 1911; page numbers are the lecture's own.
+
+| Said or drawn | Source |
+|---|---|
+| 1897, the navy's great ships lie in long rows | the review of 26 June 1897: Royal Collection Trust 405260 and Royal Museums Greenwich 12137 show it |
+| A tiny boat races past them | Discovery Museum, Newcastle, which keeps the boat: "outpaced every vessel present". She ran between the lines of warships: Institute of Marine Engineering, "Reliving the first turbine-powered destroyers" (5 July 2024) |
+| Tiny: 100 ft long, 44½ tons | Parsons 1911, table on p. 37 |
+| Steam blows through wheels of blades | Parsons 1911, p. 8: the fall in pressure is split over many turbines in a row |
+| First one turbine, now three share the work, each on its own shaft | Parsons 1911, p. 25 to 28 (changed in 1896); Royal Museums Greenwich SLR1253 |
+
+- **Left out on purpose:** her speed, because the sources differ (32¾, 34 and 34½ knots); and why one turbine became three. The main trouble was the propellers, so the opening never says that one turbine was too slow.
+- **Never told:** the number of our own turbine's stages (the Do asks for it) and what explains the 7 times the work (step 2 asks). The five wheels in the cut-open turbine stand for "many".
+- The drawings are simple shapes, not to scale. No person is named.
+
+**The voice.** Hope (ElevenLabs, voice uYXf8XasLslADfZ2MB4u, eleven_v4) speaks the opening (29.0 s) and the 17 Watch lines (242 s), one clip a step: `fun/open-voice.js` and `voice.js`, both written by a script from the finished recordings, never by hand and never by `build-voice.mjs`. Captions are the recorded words, with figures, φ and ψ on the screen. Step 14's prompt stays silent (`fun/quiet.js`); replies, hints and "Explain again" are text only. If the opening's recording breaks, the opening goes on in silence. If a Watch line's recording breaks, the browser's voice reads that line, and a note says so with a button to try again (kit/lesson/unit.js). Without the two files the browser's voice reads everything. `test/voiced.mjs` gives the tests the page in both states.
+
+## The turbine stage in 3D (fun/stage3d.js)
+
+| Watch step | What the learner does | Numbers |
+|---|---|---|
+| 7 | moves φ and ψ, sees the moving blades bend; finds our own stage | the lesson's φ and ψ; R is not named here, because step 11 asks for it |
+| 9, 10 | moves R; finds the mirror images (R one half) and the impulse stage (R zero) | φ and ψ stay fixed |
+| 15, 17 | matches four gold shapes with φ, ψ and R; each try says what to change | the second is our own stage; the other three are made up, and the panel says so |
+
+The blades follow the angles of steps 12 and 13. The stage is drawn with fewer and thicker blades than a real one. Steps that ask a question have no 3D.

@@ -74,7 +74,7 @@
 </style><script src="../../../../kit/ui/temp.js"></script>
 <script src="../../../../kit/story/story.js"></script><script src="../../../../kit/course/concepts.js"></script><script src="../../../../kit/course/course.js"></script>
 <script src="../../../../kit/reference/reference.js"></script>
-<script>JetLessonPaths.loadRuntime('player.js', 'skills-runtime.js'); JetLessonPaths.loadUnit('docs/lessons/foundations/skills.js', 'modules/05-turbomachinery/lessons/m1/skills.js', 'modules/05-turbomachinery/lessons/m1/calc.js');</script><!-- m1: the check's two questions, and the triangle picture its calc.js draws for them -->
+<script>JetLessonPaths.loadRuntime('player.js', 'skills-runtime.js'); JetLessonPaths.loadUnit('docs/lessons/foundations/skills.js', 'modules/05-turbomachinery/lessons/m2/fun/m1-check.js', 'modules/05-turbomachinery/lessons/m1/calc.js');</script><!-- m1: the check's two questions (cut out of m1's skills.js by fun/from-m1.mjs), and the triangle picture its calc.js draws for them -->
 <script src="skills.js"></script>
 <script src="formula.js"></script>
 <script>JetLessonPaths.loadRuntime('practice.js');</script>
@@ -85,6 +85,9 @@
 <script src="pics/do.js"></script>
 <script src="pics/practice.js"></script>
 <script src="pics/deep.js"></script>
+<script src="../../../../kit/fun/missions.js"></script><script src="../../../../kit/fun/short.js"></script><script src="fun/missions.js"></script>
+<link rel="stylesheet" href="../../../../kit/fun/look.css"><link rel="stylesheet" href="fun/look.css">
+<script src="../../../../kit/fun/open.js"></script><script src="fun/open-voice.js"></script><script src="fun/engine-picture.js"></script><script src="fun/open.js"></script>
 </head>
 <body>
 <a class="skip" href="#parts">Skip to the unit’s parts</a>
@@ -95,8 +98,8 @@
   <ol class="parts" id="parts"></ol>
 
   <section class="part" id="check"><h2>1 · Check what you already know</h2><p class="why">3 questions, on your own: the speed of a blade tip (unit f1), then the exit triangle and work from Euler’s equation (unit m1). About 5 min. If you miss one, you get a link to the lesson that teaches it.</p><div class="mount"></div></section>
-  <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">About 12 min with the questions, 4 of them listening. You derive the loading yourself, then judge one stage of ESN 011’s turbine with it. In this unit, 1 and 2 mean just before and just after the rotor, for a turbine too: unit m1 calls them 2 and 3.</p><div class="mount"><a class="btn primary" href="watch.html">▶ Watch: Three numbers judge any stage</a></div></section>
-  <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">Six skills. Each starts as a worked example, then guided (the formula skill: with the first step shown), then on your own; three clean answers on your own master it, with every type of problem in the skill done clean once (a right answer on a later try, or with a hint, does not add to the count). Fresh numbers and different machines every time: fans, compressors, turbines, pumps and turbochargers. About 35 to 50 min in total: your progress saves, so stop whenever you like.</p><div class="mount"></div></section>
+  <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">About 15 min with the questions; 4 min to listen. You derive the loading yourself, then judge one stage of ESN 011’s turbine with it. In this unit, 1 and 2 mean just before and just after the rotor, for a turbine too: unit m1 calls them 2 and 3.</p><div class="mount"><a class="btn primary" href="watch.html">▶ Watch: Three numbers judge any stage</a></div></section>
+  <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">Six missions, one for each skill. Three right answers finish a mission and build a part of ESN 011’s turbine test. A miss costs nothing. Your progress saves, so stop whenever you like. About 35 min in all, about 6 min each. To master a skill, practise more until it sticks. That is extra. At least 41 problems in all, with fresh numbers and different machines every time: fans, compressors, turbines, pumps and turbochargers. Each skill starts as a worked example, then guided (the formula skill: with the first step shown), then on your own. Three clean answers on your own master it, with every type of problem in the skill done clean once. A right answer on a later try, or with a hint, counts for the mission, but not for mastery.</p><p class="why"><strong>A good goal for today:</strong> the first two missions. You can then find φ and ψ, the two numbers of the chart. Missions 3 to 5 lead to the design in the Do. Mission 6 does the same work in letters.</p><div class="mount"></div></section>
   <section class="part" id="do"><h2>4 · Do: place the turbine on the chart</h2><p class="why">Choose the stages and the radius of ESN 011’s high-pressure turbine. Predict them, work out seven numbers by hand, then test your design on the chart. About 15 min.</p><div class="mount"></div></section>
 
   <section class="part" id="deep"><h2>5 · Going further: exam depth <span class="opt">optional</span></h2><p class="why">For engineering students: where the reaction formula comes from, both stages on an h-s diagram, and how the chart’s efficiency is worked out. About 8 min to read. Two optional skills follow: about 10 min for a first problem in each. Nothing here counts towards mastery.</p><div class="deep"></div>
@@ -202,7 +205,7 @@
   const KEY = 'jet-m2-do', half = () => { try { const d = JSON.parse(localStorage.getItem(KEY)); return d && d.passed ? 'one question left' : d && d.pred ? 'in progress' : ''; } catch (e) { return ''; } };
   const status = () => {
     const st = P.state(), m = SKILLS.filter(id => P.skill(id).mastered).length;
-    const parts = [['check', 'Check', st.done['m2.check'], st.done['m2.check'] ? 'done' : '3 questions, 5 min'], ['watch', 'Watch', st.done['m2.watch'], st.done['m2.watch'] ? 'watched' : 'about 12 min'], ['practise', 'Practise', m === SKILLS.length, `${m} of ${SKILLS.length} mastered`], ['do', 'Do', st.done['m2.design'], st.done['m2.design'] ? 'passed' : half() || 'design task, 15 min']];
+    const parts = [['check', 'Check', st.done['m2.check'], st.done['m2.check'] ? 'done' : '3 questions, 5 min'], ['watch', 'Watch', st.done['m2.watch'], st.done['m2.watch'] ? 'watched' : 'about 15 min'], ['practise', 'Practise', m === SKILLS.length, `${m} of ${SKILLS.length} mastered`], ['do', 'Do', st.done['m2.design'], st.done['m2.design'] ? 'passed' : half() || 'design task, 15 min']];
     const nextId = (parts.find(p => !p[2]) || [])[0];
     /* one primary action: only the part that is up next keeps a filled button (DESIGN §4, §13) */
     document.querySelectorAll('section.part .mount > .btn').forEach(b => b.classList.toggle('primary', b.closest('section.part').id === nextId));
@@ -309,8 +312,17 @@
         <div class="whyq" hidden></div>
       </div></div>`;
     /* bring what the page says into view, whole, from a to z: under the part tabs, above the bottom edge. Where both do not fit, a wins.
-       At once, so the unit page's own smooth scroll finds it there and stays still (kit/lesson/unit.js) */
-    const bring = (a, z, top) => { const sc = el.closest('#u-scroll'), tabs = document.querySelector('#u-seg'); if (!sc || !tabs) return requestAnimationFrame(() => (top ? a : z).scrollIntoView({ block: top ? 'start' : 'nearest', behavior: 'auto' }));
+       At once, so the unit page's own smooth scroll finds it there and stays still (kit/lesson/unit.js).
+       A small phone: where a box and its reply have no room under the picture, the sheet rises for them, as it does for the calculator (scroller.tall); it falls
+       when the next text fits beside the chart again, when the model opens and when the learner moves a control.
+       While it falls (falling), its height says nothing: the room under the picture is still `half` */
+    let turn = 0, rose = false, falling = false, half = 0; const still = async els => { let was = '', same = 0; for (let i = 0; i < 180 && same < 6; i++) { await new Promise(requestAnimationFrame); const now = els.map(e => { const b = e.getBoundingClientRect(); return `${Math.round(b.top)} ${Math.round(b.bottom)}`; }).join(); same = now === was ? same + 1 : 0; was = now; } };
+    const bring = async (a, z, top) => { const my = ++turn, sc = el.closest('#u-scroll'), tabs = document.querySelector('#u-seg'); place(a, z, top); if (top || !sc || !sc.tall || !tabs || !matchMedia('(max-width:599.98px)').matches) return;
+      if (z.getBoundingClientRect().bottom - a.getBoundingClientRect().top <= (rose || falling ? half : sc.clientHeight) - tabs.offsetHeight - 12) return (rose || falling) && lower(a, z);
+      if (!rose && !falling) half = sc.clientHeight; rose = true; sc.tall(true); await still([a, sc]); if (my === turn && a.isConnected) place(a, z); };
+    const lower = async (a, z, top) => { const my = ++turn, sc = el.closest('#u-scroll'); if (sc && sc.tall && q('.panel.calc').hidden) { sc.tall(false); if (rose) falling = true; rose = false; await still([a, sc]); falling = false; } if (my === turn && a.isConnected) place(a, z, top); };
+    const free = a => { if (rose) lower(a, a); };
+    const place = (a, z, top) => { const sc = el.closest('#u-scroll'), tabs = document.querySelector('#u-seg'); if (!sc || !tabs) return requestAnimationFrame(() => (top ? a : z).scrollIntoView({ block: top ? 'start' : 'nearest', behavior: 'auto' }));
       const S = sc.getBoundingClientRect(), lo = S.top + tabs.offsetHeight + 12, hi = S.bottom - 16, A = a.getBoundingClientRect().top, Z = z.getBoundingClientRect().bottom;
       sc.scrollBy({ top: top || A < lo ? A - lo : Z > hi ? Math.min(Z - hi, A - lo) : 0, behavior: 'instant' }); };
     const q = s => el.querySelector(s), rng = q('#dsl'), out = q('output'), fb = q('.fb');
@@ -330,8 +342,9 @@
     rng.addEventListener('keydown', e => { if (e.key !== 'PageUp' && e.key !== 'PageDown') return; e.preventDefault(); move(e.key === 'PageUp' ? 10 : -10); });
     rng.oninput = draw; q('.dpic').model = { at: x => model(n, x).svg, min: LO, max: HI };   // a unit page frames its stage for the whole range (kit/lesson/unit.js)
     const work = (o = {}) => { q('.dpic').innerHTML = PIC.doWork({ pred, ...o }); }; work();   // the chart alone; then the prediction, and what the hand work finds
-    el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => move(+b.dataset.d));
-    el.querySelectorAll('.stg button').forEach(b => b.onclick = () => { n = +b.dataset.n; draw(); });
+    el.querySelectorAll('[data-d]').forEach(b => b.onclick = () => { move(+b.dataset.d); free(q('.slider')); });
+    el.querySelectorAll('.stg button').forEach(b => b.onclick = () => { n = +b.dataset.n; draw(); free(q('.stg')); });
+    rng.addEventListener('change', () => free(q('.slider')));   // when the finger lets go: the slider does not move away under it
     q('form.predict').onsubmit = e => { e.preventDefault(); const rr = q('#dpr').value, a = read(q('#dpn').value), r = read(rr), msg = badN(a) || badR(rr, r);
       if (msg) { q('.fbp').innerHTML = msg; (badN(a) ? q('#dpn') : q('#dpr')).focus({ preventScroll: true }); requestAnimationFrame(() => q('.fbp').scrollIntoView({ block: 'nearest', behavior: 'auto' })); return; }
       pred = { n: a, r }; if (!(saved() || {}).passed) saved({ pred }); q('form.predict').querySelectorAll('input, button').forEach(x => { x.disabled = true; });
@@ -347,7 +360,7 @@
     const open = () => { q('.model').hidden = false; n = Math.min(3, Math.max(1, pred.n)); rng.value = Math.min(HI, Math.max(LO, Math.round(pred.r))); draw(); voice();
       /* a prediction the controls cannot show: said, not silently moved */
       const far = pred.r < LO || pred.r > HI, many = pred.n > 3; if (far || many) q('.from').textContent = `Your prediction, ${f(pred.n)} ${pred.n > 1 ? 'stages' : 'stage'} at ${f(pred.r)} mm, is outside these controls: they go ${[many && 'up to 3 stages', far && `from ${LO} to ${HI} mm`].filter(Boolean).join(' and ')}. The chart starts at the nearest setting.`; if (!box('calc').hidden) calc();
-      q('.stg button[aria-pressed="true"]').focus({ preventScroll: true }); bring(q('.hand > :last-child .fbs'), q('.slider'), true); };
+      q('.stg button[aria-pressed="true"]').focus({ preventScroll: true }); lower(q('.hand > :last-child .fbs'), q('.slider'), true); };
     const typed = [], hands = i => { if (i >= M.hand.length) return open();
       const h = M.hand[i], id = `dh-${h.k}`, w = document.createElement('div'); let miss = 0;
       w.innerHTML = `<h3 class="dh">${i + 1}. ${h.head}</h3><form class="num-row"><label for="${id}">${h.label} =</label> <input id="${id}" inputmode="${h.count ? 'numeric' : 'decimal'}" autocomplete="off" aria-describedby="${id}f">${h.unit ? ` <span>${h.unit}</span>` : ''} <button class="btn primary" type="submit">Check</button></form><p class="fbs" id="${id}f" aria-live="polite"></p>`;
@@ -362,7 +375,7 @@
         if (!t) { fm.querySelectorAll('input, button').forEach(x => { x.disabled = true; }); inp.removeAttribute('aria-invalid'); say('ok', `<strong>Right.</strong> ${h.right}`); typed[i] = raw; if (h.k === 'one') work({ psi: h.v, whose: 'one stage' }); if (h.k === 'U') work({ psi: M.psiLim, whose: 'your stages' }); if (h.k === 'phi') work({ psi: M.psiLim, phi: h.v }); if (!(saved() || {}).passed) saved({ pred, hand: typed }); return hands(i + 1); }
         miss++; say('bad', `<strong>Not yet.</strong> ${t}${miss > 1 ? ' <button type="button" class="mini show">Show me this step</button>' : ''}`); inp.setAttribute('aria-invalid', 'true'); inp.focus({ preventScroll: true }); inp.select();
         const b = p.querySelector('.show'); if (b) b.onclick = () => { say('', `<strong>Worked:</strong> ${h.work} Type the result in the box to go on.`); inp.focus({ preventScroll: true }); inp.select(); }; };
-      if (!box('calc').hidden) calc(); inp.focus({ preventScroll: true }); bring(before, w); };
+      if (!box('calc').hidden) calc(); inp.focus({ preventScroll: true }); bring(before, fm); };   // to the box: the empty line under it needs no room
     const top = M.top1, BN = M.bestN, BR = M.bestR;
     q('form.final').onsubmit = e => { e.preventDefault(); const rr = q('#dar').value, a = read(q('#dan').value), r0 = read(rr), msg = badN(a) || badR(rr, r0);
       fb.hidden = false; fb.classList.remove('good', 'bad');
