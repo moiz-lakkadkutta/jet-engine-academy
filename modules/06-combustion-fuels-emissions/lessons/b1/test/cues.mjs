@@ -1,6 +1,7 @@
 // b1 Watch in a browser (the m1 cue and layout checks of kit/lesson/test/cues.mjs, adapted to b1's steps):
 //   node modules/06-combustion-fuels-emissions/lessons/b1/test/cues.mjs [--own] [--part b]   (one part alone, without the planted faults)
 // (a) every data-at part of every step's own picture is hidden before its sentence and shown at it (?mute paces the captions);
+//     and at the first word something is drawn already;
 // (b) step 10 asks first: nothing of its answer is said or drawn before the tap, and the tap starts the line and draws a part of the answer at once, at 1280x800, 390x844 and 390x664;
 // (l) every question step at 1280×800 shows the picture, board and question above the bar, and at 390 the question heading;
 // (m) every picture text is at least 14 px at 390 px, the letters in the atoms too; (p) Tab from the question reaches the answer; no page errors.
@@ -12,6 +13,8 @@ const browser = await launch(), open = (b, base, url, o = {}) => openPage(b, bas
 const sentence = (page, n) => page.waitForFunction(n => [...document.querySelectorAll('#cap .s')].findIndex(s => s.classList.contains('on')) === n, n, { timeout: 20000 });
 /* on to step n; an unanswered question keeps Next on itself, so after a question the step is opened by the player */
 const fwd = (page, n) => asked.has(n - 1) ? page.evaluate(i => window.__lesson.go(i), n - 1) : page.click('#next'); const asked = new Set();
+/* shapes and words of the picture that can be seen now; every picture also has a frame without a colour (svg() in pics/common.js), which is nothing to see */
+const drawn = page => page.evaluate(() => [...document.querySelectorAll('.pic svg :is(path, rect, circle, text):not([fill="none"][stroke="none"])')].filter(e => e.getClientRects().length && e.checkVisibility({ visibilityProperty: true, opacityProperty: true })).length);
 const parts = {
   /* (a) per step whose picture is new: play, and at each sentence the parts cued up to it are in, the later ones out */
   async a(only) { const { page, ctx } = await open(browser, BASE, W); await page.waitForFunction(() => window.__lesson);
@@ -26,6 +29,7 @@ const parts = {
         await sentence(page, s);
         const st = await page.$$eval('.pic svg [data-at]', els => els.map(e => [+e.dataset.at, e.classList.contains('at')]));
         const wrong = st.filter(([at, on]) => (at <= s) !== on);
+        if (s === 0) ok(`a: step ${i + 1}: something is drawn from the first word`, await drawn(page) > 0);
         ok(`a: step ${i + 1} sentence ${s}: parts cued up to it shown, later ones hidden`, !wrong.length, JSON.stringify(wrong));
       }
       await page.click('#play');   // pause
@@ -95,6 +99,7 @@ const parts = {
 };
 const FILE = f => UNIT + f, STYLE = [FILE('pics/common.js'), "${J.revealCss('svg.b1.b1', 'b1swell')}`;"], FAULTS = [
   ['every part a sentence early', ['kit/lesson/player.js', '|| !(now || +el.dataset.at <= on)', '|| !(now || +el.dataset.at <= on + 1)'], /^a: step 5 sentence/, 'a', 5],
+  ['an empty picture at the start', [FILE('pics/atoms.js'), "P.methane = svg(480, 214, L.methane, `${cue(0,", "P.methane = svg(480, 214, L.methane, `${cue(1,"], /^a: step 2: something is drawn/, 'a', 2],
   ['the soot drawn before its sentence', [FILE('pics/fire.js'), '${cue(6, `${[[34, 172]', '${cue(3, `${[[34, 172]'], /^b: 1280x800: at its sentence comes the carbon monoxide/, 'b'],
   ['the picture empty after the tap', [FILE('pics/fire.js'), "${cue(0, `${txt(8, 106, 'heat', 'k')}", "${cue(4, `${txt(8, 106, 'heat', 'k')}"], /^b: 1280x800: right after the tap/, 'b'],
   ['the same on a phone', [FILE('pics/fire.js'), "${cue(0, `${txt(0, 40, 'heat', 'k')}", "${cue(4, `${txt(0, 40, 'heat', 'k')}"], /^b: 390x664: right after the tap/, 'b'],
