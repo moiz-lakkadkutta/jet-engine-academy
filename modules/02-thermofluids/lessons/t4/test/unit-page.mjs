@@ -64,7 +64,7 @@ await pg.reload(); const fs = await pg.evaluate(() => { const S = JetSkills['t4.
   for (let i = 0; i < 60; i++) open.add(S.gen(r, { first: false, solo: false, proof: false }).m); return { n: Object.keys(seen).length, bad, open: [...open].join() }; });
 ok(fs.n === 10 && !fs.bad.length, `10 formulas, each right answer accepted and every trap told apart (${fs.n}${fs.bad.length ? ': ' + fs.bad.join('; ') : ''})`); ok(fs.open === 'depth', `the formula skill opens with plain rearrangements (${fs.open})`);
 // every kind of problem, typed as a learner types it (marking.mjs); the numbers by every route are routes.mjs, a test of its own
-{ const m = marking(100); ok(Object.keys(m.variants).length === 19 && !m.bad, `Practise, typed: ${m.right} right values, ${m.slips} named mistakes, ${m.problems} problems of ${Object.keys(m.variants).length} kinds, ${m.bad} judged wrongly`); }
+{ const m = marking(100); ok(Object.keys(m.variants).length === 20 && !m.bad, `Practise, typed: ${m.right} right values, ${m.slips} named mistakes, ${m.problems} problems of ${Object.keys(m.variants).length} kinds, ${m.bad} judged wrongly`); }
 
 // the key opens from #key
 await pg.goto(page + '#key');
