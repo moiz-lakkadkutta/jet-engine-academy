@@ -156,7 +156,7 @@
   const P = window.JetPractice, SK = window.JetSkills, M = window.C5, f = window.LP.f;
   const PRE = ['c2.squeeze','t1.work'], SKILLS = ['c5.exit','c5.meas','c5.poly','c5.turb','c5.derive'];
   const $ = s => document.querySelector(s);
-  $('#lede').textContent = `At take-off, ESN 011, this course’s example engine, squeezes air to ${f(M.PR, 2)} times its pressure. No real squeeze is perfect: every step wastes a little, and the next step pays for it. Find out how much, and how engineers count it. Work through the parts in order.`;
+  $('#lede').textContent = `At take-off, the last compressor in ESN 011, this course’s example engine, squeezes air to ${f(M.PR, 2)} times its pressure. No real squeeze is perfect: every step wastes a little, and the next step pays for it. Find out how much, and how engineers count it. Work through the parts in order.`;
   $('#t3real').textContent = f(M.T3real); $('#t2one').textContent = f(M.E.T2);
 
   // when mastered skills next come back, in words: "tomorrow, 3 skills"
@@ -203,7 +203,7 @@
     heading: 'Test it on the live model', digits: 1, near: '0.1', far: '1',
     brief: `A runway in summer: ${f(A.T_HOT - 273.15)} °C. The air now reaches ESN 011’s high-pressure compressor at ${d1(X.T1)} K instead of ${d1(A.T25)} K. In this task, the last disc allows air of <strong>${L} K</strong> at most. The compressor’s small-step efficiency e is ${f(M.e, 3)}, and k = ${k}.</p><p class="ctx"><strong>What is the highest pressure ratio, with one decimal, that keeps the air within the limit?</strong></p><p class="ctx">Predict first. A good guess is fine.`,
     unit: '', vals: [['T₁ in', X.T1, 'K'], ['limit', A.LIMIT, 'K'], ['e', M.e, ''], ['k', +k, '']],
-    predict: { label: 'Your prediction of the pressure ratio', check: v => v < A.R_LO ? `The model starts at ${A.R_LO}. The metal allows more. Predict a bigger number.` : v > A.R_HI ? `The model stops at ${A.R_HI}. Even on a normal day ESN 011 squeezes ${f(M.PR, 2)} times. Predict a smaller number.` : '' },
+    predict: { label: 'Your prediction of the pressure ratio', check: v => v < A.R_LO ? `The model starts at ${A.R_LO}. The metal allows more. Predict a bigger number.` : v > A.R_HI ? `The model stops at ${A.R_HI}. Even on a normal day this compressor squeezes ${f(M.PR, 2)} times. Predict a smaller number.` : '' },
     hand: v => { const tau = X.tau, R = X.rMax, at = +R.toFixed(2), w = 100 * M.whole(at, M.e), a = Math.pow(at, M.k), b = Math.pow(at, M.k / M.e), last = { head: 'How good is the whole compressor there?', given: [['pressure ratio', f(at, 2)], ['e', f(M.e, 3)], ['k', k]], work: `Perfect: ${f(at, 2)}^${k} = ${f(a, 4)}. Real: ${f(at, 2)}^(${k} ÷ ${f(M.e, 3)}) = ${f(b, 4)}. (${f(a, 4)} − 1) ÷ (${f(b, 4)} − 1) × 100 = ${f(w, 1)} %.`, label: `At a pressure ratio of ${f(at, 2)}, what is the isentropic efficiency of the whole? η =`, unit: '%', ans: w, tol: 0.5, help: 'Find both temperature ratios, PR^k and PR^(k ÷ e). Take 1 from each. Then perfect ÷ real.',
         traps: [[100 * M.e, 'That is one small step. The whole is lower.'], [1e4 / w, 'Turned over: the perfect rise goes on top.'], [100 * a / b, 'Take 1 from each ratio first: compare the rises.'], [w / 100, 'That is the share. Multiply by 100 for a percentage.']], right: `${f(w, 1)} %, below the ${f(100 * M.e, 1)} % of each small step. Now the live model: which pressure ratio with one decimal is the highest that keeps the limit?` };
       if (exact(v)) return [last];   // the prediction is the answer already: the first two steps would only find it again

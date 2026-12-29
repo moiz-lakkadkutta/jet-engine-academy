@@ -12,14 +12,14 @@ const TICK = 'M4 12l6 6L20 6', N = { min: 1, max: TOY.max, step: 1 }, B3 = { min
 const BLADES = ['poor', 'good', 'excellent'], GAP = .05;   // the whole is "far below" its steps when it is 5 points worse
 const FINDS = ['Twice the first', 'Shorter last bars', 'Far below its steps'];
 const R1 = Math.pow(C.PR, 1 / TOY.n), P1 = Math.pow(R1, C.k) - 1;   // each step's pressure ratio, and its perfect rise for each kelvin going in
-const fresh = () => ({ n: 4, b: 1, seen: 0, found: [false, false, false], just: 0 });   // seen: the tallest bar so far on eleven steps or more
+const fresh = () => ({ n: 4, b: 1, seen: 0, found: [false, false, false], just: 0 });   // seen: the tallest eleventh bar so far, with poorer blades
 const snap = (v, r) => Math.min(r.max, Math.max(r.min, Math.round(v)));
 const cost = (i, b) => Math.pow(1 + P1 / TOY.eta[b], i) / TOY.eta[b];   // work of step i (from 0), in perfect first steps
 const model = (n, b) => { const eta = TOY.eta[b], q = 1 + P1 / eta, bars = Array.from({ length: n }, (_, i) => { const all = cost(i, b); return { perfect: all * eta, extra: all * (1 - eta), T: C.A.T25 * Math.pow(q, i + 1) }; }), sum = bars.reduce((a, x) => a + x.perfect + x.extra, 0);
   return { eta, bars, times: Math.pow(q, n - 1), whole: (Math.pow(R1, C.k * n) - 1) / P1 / sum }; };
 const facts = s => { const m = model(s.n, s.b); return { twice: m.times >= 2, first: m.times >= 2 && (s.n === 1 || model(s.n - 1, s.b).times < 2), gap: m.eta - m.whole, far: m.eta - m.whole >= GAP, last: cost(s.n - 1, s.b) }; };
 const set = (s, c) => { if (c.n != null) s.n = snap(c.n, N); if (c.b != null) s.b = snap(c.b, B3); s.just = 0; return s; };
-const spot = s => { const q = facts(s); return [q.first, s.b === 2 && s.n >= 11 && s.seen > q.last, q.far]; };
+const spot = s => { const q = facts(s); return [q.first, s.b === 2 && s.n >= 11 && s.seen > cost(10, s.b), q.far]; };
 /* a lever let go: finds count now, not while a finger slides past */
 const rest = s => { spot(s).forEach((y, i) => { if (y && !s.found[i]) { s.found[i] = true; s.just++; } }); if (s.n >= 11 && s.b < 2) s.seen = Math.max(s.seen, cost(10, s.b)); return s; };
 const steps = n => n === 1 ? 'One step' : `${n} steps`;

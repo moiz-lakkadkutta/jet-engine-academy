@@ -1,6 +1,30 @@
 {
-  "tests": [],
+  "tests": [
+    {"run": "cues.mjs"},
+    {"run": "do-view.mjs"},
+    {"run": "hidden.mjs", "args": ["--width", "{width}"]},
+    {"run": "keyboard.mjs", "args": ["--width", "{width}"]},
+    {"run": "labels.mjs"},
+    {"run": "marking.mjs"},
+    {"run": "missions.mjs", "args": ["--own", "--width", "{width}"]},
+    {"run": "missions.mjs", "args": ["--planted", "--width", "{width}"]},
+    {"run": "open.mjs", "args": ["--own", "--width", "{width}"]},
+    {"run": "open.mjs", "args": ["--planted", "--width", "{width}"]},
+    {"run": "phones.mjs", "args": ["--own", "--part", "watch"]},
+    {"run": "phones.mjs", "args": ["--own", "--part", "practise"]},
+    {"run": "phones.mjs", "args": ["--own", "--part", "do"]},
+    {"run": "phones.mjs", "args": ["--planted"]},
+    {"run": "quiet.mjs"},
+    {"run": "referee.mjs"},
+    {"run": "short.mjs", "args": ["--own", "--width", "{width}"]},
+    {"run": "short.mjs", "args": ["--planted", "--width", "{width}"]},
+    {"run": "skills.mjs"},
+    {"run": "stack3d.mjs", "args": ["--width", "{width}"]},
+    {"run": "visitor.mjs"}
+  ],
   "helpers": {
-    "serve.mjs": "the page server and page opener the tests share"
+    "serve.mjs": "the page server and page opener the tests share",
+    "voiced.mjs": "the built page without and with a recording, for visitor and quiet; checks nothing",
+    "routes.mjs": "run by unit-page.mjs"
   }
 }

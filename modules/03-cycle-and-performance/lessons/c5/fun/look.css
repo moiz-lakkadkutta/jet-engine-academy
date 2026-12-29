@@ -13,3 +13,5 @@
 @keyframes c5-turn{to{stroke-dashoffset:-13.2}}@keyframes c5-go{to{stroke-dashoffset:-24}}@keyframes c5-fire{from{transform:scale(.9,.86)}}
 @media (prefers-reduced-motion:reduce){.c5-turn,.c5-go,.c5-fire{animation:none!important}}
 html.rm :is(.c5-turn,.c5-go,.c5-fire){animation:none!important}
+/* on a phone the button of the 3D part stands where the chapter's name is */
+@media (max-width:599.98px){.u-stage:has(> .jv-open:not([hidden])) > .u-chap{opacity:0}}

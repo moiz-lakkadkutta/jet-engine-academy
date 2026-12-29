@@ -10,7 +10,7 @@ Unit id `c5` · module `03-cycle-and-performance` · exit level **L2**. Topic ba
 
 ## Hook
 
-At take-off, ESN 011's high-pressure compressor squeezes air to 17.31 times its pressure. A perfect compressor would heat it to 853 K. The real air comes out hotter. How much, and where does the extra heat come from? The calculation answers it (938 K, so 85 K more): every small step wastes a little, and the waste makes the air hotter for the next step, which then costs more.
+At take-off, ESN 011's high-pressure compressor squeezes air to 17.31 times its pressure. A perfect compressor would heat it to 853 K. The real air comes out hotter. How much, and where does the extra heat come from? The calculation answers it (938.3 K, so 85.5 K more): every small step wastes a little, and the waste makes the air hotter for the next step, which then costs more.
 
 ## Watch (≤ 4 min to listen, about 14 with the questions)
 
@@ -24,11 +24,11 @@ At take-off, ESN 011's high-pressure compressor squeezes air to 17.31 times its 
 | 5 | 2 · Add the steps up | A second step, the same: 4 times, 90 %. It starts at 462.0 K. How many kelvin does it add? | number: 249.5 K (wrong belief: 162.0 again) |
 | 6 | 2 | Now the whole: perfect 362.5 K, real 411.5 K. Its efficiency? | number: 88.1 %, below both steps |
 | 7 | 2 | **Asks first, silent prompt:** the same 16 times, in more and smaller steps, each still 90 %. What happens to the whole? | choice: falls and then settles (85.6 %), falls to nothing, goes back up to 90 % |
-| 8 | 2 | Very small steps: small-step efficiency, called polytropic. The loss goes into the power. The learner writes T₂ ÷ T₁ | formula: PR^(1/(3.5·e)) |
-| 9 | 3 · Why engineers use it | Back to ESN 011: 377.6 K, 17.31 times, small steps 89.5 % efficient. The exit? | number: 938.3 K; then the page says 85 K too hot |
-| 10 | 3 | Turn the rule round: how hard may you squeeze, if the metal sets the temperature? PR = (T₂/T₁)^(3.5·e). The board works step 9 backwards: 938.3 ÷ 377.6 = 2.485, and that gives 17.31 again | |
+| 8 | 2 | Very small steps: small-step efficiency, called polytropic. The loss goes into the power. The learner writes T₂ ÷ T₁ | formula: PR^(k ÷ e), k = 0.2857 for air |
+| 9 | 3 · Why engineers use it | Back to ESN 011: 377.6 K, 17.31 times, small steps 89.5 % efficient. The exit? | number: 938.3 K; then the page says 85.5 K hotter than perfect |
+| 10 | 3 | Turn the rule round: how hard may you squeeze, if the metal sets the temperature? PR = (T₂/T₁)^(e ÷ k). The board works step 9 backwards: 938.3 ÷ 377.6 = 2.485, and that gives 17.31 again | |
 | 11 | 3 | Two compressors: A squeezes 4 times and is 87.3 % as a whole, B squeezes 17.31 times and is 84.7 %. Whose blades are better? | choice: the same (wrong belief: A) |
-| 12 | 3 | A turbine turns the fraction over: real drop ÷ perfect drop; in small steps e multiplies the power. Each step's waste is heat that the next step can still use. So the whole turbine is ... than its steps | choice: better |
+| 12 | 3 | A turbine turns the fraction over: real fall ÷ perfect fall; in small steps e multiplies the power. Each step's waste is heat that the next step can still use. So the whole turbine is ... than its steps | choice: better |
 | 13 | 3 | Close: name the price of every squeeze; go and practise | |
 
 Every number from calc.js (JetRef + declared assumptions). Spoken sentences ≤ 20 words, `data-at` / `data-hi` cues on every picture.
@@ -52,7 +52,7 @@ Everything asked is taught in Watch: ratio of rises (3), work = cp × rise (t1, 
 
 A runway at 35 °C. The air reaches the high-pressure compressor at 403.8 K instead of 377.6 K. The last disc may see at most 900 K (declared assumption for the task, not a real ESN 011 limit). Small steps 89.5 %. Find the highest pressure ratio, rounded down to one decimal.
 
-By hand first, graded: the temperature ratio allowed (2.229); the pressure ratio (12.31, so **12.3**); the whole efficiency there (85.4 %). Then the live model: exit temperature against pressure ratio, with the perfect line beside it. The why: hot air in means less squeeze for the same metal, and better blades buy squeeze back.
+By hand first, graded: the temperature ratio allowed (2.229); the pressure ratio (12.31, the exact limit); the whole efficiency there (85.4 %). Rounding it down to **12.3** is the learner's own last step. Then the live model: exit temperature against pressure ratio, with the perfect line beside it. The why: hot air in means less squeeze for the same metal, and better blades buy squeeze back.
 
 **Deck:** none (one compressor, constant properties; the Do stays in the unit page).
 
@@ -77,10 +77,11 @@ Core P1, P2, P4, P5, P6, plus:
 
 ## Pictures
 
-- `hook.js`: compressor drum and casing cut open, air in cool, out hot (JetTemp). The drum turns and the colour warms along it. Tagged `data-obj`, `data-on`, `data-by`. It must not show 84.7 %, 938 K or 85 K.
-- `ladder.js`: temperature against pressure as a staircase, perfect and real: one step, two, many. The gap grows because each step starts hotter.
-- `compare.js`: efficiency against pressure ratio: small-step flat, whole compressor falling, whole turbine rising (the last only after step 12).
-- `do.js`: the disc with its limit, and the exit temperature against it.
+- All in `pics/squeeze.js` (bars, curves, the compressor) and `pics/do.js`.
+- Hook: compressor drum and casing cut open, air in cool, out hot (JetTemp). The drum turns and the colour warms along it. Tagged `data-obj`, `data-on`, `data-by`. It must not show 84.7 %, 938 K or 85 K.
+- Bars of heat on one scale: ink is what a perfect squeeze needs, orange with an edge is the extra.
+- The whole against the number of steps (step 7), and against pressure ratio: compressor falling, turbine rising (step 13).
+- Do: the real and the perfect exit temperature against the metal's limit.
 
 **New pics primitives:** none
 
@@ -102,7 +103,7 @@ Core P1, P2, P4, P5, P6, plus:
 | 27 June 1903, in the morning, in his workshop | C; the date also in B, from his diary |
 | Something is left over: 11 horsepower, taken as compressed air | A (11 hp, compressed air); B, C |
 
-**Words, first version (about 30 s):** "Norway, 1903. A Norwegian engineer wants an engine without pistons. A compressor squeezes air, fire heats it, and a turbine turns. But the turbine must drive the compressor. And the compressor wants more than the turbine can give! So he changes both. Then, one morning in June, the engine runs, and something is left over. Eleven horsepower. Every squeeze has its price. What makes it so high?"
+**Words, first version (about 32 s):** "Norway, 1903. A Norwegian engineer wants an engine without pistons. A compressor squeezes air, fire heats it, and a turbine turns. But the turbine must drive the compressor. And the compressor wants more than the turbine can give! So he changes both. Then, one morning in June, the engine runs, and something is left over. Eleven horsepower. Every squeeze has its price. What makes it so high?"
 
 - **Not said:** "the first gas turbine" (older ideas and machines existed; it was the first known to give power beyond its own needs); that it lifted an aircraft; how efficient his compressor was. B gives 0.85 to 0.87, but water was sprayed in between the stages (D), so it isn't this lesson's efficiency.
 - **Sources disagree** on the shape of the turbine (B and D inward, C axial), on the temperature (400 °C in D, under 500 °C in C) and on the year of the 44 hp (1904 in A, 1906 in B). None of these is said, and the turbine is drawn as a plain wheel.
@@ -120,7 +121,7 @@ Core P1, P2, P4, P5, P6, plus:
 | c5.derive | the fire |
 | Do | the air hose: 11 horsepower left over |
 
-## To play with, in 3D: "Stack the squeezes" (steps 9 to 13, once answered; never at an open question)
+## To play with, in 3D: "Stack the squeezes" (steps 10 and 13, which ask nothing; never at an open question)
 
 A drum of up to 14 equal steps, each the pressure ratio 17.31^(1/11). Lever 1: how many steps. Lever 2: blades (poor 80 %, good 89.5 %, excellent 95 %). Behind each step stands a bar: perfect work, with the extra on top. No numbers on it.
 
@@ -140,7 +141,8 @@ Eleven equal steps are the lesson's, not ESN 011's real stages (m3's do equal wo
 - Example: 300 K, two steps of 4, each 0.90: 462.0 K, 711.5 K; perfect 662.5 K; whole 0.8809. In 4 steps 0.869, 8 steps 0.863, 16 steps 0.860, without end 0.856.
 - Turbine with small steps 0.90 and exponent 0.25: pressure ratio 4 gives 0.915 for the whole, 16 gives 0.928.
 - Slips to name: ideal rise × η; the turbine's fraction for a compressor; celsius in a ratio; 1/3.5 rounded to 0.29; hot gas γ for air; polytropic in the place of isentropic; the second step's rise copied from the first.
-- `c5.meas` subtracts two temperatures: measure whether it needs `{ diff: true }`, then ask the keeper.
+- `c5.meas` subtracts two temperatures: it asks for the extra only where it is large, with a tolerance of 2 %, and reminds of 4 figures. The kit needed no change.
+- **One symbol for the exponent: k = (γ − 1)/γ.** A rounded 1/3.5 would fail the formula check, a letter does not.
 
 - 3D: eleven steps of 89.5 % each are not small-step 89.5 % (933.5 against 937.0 K by ant-22's sum). No number is shown there, and none may be added.
 

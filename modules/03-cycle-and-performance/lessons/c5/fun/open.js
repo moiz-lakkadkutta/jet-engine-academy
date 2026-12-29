@@ -53,9 +53,9 @@ const CSS = `.jo{${mix('gold,sun,70,text rose,tail,45,high brown,tail,45,metal-4
 .jo:is([data-scene=shop],[data-scene=run]){--jo-back:var(--jo-wall)}
 .jo .edge{stroke:var(--jo-top);stroke-width:1.2;stroke-linejoin:round}.jo .pipe{fill:none;stroke:var(--jo-metal-3);stroke-width:14}.jo .hose{fill:none;stroke:var(--jo-tail);stroke-width:8;stroke-linecap:round}
 .jo .turn{stroke:var(--jo-top);stroke-width:4;stroke-dasharray:1.6 5;opacity:.7}.jo .flow{fill:none;stroke-width:5;stroke-linecap:round;stroke-dasharray:13 13}
-.jo .sheet{transform-box:fill-box;transform-origin:0 100%}
+.jo .sheet{translate:0 40px;opacity:0;transition:translate .8s,opacity .3s}.m-sheet .sheet{translate:none;opacity:1}
 .jo .grow{transform:scaleX(0);transform-box:fill-box;transform-origin:0 50%;transition:transform 1.1s ease-out}.m-give .g1,.m-need .g2{transform:none}
-.jo :is(.new,.old){transition:opacity .6s,transform .7s}.jo .new{opacity:0;transform:translateY(-34px)}.m-one .n1,.m-two .n2{opacity:1;transform:none}.m-one .old{opacity:0}
+.jo :is(.new,.old){transition:opacity .6s,transform .7s}.jo .new{opacity:0;transform:translateY(-34px)}.m-one .n1,.m-two .n2{opacity:1;transform:none}.m-one .old:has(+ .n1),.m-two .old:has(+ .n2){opacity:0}
 .jo :is(.go1,.go2){opacity:0;transition:opacity .5s}.m-runs :is(.go1,.go2){opacity:1}
 .jo .flow{animation:jo-flow .7s linear infinite}.jo .s-flow .turn,.m-runs .s-run .turn,.m-one .s-both .turn{animation:jo-turn .5s linear infinite}
 @keyframes jo-flow{to{stroke-dashoffset:-26}}@keyframes jo-turn{to{stroke-dashoffset:-13.2}}
