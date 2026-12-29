@@ -4,10 +4,15 @@
 const T = window.T3, f = window.LP.f, P = window.T3P, { tx, at, arrow, rect, svg, ANS, gas } = P;
 const heat = (x, y) => `<path d="M${x} ${y}q-7 -7 0 -14t0 -14M${x + 18} ${y}q-7 -7 0 -14t0 -14M${x - 18} ${y}q-7 -7 0 -14t0 -14" class="hs"/>`;
 /* LID. The same kilogram, warmed by one degree: in a rigid box, then under a lid that slides up. */
-P.lid = svg('lid', 460, 208, `One kilogram of air is warmed by one degree, twice. In a rigid box it takes ${f(T.cv, 2)} joules, cv. Under a sliding lid the air also pushes the lid up, and it takes ${f(T.cp, 1)} joules, cp. The lid’s movement is not to scale: for one degree it is about a third of one percent.`, `
-  ${at(1, `<rect x="16" y="34" width="124" height="52" class="box"/><rect x="16" y="34" width="124" height="52" class="ln"/>${gas(16, 34, 124, 52, 12)}${heat(78, 120)}`)}${at(2, tx(78, 166, `cv = ${f(T.cv, 2)}`, 'b', 'middle') + tx(218, 205, 'in J/(kg·K)', 'k', 'middle'))}
-  ${at(3, `<rect x="296" y="34" width="124" height="52" class="box" style="stroke:none"/><path d="M296 2V86H420V2" class="ln"/>${gas(296, 34, 124, 52, 12)}<rect x="298" y="26" width="120" height="9" class="ink"/>${heat(358, 120)}`)}
-  ${at(4, `<path d="M298 10H418" class="dash"/>${arrow(438, 38, 438, 6)}${tx(276, 24, 'not to scale', 'k', 'end')}`)}${at(5, tx(358, 166, `cp = ${f(T.cp, 1)}`, 'b', 'middle'))}`, { css: '.hs{stroke:var(--temp-3);stroke-width:3;fill:none}' });
+/* until the question is answered: only the two boxes, and nothing that tells which costs more */
+const BOXES = `<rect x="16" y="34" width="124" height="52" class="box"/><rect x="16" y="34" width="124" height="52" class="ln"/>${gas(16, 34, 124, 52, 12)}<rect x="296" y="34" width="124" height="52" class="box" style="stroke:none"/><path d="M296 2V86H420V2" class="ln"/>${gas(296, 34, 124, 52, 12)}<rect x="298" y="26" width="120" height="9" class="ink"/>`;
+const two = `<g class="q">${BOXES}${heat(78, 120)}${heat(358, 120)}${tx(78, 150, 'locked box', '', 'middle')}${tx(358, 150, 'sliding lid', '', 'middle')}${tx(218, 72, '?', 'big', 'middle')}${tx(218, 196, 'one degree warmer: which takes more heat?', 'k', 'middle')}</g>`;
+const LIDTOLD = `One kilogram of air is warmed by one degree, twice. In a rigid box it takes ${f(T.cv, 2)} joules, cv. Under a sliding lid the air also pushes the lid up, and it takes ${f(T.cp, 1)} joules, cp. The lid’s movement is not to scale: for one degree it is about a third of one percent.`;
+P.lid = svg('lid', 460, 208, 'Two boxes, each with one kilogram of air, each to be warmed by one degree. One is locked. The other has a lid that can slide up. Which takes more heat?', `${at(0, two)}<g class="q1">
+  ${at(0, BOXES)}
+  ${at(1, `${heat(78, 120)}`)}${at(2, tx(78, 166, `cv = ${f(T.cv, 2)}`, 'b', 'middle') + tx(218, 205, 'in J/(kg·K)', 'k', 'middle'))}
+  ${at(3, `${heat(358, 120)}`)}
+  ${at(4, `<path d="M298 10H418" class="dash"/>${arrow(438, 38, 438, 6)}${tx(276, 24, 'not to scale', 'k', 'end')}`)}${at(5, tx(358, 166, `cp = ${f(T.cp, 1)}`, 'b', 'middle'))}</g>`, { css: '.hs{stroke:var(--temp-3);stroke-width:3;fill:none}' + ANS, done: LIDTOLD });
 
 /* RATIO. cp, and the two parts it is made of, to one scale. */
 const kb = 452 / T.cp;

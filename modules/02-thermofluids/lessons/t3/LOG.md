@@ -6,7 +6,7 @@
 | Skeleton | about 21:05 | Factory, `--force` because brief.md was there. |
 | Build and unit checks | from 21:05, end not recorded | Numbers, 6 skills, 16 Watch steps, 16 pictures with the model, own design-task flow, tests. The split was not timed. |
 
-Listening time is an estimate: 528 spoken words at about 138 words a minute is just under 4 minutes. No voice was made. The 12 min for the Watch, 15 min a skill and 8 min for the Do are estimates too; nobody has timed them.
+Listening time is an estimate: 528 spoken words at about 138 words a minute is just under 4 minutes. No voice was made. The page then said 12 min for the Watch, 15 min a skill and 8 min for the Do: estimates, replaced on 28 December (below).
 
 ## Changes from the approved brief
 
@@ -174,3 +174,37 @@ Listening time is an estimate: 528 spoken words at about 138 words a minute is j
 
 - Textbook chapter numbers (Çengel, Boles & Kanoğlu): not confirmed, so the page names headings only.
 - Bottle, tank and airship sizes are typical values, not taken from one source.
+
+## 28 December 2026: opening, missions, a question first, 3D
+
+- Added: the Phoenix opening, eight missions, three right answers to finish one, the question before step 11, the glass box at steps 6, 10 and 11. Every step, problem, skill and stored progress stays.
+- A second reader found that a lid freed after a locked warm-up stayed still, though the warmer air would push it up at once. Now changing the lid brings new air. "The two cancel" was said when only one thing had changed; a slider beside a place took its name but not its numbers; "flights are cancelled" sounded like all flights. All repaired.
+- Found by the tests and repaired: at 390 to 430 px a long part name ("Builds the control computer") lay on the heading of Practise. It takes two lines now.
+- Found by looking at every reply on phones and repaired: at 390x664 and 360x640 the replies of step 3 (a wrong guess, an old fault) and step 7 (the right answer) ended below the screen. Both are shorter. Step 7's "V is gone" stands under "Explain again". test/visitor.mjs looked at every reply to a first answer. The reviewer found what it could not see: after two wrong taps in one visit the page joins the last reply and the whole "why", and at steps 8 and 11 that ended up to 142 px below the screen (step 8 on main too). Those replies are shorter now, and the test also misses twice in one visit, in both orders: 54 replies. It failed on the old words at exactly the reviewer's six places.
+- Also repaired: on a phone on its side the opening's words stood white on orange sky (contrast 1.8) and have a dark panel now; the opening's card gave away what a cooler does to air. test/box3d.mjs now also sees the picture jump, not only the readings.
+- The gate found that the board of step 11 went back to "1 kg, 1 degree" after the right tap. It now shows cp − cv = R at once and then builds up with the voice. Below 380 px the 3D button has no icon, so it stays off the chapter's name and the formula.
+- In the Do, the last question stood about 800 px below the reply that leads to it, with nothing pointing there. It now stands right under that reply, beside the slider it asks for. test/do.mjs checks it (9 of 9 predictions failed before). All other messages of the Do were measured at 390x664 and 360x640: each can be read whole.
+- test/short.mjs: one planted fault was caught only by chance (about 15 times in 16). It is certain now; the check itself is unchanged.
+- test/open.mjs: the planted clock fault went unseen when the first frame after Play came more than 40 ms late (8 of 8 with a frame held back 80 ms). The frames now say 400 ms, and it is seen 8 of 8. The check itself is unchanged.
+- skills.js: only the choice of the next problem type asks the running mission first. Without missions (review page, other lessons) it works as before.
+
+### The time: about 70 minutes
+
+Counted the way f1's, f2's, f3's and t1's were: every part once, with three right answers for each skill.
+
+| Part | Counted | Minutes |
+|---|---|---|
+| Check | 2 questions | 4 |
+| Watch | 4 min to listen, 7 questions | 15 |
+| Practise | 6 skills × 3 right answers = 18 problems, about 2½ min each | 45 |
+| Do | a prediction, the live model, one cooler by hand | 8 |
+
+- Together 72, said as "about 70". It is an estimate: nobody has been timed on t3. 2½ minutes a problem is an assumption, longer than the 2 minutes of f3 and t1, because most of these problems have two or three steps with units to change.
+- The page said 90 before, for mastering all six skills. **Not counted:** the opening (half a minute), the glass box, practising until it sticks, and exam depth (30 min, optional).
+
+## The recorded voice (28 December 2026)
+
+- Hope speaks the opening (28.5 s) and the 16 Watch lines (211.9 s): 22 kbps, 862 kB, page 1.87 MB. `voice.js` and `fun/open-voice.js` are written by a script that refuses a caption whose words are not the recorded ones. Do not run `build-voice.mjs` on this unit: it would record another voice.
+- Captions follow the recording, with figures and short forms on the screen. The opening's times and moves are the recording's: each thing on the drawing comes with its spoken word, and a visitor without sound sees it at the same pace.
+- Replies, hints and "Explain again" are text only; step 11's prompt has its clip of silence. Without the two files the lesson is whole, with the browser's voice.
+- `test/visitor.mjs` looks at every reply at 375x667 too, after one and after two wrong answers.

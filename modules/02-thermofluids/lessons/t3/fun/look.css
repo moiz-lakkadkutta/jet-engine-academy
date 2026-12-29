@@ -1,0 +1,12 @@
+/* t3, its own colours on top of kit/fun/look.css. Temperatures keep JetTemp's colours everywhere. */
+:root{--fun-dusk:#7a3b1c}   /* the horizon: a desert evening */
+.fun-pic .fun-far{stroke-width:1;opacity:.5}
+.fun-mini .fun-pic .fun-far{stroke-width:2.500}
+.fun-runs .t3-spin{animation:t3f-spin 1.1s linear infinite;transform-box:fill-box;transform-origin:50% 50%}.fun-runs .t3-glow{animation:t3f-glow .7s ease-in-out infinite alternate}
+@keyframes t3f-spin{to{transform:rotate(360deg)}}@keyframes t3f-glow{to{opacity:.55}}
+
+/* a long name ("Builds the control computer") reached over the heading on a phone, and took three lines on a desktop: it takes two short lines everywhere */
+@media (min-width:380px){.fun-now>span:last-child{max-width:112px}}
+
+/* on a small phone the button of the 3D box has no icon: with it, it reached the chapter's name (step 6) and the formula (step 11) */
+@media (max-width:379.98px){.jv-open svg{display:none}}

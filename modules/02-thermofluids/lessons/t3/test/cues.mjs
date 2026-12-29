@@ -20,7 +20,7 @@ try {
   /* (a) and (b) */
   for (const reduce of [false, true]) for (const s of plan.filter(s => s.first && s.cues.length && (!reduce || s.i === 3))) {
     const { page, ctx } = await open(W.replace('?mute', `?mute#step=${s.i + 1}`), { reduce });
-    await page.click('#play');
+    const tap = await page.evaluate(i => LESSON.steps[i].find ? LESSON.steps[i].ask.ans : -1, s.i); if (tap >= 0) await page.click(`.ask .choices button[data-j="${tap}"]`); else await page.click('#play');   // a line that answers a tap is said after the tap (step 11)
     let bad = [];
     for (let n = 0; n < s.n; n++) {
       await sentence(page, n);
