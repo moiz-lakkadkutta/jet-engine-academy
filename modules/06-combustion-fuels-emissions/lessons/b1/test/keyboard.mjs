@@ -13,7 +13,8 @@ const watch = async (ok, fault, steps = 99) => {
     const a = B[i];
     if (a) {
       if (a.expr || a.num !== undefined) {
-        ok(await tabTo(page, () => document.activeElement && document.activeElement.matches('.ask input')), `step ${i + 1}: Tab reaches the answer box`);
+        /* on a wide screen the page puts the focus in the box itself, so one that Tab passes by would not be seen: go on with Tab, come back with Shift+Tab */
+        const inBox = () => document.activeElement && document.activeElement.matches('.ask input'), there = await tabTo(page, inBox); await page.keyboard.press('Tab'); await page.keyboard.press('Shift+Tab'); ok(there && await page.evaluate(inBox), `step ${i + 1}: Tab reaches the answer box`);
         await page.keyboard.type(a.expr ? a.expr : String(+a.num.toPrecision(4))); await page.keyboard.press('Enter');
       } else {
         ok(await tabTo(page, a => document.activeElement && document.activeElement.matches(`.ask .choices button[data-j="${a}"]`), a.ans), `step ${i + 1}: Tab reaches choice ${a.ans}`);

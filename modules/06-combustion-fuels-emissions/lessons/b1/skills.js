@@ -23,13 +23,13 @@ const FU = {
   kero: { n: 'kerosene', avg: true, mol: [[12, 23], [11, 21], [11, 22], [12, 24], [13, 25], [10, 20]] },
   petrol: { n: 'petrol', avg: true, mol: [[8, 18], [8, 16], [7, 14], [8, 15], [7, 13]] },
   gas: { n: 'methane', mol: [[1, 4]] },
-  camp: { n: 'camping gas', avg: true, mol: [[3, 8], [4, 10]] },
+  camp: { n: 'camping gas', mol: [[3, 8], [4, 10]], kind: { 3: 'propane', 4: 'butane' } },
   wax: { n: 'candle wax', avg: true, mol: [[25, 52], [24, 50], [27, 56]] },
   weld: { n: 'acetylene', mol: [[2, 2]] },
   h2: { n: 'hydrogen', mol: [[0, 2]] }
 };
 const fuel = (r, k, o) => { const d = FU[k], [x, y] = o && o.first ? d.mol[0] : pick(r, d.mol), m = 12 * x + y, n = x + y / 4;
-  return { ...d, x, y, m, nO: n, f: fx(x, y), name: d.avg ? `${d.n}, on average ${fx(x, y)}` : `${d.n}, ${fx(x, y)}`, ox: n * WO / m, co2: x * WC / m, h2o: y / 2 * WH / m, air: n * WO / m / OX }; };
+  return { ...d, x, y, m, nO: n, f: fx(x, y), name: d.avg ? `${d.n}${k === 'kero' && y !== 23 ? ' from another delivery' : ''}, on average ${fx(x, y)}` : `${d.n}, ${d.kind ? `here ${d.kind[x]}, ` : ''}${fx(x, y)}`, ox: n * WO / m, co2: x * WC / m, h2o: y / 2 * WH / m, air: n * WO / m / OX }; };
 const wt = e => `${e.x ? `${e.x === 1 ? '' : e.x + ' × '}12 + ` : ''}${e.y} × 1`;
 
 /* ---------- b1.count: molecules in, molecules out ---------- */
@@ -37,12 +37,13 @@ S['b1.count'] = {
   title: 'Count what a fuel needs and makes', unit: 'b1',
   gen(r, o) {
     const [m, k] = pv('b1.count', ['oxygen:gas', 'water:camp', 'back:petrol', 'left:camp', 'oxygen:kero', 'water:h2', 'left:gas', 'oxygen:petrol', 'back:wax', 'water:kero', 'oxygen:h2', 'left:kero'], o).split(':');
-    const e = fuel(r, k, o), N = m === 'oxygen' && o && o.first ? 2 : k === 'kero' || m === 'back' && e.y % 2 ? 2 * span(r, 2, m === 'left' ? 98 : 180, 1) : span(r, 3, 360, 1), one = e.nO, all = N * one;
+    /* only so many fuel molecules that every count comes out whole: no half O₂ */
+    const e = fuel(r, k, o), lot = e.y % 4 ? e.y % 2 ? 4 : 2 : 1, N = m === 'oxygen' && o && o.first ? Math.max(2, lot) : lot * span(r, Math.ceil(3 / lot), Math.floor((k === 'kero' && m === 'left' ? 196 : 360) / lot), 1), one = e.nO, all = N * one;
     const ctx = `${sig(N)} molecules of ${e.name}, burn completely.`;
     if (m === 'water') { const ans = N * e.y / 2;
       return { m, ctx: `${ctx} How many molecules of water, H₂O, come out?`, givens: [['fuel molecules', N, ''], ['H atoms in each', e.y, '']],
         steps: [{ label: 'Water from one fuel molecule', show: `${e.y} H atoms ÷ 2`, v: e.y / 2, unit: '', traps: [[e.y, 'Each H₂O takes two H atoms: divide by 2.']] }, { label: 'Water from all of them', show: `${sig(N)} × ${sig(e.y / 2)}`, v: ans, unit: 'molecules' }],
-        ask: 'Water molecules', ans, unit: 'molecules', tol: s3(ans), traps: [[N * e.y, 'Each H₂O takes two H atoms: divide by 2.'], [e.y / 2, `That is for one fuel molecule. There are ${sig(N)}.`], [N * e.y / 4, 'That is the oxygen for the hydrogen. Water: one for every two H atoms.'], ...(e.x ? [[N * e.x, 'That counts the carbon, so it is the CO₂. Water comes from the hydrogen.']] : [])],
+        ask: 'Water molecules', ans, unit: 'molecules', tol: s3(ans), traps: [[N * e.y, 'Those are all the H atoms. Two of them go into each H₂O: divide by 2.'], [e.y / 2, `That is for one fuel molecule. There are ${sig(N)}.`], [N * e.y / 4, 'That is the oxygen for the hydrogen. Water: one for every two H atoms.'], ...(e.x ? [[N * e.x, 'That counts the carbon, so it is the CO₂. Water comes from the hydrogen.']] : [])],
         hints: ['Look at the hydrogen only: H₂O holds two H atoms.', 'One fuel molecule first, then all of them.'], sense: `Every H atom is in the water now: ${sig(ans)} × 2 = ${sig(N * e.y)}.` }; }
     if (m === 'back') { const a = N * e.x, b = N * e.y / 2, ans = a + b / 2;
       return { m, ctx: `A fuel burns completely, and nothing is left over. ${sig(a)} molecules of CO₂ and ${sig(b)} molecules of H₂O come out. How many oxygen molecules, O₂, went in?`, givens: [['CO₂ molecules out', a, ''], ['H₂O molecules out', b, '']],
@@ -86,8 +87,8 @@ S['b1.weigh'] = {
       water: { q: 'How many kilograms of water come out?', ask: 'Water', n: e.y / 2, w: WH, wf: '2 × 1 + 16', what: 'H₂O', per: e.h2o, alone: e.y / e.m, aloneMsg: 'That is the hydrogen alone. Every two H take one oxygen atom: 2 + 16 = 18.', bad: 17, badMsg: 'H₂O holds two H atoms: 2 × 1 + 16 = 18.' },
       oxygen: { q: 'How many kilograms of oxygen does it need?', ask: 'Oxygen', n: e.nO, w: WO, wf: '2 × 16', what: 'O₂', per: e.ox, alone: e.nO * 16 / e.m, aloneMsg: 'An O₂ molecule holds two atoms: it weighs 2 × 16 = 32.', bad: 8, badMsg: 'An oxygen atom weighs 16, and O₂ holds two: 32.' } }[m], ans = F * T.per;
     return { m, ctx: `${head} It burns completely. ${T.q}`, givens: [['fuel', F, 'kg'], ...W3],
-      steps: [mass, { label: `${T.what} for each fuel molecule`, show: m === 'co2' ? `one for each C` : m === 'water' ? `${e.y} H ÷ 2` : `${e.x} + ${e.y} ÷ 4`, v: T.n, unit: '', traps: m === 'oxygen' ? [[e.x + e.y / 2, 'Each H₂O needs half an O₂: divide H by 4.']] : m === 'water' ? [[e.y, 'Each H₂O takes two H atoms: divide by 2.']] : [] },
-        { label: `${T.ask} for each kg of fuel`, show: `${sig(T.n)} × ${T.w} ÷ ${sig(e.m)}`, v: T.per, unit: 'kg', traps: [[T.alone, T.aloneMsg], [1 / T.per, 'Inverted: the fuel goes below the line.']] }, { label: T.ask, show: `${sig(F)} kg × ${sig(T.per)}`, v: ans, unit: 'kg', via: q => [F * q(T.per)] }],
+      steps: [mass, { label: `Number of ${T.what} molecules ${m === 'oxygen' ? 'for' : 'from'} one fuel molecule`, show: m === 'co2' ? `one for each C` : m === 'water' ? `${e.y} H ÷ 2` : `${e.x} + ${e.y} ÷ 4`, v: T.n, unit: '', traps: [[T.n * T.w, `That is what they weigh together. Here only count the molecules: how many ${T.what}? The weight comes in the next step.`], [T.w, `That is the weight of one ${T.what}. Here count them.`], ...(m === 'oxygen' ? [[e.x + e.y / 2, 'Each H₂O needs half an O₂: divide H by 4.']] : m === 'water' ? [[e.y, 'Each H₂O takes two H atoms: divide by 2.']] : [])] },
+        { label: `${T.ask} for each kg of fuel`, show: `${sig(T.n)} × ${T.w} ÷ ${sig(e.m)}`, v: T.per, unit: 'kg', traps: [[T.alone, T.aloneMsg], [1 / T.per, 'Inverted: the fuel goes below the line.'], [T.n / e.m, `That counts molecules. Each ${T.what} weighs ${T.w}: multiply by ${T.w}.`]] }, { label: T.ask, show: `${sig(F)} kg × ${sig(T.per)}`, v: ans, unit: 'kg', via: q => [F * q(T.per)] }],
       ask: T.ask, ans, unit: 'kg', tol: rel(ans, 0.006), via: q => [F * q(T.per)],
       traps: [[T.per, `That is for one kilogram of fuel. Multiply by ${sig(F)}.`], [F * T.alone, T.aloneMsg], [F * T.n, 'That compares molecules. They do not weigh the same: use their weights.'], ...(T.n === 1 ? [] : [[F * T.w / e.m, `One fuel molecule makes or needs ${sig(T.n)} of them, not one.`]]), [F, 'Fuel and exhaust do not weigh the same: oxygen joins in.'], [F * T.n * T.bad / e.m, T.badMsg], [F / T.per, 'Multiply: each kilogram of fuel has this much.']],
       hints: [`Weigh one fuel molecule. Then weigh all the ${T.what} that belongs to it: ${T.what} weighs ${T.wf} = ${T.w}.`, 'Divide the second by the first: that is for one kilogram of fuel. Then take all the fuel.'],
@@ -104,24 +105,24 @@ S['b1.air'] = {
   title: 'Air for each kilogram of fuel', unit: 'b1',
   gen(r, o) {
     const [m, k] = pv('b1.air', ['per:kero', 'flow:plant', 'most:biz', 'fit:petrol', 'flow:air', 'per:camp', 'most:heat', 'per:petrol', 'flow:h2', 'fit:kero', 'most:ship', 'per:wax'], o).split(':');
-    const share = 'Air is 23.3 % oxygen by mass.', toAir = [[1, 'That is the oxygen. Less than a quarter of the air is oxygen, so it takes much more air.'], [OX * OX, 'Divide by 0.233: the fire needs more air than oxygen.'], [OX / 0.21, '21 % counts molecules. By mass, air is 23.3 % oxygen.'], [OX / 0.767, '76.7 % is the nitrogen. Oxygen is 23.3 %.']];
+    const PCT = 'A percent is a hundredth: 23.3 % is 0.233.', share = 'Air is 23.3 % oxygen by mass.', toAir = [[1, 'That is the oxygen. Less than a quarter of the air is oxygen, so it takes much more air.'], [OX * OX, 'Divide by 0.233: the fire needs more air than oxygen.'], [OX / 0.21, '21 % counts molecules. By mass, air is 23.3 % oxygen.'], [OX / 0.767, '76.7 % is the nitrogen. Oxygen is 23.3 %.'], [0.01, PCT]];
     if (m === 'per' || m === 'fit') { const e = fuel(r, k, o), fit = m === 'fit', Q = +span(r, ...(fit ? [40, 600, 1] : k === 'wax' ? [0.2, 1.6, 0.01] : [2, 40, 0.1])).toFixed(2), ans = fit ? Q / e.air : Q * e.air;
       const via = q => fit ? [Q / q(q(e.ox) / OX), Q * q(1 / q(q(e.ox) / OX)), q(Q * OX) / q(e.ox)] : [Q * q(q(e.ox) / OX), q(Q * q(e.ox)) / OX];
       return { m, ctx: `A burner runs on ${e.name}. ${share} ${fit ? `${sig(Q)} kg of air go in. How many kilograms of fuel burn completely with it, so that no fuel and no oxygen is left over?` : `How many kilograms of air do ${sig(Q)} kg of this fuel need, to burn completely?`}`, givens: [[fit ? 'air' : 'fuel', Q, 'kg'], ...W3, SHARE],
-        steps: [{ label: 'Weight of one fuel molecule', show: wt(e), v: e.m, unit: '' }, { label: 'Oxygen for each kg of fuel', show: `(${e.x} + ${e.y} ÷ 4) × 32 ÷ ${sig(e.m)}`, v: e.ox, unit: 'kg', traps: [[e.ox / 2, 'An O₂ molecule weighs 2 × 16 = 32.'], [(e.x + e.y / 2) * WO / e.m, 'Each H₂O needs half an O₂: divide H by 4.']] }, { label: 'Air for each kg of fuel', show: `${sig(e.ox)} ÷ 0.233`, v: e.air, unit: 'kg', via: q => [q(e.ox) / OX], traps: toAir.slice(1).map(([c, t]) => [e.air * c, t]) }, { label: fit ? 'Fuel = air ÷ that' : 'Air', show: fit ? `${sig(Q)} ÷ ${sig(e.air)}` : `${sig(Q)} × ${sig(e.air)}`, v: ans, unit: 'kg', via }],
+        steps: [{ label: 'Weight of one fuel molecule', show: wt(e), v: e.m, unit: '' }, { label: 'Oxygen for each kg of fuel', show: `(${e.x} + ${e.y} ÷ 4) × 32 ÷ ${sig(e.m)}`, v: e.ox, unit: 'kg', traps: [[e.ox / 2, 'An O₂ molecule weighs 2 × 16 = 32.'], [(e.x + e.y / 2) * WO / e.m, 'Each H₂O needs half an O₂: divide H by 4.'], [e.nO / e.m, 'That counts O₂ molecules. Each weighs 32: multiply by 32.'], [1 / e.ox, 'Inverted: the fuel goes below the line.']] }, { label: 'Air for each kg of fuel', show: `${sig(e.ox)} ÷ 0.233`, v: e.air, unit: 'kg', via: q => [q(e.ox) / OX], traps: toAir.slice(1).map(([c, t]) => [e.air * c, t]) }, { label: fit ? 'Fuel = air ÷ that' : 'Air', show: fit ? `${sig(Q)} ÷ ${sig(e.air)}` : `${sig(Q)} × ${sig(e.air)}`, v: ans, unit: 'kg', via }],
         ask: fit ? 'Fuel' : 'Air', ans, unit: 'kg', tol: rel(ans, 0.006), via,
-        traps: fit ? [[Q * e.air, 'Fuel needs many times its own weight of air: divide.'], [Q / e.ox, 'That treats all the air as oxygen. Only 23.3 % of it is.'], [Q * 0.21 / e.ox, toAir[2][1]], [Q * OX, 'That is the oxygen in the air. How much fuel does it burn?'], [Q * 2 / e.air, 'An O₂ molecule weighs 2 × 16 = 32.']] : [[Q * e.ox, toAir[0][1]], ...toAir.slice(1).map(([c, t]) => [ans * c, t]), [e.air, `That is for one kilogram of fuel. There are ${sig(Q)}.`], [Q * (e.x + e.y / 2) * WO / e.m / OX, 'Each H₂O needs half an O₂: divide H by 4.'], [ans / 2, 'An O₂ molecule weighs 2 × 16 = 32.']],
+        traps: fit ? [[Q * e.air, 'Fuel needs many times its own weight of air: divide.'], [Q / e.ox, 'That treats all the air as oxygen. Only 23.3 % of it is.'], [Q * 0.21 / e.ox, toAir[2][1]], [Q * OX, 'That is the oxygen in the air. How much fuel does it burn?'], [Q * 2 / e.air, 'An O₂ molecule weighs 2 × 16 = 32.'], [Q * 100 / e.air, PCT]] : [[Q * e.ox, toAir[0][1]], ...toAir.slice(1).map(([c, t]) => [ans * c, t]), [e.air, `That is for one kilogram of fuel. There are ${sig(Q)}.`], [Q * (e.x + e.y / 2) * WO / e.m / OX, 'Each H₂O needs half an O₂: divide H by 4.'], [ans / 2, 'An O₂ molecule weighs 2 × 16 = 32.']],
         hints: ['First the oxygen for one kilogram of fuel, from the weights.', fit ? 'Then the air that holds it: divide by 0.233. How many times does that go into the air you have?' : 'Then the air that holds it: divide by 0.233. Then take all the fuel.'],
-        sense: `Each kilogram of this fuel needs ${sig(e.air, 3)} kg of air. For fuels made of carbon and hydrogen it is always between 13 and 17.${fit ? ` Here the fuel–air ratio is ${sig(1 / e.air, 3)}.` : ''}` }; }
+        sense: `Each kilogram of this fuel needs ${sig(e.air, 3)} kg of air. Most fuels made of carbon and hydrogen need between about 13 and 17.2 kg. Methane has the most hydrogen, and needs the most.${fit ? ` Here the fuel–air ratio is ${sig(1 / e.air, 3)}.` : ''}` }; }
     const u = FLOW[k], e = fuel(r, u.k, o), ox = p3(e.ox), F = +span(r, ...u.F).toFixed(3), need = `One kilogram of ${e.n} needs ${sig(ox)} kg of oxygen.`;
     if (m === 'most') { const A = p3(F * ox / OX), ans = A * OX / ox, via = q => [q(A * OX) / ox, A / q(ox / OX)];
       return { m, ctx: `${u.a} runs on ${e.n}, and ${sig(A)} kg/s of air go into its flame. ${need} ${share} What is the most fuel that can burn completely, in kg/s?`, givens: [['air', A, 'kg/s'], ['oxygen for 1 kg of fuel', ox, 'kg'], SHARE],
-        steps: [{ label: 'Oxygen in the air', show: `${sig(A)} kg/s × 0.233`, v: A * OX, unit: 'kg/s', traps: [[A * 0.21, toAir[2][1]]] }, { label: 'Fuel it can burn', show: `${sig(A * OX)} ÷ ${sig(ox)}`, v: ans, unit: 'kg/s', via }],
-        ask: 'Fuel', ans, unit: 'kg/s', tol: rel(ans, 0.006), via, traps: [[A / ox, 'That treats all the air as oxygen. Only 23.3 % of it is.'], [A * OX, 'That is the oxygen. How much fuel does it burn?'], [A * OX * ox, 'Divide: each kilogram of fuel uses up this much oxygen.'], [A * 0.21 / ox, toAir[2][1]], [A * ox / OX, 'Inverted: fuel needs far more than its own weight of air.']],
+        steps: [{ label: 'Oxygen in the air', show: `${sig(A)} kg/s × 0.233`, v: A * OX, unit: 'kg/s', traps: [[A * 0.21, toAir[2][1]], [A / OX, 'Oxygen is only a part of the air: multiply by 0.233.'], [A * 23.3, PCT]] }, { label: 'Fuel it can burn', show: `${sig(A * OX)} ÷ ${sig(ox)}`, v: ans, unit: 'kg/s', via }],
+        ask: 'Fuel', ans, unit: 'kg/s', tol: rel(ans, 0.006), via, traps: [[A / ox, 'That treats all the air as oxygen. Only 23.3 % of it is.'], [A * OX, 'That is the oxygen. How much fuel does it burn?'], [A * OX * ox, 'Divide: each kilogram of fuel uses up this much oxygen.'], [A * 0.21 / ox, toAir[2][1]], [A * ox / OX, 'Inverted: fuel needs far more than its own weight of air.'], [A / OX / ox, 'Oxygen is only a part of the air: multiply by 0.233.'], [ans * 100, PCT]],
         hints: ['How much oxygen is in this air?', 'Then share it out: so many kilograms of oxygen for each kilogram of fuel.'], sense: `${sig(A / ans, 3)} kg of air for each kilogram of fuel. Real flames in gas turbines get more air than this.` }; }
     const ans = F * ox / OX, via = q => [q(F * ox) / OX, F * q(ox / OX)];
     return { m: 'flow', ctx: `${u.a} burns ${sig(F)} kg of ${e.n} every second. ${need} ${share} How much air does the fire need, in kg/s?`, givens: [['fuel flow', F, 'kg/s'], ['oxygen for 1 kg of fuel', ox, 'kg'], SHARE],
-      steps: [{ label: 'Oxygen each second', show: `${sig(F)} × ${sig(ox)}`, v: F * ox, unit: 'kg/s' }, { label: 'Air that holds it', show: `${sig(F * ox)} ÷ 0.233`, v: ans, unit: 'kg/s', via }],
+      steps: [{ label: 'Oxygen each second', show: `${sig(F)} × ${sig(ox)}`, v: F * ox, unit: 'kg/s', traps: [[F / ox, 'Multiply: each kilogram of fuel needs this much oxygen.']] }, { label: 'Air that holds it', show: `${sig(F * ox)} ÷ 0.233`, v: ans, unit: 'kg/s', via }],
       ask: 'Air', ans, unit: 'kg/s', tol: rel(ans, 0.006), via, traps: [...toAir.map(([c, t], i) => [i ? ans * c : F * ox, t]), [ox / OX, `That is for one kilogram of fuel. It burns ${sig(F)} every second.`], [F / OX, 'That is the air for as much oxygen as fuel. Each kilogram of fuel needs more oxygen than that.']],
       hints: ['First the oxygen for all the fuel of one second.', 'Then the air that holds it: divide by 0.233.'], sense: `${sig(ans / F, 3)} kg of air for each kilogram of fuel.` };
   }
@@ -138,11 +139,11 @@ S['b1.phi'] = {
   gen(r, o) {
     const [m, k] = pv('b1.phi', ['phi:biz', 'left:plant', 'core:air', 'phi:old', 'air:plant', 'left:idle', 'phi:car', 'core:biz', 'air:old', 'left:air', 'phi:plant', 'air:idle'], o).split(':');
     const d = BURN[k], F = +span(r, ...d.F).toFixed(3), P0 = span(r, ...d.p, 0.01), A = p3(F * d.L / P0), U = d.g ? 'g/s' : 'kg/s', L = d.L, need = F * L, phi = need / A, rec = ['air for 1 kg of fuel', L, 'kg'];
-    const head = `${d.a} burns ${sig(F)} ${U} of ${d.f}`, says = `The recipe asks for ${sig(L)} kg of air for each kilogram.`;
+    const head = `${d.a} burns ${sig(F)} ${U} of ${d.f}`, says = `The recipe asks for ${sig(L)} kg of air for each kilogram.`, PHI = 'φ = air needed ÷ air there is', both = o && o.first ? ' You know φ as the fuel you have ÷ the fuel the air can burn. The air gives the same number: the air the fuel needs ÷ the air there is.' : '';
     const s1 = { label: 'Air the recipe asks for', show: `${sig(F)} × ${sig(L)}`, v: need, unit: U, traps: [[F / L, 'Multiply: each kilogram of fuel needs this much air.']] }, inv = 'Inverted: put the air the fuel needs on top. Then a lean flame comes out below 1.';
     if (m === 'left') { const ans = 100 * (1 - phi), via = q => [100 - 100 * q(q(need) / A), 100 * q(A - q(need)) / A, 100 - 100 * q(F / q(A / L))];
-      return { m, ctx: `${head}, and ${sig(A)} ${U} of air go into the flame. ${says} What share of the oxygen is left over, in percent?`, givens: [['fuel', F, U], ['air', A, U], rec],
-        steps: [s1, { label: 'φ', show: `${sig(need)} ÷ ${sig(A)}`, v: phi, unit: '(ratio)', traps: [[1 / phi, inv]] }, { label: 'Oxygen left', show: `100 % − ${sig(100 * phi)} %`, v: ans, unit: '%', via }],
+      return { m, ctx: `${head}, and ${sig(A)} ${U} of air go into the flame. ${says}${both} What share of the oxygen is left over, in percent?`, givens: [['fuel', F, U], ['air', A, U], rec],
+        steps: [s1, { label: PHI, show: `${sig(need)} ÷ ${sig(A)}`, v: phi, unit: '(ratio)', traps: [[1 / phi, inv]] }, { label: 'Oxygen left', show: `100 % − ${sig(100 * phi)} %`, v: ans, unit: '%', via }],
         ask: 'Oxygen left', ans, unit: '%', tol: rel(ans, 0.006), via, traps: [[100 * phi, 'That is the share that is used. What is left?'], [1 - phi, 'That is the fraction. For percent, × 100.'], [ans * OX, 'The question asks what share of the oxygen is left, not how much oxygen the air holds.'], [100 * (1 - F / A), 'Compare the air with the air the recipe asks for, not with the fuel.']],
         hints: ['Find φ first: the air the fuel needs ÷ the air it has.', 'φ is the share of the oxygen that is used. The rest is left.'], sense: 'All that spare air is not waste: it keeps the gas cool enough for the turbine.' }; }
     if (m === 'air') { const p = +P0.toFixed(2), ans = need / p, via = q => [q(need) / p, q(F / p) * L];
@@ -155,7 +156,7 @@ S['b1.phi'] = {
         ask: 'φ', ans, unit: '(ratio)', tol: rel(ans, 0.006), via, traps: [[need / core, 'The cooling air never meets the fuel: take it away first.'], [1 / ans, inv], [need / (core * c / 100), 'That is the cooling air. Use the rest: it goes into the combustor.'], [F / a, 'That is the fuel–air ratio. Compare it with the recipe: × ' + sig(L) + '.']],
         hints: ['First the air that really goes into the combustor.', 'Then φ: the air the fuel needs ÷ that air.'], sense: `Lean: ${sig(100 * (1 - ans), 2)} % of the oxygen that enters the combustor is left.` }; }
     const rich = phi > 1, via = q => [q(need) / A, q(F / A) * L, F / q(A / L)];
-    return { m: 'phi', ctx: `${head}, and ${sig(A)} ${U} of air go in with it. ${says} What is φ?`, givens: [['fuel', F, U], ['air', A, U], rec], steps: [s1, { label: 'φ = air needed ÷ air there is', show: `${sig(need)} ÷ ${sig(A)}`, v: phi, unit: '(ratio)', via, traps: [[A / need, inv]] }],
+    return { m: 'phi', ctx: `${head}, and ${sig(A)} ${U} of air go in with it. ${says}${both} What is φ?`, givens: [['fuel', F, U], ['air', A, U], rec], steps: [s1, { label: PHI, show: `${sig(need)} ÷ ${sig(A)}`, v: phi, unit: '(ratio)', via, traps: [[A / need, inv]] }],
       ask: 'φ', ans: phi, unit: '(ratio)', tol: rel(phi, 0.006), via, traps: [[A / need, inv], [F / A, `That is the fuel–air ratio. Compare it with the recipe: × ${sig(L)}.`], [A / F, 'That is the air for each kilogram of fuel. Compare it with the recipe.'], [Math.abs(1 - phi), rich ? 'That is how far φ is above 1. Give φ itself.' : 'That is the share that is left. φ is the share that is used.'], [100 * phi, 'That is in percent. Give φ itself.']],
       hints: ['First the air that this fuel needs, by the recipe.', 'φ = that air ÷ the air there is.'], judge: o && o.first ? undefined : { ...RICH, ans: rich ? 1 : 0 },
       sense: rich ? 'Above 1: rich. There is too little oxygen for all of this fuel.' : `Below 1: lean. ${sig(100 * (1 - phi), 2)} % of the oxygen is left.` };
@@ -171,7 +172,7 @@ const WAY = {
 S['b1.derive'] = {
   title: 'Write the recipe for any fuel', unit: 'b1', kind: 'formula', formulaHint: src => /φ|ϕ|phi/i.test(src) ? 'Type p for φ.' : null,
   /* each formula has the figure of its own quantities */
-  stage: P => { const F = window.B1P && window.B1P.sym, i = +String(P.variant).split(':').pop(); return F ? F[['phi', 'phi', 'derive', 'weigh', 'weigh', 'weigh', 'derive', 'phi', 'phi', 'phi', 'air', 'derive'][i]] || '' : ''; },
+  stage: P => { const F = window.B1P && window.B1P.sym, i = +String(P.variant).split(':').pop(); return F ? F[['phi', 'phi', 'derive', 'weigh', 'weigh', 'weigh', 'deriveO', 'phi', 'phi', 'phi', 'air', 'deriveN'][i]] || '' : ''; },
   gen(r, o) {
     const c = [1, 16], h = [2, 34], mf = [0.1, 9], ma = [20, 90], L = [13, 18], p = [0.2, 1.9], s = [0.2, 0.9], key = t => ` <br>${t}`;
     const KF = 'mf: fuel each second', KA = 'ma: air each second', KL = 'L: air for 1 kg of fuel, by the recipe', FX = 'A fuel has c carbon atoms and h hydrogen atoms in each molecule.';
@@ -192,7 +193,10 @@ S['b1.derive'] = {
     items.forEach(it => Object.assign(it, WAY[it.m]));
     /* the first pair (Your turn, then guided) are the two plain rearrangements; after that every type comes round. A mission asks by type */
     const Z = window.JetPractice && window.JetPractice.skill ? window.JetPractice.skill('b1.derive') : null, met = t => ((Z && Z.seen) || []).includes('m:' + t);
-    if (asked('b1.derive', items) >= 0) return pv('b1.derive', items, o);
+    const now = asked('b1.derive', items);
+    /* a mission pins the problem, but not the formula worked above it (the kit asks for that one with neither first nor solo): there another one of the same method, else the answer stands over the question */
+    if (now >= 0 && o && o.first === undefined && !o.solo) { const like = items.map((x, i) => i).filter(i => i !== now && items[i].m === items[now].m), i = like[Math.floor(Math.random() * like.length)]; K.LASTV = 'b1.derive:' + i; K.LASTN = items.length; return items[i]; }
+    if (now >= 0) return pv('b1.derive', items, o);
     if (o && o.first === false && !o.solo && (!o.proof || (Z && Z.stage === 1 && !met('recipe') && !met('put')))) { let i = Math.floor(Math.random() * 2); if (o.proof && Z.w0 === 'b1.derive:' + i) i = 1 - i; K.LASTV = 'b1.derive:' + i; K.LASTN = items.length; return items[i]; }
     return pv('b1.derive', items, o);
   }
@@ -208,7 +212,7 @@ const fit = (o, ans) => { const typed = vs => vs.flatMap(v => [...ways.map(c => 
   o.tol = Math.max(least(o), ...ways.flatMap(c => typed(o.via(c))).map(v => Math.abs(v - ans) * 1.0001)); delete o.via;
   o.tight = (o.traps || []).some(([x]) => Math.abs(x - ans) <= 1.51 * o.tol || Math.abs(figs(3)(x) - ans) <= 1.21 * o.tol); };
 const again = p => [p, ...(p.steps || [])].some((o, i, all) => { const a = o.ans ?? o.v; return o.tight || a !== undefined && [...(o.traps || []), ...(i && i === all.length - 1 ? p.traps || [] : [])].some(([t]) => Math.abs(t - a) <= least(o) || (o === p && Math.abs(figs(3)(t) - a) <= least(o))); });
-Object.values(S).forEach(s => { const g0 = s.gen, one = (r, o) => { const p = g0(r, o); if (p.via) fit(p, p.ans); (p.steps || []).forEach(x => { if (x.via) fit(x, x.v); else x.tol = least(x); }); return p; };
+Object.values(S).forEach(s => { const g0 = s.gen, one = (r, o) => { const p = g0(r, o), G = [[1000, 'That is in tonnes. Give kilograms: × 1,000.'], [.001, 'That is in grams. Give kilograms: ÷ 1,000.']]; if (/^kg/.test(p.unit || '')) p.traps = [...p.traps, ...G.map(([k, t]) => [p.ans / k, t])]; if (p.via) fit(p, p.ans); (p.steps || []).forEach(x => { if (x.via) fit(x, x.v); else x.tol = least(x); }); return p; };
   /* a count that comes out whole is printed and judged as one: 4 molecules, not 4.000 */
   s.gen = s.raw = (r, o) => { let p = one(r, o); if (s.kind !== 'formula' && again(p)) { PIN = +String(K.LASTV).split(':').pop(); try { for (let n = 0; n < 200 && again(p); n++) p = one(r, o); } finally { PIN = null; } } if (s === S['b1.count'] && Number.isInteger(p.ans)) p.whole = true; if (s.kind !== 'formula') (p.steps || []).slice(0, -1).forEach(x => { if (x.unit === '' && Number.isInteger(x.v)) x.whole = true; }); return p; }; });
 K.add(S);

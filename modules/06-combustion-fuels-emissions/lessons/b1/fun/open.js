@@ -40,7 +40,7 @@ const LINES = [
   { t: 24.2, scene: 'ours', say: 'Our own engine has a fire in it, too.', moves: { lit: 0.9 } },
   { t: 27, scene: 'ours', say: 'Let’s find out what a fire needs!', moves: { needs: 0.6 } }];
 const mix = s => s.split(' ').map(m => { const [n, a, p, b] = m.split(','); return `--jo-${n}:color-mix(in srgb,var(--jo-${a}) ${p}%,var(--jo-${b}))`; }).join(';');
-const CSS = `.jo{${mix('rose,tail,50,high gold,sun,74,tail deep,tail,60,top far,high,55,metal-4 near,top,88,high smoke,top,82,metal-4 smoke2,metal-4,60,top skin,sun,34,text hair,top,70,metal-4 coat1,high,70,metal-3 coat2,tail,55,top coat3,metal-3,70,sun')};--jo-back:var(--jo-top)}
+const CSS = `.jo{${mix('rose,tail,50,high gold,sun,74,tail deep,tail,60,top far,high,55,metal-4 near,top,88,high smoke,top,82,metal-4 smoke2,metal-3,72,top skin,sun,34,text hair,top,70,metal-4 coat1,high,70,metal-3 coat2,tail,55,top coat3,metal-3,70,sun')};--jo-back:var(--jo-top)}
 .jo .climb,.jo .climb2{transition:transform 5s ease-out;transform:translate(-90px,34px)}.m-climb .climb,.m-fade .climb2{transform:none}
 .jo .fade{transition:opacity 1.6s ease-out}.m-fade .fade{opacity:0}
 .jo .crowd{transition:transform .8s ease-out;transform:translateY(14px)}.m-crowd .crowd{transform:none}

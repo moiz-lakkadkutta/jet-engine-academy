@@ -77,7 +77,7 @@ window.B1Do = function (el, c) {
       if (!Number.isFinite(v)) { say(p, '', 'Type a number first.'); view(p, fm); return; }
       const uc = s.unit && LP.unitCheck ? LP.unitCheck(raw, s.unit) : null; if (uc) { say(p, uc.ask ? '' : 'bad', uc.ask ? uc.ask + ' Not counted as wrong.' : `<strong>Not yet.</strong> ${uc.wrong}`); view(p, fm); return; }
       const no = s.refuse && s.refuse(v); if (no) { miss++; say(p, 'bad', `<strong>Not yet.</strong> ${no}${miss > 1 ? ' <button type="button" class="mini show">Show me this step</button>' : ''}`); inp.select(); worked(); view(p, fm); return; }
-      if (okv(v) && figs(raw) < 3) { say(p, '', 'Close. Give 3 figures, so that the next step stays exact. Not counted as wrong.'); inp.select(); view(p, fm); return; }
+      if (figs(raw) < 3 && (okv(v) || figs(raw) === 2 && v === +s.ans.toPrecision(2))) { say(p, '', 'Close. Give 3 figures, so that the next step stays exact. Not counted as wrong.'); inp.select(); view(p, fm); return; }
       if (okv(v)) { keep({ pred, n: i + 1 }); lock(fm); say(p, 'ok', `<strong>Right.</strong> ${rightOf(s, v)}`); hands(list, i + 1, p); return; }
       const tr = s.traps.filter(([t]) => Math.abs(v - t) <= Math.max(s.tol, Math.abs(t) * 0.006)).sort((a, b) => Math.abs(v - a[0]) - Math.abs(v - b[0]))[0];
       miss++; say(p, 'bad', `<strong>Not yet.</strong> ${tr ? tr[1] : s.help}${miss > 1 ? ' <button type="button" class="mini show">Show me this step</button>' : ''}`); inp.select(); worked(); view(p, fm); };

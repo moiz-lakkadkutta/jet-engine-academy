@@ -36,6 +36,6 @@ P.front = svg(480, 300, L.front, `${cue(0, `${comb(40, 74, 1.9, 1, 4, 1)}${txt(2
 P.frontShort = short(100, L.front, `${cue(0, comb(10, 25, .7, 1, 4, 1))}${cue(1, `${txt(112, 22, 'rich at the front:', 'b')}${txt(112, 40, 'smoke', 'b')}`)}${cue(3, `${comb(10, 76, .7, 3, 2, 0)}${txt(112, 73, 'more air there:', 'b')}${txt(112, 91, 'no smoke', 'b')}`)}`);
 
 L.end = 'The recipe in three lines: count the atoms, weigh them, compare the air there is with the air it needs.';
-P.end = svg(480, 190, L.end, cue(0, `${mol.o2(48, 34, 17)}${txt(104, 42, 'count: c + h/4 O₂', 'b')}${stack(18, 82, 26, 14, [[1, 'fuel'], [3.4, 'ox']])}${txt(104, 103, `weigh: ${f(K.air, 1)} kg of air for 1 kg`, 'b')}${scale(18, 148, 61.6, 22)}${pin(48.8, 142, 34)}${txt(104, 167, 'compare: φ, lean or rich', 'b')}`));
-P.endShort = short(84, L.end, cue(0, `${mol.o2(18, 14, 9)}${txt(46, 19, 'count: c + h/4 O₂', 'b')}${stack(2, 34, 13, 8, [[1, 'fuel'], [3.4, 'ox']])}${txt(46, 46, `weigh: ${f(K.air, 1)} kg of air for 1 kg`, 'b')}${scale(2, 61, 35.2, 12)}${pin(19.6, 58, 18)}${txt(46, 73, 'compare: φ, lean or rich', 'b')}`));
+P.end = svg(480, 190, L.end, cue(0, `${mol.o2(48, 34, 17)}${txt(104, 42, 'count: c + h/4 O₂', 'b')}${stack(18, 82, 26, 14, [[1, 'fuel'], [3.4, 'ox']])}${txt(104, 103, `weigh: 1 kg kerosene, ${f(K.air, 1)} kg air`, 'b')}${scale(18, 148, 61.6, 22)}${pin(48.8, 142, 34)}${txt(104, 167, 'compare: φ, lean or rich', 'b')}`));
+P.endShort = short(84, L.end, cue(0, `${mol.o2(18, 14, 9)}${txt(46, 19, 'count: c + h/4 O₂', 'b')}${stack(2, 34, 13, 8, [[1, 'fuel'], [3.4, 'ox']])}${txt(46, 46, `1 kg kerosene: ${f(K.air, 1)} kg of air`, 'b')}${scale(2, 61, 35.2, 12)}${pin(19.6, 58, 18)}${txt(46, 73, 'compare: φ, lean or rich', 'b')}`));
 })();

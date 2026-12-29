@@ -48,6 +48,6 @@ JF.missions({ unit: 'b1', list: M, picture, told: () => !!JF.told && JF.told(),
 
 /* three right answers finish a mission: three types, easy to harder (places in the lists of skills.js).
      count: water, oxygen, oxygen left. weigh: oxygen from the sum, CO₂, fuel from CO₂. air: each second, most fuel, from the atoms.
-     phi: φ, oxygen left, with cooling air. derive: fuel for a φ, CO₂ of any fuel, φ of the front */
-JF.short({ order: { 'b1.count': [1, 7, 3], 'b1.weigh': [1, 5, 2], 'b1.air': [1, 2, 7], 'b1.phi': [10, 1, 2], 'b1.derive': [1, 3, 8] } });
+     phi: oxygen left (lean), a rich flame, with cooling air. derive: fuel for a φ, CO₂ of any fuel, φ of the front */
+JF.short({ order: { 'b1.count': [1, 7, 3], 'b1.weigh': [1, 5, 2], 'b1.air': [1, 2, 7], 'b1.phi': [1, 3, 2], 'b1.derive': [1, 3, 8] } });
 })();
