@@ -259,7 +259,7 @@ L.f11 = {
       r: ["A 45° spiral.", "Twisting is pure shear. But look at the very same material along directions turned by 45° and it is pure tension one way and compression the other. Chalk is weak in tension, so it tears along that line. Whether a stress is 'shear' or 'tension' depends on how you hold your head. We need an object that does not: the stress _tensor_."] })
   ],
   intu: [
-    sy(1, "Cut a tiny cube out of my blade root. On each face the neighbouring metal pulls (normal stress) and drags sideways (shear stress). Now turn the cube without changing the metal. The arrows change. The state does not."),
+    sy(1, "Picture a fan blade with a titanium root, and cut a tiny cube out of it. On each face the neighbouring metal pulls (normal stress) and drags sideways (shear stress). Now turn the cube without changing the metal. The arrows change. The state does not."),
     ins(1, 'f11'),
     sy(1, "Find the angle where the shear arrows vanish. Those faces feel only push or pull. Their directions are the _principal directions_, and the pushes are the _principal stresses_: the eigenvectors and eigenvalues of the stress matrix, straight from tool 4."),
     sy(2, "Under water the circle shrinks to a dot: the same squeeze on every face, no shear at any angle. That is what pressure is. And a fluid is, by definition, stuff that cannot hold a shear while standing still. Try the Deep water preset.", { ww: true }),
@@ -267,7 +267,8 @@ L.f11 = {
       r: ["Neither. Size cancels: σ = ρ v².", "The stress in a free spinning ring is density times rim speed squared. At my HP rim speed, 330 m/s, a plain nickel ring would carry 892 MPa, roughly nine-tenths of what the alloy can take at temperature. That is why discs are not rings: the thick hub near the centre, moving slowly, helps carry the rim."] })
   ],
   eng: [
-    fa(3, [[fmt(SX11), 'MPa', `pull at my fan-blade root (${NUM.pullR} kN over 40 cm²)`], ['about 900', 'MPa', 'yield strength of its titanium alloy'], ['892', 'MPa', 'a free ring at my HP rim speed']]),
+    fa(3, [[fmt(SX11), 'MPa', `pull at a titanium root carrying my fan blade's ${NUM.pullR} kN over 40 cm²`], ['about 900', 'MPa', 'yield strength of a titanium alloy'], ['892', 'MPa', 'a free ring at my HP rim speed']]),
+    sy(3, "My own fan blades are carbon fibre with a titanium edge. Carbon fibre comes in layers, each strong along its fibres, so it has no single yield strength. The cube here is worked as if the root were titanium, as in many other engines, carrying the same pull.", { small: true }),
     sy(3, "Real points in me feel everything at once: centrifugal pull, gas bending, twist, thermal squeeze. The tensor adds them honestly, and one number distilled from it (von Mises stress) is compared with the metal's strength."),
     sy(3, "The same object describes my air. Its stress is pressure plus a viscous part proportional to how fast neighbouring layers slide. Put that into the momentum law and the Navier-Stokes equations appear.")
   ],
@@ -285,7 +286,7 @@ L.f11 = {
       [4, 'One law for everything', "Mass times acceleration equals the net pull of the surroundings plus body forces. For a solid, σ comes from strain. For a fluid, σ = −p I + 2μ D plus a compression term, and this line becomes Navier-Stokes. Same law. Only the material's rule differs.", 'ρ \\f{Dv}{Dt} = ∇·σ + ρ b', ''],
       [5, 'Large deformation', "When shapes change a lot, 'the' stress splits into several measures, and material laws must not depend on the observer's rotation (objectivity).", '', '']
     ]],
-    ['worked', 1, 'The blade root', [
+    ['worked', 1, 'A titanium blade root', [
       [`σ_x = ${fmt(SX11, 1)} MPa ,  τ = 60 MPa`, 'Radial pull; twist and gas bending.'], [`\\t{centre} = ${fmt(P11.c, 1)} ,  \\t{radius} = \\r{${fmt(P11.c, 1)}^2 + 60^2} = ${fmt(P11.R, 1)}`, ''], [`σ_1 = ${fmt(P11.s1, 1)} ,  σ_2 = ${fmt(P11.s2, 1)} MPa`, ''], [`θ_p = ½ atan(120/${fmt(SX11, 1)}) = ${fmt(P11.th, 1)}°`, 'The principal angle.'], [`σ_{vM} = \\r{${fmt(SX11, 1)}^2 + 3 × 60^2} = ${fmt(P11.vm, 1)} MPa`, `About ${fmt(P11.vm / 900 * 100)}% of yield.`]
     ]]
   ],
