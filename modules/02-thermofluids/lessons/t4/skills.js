@@ -199,8 +199,6 @@ S['t4.derive'] = {
     const give = i => { K.LASTV = 't4.derive:' + i; K.LASTN = list.length; return list[i]; };
     const m = (start || !o || !['first', 'solo', 'proof', 'review'].some(k => o[k] !== undefined)) && window.JetFun && window.JetFun.kind ? window.JetFun.kind('t4.derive', list) : -1;
     if (start) return give(m >= 0 ? m : Math.floor(r() * 2));
-    /* asked with no wishes at all, while a mission runs: this is the worked example beside the question. The mission has no say in it, or the example would be the question itself */
-    if (m >= 0 && !(o && (o.first || o.solo || o.proof || o.review))) return give(Math.floor(r() * 3));
     return pv('t4.derive', list, o);
   }
 };
