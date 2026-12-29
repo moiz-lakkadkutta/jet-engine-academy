@@ -11,10 +11,10 @@ const read = (raw, near) => window.T4.nearest(raw, near);
 const KEY = 't4-do', kept = () => { try { return JSON.parse(sessionStorage.getItem(KEY)) || null; } catch (e) { return null; } }, keep = o => { try { o ? sessionStorage.setItem(KEY, JSON.stringify(o)) : sessionStorage.removeItem(KEY); } catch (e) { /* private window: nothing is kept */ } };
 const figs = raw => ((LP.joinGroups(raw).replace(/,/g, '').match(/\d+(\.\d+)?/) || [''])[0].replace('.', '').replace(/^0+/, '')).length;
 window.T4Do = function (el, c) {
-  const u = c.unit ? ` <span>${c.unit}</span>` : '';
+  const u = c.unit ? ` <span>${c.unit}</span>` : '', inU = t => t ? `<span class="vh">, in ${t}</span>` : '';   // a field's name says its unit
   el.innerHTML = `<div class="item design">
     <p class="ctx">${c.brief}</p>
-    <form class="num-row predict"><label for="dpred">${c.predict.label} =</label> <input id="dpred" inputmode="decimal" autocomplete="off" aria-describedby="dfbp">${u} <button class="btn primary" type="submit">Save my prediction</button></form>
+    <form class="num-row predict"><label for="dpred">${c.predict.label}${inU(c.unit)} =</label> <input id="dpred" inputmode="decimal" autocomplete="off" aria-describedby="dfbp">${u} <button class="btn primary" type="submit">Save my prediction</button></form>
     <div class="fbp" id="dfbp" aria-live="polite"></div>
     <div class="hand"></div>
     <div class="tools"><button type="button" class="tool" data-t="pad" aria-expanded="false">✎ Scratch pad</button> <button type="button" class="tool" data-t="calc" aria-expanded="false">Calculator</button></div><div class="panels"><div class="panel pad" hidden></div><div class="panel calc" hidden></div></div>
@@ -22,7 +22,7 @@ window.T4Do = function (el, c) {
       <div class="slider"><label for="dsl">${c.slider.label}</label> <button type="button" class="mini" data-d="-10" aria-label="0.5 lower">−0.5</button><button type="button" class="mini" data-d="-1" aria-label="0.1 lower">−0.1</button><input id="dsl" type="range" min="${c.slider.min}" max="${c.slider.max}" step="${c.slider.step}" value="${c.slider.value}"><button type="button" class="mini" data-d="1" aria-label="0.1 higher">+0.1</button><button type="button" class="mini" data-d="10" aria-label="0.5 higher">+0.5</button> <output for="dsl"></output><span class="live" aria-hidden="true"></span></div>
       <div class="dz"><div class="dpic"></div><div class="dread"></div></div>
       <p class="sum" aria-live="polite"></p>
-      <form class="num-row final"><label for="dans">${c.ask} =</label> <input id="dans" inputmode="decimal" autocomplete="off" aria-describedby="dfb">${u} <button class="btn primary" type="submit">Check</button></form>
+      <form class="num-row final"><label for="dans">${c.ask}${inU(c.unit)} =</label> <input id="dans" inputmode="decimal" autocomplete="off" aria-describedby="dfb">${u} <button class="btn primary" type="submit">Check</button></form>
       <p class="fb" id="dfb" hidden aria-live="polite"></p>
       <div class="whyq" hidden></div>
     </div></div>`;
@@ -42,7 +42,8 @@ window.T4Do = function (el, c) {
   const draw = () => { const x = +rng.value, m = c.model(x), t = `${c.show(x)}${c.slider.unit ? ' ' + c.slider.unit : ''}`;
     q('output').textContent = t; rng.setAttribute('aria-valuetext', `${t}: ${m.summary}`); q('.live').textContent = m.short;
     q('.dpic').innerHTML = m.svg; q('.dread').innerHTML = m.rows.map(([k, v, un, ok]) => `<div class="rd ${ok === undefined ? '' : ok ? 'ok' : 'no'}"><span>${k}</span><strong>${v}</strong> ${un}${ok === undefined ? '' : ok ? ' ✓' : ' ✗'}</div>`).join('');
-    clearTimeout(sumT); sumT = setTimeout(() => { if (document.activeElement !== rng) q('.sum').textContent = `${t}: ${m.summary}`; }, 600); };   // the slider already speaks its own value text
+    /* the slider speaks its own value text: while it has the focus the line below (the stage's caption too) follows at once and in silence */
+    const line = q('.sum'), put = () => { line.textContent = `${t}: ${m.summary}`; }, on = document.activeElement === rng; clearTimeout(sumT); line.setAttribute('aria-live', on ? 'off' : 'polite'); if (on) put(); else sumT = setTimeout(put, 600); };
   rng.addEventListener('keydown', e => { if (e.key !== 'PageUp' && e.key !== 'PageDown') return; e.preventDefault(); set(+rng.value + (e.key === 'PageUp' ? 5 : -5) * c.slider.step); });
   rng.oninput = draw; q('.dpic').model = { at: x => c.model(x).svg, min: +rng.min, max: +rng.max };   // a unit page frames its stage for the whole range (kit/lesson/unit.js)
   const ask = (x, known) => { q('.dpic').innerHTML = c.model(x, known).svg; };   // the picture follows the prediction, and each hand step fills in its number
@@ -68,7 +69,7 @@ window.T4Do = function (el, c) {
     const h = document.createElement('h3'); h.className = 'dh'; h.textContent = s.head; p.className = 'fbs'; p.id = id + 'f'; p.setAttribute('aria-live', 'polite');
     const gv = document.createElement('ul'); gv.className = 'givens'; gv.innerHTML = (s.given || []).map(([k, v]) => `<li>${k} = <strong>${v}</strong></li>`).join('');
     const okv = v => s.ok ? s.ok(v) : Math.abs(v - s.ans) <= s.tol;
-    fm.innerHTML = `<label for="${id}">${s.label}</label> <input id="${id}" inputmode="decimal" autocomplete="off" aria-describedby="${id}f">${s.unit ? ` <span>${s.unit}</span>` : ''} <button class="btn primary" type="submit">Check</button> <button type="button" class="mini hint">Hint</button>`;
+    fm.innerHTML = `<label for="${id}">${s.label}${inU(s.unit)}</label> <input id="${id}" inputmode="decimal" autocomplete="off" aria-describedby="${id}f">${s.unit ? ` <span>${s.unit}</span>` : ''} <button class="btn primary" type="submit">Check</button> <button type="button" class="mini hint">Hint</button>`;
     fm.querySelector('.hint').onclick = () => { say(p, '', `<strong>Hint:</strong> ${s.help}`); fm.querySelector('input').focus({ preventScroll: true }); view(p, fm); };
     q('.hand').append(h, ...(s.given ? [gv] : []), fm, p); if (!box('calc').hidden) LP.calcPanel(box('calc'), st, { vals: c.vals || [] }, fm.querySelector('input')); const inp = fm.querySelector('input');
     fm.onsubmit = e => { e.preventDefault(); const raw = inp.value, v = read(raw, s.ans);
@@ -90,14 +91,14 @@ window.T4Do = function (el, c) {
     if (Math.abs(v - c.answer) > 1e-9) { fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> ${c.wrong(v)}`; if (Math.abs(v * 10 - Math.round(v * 10)) < 1e-9 && v >= c.slider.min && v <= c.slider.max) set(v); q('#dans').select(); view(fb, q('form.final')); return; }
     fb.classList.add('good', 'ok'); fb.innerHTML = `<strong>Right.</strong> ${c.predNote(pred)}`; set(v); lock(q('form.final'));
     const w = q('.whyq'), x = c.explain; w.hidden = false;
-    keep(null);
+    keep({ pred, n: 99, right: true });   // the right size is kept too, until the last question is answered
     const choose = () => { const own = (w.querySelector('textarea') || {}).value || '';
     w.innerHTML = `<h3 class="dh" id="whyq">${x.q}</h3><div class="choices judge" role="group" aria-labelledby="whyq">${x.choices.map((t, k) => `<button type="button" data-k="${k}">${t}</button>`).join('')}</div><p class="fbw" aria-live="polite"></p>`;
     const fw = w.querySelector('.fbw');
     w.querySelectorAll('button').forEach(b => { b.onclick = () => { if (b.getAttribute('aria-disabled') === 'true') return;
       if (+b.dataset.k !== x.ans) { b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); fw.className = 'fbw fb bad'; fw.innerHTML = `<strong>Not that one.</strong> ${x.whyNot[+b.dataset.k]}`; view(fw, b); return; }
       w.querySelectorAll('button').forEach(z => { z.setAttribute('aria-disabled', 'true'); z.setAttribute('aria-pressed', String(z === b)); if (z !== b) z.tabIndex = -1; }); b.classList.add('chosen');
-      fw.className = 'fbw fb ok'; fw.innerHTML = `<strong>Yes.</strong> ${x.why}`; c.done();
+      fw.className = 'fbw fb ok'; fw.innerHTML = `<strong>Yes.</strong> ${x.why}`; keep(null); c.done();
       const more = document.createElement('details'); more.className = 'dis'; more.innerHTML = `<summary>${x.fold}</summary>${own.trim() ? `<p><strong>You wrote:</strong> ${esc(own.trim())}</p><p><strong>Check it against this list:</strong> ${x.list}</p>` : `<p><strong>${x.listOnly}</strong> ${x.list}</p>`}<p>${x.more}</p>`; w.after(more); more.addEventListener('toggle', () => { if (more.open) view(more.querySelector('summary'), more.querySelector('p')); });   /* opened: its first lines come into view */
       const d = document.createElement('div'); d.className = 'endcard'; d.innerHTML = c.end(); more.after(d); const a = d.querySelector('a'); if (a) setTimeout(() => { a.focus({ preventScroll: true }); view(fw, d); }, 50); }; });
     const b0 = w.querySelector('button'); b0.focus({ preventScroll: true }); view(w.querySelector('h3'), w.querySelector('.choices')); };

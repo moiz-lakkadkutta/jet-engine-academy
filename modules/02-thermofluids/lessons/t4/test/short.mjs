@@ -11,7 +11,7 @@
    Then (alone: --own | --planted) a fault is planted for each rule and must be caught. No sound. Last line: "t4 short: N passed, M failed". */
 import { chromium } from '../../../../../tools/qa/node_modules/playwright/index.mjs'; import { buildUnit } from '../../../../../tools/build-units.mjs';
 const A = process.argv.slice(2), at = A.indexOf('--width'), HTML = buildUnit('modules/02-thermofluids/lessons/t4').html, W = +(at >= 0 ? A[at + 1] : process.env.QA_VIEWPORT || 1280), H = W < 600 ? 664 : 800, U = 'http://t4.test/t4.html', b = await chromium.launch({ args: ['--mute-audio'] });
-const IDS = ['t4.depth', 't4.column', 't4.speed', 't4.throat', 't4.derive'], KINDS = { 't4.depth': ['one', 'one', 'one'], 't4.column': ['one', 'one', 'one'], 't4.speed': ['one', 'one', 'one'], 't4.throat': ['one', 'one', 'one'], 't4.derive': ['depth', 'speed', 'narrow'] }, PLACE = { 't4.depth': [0, 2, 1], 't4.column': [0, 1, 2], 't4.speed': [0, 1, 2], 't4.throat': [1, 0, 4], 't4.derive': [0, 3, 7] }, want = id => KINDS[id].map((k, i) => `${id}:${PLACE[id][i]} ${k}`).join();
+const IDS = ['t4.depth', 't4.column', 't4.speed', 't4.throat', 't4.derive'], KINDS = { 't4.depth': ['one', 'one', 'one'], 't4.column': ['one', 'one', 'one'], 't4.speed': ['one', 'one', 'one'], 't4.throat': ['one', 'one', 'one'], 't4.derive': ['depth', 'speed', 'narrow'] }, PLACE = { 't4.depth': [0, 3, 1], 't4.column': [0, 1, 2], 't4.speed': [0, 5, 3], 't4.throat': [1, 0, 3], 't4.derive': [0, 3, 7] }, want = id => KINDS[id].map((k, i) => `${id}:${PLACE[id][i]} ${k}`).join();
 const LEAST = 41;   // problems to master all five, counted on this page; a sentence of the page that states it must agree
 const start = async p => { const s = p.locator('#practise .mount > button'); await p.waitForTimeout(150); if (await s.count()) await s.click(); await p.waitForSelector('#practise .item'); };
 const open = async (html, set, hash = 'practise') => { const c = await b.newContext({ viewport: { width: W, height: H }, hasTouch: W < 600, reducedMotion: 'reduce' }), p = await c.newPage(); p.setDefaultTimeout(8000); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
@@ -47,7 +47,7 @@ const own = A.includes('--planted') ? { bad: [], n: 0 } : await judge(HTML, Obje
 const RIGHT = 'right = id => Math.min(NEED, sk(id).right || 0)', plants = [
   ['mission', 'a miss costs a right answer', RIGHT, 'right = id => Math.min(NEED, sk(id).clean || 0)', /a miss in each: after answer/],
   ['mission', 'one kind all three times', 'const k = ORDER[id][right(id)];', 'const k = ORDER[id][0];', /three kinds/],
-  ['mission', 'two problems of a mission changed over', "'t4.depth': [0, 2, 1]", "'t4.depth': [0, 1, 2]", /three kinds/],
+  ['mission', 'two problems of a mission changed over', "'t4.depth': [0, 3, 1]", "'t4.depth': [0, 1, 3]", /three kinds/],
   ['mission', 'the rules are back above the problem', '.item.fun-short .meta :is(.streaklab,.streak,.todo),', '', /no rules/],
   ['mission', 'no way to practise more', 'go.nextElementSibling.onclick = run;', 'go.nextElementSibling.remove();', /two ways on/],
   ['not', 'an opened solution counts', RIGHT, 'right = id => Math.min(NEED, sk(id).tries || 0)', /an opened solution/],

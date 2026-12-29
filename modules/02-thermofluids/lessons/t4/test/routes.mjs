@@ -36,14 +36,15 @@ const ROUTES = {
     (g, q) => { const dp = q(1000 * G * g[0] / 1000), t = toV(dp, 1000, q), d = sq(q(2 * G * g[0] / 1000)); return { s: [[dp], t.v2, [...t.v, d]], a: [...t.v, d] }; },
     (g, q) => { const t = toV(g[0], g[1], q); return { s: [t.v2, t.v], a: t.v }; },
     (g, q) => { const [V, a, b] = g, k = q(b / a), rho = q(2 * a / (V * V)); return { s: [[k], [V * q(sq(k))]], a: [V * q(sq(k)), sq(q(2 * b / rho)), sq(q(V * V) * k)] }; },
-    (g, q) => { const [dp, p, T] = g, r = [q(p * 1000 / (R * T)), q(p * 1000 / q(R * T))], t = r.map(x => toV(dp, x, q)); return { s: [r, t.flatMap(x => x.v2), t.flatMap(x => x.v)], a: t.flatMap(x => x.v) }; }],
+    (g, q) => { const [dp, p, T] = g, r = [q(p * 1000 / (R * T)), q(p * 1000 / q(R * T))], t = r.map(x => toV(dp, x, q)); return { s: [r, t.flatMap(x => x.v2), t.flatMap(x => x.v)], a: t.flatMap(x => x.v) }; },
+    (g, q) => { const [V, r] = g, d = [r * q(V * V) / 2, q(r / 2) * q(V * V), r * q(V * V / 2)]; return { s: [[V * V], d], a: d }; }],
   't4.throat': [(g, q) => { const [V, s, r] = g, W = q(V / (s / 100)), d = [r * q(q(W * W) - V * V) / 2, q(r * W * W / 2) - q(r * V * V / 2), q(r / 2) * q((W - V) * (W + V))]; return { s: [[W], d], a: d }; },
     (g, q) => { const [A, dp, r] = g, W = toV(dp, r, q).v.map(q), m = W.flatMap(w => [r * A * w, q(r * A) * w, r * q(A * w)]); return { s: [W, m], a: m }; },
     (g, q) => { const [V, a, b, r] = g, k = [q((a / b) ** 2), q(q(a * a * Math.PI / 4) / q(b * b * Math.PI / 4))], W = k.map(x => q(V * x)), d = W.map(w => r * q(q(w * w) - q(V * V)) / 2000); return { s: [k, W, d], a: d }; },
     (g, q) => { const [, V, p, W, r] = g, d = [q(r * q(W * W - V * V) / 2000), q(q(r * W * W / 2000) - q(r * V * V / 2000))]; return { s: [d, d.map(x => p - x)], a: d.map(x => p - x) }; },
     (g, q) => { const [A, B, dp, r] = g, k = q(1 - q(q(B / A) ** 2)), W = [q(sq(q(2 * dp / (r * k)))), q(sq(q(2 * dp / q(r * k)))), q(sq(q(q(2 * dp / r) / k)))], m = W.map(w => r * B * w); return { s: [[k], W, m], a: m }; }] };
 /* the fastest air, and the water's lowest pressure if the wide pipe has an ordinary supply (200 kPa above the outside air) */
-const FAST = { 't4.speed:0': p => p.ans, 't4.speed:2': p => p.ans, 't4.speed:3': p => p.ans, 't4.speed:4': p => p.ans, 't4.throat:0': p => p.steps[0].v, 't4.throat:1': p => p.steps[0].v, 't4.throat:3': (p, g) => g[3], 't4.throat:4': p => p.steps[1].v };
+const FAST = { 't4.speed:0': p => p.ans, 't4.speed:2': p => p.ans, 't4.speed:3': p => p.ans, 't4.speed:4': p => p.ans, 't4.speed:5': (p, g) => g[0], 't4.throat:0': p => p.steps[0].v, 't4.throat:1': p => p.steps[0].v, 't4.throat:3': (p, g) => g[3], 't4.throat:4': p => p.steps[1].v };
 const near3 = (t, a) => Math.min(Math.abs(t - a), Math.abs(F(3)(t) - a)), plain = s => s.replace(/,(?=\d{3})/g, '').replace(/−/g, '-');
 for (const [id, list] of Object.entries(ROUTES)) {
   ok(/Keep full precision, or at least 4 figures, until the last step/.test(c.JetSkills[id].intro), `${id}: no "at least 4 figures" in the intro`); const range = {};
