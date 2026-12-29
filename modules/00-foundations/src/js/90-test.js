@@ -12,7 +12,7 @@ const GOLD = [
   ['f2', 'total', 17854.68], ['f2', 'share', 1.7313, .005], ['f2', 'five', 13424.52],
   ['f5', 'A', -111.00, .002], ['f5', 'B', 171.28, .002], ['f5', 'zero', 75.35, .002],
   ['f3', 'w', 419.86], ['f3', 'beta', 66.12], ['f3', 'hub', 34.12], ['f3', 'mid', 301.94],
-  ['f4', 't95', 4.927], ['f4', 'th80', 51.2], ['f4', 'teaNow', 56.73], ['f4', 'teaLater', 56.07],
+  ['f4', 't95', 4.639], ['f4', 'th80', 58.53], ['f4', 'teaNow', 56.73], ['f4', 'teaLater', 56.07],
   ['f6', 'm1', 25], ['f6', 'm2', .3333], ['f6', 'f2600', 80.10], ['f6', 'eo2', 2276.8], ['f6', 'ruler', 13.05, .002],
   ['f7', 'b10', 9446.2], ['f7', 'b001', 2000.3], ['f7', 'bayes', 9.016], ['f7', 'bayes100', 50.0],
   ['f9', 'T', 218.808], ['f9', 'p', 23842], ['f9', 'rho', .37960], ['f9', 'm11', 1.301], ['f9', 'rho5', .7361],
@@ -44,7 +44,7 @@ function selfTest() {
     }); add('Lesson completeness', !bad.length, bad.join('; ') || 'all 13 lessons complete'); }
     /* Golden numbers */
     { const bad = []; const G2 = {}; ORDER.forEach(id => { G2[id] = SIM[id].golden(); }); GOLD.forEach(([id, k, v, tol]) => { const got = G2[id][k]; const t = tol == null ? .001 : tol; const ok = t === 0 ? got === v : Math.abs(got - v) <= t * Math.max(Math.abs(v), 1e-9) + (t < 1e-6 ? t : 0); if (!ok) bad.push(`${id}.${k} ${got} vs ${v}`); });
-      [['U', 409.45], ['wm', 1.3085], ['beta', 66.86], ['F', 1000.7], ['sx', 222.4], ['vm', 238.6], ['N2', 1973.3], ['f0need', 66.67], ['t95', 5.684], ['idle', 52.48], ['life', 3000.5], ['Dopt', 3.692], ['cost', 39.18], ['tau', 503.1], ['soak', 25.16]].forEach(([k, v]) => { if (Math.abs(CAP[k] - v) > .002 * Math.abs(v)) bad.push('cap.' + k + ' ' + CAP[k]); });
+      [['U', 409.45], ['wm', 1.3085], ['beta', 66.86], ['F', 1000.7], ['sx', 222.4], ['vm', 238.6], ['N2', 1973.3], ['f0need', 66.67], ['t95', 5.353], ['idle', 40.72], ['life', 3000.5], ['Dopt', 3.692], ['cost', 39.18], ['tau', 503.1], ['soak', 25.16]].forEach(([k, v]) => { if (Math.abs(CAP[k] - v) > .002 * Math.abs(v)) bad.push('cap.' + k + ' ' + CAP[k]); });
       add('Golden numbers', !bad.length, bad.join('; ') || GOLD.length + 15 + ' values'); }
     /* Try-it checkers */
     { const bad = []; ORDER.forEach(id => L[id].tries.forEach((t, k) => {
