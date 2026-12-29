@@ -1,1 +1,6 @@
-{ "tests": {}, "helpers": { "serve.mjs": "the static server the other files start" } }
+{
+  "tests": [],
+  "helpers": {
+    "serve.mjs": "the page server and page opener the tests share"
+  }
+}
