@@ -1,6 +1,7 @@
 /* t4 · the design task's flow: predict, check by hand (graded, with units), test on the live model, answer, explain. This is c4's do.js with
    these changes: its name; steps of 0.1 (cfg.show writes a size, cfg.at gives the size of the hand sums and of the live model's start);
-   a number with a comma is read the way that comes nearer to the answer (T4.nearest). What cfg holds is written at the top of c4's file. */
+   a number with a comma is read the way that comes nearer to the answer (T4.nearest); the closing reason is short, and the learner's own words, the list
+   and the rest of the story stand in a fold under it (explain.fold, explain.more); once the model opens, pad and calculator stand below it. What cfg holds is written at the top of c4's file. */
 (function () {
 'use strict';
 const LP = window.LP, f = LP.f;
@@ -48,7 +49,7 @@ window.T4Do = function (el, c) {
   ask(+rng.value, -1);   // no prediction yet: no specific thrust in the picture either
   el.querySelectorAll('[data-d]').forEach(b => { const d = +b.dataset.d; b.onclick = () => set(+rng.value + (Math.abs(d) === 10 ? d / 2 : d) * c.slider.step); });
   const lock = form => form.querySelectorAll('input, button').forEach(x => { x.disabled = true; });
-  const open = said => { q('.model').hidden = false; set(c.at(pred)); rng.focus({ preventScroll: true }); if (said) { view(said, q('.dz')); return; } q('.model .dh').scrollIntoView({ block: 'start', behavior: 'auto' }); };   // the heading at the top, so the slider and the picture show together
+  const open = said => { q('.model').hidden = false; q('.model').after(q('.tools'), q('.panels')); set(c.at(pred)); rng.focus({ preventScroll: true }); if (said) { view(said, q('.dz')); return; } q('.model .dh').scrollIntoView({ block: 'start', behavior: 'auto' }); };   // the heading at the top, so the slider and the picture show together
   const st = { strokes: [], text: '', calc: '' }, box = k => q('.panel.' + k); LP.escClose(el);
   const answerIn = () => el.querySelector('.hand form:last-of-type input:not(:disabled), form.predict input:not(:disabled), form.final input:not(:disabled)');
   el.querySelectorAll('.tool').forEach(t => { t.onclick = () => { const k = t.dataset.t, p = box(k), on = p.hidden; p.hidden = !on; t.setAttribute('aria-expanded', String(on));
@@ -96,8 +97,9 @@ window.T4Do = function (el, c) {
     w.querySelectorAll('button').forEach(b => { b.onclick = () => { if (b.getAttribute('aria-disabled') === 'true') return;
       if (+b.dataset.k !== x.ans) { b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); fw.className = 'fbw fb bad'; fw.innerHTML = `<strong>Not that one.</strong> ${x.whyNot[+b.dataset.k]}`; view(fw, b); return; }
       w.querySelectorAll('button').forEach(z => { z.setAttribute('aria-disabled', 'true'); z.setAttribute('aria-pressed', String(z === b)); if (z !== b) z.tabIndex = -1; }); b.classList.add('chosen');
-      fw.className = 'fbw fb ok'; fw.innerHTML = `<strong>Yes.</strong> ${x.why}${own.trim() ? `<br><strong>You wrote:</strong> ${esc(own.trim())}<br><strong>Check it against this list:</strong> ${x.list}` : `<br><strong>${x.listOnly}</strong> ${x.list}`}`; c.done();
-      const d = document.createElement('div'); d.className = 'endcard'; d.innerHTML = c.end(); w.after(d); const a = d.querySelector('a'); if (a) setTimeout(() => { a.focus({ preventScroll: true }); view(fw, d); }, 50); }; });
+      fw.className = 'fbw fb ok'; fw.innerHTML = `<strong>Yes.</strong> ${x.why}`; c.done();
+      const more = document.createElement('details'); more.className = 'dis'; more.innerHTML = `<summary>${x.fold}</summary>${own.trim() ? `<p><strong>You wrote:</strong> ${esc(own.trim())}</p><p><strong>Check it against this list:</strong> ${x.list}</p>` : `<p><strong>${x.listOnly}</strong> ${x.list}</p>`}<p>${x.more}</p>`; w.after(more);
+      const d = document.createElement('div'); d.className = 'endcard'; d.innerHTML = c.end(); more.after(d); const a = d.querySelector('a'); if (a) setTimeout(() => { a.focus({ preventScroll: true }); view(fw, d); }, 50); }; });
     const b0 = w.querySelector('button'); b0.focus({ preventScroll: true }); view(w.querySelector('h3'), w.querySelector('.choices')); };
     if (!x.write) { choose(); return; }
     w.innerHTML = `<div class="pad"><label class="dh" for="dwrite">${x.write}</label><textarea id="dwrite" rows="3"></textarea></div><p class="fbs" id="dwritef" aria-live="polite"></p><p><button type="button" class="btn primary">Continue</button></p>`; w.querySelector('textarea').setAttribute('aria-describedby', 'dwritef');
