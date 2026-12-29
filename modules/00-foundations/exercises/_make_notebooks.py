@@ -371,7 +371,7 @@ notebook(
     [
         md("""
 ## The model
-A first-order lag: dN/dt = (N_target - N) / tau. The fan speed N (in % of take-off) chases the target with time constant tau = 1.3 s. Near full speed, thrust goes roughly as **N to the power 2.4** (ESN 011's own engine model). A real slam starts slower than this curve, because the fuel computer holds the fuel back: the model gives the shortest time you could hope for. Exact solution: N(t) = 100 - (100 - N0) e^(-t/tau)."""),
+A first-order lag: dN/dt = (N_target - N) / tau. The fan speed N (in % of take-off) chases the target with time constant tau = 1.3 s. Near full speed, thrust goes roughly as **N to the power 2.4** (ESN 011's own engine model). A real slam starts slower than this curve, because the fuel computer holds the fuel back: the model gives the shortest time you could hope for with this time constant. Exact solution: N(t) = 100 - (100 - N0) e^(-t/tau)."""),
         code('''
 from jetlab.numerics import euler, rk4
 tau, N0 = 1.3, 25.0
@@ -796,7 +796,7 @@ notebook(
     [
         md("""
 ## A stress matrix
-In 2D, sigma = [[sx, t], [t, sy]]. At the blade root: sx = <<sx>> MPa (pull), sy = 0, shear t = 60 MPa. Turn the little cube by theta: the stress on the new faces is **Q sigma Q^T**."""),
+In 2D, sigma = [[sx, t], [t, sy]]. At a fan blade's root, worked as titanium: sx = <<sx>> MPa (pull), sy = 0, shear t = 60 MPa. (ESN 011's own blades are carbon fibre: layers, with no single yield strength.) Turn the little cube by theta: the stress on the new faces is **Q sigma Q^T**."""),
         code('''
 sig = np.array([[<<sx>>, 60.0], [60.0, 0.0]])
 def rotate(sig, deg):
@@ -995,7 +995,7 @@ sheet = []'''),
         task("F11.6b", "... what idle fan speed (%) would make it pass?",
              "answer = None",
              "from scipy.optimize import brentq\nt95 = lambda N0: -tau_spool * np.log((100 - N95) / (100 - N0))\nanswer = brentq(lambda N0: t95(N0) - 5.0, 10, 95)",
-             "**40.7%** (about 12% thrust). Real engines do exactly this: a higher *approach idle* when landing, so a go-around spools fast enough."),
+             "**40.7%** (about a tenth of the thrust). Real engines do exactly this: a higher *approach idle* when landing, so a go-around spools fast enough."),
         task("F11.7", "**Check 7 (f7).** Retirement life for a 1-in-1,000 chance of failure, flights.",
              "answer = None",
              "answer = eta * (-np.log(1 - 0.001)) ** (1 / beta)",

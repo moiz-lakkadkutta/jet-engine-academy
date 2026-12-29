@@ -278,7 +278,7 @@ L.f4 = {
     fa(1, [['5', 's', 'the longest an engine may take from flight idle to 95% of take-off thrust (certification rules: 14 CFR 33.73, EASA CS-E 745)']]),
     sy(2, "The same lazy curve is everywhere in me. A thermocouple reads late because its bead must warm up. A turbine disc takes minutes to heat through, so my tip clearances keep changing long after take-off. Different time constants, one equation."),
     sy(2, `What sets my τ? Spare torque and inertia. To speed the fan up by 500 rpm every second needs ${NUM.J1} kg·m² × 52.4 rad/s² = ${fmt(ENG.J1 * 500 * 2 * PI / 60 / 1000, 1)} kN·m of torque over and above the ${NUM.qfan} kN·m it takes just to keep turning.`),
-    sy(2, "A real engine is not exactly first order: the controller holds fuel back so the compressor does not stall. So a full slam starts slower than this curve and takes longer. The curve fits the last stretch, and gives the shortest time you could hope for.", { small: true })
+    sy(2, "A real engine is not exactly first order: the controller holds fuel back so the compressor does not stall. So a full slam starts slower than this curve and takes longer. The curve fits the last stretch, and gives the shortest time you could hope for with this time constant.", { small: true })
   ],
   maths: [
     ['steps', 1, [
@@ -330,7 +330,7 @@ L.f6 = {
   intu: [
     sy(1, "Your turn to be the gust. Drag the push rhythm slowly up towards 1, where each push lands exactly in step with my blade's own sway, and watch the tip on the stage. Then keep going, past it."),
     ins(1, 'f6a'),
-    sy(1, "Did you see the spike? Titanium barely damps itself: ζ is about 0.002, so at resonance every push is multiplied by 250. A 100 N flutter of air acts like 25 kN, roughly the weight of two small cars hanging off one blade."),
+    sy(1, "Did you see the spike? A bare titanium blade barely damps itself: ζ is about 0.002, so at resonance every push is multiplied by 250. A 100 N flutter of air acts like 25 kN, roughly the weight of two small cars hanging off one blade."),
     pr(1, { id: 'washer', ww: true, q: "A washing machine shudders as it speeds up through one particular speed. If we keep spinning a slightly unbalanced rotor faster and faster, well past that speed, its shaking will…", o: ['Keep getting worse', 'Settle to a small, steady wobble', 'Stay the same as at the bad speed'], a: 1, act: 'f6wash',
       r: ["Settle.", "Far above resonance the rotor stops fighting and simply spins around its own centre of mass. Faster is calmer. Many of my shafts are designed to run above their first critical speed, passing through it quickly with oil-film dampers to help."] }),
     sy(2, "One rhythm is the easy case. I spin at every speed from idle to take-off, and every push speeds up with me. The Campbell diagram puts all of it on one page: drag the fan speed and look for the rings where my blade's note meets a rhythm of pushes."),
