@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<!-- built by tools/build-units.mjs from modules/06-combustion-fuels-emissions/lessons/b1/ (index.html, watch.html); inlined: kit/ui/tokens.css, kit/lesson/player.css, kit/story/story.js, kit/course/concepts.js, kit/course/course.js, kit/reference/reference.js, kit/lesson/player.js, kit/lesson/skills-runtime.js, docs/lessons/foundations/skills.js, modules/06-combustion-fuels-emissions/lessons/b1/skills.js, kit/lesson/practice.js, modules/06-combustion-fuels-emissions/lessons/b1/calc.js, kit/ui/temp.js, kit/lesson/pics.js, modules/06-combustion-fuels-emissions/lessons/b1/pics/common.js, kit/fun/missions.js, kit/fun/short.js, modules/06-combustion-fuels-emissions/lessons/b1/fun/missions.js, kit/fun/look.css, modules/06-combustion-fuels-emissions/lessons/b1/fun/look.css, kit/fun/open.js, modules/06-combustion-fuels-emissions/lessons/b1/fun/open-voice.js, modules/06-combustion-fuels-emissions/lessons/b1/fun/open.js, modules/06-combustion-fuels-emissions/lessons/b1/lesson.js, kit/fun/find.js, modules/06-combustion-fuels-emissions/lessons/b1/fun/quiet.js, kit/ui/theme.js, kit/lesson/unit.css, kit/fonts/inter-tight.woff2, kit/fonts/instrument-serif.woff2, kit/fonts/jetbrains-mono.woff2, kit/fonts/fonts.json. Edit the sources, not this file. -->
+<!-- built by tools/build-units.mjs from modules/06-combustion-fuels-emissions/lessons/b1/ (index.html, watch.html); inlined: kit/ui/tokens.css, kit/lesson/player.css, kit/story/story.js, kit/course/concepts.js, kit/course/course.js, kit/reference/reference.js, kit/lesson/player.js, kit/lesson/skills-runtime.js, docs/lessons/foundations/skills.js, modules/06-combustion-fuels-emissions/lessons/b1/skills.js, kit/lesson/practice.js, modules/06-combustion-fuels-emissions/lessons/b1/calc.js, kit/ui/temp.js, kit/lesson/pics.js, modules/06-combustion-fuels-emissions/lessons/b1/pics/common.js, modules/06-combustion-fuels-emissions/lessons/b1/pics/atoms.js, modules/06-combustion-fuels-emissions/lessons/b1/pics/fire.js, modules/06-combustion-fuels-emissions/lessons/b1/pics/do.js, modules/06-combustion-fuels-emissions/lessons/b1/do.js, kit/fun/missions.js, kit/fun/short.js, modules/06-combustion-fuels-emissions/lessons/b1/fun/missions.js, kit/fun/look.css, modules/06-combustion-fuels-emissions/lessons/b1/fun/look.css, kit/fun/open.js, modules/06-combustion-fuels-emissions/lessons/b1/fun/open-voice.js, modules/06-combustion-fuels-emissions/lessons/b1/fun/open.js, modules/06-combustion-fuels-emissions/lessons/b1/lesson.js, kit/fun/find.js, modules/06-combustion-fuels-emissions/lessons/b1/fun/quiet.js, kit/ui/theme.js, kit/lesson/unit.css, kit/fonts/inter-tight.woff2, kit/fonts/instrument-serif.woff2, kit/fonts/jetbrains-mono.woff2, kit/fonts/fonts.json. Edit the sources, not this file. -->
 <html lang="en">
 <head>
 <script>(function(){var d=document.documentElement,m=/(?:^#|[&,;])theme[=-](light|dark)\b/.exec(location.hash),t=m&&m[1];if(!t)try{t=localStorage.getItem('jet-theme')}catch(e){}if(t==='light'||t==='dark')d.classList.add('theme-'+t)})();</script>
@@ -592,22 +592,23 @@ header .hkeys{display:none;font-size:var(--fs-min);color:var(--ink-3)}
 <style data-src="modules/06-combustion-fuels-emissions/lessons/b1/index.html">
   body{display:block}
   .wrap{max-width:880px;margin:0 auto;padding:var(--sp-5) var(--sp-4) var(--sp-6)}
-  .top{display:flex;align-items:baseline;gap:var(--sp-3);flex-wrap:wrap}
+  .top{display:flex;align-items:baseline;gap:var(--sp-3);flex-wrap:wrap;align-self:stretch}
   .top h1{font-family:var(--f-serif);font-weight:400;font-size:var(--fs-display);margin:0;flex:1}
   .top a{color:var(--ink-2);display:inline-flex;align-items:center;min-height:44px}
   .uid{font-family:var(--f-mono);font-size:.8em;letter-spacing:.02em}
   .lede{color:var(--ink-2);line-height:1.55;margin:var(--sp-3) 0 var(--sp-4)}
-  .due{display:block;padding:var(--sp-3) var(--sp-4);border-radius:var(--r-m);border:1px solid var(--accent);color:var(--ink);text-decoration:none;margin-bottom:var(--sp-4)}
+  .due{display:block;padding:var(--sp-3) var(--sp-4);border-radius:var(--r-m);border:1px solid var(--ink-2);color:var(--ink);text-decoration:none;margin-bottom:var(--sp-4)}
   .due[hidden]{display:none}
-  ol.parts{list-style:none;padding:0;margin:0 0 var(--sp-5);display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2)}
+  ol.parts{list-style:none;padding:0;margin:0 0 var(--sp-5);align-self:stretch;display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2)}
   ol.parts a{display:block;padding:var(--sp-2) var(--sp-3);border-radius:var(--r-m);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:var(--fs-min);line-height:1.35}
   ol.parts a b{display:block;font-size:var(--fs-body)}
   ol.parts a.ok{border-color:var(--ink-2);background:var(--stage-raise)}
-  ol.parts a.ok b::after{content:" ✓";color:var(--accent-text)}
+  ol.parts a.ok b::after{content:" ✓";color:var(--ink)}
   @media (max-width:600px){ol.parts{grid-template-columns:1fr 1fr}}
-  section.part{margin:var(--sp-6) 0;scroll-margin-top:var(--sp-4)}
+  section.part{margin:var(--sp-6) 0;scroll-margin-top:var(--sp-4);align-self:stretch}
   section.part h2{font-size:var(--fs-h3);font-weight:600;margin:0 0 var(--sp-1)}
   section.part .why{color:var(--ink-2);margin:0 0 var(--sp-3);font-size:var(--fs-body);line-height:1.5}
+  .mount > .btn{text-align:center;padding:10px var(--sp-4);line-height:1.3}
   .mount{display:flex;justify-content:center}
   .gate{color:var(--ink-2);line-height:1.55;border-top:1px solid var(--line);padding-top:var(--sp-4)}
   .gate:focus{outline:none;box-shadow:var(--focus-ring);border-radius:6px;padding-left:var(--sp-3);padding-right:var(--sp-3)}
@@ -617,7 +618,7 @@ header .hkeys{display:none;font-size:var(--fs-min);color:var(--ink-3)}
   @media (max-width:700px){.gate .skills li{flex-direction:column;gap:2px}.gate .skills li .st{color:var(--ink-3)}}
   .gate .skills li span:first-child{flex:1}
   .opt{font-size:var(--fs-min);font-weight:400;color:var(--ink-3);border:1px solid var(--line);border-radius:var(--r-pill);padding:0 var(--sp-2);margin-left:var(--sp-2)}
-  .key{margin:var(--sp-5) 0;color:var(--ink-2);line-height:1.5}
+  .key{margin:var(--sp-5) 0;color:var(--ink-2);line-height:1.5;align-self:stretch}
   .key summary{cursor:pointer;color:var(--ink);font-weight:600}
   .key dl{display:grid;grid-template-columns:9em 1fr;gap:var(--sp-2) var(--sp-3);margin:var(--sp-3) 0 0;font-size:var(--fs-min)}
   .key dt{color:var(--ink);font-weight:600}.key dd{margin:0}
@@ -629,7 +630,21 @@ header .hkeys{display:none;font-size:var(--fs-min);color:var(--ink-3)}
   .key th,.key td{text-align:left;padding:var(--sp-1) var(--sp-3) var(--sp-1) 0;border-bottom:1px solid var(--line);vertical-align:top}
   .key th{color:var(--ink);font-weight:600}
   .gate .res{margin:var(--sp-3) 0}
-  .mini-link{min-height:44px;background:none;border:none;color:var(--ink-3);text-decoration:underline;cursor:pointer;font:inherit;font-size:var(--fs-min)}
+  .item.design .rd.ok,.item.design .rd.no{box-shadow:none}
+  .item.design .dh{font:600 var(--fs-body) var(--f-ui);margin:var(--sp-4) 0 var(--sp-2);line-height:1.35}
+  .item.design label.dh{display:block}
+  .item.design .fbs:empty{display:none}
+  .item.design .choices.judge{display:grid;gap:var(--sp-2)}.item.design .choices.judge button{text-align:left;padding:var(--sp-2) var(--sp-4);line-height:1.4}
+  .item.design .mini.show{display:block;margin-top:var(--sp-2)}
+  .item.design .ways{display:flex;flex-wrap:wrap;gap:var(--sp-3)}
+  .item.design .tools{margin:var(--sp-3) 0}
+  @media (max-width:600px){.item.design .slider{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2)}.item.design .slider>*{order:1}.item.design .slider label{grid-column:1/-1;order:0}.item.design .slider input[type=range]{grid-column:1/-1;order:5}.item.design .slider .live,.item.design .slider output{grid-column:1/-1;order:6}}
+  .item.design .mini{min-width:48px;min-height:44px;border-radius:var(--r-pill);border:var(--s-border);background:var(--surface);color:var(--s-ink);font:600 var(--fs-min) var(--f-ui)}
+  .item.design input[type=range]{accent-color:var(--s-ink)}
+  @media (min-width:900px){.item.design .slider{position:static;background:transparent}}
+  .hand .choices{display:grid;gap:8px;margin-block:8px}
+  .fam{max-width:480px;margin-block:12px}.fam svg{width:100%;height:auto}
+  .mini-link{min-height:44px;background:none;border:none;padding-inline:0;color:var(--ink-3);text-decoration:underline;cursor:pointer;font:inherit;font-size:var(--fs-min)}
 </style>
 <script data-src="kit/story/story.js">
 
@@ -4253,161 +4268,215 @@ K.add(S);
 
 
 
+
 (function () {
 'use strict';
 const K = window.JetSkillsRT;
-const { sig, span, cycle, rel } = K;
+const { sig, cycle, span, rel, pick } = K;
 const S = {};
 
-const pv = (key, a, o) => { const m = window.JetFun && window.JetFun.kind ? window.JetFun.kind(key, a) : -1, i = m >= 0 ? m : o && o.first ? 0 : -1; if (i < 0) return cycle(key, a); if (m >= 0) K.bags[key] = []; K.LASTV = key + ':' + i; K.LASTN = a.length; return a[i]; };
+const asked = (key, a) => window.JetFun && window.JetFun.kind ? window.JetFun.kind(key, a) : -1;
+let PIN = null;
+const pv = (key, a, o) => { if (PIN !== null) { K.LASTV = key + ':' + PIN; K.LASTN = a.length; return a[PIN]; } const m = asked(key, a); if (m >= 0) { K.bags[key] = []; K.LASTV = key + ':' + m; K.LASTN = a.length; return a[m]; }
+  if (o && o.first) { K.LASTV = key + ':0'; K.LASTN = a.length; return a[0]; } return cycle(key, a); };
+const p3 = v => +v.toPrecision(3), p4 = v => +v.toPrecision(4), s3 = v => v === 0 ? 0 : 0.5 * 10 ** (Math.floor(Math.log10(Math.abs(v))) - 2);
+const WC = 44, WH = 18, WO = 32, OX = 0.233;
+const W3 = [['carbon atom', 12, ''], ['hydrogen atom', 1, ''], ['oxygen atom', 16, '']], SHARE = ['oxygen in air, by mass', 23.3, '%'];
+
+const LOW = '₀₁₂₃₄₅₆₇₈₉', sub = n => n === 1 ? '' : String(n).split('').map(c => LOW[c]).join(''), fx = (x, y) => (x ? 'C' + sub(x) : '') + 'H' + sub(y);
+
+const FU = {
+  kero: { n: 'kerosene', avg: true, mol: [[12, 23], [11, 21], [11, 22], [12, 24], [13, 25], [10, 20]] },
+  petrol: { n: 'petrol', avg: true, mol: [[8, 18], [8, 16], [7, 14], [8, 15], [7, 13]] },
+  gas: { n: 'methane', mol: [[1, 4]] },
+  camp: { n: 'camping gas', avg: true, mol: [[3, 8], [4, 10]] },
+  wax: { n: 'candle wax', avg: true, mol: [[25, 52], [24, 50], [27, 56]] },
+  weld: { n: 'acetylene', mol: [[2, 2]] },
+  h2: { n: 'hydrogen', mol: [[0, 2]] }
+};
+const fuel = (r, k, o) => { const d = FU[k], [x, y] = o && o.first ? d.mol[0] : pick(r, d.mol), m = 12 * x + y, n = x + y / 4;
+  return { ...d, x, y, m, nO: n, f: fx(x, y), name: d.avg ? `${d.n}, on average ${fx(x, y)}` : `${d.n}, ${fx(x, y)}`, ox: n * WO / m, co2: x * WC / m, h2o: y / 2 * WH / m, air: n * WO / m / OX }; };
+const wt = e => `${e.x ? `${e.x === 1 ? '' : e.x + ' × '}12 + ` : ''}${e.y} × 1`;
+
 
 S['b1.count'] = {
-  title: "Count what a fuel needs and makes", unit: 'b1',
-
+  title: 'Count what a fuel needs and makes', unit: 'b1',
   gen(r, o) {
-    const m = span(r, 20, 1500, 1), t = span(r, 10, 600, 1), M = m * t, hints = ['Mass = mass flow × time.', 'kg/s × s = kg.'];
-    return pv('b1.count', [
-      () => ({ ctx: `Placeholder problem. A duct passes ${sig(m)} kg/s of air for ${sig(t)} s. How many kilograms of air pass?`,
-        givens: [['mass flow ṁ', m, 'kg/s'], ['time t', t, 's']],
-        steps: [{ label: 'Mass', show: `${sig(m)} kg/s × ${sig(t)} s`, v: M, unit: 'kg' }],
-        ask: 'Mass', ans: M, unit: 'kg', tol: rel(M, 0.005),
-        traps: [[m / t, 'Multiply, do not divide: kg/s × s = kg.'], [M * 60, 'The time is already in seconds: no factor of 60.']],
-        hints, sense: 'Placeholder sense check: answers here run from 100 to 1,000,000 kg.' }),
-      () => ({ ctx: `Placeholder problem. A duct passes ${sig(m)} kg/s of air. In what time do ${sig(M)} kg pass?`,
-        givens: [['mass flow ṁ', m, 'kg/s'], ['mass M', M, 'kg']],
-        steps: [{ label: 'Time', show: `${sig(M)} kg ÷ ${sig(m)} kg/s`, v: t, unit: 's' }],
-        ask: 'Time', ans: t, unit: 's', tol: rel(t, 0.005),
-        traps: [[m / M, 'Inverted: divide the mass by the mass flow.'], [t / 60, 'That is in minutes. Give it in seconds.']],
-        hints, sense: 'Placeholder sense check: answers here run from 9 to 601 s.' }),
-      () => ({ ctx: `Placeholder problem. ${sig(M)} kg of air pass through a duct in ${sig(t)} s. What is the mass flow?`,
-        givens: [['mass M', M, 'kg'], ['time t', t, 's']],
-        steps: [{ label: 'Mass flow', show: `${sig(M)} kg ÷ ${sig(t)} s`, v: m, unit: 'kg/s' }],
-        ask: 'Mass flow', ans: m, unit: 'kg/s', tol: rel(m, 0.005),
-        traps: [[t / M, 'Inverted: divide the mass by the time.'], [m * 60, 'That is for one minute. Give it for one second.']],
-        hints, sense: 'Placeholder sense check: answers here run from 19 to 1,501 kg/s.' })
-    ], o)();
+    const [m, k] = pv('b1.count', ['oxygen:gas', 'water:camp', 'back:petrol', 'left:camp', 'oxygen:kero', 'water:h2', 'left:gas', 'oxygen:petrol', 'back:wax', 'water:kero', 'oxygen:h2', 'left:kero'], o).split(':');
+    const e = fuel(r, k, o), N = m === 'oxygen' && o && o.first ? 2 : k === 'kero' ? 2 * span(r, 2, 60, 1) : span(r, 3, 160, 1), one = e.nO, all = N * one;
+    const ctx = `${sig(N)} molecules of ${e.name}, burn completely.`;
+    if (m === 'water') { const ans = N * e.y / 2;
+      return { m, ctx: `${ctx} How many molecules of water, H₂O, come out?`, givens: [['fuel molecules', N, ''], ['H atoms in each', e.y, '']],
+        steps: [{ label: 'Water from one fuel molecule', show: `${e.y} H atoms ÷ 2`, v: e.y / 2, unit: '', traps: [[e.y, 'Each H₂O takes two H atoms: divide by 2.']] }, { label: 'Water from all of them', show: `${sig(N)} × ${sig(e.y / 2)}`, v: ans, unit: 'molecules' }],
+        ask: 'Water molecules', ans, unit: 'molecules', tol: s3(ans), traps: [[N * e.y, 'Each H₂O takes two H atoms: divide by 2.'], [e.y / 2, `That is for one fuel molecule. There are ${sig(N)}.`], [N * e.y / 4, 'That is the oxygen for the hydrogen. Water: one for every two H atoms.'], ...(e.x ? [[N * e.x, 'That counts the carbon, so it is the CO₂. Water comes from the hydrogen.']] : [])],
+        hints: ['Look at the hydrogen only: H₂O holds two H atoms.', 'One fuel molecule first, then all of them.'], sense: `Every H atom is in the water now: ${sig(ans)} × 2 = ${sig(N * e.y)}.` }; }
+    if (m === 'back') { const a = N * e.x, b = N * e.y / 2, ans = a + b / 2;
+      return { m, ctx: `A fuel burns completely, and nothing is left over. ${sig(a)} molecules of CO₂ and ${sig(b)} molecules of H₂O come out. How many oxygen molecules, O₂, went in?`, givens: [['CO₂ molecules out', a, ''], ['H₂O molecules out', b, '']],
+        steps: [{ label: 'Oxygen atoms that came out', show: `2 × ${sig(a)} + ${sig(b)}`, v: 2 * a + b, unit: '', traps: [[a + b, 'CO₂ holds two oxygen atoms, not one.'], [2 * (a + b), 'H₂O holds only one oxygen atom.']] }, { label: 'Oxygen molecules', show: `${sig(2 * a + b)} ÷ 2`, v: ans, unit: 'molecules' }],
+        ask: 'O₂ molecules', ans, unit: 'molecules', tol: s3(ans), traps: [[2 * a + b, 'Those are oxygen atoms. An O₂ molecule holds two: divide by 2.'], [a + b, 'H₂O holds only one oxygen atom, so it needs half an O₂.'], [a, 'That is the oxygen in the CO₂. The water needs some too.'], [2 * a + 2 * b, 'Count the atoms: two in each CO₂, one in each H₂O. Then divide by 2.'], [(a + b) / 2, 'CO₂ holds two oxygen atoms, not one.']],
+        hints: ['No atom is lost: count the oxygen atoms in what came out.', 'Two in each CO₂, one in each H₂O. An O₂ molecule holds two.'], sense: 'You did not need to know the fuel: what comes out tells you what went in.' }; }
+    if (m === 'left') { const more = Math.max(1, Math.round(all * span(r, 0.2, 1.6, 0.1))), G = Math.ceil(all) + more, ans = G - all;
+      return { m, ctx: `${sig(N)} molecules of ${e.name}, burn completely among ${sig(G)} molecules of oxygen, O₂. How many O₂ molecules are left over?`, givens: [['fuel molecules', N, ''], ['O₂ molecules at the start', G, '']],
+        steps: [{ label: 'O₂ for one fuel molecule', show: `${e.x} + ${e.y} ÷ 4`, v: one, unit: '', traps: [[e.x + e.y / 2, 'Each H₂O needs one oxygen atom: half an O₂. So divide H by 4.'], [2 * one, 'Those are atoms. An O₂ molecule holds two.']] }, { label: 'O₂ used', show: `${sig(N)} × ${sig(one)}`, v: all, unit: 'molecules' }, { label: 'O₂ left', show: `${sig(G)} − ${sig(all)}`, v: ans, unit: 'molecules' }],
+        ask: 'O₂ molecules left', ans, unit: 'molecules', tol: s3(ans), traps: [[all, 'That is the oxygen used. How much is left?'], [G - N, 'One fuel molecule needs more than one O₂: count its atoms.'], [G - one, `That is for one fuel molecule. There are ${sig(N)}.`], [G - N * (e.x + e.y / 2), 'Each H₂O needs half an O₂: divide H by 4.']],
+        hints: ['First count the O₂ that one fuel molecule needs: C + H ÷ 4.', 'Then all the fuel molecules. Then take that away from the start.'], sense: `${sig(100 * ans / G, 2)} % of the oxygen goes out again, unused: this fire has oxygen to spare.` }; }
+    return { m, ctx: `${ctx} How many molecules of oxygen, O₂, do they need?`, givens: [['fuel molecules', N, ''], ['C atoms in each', e.x, ''], ['H atoms in each', e.y, '']],
+      steps: [...(o && o.first ? [{ label: 'O₂ for the carbon of one molecule', show: `${e.x} C, one O₂ each`, v: e.x, unit: '' }, { label: 'O₂ for its hydrogen', show: `${e.y} H ÷ 4`, v: e.y / 4, unit: '', traps: [[e.y / 2, 'Each H₂O needs one oxygen atom: half an O₂. So divide H by 4.']] }] : [{ label: 'O₂ for one fuel molecule', show: `${e.x} + ${e.y} ÷ 4`, v: one, unit: '', traps: [[e.x + e.y / 2, 'Each H₂O needs one oxygen atom: half an O₂. So divide H by 4.'], [2 * one, 'Those are atoms. An O₂ molecule holds two.']] }]), { label: 'O₂ for all of them', show: `${sig(N)} × ${sig(one)}`, v: all, unit: 'molecules' }],
+      ask: 'O₂ molecules', ans: all, unit: 'molecules', tol: s3(all), traps: [[2 * all, 'Those are oxygen atoms. An O₂ molecule holds two: divide by 2.'], [N * (e.x + e.y / 2), 'Each H₂O needs one oxygen atom: half an O₂. So divide H by 4.'], [one, `That is for one fuel molecule. There are ${sig(N)}.`], [N * (e.x + e.y), 'Two H atoms share one oxygen atom, and an O₂ holds two: divide H by 4.'], ...(e.x ? [[N * e.x, 'That is enough for the carbon. The hydrogen needs oxygen too.']] : [])],
+      hints: ['Each C takes one O₂. Every four H take one O₂.', 'One fuel molecule first, then all of them.'], sense: e.x ? `Of that, ${sig(N * e.x)} go into CO₂ and ${sig(N * e.y / 4)} into water.` : 'Hydrogen holds no carbon, so only water comes out.' };
   }
 };
 
+
+const USE = {
+  jet: { k: 'kero', a: 'An airliner', F: [900, 5500, 10], when: 'on a short flight' }, car: { k: 'petrol', a: 'A car', F: [20, 48, 0.1], when: 'on one tank' }, cook: { k: 'gas', a: 'A gas cooker', F: [2, 14, 0.02], when: 'in a month' },
+  stove: { k: 'camp', a: 'A camping stove', F: [0.2, 1.8, 0.005], when: 'on a trip' }, heli: { k: 'kero', a: 'A helicopter', F: [150, 600, 1], when: 'on a rescue flight' }, rocket: { k: 'h2', a: 'A rocket stage', F: [1500, 9000, 10], when: 'on its way up' }, candle: { k: 'wax', a: 'A large candle', F: [0.2, 1.2, 0.002], when: 'until it is gone' }
+};
 S['b1.weigh'] = {
-  title: "Weigh what goes in and comes out", unit: 'b1',
-
+  title: 'Weigh what goes in and comes out', unit: 'b1',
   gen(r, o) {
-    const m = span(r, 20, 1500, 1), t = span(r, 10, 600, 1), M = m * t, hints = ['Mass = mass flow × time.', 'kg/s × s = kg.'];
-    return pv('b1.weigh', [
-      () => ({ ctx: `Placeholder problem. A duct passes ${sig(m)} kg/s of air for ${sig(t)} s. How many kilograms of air pass?`,
-        givens: [['mass flow ṁ', m, 'kg/s'], ['time t', t, 's']],
-        steps: [{ label: 'Mass', show: `${sig(m)} kg/s × ${sig(t)} s`, v: M, unit: 'kg' }],
-        ask: 'Mass', ans: M, unit: 'kg', tol: rel(M, 0.005),
-        traps: [[m / t, 'Multiply, do not divide: kg/s × s = kg.'], [M * 60, 'The time is already in seconds: no factor of 60.']],
-        hints, sense: 'Placeholder sense check: answers here run from 100 to 1,000,000 kg.' }),
-      () => ({ ctx: `Placeholder problem. A duct passes ${sig(m)} kg/s of air. In what time do ${sig(M)} kg pass?`,
-        givens: [['mass flow ṁ', m, 'kg/s'], ['mass M', M, 'kg']],
-        steps: [{ label: 'Time', show: `${sig(M)} kg ÷ ${sig(m)} kg/s`, v: t, unit: 's' }],
-        ask: 'Time', ans: t, unit: 's', tol: rel(t, 0.005),
-        traps: [[m / M, 'Inverted: divide the mass by the mass flow.'], [t / 60, 'That is in minutes. Give it in seconds.']],
-        hints, sense: 'Placeholder sense check: answers here run from 9 to 601 s.' }),
-      () => ({ ctx: `Placeholder problem. ${sig(M)} kg of air pass through a duct in ${sig(t)} s. What is the mass flow?`,
-        givens: [['mass M', M, 'kg'], ['time t', t, 's']],
-        steps: [{ label: 'Mass flow', show: `${sig(M)} kg ÷ ${sig(t)} s`, v: m, unit: 'kg/s' }],
-        ask: 'Mass flow', ans: m, unit: 'kg/s', tol: rel(m, 0.005),
-        traps: [[t / M, 'Inverted: divide the mass by the time.'], [m * 60, 'That is for one minute. Give it for one second.']],
-        hints, sense: 'Placeholder sense check: answers here run from 19 to 1,501 kg/s.' })
-    ], o)();
+    const [m, k] = pv('b1.weigh', ['co2:jet', 'sum:car', 'back:heli', 'oxygen:cook', 'water:rocket', 'co2:car', 'sum:jet', 'oxygen:stove', 'back:stove', 'co2:candle', 'oxygen:rocket', 'water:cook'], o).split(':');
+    const u = USE[k], e = fuel(r, u.k, o), F = +span(r, ...u.F).toFixed(3), head = `${u.a} burns ${sig(F)} kg of fuel ${u.when}. The fuel is ${e.name}.`;
+    const mass = { label: 'Weight of one fuel molecule', show: wt(e), v: e.m, unit: '', traps: e.x ? [[e.x + e.y, 'That counts the atoms. A carbon atom weighs 12, not 1.']] : [] };
+    if (m === 'sum') { const c = p4(F * e.co2), w = p4(F * e.h2o), ans = c + w - F;
+      return { m, ctx: `${u.a} burns ${sig(F)} kg of ${e.n} ${u.when}. The fuel burns completely, and ${sig(c)} kg of CO₂ and ${sig(w)} kg of water come out. How many kilograms of oxygen did the fire take from the air?`, givens: [['fuel', F, 'kg'], ['CO₂ out', c, 'kg'], ['water out', w, 'kg']],
+        steps: [{ label: 'All that came out', show: `${sig(c)} + ${sig(w)} kg`, v: c + w, unit: 'kg' }, { label: 'Oxygen = out − fuel', show: `${sig(c + w)} − ${sig(F)} kg`, v: ans, unit: 'kg', via: q => [q(c + w) - F] }],
+        ask: 'Oxygen', ans, unit: 'kg', tol: rel(ans, 0.006), via: q => [q(c + w) - F], traps: [[c + w, 'That is all that came out. The fuel is in it too: take it away.'], [c - F, 'The water holds oxygen too: add it first.'], [c + w + F, 'Take the fuel away: it went in, beside the oxygen.'], [F, 'More oxygen than fuel goes in. Weigh what came out.']],
+        hints: ['Nothing is lost: what goes in weighs as much as what comes out.', 'Fuel + oxygen = CO₂ + water.'], sense: `So ${sig(ans / F, 3)} kg of oxygen joined each kilogram of fuel. That is why the exhaust weighs more than the fuel.` }; }
+    if (m === 'back') { const c = p3(F * e.co2), ans = c / e.co2;
+      return { m, ctx: `${u.a} makes ${sig(c)} kg of CO₂ ${u.when}. The fuel is ${e.name}. It burns completely. How many kilograms of fuel is that?`, givens: [['CO₂', c, 'kg'], ...W3],
+        steps: [mass, { label: 'CO₂ for each kg of fuel', show: `${e.x} × 44 ÷ ${sig(e.m)}`, v: e.co2, unit: 'kg', traps: [[12 * e.x / e.m, 'That is the carbon alone. A CO₂ weighs 12 + 2 × 16 = 44.']] }, { label: 'Fuel', show: `${sig(c)} ÷ ${sig(e.co2)}`, v: ans, unit: 'kg', via: q => [c / q(e.co2)] }],
+        ask: 'Fuel', ans, unit: 'kg', tol: rel(ans, 0.006), via: q => [c / q(e.co2)], traps: [[c * e.co2, 'The fuel weighs less than its CO₂: divide.'], [c, 'The CO₂ weighs more than the fuel: oxygen joined the carbon.'], [c * 12 / 44, 'That is the carbon in the CO₂. The fuel holds hydrogen as well.'], [c * e.m / (12 * e.x), 'That is the carbon alone. A CO₂ weighs 12 + 2 × 16 = 44.']],
+        hints: ['First find the CO₂ that one kilogram of this fuel makes.', 'Then ask how many times that goes into the CO₂ you have.'], sense: `The CO₂ weighs ${sig(e.co2, 3)} times as much as the fuel.` }; }
+    const T = { co2: { q: 'How many kilograms of CO₂ come out?', ask: 'CO₂', n: e.x, w: WC, wf: '12 + 2 × 16', what: 'CO₂', per: e.co2, alone: 12 * e.x / e.m, aloneMsg: 'That is the carbon alone. Each carbon takes two oxygen atoms with it: 12 + 2 × 16 = 44.', bad: 28, badMsg: 'CO₂ holds two oxygen atoms: 12 + 2 × 16 = 44.' },
+      water: { q: 'How many kilograms of water come out?', ask: 'Water', n: e.y / 2, w: WH, wf: '2 × 1 + 16', what: 'H₂O', per: e.h2o, alone: e.y / e.m, aloneMsg: 'That is the hydrogen alone. Every two H take one oxygen atom: 2 + 16 = 18.', bad: 17, badMsg: 'H₂O holds two H atoms: 2 × 1 + 16 = 18.' },
+      oxygen: { q: 'How many kilograms of oxygen does it need?', ask: 'Oxygen', n: e.nO, w: WO, wf: '2 × 16', what: 'O₂', per: e.ox, alone: e.nO * 16 / e.m, aloneMsg: 'An O₂ molecule holds two atoms: it weighs 2 × 16 = 32.', bad: 8, badMsg: 'An oxygen atom weighs 16, and O₂ holds two: 32.' } }[m], ans = F * T.per;
+    return { m, ctx: `${head} It burns completely. ${T.q}`, givens: [['fuel', F, 'kg'], ...W3],
+      steps: [mass, { label: `${T.what} for each fuel molecule`, show: m === 'co2' ? `one for each C` : m === 'water' ? `${e.y} H ÷ 2` : `${e.x} + ${e.y} ÷ 4`, v: T.n, unit: '', traps: m === 'oxygen' ? [[e.x + e.y / 2, 'Each H₂O needs half an O₂: divide H by 4.']] : m === 'water' ? [[e.y, 'Each H₂O takes two H atoms: divide by 2.']] : [] },
+        { label: `${T.ask} for each kg of fuel`, show: `${sig(T.n)} × ${T.w} ÷ ${sig(e.m)}`, v: T.per, unit: 'kg', traps: [[T.alone, T.aloneMsg], [1 / T.per, 'Inverted: the fuel goes below the line.']] }, { label: T.ask, show: `${sig(F)} kg × ${sig(T.per)}`, v: ans, unit: 'kg', via: q => [F * q(T.per)] }],
+      ask: T.ask, ans, unit: 'kg', tol: rel(ans, 0.006), via: q => [F * q(T.per)],
+      traps: [[T.per, `That is for one kilogram of fuel. Multiply by ${sig(F)}.`], [F * T.alone, T.aloneMsg], [F * T.n, 'That compares molecules. They do not weigh the same: use their weights.'], ...(T.n === 1 ? [] : [[F * T.w / e.m, `One fuel molecule makes or needs ${sig(T.n)} of them, not one.`]]), [F, 'Fuel and exhaust do not weigh the same: oxygen joins in.'], [F * T.n * T.bad / e.m, T.badMsg], [F / T.per, 'Multiply: each kilogram of fuel has this much.']],
+      hints: [`Weigh one fuel molecule. Then weigh all the ${T.what} that belongs to it: ${T.what} weighs ${T.wf} = ${T.w}.`, 'Divide the second by the first: that is for one kilogram of fuel. Then take all the fuel.'],
+      sense: `That is ${sig(T.per, 3)} kg for each kilogram of fuel.${m === 'water' ? ' You do not see it: it leaves as a hot gas.' : m === 'co2' ? ' It weighs more than the fuel, because oxygen has joined the carbon.' : ''}` };
   }
 };
 
+
+const FLOW = {
+  air: { k: 'kero', a: 'An airliner’s engine at cruise', F: [0.4, 1.1, 0.01] }, biz: { k: 'kero', a: 'A business jet’s engine at take-off', F: [0.35, 0.7, 0.01] }, plant: { k: 'gas', a: 'A power station’s gas turbine', F: [8, 18, 0.1] }, ship: { k: 'kero', a: 'A ship’s gas turbine', F: [1.2, 2.2, 0.01] },
+  heat: { k: 'gas', a: 'A factory’s furnace', F: [0.2, 0.9, 0.01] }, h2: { k: 'h2', a: 'A test burner', F: [0.02, 0.09, 0.001] }
+};
 S['b1.air'] = {
-  title: "Air for each kilogram of fuel", unit: 'b1',
-
+  title: 'Air for each kilogram of fuel', unit: 'b1',
   gen(r, o) {
-    const m = span(r, 20, 1500, 1), t = span(r, 10, 600, 1), M = m * t, hints = ['Mass = mass flow × time.', 'kg/s × s = kg.'];
-    return pv('b1.air', [
-      () => ({ ctx: `Placeholder problem. A duct passes ${sig(m)} kg/s of air for ${sig(t)} s. How many kilograms of air pass?`,
-        givens: [['mass flow ṁ', m, 'kg/s'], ['time t', t, 's']],
-        steps: [{ label: 'Mass', show: `${sig(m)} kg/s × ${sig(t)} s`, v: M, unit: 'kg' }],
-        ask: 'Mass', ans: M, unit: 'kg', tol: rel(M, 0.005),
-        traps: [[m / t, 'Multiply, do not divide: kg/s × s = kg.'], [M * 60, 'The time is already in seconds: no factor of 60.']],
-        hints, sense: 'Placeholder sense check: answers here run from 100 to 1,000,000 kg.' }),
-      () => ({ ctx: `Placeholder problem. A duct passes ${sig(m)} kg/s of air. In what time do ${sig(M)} kg pass?`,
-        givens: [['mass flow ṁ', m, 'kg/s'], ['mass M', M, 'kg']],
-        steps: [{ label: 'Time', show: `${sig(M)} kg ÷ ${sig(m)} kg/s`, v: t, unit: 's' }],
-        ask: 'Time', ans: t, unit: 's', tol: rel(t, 0.005),
-        traps: [[m / M, 'Inverted: divide the mass by the mass flow.'], [t / 60, 'That is in minutes. Give it in seconds.']],
-        hints, sense: 'Placeholder sense check: answers here run from 9 to 601 s.' }),
-      () => ({ ctx: `Placeholder problem. ${sig(M)} kg of air pass through a duct in ${sig(t)} s. What is the mass flow?`,
-        givens: [['mass M', M, 'kg'], ['time t', t, 's']],
-        steps: [{ label: 'Mass flow', show: `${sig(M)} kg ÷ ${sig(t)} s`, v: m, unit: 'kg/s' }],
-        ask: 'Mass flow', ans: m, unit: 'kg/s', tol: rel(m, 0.005),
-        traps: [[t / M, 'Inverted: divide the mass by the time.'], [m * 60, 'That is for one minute. Give it for one second.']],
-        hints, sense: 'Placeholder sense check: answers here run from 19 to 1,501 kg/s.' })
-    ], o)();
+    const [m, k] = pv('b1.air', ['per:kero', 'flow:plant', 'most:biz', 'fit:petrol', 'flow:air', 'per:camp', 'most:heat', 'per:petrol', 'flow:h2', 'fit:kero', 'most:ship', 'per:wax'], o).split(':');
+    const share = 'Air is 23.3 % oxygen by mass.', toAir = [[1, 'That is the oxygen. Less than a quarter of the air is oxygen, so it takes much more air.'], [OX * OX, 'Divide by 0.233: the fire needs more air than oxygen.'], [OX / 0.21, '21 % counts molecules. By mass, air is 23.3 % oxygen.'], [OX / 0.767, '76.7 % is the nitrogen. Oxygen is 23.3 %.']];
+    if (m === 'per' || m === 'fit') { const e = fuel(r, k, o), fit = m === 'fit', Q = +span(r, ...(fit ? [40, 600, 1] : k === 'wax' ? [0.2, 1.6, 0.01] : [2, 40, 0.1])).toFixed(2), ans = fit ? Q / e.air : Q * e.air;
+      const via = q => fit ? [Q / q(q(e.ox) / OX), Q * q(1 / q(q(e.ox) / OX)), q(Q * OX) / q(e.ox)] : [Q * q(q(e.ox) / OX), q(Q * q(e.ox)) / OX];
+      return { m, ctx: `A burner runs on ${e.name}. ${share} ${fit ? `${sig(Q)} kg of air go in. How many kilograms of fuel burn completely with it, so that no fuel and no oxygen is left over?` : `How many kilograms of air do ${sig(Q)} kg of this fuel need, to burn completely?`}`, givens: [[fit ? 'air' : 'fuel', Q, 'kg'], ...W3, SHARE],
+        steps: [{ label: 'Weight of one fuel molecule', show: wt(e), v: e.m, unit: '' }, { label: 'Oxygen for each kg of fuel', show: `(${e.x} + ${e.y} ÷ 4) × 32 ÷ ${sig(e.m)}`, v: e.ox, unit: 'kg', traps: [[e.ox / 2, 'An O₂ molecule weighs 2 × 16 = 32.'], [(e.x + e.y / 2) * WO / e.m, 'Each H₂O needs half an O₂: divide H by 4.']] }, { label: 'Air for each kg of fuel', show: `${sig(e.ox)} ÷ 0.233`, v: e.air, unit: 'kg', via: q => [q(e.ox) / OX], traps: toAir.slice(1).map(([c, t]) => [e.air * c, t]) }, { label: fit ? 'Fuel = air ÷ that' : 'Air', show: fit ? `${sig(Q)} ÷ ${sig(e.air)}` : `${sig(Q)} × ${sig(e.air)}`, v: ans, unit: 'kg', via }],
+        ask: fit ? 'Fuel' : 'Air', ans, unit: 'kg', tol: rel(ans, 0.006), via,
+        traps: fit ? [[Q * e.air, 'Fuel needs many times its own weight of air: divide.'], [Q / e.ox, 'That treats all the air as oxygen. Only 23.3 % of it is.'], [Q * 0.21 / e.ox, toAir[2][1]], [Q * OX, 'That is the oxygen in the air. How much fuel does it burn?'], [Q * 2 / e.air, 'An O₂ molecule weighs 2 × 16 = 32.']] : [[Q * e.ox, toAir[0][1]], ...toAir.slice(1).map(([c, t]) => [ans * c, t]), [e.air, `That is for one kilogram of fuel. There are ${sig(Q)}.`], [Q * (e.x + e.y / 2) * WO / e.m / OX, 'Each H₂O needs half an O₂: divide H by 4.'], [ans / 2, 'An O₂ molecule weighs 2 × 16 = 32.']],
+        hints: ['First the oxygen for one kilogram of fuel, from the weights.', fit ? 'Then the air that holds it: divide by 0.233. How many times does that go into the air you have?' : 'Then the air that holds it: divide by 0.233. Then take all the fuel.'],
+        sense: `Fuels made of carbon and hydrogen need about 13 to 17 kg of air for each kilogram.${fit ? ` Here the fuel–air ratio is ${sig(1 / e.air, 3)}.` : ''}` }; }
+    const u = FLOW[k], e = fuel(r, u.k, o), ox = p3(e.ox), F = +span(r, ...u.F).toFixed(3), need = `One kilogram of ${e.n} needs ${sig(ox)} kg of oxygen.`;
+    if (m === 'most') { const A = p3(F * ox / OX), ans = A * OX / ox, via = q => [q(A * OX) / ox, A / q(ox / OX)];
+      return { m, ctx: `${u.a} runs on ${e.n}, and ${sig(A)} kg/s of air go into its flame. ${need} ${share} What is the most fuel that can burn completely, in kg/s?`, givens: [['air', A, 'kg/s'], ['oxygen for 1 kg of fuel', ox, 'kg'], SHARE],
+        steps: [{ label: 'Oxygen in the air', show: `${sig(A)} kg/s × 0.233`, v: A * OX, unit: 'kg/s', traps: [[A * 0.21, toAir[2][1]]] }, { label: 'Fuel it can burn', show: `${sig(A * OX)} ÷ ${sig(ox)}`, v: ans, unit: 'kg/s', via }],
+        ask: 'Fuel', ans, unit: 'kg/s', tol: rel(ans, 0.006), via, traps: [[A / ox, 'That treats all the air as oxygen. Only 23.3 % of it is.'], [A * OX, 'That is the oxygen. How much fuel does it burn?'], [A * OX * ox, 'Divide: each kilogram of fuel uses up this much oxygen.'], [A * 0.21 / ox, toAir[2][1]], [A * ox / OX, 'Inverted: fuel needs far more than its own weight of air.']],
+        hints: ['How much oxygen is in this air?', 'Then share it out: so many kilograms of oxygen for each kilogram of fuel.'], sense: `${sig(A / ans, 3)} kg of air for each kilogram of fuel. Real flames in gas turbines get more air than this.` }; }
+    const ans = F * ox / OX, via = q => [q(F * ox) / OX, F * q(ox / OX)];
+    return { m: 'flow', ctx: `${u.a} burns ${sig(F)} kg of ${e.n} every second. ${need} ${share} How much air does the fire need, in kg/s?`, givens: [['fuel flow', F, 'kg/s'], ['oxygen for 1 kg of fuel', ox, 'kg'], SHARE],
+      steps: [{ label: 'Oxygen each second', show: `${sig(F)} × ${sig(ox)}`, v: F * ox, unit: 'kg/s' }, { label: 'Air that holds it', show: `${sig(F * ox)} ÷ 0.233`, v: ans, unit: 'kg/s', via }],
+      ask: 'Air', ans, unit: 'kg/s', tol: rel(ans, 0.006), via, traps: [...toAir.map(([c, t], i) => [i ? ans * c : F * ox, t]), [ox / OX, `That is for one kilogram of fuel. It burns ${sig(F)} every second.`], [F / OX, 'That is the air for as much oxygen as fuel. Each kilogram of fuel needs more oxygen than that.']],
+      hints: ['First the oxygen for all the fuel of one second.', 'Then the air that holds it: divide by 0.233.'], sense: `${sig(ans / F, 3)} kg of air for each kilogram of fuel.` };
   }
 };
 
+
+const BURN = {
+  biz: { a: 'A business jet’s engine at take-off', f: 'kerosene', L: 14.6, F: [0.35, 0.7, 0.01], p: [0.34, 0.47] }, air: { a: 'An airliner’s engine at cruise', f: 'kerosene', L: 14.6, F: [0.4, 1.1, 0.01], p: [0.28, 0.4] }, plant: { a: 'A power station’s gas turbine', f: 'methane', L: 17.2, F: [8, 18, 0.1], p: [0.4, 0.56] },
+  old: { a: 'The front part of a 1960s combustor', f: 'kerosene', L: 14.6, F: [0.09, 0.16, 0.001], p: [1.3, 1.9] }, car: { a: 'A car’s engine, just after a cold start,', f: 'petrol', L: 14.7, F: [0.8, 2.4, 0.1], p: [1.08, 1.35], g: true }, idle: { a: 'An airliner’s engine at idle on the ground', f: 'kerosene', L: 14.6, F: [0.09, 0.14, 0.001], p: [0.18, 0.28] }
+};
+const RICH = { q: 'What leaves this flame?', choices: ['Oxygen that found no fuel', 'Fuel that is only partly burned', 'Neither: everything is used'], hint: 'Below 1 there is air to spare. Above 1 there is too much fuel.' };
 S['b1.phi'] = {
-  title: "Lean or rich, and what is left", unit: 'b1',
-
+  title: 'Lean or rich, and what is left', unit: 'b1',
   gen(r, o) {
-    const m = span(r, 20, 1500, 1), t = span(r, 10, 600, 1), M = m * t, hints = ['Mass = mass flow × time.', 'kg/s × s = kg.'];
-    return pv('b1.phi', [
-      () => ({ ctx: `Placeholder problem. A duct passes ${sig(m)} kg/s of air for ${sig(t)} s. How many kilograms of air pass?`,
-        givens: [['mass flow ṁ', m, 'kg/s'], ['time t', t, 's']],
-        steps: [{ label: 'Mass', show: `${sig(m)} kg/s × ${sig(t)} s`, v: M, unit: 'kg' }],
-        ask: 'Mass', ans: M, unit: 'kg', tol: rel(M, 0.005),
-        traps: [[m / t, 'Multiply, do not divide: kg/s × s = kg.'], [M * 60, 'The time is already in seconds: no factor of 60.']],
-        hints, sense: 'Placeholder sense check: answers here run from 100 to 1,000,000 kg.' }),
-      () => ({ ctx: `Placeholder problem. A duct passes ${sig(m)} kg/s of air. In what time do ${sig(M)} kg pass?`,
-        givens: [['mass flow ṁ', m, 'kg/s'], ['mass M', M, 'kg']],
-        steps: [{ label: 'Time', show: `${sig(M)} kg ÷ ${sig(m)} kg/s`, v: t, unit: 's' }],
-        ask: 'Time', ans: t, unit: 's', tol: rel(t, 0.005),
-        traps: [[m / M, 'Inverted: divide the mass by the mass flow.'], [t / 60, 'That is in minutes. Give it in seconds.']],
-        hints, sense: 'Placeholder sense check: answers here run from 9 to 601 s.' }),
-      () => ({ ctx: `Placeholder problem. ${sig(M)} kg of air pass through a duct in ${sig(t)} s. What is the mass flow?`,
-        givens: [['mass M', M, 'kg'], ['time t', t, 's']],
-        steps: [{ label: 'Mass flow', show: `${sig(M)} kg ÷ ${sig(t)} s`, v: m, unit: 'kg/s' }],
-        ask: 'Mass flow', ans: m, unit: 'kg/s', tol: rel(m, 0.005),
-        traps: [[t / M, 'Inverted: divide the mass by the time.'], [m * 60, 'That is for one minute. Give it for one second.']],
-        hints, sense: 'Placeholder sense check: answers here run from 19 to 1,501 kg/s.' })
-    ], o)();
+    const [m, k] = pv('b1.phi', ['phi:biz', 'left:plant', 'core:air', 'phi:old', 'air:plant', 'left:idle', 'phi:car', 'core:biz', 'air:old', 'left:air', 'phi:plant', 'air:idle'], o).split(':');
+    const d = BURN[k], F = +span(r, ...d.F).toFixed(3), P0 = span(r, ...d.p, 0.01), A = p3(F * d.L / P0), U = d.g ? 'g/s' : 'kg/s', L = d.L, need = F * L, phi = need / A, rec = ['air for 1 kg of fuel', L, 'kg'];
+    const head = `${d.a} burns ${sig(F)} ${U} of ${d.f}`, says = `The recipe asks for ${sig(L)} kg of air for each kilogram.`;
+    const s1 = { label: 'Air the recipe asks for', show: `${sig(F)} × ${sig(L)}`, v: need, unit: U, traps: [[F / L, 'Multiply: each kilogram of fuel needs this much air.']] }, inv = 'Inverted: put the air the fuel needs on top. Then a lean flame comes out below 1.';
+    if (m === 'left') { const ans = 100 * (1 - phi), via = q => [100 - 100 * q(q(need) / A), 100 * q(A - q(need)) / A];
+      return { m, ctx: `${head}, and ${sig(A)} ${U} of air go into the flame. ${says} What share of the oxygen is left over, in percent?`, givens: [['fuel', F, U], ['air', A, U], rec],
+        steps: [s1, { label: 'φ', show: `${sig(need)} ÷ ${sig(A)}`, v: phi, unit: '(ratio)', traps: [[1 / phi, inv]] }, { label: 'Oxygen left', show: `100 % − ${sig(100 * phi)} %`, v: ans, unit: '%', via }],
+        ask: 'Oxygen left', ans, unit: '%', tol: rel(ans, 0.006), via, traps: [[100 * phi, 'That is the share that is used. What is left?'], [1 - phi, 'That is the fraction. For percent, × 100.'], [ans * OX, 'The question asks what share of the oxygen is left, not how much oxygen the air holds.'], [100 * (1 - F / A), 'Compare the air with the air the recipe asks for, not with the fuel.']],
+        hints: ['Find φ first: the air the fuel needs ÷ the air it has.', 'φ is the share of the oxygen that is used. The rest is left.'], sense: 'All that spare air is not waste: it keeps the gas cool enough for the turbine.' }; }
+    if (m === 'air') { const p = +P0.toFixed(2), ans = need / p, via = q => [q(need) / p];
+      return { m, ctx: `${head}. ${says} The engineer wants φ = ${sig(p)}. How much air must go into the flame, in ${U}?`, givens: [['fuel', F, U], ['φ', p, ''], rec], steps: [s1, { label: 'Air for this φ', show: `${sig(need)} ÷ ${sig(p)}`, v: ans, unit: U, via }],
+        ask: 'Air', ans, unit: U, tol: rel(ans, 0.006), via, traps: [[need, 'That is the air for φ = 1, with nothing left over.'], [need * p, p < 1 ? 'A lean flame gets more air than it needs: divide by φ.' : 'A rich flame gets less air than it needs: divide by φ.'], [F / p, 'That leaves out the recipe: each kilogram of fuel needs many kilograms of air.'], [need * (1 - p), 'φ compares the air needed with the air there is: divide by φ.']],
+        hints: ['First the air for φ = 1: the recipe.', p < 1 ? 'Below 1 there is more air than that.' : 'Above 1 there is less air than that.'], sense: p < 1 ? `Lean: ${sig(ans / need, 3)} times the air that the fuel needs.` : `Rich: only ${sig(100 / p, 2)} % of the air that the fuel needs.` }; }
+    if (m === 'core') { const c = span(r, 14, 24, 1), core = p3(A / (1 - c / 100)), a = core * (1 - c / 100), ans = need / a, via = q => [q(need) / q(a)];
+      return { m, ctx: `${head}. ${sig(core)} kg/s of air go through its core, but ${sig(c)} % of that is cooling air and goes round the combustor. ${says} What is φ in the combustor?`, givens: [['fuel', F, U], ['air through the core', core, U], ['cooling air', c, '%'], rec],
+        steps: [{ label: 'Air into the combustor', show: `${sig(core)} × (1 − ${sig(c / 100)})`, v: a, unit: U, traps: [[core * c / 100, 'That is the cooling air. The rest goes into the combustor.']] }, s1, { label: 'φ', show: `${sig(need)} ÷ ${sig(a)}`, v: ans, unit: '(ratio)', via, traps: [[1 / ans, inv]] }],
+        ask: 'φ', ans, unit: '(ratio)', tol: rel(ans, 0.006), via, traps: [[need / core, 'The cooling air never meets the fuel: take it away first.'], [1 / ans, inv], [need / (core * c / 100), 'That is the cooling air. Use the rest: it goes into the combustor.'], [F / a, 'That is the fuel–air ratio. Compare it with the recipe: × ' + sig(L) + '.']],
+        hints: ['First the air that really goes into the combustor.', 'Then φ: the air the fuel needs ÷ that air.'], sense: `Lean: ${sig(100 * (1 - ans), 2)} % of the oxygen that enters the combustor is left.` }; }
+    const rich = phi > 1, via = q => [q(need) / A, q(F / A) * L];
+    return { m: 'phi', ctx: `${head}, and ${sig(A)} ${U} of air go in with it. ${says} What is φ?`, givens: [['fuel', F, U], ['air', A, U], rec], steps: [s1, { label: 'φ = air needed ÷ air there is', show: `${sig(need)} ÷ ${sig(A)}`, v: phi, unit: '(ratio)', via, traps: [[A / need, inv]] }],
+      ask: 'φ', ans: phi, unit: '(ratio)', tol: rel(phi, 0.006), via, traps: [[A / need, inv], [F / A, `That is the fuel–air ratio. Compare it with the recipe: × ${sig(L)}.`], [A / F, 'That is the air for each kilogram of fuel. Compare it with the recipe.'], [Math.abs(1 - phi), rich ? 'That is how far φ is above 1. Give φ itself.' : 'That is the share that is left. φ is the share that is used.'], [100 * phi, 'That is in percent. Give φ itself.']],
+      hints: ['First the air that this fuel needs, by the recipe.', 'φ = that air ÷ the air there is.'], judge: o && o.first ? undefined : { ...RICH, ans: rich ? 1 : 0 },
+      sense: rich ? 'Above 1: rich. There is too little oxygen for all of this fuel.' : `Below 1: lean. ${sig(100 * (1 - phi), 2)} % of the oxygen is left.` };
   }
 };
 
+
+const WAY = {
+  solve: { method: 'Method: do the same thing to both sides until the quantity asked for stands alone.', methodMiss: 'Check it line by line on the scratch pad. Do one thing to both sides at a time.' },
+  recipe: { method: 'Method: count for one fuel molecule first. Then give each molecule its weight.', methodMiss: 'Check it with a fuel you know. For methane put c = 1 and h = 4 into your formula: does it give what you counted?' },
+  put: { method: 'Method: write the first formula, put the second one into it, then simplify.', methodMiss: 'Check it line by line on the scratch pad. Write the first formula, then put the second one into it.' }
+};
 S['b1.derive'] = {
-  title: "Write the recipe for any fuel", unit: 'b1', kind: 'formula',
-
+  title: 'Write the recipe for any fuel', unit: 'b1', kind: 'formula', formulaHint: src => /φ|ϕ|phi/i.test(src) ? 'Type p for φ.' : null,
   gen(r, o) {
-    return pv('b1.derive', [
-      { m: 'solve', ctx: 'Placeholder. Power is force times speed: P = FV. Write the speed V using P and F.', ask: 'V =', expr: 'P/F', vars: { P: [1000, 900000], F: [100, 90000] },
-        traps: [['F/P', 'Inverted: divide the power by the force.'], ['P*F', 'Divide, do not multiply.']], hints: ['Divide both sides of P = FV by F.'],
-        work: ['P = FV', 'Divide both sides by F:', 'V = P/F'], show: 'V = P/F' },
-      { m: 'solve', ctx: 'Placeholder. Power is force times speed: P = FV. Write the force F using P and V.', ask: 'F =', expr: 'P/V', vars: { P: [1000, 900000], V: [10, 900] },
-        traps: [['V/P', 'Inverted: divide the power by the speed.'], ['P*V', 'Divide, do not multiply.']], hints: ['Divide both sides of P = FV by V.'],
-        work: ['P = FV', 'Divide both sides by V:', 'F = P/V'], show: 'F = P/V' },
-      { m: 'solve', ctx: 'Placeholder. Volume flow is area times speed: Q = AV. Write the speed V using Q and A.', ask: 'V =', expr: 'Q/A', vars: { Q: [1, 900], A: [0.1, 9] },
-        traps: [['A/Q', 'Inverted: divide the volume flow by the area.'], ['Q*A', 'Divide, do not multiply.']], hints: ['Divide both sides of Q = AV by A.'],
-        work: ['Q = AV', 'Divide both sides by A:', 'V = Q/A'], show: 'V = Q/A' },
-      { m: 'solve', ctx: 'Placeholder. Volume flow is area times speed: Q = AV. Write the area A using Q and V.', ask: 'A =', expr: 'Q/V', vars: { Q: [1, 900], V: [10, 900] },
-        traps: [['V/Q', 'Inverted: divide the volume flow by the speed.'], ['Q*V', 'Divide, do not multiply.']], hints: ['Divide both sides of Q = AV by V.'],
-        work: ['Q = AV', 'Divide both sides by V:', 'A = Q/V'], show: 'A = Q/V' },
-      { m: 'solve', ctx: 'Placeholder. Distance is speed times time: s = vt. Write the time t using s and v.', ask: 't =', expr: 's/v', vars: { s: [100, 90000], v: [10, 900] },
-        traps: [['v/s', 'Inverted: divide the distance by the speed.'], ['s*v', 'Divide, do not multiply.']], hints: ['Divide both sides of s = vt by v.'],
-        work: ['s = vt', 'Divide both sides by v:', 't = s/v'], show: 't = s/v' },
-      { m: 'solve', ctx: 'Placeholder. Distance is speed times time: s = vt. Write the speed v using s and t.', ask: 'v =', expr: 's/t', vars: { s: [100, 90000], t: [1, 900] },
-        traps: [['t/s', 'Inverted: divide the distance by the time.'], ['s*t', 'Divide, do not multiply.']], hints: ['Divide both sides of s = vt by t.'],
-        work: ['s = vt', 'Divide both sides by t:', 'v = s/t'], show: 'v = s/t' },
-      { m: 'solve', ctx: 'Placeholder. Speed after a steady push: v = u + at. Write the push a using v, u and t.', ask: 'a =', expr: '(v - u)/t', vars: { v: [100, 900], u: [0, 90], t: [1, 90] },
-        traps: [['v - u/t', 'Brackets: the whole change v − u is divided by t.'], ['(u - v)/t', 'Order: the change is v − u.']], hints: ['Subtract u from both sides, then divide by t.'],
-        work: ['v = u + at', 'Subtract u from both sides: v − u = at', 'Divide both sides by t: a = (v − u)/t'], show: 'a = (v − u)/t' },
-      { m: 'solve', ctx: 'Placeholder. Speed after a steady push: v = u + at. Write the time t using v, u and a.', ask: 't =', expr: '(v - u)/a', vars: { v: [100, 900], u: [0, 90], a: [1, 90] },
-        traps: [['v - u/a', 'Brackets: the whole change v − u is divided by a.'], ['(u - v)/a', 'Order: the change is v − u.']], hints: ['Subtract u from both sides, then divide by a.'],
-        work: ['v = u + at', 'Subtract u from both sides: v − u = at', 'Divide both sides by a: t = (v − u)/a'], show: 't = (v − u)/a' }
-    ], o);
+    const c = [1, 16], h = [2, 34], mf = [0.1, 9], ma = [20, 90], L = [13, 18], p = [0.2, 1.9], s = [0.2, 0.9], key = t => ` <br>${t}`;
+    const KF = 'mf: fuel each second', KA = 'ma: air each second', KL = 'L: air for 1 kg of fuel, by the recipe', FX = 'A fuel has c carbon atoms and h hydrogen atoms in each molecule.';
+    const items = [
+      { m: 'solve', ctx: `Lean or rich: φ = mf × L/ma. Write the air ma for a wanted φ. Type p for φ.${key(`${KF}. ${KA}. ${KL}.`)}`, ask: 'ma =', expr: 'mf*L/p', vars: { mf, L, p }, traps: [['mf*L*p', 'A leaner flame has a smaller φ and more air: p goes below the line.'], ['p/(mf*L)', 'Inverted: more fuel needs more air.'], ['mf*L', 'That is the air for φ = 1. Divide by p.']], hints: ['Multiply both sides by ma, then divide by φ.'], work: ['φ = mf × L/ma', 'Multiply by ma: φ × ma = mf × L', 'Divide by φ: ma = mf × L/φ'], show: 'ma = mf × L/φ' },
+      { m: 'solve', ctx: `Lean or rich: φ = mf × L/ma. Write the fuel mf for a wanted φ. Type p for φ.${key(`${KF}. ${KA}. ${KL}.`)}`, ask: 'mf =', expr: 'p*ma/L', vars: { p, ma, L }, traps: [['p*ma*L', 'Each kilogram of fuel needs L kilograms of air: divide by L.'], ['L/(p*ma)', 'Inverted: more air can take more fuel.'], ['ma/L', 'That is the fuel for φ = 1. Multiply by p.'], ['ma/(L*p)', 'A richer flame has more fuel: p goes on top.']], hints: ['Multiply both sides by ma, then divide by L.'], work: ['φ = mf × L/ma', 'Multiply by ma: φ × ma = mf × L', 'Divide by L: mf = φ × ma/L'], show: 'mf = φ × ma/L' },
+      { m: 'recipe', ctx: `${FX} It burns completely. Write the number of O₂ molecules that one fuel molecule needs.`, ask: 'O₂ =', expr: 'c + h/4', vars: { c, h }, traps: [['c + h/2', 'Two H share one oxygen atom, and an O₂ holds two: divide h by 4.'], ['2*c + h/2', 'Those are oxygen atoms. An O₂ holds two: divide by 2.'], ['c + h', 'Two H share one oxygen atom, and an O₂ holds two: divide h by 4.'], ['c', 'That is enough for the carbon. The hydrogen needs oxygen too.'], ['(c + h)/4', 'Only the hydrogen is divided by 4: each carbon takes a whole O₂.']], hints: ['Each C takes one O₂. How many H does one O₂ serve?'], work: ['c carbons make c CO₂: c O₂', 'h hydrogens make h/2 H₂O, half an O₂ each: h/4', 'O₂ = c + h/4'], show: 'O₂ = c + h/4' },
+      { m: 'recipe', ctx: `${FX} A carbon atom weighs 12, a hydrogen atom 1, an oxygen atom 16. Write the kilograms of CO₂ from one kilogram of fuel.`, ask: 'CO₂ =', expr: '44*c/(12*c + h)', vars: { c, h }, traps: [['12*c/(12*c + h)', 'That is the carbon alone. A CO₂ weighs 12 + 2 × 16 = 44.'], ['44/(12*c + h)', 'c carbons make c CO₂: multiply by c.'], ['44*c/12*c + h', 'Brackets: the whole fuel molecule goes below the line.'], ['(12*c + h)/(44*c)', 'Inverted: the fuel goes below the line.'], ['28*c/(12*c + h)', 'CO₂ holds two oxygen atoms: 12 + 2 × 16 = 44.'], ['c/(12*c + h)', 'That counts CO₂ molecules. Each weighs 44.']], hints: ['One fuel molecule weighs 12c + h. How much does its CO₂ weigh?'], work: ['One fuel molecule weighs 12c + h', 'It makes c CO₂, and each weighs 44: 44c', 'CO₂ = 44c/(12c + h)'], show: 'CO₂ = 44c/(12c + h)' },
+      { m: 'recipe', ctx: `${FX} A carbon atom weighs 12, a hydrogen atom 1, an oxygen atom 16. Write the kilograms of water from one kilogram of fuel.`, ask: 'Water =', expr: '9*h/(12*c + h)', vars: { c, h }, traps: [['18*h/(12*c + h)', 'Two H make one H₂O: h/2 of them, each weighs 18.'], ['h/(12*c + h)', 'That is the hydrogen alone. The oxygen weighs too: H₂O is 18.'], ['9*h/12*c + h', 'Brackets: the whole fuel molecule goes below the line.'], ['(12*c + h)/(9*h)', 'Inverted: the fuel goes below the line.'], ['h/(2*(12*c + h))', 'That counts water molecules. Each weighs 18.']], hints: ['h hydrogens make h/2 H₂O. Each weighs 2 + 16 = 18.'], work: ['One fuel molecule weighs 12c + h', 'It makes h/2 H₂O, and each weighs 18: 9h', 'Water = 9h/(12c + h)'], show: 'Water = 9h/(12c + h)' },
+      { m: 'recipe', ctx: `${FX} A carbon atom weighs 12, a hydrogen atom 1, an O₂ molecule 32. Write the kilograms of oxygen that one kilogram of fuel needs.`, ask: 'Oxygen =', expr: '32*(c + h/4)/(12*c + h)', vars: { c, h }, traps: [['16*(c + h/4)/(12*c + h)', 'An O₂ molecule holds two atoms: it weighs 32.'], ['32*(c + h/2)/(12*c + h)', 'Each H₂O needs half an O₂: h/4, not h/2.'], ['32*c + h/4/(12*c + h)', 'Brackets: 32 multiplies the whole of c + h/4, and all of it is divided.'], ['(12*c + h)/(32*(c + h/4))', 'Inverted: the fuel goes below the line.'], ['(c + h/4)/(12*c + h)', 'That counts molecules. Each O₂ weighs 32.']], hints: ['The O₂ it needs is c + h/4. Each weighs 32.'], work: ['O₂ molecules: c + h/4, each weighs 32', 'One fuel molecule weighs 12c + h', 'Oxygen = 32(c + h/4)/(12c + h)'], show: 'Oxygen = 32(c + h/4)/(12c + h)' },
+      { m: 'recipe', ctx: 'Alcohol brings some oxygen of its own: each molecule has c carbon, h hydrogen and n oxygen atoms. Write the number of O₂ molecules it still needs from the air.', ask: 'O₂ =', expr: 'c + h/4 - n/2', vars: { c: [2, 8], h: [6, 18], n: [1, 3] }, traps: [['c + h/4 + n/2', 'Its own oxygen helps: it needs less from the air. Take it away.'], ['c + h/4 - n', 'n counts atoms. An O₂ molecule holds two: take away n/2.'], ['c + h/4', 'That is the recipe without its own oxygen. Take that away.'], ['c + h/2 - n/2', 'Each H₂O needs half an O₂: h/4.']], hints: ['It needs c + h/4 in all. How many O₂ do n oxygen atoms make?'], work: ['In all it needs c + h/4 O₂', 'n oxygen atoms are worth n/2 O₂', 'From the air: c + h/4 − n/2'], show: 'O₂ = c + h/4 − n/2: this is why petrol with alcohol in it needs a little less air.' },
+      { m: 'put', ctx: `φ is the share of the oxygen that a lean fire uses, and φ = mf × L/ma. Write the share that is left.${key(`${KF}. ${KA}. ${KL}.`)}`, ask: 'Left =', expr: '1 - mf*L/ma', vars: { mf: [0.1, 1], L, ma }, traps: [['mf*L/ma', 'That is the share that is used. Take it from 1.'], ['1 - ma/(mf*L)', 'Inverted: the air the fuel needs goes on top.'], ['mf*L/ma - 1', 'The other way round: 1 is all the oxygen, take φ from it.'], ['ma - mf*L', 'That is the air left, in kg/s. Divide by ma for the share.']], hints: ['All the oxygen is 1. What is used is φ.'], work: ['Left = 1 − φ', 'φ = mf × L/ma', 'Left = 1 − mf × L/ma'], show: 'Left = 1 − mf × L/ma' },
+      { m: 'put', ctx: `All the fuel goes into the front of a combustor, but only the share s of the air. φ = mf × L/air. Write φ in the front.${key(`${KF}. ${KA} for the whole combustor. ${KL}.`)}`, ask: 'φ in the front =', expr: 'mf*L/(s*ma)', vars: { mf, L, s, ma }, traps: [['mf*L*s/ma', 'Less air makes it richer: s goes below the line.'], ['mf*L/ma', 'That is the whole combustor. The front gets only the share s of the air.'], ['mf*L/s*ma', 'Brackets: s and ma both go below the line.'], ['s*ma/(mf*L)', 'Inverted: the air the fuel needs goes on top.'], ['mf*L/((1 - s)*ma)', 'That is the air that joins later. The front gets s × ma.']], hints: ['The air in the front is s × ma.'], work: ['Air in the front: s × ma', 'φ = mf × L/air', 'φ = mf × L/(s × ma)'], show: 'φ in the front = mf × L/(s × ma)' },
+      { m: 'put', ctx: `The front of a combustor gets all the fuel and the share s of the air. Its φ is p/s, where p is φ of the whole combustor. The front may reach φ = G at most. Write the smallest share s.`, ask: 's =', expr: 'p/G', vars: { p: [0.3, 0.6], G: [1.1, 1.6] }, traps: [['G/p', 'Inverted: that is more than all the air.'], ['p*G', 'Multiply both sides by s, then divide by G.'], ['1 - p/G', 'That is the air that joins later.']], hints: ['Set p/s equal to G. Then multiply both sides by s.'], work: ['p/s = G', 'Multiply by s: p = G × s', 'Divide by G: s = p/G'], show: 's = p/G: you use this in the design task.' },
+      { m: 'put', ctx: `A fuel needs the mass n of oxygen for each kilogram, and the share g of the air’s mass is oxygen. A fire burns mf kilograms each second. Write the air it needs each second.`, ask: 'Air =', expr: 'mf*n/g', vars: { mf, n: [3, 8], g: [0.2, 0.25] }, traps: [['mf*n*g', 'Air is more than its oxygen: divide by g.'], ['mf*n', 'That is the oxygen. Divide by its share of the air.'], ['n/g', 'That is for one kilogram of fuel. Multiply by mf.'], ['mf/(n*g)', 'More oxygen for each kilogram means more air: n goes on top.'], ['mf*n/(1 - g)', '1 − g is the nitrogen. Divide by g.']], hints: ['Oxygen each second is mf × n. Which air holds that much?'], work: ['Oxygen each second: mf × n', 'Oxygen = g × air, so air = oxygen/g', 'Air = mf × n/g'], show: 'Air = mf × n/g' },
+      { m: 'solve', ctx: 'You burn an unknown fuel. Each molecule has c carbon atoms and needs n molecules of O₂, so n = c + h/4. Write h, the number of its hydrogen atoms.', ask: 'h =', expr: '4*(n - c)', vars: { n: [17, 30], c: [1, 16] }, traps: [['4*n - c', 'Brackets: 4 multiplies the whole of n − c.'], ['(n - c)/4', 'h is divided by 4 in the recipe: multiply both sides by 4.'], ['n - c', 'That is h/4. Multiply it by 4.'], ['4*(c - n)', 'The other way round: take c from n.'], ['4*(n + c)', 'Take c away from both sides.']], hints: ['First take c from both sides. Then h/4 stands alone.'], work: ['n = c + h/4', 'Take away c: n − c = h/4', 'Multiply by 4: h = 4(n − c)'], show: 'h = 4(n − c)' }
+    ];
+    items.forEach(it => Object.assign(it, WAY[it.m]));
+
+    const Z = window.JetPractice && window.JetPractice.skill ? window.JetPractice.skill('b1.derive') : null, met = t => ((Z && Z.seen) || []).includes('m:' + t);
+    if (asked('b1.derive', items) >= 0) return pv('b1.derive', items, o);
+    if (o && o.first === false && !o.solo && (!o.proof || (Z && Z.stage === 1 && !met('recipe') && !met('put')))) { let i = Math.floor(Math.random() * 2); if (o.proof && Z.w0 === 'b1.derive:' + i) i = 1 - i; K.LASTV = 'b1.derive:' + i; K.LASTN = items.length; return items[i]; }
+    return pv('b1.derive', items, o);
   }
 };
 
 
+
+
+const figs = n => v => v ? +v.toPrecision(n) : 0;
+const ways = [v => v, ...[5, 4, 3].flatMap(n => [figs(n), v => figs(n)(v * (1 - 1e-12)), v => figs(n)(v * (1 + 1e-12))])];
+const least = o => Math.max(o.tol || Math.abs(o.ans ?? o.v) * 0.01, s3(o.ans ?? o.v) * 1.001);
+const fit = (o, ans) => { const typed = vs => vs.flatMap(v => [...ways.map(c => c(v)), figs(3)(figs(4)(v))]);
+  o.tol = Math.max(least(o), ...ways.flatMap(c => typed(o.via(c))).map(v => Math.abs(v - ans) * 1.0001)); delete o.via;
+  o.tight = (o.traps || []).some(([x]) => Math.abs(x - ans) <= 1.51 * o.tol || Math.abs(figs(3)(x) - ans) <= 1.21 * o.tol); };
+const again = p => [p, ...(p.steps || [])].some((o, i, all) => { const a = o.ans ?? o.v; return o.tight || a !== undefined && [...(o.traps || []), ...(i && i === all.length - 1 ? p.traps || [] : [])].some(([t]) => Math.abs(t - a) <= least(o) || (o === p && Math.abs(figs(3)(t) - a) <= least(o))); });
+Object.values(S).forEach(s => { const g0 = s.gen, one = (r, o) => { const p = g0(r, o); if (p.via) fit(p, p.ans); (p.steps || []).forEach(x => { if (x.via) fit(x, x.v); else x.tol = least(x); }); return p; };
+  s.gen = s.raw = (r, o) => { let p = one(r, o); if (s.kind !== 'formula' && again(p)) { PIN = +String(K.LASTV).split(':').pop(); try { for (let n = 0; n < 200 && again(p); n++) p = one(r, o); } finally { PIN = null; } } return p; }; });
 K.add(S);
+
+Object.keys(S).forEach(id => { const s = window.JetSkills[id], g1 = s.gen, sym = () => window.B1P && window.B1P.sym && window.B1P.sym[id.slice(3)]; s.pic = sym; s.gen = (r, o) => { const p = g1(r, o); if (sym()) p.tri = true; [p, ...(p.steps || [])].forEach(x => { delete x.tight; }); return p; }; });
 })();
 </script>
 <script data-src="kit/lesson/practice.js">
@@ -5139,11 +5208,27 @@ window.JetPractice = { toQuestion, settle: openPart,
 'use strict';
 const LP = window.LP, R = LP.ref;
 const A_ = {
-  MIN: 60
+  C: 12, H: 1, O: 16,
+  X: 12, Y: 23,
+  O2M: 0.233,
+  O2N: 0.21,
+  LIMIT: 1.25, FRONT0: 25,
+  HCO: 110.5, HCO2: 393.5, HH2O: 241.8, HFUEL: 303.4
 };
-const W = R('esn011.takeoff.W2');
-const perMin = W * A_.MIN;
-window.B1 = { A: A_, W, perMin };
+
+const recipe = (x, y) => { const m = A_.C * x + A_.H * y, n = x + y / 4, wC = A_.C + 2 * A_.O, wH = 2 * A_.H + A_.O, wO = 2 * A_.O, o = n * wO / m;
+  return { x, y, m, n, water: y / 2, o, co2: x * wC / m, h2o: y / 2 * wH / m, air: o / A_.O2M, n2: o / A_.O2M - o, far: A_.O2M / o, wC, wH, wO }; };
+const K = recipe(A_.X, A_.Y), CH4 = recipe(1, 4);
+
+const COOL = R('esn011.design.coolNGV') + R('esn011.design.coolRotor');
+const at = p => { const Wf = R(`esn011.${p}.Wf`), core = R(`esn011.${p}.W2`) / (1 + R(`esn011.${p}.BPR`)), air = core * (1 - COOL), need = Wf * K.air, phi = need / air; return { Wf, core, air, need, phi, used: 100 * phi, left: 100 * (1 - phi), per: air / Wf }; };
+const TO = at('takeoff'), CR = at('cruise');
+
+
+const heat = phi => { if (phi <= 1) return phi; const O = 2 * K.n / phi, h = Math.min(K.y / 2, O - K.x), c = Math.max(0, O - K.x - K.y / 2), q = (co2, w) => K.x * A_.HCO + co2 * (A_.HCO2 - A_.HCO) + w * A_.HH2O - A_.HFUEL; return phi * q(c, h) / q(K.x, K.y / 2); };
+
+const front = pc => TO.phi / (pc / 100), xLim = 100 * TO.phi / A_.LIMIT, ANS = Math.ceil(xLim);
+window.B1 = { A: A_, recipe, K, CH4, COOL, TO, CR, LHV: R('const.LHV'), heat, heat2: heat(2), front, xLim, ANS };
 })();
 </script>
 <script data-src="kit/ui/temp.js">
@@ -5737,11 +5822,286 @@ return Object.freeze({
 
 (function () {
 'use strict';
-const LP = window.LP, J = window.JetPics, M = window.B1, f = LP.f, P = window.B1P = window.B1P || {};
+const LP = window.LP, J = window.JetPics, B = window.B1, f = LP.f, P = window.B1P = window.B1P || {};
+const INK = 'var(--tri-1,var(--ink))', INK2 = 'var(--tri-2,var(--ink-2))', STAGE = 'var(--stage,var(--surface))';
+const STYLE = `.item svg.b1.b1{--stage:var(--surface)}
+svg.b1.b1 text{font:22px var(--f-ui);paint-order:stroke;stroke:${STAGE};stroke-width:5px;stroke-linejoin:round;fill:${INK}}
+svg.b1.b1 text.k{fill:${INK2}}svg.b1.b1 text.b{font-weight:600}svg.b1.b1 text.big{font-size:28px;font-weight:600}
+svg.b1.b1 .ln{stroke:${INK};stroke-width:3;fill:none;stroke-linejoin:round;stroke-linecap:round}
+svg.b1.b1 .ln2{stroke:${INK2};stroke-width:2;fill:none;stroke-linejoin:round}
+svg.b1.b1 .ax{stroke:var(--tri-3,var(--ink-3));stroke-width:2;fill:none}
+svg.b1.b1 .dash{stroke:${INK2};stroke-width:2;fill:none;stroke-dasharray:6 5}
+svg.b1.b1 .wall{stroke:${INK2};stroke-width:4;fill:none;stroke-linejoin:round;stroke-linecap:round}
+svg.b1.b1 .air{stroke:${INK};stroke-width:2.5;fill:none;stroke-linecap:round}
+svg.b1.b1 :is(.fuel,.at-C){fill:${INK}}svg.b1.b1 .ox{fill:${INK};fill-opacity:.42}svg.b1.b1 .ni{fill:${INK};fill-opacity:.14}svg.b1.b1 .soot{fill:${INK};fill-opacity:.62}
+svg.b1.b1 .at{stroke:${INK2};stroke-width:1.6}svg.b1.b1 .at-H{fill:${STAGE}}svg.b1.b1 .at-O{fill:color-mix(in srgb,${INK} 34%,${STAGE})}
+svg.b1.b1 text.l{font:600 13px var(--f-ui);stroke:none;text-anchor:middle}svg.b1.b1 text.l-C{fill:${STAGE}}
+svg.b1.b1 .zone{fill:${INK};fill-opacity:.12}svg.b1.b1 .zone2{fill:${INK};fill-opacity:.05}
+${J.revealCss('svg.b1.b1', 'b1swell')}`;
+const cue = (at, h, hi) => `<g${at == null ? '' : ` data-at="${at}"`}${hi == null ? '' : ` data-hi="${hi}"`}>${h}</g>`;
+const txt = (x, y, s, cls = '', anchor) => `<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}"${cls ? ` class="${cls}"` : ''}${anchor ? ` text-anchor="${anchor}"` : ''}>${s}</text>`;
 
-P.hook = `<svg viewBox="0 0 400 160" role="img" aria-label="Placeholder picture: air flows into the engine at ${f(M.W)} kilograms per second."><style>${J.PICSTYLE}</style>${J.ARROW('b1-ah')}
-  <line class="a" x1="40" y1="80" x2="300" y2="80" stroke-width="${J.ASTROKE}" marker-end="url(#b1-ah)"/>
-  <g data-at="1"><text class="k" x="40" y="60">air in: ${f(M.W)} kg/s</text></g></svg>`;
+
+const own = s => { let h = 5381; for (let i = 0; i < s.length; i++) h = (h * 33 ^ s.charCodeAt(i)) >>> 0; const k = '-' + h.toString(36);
+  return s.replace(/(\bid="|url\(#|href="#)(b1[\w-]*)/g, (_, a, id) => a + id + k); };
+const svg = (w, h, label, body, o = {}) => own(`<svg class="b1" viewBox="0 0 ${w} ${h}" role="img" aria-label="${label}"${o.done ? ` data-label-done="${o.done}"` : ''}><defs>${J.ARROW('b1-ah').replace(/^<defs>|<\/defs>$/g, '')}${o.defs || ''}</defs><style>${STYLE}${o.css || ''}</style><rect x="0" y="0" width="${w}" height="${h}" fill="none" stroke="none" aria-hidden="true"/>${body}</svg>`);
+const arr = (x1, y1, x2, y2, c = 'ln') => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="${c}" marker-end="url(#b1-ah)"/>`;
+
+const SHORT = 'svg.b1.b1 .sh text{font-size:14px;stroke-width:3px}svg.b1.b1 .sh text.big{font-size:17px}svg.b1.b1 .sh .ln{stroke-width:1.7}svg.b1.b1 .sh :is(.ln2,.dash,.ax){stroke-width:1.2}svg.b1.b1 .sh .dash{stroke-dasharray:3 3}svg.b1.b1 .sh .air{stroke-width:1.4}svg.b1.b1 .sh .wall{stroke-width:1.8}svg.b1.b1 .sh .at{stroke-width:1}';
+const short = (h, label, body, o = {}) => svg(1120, 4 * h, label, `<g class="sh" transform="scale(4)">${body}</g>`, { ...o, css: SHORT + (o.css || '') });
+
+const TURNED = '(min-width:600px) and (max-height:439.98px)', twins = new Map();
+const split = s => { const m = /^(<svg[^>]*>)<defs>(.*?)<\/defs><style>(.*?)<\/style>(.*)<\/svg>$/s.exec(s); return { head: m[1], defs: m[2], css: m[3], body: m[4] }; };
+const LEAN = 'html:not(.u-lean) svg.b1.b1 .b1-up{display:none}html:not(.u-lean) svg.b1.b1 .b1-side{display:inline}';
+const twin = (tall, low, css = '') => { const k = css + tall + low; if (!twins.has(k)) { const a = split(tall), b = split(low);
+  twins.set(k, `${a.head}<defs>${a.defs}${b.defs}</defs><style>${a.css}${b.css.replace(STYLE, '')}svg.b1.b1 .b1-side{display:none}@media ${TURNED}{svg.b1.b1 .b1-up{display:none}svg.b1.b1 .b1-side{display:inline}}${css}</style><g class="b1-up">${a.body}</g><g class="b1-side">${b.body}</g></svg>`); } return twins.get(k); };
+const phone = (tall, low, lean) => (typeof innerHeight !== 'number' ? tall : Math.max(innerWidth, innerHeight) >= 800 ? twin(tall, low) : lean ? twin(tall, low, LEAN) : low);
+
+
+const ball = (x, y, r, k) => `<circle class="at at-${k}" cx="${(+x).toFixed(1)}" cy="${(+y).toFixed(1)}" r="${(+r).toFixed(1)}"/>${r >= 6.5 ? `<text class="l l-${k}" style="font-size:${Math.max(9, r * 1.15).toFixed(1)}px" x="${(+x).toFixed(1)}" y="${(y + Math.max(9, r * 1.15) * .36).toFixed(1)}">${k}</text>` : ''}`;
+const mol = {
+  co2: (x, y, r) => ball(x - r * 1.75, y, r, 'O') + ball(x + r * 1.75, y, r, 'O') + ball(x, y, r, 'C'),
+  co: (x, y, r) => ball(x + r * .9, y, r, 'O') + ball(x - r * .9, y, r, 'C'),
+  o2: (x, y, r) => ball(x - r * .9, y, r, 'O') + ball(x + r * .9, y, r, 'O'),
+  h2o: (x, y, r) => ball(x - r * 1.1, y + r * .75, r * .72, 'H') + ball(x + r * 1.1, y + r * .75, r * .72, 'H') + ball(x, y - r * .2, r, 'O'),
+  ch4: (x, y, r) => [[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([a, b]) => ball(x + a * r * 1.15, y + b * r * 1.15, r * .72, 'H')).join('') + ball(x, y, r, 'C'),
+
+  kero: (x, y, r) => { const n = B.A.X, dx = r * 1.72, z = i => (i % 2 ? 1 : -1) * r * .5, X = i => x + (i - (n - 1) / 2) * dx, h = []; for (let i = 0; i < n; i++) { const s = i % 2 ? 1 : -1; h.push([X(i) - r * .45, y + z(i) + s * r * 1.3], [X(i) + r * .45, y + z(i) + s * r * 1.3]); } h.pop();
+    return h.map(([a, b]) => ball(a, b, r * .5, 'H')).join('') + Array.from({ length: n }, (_, i) => ball(X(i), y + z(i), r, 'C')).join(''); } };
+
+const stack = (x, y, h, s, parts) => { let X = x; return parts.map(([v, c]) => { const w = v * s, o = `<rect class="${c}" x="${X.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="${h}"/><rect class="ln2" x="${X.toFixed(1)}" y="${y}" width="${w.toFixed(1)}" height="${h}"/>`; X += w; return o; }).join(''); };
+const drop = (x, y, h) => `<path class="fuel" d="M${x} ${y}c${h * .1} ${h * .3} ${h * .38} ${h * .42} ${h * .38} ${h * .64}a${h * .38} ${h * .36} 0 0 1 ${-h * .76} 0c0 ${-h * .22} ${h * .28} ${-h * .34} ${h * .38} ${-h * .64}Z"/>`;
+const flame = (x, y, k) => `<path class="fuel" fill-opacity=".85" transform="translate(${x} ${y}) scale(${k})" d="M0 0C-16-3-19-19-11-31C-9-24-5-22-3-24C-8-36 0-48 6-54C5-42 19-34 18-18C18-7 11 0 0 0Z"/>`;
+
+const comb = (x, y, k, n, m, soot) => { const p = (a, b) => `${(x + a * k).toFixed(1)} ${(y + b * k).toFixed(1)}`, holes = (a, b, q) => Array.from({ length: q }, (_, i) => a + (b - a) * (i + .5) / q), jet = a => [-1, 1].map(s => `<path class="air" d="M${p(a, s * 34)}L${p(a, s * 17)}" marker-end="url(#b1-ah)"/>`).join('');
+  return `<path class="zone" d="M${p(8, -12)}L${p(18, -22)}H${(x + 44 * k).toFixed(1)}V${(y + 22 * k).toFixed(1)}L${p(18, 22)}L${p(8, 12)}Z"/><path class="zone2" d="M${p(44, -22)}H${(x + 84 * k).toFixed(1)}L${p(100, -13)}V${(y + 13 * k).toFixed(1)}L${p(84, 22)}H${(x + 44 * k).toFixed(1)}Z"/><path class="wall" d="M${p(100, -13)}L${p(84, -22)}L${p(18, -22)}L${p(8, -12)}V${(y + 12 * k).toFixed(1)}L${p(18, 22)}L${p(84, 22)}L${p(100, 13)}"/><path class="ln" d="M${p(-6, 0)}H${(x + 9 * k).toFixed(1)}"/>${[[16, 0], [21, -5], [21, 5], [27, 0], [28, -9], [28, 9]].map(([a, b]) => `<circle class="fuel" cx="${(x + a * k).toFixed(1)}" cy="${(y + b * k).toFixed(1)}" r="${(1.7 * k).toFixed(1)}"/>`).join('')}${[...holes(20, 42, n), ...holes(47, 82, m)].map(jet).join('')}${soot ? [[40, 3], [52, -7], [60, 6], [70, -2], [80, 7], [90, -4], [104, 3], [112, -7], [118, 5]].map(([a, b]) => `<circle class="soot" cx="${(x + a * k).toFixed(1)}" cy="${(y + b * k).toFixed(1)}" r="${(2.2 * k).toFixed(1)}"/>`).join('') : ''}`; };
+Object.assign(P, { short, phone, INK, INK2, STAGE, STYLE, cue, txt, svg, arr, ball, mol, stack, drop, flame, comb, f });
+})();
+</script>
+<script data-src="modules/06-combustion-fuels-emissions/lessons/b1/pics/atoms.js">
+
+(function () {
+'use strict';
+const B = window.B1, P = window.B1P, { cue, txt, svg, arr, mol, stack, drop, flame, short, f } = P, K = B.K, M = B.CH4, L = {}, D = {};
+const q = (a, b) => `<g class="q0">${a}</g><g class="q1">${b}</g>`;
+
+L.hook = 'One kilogram of kerosene burns in a flame. Carbon dioxide comes out. How many kilograms?'; D.hook = `One kilogram of kerosene burns, and ${f(K.co2, 2)} kilograms of carbon dioxide come out.`;
+P.hook = svg(480, 190, L.hook, `${cue(1, `${drop(66, 46, 62)}${txt(66, 142, '1 kg', 'big', 'middle')}${txt(66, 170, 'kerosene', 'k', 'middle')}${arr(116, 88, 172, 88)}${flame(228, 128, 1.45)}`)}${cue(2, `${arr(284, 88, 334, 88)}${mol.co2(404, 82, 20)}`)}${cue(4, q(txt(404, 142, '? kg', 'big', 'middle'), txt(404, 142, '3 kg and more', 'big', 'middle')) + txt(404, 170, 'CO₂', 'k', 'middle'))}`, { done: 'One kilogram of kerosene burns, and more than 3 kilograms of carbon dioxide come out.' });
+P.hookShort = short(68, L.hook, `${cue(1, `${drop(16, 5, 30)}${txt(36, 22, '1 kg', 'big')}${txt(0, 58, 'kerosene', 'k')}${arr(80, 26, 100, 26)}${flame(124, 48, .8)}`)}${cue(2, `${arr(146, 26, 166, 26)}${mol.co2(206, 22, 11)}`)}${cue(4, q(txt(206, 58, '? kg CO₂', 'b', 'middle'), txt(206, 58, '3 kg and more', 'b', 'middle')))}`, { done: 'More than 3 kilograms of carbon dioxide come out.' });
+
+L.methane = 'One methane molecule: a carbon atom with four hydrogen atoms. After the fire, the carbon has two oxygen atoms, and each pair of hydrogens has one. How many oxygen molecules went in?'; D.methane = 'One methane and two oxygen molecules make one carbon dioxide and two waters.';
+P.methane = svg(480, 214, L.methane, `${cue(1, `${mol.ch4(56, 62, 21)}${txt(56, 136, 'CH₄', 'b', 'middle')}`)}${cue(3, arr(232, 62, 286, 62))}${cue(4, `${mol.co2(384, 34, 18)}${txt(446, 42, 'CO₂', 'b')}`)}${cue(5, `${mol.h2o(350, 100, 18)}${mol.h2o(414, 100, 18)}${txt(446, 108, 'H₂O', 'b')}`)}${cue(6, `${txt(112, 70, '+', 'big', 'middle')}${q(txt(178, 72, '? O₂', 'big', 'middle'), mol.o2(178, 40, 18) + mol.o2(178, 88, 18) + txt(178, 136, '2 O₂', 'b', 'middle'))}`)}${cue(2, txt(240, 190, 'the same atoms, before and after', 'k', 'middle'))}`.replace(/446/g, '432').replace(/384/g, '360').replace('350, 100', '330, 100'), { done: D.methane });
+P.methaneShort = short(68, L.methane, `${cue(1, `${mol.ch4(18, 24, 11)}${txt(18, 60, 'CH₄', 'b', 'middle')}`)}${cue(3, arr(128, 26, 148, 26))}${cue(4, `${mol.co2(184, 25, 9.5)}${txt(184, 60, 'CO₂', 'b', 'middle')}`)}${cue(5, `${mol.h2o(228, 25, 9.5)}${mol.h2o(262, 25, 9.5)}${txt(245, 60, '2 H₂O', 'b', 'middle')}`)}${cue(6, `${txt(46, 31, '+', 'b', 'middle')}${q(txt(88, 32, '? O₂', 'big', 'middle'), mol.o2(70, 25, 9.5) + mol.o2(108, 25, 9.5) + txt(88, 60, '2 O₂', 'b', 'middle'))}`)}`, { done: D.methane });
+
+L.kero = `The average molecule of kerosene: a chain of ${K.x} carbon atoms with ${K.y} hydrogen atoms. ${K.x} carbon dioxides and ${f(K.water, 1)} waters come out. How many oxygen molecules does it need?`; D.kero = `One average kerosene molecule needs ${f(K.n, 2)} oxygen molecules.`;
+P.kero = svg(480, 212, L.kero, `${cue(1, `${mol.kero(240, 46, 19)}${txt(240, 112, 'C₁₂H₂₃', 'big', 'middle')}`)}${cue(2, `${txt(8, 152, `makes ${K.x} CO₂ and ${f(K.water, 1)} H₂O`, 'k')}`)}${cue(4, q(txt(8, 194, 'needs ? O₂', 'big'), txt(8, 194, `needs ${K.x} + ${f(K.y / 4, 2)} = ${f(K.n, 2)} O₂`, 'big')))}`, { done: D.kero });
+P.keroShort = short(68, L.kero, `${cue(1, `${mol.kero(96, 16, 8.6)}${txt(202, 21, 'C₁₂H₂₃', 'big')}`)}${cue(2, txt(0, 47, `makes ${K.x} CO₂ and ${f(K.water, 1)} H₂O`, 'k'))}${cue(4, q(txt(0, 65, 'needs ? O₂', 'b'), txt(0, 65, `needs ${K.x} + ${f(K.y / 4, 2)} = ${f(K.n, 2)} O₂`, 'b')))}`, { done: D.kero });
+
+const W = K.x * K.wC;
+L.weigh = `Weights: carbon 12, hydrogen 1, oxygen 16. One fuel molecule weighs ${K.m}. One carbon dioxide weighs ${K.wC}, and ${K.x} of them come out. How much is that for one kilogram of fuel?`; D.weigh = `${W} divided by ${K.m} is ${f(K.co2, 2)}: one kilogram of fuel makes ${f(K.co2, 2)} kilograms of carbon dioxide.`;
+P.weigh = svg(480, 226, L.weigh, `${cue(1, `${P.ball(30, 24, 18, 'C')}${txt(56, 32, '12')}${P.ball(170, 24, 13, 'H')}${txt(192, 32, '1')}${P.ball(310, 24, 18, 'O')}${txt(336, 32, '16')}`)}${cue(2, `${txt(8, 82, `C₁₂H₂₃ weighs ${K.m}`, 'b')}${stack(8, 94, 24, .86, [[K.m, 'fuel']])}`)}${cue(3, txt(8, 152, `each CO₂ weighs 12 + 2 × 16 = ${K.wC}`))}${cue(5, q(txt(8, 206, `${K.x} CO₂ for each: ? kg from 1 kg`, 'b'), stack(8, 164, 24, .86, [[W, 'ox']]) + txt(8, 216, `${W} ÷ ${K.m} = ${f(K.co2, 2)} kg from 1 kg`, 'b')))}`, { done: D.weigh });
+P.weighShort = short(69, L.weigh, `${cue(1, txt(0, 13, 'C 12 · H 1 · O 16', 'k'))}${cue(2, txt(0, 31, `C₁₂H₂₃ weighs ${K.m}`, 'b'))}${cue(3, txt(280, 31, `CO₂ weighs ${K.wC}`, 'b', 'end'))}${cue(5, q(txt(0, 60, `${K.x} CO₂: ? kg from 1 kg of fuel`, 'b'), stack(0, 38, 7, .53, [[K.m, 'fuel']]) + stack(0, 38, 7, .53, [[W, 'ox']]).replace(/^/, '') + txt(0, 64, `${W} ÷ ${K.m} = ${f(K.co2, 2)} kg from 1 kg`, 'b')))}`, { done: D.weigh });
+
+{ const s = 100, tot = 1 + K.o;
+L.sum = `Two bars of the same length. In: 1 kilogram of fuel and ${f(K.o, 2)} kilograms of oxygen. Out: ${f(K.co2, 2)} kilograms of carbon dioxide and ${f(K.h2o, 2)} kilograms of water. Both are ${f(tot, 2)} kilograms.`;
+P.sum = svg(480, 206, L.sum, `${txt(8, 26, 'in', 'b')}${stack(8, 36, 34, s, [[1, 'fuel']])}${txt(58, 96, 'fuel 1', '', 'middle')}${cue(3, `${stack(8 + s, 36, 34, s, [[K.o, 'ox']])}${txt(278, 96, `oxygen ${f(K.o, 2)}`, '', 'middle')}`)}${cue(0, `${txt(8, 130, 'out', 'b')}${stack(8, 140, 34, s, [[K.co2, 'ox']])}${txt(166, 200, `CO₂ ${f(K.co2, 2)}`, '', 'middle')}`)}${cue(4, `${stack(8 + s * K.co2, 140, 34, s, [[K.h2o, 'ni']])}${txt(386, 200, `water ${f(K.h2o, 2)}`, '', 'middle')}${txt(448, 26, `${f(tot, 2)} kg`, 'b', 'end')}${txt(448, 130, `${f(tot, 2)} kg`, 'b', 'end')}`)}`);
+const t = 63;
+P.sumShort = short(104, L.sum, `${txt(0, 12, 'in', 'b')}${stack(0, 17, 13, t, [[1, 'fuel']])}${txt(31, 45, 'fuel 1', '', 'middle')}${cue(3, `${stack(t, 17, 13, t, [[K.o, 'ox']])}${txt(170, 45, `oxygen ${f(K.o, 2)}`, '', 'middle')}`)}${cue(0, `${txt(0, 65, 'out', 'b')}${stack(0, 70, 13, t, [[K.co2, 'ox']])}${txt(100, 99, `CO₂ ${f(K.co2, 2)}`, '', 'middle')}`)}${cue(4, `${stack(t * K.co2, 70, 13, t, [[K.h2o, 'ni']])}${txt(237, 99, `water ${f(K.h2o, 2)}`, '', 'middle')}${txt(277, 12, `${f(tot, 2)} kg`, 'b', 'end')}${txt(277, 65, `${f(tot, 2)} kg`, 'b', 'end')}`)}`); }
+
+L.any = 'Any fuel: c carbon atoms and h hydrogen atoms. It makes c carbon dioxides and h over 2 waters. How many oxygen molecules does it need?'; D.any = 'Any fuel needs c + h/4 oxygen molecules.';
+P.any = svg(480, 200, L.any, `${cue(0, txt(240, 40, 'C<tspan dy="7" font-size="20">c</tspan><tspan dy="-7">H</tspan><tspan dy="7" font-size="20">h</tspan>', 'big', 'middle'))}${cue(3, `${txt(8, 92, 'carbon: c CO₂')}${txt(8, 126, 'hydrogen: h/2 H₂O')}`)}${cue(4, q(txt(8, 180, 'needs ? O₂', 'big'), txt(8, 180, 'needs c + h/4 O₂', 'big')))}`, { done: D.any });
+P.anyShort = short(68, L.any, `${cue(0, txt(0, 18, 'C<tspan dy="4" font-size="11">c</tspan><tspan dy="-4">H</tspan><tspan dy="4" font-size="11">h</tspan>', 'big'))}${cue(3, `${txt(64, 17, 'carbon: c CO₂')}${txt(64, 38, 'hydrogen: h/2 H₂O')}`)}${cue(4, q(txt(0, 62, 'needs ? O₂', 'big'), txt(0, 62, 'needs c + h/4 O₂', 'big')))}`, { done: D.any });
+
+
+const two = (h, h2, label, a, b) => P.phone(svg(480, h, label, a), short(h2, label, b));
+P.sym = {
+  get count() { return two(150, 62, 'Fuel and oxygen make carbon dioxide and water: the same atoms before and after.', `${mol.ch4(44, 56, 18)}${txt(92, 64, '+', 'big', 'middle')}${mol.o2(140, 56, 17)}${arr(184, 56, 228, 56)}${mol.co2(290, 56, 17)}${txt(348, 64, '+', 'big', 'middle')}${mol.h2o(396, 56, 17)}${[[44, 'fuel'], [140, 'O₂'], [290, 'CO₂'], [396, 'H₂O']].map(([x, t]) => txt(x, 122, t, 'k', 'middle')).join('')}`, `${mol.ch4(20, 22, 10)}${txt(46, 28, '+', 'b', 'middle')}${mol.o2(76, 22, 10)}${arr(102, 22, 126, 22)}${mol.co2(164, 22, 10)}${txt(200, 28, '+', 'b', 'middle')}${mol.h2o(232, 22, 10)}${[[20, 'fuel'], [76, 'O₂'], [164, 'CO₂'], [232, 'H₂O']].map(([x, t]) => txt(x, 57, t, 'k', 'middle')).join('')}`); },
+  get weigh() { return two(150, 62, 'Two bars of the same length: fuel and oxygen go in, carbon dioxide and water come out.', `${stack(8, 10, 28, 100, [[1, 'fuel'], [3.4, 'ox']])}${txt(58, 64, 'fuel', 'k', 'middle')}${txt(278, 64, 'oxygen', 'k', 'middle')}${stack(8, 82, 28, 100, [[3.16, 'ox'], [1.24, 'ni']])}${txt(166, 136, 'CO₂', 'k', 'middle')}${txt(386, 136, 'water', 'k', 'middle')}`, `${stack(0, 2, 10, 63, [[1, 'fuel'], [3.4, 'ox']])}${txt(31, 27, 'fuel', 'k', 'middle')}${txt(170, 27, 'oxygen', 'k', 'middle')}${stack(0, 34, 10, 63, [[3.16, 'ox'], [1.24, 'ni']])}${txt(100, 59, 'CO₂', 'k', 'middle')}${txt(237, 59, 'water', 'k', 'middle')}`); },
+  get air() { return two(110, 50, 'A bar of air. A little less than a quarter is oxygen, the rest is nitrogen.', `${txt(8, 24, 'air, by mass', 'b')}${stack(8, 36, 30, 460, [[B.A.O2M, 'ox'], [1 - B.A.O2M, 'ni']])}${txt(8, 96, 'oxygen 23.3 %')}${txt(468, 96, 'nitrogen', 'k', 'end')}`, `${txt(0, 12, 'air, by mass', 'b')}${stack(0, 18, 11, 279, [[B.A.O2M, 'ox'], [1 - B.A.O2M, 'ni']])}${txt(0, 46, 'oxygen 23.3 %')}${txt(279, 46, 'nitrogen', 'k', 'end')}`); },
+  get phi() { return P.scaleSym(); },
+  get derive() { return P.phone(svg(480, 70, 'Any fuel: c carbon atoms and h hydrogen atoms.', txt(240, 46, 'C<tspan dy="7" font-size="20">c</tspan><tspan dy="-7">H</tspan><tspan dy="7" font-size="20">h</tspan><tspan dy="-7"> + O₂ → CO₂ + H₂O</tspan>', 'big', 'middle')), short(30, 'Any fuel: c carbon atoms and h hydrogen atoms.', txt(140, 19, 'C<tspan dy="4" font-size="11">c</tspan><tspan dy="-4">H</tspan><tspan dy="4" font-size="11">h</tspan><tspan dy="-4"> + O₂ → CO₂ + H₂O</tspan>', 'big', 'middle'))); }
+};
+})();
+</script>
+<script data-src="modules/06-combustion-fuels-emissions/lessons/b1/pics/fire.js">
+
+(function () {
+'use strict';
+const B = window.B1, P = window.B1P, { cue, txt, svg, arr, mol, ball, stack, drop, comb, short, f } = P, K = B.K, T = B.TO, L = {}, D = {};
+const q = (a, b) => `<g class="q0">${a}</g><g class="q1">${b}</g>`;
+
+L.air = `A bar of air: ${f(100 * B.A.O2M, 1)} percent of its mass is oxygen, the rest is nitrogen. One kilogram of fuel needs ${f(K.o, 2)} kilograms of oxygen. How much air is that?`; D.air = `One kilogram of kerosene needs ${f(K.air, 1)} kilograms of air.`;
+P.air = svg(480, 214, L.air, `${txt(8, 26, 'air, by mass', 'b')}${cue(1, `${stack(8, 38, 34, 464, [[B.A.O2M, 'ox']])}${txt(8, 100, `oxygen ${f(100 * B.A.O2M, 1)} %`)}`)}${cue(2, `${stack(8 + 464 * B.A.O2M, 38, 34, 464, [[1 - B.A.O2M, 'ni']])}${txt(472, 100, 'nitrogen', 'k', 'end')}`)}${cue(5, `${txt(8, 156, `1 kg of fuel takes ${f(K.o, 2)} kg of oxygen`)}${q(txt(8, 198, 'so ? kg of air', 'big'), txt(8, 198, `so ${f(K.air, 1)} kg of air`, 'big'))}`)}`, { done: D.air });
+P.airShort = short(69, L.air, `${cue(1, `${stack(0, 1, 11, 279, [[B.A.O2M, 'ox']])}${txt(0, 28, `oxygen ${f(100 * B.A.O2M, 1)} %`)}`)}${cue(2, `${stack(279 * B.A.O2M, 1, 11, 279, [[1 - B.A.O2M, 'ni']])}${txt(279, 28, 'nitrogen', 'k', 'end')}`)}${cue(5, `${txt(0, 47, `1 kg of fuel takes ${f(K.o, 2)} kg of oxygen`)}${q(txt(0, 66, 'so ? kg of air', 'b'), txt(0, 66, `so ${f(K.air, 1)} kg of air`, 'b'))}`)}`, { done: D.air });
+
+
+const X = (p, x0, w) => x0 + w * p / 2, scale = (x0, y, w, h) => `<rect class="ni" x="${x0}" y="${y}" width="${w / 2}" height="${h}"/><rect class="soot" x="${x0 + w / 2}" y="${y}" width="${w / 2}" height="${h}"/><rect class="ln2" x="${x0}" y="${y}" width="${w}" height="${h}"/>`;
+const pin = (x, y, h) => `<path class="ln" d="M${x.toFixed(1)} ${y}v${h}"/>`;
+L.phi = `A line of phi from 0 to 2. At 1 nothing is left over. Below 1 is lean, above 1 is rich. ESN 011 at take-off burns ${f(T.Wf, 3)} kilograms of fuel each second, with ${f(T.air, 1)} kilograms of air. Where is it?`; D.phi = `ESN 011 at take-off has a phi of ${f(T.phi, 3)}: lean.`;
+P.phi = svg(480, 222, L.phi, `${cue(2, `${scale(10, 58, 460, 26)}${txt(10, 112, '0', 'k')}${txt(470, 112, '2', 'k', 'end')}`)}${cue(3, `${pin(240, 48, 46)}${txt(240, 112, '1', 'b', 'middle')}${txt(240, 34, 'φ = 1: nothing left', '', 'middle')}`)}${cue(4, txt(62, 112, 'lean'))}${cue(5, txt(418, 112, 'rich', '', 'end'))}${cue(6, `${txt(8, 158, `ESN 011: ${f(T.Wf, 3)} kg/s fuel, ${f(T.air, 1)} kg/s air`)}${q(txt(8, 204, 'φ = ?', 'big'), `<path class="ln" d="M${X(T.phi, 10, 460).toFixed(1)} 184V88" marker-end="url(#b1-ah)"/>${txt(130, 210, `φ = ${f(T.phi, 3)}: lean`, 'big')}`)}`)}`, { done: D.phi });
+P.phiShort = short(69, L.phi, `${cue(2, `${scale(0, 2, 279, 10)}${txt(0, 27, '0', 'k')}${txt(279, 27, '2', 'k', 'end')}`)}${cue(3, `${pin(139.5, 0, 14)}${txt(139.5, 27, '1', 'b', 'middle')}`)}${cue(4, txt(34, 27, 'lean'))}${cue(5, txt(245, 27, 'rich', '', 'end'))}${cue(6, `${txt(0, 47, `fuel ${f(T.Wf, 3)} kg/s, air ${f(T.air, 1)} kg/s`)}${q(txt(0, 66, 'φ = ?', 'b'), `${pin(X(T.phi, 0, 279), 0, 14)}${txt(0, 66, `ESN 011: φ = ${f(T.phi, 3)}, lean`, 'b')}`)}`)}`, { done: D.phi });
+P.scaleSym = () => { const l = 'A line of phi from 0 to 2. At 1 nothing is left over. Below 1 is lean: air to spare. Above 1 is rich: too much fuel.'; return P.phone(svg(480, 120, l, `${scale(10, 40, 460, 26)}${pin(240, 32, 42)}${txt(240, 24, 'φ = 1', 'b', 'middle')}${txt(10, 98, 'lean: air to spare')}${txt(470, 98, 'rich: too much fuel', '', 'end')}`), short(48, l, `${scale(0, 18, 279, 10)}${pin(139.5, 15, 16)}${txt(139.5, 11, 'φ = 1', 'b', 'middle')}${txt(0, 44, 'lean: spare air')}${txt(279, 44, 'rich: spare fuel', '', 'end')}`)); };
+
+L.lean = `A bar of all the oxygen that goes into the combustor of ESN 011 at take-off. ${f(T.used)} percent is used. ${f(T.left)} percent leaves the combustor unused.`;
+P.lean = svg(480, 176, L.lean, `${txt(8, 26, 'the oxygen in the combustor', 'b')}${cue(1, `${stack(8, 40, 40, 464, [[T.phi, 'fuel']])}${txt(8, 112, `used: ${f(T.used)} %`, 'b')}`)}${cue(2, `${stack(8 + 464 * T.phi, 40, 40, 464, [[1 - T.phi, 'ox']])}${txt(472, 112, `left: ${f(T.left)} %`, 'b', 'end')}`)}${cue(4, `${arr(344, 128, 344, 142)}${txt(472, 168, 'keeps the gas cool enough', 'k', 'end')}`)}`);
+P.leanShort = short(84, L.lean, `${txt(0, 13, 'the oxygen in the combustor', 'b')}${cue(1, `${stack(0, 20, 17, 279, [[T.phi, 'fuel']])}${txt(0, 55, `used: ${f(T.used)} %`, 'b')}`)}${cue(2, `${stack(279 * T.phi, 20, 17, 279, [[1 - T.phi, 'ox']])}${txt(279, 55, `left: ${f(T.left)} %`, 'b', 'end')}`)}${cue(4, txt(279, 78, 'keeps the gas cool enough', 'k', 'end'))}`);
+
+L.rich = 'The same air as at phi 1, but twice the fuel. What happens to the heat?'; D.rich = `Twice the fuel in the same air: many carbons get only one oxygen atom and leave as carbon monoxide. In a real flame some carbon gets none: soot. The heat falls by about a third.`;
+P.rich = svg(480, 214, L.rich, q(`${txt(8, 34, 'all the oxygen in use', 'b')}${drop(60, 60, 54)}${txt(116, 98, '+')}${mol.o2(176, 90, 18)}${mol.o2(236, 90, 18)}${txt(8, 156, 'now twice the fuel, the same air', 'b')}${drop(48, 164, 42)}${drop(90, 164, 42)}${txt(128, 196, '+')}${mol.o2(176, 190, 18)}${mol.o2(236, 190, 18)}${txt(310, 198, 'heat: ?', 'big')}`,
+  `${cue(3, `${mol.co(44, 40, 20)}${mol.co(124, 40, 20)}${mol.co(204, 40, 20)}${txt(262, 48, 'CO: one oxygen', 'b')}`)}${cue(4, `${txt(8, 106, 'heat', 'k')}<rect class="ni" x="70" y="88" width="300" height="24"/><rect class="fuel" x="70" y="88" width="${(300 * B.heat2).toFixed(1)}" height="24"/>${txt(380, 108, 'less', 'b')}`)}${cue(6, `${[[34, 172], [66, 160], [70, 188], [102, 174]].map(([x, y]) => ball(x, y, 16, 'C')).join('')}${txt(140, 182, 'no oxygen at all: soot', 'b')}`)}`), { done: D.rich });
+P.richShort = short(69, L.rich, q(`${drop(16, 2, 24)}${txt(34, 20, '+')}${mol.o2(66, 15, 9)}${mol.o2(102, 15, 9)}${txt(280, 20, 'all in use', 'k', 'end')}${drop(12, 38, 24)}${drop(32, 38, 24)}${txt(46, 56, '+')}${mol.o2(74, 51, 9)}${mol.o2(110, 51, 9)}${txt(280, 57, 'heat: ?', 'big', 'end')}`,
+  `${cue(3, `${mol.co(18, 11, 9)}${mol.co(54, 11, 9)}${txt(80, 16, 'CO: one oxygen each', 'b')}`)}${cue(4, `${txt(0, 40, 'heat', 'k')}<rect class="ni" x="36" y="29" width="180" height="11"/><rect class="fuel" x="36" y="29" width="${(180 * B.heat2).toFixed(1)}" height="11"/>${txt(224, 40, 'less', 'b')}`)}${cue(6, `${[[10, 58], [28, 57], [46, 59]].map(([x, y]) => ball(x, y, 8, 'C')).join('')}${txt(64, 64, 'no oxygen at all: soot', 'b')}`)}`), { done: D.rich });
+
+L.why = 'A combustor cut open. Fuel goes in at the front, air comes in through holes along the wall. Smoke comes out, although the engine has more than twice the air it needs.';
+P.why = svg(480, 226, L.why, `${cue(0, comb(72, 92, 2.5, 1, 4, 1))}${cue(1, txt(472, 214, 'smoke: carbon', 'b', 'end'))}${cue(2, txt(8, 214, 'air: more than twice', 'b'))}`);
+P.whyShort = short(82, L.why, `${cue(0, comb(24, 41, 1.18, 1, 4, 1))}${cue(1, `${txt(280, 24, 'smoke', 'b', 'end')}`)}${cue(2, `${txt(280, 60, 'air: twice', 'b', 'end')}${txt(280, 78, 'and more', 'b', 'end')}`)}`);
+P.whyAskShort = short(66, L.why, `${cue(0, comb(18, 33, .94, 1, 4, 1))}${cue(1, txt(280, 18, 'smoke: carbon', 'b', 'end'))}${cue(2, `${txt(280, 42, 'air: more', 'b', 'end')}${txt(280, 60, 'than twice', 'b', 'end')}`)}`);
+
+L.front = 'Two combustors cut open. Before: little air at the front, a rich flame, and smoke. After: more air at the front, and no smoke.';
+P.front = svg(480, 300, L.front, `${cue(1, `${comb(40, 74, 1.9, 1, 4, 1)}${txt(296, 52, 'before', 'k')}${txt(296, 82, 'rich at the front', 'b')}`)}${cue(3, `${comb(40, 222, 1.9, 3, 2, 0)}${txt(296, 200, 'after', 'k')}${txt(296, 230, 'more air there', 'b')}${txt(296, 260, 'no smoke')}`)}`);
+P.frontShort = short(100, L.front, `${cue(1, `${comb(10, 25, .7, 1, 4, 1)}${txt(112, 22, 'rich at the front:', 'b')}${txt(112, 40, 'smoke', 'b')}`)}${cue(3, `${comb(10, 76, .7, 3, 2, 0)}${txt(112, 73, 'more air there:', 'b')}${txt(112, 91, 'no smoke', 'b')}`)}`);
+
+L.end = 'The recipe in three lines: count the atoms, weigh them, compare the air there is with the air it needs.';
+P.end = svg(480, 190, L.end, cue(0, `${mol.o2(48, 34, 17)}${txt(104, 42, 'count: c + h/4 O₂', 'b')}${stack(18, 82, 26, 14, [[1, 'fuel'], [3.4, 'ox']])}${txt(104, 103, `weigh: ${f(K.air, 1)} kg of air for 1 kg`, 'b')}${pin(48, 144, 30)}${txt(104, 167, 'compare: φ, lean or rich', 'b')}`));
+P.endShort = short(84, L.end, cue(0, `${mol.o2(18, 14, 9)}${txt(46, 19, 'count: c + h/4 O₂', 'b')}${stack(2, 34, 13, 8, [[1, 'fuel'], [3.4, 'ox']])}${txt(46, 46, `weigh: ${f(K.air, 1)} kg of air for 1 kg`, 'b')}${pin(18, 60, 16)}${txt(46, 73, 'compare: φ, lean or rich', 'b')}`));
+})();
+</script>
+<script data-src="modules/06-combustion-fuels-emissions/lessons/b1/pics/do.js">
+
+
+(function () {
+'use strict';
+const B = window.B1, P = window.B1P, { txt, svg, comb, f } = P;
+P.doModel = (pc, known = 9) => {
+  const p = B.front(pc), all = known > 2, ok = p <= B.A.LIMIT, n = known < 0 ? '?' : f(pc, pc % 1 ? 1 : 0), a = known < 0 ? 1 : Math.max(1, Math.min(5, Math.round(pc / 13))), X = v => 20 + 440 * Math.min(v, 2.4) / 2.4, lim = X(B.A.LIMIT);
+  return svg(480, 372, `The combustor cut open. ${known < 0 ? 'You predict the share of the air that goes in at the front.' : `${n} percent of the air goes in at the front, the rest joins later.`} ${all ? `The front’s phi is ${f(p, 2)}, ${ok ? 'at or below' : 'above'} the limit of ${f(B.A.LIMIT, 2)}: ${ok ? 'no smoke' : 'smoke'}.` : 'The front’s phi is still a question.'}`,
+    `${comb(94, 104, 2.6, a, 6 - a, all ? !ok : 1)}${txt(94, 222, `front: ${n} %`, 'b')}${txt(460, 222, `later: ${known < 0 ? '?' : f(100 - pc, pc % 1 ? 1 : 0)} %`, '', 'end')}
+    ${txt(20, 268, all ? `φ in the front: ${f(p, 2)} ${ok ? '✓' : '✗'}` : 'φ in the front: ?', 'b')}<rect class="ni" x="20" y="282" width="440" height="26"/>${all ? `<rect class="${ok ? 'fuel' : 'soot'}" x="20" y="282" width="${(X(p) - 20).toFixed(1)}" height="26"/>` : ''}<rect class="ln2" x="20" y="282" width="440" height="26"/>
+    <path class="ln" d="M${lim.toFixed(1)} 272V318"/>${txt(lim, 346, `limit ${f(B.A.LIMIT, 2)}`, '', 'middle')}`, { css: DOCSS });
+};
+
+const DOCSS = '.item .dpic svg.b1.b1 text{fill:var(--s-ink,var(--ink));stroke:var(--surface)}.item .dpic svg.b1.b1 text.k{fill:var(--s-ink-2,var(--ink-2))}.item .dpic svg.b1.b1 :is(.ln,.air){stroke:var(--s-ink,var(--ink))}.item .dpic svg.b1.b1 :is(.ln2,.wall){stroke:var(--s-ink-2,var(--ink-2))}.item .dpic svg.b1.b1 :is(.fuel,.soot,.ni,.zone,.zone2){fill:var(--s-ink,var(--ink))}';
+})();
+</script>
+<script data-src="modules/06-combustion-fuels-emissions/lessons/b1/do.js">
+
+
+
+
+
+
+(function () {
+'use strict';
+const LP = window.LP, f = LP.f;
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const rightOf = (s, v) => typeof s.right === 'function' ? s.right(v) : s.right;
+const read = raw => { const r = LP.nums(raw); return r.length ? r[0] : NaN; };
+const KEY = 'b1-do', kept = () => { try { return JSON.parse(sessionStorage.getItem(KEY)) || null; } catch (e) { return null; } }, keep = o => { try { o ? sessionStorage.setItem(KEY, JSON.stringify(o)) : sessionStorage.removeItem(KEY); } catch (e) {  } };
+const figs = raw => ((LP.joinGroups(raw).replace(/,/g, '').match(/\d+(\.\d+)?/) || [''])[0].replace('.', '').replace(/^0+/, '')).length;
+window.B1Do = function (el, c) {
+  const u = c.unit ? ` <span>${c.unit}</span>` : '';
+  el.innerHTML = `<div class="item design">
+    <p class="ctx">${c.brief}</p>
+    <form class="num-row predict"><label for="dpred">${c.predict.label} =</label> <input id="dpred" inputmode="decimal" autocomplete="off" aria-describedby="dfbp">${u} <button class="btn primary" type="submit">Save my prediction</button></form>
+    <div class="fbp" id="dfbp" aria-live="polite"></div>
+    <div class="hand"></div>
+    <div class="tools"><button type="button" class="tool" data-t="pad" aria-expanded="false">✎ Scratch pad</button> <button type="button" class="tool" data-t="calc" aria-expanded="false">Calculator</button></div><div class="panels"><div class="panel pad" hidden></div><div class="panel calc" hidden></div></div>
+    <div class="model" hidden><h3 class="dh">${c.heading}</h3>
+      <div class="slider"><label for="dsl">${c.slider.label}</label> <button type="button" class="mini" data-d="-10" aria-label="10 lower">−10</button><button type="button" class="mini" data-d="-1" aria-label="1 lower">−1</button><input id="dsl" type="range" min="${c.slider.min}" max="${c.slider.max}" step="${c.slider.step}" value="${c.slider.value}"><button type="button" class="mini" data-d="1" aria-label="1 higher">+1</button><button type="button" class="mini" data-d="10" aria-label="10 higher">+10</button> <output for="dsl"></output><span class="live" aria-hidden="true"></span></div>
+      <div class="dz"><div class="dpic"></div><div class="dread"></div></div>
+      <p class="sum" aria-live="polite"></p>
+      <form class="num-row final"><label for="dans">${c.ask} =</label> <input id="dans" inputmode="decimal" autocomplete="off" aria-describedby="dfb">${u} <button class="btn primary" type="submit">Check</button></form>
+      <p class="fb" id="dfb" hidden aria-live="polite"></p>
+      <div class="whyq" hidden></div>
+    </div></div>`;
+  const q = s => el.querySelector(s), rng = q('#dsl'), fb = q('#dfb');
+
+
+  let shown = 0;
+  const view = (p, also) => { const go = () => { if (!p.isConnected) return; const sc = el.closest('.u-scroll'), seg = sc && sc.querySelector('.u-seg:not([hidden])'), S = sc ? sc.getBoundingClientRect() : { top: 0, bottom: innerHeight }, sl = q('.slider'), cs = getComputedStyle(sl);
+      let lo = S.top + (seg ? seg.offsetHeight : 0) + 8; if (cs.position === 'sticky' && sl.parentElement.contains(p)) lo = Math.max(lo, S.top + (parseFloat(cs.top) || 0) + sl.offsetHeight + 8);
+      const hi = Math.min(S.bottom, innerHeight) - 12, r = p.getBoundingClientRect(), a = also && also.isConnected ? also.getBoundingClientRect() : r, end = Math.max(r.bottom, a.bottom); let dy = Math.max(0, end - hi);
+      if (a.top < r.top && a.top - dy < lo && end - (a.top - lo) <= hi) dy = a.top - lo; if (r.top - dy < lo) dy = r.top - lo;
+      if (Math.abs(dy) > 1) (sc || document.scrollingElement).scrollBy({ top: dy, behavior: 'instant' }); };
+    clearTimeout(shown); go(); shown = setTimeout(() => { go(); shown = setTimeout(go, 120); }, 30); };
+  const say = (p, k, h) => { p.className = 'fbs fb' + (k ? ' ' + k : ''); p.innerHTML = h; };
+  let pred = null, sumT = 0;
+  const set = v => { rng.value = Math.min(c.slider.max, Math.max(c.slider.min, v)); draw(); };
+  const draw = () => { const x = +rng.value, m = c.model(x), t = `${f(x)}${c.slider.unit ? ' ' + c.slider.unit : ''}`;
+    q('output').textContent = t; rng.setAttribute('aria-valuetext', `${t}: ${m.summary}`); q('.live').textContent = m.short;
+    q('.dpic').innerHTML = m.svg; q('.dread').innerHTML = m.rows.map(([k, v, un, ok]) => `<div class="rd ${ok === undefined ? '' : ok ? 'ok' : 'no'}"><span>${k}</span><strong>${v}</strong> ${un}${ok === undefined ? '' : ok ? ' ✓' : ' ✗'}</div>`).join('');
+    clearTimeout(sumT); sumT = setTimeout(() => { if (document.activeElement !== rng) q('.sum').textContent = `${t}: ${m.summary}`; }, 600); };
+  rng.addEventListener('keydown', e => { if (e.key !== 'PageUp' && e.key !== 'PageDown') return; e.preventDefault(); set(+rng.value + (e.key === 'PageUp' ? 10 : -10) * c.slider.step); });
+  rng.oninput = draw; q('.dpic').model = { at: x => c.model(x).svg, min: +rng.min, max: +rng.max };
+  const ask = (x, known) => { q('.dpic').innerHTML = c.model(x, known).svg; };
+  ask(+rng.value, -1);
+  el.querySelectorAll('[data-d]').forEach(b => { b.onclick = () => set(+rng.value + b.dataset.d * c.slider.step); });
+  const lock = form => form.querySelectorAll('input, button').forEach(x => { x.disabled = true; });
+  const open = said => { q('.model').hidden = false; set(Math.round(pred)); rng.focus({ preventScroll: true }); if (said) { view(said, q('.dz')); return; } q('.model .dh').scrollIntoView({ block: 'start', behavior: 'auto' }); };
+  const st = { strokes: [], text: '', calc: '' }, box = k => q('.panel.' + k); LP.escClose(el);
+  const answerIn = () => el.querySelector('.hand form:last-of-type input:not(:disabled), form.predict input:not(:disabled), form.final input:not(:disabled)');
+  el.querySelectorAll('.tool').forEach(t => { t.onclick = () => { const k = t.dataset.t, p = box(k), on = p.hidden; p.hidden = !on; t.setAttribute('aria-expanded', String(on));
+    if (on) { k === 'pad' ? LP.padPanel(p, st) : LP.calcPanel(p, st, { vals: c.vals || [] }, answerIn()); p.querySelector(k === 'calc' ? 'input' : 'textarea').focus(); p.scrollIntoView({ block: 'nearest', behavior: 'auto' }); } }; });
+
+  const pick = (list, i, said) => { const s = list[i], h = document.createElement('h3'), w = document.createElement('div'), p = document.createElement('p'); h.className = 'dh'; h.id = 'dhand' + i; h.textContent = s.q; w.className = 'choices judge'; w.setAttribute('role', 'group'); w.setAttribute('aria-labelledby', h.id); p.className = 'fbs'; p.id = h.id + 'f'; p.setAttribute('aria-live', 'polite');
+    w.innerHTML = s.choices.map((t, k) => `<button type="button" data-k="${k}">${t}</button>`).join(''); q('.hand').append(h, w, p);
+    w.querySelectorAll('button').forEach(b => { b.onclick = () => { if (b.getAttribute('aria-disabled') === 'true') return;
+      if (+b.dataset.k !== s.ans) { b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); say(p, 'bad', `<strong>Not that one.</strong> ${s.whyNot[+b.dataset.k]}`); view(p, b); return; }
+      w.querySelectorAll('button').forEach(z => { z.setAttribute('aria-disabled', 'true'); z.setAttribute('aria-pressed', String(z === b)); z.tabIndex = -1; }); b.classList.add('chosen'); say(p, 'ok', `<strong>Yes.</strong> ${s.right}`); keep({ pred, n: i + 1 }); hands(list, i + 1, p); }; });
+    w.querySelector('button').focus({ preventScroll: true }); if (said) view(said, w); else w.scrollIntoView({ block: 'nearest', behavior: 'auto' }); };
+
+  const hands = (list, i = 0, said) => { if (i >= list.length) { open(said); return; } ask(pred, i);
+    if (list[i].choices) return pick(list, i, said);
+    const s = list[i], fm = document.createElement('form'), p = document.createElement('p'), id = 'dhand' + i; fm.className = 'num-row hand-row'; let miss = 0;
+    const h = document.createElement('h3'); h.className = 'dh'; h.textContent = s.head; p.className = 'fbs'; p.id = id + 'f'; p.setAttribute('aria-live', 'polite');
+    const gv = document.createElement('ul'); gv.className = 'givens'; gv.innerHTML = (s.given || []).map(([k, v]) => `<li>${k} = <strong>${v}</strong></li>`).join('');
+    const okv = v => s.ok ? s.ok(v) : Math.abs(v - s.ans) <= s.tol;
+    fm.innerHTML = `<label for="${id}">${s.label}</label> <input id="${id}" inputmode="decimal" autocomplete="off" aria-describedby="${id}f">${s.unit ? ` <span>${s.unit}</span>` : ''} <button class="btn primary" type="submit">Check</button> <button type="button" class="mini hint">Hint</button>`;
+    fm.querySelector('.hint').onclick = () => { say(p, '', `<strong>Hint:</strong> ${s.help}`); fm.querySelector('input').focus({ preventScroll: true }); view(p, fm); };
+    q('.hand').append(h, ...(s.given ? [gv] : []), fm, p); if (!box('calc').hidden) LP.calcPanel(box('calc'), st, { vals: c.vals || [] }, fm.querySelector('input')); const inp = fm.querySelector('input');
+    fm.onsubmit = e => { e.preventDefault(); const raw = inp.value, v = read(raw);
+      if (!Number.isFinite(v)) { say(p, '', 'Type a number first.'); view(p, fm); return; }
+      const uc = s.unit && LP.unitCheck ? LP.unitCheck(raw, s.unit) : null; if (uc) { say(p, uc.ask ? '' : 'bad', uc.ask ? uc.ask + ' Not counted as wrong.' : `<strong>Not yet.</strong> ${uc.wrong}`); view(p, fm); return; }
+      const no = s.refuse && s.refuse(v); if (no) { miss++; say(p, 'bad', `<strong>Not yet.</strong> ${no}${miss > 1 ? ' <button type="button" class="mini show">Show me this step</button>' : ''}`); inp.select(); worked(); view(p, fm); return; }
+      if (okv(v) && figs(raw) < 3) { say(p, '', 'Close. Give 3 figures, so that the next step stays exact. Not counted as wrong.'); inp.select(); view(p, fm); return; }
+      if (okv(v)) { keep({ pred, n: i + 1 }); lock(fm); say(p, 'ok', `<strong>Right.</strong> ${rightOf(s, v)}`); hands(list, i + 1, p); return; }
+      const tr = s.traps.filter(([t]) => Math.abs(v - t) <= Math.max(s.tol, Math.abs(t) * 0.006)).sort((a, b) => Math.abs(v - a[0]) - Math.abs(v - b[0]))[0];
+      miss++; say(p, 'bad', `<strong>Not yet.</strong> ${tr ? tr[1] : s.help}${miss > 1 ? ' <button type="button" class="mini show">Show me this step</button>' : ''}`); inp.select(); worked(); view(p, fm); };
+    const worked = () => { const b = p.querySelector('.show'); if (b) b.onclick = () => { say(p, '', `<strong>Worked:</strong> ${s.work} Type the result in the box to go on.`); inp.focus({ preventScroll: true }); inp.select(); view(p, fm); }; };
+    inp.focus({ preventScroll: true }); if (said) view(said, q('.tools')); else fm.scrollIntoView({ block: 'nearest', behavior: 'auto' }); };
+  q('form.predict').onsubmit = e => { e.preventDefault(); const raw = q('#dpred').value, v = read(raw);
+    if (!Number.isFinite(v)) { q('.fbp').textContent = 'Type a number first: your best estimate is fine.'; view(q('.fbp'), q('form.predict')); return; }
+    const m = c.predict.check(v, esc(raw.trim())); if (m) { q('.fbp').innerHTML = m; view(q('.fbp'), q('form.predict')); return; }
+    pred = v; lock(q('form.predict')); q('.fbp').innerHTML = `<p><strong>Prediction saved: ${f(v, v % 1 ? 1 : 0)}${c.unit ? ' ' + c.unit : ''}.</strong></p>`; keep({ pred, n: 0 }); hands(c.hand(v), 0, q('.fbp')); };
+  q('form.final').onsubmit = e => { e.preventDefault(); const raw = q('#dans').value, v = read(raw); fb.hidden = false; fb.classList.remove('good', 'ok', 'bad');
+    if (!Number.isFinite(v)) { fb.textContent = 'Type a number first.'; view(fb, q('form.final')); return; }
+    const free = c.free && c.free(v); if (free) { fb.innerHTML = `${free} Not counted as wrong.`; q('#dans').select(); view(fb, q('form.final')); return; }
+    if (v !== c.answer) { fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> ${c.wrong(v)}`; if (Number.isInteger(v) && v >= c.slider.min && v <= c.slider.max) set(v); q('#dans').select(); view(fb, q('form.final')); return; }
+    fb.classList.add('good', 'ok'); fb.innerHTML = `<strong>Right.</strong> ${c.predNote(pred)}`; set(v); lock(q('form.final'));
+    const w = q('.whyq'), x = c.explain; w.hidden = false;
+    keep(null);
+    const choose = () => { const own = (w.querySelector('textarea') || {}).value || '';
+    w.innerHTML = `<h3 class="dh" id="whyq">${x.q}</h3><div class="choices judge" role="group" aria-labelledby="whyq">${x.choices.map((t, k) => `<button type="button" data-k="${k}">${t}</button>`).join('')}</div><p class="fbw" aria-live="polite"></p>`;
+    const fw = w.querySelector('.fbw');
+    w.querySelectorAll('button').forEach(b => { b.onclick = () => { if (b.getAttribute('aria-disabled') === 'true') return;
+      if (+b.dataset.k !== x.ans) { b.setAttribute('aria-disabled', 'true'); b.classList.add('off'); fw.className = 'fbw fb bad'; fw.innerHTML = `<strong>Not that one.</strong> ${x.whyNot[+b.dataset.k]}`; view(fw, b); return; }
+      w.querySelectorAll('button').forEach(z => { z.setAttribute('aria-disabled', 'true'); z.setAttribute('aria-pressed', String(z === b)); if (z !== b) z.tabIndex = -1; }); b.classList.add('chosen');
+      fw.className = 'fbw fb ok'; fw.innerHTML = `<strong>Yes.</strong> ${x.why}${own.trim() ? `<br><strong>You wrote:</strong> ${esc(own.trim())}<br><strong>Check it against this list:</strong> ${x.list}` : `<br><strong>${x.listOnly}</strong> ${x.list}`}`; c.done();
+      const d = document.createElement('div'); d.className = 'endcard'; d.innerHTML = c.end(); w.after(d); const a = d.querySelector('a'); if (a) setTimeout(() => { a.focus({ preventScroll: true }); view(fw, d); }, 50); }; });
+    const b0 = w.querySelector('button'); b0.focus({ preventScroll: true }); view(w.querySelector('h3'), w.querySelector('.choices')); };
+    if (!x.write) { choose(); return; }
+    w.innerHTML = `<div class="pad"><label class="dh" for="dwrite">${x.write}</label><textarea id="dwrite" rows="3"></textarea></div><p class="fbs" id="dwritef" aria-live="polite"></p><p><button type="button" class="btn primary">Continue</button></p>`; w.querySelector('textarea').setAttribute('aria-describedby', 'dwritef');
+
+    const t = w.querySelector('textarea'), go = w.querySelector('button'), wrote = () => (t.value.match(/[\p{L}\d]+/gu) || []).length >= 3; let asked = false; t.oninput = () => { go.textContent = asked && !wrote() ? x.skip : 'Continue'; };
+    go.onclick = () => { if (asked || wrote()) return choose(); asked = true; say(w.querySelector('#dwritef'), '', x.need); go.textContent = x.skip; t.focus({ preventScroll: true }); view(w.querySelector('#dwritef'), go); }; t.focus({ preventScroll: true }); view(fb, w); };
+
+  const k0 = kept(), list0 = k0 && Number.isFinite(k0.pred) && !c.predict.check(k0.pred, '') ? c.hand(k0.pred) : null;
+  if (list0) { pred = k0.pred; q('#dpred').value = String(pred); lock(q('form.predict')); q('.fbp').innerHTML = `<p><strong>Your saved prediction: ${f(pred, pred % 1 ? 1 : 0)}${c.unit ? ' ' + c.unit : ''}.</strong> <button type="button" class="mini again">Start again</button></p>`;
+    q('.again').onclick = () => { keep(null); window.B1Do(el, c); };
+    const n = Math.min(k0.n || 0, list0.length); list0.slice(0, n).forEach(s => { const h = document.createElement('h3'), p = document.createElement('p'); h.className = 'dh'; h.textContent = s.head || s.q; say(p, 'ok', rightOf(s)); q('.hand').append(h, p); }); hands(list0, n); return; }
+  q('#dpred').focus();
+};
+window.B1Do.forget = () => keep(null);
 })();
 </script>
 <script data-src="kit/fun/missions.js">
@@ -5913,37 +6273,54 @@ JF.short = ({ order: ORDER }) => {
 
 (function () {
 'use strict';
-const JF = window.JetFun, BOX = 'M4 4H20V20H4Z';
+const JF = window.JetFun;
 const M = [
-  { key: 'watch', where: 'watch', part: 'part 1', c: '--fun-fan', name: 'Placeholder mission: the Watch', can: 'Placeholder: what you know after the Watch.', icon: BOX },
-  { key: 'b1.count', where: 'practise', part: 'part 2', c: '--fun-fuel', name: 'Placeholder mission 1', can: 'Placeholder: what you can do now.', icon: BOX },
-  { key: 'b1.weigh', where: 'practise', part: 'part 3', c: '--fun-plane', name: 'Placeholder mission 2', can: 'Placeholder: what you can do now.', icon: BOX },
-  { key: 'b1.air', where: 'practise', part: 'part 4', c: '--fun-comb', name: 'Placeholder mission 3', can: 'Placeholder: what you can do now.', icon: BOX },
-  { key: 'b1.phi', where: 'practise', part: 'part 5', c: '--fun-violet', name: 'Placeholder mission 4', can: 'Placeholder: what you can do now.', icon: BOX },
-  { key: 'b1.derive', where: 'practise', part: 'part 6', c: '--fun-fan', name: 'Placeholder mission 5', can: 'Placeholder: what you can do now.', icon: BOX },
-  { key: 'design', where: 'do', part: 'part 7', c: '--fun-tail', name: 'Placeholder mission: the design task', can: 'Placeholder: what you can design now.', icon: BOX }
+  { key: 'watch', where: 'watch', part: 'casing', c: '--fun-plane', name: 'Find the recipe for fire', can: 'You know what a fire needs, and why it can smoke.', icon: 'M3 8L8 4H17L21 8V16L17 20H8L3 16Z' },
+  { key: 'b1.count', where: 'practise', part: 'fuel nozzle', c: '--fun-fuel', name: 'Count the atoms', can: 'You can count the oxygen that a fuel needs.', icon: 'M12 3Q19 11 19 15A7 6.500 0 0 1 5 15Q5 11 12 3Z' },
+  { key: 'b1.weigh', where: 'practise', part: 'liner', c: '--fun-comb', name: 'Weigh the fire', can: 'You can find how many kilograms go in and come out.', icon: 'M12 4V20M6 20H18M4 8H20M4 8L2 14H7ZM20 8L17 14H22Z' },
+  { key: 'b1.air', where: 'practise', part: 'swirler', c: '--fun-fan', name: 'Give it air', can: 'You can find the air for any fuel.', icon: 'M3 9H15A3 3 0 1 0 12 6M3 14H19A3 3 0 1 1 16 17' },
+  { key: 'b1.phi', where: 'practise', part: 'air holes', c: '--fun-fan', name: 'Lean or rich?', can: 'You can tell what a flame has too much of.', icon: 'M4 12H20M12 5V19M5 9L4 12L5 15M19 9L20 12L19 15' },
+  { key: 'b1.derive', where: 'practise', part: 'control unit', c: '--fun-violet', name: 'One recipe for all fuels', can: 'You can write the recipe as a formula and turn it round.', icon: 'M4 5H20V16H4ZM9 20H15M12 16V20M8 9H16M8 12.500H13' },
+  { key: 'design', where: 'do', part: 'igniter', c: '--fun-tail', name: 'Clear the smoke', can: 'You can give a flame its air at the right place.', icon: 'M13 2L5 14H11L10 22L19 9H13Z' }
 ];
 
 
-const w = 460 / M.length, line = i => { const x = +(10 + i * w).toFixed(1), y = x + +(w - 8).toFixed(1); return `M${x} 80H${y}V168H${x}Z`; };
-function picture({ got, all, next, fresh }) {
-  const on = m => got.includes(m.key), names = f => M.filter(f).map(m => m.part).join(', ');
-  const label = all ? 'Placeholder: every part is built.' : `Placeholder picture. ${got.length ? `Built: ${names(on)}. ` : ''}Still a blueprint: ${names(m => !on(m))}.`;
-  return `<svg class="fun-pic${all ? ' fun-flies' : ''}" viewBox="0 0 480 248" role="img" aria-label="${label}">${M.map((m, i) => on(m)
-    ? `<g data-part="${m.key}"${fresh === m.key ? ' class="fun-new"' : ''}><path d="${line(i)}" fill="var(${m.c})"/></g>`
-    : `<path data-plan="${m.key}" class="fun-bp${next === m.key ? ' next' : ''}" style="--fun-c:var(${m.c})" d="${line(i)}"/>`).join('')}</svg>`;
+const CASE = 'M22 104L92 58H392L458 92V108L388 76H98L22 122ZM22 158L92 204H392L458 170V154L388 186H98L22 140Z', LINER = 'M150 108L172 92H372L440 112V120L370 100H176L158 112ZM150 154L172 170H372L440 150V142L370 162H176L158 150Z',
+  NOZZLE = 'M112 4H124V118H146L156 126V136L146 144H112Z', SWIRL = 'M146 106H158V120H146ZM146 142H158V156H146Z', BOX = 'M196 10H262V44H196Z', PIPE = 'M196 27H124', PLUG = 'M196 58H208V76L206 104L202 112L198 104L196 76Z';
+const HOLES = [214, 250, 300, 344], hole = x => `M${x} 92H${x + 12}V100H${x}ZM${x} 162H${x + 12}V170H${x}Z`, FIRE = 'M160 131C176 104 214 102 258 112C308 120 352 122 420 131C352 140 308 142 258 150C214 160 176 158 160 131Z', CORE = 'M164 131C182 116 214 116 250 124C274 128 292 129 312 131C292 133 274 134 250 138C214 146 182 146 164 131Z';
+const mix = (c, k) => `color-mix(in srgb,var(${c}) ${k}%,var(--fun-sky))`, edge = 'stroke="var(--fun-sky)" stroke-width="1.200" stroke-linejoin="round"';
+const shade = (id, c, ...k) => `<linearGradient id="${id}" x1="0" x2="0" y1="0" y2="1">${k.map((v, i) => `<stop offset="${i / (k.length - 1)}" style="stop-color:${mix(c, v)}"/>`).join('')}</linearGradient>`;
+const PART = {
+  watch: { line: CASE, built: id => `<defs>${shade(id + 'c', '--fun-plane', 96, 52, 82, 40)}</defs><path d="${CASE}" fill="url(#${id}c)" ${edge}/>` },
+  'b1.weigh': { line: LINER, built: id => `<defs>${shade(id + 'l', '--fun-comb', 100, 62, 100, 56)}</defs><path d="${LINER}" fill="url(#${id}l)" ${edge}/>` },
+  'b1.phi': { line: HOLES.map(hole).join(''), built: () => `<path d="${HOLES.map(hole).join('')}" fill="var(--fun-fan)" ${edge}/><path class="b1-jet" d="${HOLES.map(x => `M${x + 6} 80V116M${x + 6} 182V146`).join('')}" fill="none" stroke="var(--fun-fan)" stroke-width="3" stroke-linecap="round" stroke-dasharray="6 6"/>` },
+  'b1.count': { line: NOZZLE, built: id => `<defs>${shade(id + 'n', '--fun-fuel', 100, 66)}</defs><path d="${NOZZLE}" fill="url(#${id}n)" ${edge}/><path class="b1-flow" d="M118 8V131H150" fill="none" stroke="var(--fun-paper)" stroke-width="2" stroke-dasharray="3 7"/>` },
+  'b1.air': { line: SWIRL, built: () => `<path d="${SWIRL}" fill="var(--fun-fan)" ${edge}/><path d="M148 118L156 108M148 154L156 144" stroke="var(--fun-sky)" stroke-width="2"/>` },
+  'b1.derive': { line: BOX + PIPE, built: () => `<path d="${PIPE}" stroke="var(--fun-violet)" stroke-width="4"/><path d="${BOX}" fill="var(--fun-violet)" ${edge}/><path d="M202 16H256V38H202Z" fill="var(--fun-sky)"/><path d="M207 23H238M207 31H250" stroke="var(--fun-violet)" stroke-width="3"/>` },
+  design: { line: PLUG, built: () => `<path d="${PLUG}" fill="var(--fun-tail)" ${edge}/><path class="b1-spark" d="M202 112L196 119H204L199 127" fill="none" stroke="var(--fun-paper)" stroke-width="2.200" stroke-linejoin="round"/>` }
+};
+const BACK = Object.keys(PART);
+function picture({ got, all, next, fresh, id, small }) {
+  const of = k => M.find(m => m.key === k), on = k => got.includes(k), names = f => M.filter(m => f(m.key)).map(m => m.part).join(', ');
+  const label = all ? 'ESN 011’s combustor is burning: fuel comes in through the nozzle, air through the swirler and the holes in the liner, and a clear flame fills it. No smoke comes out.' : `ESN 011’s combustor, cut open. ${got.length ? `Built: ${names(on)}. ` : ''}Still a blueprint: ${names(k => !on(k))}.`;
+  const flat = k => `<path d="${PART[k].line}" fill="var(${of(k).c})" stroke="var(--fun-sky)" stroke-width="3"/>`;
+  const part = k => !on(k) ? `<path data-plan="${k}" class="fun-bp${next === k ? ' next' : ''}" style="--fun-c:var(${of(k).c})" d="${PART[k].line}"/>` : `<g data-part="${k}"${fresh === k ? ' class="fun-new"' : ''}>${small ? flat(k) : PART[k].built(id)}</g>`;
+  const fire = all ? `<defs><radialGradient id="${id}f" cx=".2" r=".9"><stop style="stop-color:var(--fun-paper)"/><stop offset=".45" style="stop-color:var(--fun-fuel)"/><stop offset="1" style="stop-color:var(--fun-comb)"/></radialGradient></defs><path class="b1-fire" d="${FIRE}" fill="url(#${id}f)"/><path class="b1-fire b1-core" d="${CORE}" fill="var(--fun-fan)" opacity=".55"/>` : '';
+  return `<svg class="fun-pic${all ? ' fun-flies' : ''}" viewBox="${small ? '10 0 456 216' : '0 0 480 216'}" role="img" aria-label="${label}">${fire}${BACK.map(part).join('')}</svg>`;
 }
 
 JF.missions({ unit: 'b1', list: M, picture, told: () => !!JF.told && JF.told(),
   words: {
-    none: ['Placeholder: build the machine', `${M.length} missions. Each one you finish builds a part.`],
-    some: n => [`${n} of ${M.length} parts built`, n === M.length - 1 ? 'One more, and it runs.' : 'Every mission you finish builds one more.'],
-    all: ['Placeholder: it runs', 'Every mission is finished. To master the unit, practise more until it sticks.'],
-    mastered: ['Placeholder: it runs', 'Every part of it stands on something you can do.'],
-    done: 'Placeholder: it runs!' } });
+    none: ['Build ESN 011’s combustor', 'Seven missions. Each one you finish builds a part.'],
+    some: n => [`${n} of ${M.length} parts built`, n === M.length - 1 ? 'One more, and it lights.' : 'Every mission you finish builds one more.'],
+    all: ['The combustor is burning', 'Every mission is finished. To master the unit, practise more until it sticks.'],
+    mastered: ['The combustor is burning', 'Every part of it stands on something you can do.'],
+    done: 'The combustor is burning!' } });
 
 
-JF.short({ order: { 'b1.count': [0, 1, 2], 'b1.weigh': [0, 1, 2], 'b1.air': [0, 1, 2], 'b1.phi': [0, 1, 2], 'b1.derive': ['solve', 'solve', 'solve'] } });
+
+
+JF.short({ order: { 'b1.count': [1, 7, 3], 'b1.weigh': [1, 5, 2], 'b1.air': [1, 2, 7], 'b1.phi': [10, 1, 2], 'b1.derive': [1, 3, 8] } });
 })();
 </script>
 <style data-src="kit/fun/look.css">
@@ -6037,7 +6414,22 @@ html.rm .fun-toast button,html.rm .fun-pic *{animation:none!important}
 <style data-src="modules/06-combustion-fuels-emissions/lessons/b1/fun/look.css">
 
 
-.fun-mini .fun-pic .fun-bp{stroke-width:7;stroke-dasharray:none}
+.fun-pic [data-plan]:not(.next){fill:color-mix(in srgb,var(--fun-plan) 14%,var(--fun-sky))}
+.fun-mini .fun-pic .fun-bp{stroke-width:5;stroke-dasharray:none}.fun-mini .fun-pic .fun-bp.next{fill:var(--fun-c)}
+.b1-flow{animation:b1-flow .8s linear infinite}.b1-jet{animation:b1-jet .7s linear infinite}
+.b1-spark{animation:b1-spark 1.6s steps(2) infinite}
+.fun-flies .b1-fire{transform-box:fill-box;transform-origin:0 50%;animation:b1-fire .5s ease-in-out infinite alternate}.fun-flies .b1-core{animation-duration:.34s}
+@keyframes b1-flow{to{stroke-dashoffset:-10}}@keyframes b1-jet{to{stroke-dashoffset:-12}}@keyframes b1-spark{50%{opacity:.2}}@keyframes b1-fire{to{transform:scale(1.03,.92)}}
+@media (max-width:599.98px){.fun-now .fun-pic{height:34px}}
+
+
+.u-page .u-stage :is(.pic,.u-fig,.dpic) svg.b1.b1{
+  & :is(.fuel,.at-C){fill:var(--fun-fuel)}
+  & .at-H{fill:color-mix(in srgb,var(--fun-fuel) 38%,var(--stage,var(--surface)))}
+  & :is(.ox,.at-O){fill:var(--fun-fan);fill-opacity:1}
+  & text.l-O{fill:var(--stage,var(--surface))}
+  & .air{stroke:var(--fun-fan)}
+}
 </style>
 <script data-src="kit/fun/open.js">
 
@@ -6178,21 +6570,54 @@ window.B1_OPEN_VOICE = null;
 <script data-src="modules/06-combustion-fuels-emissions/lessons/b1/fun/open.js">
 
 
+
+
 (function () {
 'use strict';
-const { svg } = window.JetOpen.draw, c = n => `fill="var(--jo-${n})"`, big = 'text-anchor="middle" style="font-size:22px"';
-const STORY = svg('story', 'Placeholder picture: a machine that starts to move.', `<g class="go"><rect x="120" y="120" width="160" height="90" rx="12" ${c('metal-1')}/></g><text x="200" y="260" ${big}>Placeholder</text>`);
-const ASK = svg('ask', 'Placeholder picture: a question mark.', `<g class="o-on k-ask"><circle cx="200" cy="150" r="60" ${c('paper')}/><text class="w" x="200" y="178" text-anchor="middle" style="font:400 84px var(--f-serif)">?</text></g>`);
+const { lin, svg, ACROSS } = window.JetOpen.draw, r1 = v => +v.toFixed(1), c = n => `fill="var(--jo-${n})"`, u = n => `fill="url(#jo-${n})"`, range = (n, f) => Array.from({ length: n }, (_, i) => f(i)), wide = 'x="-900" width="2200"';
+const big = 'text-anchor="middle" style="font-size:22px"', ask = (k, x, y, r = 29) => `<g class="o-on k-${k}"><circle cx="${x}" cy="${y}" r="${r}" ${c('paper')}/><text class="w" x="${x}" y="${y + r / 2}" text-anchor="middle" style="font:400 ${r * 1.45}px var(--f-serif)">?</text></g>`;
+
+const jet = (x, y, k, a = -14) => `<g transform="translate(${x} ${y}) rotate(${a}) scale(${k})"><path d="M-62-6L-84-38H-68L-40-8Z" ${u('tail')}/><path d="M-88-42H-56L-60-37H-86Z" ${c('metal-2')}/><path d="M-74-4Q-60-11-30-12H52Q74-12 84-1Q76 8 52 9H-40Q-62 6-74-4Z" ${u('hull')}/><path d="M56-8H68L72-4H56Z" ${c('top')}/><path d="M-44-5H50" stroke="var(--jo-metal-4)" stroke-width="2.400" stroke-dasharray="3 4"/><path d="M8 3H28L-22 26H-32Z" ${c('metal-3')}/><rect x="-62" y="-12" width="28" height="10" rx="5" ${c('metal-3')} stroke="var(--jo-top)" stroke-width="1"/></g>`;
+
+const city = (y, k, s, fill) => range(46, i => { const w = 26 + (i * 17 + s) % 24, h = (24 + (i * 37 + s * 13) % 70) * k, x = -520 + i * 32; return `<rect x="${x}" y="${r1(y - h)}" width="${w}" height="${r1(h + 60)}" ${c(fill)}/>${fill === 'near' ? range(Math.floor(h / 15), j => (i * 7 + j * 5) % 3 ? '' : `<rect x="${x + 6 + (j % 2) * 9}" y="${r1(y - h + 7 + j * 13)}" width="5" height="7" ${c('sun')} opacity=".85"/>`).join('') : ''}`; }).join('');
+const sky = `<rect ${wide} y="-300" height="700" ${u('sky')}/>${city(292, .9, 5, 'far')}${city(326, 1, 11, 'near')}<rect ${wide} y="320" height="400" ${c('near')}/>`;
+
+const trail = (x, y, n, k) => `<g ${c('smoke')}>${range(n, i => { const t = i / n; return `<ellipse class="puff" style="--d:${r1(i * .06)}s" cx="${r1(x - i * 15 * k)}" cy="${r1(y + i * 3.9 * k + Math.sin(i * 1.7) * 3)}" rx="${r1((9 + t * 20) * k)}" ry="${r1((5 + t * 13) * k)}" opacity="${(.9 - t * .5).toFixed(2)}"/>`; }).join('')}</g>`;
+const G = (id, s, a) => lin(id, s.split(' ').map(q => q.split(',')).map(([o, n, p]) => [o + '%', n, p]), a);
+const DEFS = `<defs>${G('sky', '0,top 45,high 78,rose 100,gold')}${G('hull', '0,text 45,metal-1 100,metal-3')}${G('tail', '0,metal-1 100,metal-3', ACROSS)}${G('shell', '0,metal-1 50,metal-3 100,metal-4')}</defs>`;
+const TRAILS = svg('trails', 'Evening over a city in 1969. A jet airliner climbs away, and a long black trail of smoke hangs behind it. A second trail hangs in the sky.', `${DEFS}${sky}<g class="o-on k-trail">${trail(76, 60, 26, .62)}</g><g class="climb"><g class="o-on k-trail">${trail(214, 142, 34, 1)}</g>${jet(276, 122, .86)}</g>`);
+
+const man = (x, h, coat, arm) => `<g transform="translate(${x} 330) scale(${h})"><path d="M-17-62Q0-76 17-62L20 10H-20Z" ${c(coat)}/><path d="${arm}" stroke="var(--jo-${coat})" stroke-width="10" stroke-linecap="round" stroke-linejoin="round" fill="none"/><circle cx="2" cy="-84" r="12.500" ${c('skin')}/><path d="M-11-83A12.500 12.500 0 0 1 10-94Q-2-88-3-74Q-10-75-11-83Z" ${c('hair')}/></g>`;
+const DOWN = 'M-16-56L-22-20';
+const PEOPLE = svg('people', 'People stand in a street and look up at the black smoke. One of them points at it.', `${sky}${trail(420, 40, 40, 1.1)}<g class="crowd">${man(90, 1.15, 'coat1', DOWN)}${man(168, 1.3, 'coat2', 'M14-56L40-92L58-118')}${man(248, .92, 'coat3', 'M12-56L20-34')}${man(316, 1.2, 'coat1', DOWN)}</g><rect ${wide} y="326" height="300" ${c('top')}/>`);
+
+const part = 'M196 138H262L272 150V178L262 190H196L188 178V150Z';
+const ENGINE = svg('engine', 'A long, slim jet engine of that time. One part in its middle lights up: the part where the fire is.', `<path d="M34 118Q44 104 76 104H300L372 134V194L300 224H76Q44 224 34 210Z" ${u('shell')}/><path d="M52 126H300L352 144V184L300 202H52Z" ${c('top')}/>${range(9, i => `<rect x="${64 + i * 13}" y="${128 + i * 1.8}" width="6" height="${r1(72 - i * 3.6)}" rx="2" ${c('metal-2')}/>`).join('')}${range(4, i => `<rect x="${284 + i * 13}" y="${r1(142 - i * 1.6)}" width="6" height="${r1(44 + i * 3.200)}" rx="2" ${c('metal-2')}/>`).join('')}<rect x="60" y="160" width="286" height="8" ${c('metal-3')}/><path d="${part}" ${c('metal-3')}/><g class="o-on k-glow"><path d="${part}" ${c('gold')} stroke="var(--jo-text)" stroke-width="3"/><path class="bob" d="M230 184C214 180 214 164 222 154C224 160 228 160 229 158C226 148 232 142 238 140C238 150 250 156 248 170C248 180 240 184 230 184Z" ${c('deep')}/></g><text class="o-on k-glow" x="230" y="262" ${big}>the fire is here</text>`);
+const CLEAN = svg('clean', 'The same evening sky over the city. A jet climbs away, and there is no smoke behind it.', `${sky}<g class="fade">${trail(214, 142, 34, 1)}</g><g class="climb2">${jet(276, 122, .86)}</g>`);
+const flame = (x, y, k) => `<g transform="translate(${x} ${y}) scale(${k})"><path class="bob" d="M0 0C-42-6-52-50-28-82C-24-66-14-60-8-64C-22-98 0-128 18-144C14-112 52-90 48-48C48-18 28 0 0 0Z" ${u('fire')}/><path d="M2-6C-16-10-20-32-8-46C-4-38 2-38 4-42C6-56 12-60 16-64C16-48 28-40 26-24C25-12 14-6 2-6Z" ${c('text')} opacity=".8"/></g>`;
+const ASK = svg('why', 'A flame with black smoke above it, and a question mark.', `<defs>${G('fire', '0,rose 45,gold 100,sun')}</defs><g ${c('smoke2')}>${range(9, i => `<ellipse class="puff" style="--d:${r1(i * .08)}s" cx="${r1(138 + Math.sin(i * 1.3) * 12 + i * 3)}" cy="${128 - i * 17}" rx="${18 + i * 4}" ry="${12 + i * 2}" opacity="${(.95 - i * .07).toFixed(2)}"/>`).join('')}</g>${flame(130, 284, 1.05)}${ask('ask', 286, 176, 44)}`);
+const OURS = svg('ours', 'ESN 011, the course’s big airliner engine, cut open. A flame burns in its middle, and a question mark stands beside it.', `<path d="M40 92Q60 64 120 64H250L300 92V248L250 276H120Q60 276 40 248Z" ${u('shell')}/><path d="M56 104Q72 82 122 82H244L276 100V240L244 258H122Q72 258 56 236Z" ${c('top')}/><path d="M110 128H262L352 150V190L262 212H110Z" ${c('metal-3')}/><path d="M118 138H258L338 156V184L258 202H118Z" ${c('top')}/><rect x="66" y="88" width="14" height="164" rx="6" ${c('metal-1')}/><path d="M62 170Q70 150 98 146V194Q70 190 62 170Z" ${c('metal-2')}/>${range(5, i => `<rect x="${126 + i * 12}" y="${142 + i * 2}" width="6" height="${56 - i * 4}" rx="2" ${c('metal-2')}/>`).join('')}${range(3, i => `<rect x="${262 + i * 14}" y="${150 - i}" width="6" height="${40 + i * 2}" rx="2" ${c('metal-2')}/>`).join('')}<g class="o-on k-lit">${flame(222, 194, .34)}</g><text x="190" y="306" ${big}>ESN 011</text>${ask('needs', 346, 92, 32)}`);
 
 
 const LINES = [
-  { t: 0, scene: 'story', say: 'Placeholder. This really happened, and it begins with one machine.', moves: { go: 1.5 } },
-  { t: 5, scene: 'story', say: 'Placeholder. Then something surprising follows.' },
-  { t: 9, scene: 'ask', say: 'Placeholder. So what is the question of this unit?', moves: { ask: 0.5 } }];
-const CSS = `.jo .go{transition:transform 1.4s ease-out;transform:translateX(-60px)}.m-go .go{transform:none}`;
-
-window.JetOpen.make({ id: 'b1', lines: LINES, end: 13, css: CSS, voice: () => window.B1_OPEN_VOICE, scenes: { story: STORY, ask: ASK },
-  card: { title: 'Meet ESN 011', who: 'This is ESN 011, the airliner engine you help to build and test in this course.', can: 'Placeholder: what you can do at the end of this unit.' } });
+  { t: 0, scene: 'trails', say: 'This really happened.', moves: { climb: 0.2 } },
+  { t: 1.8, scene: 'trails', say: 'It is 1969, and jets climb away over the city.' },
+  { t: 5.4, scene: 'trails', say: 'Behind them hang long, black trails of smoke.', moves: { trail: 0.6 } },
+  { t: 8.9, scene: 'people', say: 'People on the ground have had enough!', moves: { crowd: 0.2 } },
+  { t: 11.6, scene: 'engine', say: 'So engineers go back to one part of the engine... the part where the fire is.', moves: { glow: 2.8 } },
+  { t: 17, scene: 'clean', say: 'They change that part, not the fuel... and the smoke is gone.', moves: { fade: 2.6 } },
+  { t: 21.6, scene: 'why', say: 'So why does a fire make smoke?', moves: { ask: 0.7 } },
+  { t: 24.2, scene: 'ours', say: 'Our own engine has a fire in it, too.', moves: { lit: 0.9 } },
+  { t: 27, scene: 'ours', say: 'Let’s find out what a fire needs!', moves: { needs: 0.6 } }];
+const mix = s => s.split(' ').map(m => { const [n, a, p, b] = m.split(','); return `--jo-${n}:color-mix(in srgb,var(--jo-${a}) ${p}%,var(--jo-${b}))`; }).join(';');
+const CSS = `.jo{${mix('rose,tail,50,high gold,sun,74,tail deep,tail,60,top far,high,55,metal-4 near,top,88,high smoke,top,82,metal-4 smoke2,metal-4,60,top skin,sun,34,text hair,top,70,metal-4 coat1,high,70,metal-3 coat2,tail,55,top coat3,metal-3,70,sun')};--jo-back:var(--jo-top)}
+.jo .climb,.jo .climb2{transition:transform 5s ease-out;transform:translate(-90px,34px)}.m-climb .climb,.m-fade .climb2{transform:none}
+.jo .fade{transition:opacity 1.6s ease-out}.m-fade .fade{opacity:0}
+.jo .crowd{transition:transform .8s ease-out;transform:translateY(14px)}.m-crowd .crowd{transform:none}
+.jo .puff{transform-box:fill-box;transform-origin:50% 50%;animation:jo-puff 2.4s ease-in-out var(--d) infinite alternate}
+@keyframes jo-puff{to{transform:scale(1.08,1.14)}}`;
+window.JetOpen.make({ id: 'b1', lines: LINES, end: 30, css: CSS, voice: () => window.B1_OPEN_VOICE, scenes: { trails: TRAILS, people: PEOPLE, engine: ENGINE, clean: CLEAN, why: ASK, ours: OURS },
+  card: { title: 'Meet ESN 011', who: 'This is ESN 011, the airliner engine you help to build and test in this course.', can: 'At the end you can work out how much air any fuel needs, what comes out of the fire, and what is left over. Then you clear the smoke from a flame.' } });
 })();
 </script>
 <script data-src="modules/06-combustion-fuels-emissions/lessons/b1/lesson.js">
@@ -6201,37 +6626,108 @@ window.JetOpen.make({ id: 'b1', lines: LINES, end: 13, css: CSS, voice: () => wi
 
 (function () {
 'use strict';
-const LP = window.LP, M = window.B1, f = LP.f, P = window.B1P;
-const SRC = ['ESN 011 numbers: JetRef (kit/reference/), take-off mass flow',
-  'Placeholder: the textbook chapters this unit follows'];
+const LP = window.LP, B = window.B1, f = LP.f, P = window.B1P, K = B.K, T = B.TO, A = B.A, W = K.x * K.wC, OX = f(100 * A.O2M, 1), third = 100 * (1 - B.heat2);
+const SRC = ['ESN 011 numbers: JetRef (kit/reference/), take-off: fuel flow, air flow, bypass ratio and cooling air. Air into the combustor = core air less 20 % cooling air',
+  'Kerosene as one average molecule, C₁₂H₂₃: NASA CEA thermo.inp, entry Jet-A. Weights of the atoms rounded to 12, 1 and 16. Dry air as oxygen and nitrogen only: 23.3 % oxygen by mass, 21 % by count',
+  'Smoke of the late 1960s, rich fronts and the new combustors: H. Butze, NASA TM X-68000 (1971). CO₂ for each kilogram of kerosene, 3.16 kg: ICAO’s factor, in UK SI 2021/534',
+  'Lefebvre and Ballal, Gas Turbine Combustion, the chapters on combustion fundamentals and emissions; Saravanamuttoo et al., Gas Turbine Theory, ch. 6'];
+const S = [
+{ ch: 0, pic: P.hook, get picNarrow() { return P.phone(P.hook, P.hookShort); },
+  ask: { guess: true, q: 'One kilogram of kerosene burns completely. How much carbon dioxide, CO₂, comes out?', choices: ['About 0.3 kg', 'About 1 kg', 'About 3 kg'], ans: 2,
+    whyNot: ['Most of the fuel is carbon, and all of that carbon leaves as CO₂. So it is much more than this.', 'That would be true if only the fuel went in. Something else goes in too.', ''],
+    why: 'About three times the weight of the fuel! In the next steps you find out where the rest comes from.' },
+  tone: 'curious', say: 'Our engine burns kerosene. Let’s burn just one kilogram of it, and catch everything that comes out. One of those things is carbon dioxide: CO₂. Guess first! How much of it will there be?',
+  more: 'Kerosene is the fuel of nearly every jet airliner. Burning means that a fuel joins with oxygen and gives off heat. “Completely” means that no fuel is left, and nothing is only partly burned. Then a fuel of carbon and hydrogen makes just two things: carbon dioxide and water.' },
+{ ch: 1, pic: P.methane, get picNarrow() { return P.phone(P.methane, P.methaneShort); },
+  ask: { q: 'One methane molecule, CH₄, burns completely: its carbon becomes CO₂, its four hydrogens become water, H₂O. How many oxygen molecules, O₂, does it need?', num: B.CH4.n, tol: 0.01, unit: 'molecules',
+    vals: [['carbon atoms', 1, ''], ['hydrogen atoms', 4, '']],
+    hints: ['Count the oxygen atoms that come out: in one CO₂ and in two H₂O.', 'Each O₂ molecule brings two atoms.'],
+    traps: [[4, 'Those are oxygen atoms. Each O₂ molecule brings two: divide by 2.'], [1, 'That is enough for the carbon. The hydrogen needs oxygen too.'], [3, 'Four hydrogens make two waters, with one oxygen atom each. That is one O₂, not two.'], [5, 'Four hydrogens need two oxygen atoms: that is one O₂.'], [1.5, 'Four hydrogens make two waters, not one.']],
+    why: 'One CO₂ holds two oxygen atoms, and two H₂O hold one each. That is four atoms, so two O₂ molecules.' },
+  say: 'Start with a small fuel: methane. One carbon atom, four hydrogen atoms. Fire makes no new atoms, and loses none. It only puts them together in a new way. Each carbon leaves with two oxygen atoms. Every two hydrogens leave with one, as water. So how many oxygen molecules does one methane need?',
+  more: 'Methane is most of the gas in a gas cooker. The small number in a formula counts the atoms in front of it: CH₄ has one carbon and four hydrogens. Oxygen in the air goes in pairs: O₂ is one molecule with two atoms. That is why the oxygen atoms are counted first, and then divided by two.' },
+{ ch: 1, pic: P.kero, get picNarrow() { return P.phone(P.kero, P.keroShort); },
+  ask: { q: `The average kerosene molecule is C₁₂H₂₃. It burns completely. How many oxygen molecules, O₂, does it need?`, num: K.n, tol: 0.03, unit: 'molecules',
+    vals: [['carbon atoms', K.x, ''], ['hydrogen atoms', K.y, '']],
+    hints: ['One O₂ for each carbon.', 'One O₂ is enough for four hydrogens: 23 ÷ 4.'],
+    traps: [[2 * K.n, 'Those are oxygen atoms. Each O₂ molecule brings two: divide by 2.'], [K.x + K.y / 2, 'Two hydrogens need one oxygen atom, and an O₂ has two. So divide 23 by 4.'], [K.x, 'That is enough for the carbon. The hydrogen needs oxygen too.'], [K.x + K.y, 'One O₂ is enough for four hydrogens: divide 23 by 4.'], [K.y / 4, 'That is for the hydrogen. Add one O₂ for each carbon.']],
+    why: `${K.x} for the carbon and ${f(K.y / 4, 2)} for the hydrogen: ${f(K.n, 2)} O₂.` },
+  say: 'Kerosene is a mix of hundreds of molecules. We take the average: twelve carbons, twenty-three hydrogens. It’s an average, so half a molecule is fine. Count again. How much oxygen does it need now?',
+  more: `A real tank holds small and large molecules together, and each delivery is a little different. For the heat and the air, only the average matters. This course takes C₁₂H₂₃, as NASA’s tables do. If half a molecule feels strange, take a thousand: a thousand fuel molecules need ${f(1000 * K.n)} oxygen molecules. Chemists count in the same way, in packs called moles.` },
+{ ch: 2, pic: P.weigh, get picNarrow() { return P.phone(P.weigh, P.weighShort); },
+  ask: { q: `One fuel molecule weighs ${K.m}. It makes ${K.x} CO₂, and each weighs ${K.wC}. How many kilograms of CO₂ does one kilogram of fuel make?`, num: K.co2, tol: 0.017, unit: 'kg',
+    vals: [['fuel molecule', K.m, ''], ['one CO₂', K.wC, '']],
+    hints: [`All the CO₂ of one fuel molecule weighs ${K.x} × ${K.wC}.`, `Then compare that with ${K.m}: divide.`],
+    traps: [[K.wC / K.m, `That is one CO₂. Each fuel molecule makes ${K.x}.`], [K.x * A.C / K.m, 'That is the carbon alone. The oxygen in the CO₂ weighs too.'], [K.m / W, 'Inverted: put the CO₂ on top.'], [W, `That is for one fuel molecule of weight ${K.m}. Divide by ${K.m}.`], [K.x, 'That compares molecules. They do not weigh the same.']],
+    why: `${K.x} × ${K.wC} = ${W}, and ${W} ÷ ${K.m} = ${f(K.co2, 2)}. It is the same in kilograms: one kilogram of fuel makes ${f(K.co2, 2)} kilograms of CO₂.` },
+  say: 'Now we weigh. Carbon weighs 12, hydrogen 1, oxygen 16. So our fuel molecule weighs 167. And each CO₂ weighs 44. Twelve of them leave the fire. What does that make, for one kilogram of fuel?',
+  more: `The weights are only compared with each other: a carbon atom is as heavy as twelve hydrogen atoms. So you need no unit, and you may read them as kilograms. ${K.m} kilograms of fuel make ${W} kilograms of CO₂. The exact weights are 12.011, 1.008 and 15.999: rounding them changes our results by less than half a percent.` },
+{ ch: 2, pic: P.sum, get picNarrow() { return P.phone(P.sum, P.sumShort, true); },
+  tone: 'warmly', say: 'More than three kilograms, from one kilogram of fuel! Where does the rest come from? From the air. 3.4 kilograms of oxygen went in, too. Add it up: 4.4 kilograms in... and 4.4 out. Nothing is lost.',
+  more: `The oxygen: ${f(K.n, 2)} molecules of weight ${K.wO}, divided by ${K.m}, is ${f(K.o, 2)} kilograms. The water: ${f(K.water, 1)} molecules of weight ${K.wH}, divided by ${K.m}, is ${f(K.h2o, 2)} kilograms. So the engine makes more than a kilogram of water for each kilogram of fuel. You do not see it: it leaves as a hot gas.` },
+{ ch: 3, pic: P.air, get picNarrow() { return P.phone(P.air, P.airShort); },
+  ask: { q: `One kilogram of kerosene needs ${f(K.o, 2)} kg of oxygen. ${OX} % of the air’s mass is oxygen. How many kilograms of air does it need?`, num: K.air, tol: 0.075, unit: 'kg',
+    vals: [['oxygen', +K.o.toFixed(2), 'kg'], ['oxygen in air', 100 * A.O2M, '%']],
+    hints: [`${f(K.o, 2)} is ${OX} % of the air. How much is all of it?`, `Divide by ${A.O2M}.`],
+    traps: [[K.o * A.O2M, `The air weighs more than its oxygen: divide by ${A.O2M}.`], [K.o / A.O2N, `21 % counts molecules. By mass it is ${OX} %.`], [K.o / (1 - A.O2M), 'That divides by the nitrogen’s share. Use the oxygen’s.'], [K.n2, 'That is the nitrogen alone. Add the oxygen.'], [K.o / A.O2M / 100, 'A percent is a hundredth: 23.3 % is 0.233.'], [K.o / 23.3, 'A percent is a hundredth: 23.3 % is 0.233.']],
+    why: `${f(K.o, 2)} ÷ ${A.O2M} = ${f(K.air, 1)} kg of air for one kilogram of fuel. Turned over, that is the fuel–air ratio: 1 ÷ ${f(K.air, 1)} = ${f(K.far, 4)}.` },
+  say: 'But an engine doesn’t breathe pure oxygen. Less than a quarter of the air’s weight is oxygen. Nearly all the rest is nitrogen. It doesn’t burn. It only comes along, and gets hot. So how much air does one kilogram of fuel need?',
+  more: `Count molecules, and 21 in every hundred are oxygen. Weigh them, and it is ${OX} percent, because an oxygen molecule is a little heavier than a nitrogen molecule. We weigh fuel and air here, so we need the second number. Real air also has a little argon and water in it. We count them as nitrogen.` },
+{ ch: 3, pic: P.any, get picNarrow() { return P.phone(P.any, P.anyShort); },
+  ask: { q: 'A fuel molecule has c carbon atoms and h hydrogen atoms. It burns completely. How many O₂ molecules does it need? Type a formula with c and h.', expr: 'c + h/4', placeholder: 'your formula', vars: { c: [1, 16], h: [2, 34] },
+    hints: ['Do it as you did for kerosene: first the carbon, then the hydrogen.', 'One O₂ for each carbon. One O₂ for every four hydrogens.'],
+    traps: [['c + h/2', 'Two hydrogens need one oxygen atom, and an O₂ has two: divide h by 4.'], ['2*c + h/2', 'Those are oxygen atoms. Each O₂ has two: divide by 2.'], ['c + h', 'One O₂ is enough for four hydrogens: divide h by 4.'], ['c', 'That is enough for the carbon. The hydrogen needs oxygen too.'], ['(c + h)/4', 'Only the hydrogen is divided by 4: each carbon takes a whole O₂.']],
+    why: `c + h/4. For methane that is 1 + 4/4 = 2. For kerosene it is ${K.x} + ${K.y}/4 = ${f(K.n, 2)}.` },
+  tone: 'encouraging', say: 'That is the recipe for kerosene. Every fuel has its own. The steps never change: count the oxygen, weigh it, and turn it into air. Now write the first line for any fuel, with c carbons and h hydrogens. How much oxygen does it need?',
+  more: `The next lines work for any fuel too. The oxygen weighs ${K.wO} × (c + h/4), and the fuel ${A.C} × c + h. Divide them: that is the oxygen for one kilogram of fuel. Then divide by ${A.O2M}, and you have the air. You practise this later. Books call a mix with nothing left over “stoichiometric”.` },
+{ ch: 4, pic: P.phi, get picNarrow() { return P.phone(P.phi, P.phiShort); },
+  eq: [['p|φ|v', 'e|=|o', 'n|fuel you have ÷ fuel the air can burn|v']],
+  ask: { q: `At take-off ESN 011 burns ${f(T.Wf, 3)} kg of fuel each second. ${f(T.air, 1)} kg/s of air go into its combustor. Each kilogram of fuel needs ${f(K.air, 1)} kg of air. What is φ?`, num: T.phi, tol: 0.0032, unit: '(ratio)',
+    vals: [['fuel', T.Wf, 'kg/s'], ['air into the combustor', T.air, 'kg/s'], ['air for 1 kg of fuel', +K.air.toFixed(1), 'kg']],
+    hints: [`First the fuel that this air could burn: ${f(T.air, 1)} ÷ ${f(K.air, 1)}.`, 'Then φ: the fuel you have, divided by that.'],
+    traps: [[1 / T.phi, 'Inverted: put the fuel you have on top.'], [T.Wf / T.air, `That is the fuel–air ratio. Compare it with the recipe: × ${f(K.air, 1)}.`], [T.air / K.air, 'That is the fuel the air could burn. Now divide the fuel you have by it.'], [1 - T.phi, 'That is the share that is left over. φ is the fuel you have ÷ the fuel the air can burn.'], [100 * T.phi, 'That is in percent. Give φ itself.'], [T.need, 'That is the air the fuel needs. Divide it by the air there is.']],
+    why: `This air could burn ${f(T.air / K.air, 2)} kg of fuel each second. ${f(T.Wf, 3)} ÷ ${f(T.air / K.air, 2)} is ${f(T.phi, 3)}: lean.` },
+  say: 'Now compare a real fire with its recipe. Take the fuel you have, and divide it by the fuel the air could burn. That number is phi. At 1, nothing is left over. Below 1, the mix is lean: there is air to spare. Above 1, it is rich: there is too much fuel. Where is our engine, at take-off?',
+  more: `Phi is the Greek letter φ. Its full name is the equivalence ratio. You can also find it from the air: the air the fuel needs, divided by the air it has. Not all the core’s air goes into the combustor. In ESN 011, ${f(100 * B.COOL)} percent of it goes round it, to cool the turbine. The older table in this module’s main page reads a little lower than ${f(T.phi, 3)}.` },
+{ ch: 4, pic: P.lean, get picNarrow() { return P.phone(P.lean, P.leanShort, true); },
+  say: 'Lean! The fire uses less than half of the oxygen. The rest leaves the combustor, unused. That is no waste. All that extra air keeps the gas cool enough for the turbine.',
+  more: `In a lean fire, φ is the share of the oxygen that is used. Here ${f(T.used)} percent is used, and ${f(T.left)} percent is left. With nothing left over, the gas would be far too hot for the turbine behind it. How hot, and why, is the next unit. At cruise the engine is leaner still, with a φ of ${f(B.CR.phi, 2)}.` },
 
-const B = [
-{ ch: 0, pic: P.hook,
-  say: `Placeholder hook. At take-off, our engine takes in ${f(M.W)} kilograms of air every second. What question does that number raise?` },
-{ ch: 0, pic: P.hook, ask: { guess: true, q: 'Placeholder guess. Where does most of that air go after the fan?', choices: ['Round the core, through the bypass duct', 'Through the core', 'Out through the side of the engine'], ans: 0,
-    whyNot: ['', 'Placeholder: why this choice is wrong.', 'Placeholder: why this choice is wrong.'],
-    why: 'Placeholder: the explanation after the guess.' },
-  say: 'Guess first. Where does most of the air go?' },
-{ ch: 1, pic: P.hook,
-  find: 'Your turn first: one question about the air. Then comes the answer.',
-  ask: { q: `Placeholder question. The engine takes in ${f(M.W)} kg/s. How many kilograms of air pass through it in one minute?`, num: M.perMin, tol: M.perMin * 0.005, unit: 'kg',
-    vals: [['mass flow', M.W, 'kg/s'], ['time', M.A.MIN, 's']],
-    hints: ['Mass = mass flow × time.', 'kg/s × s = kg.'],
-    traps: [[M.W / M.A.MIN, 'Multiply, do not divide: kg/s × s = kg.'], [M.W * M.A.MIN * M.A.MIN, 'One minute is 60 seconds, not an hour.']],
-    why: `${f(M.W)} kg/s × ${f(M.A.MIN)} s = ${f(M.perMin)} kg.` },
-  tone: 'encouraging', say: 'Placeholder. Mass flow times time gives the mass. A minute is sixty seconds.' },
-{ ch: 1, pic: P.hook, card: { kick: 'Next', title: 'Practise, then the design task', body: 'Placeholder: what the learner does next.', cta: { href: 'index.html#practise', label: 'Start practising ›' } },
-  tone: 'warmly', say: 'Placeholder ending. Now practise it, then try the design task.' }
+{ ch: 5, pic: P.rich, get picNarrow() { return P.phone(P.rich, P.richShort); }, find: 'Your turn first: what happens to the heat? Then you hear the answer.',
+  ask: { q: 'A fire uses all of its oxygen: φ is 1. Now you put in twice the fuel, with the same air. What happens to the heat it gives?', choices: ['It doubles', 'It stays the same', 'It goes down'], ans: 2,
+    whyNot: ['More fuel gives more heat only while there is oxygen for it. Is there any left?', 'All the oxygen is still used. But now it must be shared among more carbon. What can each carbon get?', ''],
+    hints: ['How much oxygen is left for the second half of the fuel?', 'A carbon that gets one oxygen atom gives much less heat than one that gets two.'],
+    why: `By about a third, in a simple model of how the oxygen is shared. That is why too much fuel makes a fire weaker, not stronger.` },
+  say: 'The heat goes down! There was no oxygen left for more fuel. Now twice as many carbons must share it. Many get only one oxygen, and leave as carbon monoxide. That gives far less heat. In a real flame, the mixing is uneven, too. Some carbon gets no oxygen at all. That is soot.',
+  more: `The simple model gives each carbon one oxygen atom first. What is left goes to the hydrogen, and then to the carbon monoxide. With φ = 2 the same air then gives about ${f(third)} percent less heat than with φ = 1. Carbon monoxide, CO, is a poisonous gas that can still burn. It leaves with energy that the engine never gets.` },
+{ ch: 5, pic: P.why, get picNarrow() { return P.phone(P.why, P.whyAskShort); },
+  ask: { q: 'An engine takes in more than twice the air its fuel needs, and still makes smoke. How can that be?', choices: ['Not all of the air is where the fuel is', 'So much air cools the fuel, and it cannot burn', 'The nitrogen in the air burns to smoke'], ans: 0,
+    whyNot: ['', 'The fuel does burn: the engine is running. Look at where the air goes in, and where the fuel does.', 'Smoke is mostly carbon, and carbon comes from the fuel. Look at where the air goes in, and where the fuel does.'],
+    hints: ['φ counts all the air and all the fuel. Do they all meet at the same place?'],
+    why: 'The fuel goes in at the front. Most of the air joins later, further back. So the front can be rich, although the whole combustor is lean.' },
+  tone: 'curious', say: 'Back to those black trails. Smoke is mostly carbon that never found its oxygen. But our engine has more than twice the air it needs... and an engine like that can still smoke. How can that be?',
+  more: 'NASA measured the smoke of jet engines in those years: it was about 96 percent carbon. The grains are far smaller than a hair is wide. There is so little of it that the engine loses almost no energy. But you can see it for miles.' },
+{ ch: 5, pic: P.front, get picNarrow() { return P.phone(P.front, P.frontShort, true); },
+  say: 'Phi is only an average. Those old engines were rich at the front, on purpose. A rich flame is easier to light again, high up. So engineers led more air to the front... and the smoke went away. But now, lighting it again is harder. Every engine has to find its place between the two.',
+  more: 'High up, the air is thin and cold, and a flame that goes out must light again there. A rich front helps with that. Engineers call the front of a combustor the primary zone. Letting more air into it is called leaning it out. How the air is shared out over the whole combustor is unit b3.' },
+{ ch: 5, pic: P.end, get picNarrow() { return P.phone(P.end, P.endShort, true); }, card: { kick: 'Next', title: 'Practise, then clear the smoke', body: 'Airliners, cars, cookers, candles and a rocket, with fresh numbers each time. Then choose how much air goes to the front of a smoky flame.', cta: { href: 'index.html#practise', label: 'Start practising ›' } },
+  tone: 'warmly', say: 'So, the recipe for fire: count the atoms, weigh them, and compare. Then ask where the air really is. Now it’s your turn. You’ll set the air for a smoky flame... and clear the smoke!' }
 ];
 
 window.LESSON = {
-  id: 'b1-watch', v: 2, title: 'The recipe for fire', tag: 'b1 · Watch · 4 min to listen',
-  chapters: ['The question', 'Your turn'], steps: B, sources: SRC, back: 'index.html', backLabel: 'Back to the unit', keyHref: 'index.html#key',
-  recap: ['Placeholder: the first thing to remember.', 'Placeholder: the second thing to remember.'],
+  id: 'b1-watch', v: 2, title: 'The recipe for fire', tag: 'b1 · Watch · 4 min to listen, about 14 with the questions',
+  chapters: ['One kilogram', 'Count', 'Weigh', 'The air', 'Lean or rich', 'Smoke'], steps: S, sources: SRC, back: 'index.html', backLabel: 'Back to the unit', keyHref: 'index.html#key',
+  recap: ['Fire makes no new atoms and loses none. A fuel with c carbons and h hydrogens needs c + h/4 O₂ molecules.',
+    `One kilogram of kerosene needs ${f(K.o, 2)} kg of oxygen, which is ${f(K.air, 1)} kg of air. It makes ${f(K.co2, 2)} kg of CO₂ and ${f(K.h2o, 2)} kg of water.`,
+    `φ is the fuel you have ÷ the fuel the air can burn. Below 1 is lean, above 1 is rich. ESN 011 at take-off: ${f(T.phi, 3)}.`,
+    'φ of a whole engine is an average. A flame that is rich at one place can smoke there, with air to spare everywhere else.'],
   next: { label: 'Next', title: 'start practising', href: 'index.html#practise' },
-  calc: { W: M.W, MIN: M.A.MIN, perMin: M.perMin },
-  lit: [0, 1, 2],
-  asserts: [['placeholder: one minute is 60 seconds', M.A.MIN === 60]],
+  calc: { x: K.x, y: K.y, m: K.m, n: K.n, n1000: 1000 * K.n, y4: K.y / 4, water: K.water, wC: K.wC, wH: K.wH, wO: K.wO, W, o: K.o, co2: K.co2, h2o: K.h2o, air: K.air, far: K.far, n2: K.n2, tot: 1 + K.o, C: A.C, O: A.O, O2M: A.O2M, O2p: 100 * A.O2M, O2N: 100 * A.O2N, ch4: B.CH4.n,
+    Wf: T.Wf, airTO: T.air, need: T.need, phi: T.phi, used: T.used, left: T.left, could: T.air / K.air, cool: 100 * B.COOL, phiCR: B.CR.phi, third },
+  lit: [0, 1, 2, 3, 4, 0.3, 96, 100, 12.011, 1.008, 15.999],
+  asserts: [['the guess: about 3 kg', Math.abs(K.co2 / 3 - 1) < 0.06], ['ICAO’s 3.16', Math.abs(K.co2 - 3.16) < 0.005], ['nothing is lost', Math.abs(1 + K.o - K.co2 - K.h2o) < 1e-12], ['less than a quarter of the air is oxygen', A.O2M < 0.25], ['4.4 kilograms', Math.abs(1 + K.o - 4.4) < 0.01],
+    ['the fire uses less than half of the oxygen', T.used < 50 && T.used > 40], ['more than twice the air it needs', T.air > 2 * T.need], ['about a third less heat at phi 2', Math.abs(third - 33.3) < 1.5], ['the heat falls from the start', B.heat(1.02) < 1 && B.heat(1.25) < B.heat(1.05)],
+    ['rounded weights change the results by less than half a percent', Math.abs((12 * (12.011 + 31.998) / (12 * 12.011 + 23 * 1.008)) / K.co2 - 1) < 0.005 && Math.abs((17.75 * 31.998 / (12 * 12.011 + 23 * 1.008)) / K.o - 1) < 0.005]],
   referee: []
 };
 })();
@@ -6961,54 +7457,93 @@ html.u-short .u-seg > a{margin-top:var(--sp-3)}
 </style>
 </head>
 <body>
-<!-- SKELETON (tools/new-unit.mjs, 2026-12-29): the unit page, made from the m1 template. Replace every Placeholder. -->
+<!-- b1 unit page (tools/new-unit.mjs): Check, Watch, Practise, Do. The numbers come from calc.js. -->
 <div class="wrap" id="main">
   <div class="top"><h1><span class="uid">b1</span> · The recipe for fire</h1><a href="../../../docs/lessons/index.html" data-unit-href="docs/lessons/index.html">All units</a></div>
   <p class="lede" id="lede"></p>
   <a class="due" id="due" href="../../../docs/lessons/review/index.html" data-unit-href="docs/lessons/review/index.html" hidden></a>
   <ol class="parts" id="parts"></ol>
 
-  <section class="part" id="check"><h2>1 · Check what you already know</h2><p class="why">1 question from earlier units, on your own. If you miss one, you get a link to the lesson that teaches it.</p><div class="mount"></div></section>
-  <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">4 min to listen. Placeholder: what the learner does in the Watch.</p><div class="mount"><a class="btn primary" href="#watch">▶ Watch: The recipe for fire</a></div></section>
-  <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">5 missions, one for each skill. Three right answers finish a mission and build a part of the placeholder machine. A miss costs nothing. Your progress saves, so stop whenever you like. Placeholder: about how long, in all and for each. To master a skill, practise more until it sticks: that is extra. Each skill starts as a worked example, then guided, then on your own; three clean answers on your own master it.</p><div class="mount"></div></section>
-  <section class="part" id="do"><h2>4 · Do: Clear the smoke</h2><p class="why">Predict first, then test it on a live model. Placeholder: about how long.</p><div class="mount"></div></section>
+  <section class="part" id="check"><h2>1 · Check what you already know</h2><p class="why">1 question from an earlier unit, on your own. About 3 min. If you miss one, you get a link to the lesson that teaches it.</p><div class="mount"></div></section>
+  <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">About 14 min with the questions; 4 min to listen. You burn one kilogram of fuel on paper: count its atoms, weigh what comes out, find the air it needs, and see why an engine with air to spare can still smoke.</p><div class="mount"><a class="btn primary" href="#watch">▶ Watch: The recipe for fire</a></div></section>
+  <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">Five missions, one for each skill. Three right answers finish a mission and build a part of ESN 011’s combustor. A miss costs nothing. Your progress saves on this device, so stop whenever you like: one mission is enough for today. About 30 min for all five, about 6 min each. To master a skill, practise more until it sticks. That is extra: at least 34 problems in all, more after a few mistakes. Each skill starts as a worked example, then guided, then on your own. Three clean answers on your own master it, and every type of problem in the skill must be done clean once; a guided one counts too. A right answer on a later try, or with a hint, counts for the mission, but not for mastery.</p><div class="mount"></div></section>
+  <section class="part" id="do"><h2>4 · Do: Clear the smoke</h2><p class="why">Predict how much air the front of a smoky flame needs, check it by hand, then test it on a live model. About 12 min.</p><div class="mount"></div></section>
 
   <section class="gate" id="gate" aria-labelledby="gh"></section>
   <details class="key" id="outcomes"><summary>Learning outcomes, textbook chapters and notation</summary>
     <h3>When you master this unit, you can</h3>
     <ol>
-      <li>Placeholder outcome for this skill. <span class="opt">Count what a fuel needs and makes</span></li>
-      <li>Placeholder outcome for this skill. <span class="opt">Weigh what goes in and comes out</span></li>
-      <li>Placeholder outcome for this skill. <span class="opt">Air for each kilogram of fuel</span></li>
-      <li>Placeholder outcome for this skill. <span class="opt">Lean or rich, and what is left</span></li>
-      <li>Placeholder outcome for this skill. <span class="opt">Write the recipe for any fuel</span></li>
-      <li>Placeholder: use them together in the design task. <span class="opt">Design task</span></li>
+      <li>Count the oxygen a fuel needs, and the carbon dioxide and water it makes. <span class="opt">Count what a fuel needs and makes</span></li>
+      <li>Turn that count into kilograms, for one kilogram of fuel and for a whole flight. <span class="opt">Weigh what goes in and comes out</span></li>
+      <li>Find the air a fuel needs, and the most fuel that some air can burn. <span class="opt">Air for each kilogram of fuel</span></li>
+      <li>Find φ, say whether a flame is lean or rich, and how much oxygen is left. <span class="opt">Lean or rich, and what is left</span></li>
+      <li>Write the recipe for any fuel as a formula, and rearrange it. <span class="opt">Write the recipe for any fuel</span></li>
+      <li>Use them together: share out a combustor’s air so that its front makes no smoke. <span class="opt">Design task</span></li>
     </ol>
-    <p>How mastery is shown: every skill needs three clean answers on your own (right on the first try, with no hints and no worked solution), on fresh numbers, with every type of problem in it done clean once, plus the design task. Mastered skills come back for review after 1, 3, 10, 30 and 60 days.</p>
+    <p>How mastery is shown: every skill needs three clean answers on your own (right on the first try, with no hints and no worked solution), on fresh numbers. Every type of problem in the skill must also be done clean once, and a guided one counts too. The unit also needs the design task. Mastered skills come back for review after 1, 3, 10, 30 and 60 days.</p>
 
     <h3>Where this is in the textbooks</h3>
     <div class="tw"><table>
-      <thead><tr><th scope="col">Topic</th><th scope="col">Placeholder textbook</th></tr></thead>
+      <thead><tr><th scope="col">Topic</th><th scope="col">Lefebvre and Ballal, Gas Turbine Combustion</th><th scope="col">Saravanamuttoo et al., Gas Turbine Theory</th></tr></thead>
       <tbody>
-        <tr><td>Placeholder topic</td><td>Placeholder chapter</td></tr>
+        <tr><td>Burning completely, φ</td><td>the chapter on combustion fundamentals</td><td>ch. 6, combustion systems</td></tr>
+        <tr><td>Smoke and carbon monoxide</td><td>the chapter on emissions</td><td>ch. 6, gas turbine emissions</td></tr>
       </tbody>
     </table></div>
 
+    <h3>If your textbook uses other symbols</h3>
+    <div class="tw"><table>
+      <thead><tr><th scope="col">Here</th><th scope="col">In textbooks</th></tr></thead>
+      <tbody>
+        <tr><td>c, h: atoms of carbon and hydrogen in one fuel molecule</td><td>x and y, m and n, or a and b, as in CxHy</td></tr>
+        <tr><td>nothing left over, φ = 1</td><td>stoichiometric</td></tr>
+        <tr><td>φ</td><td>the equivalence ratio. Books on car engines use λ = 1/φ: there, above 1 is lean.</td></tr>
+        <tr><td>L: air for 1 kg of fuel</td><td>AFR with subscript st or s, the stoichiometric air–fuel ratio</td></tr>
+        <tr><td>molecules</td><td>moles: packs of 6.022 × 10²³ molecules. The counting is the same.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>More about these ideas</h3>
+    <ul>
+      <li>ESN 011 at take-off: <span id="n1"></span> kg/s of air go through the core, and <span id="n2"></span> % of that is cooling air. So <span id="n3"></span> kg/s go into the combustor, <span id="n4"></span> kg of air for each kilogram of fuel.</li>
+      <li>The full recipe for one kilogram of fuel: oxygen = 32 × (c + h/4) ÷ (12c + h), and air = oxygen ÷ 0.233. A fuel with more hydrogen needs more air: hydrogen itself needs about 34 kg.</li>
+      <li>“About a third less heat” at φ = 2 comes from a simple rule for sharing the oxygen: first every carbon gets one oxygen atom, then the hydrogen, then the carbon monoxide. In a hot, rich flame the shares are a little different, and some free hydrogen is left. The heat still falls.</li>
+      <li>The table in this module’s main page gives ESN 011 a slightly lower φ at take-off than this unit. The course’s reference engine gives the number used here.</li>
+      <li>Two people can disagree about 21 % and 23.3 %: the first counts molecules, the second weighs them. For a weight of air, use 23.3 %.</li>
+      <li>How hot the flame gets is unit b2. How a whole combustor shares out its air is unit b3.</li>
+    </ul>
+
     <h3>Sources</h3>
     <ul>
-      <li>ESN 011’s numbers come from the course reference engine, JetRef. ESN 011’s numbers on this page and in the lesson are computed from it, never typed in.</li>
-      <li>Placeholder: the textbooks this unit follows.</li>
+      <li>ESN 011’s numbers on this page and in the lesson are computed from the course reference engine, JetRef, at take-off and cruise.</li>
+      <li>Kerosene as C₁₂H₂₃: the entry Jet-A in the data file of NASA’s program CEA. The heats used for “about a third less” are from the same file.</li>
+      <li>The smoke of the late 1960s, the rich fronts and the new combustors: H. Butze, NASA TM X-68000, 1971. The public’s anger and the court case against seven airlines: Congressional Record, US Senate, 10 December 1969, page 38210.</li>
+      <li>3.16 kg of CO₂ for each kilogram of jet fuel is also the factor airlines use when they report their CO₂ (UK Statutory Instrument 2021/534, article 41C).</li>
+      <li>The design task’s limit for the front, φ = 1.25, is made up for this task, and so is the split into only two parts.</li>
+      <li>The textbooks in the table above.</li>
     </ul>
   </details>
   <details class="key" id="key"><summary>Symbols and words used in this unit</summary>
     <dl>
-      <dt>ṁ (m dot)</dt><dd>mass flow, kg/s.</dd>
-      <dt>t</dt><dd>time, s.</dd>
-      <dt>P, F, V</dt><dd>placeholder: power (W), force (N) and speed (m/s); P = FV.</dd>
-      <dt>Q, A</dt><dd>placeholder: volume flow (m³/s) and area (m²); Q = AV.</dd>
-      <dt>s, v, u, a</dt><dd>placeholder: distance (m), speed (m/s), starting speed (m/s) and steady push, as acceleration (m/s²).</dd>
-      <dt>Clean answer</dt><dd>right on the first try, with no hints and no worked solution. Three clean answers on your own, with every type of problem in the skill done clean once, master a skill.</dd>
-      <dt>ISA</dt><dd>International Standard Atmosphere, sea level 288.15 K, 101,325 Pa.</dd>
+      <dt>C, H, O, N</dt><dd>atoms of carbon, hydrogen, oxygen and nitrogen. They weigh 12, 1, 16 and 14, compared with each other.</dd>
+      <dt>C₁₂H₂₃</dt><dd>a molecule with 12 carbon and 23 hydrogen atoms: the average molecule of kerosene. The small number belongs to the letter before it.</dd>
+      <dt>CH₄</dt><dd>methane, most of the gas in a gas cooker.</dd>
+      <dt>O₂, N₂</dt><dd>oxygen and nitrogen as they are in the air: two atoms in each molecule. O₂ weighs 32.</dd>
+      <dt>CO₂</dt><dd>carbon dioxide. One molecule weighs 12 + 2 × 16 = 44.</dd>
+      <dt>H₂O</dt><dd>water. One molecule weighs 2 × 1 + 16 = 18.</dd>
+      <dt>CO</dt><dd>carbon monoxide: carbon with only one oxygen atom. A poisonous gas that can still burn.</dd>
+      <dt>c, h, n</dt><dd>in the formula problems: how many carbon, hydrogen and oxygen atoms a fuel molecule has. In two problems n is something else, and each says what.</dd>
+      <dt>Burn completely</dt><dd>all the carbon becomes CO₂ and all the hydrogen becomes water.</dd>
+      <dt>The recipe</dt><dd>the air a fuel needs to burn completely with nothing left over. Books say stoichiometric.</dd>
+      <dt>Fuel–air ratio</dt><dd>kilograms of fuel for each kilogram of air.</dd>
+      <dt>φ (phi)</dt><dd>the fuel you have ÷ the fuel the air can burn. The same as the air the fuel needs ÷ the air it has. Its name is the equivalence ratio. Type p.</dd>
+      <dt>Lean, rich</dt><dd>lean: φ below 1, oxygen is left. Rich: φ above 1, there is too much fuel.</dd>
+      <dt>L</dt><dd>in the formula problems: the air for 1 kg of fuel, by the recipe.</dd>
+      <dt>mf, ma</dt><dd>in the formula problems: fuel each second and air each second.</dd>
+      <dt>s, g, G</dt><dd>in the formula problems: the front’s share of the air, oxygen’s share of the air’s mass, and the highest φ allowed in the front.</dd>
+      <dt>Combustor</dt><dd>the part of the engine where the fuel burns. Its front is also called the primary zone.</dd>
+      <dt>Soot</dt><dd>tiny grains, nearly all carbon, that found no oxygen. Many of them together are smoke.</dd>
+      <dt>Clean answer</dt><dd>right on the first try, with no hints and no worked solution. Three clean answers on your own master a skill. Every type of problem in the skill must also be done clean once, and a guided one counts too.</dd>
     </dl>
   </details>
 
@@ -7018,7 +7553,9 @@ html.u-short .u-seg > a{margin-top:var(--sp-3)}
   const P = window.JetPractice, SK = window.JetSkills, M = window.B1, f = window.LP.f;
   const PRE = ['f1.units'], SKILLS = ['b1.count','b1.weigh','b1.air','b1.phi','b1.derive'];
   const $ = s => document.querySelector(s);
-  $('#lede').textContent = `Placeholder lede. At take-off, ESN 011 takes in ${f(M.W)} kg of air every second. Work through the parts in order.`;
+  $('#lede').textContent = `At take-off, ESN 011, this course’s example engine, burns ${f(M.TO.Wf, 3)} kg of kerosene every second. How much air does that fire need? Count the atoms, weigh them, and you can tell for any fuel. Work through the parts in order.`;
+
+  [['n1', M.TO.core, 0], ['n2', 100 * M.COOL, 0], ['n3', M.TO.air, 1], ['n4', M.TO.per, 1]].forEach(([k, v, d]) => { $('#' + k).textContent = f(v, d); });
 
 
   const nextReview = () => { const ds = Object.values(P.state().skills).filter(s => s.mastered && s.due).map(s => Math.max(1, Math.round((s.due - Date.now()) / 864e5))); if (!ds.length) return ''; const d = Math.min(...ds), n = ds.filter(x => x === d).length; return `${d === 1 ? 'tomorrow' : 'in ' + d + ' days'}, ${n} skill${n > 1 ? 's' : ''}`; };
@@ -7040,7 +7577,7 @@ html.u-short .u-seg > a{margin-top:var(--sp-3)}
     $('#gate').innerHTML = `<h2 class="gh" id="gh">Your progress</h2><p><strong>${all ? 'Unit mastered.' : 'To master this unit'}</strong> ${all ? 'Every skill now comes back for review after 1, 3, 10, 30 and 60 days.' : 'get each skill right three times on your own (right on the first try, no help), with every type of problem in it done clean once, and pass the design task.'}</p>
       <ul class="skills">${SKILLS.map(id => { const s = P.skill(id); return `<li><span>${P.ring(id)}${SK[id].title}<span class="vh">: </span></span><span class="st">${s.mastered ? 'mastered ✓' : ['worked example', SK[id].kind === 'formula' ? 'first step shown' : 'guided', 'on your own'][Math.min(s.stage, 2)] + ` · <span role="img" aria-label="${s.streak} of 3 clean answers on your own">${'●'.repeat(s.streak)}${'○'.repeat(3 - s.streak)}</span>`}${s.counted ? ` · ${s.clean || 0} of ${s.counted} clean` : ''}</span></li>`; }).join('')}<li><span>Design task</span><span>${st.done['b1.design'] ? 'passed ✓' : 'not yet'}</span></li></ul>${results()}
       <button class="mini-link" id="reset">Reset my progress for all units</button>`;
-    $('#reset').onclick = () => { if (confirmReset()) { P.reset(); location.reload(); } };
+    $('#reset').onclick = () => { if (confirmReset()) { P.reset(); B1Do.forget(); location.reload(); } };
   };
 
   let armed = false; const confirmReset = () => { if (armed) return true; armed = true; $('#reset').textContent = 'Click again to wipe all progress'; return false; };
@@ -7058,29 +7595,32 @@ html.u-short .u-seg > a{margin-top:var(--sp-3)}
   addEventListener('hashchange', openKey); openKey();
 
 
-  const row = (k, v, u, ok) => [k, v, u, ok];
-  const GOAL = M.perMin * 5;
-  startBtn('#do', st0['b1.design'] ? 'Design task passed ✓ · open it again' : 'Open the design task', m => P.design(m, {
-    key: 'b1.design',
-    end: () => '<p role="status"><strong>Design task passed ✓</strong></p><p><a class="btn primary" href="#gate">See your progress ›</a></p>',
-    brief: `Placeholder brief. ESN 011 takes in ${f(M.W)} kg/s at take-off.</p><p class="ctx"><strong>How many whole minutes until at least ${f(GOAL)} kg of air has passed?</strong></p><p class="ctx">Predict first, then test your prediction on the live model.`,
-    predict: 'Your prediction, in minutes',
-    maxPredict: 60,
-    tooHigh: 'Placeholder: that is more than the slider allows. Predict a smaller number of minutes.',
-    afterPredict: 'Now move the time and watch the mass.',
-    predictLow: 'Placeholder: why fewer minutes fall short.',
-    predictHigh: 'Placeholder: why more minutes than that are not needed.',
-    answer: 5,
-    slider: { label: 'Time', min: 1, max: 10, step: 1, value: 1, unit: 'min' },
-    model: n => { const kg = M.perMin * n, ok = kg >= GOAL; return { svg: '',
-      short: `${f(kg)} kg: ${ok ? '✓ enough' : '✗ not yet'}`,
-      summary: `${f(kg)} kg of air after ${f(n)} min, ${ok ? 'enough' : 'not enough'}.`, rows: [row('Mass of air', f(kg), 'kg', ok)] }; },
-    ask: 'Whole minutes', unit: 'min', lo: 5, hi: 5,
-    low: 'Placeholder: not enough air yet. Go longer.',
-    high: 'Placeholder: that is enough, but you can stop sooner.',
-    why: 'Placeholder: the explanation after the design task.',
-    explain: { q: 'Placeholder: why does the mass grow in equal steps?', ans: 0, choices: ['The mass flow is steady', 'The air gets denser', 'The engine speeds up'],
-      whyNot: ['', 'Placeholder: why this choice is wrong.', 'Placeholder: why this choice is wrong.'] }
+  const T = M.TO, G = M.A.LIMIT, A0 = M.A.FRONT0, ANS = M.ANS, row = (k, v, u, ok) => [k, v, u, ok], nf = v => f(v, v % 1 ? 1 : 0), L = +M.K.air.toFixed(1), ph = pc => f(M.front(pc), 2);
+  const endHTML = () => { const n = SKILLS.filter(id => P.skill(id).mastered).length, all = n === SKILLS.length; return `<p role="status"><strong>Design task passed ✓ The smoke is gone.</strong> ${all ? 'Every skill is mastered too: the unit is mastered.' : `You used the whole unit in one design. ${n ? `${n} of ${SKILLS.length} skills mastered.` : ''} A small next step: ${n ? 'one more' : 'one'} skill, about 7 to 10 problems, now or tomorrow. Your progress is saved.`}</p><p class="ways"><a class="btn primary" href="${all ? '#gate' : '#practise'}">${all ? 'See your progress ›' : 'Practise one skill ›'}</a></p>`; };
+  startBtn('#do', st0['b1.design'] ? 'Design task passed ✓ · open it again' : 'Open the design task', m => B1Do(m, {
+    heading: 'Test it on the live model',
+    brief: `Imagine ESN 011 with an old combustor. At take-off ${f(T.Wf, 3)} kg/s of fuel all go in at the front. Of the air, ${f(T.air, 1)} kg/s, only ${f(A0)} % goes in there too. The rest joins later. The front smokes. In this task a front makes no smoke if its φ is at most <strong>${f(G, 2)}</strong>. But make it no leaner than you must: a rich front is easier to light again, high up.</p><p class="ctx"><strong>What is the smallest share of the air, in whole percent, that clears the smoke?</strong></p><p class="ctx">Predict first.`,
+    unit: '%', vals: [['fuel', T.Wf, 'kg/s'], ['air', T.air, 'kg/s'], ['air for 1 kg of fuel', L, 'kg'], ['highest φ in the front', G, '']],
+    predict: { label: 'Your prediction of the front’s share of the air', check: v => v <= A0 ? `With ${f(A0)} % it smokes. The front needs more air than that. Predict a bigger number.` : v > 80 ? 'The model stops at 80 %. Some air must be left to join later. Predict a smaller number.' : '' },
+    hand: () => { const need = T.need, gF = ['fuel', `${f(T.Wf, 3)} kg/s`], gA = ['all the air', `${f(T.air, 1)} kg/s`]; return [
+      { head: 'The air the fuel needs', given: [gF, ['air for 1 kg of fuel', `${f(L, 1)} kg`]], label: 'How much air does all this fuel need, to burn with nothing left over? Air =', unit: 'kg/s', ans: need, tol: 0.21, help: 'Each kilogram of fuel needs the recipe’s air. How many kilograms burn each second?', work: `${f(T.Wf, 3)} × ${f(L, 1)} = ${f(T.Wf * L, 1)} kg/s.`,
+        traps: [[T.Wf / L, 'Multiply: each kilogram of fuel needs this much air.'], [L, 'That is for one kilogram of fuel. How many burn each second?'], [T.Wf * M.K.o, 'That is the oxygen. The fire needs all the air that holds it.']], right: `${f(need, 1)} kg/s, and there are ${f(T.air, 1)}. There is more than enough air in all.` },
+      { head: 'φ of the whole combustor', given: [['air needed', `${f(need, 1)} kg/s`], gA], label: 'What is φ, counted over the whole combustor? φ =', unit: '', ans: T.phi, tol: 0.0032, help: 'φ = the air the fuel needs ÷ the air it has.', work: `${f(need, 1)} ÷ ${f(T.air, 1)} = ${f(T.phi, 3)}.`,
+        traps: [[1 / T.phi, 'Inverted: put the air the fuel needs on top.'], [T.Wf / T.air, 'That is the fuel–air ratio. Compare it with the recipe.'], [1 - T.phi, 'That is the share of the oxygen that is left. φ is the share that is used.']], right: `${f(T.phi, 3)}: lean. And still it smokes. So look at the front alone.` },
+      { head: 'φ of the front', given: [['air needed', `${f(need, 1)} kg/s`], gA, ['the front’s share', `${f(A0)} %`]], label: `All the fuel is in the front, with ${f(A0)} % of the air. What is φ there? φ =`, unit: '', ans: M.front(A0), tol: 0.012, help: `First the air in the front: ${f(A0)} % of ${f(T.air, 1)}. Then the air the fuel needs ÷ that.`, work: `${f(A0)} % of ${f(T.air, 1)} is ${f(T.air * A0 / 100, 1)} kg/s, and ${f(need, 1)} ÷ ${f(T.air * A0 / 100, 1)} = ${f(M.front(A0), 2)}.`,
+        traps: [[T.phi * A0 / 100, 'Less air makes the front richer, so φ goes up: divide by the share.'], [T.phi / (1 - A0 / 100), 'That is the air that joins later. The front gets the other share.'], [1 / M.front(A0), 'Inverted: put the air the fuel needs on top.'], [T.air * A0 / 100, 'That is the air in the front. Now divide the air the fuel needs by it.']], right: `${f(M.front(A0), 2)}: far too rich, so it smokes. Now give the front more air on the live model.` }]; },
+    slider: { label: 'The front’s share of the air', min: 20, max: 80, step: 1, value: A0, unit: '%' },
+    model: (pc, known) => { const p = M.front(pc), ok = p <= G; return { svg: B1P.doModel(pc, known), short: `φ ${f(p, 2)}: ${ok ? '✓ no smoke' : '✗ smoke'}`, summary: `φ in the front is ${f(p, 2)}. ${ok ? pc === ANS ? 'No smoke.' : 'No smoke, but leaner than it must be.' : 'It smokes.'}`,
+      rows: [row('φ in the front', f(p, 2), '', ok), row('Air in the front', f(T.air * pc / 100, 1), 'kg/s'), row('Air that joins later', f(T.air * (1 - pc / 100), 1), 'kg/s')] }; },
+    ask: 'Smallest share, whole percent', answer: ANS,
+    free: v => v % 1 && Math.abs(v - M.xLim) < 0.15 ? `${f(v, 1)} is right in thought. The task asks for a whole percent and no smoke: round up.` : '',
+    wrong: v => v > 0 && v < 1 ? 'Give the share in percent: × 100.' : v % 1 ? 'Give a whole number.' : v <= 0 || v > 100 ? 'A share of the air lies between 0 and 100 %.' : v < ANS ? `With ${f(v)} % the front’s φ is ${ph(v)}: above ${f(G, 2)}, so it smokes. Give it more air.` : `With ${f(v)} % the front’s φ is ${ph(v)}: no smoke. But a smaller share clears it too, and lights again more easily. Go lower.`,
+    predNote: p => { const o = Math.round((p - ANS) * 10) / 10; return `With ${ANS} % φ is ${ph(ANS)}. With ${ANS - 1} % it is ${ph(ANS - 1)}, and it smokes. ${Math.abs(o) < 0.7 ? 'Your prediction was right.' : `Your prediction, ${nf(p)} %, was ${nf(Math.abs(o))} too ${o > 0 ? 'high' : 'low'}.`}`; },
+    explain: { need: 'Write a sentence first. It is not marked: you compare it with the full answer.', skip: 'Continue without writing', listOnly: 'A full answer names each of these:', list: 'φ in the front falls; a lean front is harder to light again, high up; and so the front gets only as much air as it needs against the smoke.', write: 'First, in your own words: why not simply send all the air to the front? One or two sentences.', q: 'Why not send all the air to the front?', ans: 2,
+      choices: ['Then there is not enough oxygen for the fuel', 'Then the fire makes more smoke', 'Then the front is very lean, and hard to light again'],
+      whyNot: ['The air is the same, only at another place. More of it in the front means more oxygen for the fuel there.', 'Smoke came from too little air in the front. What happens to φ there with all of it?', ''],
+      why: `With all the air, φ in the front would be ${f(T.phi, 3)}, as in the whole combustor. Nothing smokes there, but such a lean flame is hard to light again in thin, cold air. So the engineer stops as soon as the smoke is gone. That is what happened after 1969: more air at the front, no smoke, and more work on lighting it again. A real combustor shares its air out over more places: you do that in unit b3.` },
+    end: endHTML, done: () => P.mark('b1.design')
   }));
   if (location.hash === '#practise') $('#practise .mount button').click();
 })();
