@@ -40,8 +40,8 @@ async function doors(u, w, [mode, from, site]) {
   const count = async (pg, sel) => { const l = pg.locator(sel).first(); return await l.count() && await l.isVisible() ? +(/^\s*(\d+)/.exec(await l.innerText()) || [])[1] : null; };
 
   /* from a module page at the concept: its card, on the step it opens at, or some presses of the page's own Next away */
-  const NEXT = '#pf .nx, #ftNext, #phbar [aria-label^="Next"]', toCard = async pg => { const card = pg.locator(`.ucard a[data-unit="${id}"]`); await pg.locator('.ucard, ' + NEXT).first().waitFor({ state: 'attached', timeout: 20000 }).catch(() => {});
-    for (let i = 0; i < 60 && !(await card.count() && await card.isVisible()); i++) { if (!new RegExp(`[#&](c=)?${id}([&/-]|$)`).test(new URL(pg.url()).hash)) break;   // not at this concept (any more)
+  const NEXT = '#pf .nx, #ftNext, #phbar [aria-label^="Next"], .lfoot .btn-p, #app:not(.sheet-open) #primary, #app.sheet-open #shNext', toCard = async pg => { const card = pg.locator(`.ucard a[data-unit="${id}"]`); await pg.locator('.ucard, ' + NEXT).first().waitFor({ state: 'attached', timeout: 20000 }).catch(() => {});
+    for (let i = 0; i < 60 && !(await card.count() && await card.isVisible()); i++) { if (!new RegExp(`[#&](c=|concept=)?${id}([&/-]|$)`).test(new URL(pg.url()).hash)) break;   // not at this concept (any more)
       const n = pg.locator(NEXT).locator('visible=true').first(); if (!await n.count()) break; await n.click(); await pg.waitForTimeout(60); }
     await card.scrollIntoViewIfNeeded({ timeout: 2000 }).catch(() => {}); return card; };
 
@@ -68,7 +68,7 @@ async function doors(u, w, [mode, from, site]) {
   for (const v of await q.evaluate(() => __practice.P.expr) ? ['1', '2'] : ['987654', '123456']) { const box = item.locator('.chain li.blank input:not(:disabled), form.final input:not(:disabled)').locator('visible=true').first();   /* a problem with several steps brings them back after the first miss: the open box is a step's */ await box.fill(v); await box.press('Enter'); await q.waitForTimeout(150); }
   await q.click('.item [data-t=sol]'); await item.locator('> .go').click();
   if (await follow(q.locator('.doneall .ctx a'), 'Review, a missed skill')) { await at(q, site, X.page, 'Review, a missed skill', 'practise'); ok(await q.locator('#practise .mount').isVisible(), `${tag} Practise shows`); }
-  if (await follow(q.locator('#u-back'), 'Back')) { await at(q, site, mod.path, 'Back'); ok(new RegExp(`[#&](c=)?${id}(&|$)`).test(new URL(q.url()).hash), `${tag} Back opens the module at the concept`, new URL(q.url()).hash);
+  if (await follow(q.locator('#u-back'), 'Back')) { await at(q, site, mod.path, 'Back'); ok(new RegExp(`[#&](c=|concept=)?${id}(&|$)`).test(new URL(q.url()).hash), `${tag} Back opens the module at the concept`, new URL(q.url()).hash);
     const card = await toCard(q); ok(await card.count() && await card.isVisible(), `${tag} Back: the concept it opens has the unit's card`); }
   await go(q, site + X.page); if (w === 390) await q.click('#u-more');
   if (await follow(w === 390 ? q.locator('#u-menu a').first() : q.locator('#u-hub'), 'unit, to the hub')) await at(q, site, 'index.html', 'unit, to the hub');
