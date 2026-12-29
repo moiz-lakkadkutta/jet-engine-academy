@@ -11,13 +11,13 @@ const sentence = (page, n) => page.waitForFunction(n => [...document.querySelect
 try {
   /* (a) per step whose picture is new: play, and at each sentence the parts cued up to it are in, the later ones out */
   { const { page, ctx } = await open(browser, BASE, W); await page.waitForFunction(() => window.__lesson);
-    const B = await page.evaluate(() => window.__lesson.B.map((b, i, a) => ({ n: window.LP.sentences(b.say).length, fresh: !!b.pic && !(i > 0 && a[i - 1].pic === b.pic), cues: [...(b.pic || '').matchAll(/data-at="(\d+)"/g)].map(m => +m[1]) })));
+    const B = await page.evaluate(() => window.__lesson.B.map((b, i, a) => ({ tap: window.LESSON.steps[i].find ? b.ask.ans : -1, n: window.LP.sentences(b.say).length, fresh: !!b.pic && !(i > 0 && a[i - 1].pic === b.pic), cues: [...(b.pic || '').matchAll(/data-at="(\d+)"/g)].map(m => +m[1]) })));
     await ctx.close();
     await Promise.all(B.map(async (b, i) => {   // each step on its own page, side by side: the captions are paced in real time
       if (!b.fresh || !b.cues.length) return;
       const { page, ctx, errors } = await open(browser, BASE, W); await page.waitForFunction(() => window.__lesson);
       await page.evaluate(i => window.__lesson.go(i), i); await page.waitForTimeout(900);
-      await page.click('#play');
+      if (b.tap < 0) await page.click('#play'); else { await page.click(`.ask .choices button[data-j="${b.tap}"]`); await page.waitForTimeout(50); b.n = await page.evaluate(i => window.LP.sentences(window.LESSON.steps[i].say).length, i); ok(`a: step ${i + 1}: the tap brings the whole line`, b.n > 2, `${b.n} sentences`); }   // a line that answers a tap is said after the tap
       for (let s = 0; s < B[i].n; s++) {
         await sentence(page, s);
         const st = await page.$$eval('.pic svg [data-at]', els => els.map(e => [+e.dataset.at, e.classList.contains('at')]));

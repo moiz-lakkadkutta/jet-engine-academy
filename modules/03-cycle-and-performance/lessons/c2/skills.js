@@ -9,7 +9,8 @@ const K = window.JetSkillsRT;
 const { cp, gam, sig, cycle, span, rel } = K;
 const S = {};
 let PIN = null;   // a redraw keeps its variant: only the numbers change
-const pv = (key, a, o) => { if (PIN !== null) { K.LASTV = key + ':' + PIN; K.LASTN = a.length; return a[PIN]; }  if (o && o.first) { K.LASTV = key + ':0'; K.LASTN = a.length; return a[0]; } return cycle(key, a); };
+const pv = (key, a, o) => { if (PIN !== null) { K.LASTV = key + ':' + PIN; K.LASTN = a.length; return a[PIN]; } const m = window.JetFun && window.JetFun.kind ? window.JetFun.kind(key, a) : -1, i = m >= 0 ? m : o && o.first ? 0 : -1; if (i < 0) return cycle(key, a);
+  if (m >= 0) K.bags[key] = []; K.LASTV = key + ':' + i; K.LASTN = a.length; return a[i]; };   // a running mission (kit/fun/short.js) says which type comes next: three types, easy to harder. The review page has no missions
 /* two slips the panel made: the air exponent used on helium, and an exponent cut to 2 figures (0.29). Left out where the slip lands inside the tolerance: there it is right enough */
 const slipK = (g, ans, tol, fn) => { const o = [], add = (k, m) => { const v = fn(k); if (Math.abs(v - ans) > 1.7 * Math.max(tol, 0.5 * 10 ** (Math.floor(Math.log10(Math.abs(ans))) - 2))) o.push([v, m]); };
   if (g.gas === 'helium') add(AIR.k, `${AIR.k} is the exponent for air. Helium has its own: 0.4, from (γ − 1)/γ.`); else add(0.29, `Keep all the figures of the exponent: ${AIR.k}, not 0.29.`); return o; };
@@ -253,7 +254,7 @@ S['c2.derive'] = {
         traps: [['T4/T3', 'That is the whole expansion work over the squeezing work. Net work is what is left after the squeeze is paid for: 1 less.'], ['T3/(T4 - T3)', 'Inverted: the net work goes on top.'], ['T4 - T3', 'The T₃ below the line stays.']], hints: ['Write it as one fraction: cp(T₄ − T₃)(T₃ − T₂)/T₃ over cp(T₃ − T₂).', 'cp and T₃ − T₂ are above and below the line: cancel both.'],
         work: ['cp(T₄ − T₃)(T₃ − T₂)/T₃ ÷ [cp(T₃ − T₂)]', 'cp cancels: (T₄ − T₃)(T₃ − T₂)/T₃ ÷ (T₃ − T₂)', 'T₃ − T₂ cancels: (T₄ − T₃)/T₃'], show: '(T₄ − T₃)/T₃: above 1, the engine has more work left over than its squeeze takes.' }
     ];
-    if (o && o.first === false && !o.solo && !o.proof) { const i = Math.floor(Math.random() * 3); K.LASTV = 'c2.derive:' + i; K.LASTN = items.length; return items[i]; }
+    if (o && o.first === false && !o.solo && !o.proof && !(window.JetFun && window.JetFun.kind && window.JetFun.kind('c2.derive', items) >= 0)) { const i = Math.floor(Math.random() * 3); K.LASTV = 'c2.derive:' + i; K.LASTN = items.length; return items[i]; }
     return pv('c2.derive', items, o);
   }
 };

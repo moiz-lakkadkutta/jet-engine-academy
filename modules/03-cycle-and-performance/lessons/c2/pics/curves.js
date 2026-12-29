@@ -15,7 +15,7 @@ const peak = `<path class="lead" d="M${x(pk.r)} ${yw(pk.w)}V340"/><circle class=
 const label = { curves: `Two curves against pressure ratio, for the flame temperature of ESN 011 at take-off. The ideal efficiency climbs all the way but flattens. The work from each kilogram peaks at ${f(pk.w)} kJ near pressure ratio ${f(pk.r, 1)}, then falls.`,
   past: `The same two curves. Left of the work peak T₃ is below T₉, right of it T₃ is above T₉, and at the peak they are equal. ESN 011 is marked at pressure ratio ${f(L.r)}, past the peak: ${f(C.etaPct, 1)} percent of the heat becomes work, and each kilogram makes ${f(L.w)} kJ.` };
 P.curves = svg(480, 412, label.curves,
-  `${frame}${cue(1, c1)}${cue(3, `${c2}${peak}${pkLab}`)}`, { stage: 'curves' });
+  `${frame}${cue(1, c1)}${cue(3, `<g class="told">${c2}${peak}${pkLab}</g>`)}`, { stage: 'curves' });   // .told: the work waits for the tap that this step asks for (fun/quiet.js)
 P.past = svg(480, 412, label.past,
   `${frame}${c1}${c2}${cue(null, peak, 2)}
   ${cue(0, `${txt(x(3), 242, 'T₃ &lt; T₉')}${txt(x(RX), 242, 'T₃ &gt; T₉', '', 'end')}`)}${cue(2, txt(x(pk.r) - 10, yw(pk.w) + 52, 'T₃ = T₉', 'b', 'end'))}
@@ -28,7 +28,7 @@ P.past = svg(480, 412, label.past,
   const fr = `${panel(L0, xl, [40, 80], v => yl(v / 100))}${panel(R0, xr, [400, 800], y2)}${txt((L0 + R0 + W) / 2, B + 56, 'pressure ratio', 'k', 'middle')}`;
   const n1 = `<path class="ln draw" pathLength="1" d="${P.d(pts(l => [xl(l.r), yl(l.eta)]))}"/>${txt(L0, 22, 'share, %')}`, n2 = `<path class="ln draw" pathLength="1" d="${P.d(pts(l => [xr(l.r), y2(l.w)]))}"/>${txt(R0, 22, 'work, kJ/kg')}`;
   const pt = (x, y) => `<circle class="pt" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="6.5"/>`, px = xr(pk.r), py = y2(pk.w), pkN = `<path class="lead" d="M${px} ${py}V${B}"/>${pt(px, py)}`;
-  P.curvesNarrow = svg(480, 236, label.curves, `${fr}${cue(1, n1)}${cue(3, `${n2}${pkN}${txt(px + 10, py + 36, `${f(pk.w)} kJ`, 'b')}${txt(px + 10, py + 64, `at ${f(pk.r, 1)}`, 'b')}`)}`, { stage: 'curves' });
+  P.curvesNarrow = svg(480, 236, label.curves, `${fr}${cue(1, n1)}${cue(3, `<g class="told">${n2}${pkN}${txt(px + 10, py + 36, `${f(pk.w)} kJ`, 'b')}${txt(px + 10, py + 64, `at ${f(pk.r, 1)}`, 'b')}</g>`)}`, { stage: 'curves' });
   P.pastNarrow = svg(480, 236, label.past, `${fr}${n1}${n2}${cue(null, pkN, 2)}
     ${cue(0, `${txt(R0 + 8, 58, 'T₃ &lt; T₉')}${txt(R0 + W, 58, 'T₃ &gt; T₉', '', 'end')}`)}${cue(2, txt(px - 4, py + 80, 'T₃ = T₉', '', 'end'))}
     ${cue(3, `<path class="dash" d="M${xl(L.r)} ${yl(L.eta)}V${B}M${xr(L.r)} ${y2(L.w)}V${B}"/>${pt(xl(L.r), yl(L.eta))}${pt(xr(L.r), y2(L.w))}${txt(xl(L.r) - 8, yl(L.eta) + 46, 'ESN 011', 'b', 'end')}${txt(xl(L.r) - 8, yl(L.eta) + 74, `${f(C.etaPct, 1)} %`, 'b', 'end')}${txt(xr(L.r) + 6, y2(L.w) + 78, `${f(L.w)}`, 'b')}`)}`, { stage: 'curves' });
