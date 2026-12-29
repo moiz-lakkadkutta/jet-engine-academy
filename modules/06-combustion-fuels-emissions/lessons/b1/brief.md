@@ -147,3 +147,6 @@ Core P1, P2, P4 (here as a combustion engineer), P5, P6, plus:
 
 ## Needed from others
 No change to kit, core or JetRef so far.
+
+## The recorded voice (29 December 2026)
+Hope speaks the opening and the 13 steps: 14 clips, one take each, 3,901 characters, 22 kbps, level −16 LUFS. The Watch lasts 223 s, the opening 27.6 s. Replies, hints and "Explain again" stay text. The step that asks first has 3 s of silence instead of a spoken prompt (`fun/quiet.js`). If the opening's recording breaks, it goes on in silence; a broken clip in the Watch is read by the browser's voice, with a note and "Try the recording again". Without any recording the browser's voice reads everything.

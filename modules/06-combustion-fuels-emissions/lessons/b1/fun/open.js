@@ -30,15 +30,15 @@ const OURS = svg('ours', 'ESN 011, the course’s big airliner engine, cut open.
 
 /* the one table of times; a recording brings its own */
 const LINES = [
-  { t: 0, scene: 'trails', say: 'This really happened.', moves: { climb: 0.2 } },
-  { t: 1.8, scene: 'trails', say: 'It is 1969, and jets climb away over the city.' },
-  { t: 5.4, scene: 'trails', say: 'Behind them hang long, black trails of smoke.', moves: { trail: 0.6 } },
-  { t: 8.9, scene: 'people', say: 'People on the ground have had enough!', moves: { crowd: 0.2 } },
-  { t: 11.6, scene: 'engine', say: 'So engineers go back to one part of the engine... the part where the fire is.', moves: { glow: 2.8 } },
-  { t: 17, scene: 'clean', say: 'They change that part, not the fuel... and the black trails are gone.', moves: { fade: 2.6 } },
-  { t: 21.6, scene: 'why', say: 'So why does a fire make smoke?', moves: { ask: 0.7 } },
-  { t: 24.2, scene: 'ours', say: 'Our own engine has a fire in it, too.', moves: { lit: 0.9 } },
-  { t: 27, scene: 'ours', say: 'Let’s find out what a fire needs!', moves: { needs: 0.6 } }];
+  { t: 0, scene: 'trails', say: 'This really happened.', moves: { climb: 0.43 } },
+  { t: 1.84, scene: 'trails', say: 'It is 1969, and jets climb away over the city.' },
+  { t: 5.92, scene: 'trails', say: 'Behind them hang long, black trails of smoke.', moves: { trail: 0.64 } },
+  { t: 9.55, scene: 'people', say: 'People on the ground have had enough!', moves: { crowd: 0 } },
+  { t: 11.91, scene: 'engine', say: 'So engineers go back to one part of the engine... the part where the fire is.', moves: { glow: 3.14 } },
+  { t: 16.31, scene: 'clean', say: 'They change that part, not the fuel... and the black trails are gone.', moves: { fade: 2.36 } },
+  { t: 20.77, scene: 'why', say: 'So why does a fire make smoke?', moves: { ask: 0.43 } },
+  { t: 23.64, scene: 'ours', say: 'Our own engine has a fire in it, too.', moves: { lit: 0.9 } },
+  { t: 26.2, scene: 'ours', say: 'Let’s find out what a fire needs!', moves: { needs: 0.22 } }];
 const mix = s => s.split(' ').map(m => { const [n, a, p, b] = m.split(','); return `--jo-${n}:color-mix(in srgb,var(--jo-${a}) ${p}%,var(--jo-${b}))`; }).join(';');
 const CSS = `.jo{${mix('rose,tail,50,high gold,sun,74,tail deep,tail,60,top far,high,55,metal-4 near,top,88,high smoke,top,82,metal-4 smoke2,metal-3,72,top skin,sun,34,text hair,top,70,metal-4 coat1,high,70,metal-3 coat2,tail,55,top coat3,metal-3,70,sun')};--jo-back:var(--jo-top)}
 .jo .climb,.jo .climb2{transition:transform 5s ease-out;transform:translate(-90px,34px)}.m-climb .climb,.m-fade .climb2{transform:none}
@@ -46,6 +46,6 @@ const CSS = `.jo{${mix('rose,tail,50,high gold,sun,74,tail deep,tail,60,top far,
 .jo .crowd{transition:transform .8s ease-out;transform:translateY(14px)}.m-crowd .crowd{transform:none}
 .jo .puff{transform-box:fill-box;transform-origin:50% 50%;animation:jo-puff 2.4s ease-in-out var(--d) infinite alternate}
 @keyframes jo-puff{to{transform:scale(1.08,1.14)}}`;
-window.JetOpen.make({ id: 'b1', lines: LINES, end: 30, css: CSS, voice: () => window.B1_OPEN_VOICE, scenes: { trails: TRAILS, people: PEOPLE, engine: ENGINE, clean: CLEAN, why: ASK, ours: OURS },
+window.JetOpen.make({ id: 'b1', lines: LINES, end: 27.64, css: CSS, voice: () => window.B1_OPEN_VOICE, scenes: { trails: TRAILS, people: PEOPLE, engine: ENGINE, clean: CLEAN, why: ASK, ours: OURS },
   card: { title: 'Meet ESN 011', who: 'This is ESN 011, the airliner engine you help to build and test in this course.', can: 'At the end you can work out how much air any fuel needs, what comes out of the fire, and what is left over. Then you clear the smoke from a flame.' } });
 })();
