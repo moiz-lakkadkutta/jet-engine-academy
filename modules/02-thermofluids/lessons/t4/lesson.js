@@ -114,7 +114,7 @@ S('end', 'endShort', { ch: 3, card: { kick: 'Next', title: 'Practise, then measu
 
 window.LESSON = {
   id: 't4-watch', v: 2, title: 'The tube that feels speed', tag: 't4 · Watch · 4 min to listen, about 14 with the questions',
-  chapters: ['A tube on the nose', 'Still water', 'Moving air', 'The narrow place'], steps: B, sources: SRC, back: 'index.html', backLabel: 'Back to the unit', keyHref: 'index.html#key',
+  chapters: ['A tube on the nose', 'Still water', 'Moving air', 'A narrow duct'], steps: B, sources: SRC, back: 'index.html', backLabel: 'Back to the unit', keyHref: 'index.html#key',
   recap: [`Below a surface the extra pressure is ρ × g × depth. The width does not count. ${f(A.MM1)} mm of water is ${f(C.p1)} Pa.`,
     `p + ${HF} stays the same along one path, without friction and while the air is not squeezed. A tube that stops the air reads ${HF} more than the air around it, so V = √(2D ÷ ρ).`,
     'In a narrow place the air is faster, because the same kilograms must get through. So its pressure is lower there: the fall is ½ρ(V₂² − V₁²).',

@@ -30,13 +30,13 @@ const NONE = svg('none', 'A pocket watch and a coil of rope, both crossed out.',
 
 /* the two tubes. First above the river, then in it: the group moves down by 104. The water in a tube starts at the river's own height */
 const Y = 196, DOWN = 104, glass = d => `<path d="${d}" class="pen" stroke="var(--jo-metal-1)" stroke-width="3.200"/><path d="${d}" fill="none" stroke="var(--jo-text)" stroke-width="1" opacity=".55" transform="translate(4 0)"/>`;
-const TUBES = svg('tubes', 'Two glass tubes over a river that runs from left to right. One is straight. The other is bent at the bottom, and its open end faces the stream. They go down into the water. In the bent tube the water climbs above the river.',
+const TUBES = svg('tubes', 'Two glass tubes on a wooden board, over a river that runs from left to right. One is straight. The other is bent at the bottom, and its open end faces the stream. They go down into the water. In the bent tube the water climbs above the river.',
   `<defs>${G('deep', '0,sea 45,deepsea 100,top')}<clipPath id="jo-wet"><rect x="-20" y="${Y}" width="440" height="400" style="visibility:visible"/></clipPath></defs><g class="cut"><rect x="-900" y="${Y}" width="2200" height="700" ${u('deep')}/><path class="surf" d="${wave(Y, 3, 56)}" fill="none" stroke="var(--jo-pale)" stroke-width="3"/>
 <g class="flow" fill="none" stroke="var(--jo-pale)" stroke-width="2.600" stroke-linecap="round" stroke-dasharray="40 54" opacity=".6">${[222, 250, 306, 332].map(y => `<path d="M-900 ${y}H1300"/>`).join('')}</g></g>
-<g class="dip"><rect x="196" y="-60" width="9" height="236" ${c('brown')}/><path d="M112 34H290" stroke="var(--jo-brown)" stroke-width="8" stroke-linecap="round"/>
+<g class="dip"><rect x="102" y="16" width="196" height="150" rx="5" ${c('plank')} class="edge"/><path d="M190-70H210V16H190Z" ${c('plank')} class="edge"/><path d="M104 54H296M104 92H296M104 130H296" stroke="var(--jo-top)" stroke-width="1.500" opacity=".35"/>${range(13, i => `<path d="M${i % 4 ? 192 : 186} ${28 + i * 10.5}H${i % 4 ? 208 : 214}" stroke="var(--jo-pale)" stroke-width="2"/>`).join('')}
 <g class="o-on k-one">${glass('M121 8V172M143 8V172')}</g><g class="o-on k-two">${glass('M255 8V142H214M277 8V150Q277 164 263 164H214')}</g></g>
 <g class="o-on k-wet"><path d="M123.500 ${Y}H141.500V276H123.500Z" ${c('wet')}/><path d="M121 ${Y}H143" stroke="var(--jo-pale)" stroke-width="3"/><path d="M257.500 ${Y}H275V252Q275 266 263 266H214V248H257.500Z" ${c('wet')}/><rect class="rise" x="257.500" y="${Y - 78}" width="17.500" height="79" ${c('wet')}/><path class="cap" d="M257.500 ${Y - 78}H275" stroke="var(--jo-pale)" stroke-width="3"/></g>
-<text class="o-on k-one t-up" x="132" y="196" text-anchor="middle">straight</text><text class="o-on k-two t-up" x="256" y="196" text-anchor="middle">bent</text>
+<text class="o-on k-one t-up" x="132" y="4" text-anchor="middle">straight</text><text class="o-on k-two t-up" x="260" y="4" text-anchor="middle">bent</text>
 <g class="o-on k-climb"><path d="M302 ${Y - 4}V${Y - 70}M292 ${Y - 60}L302 ${Y - 74}L312 ${Y - 60}" class="pen" stroke="var(--jo-sun)" stroke-width="6"/></g>`);
 
 /* an airliner's nose with its tube */
@@ -61,7 +61,7 @@ const LINES = [
   { t: 28.6, scene: 'nose', say: 'So how can a tube feel speed?', moves: { how: 0.4 } }];
 
 const mix = s => s.split(' ').map(m => { const [n, a, p, b] = m.split(','); return `--jo-${n}:color-mix(in srgb,var(--jo-${a}) ${p}%,var(--jo-${b}))`; }).join(';');
-const CSS = `.jo{${mix('rose,tail,46,high gold,sun,70,tail brown,tail,45,metal-4 sea,cold,48,high deepsea,cold,18,top pale,text,72,cool wet,cool,86,high house1,high,62,metal-4 house2,high,40,metal-4 coat,port,52,metal-4 skin,sun,34,paper')}}
+const CSS = `.jo{${mix('rose,tail,46,high gold,sun,70,tail brown,tail,45,metal-4 plank,sun,34,metal-4 sea,cold,48,high deepsea,cold,18,top pale,text,72,cool wet,cool,86,high house1,high,62,metal-4 house2,high,40,metal-4 coat,port,52,metal-4 skin,sun,34,paper')}}
 .jo .pen{fill:none;stroke-linecap:round;stroke-linejoin:round}.jo .edge{stroke:var(--jo-top);stroke-width:1.4}
 .jo .flow{animation:jo-flow 2.6s linear infinite}.jo .flow.fast{animation:jo-fast .7s linear infinite}.jo .s-tubes .flow{animation:jo-run 1.5s linear infinite}
 .jo .dip{transition:transform 1.3s ease-in-out}.m-dip .dip{transform:translateY(${DOWN}px)}.m-dip .t-up{opacity:0!important}

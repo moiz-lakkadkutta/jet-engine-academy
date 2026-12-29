@@ -6594,7 +6594,7 @@ function picture({ got, all, next, fresh, id, small }) {
   const part = k => !on(k) ? `<path data-plan="${k}" class="fun-bp${PART[k].bold || k === 't4.depth' ? ' t4-open' : ''}${next === k ? ' next' : ''}" style="--fun-c:var(${of(k).c})" d="${PART[k].line}"/>` : `<g data-part="${k}"${fresh === k ? ' class="fun-new"' : ''}>${small ? flat(k) : PART[k].built(id)}</g>`;
   const run = all && !small, blades = BLADES.map(x => `<path transform="translate(${x} 112) rotate(24)" d="${BLADE}" ${run ? `fill="var(--fun-case)" ${edge}` : 'class="fun-bp fun-far"'}/>`).join('');
   const fan = run ? `${shade(id + 'f', '--fun-case')}<path d="${FAN}" fill="url(#${id}f)" ${edge}/><g transform="translate(430 112) scale(.42 1)"><circle r="46" fill="var(--fun-sky)"/><g class="t4-spin">${[0, 60, 120, 180, 240, 300].map(a => `<path transform="rotate(${a})" d="M-5-10L-13-44H6L6-10Z" fill="var(--fun-case)"/>`).join('')}<circle r="12" fill="var(--fun-fuel)"/></g></g>` : `<path class="fun-bp fun-far" d="${FAN}"/>`;
-  const air = run ? `<g class="t4-air" fill="none" stroke="var(--fun-fuel)" stroke-width="2.600" stroke-linecap="round"><path d="M-6 58C66 58 84 88 140 88H208C240 82 280 84 302 88"/><path d="M-6 166C66 166 84 137 140 137H302"/><path d="M-6 112H132M310 112H384M470 90H486M470 134H486"/></g>` : '';
+  const air = run ? `<g class="t4-air" fill="none" stroke="var(--fun-fuel)" stroke-width="2.600" stroke-linecap="round"><path d="M-6 58C66 58 84 88 140 88H208C240 82 280 84 302 88"/><path d="M-6 166C66 166 84 137 140 137H302"/><path d="M-6 112H132M310 112H384"/></g>` : '';
   return `<svg class="fun-pic${all ? ' fun-flies' : ''}" viewBox="0 0 480 248" role="img" aria-label="${label}"><path class="${run ? 't4-room' : 'fun-bp fun-far'}" d="${ROOM}"/>${BACK.slice(0, 2).map(part).join('')}${fan}${blades}${air}${BACK.slice(2).map(part).join('')}</svg>`;
 }
 
@@ -6885,13 +6885,13 @@ const NONE = svg('none', 'A pocket watch and a coil of rope, both crossed out.',
 
 
 const Y = 196, DOWN = 104, glass = d => `<path d="${d}" class="pen" stroke="var(--jo-metal-1)" stroke-width="3.200"/><path d="${d}" fill="none" stroke="var(--jo-text)" stroke-width="1" opacity=".55" transform="translate(4 0)"/>`;
-const TUBES = svg('tubes', 'Two glass tubes over a river that runs from left to right. One is straight. The other is bent at the bottom, and its open end faces the stream. They go down into the water. In the bent tube the water climbs above the river.',
+const TUBES = svg('tubes', 'Two glass tubes on a wooden board, over a river that runs from left to right. One is straight. The other is bent at the bottom, and its open end faces the stream. They go down into the water. In the bent tube the water climbs above the river.',
   `<defs>${G('deep', '0,sea 45,deepsea 100,top')}<clipPath id="jo-wet"><rect x="-20" y="${Y}" width="440" height="400" style="visibility:visible"/></clipPath></defs><g class="cut"><rect x="-900" y="${Y}" width="2200" height="700" ${u('deep')}/><path class="surf" d="${wave(Y, 3, 56)}" fill="none" stroke="var(--jo-pale)" stroke-width="3"/>
 <g class="flow" fill="none" stroke="var(--jo-pale)" stroke-width="2.600" stroke-linecap="round" stroke-dasharray="40 54" opacity=".6">${[222, 250, 306, 332].map(y => `<path d="M-900 ${y}H1300"/>`).join('')}</g></g>
-<g class="dip"><rect x="196" y="-60" width="9" height="236" ${c('brown')}/><path d="M112 34H290" stroke="var(--jo-brown)" stroke-width="8" stroke-linecap="round"/>
+<g class="dip"><rect x="102" y="16" width="196" height="150" rx="5" ${c('plank')} class="edge"/><path d="M190-70H210V16H190Z" ${c('plank')} class="edge"/><path d="M104 54H296M104 92H296M104 130H296" stroke="var(--jo-top)" stroke-width="1.500" opacity=".35"/>${range(13, i => `<path d="M${i % 4 ? 192 : 186} ${28 + i * 10.5}H${i % 4 ? 208 : 214}" stroke="var(--jo-pale)" stroke-width="2"/>`).join('')}
 <g class="o-on k-one">${glass('M121 8V172M143 8V172')}</g><g class="o-on k-two">${glass('M255 8V142H214M277 8V150Q277 164 263 164H214')}</g></g>
 <g class="o-on k-wet"><path d="M123.500 ${Y}H141.500V276H123.500Z" ${c('wet')}/><path d="M121 ${Y}H143" stroke="var(--jo-pale)" stroke-width="3"/><path d="M257.500 ${Y}H275V252Q275 266 263 266H214V248H257.500Z" ${c('wet')}/><rect class="rise" x="257.500" y="${Y - 78}" width="17.500" height="79" ${c('wet')}/><path class="cap" d="M257.500 ${Y - 78}H275" stroke="var(--jo-pale)" stroke-width="3"/></g>
-<text class="o-on k-one t-up" x="132" y="196" text-anchor="middle">straight</text><text class="o-on k-two t-up" x="256" y="196" text-anchor="middle">bent</text>
+<text class="o-on k-one t-up" x="132" y="4" text-anchor="middle">straight</text><text class="o-on k-two t-up" x="260" y="4" text-anchor="middle">bent</text>
 <g class="o-on k-climb"><path d="M302 ${Y - 4}V${Y - 70}M292 ${Y - 60}L302 ${Y - 74}L312 ${Y - 60}" class="pen" stroke="var(--jo-sun)" stroke-width="6"/></g>`);
 
 
@@ -6916,7 +6916,7 @@ const LINES = [
   { t: 28.6, scene: 'nose', say: 'So how can a tube feel speed?', moves: { how: 0.4 } }];
 
 const mix = s => s.split(' ').map(m => { const [n, a, p, b] = m.split(','); return `--jo-${n}:color-mix(in srgb,var(--jo-${a}) ${p}%,var(--jo-${b}))`; }).join(';');
-const CSS = `.jo{${mix('rose,tail,46,high gold,sun,70,tail brown,tail,45,metal-4 sea,cold,48,high deepsea,cold,18,top pale,text,72,cool wet,cool,86,high house1,high,62,metal-4 house2,high,40,metal-4 coat,port,52,metal-4 skin,sun,34,paper')}}
+const CSS = `.jo{${mix('rose,tail,46,high gold,sun,70,tail brown,tail,45,metal-4 plank,sun,34,metal-4 sea,cold,48,high deepsea,cold,18,top pale,text,72,cool wet,cool,86,high house1,high,62,metal-4 house2,high,40,metal-4 coat,port,52,metal-4 skin,sun,34,paper')}}
 .jo .pen{fill:none;stroke-linecap:round;stroke-linejoin:round}.jo .edge{stroke:var(--jo-top);stroke-width:1.4}
 .jo .flow{animation:jo-flow 2.6s linear infinite}.jo .flow.fast{animation:jo-fast .7s linear infinite}.jo .s-tubes .flow{animation:jo-run 1.5s linear infinite}
 .jo .dip{transition:transform 1.3s ease-in-out}.m-dip .dip{transform:translateY(${DOWN}px)}.m-dip .t-up{opacity:0!important}
@@ -7139,7 +7139,7 @@ S('end', 'endShort', { ch: 3, card: { kick: 'Next', title: 'Practise, then measu
 
 window.LESSON = {
   id: 't4-watch', v: 2, title: 'The tube that feels speed', tag: 't4 · Watch · 4 min to listen, about 14 with the questions',
-  chapters: ['A tube on the nose', 'Still water', 'Moving air', 'The narrow place'], steps: B, sources: SRC, back: 'index.html', backLabel: 'Back to the unit', keyHref: 'index.html#key',
+  chapters: ['A tube on the nose', 'Still water', 'Moving air', 'A narrow duct'], steps: B, sources: SRC, back: 'index.html', backLabel: 'Back to the unit', keyHref: 'index.html#key',
   recap: [`Below a surface the extra pressure is ρ × g × depth. The width does not count. ${f(A.MM1)} mm of water is ${f(C.p1)} Pa.`,
     `p + ${HF} stays the same along one path, without friction and while the air is not squeezed. A tube that stops the air reads ${HF} more than the air around it, so V = √(2D ÷ ρ).`,
     'In a narrow place the air is faster, because the same kilograms must get through. So its pressure is lower there: the fall is ½ρ(V₂² − V₁²).',
@@ -8044,7 +8044,7 @@ const rest = st => { const i = spot(st.s); if (i >= 0 && !st.found[i]) { st.foun
 const x1 = v => v.toFixed(1);
 function say(st) {
   const { s, found, just } = st, next = found.findIndex(f => !f), k = FINDS[next];
-  const go = next < 0 ? 'Twice the speed costs three, and three times the speed costs eight: the speed counts squared.' : `Make the pressure fall by ${k === 1 ? 'once' : k + ' times'} the entry’s ½ρV².`;
+  const go = next < 0 ? 'Twice the speed costs three, and three times the speed costs eight: the speed counts squared.' : `Now find a fall of ${k} × the entry’s ½ρV².`;
   if (s === 100) return `A straight duct: the water stands equally high in all three tubes. ${go}`;
   return `${just >= 0 ? 'Found it! ' : ''}${s} % of the area, so ${x1(speed(s))} times the speed. The middle tube stands ${fall(s) < 1 ? 'a little' : fall(s) < 5 ? 'much' : 'far'} lower. ${go}`;
 }
