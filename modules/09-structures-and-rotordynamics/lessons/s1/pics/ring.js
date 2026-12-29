@@ -1,0 +1,29 @@
+/* s1 pictures · chapter 5 and the design task: P.ring (half a ring and its two cut faces), P.own (the ring pulls on itself), P.end (what
+   keeps the fan together), P.doModel (the Do's blade, to scale along its length). */
+(function () {
+'use strict';
+const C = window.S1, A = C.A, P = window.S1P, { cue, q0, q1, txt, arrow: pull, bar, fan, two, f, r1 } = P;
+const half = (x, y, r, R) => `<path class="edge" fill="url(#s1-hub)" d="M${x - R} ${y}A${R} ${R} 0 0 1 ${x + R} ${y}H${x + r}A${r} ${r} 0 0 0 ${x - r} ${y}Z"/>`;
+two('ring', 296, `Half of the ring, with ${f(C.N / 2)} of the ${f(C.N)} blades. Each blade pulls outwards. The pulls to the left and to the right cancel. How much force does each of the two cut faces hold?`, `Each cut face of the ring holds ${f(C.T)} kilonewtons.`, g => { const s = g.short, x = s ? 86 : 178, y = s ? 76 : 214, R = s ? 26 : 70, r = s ? 17 : 48, B = s ? 25 : 62, w = s ? 5 : 11, n = C.N / 2, a = Array.from({ length: n }, (_, i) => (i + .5) * 180 / n), tx = s ? 176 : 330;
+  return `<g transform="translate(${x} ${y})">${a.map(d => `<g transform="rotate(${-d})">${bar(R, R + B, 0, s ? 2.6 : 6.5, s ? 2 : 5, 's1-cf')}</g>`).join('')}</g>${half(x, y, r, R)}
+  <g data-at="1">${a.map(d => { const u = d * Math.PI / 180, k0 = R + B + (s ? 1 : 3), k1 = k0 + (s ? 14 : 30), p = k => [r1(x + k * Math.cos(u)), r1(y - k * Math.sin(u))]; return pull(...p(k0), ...p(k1), s ? 3.4 : 8); }).join('')}</g>
+  ${cue(2, `<path class="dash" d="M${x - R - B - (s ? 8 : 26)} ${y}H${x + R + B + (s ? 8 : 26)}"/>`)}
+  ${cue(4, [-1, 1].map(k => { const c = x + k * (R + r) / 2; return pull(c, y + 1, c, y + (s ? 22 : 56), s ? 6 : 13); }).join(''))}
+  ${cue(6, `${txt(tx, s ? 62 : 212, 'each face:', 'k')}${q0(txt(tx, s ? 86 : 246, 'T = ?', 'big'))}${q1(txt(tx, s ? 86 : 246, `T = ${f(C.T)} kN`, 'big'))}`)}`; });
+two('own', 262, `A ring that turns, its rim moving at ${f(C.v, 1)} metres per second. A bar shows the stress that the blades put in it, ${f(C.ringBlades)} megapascals. How much does the ring add itself?`, `The blades put ${f(C.ringBlades)} megapascals in the ring, and the ring adds ${f(C.ringOwn)} itself.`, g => { const s = g.short, x = s ? 42 : 104, y = s ? 50 : 116, R = s ? 34 : 82, r = s ? 23 : 58, bx = s ? 100 : 226, W = s ? 172 : 236, by = s ? 46 : 116, bh = s ? 14 : 28, k = W / 180, b = C.ringBlades * k;
+  return `<path class="edge" fill="url(#s1-hub)" fill-rule="evenodd" d="M${x - R} ${y}A${R} ${R} 0 1 1 ${x + R} ${y}A${R} ${R} 0 1 1 ${x - R} ${y}ZM${x - r} ${y}A${r} ${r} 0 1 0 ${x + r} ${y}A${r} ${r} 0 1 0 ${x - r} ${y}Z"/>
+  ${cue(0, `<path class="ln" d="M${x} ${y - R - (s ? 7 : 14)}A${R + (s ? 7 : 14)} ${R + (s ? 7 : 14)} 0 0 1 ${r1(x + (R + (s ? 7 : 14)) * .8)} ${r1(y - (R + (s ? 7 : 14)) * .6)}" marker-end="url(#s1-ah)"/>${s ? '' : txt(x, y + 8, 'v', 'b', 'middle')}`)}
+  ${cue(1, `${txt(bx, by - (s ? 8 : 14), 'stress in the ring', 'k')}<rect x="${bx}" y="${by}" width="${W}" height="${bh}" class="soft"/><rect x="${bx}" y="${by}" width="${r1(b)}" height="${bh}" class="str" style="fill-opacity:.55"/>${txt(bx, by + bh + (s ? 17 : 30), `blades ${f(C.ringBlades)}`)}`)}
+  ${cue(4, `${q0(txt(bx + W, by + bh + (s ? 17 : 30), 'itself ?', 'b', 'end'))}${q1(`<rect x="${r1(bx + b + 1)}" y="${by}" width="${r1(C.ringOwn * k)}" height="${bh}" class="str"/>${txt(bx + W, by + bh + (s ? 17 : 30), `itself ${f(C.ringOwn)}`, 'b', 'end')}`)}`)}`; });
+two('end', 262, `The fan of ESN 011 with all its ${f(C.N)} blades, turning. Three things keep it together: light blades, slim tips, and a highest speed.`, '', g => { const s = g.short, tx = s ? 112 : 256, L = ['light blades', 'slim tips', 'a highest speed'];
+  return `${cue(0, fan(s ? 48 : 120, s ? 50 : 128, s ? 45 : 112))}${L.map((t, i) => { const y = s ? 26 + 28 * i : 78 + 58 * i, k = s ? .6 : 1; return cue(i + 1, `<path class="ln" d="M${tx} ${y - 7 * k}l${7 * k} ${8 * k}l${14 * k} ${-17 * k}"/>${txt(tx + (s ? 20 : 34), y, t, 'b')}`); }).join('')}`; });
+
+/* the design task: the learner's blade over the straight one (dashed). known: how many hand steps are done (-1: no prediction yet, 0: nothing
+   worked out, 2: both sums before the model, 9: all). A number that the learner has not found yet is a question */
+P.doModel = (p, known = 9) => { const o = C.task(p), all = known > 1, X = v => r1(24 + v * 300), y = 78, h = 44, x0 = X(C.hub), x1 = X(C.tip), bx = 20, W = 440, by = 212, x = v => r1(bx + W * v / 600), n = known < 0 ? '?' : f(p);
+  return P.svg(480, 330, `A titanium blade, dashed: straight, the same from root to tip. ${known < 0 ? 'You predict first how big its tip may be.' : `Yours has a tip of ${n} percent of the root’s area.`} ${all ? `At twice the take-off pull its root carries ${f(o.s2, 1)} megapascals, ${o.ok ? 'within' : 'over'} the limit of ${f(A.LIMIT)}.` : 'Its stress is still a question.'}`,
+    `${P.disc(24, y, 74)}${bar(x0, x1, y, h, h, '', 'dash')}${bar(x0, x1, y, h, known < 0 ? h : h * p / 100)}${txt(x0 + 6, 152, 'root 100 %', 'k')}${txt(476, 152, `tip ${n} %`, 'b', 'end')}
+    ${txt(bx, by - 14, 'stress at twice the pull', 'k')}<rect x="${bx}" y="${by}" width="${W}" height="26" class="soft"/>${all ? `<rect x="${bx}" y="${by}" width="${r1(W * o.s2 / 600)}" height="26" class="str"${o.ok ? '' : ' style="fill-opacity:.5"'}/>` : ''}<path class="ln" d="M${x(A.LIMIT)} ${by - 8}V${by + 36}"/>${txt(bx, by + 64, all ? `${f(o.s2, 1)} MPa ${o.ok ? '✓' : '✗'}` : '? MPa', 'b')}${txt(x(A.LIMIT) + 8, by + 64, `limit ${f(A.LIMIT)}`, '', 'middle')}`, { css: DOCSS }); };
+/* the Do sits on the sheet, which follows the theme: sheet ink and halo */
+const DOCSS = '.item .dpic svg.s1.s1 text{fill:var(--s-ink,var(--ink));stroke:var(--surface)}.item .dpic svg.s1.s1 text.k{fill:var(--s-ink-2,var(--ink-2))}.item .dpic svg.s1.s1 .ln{stroke:var(--s-ink,var(--ink))}.item .dpic svg.s1.s1 :is(.ln2,.dash){stroke:var(--s-ink-2,var(--ink-2))}.item .dpic svg.s1.s1 :is(.soft,.str){fill:var(--s-ink,var(--ink))}';
+})();

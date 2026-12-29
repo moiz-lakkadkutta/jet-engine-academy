@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>s1 · The pull on a spinning blade · unit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../../kit/ui/tokens.css">
+<script src="../../../../kit/lesson/paths.js"></script>
+<script>JetLessonPaths.loadRuntime('player.css');</script>
+<style>
+  body{display:block}
+  .wrap{max-width:880px;margin:0 auto;padding:var(--sp-5) var(--sp-4) var(--sp-6)}
+  .top{display:flex;align-items:baseline;gap:var(--sp-3);flex-wrap:wrap;align-self:stretch}
+  .top h1{font-family:var(--f-serif);font-weight:400;font-size:var(--fs-display);margin:0;flex:1}
+  .top a{color:var(--ink-2);display:inline-flex;align-items:center;min-height:44px}
+  .uid{font-family:var(--f-mono);font-size:.8em;letter-spacing:.02em}
+  .lede{color:var(--ink-2);line-height:1.55;margin:var(--sp-3) 0 var(--sp-4)}
+  .due{display:block;padding:var(--sp-3) var(--sp-4);border-radius:var(--r-m);border:1px solid var(--ink-2);color:var(--ink);text-decoration:none;margin-bottom:var(--sp-4)}
+  .due[hidden]{display:none}
+  ol.parts{list-style:none;padding:0;margin:0 0 var(--sp-5);align-self:stretch;display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2)}
+  ol.parts a{display:block;padding:var(--sp-2) var(--sp-3);border-radius:var(--r-m);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:var(--fs-min);line-height:1.35}
+  ol.parts a b{display:block;font-size:var(--fs-body)}
+  ol.parts a.ok{border-color:var(--ink-2);background:var(--stage-raise)}
+  ol.parts a.ok b::after{content:" ✓";color:var(--ink)}
+  @media (max-width:600px){ol.parts{grid-template-columns:1fr 1fr}}
+  section.part{margin:var(--sp-6) 0;scroll-margin-top:var(--sp-4);align-self:stretch}   /* main is a centred flex column (shared player.css): every part keeps the full width, so a short part's heading is not indented */
+  section.part h2{font-size:var(--fs-h3);font-weight:600;margin:0 0 var(--sp-1)}
+  section.part .why{color:var(--ink-2);margin:0 0 var(--sp-3);font-size:var(--fs-body);line-height:1.5}
+  .mount > .btn{text-align:center;padding:10px var(--sp-4);line-height:1.3}   /* a label that wraps on a phone keeps room inside its pill */
+  .mount{display:flex;justify-content:center}
+  .gate{color:var(--ink-2);line-height:1.55;border-top:1px solid var(--line);padding-top:var(--sp-4)}
+  .gate:focus{outline:none;box-shadow:var(--focus-ring);border-radius:6px;padding-left:var(--sp-3);padding-right:var(--sp-3)}   /* reached by a link: focus shows */
+  .gate .gh{font-size:var(--fs-h3);font-weight:600;margin:0 0 var(--sp-2);color:var(--ink)}   /* the same rank as the other sections */
+  .gate .skills{display:grid;gap:6px;margin:var(--sp-3) 0;padding:0;list-style:none}
+  .gate .skills li{display:flex;gap:var(--sp-3);font-size:var(--fs-body)}
+  @media (max-width:700px){.gate .skills li{flex-direction:column;gap:2px}.gate .skills li .st{color:var(--ink-3)}}
+  .gate .skills li span:first-child{flex:1}
+  .opt{font-size:var(--fs-min);font-weight:400;color:var(--ink-3);border:1px solid var(--line);border-radius:var(--r-pill);padding:0 var(--sp-2);margin-left:var(--sp-2)}
+  .key{margin:var(--sp-5) 0;color:var(--ink-2);line-height:1.5;align-self:stretch}
+  .key summary{cursor:pointer;color:var(--ink);font-weight:600}
+  .key dl{display:grid;grid-template-columns:9em 1fr;gap:var(--sp-2) var(--sp-3);margin:var(--sp-3) 0 0;font-size:var(--fs-min)}
+  .key dt{color:var(--ink);font-weight:600}.key dd{margin:0}
+  @media (max-width:600px){.key dl{grid-template-columns:1fr}.key dd{margin-bottom:var(--sp-2)}}
+  .key ol{margin:var(--sp-3) 0;padding-left:1.4em;font-size:var(--fs-body)}.key ol li{margin-bottom:var(--sp-2)}
+  .key h3{font-size:var(--fs-body);color:var(--ink);margin:var(--sp-4) 0 var(--sp-2)}
+  .key .tw{overflow-x:auto}
+  .key table{border-collapse:collapse;font-size:var(--fs-min);min-width:100%}
+  .key th,.key td{text-align:left;padding:var(--sp-1) var(--sp-3) var(--sp-1) 0;border-bottom:1px solid var(--line);vertical-align:top}
+  .key th{color:var(--ink);font-weight:600}
+  .gate .res{margin:var(--sp-3) 0}
+  .item.design .rd.ok,.item.design .rd.no{box-shadow:none}   /* the rows say ✓ under / ✗ over in words */
+  .item.design .dh{font:600 var(--fs-body) var(--f-ui);margin:var(--sp-4) 0 var(--sp-2);line-height:1.35}
+  .item.design label.dh{display:block}
+  .item.design .fbs:empty{display:none}
+  .item.design .choices.judge{display:grid;gap:var(--sp-2)}.item.design .choices.judge button{text-align:left;padding:var(--sp-2) var(--sp-4);line-height:1.4}   /* room above and below a choice of two lines */
+  .item.design .mini.show{display:block;margin-top:var(--sp-2)}
+  .item.design .ways{display:flex;flex-wrap:wrap;gap:var(--sp-3)}
+  .item.design .tools{margin:var(--sp-3) 0}
+  @media (max-width:600px){.item.design .slider{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2)}.item.design .slider>*{order:1}.item.design .slider label{grid-column:1/-1;order:0}.item.design .slider input[type=range]{grid-column:1/-1;order:5}.item.design .slider .live,.item.design .slider output{grid-column:1/-1;order:6}}
+  .item.design .mini{min-width:48px;min-height:44px;border-radius:var(--r-pill);border:var(--s-border);background:var(--surface);color:var(--s-ink);font:600 var(--fs-min) var(--f-ui)}
+  .item.design input[type=range]{accent-color:var(--s-ink)}
+  @media (min-width:900px){.item.design .slider{position:static;background:transparent}}
+  .hand .choices{display:grid;gap:8px;margin-block:8px}
+  .fam{max-width:480px;margin-block:12px}.fam svg{width:100%;height:auto}
+  .mini-link{min-height:44px;background:none;border:none;padding-inline:0;color:var(--ink-3);text-decoration:underline;cursor:pointer;font:inherit;font-size:var(--fs-min)}
+</style>
+<script src="../../../../kit/story/story.js"></script><script src="../../../../kit/course/concepts.js"></script><script src="../../../../kit/course/course.js"></script>
+<script src="../../../../kit/reference/reference.js"></script>
+<script>JetLessonPaths.loadRuntime('player.js', 'skills-runtime.js'); JetLessonPaths.loadUnit('modules/00-foundations/lessons/f1/skills.js');</script>
+<script src="skills.js"></script>
+<script>JetLessonPaths.loadRuntime('practice.js');</script>
+<script src="calc.js"></script>
+<script src="../../../../kit/ui/temp.js"></script>
+<script src="../../../../kit/lesson/pics.js"></script>
+<script src="pics/common.js"></script>
+<script src="pics/pull.js"></script>
+<script src="pics/stress.js"></script>
+<script src="pics/ring.js"></script>
+<script src="do.js"></script>
+<script src="../../../../kit/fun/missions.js"></script><script src="../../../../kit/fun/short.js"></script><script src="fun/missions.js"></script>
+<link rel="stylesheet" href="../../../../kit/fun/look.css"><link rel="stylesheet" href="fun/look.css">
+<script src="../../../../kit/fun/open.js"></script><script src="fun/open-voice.js"></script><script src="fun/engine-picture.js"></script><script src="fun/open.js"></script>
+</head>
+<body>
+<!-- s1 unit page, from the m1 template (tools/new-unit.mjs): Check, Watch, Practise, Do. The numbers come from calc.js. -->
+<a class="skip" href="#parts">Skip to the unit’s parts</a>
+<main class="wrap" id="main">
+  <div class="top"><h1><span class="uid">s1</span> · The pull on a spinning blade</h1><a data-unit-href="docs/lessons/index.html">All units</a></div>
+  <p class="lede" id="lede"></p>
+  <a class="due" id="due" data-unit-href="docs/lessons/review/index.html" hidden></a>
+  <ol class="parts" id="parts"></ol>
+
+  <section class="part" id="check"><h2>1 · Check what you already know</h2><p class="why">2 questions from earlier units, on your own. About 3 min. If you miss one, you get a link to the lesson that teaches it.</p><div class="mount"></div></section>
+  <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">About 14 min with the questions; 4 min to listen. You work out how hard a fan blade pulls, find out why a thicker blade does not help, and see what does.</p><div class="mount"><a class="btn primary" href="watch.html">▶ Watch: The pull on a spinning blade</a></div></section>
+  <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">Five missions, one for each skill. Three right answers finish a mission and build a part of the test rig. A miss costs nothing. Your progress saves on this device, so stop whenever you like: one mission is enough for today. About 28 min for all five, about 6 min each. To master a skill, practise more until it sticks. That is extra. Each skill starts as a worked example, then guided, then on your own. Three clean answers on your own master it, and every type of problem in the skill must be done clean once; a guided one counts too. A right answer on a later try, or with a hint, counts for the mission, but not for mastery.</p><div class="mount"></div></section>
+  <section class="part" id="do"><h2>4 · Do: Slim the blade</h2><p class="why">Predict how big a titanium blade’s tip may be, check two numbers by hand, find the answer on a live model, and prove it by hand. About 10 min.</p><div class="mount"></div></section>
+
+  <section class="gate" id="gate" aria-labelledby="gh"></section>
+  <details class="key" id="outcomes"><summary>Learning outcomes, textbook chapters and notation</summary>
+    <h3>When you master this unit, you can</h3>
+    <ol>
+      <li>Find how hard a spinning part pulls, from its mass, its centre of mass and its speed in rpm, and turn that pull into tonnes. <span class="opt">The pull of a spinning part</span></li>
+      <li>Find the stress at a blade’s root, and say what changes it and what does not. <span class="opt">Stress at the root</span></li>
+      <li>Find the pull at another speed, the speed for a test, and the highest speed for a stress limit. <span class="opt">Speed and pull</span></li>
+      <li>Find the force and the stress in the ring that holds the blades. <span class="opt">The ring that holds the blades</span></li>
+      <li>Derive these formulas and turn them round yourself. <span class="opt">Derive and turn round</span></li>
+      <li>Use them together: slim a blade until it holds twice the pull. <span class="opt">Design task</span></li>
+    </ol>
+    <p>How mastery is shown: every skill needs three clean answers on your own (right on the first try, with no hints and no worked solution), on fresh numbers. Every type of problem in the skill must also be done clean once, and a guided one counts too. The unit also needs the design task. Mastered skills come back for review after 1, 3, 10, 30 and 60 days.</p>
+
+    <h3>Where this is in the textbooks</h3>
+    <div class="tw"><table>
+      <thead><tr><th scope="col">Topic</th><th scope="col">Saravanamuttoo et al., Gas Turbine Theory</th><th scope="col">Mattingly, Elements of Propulsion</th></tr></thead>
+      <tbody>
+        <tr><td>Centrifugal stress in blades</td><td>the chapters on axial compressors, axial turbines and mechanical design</td><td>the appendix on turbomachinery stresses and materials</td></tr>
+        <tr><td>Rims and discs</td><td>the chapter on mechanical design</td><td>the same appendix</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>If your textbook uses other symbols</h3>
+    <div class="tw"><table>
+      <thead><tr><th scope="col">Here</th><th scope="col">In textbooks</th></tr></thead>
+      <tbody>
+        <tr><td>ω, angle turned each second</td><td>ω or Ω, angular velocity.</td></tr>
+        <tr><td>Pull</td><td>Centrifugal load, centrifugal force or CF load.</td></tr>
+        <tr><td>L and r in ρ × ω² × L × r</td><td>Tip radius minus root radius, and mean radius. As one step: ρ × ω² × (tip² − root²) ÷ 2. It is the same number.</td></tr>
+        <tr><td>σ = ρ × ω² × L × r</td><td>ρ × ω² × A ÷ 2π, where A is here the ring-shaped area that all the blades sweep. That is why engineers speak of “AN squared”.</td></tr>
+        <tr><td>N × F ÷ 2π</td><td>Hoop force or rim load; its stress is the hoop stress.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>More about these ideas</h3>
+    <ul>
+      <li>This unit counts only the steady pull along the blade. The air also bends the blade, sharp corners at the root raise the stress there, blades shake, and turbine blades are hot. A real design leaves room for all of these. That is why the limit in the design task is far below the strength of titanium.</li>
+      <li>A real disc is not a ring. Its stress is highest at the hole in its middle, so it is thickest there. The page of this module on discs works with the full formula.</li>
+      <li>Carbon fibre is strong only along its fibres. A stress of <span id="xcf"></span> MPa is what the blade must carry, not yet a proof that it can.</li>
+      <li>The slimmer blade in the design task gets thinner evenly. Its area at the tip is a share k of the root’s. Then its stress is ρ × ω² × L × (hub radius × (1 + k) ÷ 2 + L × (1 + 2k) ÷ 6). With k = 1 this is the straight blade again.</li>
+      <li>The real titanium blade of the lesson, in that formula, gives its own stress with a tip of about 30 % of its root. The report does not say how it gets thinner, so this shows only that the size is right.</li>
+    </ul>
+
+    <h3>Sources</h3>
+    <ul>
+      <li>ESN 011’s numbers on this page and in the lesson are computed from the course reference engine, JetRef: 18 fan blades, 12 kg each, with their centre of mass 0.92 m from the axis; the fan’s diameter, its hub and its speed at take-off. The blade’s mass and centre of mass are the course’s own choice, because no public source gives them.</li>
+      <li>The root’s area of 40 cm², the simple ring (0.35 m in radius, 200 cm², titanium) and the limit of 400 MPa are this course’s own assumptions. Densities: titanium alloy Ti-6Al-4V 4,430 kg/m³, a carbon-fibre laminate 1,600 kg/m³.</li>
+      <li>The rule of 1995: Federal Aviation Administration, final special conditions SC-33-ANE-08, Federal Register 60 (25), 7 February 1995, page 7115: the disc and fan blade retention system must withstand, without failure, a centrifugal load of two times the maximum load.</li>
+      <li>The engine of 1995, its carbon-fibre fan blades and their number: GE Aerospace, “GE’s Composite Fan Blade Revolution Turns 20 Years Old” and “Thirty Years and 300 Million Flight Hours Later”.</li>
+      <li>The real titanium blade: NASA CR-159594 (General Electric, 1979), Table I: 4,080 rpm, 458,166 N on 18.06 cm².</li>
+      <li>The textbooks in the table above.</li>
+    </ul>
+  </details>
+  <details class="key" id="key"><summary>Symbols and words used in this unit</summary>
+    <dl>
+      <dt>Root</dt><dd>the inner end of a blade, where the disc holds it.</dd>
+      <dt>Tip</dt><dd>the outer end of a blade.</dd>
+      <dt>Disc</dt><dd>the wheel in the middle that holds all the blades.</dd>
+      <dt>rpm</dt><dd>revolutions per minute: full turns each minute.</dd>
+      <dt>rad, radian</dt><dd>an angle. One full turn is 2π radians, about 6.28.</dd>
+      <dt>ω (omega)</dt><dd>the angle turned each second, in rad/s: 2π × rpm ÷ 60. You can type w.</dd>
+      <dt>Centre of mass</dt><dd>the point at which a part balances. A spinning part pulls as if all its mass were there.</dd>
+      <dt>m</dt><dd>mass, kg.</dd>
+      <dt>r</dt><dd>distance from the axis, m: to the centre of mass of a part, or to the middle of a straight blade.</dd>
+      <dt>F</dt><dd>pull, in N or kN: m × r × ω².</dd>
+      <dt>A</dt><dd>area of a section, in m², cm² or mm². 1 cm² is 100 mm².</dd>
+      <dt>L</dt><dd>length of the blade, from root to tip, m.</dd>
+      <dt>ρ (rho)</dt><dd>density: the mass of one cubic metre, kg/m³. Type d.</dd>
+      <dt>σ (sigma)</dt><dd>stress: force ÷ area. s in the formula problems.</dd>
+      <dt>MPa (megapascal)</dt><dd>a unit of stress: one newton on each square millimetre, or a million pascals.</dd>
+      <dt>Straight blade</dt><dd>a blade with the same section from root to tip.</dd>
+      <dt>N, T</dt><dd>the number of blades, and the force on each cut face of the ring: N × F ÷ 2π.</dd>
+      <dt>v</dt><dd>speed of the ring, m/s: ω × its radius.</dd>
+      <dt>n, k</dt><dd>in the formula problems: a speed in rpm, and how many times the pull.</dd>
+      <dt>g</dt><dd>gravity, 9.81 m/s². A mass of one tonne pulls with 9.81 kN.</dd>
+      <dt>Carbon fibre</dt><dd>thin, strong threads of carbon, laid in layers and held together by a plastic.</dd>
+      <dt>Clean answer</dt><dd>right on the first try, with no hints and no worked solution. Three clean answers on your own master a skill. Every type of problem in the skill must also be done clean once, and a guided one counts too.</dd>
+    </dl>
+  </details>
+
+</main>
+<script>
+(function () {
+  const P = window.JetPractice, SK = window.JetSkills, M = window.S1, f = window.LP.f;
+  const PRE = ['f1.spin','f1.solve'], SKILLS = ['s1.pull','s1.root','s1.speed','s1.ring','s1.derive'];
+  const $ = s => document.querySelector(s);
+  $('#lede').textContent = `Each of the ${f(M.N)} fan blades of ESN 011, this course’s example engine, has a mass of only ${f(M.m)} kg. Yet at take-off each one pulls on its root with many tonnes. Find out how much, what helps and what does not. Work through the parts in order.`; $('#xcf').textContent = f(M.carbon);
+
+  // when mastered skills next come back, in words: "tomorrow, 3 skills"
+  const nextReview = () => { const ds = Object.values(P.state().skills).filter(s => s.mastered && s.due).map(s => Math.max(1, Math.round((s.due - Date.now()) / 864e5))); if (!ds.length) return ''; const d = Math.min(...ds), n = ds.filter(x => x === d).length; return `${d === 1 ? 'tomorrow' : 'in ' + d + ' days'}, ${n} skill${n > 1 ? 's' : ''}`; };
+  // the learner's record, in numbers; the clean share leaves out worked examples (their steps are shown)
+  const results = () => {
+    const ss = SKILLS.map(id => P.skill(id)), sum = k => ss.reduce((a, s) => a + (s[k] || 0), 0);
+    const t = sum('tries'), r = sum('right'), n = sum('counted'), c = sum('clean');
+    if (!t) return '';
+    return `<p class="res"><strong>Your results:</strong> ${t} answer${t > 1 ? 's' : ''}, ${r} right in the end. ${n ? `Outside the worked examples, ${c} of ${n} clean (right on the first try, with no hint and no worked solution): ${Math.round(100 * c / n)} %.` : ''}</p>`;
+  };
+  const status = () => {
+    const st = P.state(), m = SKILLS.filter(id => P.skill(id).mastered).length;
+    const parts = [...(PRE.length ? [['check', 'Check', st.done['s1.check'], st.done['s1.check'] ? 'done' : 'earlier skills']] : []), ['watch', 'Watch', st.done['s1.watch'], st.done['s1.watch'] ? 'watched' : '≈ 14 min'], ['practise', 'Practise', m === SKILLS.length, `${m} of ${SKILLS.length} mastered`], ['do', 'Do', st.done['s1.design'], st.done['s1.design'] ? 'passed' : 'design task']];
+    $('#parts').innerHTML = parts.map(([id, t, ok, sub], i) => `<li><a href="#${id}" class="${ok ? 'ok' : ''}"><b>${i + 1} · ${t}</b>${sub}</a></li>`).join('');
+    const due = P.due().length, nr = nextReview();
+    $('#due').hidden = !due && !nr; $('#due').innerHTML = due ? `<strong>${due} to review today</strong>: skills you mastered earlier, mixed. About ${Math.max(2, due)} min ›` : `<strong>Next review: ${nr}</strong>. Come back then: the review page will be ready ›`;
+    const all = m === SKILLS.length && st.done['s1.design'];
+    if (all && !st.done['s1.mastered']) P.mark('s1.mastered');
+    $('#gate').innerHTML = `<h2 class="gh" id="gh">Your progress</h2><p><strong>${all ? 'Unit mastered.' : 'To master this unit'}</strong> ${all ? 'Every skill now comes back for review after 1, 3, 10, 30 and 60 days.' : 'get each skill right three times on your own (right on the first try, no help), and pass the design task. Every type of problem in the skill must also be done clean once, and a guided one counts too.'}</p>
+      <ul class="skills">${SKILLS.map(id => { const s = P.skill(id); return `<li><span>${P.ring(id)}${SK[id].title}<span class="vh">: </span></span><span class="st">${s.mastered ? 'mastered ✓' : ['worked example', SK[id].kind === 'formula' ? 'first step shown' : 'guided', 'on your own'][Math.min(s.stage, 2)] + ` · <span role="img" aria-label="${s.streak} of 3 clean answers on your own">${'●'.repeat(s.streak)}${'○'.repeat(3 - s.streak)}</span>`}${s.counted ? ` · ${s.clean || 0} of ${s.counted} clean` : ''}</span></li>`; }).join('')}<li><span>Design task</span><span>${st.done['s1.design'] ? 'passed ✓' : 'not yet'}</span></li></ul>${results()}
+      <button class="mini-link" id="reset">Reset my progress for all units</button>`;
+    $('#reset').onclick = () => { if (confirmReset()) { P.reset(); S1Do.forget(); location.reload(); } };
+  };
+  // two clicks to reset, no browser dialog
+  let armed = false; const confirmReset = () => { if (armed) return true; armed = true; $('#reset').textContent = 'Click again to wipe all progress'; return false; };
+  P.on(status); status();
+
+  const startBtn = (sel, label, fn) => { const m = $(sel + ' .mount'); if (!m) return; m.innerHTML = `<button class="btn primary">${label}</button>`; m.firstChild.onclick = () => fn(m); };
+  const st0 = P.state().done;
+  if (PRE.length) startBtn('#check', st0['s1.check'] ? 'Check done ✓ · take it again' : 'Start the check', m => P.check(m, PRE, { key: 's1.check' }));
+  const mm = SKILLS.filter(id => P.skill(id).mastered).length;
+  startBtn('#practise', mm === SKILLS.length ? 'All mastered ✓ · practise again' : mm ? `Continue practising (${mm} of ${SKILLS.length} mastered)` : 'Start practising', m => P.ladder(m, SKILLS, { next: () => P.state().done['s1.design'] ? { href: '#gate', label: 'Unit mastered: see your progress ›' } : { href: '#do', label: 'Next: the design task ›' } }));
+  // a link to a part puts focus in it: its first live control, so the next Tab is there
+  addEventListener('hashchange', () => { if (!/^#(practise|do|gate|check)$/.test(location.hash)) return; const sec = $(location.hash); if (!sec) return; if (location.hash === '#gate') { sec.tabIndex = -1; sec.focus(); return; } const t = ['.endcard a', '.mount .go:not([hidden])', '.mount input:not(:disabled)', '.mount a.btn', '.mount button:not(:disabled)'].map(q => sec.querySelector(q)).find(Boolean); if (t) t.focus(); });
+  // the Symbols link in the lesson header opens the key
+  const openKey = () => { if (location.hash === '#key') { $('#key').open = true; $('#key summary').focus(); } };
+  addEventListener('hashchange', openKey); openKey();
+
+  /* the design task (do.js): the largest whole % for the tip's area that holds twice the take-off pull */
+  const A = M.A, ANS = M.ANS, LIM = f(A.LIMIT), T = M.task, w1 = f(M.w, 1), sb = M.ti, best = T(ANS), row = (k, v, u, ok) => [k, v, u, ok];
+  const endHTML = () => { const n = SKILLS.filter(id => P.skill(id).mastered).length, all = n === SKILLS.length; return `<p role="status"><strong>Design task passed ✓ Your blade holds twice the pull.</strong> ${all ? 'Every skill is mastered too: the unit is mastered.' : `You used the whole unit in one design. ${n ? `${n} of ${SKILLS.length} skills mastered.` : ''} A small next step: ${n ? 'one more' : 'one'} skill, now or tomorrow. Your progress is saved.`}</p><p class="ways"><a class="btn primary" href="${all ? '#gate' : '#practise'}">${all ? 'See your progress ›' : 'Practise one skill ›'}</a></p>`; };
+  startBtn('#do', st0['s1.design'] ? 'Design task passed ✓ · open it again' : 'Open the design task', m => S1Do(m, {
+    heading: 'Test it on the live model',
+    brief: `Another fan gets blades of titanium. It has ESN 011’s size and speed: each blade is ${f(M.L, 3)} m long, its middle is ${f(M.mid, 4)} m from the axis, and ω is ${w1} rad/s at take-off. The root has an area of ${f(A.DO_ROOT * 1e4)} cm². The rule: at <strong>twice the take-off pull</strong>, the root may carry at most <strong>${LIM} MPa</strong>. You may make the blade thinner, evenly from root to tip. But a very thin tip is hard to make, so keep it as big as you can.</p><p class="ctx"><strong>What is the largest tip area that passes, as a whole percent of the root’s area?</strong> 100 % is a straight blade.</p><p class="ctx">Predict first.`,
+    unit: '%', vals: [['ρ', A.TI, 'kg/m³'], ['ω', +M.w.toFixed(1), 'rad/s'], ['L', +M.L.toFixed(3), 'm'], ['r', +M.mid.toFixed(4), 'm'], ['limit', A.LIMIT, 'MPa']],
+    predict: { label: 'Your prediction of the tip’s area', check: v => v < A.K_LO ? `The model starts at ${A.K_LO} %: a thinner tip is too hard to make. Predict a bigger number.` : v > A.K_HI ? 'More than 100 % would be a blade that gets thicker towards its tip. Predict a smaller number.' : '' },
+    hand: () => [{ head: 'The straight blade first', given: [['ρ', `${f(A.TI)} kg/m³`], ['ω', `${w1} rad/s`], ['L', `${f(M.L, 3)} m`], ['r', `${f(M.mid, 4)} m`]], label: 'What stress does a straight blade carry at its root at take-off? Stress =', unit: 'MPa', ans: sb, tol: sb * .006, help: 'σ = ρ × ω² × L × r, then ÷ 1,000,000 for MPa.', work: `${f(A.TI)} × ${w1}² × ${f(M.L, 3)} × ${f(M.mid, 4)} ÷ 1,000,000 = ${f(sb, 1)} MPa.`,
+        traps: [[sb / M.w, 'ω counts twice: multiply by ω × ω.'], [sb * 1e6, 'That is in Pa. Divide by 1,000,000 for MPa.'], [sb * 2, 'That is at twice the pull already. First the stress at take-off.'], [sb / M.L, 'The length L is missing.'], [sb / M.mid, 'The distance r is missing.']], right: `${f(sb, 1)} MPa at take-off, whatever the root’s area is.` },
+      { head: 'How much of it may stay?', given: [['stress at take-off', `${f(sb, 1)} MPa`], ['limit at twice the pull', `${LIM} MPa`]], label: 'The rule asks for twice the pull. What share of the straight blade’s stress may be left? As a number between 0 and 1: share =', unit: '', ans: A.LIMIT / (2 * sb), tol: .005, help: 'First the straight blade’s stress at twice the pull. Then limit ÷ that stress.', work: `2 × ${f(sb, 1)} = ${f(2 * sb, 1)} MPa, and ${LIM} ÷ ${f(2 * sb, 1)} = ${f(A.LIMIT / (2 * sb), 3)}.`,
+        traps: [[A.LIMIT / sb, 'The rule asks for twice the pull: double the stress first.'], [2 * sb / A.LIMIT, 'Inverted: the limit goes on top.'], [100 * A.LIMIT / (2 * sb), 'That is in percent. Give it as a number between 0 and 1.'], [1 - A.LIMIT / (2 * sb), 'That is the share that must go. What share may stay?'], [A.LIMIT / (4 * sb), 'Double it only once.']], right: `${f(A.LIMIT / (2 * sb), 3)}: about a third of the stress must go. The straight blade fails. Now slim the tip until the rest is small enough.` }],
+    slider: { label: 'Tip’s area', min: A.K_LO, max: A.K_HI, step: 1, value: 100, unit: '%' },
+    model: (p, known) => { const o = T(p); return { svg: window.S1P.doModel(p, known), short: `${f(o.s2, 1)} MPa: ${o.ok ? '✓ passes' : '✗ too much'}`, summary: `the root carries ${f(o.s2, 1)} MPa at twice the pull, ${o.ok ? 'within' : 'over'} the limit of ${LIM}. The blade’s mass is ${f(o.mass, 1)} kg, and its centre of mass is ${f(o.c, 4)} m from the axis.`,
+      rows: [row('Stress at twice the pull', f(o.s2, 1), 'MPa', o.ok), row('Mass of the blade', f(o.mass, 2), 'kg'), row('Axis to its centre of mass', f(o.c, 4), 'm')] }; },
+    ask: 'Largest tip area that passes', answer: ANS,
+    wrong: v => !Number.isInteger(v) ? 'Give a whole number.' : v < A.K_LO || v > A.K_HI ? `The model goes from ${A.K_LO} to ${A.K_HI} %.` : v > ANS ? `With ${f(v)} % the root carries ${f(T(v).s2, 1)} MPa at twice the pull. That is over ${LIM}: slim the tip more.` : `${f(v)} % passes, with ${f(T(v).s2, 1)} MPa. But a bigger tip passes too. Find the largest.`,
+    predNote: p => `${ANS} % gives ${f(best.s2, 1)} MPa, and ${ANS + 1} % would give ${f(T(ANS + 1).s2, 1)}. You predicted ${f(p, p % 1 ? 1 : 0)} %. Now prove it without the model’s own sum.`,
+    proof: [{ head: 'Prove it: the pull', given: [['mass', `${f(best.mass, 2)} kg`], ['axis to centre of mass', `${f(best.c, 4)} m`], ['ω', `${w1} rad/s`]], label: 'How hard does your blade pull at take-off? Pull =', unit: 'kN', ans: best.F / 1000, tol: best.F / 1000 * .006, help: 'F = m × r × ω², then ÷ 1,000 for kN.', work: `${f(best.mass, 2)} × ${f(best.c, 4)} × ${w1}² ÷ 1,000 = ${f(best.F / 1000)} kN.`,
+        traps: [[best.F, 'That is in newtons. Divide by 1,000 for kN.'], [best.F / M.w / 1000, 'ω counts twice: multiply by ω × ω.'], [best.F / 500, 'That is at twice the pull already. First the pull at take-off.'], [best.mass * M.w ** 2 / 1000, 'The distance from the axis is missing.']], right: `${f(best.F / 1000)} kN. A straight blade would pull with ${f(T(100).F / 1000)} kN.` },
+      { head: 'Prove it: the stress', given: [['pull at take-off', `${f(best.F / 1000)} kN`], ['root area', `${f(A.DO_ROOT * 1e4)} cm²`]], label: 'What stress is that in the root at twice the pull? Stress =', unit: 'MPa', ans: best.s2, tol: best.s2 * .006, help: 'Twice the pull in newtons ÷ the area in mm². 1 cm² is 100 mm².', work: `2 × ${f(best.F / 1000)} × 1,000 ÷ (${f(A.DO_ROOT * 1e4)} × 100) = ${f(best.s2, 1)} MPa.`,
+        traps: [[best.s2 / 2, 'That is at take-off. The rule asks for twice the pull.'], [best.s2 * 100, 'Turn cm² into mm²: × 100.'], [best.s2 / 10, 'Units: kN to N is × 1,000, and cm² to mm² is × 100.'], [best.s2 * 10, '1 cm² is 100 mm², not 10.'], [best.s2 * 2, 'Double it only once.']], right: `${f(best.s2, 1)} MPa, under ${LIM}. Pull ÷ area says the same as the model.` }],
+    explain: { write: 'In your own words: why does a slimmer tip help the root so much?', need: 'Write a few words first. Your own sentence helps you remember it. Or go on without writing.', skip: 'Go on without writing', listOnly: 'A good answer says:', list: 'there is less mass to hold; the mass that is gone was far from the axis, where each kilogram pulls hardest; the root keeps its full area.',
+      q: 'Why does a slimmer tip help the root so much?', ans: 1, choices: ['It gives the root a bigger area', 'It takes away mass, and just where each kilogram pulls hardest', 'It makes the blade turn more slowly'],
+      whyNot: ['The root’s area did not change. What did?', '', 'The speed is the same. Look at the mass, and where it was.'], why: `Your blade has a mass of ${f(best.mass, 1)} kg instead of ${f(T(100).mass, 1)}, and its centre of mass moved inwards. So the disc holds less as well. It costs something: a thin tip bends more easily and is harder to make.` },
+    end: endHTML, done: () => P.mark('s1.design')
+  }));
+  if (location.hash === '#practise') $('#practise .mount button').click();
+})();
+</script>
+</body>
+</html>
