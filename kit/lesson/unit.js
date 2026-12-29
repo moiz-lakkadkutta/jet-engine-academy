@@ -526,6 +526,9 @@ let resumeDone = false; const stepLinked = +(/(?:^#|[&,;])step=(\d+)/.exec(locat
 /* while the card lies over the stage, nothing under it takes the focus, whichever way it comes or goes */
 new MutationObserver(() => { const card = $('#u-resume'); [...stage.children].forEach(e => { if (e !== card) e.inert = !card.hidden; }); }).observe($('#u-resume'), { attributes: true, attributeFilter: ['hidden'] });
 function hideResume() { resumeDone = true; const card = $('#u-resume'); if (card.hidden) return; const had = card.contains(D.activeElement); card.hidden = true; if (had) $('#next').focus({ preventScroll: true }); }
+/* › while the card is up goes to step 2, as if the card were not there. The learner has been past step 1, so its question (where step 1 asks) is not asked for first:
+   the player's "Try to answer first" would stand under the card. ‹ goes back to that question. Without the card, on a first visit too, › is the player's alone */
+D.addEventListener('click', e => { if ($('#u-resume').hidden || !window.__lesson || !e.target.closest?.('#next')) return; e.stopPropagation(); hideResume(); __lesson.go(1); }, true);   // on the document: the player draws its buttons later
 function maybeResume() {
   if (resumeDone || !window.__lesson || !storageOK) return;
   if (stepLinked) { resumeDone = true; return; }   // a link to a step goes there
