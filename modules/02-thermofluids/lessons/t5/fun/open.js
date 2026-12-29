@@ -48,14 +48,14 @@ const ESN = svg('esn', 'ESN 011, the course’s big airliner engine, cut open fr
 
 const LINES = [
   { t: 0, scene: 'shop', say: 'California, 1878. A carpenter is testing water wheels.' },
-  { t: 4, scene: 'shelf', say: 'He tries one bucket after another. Up to forty!' },
-  { t: 7.3, scene: 'wet', say: 'But the used water gets in the way.', moves: { wet: 0.7 } },
-  { t: 10.1, scene: 'slip', say: 'Then, the story goes, a wheel slips. Now the jet hits only half of each bucket.', moves: { slip: 2.2 } },
-  { t: 15.6, scene: 'fast', say: 'And the wheel runs... faster!', moves: { fast: 1.3 } },
-  { t: 18, scene: 'fast', say: 'Same water. Same jet. So where does the extra push come from?', moves: { ask: 2.4 } },
-  { t: 22.5, scene: 'esn', say: 'Our own engine knows this trick, too.' },
-  { t: 24.9, scene: 'esn', say: 'After landing it holds the aircraft back. And its fan still turns the same way!', moves: { back: 0.9 } },
-  { t: 29.9, scene: 'esn', say: 'How? Let’s find out.', moves: { how: 0 } }];
+  { t: 5.07, scene: 'shelf', say: 'He tries one bucket after another. Up to forty!' },
+  { t: 9.02, scene: 'wet', say: 'But the used water gets in the way.', moves: { wet: 0.5 } },
+  { t: 11.31, scene: 'slip', say: 'Then, the story goes, a wheel slips. Now the jet hits only half of each bucket.', moves: { slip: 2.28 } },
+  { t: 17.67, scene: 'fast', say: 'And the wheel runs... faster!', moves: { fast: 1.21 } },
+  { t: 20.3, scene: 'fast', say: 'Same water. Same jet. So where does the extra push come from?', moves: { ask: 2.43 } },
+  { t: 25.26, scene: 'esn', say: 'Our own engine knows this trick, too.' },
+  { t: 27.59, scene: 'esn', say: 'After landing it holds the aircraft back. And its fan still turns the same way!', moves: { back: 0.93 } },
+  { t: 32.68, scene: 'esn', say: 'How? Let’s find out.', moves: { how: 0 } }];
 
 const mix = (n, a, p, b) => `--jo-${n}:color-mix(in srgb,var(--${a}) ${p}%,var(--${b}));`;
 const CSS = `.jo{--jo-white:#fffaf0;${mix('wood1', 'fun-comb', 30, 'jo-top')}${mix('wood2', 'fun-comb', 46, 'jo-top')}${mix('wood3', 'fun-comb', 62, 'jo-top')}${mix('floor', 'fun-comb', 18, 'jo-top')}${mix('glare', 'jo-sun', 60, 'fun-comb')}${mix('leaf', 'fun-flow', 34, 'jo-top')}${mix('water', 'jo-cool', 70, 'jo-metal-1')}${mix('skin', 'fun-comb', 55, 'jo-paper')}}
@@ -65,7 +65,7 @@ const CSS = `.jo{--jo-white:#fffaf0;${mix('wood1', 'fun-comb', 30, 'jo-top')}${m
 @media (max-height:480px) and (min-width:560px){.jo .o-say span{padding:6px 16px;border-radius:14px;background:color-mix(in srgb,var(--jo-top) 86%,transparent)}}
 @keyframes t5o-turn{to{transform:rotate(-360deg)}}@keyframes t5o-run{to{stroke-dashoffset:-24}}@keyframes t5o-road{to{transform:translateX(80px)}}@keyframes t5o-jig{from{translate:-4px -3px}to{translate:4px 4px}}`;
 
-window.JetOpen.make({ id: 't5', lines: LINES, end: 31.9, css: CSS, voice: () => window.T5_OPEN_VOICE,
+window.JetOpen.make({ id: 't5', lines: LINES, end: 34.4, css: CSS, voice: () => window.T5_OPEN_VOICE,
   scenes: { shop: SHOP, shelf: SHELF, wet: WET, slip: SLIP, fast: FAST, esn: ESN },
   card: { title: 'Meet ESN 011', who: 'This is ESN 011, the airliner engine you help to build and test in this course.',
     can: 'At the end you can draw a line around any part, count what crosses it, and say how hard it is pushed. Then you turn our engine’s air round.' } });
