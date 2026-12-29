@@ -49,10 +49,10 @@ S['f4.torque'] = {
 
 /* ---------- 2, 3, 4 · things that close a gap. dir −1: it falls to its goal, +1: it rises ---------- */
 const TH = [{ n: 'A cup of tea', it: 'the tea', v: 'temperature', g: 'the room', u: '°C', tu: 'min', tw: 'minutes', dir: -1, goal: [16, 26, 1], gap: [40, 72, 1], tau: [15, 35, 1] },
-  { n: 'A fan near its new speed', it: 'the fan', v: 'speed', g: 'the new speed', u: '%', tu: 's', tw: 'seconds', dir: 1, goal: [80, 100, 1], gap: [12, 30, 1], tau: [0.8, 2.4, 0.1] },
-  { n: 'A turbine blade in hot gas', it: 'the blade', v: 'temperature', g: 'its final temperature', u: '°C', tu: 's', tw: 'seconds', dir: 1, goal: [820, 1000, 10], gap: [200, 600, 10], tau: [2, 9, 0.5] },
+  { n: 'A fan near its new speed', it: 'the fan', v: 'speed', up: 'speeds up', g: 'the new speed', u: '%', tu: 's', tw: 'seconds', dir: 1, goal: [80, 100, 1], gap: [12, 30, 1], tau: [0.8, 2.4, 0.1] },
+  { n: 'A turbine blade in hot gas', it: 'the blade', v: 'temperature', up: 'heats up', g: 'its final temperature', u: '°C', tu: 's', tw: 'seconds', dir: 1, goal: [820, 1000, 10], gap: [200, 600, 10], tau: [2, 9, 0.5] },
   { n: 'The oil of a stopped engine', it: 'the oil', v: 'temperature', g: 'the air outside', u: '°C', tu: 'min', tw: 'minutes', dir: -1, goal: [5, 28, 1], gap: [60, 100, 1], tau: [40, 95, 5] },
-  { n: 'A temperature sensor in an engine’s inlet', it: 'the sensor', v: 'reading', g: 'the air', u: '°C', tu: 's', tw: 'seconds', dir: 1, goal: [18, 45, 1], gap: [10, 17, 1], tau: [1.5, 6, 0.5] },
+  { n: 'A temperature sensor in an engine’s inlet', it: 'the sensor', v: 'reading', up: 'warms', g: 'the air', u: '°C', tu: 's', tw: 'seconds', dir: 1, goal: [18, 45, 1], gap: [10, 17, 1], tau: [1.5, 6, 0.5] },
   { n: 'A turbine disc in a stopped engine', it: 'the disc', v: 'temperature', g: 'the air around it', u: '°C', tu: 'min', tw: 'minutes', dir: -1, goal: [15, 35, 1], gap: [250, 480, 10], tau: [25, 80, 5] }];
 /* the first problems of a mission: tea once in each skill, then another thing for each type */
 const thing = (r, o, i = 0) => { const m = o && o.first ? TH[i] : pick(r, TH), goal = span(r, ...m.goal), gap = span(r, ...m.gap), tau = +span(r, ...m.tau).toFixed(1); return { ...m, goal, gap, tau, now: goal - m.dir * gap, diff: (a, b) => (m.dir < 0 ? `${sig(a)} − ${sig(b)}` : `${sig(b)} − ${sig(a)}`), U: m.tu === 'min' ? 'min' : 's' }; };
@@ -71,7 +71,7 @@ S['f4.rate'] = {
       givens: [[`${m.v} now`, m.now, m.u], goalGiven(m), ['rate now', R3, ru]], steps: [gapStep, { label: 'τ', show: `${sig(m.gap)} ${m.u} ÷ ${sig(R3)} ${ru}`, v: tau, unit: m.U }],
       ask: 'τ', ans: tau, unit: m.U, tol: rel(tau, TOL), traps: [[R3 / m.gap, 'Inverted: gap ÷ rate gives a time.'], [m.now / R3, `Use the gap to ${m.g}, not the ${m.v} itself.`], [m.gap, 'That is the gap. Now divide it by the rate.'], [m.gap * R3, 'Divide the gap by the rate, do not multiply.']], hints: [hints[0], 'Rate = gap ÷ τ, so τ = gap ÷ rate.'], sense: 'τ is the time the whole change would take, if the rate never slowed down.' }; }
     const g2 = Math.max(1, Math.round(m.gap * span(r, 0.25, 0.7, 0.05))), Rw = three(g2 / m.tau), gw = Rw * m.tau, V = m.goal - m.dir * gw;
-    return { ctx: `${m.n} ${m.dir < 0 ? 'cools' : 'rises'} towards ${sig(m.goal)} ${m.u} with a time constant τ of ${sig(m.tau)} ${m.tw}. At what ${m.v} does it change by ${sig(Rw)} ${m.u} each ${m.U === 's' ? 'second' : 'minute'}?`,
+    return { ctx: `${m.n} ${m.dir < 0 ? 'cools' : m.up} towards ${sig(m.goal)} ${m.u} with a time constant τ of ${sig(m.tau)} ${m.tw}. At what ${m.v} does it change by ${sig(Rw)} ${m.u} each ${m.U === 's' ? 'second' : 'minute'}?`,
       givens: [['goal', m.goal, m.u], ['τ', m.tau, m.U], ['rate', Rw, ru]], steps: [{ label: 'Gap at that moment', show: `${sig(Rw)} ${ru} × ${sig(m.tau)} ${m.U}`, v: gw, unit: m.u, traps: [[Rw / m.tau, 'Rate = gap ÷ τ, so gap = rate × τ.']] },
         { label: m.v[0].toUpperCase() + m.v.slice(1), show: q => `${sig(m.goal)} ${m.dir < 0 ? '+' : '−'} ${q(gw)} ${m.u}`, work: q => m.goal - m.dir * q(gw), v: V, unit: m.u }],
       ask: m.v[0].toUpperCase() + m.v.slice(1), ans: V, unit: m.u, tol: Math.max(0.006 * V, 0.02 * gw), rough: [m.goal - m.dir * three(gw)], within: [1, 5000], traps: [[gw, `That is the gap. ${m.dir < 0 ? 'Add it to' : 'Take it from'} the goal.`], [m.goal + m.dir * gw, m.dir < 0 ? 'It comes from above: add the gap to the goal.' : 'It comes from below: take the gap from the goal.']],

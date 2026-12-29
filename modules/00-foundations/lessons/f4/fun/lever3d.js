@@ -3,7 +3,7 @@
    fan is. A clock runs from the moment the lever goes to full until 95 % thrust; the trace draws the speed.
    Where: step 5 (P.limit) and step 11 (P.whole), the two without a question; never at a question.
    Gives nothing away: the start speeds are 25, 40, 60 and 80 %, too coarse for the Do (47 %), and no part of the wait has a number of its own.
-   Assumptions, said on the panel: calc.js's rule; slowing down follows it too; twice the inertia takes twice the time.
+   Assumptions, said on the panel: calc.js's rule; slowing down follows it too; fan and core are made heavier together, so twice the inertia takes twice the time.
    The rules without a screen are pure functions, for test/lever3d.mjs. */
 (function (root) {
 'use strict';
@@ -64,7 +64,7 @@ const X = t => 34 + t / SPAN * 260, Y = n => 66 - (n - 20) / 80 * 58;
 const SIDE = `<div class="l3d-low"><div class="l3d-row"><p class="l3d-clock"><b></b><span></span></p><svg class="tr" viewBox="0 0 300 84" aria-hidden="true"><path d="M34 4V66H298" fill="none" stroke="var(--ink-3)" stroke-width="1.500"/><path d="M34 ${Y(A.N95).toFixed(1)}H298M${X(A.RULE).toFixed(1)} 4V66" fill="none" stroke="var(--ink-2)" stroke-width="1.500" stroke-dasharray="5 4"/><text x="0" y="14">full</text><text x="${X(A.RULE).toFixed(1)}" y="82" text-anchor="middle">${A.RULE} s</text><text x="298" y="82" text-anchor="end">time</text><path class="ln" fill="none" stroke="var(--fun-fan)" stroke-width="3" stroke-linejoin="round"/></svg></div>
 <div class="l3d-ls">${lever('g', 'Power lever', STOPS.length - 1, 'Lever back', 'Lever forward')}${lever('w', 'Fan', 2, 'Lighter fan', 'Heavier fan')}</div>
 <ul class="l3d-f" aria-label="Three things to find">${FINDS.map(() => '<li></li>').join('')}</ul></div>
-<p class="l3d-note">The fan follows the lesson’s two rules, in real time: a steady climb first, then gap ÷ τ. The clock stops at ${A.GOAL} % thrust. Percentages are shares of the take-off speed. The turning you see is slower than the real fan, so that you can follow it. We assume that the fan slows down by the same rules, and that twice the inertia takes twice the time. Other fans than ESN 011’s are made up. A real engine starts more slowly still.</p>`;
+<p class="l3d-note">The fan follows the lesson’s two rules, in real time: a steady climb first, then gap ÷ τ. The clock stops at ${A.GOAL} % thrust. Percentages are shares of the take-off speed. The turning you see is slower than the real fan, so that you can follow it. We assume that the fan slows down by the same rules, and that fan and core are made heavier or lighter together: then twice the inertia takes twice the time. Other fans than ESN 011’s are made up. A real engine starts more slowly still.</p>`;
 
 /* ---------- what is going on ---------- */
 let box, panel = null, s = fresh(), held = false, B = null;
