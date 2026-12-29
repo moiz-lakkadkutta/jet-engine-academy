@@ -3,8 +3,8 @@
 'use strict';
 const M = window.F4, A = M.A, P = window.F4P, { cue, q0, q1, txt, svg, arr, chart, dial, shaft, bar, f } = P;
 /* 0, 1: the levers are forward, the thrust is not there */
-P.hook = svg(196, 'Two dials. The levers are already fully forward, the thrust is still low.',
-  `${dial(94, 92, 66, 100, 'levers')}${dial(266, 92, 66, A.FROM, 'thrust')}${cue(3, txt(180, 190, 'waiting…', 'b', 'middle'))}`);
+P.hook = svg(212, 'Two dials. The levers are already fully forward, the thrust is still low.',
+  `${dial(94, 92, 66, 100, 'levers')}${dial(266, 92, 66, A.FROM, 'thrust')}${cue(3, txt(180, 204, 'waiting…', 'b', 'middle'))}`);
 P.guess = svg(196, `The thrust dial stands at ${A.FROM} percent. How long until it shows ${A.GOAL} percent?`,
   `${dial(180, 92, 66, A.FROM, 'thrust')}${txt(20, 186, `${A.FROM} %`, 'b')}${arr(76, 179, 274, 179)}${txt(344, 186, `${A.GOAL} %`, 'b', 'end')}`);
 /* 2: two torques on one shaft; what is left over speeds it up */
@@ -31,12 +31,12 @@ P.letters = svg(210, 'A gap that shrinks with time, from G at the start. What is
 P.fan = svg(220, 'The fan close to its new speed. The gap that is left gets smaller, and the fan speeds up more and more slowly. The gap halves again and again.',
   `${C.axes}${goal}${C.line(g, 0, 5)}${cue(1, C.dot(0, n0))}${q1([1, 2, 3].map(k => C.dot(k * M.half, g(k * M.half))).join('') + txt(200, C.Y(62), `half every ${f(M.half, 1)} s`, 'b', 'middle'))}`, `The gap halves every ${f(M.half, 1)} seconds.`);
 P.wait = svg(220, `The last stretch: the gap to full speed shrinks from ${f(M.hand, 1)} to ${f(M.END, 1)} percent. How long does it take?`,
-  `${C.axes}${goal}${C.line(g, 0, 5)}${C.dot(0, n0)}${txt(70, C.Y(n0) + 26, `gap ${f(M.hand, 1)} %`, 'b')}${q0(txt(344, C.Y(70), `until gap ${f(M.END, 1)} %: ?`, 'b', 'end'))}${q1(`${C.dot(M.last, A.N95)}${txt(344, C.Y(70), `gap ${f(M.END, 1)} % at ${f(M.last, 2)} s`, 'b', 'end')}`)}`, `The last stretch takes ${f(M.last, 2)} seconds.`); }
+  `${C.axes}${goal}${C.line(g, 0, 5)}${C.dot(0, n0)}${txt(70, C.Y(n0) + 26, `gap ${f(M.hand, 1)} %`, 'b')}${q0(txt(344, C.Y(62), `until gap ${f(M.END, 1)} %: ?`, 'b', 'end'))}${q1(`${C.dot(M.last, A.N95)}${txt(344, C.Y(70), `gap ${f(M.END, 1)} % at ${f(M.last, 2)} s`, 'b', 'end')}`)}`, `The last stretch takes ${f(M.last, 2)} seconds.`); }
 /* 10, 11: the whole answer to the lever */
 { const C = chart(230, 8, 100, 'seconds', '% speed', [0, 2, 4, 5, 8], [50, 100]), s = t => M.speed(A.N15, t), tc = M.climbT;
 const base = `${C.axes}<path class="dash" d="M52 ${C.Y(100).toFixed(1)}H346"/>`;
 P.whole = svg(230, `ESN 011’s fan speed after the lever moves, from ${A.FROM} percent thrust: a steady climb of ${f(tc, 1)} seconds, then the last stretch. ${A.GOAL} percent thrust comes after ${f(M.t15, 2)} seconds, just inside the ${A.RULE} seconds of the rule.`,
-  `${base}${cue(1, `${C.dot(0, A.N15)}${C.line(s, 0, tc, 'ln', 1)}${txt(C.X(tc) + 12, C.Y(66), 'climb', 'b')}`)}${cue(3, `${C.line(s, tc, 8)}${txt(344, C.Y(84), 'last stretch', 'b', 'end')}`)}${cue(4, `<path class="dash" d="M${C.X(A.RULE).toFixed(1)} 34V190"/>${C.dot(M.t15, A.N95)}${txt(C.X(A.RULE) + 8, C.Y(30), `${f(M.t15, 2)} s`, 'b')}`)}`);
+  `${base}${cue(1, `${C.dot(0, A.N15)}${C.line(s, 0, tc, 'ln', 1)}${txt(C.X(1) + 12, C.Y(56), 'climb', 'b')}`)}${cue(3, `${C.line(s, tc, 8)}${txt(C.X(A.RULE) - 6, C.Y(74), 'last stretch', 'b', 'end')}`)}${cue(4, `<path class="dash" d="M${C.X(A.RULE).toFixed(1)} 34V190"/>${C.dot(M.t15, A.N95)}${txt(C.X(A.RULE) + 8, C.Y(30), `${f(M.t15, 2)} s`, 'b')}`)}`);
 P.end = svg(230, `Three starting speeds on the approach. The slower the fan turns, the later ${A.GOAL} percent thrust comes. Which is the slowest that still meets ${A.RULE} seconds?`,
-  `${base}<path class="dash" d="M${C.X(A.RULE).toFixed(1)} 34V190"/>${[A.GROUND, 40, 60].map(n0 => C.line(t => M.speed(n0, t), 0, 8, 'ln')).join('')}${txt(344, C.Y(22), 'which start?', 'b', 'end')}`); }
+  `${base}<path class="dash" d="M${C.X(A.RULE).toFixed(1)} 34V190"/>${[A.GROUND, 40, 60].map(n0 => C.line(t => M.speed(n0, t), 0, 8, 'ln')).join('')}${txt(C.X(A.RULE) - 8, C.Y(18), 'which start?', 'b', 'end')}`); }
 })();
