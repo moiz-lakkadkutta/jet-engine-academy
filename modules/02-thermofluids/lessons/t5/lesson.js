@@ -66,8 +66,8 @@ const B = [
 { ch: 2, pic: P.hose, eq: [['f|F|v', 'eq|=|o', 'p|pA|v', 'pl|+|o', 'a|ṁV₁|v', 'm|−|o', 'b|ṁV₂|v']],
   ask: { q: `Water shoots forwards out of a fire hose’s nozzle. Which way does the water push the nozzle?${story('Guess, or go on.', 11)}`, choices: ['Backwards, onto the hose', 'Forwards, off the hose', 'Neither way'], ans: 1,
     hints: ['Two things push on the nozzle. Which is larger: the pressure behind it, or the change in ṁV?'],
-    whyNot: ['The water that speeds up does push back. But the pressure in the hose pushes the other way. Which one wins here?', '', 'The two pushes are not equal. Compare pA with ṁ(V₂ − V₁).'],
-    why: `Forwards! The pressure gives ${f(T.pHk, 1)} kPa × ${f(T.A1, 6)} m² = ${f(T.push1, 1)} N.<br>The water leaves faster than it came. That takes away ${f(T.mH, 2)} × (${f(A.VN)} − ${f(T.V1, 2)}) = ${f(T.mom, 1)} N.<br>${f(T.push1, 1)} − ${f(T.mom, 1)} = ${f(T.hold)} N, off the hose. The threads must hold the nozzle on.` },
+    whyNot: ['Speeding up does push back. But the pressure pushes the other way. Which wins?', '', 'They are not equal. Compare pA with ṁ(V₂ − V₁).'],
+    why: `Forwards! Pressure: ${f(T.pHk, 1)} kPa × ${f(T.A1, 6)} m² = ${f(T.push1, 1)} N.<br>Speeding up takes away ${f(T.mH, 2)} × (${f(A.VN)} − ${f(T.V1, 2)}) = ${f(T.mom, 1)} N.<br>${f(T.push1, 1)} − ${f(T.mom, 1)} = ${f(T.hold)} N is left, off the hose.` },
   tone: 'curious', say: 'Here is a fire hose, with its nozzle screwed on. The water shoots out forwards. Which way does it push the nozzle?',
   more: 'The firefighter still feels the hose push back. That is another line: around the hose and the nozzle together, up to a bend behind them. This one runs around the nozzle alone, and cuts through the threads. So it tells you what the threads must hold.' },
 

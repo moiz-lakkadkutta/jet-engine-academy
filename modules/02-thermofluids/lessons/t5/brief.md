@@ -120,7 +120,7 @@ ESN 011 stands on the test stand; each skill opens one part. Watch: the dashed l
 
 ## The opening, fact by fact
 
-About 28 s, 8 or 9 lines. Both sources read in full on 29 December 2026.
+About 32 s, 9 lines. Both sources read in full on 29 December 2026.
 
 - **A:** American Society of Mechanical Engineers, *Pelton Waterwheel Collection*, landmark brochure H157, 12 October 1991 (asme.org, landmark 157).
 - **B:** L. A. Pelton, *Water-Wheel*, US patent 233,692, 26 October 1880 (patents.google.com/patent/US233692A/en).
