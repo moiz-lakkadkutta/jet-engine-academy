@@ -37,7 +37,8 @@ function boot() {
   computeLayout(); { const a = app(); a.addEventListener("scroll", () => { if (a.scrollTop || a.scrollLeft) { a.scrollTop = 0; a.scrollLeft = 0; } }); W_.addEventListener("scroll", () => { if (W_.scrollY || W_.scrollX) W_.scrollTo(0, 0); }); } if (W_.ResizeObserver) { const ro = new ResizeObserver(() => safe("ro", () => { if (LAY.cls !== "phone") computeSafe(); })); ro.observe($("#cap")); } bindUI(); bindGrab(); updateLevelBtn(); syncToggles(); updateProgress(); renderChapters(); renderRail();
   Object.assign(RIG, R2API); // until 3D is ready the flat rig draws
   a.classList.add('flat'); R2.build();
-  const hc = (location.hash.match(/concept[=-](s\d+)/) || [])[1] || SW.concept, hstep = (location.hash.match(/step=([a-z]+)/) || [])[1];
+  const hc = (location.hash.match(/(?:concept[=-]|[#&]c=)(s\d+)/) || [])[1]   /* #c=<concept>: the course's concept link (kit/course) */
+    || SW.concept, hstep = (location.hash.match(/step=([a-z]+)/) || [])[1];
   const firstVisit = store.get('jet-mod-s-intro') !== '1' && SW.nointro !== '1' && !PROOF && !hc && SW.sheet !== 'route';
   if (firstVisit) { startIntro(); renderCard(true); }
   else { a.classList.remove('intro'); S.view = 'home'; goHome(); }
