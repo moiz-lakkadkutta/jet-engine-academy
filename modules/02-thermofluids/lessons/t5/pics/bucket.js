@@ -11,9 +11,11 @@ P.parts = { nozzle, jet, flat, cup };
 /* HOOK. Each bucket pushes on a dial without numbers; the two needles are to one scale: a quarter turn and half a turn. */
 const guard = (x, y) => [-46, 13].map(d => `<rect x="${x}" y="${y + d}" width="62" height="33" style="fill:var(--stage-raise,var(--tile))"/><rect x="${x}" y="${y + d}" width="62" height="33" fill="url(#t5-hat)" class="ln2" style="fill:url(#t5-hook-hat)"/>`).join('');
 const dial = (y, turn) => { const a = (-90 + turn) * Math.PI / 180; return `<circle cx="404" cy="${y}" r="42" class="steel"/><path d="M404 ${y - 41}v10" class="ln"/><circle cx="404" cy="${y}" r="5" class="ink"/>${at(4, `<path d="M404 ${y}L${(404 + 31 * Math.cos(a)).toFixed(1)} ${(y + 31 * Math.sin(a)).toFixed(1)}" class="a" stroke-linecap="round"/>`)}`; };
-const rig = (y, b, x, turn) => `${jet(y, 46, 232)}${nozzle(y)}${guard(164, y)}${b}<path d="M${x} ${y}H362" class="ln" style="stroke-width:6"/>${dial(y, turn)}`;
+/* tags for the shared layout check (kit/lesson/test/layout.mjs, L10): data-obj names an object, here each bucket with all it hangs on, and in it its dial; a label says data-by for the object it stands beside */
+const by = (o, h) => h.replace('<text ', `<text data-by="${o}" `);
+const rig = (y, b, x, turn, name) => `<g data-obj="${name}">${jet(y, 46, 232)}${nozzle(y)}${guard(164, y)}${b}<path d="M${x} ${y}H362" class="ln" style="stroke-width:6"/><g data-obj="dial">${dial(y, turn)}</g></g>`;
 P.hook = svg('hook', 460, 250, 'Two buckets are held still in front of the same jet of water. One is flat, one is deep and round. Behind each a dial shows the push. The round bucket’s needle turns much further. Covers hide where the water goes.',
-  `${at(0, rig(72, flat(228, 72), 239, 90) + rig(196, cup(228, 196), 276, 180))}${at(1, tx(2, 36, 'flat'))}${at(2, tx(2, 160, 'round'))}${at(4, tx(300, 134, 'push', 'k', 'middle'))}`);
+  `${at(0, rig(72, flat(228, 72), 239, 90, 'flat') + rig(196, cup(228, 196), 276, 180, 'round'))}${at(1, by('flat', tx(2, 36, 'flat')))}${at(2, by('round', tx(2, 160, 'round')))}${at(4, by('dial', tx(300, 134, 'push', 'k', 'middle')))}`);
 
 /* BOX. The line; what is inside is covered. */
 P.box = svg('box', 460, 250, 'A dashed line runs around a bucket. What happens inside is covered. A jet crosses the line. Three things are counted there: kilograms, push and energy.', `

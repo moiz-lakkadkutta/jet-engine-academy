@@ -4655,12 +4655,36 @@ const S = {}, LHV = K.LP.ref('const.LHV'), RG = K.LP.ref('const.R'), P0 = 101.32
 const pv = (key, a, o) => { const m = window.JetFun && window.JetFun.kind ? window.JetFun.kind(key, a) : -1, i = m >= 0 ? m : o && o.first ? 0 : -1; if (i < 0) return cycle(key, a);
   if (m >= 0) K.bags[key] = []; K.LASTV = key + ':' + i; K.LASTN = a.length; return a[i]; };
 const s3 = v => v === 0 ? 0 : 0.5 * 10 ** (Math.floor(Math.log10(Math.abs(v))) - 2), r3 = v => +v.toPrecision(3), r4 = v => +v.toPrecision(4);
+
+const FINE = 0.006;
 const tl = (v, p = 0.01) => Math.max(Math.abs(v) * p, s3(v) * 1.001);
 const mixed = T => T.some(([t, m]) => [t, r3(t)].some(y => T.reduce((a, b) => Math.abs(b[0] - y) < Math.abs(a[0] - y) ? b : a)[1] !== m));
-const fair = make => { for (let i = 0; i < 500; i++) { const p = make(), hit = (v, tol, T) => (T || []).some(([t]) => Math.min(Math.abs(t - v), Math.abs(r3(t) - v)) <= 1.55 * tol);
-  if (!p.redraw && !mixed(p.traps) && r3(p.ans) !== 1000 && !hit(p.ans, p.tol, p.traps) && !p.steps.some(s => hit(s.v, s.tol, s.traps) || s.key && s.traps && mixed(s.traps))) return p; } throw new Error('t5 skills: no fair draw'); };
 
-const late = (n, way, v, tol) => { for (let b = 0; b < 3 ** n; b++) for (const x of way((i, y) => { const f = Math.floor(b / 3 ** i) % 3; return f ? +y.toPrecision(5 - f) : y; })) if (Math.abs(x - v) > tol || Math.abs(r3(x) - v) > tol) return true; return false; };
+const A = (R, d) => R(Math.PI * (d / 1000) ** 2 / 4), C = (R, t) => R(1 - R(cosd(t)));
+const WAYS = {
+  't5.mass pipe': (R, g) => [g[2] * A(R, g[0]) * g[1], g[2] * R(A(R, g[0]) * g[1])],
+  't5.mass bleed': (R, g) => [R(g[0] - g[1] - g[2]) / R(g[4] * g[3]), R(R(g[0] - g[1] - g[2]) / g[4]) / g[3]],
+  't5.mass burner': (R, g) => [R(g[0] + g[1]) / R(g[2] * g[3]), R(R(g[0] + g[1]) / g[2]) / g[3]],
+  't5.mass heat': (R, g) => [g[0] * R(g[1] / g[2]), R(g[0] * g[1]) / g[2]],
+  't5.mass join': (R, g) => [R(R(g[0] * g[1] * g[2]) + R(g[3] * g[4] * g[5])) / R(g[6] * g[7])],
+  't5.turn cup': (R, g) => [R(g[0] * g[1]) * C(R, g[2]), R(g[0] * g[1]) - R(R(g[0] * g[1]) * R(cosd(g[2])))],
+  't5.turn wall': (R, g) => [g[0] * g[1]],
+  't5.turn chute': (R, g) => [R(g[0] * g[1]) * C(R, g[2])],
+  't5.turn hose': (R, g) => [R(R(g[3] * A(R, g[0]) * g[1]) * g[1]) * C(R, g[2]), R(g[3] * A(R, g[0]) * g[1] ** 2) * C(R, g[2])],
+  't5.turn engine': (R, g) => [R(g[0] * R(-cosd(g[2]))) - g[1]],
+  't5.bolts nozzle': (R, g) => [R(1000 * g[1] * A(R, g[0])) - R(g[2] * R(g[4] - g[3])), R(R(1000 * g[1] * A(R, g[0])) + R(g[2] * g[3])) - R(g[2] * g[4])],
+  't5.bolts bend': (R, g) => [R(1000 * g[2] * A(R, g[0])) + R(g[3] * A(R, g[0]) * g[1] ** 2), R(1000 * g[2] * A(R, g[0])) + R(R(g[3] * A(R, g[0]) * g[1]) * g[1])],
+  't5.bolts neck': (R, g) => [R(1000 * g[5] * A(R, g[0])) - R(1000 * g[6] * A(R, g[1])) - R(g[2] * R(g[4] - g[3]))],
+  't5.bolts duct': (R, g) => [R(g[0] * g[1]) - R(g[2] * (g[4] - g[3]) / 1000)],
+  't5.energy mix': (R, g) => [R(R(g[0] * g[1]) + R(g[2] * g[3])) / R(g[0] + g[2]), R(R(cp / 1000 * g[0] * g[1]) + R(cp / 1000 * g[2] * g[3])) / R(cp / 1000 * R(g[0] + g[2]))],
+  't5.energy burner': (R, g) => [g[1] + R(R(g[2] * g[3]) / R(g[0] * g[4]))],
+  't5.energy stand': (R, g) => [R(R(g[1] * g[2]) - g[3]) * 1000 / R(R(g[0] + g[1]) * g[5])],
+  't5.energy fuel': (R, g) => [R(g[0] * g[4] * R(g[2] - g[1])) / g[3]] };
+const kept = (way, p) => [5, 4, 3].every(f => way(y => y && +y.toPrecision(f), p.givens.map(x => x[1])).every(x => [x, +x.toPrecision(5), r4(x), r3(x)].every(y => Math.abs(y - p.ans) <= p.tol)));
+const fair = (make, way) => { for (let i = 0; i < 500; i++) { const p = make(), hit = (v, tol, T) => (T || []).some(([t]) => Math.min(Math.abs(t - v), Math.abs(r3(t) - v)) <= 1.55 * tol);
+  if (!p.redraw && kept(WAYS[way], p) && !mixed(p.traps) && r3(p.ans) !== 1000 && !hit(p.ans, p.tol, p.traps) && !p.steps.some(s => hit(s.v, s.tol, s.traps) || s.key && s.traps && mixed(s.traps))) return p; } throw new Error('t5 skills: no fair draw'); };
+
+const late = (n, way, v, tol) => { for (let b = 0; b < 3 ** n; b++) for (const x of way((i, y) => { const f = Math.floor(b / 3 ** i) % 3; return f ? +y.toPrecision(5 - f) : y; })) if ([x, r4(x), r3(x)].some(y => Math.abs(y - v) > tol)) return true; return false; };
 const KEEP = 'Keep full precision, or at least 4 figures, until the last step. Give 3 figures.';
 
 const TOLD = {}, tell = (id, k, o, n) => { if (o && o.story !== undefined) return o.story % n; const J = window.JetPractice, t = J && J.skill ? (J.skill(id) || {}).tries : undefined; if (typeof t !== 'number') return o && o.solo ? 1 % n : 0;
@@ -4672,11 +4696,11 @@ const areaStep = (mm, label) => { const A = area(mm / 1000); return { label, sho
 S['t5.mass'] = {
   title: 'Balance the kilograms', unit: 't5',
   intro: `Draw a line around the part. When it runs steadily, the kilograms that go in each second also come out. One stream carries ṁ = ρAV: density × area × speed. ${KEEP}`,
-  gen(r, o) { const k = pv('t5.mass', ['pipe', 'bleed', 'burner', 'heat', 'join'], o); return fair(() => S['t5.mass'].make(r, k, o)); },
+  gen(r, o) { const k = pv('t5.mass', ['pipe', 'bleed', 'burner', 'heat', 'join'], o); return fair(() => S['t5.mass'].make(r, k, o), 't5.mass ' + k); },
   make(r, k, o) {
     const say = (...a) => a[tell('t5.mass', k, o, a.length)];
     if (k === 'pipe') {
-      const d = span(r, 40, 120, 5), V = span(r, 1.5, 6, 0.1), A = area(d / 1000), v = 1000 * A * V, tol = tl(v);
+      const d = span(r, 40, 120, 5), V = span(r, 1.5, 6, 0.1), A = area(d / 1000), v = 1000 * A * V, tol = tl(v, FINE);
       return { redraw: late(1, q => [1000 * q(0, A) * V], v, tol), ctx: say(`A pump station fills a fire engine through a round hose, ${sig(d)} mm across inside. The water flows at ${sig(V)} m/s. Water has 1,000 kg in each cubic metre. How many kilograms of water arrive each second?`,
           `Cooling water runs through a round pipe to an engine test stand. The pipe is ${sig(d)} mm across inside, and the water moves at ${sig(V)} m/s. Its density is 1,000 kg/m³. How many kilograms pass each second?`),
         givens: [['diameter d', d, 'mm'], ['speed V', V, 'm/s'], ['density ρ', 1000, 'kg/m³']], steps: [areaStep(d, 'Area'), { label: 'Kilograms each second', show: `ṁ = ρAV = 1,000 × ${sig(A)} × ${sig(V)}`, v, unit: KG, tol }],
@@ -4684,7 +4708,7 @@ S['t5.mass'] = {
         hints: ['Area first: π × d² ÷ 4, with d in metres.', 'Then ṁ = ρAV.'], sense: 'About 2 to 70 kg. One litre of water is one kilogram, so this is also litres each second.' };
     }
     if (k === 'bleed') {
-      const W = span(r, 35, 95, 1), a = span(r, 2, 6, 0.1), b = span(r, 3, 9, 0.1), rho = span(r, 9, 16, 0.5), V = span(r, 105, 145, 1), out = W - a - b, A = r3(out / rho / V), v = out / (rho * A), tol = tl(v);
+      const W = span(r, 35, 95, 1), a = span(r, 2, 6, 0.1), b = span(r, 3, 9, 0.1), rho = span(r, 9, 16, 0.5), V = span(r, 105, 145, 1), out = W - a - b, A = r3(out / rho / V), v = out / (rho * A), tol = tl(v, FINE);
       return { redraw: late(2, q => [q(0, out) / q(1, rho * A), q(0, out) / rho / A], v, tol), ctx: say(`A compressor takes in ${sig(W)} kg of air each second. On the way, ${sig(a)} kg/s are led away to the cabin and ${sig(b)} kg/s to cool the turbine. The rest leaves through a ring of ${sig(A)} m², where its density is ${sig(rho)} kg/m³. How fast does it leave?`,
           `An engineer draws a line around a compressor on a test stand. ${sig(W)} kg/s of air cross it going in. Two pipes take ${sig(a)} kg/s and ${sig(b)} kg/s out at the side. All the other air leaves at the end, through ${sig(A)} m², at a density of ${sig(rho)} kg/m³. What is its speed there?`),
         givens: [['air in', W, KG], ['led away, first pipe', a, KG], ['led away, second pipe', b, KG], ['exit area A', A, 'm²'], ['exit density ρ', rho, 'kg/m³']],
@@ -4693,7 +4717,7 @@ S['t5.mass'] = {
         hints: ['What goes in each second also comes out. Subtract the two pipes.', 'V = ṁ ÷ (ρA).'], sense: 'About 100 to 150 m/s: a usual speed for air that leaves a compressor.' };
     }
     if (k === 'burner') {
-      const W = span(r, 18, 60, 1), fr = span(r, 0.02, 0.032, 0.001), f = r3(W * fr), V = span(r, 250, 420, 5),  rho = +(P0 * 1000 / (RG * (288 + (fr * LHV * 1e6 - V * V / 2) / (1 + fr) / CPH))).toFixed(3), out = W + f, A = r3(out / rho / V), v = out / (rho * A), tol = tl(v);
+      const W = span(r, 18, 60, 1), fr = span(r, 0.02, 0.032, 0.001), f = r3(W * fr), V = span(r, 250, 420, 5),  rho = +(P0 * 1000 / (RG * (288 + (fr * LHV * 1e6 - V * V / 2) / (1 + fr) / CPH))).toFixed(3), out = W + f, A = r3(out / rho / V), v = out / (rho * A), tol = tl(v, FINE);
       return { ctx: say(`A small jet engine takes in ${sig(W)} kg/s of air and burns ${sig(f)} kg/s of fuel. The hot gas leaves through a nozzle of ${sig(A)} m². Its density there is ${sig(rho)} kg/m³. How fast does the gas leave?`,
           `On a test stand, ${sig(W)} kg of air and ${sig(f)} kg of fuel go into an engine every second. All of it leaves through one round opening of ${sig(A)} m², as gas with a density of ${sig(rho)} kg/m³. What is the speed of that gas?`), redraw: late(2, q => [q(0, out) / q(1, rho * A), q(0, out) / rho / A], v, tol),
         givens: [['air in', W, KG], ['fuel in', f, KG], ['exit area A', A, 'm²'], ['exit density ρ', rho, 'kg/m³']],
@@ -4702,7 +4726,7 @@ S['t5.mass'] = {
         hints: ['Two streams go in: air and fuel. Together they come out.', 'V = ṁ ÷ (ρA).'], sense: 'About 250 to 420 m/s. The fuel adds only 2 to 3 % to the kilograms: its work is the heat.' };
     }
     if (k === 'heat') {
-      const p = span(r, 100, 104, 0.5), a = span(r, 1.12, 1.24, 0.01), b = span(r, 0.55, 0.85, 0.01), V = span(r, 8, 24, 0.5), v = V * a / b, tol = tl(v);
+      const p = span(r, 100, 104, 0.5), a = span(r, 1.12, 1.24, 0.01), b = span(r, 0.55, 0.85, 0.01), V = span(r, 8, 24, 0.5), v = V * a / b, tol = tl(v, FINE);
       return { redraw: late(1, q => [V * q(0, a / b), q(0, V * a) / b], v, tol), ctx: say(`A straight duct with a heater in it brings hot air to a drying oven. Everywhere it is just as wide. The air enters at ${sig(V)} m/s, with ${sig(a)} kg in each cubic metre. Behind the heater there are only ${sig(b)} kg in each cubic metre. The pressure is ${sig(p)} kPa. How fast does the air leave?`,
           `Air at ${sig(p)} kPa flows into a drying tunnel at ${sig(V)} m/s. Its density is ${sig(a)} kg/m³. Burners outside the tunnel wall warm it, and at the end its density is ${sig(b)} kg/m³. The tunnel is equally wide all along. What is the speed of the air at the end?`),
         givens: [['speed in V₁', V, 'm/s'], ['density in ρ₁', a, 'kg/m³'], ['density out ρ₂', b, 'kg/m³'], ['pressure', p, 'kPa']],
@@ -4710,7 +4734,7 @@ S['t5.mass'] = {
         ask: 'Speed out V₂', ans: v, unit: 'm/s', tol, traps: [[V, 'Same width, but not the same speed: each cubic metre is lighter now. Which stays the same, the cubic metres or the kilograms?'], [V * b / a, 'The ratio is turned over. Lighter air must move faster to carry the same kilograms.'], [V * a, 'That is the kilograms through each square metre. Divide by the density at the end.']],
         hints: ['The kilograms each second stay the same: ρ₁AV₁ = ρ₂AV₂.', 'The area is the same on both sides, so it cancels. You do not need the pressure.'], sense: 'About 10 to 54 m/s: faster by as much as the air got lighter.' };
     }
-    const a = span(r, 0.05, 0.12, 0.005), b = span(r, 0.03, 0.08, 0.005), Va = span(r, 8, 16, 0.5), Vb = span(r, 5, 14, 0.5), da = span(r, 1.0, 1.1, 0.01), db = span(r, 1.2, 1.3, 0.01), dc = span(r, 1.12, 1.18, 0.01), c = span(r, 0.1, 0.2, 0.01), m1 = da * a * Va, m2 = db * b * Vb, sum = m1 + m2, v = sum / (dc * c), tol = tl(v, 0.012);
+    const a = span(r, 0.05, 0.12, 0.005), b = span(r, 0.03, 0.08, 0.005), Va = span(r, 8, 16, 0.5), Vb = span(r, 5, 14, 0.5), da = span(r, 1.0, 1.1, 0.01), db = span(r, 1.2, 1.3, 0.01), dc = span(r, 1.12, 1.18, 0.01), c = span(r, 0.1, 0.2, 0.01), m1 = da * a * Va, m2 = db * b * Vb, sum = m1 + m2, v = sum / (dc * c), tol = tl(v, FINE);
     return { redraw: a === b || late(3, q => [q(2, q(0, m1) + q(1, m2)) / (dc * c)], v, tol), ctx: say(`An aircraft’s cabin air is mixed in a box. Warm air comes in through ${sig(a)} m² at ${sig(Va)} m/s, with ${sig(da)} kg in each cubic metre. Cold air comes in through ${sig(b)} m² at ${sig(Vb)} m/s, with ${sig(db)} kg in each. The mix leaves through one duct of ${sig(c)} m², with ${sig(dc)} kg in each cubic metre. How fast?`,
         `Two ducts join in a test hall. The first has ${sig(a)} m², air of ${sig(da)} kg/m³ at ${sig(Va)} m/s. The second has ${sig(b)} m², air of ${sig(db)} kg/m³ at ${sig(Vb)} m/s. The joined duct has ${sig(c)} m², and the air in it ${sig(dc)} kg/m³. How fast does the air move in the joined duct?`),
       givens: [['A₁', a, 'm²'], ['V₁', Va, 'm/s'], ['ρ₁', da, 'kg/m³'], ['A₂', b, 'm²'], ['V₂', Vb, 'm/s'], ['ρ₂', db, 'kg/m³'], ['A₃', c, 'm²'], ['ρ₃', dc, 'kg/m³']],
@@ -4725,20 +4749,20 @@ const PLUS = 'The sign is turned round: it is 1 − cos θ. A stream that comes 
 S['t5.turn'] = {
   title: 'Push from a stream that is turned', unit: 't5',
   intro: `Push = what arrives − what leaves, along one direction. A stream carries ṁV. Turned by an angle θ, counted from straight on, it leaves with ṁV × cos θ along the jet: less than zero once it comes back. So the push is ṁV(1 − cos θ). ${KEEP}`,
-  gen(r, o) { const k = pv('t5.turn', ['cup', 'wall', 'chute', 'hose', 'engine'], o); return fair(() => S['t5.turn'].make(r, k, o)); },
+  gen(r, o) { const k = pv('t5.turn', ['cup', 'wall', 'chute', 'hose', 'engine'], o); return fair(() => S['t5.turn'].make(r, k, o), 't5.turn ' + k); },
   make(r, k, o) {
     const say = (...a) => a[tell('t5.turn', k, o, a.length)];
     const beam = (mV, t) => [{ label: 'The jet’s ṁV', show: '', v: mV, unit: 'N', tol: tl(mV) }, { label: '1 − cos θ', show: `1 − cos ${sig(t)}°`, v: 1 - cosd(t), unit: '', tol: tl(1 - cosd(t)), traps: [[1 + cosd(t), PLUS], [cosd(t), 'That is cos θ alone. Take it away from 1.'], [sind(t), SINE]] }];
     const slips = (mV, t) => [[mV * (1 + cosd(t)), PLUS], [mV * sind(t), SINE], [mV, 'That is the jet’s own ṁV, the push of a flat plate. This stream is turned by another angle: multiply by 1 − cos θ.'], [mV * Math.abs(cosd(t)), LEAVES]];
     if (k === 'cup') {
-      const m = span(r, 3, 45, 0.5), V = span(r, 18, 60, 1), t = span(r, 150, 172, 1), mV = m * V, v = mV * (1 - cosd(t)), tol = tl(v), st = beam(mV, t); st[0].show = `${sig(m)} × ${sig(V)}`;
+      const m = span(r, 3, 45, 0.5), V = span(r, 18, 60, 1), t = span(r, 150, 172, 1), mV = m * V, v = mV * (1 - cosd(t)), tol = tl(v, FINE), st = beam(mV, t); st[0].show = `${sig(m)} × ${sig(V)}`;
       return { redraw: late(2, q => [q(0, mV) * q(1, 1 - cosd(t)), q(0, mV) * q(1, 1 - q(1, cosd(t))), q(0, mV) - q(1, q(0, mV) * q(1, cosd(t)))], v, tol), ctx: say(`A water wheel’s bucket is held still for a test. A jet of ${sig(m)} kg/s hits it at ${sig(V)} m/s. The bucket turns the water by ${sig(t)}°, almost back the way it came. There is no friction. How hard does the water push the bucket along the jet?`,
           `A round steel cup stands in front of a nozzle. ${sig(m)} kg of water hit it each second, at ${sig(V)} m/s. They leave just as fast, turned by ${sig(t)}°. What is the push on the cup, along the jet?`),
         givens: [['mass flow ṁ', m, KG], ['speed V', V, 'm/s'], ['turned by θ', t, '°']], steps: [...st, { label: 'Push', show: `F = ṁV(1 − cos θ) = ${sig(mV)} × ${sig(1 - cosd(t))}`, v, unit: 'N', tol }],
         ask: 'Push F', ans: v, unit: 'N', tol, multi: true, traps: slips(mV, t), hints: ['The jet arrives with ṁV. It leaves with ṁV × cos θ along the jet, and past 90° that is below zero.', 'F = ṁV(1 − cos θ).'], sense: 'Nearly 2 × ṁV: the water is stopped, and then thrown back.' };
     }
     if (k === 'wall') {
-      const m = span(r, 2, 16, 0.5), V = span(r, 12, 45, 1), h = span(r, 5, 30, 1), v = m * V, tol = tl(v);
+      const m = span(r, 2, 16, 0.5), V = span(r, 12, 45, 1), h = span(r, 5, 30, 1), v = m * V, tol = tl(v, FINE);
       return { ctx: say(`A garden wall is cleaned with a jet of water: ${sig(m)} kg/s at ${sig(V)} m/s, straight at the wall. All the water runs off to the sides. The wall is ${sig(h)} cm thick. How hard does the water push the wall?`,
           `A flat steel plate, ${sig(h)} mm thick, stands across a jet of water. The jet brings ${sig(m)} kg each second, at ${sig(V)} m/s. The water leaves along the plate, to all sides. What is the push on the plate?`),
         givens: [['mass flow ṁ', m, KG], ['speed V', V, 'm/s'], ['thickness', h, tell('t5.turn', k, o, 2) ? 'mm' : 'cm']], steps: [{ label: 'What leaves along the jet', show: 'ṁV × cos 90° = 0', v: 0, unit: 'N', tol: 0.5, traps: [[v, 'That is what arrives. Turned by 90°, how much speed is left along the jet?']] }, { label: 'Push', show: `F = ṁV − 0 = ${sig(m)} × ${sig(V)}`, v, unit: 'N', tol }],
@@ -4746,14 +4770,14 @@ S['t5.turn'] = {
         hints: ['Along the jet, the water brings ṁV. How much of that is left when it leaves to the side?', 'F = ṁV. You do not need the thickness.'], sense: 'About 24 to 720 N. Only the speed along the jet counts, so water that leaves to the side takes nothing away.' };
     }
     if (k === 'chute') {
-      const m = span(r, 8, 60, 1), V = span(r, 14, 40, 1), t = span(r, 35, 75, 1), mV = m * V, v = mV * (1 - cosd(t)), tol = tl(v, 0.012), st = beam(mV, t); st[0].show = `${sig(m)} × ${sig(V)}`;
+      const m = span(r, 8, 60, 1), V = span(r, 14, 40, 1), t = span(r, 35, 75, 1), mV = m * V, v = mV * (1 - cosd(t)), tol = tl(v, FINE), st = beam(mV, t); st[0].show = `${sig(m)} × ${sig(V)}`;
       return { redraw: late(3, q => [q(0, mV) * q(1, 1 - q(2, cosd(t)))], v, tol), ctx: say(`A snow blower throws ${sig(m)} kg of snow each second at ${sig(V)} m/s. A smooth plate at the end turns the stream by ${sig(t)}°. The snow keeps its speed. How hard does it push the plate along its first direction?`,
           `In a wind tunnel, air blows over a wing flap. Each second ${sig(m)} kg arrive at ${sig(V)} m/s. The flap turns the air down by ${sig(t)}°, and the air stays just as fast. What is the push on the flap along the direction the air came from?`),
         givens: [['mass flow ṁ', m, KG], ['speed V', V, 'm/s'], ['turned by θ', t, '°']], steps: [...st, { label: 'Push', show: `F = ṁV(1 − cos θ) = ${sig(mV)} × ${sig(1 - cosd(t))}`, v, unit: 'N', tol }],
         ask: 'Push F', ans: v, unit: 'N', tol, multi: true, traps: slips(mV, t), hints: ['The stream still moves on: it leaves with ṁV × cos θ along its first direction.', 'F = ṁV(1 − cos θ).'], sense: 'Less than ṁV: the stream is turned by less than 90°, so part of its push goes on with it.' };
     }
     if (k === 'hose') {
-      const d = span(r, 12, 40, 1), V = span(r, 15, 38, 1), t = [120, 135, 150, 180][Math.floor(r() * 4)], A = area(d / 1000), m = 1000 * A * V, mV = m * V, v = mV * (1 - cosd(t)), tol = tl(v, 0.015);
+      const d = span(r, 12, 40, 1), V = span(r, 15, 38, 1), t = [120, 135, 150, 180][Math.floor(r() * 4)], A = area(d / 1000), m = 1000 * A * V, mV = m * V, v = mV * (1 - cosd(t)), tol = tl(v, FINE);
       return { redraw: late(3, q => [q(1, 1000 * q(0, A) * V) * V * q(2, 1 - cosd(t))], v, tol), ctx: say(`A round jet of water, ${sig(d)} mm across, hits a curved shield at ${sig(V)} m/s. The shield turns it by ${sig(t)}°. Water has 1,000 kg in each cubic metre, and there is no friction. How hard is the shield pushed along the jet?`,
           `At a science fair, a round nozzle of ${sig(d)} mm shoots water at ${sig(V)} m/s into a smooth bowl. The water comes out turned by ${sig(t)}°, just as fast. Its density is 1,000 kg/m³. What is the push on the bowl along the jet?`),
         givens: [['diameter d', d, 'mm'], ['speed V', V, 'm/s'], ['turned by θ', t, '°'], ['density ρ', 1000, 'kg/m³']],
@@ -4761,7 +4785,7 @@ S['t5.turn'] = {
         ask: 'Push F', ans: v, unit: 'N', tol, multi: true, traps: [...slips(mV, t).filter(([x]) => x > 1e-6), [4 * v, 'That used the diameter as the radius. Area = π × d² ÷ 4.'], [m * (1 - cosd(t)), 'You left out one V: ṁ = ρAV, and the push is ṁ × V × (1 − cos θ).']],
         hints: ['Find the kilograms first: ṁ = ρAV, with A = π × d² ÷ 4.', 'Then F = ṁV(1 − cos θ).'], sense: 'About 38 to 3,630 N. Twice the speed gives four times the push: more kilograms arrive, and each is faster.' };
     }
-    const fan = span(r, 60, 280, 1), core = r3(fan * span(r, 0.14, 0.24, 0.01)), t = span(r, 118, 150, 1), back = fan * -cosd(t), v = back - core, tol = tl(v, 0.015);
+    const fan = span(r, 60, 280, 1), core = r3(fan * span(r, 0.14, 0.24, 0.01)), t = span(r, 118, 150, 1), back = fan * -cosd(t), v = back - core, tol = tl(v, FINE);
     return { redraw: v < 0.12 * fan || late(1, q => [q(0, back) - core], v, tol), ctx: say(`A turbofan stands still on a test stand. Straight out of the back, its fan air would push with ${sig(fan)} kN and its core jet with ${sig(core)} kN. Now vanes turn all the fan air by ${sig(t)}°. The core jet still leaves straight out of the back. How hard does the engine pull backwards?`,
         `An engineer tests a reverser. The aircraft is parked, so the air far in front is at rest. The fan jet carries a ṁV of ${sig(fan)} kN and is turned by ${sig(t)}°, counted from straight out of the rear. The hot core jet, ${sig(core)} kN, is not turned. What is the net pull backwards?`),
       givens: [['fan jet', fan, 'kN'], ['core jet', core, 'kN'], ['fan air turned by θ', t, '°']], steps: [{ label: 'Fan air’s part along the engine (backwards is minus)', show: `${sig(fan)} × cos ${sig(t)}°`, v: -back, unit: 'kN', tol: tl(back), traps: [[fan * (1 - cosd(t)), 'Around the whole engine, the air arrives from rest and brings nothing: leave out the 1.'], [fan * sind(t), SINE]] }, { label: 'Net pull backwards', show: `${sig(back)} − ${sig(core)}`, v, unit: 'kN', tol }],
@@ -4775,11 +4799,11 @@ const GA = 'above the outside air', KP = 'The pressure is in kPa. Multiply by 1,
 S['t5.bolts'] = {
   title: 'Force on a part with pressure at its openings', unit: 't5',
   intro: `Two things push along the stream. Pressure ${GA}, times the area of an opening, pushes into the box. And momentum: what arrives minus what leaves. So F = pA + ṁV₁ − ṁV₂ when the exit is open to the air. Where the exit has pressure too, that pushes back into the box: take p₂A₂ away. Each problem asks for one direction. A second direction is counted the same way, on its own. ${KEEP}`,
-  gen(r, o) { const k = pv('t5.bolts', ['nozzle', 'bend', 'neck', 'duct'], o); return fair(() => S['t5.bolts'].make(r, k, o)); },
+  gen(r, o) { const k = pv('t5.bolts', ['nozzle', 'bend', 'neck', 'duct'], o); return fair(() => S['t5.bolts'].make(r, k, o), 't5.bolts ' + k); },
   make(r, k, o) {
     const say = (...a) => a[tell('t5.bolts', k, o, a.length)];
     if (k === 'bend') {
-      const d = span(r, 80, 250, 10), V = span(r, 2, 7, 0.1), p = span(r, 40, 220, 5), A = area(d / 1000), m = 1000 * A * V, P = p * 1000 * A, mV = m * V, v = P + mV, tol = tl(v);
+      const d = span(r, 80, 250, 10), V = span(r, 2, 7, 0.1), p = span(r, 40, 220, 5), A = area(d / 1000), m = 1000 * A * V, P = p * 1000 * A, mV = m * V, v = P + mV, tol = tl(v, FINE);
       return { redraw: mV < 0.05 * v || late(3, q => [q(0, p * 1000 * A) + q(1, q(2, m) * V)], v, tol), ctx: say(`A water pipe turns a corner of 90°. Inside it is ${sig(d)} mm across. The water enters the corner at ${sig(V)} m/s, and its pressure there is ${sig(p)} kPa ${GA}. It leaves to the side. How hard does the water push the corner along the direction it came from?`,
           `Under a street, a round pipe of ${sig(d)} mm bends by 90°. The pressure where the water enters the bend is ${sig(p)} kPa ${GA}, its speed ${sig(V)} m/s. What is the force of the water on the bend, along the pipe that leads in?`),
         givens: [['diameter d', d, 'mm'], ['speed V', V, 'm/s'], [`pressure p, ${GA}`, p, 'kPa'], ['density ρ', 1000, 'kg/m³']],
@@ -4789,7 +4813,7 @@ S['t5.bolts'] = {
     }
     if (k === 'duct') {
 
-      const A = span(r, 0.2, 0.6, 0.01), p = span(r, 18, 55, 0.5), T1 = span(r, 290, 310, 1), rho = (P0 + p) * 1000 / (RG * T1), m = Math.round(rho * A * span(r, 25, 90, 1)), V1 = r3(m / (rho * A)), V2 = Math.round(span(r, 0.95, 0.99, 0.01) * Math.sqrt(V1 * V1 + 2 * cp * T1 * (1 - (P0 / (P0 + p)) ** (RG / cp)))), P = p * 1000 * A, dm = m * (V2 - V1), v = (P - dm) / 1000, tol = tl(v, 0.02);
+      const A = span(r, 0.2, 0.6, 0.01), p = span(r, 18, 55, 0.5), T1 = span(r, 290, 310, 1), rho = (P0 + p) * 1000 / (RG * T1), m = Math.round(rho * A * span(r, 25, 90, 1)), V1 = r3(m / (rho * A)), V2 = Math.round(span(r, 0.95, 0.99, 0.01) * Math.sqrt(V1 * V1 + 2 * cp * T1 * (1 - (P0 / (P0 + p)) ** (RG / cp)))), P = p * 1000 * A, dm = m * (V2 - V1), v = (P - dm) / 1000, tol = tl(v, FINE);
       return { redraw: V1 > 0.6 * V2 || v < 0.6 || P < 1.25 * dm || late(2, q => [(q(0, P) - q(1, dm)) / 1000], v, tol), ctx: say(`On a test rig, air flows through a nozzle that is bolted to a duct. It enters through ${sig(A)} m² at ${sig(V1)} m/s, at a pressure of ${sig(p)} kPa ${GA}. It leaves into the open at ${sig(V2)} m/s. The flow is ${sig(m)} kg/s. How hard does the air push the nozzle along the stream?`,
           `A wind tunnel ends in a narrowing piece, open to the air at its end. ${sig(m)} kg/s of air enter it at ${sig(V1)} m/s and leave at ${sig(V2)} m/s. Where they enter, the area is ${sig(A)} m² and the pressure ${sig(p)} kPa ${GA}. What is the force of the air on that piece, along the stream?`),
         givens: [['area in A₁', A, 'm²'], [`pressure in p₁, ${GA}`, p, 'kPa'], ['mass flow ṁ', m, KG], ['speed in V₁', V1, 'm/s'], ['speed out V₂', V2, 'm/s']],
@@ -4797,7 +4821,7 @@ S['t5.bolts'] = {
         ask: 'Force F', ans: v, unit: 'kN', tol, multi: true, traps: [[(P + dm) / 1000, MPLUS], [P / 1000, 'That is the pressure alone. The air also speeds up, and that takes push away.'], [dm / 1000, 'That is the momentum alone. The pressure pushes too.'], [(P - m * V2) / 1000, 'You left out the momentum that arrives, ṁV₁.'], [v * 1000, 'That is in newtons. Divide by 1,000 for kN.']],
         hints: ['kPa × m² gives kN. The exit is open, so there is no extra pressure there.', 'F = p₁A₁ − ṁ(V₂ − V₁), all in kN.'], sense: 'Along the stream: the air pushes the narrowing piece away from the duct, so the bolts are pulled.' };
     }
-    const water = k === 'nozzle', d1 = water ? span(r, 45, 80, 5) : span(r, 120, 260, 10), d2 = water ? span(r, 16, 28, 1) : span(r, 0.55, 0.72, 0.01) * d1, A1 = area(d1 / 1000), A2 = area(Math.round(d2) / 1000), V2 = water ? span(r, 18, 36, 1) : span(r, 6, 11, 0.5), m = r4(1000 * A2 * V2), V1 = r3(m / 1000 / A1), p2 = water ? 0 : span(r, 60, 160, 5), p1 = r4(p2 + (V2 * V2 - V1 * V1) / 2), P1 = p1 * 1000 * A1, P2 = p2 * 1000 * A2, dm = m * (V2 - V1), v = P1 - P2 - dm, tol = tl(v, 0.015);
+    const water = k === 'nozzle', d1 = water ? span(r, 45, 80, 5) : span(r, 120, 260, 10), d2 = water ? span(r, 16, 28, 1) : span(r, 0.55, 0.72, 0.01) * d1, A1 = area(d1 / 1000), A2 = area(Math.round(d2) / 1000), V2 = water ? span(r, 18, 36, 1) : span(r, 6, 11, 0.5), m = r4(1000 * A2 * V2), V1 = r3(m / 1000 / A1), p2 = water ? 0 : span(r, 60, 160, 5), p1 = r4(p2 + (V2 * V2 - V1 * V1) / 2), P1 = p1 * 1000 * A1, P2 = p2 * 1000 * A2, dm = m * (V2 - V1), v = P1 - P2 - dm, tol = tl(v, FINE);
     if (water) return { redraw: late(3, q => [q(0, p1 * 1000 * q(2, A1)) - q(1, dm)], v, tol), ctx: say(`A fire hose is ${sig(d1)} mm across inside. ${sig(m)} kg/s of water come through it at ${sig(V1)} m/s, at a pressure of ${sig(p1)} kPa ${GA}. A nozzle is screwed on, and the water leaves it into the open at ${sig(V2)} m/s. How hard does the water push the nozzle forwards, along the stream?`,
           `A street cleaner screws a narrow nozzle onto a hose of ${sig(d1)} mm. In the hose the water has ${sig(p1)} kPa ${GA} and moves at ${sig(V1)} m/s. It shoots into the open at ${sig(V2)} m/s. ${sig(m)} kg pass each second. What is the force of the water on the nozzle, along the stream?`),
         givens: [['hose, diameter', d1, 'mm'], [`pressure p₁, ${GA}`, p1, 'kPa'], ['mass flow ṁ', m, KG], ['speed in V₁', V1, 'm/s'], ['speed out V₂', V2, 'm/s']],
@@ -4819,11 +4843,11 @@ const MJK = 'MJ and kJ got mixed. 1 MJ is 1,000 kJ.';
 S['t5.energy'] = {
   title: 'Balance the energy of several streams', unit: 't5',
   intro: `What goes in each second also comes out. Two streams that mix bring their heat together, and the mix carries all of it away. Each kilogram of fuel brings 43.1 MJ, so the fuel brings ṁ × 43.1 MJ each second. Streams carry heat, ṁ × cp × T, and speed. For air here, cp = ${sig(cp / 1000, 5)} kJ/(kg·K), and the few hundredths of fuel in it do not change that. ${KEEP}`,
-  gen(r, o) { const k = pv('t5.energy', ['mix', 'burner', 'stand', 'fuel'], o); return fair(() => S['t5.energy'].make(r, k, o)); },
+  gen(r, o) { const k = pv('t5.energy', ['mix', 'burner', 'stand', 'fuel'], o); return fair(() => S['t5.energy'].make(r, k, o), 't5.energy ' + k); },
   make(r, k, o) {
     const say = (...a) => a[tell('t5.energy', k, o, a.length)], c = cp / 1000;
     if (k === 'mix') {
-      const m1 = span(r, 2, 9, 0.1), m2 = span(r, 0.6, 4, 0.1), t1 = span(r, -5, 16, 1), t2 = span(r, 60, 140, 1), v = (m1 * t1 + m2 * t2) / (m1 + m2), tol = Math.max(tl(v), 0.25), neg = t => (t < 0 ? '−' + sig(-t) : sig(t));
+      const m1 = span(r, 2, 9, 0.1), m2 = span(r, 0.6, 4, 0.1), t1 = span(r, -5, 16, 1), t2 = span(r, 60, 140, 1), v = (m1 * t1 + m2 * t2) / (m1 + m2), tol = tl(v, FINE), neg = t => (t < 0 ? '−' + sig(-t) : sig(t));
       return { redraw: v < 12 || Math.abs(m1 - m2) < 0.8 || late(2, q => [q(0, m1 * t1 + m2 * t2) / q(1, m1 + m2), q(0, q(0, m1 * t1) + q(0, m2 * t2)) / q(1, m1 + m2), q(0, q(0, c * m1 * t1) + q(0, c * m2 * t2)) / q(1, c * q(1, m1 + m2))], v, tol), ctx: say(`Hot air from an engine is mixed with cold outside air for the cabin. ${sig(m1)} kg/s come in at ${neg(t1)} °C and ${sig(m2)} kg/s at ${neg(t2)} °C. No heat gets through the walls, and the speeds are low. How warm is the mix?`,
           `Two ducts meet in a box: ${sig(m2)} kg/s of hot air at ${neg(t2)} °C, and ${sig(m1)} kg/s of cold air at ${neg(t1)} °C. The box is well insulated, and the air moves slowly. At what temperature does the mixed air leave?`),
         givens: [['cold air', m1, KG], ['its temperature', t1, '°C'], ['hot air', m2, KG], ['its temperature', t2, '°C']],
@@ -4832,8 +4856,8 @@ S['t5.energy'] = {
         hints: ['Energy in = energy out: ṁ₁cpT₁ + ṁ₂cpT₂ = (ṁ₁ + ṁ₂)cpT. The cp cancels.', 'T = (ṁ₁T₁ + ṁ₂T₂) ÷ (ṁ₁ + ṁ₂). °C works here, because both sides are counted from the same zero.'], sense: 'Between the two, and nearer to the bigger stream.' };
     }
     if (k === 'burner') {
-      const m = span(r, 6, 30, 0.5), f = span(r, 4, 26, 1) / 1000, t = span(r, 5, 25, 1), Q = f * LHV * 1000, W = m + f, d = Q / (W * c), v = t + d, tol = Math.max(tl(v), 0.3);
-      return { redraw: d < 18 || d > 60 || late(2, q => [t + q(1, q(0, Q) / (W * c)), t + q(1, q(0, Q) / (m * c))], v, tol), ctx: say(`In winter a big tent is heated. A burner sits inside the air duct. ${sig(m)} kg/s of air enter at ${sig(t)} °C, and ${sig(f * 1000)} grams of fuel burn in it every second. Each kilogram of fuel gives ${sig(LHV)} MJ. The speeds are low. How warm is the air behind the burner?`,
+      const m = span(r, 6, 30, 0.5), f = span(r, 4, 26, 1) / 1000, t = span(r, 5, 25, 1), Q = f * LHV * 1000, W = m + f, d = Q / (W * c), v = t + d, tol = tl(v, FINE);
+      return { redraw: d < 18 || d > 60 || late(3, q => [t + q(1, q(0, Q) / q(2, W * c)), t + q(1, q(0, Q) / q(2, m * c))], v, tol), ctx: say(`In winter a big tent is heated. A burner sits inside the air duct. ${sig(m)} kg/s of air enter at ${sig(t)} °C, and ${sig(f * 1000)} grams of fuel burn in it every second. Each kilogram of fuel gives ${sig(LHV)} MJ. The speeds are low. How warm is the air behind the burner?`,
           `Before a test, a duct is warmed. Fuel burns right in the stream of air: ${sig(f * 1000)} g/s of it, with ${sig(LHV)} MJ in each kilogram. The air comes at ${sig(m)} kg/s and ${sig(t)} °C, slowly. What temperature does it leave with?`),
         givens: [['air', m, KG], ['air in', t, '°C'], ['fuel', f * 1000, 'g/s'], ['heat of the fuel', LHV, 'MJ/kg'], ['cp', c, 'kJ/(kg·K)']],
         steps: [{ label: 'Heat from the fuel', show: `${sig(f)} kg/s × ${sig(LHV)} × 1,000 kJ/kg`, v: Q, unit: 'kW', tol: tl(Q), traps: [[Q / 1000, 'That is in MW. Multiply by 1,000 for kW.'], [Q * 1000, 'That is 1,000 times too big for kW. Is it in watts, or was the fuel still in grams? Divide by 1,000.']] }, { label: 'Warmer by', show: `${sig(Q)} ÷ (${sig(W)} × ${sig(c)})`, v: d, unit: 'K', tol: tl(d) }, { label: 'Temperature out', show: `${sig(t)} + ${sig(d)}`, v, unit: '°C', tol }],
@@ -4841,7 +4865,7 @@ S['t5.energy'] = {
         hints: ['The fuel’s heat, ṁ × 43.1 MJ/kg, goes into the air. Use kJ, and kilograms of fuel.', 'Rise = heat ÷ (ṁ × cp). Then add it to the temperature going in.'], sense: 'About 23 to 85 °C. A few grams of fuel each second warm tonnes of air each hour.' };
     }
     if (k === 'stand') {
-      const W = span(r, 120, 900, 10), f = r3(W * span(r, 0.0024, 0.0045, 0.0001)), Q = f * LHV, KE = r3(Q * span(r, 0.28, 0.42, 0.01)), H = Q - KE, v = H * 1000 / ((W + f) * c), tol = tl(v, 0.015), n = span(r, 4, 9, 1), Wc = W / (1 + n);
+      const W = span(r, 120, 900, 10), f = r3(W * span(r, 0.0024, 0.0045, 0.0001)), Q = f * LHV, KE = r3(Q * span(r, 0.28, 0.42, 0.01)), H = Q - KE, v = H * 1000 / ((W + f) * c), tol = tl(v, FINE), n = span(r, 4, 9, 1), Wc = W / (1 + n);
       return { redraw: late(2, q => [q(1, q(0, Q) - KE) * 1000 / ((W + f) * c), q(1, q(0, Q) - KE) * 1000 / (W * c)], v, tol), ctx: say(`A turbofan runs on a test stand. It takes in ${sig(W)} kg/s of air and burns ${sig(f)} kg/s of fuel, with ${sig(LHV)} MJ in each kilogram. ${sig(KE)} MW leave as the speed of the jets. For each kilogram through its core, ${sig(n)} go around it. By how many degrees does the air get warmer, averaged over all of it?`,
           `Draw a line around a whole engine that stands still. In go ${sig(W)} kg/s of air, ${sig(n)} parts of it around the core for each part through it, and ${sig(f)} kg/s of fuel of ${sig(LHV)} MJ/kg. No shaft crosses the line, and no heat gets through the walls. The jets carry ${sig(KE)} MW as speed. What is the average rise in temperature of everything that leaves?`),
         givens: [['air', W, KG], ['fuel', f, KG], ['heat of the fuel', LHV, 'MJ/kg'], ['leaves as speed', KE, 'MW'], ['bypass ratio', n, ''], ['cp', c, 'kJ/(kg·K)']],
@@ -4849,7 +4873,7 @@ S['t5.energy'] = {
         ask: 'Average rise', ans: v, unit: 'K', tol, multi: true, traps: [[Q * 1000 / ((W + f) * c), 'Part of the fuel’s power leaves as speed. Subtract it first.'], [(Q + KE) * 1000 / ((W + f) * c), 'The speed takes its share away: subtract it.'], [H * 1000 / ((Wc + f) * c), 'That warms the core’s air alone. The question averages over all the air.'], [v / 1000, MJK], [v + 273.15, 'A rise is the same number in °C and in K: do not add 273.15 to it.']],
         hints: ['Fuel’s power in = power that leaves as speed + power that warms the air.', 'Rise = what is left ÷ (all the kilograms × cp). You do not need the bypass ratio.'], sense: 'About 60 to 140 degrees. The core’s gas leaves far hotter, but far more cool air goes around it.' };
     }
-    const m = span(r, 8, 40, 1), t1 = span(r, 5, 20, 1), t2 = span(r, 45, 75, 1), H = m * c * (t2 - t1), v = H / LHV, tol = tl(v);
+    const m = span(r, 8, 40, 1), t1 = span(r, 5, 20, 1), t2 = span(r, 45, 75, 1), H = m * c * (t2 - t1), v = H / LHV, tol = tl(v, FINE);
     return { redraw: late(1, q => [q(0, H) / LHV], v, tol), ctx: say(`A paint shop needs ${sig(m)} kg/s of air at ${sig(t2)} °C. It comes in at ${sig(t1)} °C, and fuel burns right in the stream. Each kilogram of fuel gives ${sig(LHV)} MJ. The speeds are low, and the fuel’s own kilograms are too few to count. How many grams of fuel are needed each second?`,
         `Engineers warm the air for an icing test after the ice has formed: ${sig(m)} kg/s, from ${sig(t1)} °C to ${sig(t2)} °C, with a flame inside the duct. The fuel has ${sig(LHV)} MJ in each kilogram, and adds almost nothing to the mass. How much fuel do they burn, in grams each second?`),
       givens: [['air', m, KG], ['in', t1, '°C'], ['out', t2, '°C'], ['heat of the fuel', LHV, 'MJ/kg'], ['cp', c, 'kJ/(kg·K)']],
@@ -6282,9 +6306,11 @@ P.parts = { nozzle, jet, flat, cup };
 
 const guard = (x, y) => [-46, 13].map(d => `<rect x="${x}" y="${y + d}" width="62" height="33" style="fill:var(--stage-raise,var(--tile))"/><rect x="${x}" y="${y + d}" width="62" height="33" fill="url(#t5-hat)" class="ln2" style="fill:url(#t5-hook-hat)"/>`).join('');
 const dial = (y, turn) => { const a = (-90 + turn) * Math.PI / 180; return `<circle cx="404" cy="${y}" r="42" class="steel"/><path d="M404 ${y - 41}v10" class="ln"/><circle cx="404" cy="${y}" r="5" class="ink"/>${at(4, `<path d="M404 ${y}L${(404 + 31 * Math.cos(a)).toFixed(1)} ${(y + 31 * Math.sin(a)).toFixed(1)}" class="a" stroke-linecap="round"/>`)}`; };
-const rig = (y, b, x, turn) => `${jet(y, 46, 232)}${nozzle(y)}${guard(164, y)}${b}<path d="M${x} ${y}H362" class="ln" style="stroke-width:6"/>${dial(y, turn)}`;
+
+const by = (o, h) => h.replace('<text ', `<text data-by="${o}" `);
+const rig = (y, b, x, turn, name) => `<g data-obj="${name}">${jet(y, 46, 232)}${nozzle(y)}${guard(164, y)}${b}<path d="M${x} ${y}H362" class="ln" style="stroke-width:6"/><g data-obj="dial">${dial(y, turn)}</g></g>`;
 P.hook = svg('hook', 460, 250, 'Two buckets are held still in front of the same jet of water. One is flat, one is deep and round. Behind each a dial shows the push. The round bucket’s needle turns much further. Covers hide where the water goes.',
-  `${at(0, rig(72, flat(228, 72), 239, 90) + rig(196, cup(228, 196), 276, 180))}${at(1, tx(2, 36, 'flat'))}${at(2, tx(2, 160, 'round'))}${at(4, tx(300, 134, 'push', 'k', 'middle'))}`);
+  `${at(0, rig(72, flat(228, 72), 239, 90, 'flat') + rig(196, cup(228, 196), 276, 180, 'round'))}${at(1, by('flat', tx(2, 36, 'flat')))}${at(2, by('round', tx(2, 160, 'round')))}${at(4, by('dial', tx(300, 134, 'push', 'k', 'middle')))}`);
 
 
 P.box = svg('box', 460, 250, 'A dashed line runs around a bucket. What happens inside is covered. A jet crosses the line. Three things are counted there: kilograms, push and energy.', `
