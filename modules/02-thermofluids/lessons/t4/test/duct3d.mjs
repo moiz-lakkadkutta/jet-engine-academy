@@ -16,7 +16,8 @@ const PLANTS = {   // [the part that must fail, what is there, what the fault ma
   early: ['when', "(told ? 'duct' : null)", "'duct'"],                                        // beside the open question
   asleep: ['when', 'D.body.dataset.route = D.body.dataset.route;', ''],                       // nobody wakes the button after the answer
   asks: ['when', "b.pic === P.limit ? 'limit' : null", "b.pic ? 'limit' : null"],             // at questions as well
-  covers: ['clear', '{padding-top:30px}', '{}'],                                              // the button lies on the bars of step 10's drawing
+  covers: ['clear', ['{padding-top:30px}', '{padding-top:28px}'], '{}'],                                         // the button lies on the bars of step 10's drawing
+  crowds: ['clear', '{padding-top:28px}', '{}'],                                              // on a narrow phone it lies on the chapter's name
   neck: ['scene', 'r = R0 * Math.sqrt(share(x, s)) * g.k', 'r = R0 * share(x, s) * g.k'],      // the narrow part is not to scale
   level: ['scene', 'h = level(t.x, s);', 'h = level(0, s);'],                                 // the water falls in all three tubes
   bar: ['scene', 'B.bar.scale.y = Math.max(f, .001)', 'B.bar.scale.y = Math.max(f / 2, .001)'],   // the red bar shows half the fall
@@ -34,7 +35,7 @@ const plant = arg('--plant'), only = arg('--part'), WIDTH = +arg('--width') || 3
 if (plant === 'list') { console.log(Object.keys(PLANTS).join('\n')); process.exit(0); }
 if (plant === 'all') { let bad = 0; for (const n of Object.keys(PLANTS)) { const r = spawnSync(process.execPath, [fileURLToPath(import.meta.url), '--plant', n, '--width', String(WIDTH)], { encoding: 'utf8' }), f = (r.stdout.match(/^FAIL .*/m) || [''])[0], caught = r.status === 1 && f && !/no such place|stopped:/.test(f); if (!caught) bad++; console.log(`${caught ? 'caught' : 'MISSED'} ${n}: ${f.slice(0, 170)}`); } console.log(bad ? `duct3d plants: ${bad} missed` : `duct3d plants: all ${Object.keys(PLANTS).length} caught`); process.exit(bad ? 1 : 0); }
 let fails = 0, count = 0; const ok = (c, m) => { count++; if (!c) fails++; console.log((c ? 'ok   ' : 'FAIL ') + m); }, near = (a, b, e) => Math.abs(a - b) <= e, same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
-const change = t => { if (!plant) return t; const p = PLANTS[plant]; if (!p || t.split(p[1]).length !== 2) { console.log('FAIL no such place for the fault ' + plant); process.exit(1); } return t.replace(p[1], () => p[2]); };
+const change = t => { if (!plant) return t; const p = PLANTS[plant]; for (const a of p ? [].concat(p[1]) : ['']) { if (!p || t.split(a).length !== 2) { console.log('FAIL no such place for the fault ' + plant); process.exit(1); } t = t.replace(a, () => p[2]); } return t; };
 const SRC = fs.readFileSync(`${ROOT}/${UNIT}fun/duct3d.js`, 'utf8');
 /* never on the panel: a pressure or a speed as a number, so no answer of a later question */
 const NEVER = /\d ?k?Pa\b|\d ?m\/s|metres per second|pascal|\b980\b|\d ?mm\b/i;
