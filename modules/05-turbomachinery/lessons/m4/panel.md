@@ -141,3 +141,130 @@ Written by `node tools/panel.mjs --unit m4` (docs/lessons/testing/personas.md, "
 | P8 | 8 | 8 | 7 | 7 | 8 | complete | 1 | $2.49 | `4a256d4555d0` |
 | P10 | 7 | 8 | 6 | 6 | 7 | complete | 1 | $2.21 | `31686f8176da` |
 | novice | 6 | 8 | 7 | 6 | 8 | complete | 1 | $2.84 | `2726f65b608f` |
+
+## Round 2 · attempt 1 · FAIL
+
+- Date: 2026-12-29 · model: opus · prompt hash: `07ce9fc0f358` · cost this run: $22.15
+- Panel: P1 P2 P4 P5 P6 P8 P10, and the learning gate (novice: P1, cold)
+- Page: built, modules/05-turbomachinery/units/m4.html (12a693d01fae)
+- Counts toward the 3-round cap: yes
+
+### Findings (one row per finding, most severe first)
+
+| # | Severity | Persona | Step | What | Fix |
+|---|---|---|---|---|---|
+| 1 | High | P1 | Watch step 9 | The formula ask needs a multi-step rearrangement, but the worked solution starts at its result (root of the temperature ratio = PRs/PR times w/ws, square both sides) and Explain again goes to T25, the booster and a shortcut instead of the algebra, so a rusty learner is stuck and gives up | Show each line of the rearrangement in the worked solution and in Explain again, or split the ask into two small steps: first the root of the temperature ratio, then square it |
+| 2 | High | P6 | Practise, m4.corr sense check | The feedback calls today's air thinner whenever corrected flow exceeds measured flow, which is false on cold days (251 K and 90 kPa is 2 % denser than standard); 94 of 1,566 generated fan and map-to-today problems were wrong | Decide thinner or denser from (P/101.325)/(T/288.15), and when flow and density disagree explain it with the speed of sound |
+| 3 | High | P6 | Practise, missions 1 to 3 | Each mission ran worked, guided, guided, even with no wrong answer in mission 3, so it finishes and builds its part without one unaided answer although the page promises "then on your own" | Make the third item of each mission on your own, with no rule and no step labels, and fall back to guided only after a miss |
+| 4 | High | novice | Review, question 1 | The first task after the film is an isentropic efficiency problem with cp, gamma and a power of 3.5; hint 1 says "as before" and the link to unit m1 only shows after a miss, so a cold beginner may quit here | Offer "New here? Go to Watch first" and the m1 link before the question, and make hint 1 explain the idea in plain words |
+| 5 | Medium | P1 | Watch step 10 | The formula just derived in step 9 is gone and the board shows only T4 at surge = ?, so the learner must remember it or spend a hint | Keep the step 9 formula on the board above the numbers |
+| 6 | Medium | P1 | Do, end screen and finished unit page | After the win the only button is Back to Practise with 0 of 5 mastered; no next unit, teaser or small plan for tomorrow is offered | Lead with what was achieved, then offer one small dated task such as one skill tomorrow, about 5 min, plus a teaser link to the next unit |
+| 7 | Medium | P1 | Do, hand step 1 surge margin | Using 11.42 (end of the speed line) instead of 12.10 gives 3.8 and only the general margin recipe, although two surge pressure ratios stand in the same paragraph | Add a named reply for 3.8: that is the end of the speed line, the margin uses the surge value at the same flow, 12.10 |
+| 8 | Medium | P1 | Watch step 5 | Choked nozzles, T4/T25, a square root and the working line arrive in one step, and T25 and the reason for the root are explained only in Explain again | Name T4 and T25 on the picture and give one short sentence for the root in the main narration, or split the step in two |
+| 9 | Medium | P1 | Watch step 4 | Turning both ratios upside down (61.3 kg/s) gets only Check your working on the scratch pad | Add a named reply for the fully inverted correction: both ratios are the wrong way round, multiply by the temperature root and divide by the pressure ratio |
+| 10 | Medium | P2 | Practise, all five missions | Every mission finished after one worked example and two guided problems (first step shown in the formula mission), so I passed all five and the Do without one solo problem, then read "0 of 5 so far" | Make the third problem of each mission an on-your-own one, or say at the finish that solo problems come next |
+| 11 | Medium | P2 | Practise, m4.margin guided (probe type) | Steps 17.6 and 4.21 were marked right, then the 23.9 % that follows from them was marked "Not yet" for using 3-figure values | When a 3-figure step is accepted, say at once to carry on with the 4-figure value shown, or make the final miss free |
+| 12 | Medium | P2 | Practise, m4.line and m4.fuel guided | One problem shows up to seven number chips that repeat the text, then five answer boxes, and the first box starts at the bottom edge of a 390x844 screen | On phones, group the chips as first and second point in two columns, and merge the simple division steps |
+| 13 | Medium | P2 | Do, live model on a phone | Only the gas slider fits under the picture; the bleed buttons are below the fold, so a two-control trade-off needs scrolling back and forth | Make both slider cards compact so gas and bleed fit together under the picture |
+| 14 | Medium | P2 | Practise, m4.derive | A missing bracket after a root (1-√Ts/TL) counts as a miss with a generic reply, while PRs/1+M gets a free bracket note | Give the same free bracket note for roots, and let the √ key insert √( ) |
+| 15 | Medium | P4 | Practise, m4.corr (high-pressure compressor flow and speed problems) | Inlet temperature and pressure are drawn independently, so 41 % of 2,377 sampled HP compressor problems (e.g. 346 K at 252 kPa, where lossless compression from a standard day already gives 374 K) need a fan and booster above 100 % efficiency unless the day is cold, which is never said | Draw the pressure, then compute the temperature from it with a booster efficiency of about 0.80 to 0.92 and a stated or plausible outside temperature |
+| 16 | Medium | P4 | Watch, step 4 | The narration justifies the correction with "On a hot day, air is thinner", but density alone gives T, not the square root of T; the true reason (same Mach numbers) is only in Explain again | Say in the main narration that the map repeats when the air and blade speeds compared with the speed of sound are the same, and that the speed of sound goes with the square root of T |
+| 17 | Medium | P5 | Watch step 4 | The board's label reads "w = W × (√(T/288.15)) / (P/101.325)": corrected and measured flow differ only in letter case, so they can sound identical in a screen reader and look alike in italics | Say "corrected flow w = measured flow W × ..." in the label and show those words on the board |
+| 18 | Medium | P5 | Do, after passing, and Watch step 14 | Focus moves to a control below the visible area at 200% zoom (y=458 and y=433 in a 400-high view), so no focus ring is visible | Scroll the focused control into view, or focus the reply or card heading first |
+| 19 | Medium | P5 | Watch steps 1 and 2, unit page hook picture | Lever and needles loop every 7 s forever beside the text, and I found no pause control; only the reduced-motion setting stops them | Play the loop once or twice and then stop, or add a pause button |
+| 20 | Medium | P5 | Watch step 8 | After the right choice the live region was empty 1.5 s later and focus was on Continue, so a screen reader may never say "Right"; step 12 does fill its region | Fill the live region after the step redraws, or link the reply to Continue with aria-describedby |
+| 21 | Medium | P6 | Watch step 4 | "On a hot day, air is thinner. So we correct" is a density reason that leads to T, not √T, and the Mach number reason is only in Explain again | Say in the main narration that the map depends on air speed against the speed of sound, which goes with √T |
+| 22 | Medium | P6 | Do, design task | The exit task promises correcting a measured flow and placing the point, but the Do gives w and draws the point, and the final design can be found by moving sliders with directional replies | Start from a measured flow, T and P, let the learner place the point, and ask for a bleed estimate from 1 − √(Ts/TL) before the sliders open |
+| 23 | Medium | P6 | Practise, first-miss feedback in m4.derive and m4.corr | The first wrong try is told the full correction, for example "divide by 1 + M", and the retry then counts toward the mission | On the first miss name the mistake or ask a question, and give the operation only on the second miss |
+| 24 | Medium | P6 | Watch step 5 | Choked nozzles, the tie rule and the working line come in one step with no question, though step 9 and mission 3 depend on them | Split the step or add one short question, such as what PR must do if the flow halves at the same temperature |
+| 25 | Medium | P8 | Do, brief and What we assume | The worn engine's surge line drops 3.5 % but its working point and 1,317 K stay at new-engine values, and this simplification is not flagged | Add to What we assume: only the surge line moves here; a real worn engine also loses efficiency, runs hotter and its working point shifts |
+| 26 | Medium | P8 | Watch steps 1 to 5 | 47.76 and 106 kg/s are never identified as the core stream only; bypass ratio 9, 1,060 kg/s total flow and overall pressure ratio 40 are absent | Add one sentence in Explain again: at take-off the fan takes 1,060 kg/s, one tenth goes into the core, and this map is for that part |
+| 27 | Medium | P8 | Watch step 10, Explain again | It says three small things are left out, but cooling air is named only in the Do and constant compressor efficiency is not stated | Name cooling air and constant efficiency here too, or say the main things left out instead of three |
+| 28 | Medium | P10 | Watch step 11 | Borescope, blade damage and heat signs appear only under "Explain again, slower"; the spoken line is just "mechanics inspect the engine" and the picture is a plain ring and arrows | Say one shop sentence in the main narration and show a damaged blade or borescope view |
+| 29 | Medium | P10 | Watch step 12, Explain again | The lesson's valve bleeds behind the HP compressor, but the text says "In the shop, these are bleed valves (VBV behind the booster)"; the VBV mainly protects the booster and closes as the core speeds up | Say that the VBV guards the booster, and name HP compressor start or transient bleed valves as the match for this lesson |
+| 30 | Medium | P10 | Watch step 9 and Practise skill 5 | A practical learner must type a formula for the temperature ratio, and the formula mission counts like the others, with nothing saying the letters can wait | Offer a numbers-first route at step 9 and tell practitioners that mission 5 can come last |
+| 31 | Medium | P10 | Do, ending | The engine is worn by dirt and rubbing but the learner only changes fuel and bleed; the point that clean blades and tight tip gaps restore the surge line sits in a closed fold after the pass | Show that text openly and add a clean-the-compressor switch that raises the surge line |
+| 32 | Medium | novice | Watch step 5 | Choked nozzles, T4/T25, the fixed ratio, power balance and the working line come in one short caption; choked and T25 are only explained behind optional links, and no question checks it | Split into two steps, define choked and T25 on screen, and add one easy question |
+| 33 | Medium | novice | Watch step 9 | The learner must rearrange a formula with square roots in letters before seeing it done with numbers | Do the number example first, or show the first line of the rearrangement |
+| 34 | Medium | novice | Watch steps 6 and 10 | Surge is at 12.54 in step 6 and at 11.83 in step 10; the reason is only in the optional slower text | Add one sentence and mark both points on the step 10 map |
+| 35 | Medium | novice | Watch intro and chapter 4 | The intro promises that you push the engine over the edge in 3D, but only flat drawings appeared, with no message; the test browser has no WebGL, so this may only affect such devices | Show a short notice and a 2D version to try when 3D is not available |
+| 36 | Low | P1 | Watch step 4 and symbols | Measured flow W and corrected flow w differ only by a capital letter, which is easy to misread | Label them in words on the board, or write the corrected flow with a subscript |
+| 37 | Low | P1 | Watch intro and 3D views | The intro promises that you push the engine over the edge in 3D, but in a browser without WebGL nothing appears and no message explains it | Show a short note or a still picture when 3D is not available |
+| 38 | Low | P1 | Practise skill 4 | In the narrow panel every given appears twice, in the text and as chips, which pushes the worked example's answer box to the bottom edge at 1280x800 | Shorten the problem text to the story and the question, and leave the numbers to the chips |
+| 39 | Low | P2 | Practise, guided problems | Typing the correct final answer in step 1 is recognised but gives no credit, so all the boxes must still be filled in | Accept a correct final answer and fill in the steps, at least for the mission count |
+| 40 | Low | P2 | Practise, guided steps | Three precision rules appear together: "(4 decimals)" on the label, "3 significant figures" under the box, and "needs 3 decimal places" in a reply | State one rule per box, next to that box |
+| 41 | Low | P2 | Do, final answer | The gas temperature must be typed again after the slider is set, and typing the stated limit 1873 only gets "Give the gas temperature in steps of 10 K" | Fill the box from the slider, and say that 1,870 K is the nearest step below the limit |
+| 42 | Low | P2 | Watch, captions on a phone | The caption box shows only three lines, so with the voice off most steps need an extra tap to read the rest, and the open box covers the bottom of the picture | Open captions fully by default when the voice is off, and shrink the picture to fit |
+| 43 | Low | P2 | Exam depth intro | The intro promises "Four kinds of question" but the counter says "Types of problem done: 0 of 2" | Use the same count in both places |
+| 44 | Low | P4 | Watch, step 4, Explain again | "What decides how the air meets a blade is its speed compared with the speed of sound" mixes up incidence, set by flow speed against blade speed, with Mach similarity | Say that the angle comes from air speed against blade speed, and that equal Mach numbers make the whole flow pattern repeat |
+| 45 | Low | P4 | Watch, step 12, board formula | The board shows "T₄ at surge ÷ (1 − b)²" with no left-hand side, and the same name serves for valve shut and valve open | Write T₄ at surge, valve open = T₄ at surge, valve shut ÷ (1 − b)² |
+| 46 | Low | P4 | Watch, step 5 | "the turbine and the compressor need the same power" is wrong wording: a turbine delivers power | Say that in steady running the turbine gives exactly the power the compressor takes |
+| 47 | Low | P4 | Watch, intro text and steps 11 and 13 | Without WebGL no 3D button appears, yet the intro still promises "In 3D, you push the engine over the edge yourself", with no explanation | Show the 3D sentence only when the 3D can run, or add a short line saying this browser cannot show it |
+| 48 | Low | P5 | Practise, m4.derive | 12 symbol buttons are separate Tab stops between the answer box and Scratch pad or Hint | Make the symbols one toolbar with a single Tab stop and arrow keys |
+| 49 | Low | P5 | Practise, guided problems | "Show how" comes before the answer box in Tab order, and pressing Enter on it by mistake gave "Right, with a hint" | Put the answer box first in Tab order, or say in the button's label that it counts as a hint |
+| 50 | Low | P5 | Do, live model | The slider section has no heading, although the hand steps above it do, so heading navigation cannot reach it | Add a level 3 heading such as "Set the fuel and the bleed" |
+| 51 | Low | P5 | Practise and Do, mission message | The "You built ..." message covers the top bar for a few seconds, including the focused skip link and buttons | Place it where it covers no controls, or hide it when focus enters the top bar |
+| 52 | Low | P5 | Watch, choice questions | The chosen right answer gets a red-orange border that looks like an error at first | Use the neutral or "right" style with a tick on the choice itself |
+| 53 | Low | P6 | Practise, guided step boxes | A correct 0.94 was sent back for a third significant figure and had to be typed as 0.9400, though it was not counted as wrong | Accept a value within tolerance when only trailing zeros are missing |
+| 54 | Low | P8 | Do, end card | The fuel schedule is hidden in a closed panel, with nothing on hot re-acceleration, altitude or power offtake and no pointer to transients or control | Open the panel after the pass, add one line on these cases and link the next lessons |
+| 55 | Low | P8 | Watch step 13 | Crosswind is charged directly to the core compressor's margin, although the fan meets that distortion first in a high-bypass engine | Add to Explain again that the fan and booster take most of the crosswind and the core compressor sees what is left |
+| 56 | Low | P10 | Review question 1 | The unit opens with an isentropic efficiency problem using cp and gamma, a hard start for a mechanic | Put the easiest question first or say plainly that Review can be skipped |
+| 57 | Low | P10 | Watch steps 1, 10 and 11 | N2 and EGT are each named once inside "Explain again", I saw no N1, and nothing says what the gauges do in a surge | Add one line on what the crew sees on N1, N2 and EGT during a surge |
+| 58 | Low | novice | Do, end screen | After the engine runs, the page says "0 of 5 so far" and Practise has no tick although all five missions are finished | Show "5 of 5 missions finished" first and tick Practise, with mastery as a separate extra |
+| 59 | Low | novice | Review, question 3 | Using the efficiency formula from question 1 instead of the polytropic one also rounds to 1.22 and is marked right, so the wrong method is not noticed | Choose numbers for which the two methods differ at 3 figures |
+| 60 | Low | novice | Do, design step | The box "Best gas, with 0 % bleed =" does not say that it wants the temperature set on the slider, or that its label follows the bleed slider | Add a line such as "Set both sliders to your best design, then type its gas temperature" |
+| 61 | Low | novice | Watch step 13 | The label "a fast lever" touches the dashed surge line | Move the label or shorten the bar |
+
+### Learning gate (novice: P1, no prior context, Watch to Do)
+
+- Status: complete · exit task completed: **yes**
+- First-try results:
+  - Review 1, work to pressure ratio \| wrong \| 90 kPa after two hints, left out the efficiency
+  - Review 2, shaft power \| right \| 51.8 MW
+  - Review 3, stage pressure ratio \| right \| 1.22, but with the wrong efficiency formula
+  - Watch step 2, guess what gives up first \| wrong \| the turbine's metal gets too hot
+  - Watch step 4, corrected flow \| right \| 37.2 kg/s
+  - Watch step 6, surge margin \| right \| 14 %
+  - Watch step 8, where the point goes \| wrong \| nowhere, until the shaft speeds up
+  - Watch step 9, temperature ratio formula \| wrong \| (PRs/PR)*(w/ws), forgot to square
+  - Watch step 10, gas temperature at surge \| right \| about 1,653 K
+  - Watch step 12, why not leave bleed open \| right \| the air was squeezed with work and then does no work
+  - Practise skill 1, corrected flow \| right \| about 361 kg/s
+  - Practise skill 1, corrected speed \| right \| 1.0718 and 10,207 rpm
+  - Practise skill 1, measured flow from the map \| wrong \| 1,604 kg/s, used the rule forwards
+  - Practise skill 2, turbocharger margin \| right \| 18.7 %
+  - Practise skill 2, margin from two probes \| right \| 14.97, 3.10 and 20.7 %
+  - Practise skill 2, highest pressure ratio \| right \| 1.16 and 8.53
+  - Practise skill 3, less thrust \| right \| 12.76
+  - Practise skill 3, from four temperatures \| right \| 11.84
+  - Practise skill 3, more thrust \| right \| 15.28
+  - Practise skill 4, gas temperature at surge \| right \| 1,494 K
+  - Practise skill 4, how much hotter \| right \| 501 K
+  - Practise skill 4, surge with bleed \| wrong \| 1.1732 in step 3, forgot to divide by 1 − b
+  - Practise skill 5, highest PR \| right \| PRs/(1+M)
+  - Practise skill 5, PR from k \| right \| k*w*√(T4/T25)
+  - Practise skill 5, T4 at surge \| right \| T4*((PRs/PR)*(w/ws))^2
+  - Do, predict the best bleed \| right \| somewhere in between
+  - Do, worn surge margin \| right \| 10.0 %
+  - Do, gas temperature at surge with bleed shut \| right \| 1,540 K
+  - Do, gas temperature at surge with 8 % bleed \| right \| 1,819 K
+  - Do, can the gas reach 1,873 K with 8 % bleed \| right \| no
+  - Do, best design \| right \| 12 % bleed and 1,870 K, after trying nine slider settings
+  - Do, why is 13 % worse \| right \| the gas can't get hotter, so the lost air only costs power
+- Stuck points:
+  - Review 1 \| Did not know the method and hint 1 said "as before"; hint 2 gave the formula and the feedback named the missing efficiency
+  - Watch step 9 \| Could not finish the rearrangement; the feedback said to square it and the two hints showed the last step
+  - Practise skill 1, measured flow from the map \| Used the rule forwards; the feedback said to turn the rule round
+
+### Scores (1–10) and cost
+
+| Persona | Clarity | Depth | Engagement | Come back | Trust | Status | Attempts | Cost | Prompt hash |
+|---|---|---|---|---|---|---|---|---|---|
+| P1 | 7 | 8 | 8 | 7 | 8 | complete | 1 | $2.75 | `864f99907a64` |
+| P2 | 8 | 8 | 7 | 6 | 9 | complete | 1 | $3.73 | `3643acb33e65` |
+| P4 | 8 | 9 | 7 | 7 | 8 | complete | 1 | $2.27 | `13e4c6792838` |
+| P5 | 8 | 9 | 8 | 8 | 9 | complete | 1 | $3.21 | `a6ae3c6c9a84` |
+| P6 | 7 | 8 | 8 | 7 | 7 | complete | 1 | $2.99 | `8e095b00a0ce` |
+| P8 | 9 | 7 | 8 | 7 | 8 | complete | 1 | $2.51 | `4a256d4555d0` |
+| P10 | 7 | 9 | 7 | 7 | 8 | complete | 1 | $1.95 | `31686f8176da` |
+| novice | 7 | 9 | 8 | 7 | 8 | complete | 1 | $2.73 | `2726f65b608f` |
