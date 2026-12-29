@@ -4303,7 +4303,7 @@ S['b1.count'] = {
   title: 'Count what a fuel needs and makes', unit: 'b1',
   gen(r, o) {
     const [m, k] = pv('b1.count', ['oxygen:gas', 'water:camp', 'back:petrol', 'left:camp', 'oxygen:kero', 'water:h2', 'left:gas', 'oxygen:petrol', 'back:wax', 'water:kero', 'oxygen:h2', 'left:kero'], o).split(':');
-    const e = fuel(r, k, o), N = m === 'oxygen' && o && o.first ? 2 : k === 'kero' || m === 'back' && e.y % 2 ? 2 * span(r, 2, 180, 1) : span(r, 3, 360, 1), one = e.nO, all = N * one;
+    const e = fuel(r, k, o), N = m === 'oxygen' && o && o.first ? 2 : k === 'kero' || m === 'back' && e.y % 2 ? 2 * span(r, 2, m === 'left' ? 98 : 180, 1) : span(r, 3, 360, 1), one = e.nO, all = N * one;
     const ctx = `${sig(N)} molecules of ${e.name}, burn completely.`;
     if (m === 'water') { const ans = N * e.y / 2;
       return { m, ctx: `${ctx} How many molecules of water, H₂O, come out?`, givens: [['fuel molecules', N, ''], ['H atoms in each', e.y, '']],
