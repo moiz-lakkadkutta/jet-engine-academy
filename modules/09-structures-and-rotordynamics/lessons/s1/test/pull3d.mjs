@@ -27,7 +27,7 @@ const PLANTS = {   // [the part that must fail, what is there, what the fault ma
   rest: ['still', ': 0; cur = calm', ': 0, was = cur; cur = calm', 'return w > .001 || cur !== to', 'return w > .001 || cur !== was'],   // the first picture after a rest has no time in it: nothing changed, so it stopped, and the blade never turned
   runs: ['still', 'return w > .001 || cur !== to', 'return true'],
   moves: ['still', 'w = calm ? 0 : Math.sqrt(cur)', 'w = Math.sqrt(cur)'],                   // reduced motion, and it turns
-  covers: ['clear', '.p3d-say{display:grid;', '#u-stage>.jv-open{top:0;bottom:0;left:0;right:0;height:auto;align-items:center;justify-content:center}.p3d-say{display:grid;'],   // the button in the middle of the drawing
+  covers: ['clear', '.p3d-say{display:grid;', '#u-stage>.jv-open{top:0;bottom:0;left:0;right:0;height:auto;align-items:center;justify-content:center}#u-stage>.jv-open span{width:88%;height:88%}.p3d-say{display:grid;'],   // the button lies over most of the drawing: at 1280 px no word stands in its middle
   low: ['fits', '.p3d-say{display:grid;align-items:center;min-height:64px', '.p3d-say{display:grid;align-items:center;min-height:190px'],
   thin: ['fits', '.p3d-row>button{flex:1 1 44px;padding:0 4px}', '.p3d-row>button{flex:1 1 44px;padding:0 4px;height:34px;min-height:0}']   // buttons too small for a finger
 };

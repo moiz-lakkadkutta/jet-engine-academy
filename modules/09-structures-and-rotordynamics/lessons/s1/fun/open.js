@@ -13,7 +13,7 @@ const defs = `<defs>${lin('sky', [['0%', 'top'], ['58%', 'high'], ['84%', 'rose'
 
 /* 1 · an airliner with two big engines, from the front, in the last light */
 const half = s => `<g transform="scale(${s} 1)"><path d="M20 26L196-26L198-20L190-12L30 48Z" fill="url(#jo-wing)"/><path d="M12-22L70-34V-30L14-12Z" fill="url(#jo-wing)"/><path d="M86 6L112-2V24H86Z" ${c('metal-3')}/></g>`;
-const SKY = svg('sky', 'Evening, 1995. A big white airliner with two engines comes towards you.', `${defs}<g class="cut"><rect ${wide} y="-500" height="760" fill="url(#jo-sky)"/><rect ${wide} y="258" height="700" ${c('top')}/><g ${c('sun')}>${range(7, i => { const k = (i + 1) / 7, y = 262 + 78 * k * k, w = 14 + 190 * k * k; return `<circle cx="${r1(200 - w)}" cy="${r1(y)}" r="${r1(1.4 + 2.6 * k)}"/><circle cx="${r1(200 + w)}" cy="${r1(y)}" r="${r1(1.4 + 2.6 * k)}"/>`; })}</g></g>
+const SKY = svg('sky', 'Evening, 1995. A big white airliner with two engines comes towards you.', `${defs}<defs><clipPath id="jo-cut"><rect width="400" height="340" rx="16" style="visibility:visible"/></clipPath></defs><g class="cut"><rect ${wide} y="-500" height="760" fill="url(#jo-sky)"/><rect ${wide} y="258" height="700" ${c('top')}/><g ${c('sun')}>${range(7, i => { const k = (i + 1) / 7, y = 262 + 78 * k * k, w = 14 + 190 * k * k; return `<circle cx="${r1(200 - w)}" cy="${r1(y)}" r="${r1(1.4 + 2.6 * k)}"/><circle cx="${r1(200 + w)}" cy="${r1(y)}" r="${r1(1.4 + 2.6 * k)}"/>`; })}</g></g>
 <g transform="translate(200 138)"><g class="come"><g class="bob"><path d="M-3-30L-1.500-104H1.500L3-30Z" ${c('tail')}/>${half(1)}${half(-1)}<path d="M-14 40V74M14 40V74" stroke="var(--jo-metal-2)" stroke-width="5"/><circle r="42" fill="url(#jo-body)"/><path d="M-24-14Q0-27 24-14L20-2Q0-9-20-2Z" ${c('top')}/>${fan(22, -99, 36, .36, 'spin')}${fan(22, 99, 36, .36, 'spin')}</g></g></g><text x="200" y="22" ${big}>1995</text>`);
 
 /* 2 · its fan */
@@ -43,7 +43,8 @@ const CSS = `.jo{${mix('rose,tail,50,high pale,sun,55,text dusk,high,55,top')};-
 .jo .spin{animation:jo-turn .7s linear infinite}.jo .slow{animation:jo-turn 5s linear infinite}.jo .whirl{animation:jo-whirl .7s ease-out infinite}
 .jo .come{transform:scale(.62);transition:transform 3.4s cubic-bezier(.2,.4,.3,1)}.m-come .come{transform:none}.jo .grow{transform:scaleY(.05);transition:transform 1s ease-out}.m-grow .grow{transform:none}
 @keyframes jo-turn{to{transform:rotate(360deg)}}@keyframes jo-whirl{from{transform:rotate(-14deg);opacity:0}50%{opacity:.6}to{transform:rotate(12deg);opacity:0}}
-@media (prefers-reduced-motion:reduce){.jo :is(.come,.grow){transform:none}}`;
+@media (prefers-reduced-motion:reduce){.jo :is(.come,.grow){transform:none}}
+@media (max-height:480px) and (min-width:560px){.jo .cut{clip-path:url(#jo-cut)}}`;   // a phone on its side: the words stand beside the sky, not on it
 window.JetOpen.make({ id: 's1', lines: LINES, end: 27, css: CSS, voice: () => window.S1_OPEN_VOICE, safe: { from: 4, to: 4, text: 'The engine passed: it was certified in February 1995.' },
   scenes: { sky: SKY, fan: FAN, pull: PULL, ask: ASK, esn: ESN },
   card: { title: 'Meet ESN 011', who: 'This is ESN 011, the airliner engine you help to build and test in this course.',
