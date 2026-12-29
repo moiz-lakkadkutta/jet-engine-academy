@@ -8,5 +8,5 @@ const LP = window.LP, J = window.JetPics, M = window.{{ID}}, f = LP.f, P = windo
 /* placeholder picture: the air going in, labelled with its mass flow; data-at="1" draws the label in on the second sentence */
 P.hook = `<svg viewBox="0 0 400 160" role="img" aria-label="Placeholder picture: air flows into the engine at ${f(M.W)} kilograms per second."><style>${J.PICSTYLE}</style>${J.ARROW('{{id}}-ah')}
   <line class="a" x1="40" y1="80" x2="300" y2="80" stroke-width="${J.ASTROKE}" marker-end="url(#{{id}}-ah)"/>
-  <g data-at="1"><text class="k" x="40" y="60">air in: ${f(M.W)} kg/s</text></g></svg>`;
+  <g data-at="1"><text class="k" x="40" y="36">air in: ${f(M.W)} kg/s</text></g></svg>`;
 })();

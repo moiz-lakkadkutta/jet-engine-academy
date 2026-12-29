@@ -15,12 +15,13 @@ const B = [
     why: 'Placeholder: the explanation after the guess.' },
   say: 'Guess first. Where does most of the air go?' },
 { ch: 1, pic: P.hook,
+  find: 'Your turn first: one question about the air. Then comes the answer.',
   ask: { q: `Placeholder question. The engine takes in ${f(M.W)} kg/s. How many kilograms of air pass through it in one minute?`, num: M.perMin, tol: M.perMin * 0.005, unit: 'kg',
     vals: [['mass flow', M.W, 'kg/s'], ['time', M.A.MIN, 's']],
     hints: ['Mass = mass flow × time.', 'kg/s × s = kg.'],
     traps: [[M.W / M.A.MIN, 'Multiply, do not divide: kg/s × s = kg.'], [M.W * M.A.MIN * M.A.MIN, 'One minute is 60 seconds, not an hour.']],
     why: `${f(M.W)} kg/s × ${f(M.A.MIN)} s = ${f(M.perMin)} kg.` },
-  tone: 'encouraging', say: 'Your turn. Work out the mass of air in one minute.' },
+  tone: 'encouraging', say: 'Placeholder. Mass flow times time gives the mass. A minute is sixty seconds.' },
 { ch: 1, pic: P.hook, card: { kick: 'Next', title: 'Practise, then the design task', body: 'Placeholder: what the learner does next.', cta: { href: 'index.html#practise', label: 'Start practising ›' } },
   tone: 'warmly', say: 'Placeholder ending. Now practise it, then try the design task.' }
 ];

@@ -1,8 +1,8 @@
 S['{{sid}}'] = {
   title: {{stitle}}, unit: '{{id}}', kind: 'formula',
   /* placeholder pool: 8 rearrangements, one method; replace with this skill's own derivations */
-  gen() {
-    return cycle('{{sid}}', [
+  gen(r, o) {
+    return pv('{{sid}}', [
       { m: 'solve', ctx: 'Placeholder. Power is force times speed: P = FV. Write the speed V using P and F.', ask: 'V =', expr: 'P/F', vars: { P: [1000, 900000], F: [100, 90000] },
         traps: [['F/P', 'Inverted: divide the power by the force.'], ['P*F', 'Divide, do not multiply.']], hints: ['Divide both sides of P = FV by F.'],
         work: ['P = FV', 'Divide both sides by F:', 'V = P/F'], show: 'V = P/F' },
@@ -27,6 +27,6 @@ S['{{sid}}'] = {
       { m: 'solve', ctx: 'Placeholder. Speed after a steady push: v = u + at. Write the time t using v, u and a.', ask: 't =', expr: '(v - u)/a', vars: { v: [100, 900], u: [0, 90], a: [1, 90] },
         traps: [['v - u/a', 'Brackets: the whole change v − u is divided by a.'], ['(u - v)/a', 'Order: the change is v − u.']], hints: ['Subtract u from both sides, then divide by a.'],
         work: ['v = u + at', 'Subtract u from both sides: v − u = at', 'Divide both sides by a: t = (v − u)/a'], show: 't = (v − u)/a' }
-    ]);
+    ], o);
   }
 };
