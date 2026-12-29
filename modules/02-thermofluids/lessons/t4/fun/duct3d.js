@@ -20,9 +20,9 @@ const rest = st => { const i = spot(st.s); if (i >= 0 && !st.found[i]) { st.foun
 const x1 = v => v.toFixed(1);
 function say(st) {
   const { s, found, just } = st, next = found.findIndex(f => !f), k = FINDS[next];
-  const go = next < 0 ? 'Twice the speed costs 3, three times costs 8: the speed counts squared.' : `Now find a fall of ${k} × the entry’s ½ρV².`;
+  const go = next < 0 ? 'Twice the speed costs 3, three times 8: the speed counts squared.' : `Now find a fall of ${k} × the entry’s ½ρV².`;
   if (s === 100) return `A straight duct: the water stands equally high in all three tubes. ${go}`;
-  return `${just >= 0 ? 'Found it! ' : ''}${s} % of the area, so ${x1(speed(s))} times the speed. The middle tube stands ${fall(s) < 1 ? 'a little' : fall(s) < 5 ? 'much' : 'far'} lower. ${go}`;
+  return `${just >= 0 ? 'Found it! ' : ''}${s} % of the area, so ${x1(speed(s))} times the speed. ${next < 0 ? '' : `The middle tube stands ${fall(s) < 1 ? 'a little' : fall(s) < 5 ? 'much' : 'far'} lower. `}${go}`;
 }
 const label = s => `3D view. Water runs from left to right through a glass duct whose middle keeps ${s} percent of the area. Three thin tubes stand on it. ${s === 100 ? 'The water stands equally high in all of them.' : `In the middle one the water stands lower, by ${x1(fall(s))} times the entry’s one half rho V squared.`}`;
 const formOf = (b, P, told) => !b ? null : b.pic === P.duct ? (told ? 'duct' : null) : b.pic === P.limit ? 'limit' : null;
@@ -34,6 +34,7 @@ if (!V || !root.Jet3D) return;
 const HOME = { az: -20, pol: 76, zoom: 1 }, RAD = Math.PI / 180, TICK = 'M4 12.500L9.500 18L20 6.500', css = k => getComputedStyle(D.body).getPropertyValue(k).trim();
 const CSS = `
 @media (max-width:599.98px){html.u-asks .u-page .u-stage:has(> .jv-open:not([hidden])){padding-top:30px}}
+@media (max-width:379.98px){.u-page .u-stage:has(> .jv-open:not([hidden])){padding-top:28px}}   /* the chapter's name reaches the button here */
 @media (max-width:599.98px) and (min-height:560px){.d3d .jv-view{flex-basis:auto;min-height:clamp(170px,calc(100dvh - 392px),440px)}}
 .d3d-tag{position:absolute;left:0;top:0;font:600 14px/1 var(--f-ui);color:var(--ink);pointer-events:none;white-space:nowrap;text-shadow:0 0 3px var(--stage),0 0 3px var(--stage),0 0 5px var(--stage)}
 .jv button.d3d-hold{position:absolute;right:4px;top:4px;border:0;background:var(--stage)}

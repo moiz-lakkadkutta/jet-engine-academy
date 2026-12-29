@@ -6930,10 +6930,10 @@ const TUBES = svg('tubes', 'Two glass tubes on a wooden board, over a river that
 
 
 const NOSE = svg('nose', 'The nose of an airliner in the air. A thin tube on it points forward, into the wind. Then a question mark.',
-  `<defs>${G('air', '0,top 60,high 100,rose')}${G('body', '0,text 45,metal-1 80,metal-2 100,metal-3')}${G('pane', '0,cool 100,top')}</defs><rect class="cut" x="-900" y="-700" width="2200" height="1800" ${u('air')}/>
+  `<defs>${G('air', '0,top 60,high 100,rose')}${G('body', '0,text 45,metal-1 80,metal-2 100,metal-3')}${G('pane', '0,cool 100,top')}</defs><g class="cut"><rect x="-900" y="-700" width="2200" height="1800" ${u('air')}/>
 <g class="flow fast" fill="none" stroke="var(--jo-pale)" stroke-width="3" stroke-linecap="round" stroke-dasharray="46 80" opacity=".7"><path d="M-900 64H1300M-900 104H150M-900 236H96M-900 264H96M-900 308H1300"/></g>
 <g><path d="M1300 78H262C208 80 138 128 112 176C104 194 112 214 150 230C190 246 250 252 300 252H1300Z" ${u('body')} class="edge"/><path d="M186 128L204 108Q222 96 244 94L240 130Z" ${u('pane')} class="edge"/><path d="M252 93H286L284 130H249Z" ${u('pane')} class="edge"/>${[330, 368, 406, 444, 482].map(x => `<rect x="${x}" y="122" width="16" height="24" rx="7" ${c('high')}/>`).join('')}
-<path d="M182 236V252H122" fill="none" stroke="var(--jo-top)" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/><path d="M182 236V252H122" fill="none" stroke="var(--jo-sun)" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/></g>
+<path d="M182 236V252H122" fill="none" stroke="var(--jo-top)" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/><path d="M182 236V252H122" fill="none" stroke="var(--jo-sun)" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/></g></g>
 <g class="o-on k-here"><path d="M160 312L146 274M138 286L145 271L158 280" class="pen" stroke="var(--jo-text)" stroke-width="4"/><text x="170" y="326" ${big}>the tube</text></g>
 <g class="o-on k-how"><circle cx="70" cy="196" r="29" ${c('paper')}/><text class="w" x="70" y="210" text-anchor="middle" style="font:400 42px var(--f-serif)">?</text></g>`);
 
@@ -8078,9 +8078,9 @@ const rest = st => { const i = spot(st.s); if (i >= 0 && !st.found[i]) { st.foun
 const x1 = v => v.toFixed(1);
 function say(st) {
   const { s, found, just } = st, next = found.findIndex(f => !f), k = FINDS[next];
-  const go = next < 0 ? 'Twice the speed costs 3, three times costs 8: the speed counts squared.' : `Now find a fall of ${k} × the entry’s ½ρV².`;
+  const go = next < 0 ? 'Twice the speed costs 3, three times 8: the speed counts squared.' : `Now find a fall of ${k} × the entry’s ½ρV².`;
   if (s === 100) return `A straight duct: the water stands equally high in all three tubes. ${go}`;
-  return `${just >= 0 ? 'Found it! ' : ''}${s} % of the area, so ${x1(speed(s))} times the speed. The middle tube stands ${fall(s) < 1 ? 'a little' : fall(s) < 5 ? 'much' : 'far'} lower. ${go}`;
+  return `${just >= 0 ? 'Found it! ' : ''}${s} % of the area, so ${x1(speed(s))} times the speed. ${next < 0 ? '' : `The middle tube stands ${fall(s) < 1 ? 'a little' : fall(s) < 5 ? 'much' : 'far'} lower. `}${go}`;
 }
 const label = s => `3D view. Water runs from left to right through a glass duct whose middle keeps ${s} percent of the area. Three thin tubes stand on it. ${s === 100 ? 'The water stands equally high in all of them.' : `In the middle one the water stands lower, by ${x1(fall(s))} times the entry’s one half rho V squared.`}`;
 const formOf = (b, P, told) => !b ? null : b.pic === P.duct ? (told ? 'duct' : null) : b.pic === P.limit ? 'limit' : null;
@@ -8092,6 +8092,7 @@ if (!V || !root.Jet3D) return;
 const HOME = { az: -20, pol: 76, zoom: 1 }, RAD = Math.PI / 180, TICK = 'M4 12.500L9.500 18L20 6.500', css = k => getComputedStyle(D.body).getPropertyValue(k).trim();
 const CSS = `
 @media (max-width:599.98px){html.u-asks .u-page .u-stage:has(> .jv-open:not([hidden])){padding-top:30px}}
+@media (max-width:379.98px){.u-page .u-stage:has(> .jv-open:not([hidden])){padding-top:28px}}   /* the chapter's name reaches the button here */
 @media (max-width:599.98px) and (min-height:560px){.d3d .jv-view{flex-basis:auto;min-height:clamp(170px,calc(100dvh - 392px),440px)}}
 .d3d-tag{position:absolute;left:0;top:0;font:600 14px/1 var(--f-ui);color:var(--ink);pointer-events:none;white-space:nowrap;text-shadow:0 0 3px var(--stage),0 0 3px var(--stage),0 0 5px var(--stage)}
 .jv button.d3d-hold{position:absolute;right:4px;top:4px;border:0;background:var(--stage)}
@@ -8988,7 +8989,7 @@ html.u-short .u-seg > a{margin-top:var(--sp-3)}
     predict: { label: 'Your prediction of the duct’s diameter', check: v => v < A.DMIN ? `The model starts at ${d1(A.DMIN)} m: a narrower duct would be smaller than the fan. Predict a bigger number.` : v > A.DMAX ? `The model stops at ${d1(A.DMAX)} m. Predict a smaller number.` : '' },
     hand: p => { const D = at(p), o = M.duct(D), a3 = +o.A.toPrecision(4), v3 = +o.v.toPrecision(3), P3 = +o.dp.toPrecision(3), moved = near(p) ? `Your prediction is close to the limit. Practise the sum on a duct of ${d1(D)} m first, then find the exact size on the model. ` : '', gD = ['diameter', `${d1(D)} m`];
       return [{ head: `The area of a duct of ${d1(D)} m`, given: [gD], label: `${moved}How large is the duct’s area? Area =`, unit: 'm²', ans: o.A, tol: o.A * .01, help: 'Area of a circle = π × diameter² ÷ 4.', work: `π × ${d1(D)}² ÷ 4 = ${f(a3, 2)} m².`,
-          traps: [[Math.PI * D * D, 'That used the diameter as the radius. Divide by 4.'], [Math.PI * D, 'That is the way round the circle. The area is π × diameter² ÷ 4.'], [Math.PI * D * D / 2, 'Divide by 4, not by 2.'], [D * D, 'That is a square. For a circle, multiply by π ÷ 4.'], [Math.PI * M.Dfan ** 2 / 4, 'That is the fan’s area. Use the duct’s diameter.']], right: `${f(o.A, 2)} m².` },
+          traps: [[Math.PI * D * D, 'That used the diameter as the radius. Divide by 4.'], ...(Math.abs(D - 4) < .05 ? [] : [[Math.PI * D, 'That is the way round the circle. The area is π × diameter² ÷ 4.']]) , [Math.PI * D * D / 2, 'Divide by 4, not by 2.'], [D * D, 'That is a square. For a circle, multiply by π ÷ 4.'], [Math.PI * M.Dfan ** 2 / 4, 'That is the fan’s area. Use the duct’s diameter.']], right: `${f(o.A, 2)} m².` },
         { head: 'The speed in it', given: [['air flow', `${f(M.W)} kg/s`], ['density', `${RHO} kg/m³`], ['area', `${f(o.A, 2)} m²`]], label: 'How fast is the air in the duct? Speed =', unit: 'm/s', ans: o.v, tol: o.v * .01, help: 'Air flow = density × area × speed. So the speed is the air flow ÷ (density × area).', work: `${f(M.W)} ÷ (${RHO} × ${f(o.A, 2)}) = ${f(v3, 1)} m/s.`,
           traps: [[M.W / o.A, 'You left out the density: divide by it too.'], [M.W * M.rho0 / o.A, 'Divide by the density, do not multiply.'], [M.rho0 * o.A / M.W, 'Turned over: put the air flow on top.'], [M.W / M.rho0, 'That is the volume each second. Divide it by the area.']], right: `${f(o.v, 1)} m/s: ${o.v <= A.VMAX ? `under ${VX}, so our rule holds` : `over ${VX}, too fast for our rule`}.` },
         { head: 'The fall in pressure', given: [['speed', `${f(v3, 1)} m/s`], ['density', `${RHO} kg/m³`]], label: 'The air in the hall stood still. How far is the pressure in the duct below the hall’s? Fall =', unit: 'Pa', ans: o.dp, tol: o.dp * .012, help: 'From still air, the whole ½ρV² shows as the fall in pressure.', work: `½ × ${RHO} × ${f(v3, 1)}² = ${f(P3)} Pa.`,

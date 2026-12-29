@@ -41,10 +41,10 @@ const TUBES = svg('tubes', 'Two glass tubes on a wooden board, over a river that
 
 /* an airliner's nose with its tube */
 const NOSE = svg('nose', 'The nose of an airliner in the air. A thin tube on it points forward, into the wind. Then a question mark.',
-  `<defs>${G('air', '0,top 60,high 100,rose')}${G('body', '0,text 45,metal-1 80,metal-2 100,metal-3')}${G('pane', '0,cool 100,top')}</defs><rect class="cut" x="-900" y="-700" width="2200" height="1800" ${u('air')}/>
+  `<defs>${G('air', '0,top 60,high 100,rose')}${G('body', '0,text 45,metal-1 80,metal-2 100,metal-3')}${G('pane', '0,cool 100,top')}</defs><g class="cut"><rect x="-900" y="-700" width="2200" height="1800" ${u('air')}/>
 <g class="flow fast" fill="none" stroke="var(--jo-pale)" stroke-width="3" stroke-linecap="round" stroke-dasharray="46 80" opacity=".7"><path d="M-900 64H1300M-900 104H150M-900 236H96M-900 264H96M-900 308H1300"/></g>
 <g><path d="M1300 78H262C208 80 138 128 112 176C104 194 112 214 150 230C190 246 250 252 300 252H1300Z" ${u('body')} class="edge"/><path d="M186 128L204 108Q222 96 244 94L240 130Z" ${u('pane')} class="edge"/><path d="M252 93H286L284 130H249Z" ${u('pane')} class="edge"/>${[330, 368, 406, 444, 482].map(x => `<rect x="${x}" y="122" width="16" height="24" rx="7" ${c('high')}/>`).join('')}
-<path d="M182 236V252H122" fill="none" stroke="var(--jo-top)" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/><path d="M182 236V252H122" fill="none" stroke="var(--jo-sun)" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/></g>
+<path d="M182 236V252H122" fill="none" stroke="var(--jo-top)" stroke-width="13" stroke-linejoin="round" stroke-linecap="round"/><path d="M182 236V252H122" fill="none" stroke="var(--jo-sun)" stroke-width="8" stroke-linejoin="round" stroke-linecap="round"/></g></g>
 <g class="o-on k-here"><path d="M160 312L146 274M138 286L145 271L158 280" class="pen" stroke="var(--jo-text)" stroke-width="4"/><text x="170" y="326" ${big}>the tube</text></g>
 <g class="o-on k-how"><circle cx="70" cy="196" r="29" ${c('paper')}/><text class="w" x="70" y="210" text-anchor="middle" style="font:400 42px var(--f-serif)">?</text></g>`);
 

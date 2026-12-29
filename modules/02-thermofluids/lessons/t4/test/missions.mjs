@@ -10,7 +10,7 @@
 import { chromium } from '../../../../../tools/qa/node_modules/playwright/index.mjs'; import { buildUnit } from '../../../../../tools/build-units.mjs';
 const A = process.argv.slice(2), at = A.indexOf('--width'), HTML = buildUnit('modules/02-thermofluids/lessons/t4').html, W = +(at >= 0 ? A[at + 1] : process.env.QA_VIEWPORT || 1280), H = W < 600 ? 844 : 800, U = 'http://t4.test/t4.html';
 const PARTS = { 'watch': ['speed tube', 'Feel the wind', 'You know how a tube with no moving parts can feel speed.'],
-  't4.depth': ['water tank', 'Go deep', 'You can find the pressure under water, and the depth from a pressure.'],
+  't4.depth': ['water tank', 'Go deep', 'You can find the pressure under water, and the depth.'],
   't4.column': ['pressure gauge', 'Make water talk', 'You can read a pressure from the water in a bent tube.'],
   't4.speed': ['speed dial', 'Turn a push into a speed', 'You can turn a pressure difference into a speed, and back.'],
   't4.throat': ['mouth', 'Squeeze the wind through', 'You can find how far the pressure falls in a narrow place.'],
@@ -64,7 +64,7 @@ const plants = [
   ['each', 'a faded skill loses its part', "|| s.last === 'faded'", '', /faded: these parts/],
   ['each', 'three right answers build nothing', '|| !!(JF.finished && JF.finished(m.key))', '', /three: these parts/],
   ['each', 'a part that is never built', 'BACK.slice(0, 2).map(part)', "BACK.slice(0, 2).filter(k => k !== 'design' || !on(k)).map(part)", /these parts/],
-  ['each', 'praise for another skill', "can: 'You can find the pressure under water, and the depth from a pressure.'", "can: 'You can read a pressure from the water in a bent tube.'", /t4\.depth: praised/],
+  ['each', 'praise for another skill', "can: 'You can find the pressure under water, and the depth.'", "can: 'You can read a pressure from the water in a bent tube.'", /t4\.depth: praised/],
   ['open', 'a mission that opens Practise only', 'if (!window.__practice || window.__practice.id !== m.key) s.click();', '', /the mission of/],
   ['open', "the part's name on a line of its own", '.fun-now{position:absolute', '.fun-now{position:static', /moves nothing/],
   ['open', 'a picture that does not grow', 'if (p.dataset.k !== m.key + all)', 'if (!p.dataset.k)', /grows|opens it/],
