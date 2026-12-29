@@ -6266,7 +6266,7 @@ const LP = window.LP, J = window.JetPics, M = window.F4, A = M.A, f = LP.f, P = 
 const INK = 'var(--tri-1,var(--ink))', INK2 = 'var(--tri-2,var(--ink-2))', INK3 = 'var(--tri-3,var(--ink-3))', STAGE = 'var(--stage,var(--surface))';
 const STYLE = `.item svg.f4.f4{--stage:var(--surface)}
 svg.f4.f4 text{font:20px var(--f-ui);paint-order:stroke;stroke:${STAGE};stroke-width:5px;stroke-linejoin:round;fill:${INK}}
-svg.f4.f4 text.k{fill:${INK2}}svg.f4.f4 text.b{font-weight:600}svg.f4.f4 text.big{font-size:28px;font-weight:600}
+svg.f4.f4.lg text{font-size:22px}svg.f4.f4 text.k{fill:${INK2}}svg.f4.f4 text.b{font-weight:600}svg.f4.f4 text.big{font-size:28px;font-weight:600}
 svg.f4.f4 .ln{stroke:${INK};stroke-width:3.5;fill:none;stroke-linejoin:round;stroke-linecap:round}
 svg.f4.f4 .ax{stroke:${INK3};stroke-width:2;fill:none}svg.f4.f4 .dash{stroke:${INK2};stroke-width:2;fill:none;stroke-dasharray:6 5}
 svg.f4.f4 .solid{fill:${INK};stroke:none}svg.f4.f4 .soft{fill:${INK};fill-opacity:.16;stroke:none}svg.f4.f4 .mid{fill:${INK};fill-opacity:.42;stroke:none}
@@ -6898,7 +6898,7 @@ const lever = (x, o) => `<g class="lev" style="transform-origin:${x}px 262px"><p
 const LEVERS = svg('levers', 'Two levers between the pilots’ seats. They move from idle at the back all the way forward.', `<path d="M66 262A134 134 0 0 1 334 262Z" ${c('metal-4')} class="edge"/><path d="M96 262A104 104 0 0 1 304 262" fill="none" ${s('metal-3', 3)} stroke-dasharray="2 11"/>${lever(216, 1)}${lever(190)}<rect x="40" y="258" width="320" height="58" rx="12" ${c('metal-3')} class="edge"/><text x="86" y="294" text-anchor="middle">full</text><text x="314" y="294" text-anchor="middle">idle</text>`);
 
 const blade = `<path d="M-5-27C-20-60-14-92 4-108C20-104 24-98 25-94C10-80 8-52 7-26Z"/>`;
-const FAN = svg('fan', 'The front of an engine. Its big fan turns, slowly at first. The seconds are counted: one, two, three.', `<circle cx="200" cy="138" r="130" ${c('metal-3')}/><circle cx="200" cy="138" r="130" fill="none" ${s('metal-1', 11)}/><circle cx="200" cy="138" r="114" ${c('top')}/><g transform="translate(200 138)"><g class="rot">${range(18, i => `<g transform="rotate(${i * 20})" ${c(i % 2 ? 'metal-2' : 'metal-1')}>${blade}</g>`)}<circle r="30" ${c('metal-4')}/><path d="M0-16A16 16 0 0 1 16 0A8 8 0 0 1 0 0A8 8 0 0 0-16 0" fill="none" ${s('text', 5)} stroke-linecap="round"/></g></g>
+const FAN = svg('fan', 'The front of an engine. Its big fan turns. The seconds are counted: one, two, three.', `<circle cx="200" cy="138" r="130" ${c('metal-3')}/><circle cx="200" cy="138" r="130" fill="none" ${s('metal-1', 11)}/><circle cx="200" cy="138" r="114" ${c('top')}/><g transform="translate(200 138)"><g class="rot">${range(18, i => `<g transform="rotate(${i * 20})" ${c(i % 2 ? 'metal-2' : 'metal-1')}>${blade}</g>`)}<circle r="30" ${c('metal-4')}/><path d="M0-16A16 16 0 0 1 16 0A8 8 0 0 1 0 0A8 8 0 0 0-16 0" fill="none" ${s('text', 5)} stroke-linecap="round"/></g></g>
   ${[1, 2, 3].map((n, i) => `<g class="o-on k-s${n}"><circle cx="${116 + i * 84}" cy="306" r="25" ${c('paper')}/><text class="w" x="${116 + i * 84}" y="316" text-anchor="middle" style="font-size:28px">${n}</text></g>`).join('')}`);
 const AWAY = svg('away', 'The airliner climbs away from the runway, its wheels up.', `${field}<g class="up"><g transform="translate(70 96) rotate(13 130 30)">${plane(0)}</g></g>`);
 const ASK = svg('ask', 'A clock face with eight seconds marked, and a question mark.', `<circle cx="200" cy="158" r="118" ${c('metal-4')}/><circle cx="200" cy="158" r="118" fill="none" ${s('metal-1', 8)}/>${range(12, i => `<path d="M200 54V${i % 3 ? 64 : 72}" ${s('metal-1', 4)} transform="rotate(${i * 30} 200 158)"/>`)}<path class="o-on k-eight" d="M200 158V62A96 96 0 0 1 ${(200 + 96 * Math.sin(48 * Math.PI / 180)).toFixed(1)} ${(158 - 96 * Math.cos(48 * Math.PI / 180)).toFixed(1)}Z" ${c('sun')}/><text class="o-on k-eight" x="200" y="312" ${big}>8 seconds</text>
@@ -6965,7 +6965,7 @@ const base = `${C.axes}<path class="dash" d="M52 ${C.Y(100).toFixed(1)}H346"/>`;
 P.whole = svg(230, `ESN 011’s fan speed after the lever moves, from ${A.FROM} percent thrust: a steady climb of ${f(tc, 1)} seconds, then the last stretch. ${A.GOAL} percent thrust comes after ${f(M.t15, 2)} seconds, just inside the ${A.RULE} seconds of the rule.`,
   `${base}${cue(1, `${C.dot(0, A.N15)}${C.line(s, 0, tc, 'ln', 1)}${txt(C.X(1) + 12, C.Y(32), 'climb', 'b')}`)}${cue(3, `${C.line(s, tc, 8)}${txt(C.X(A.RULE) - 6, C.Y(57), 'last stretch', 'b', 'end')}`)}${cue(4, `<path class="dash" d="M${C.X(A.RULE).toFixed(1)} 34V190"/>${C.dot(M.t15, A.N95)}${txt(C.X(A.RULE) + 8, C.Y(30), `${f(M.t15, 2)} s`, 'b')}`)}`);
 P.end = svg(230, `Three starting speeds on the approach. The slower the fan turns, the later ${A.GOAL} percent thrust comes. Which is the slowest that still meets ${A.RULE} seconds?`,
-  `${base}<path class="dash" d="M${C.X(A.RULE).toFixed(1)} 34V190"/>${[A.GROUND, 40, 60].map(n0 => C.line(t => M.speed(n0, t), 0, 8, 'ln')).join('')}${txt(C.X(A.RULE) - 8, C.Y(18), 'which start?', 'b', 'end')}`); }
+  `${base}<path class="dash" d="M${C.X(A.RULE).toFixed(1)} 34V190"/>${[A.GROUND, 40, 60].map(n0 => C.line(t => M.speed(n0, t), 0, 8, 'ln')).join('')}${txt(C.X(A.RULE) - 8, C.Y(18), 'which start?', 'b', 'end')}`).replace('class="f4"', 'class="f4 lg"'); }
 })();
 </script>
 <script data-src="modules/00-foundations/lessons/f4/lesson.js">
@@ -7011,7 +7011,7 @@ const B = [
     hints: ['First the gap: tea − room.', 'Then gap ÷ τ.'],
     traps: [[A.TEA0 / A.TEATAU, 'Use the gap to the room, not the tea’s own temperature.'], [A.TEATAU / M.G0, 'Inverted: the gap goes on top.'], [M.G0 * A.TEATAU, 'Divide the gap by τ, do not multiply.'], [M.G0, 'That is the gap. Now divide it by τ.']],
     why: `The gap is ${f(A.TEA0)} − ${f(A.ROOM)} = ${f(M.G0)} °C. ${f(M.G0)} ÷ ${f(A.TEATAU)} = ${f(M.cool, 1)} °C each minute. Later the gap is smaller, so the tea cools more slowly.` },
-  more: 'τ is the Greek letter tau. It is the time the whole change would take if the first rate never slowed down. A big mug has a longer τ than a small cup. The rule works in both directions: a cold drink warms up to the room in the same way. Then you take the gap away from the goal: a drink still 5 °C below a room at ${f(A.ROOM)} °C is at ${f(A.ROOM - 5)} °C.',
+  more: `τ is the Greek letter tau. It is the time the whole change would take if the first rate never slowed down. A big mug has a longer τ than a small cup. The rule works in both directions: a cold drink warms up to the room in the same way. Then you take the gap away from the goal: a drink still 5 °C below a room at ${f(A.ROOM)} °C is at ${f(A.ROOM - 5)} °C.`,
   tone: 'curious', say: 'Near full speed, another rule takes over. A cup of tea shows it. Hot tea cools fast. Tea that is only a little warm cools slowly. What counts is the gap to the room. The rate is the gap, divided by the time constant, tau. How fast does this tea cool?' },
 { ch: 2, pic: P.curve, eq: [['g|gap left|v', 'e|=|o', 'b|first gap × e^(−t/τ)|v']],
   ask: { q: `The first gap is ${f(M.G0)} °C, the room is at ${f(A.ROOM)} °C and τ is ${f(A.TEATAU)} minutes. How hot is the tea after 10 minutes?`, num: M.tea10, tol: 0.35, unit: '°C',
@@ -8010,24 +8010,27 @@ root.JetESN011 = { LINES, FAN, FAN_X, sameAsTree, make };
 const M = root.F4, A = M.A;
 
 
-const TICK = 'M4 12l6 6L20 6', STOPS = [25, 40, 60, 80, 100], WEIGHT = [.5, 1, 2], KINDS = ['half as heavy', 'like ESN 011', 'twice as heavy'], SPAN = 14;
+const TICK = 'M4 12l6 6L20 6', STOPS = [25, 40, 60, 80, 100], WEIGHT = [.5, 1, 2], KINDS = ['half as heavy', 'like ESN 011', 'twice as heavy'], SPAN = 14, LATE = 2;
 const FINDS = ['Full power from 25 %', `Under ${A.RULE} s`, `From 25 % under ${A.RULE} s`];
-const fresh = () => ({ goal: 25, w: 1, n: 25, t: 0, from: null, time: null, last: null, found: [false, false, false], just: 0, trace: [] });
+const fresh = () => ({ goal: 25, w: 1, n: 25, t: 0, push: null, from: null, time: null, last: null, found: [false, false, false], just: 0, trace: [] });
 const rate = (n, goal, k) => { const g = goal - n; return Math.sign(g) * Math.min(A.CLIMB, Math.abs(g) / A.TAU) / k; };
 
-const set = (s, o) => { s.just = 0; if (o.w != null && o.w !== s.w) { s.w = o.w; s.goal = 25; s.n = 25; s.from = s.time = null; s.trace = []; s.t = 0; }
-  if (o.goal != null && o.goal !== s.goal) { s.goal = o.goal; if (o.goal === 100 && s.n < 90) { s.from = s.n; s.t = 0; s.time = null; s.trace = [[0, s.n]]; } else s.from = null; } return s; };
+
+const set = (s, o) => { s.just = 0; if (o.w != null && o.w !== s.w) { s.w = o.w; s.goal = 25; s.n = 25; s.push = s.from = s.time = null; s.trace = []; s.t = 0; }
+  if (o.goal != null && o.goal !== s.goal) { const was = s.goal; s.goal = o.goal; if (o.goal < was || s.push == null && s.n !== was || s.t > LATE) s.push = null; else if (s.push == null) { s.push = was; s.t = 0; s.trace = [[0, was]]; }
+    s.time = null; s.from = o.goal === 100 ? s.push : null; if (s.push == null) { s.trace = []; s.t = 0; } } return s; };
 
 const step = (s, dt) => { const k = WEIGHT[s.w]; for (let left = dt; left > 1e-9;) { const h = Math.min(.005, left), was = s.n; s.n += rate(s.n, s.goal, k) * h; left -= h;
-    if (s.from != null && s.time == null) { s.t += h; if (s.n >= A.N95) { s.time = s.t - h * (s.n - A.N95) / Math.max(1e-9, s.n - was); s.last = s.time; done(s); } if (!s.trace.length || s.t - s.trace[s.trace.length - 1][0] >= .08 || s.time != null) s.trace.push([s.time == null ? s.t : s.time, s.n]); } }
-  if (Math.abs(s.goal - s.n) < .05) s.n = s.goal; return s; };
+    if (s.push != null && s.time == null) { s.t += h; if (s.from != null && s.n >= A.N95) { s.time = s.t - h * (s.n - A.N95) / Math.max(1e-9, s.n - was); s.last = s.time; done(s); } if (!s.trace.length || s.t - s.trace[s.trace.length - 1][0] >= .08 || s.time != null) s.trace.push([s.time == null ? s.t : s.time, s.n]); } }
+  if (Math.abs(s.goal - s.n) < .05) { s.n = s.goal; if (s.goal < 100) { s.push = null; s.trace = []; s.t = 0; } } return s; };
 const done = s => { const low = s.from < 26, quick = s.time < A.RULE; [low, quick, low && quick].forEach((y, i) => { if (y && !s.found[i]) { s.found[i] = true; s.just++; } }); };
 const moving = s => s.n !== s.goal, sec = v => v.toFixed(1);
 function say(s) {
   const next = s.found.every(Boolean) ? 'Less inertia, or a faster start: both make the wait shorter.' : !s.found[0] ? 'Start at 25 %. Push the lever to full, and watch the clock.' : !s.found[1] ? `Can you get there in under ${A.RULE} seconds? Try a faster start.` : `Now from 25 % in under ${A.RULE} seconds. What must change?`;
   if (s.from != null && s.time == null) return 'The lever is at full. The fan is on its way...';
-  if (s.time != null && s.goal === 100) return `${s.just > 1 ? 'Two at once! ' : s.just ? 'Found it! ' : ''}From ${Math.round(s.from)} % it took ${sec(s.time)} seconds. ${next}`;
-  return moving(s) ? 'The fan slows down. That takes time too.' : s.n > 90 ? `Full power. Pull the lever back, then try again.` : next;
+  if (s.time != null) return `${s.just > 1 ? 'Two at once! ' : s.just ? 'Found it! ' : ''}From ${Math.round(s.from)} % it took ${sec(s.time)} seconds. ${next}`;
+  if (moving(s)) return s.n > s.goal ? 'The fan slows down. That takes time too.' : s.goal === 100 ? 'On its way to full power. For the clock, push when the fan is steady.' : `The fan speeds up to ${s.goal} %. Wait until it is steady, then push on.`;
+  return s.n > 90 ? `Full power. Pull the lever back, then try again.` : next;
 }
 const label = s => `3D view. ESN 011 on a stand, its fan ${KINDS[s.w]}. The lever asks for ${s.goal} percent of take-off speed${moving(s) ? ', and the fan is still on its way' : ', and the fan turns at that speed'}.`;
 const formOf = (b, P) => !b || b.ask ? null : b.pic === P.limit ? 'limit' : b.pic === P.whole ? 'whole' : null;
@@ -8039,6 +8042,7 @@ if (!V || !root.Jet3D || !root.JetESN011) return;
 const HOME = { az: -52, pol: 80, zoom: 1 }, RAD = Math.PI / 180, css = k => getComputedStyle(D.body).getPropertyValue(k).trim();
 const CSS = `.l3d .jv-top{padding-top:0}
 @media (max-width:599.98px) and (min-height:560px){.l3d .jv-view{flex-basis:auto;min-height:clamp(160px,calc(100dvh - 452px),400px)}}
+@media (max-width:359.98px){html .u-page .u-stage:has(> .jv-open:not([hidden])){padding-top:30px}}
 .jv button.l3d-hold{position:absolute;right:4px;top:4px;border:0;background:var(--stage)}
 .l3d-say{display:grid;align-items:center;min-height:64px;margin:0;padding:0 var(--sp-3);text-align:center;font-size:15px;line-height:1.35}.l3d-say p{margin:0;text-wrap:balance}
 .l3d-low{width:100%;max-width:760px;margin:0 auto;box-sizing:border-box;padding:0 var(--sp-3);display:grid;gap:6px}
@@ -8065,7 +8069,7 @@ const SIDE = `<div class="l3d-low"><div class="l3d-row"><p class="l3d-clock"><b>
 
 let box, panel = null, s = fresh(), held = false, B = null;
 const $ = q => box.querySelector(q), $$ = q => [...box.querySelectorAll(q)], put = (e, t) => { if (e.textContent !== t) e.textContent = t; };
-function clock() { const run = s.from != null, t = s.time != null ? s.time : run ? s.t : null; put($('.l3d-clock b'), t == null ? '–' : `${sec(t)} s`); put($('.l3d-clock span'), t == null ? 'clock' : s.time == null ? 'running' : 'to full power'); const pts = s.trace.concat(run && s.time == null ? [[s.t, s.n]] : []).filter(p => p[0] <= SPAN); $('.tr .ln').setAttribute('d', pts.map(([a, b], i) => `${i ? 'L' : 'M'}${X(a).toFixed(1)} ${Y(b).toFixed(1)}`).join('')); }
+function clock() { const run = s.from != null, t = s.time != null ? s.time : run ? s.t : null; put($('.l3d-clock b'), t == null ? '–' : `${sec(t)} s`); put($('.l3d-clock span'), t == null ? 'clock' : s.time == null ? 'running' : 'to full power'); const pts = (run ? s.trace : []).concat(run && s.time == null ? [[s.t, s.n]] : []).filter(p => p[0] <= SPAN); $('.tr .ln').setAttribute('d', pts.map(([a, b], i) => `${i ? 'L' : 'M'}${X(a).toFixed(1)} ${Y(b).toFixed(1)}`).join('')); }
 function show() {
   const view = $('.jv-view'), g = STOPS.indexOf(s.goal);
   for (const [k, v, is, long] of [['g', g, s.goal === 100 ? 'full' : `${s.goal} % speed`, s.goal === 100 ? 'full power' : `${s.goal} percent speed`], ['w', s.w, KINDS[s.w], KINDS[s.w]]]) { const e = $('#l3d-l' + k); if (+e.value !== v) e.value = v; e.setAttribute('aria-valuetext', long); put($(`label[for=l3d-l${k}] b`), is); }
@@ -8074,7 +8078,9 @@ function show() {
   view.keys = view.keys || view.getAttribute('aria-label').trim(); view.setAttribute('aria-label', `${label(s)} ${view.keys}`); clock(); put($('.l3d-say p'), say(s)); if (panel) panel.ask();
 }
 
-const move = o => { held = false; set(s, o); if (V.RM()) step(s, 60); show(); };
+
+let began = null; const letGo = () => { began = null; };
+const move = o => { held = false; if (V.RM()) { if (o.goal > s.goal) { if (began == null) began = s.goal; else s.goal = s.n = began; } else letGo(); } set(s, o); if (V.RM()) step(s, 60); show(); };
 
 
 const TIP = root.JetESN011.FAN.radius[4], LOW = 2.86, LANES = 30;
@@ -8102,7 +8108,7 @@ function frame(c, dt) {
 
 function made(b) { box = b; const hold = D.createElement('button'); hold.type = 'button'; hold.className = 'ic l3d-hold'; hold.onclick = () => { held = !held; show(); }; $('.jv-view').append(hold);
   const to = (k, v) => move(k === 'g' ? { goal: STOPS[Math.min(STOPS.length - 1, Math.max(0, v))] } : { w: Math.min(2, Math.max(0, v)) });
-  for (const k of ['g', 'w']) { const r = $('#l3d-l' + k); r.oninput = () => to(k, +r.value); } $$('[data-by]').forEach(e => { e.onclick = () => { const [k, z] = e.dataset.by; to(k, (k === 'g' ? STOPS.indexOf(s.goal) : s.w) + (z === '+' ? 1 : -1)); }; }); }
+  for (const k of ['g', 'w']) { const r = $('#l3d-l' + k); r.oninput = () => to(k, +r.value); let keys = false; r.onkeydown = e => { keys = /^Arrow/.test(e.key); }; r.onchange = () => { if (!keys) letGo(); keys = false; }; } $$('[data-by]').forEach(e => { e.onclick = () => { const [k, z] = e.dataset.by; to(k, (k === 'g' ? STOPS.indexOf(s.goal) : s.w) + (z === '+' ? 1 : -1)); }; }); }
 const when = () => { const l = root.__lesson; if (!l || !V.step()) return null; const k = formOf(l.B[l.idx()], P); return k && `${k} ${l.idx()}`; };
 V.start(() => { panel = V.panel({ id: 'l3d', title: 'Push the lever', label: '', closeLabel: 'Close Push the lever', css: CSS, say: SAY, side: SIDE, button: () => 'Push the lever', when, home: () => HOME, build, place, frame, made, opened: show }); });
 root.F4Lever3D = { ...PURE, scene: () => panel && panel.ctx() && panel.ctx().scene,
@@ -8799,7 +8805,7 @@ html.u-short .u-seg > a{margin-top:var(--sp-3)}
   <section class="part" id="check"><h2>1 · Check what you already know</h2><p class="why">2 questions from earlier units, on your own. About 3 min. If you miss one, you get a link to the lesson that teaches it.</p><div class="mount"></div></section>
   <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">About 12 min with the questions; 3 min to listen. You find out what holds the engine back, and work out how long it takes: first with torque, then with a cup of tea.</p><div class="mount"><a class="btn primary" href="#watch">▶ Watch: Why an engine answers slowly</a></div></section>
   <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">Five missions, one for each skill. Three right answers finish a mission and build a part of an engine test stand. A miss costs nothing. Your progress saves on this device, so stop whenever you like: one mission is enough for today. About 30 min for all five, about 6 min each. To master a skill, practise more until it sticks. That is extra. Each skill starts as a worked example, then guided, then on your own. Three clean answers on your own master it, and every type of problem in the skill must be done clean once; a guided one counts too. A right answer on a later try, or with a hint, counts for the mission, but not for mastery.</p><div class="mount"></div></section>
-  <section class="part" id="do"><h2>4 · Do: How slow may it turn on the approach?</h2><p class="why">Choose the slowest fan speed for the approach that still gives thrust in time. Predict it, check it by hand, then test it on a live model. About 12 min.</p><div class="mount"></div></section>
+  <section class="part" id="do"><h2>4 · Do: How slow may it turn on the approach?</h2><p class="why">Choose the slowest fan speed for the approach that still gives thrust in time. Predict it, check it by hand, then test it on a live model. About 15 min.</p><div class="mount"></div></section>
 
   <section class="gate" id="gate" aria-labelledby="gh"></section>
   <details class="key" id="outcomes"><summary>Learning outcomes, textbook chapters and notation</summary>

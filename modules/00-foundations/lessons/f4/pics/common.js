@@ -7,7 +7,7 @@ const LP = window.LP, J = window.JetPics, M = window.F4, A = M.A, f = LP.f, P = 
 const INK = 'var(--tri-1,var(--ink))', INK2 = 'var(--tri-2,var(--ink-2))', INK3 = 'var(--tri-3,var(--ink-3))', STAGE = 'var(--stage,var(--surface))';
 const STYLE = `.item svg.f4.f4{--stage:var(--surface)}
 svg.f4.f4 text{font:20px var(--f-ui);paint-order:stroke;stroke:${STAGE};stroke-width:5px;stroke-linejoin:round;fill:${INK}}
-svg.f4.f4 text.k{fill:${INK2}}svg.f4.f4 text.b{font-weight:600}svg.f4.f4 text.big{font-size:28px;font-weight:600}
+svg.f4.f4.lg text{font-size:22px}svg.f4.f4 text.k{fill:${INK2}}svg.f4.f4 text.b{font-weight:600}svg.f4.f4 text.big{font-size:28px;font-weight:600}
 svg.f4.f4 .ln{stroke:${INK};stroke-width:3.5;fill:none;stroke-linejoin:round;stroke-linecap:round}
 svg.f4.f4 .ax{stroke:${INK3};stroke-width:2;fill:none}svg.f4.f4 .dash{stroke:${INK2};stroke-width:2;fill:none;stroke-dasharray:6 5}
 svg.f4.f4 .solid{fill:${INK};stroke:none}svg.f4.f4 .soft{fill:${INK};fill-opacity:.16;stroke:none}svg.f4.f4 .mid{fill:${INK};fill-opacity:.42;stroke:none}

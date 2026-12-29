@@ -10,24 +10,27 @@
 const M = root.F4, A = M.A;
 
 /* ---------- the rules ---------- */
-const TICK = 'M4 12l6 6L20 6', STOPS = [25, 40, 60, 80, 100], WEIGHT = [.5, 1, 2], KINDS = ['half as heavy', 'like ESN 011', 'twice as heavy'], SPAN = 14;   // % of take-off speed; times ESN 011's inertia; s on the trace
+const TICK = 'M4 12l6 6L20 6', STOPS = [25, 40, 60, 80, 100], WEIGHT = [.5, 1, 2], KINDS = ['half as heavy', 'like ESN 011', 'twice as heavy'], SPAN = 14, LATE = 2;   // % of take-off speed; times ESN 011's inertia; s on the trace; s that a push may take
 const FINDS = ['Full power from 25 %', `Under ${A.RULE} s`, `From 25 % under ${A.RULE} s`];
-const fresh = () => ({ goal: 25, w: 1, n: 25, t: 0, from: null, time: null, last: null, found: [false, false, false], just: 0, trace: [] });
+const fresh = () => ({ goal: 25, w: 1, n: 25, t: 0, push: null, from: null, time: null, last: null, found: [false, false, false], just: 0, trace: [] });
 const rate = (n, goal, k) => { const g = goal - n; return Math.sign(g) * Math.min(A.CLIMB, Math.abs(g) / A.TAU) / k; };   // % each second: the lesson's rule, k times the inertia
-/* the lever or the weight is moved. To full power from below: the clock starts */
-const set = (s, o) => { s.just = 0; if (o.w != null && o.w !== s.w) { s.w = o.w; s.goal = 25; s.n = 25; s.from = s.time = null; s.trace = []; s.t = 0; }
-  if (o.goal != null && o.goal !== s.goal) { s.goal = o.goal; if (o.goal === 100 && s.n < 90) { s.from = s.n; s.t = 0; s.time = null; s.trace = [[0, s.n]]; } else s.from = null; } return s; };
+/* the lever or the weight is moved. A push starts at a steady speed and may pass the stops: the clock runs from the moment the lever leaves that speed,
+   and only that speed is named. Full power from a fan that is not steady has no clock: its speed is no start anyone chose */
+const set = (s, o) => { s.just = 0; if (o.w != null && o.w !== s.w) { s.w = o.w; s.goal = 25; s.n = 25; s.push = s.from = s.time = null; s.trace = []; s.t = 0; }
+  if (o.goal != null && o.goal !== s.goal) { const was = s.goal; s.goal = o.goal; if (o.goal < was || s.push == null && s.n !== was || s.t > LATE) s.push = null; else if (s.push == null) { s.push = was; s.t = 0; s.trace = [[0, was]]; }
+    s.time = null; s.from = o.goal === 100 ? s.push : null; if (s.push == null) { s.trace = []; s.t = 0; } } return s; };
 /* dt seconds later, in small steps: a slow computer gets the same time as a quick one */
 const step = (s, dt) => { const k = WEIGHT[s.w]; for (let left = dt; left > 1e-9;) { const h = Math.min(.005, left), was = s.n; s.n += rate(s.n, s.goal, k) * h; left -= h;
-    if (s.from != null && s.time == null) { s.t += h; if (s.n >= A.N95) { s.time = s.t - h * (s.n - A.N95) / Math.max(1e-9, s.n - was); s.last = s.time; done(s); } if (!s.trace.length || s.t - s.trace[s.trace.length - 1][0] >= .08 || s.time != null) s.trace.push([s.time == null ? s.t : s.time, s.n]); } }
-  if (Math.abs(s.goal - s.n) < .05) s.n = s.goal; return s; };
+    if (s.push != null && s.time == null) { s.t += h; if (s.from != null && s.n >= A.N95) { s.time = s.t - h * (s.n - A.N95) / Math.max(1e-9, s.n - was); s.last = s.time; done(s); } if (!s.trace.length || s.t - s.trace[s.trace.length - 1][0] >= .08 || s.time != null) s.trace.push([s.time == null ? s.t : s.time, s.n]); } }
+  if (Math.abs(s.goal - s.n) < .05) { s.n = s.goal; if (s.goal < 100) { s.push = null; s.trace = []; s.t = 0; } } return s; };
 const done = s => { const low = s.from < 26, quick = s.time < A.RULE; [low, quick, low && quick].forEach((y, i) => { if (y && !s.found[i]) { s.found[i] = true; s.just++; } }); };
 const moving = s => s.n !== s.goal, sec = v => v.toFixed(1);
 function say(s) {
   const next = s.found.every(Boolean) ? 'Less inertia, or a faster start: both make the wait shorter.' : !s.found[0] ? 'Start at 25 %. Push the lever to full, and watch the clock.' : !s.found[1] ? `Can you get there in under ${A.RULE} seconds? Try a faster start.` : `Now from 25 % in under ${A.RULE} seconds. What must change?`;
   if (s.from != null && s.time == null) return 'The lever is at full. The fan is on its way...';
-  if (s.time != null && s.goal === 100) return `${s.just > 1 ? 'Two at once! ' : s.just ? 'Found it! ' : ''}From ${Math.round(s.from)} % it took ${sec(s.time)} seconds. ${next}`;
-  return moving(s) ? 'The fan slows down. That takes time too.' : s.n > 90 ? `Full power. Pull the lever back, then try again.` : next;
+  if (s.time != null) return `${s.just > 1 ? 'Two at once! ' : s.just ? 'Found it! ' : ''}From ${Math.round(s.from)} % it took ${sec(s.time)} seconds. ${next}`;
+  if (moving(s)) return s.n > s.goal ? 'The fan slows down. That takes time too.' : s.goal === 100 ? 'On its way to full power. For the clock, push when the fan is steady.' : `The fan speeds up to ${s.goal} %. Wait until it is steady, then push on.`;
+  return s.n > 90 ? `Full power. Pull the lever back, then try again.` : next;
 }
 const label = s => `3D view. ESN 011 on a stand, its fan ${KINDS[s.w]}. The lever asks for ${s.goal} percent of take-off speed${moving(s) ? ', and the fan is still on its way' : ', and the fan turns at that speed'}.`;
 const formOf = (b, P) => !b || b.ask ? null : b.pic === P.limit ? 'limit' : b.pic === P.whole ? 'whole' : null;
@@ -39,6 +42,7 @@ if (!V || !root.Jet3D || !root.JetESN011) return;
 const HOME = { az: -52, pol: 80, zoom: 1 }, RAD = Math.PI / 180, css = k => getComputedStyle(D.body).getPropertyValue(k).trim();
 const CSS = `.l3d .jv-top{padding-top:0}
 @media (max-width:599.98px) and (min-height:560px){.l3d .jv-view{flex-basis:auto;min-height:clamp(160px,calc(100dvh - 452px),400px)}}
+@media (max-width:359.98px){html .u-page .u-stage:has(> .jv-open:not([hidden])){padding-top:30px}}
 .jv button.l3d-hold{position:absolute;right:4px;top:4px;border:0;background:var(--stage)}
 .l3d-say{display:grid;align-items:center;min-height:64px;margin:0;padding:0 var(--sp-3);text-align:center;font-size:15px;line-height:1.35}.l3d-say p{margin:0;text-wrap:balance}
 .l3d-low{width:100%;max-width:760px;margin:0 auto;box-sizing:border-box;padding:0 var(--sp-3);display:grid;gap:6px}
@@ -65,7 +69,7 @@ const SIDE = `<div class="l3d-low"><div class="l3d-row"><p class="l3d-clock"><b>
 /* ---------- what is going on ---------- */
 let box, panel = null, s = fresh(), held = false, B = null;
 const $ = q => box.querySelector(q), $$ = q => [...box.querySelectorAll(q)], put = (e, t) => { if (e.textContent !== t) e.textContent = t; };
-function clock() { const run = s.from != null, t = s.time != null ? s.time : run ? s.t : null; put($('.l3d-clock b'), t == null ? '–' : `${sec(t)} s`); put($('.l3d-clock span'), t == null ? 'clock' : s.time == null ? 'running' : 'to full power'); const pts = s.trace.concat(run && s.time == null ? [[s.t, s.n]] : []).filter(p => p[0] <= SPAN); $('.tr .ln').setAttribute('d', pts.map(([a, b], i) => `${i ? 'L' : 'M'}${X(a).toFixed(1)} ${Y(b).toFixed(1)}`).join('')); }
+function clock() { const run = s.from != null, t = s.time != null ? s.time : run ? s.t : null; put($('.l3d-clock b'), t == null ? '–' : `${sec(t)} s`); put($('.l3d-clock span'), t == null ? 'clock' : s.time == null ? 'running' : 'to full power'); const pts = (run ? s.trace : []).concat(run && s.time == null ? [[s.t, s.n]] : []).filter(p => p[0] <= SPAN); $('.tr .ln').setAttribute('d', pts.map(([a, b], i) => `${i ? 'L' : 'M'}${X(a).toFixed(1)} ${Y(b).toFixed(1)}`).join('')); }
 function show() {
   const view = $('.jv-view'), g = STOPS.indexOf(s.goal);
   for (const [k, v, is, long] of [['g', g, s.goal === 100 ? 'full' : `${s.goal} % speed`, s.goal === 100 ? 'full power' : `${s.goal} percent speed`], ['w', s.w, KINDS[s.w], KINDS[s.w]]]) { const e = $('#l3d-l' + k); if (+e.value !== v) e.value = v; e.setAttribute('aria-valuetext', long); put($(`label[for=l3d-l${k}] b`), is); }
@@ -73,8 +77,10 @@ function show() {
   const b = $('.l3d-hold'); b.hidden = V.RM(); if (b.was !== held) { b.was = held; b.setAttribute('aria-label', held ? 'Let it move' : 'Hold it still'); b.innerHTML = icon(held ? 'M8 5l11 7-11 7z' : 'M8 5v14M16 5v14'); }
   view.keys = view.keys || view.getAttribute('aria-label').trim(); view.setAttribute('aria-label', `${label(s)} ${view.keys}`); clock(); put($('.l3d-say p'), say(s)); if (panel) panel.ask();
 }
-/* reduced motion: nothing turns, and the wait is over at once: the clock and the trace show it */
-const move = o => { held = false; set(s, o); if (V.RM()) step(s, 60); show(); };
+/* reduced motion: nothing turns, and the wait is over at once: the clock and the trace show it. The stops that one push passes, by +, by arrow keys or
+   by a finger, are then still that push: it goes on from where it began */
+let began = null; const letGo = () => { began = null; };
+const move = o => { held = false; if (V.RM()) { if (o.goal > s.goal) { if (began == null) began = s.goal; else s.goal = s.n = began; } else letGo(); } set(s, o); if (V.RM()) step(s, 60); show(); };
 
 /* ---------- the scene, in the engine model's units ---------- */
 const TIP = root.JetESN011.FAN.radius[4], LOW = 2.86, LANES = 30;
@@ -102,7 +108,7 @@ function frame(c, dt) {
 /* ---------- the panel ---------- */
 function made(b) { box = b; const hold = D.createElement('button'); hold.type = 'button'; hold.className = 'ic l3d-hold'; hold.onclick = () => { held = !held; show(); }; $('.jv-view').append(hold);
   const to = (k, v) => move(k === 'g' ? { goal: STOPS[Math.min(STOPS.length - 1, Math.max(0, v))] } : { w: Math.min(2, Math.max(0, v)) });
-  for (const k of ['g', 'w']) { const r = $('#l3d-l' + k); r.oninput = () => to(k, +r.value); } $$('[data-by]').forEach(e => { e.onclick = () => { const [k, z] = e.dataset.by; to(k, (k === 'g' ? STOPS.indexOf(s.goal) : s.w) + (z === '+' ? 1 : -1)); }; }); }
+  for (const k of ['g', 'w']) { const r = $('#l3d-l' + k); r.oninput = () => to(k, +r.value); let keys = false; r.onkeydown = e => { keys = /^Arrow/.test(e.key); }; r.onchange = () => { if (!keys) letGo(); keys = false; }; } $$('[data-by]').forEach(e => { e.onclick = () => { const [k, z] = e.dataset.by; to(k, (k === 'g' ? STOPS.indexOf(s.goal) : s.w) + (z === '+' ? 1 : -1)); }; }); }
 const when = () => { const l = root.__lesson; if (!l || !V.step()) return null; const k = formOf(l.B[l.idx()], P); return k && `${k} ${l.idx()}`; };
 V.start(() => { panel = V.panel({ id: 'l3d', title: 'Push the lever', label: '', closeLabel: 'Close Push the lever', css: CSS, say: SAY, side: SIDE, button: () => 'Push the lever', when, home: () => HOME, build, place, frame, made, opened: show }); });
 root.F4Lever3D = { ...PURE, scene: () => panel && panel.ctx() && panel.ctx().scene,   // for the tests: they measure what is drawn
