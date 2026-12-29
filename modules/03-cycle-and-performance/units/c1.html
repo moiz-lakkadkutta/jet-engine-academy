@@ -4616,8 +4616,8 @@ const pickKind = (S, id, want, o) => { const z = ST.skills[id] || {}, rec = [...
   return best || ok2 || ok3 || any; };
 
 
-const example = (S, id, P) => { const F = window.JetFun, own = F && F.aside, avoid = [P.variant, ...(own ? F.asks(id) : [])], draw = () => fresh(S, id, {}, avoid);
-  let ex = null; for (let i = 0; i < 30; i++) { ex = own ? F.aside(draw) : draw(); if (!P.m || ex.m === P.m) break; } return ex; };
+const example = (S, id, P) => { const F = window.JetFun, own = F && F.offMission, avoid = [P.variant, ...(own ? F.asks(id) : [])], draw = () => fresh(S, id, {}, avoid);
+  let ex = null; for (let i = 0; i < 30; i++) { ex = own ? F.offMission(draw) : draw(); if (!P.m || ex.m === P.m) break; } return ex; };
 
 const LASTK = {};
 const remember = (id, v, forms) => { const n = Math.max(1, Math.min(6, (forms || 4) - 1)), a = recent[id] || (recent[id] = []); a.push(v); while (a.length > n) a.shift(); const z = ST.skills[id]; if (z) { z.recent = [...(z.recent || []), v].slice(-n); } };
@@ -6089,8 +6089,8 @@ JF.short = ({ order: ORDER }) => {
   const kind = (id, a) => { if (!drawing || !running(id)) return -1; const k = ORDER[id][right(id)]; if (typeof k === 'number') return k;
     const of = a.map((x, i) => x.m === k && !x.easy ? i : -1).filter(i => i >= 0); return of[Math.floor(Math.random() * of.length)]; };
 
-  const aside = draw => { const was = drawing; drawing = false; try { return draw(); } finally { drawing = was; } }, asks = id => running(id) ? ORDER[id].filter(k => typeof k === 'number').map(k => `${id}:${k}`) : [];
-  Object.assign(JF, { NEED, right, finished, kind, aside, asks });
+  const offMission = draw => { const was = drawing; drawing = false; try { return draw(); } finally { drawing = was; } }, asks = id => running(id) ? ORDER[id].filter(k => typeof k === 'number').map(k => `${id}:${k}`) : [];
+  Object.assign(JF, { NEED, right, finished, kind, offMission, asks });
   const draws = e => e.target.closest?.('#practise :is(.go, .skillnav button)');
   D.addEventListener('click', e => { if (draws(e)) { drawing = true; setTimeout(() => { drawing = false; }, 0); } }, true);
   D.addEventListener('click', () => { drawing = false; });

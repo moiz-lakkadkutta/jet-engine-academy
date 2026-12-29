@@ -102,8 +102,8 @@ const pickKind = (S, id, want, o) => { const z = ST.skills[id] || {}, rec = [...
   return best || ok2 || ok3 || any; };   /* never a recent one while another is left */
 /* the worked example beside a formula's first problem: a different formula, worked by the same method (rearranging, or substituting). A mission (kit/fun/short.js)
    says which problems come. It has no say in the example, or the example would be the answer; and the example is none of the problems it asks later */
-const example = (S, id, P) => { const F = window.JetFun, own = F && F.aside, avoid = [P.variant, ...(own ? F.asks(id) : [])], draw = () => fresh(S, id, {}, avoid);
-  let ex = null; for (let i = 0; i < 30; i++) { ex = own ? F.aside(draw) : draw(); if (!P.m || ex.m === P.m) break; } return ex; };
+const example = (S, id, P) => { const F = window.JetFun, own = F && F.offMission, avoid = [P.variant, ...(own ? F.asks(id) : [])], draw = () => fresh(S, id, {}, avoid);
+  let ex = null; for (let i = 0; i < 30; i++) { ex = own ? F.offMission(draw) : draw(); if (!P.m || ex.m === P.m) break; } return ex; };
 /* end of example */
 const LASTK = {};   /* the type of the problem just answered, per skill */
 const remember = (id, v, forms) => { const n = Math.max(1, Math.min(6, (forms || 4) - 1)), a = recent[id] || (recent[id] = []); a.push(v); while (a.length > n) a.shift(); const z = ST.skills[id]; if (z) { z.recent = [...(z.recent || []), v].slice(-n); } };
