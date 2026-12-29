@@ -513,6 +513,8 @@ function renderSheet() {
   }
   $('#crumb').innerHTML = crumb;
   b.innerHTML = `<div class="col">${h}</div>`; b.scrollTop = 0;
+  /* the lesson's card: in this sheet, because the sheet opens over the step by itself */
+  if (k === 'deeper' && S.concept) { const uc = window.JetUnitCard.card(S.concept, 'S'); if (uc) $('.col', b).append(uc); }
   paintIcons(b); bindSheet(b);
   renderSheetFoot();
 }
@@ -824,7 +826,7 @@ function bindUI() {
   $('#rail').addEventListener('focusout', () => $('#rtip').classList.remove('on'));
   let lastY = 0; D_.addEventListener('scroll', e => { if (LAY.cls !== 'phone' || !e.target.id || e.target.id !== 'cbody') return; const y = e.target.scrollTop; $('#chips').classList.toggle('hide', y > lastY + 4 && y > 20); lastY = y; }, true);
   W_.addEventListener('resize', () => { computeLayout(); renderRail(); Lever.draw(); Lever.drawBands(); Scope.redraw(); });
-  W_.addEventListener('hashchange', () => { const h = location.hash; const m = h.match(/concept[=-](s\d+)/); if (m && C[m[1]]) { const sm = h.match(/step=([a-z]+)/); const si = sm ? STEPS.findIndex(s => s.id === sm[1]) : 0; if (m[1] !== S.concept || si !== S.step) openConcept(m[1], Math.max(0, si)); } });
+  W_.addEventListener('hashchange', () => { const h = location.hash; const m = h.match(/(?:concept[=-]|[#&]c=)(s\d+)/); if (m && C[m[1]]) { const sm = h.match(/step=([a-z]+)/); const si = sm ? STEPS.findIndex(s => s.id === sm[1]) : 0; if (m[1] !== S.concept || si !== S.step) openConcept(m[1], Math.max(0, si)); } });
   // intro skip by tap
   $('#stage').addEventListener('pointerdown', e => { if (S.view === 'intro' && APP.intro && APP.intro.phase < 2 && (now() - APP.intro.t0) < 2500) endIntro(); });
 }

@@ -314,6 +314,9 @@ async function selfTest() {
         `a leftover ${left[0]} is reported, not scanned as a unit, and fails check.mjs (DOT_FOLDER) until deleted: ${ck.stdout.trim().split('\n').pop()}`);
       for (const d of left) rmSync(lessons + d, { recursive: true, force: true });
     }
+    { // the step that asks first has choices, as in every live lesson: kit/lesson/test/find-reply.mjs cannot answer a typed number
+      const l = readFileSync(root + dir + 'lesson.js', 'utf8'), q = l.slice(l.indexOf('find: '), l.indexOf('},', l.indexOf('find: ')));
+      t(/\bchoices: \[/.test(q) && !/\bnum:/.test(q), 'the skeleton\'s step that asks first has choices, not a typed number'); }
     // review #49: a bad unit id is a usage error (exit 2); review ids may be camelCase
     for (const bad of ['M9', 'm', 'm9x', '9m']) { r = run([bad, '--brief', good]); t(r.code === 2 && /^NEW_UNIT_ID/.test(r.er[0]), `bad unit id "${bad}": NEW_UNIT_ID, exit 2`); }
     t(parseBrief(readFileSync(good, 'utf8').replace(/\n## Review\n\n[^\n]*/, '\n## Review\n\n`t1.dT`, `f1.tip`')).review.join() === 't1.dT,f1.tip', 'a camelCase review id (t1.dT) is read');
