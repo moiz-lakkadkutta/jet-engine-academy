@@ -19,7 +19,7 @@ const PLANTS = {   // [the part that must fail, what is there, what the fault ma
   early: ['when', 'p && p === P.bend && answered', 'p && p === P.bend', /question open/],                           // beside the open question
   asleep: ['when', 'setTimeout(peek, 0)', '0', /after the right formula/],                                          // nobody wakes the button after the answer
   also: ['when', 'p && p === P.bend && answered', 'p && (p === P.bend || p === P.round) && answered', /nowhere else/],
-  covers: ['clear', '.jv-open{position:absolute;top:0;', '.jv-open{scale:12;position:absolute;top:0;', /lies on no word.*(straight|still V|V cos θ|ṁ, V)/],
+  covers: ['clear', '.jv-open{position:absolute;top:0;', '.jv-open{scale:12;position:absolute;top:0;', /lies on no word.*part 0: .*; part 0: .*; part 0: /],
   long: ['scene', 'aim(B.push, vx, vy, push(d) * K, 0)', 'aim(B.push, vx, vy, MV * K, 0)', /arrows drawn to one scale/],          // the push arrow never changes
   down: ['scene', 'g.rotation.z = a;', 'g.rotation.z = -a;', /arrows point/],
   stays: ['scene', 'side(d, w) * K', 'side(d, false) * K', /arrows drawn to one scale/],                                          // half each way, and the arrow to the side stays
@@ -34,9 +34,10 @@ const PLANTS = {   // [the part that must fail, what is there, what the fault ma
   mouse: ['keys', '<input id="n3d-d" type="range"', '<input id="n3d-d" tabindex="-1" type="range"', /Tab does not reach/],
   runs: ['still', 'return off || (!calm && stir > 0);', 'return true;', /nothing is drawn/],
   moves: ['still', 'const calm = V.RM(), k', 'const calm = false, k', /reduced motion/],                            // reduced motion, and it moves
-  low: ['fits', '.n3d-say{display:grid', '.n3d-say{height:210px;display:grid', /together on the screen/],
+  low: ['fits', '.n3d-say{display:grid', '.n3d-say{height:300px;display:grid', /together on the screen/],
   thin: ['fits', '.n3d-low input{position:relative;display:block;width:100%;height:var(--ctl-h)', '.n3d-low input{position:relative;display:block;width:100%;height:30px', /every control is at least 44 px/],   // too small for a finger
-  jumps: ['fits', 'align-items:center;min-height:62px', 'align-items:center;min-height:0', /nothing jumps/, 390]     // a longer line pushes the slider away; a phone only
+  jumps: ['fits', 'align-items:center;min-height:62px', 'align-items:center;min-height:0', /nothing jumps/, 390],     // a longer line pushes the slider away: seen at 320 px, where it takes three rows
+  wide: ['fits', '.n3d-say{font-size:16px;min-height:54px}', '.n3d-say{font-size:16px;min-height:0}', /nothing jumps/, 1280]     // the same on a desktop: one row or two, and the scene changes its height
 };
 const plant = arg('--plant'), only = arg('--part'), WIDTH = +arg('--width') || 390, NAMES = Object.keys(PLANTS).filter(n => !PLANTS[n][4] || (WIDTH < 600) === (PLANTS[n][4] < 600));
 if (plant === 'list') { console.log(Object.keys(PLANTS).map(n => `${n}: ${PLANTS[n][0]}`).join('\n')); process.exit(0); }
@@ -168,7 +169,7 @@ const PARTS = {
     ok(views > 2 && !under.length, `${w}x${h}: the button lies on no word, ${views} views ${under.slice(0, 4).join('; ')}`); } },
 
   /* ---------- the sizes ---------- */
-  async fits() { for (const [w, h] of WIDTH > 600 ? [[1280, 800]] : [[390, 664], [375, 667], [360, 640]]) {
+  async fits() { for (const [w, h] of WIDTH > 600 ? [[1280, 800]] : [[390, 664], [375, 667], [360, 640], [320, 640]]) {   /* only at 320 does the line change between two and three rows */
     const pg = await page({ width: w, height: h, reduce: true }), tag = `${w}x${h}: `, bad = [], small = [], names = [], y = new Set(), touch = new Set(); await enter(pg); if (w > 1000) ok(await pg.evaluate(() => { const p = document.querySelector('.jv').getBoundingClientRect(), s = document.querySelector('#u-stage').getBoundingClientRect(); return Math.abs(p.width - s.width) < 2 && Math.abs(p.height - s.height) < 2 && !document.querySelector('#u-sheet').inert; }), tag + 'the panel covers the stage, the sheet stays in use');
     const look = () => pg.evaluate(() => { let touch = 0; const out = [], small = [], names = [], P = document.querySelector('.jv'), q = e => e.getBoundingClientRect(), $ = s => [...P.querySelectorAll(s)], top = q(P).top; P.scrollTop = 0;
       for (const e of $('.jv-x,.jv-view,.n3d-say,.n3d-read,.n3d-low label,.n3d-low input,.n3d-row button,.n3d-find li')) { const r = q(e), hit = y => { const t = document.elementFromPoint(r.left + r.width / 2, y); return !!t && (e.contains(t) || t.contains(e)); }; if (r.top < top || r.bottom > innerHeight + .5 || r.left < 0 || r.right > innerWidth || !hit(r.top + r.height / 2) || !e.matches('label,input') && !hit(Math.min(r.bottom - 3, innerHeight - 1))) out.push('not in view: ' + (e.getAttribute('aria-label') || e.id || e.className || e.textContent).slice(0, 40)); }
