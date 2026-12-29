@@ -27,11 +27,11 @@ ESN 011 runs on the test stand at 30 % of its thrust. The test asks for full pow
 |---|---|
 | the 1980s; a jet; NASA | F-15 HIDEC, mode ADECS: engineering from 1983, flights from 1986. NASA fact sheet FS-022 and nasa.gov/reference/f-15-flight-research-facility |
 | a reserve | "Substantial stall margin is built into engine control schedules to accommodate the distortion" at extreme angles: Stewart, AIAA-92-4106, p. 3 of the PDF |
-| on a calm flight unused | "at times when the inlet distortion is low and the full engine stall margin is not required": *An Overview of Integrated Flight-Propulsion Controls Flight Research on the NASA F-15*, NTRS 19950026589, PDF p. 11. An example with numbers, 22 % in all and 14 % needed: NTRS 19850007420 |
+| on a calm flight, part isn’t needed | "at times when the inlet distortion is low and the full engine stall margin is not required": *An Overview of Integrated Flight-Propulsion Controls Flight Research on the NASA F-15*, NTRS 19950026589, PDF p. 11. An example with numbers, 22 % in all and 14 % needed: NTRS 19850007420 |
 | a computer, four times a second | the same page 11: "computed and sent to the DEECs 4 times per second" |
 | up to a tenth harder | fact sheet: 8 % to 10.5 % more thrust, depending on altitude; p. 11: 8 to 10 % at 30,000 ft |
 | over the edge, on purpose | p. 11: "Intentional stalls were also conducted to validate the stability audit procedures"; fact sheet: "intentional stalls were induced to validate ADECS methodology" |
-| never by accident | fact sheet: "No stalls were encountered during even aggressive maneuvering" |
+| never by accident, in those flights | fact sheet: "No stalls were encountered during even aggressive maneuvering" |
 
 Nobody hurt, nobody named, no living person blamed. "Bold idea", "bad moments", "over the edge" and "on watch" are our words. The opening doesn't say what gives up (NASA: the engine stalls), because step 2 asks it; step 2's reply does. NASA's margin is that of the **fan**, raised by closing the nozzle; ours is the HP compressor, raised by hotter gas. Step 13's "Explain again" says so. No other lesson uses this story. The opening doesn't say "surge margin", which way the point moves, or any of our numbers.
 

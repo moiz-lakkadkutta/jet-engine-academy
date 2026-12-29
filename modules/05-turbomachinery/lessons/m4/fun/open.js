@@ -14,10 +14,10 @@ const sky = `${cloud(60, 70, 1, 0)}${cloud(300, 250, 1.3, 1)}${cloud(210, 40, .7
 
 /* 1 · the flight. 5 · the harder push */
 const FLY = svg('fly', 'A jet with two tails flies through a few clouds.', `${DEF}${sky}<g transform="translate(206 176)"><g class="bob">${flame('fl')}${JET}</g></g><g class="o-on k-year"><text x="200" y="314" text-anchor="middle" style="font-size:24px">NASA, the 1980s</text></g>`);
-/* 2, 3 · the reserve as a tank: full, and unused. 4 · a computer spends some of it */
+/* 2, 3 · the reserve as a tank: full, and partly spare. 4 · a computer spends some of it */
 const TANK = svg('tank', 'A tall glass gauge named reserve, almost full. A small computer beside it opens a tap again and again, and the level goes down a little.',
   `<rect x="66" y="52" width="92" height="224" rx="14" fill="none" stroke="${c('metal-2')}" stroke-width="5"/><g class="lvl"><rect x="73" y="66" width="78" height="203" rx="8" fill="${c('cool')}" opacity=".85"/></g><text x="112" y="306" text-anchor="middle" style="font-size:22px">reserve</text>
-<g class="o-on k-calm"><text x="112" y="164" text-anchor="middle" style="font-size:22px">unused</text></g>
+<g class="o-on k-calm"><text x="112" y="164" text-anchor="middle" style="font-size:22px">spare</text></g>
 <g class="o-on k-comp"><path d="M158 250H298" stroke="${c('metal-2')}" stroke-width="9"/><rect x="226" y="120" width="136" height="104" rx="10" fill="${c('metal-4')}" stroke="${c('metal-2')}" stroke-width="4"/><rect x="238" y="132" width="112" height="70" rx="4" fill="${c('top')}"/><path class="wave" d="M244 178L262 178L270 150L282 192L294 160L304 178H344" fill="none" stroke="${c('sun')}" stroke-width="4" stroke-linejoin="round"/><path d="M294 224V250" stroke="${c('metal-2')}" stroke-width="7"/></g>
 <g class="o-on k-four">${[0, 1, 2, 3].map(i => `<circle class="tick" style="--i:${i}" cx="${251 + i * 29}" cy="96" r="9" fill="${c('sun')}"/>`).join('')}<text x="294" y="74" text-anchor="middle" style="font-size:22px">every second</text></g>`);
 const PUSH = svg('push', 'The jet again. The flame behind it grows, and it pushes harder.', `${DEF}${sky}<g transform="translate(206 176)"><g class="bob">${flame('fl big')}${JET}</g></g><g class="o-on k-more"><path d="M280 236h64m-18-16l18 16l-18 16" fill="none" stroke="${c('sun')}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><text x="196" y="246" text-anchor="middle" style="font-size:24px">a tenth harder</text></g>`);
@@ -34,11 +34,11 @@ const ESN = svg('esn', 'ESN 011, the course’s big airliner engine, cut open, w
 const LINES = [
   { t: 0, scene: 'fly', say: 'In the 1980s, NASA flies a jet with a bold idea.', moves: { year: .5 } },
   { t: 4.1, scene: 'tank', say: 'Every jet engine keeps a reserve, for bad moments.' },
-  { t: 7.7, scene: 'tank', say: 'But on a calm flight, most of that reserve lies unused.', moves: { calm: 2.6 } },
+  { t: 7.7, scene: 'tank', say: 'But on a calm flight, part of that reserve isn’t needed.', moves: { calm: 2.6 } },
   { t: 11.6, scene: 'tank', say: 'So a computer spends some of it, four times a second.', moves: { comp: .4, four: 2.1 } },
   { t: 15.4, scene: 'push', say: 'And the engine pushes up to a tenth harder!', moves: { more: 1.1 } },
   { t: 18.6, scene: 'edge', say: 'But how far is too far? To be sure, they even push the engine over the edge, on purpose.', moves: { far: .6, over: 4.1 } },
-  { t: 24.6, scene: 'edge', say: 'With the computer on watch, that never happens by accident.', moves: { watch: .5 } },
+  { t: 24.6, scene: 'edge', say: 'In those flights, with the computer on watch, that never happens by accident.', moves: { watch: .5 } },
   { t: 28.3, scene: 'esn', say: 'So where is that edge? Let’s find it in our own engine!', moves: { where: .5, ours: 2.2 } }];
 
 const CSS = `.jo .bob{animation:m4o-bob 3.2s ease-in-out infinite alternate}.jo .cl{animation:m4o-cl 5s linear infinite;animation-delay:calc(var(--i)*-1.3s)}.jo .fl{transform-origin:-142px 3px;animation:m4o-fl .22s ease-in-out infinite alternate}.jo .fl.big{transform:scale(1)}.m-more .fl.big{animation:m4o-big .22s ease-in-out infinite alternate}
