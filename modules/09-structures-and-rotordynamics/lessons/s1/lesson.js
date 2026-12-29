@@ -31,10 +31,10 @@ const B = [
   tone: 'encouraging', say: 'First, how fast does it turn? Engineers count the angle that it turns in each second. They call it omega. One full turn is two pi radians. So take the turns in each second, times two pi. What is omega at take-off?' },
 { ch: 1, get pic() { return P.pull; }, get picNarrow() { return P.phone(P.pull, P.pullShort); },
   eq: [['f|F|v', 'e|=|o', 'r|m × r × ω²|v']],
-  ask: { q: `The blade’s mass is ${f(C.m)} kg, and its centre of mass is ${f(C.r)} m from the axis. ω is ${f(C.w, 1)} rad/s. How hard does it pull?`, num: C.FkN, tol: 4.2, unit: 'kN', vals: [['m', C.m, 'kg'], ['r', C.r, 'm'], ['ω', C.w, 'rad/s']],
+  ask: { q: `The blade’s mass is ${f(C.m)} kg, and its centre of mass is ${f(C.r, 2)} m from the axis. ω is ${f(C.w, 1)} rad/s. How hard does it pull?`, num: C.FkN, tol: 4.2, unit: 'kN', vals: [['m', C.m, 'kg'], ['r', C.r, 'm'], ['ω', C.w, 'rad/s']],
     hints: ['ω × ω first, then × m and × r.', 'That is in newtons. 1 kN = 1,000 N.'],
     traps: [[C.m * C.r * C.w / 1000, 'ω counts twice: multiply by ω × ω.'], [C.m * C.r * C.w, 'ω counts twice: multiply by ω × ω.'], [C.F, 'That is in newtons. The question asks for kN: ÷ 1,000.'], [C.m * C.w ** 2 / 1000, 'The distance from the axis is missing: × r.'], [C.m * C.tip * C.w ** 2 / 1000, 'Not all the blade is at the tip. Use the distance to its centre of mass.'], [C.m * C.r * C.rpm ** 2 / 1000, 'Use ω in rad/s, not rpm.']],
-    why: `${f(C.m)} × ${f(C.r)} × ${f(C.w, 1)}² is ${f(C.F / 1000)} thousand newtons: ${f(C.FkN)} kN. A mass of ${f(C.tonnes)} tonnes, hanging still, pulls just as hard.` },
+    why: `${f(C.m)} × ${f(C.r, 2)} × ${f(C.w, 1)}² is ${f(C.F / 1000)} thousand newtons: ${f(C.FkN)} kN. A mass of ${f(C.tonnes)} tonnes, hanging still, pulls just as hard.` },
   more: 'Each bit of the blade pulls with its own mass, its own distance and the same ω. Add them all up, and the blade pulls as if its whole mass were at its centre of mass. That is why r goes to that point, not to the tip and not to the root.',
   say: 'Now the pull. It is the mass, times its distance from the axis, times omega squared. Measure the distance to the blade’s centre of mass. How hard does our blade pull?' },
 

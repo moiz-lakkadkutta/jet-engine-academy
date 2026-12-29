@@ -24,7 +24,7 @@ if (typeof document === 'undefined') { root.S1Pull3D = PURE; return; }
 
 const D = document, V = root.JetView3D, P = root.S1P;
 if (!V || !root.Jet3D) return;
-const HOME = { az: 24, pol: 66, zoom: 1 }, css = (n, or) => getComputedStyle(D.body).getPropertyValue(n).trim() || or;
+const HOME = { az: 18, pol: 74, zoom: 1 }, css = (n, or) => getComputedStyle(D.body).getPropertyValue(n).trim() || or;
 const CSS = `
 .p3d-say{display:grid;align-items:center;min-height:64px;margin:0 auto;max-width:44em;padding:0 var(--sp-4);text-align:center;font-size:15px;line-height:1.35}.p3d-say p{margin:0;text-wrap:balance}
 .p3d-low{width:100%;max-width:620px;margin:0 auto;box-sizing:border-box;padding:0 var(--sp-3);display:grid;gap:var(--sp-2)}
@@ -34,7 +34,9 @@ const CSS = `
 .p3d-low input{width:100%;height:var(--ctl-h);margin:-6px 0 0;accent-color:var(--fun-fuel,#ffc02e);cursor:pointer;touch-action:pan-y}
 .p3d-row{display:flex;gap:6px}.p3d-row>button{flex:1 1 44px;padding:0 4px}.p3d-row>.go{flex:2 1 auto;padding:0 12px}
 .p3d-found{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:0 var(--sp-4);margin:0;padding:0;font-size:14px;line-height:22px}.p3d-found .got{font-weight:600}
-.p3d-note{margin:0;padding:var(--sp-2) var(--sp-4) 0;text-align:center;font-size:14px;color:var(--ink-2)}
+.p3d-note{order:1;margin:0 auto;max-width:46em;padding:0 var(--sp-4) var(--sp-4);text-align:center;font-size:14px;color:var(--ink-2)}
+@media (max-width:599.98px) and (min-height:560px){.p3d .jv-view{flex-basis:auto;min-height:clamp(170px,calc(100dvh - 400px),420px)}}
+.p3d .jv-turn{padding:6px 8px}
 @media (min-width:600px) and (min-height:600px){.p3d-say{font-size:17px}}`;
 const SAY = '<div class="p3d-say"><p role="status"></p></div>';
 const SIDE = `<div class="p3d-low"><p class="p3d-g">Pull on the root<b></b><span class="p3d-bar" style="display:block" aria-hidden="true"><i></i></span></p>
@@ -55,24 +57,24 @@ const aim = v => { n = Math.max(0, Math.min(100, v)); spun = false; show(); };
 function spin() { spun = true; const r = reply(n, found); if (r.hit) found++; tell(r.say); show(); }
 
 /* ---------- the scene: the axis stands at the origin along z, the blade lies in the plane of the fan ---------- */
-const N = 40, K = 1.05, W = .2, H = .055;
+const N = 40, K = 1.05, W = .36, H = .075;
 function build(c) {
   const { T, J, scene } = c, lib = J.materials(), M = k => { const m = lib.make(k, k, 's1'); m.userData = {}; return m; }, lin = v => new T.Color(v).convertSRGBToLinear();
   const add = (g, m, to = scene) => { const o = new T.Mesh(g, m); to.add(o); return o; }, tube = (r, l, s = 64) => new T.CylinderGeometry(r, r, l, s).rotateX(Math.PI / 2);
-  const sun = new T.DirectionalLight(0xfff4e6, 1); sun.position.set(-4, 5, 7); const rim = new T.DirectionalLight(0xa9c8ff, .5); rim.position.set(5, 3, 3); scene.add(sun, rim, new T.HemisphereLight(0xcfd8e6, 0x1a1410, .5));
+  const sun = new T.DirectionalLight(0xfff4e6, .7); sun.position.set(-4, 5, 7); const rim = new T.DirectionalLight(0xa9c8ff, .5); rim.position.set(5, 3, 3); scene.add(sun, rim, new T.HemisphereLight(0xcfd8e6, 0x1a1410, .35));
   const g = new T.Group(), steel = M('steel'), dark = M('fadec'), r = HUB * K; scene.add(g);
-  add(tube(r, .3), M('ti'), g); add(tube(r * .62, .34), steel, g); add(tube(r * .2, .9), dark, g);
+  add(tube(r, .3), M('steel'), g); add(tube(r * .62, .34), dark, g); add(tube(r * .2, .9), steel, g);
   for (let i = 0; i < 8; i++) { const a = (i + .5) * Math.PI / 4, b = add(tube(.022, .37, 16), M('bolt'), g); b.position.set(Math.cos(a) * r * .8, Math.sin(a) * r * .8, 0); }
-  const foot = add(new T.BoxGeometry(.13, .19, .26), steel, g); foot.position.x = r - .01;
+  const foot = add(new T.BoxGeometry(.13, .24, .3), dark, g); foot.position.x = r - .02;
   const L = (TIP - HUB) * K, geo = new T.BoxGeometry(L, H, W, N, 1, 1).translate(L / 2, 0, 0), pos = geo.attributes.position, col = new Float32Array(pos.count * 3); geo.setAttribute('color', new T.BufferAttribute(col, 3));
-  const bl = add(geo, new T.MeshStandardMaterial({ vertexColors: true, metalness: .25, roughness: .5 }), g); bl.position.x = r; bl.rotation.x = .62;
-  const gold = new T.MeshBasicMaterial({ color: lin(css('--fun-fuel', '#ffc02e')), toneMapped: false }), ar = new T.Group(), rod = add(new T.CylinderGeometry(.026, .026, 1, 20).rotateZ(-Math.PI / 2).translate(.5, 0, 0), gold, ar), head = add(new T.ConeGeometry(.072, .16, 28).rotateZ(-Math.PI / 2).translate(-.08, 0, 0), gold, ar); ar.position.set(r * .2, 0, .3); g.add(ar);
+  const bl = add(geo, new T.MeshStandardMaterial({ vertexColors: true, metalness: 0, roughness: .75, envMapIntensity: .25 }), g); bl.position.x = r; bl.rotation.x = .62;
+  const gold = new T.MeshBasicMaterial({ color: lin(css('--fun-fuel', '#ffc02e')), toneMapped: false }), ar = new T.Group(), rod = add(new T.CylinderGeometry(.045, .045, 1, 20).rotateZ(-Math.PI / 2).translate(.5, 0, 0), gold, ar), head = add(new T.ConeGeometry(.12, .2, 28).rotateZ(-Math.PI / 2).translate(-.1, 0, 0), gold, ar); ar.position.set(r * .2, 0, .3); g.add(ar);
   const ring = add(new T.TorusGeometry(TIP * K, .006, 8, 120), new T.MeshBasicMaterial({ color: lin(css('--ink-2', '#b9c3d4')), transparent: true, opacity: .45, toneMapped: false }));
-  B = { g, pos, col, attr: geo.attributes.color, L, rod, head, ar, ring, cool: lin('#8b949e'), hot: lin(css('--fun-fuel', '#ffc02e')), c: new T.Color(), painted: -1 }; paint(cur);
+  B = { g, pos, col, attr: geo.attributes.color, L, rod, head, ar, ring, cool: lin('#566273'), hot: lin(css('--fun-fuel', '#ffc02e')), c: new T.Color(), painted: -1 }; paint(cur);
 }
 /* p: the root's pull, 0 to 1 */
-function paint(p) { if (B.painted === p) return; B.painted = p; for (let i = 0; i < B.pos.count; i++) { const s = p * carries(HUB + B.pos.getX(i) / K); B.c.copy(B.cool).lerp(B.hot, Math.max(0, Math.min(1, s))); B.col.set([B.c.r, B.c.g, B.c.b], i * 3); } B.attr.needsUpdate = true; const l = Math.max(.17, .17 + p * .62); B.rod.scale.x = l - .15; B.head.position.x = l; B.ar.visible = p > .004; }
-function place(c, v) { v.az = Math.max(-75, Math.min(75, v.az)); const { cam } = c, a = v.az * Math.PI / 180, p = v.pol * Math.PI / 180, s = TIP * K + .06, r = V.fit(s, s * .96, cam.aspect, cam.fov) + .3; cam.position.set(r * Math.sin(p) * Math.sin(a), r * Math.cos(p), r * Math.sin(p) * Math.cos(a)); cam.lookAt(0, 0, 0); }
+function paint(p) { if (B.painted === p) return; B.painted = p; for (let i = 0; i < B.pos.count; i++) { const s = p * carries(HUB + B.pos.getX(i) / K); B.c.copy(B.cool).lerp(B.hot, Math.max(0, Math.min(1, s))); B.col.set([B.c.r, B.c.g, B.c.b], i * 3); } B.attr.needsUpdate = true; const l = Math.max(.22, .22 + p * .66); B.rod.scale.x = l - .18; B.head.position.x = l; B.ar.visible = p > .004; }
+function place(c, v) { v.az = Math.max(-75, Math.min(75, v.az)); const { cam } = c, a = v.az * Math.PI / 180, p = v.pol * Math.PI / 180, s = TIP * K + .06, r = V.fit(s, s * .96, cam.aspect, cam.fov) + .1; cam.position.set(r * Math.sin(p) * Math.sin(a), r * Math.cos(p), r * Math.sin(p) * Math.cos(a)); cam.lookAt(0, 0, 0); }
 function frame(c, dt) {
   const calm = V.RM(), to = spun ? pullOf(n) / 100 : 0, was = cur; cur = calm || Math.abs(to - cur) < .002 ? to : cur + (to - cur) * (1 - Math.exp(-dt / 260)); paint(cur);
   const w = calm ? 0 : Math.sqrt(cur); ang = (ang + w * dt * .0042) % (2 * Math.PI); B.g.rotation.z = ang + .32; return w > .001 || cur !== was;
