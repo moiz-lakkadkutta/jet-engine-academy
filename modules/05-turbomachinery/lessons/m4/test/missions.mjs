@@ -13,7 +13,7 @@ import { chromium } from '../../../../../tools/qa/node_modules/playwright/index.
 const HTML = buildUnit('modules/05-turbomachinery/lessons/m4').html, W = +(process.env.QA_VIEWPORT || 1280), H = W < 600 ? 844 : 800, U = 'http://m4.test/m4.html';
 const PARTS = { watch: ['compressor', 'Full power, now!', 'You know why the fuel may not jump.'], 'm4.corr': ['inlet probe', 'Any day, one map', 'You can turn today’s air flow into a standard day’s.'], 'm4.margin': ['margin gauge', 'How far to the edge?', 'You can find a surge margin.'],
   'm4.line': ['turbine nozzles', 'Follow the line', 'You can find the pressure ratio at another thrust.'], 'm4.fuel': ['fuel valve', 'How hot is too hot?', 'You can find the gas temperature that brings surge.'], 'm4.derive': ['engine computer', 'Teach the computer', 'You can write the rules in letters.'],
-  design: ['bleed valve', 'Without the bang', 'You can start a worn engine, quickly and safely.'] };
+  design: ['bleed valve', 'Without the bang', 'You can speed up a worn engine, quickly and safely.'] };
 const KEYS = Object.keys(PARTS), SK = KEYS.filter(k => k.startsWith('m4.')), b = await chromium.launch({ args: ['--mute-audio'] });
 const open = async (html, hash = '') => { const c = await b.newContext({ viewport: { width: W, height: H }, hasTouch: W < 600, reducedMotion: 'reduce', colorScheme: 'dark' }), p = await c.newPage(); p.setDefaultTimeout(30000); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
   await c.route(/^http/, r => r.request().url().split('#')[0] === U ? r.fulfill({ contentType: 'text/html', body: html }) : r.abort()); await p.goto(U + hash); await p.waitForFunction(() => window.JetFun && JetFun.made && document.querySelector('#u-home .fun-ms')); await p.waitForTimeout(150); return p; };
