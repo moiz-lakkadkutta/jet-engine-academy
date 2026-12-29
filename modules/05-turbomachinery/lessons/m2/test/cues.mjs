@@ -15,7 +15,7 @@ try {
     for (let i = 0; i < B.length; i++) {
       if (!B[i].fresh || !B[i].cues.length) continue;
       await page.evaluate(i => window.__lesson.go(i), i); await page.waitForTimeout(900);
-      await page.click('#play');
+      const tap = await page.evaluate(i => LESSON.steps[i].find ? LESSON.steps[i].ask.ans : -1, i); if (tap >= 0) await page.click(`.ask .choices button[data-j="${tap}"]`); else await page.click('#play');   // a line that answers a tap is said after the tap
       for (let s = 0; s < B[i].n; s++) {
         await sentence(page, s);
         const st = await page.$$eval('.pic svg [data-at]', els => els.map(e => [+e.dataset.at, e.classList.contains('at')]));
@@ -67,12 +67,13 @@ try {
     await ctx.close(); }
 
   /* (p) keyboard: Tab from the question reaches the answer (the guess, the formula and a number step) */
-  for (const [n, w] of [[2, 390], [4, 390], [5, 1280], [4, 1280], [8, 390], [11, 390], [13, 390]]) {
+  for (const [n, w] of [[2, 390], [4, 390], [5, 1280], [4, 1280], [8, 390], [11, 390], [13, 390], [14, 390], [14, 1280]]) {
     const { page, ctx } = await open(browser, BASE, W.replace('?mute', `?mute#step=${n - 1}`), { width: w, height: w < 1024 ? 844 : 800 }); await page.waitForFunction(() => window.__lesson);
-    await page.click('#next'); await page.waitForTimeout(1200); await page.focus('#askq');
+    if (n === 14 || n === 5) { await page.fill('.ask form input', n === 5 ? '(V2 - V1)/U' : '63.4'); await page.click('.ask form button[type=submit]'); await page.waitForTimeout(400); }   /* the step before it is a question: answer it, then go on */
+    await page.click('#next'); await page.waitForTimeout(1200); { const at = await page.evaluate(() => __lesson.idx()) + 1; ok(`p: Next reaches step ${n} at ${w}`, at === n, `step ${at}`); } await page.focus('#askq');
     const seq = [];
     for (let i = 0; i < 2; i++) { await page.keyboard.press('Tab'); seq.push(await page.evaluate(() => { const e = document.activeElement; return e.id === 'numIn' ? 'input' : e.matches('.ask form button[type=submit]') ? 'check' : e.matches('.ask .choices button') ? 'choice' + e.dataset.j : e.matches('.ask input') ? 'input' : e.id || e.tagName; })); }
-    ok(`p: step ${n} at ${w}: Tab from the question reaches the answer`, n === 2 ? seq.join() === 'choice0,choice1' : seq[0] === 'input', seq.join());
+    ok(`p: step ${n} at ${w}: Tab from the question reaches the answer`, [2, 14].includes(n) ? seq.join() === 'choice0,choice1' : seq[0] === 'input', seq.join());
     await ctx.close(); }
 } finally { await browser.close(); srv.close(); }
 console.log(`m2 cues: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);

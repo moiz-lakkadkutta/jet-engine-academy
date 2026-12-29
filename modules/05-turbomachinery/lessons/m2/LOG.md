@@ -20,3 +20,46 @@
 | Lead: small phones, exam text | with the above | see the commits | The opening picture’s turbine wheel and both titles stand higher, so “300 kJ out” is nearest to its bar (932x430) and the title is clear of the wheel. The exam question gives the list of what to find first and is shorter, with every given value kept. Short phones: a shared fault, m2-KCR-32 |
 | Persona panel round 2, section A (the 3 High) | on top of main ae78768 | see the commit | Step 8 is now steps 8 (what R is, with a question) and 9 (the average swirl, R = 0). Step 11 is now steps 12 (the fan’s rotor) and 13 (the turbine’s rotor, the vanes, with a question): 17 steps. The narration is 640 words (4.00 min at 160 words a minute), from 633 (3.96). The Watch’s time on the page is 12 min, from 10: two more questions. The Do asks for the stage count after the first loading; nothing in the Do or the Watch gives it before (`test/unit-page.mjs`, `test/routes.mjs`). `test/routes.mjs` now fails when a Watch question has no worked route: it passed silently on a value that was not a number |
 | Persona panel round 2, sections B and C | on top of eb6977e | see the commits | Practise: named replies for the slips the testers made, R in percent, an unbracketed root; the full compressor chain is a type of its own (m2.angles has 5 types, from 4); the learner supplies the sign of the swirl out; no compressor problem with a given axial speed slows the flow below a speed ratio of 0.72; turbocharger wheels 20 to 40 mm; one more formula derives R from the rotor’s share. Watch: step 6 says 1.17 times, squared 1.4 (still 640 words, 4.00 min); stations 1 and 2 are explained where the first turbine formula is asked. Do: the chart shows the prediction and marks what the hand work finds; R in percent is free; one live region; the low reaction is in the visible reply; the parts list says “in progress” and “one question left”. The Do’s time is 15 min in both places. Finding 65: the unit, the player and the shell reload the page only from the two reset buttons; nothing else replaces it while a learner answers |
+
+## Missions, an opening, a short Practise and the stage in 3D (28 December 2026)
+
+- **Eight missions** build the test of one turbine stage: shaft, gas channel, moving blades, still vanes, flow probe, speed sensor, computer, disc. Nothing new is stored: a mission is read from the learner's record. The picture never shows two stages, because the Do asks how many there are.
+- **Three right answers finish a skill's mission,** of three types, easy to harder. A miss costs nothing, and an opened solution does not count. The full practice is behind "Practise more until it sticks", unchanged.
+- **The opening** (`fun/open.js`): seven sentences, about 30 s. Facts: `brief.md`, "The opening, fact by fact".
+- **Step 14 asks before it tells.** Where does the slow air break away first? The learner taps the fan or the turbine; the explanation answers that tap.
+- **Captions** follow the words written for the recorded voice. Every step keeps its number of sentences.
+- **What failed first:**
+  - Step 14's picture swelled as a whole when it answered, so its labels touched. It now fades in.
+  - `cues.mjs` and `labels.mjs` stood still at step 14, because it waits for a tap. They tap now. This also showed that "step 5 at 1280" had been measured on step 4, whose question blocks Next; the test now answers it and checks that it arrived.
+  - The wheel in 3D was cut off at the edge, and the word "gas" with it.
+  - The opening told its story in the wrong order ("now three" before "first one").
+  - `visitor.mjs` read hidden labels as visible: Chrome goes on calling an SVG text visible when its group has just been hidden. It now also asks whether the text takes up room.
+  - The button of the 3D stage lay on words at steps 7, 9, 10 and 15 on a phone. It stands beside the chapter's name now; at 9 and 10, where that name is long, the equation makes room.
+  - `stage3d.mjs` did not see a tilt without limits: the lesson had a second copy of the kit's limit. The copy is gone, and the fault is planted in the kit's own.
+  - `phones.mjs` stopped at step 2: a guess is settled by one tap, so the test now taps the right guess on a fresh page.
+  - Step 17 at 360x640: "loading" and "disc stress" ran together (on the page before this change too). They stand further apart.
+  - The Do on small phones: replies ended up to 114 px below the screen, because the box and its reply had no room under the picture. The sheet now rises for them and falls when the model opens or a control is moved. `do-view.mjs` looked at 390x844 only; it now looks at 390x664 and 360x640 too. Before the repair 8 and 16 of its checks failed there. The first version of the repair also raised the sheet on a tall phone, over the chart; the shared `stage-page.mjs` saw it, and `do-view.mjs` now checks it too.
+  - Found by the independent review, and repaired: step 2's replies to a wrong guess ended up to 77 px below a small phone's screen and said two things twice (`phones.mjs` let a tall reply pass; for the guess it asks for all of it now). In the Do, a second answer within 0.3 s, while the sheet was still falling, left its reply up to 185 px below. In 3D at 360x640 the last row of buttons was cut by 10 px. And the 3D's "the blades lie flatter" was not true of the moving blade's front edge at a high ψ; it speaks of the back edges now. Each has a check that failed on the old page.
+- `open.mjs` had two gaps, found by the other lessons' reviews: on a busy computer it could miss its planted clock fault (40 ms, now 400), and it compared a move only with the table's own number. Now three moves may not come before their words can be read; two more planted faults, both seen.
+  - `short.mjs`: the planted fault "kinds that never come up" could slip through by chance; the planted version is now a certain one.
+- **Not tested:** a real phone's speed in 3D, how any voice sounds, and how long a learner really takes.
+
+### The time: about 70 minutes
+
+Counted the way f2's and f3's were: every part once, with three right answers for each skill.
+
+| Part | Counted | Minutes |
+|---|---|---|
+| Review | 3 questions | 5 |
+| Watch | 4 min to listen, 8 questions | 15 |
+| Practise | 6 skills × 3 right answers = 18 problems, about 2 min each | 35 |
+| Do | a prediction, seven numbers by hand, the answer | 15 |
+
+- It is an estimate: nobody has been timed on m2, and 2 minutes a problem is an assumption. **Not counted:** the opening, the stage in 3D, and practising until it sticks.
+
+## The recorded voice (sample/m2-voice, 28 December 2026)
+
+- Hope speaks the opening (29.0 s) and the 17 Watch lines (242.2 s): 20 kbps, 888 kB, page 1.93 MB (at 22 kbps it was 2.01 MB, over the limit). The script that writes `voice.js` and `fun/open-voice.js` refuses a caption whose words are not the recorded ones. Do not run `build-voice.mjs` on this unit: it would record another voice.
+- Captions follow the recording: pauses and commas where she makes them, and step 10 says "R is 1, minus ψ/2" (before: "1 minus ψ over 2"). The opening's times and moves are the recording's, so a visitor without sound sees it at the same pace.
+- `test/open.mjs` holds each of the nine moves against the moment its word is spoken, with a planted fault. `test/phones.mjs` has a new part, `twice`: two wrong answers in one visit, both orders, steps 14 and 16, at 360x640, 375x667 and 390x664, with a planted fault.
+- At 360x640 step 14's reply after two misses ends just above the edge: do not make it longer.
