@@ -5,6 +5,8 @@
 (function () {
 'use strict';
 const LP = window.LP, J = window.JetPics, P = window.M4P = window.M4P || {}, M = window.M4;
+/* the kit prints w as ω, t1 as tan β₁ and T25 as T2₅: names of other lessons. Here w is the corrected flow, t1 a ratio of temperatures, T₂₅ a station (asked of the kit: KCR.md) */
+LP.prettyVar = v => String(v).replace(/\d+$/, d => d.replace(/\d/g, c => '₀₁₂₃₄₅₆₇₈₉'[c]));
 const f = (v, d = 0) => LP.f(v, d).replace(/^-/, '−'), r1 = v => +v.toFixed(1);
 const STYLE = `${J.PICSTYLE}${J.PARTSTYLE}
 svg.m4.m4 text{font:23px var(--f-ui);paint-order:stroke;stroke:var(--stage,var(--surface));stroke-width:5px;stroke-linejoin:round;fill:var(--tri-1,var(--ink))}

@@ -66,13 +66,13 @@ try {
     ok('m: every m4 picture text is at least 14 px at 390 px, and no step is wider than the screen', !small.length, small.join('; '));
     await ctx.close(); }
 
-  /* (p) keyboard: Tab from the question reaches the answer (the guess, the stage count, the formula and number steps) */
-  for (const [n, w] of [[2, 390], [3, 390], [3, 1280], [5, 390], [8, 390], [6, 1280], [8, 1280], [9, 390], [10, 390], [12, 390]]) { const straight = asks.includes(n - 1);   // Next waits on an unanswered question, so a step after one is opened by its address
+  /* (p) keyboard: Tab from the question reaches the answer (the guess, the point's way, the formula, number and valve steps) */
+  for (const [n, w] of [[2, 390], [8, 390], [8, 1280], [4, 390], [6, 390], [4, 1280], [6, 1280], [9, 390], [9, 1280], [10, 390], [12, 390], [12, 1280]]) { const straight = asks.includes(n - 1);   // Next waits on an unanswered question, so a step after one is opened by its address
     const { page, ctx } = await open(browser, BASE, W.replace('?mute', `?mute#step=${straight ? n : n - 1}`), { width: w, height: w < 1024 ? 844 : 800 }); await page.waitForFunction(() => window.__lesson);
     if (!straight) await page.click('#next'); await page.waitForTimeout(1200); await page.focus('#askq');
     const seq = [];
     for (let i = 0; i < 2; i++) { await page.keyboard.press('Tab'); seq.push(await page.evaluate(() => { const e = document.activeElement; return e.id === 'numIn' ? 'input' : e.matches('.ask form button[type=submit]') ? 'check' : e.matches('.ask .choices button') ? 'choice' + e.dataset.j : e.matches('.ask input') ? 'input' : e.id || e.tagName; })); }
-    ok(`p: step ${n} at ${w}: Tab from the question reaches the answer`, [2, 3, 10].includes(n) ? seq.join() === 'choice0,choice1' : seq[0] === 'input', seq.join());
+    ok(`p: step ${n} at ${w}: Tab from the question reaches the answer`, [2, 8, 12].includes(n) ? seq.join() === 'choice0,choice1' : seq[0] === 'input', seq.join());
     await ctx.close(); }
 } finally { await browser.close(); srv.close(); }
 console.log(`m4 cues: ${pass} passed, ${fail} failed`); process.exit(fail ? 1 : 0);
