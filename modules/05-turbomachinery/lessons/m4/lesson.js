@@ -14,7 +14,7 @@ const SRC = ['ESN 011 at take-off and at 30 % of its take-off thrust, at sea lev
   'Saravanamuttoo, Rogers & Cohen, Gas Turbine Theory, ch. 5 and the chapters on off-design running'];
 const tie = [['p|PR|v', 'a|÷|o', 'w|(w × √(T₄/T₂₅))|v', 'e|=|o', 'k|fixed|u']];
 const T4r = LP.fr(['s|T₄ at surge|v'], ['n|T₄ now|v']);
-const both = [[LP.fr(['p|PR|v'], ['w|w √T₄ now|v']), 'e|=|o', LP.fr(['s|PRs|v'], ['v|ws √T₄ at surge|v'])]];   // the rule at the two points: the learner turns it round
+const both = [[LP.fr(['p|PR|v'], ['w|w √T₄ now|v']), 'e|=|o', LP.fr(['s|PRs|v'], ['v|ws √T₄ surge|v'])]];   // the rule at the two points: the learner turns it round
 const corrB = [['c|w|v', 'e|=|o', 'w|W|v', 'x|×|o', LP.fr(['t|√(T/288.15)|v'], ['p|P/101.325|v'])]];
 
 const B = [
