@@ -50,6 +50,7 @@ for (const [id, list] of Object.entries(ROUTES)) {
   ok(/Keep full precision, or at least 4 figures, until the last step/.test(c.JetSkills[id].intro), `${id}: no "at least 4 figures" in the intro`); const range = {};
   for (let n = 0; n < N; n++) {
     const p = c.JetSkills[id].gen(rnd(n * 104729 + 7), {}), v = p.variant, i = +v.split(':')[1], g = p.givens.map(x => x[1]);
+    ok(!p.multi || p.steps.length > 1, `${v}: marked as several steps, but has one: Review would show it with its step open`);
     ok(p.tol <= 0.06 * Math.abs(p.ans), `${v}: answer box wider than 6 %`); ok(Math.abs(p.steps.at(-1).v - p.ans) < 1e-9 * Math.abs(p.ans), `${v}: the last step is not the answer`);
     const e = range[i] = range[i] || [1e99, -1e99, p.sense, p.unit, 0]; e[0] = Math.min(e[0], p.ans); e[1] = Math.max(e[1], p.ans); e[4]++;
     p.givens.forEach(([l, x]) => ok(plain(p.ctx).includes(String(+(+x).toPrecision(6))), `${v}: given "${l}" is not in the question (${x})`));

@@ -12,3 +12,4 @@
 .fun-flies .t4-needle{transform-origin:175px 30px;animation:t4-needle 1.6s ease-in-out infinite alternate}
 @keyframes t4-air{to{stroke-dashoffset:-48}}@keyframes t4-spin{to{transform:rotate(360deg)}}@keyframes t4-needle{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
 @media (max-width:599.98px){.fun-now .fun-pic{height:34px}}
+@media (max-width:359.98px){.u-page .item .chain form.num-row input{width:118px}}   /* a step's box, its unit and Check on one line, so that the note under them and the line after it stay on the screen */
