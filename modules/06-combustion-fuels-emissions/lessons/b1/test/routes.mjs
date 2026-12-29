@@ -1,0 +1,58 @@
+// The rounding rule, tried in every variant of the number skills (unit-page.mjs calls this in the page, so the lessons gate does too).
+// A learner sees only the printed problem. Every taught route is worked with its in-between values in full, to 5, 4 and 3 figures, and
+// typed in full and to 5, 4 and 3 figures: all of it must be right. Every trap must be refused, in full and typed to 3 figures. The routes are written
+// here again, not read from skills.js: a fuel's atoms come from the formula in the question. What is counted (atoms, molecules, the
+// weight of one molecule) is not rounded by anybody on the way, so only what a calculator gives is; a count that comes out whole must be typed whole.
+//   node modules/06-combustion-fuels-emissions/lessons/b1/test/routes.mjs [problems for each skill]     without a browser, with three planted faults
+export const routes = n => {
+  let s = 20261229; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, sf = (v, k) => v ? +v.toPrecision(k) : 0, bad = {}, vs = {}, c = { problems: 0, routes: 0, steps: 0, traps: 0, three: 0, whole: 0, close: 0, raw: 0 };
+  const note = (k, x) => { (bad[k] = bad[k] || []).push(x); };
+  const ox = q => (q.x + q.y / 4) * 32 / q.w, per = { co2: q => q.x * 44 / q.w, water: q => q.y / 2 * 18 / q.w, oxygen: ox };   // for 1 kg of fuel
+  const weigh = k => (R, q) => ({ 'for 1 kg first': q.F * R(per[k](q)) });
+  const R_ = {
+    'count.oxygen': (R, q) => ({ 'one molecule first': q.N * (q.x + q.y / 4), 'atoms first': R(q.N * (2 * q.x + q.y / 2)) / 2, 'carbon, then hydrogen': q.N * q.x + R(q.N * q.y / 4) }), 'count.water': (R, q) => ({ 'one molecule first': q.N * (q.y / 2), 'all the hydrogen first': R(q.N * q.y) / 2 }),
+    'count.back': (R, q) => ({ 'atoms first': (2 * q.a + q.b) / 2, 'water’s half first': q.a + q.b / 2 }), 'count.left': (R, q) => ({ 'used, then left': q.G - q.N * (q.x + q.y / 4) }),
+    'weigh.co2': weigh('co2'), 'weigh.water': weigh('water'), 'weigh.oxygen': weigh('oxygen'),
+    'weigh.sum': (R, q) => ({ 'out, less the fuel': R(q.c + q.h) - q.F }), 'weigh.back': (R, q) => ({ 'CO₂ of 1 kg first': q.c / R(per.co2(q)) }),
+    'air.per': (R, q) => ({ 'for 1 kg first': q.F * R(R(ox(q)) / q.g), 'all the oxygen first': R(q.F * R(ox(q))) / q.g }), 'air.fit': (R, q) => ({ 'air of 1 kg first': q.A / R(R(ox(q)) / q.g), 'fuel–air ratio first': q.A * R(1 / R(R(ox(q)) / q.g)), 'its oxygen first': R(q.A * q.g) / R(ox(q)) }),
+    'air.flow': (R, q) => ({ 'oxygen first': R(q.F * q.o) / q.g, 'air of 1 kg first': q.F * R(q.o / q.g) }), 'air.most': (R, q) => ({ 'oxygen first': R(q.A * q.g) / q.o, 'air of 1 kg first': q.A / R(q.o / q.g) }),
+    /* φ two ways: the air needed ÷ the air there is, and the Watch's own words: the fuel you have ÷ the fuel the air can burn */
+    'phi.phi': (R, q) => ({ 'air needed first': R(q.F * q.L) / q.A, 'fuel–air ratio first': R(q.F / q.A) * q.L, 'fuel the air can burn first': q.F / R(q.A / q.L) }),
+    'phi.left': (R, q) => ({ 'φ first': 100 - 100 * R(R(q.F * q.L) / q.A), 'spare air first': 100 * R(q.A - R(q.F * q.L)) / q.A, 'fuel the air can burn first': 100 - 100 * R(q.F / R(q.A / q.L)) }), 'phi.air': (R, q) => ({ 'air for φ = 1 first': R(q.F * q.L) / q.p }),
+    'phi.core': (R, q) => ({ 'both airs first': R(q.F * q.L) / R(q.A * (1 - q.k / 100)), 'fuel the air can burn first': q.F / R(R(q.A * (1 - q.k / 100)) / q.L) })
+  };
+  const K = [[/^fuel molecules/, 'N'], [/^H atoms/, 'hh'], [/^C atoms/, 'cc'], [/^O₂ molecules/, 'G'], [/^CO₂ molecules/, 'a'], [/^H₂O molecules/, 'b'], [/^(carbon|hydrogen|oxygen) atom/, 'atom'], [/^oxygen in air/, 'g'], [/^oxygen for 1 kg/, 'o'], [/^air for 1 kg/, 'L'], [/^fuel( flow)?$/, 'F'], [/^CO₂( out)?$/, 'c'], [/^water out/, 'h'], [/^air( through the core)?$/, 'A'], [/^cooling/, 'k'], [/^φ$/, 'p']];
+  const sub = t => t ? +[...t].map(z => '₀₁₂₃₄₅₆₇₈₉'.indexOf(z)).join('') : 1;
+  /* the guided boxes: each value worked from the ones before it, as printed (4 figures) or kept to 3 */
+  const G = { 'count.water': (q, a) => [, q.N * a[0]], 'count.back': (q, a) => [, a[0] / 2], 'count.left': (q, a) => [, q.N * a[0], q.G - a[1]], 'count.oxygen': (q, a) => a.length > 2 ? [, , q.N * (a[0] + a[1])] : [, q.N * a[0]], 'weigh.sum': (q, a) => [, a[0] - q.F], 'weigh.back': (q, a) => [, q.x * 44 / a[0], q.c / a[1]],
+    'air.flow': (q, a) => [, a[0] / q.g], 'air.most': (q, a) => [, a[0] / q.o], 'air.per': (q, a) => [, (q.x + q.y / 4) * 32 / a[0], a[1] / q.g, q.F * a[2]], 'air.fit': (q, a) => [, (q.x + q.y / 4) * 32 / a[0], a[1] / q.g, q.A / a[2]],
+    'phi.phi': (q, a) => [, a[0] / q.A], 'phi.left': (q, a) => [, a[0] / q.A, 100 - 100 * a[1]], 'phi.air': (q, a) => [, a[0] / q.p], 'phi.core': (q, a) => [, , a[1] / a[0]] };
+  for (const [k, w] of [['co2', 44], ['water', 18], ['oxygen', 32]]) G['weigh.' + k] = (q, a) => [, , a[1] * w / a[0], q.F * a[2]];
+  const COUNTED = /^count\.|^weigh\.(sum)$/, IDS = ['b1.count', 'b1.weigh', 'b1.air', 'b1.phi'];
+  for (const id of IDS) for (let i = 0; i < n; i++) {
+    const p = JetSkills[id].gen(r, { solo: i % 5 > 0, first: i % 5 === 0 }), q = {}, nm = `${id} ${p.variant}`, ty = id.slice(3) + '.' + p.m; c.problems++; vs[p.variant] = 1; if (!R_[ty]) { note(`${nm}: no route written for it`, ty); continue; }
+    p.givens.forEach(([l, v]) => { const k = K.find(([re]) => re.test(l)); if (!k) note(`${nm}: unread given`, l); else { q[k[1]] = sf(v, 5); if (Math.abs(sf(v, 5) - v) > 1e-9 * Math.abs(v)) note(`${nm}: a given has more figures than are printed`, `${l}: ${v}, printed ${sf(v, 5)}`); if (/molecules/.test(l) && !Number.isInteger(v)) note(`${nm}: the question gives a part of a molecule`, `${l}: ${v}`); } }); if (q.g) q.g /= 100;
+    const m = /\b(C[₀-₉]*)?(H[₀-₉]*)(?![₀-₉]*O)/.exec(p.ctx.replace(/H₂O|CO₂/g, '')); if (m) { q.x = m[1] ? sub(m[1].slice(1)) : 0; q.y = sub(m[2].slice(1)); q.w = 12 * q.x + q.y; } else if (/^count\.(oxygen|water|left)|^weigh\.(co2|water|oxygen|back)|^air\.(per|fit)/.test(ty)) { note(`${nm}: no formula in the question`, p.ctx); continue; }
+    if (q.hh !== undefined && q.hh !== q.y || q.cc !== undefined && q.cc !== q.x) note(`${nm}: the atoms given are not the formula's`, `${q.cc}, ${q.hh}`);
+    const said = (v, traps, a = p.ans, tol = p.tol) => { const t = LP.nearestTrap(v, traps, tol); return t && Math.abs(v - t[0]) < Math.abs(v - a) ? t[1] : ''; };   // as the page does: a slip is named only when it lies nearer than the answer
+    /* a count that comes out whole is asked for as a whole number: it must be typed to the last figure, and its 3-figure value is refused */
+    const count = id === 'b1.count', whole = !!p.whole; if (whole !== (count && Number.isInteger(p.ans))) note(`${nm}: marked whole and is not, or the other way round`, `${p.ans}, ${p.whole}`); if (whole) { c.whole++; if (sf(p.ans, 3) !== p.ans && Math.abs(sf(p.ans, 3) - p.ans) <= p.tol) note(`${nm}: a whole number taken when rounded`, `${sf(p.ans, 3)} for ${p.ans}`); }
+    for (const f of count ? [0] : [0, 5, 4, 3]) for (const [w, v] of Object.entries(R_[ty](f ? y => sf(y, f) : y => y, q))) for (const t of whole ? [v] : [v, sf(v, 5), sf(v, 4), sf(v, 3)]) { c.routes++; if (f === 3) c.three++;
+      if (Math.abs(t - p.ans) <= p.tol) continue; note(`${nm}: ${w}, ${f || 'all'} figures`, `${t} for ${p.ans} ± ${p.tol}, got "${said(t, p.traps)}"`); }
+    p.steps.forEach((e, k) => { if (e.whole || whole && k === p.steps.length - 1) { if (Math.abs(e.v - Math.round(e.v)) > 1e-9) note(`${nm}: box ${k + 1} asks for a whole number`, e.v); return; } if (Math.abs(sf(e.v, 3) - e.v) > (e.tol || Math.abs(e.v) * 0.01)) note(`${nm}: box ${k + 1}, right to 3 figures`, `${sf(e.v, 3)} for ${e.v}`); });
+    const st = p.steps; if (!G[ty]) note(`${nm}: its boxes are not tried`, ty); else for (const f of [4, 3]) { if (f === 3 && COUNTED.test(ty)) continue; G[ty](q, st.map(e => e.whole ? e.v : sf(e.v, f))).forEach((v, k) => { c.steps++; const e = st[k], tol = e.tol || Math.abs(e.v) * 0.01; if (Math.abs(v - e.v) > tol) if (f === 3 && k > 0 && Math.abs(v - e.v) <= Math.abs(e.v) * 0.01 && !said(v, e.traps, e.v, tol)) c.close++; else note(`${nm}: box ${k + 1}, ${f} figures before it`, `${v} for ${e.v}`); }); }
+    for (const [who, e, a] of [['answer', p, p.ans], ...st.map((e, k) => [`box ${k + 1}`, e, e.v])]) for (const [t, m] of e.traps || []) for (const v of [t, ...(who === 'answer' ? [sf(t, 3)] : [])]) { c.traps++; if (Math.abs(v - a) <= (e.tol || Math.abs(a) * 0.01)) note(`${nm}: ${who}, trap let through`, `${v} for ${a}: ${m.slice(0, 50)}`); }
+  }
+  /* the generator's own output, before the runtime filters it: a trap that equals the answer, or falls inside its tolerance, would be marked right */
+  for (const id of IDS) for (let i = 0; i < n; i++) { const p = JetSkills[id].raw(r, { solo: i % 3 > 0, first: i % 3 === 0 }); c.raw++;
+    for (const [who, e, a] of [['answer', p, p.ans], ...p.steps.map((e, k) => [`box ${k + 1}`, e, e.v])]) for (const [t, m] of e.traps || []) { const tol = Math.max(e.tol || Math.abs(a) * 0.01, who === 'answer' ? 0.5 * 10 ** (Math.floor(Math.log10(Math.abs(a))) - 2) : 0); if (Math.abs(t - a) <= tol) note(`${id} ${p.m} as generated: ${who}, a wrong method gives the right answer`, `${t} for ${a}: ${m.slice(0, 50)}`); } }
+  return { ...c, variants: Object.keys(vs).length, bad: Object.entries(bad).map(([k, v]) => `${k} × ${v.length} (${v[0]})`) };
+};
+if (typeof process !== 'undefined' && process.argv && import.meta.url === (await import('node:url')).pathToFileURL(process.argv[1] || '').href) {
+  const vm = (await import('node:vm')).default, { readFileSync } = await import('node:fs'), { createRequire } = await import('node:module'), { ROOT, RUNTIME_SCRIPTS } = await import('../../../../../kit/lesson/paths.mjs');
+  const run = (n, plant) => { const x = { JetRef: createRequire(import.meta.url)(ROOT + 'kit/reference/reference.js'), console, document: { readyState: 'loading', addEventListener() {} }, queueMicrotask() {} }; x.window = x; vm.createContext(x); vm.runInContext('{ let s = 7; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647; }', x);
+    for (const f of [...RUNTIME_SCRIPTS.filter(f => /player\.js$|skills-runtime\.js$/.test(f)).map(f => ROOT + f), new URL('../skills.js', import.meta.url)]) { let t = readFileSync(f, 'utf8'); if (plant && /\/b1\/skills\.js$/.test(String(f))) { if (t.split(plant[0]).length !== 2) throw new Error('planted fault finds no place: ' + plant[0]); t = t.replace(plant[0], () => plant[1]); } vm.runInContext(t, x); } return vm.runInContext(`(${routes})(${n})`, x); };
+  const n = +process.argv[2] || 2000, r = run(n), was = Object.keys(r.bad).length; r.bad.forEach(m => console.log('FAIL ' + m)); let fail = was + (r.variants !== 48), seen = 0; if (r.variants !== 48) console.log(`FAIL ${r.variants} variants drawn, want 48`);
+  for (const [what, a, z, says] of [['working kept to 3 figures forgotten', 'const ways = [v => v, ...[5, 4, 3]', 'const ways = [v => v, ...[5]', /, 3 figures ×/], ['a quarter taken for the oxygen in the air', 'WO = 32, OX = 0.233', 'WO = 32, OX = 0.25', /b1\.air/], ['whole counts not marked', 'p.whole = true;', '', /marked whole/]]) { const b = run(300, [a, z]).bad; if (b.some(m => says.test(m) && !r.bad.includes(m))) seen++; else { fail++; console.log(`FAIL planted: ${what} is not seen`); } }
+  console.log(`b1 routes: ${r.problems} problems in ${r.variants} variants, ${r.routes} routes typed (${r.three} from 3-figure values; ${r.whole} whole answers, typed whole), ${r.steps} boxes, ${r.traps} traps, ${r.raw} as generated; ${seen} of 3 planted faults seen; ${fail} failed`); process.exit(fail ? 1 : 0);
+}
