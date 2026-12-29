@@ -61,7 +61,7 @@ const RIGHT = 'right = id => Math.min(NEED, sk(id).right || 0)', plants = [
   ['reload', 'after a reload the old rules are back', "D.querySelector('#practise .item')", "D.querySelector('.u-part[data-part=\"practise\"] .item')", /the mission goes on/],
   ['both', 'mastered, and not said', 'This answer also <strong>masters the skill</strong>.', '', /says both/],
   ['old', 'a finished mission starts again', 'finished = id => !!ORDER[id] && (!!sk(id).mastered || right(id) >= NEED)', 'finished = id => !!sk(id).mastered', /opens at the first|full practice|counts/],
-  ['other', 'the worked example is the question itself', (/^ *if \(plain && window\.JetFun.*$/m.exec(HTML) || ['(the line is not there)'])[0], '', /another formula than the one asked/],
+  ['other', 'the worked example is the question itself', 'const F = window.JetFun, own = F && F.offMission, avoid', 'const F = window.JetFun, own = null, avoid', /another formula than the one asked/],
   ['home', 'the home sends a finished learner back to Practise', "a.href = '#do';", '', /finished, not mastered/],
   /* whichever button draws the next problem: "Practise more" draws outside `drawing`, and could show the last kind by luck */
   ['full', 'kinds that never come up', 'if (!drawing || !running(id)) return -1;', 'if (ORDER[id] && finished(id)) return 0; if (!drawing || !running(id)) return -1;', /whole list|full stopped/]

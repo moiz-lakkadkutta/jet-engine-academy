@@ -4565,9 +4565,6 @@ S['s1.derive'] = {
       { m: 'join', ctx: 'A ring holds N blades that each pull with F. Each cut face of the ring carries T = N × F ÷ (2π), and has the area A. Write the stress s = T ÷ A using N, F and A.', ask: 's =', expr: 'N*F/(2*pi*A)', vars: vars('N F A'),
         traps: [['N*F/(2*A)', 'Keep π: the pulls point in all directions.'], ['N*F*A/(2*pi)', 'Divide by the area A, do not multiply.'], ['N*F/(pi*A)', 'Keep the 2: two cut faces share the force.'], ['F/(2*pi*A)', 'All N blades pull on the ring.']], hints: ['Put N × F ÷ (2π) in the place of T.', 'Then divide by A: it goes below the line too.'], work: ['s = T ÷ A', 'Put in T = N × F ÷ (2π):', 's = N × F ÷ (2π × A)'], show: 's = N × F ÷ (2π × A)' }
     ];
-
-    const plain = !o || !Object.keys(o).length;
-    if (plain && window.JetFun && window.JetFun.kind && window.JetFun.kind('s1.derive', list) >= 0) { const i = Math.floor(r() * list.length); K.LASTV = 's1.derive:' + i; K.LASTN = list.length; return list[i]; }
     return pv('s1.derive', list, o);
   }
 };
