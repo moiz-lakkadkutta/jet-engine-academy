@@ -1,6 +1,6 @@
 // No label of a stage picture may be hidden for lack of room (unit.js `declutter` gives such a label the class u-off), moved more than half
 // its own height from the place it is drawn at, or lie on another label. Every Watch step with every part of its picture shown, before and
-// after the answer, and the picture beside the home, Review, Practise and Do, on the unit page built in memory. 640 x 400 is 200 % zoom on a small laptop.
+// after the answer, and the picture beside the home, Review (once more with f2's graph), Practise and Do, on the unit page built in memory. 640 x 400 is 200 % zoom on a small laptop.
 //   node modules/00-foundations/lessons/f4/test/labels.mjs [--steps 7,8] [--sizes 375x667] [--shots folder] [--dark] [--jobs 6]
 // The sizes are independent and mostly wait for pictures to settle, so several are open at once (--jobs), each in its own browser context.
 import { serve, open, chromium } from './serve.mjs';
@@ -24,6 +24,11 @@ each(pick(WATCH), async ([w, h]) => { const { page: p, ctx, errors } = await ope
   if (errors.length) { bad++; console.log('FAIL page errors: ' + errors.join('; ')); } await ctx.close(); });
 if (!only.length) each(pick(PARTS).flatMap(z => ['home', 'review', 'practise', 'do'].map(part => [...z, part])), async ([w, h, part]) => { const { page: p, ctx, errors } = await open(b, BASE, PAGE + '?mute=1' + (part === 'home' ? '' : '#' + part), { width: w, height: h, dark: A.includes('--dark') }); await p.waitForTimeout(1500); await judge(p, w, h, part, false);
   if (part === 'do') for (const k of [0, .5, 1]) { if (await p.evaluate(k => { const m = document.querySelector('#do .model'), g = m && m.querySelector('input[type=range]'); if (!g) return false; m.hidden = false; g.value = +g.min + k * (g.max - g.min); g.dispatchEvent(new Event('input', { bubbles: true })); return true; }, k)) { await p.waitForTimeout(400); await judge(p, w, h, `do at ${k * 100} percent`, false); } }
+  if (errors.length) { bad++; console.log('FAIL page errors: ' + errors.join('; ')); } await ctx.close(); });
+/* Review draws its question by chance: here f2's fuel graph, on purpose, with the curve ending in the top right corner, where the axis title comes closest to it */
+if (!only.length) each(pick(PARTS), async ([w, h]) => { const { page: p, ctx, errors } = await open(b, BASE, PAGE + '?mute=1', { width: w, height: h, dark: A.includes('--dark') }); await p.waitForTimeout(400);
+  await p.evaluate(() => { const s = window.JetSkills['f2.slope'], g = s.gen; s.gen = (...a) => { let q; for (let i = 0; i < 20000; i++) { q = g.apply(s, a); if (q.graph && Math.max(q.graph.j1, q.graph.j2) === 6 && Math.max(q.graph.i1, q.graph.i2) === 6) return q; } return q; }; location.hash = '#review'; }); await p.waitForTimeout(1800);
+  if (await p.evaluate(() => [...document.querySelectorAll('svg.f2g')].some(e => e.getClientRects().length))) await judge(p, w, h, 'review, the graph', false); else { bad++; console.log(`FAIL ${w} x ${h}: the graph question did not come`); }
   if (errors.length) { bad++; console.log('FAIL page errors: ' + errors.join('; ')); } await ctx.close(); });
 await Promise.all(Array.from({ length: JOBS }, async () => { while (tasks.length) await tasks.shift()(); }));
 await b.close(); srv.close(); console.log(`f4 labels: ${clean} passed, ${bad} failed  (${looks} views, ${seen} labels)`); process.exit(bad ? 1 : 0);
