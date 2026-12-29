@@ -12,12 +12,12 @@ Unit id `t2` · module `02-thermofluids` · exit level **L2**. Topic bank row t2
 
 At cruise, ESN 011 burns fuel worth 26.5 MW. Its thrust does 9.5 MW of work on the aircraft. The first law says the other 17 MW still exist, so why can't the engine have them back? The calculation answers it in two parts. Heat brings entropy in, work carries none out, so at least 3.9 MW must leave as heat, even from a perfect engine. The rest goes to the moving wake and to entropy the engine makes itself, and the learner computes the fan's share.
 
-## Watch (≤ 4 min to listen, about 10 with the questions)
+## Watch (≤ 4 min to listen, about 13 with the questions)
 
 | Ch | Steps | What happens |
 |---|---|---|
 | 0 · 17 MW | hook, guess | Fuel power, thrust power, the missing 17 MW. Guess why it cannot all come back (never marked) |
-| 1 · One way only | 3 | A film of cooling tea, played backwards: the energy books balance both ways, yet only one happens. Entropy moved = heat ÷ temperature; the same heat counts for more where it is colder. A cooler's air loses entropy: is the law broken? (choice) |
+| 1 · One way only | 3 | A film of cooling tea, played backwards. The learner first says which film breaks the first law (choice), then hears it: the energy adds up both ways, yet only one happens. Entropy moved = heat ÷ temperature; the same heat counts for more where it is colder. A cooler's air loses entropy: is the law broken? (choice) |
 | 2 · The ceiling | 4 | Work carries no entropy, so heat must leave. The learner **derives** 1 − Tc/Th (formula), then computes the least heat ESN 011 must throw away (number). What the ceiling does and does not cover |
 | 3 · Your turn | 4 | Entropy of a gas: warming adds, squeezing subtracts. The learner computes the fan's entropy rise (number), compares with a perfect fan (choice), and sees the lost work |
 | end | 1 | Practise, then the design task |
@@ -25,6 +25,30 @@ At cruise, ESN 011 burns fuel worth 26.5 MW. Its thrust does 9.5 MW of work on t
 Every number from calc.js (JetRef + declared assumptions). Spoken sentences ≤ 20 words, `data-at` / `data-hi` cues on every picture.
 
 **Misconceptions named and refuted:** "energy gets used up"; "entropy is just disorder"; "better engineering could reach 100 %"; "entropy can never fall anywhere".
+
+## The lesson as a story you build (28 December 2026)
+
+Nothing of the lesson is gone: every Watch step, skill id, problem type and the Do are the same. The spoken texts say the same in the words of the recording. Two were made clearer before it (steps 3 and 14): step 3 has a short prompt before its question, step 14 says "take the entropy made, and multiply it by the outside temperature".
+
+- **Missions** (`fun/missions.js`): eight parts of a second engine that lives on ESN 011's hot exhaust, the one the Do designs. Watch: exhaust duct. `t2.ds`: gauges. `t2.perfect`: turbine. `t2.heat`: boiler. `t2.ceiling`: cooler. `t2.lost`: generator. `t2.derive`: pump. The Do: thermostat. With all eight it runs and lights a small town.
+- **Shorter Practise:** three right answers of three types finish a mission. The full practice stands behind "Practise more".
+- **Step 3 asks before it tells:** which film breaks the first law, only the backwards one, neither, or both? Until the right tap the prompt is silent beside a recording (`fun/quiet.js`), and the picture and the screen reader keep the answer back.
+- **3D, "Try to keep it all"** (`fun/keep3d.js`, steps 6 and 9): 20 pieces of heat arrive with 5 balls of entropy. Take all 20 as work and the balls stay inside; after two turns the engine stops. A ball leaves only with heat: 3, 2 or 1 pieces, for a mild, cold or icy side. At step 9 the two temperatures are real (ESN 011's), and the least share that must leave follows Tc/Th. The pieces, the balls and the first form's cold sides are made up, and its panel says so.
+- **The opening's true story:** Sadi Carnot, Paris 1824. It asks "Is there a limit?" and does not answer: that is the guess of step 2. Source: Carnot, *Réflexions sur la puissance motrice du feu*, Paris (Bachelier) 1824, in R. H. Thurston's English edition, *Reflections on the Motive Power of Heat*, New York (Wiley) 1890.
+
+| In the opening | In the source | Page |
+|---|---|---|
+| Paris, 1824; steam changes the world | the steam engines "seem destined to produce a great revolution in the civilized world" | 37 (note), 38 |
+| they pump water out of mines and push ships across the sea | "works our mines, impels our ships"; the "difficulty of drainage"; "across the arms of the sea" | 38, 39, 40 |
+| people make them better almost by chance | "the attempts to improve them are still directed almost by chance" | 42 |
+| a young engineer | born 1 June 1796, so 27 or 28 years old; trained for the engineer corps; "his vocation of engineer" | 20, 25, 26 |
+| is there a limit? | "whether the possible improvements in steam-engines have an assignable limit" | 42 |
+| a thin book, hardly anyone notices | "this small brochure"; it "escaped notice at the time" | 31, 5 |
+| the answer holds for every engine that runs on heat | "applicable not only to steam-engines but to all imaginable heat-engines"; the motive power "is fixed solely by the temperatures of the bodies" | 43 to 44, 68 |
+
+Not said, because the source says otherwise: that Carnot was the first to ask ("The question has often been raised", page 42). And one thing the lesson corrects without naming it: Carnot still took heat for a substance that is never used up. That was wrong (page 5); the limit was right.
+
+**The voice:** the opening and the Watch are spoken by Hope (ElevenLabs, voice uYXf8XasLslADfZ2MB4u, eleven_v4), one clip a step: `fun/open-voice.js` and `voice.js`, both written by a script from the finished recordings, never by hand and never by `build-voice.mjs`. Replies, hints and "Explain again" are text only. Without the two files the browser's voice reads everything. If a recording is broken or refused, the opening goes on in silence, and the Watch says so and offers to try again.
 
 ## Skills (6)
 

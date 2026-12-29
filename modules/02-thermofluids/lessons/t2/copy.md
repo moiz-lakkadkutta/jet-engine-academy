@@ -5,12 +5,12 @@
 ## Watch
 
 - **Title:** Why can’t we have it all back?
-- **Tag:** t2 · Watch · 4 min to listen, about 12 with the questions
+- **Tag:** t2 · Watch · 4 min to listen, about 13 with the questions
 - **Chapters:** 17 MW / One way only / The ceiling / Your turn
 
 ### Step 1
 
-- **Spoken:** ESN 011 is at cruise, burning fuel worth 26.5 megawatts. Its thrust does 9.5 megawatts of work. The first law says energy is never lost. The other 17 megawatts still exist. Why can’t the engine have them back?
+- **Spoken:** ESN 011 is at cruise, burning fuel worth 26.5 megawatts. Its thrust does 9.5 MW of work. The first law says energy is never lost. So the other 17 MW still exist. Then why can’t the engine have them back?
 - **Explain again:** Fuel power is fuel flow times heating value. Thrust power is thrust times flight speed: 9.5 MW, about 36 % of the fuel. The rest warms the air behind the aircraft and stirs it. The widths show power: the real fuel pipe is thin. About a sixth of the 17 MW leaves in the fan’s air. Every joule can be accounted for. This lesson is about why accounting for it is not the same as having it back.
 - **Picture labels:** fuel / 26.5 MW / engine / thrust power / 9.5 MW / still exists / never all work / 17 MW
 - **Picture description:** ESN 011 cut open at cruise, with its power drawn as streams. Fuel worth 26.5 megawatts goes into the engine. 9.5 megawatts of thrust power push the aircraft forward, through the engine’s mount. The other 17 megawatts leave at the back and spread out in the air behind, but still exist.
@@ -18,19 +18,26 @@
 
 ### Step 2
 
-- **Spoken:** Guess first. Why can’t we have it all?
+- **Spoken:** Guess first! Why can’t we have it all?
 - **Picture labels:** fuel / 26.5 MW / engine / thrust power / 9.5 MW / still exists / never all work / 17 MW
 - **Picture description:** ESN 011 cut open at cruise, with its power drawn as streams. Fuel worth 26.5 megawatts goes into the engine. 9.5 megawatts of thrust power push the aircraft forward, through the engine’s mount. The other 17 megawatts leave at the back and spread out in the air behind, but still exist.
 - **Description, answered:** ESN 011’s power at cruise. The other 17 megawatts still exist, but heat can never all become work.
 - **Question:** The other 17 MW still exist, in the air behind the engine. Why can’t the engine turn all of it into thrust power?
-- **Choice 1:** It could: today’s engines are just not good enough yet → Better engines do win some of it back. But there is a part no engine can ever win, and you can calculate it.
-- **Choice 2:** The energy gets used up inside the engine → Energy is never used up: that is the first law. All of it can still be found, mostly as warm air.
+- **Choice 1:** It could: today’s engines are just not good enough yet → Better engines win some back, but never all.
+- **Choice 2:** The energy gets used up inside the engine → Energy is never used up. It is still there, mostly as warm air.
 - **Choice 3 (right):** Heat can never all be turned into work, by any engine
-- **After the answer:** Energy is never used up, and better design wins back only part of it. No engine, however good, can turn all of its heat into work. That is the second law of thermodynamics. The rest of this lesson shows why, and how much is out of reach.
+- **After the answer:** No engine, however good, can turn all of its heat into work. That is the second law of thermodynamics.
 
 ### Step 3
 
-- **Spoken:** Film a hot cup of tea going cold. Its heat spreads into the room. Now play the film backwards. The heat gathers again, and the tea turns hot. The first law allows both. So energy can’t tell us which is real. We need a second quantity: entropy. It measures how far energy has spread, to where it can do less.
+- **Prompt, before the answer:** Here is a film of hot tea. It goes cold. Beside it, the same film runs backwards.
+- **Question:** Energy is never made and never lost. Which film breaks that law?
+- **Choice 1:** Only the backwards film → It looks very odd, yes. But count the heat: the tea gains it, and the room gives it. Is any missing?
+- **Choice 2 (right):** Neither of them
+- **Choice 3:** Both of them → When tea cools, its heat goes into the room. It has moved, but it is not lost. Now count the backwards film too.
+- **Hints:** Follow the heat. Where is it before, and where is it after? / In one film the tea gives heat to the room. In the other, the room gives it back.
+- **After the answer:** Neither. In both films the heat only moves between the tea and the room. None is made and none is lost.
+- **Spoken, after the answer:** Film a hot cup of tea going cold. Its heat spreads into the room. Now play the film backwards. The heat gathers again... and the tea turns hot! The first law allows both. So energy can’t tell us which film is real. We need a second quantity: entropy. It measures how far energy has spread, to where it can do less.
 - **Explain again:** In the backwards film, not one joule is created or destroyed. The room gives up exactly the heat that the tea gains. So the first law has no objection. But nobody has ever seen it happen. Nature has a direction, and energy alone cannot tell you which way it points. Entropy can: it rises when energy spreads out to where it is cooler and can do less.
 - **Picture labels:** forwards / backwards / energy: ✓ / energy: ✓ / real / never
 - **Sign in the picture:** two drawn triangles that point left, beside “backwards”: the rewind sign. It is a shape, not a letter.
@@ -38,7 +45,7 @@
 
 ### Step 4
 
-- **Spoken:** Take the heat that moves. Divide it by the temperature it moves at, in kelvin: that is the entropy it carries. The hot tea loses entropy. The cooler room gains more, because the same heat counts for more where it is colder. The total goes up. Backwards, it would fall. That never happens.
+- **Spoken:** Take the heat that moves. Divide it by the temperature it moves at, in kelvin: that is the entropy it carries. The hot tea loses entropy. But the cooler room gains more, because the same heat counts for more where it is colder. So the total goes up. Backwards, it would fall. And that never happens.
 - **Explain again:** Kelvin is degrees Celsius plus 273.15. Say 1,000 J leaves the tea. At 353.15 K the tea loses 2.83 J/K. The room, at 293.15 K, gains 3.41 J/K. So 0.58 J/K of entropy has been made, and no energy. That is the second law: the total entropy can stay the same or rise, never fall. You may have heard that entropy is disorder. Spreading is a better picture. Why divide? A little heat changes a cold thing more than a hot one, so each joule must count for more where it is cold. The rule holds while the temperature stays steady: here, for a small amount of heat.
 - **Picture labels:** tea, 80 °C / 353 K / room, 20 °C / 293 K / 1,000 J / −2.83 / +3.41 / made: +0.58 J/K
 - **Picture labels, on a phone:** tea, 353 K / room, 293 K / 1,000 J / −2.83 / +3.41 / made: +0.58 J/K
@@ -46,29 +53,29 @@
 
 ### Step 5
 
-- **Spoken:** A cooler takes heat out of hot air, and the air’s entropy falls. Has it broken the law?
-- **Explain again:** A fridge does the same to your food. The food’s entropy falls, the kitchen’s rises by more, and the electricity pays for it.
+- **Spoken:** A cooler takes heat out of hot air, and the air’s entropy falls. Has it broken the second law?
+- **Explain again:** A fridge does the same to your food. The food’s entropy falls, the kitchen’s rises by more, and the electricity pays for it. The law applies to everything the heat touches: tea, coolers, engines, you.
 - **Picture labels:** hot air / cold water / entropy / air / ? / water
 - **Picture description:** A cooler. Hot air flows through and leaves cooler; its heat goes down into cold water. The air’s entropy falls. What happens to the water’s?
 - **Description, answered:** A cooler. The air’s entropy falls, and the colder water’s entropy rises by more, so the total rises.
 - **Question:** A cooler takes heat out of hot air, and passes it to cold water. The air’s entropy falls. Has the cooler broken the second law?
 - **Choice 1 (right):** No: the water gains more entropy than the air loses
-- **Choice 2:** Yes: entropy can never fall → The entropy of one part can fall. It is the total, of everything the heat touches, that never does.
-- **Choice 3:** No: the law only applies to engines → The law applies to everything: tea, coolers, engines, you. Look at where the air’s heat goes.
+- **Choice 2:** Yes: entropy can never fall → One part’s entropy can fall. The total never does.
+- **Choice 3:** No: the law only applies to engines → The law covers everything. Look at where the air’s heat goes.
 - **Hint 1:** The same heat leaves the air and enters the water. Which of the two is colder?
-- **After the answer:** The same heat leaves warm air and enters colder water, so it counts for more on the water’s side. One part’s entropy may fall, but only if another part gains at least as much. Always add up everything.
+- **After the answer:** The same heat leaves warm air and enters colder water, where it counts for more. One part’s entropy may fall only if another part gains at least as much. Always add up everything.
 
 ### Step 6
 
-- **Spoken:** Now an engine that turns heat into work. The heat arrives carrying entropy. The work leaves by a turning shaft, and carries none. But entropy can’t be destroyed, and in a steady engine it can’t pile up. It must go out with some heat, into the cold air. So no engine can turn all its heat into work.
+- **Spoken:** Now an engine that turns heat into work. The heat arrives carrying entropy. The work leaves by a turning shaft, and carries none. But entropy can’t be destroyed... and in a steady engine, it can’t pile up. It must go out with some heat, into the cold air. So no engine can turn all its heat into work.
 - **Explain again:** Heat always carries entropy: the heat divided by the temperature it moves at. A turning shaft or a lifted weight has none, because all of its energy moves together. So picture entropy as luggage that arrives with the heat. In this engine the only door out is the cold side, where it leaves with heat. A real jet engine is open: its entropy leaves with the exhaust gas, and the outside air then cools that gas. So we can treat ESN 011 as a heat engine that gives its waste heat to the outside air. Cold air helps: the colder it is, the less heat it takes to carry the same entropy.
 - **Picture labels:** engine / hot gas / work: no dots / cold air / entropy
 - **Picture description:** A heat engine. Heat flows in from hot gas, carrying entropy, drawn as five dots. Work leaves by a shaft and carries no dots. The same five dots leave with a thinner stream of heat, into the cold air.
 
 ### Step 7
 
-- **Spoken:** Your turn. The best engine makes no entropy: the entropy that comes in goes out. What share of the heat becomes work?
-- **Explain again:** Two lines are enough. Energy: W = Qh − Qc. Entropy: Qh/Th = Qc/Tc, so Qc/Qh = Tc/Th. Put the second into the first. A real engine makes extra entropy, so it must throw away more heat than this.
+- **Spoken:** Your turn. The best engine makes no entropy: the entropy that comes in, goes out. What share of the heat becomes work?
+- **Explain again:** Two lines are enough. Energy: W = Qh − Qc. Entropy: Qh/Th = Qc/Tc, so Qc/Qh = Tc/Th. Put the second into the first. Skill or money cannot change this limit: only the two temperatures count. A real engine makes extra entropy, so it must throw away more heat than this.
 - **Picture labels:** Th / Qh / W / Tc / Qc / W/Qh = ?
 - **Picture description:** A perfect heat engine: heat Qh in at temperature Th, work W out, heat Qc out at temperature Tc. The same entropy goes in and out. The share W over Qh is the unknown.
 - **Description, answered:** A perfect heat engine: the share of heat that becomes work is 1 minus Tc over Th.
@@ -83,12 +90,11 @@
 - **After the answer:** 
 W = Qh − Qc, so W/Qh = 1 − Qc/Qh.
 Qh/Th = Qc/Tc, so Qc/Qh = Tc/Th.
-Put the second line into the first: W/Qh = 1 − Tc/Th.
-No heat engine working between these two temperatures can do better. Engineers call it the Carnot efficiency. Skill or money cannot change it: only the two temperatures count.
+So W/Qh = 1 − Tc/Th, the Carnot efficiency. No heat engine between these two temperatures can do better.
 
 ### Step 8
 
-- **Spoken:** At least how much heat must leave ESN 011 at cruise?
+- **Spoken:** What is the least heat that must leave ESN 011, at cruise?
 - **Picture labels:** 1,500 K / 26.5 MW / work / 218.8 K / ? MW / Qc
 - **Picture description:** A perfect engine at ESN 011’s cruise temperatures: 26.5 megawatts of heat in from gas at 1,500 kelvin, air outside at 218.8 kelvin. The heat that must leave is the unknown.
 - **Description, answered:** A perfect engine at ESN 011’s cruise temperatures must still throw away 3.87 megawatts.
@@ -105,28 +111,28 @@ No heat engine working between these two temperatures can do better. Engineers c
 
 ### Step 9
 
-- **Spoken:** Even a perfect engine here throws away about a seventh of its heat: 3.9 megawatts. Better design can save fuel, but only hotter gas or colder air changes that share. At cruise, ESN 011 pays 13 megawatts more. It goes in its wake, hot exhaust and losses.
+- **Spoken:** Even a perfect engine here throws away about a seventh of its heat: 3.9 megawatts. Better design can save fuel, but only hotter gas, or colder air, changes that share. At cruise, ESN 011 pays 13 megawatts more. That goes into the wake, the hot exhaust, and losses.
 - **Explain again:** The hot exhaust could still have done some work. An honest note on this ceiling. 1,500 K is the average temperature of the gas entering the turbine, after cooler air has mixed in. The flame itself is hotter. But most of the heat goes into gas cooler than 1,500 K, so the true limit for an engine like ESN 011 is lower. So 3.9 MW is the smallest bill at this turbine temperature. The ceiling is also only about heat and work. What the jet’s motion wastes is a separate bill, with its own lesson later. The ceiling applies only to engines that burn their fuel for heat. Better engineering can shrink the 13 MW, and it can burn less fuel for the same thrust, which shrinks both bills. But of every megawatt burned, about a seventh must still leave. Only a hotter turbine or colder air changes that share.
 - **Picture labels:** must go: 3.9 MW / thrust power / 9.5 MW / 13 MW more / wake, hot exhaust, losses
 - **Picture description:** ESN 011 at cruise. The fuel’s 26.5 megawatts as one bar: 9.5 for thrust power; about 13 more, in the wake, in exhaust that is still hot, and in losses inside the engine; 3.9 that must go, even from a perfect engine at these temperatures.
 
 ### Step 10
 
-- **Spoken:** How does an engine make entropy? Follow one kilogram of air through a fan. Warming the air raises its entropy. Squeezing it at a steady temperature lowers its entropy. In a perfect fan the two cancel. A real fan takes in no heat, but friction warms the air a little more. What is left is entropy made.
+- **Spoken:** How does an engine make entropy? Follow one kilogram of air through a fan. Warming the air raises its entropy. Squeezing it, at a steady temperature, lowers its entropy. In a perfect fan, the two cancel. A real fan takes in no heat, but friction warms the air a little more. What is left... is entropy made.
 - **Explain again:** Look at the two bars. Warming pushes the first bar up. Squeezing pushes the second bar down. With no losses, they are the same size. Friction makes the first bar too tall. The extra piece is the entropy made. Why does squeezing lower it? Squeeze air slowly while cold water keeps its temperature steady. Heat must flow out into the water, and entropy leaves with it. The unit page derives the formula, under “Learning outcomes”.
 - **Picture labels:** not to scale / warming / squeezing / made
 - **Picture description:** One kilogram of air passes through a fan. Warming raises its entropy, squeezing lowers it. In a perfect fan the two bars are equal. A real fan warms the air a little more, and the extra is entropy made.
 
 ### Step 11
 
-- **Spoken:** Now in numbers. Warming is cp times ln of the temperature ratio. The calculator key ln grows with the ratio. The number cp is the heat that warms one kilogram by one degree, at constant pressure. Squeezing is R, the gas constant, times ln of the pressure ratio. Say the ratios are 1.1 and 1.3. Then 95 minus 75 leaves 20 joules per kilogram per kelvin.
+- **Spoken:** Now in numbers. Warming is cp, times ln of the temperature ratio. Ln, a key on your calculator, grows with the ratio. The number cp is the heat that warms one kilogram by one degree, at constant pressure. Squeezing is R, the gas constant, times ln of the pressure ratio. Say the temperature ratio is 1.1, and the pressure ratio is 1.3. Then 95, minus 75, leaves 20 joules per kilogram per kelvin.
 - **Explain again:** Δs (delta s) is the change in the entropy of one kilogram. When no heat crosses, all of it is entropy made. The key ln is the natural logarithm: it is zero when the ratio is 1, and grows with the ratio. Try it on a calculator. Press ln, then 1.1. Multiply by 1,000: about 95. Now ln 1.3, times 287: about 75. Subtract: 20 J/(kg·K) is left. T₁ and p₁ are the air going in, T₂ and p₂ the air coming out.
 - **Picture labels:** temperature × 1.1 / 1,000 × ln 1.1 = 95 / pressure × 1.3 / 287 × ln 1.3 = 75 / left over / 95 − 75 = 20
 - **Picture description:** A worked example. The gas gets 1.1 times as hot: 1,000 times ln 1.1 is 95. Its pressure rises 1.3 times: 287 times ln 1.3 is 75. 95 minus 75 leaves 20 joules per kilogram per kelvin.
 
 ### Step 12
 
-- **Spoken:** Find the entropy ESN 011’s fan makes at take-off.
+- **Spoken:** Find the entropy that the fan of ESN 011 makes in each kilogram of air, at take-off.
 - **Explain again:** Why the fan, and why not the whole compressor? This formula treats air as an ideal gas with a fixed cp. The temperatures and the pressure ratio are total values: what the air would have if it were brought gently to rest. At take-off the air outside is still, so there the total and ordinary values are equal. Air’s cp grows as it gets hot, and over the whole compressor at take-off that would make the answer about a third too small. In the fan the air warms by only about forty degrees, so the simple formula is right to better than one percent.
 - **Picture labels:** 288.15 K / 330.42 K / 1.55 × pressure / Δs = ?
 - **Picture description:** ESN 011’s fan at take-off: air in at 288.15 kelvin, out at 330.42 kelvin with 1.55 times the pressure. The entropy made in each kilogram is the unknown.
@@ -147,28 +153,28 @@ No heat engine working between these two temperatures can do better. Engineers c
 
 ### Step 13
 
-- **Spoken:** A perfect fan gives the same pressure, but makes no entropy. Is its air cooler, or hotter?
-- **Explain again:** A perfect squeeze still warms the air: you saw that in the last unit. The question is how much. Exams use three words here. Reversible: no losses. Adiabatic: no heat crosses. Isentropic: Δs = 0, as in a machine that is both. Isentropic efficiency, which compares a real machine with this one, is in the optional exam depth part, and in full in unit c5. After you answer, the board shows the formula for the perfect fan’s exit temperature. Practise works it out step by step. Many books write its power, R/cp, as (γ − 1)/γ: about 0.286 for cold air. Engineers find a fan’s losses just this way: with thermometers and pressure probes behind it.
+- **Spoken:** A perfect fan gives the same pressure, but makes no entropy. Is its air cooler, hotter, or just as warm?
+- **Explain again:** A perfect squeeze still warms the air: you saw that in the last unit. The question is how much. Exams use three words here. Reversible: no losses. Adiabatic: no heat crosses. Isentropic: Δs = 0, as in a machine that is both: no entropy made, and no heat crossing. Isentropic efficiency, which compares a real machine with this one, is in the optional exam depth part, and in full in unit c5. After you answer, the board shows the formula for the perfect fan’s exit temperature. Practise works it out step by step. Many books write its power, R/cp, as (γ − 1)/γ: about 0.286 for cold air. Engineers find a fan’s losses just this way: with thermometers and pressure probes behind it.
 - **Picture labels:** in: 288.15 K / ESN 011 / 330.4 K / perfect / ? K / 3.8 K extra / 326.6 K
 - **Picture description:** Two fans with the same pressure ratio, at take-off. Behind ESN 011’s fan the air is at 330.4 kelvin. Behind a perfect fan: warmer or cooler?
 - **Description, answered:** Same pressure: ESN 011’s fan leaves the air at 330.4 kelvin, a perfect fan at 326.6. The extra 3.8 kelvin marks the losses.
 - **Question:** A perfect fan gives the same pressure, makes no entropy, and lets no heat cross. How does its air leave, compared with ESN 011’s fan?
 - **Choice 1 (right):** A little cooler
-- **Choice 2:** Just as warm → The same squeeze and the same warming would leave the same entropy. A perfect fan leaves none.
-- **Choice 3:** A little hotter → Hotter air would mean even more entropy left over. A perfect fan leaves none.
+- **Choice 2:** Just as warm → That would leave just as much entropy. A perfect fan leaves none.
+- **Choice 3:** A little hotter → Hotter air means even more entropy. A perfect fan leaves none.
 - **Hint 1:** Same pressure, so the squeezing term is the same. With no entropy left over, what must the warming term be?
-- **After the answer:** No entropy made and no heat crossing: Δs = 0, so the warming term exactly equals the squeezing term. That sets how warm the air gets: 326.6 K at take-off. ESN 011’s fan gives 330.4 K: the extra 3.8 degrees are the mark of its losses.
+- **After the answer:** Δs = 0, so the warming term equals the squeezing term. That sets the air’s temperature: 326.6 K at take-off. ESN 011’s fan gives 330.4 K: the extra 3.8 degrees mark its losses.
 
 ### Step 14
 
-- **Spoken:** What does making entropy cost? Multiply the entropy made by the outside temperature: that work is lost for good. At take-off, the fan puts 40.5 megawatts into the air sent round the core. Of that, 3.2 is lost as work. That energy is still there, in warmer air. Energy is never used up. The chance to use it is.
+- **Spoken:** What does making entropy cost? Take the entropy made, and multiply it by the outside temperature: that work is lost for good. At take-off, the fan puts 40.5 megawatts into the air sent round the core. Of that, 3.2 megawatts is lost as work. That energy is still there, in warmer air. Energy is never used up. The chance to use it... is.
 - **Explain again:** For each kilogram: 288.15 K × 11.7 J/(kg·K) = 3.37 kJ. The fan pushes 954 kg of air round the core every second, so at take-off about 3.2 MW is lost. Both power numbers are for that air alone. Take-off burns far more fuel than cruise, so the fan’s power can be larger than all the fuel power at cruise. The extra 3.8 degrees hold 3.7 MW, a little more than is lost. Part of that warmth can still do work, because it sits above the outside temperature. Here Δs is all entropy made, because no heat crosses the fan. In a cooler it is not: heat carries entropy out of the gas. Why the outside temperature? To get rid of extra entropy you must throw heat into the outside air, and that is the temperature it leaves at. Every loss in the engine sends this same kind of bill: friction, mixing, leaks. The largest is combustion. Burning goes only one way. It turns the fuel’s chemical energy, almost all of which could have been work, into heat. Only part of that heat can become work. So burning makes a lot of entropy.
 - **Picture labels:** fan, bypass air: 40.5 MW / lost: 3.2 MW / warmer air
 - **Picture description:** The fan’s 40.5 megawatts at take-off as one bar. A slice of 3.2 megawatts is lost for good: the outside temperature times the entropy made. The energy is still there, in warmer air.
 
 ### Step 15
 
-- **Spoken:** The first law says you can’t lose energy. The second says you can’t have it all back as work. Practise. Then win back work from hot exhaust.
+- **Spoken:** The first law says you can’t lose energy. The second says... you can’t have it all back as work. Practise. Then win back work from hot exhaust!
 - **Picture labels:** 1 · energy: never lost / 2 · as work: never all back / hot exhaust / work?
 - **Picture description:** Summary. First law: energy is never lost. Second law: it never all comes back as work. Next: win back work from a hot exhaust.
 - **Card:** Next / Practise, then design / Valves, coolers, power stations and an inventor’s claim, with fresh numbers each time. Then win back work from a hot exhaust. / Start practising ›
@@ -746,17 +752,17 @@ No heat engine working between these two temperatures can do better. Engineers c
 - t2 · Why can’t we have it all back?
 - At cruise, the jet engine ESN 011 burns fuel worth 26.5 MW, and its thrust does 9.5 MW of work. The other 17 MW still exist, in the air behind it. The second law of thermodynamics says why the engine can never have them all back, and how much is out of reach. Work through the four parts in order. For engineering students there is also an optional exam depth part.
 - 1 · Checkearlier skills, 4 min
-- 2 · Watchabout 12 min with questions
-- 3 · Practise0 of 6 mastered, 15 min per skill
+- 2 · Watchabout 13 min with questions
+- 3 · Practise0 of 6 mastered, 6 min per mission
 - 4 · Dodesign task, 8 min
 - 1 · Check what you already know
 - Two questions from earlier units, on your own: converting units (f1), and the temperature rise from the work (t1). About 4 min. If you miss one, you get a link to the lesson that teaches it.
 - Start the check
 - 2 · Watch
-- About 12 min with the questions; 4 min of that is listening. You find the limit on every heat engine yourself, then use it on ESN 011.
+- About 13 min with the questions; 4 min of that is listening. You find the limit on every heat engine yourself, then use it on ESN 011.
 - ▶ Watch: Why can’t we have it all back?
 - 3 · Practise
-- There are six skills. All six take about 60 to 90 min, best over several days. A good first sitting is one skill: the first, Entropy change of a gas, takes about ten problems, 15 min or more. Here for the story? Go straight to the design task. Your progress saves, so stop whenever you like. Each skill starts as a worked example, then guided (the formula skill: with the first step shown), then on your own; three clean answers on your own master it, with every type of problem in the skill done clean once (a right answer on a later try, or with a hint, does not add to the count). Fresh numbers and different machines every time.
+- Six missions, one for each skill. Three right answers finish a mission and build a part of an engine that lives on ESN 011’s hot exhaust. A miss costs nothing. Your progress saves, so stop whenever you like. About 36 min for all six, about 6 min each. Here for the story? Go straight to the design task. To master a skill, practise more until it sticks. That is extra. At least 49 problems in all, with fresh numbers and different machines every time. Each skill starts as a worked example, then guided (the formula skill: with the first step shown), then on your own. Three clean answers on your own master it, with every type of problem in the skill done clean once. A right answer on a later try, or with a hint, counts for the mission, but not for mastery.
 - Start practising
 - 4 · Do: win back the exhaust
 - Choose the best boiler temperature for a second engine that runs on hot exhaust. Predict first, then explore a live model. To pass, also check one boiler by hand. About 8 min. Only here for the story? Explore the model, and skip the numbers. For exams, go on to the optional exam depth part.
@@ -926,7 +932,8 @@ No heat engine working between these two temperatures can do better. Engineers c
 - If you meant °C, add 273.15.
 - “${…}” reads as ${…} K. ${…}The boiler must be clearly hotter than the outside air, ${…} K, or the engine has nothing to work with. Predict again.
 - The exhaust is at ${…} K and must be clearly hotter than the boiler, or no heat flows. Predict again.
-- Prediction saved: ${…} K. The model starts at the nearest step. Move the boiler and watch the area: it is the work. Only here for the story? Explore, and skip the numbers.
+- Prediction saved: ${…} K. The model starts at the nearest step. Move the boiler and watch the area: it is the work.
+- To pass: check one boiler by hand. Only here for the story? Explore, and skip the numbers.
 - The model shows the work near your ${…} K, so work out a boiler at ${…} K instead.
 - At ${…} K, a right and a wrong method happen to give the same number. So work out a boiler at ${…} K instead.
 - Work out your own boiler, at ${…} K.
@@ -990,8 +997,8 @@ No heat engine working between these two temperatures can do better. Engineers c
 - Outside the worked examples, ${…} of ${…} clean (right on the first try, with no hint and no worked solution): ${…} %.
 - Your results: ${…} answer${…}, ${…} right in the end. ${…}
 - earlier skills, 4 min
-- about 12 min with questions
-- ${…} of ${…} mastered, 15 min per skill
+- about 13 min with questions
+- ${…} of ${…} mastered, 6 min per mission
 - design task, 8 min
 - ${…} to review today : skills you mastered earlier, mixed. About ${…} min ›
 - Next review: ${…} . Come back then: the review page will be ready ›
@@ -1060,3 +1067,30 @@ No heat engine working between these two temperatures can do better. Engineers c
 - Your prediction, ${…} kelvin, is outlined.
 - height: share kept
 - area: work
+
+## Added on 28 December 2026
+
+### The opening (fun/open.js)
+
+- Paris, 1824. Steam engines are changing the world.
+- They pump water out of mines, and push ships across the sea.
+- But people make them better... almost by chance.
+- Then a young engineer, Sadi Carnot, asks a bigger question.
+- How much work can a fire give? Is there a limit?
+- Carnot writes a thin book. Hardly anyone notices.
+- But the answer in it still holds, for every engine that runs on heat!
+- What was it? Let’s find out.
+- And where does all the heat of our own engine go?
+
+### The missions (fun/missions.js)
+
+- Why can’t we keep it all? · You know why some heat must always leave.
+- What do the dials tell you? · You can find how much a gas’s entropy changes.
+- How good could it be? · You can say how warm the gas leaves a perfect machine.
+- What does a leak make? · You can find the entropy made when heat flows to the cold.
+- Can the inventor be right? · You can find the most work any heat engine can give.
+- What is gone for good? · You can find the work a machine loses for good.
+- Turn the formula round · You can rearrange the second-law formulas.
+- Win back the exhaust · You can choose the boiler that wins the most work.
+
+The words of the 3D engine stand in fun/keep3d.js: they follow from what the learner does.
