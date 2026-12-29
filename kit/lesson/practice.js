@@ -100,6 +100,11 @@ const fresh = (S, id, o, avoid = []) => { const z = ST.skills[id] || {}, rec = [
 const pickKind = (S, id, want, o) => { const z = ST.skills[id] || {}, rec = [...(recent[id] || []), ...(z.recent || [])], ws = [z.w0, z.wx, ...(z.missV || [])];   /* nor one answered not clean before: a repeat of a formula is recall, not proof */ let best = null, ok2 = null, ok3 = null, any = null;
   for (let t = 0; t < 400; t++) { const Q = S.gen(mulberry(seed()), o); if (!want(Q)) continue; any = any || Q; if (Q.easy) continue; if (!rec.includes(Q.variant)) ok3 = ok3 || Q; if (ws.includes(Q.variant)) continue; if (!rec.includes(Q.variant)) ok2 = ok2 || Q; if (rec.includes(Q.variant) || Q.easy) continue; best = Q; break; }
   return best || ok2 || ok3 || any; };   /* never a recent one while another is left */
+/* the worked example beside a formula's first problem: a different formula, worked by the same method (rearranging, or substituting). A mission (kit/fun/short.js)
+   says which problems come. It has no say in the example, or the example would be the answer; and the example is none of the problems it asks later */
+const example = (S, id, P) => { const F = window.JetFun, own = F && F.aside, avoid = [P.variant, ...(own ? F.asks(id) : [])], draw = () => fresh(S, id, {}, avoid);
+  let ex = null; for (let i = 0; i < 30; i++) { ex = own ? F.aside(draw) : draw(); if (!P.m || ex.m === P.m) break; } return ex; };
+/* end of example */
 const LASTK = {};   /* the type of the problem just answered, per skill */
 const remember = (id, v, forms) => { const n = Math.max(1, Math.min(6, (forms || 4) - 1)), a = recent[id] || (recent[id] = []); a.push(v); while (a.length > n) a.shift(); const z = ST.skills[id]; if (z) { z.recent = [...(z.recent || []), v].slice(-n); } };
 /* the feedback and its answer box, both on screen: the message whole when it fits under the box, else its first lines. On a unit
@@ -185,7 +190,7 @@ function item(el, id, stage, done, meta, opts = {}) {
   const rows = chain ? P.steps.map(stepRow).join('') : '', lone = multi && !keyOnly && n > 1; if (lone) chain = false;
   const solo = !chain;
   // formulas: a different formula worked line by line at stage 0; the first line of yours at stages 0 and 1
-  let ex = null; if (formula && stage === 0) for (let i = 0; i < 30; i++) { ex = fresh(S, id, {}, [P.variant]); if (!P.m || ex.m === P.m) break; }   // a different formula, worked by the same method (rearranging, or substituting)
+  const ex = formula && stage === 0 ? example(S, id, P) : null;
   if (ex) { remember(id, ex.variant); if (ST.skills[id]) ST.skills[id].wx = ex.variant; }
   const first = P.start || P.work?.[0];   /* the first line shown: the unit's own (start), else the first line of the worked solution */
   const restate = !!first && P.ctx.includes(first);   /* a first line that only repeats the question is no help: the method line instead */
