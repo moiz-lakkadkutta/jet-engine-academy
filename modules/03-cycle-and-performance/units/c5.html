@@ -3061,12 +3061,13 @@ const PRETTY = { phi: 'φ', psi: 'ψ', t1: 'tan β₁', t2: 'tan β₂', t3: 'ta
 LP.prettyVar = v => PRETTY[v] || String(v).replace(/(\d)$/, d => SUB[+d]);
 
 
+
 const SIGNS = { 'π': 'pi', '+': 'plus', '−': 'minus', '×': 'times', '÷': 'divide by', '(': 'open bracket', ')': 'close bracket', '^': 'to the power of', '²': 'squared', '√': 'square root' };
 const keyVars = (vars, text) => { const flat = x => String(x).replace(/<[^>]+>/g, '').replace(/[₀-₉]/g, c => String(SUB.indexOf(c))), all = flat(text || ''), k = all.lastIndexOf(' using '), t = k < 0 ? all : all.slice(k);
   const at = v => { if (k < 0 && /^a$/i.test(v)) return 1e9;    const n = [flat(LP.prettyVar(v)), v, ...(v === 'm' ? ['ṁ'] : v === 'rho' ? ['ρ'] : [])].map(x => t.search(new RegExp(`(?<![A-Za-zθṁ])${x.replace(/[^\p{L}\p{N} ]/gu, '\\$&')}(?![A-Za-zθ0-9])`, 'u'))).filter(x => x >= 0); return n.length ? Math.min(...n) : 1e9; };
   return Object.keys(vars).map((v, n) => [at(v), n, v]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(x => x[2]); };
 LP.andList = a => a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`;
-LP.formulaHelp = (vars, text) => `<div class="symkeys" role="group" aria-label="Symbol keys">${[...keyVars(vars, text).map(v => LP.prettyVar(v)).filter(v => !/^pi$/i.test(v)).map(v => [v, aloud(v).trim()]), ...(/\bln\b/.test(text || '') ? [['ln', 'natural log']] : []), ...Object.entries(SIGNS)].map(([k, say]) => `<button type="button" class="mini" data-sym="${esc(k)}" aria-label="${esc(say)}">${esc(k)}</button>`).join('')}</div><p class="vars">Use ${LP.andList(keyVars(vars, text).map(v => `<code>${LP.prettyVar(v)}</code>`))}, with π (or pi) and numbers. ${Object.keys(vars).some(v => LP.prettyVar(v) !== v) ? `Plain letters work too: ${keyVars(vars, text).map(v => `<code>${/^Vθ/.test(LP.prettyVar(v)) ? 'Vt' + v[1] : v}</code>`).join(' ')}.` : ''}</p>`;
+LP.formulaHelp = (vars, text, trig) => `<div class="symkeys" role="group" aria-label="Symbol keys">${[...keyVars(vars, text).map(v => LP.prettyVar(v)).filter(v => !/^pi$/i.test(v)).map(v => [v, aloud(v).trim()]), ...(/\bln\b/.test(text || '') ? [['ln', 'natural log']] : []), ...(trig ? [['sin', 'sine'], ['cos', 'cosine']] : []), ...Object.entries(SIGNS)].map(([k, say]) => `<button type="button" class="mini" data-sym="${esc(k)}" aria-label="${esc(say)}">${esc(k)}</button>`).join('')}</div><p class="vars">Use ${LP.andList(keyVars(vars, text).map(v => `<code>${LP.prettyVar(v)}</code>`))}, with ${trig ? 'sin, cos, ' : ''}π (or pi) and numbers. ${Object.keys(vars).some(v => LP.prettyVar(v) !== v) ? `Plain letters work too: ${keyVars(vars, text).map(v => `<code>${/^Vθ/.test(LP.prettyVar(v)) ? 'Vt' + v[1] : v}</code>`).join(' ')}.` : ''}</p>`;
 LP.bindSymkeys = (root, input) => root.querySelectorAll('[data-sym]').forEach(b => b.onclick = () => {
   const t = b.dataset.sym, a = input.selectionStart ?? input.value.length, z = input.selectionEnd ?? a;
   input.value = input.value.slice(0, a) + t + input.value.slice(z); input.setSelectionRange(a + t.length, a + t.length); input.focus();
@@ -3732,7 +3733,7 @@ function start() {
     const body = a.choices
       ? `<div class="choices${a.lines ? ' lines' : ''}" role="group" aria-labelledby="askq">${a.choices.map((c, j) => `<button data-j="${j}" aria-pressed="false">${c}</button>`).join('')}</div>`
       : a.expr
-        ? `<form class="num-row formula"><input id="numIn" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-describedby="askq" aria-label="Your formula" placeholder="${esc(a.placeholder || 'type a formula')}"> <button class="btn primary" type="submit">Check</button></form>${LP.formulaHelp(a.vars, a.q)}`
+        ? `<form class="num-row formula"><input id="numIn" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-describedby="askq" aria-label="Your formula" placeholder="${esc(a.placeholder || 'type a formula')}"> <button class="btn primary" type="submit">Check</button></form>${LP.formulaHelp(a.vars, a.q, a.trig)}`
         : `<form class="num-row"><input id="numIn" inputmode="decimal" aria-describedby="askq" aria-label="Your answer in ${esc(a.unit)}" placeholder="${esc(a.placeholder || '')}"> <span>${a.unit}</span> <button class="btn primary" type="submit">Check</button></form>`;
     const worktools = numeric || a.tools;
     const tools = worktools || a.hints
@@ -4960,6 +4961,11 @@ const fresh = (S, id, o, avoid = []) => { const z = ST.skills[id] || {}, rec = [
 const pickKind = (S, id, want, o) => { const z = ST.skills[id] || {}, rec = [...(recent[id] || []), ...(z.recent || [])], ws = [z.w0, z.wx, ...(z.missV || [])];    let best = null, ok2 = null, ok3 = null, any = null;
   for (let t = 0; t < 400; t++) { const Q = S.gen(mulberry(seed()), o); if (!want(Q)) continue; any = any || Q; if (Q.easy) continue; if (!rec.includes(Q.variant)) ok3 = ok3 || Q; if (ws.includes(Q.variant)) continue; if (!rec.includes(Q.variant)) ok2 = ok2 || Q; if (rec.includes(Q.variant) || Q.easy) continue; best = Q; break; }
   return best || ok2 || ok3 || any; };
+
+
+const example = (S, id, P) => { const F = window.JetFun, own = F && F.aside, avoid = [P.variant, ...(own ? F.asks(id) : [])], draw = () => fresh(S, id, {}, avoid);
+  let ex = null; for (let i = 0; i < 30; i++) { ex = own ? F.aside(draw) : draw(); if (!P.m || ex.m === P.m) break; } return ex; };
+
 const LASTK = {};
 const remember = (id, v, forms) => { const n = Math.max(1, Math.min(6, (forms || 4) - 1)), a = recent[id] || (recent[id] = []); a.push(v); while (a.length > n) a.shift(); const z = ST.skills[id]; if (z) { z.recent = [...(z.recent || []), v].slice(-n); } };
 
@@ -5045,7 +5051,7 @@ function item(el, id, stage, done, meta, opts = {}) {
   const rows = chain ? P.steps.map(stepRow).join('') : '', lone = multi && !keyOnly && n > 1; if (lone) chain = false;
   const solo = !chain;
 
-  let ex = null; if (formula && stage === 0) for (let i = 0; i < 30; i++) { ex = fresh(S, id, {}, [P.variant]); if (!P.m || ex.m === P.m) break; }
+  const ex = formula && stage === 0 ? example(S, id, P) : null;
   if (ex) { remember(id, ex.variant); if (ST.skills[id]) ST.skills[id].wx = ex.variant; }
   const first = P.start || P.work?.[0];
   const restate = !!first && P.ctx.includes(first);
@@ -5064,7 +5070,7 @@ function item(el, id, stage, done, meta, opts = {}) {
     ${vals.length ? `<ul class="givens">${vals.map(([k, v, u, f]) => `<li>${k} = <strong>${f ?? sig(v, 5)}</strong> ${u}</li>`).join('')}</ul>` : ''}
     ${S.pic && P.tri ? `<div class="pic">${S.pic(P)}</div>` : ''}
     ${chain ? `<ol class="chain">${rows}</ol>${keyOnly ? '<button class="btn primary markall" type="button">Mark my answers</button><p class="marknote">Work on paper or the scratch pad. All boxes are marked together; you can correct any that are wrong.</p>' : ''}`
-      : formula ? `${start}<form class="num-row formula final"><label>${P.ask}</label> <input spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="Your formula for ${esc(P.ask.replace(/\s*=\s*$/, ''))}"> <button class="btn primary" type="submit">Check</button></form>${LP.formulaHelp(P.vars, `${P.ctx} ${P.ask}`)}`
+      : formula ? `${start}<form class="num-row formula final"><label>${P.ask}</label> <input spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" aria-label="Your formula for ${esc(P.ask.replace(/\s*=\s*$/, ''))}"> <button class="btn primary" type="submit">Check</button></form>${LP.formulaHelp(P.vars, `${P.ctx} ${P.ask}`, P.trig)}`
       : `<form class="num-row final"><label>${P.ask} =</label> <input inputmode="decimal" aria-label="${esc(P.ask)}${P.unit && !P.unit.startsWith('(') ? ' in ' + esc(P.unit) : ''}">${pm(P.ans < 0 || P.absOK, esc(P.ask))} <span>${P.unit}</span> <button class="btn primary" type="submit">Check</button></form>`}
     ${formula ? '' : `<p class="prec" id="${qid}p">${P.whole ? WHOLE.line : P.limit ? LP.LIMIT[P.limit].line : 'Give 3 significant figures; keep full precision, or at least 4 figures, until the last step. If you give fewer, you get a free reminder, not a miss.'}</p>`}
     <div class="judge" hidden></div>
@@ -6599,7 +6605,9 @@ JF.short = ({ order: ORDER }) => {
   let drawing = false;
   const kind = (id, a) => { if (!drawing || !running(id)) return -1; const k = ORDER[id][right(id)]; if (typeof k === 'number') return k;
     const of = a.map((x, i) => x.m === k && !x.easy ? i : -1).filter(i => i >= 0); return of[Math.floor(Math.random() * of.length)]; };
-  Object.assign(JF, { NEED, right, finished, kind });
+
+  const aside = draw => { const was = drawing; drawing = false; try { return draw(); } finally { drawing = was; } }, asks = id => running(id) ? ORDER[id].filter(k => typeof k === 'number').map(k => `${id}:${k}`) : [];
+  Object.assign(JF, { NEED, right, finished, kind, aside, asks });
   const draws = e => e.target.closest?.('#practise :is(.go, .skillnav button)');
   D.addEventListener('click', e => { if (draws(e)) { drawing = true; setTimeout(() => { drawing = false; }, 0); } }, true);
   D.addEventListener('click', () => { drawing = false; });
