@@ -17,7 +17,7 @@ window.T5Do = function (el, c) {
     <div class="hand"></div>
     <div class="tools"><button type="button" class="tool" data-t="pad" aria-expanded="false">✎ Scratch pad</button> <button type="button" class="tool" data-t="calc" aria-expanded="false">Calculator</button></div><div class="panels"><div class="panel pad" hidden></div><div class="panel calc" hidden></div></div>
     <div class="model" hidden><h3 class="dh">${c.heading}</h3>
-      <div class="slider"><label for="dsl">${c.slider.label}</label> <button type="button" class="mini" data-d="-10" aria-label="10 lower">−10</button><button type="button" class="mini" data-d="-1" aria-label="1 lower">−1</button><input id="dsl" type="range" min="${c.slider.min}" max="${c.slider.max}" step="${c.slider.step}" value="${c.slider.value}"><button type="button" class="mini" data-d="1" aria-label="1 higher">+1</button><button type="button" class="mini" data-d="10" aria-label="10 higher">+10</button> <output for="dsl"></output><span class="live" aria-hidden="true"></span></div>
+      <div class="slider"><label for="dsl">${c.slider.label}</label> <button type="button" class="mini" data-d="-10" aria-label="Turn 10 degrees less">−10</button><button type="button" class="mini" data-d="-1" aria-label="Turn 1 degree less">−1</button><input id="dsl" type="range" min="${c.slider.min}" max="${c.slider.max}" step="${c.slider.step}" value="${c.slider.value}"><button type="button" class="mini" data-d="1" aria-label="Turn 1 degree further">+1</button><button type="button" class="mini" data-d="10" aria-label="Turn 10 degrees further">+10</button> <output for="dsl"></output><span class="live" aria-hidden="true"></span></div>
       <div class="dz"><div class="dpic"></div><div class="dread"></div></div>
       <p class="sum" aria-live="polite"></p>
       <form class="num-row final"><label for="dans">${c.ask} =</label> <input id="dans" inputmode="decimal" autocomplete="off" aria-describedby="dfb">${u} <button class="btn primary" type="submit">Check</button></form>
@@ -66,7 +66,9 @@ window.T5Do = function (el, c) {
     const h = document.createElement('h3'); h.className = 'dh'; h.textContent = s.head; p.className = 'fbs'; p.id = id + 'f'; p.setAttribute('aria-live', 'polite');
     const gv = document.createElement('ul'); gv.className = 'givens'; gv.innerHTML = (s.given || []).map(([k, v]) => `<li>${k} = <strong>${v}</strong></li>`).join('');
     const okv = v => s.ok ? s.ok(v) : Math.abs(v - s.ans) <= s.tol;
-    fm.innerHTML = `<label for="${id}">${s.label}</label> <input id="${id}" inputmode="decimal" autocomplete="off" aria-describedby="${id}f">${s.unit ? ` <span>${s.unit}</span>` : ''} <button class="btn primary" type="submit">Check</button> <button type="button" class="mini hint">Hint</button>`;
+    fm.innerHTML = `<label for="${id}">${s.label}</label> <input id="${id}" inputmode="decimal" autocomplete="off" aria-describedby="${id}f">${s.ans < 0 ? ' <button type="button" class="mini pm" aria-label="Change the sign">±</button>' : ''}${s.unit ? ` <span>${s.unit}</span>` : ''} <button class="btn primary" type="submit">Check</button> <button type="button" class="mini hint">Hint</button>`;
+    /* phone number pads (iOS) have no minus key */
+    const sg = fm.querySelector('.pm'); if (sg) sg.onclick = () => { const x = fm.querySelector('input'), t = x.value.trim(); x.value = /^[-−]/.test(t) ? t.slice(1) : '-' + t; x.focus({ preventScroll: true }); };
     fm.querySelector('.hint').onclick = () => { say(p, '', `<strong>Hint:</strong> ${s.help}`); fm.querySelector('input').focus({ preventScroll: true }); view(p, fm); };
     q('.hand').append(h, ...(s.given ? [gv] : []), fm, p); if (!box('calc').hidden) LP.calcPanel(box('calc'), st, { vals: c.vals || [] }, fm.querySelector('input')); const inp = fm.querySelector('input');
     fm.onsubmit = e => { e.preventDefault(); const raw = inp.value, v = read(raw);
