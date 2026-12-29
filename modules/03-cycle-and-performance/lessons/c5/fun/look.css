@@ -15,3 +15,5 @@
 html.rm :is(.c5-turn,.c5-go,.c5-fire){animation:none!important}
 /* on a phone the button of the 3D part stands where the chapter's name is */
 @media (max-width:599.98px){.u-stage:has(> .jv-open:not([hidden])) > .u-chap{opacity:0}}
+/* the Do: a button's −0.1 stays on one line, also at 200 % zoom */
+.item.design .slider .mini{white-space:nowrap;flex:none}

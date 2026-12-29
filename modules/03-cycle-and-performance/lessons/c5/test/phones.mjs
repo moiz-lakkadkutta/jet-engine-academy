@@ -6,7 +6,7 @@
    practise  each problem of the five missions: in every box a named mistake and then a second, plain miss, the next box after each right step, the end
              with its one or two ways on; and the solution opened, with its way on
    do        the prediction, each step by hand (a named mistake, the second miss with its button, the worked step, "Right."), every reply to a wrong
-             answer, the right one (12.3), the explanation and the closing question with both wrong reasons
+             answer, the right one (14.5), the explanation and the closing question with both wrong reasons
    Before a second miss the sheet is moved to its top or its foot, once it stands still: a learner reads the question again, and the reply must come into view from there.
    After a guess in step 2, Continue may follow below a long reply; the reply itself may not.
    A reply that is taller than the room it has cannot be whole: that is a failure here too, and the line says by how much.
@@ -59,8 +59,8 @@ const checks = {
     const hand = await p.evaluate(() => { const D = C5.D, k = C5.k, e = C5.e, r = +D.rMax.toFixed(2), w = 100 * C5.whole(r, e); return [[+D.tau.toFixed(4), 1 / D.tau, C5.A.LIMIT / C5.A.T25, C5.A.LIMIT - D.T1], [r, D.tau ** (1 / k), (1 + (D.tau - 1) * e) ** (1 / k), D.tau ** (1 / (k * e)), D.tau ** (k / e), D.tau * e / k], [+w.toFixed(1), 100 * e, 1e4 / w, 100 * r ** (k - k / e), w / 100]]; });
     for (const [i, [right, ...slips]] of hand.entries()) { const id = `#dhand${i}`; for (const [j, t] of slips.entries()) { await put(id, +t.toPrecision(4), j ? j % 2 : undefined); await see(`step ${i + 1}, mistake ${j + 1} (${+t.toPrecision(4)})${j ? ', with its button' : ''}`, `${id}f`, ...(j ? [`${id}f .show`] : [])); }
       await p.click(`form:has(${id}) .hint`); await see(`step ${i + 1}: the hint`, `${id}f`); await put(id, 777, 0); await see(`step ${i + 1}: a plain miss, and its button`, `${id}f`, `${id}f .show`); await p.click(`${id}f .show`); await see(`step ${i + 1}: the worked step`, `${id}f`); await put(id, right, 0); await see(`step ${i + 1}: "Right."`, `${id}f`); await next(`after step ${i + 1}`, i < 2 ? `#dhand${i + 1}` : '#do .slider'); }
-    for (const [j, v] of ['', '12.4', '12.2', '12.31', '12.25', '16.5', '4.1', '0.5'].entries()) { await put('#dans', v, j ? j % 2 : undefined); await see(`the answer ${v || 'left empty'}: the reply`, '#dfb'); }
-    await put('#dans', '12.3', 0); ok(/^✓?\s*Right\./.test((await p.innerText('#dfb')).trim()), '12.3 is right'); await see('the right answer, and the reply', '#dfb'); await p.click('#do .whyq button'); await see('an empty explanation', '#dwritef'); await p.click('#do .whyq button'); await see('the question why, and its first answer', '#whyq', '#do .whyq .choices button');
+    for (const [j, v] of ['', '14.6', '14.4', '14.58', '14.45', '20.0', '4.1', '0.5'].entries()) { await put('#dans', v, j ? j % 2 : undefined); await see(`the answer ${v || 'left empty'}: the reply`, '#dfb'); }
+    await put('#dans', '14.5', 0); ok(/^✓?\s*Right\./.test((await p.innerText('#dfb')).trim()), '14.5 is right'); await see('the right answer, and the reply', '#dfb'); await p.click('#do .whyq button'); await see('an empty explanation', '#dwritef'); await p.click('#do .whyq button'); await see('the question why, and its first answer', '#whyq', '#do .whyq .choices button');
     for (const k of [1, 2]) { await move(p, '#whyq', k % 2); await p.locator(`#do .whyq button[data-k="${k}"]`).click(); await see(`wrong reason ${k}`, '#do .fbw'); }
     await p.click('#do .whyq button[data-k="0"]'); await see('the right reason', '#do .fbw'); await p.locator('#do .endcard a').evaluate(e => e.scrollIntoView({ block: 'nearest' })); await see('the way on', '#do .endcard a'); await shut(p, ok); }
 };

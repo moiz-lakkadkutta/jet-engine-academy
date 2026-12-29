@@ -50,14 +50,14 @@ Everything asked is taught in Watch: ratio of rises (3), work = cp × rise (t1, 
 
 ## Do: design task "Hot day, same metal"
 
-A runway at 35 °C. The air reaches the high-pressure compressor at 403.8 K instead of 377.6 K. The last disc may see at most 900 K (declared assumption for the task, not a real ESN 011 limit). Small steps 89.5 %. Find the highest pressure ratio, rounded down to one decimal.
+A runway at 35 °C. The air reaches the high-pressure compressor at 403.8 K instead of 377.6 K. The last disc may see at most 950 K (declared assumption for the task, not a real ESN 011 limit). Small steps 89.5 %. Find the highest pressure ratio, rounded down to one decimal.
 
-By hand first, graded: the temperature ratio allowed (2.229); the pressure ratio (12.31, the exact limit); the whole efficiency there (85.4 %). Rounding it down to **12.3** is the learner's own last step. Then the live model: exit temperature against pressure ratio, with the perfect line beside it. The why: hot air in means less squeeze for the same metal, and better blades buy squeeze back.
+By hand first, graded: the temperature ratio allowed (2.353); the pressure ratio (14.58, the exact limit); the whole efficiency there (85.1 %). Rounding it down to **14.5** is the learner's own last step. Then the live model: exit temperature against pressure ratio, with the perfect line beside it. The why: hot air in means less squeeze for the same metal, and better blades buy squeeze back.
 
 **Deck:** none (one compressor, constant properties; the Do stays in the unit page).
 
 - Changed from the first draft (377.1 K, 940 K, answer 17.4): Watch says 17.31 times gives 937 K, so that answer could be guessed.
-- Checked: at 12.3 the exit is 899.7 K, at 12.4 it is 902.0 K. With 3 figures (2.23) 12.33, still 12.3. Slips: perfect formula 16.5, 0.895 used as isentropic 13.4, e on the wrong side 23.0. All far away.
+- Checked: at 14.5 the exit is 948.2 K, at 14.6 it is 950.3 K. With 3 figures (2.35) 14.53, still 14.5. Slips: perfect formula 20.0, 0.895 used as isentropic 16.1, e on the wrong side 28.4. All far away.
 - Also declared: inlet temperature scales with the outside temperature, 308.15 ÷ 288.15, at the same fan and booster pressure ratios.
 
 ## Exit level

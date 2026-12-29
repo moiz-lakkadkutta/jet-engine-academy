@@ -8,7 +8,7 @@ const A_ = {                    // declared assumptions
   T25: 377.6,                   // K, total temperature at the HP compressor's inlet at take-off: the course engine model's value, as in m3
   T_SL: 288.15, T_HOT: 308.15,  // K, the standard day at sea level and the design task's runway, 35 °C
   EX: { T1: 300, r: 4, eta: 0.90 },   // the example: one step of 4, then a second one just like it
-  LIMIT: 900,                   // K, the design task's limit for the last disc. Not a real limit of ESN 011
+  LIMIT: 950,                   // K, the design task's limit for the last disc. Not a real limit of ESN 011
   R_LO: 4, R_HI: 25,            // the design task's slider
   E_UP: 0.92,                   // better blades, for the task's last words
   TOY: { n: 11, max: 14, eta: [0.80, 0.895, 0.95] }   // the 3D part: equal steps, not ESN 011's real stages

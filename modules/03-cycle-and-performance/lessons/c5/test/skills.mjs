@@ -56,7 +56,7 @@ else if (process.argv[1] === fileURLToPath(import.meta.url)) { const N = +proces
     ['c5.turb', 'a mistake with the name of another', 'skills.js', LAST, 'const p = g1(r, o); p.traps.unshift([p.traps[0][0], \'x\']); p.traps', /answer, a mistake gets another message/],
     ['c5.turb', 'a mistake that is right', 'skills.js', LAST, 'const p = g1(r, o); p.traps.push([p.ans * 1.0005, \'x\']); p.traps', /answer, a mistake is marked right/],
     ['c5.exit', 'a last step that is not the answer', 'skills.js', LAST, 'const p = g1(r, o); p.steps[p.steps.length - 1].v *= 1.001; p.traps', /the last step is not the answer/],
-    ['c5.poly', 'a route that ends elsewhere', 'skills.js', 'via: c => [d.T * c(Math.pow(d.r, c(x)))]', 'via: c => [d.T * c(Math.pow(d.r, c(k)))]', /a taught route in full/],
+    ['c5.poly', 'a route that ends elsewhere', 'skills.js', 'via: c => [d.T * c(Math.pow(d.r, c(x))), d.T * c(B)]', 'via: c => [d.T * c(Math.pow(d.r, c(k))), d.T * c(B)]', /a taught route in full/],
     ['c5.poly', 'a type that never comes', 'skills.js', 'if (i < 0) return cycle(key, a);', 'if (i < 0) return cycle(key, a.slice(1));', /not every type comes/],
     ['c5.derive', 'a formula mistake that equals the answer', 'skills.js', "['T1*PR^k', 'That is a perfect compressor.", "['PR^(k/e)*T1', 'That is a perfect compressor.", /a mistake equals the answer/],
     ['c5.derive', 'η that is not read', 'player.js', "src.replace(/η|(?<![A-Za-z])eta(?![a-z])/gi, 'n')", 'src', /formula, η/],

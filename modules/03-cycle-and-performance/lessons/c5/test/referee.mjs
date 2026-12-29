@@ -19,7 +19,7 @@ const march = (T, r, loss, x, n = 4000) => { const d = Math.log(r) / n, y = type
 const until = (T, L, loss, x) => { const d = 2e-5; let p = 1; for (;;) { const m = T + loss * x * T * d / 2, t = T + loss * x * m * d; if (t > L) return p * (1 + d * (L - T) / (t - T)); T = t; p *= 1 + d + d * d / 2; } };
 const up = (T, r) => march(T, r, 1, air) - T, down = (T, r, e = 1) => T - march(T, 1 / r, e, hot);   // the rise of a perfect squeeze; the fall through a turbine
 const many = (T0, r, n, eta) => { let T = T0; const one = Math.exp(Math.log(r) / n); for (let i = 0; i < n; i++) T += up(T, one) / eta; return T; };   // n equal steps, each eta
-const T1 = 377.6, PR = num('esn011.takeoff.PRhpc'), e = num('esn011.design.eHPC'), LIM = 900, HOT = Math.round(T1 * (273.15 + 35) / (273.15 + 15) * 10) / 10;
+const T1 = 377.6, PR = num('esn011.takeoff.PRhpc'), e = num('esn011.design.eHPC'), LIM = 950, HOT = Math.round(T1 * (273.15 + 35) / (273.15 + 15) * 10) / 10;
 const p1 = up(300, 4), T2x = 300 + p1 / .9, p2 = up(T2x, 4), T3x = T2x + p2 / .9, p16 = up(300, 16), whole = (T, r, ep) => 100 * up(T, r) / (march(T, r, 1 / ep, air) - T), Tx = march(T1, PR, 1 / e, air), rMax = until(HOT, LIM, 1 / e, air);
 let ANS = 4; while (march(HOT, ANS + .1, 1 / e, air, 1500) <= LIM) ANS = Math.round(ANS * 10 + 1) / 10;
 const K = Math.log(march(1, 10, 1, air)) / Math.log(10);   // the exponent, read off a squeeze of ten times

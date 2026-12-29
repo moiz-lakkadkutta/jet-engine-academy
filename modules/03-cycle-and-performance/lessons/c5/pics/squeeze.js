@@ -1,5 +1,5 @@
 /* c5 pictures · the squeeze, in the order of the Watch. P.hook (steps 1, 2) the compressor cut open; bars of heat on one scale: P.rises (3), P.one (4),
-   P.two (5), P.both (6), P.esn (9), P.turb (12); P.many (7) the whole against the number of steps; P.small (8) the power; P.turn (10) the rule turned
+   P.two (5), P.both (6), P.esn (9), P.turb (12); P.many (7) the whole against the number of steps; P.small (8) the exponent; P.turn (10) the rule turned
    round; P.pair (11) two compressors; P.end (13). Each has a tall drawing and a low one for a short phone (common.js). */
 (function () {
 'use strict';
@@ -49,17 +49,17 @@ put('turb', bars('A turbine. The gas cools as it pushes. A perfect turbine has t
   P.manyLow = short(104, L, make(280, 104, 30, 14, 3.5), { done: D }); }
 
 /* ---- very small steps: the efficiency goes into the power ---- */
-{ const lab = a => `T₂ ÷ T₁ = PR^${a}`, L = 'Two curves of temperature against pressure ratio. The lower one is perfect and has the power k. The upper one is made of very many small real steps. What is its power?', D = 'The upper curve, of small real steps, has the power k divided by e.';
+{ const lab = a => `T₂ ÷ T₁ = PR^${a}`, L = 'Two curves of temperature against pressure ratio. The lower one is perfect and has the exponent k. The upper one is made of very many small real steps. What is its exponent?', D = 'The upper curve, of small real steps, has the exponent k divided by e.';
   const make = (W, H, fs, tick) => { const R = X.r2, top = Math.pow(R, C.k / .8), x = r => fs * .5 + (W - fs) * Math.log(r) / Math.log(R), y = t => H - fs * .5 - (t - 1) / (top - 1) * (H - fs * 1.2), cv = p => Array.from({ length: 41 }, (_, i) => { const r = Math.pow(R, i / 40); return `${x(r).toFixed(1)} ${y(Math.pow(r, p)).toFixed(1)}`; }).join('L');
     return `<path class="ax" d="M${fs * .5} ${fs * .4}V${H - fs * .5}H${W - fs * .5}"/><path class="ln" d="M${cv(C.k)}"/>${cue(0, `<path class="exl" d="M${cv(C.k / .8)}"/>${Array.from({ length: 20 }, (_, i) => { const r = Math.pow(R, (i + 1) / 20), Y = y(Math.pow(r, C.k / .8)); return `<path class="ln2" d="M${x(r).toFixed(1)} ${(Y - tick).toFixed(1)}v${2 * tick}"/>`; }).join('')}`)}
-      ${txt(fs * 1.1, fs * 1.2, 'small real steps', 'b')}<g class="q0">${txt(fs * 1.1, fs * 2.4, 'power: ?', 'b')}</g><g class="q1">${txt(fs * 1.1, fs * 2.4, 'power: k ÷ e', 'b')}</g>${txt(W - fs * .6, H - fs * .9, 'perfect: power k', '', 'end')}`; };
+      ${txt(fs * 1.1, fs * 1.2, 'small real steps', 'b')}<g class="q0">${txt(fs * 1.1, fs * 2.4, 'exponent: ?', 'b')}</g><g class="q1">${txt(fs * 1.1, fs * 2.4, 'exponent: k ÷ e', 'b')}</g>${txt(W - fs * .6, H - fs * .9, 'perfect: exponent k', '', 'end')}`; };
   P.small = svg(480, 260, L, make(480, 260, 22, 7), { done: D }); P.smallLow = short(82, L, make(280, 82, 14, 3), { done: D }); }   // drawn with e = 0.80, so that the two curves stand apart
 
 /* ---- the rule turned round, with ESN 011's own numbers ---- */
 { const t = E.T2 / E.T1, L = `The rule turned round for ESN 011. Temperature ratio: ${f(E.T2, 1)} divided by ${f(E.T1, 1)} is ${f(t, 3)}. Raised to the power ${f(E.e, 3)} divided by ${f(C.k, 4)}, it gives the pressure ratio ${f(E.r, 2)}.`;
   const line = (W, y, a, b) => txt(0, y, a) + txt(W, y, b, 'b', 'end');
-  P.turn = svg(480, 176, L, `${cue(1, line(480, 24, 'metal allows', K(E.T2)))}${cue(2, `<path class="ax" d="M0 44H480"/>${line(480, 78, `${f(E.T2, 1)} ÷ ${f(E.T1, 1)}`, f(t, 3))}${line(480, 114, `power ${f(E.e, 3)} ÷ ${f(C.k, 4)}`, f(E.e / C.k, 3))}`)}${cue(3, `<path class="ax" d="M0 132H480"/>${line(480, 166, `${f(t, 3)}^${f(E.e / C.k, 3)}`, `${f(E.r, 2)} × the pressure`)}`)}`);
-  P.turnLow = short(66, L, `${cue(1, line(280, 12, 'metal allows', K(E.T2)))}${cue(2, `${line(280, 29, `${f(E.T2, 1)} ÷ ${f(E.T1, 1)}`, f(t, 3))}${line(280, 46, `power ${f(E.e, 3)} ÷ ${f(C.k, 4)}`, f(E.e / C.k, 3))}`)}${cue(3, line(280, 63, `${f(t, 3)}^${f(E.e / C.k, 3)}`, `${f(E.r, 2)} × pressure`))}`); }
+  P.turn = svg(480, 176, L, `${cue(1, line(480, 24, 'metal allows', K(E.T2)))}${cue(2, `<path class="ax" d="M0 44H480"/>${line(480, 78, `${f(E.T2, 1)} ÷ ${f(E.T1, 1)}`, f(t, 3))}${line(480, 114, `exponent ${f(E.e, 3)} ÷ ${f(C.k, 4)}`, f(E.e / C.k, 3))}`)}${cue(3, `<path class="ax" d="M0 132H480"/>${line(480, 166, `${f(t, 3)}^${f(E.e / C.k, 3)}`, `${f(E.r, 2)} × the pressure`)}`)}`);
+  P.turnLow = short(66, L, `${cue(1, line(280, 12, 'metal allows', K(E.T2)))}${cue(2, `${line(280, 29, `${f(E.T2, 1)} ÷ ${f(E.T1, 1)}`, f(t, 3))}${line(280, 46, `exponent ${f(E.e, 3)} ÷ ${f(C.k, 4)}`, f(E.e / C.k, 3))}`)}${cue(3, line(280, 63, `${f(t, 3)}^${f(E.e / C.k, 3)}`, `${f(E.r, 2)} × pressure`))}`); }
 
 /* ---- two compressors with the same blades ---- */
 { const L = `Two compressors. A squeezes ${f(X.r)} times and is ${f(100 * E.four, 1)} percent efficient as a whole. B squeezes ${f(E.r, 2)} times and is ${f(100 * E.whole, 1)} percent. Which has the better blades?`, D = `Both have the same blades: each small step is ${f(100 * E.e, 1)} percent efficient in A and in B.`;
@@ -69,6 +69,6 @@ put('turb', bars('A turbine. The gas cools as it pushes. A perfect turbine has t
 /* ---- the end: one steps' line, the compressor below it, the turbine above it ---- */
 { const L = 'How good the whole is, against pressure ratio. One small step stays the same. A whole compressor falls below it; a whole turbine rises above it.', e = X.eta;
   const make = (W, H, fs) => { const x = r => fs * .5 + (W - fs) * Math.log(r) / Math.log(30), y = v => H * .5 - (v - e) / .05 * H * .4, cv = fn => Array.from({ length: 30 }, (_, i) => { const r = Math.pow(30, (i + .3) / 29.3); return `${x(r).toFixed(1)} ${y(fn(r)).toFixed(1)}`; }).join('L');
-    return `${cue(2, `<path class="ln" d="M${cv(r => C.turbWhole(r, e))}"/>${txt(fs * .5, fs * 1.0, 'whole turbine: better', 'b')}`)}${cue(0, `<path class="dash" d="M0 ${y(e)}H${W}"/>`)}${cue(1, `<path class="exl" d="M${cv(r => C.whole(r, e))}"/>${txt(fs * .5, H - fs * .4, 'whole compressor: worse', 'b')}`)}`; };
+    return `${cue(2, `<path class="ln" d="M${cv(r => C.turbWhole(r, e))}"/>${txt(fs * .5, fs * 1.0, 'whole turbine: better', 'b')}`)}${cue(0, `<path class="dash" d="M0 ${y(e)}H${W}"/>`)}${cue(1, `<path class="exl" d="M${cv(r => C.whole(r, e))}"/>${txt(fs * .5, H - fs * .4, 'whole compressor: worse', 'b')}`)}${txt(W - 4, y(e) - fs * .4, 'pressure ratio →', '', 'end')}`; };
   P.end = svg(480, 220, L, make(480, 220, 22)); P.endLow = short(98, L, make(280, 98, 14)); }
 })();
