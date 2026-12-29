@@ -13,7 +13,7 @@ const M = [
   { key: 'm4.line', where: 'practise', part: 'turbine nozzles', c: '--fun-vanes', name: 'Follow the line', can: 'You can find the pressure ratio at another thrust.', icon: 'M5 4Q12 8 10 20M11 4Q18 8 16 20' },
   { key: 'm4.fuel', where: 'practise', part: 'fuel valve', c: '--fun-comb', name: 'How hot is too hot?', can: 'You can find the gas temperature that brings surge.', icon: 'M4 14H9L12 9L15 14H20V18H4ZM12 9V4M9 4H15' },
   { key: 'm4.derive', where: 'practise', part: 'engine computer', c: '--fun-violet', name: 'Teach the computer', can: 'You can write the rules in letters.', icon: 'M4 5H20V16H4ZM9 20H15M12 16V20M8 12L11 9L13 11L16 8' },
-  { key: 'design', where: 'do', part: 'bleed valve', c: '--fun-warn', solid: true, name: 'Without the bang', can: 'You can start a worn engine, quickly and safely.', icon: 'M4 18H20M9 18V10H15V18M12 10V3M9 6L12 3L15 6' }
+  { key: 'design', where: 'do', part: 'bleed valve', c: '--fun-warn', solid: true, name: 'Without the bang', can: 'You can speed up a worn engine, quickly and safely.', icon: 'M4 18H20M9 18V10H15V18M12 10V3M9 6L12 3L15 6' }
 ];
 
 /* ---- the picture: the core above, from the side, top and bottom cut open; the engine below it ---- */
@@ -52,8 +52,8 @@ JF.missions({ unit: 'm4', list: M, picture, told: () => !!JF.told && JF.told(),
 /* three right answers finish a skill's mission: three types, easy to harder, and not first the one the Watch has just done.
      corr   a fan; the shaft speed; from the map back to today
      margin a turbocharger; from two probes; the highest pressure ratio a margin allows
-     line   two given ratios; ratios worked out first; a measured flow corrected first
+     line   two given ratios; ratios worked out first; back up to more thrust
      fuel   a number that is not needed; how much hotter; with bleed
      derive a margin turned round; the choked nozzles; surge */
-JF.short({ order: { 'm4.corr': [1, 2, 4], 'm4.margin': [4, 1, 2], 'm4.line': [0, 1, 2], 'm4.fuel': [3, 2, 1], 'm4.derive': ['margin', 'choked', 'surge'] } });
+JF.short({ order: { 'm4.corr': [1, 2, 4], 'm4.margin': [4, 1, 2], 'm4.line': [0, 1, 3], 'm4.fuel': [3, 2, 1], 'm4.derive': ['margin', 'choked', 'surge'] } });
 })();
