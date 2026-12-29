@@ -23,8 +23,8 @@ const SHOP = svg('shop', 'A workshop in California in 1878. A carpenter in a hat
 /* bucket after bucket: a shelf of them, each a little different */
 const kinds = [[13, 0], [6, 0], [18, 0], [10, 6], [15, -5], [4, 3]];
 const shelf = many(40, i => { const [d, k] = kinds[(i * 7) % 6], x = 44 + (i % 8) * 44.500, y = 94 - d + Math.floor(i / 8) * 46; return `<g class="pop" style="--i:${i}"><path d="M${r1(x - 14)} ${y - 9}H${r1(x + 14)}L${r1(x + 13 + k * .3)} ${y + 1}Q${r1(x + 9 + k)} ${y + 3 + d} ${r1(x + k * .4)} ${y + 3 + d}T${r1(x - 13)} ${y + 1}Z" fill="url(#jo-steel)" ${INK}/></g>`; });
-const SHELF = svg('shelf', 'Five shelves full of small metal buckets. Each has another shape. There are about forty.',
-  `${DEFS}${room}${many(5, i => `<rect x="14" y="${98 + i * 46}" width="372" height="7" rx="2" fill="var(--jo-wood3)" stroke="var(--jo-top)" stroke-width="1.500"/>`)}${shelf}<text x="200" y="40" text-anchor="middle" style="font-size:21px">about 40 buckets</text>`);
+const SHELF = svg('shelf', 'Five shelves full of small metal buckets. Each has another shape. There are up to forty.',
+  `${DEFS}${room}${many(5, i => `<rect x="14" y="${98 + i * 46}" width="372" height="7" rx="2" fill="var(--jo-wood3)" stroke="var(--jo-top)" stroke-width="1.500"/>`)}${shelf}<text x="200" y="40" text-anchor="middle" style="font-size:21px">up to 40 buckets</text>`);
 
 /* the used water hangs about the wheel: a cloud of drops, going no way in particular */
 const drops = many(34, i => { const a = (20 + (i * .618 % 1) * 140) * Math.PI / 180, r = 62 + (i * .377 % 1) * 56; return `<circle class="jig" style="--i:${i}" cx="${r1(262 + r * Math.cos(a))}" cy="${r1(176 + r * Math.sin(a))}" r="${r1(3 + i % 3)}" fill="var(--jo-water)"/>`; });
@@ -48,7 +48,7 @@ const ESN = svg('esn', 'ESN 011, the course’s big airliner engine, cut open fr
 
 const LINES = [
   { t: 0, scene: 'shop', say: 'California, 1878. A carpenter is testing water wheels.' },
-  { t: 4, scene: 'shelf', say: 'He tries one bucket after another. About forty!' },
+  { t: 4, scene: 'shelf', say: 'He tries one bucket after another. Up to forty!' },
   { t: 7.3, scene: 'wet', say: 'But the used water gets in the way.', moves: { wet: 0.7 } },
   { t: 10.1, scene: 'slip', say: 'Then, the story goes, a wheel slips. Now the jet hits only half of each bucket.', moves: { slip: 2.2 } },
   { t: 15.6, scene: 'fast', say: 'And the wheel runs... faster!', moves: { fast: 1.3 } },
