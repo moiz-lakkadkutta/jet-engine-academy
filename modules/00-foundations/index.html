@@ -3510,12 +3510,14 @@ mkSim('f3', { r: ENG.rTip, rpm: ENG.N1, c: 170 }, p => Object.assign(tri(p.r, p.
 
 /* --- f4 spool-up --- */
 const spoolN = (t, tau, N0 = 25, Nt = 100) => Nt + (N0 - Nt) * Math.exp(-t / tau);
-const t95 = (tau, N0 = 25) => { const N = Math.pow(.95, 1 / 3) * 100; return -tau * Math.log((100 - N) / (100 - N0)); };
+/* thrust against fan speed: ESN 011's own model (knowledge-tree/src/physics-model.js, standing on the ground) follows speed to the power 2.4 from about half speed up; below that it gives less */
+const TPOW = 2.4, thrPct = N => 100 * Math.pow(N / 100, TPOW), N95 = 100 * Math.pow(.95, 1 / TPOW);
+const t95 = (tau, N0 = 25) => -tau * Math.log((100 - N95) / (100 - N0));
 const tea = (now) => { const mix = (Tt, Tm) => (Tt * 200 + Tm * 25) / 225; return now ? 20 + (mix(90, 5) - 20) * Math.exp(-10 / 20) : mix(20 + 70 * Math.exp(-10 / 20), 5); };
 mkSim('f4', { tau: 1.3, lever: 1, t: 0, N0: 25, running: false }, p => {
   const Nt = p.lever ? 100 : 25, N = spoolN(p.t, p.tau, p.N0, Nt);
-  return { N, Nt, thrust: 100 * Math.pow(N / 100, 3), t95: t95(p.tau, p.N0) };
-}, { step(dt) { if (this.params.running) this.params.t = Math.min(this.params.t + dt, 10); }, golden() { return { t95: t95(1.3), th80: 51.2, teaNow: tea(true), teaLater: tea(false) }; } });
+  return { N, Nt, thrust: thrPct(N), t95: t95(p.tau, p.N0) };
+}, { step(dt) { if (this.params.running) this.params.t = Math.min(this.params.t + dt, 10); }, golden() { return { t95: t95(1.3), th80: thrPct(80), teaNow: tea(true), teaLater: tea(false) }; } });
 
 /* --- f6 resonance + Campbell --- */
 const magn = (r, z) => 1 / Math.sqrt(Math.pow(1 - r * r, 2) + Math.pow(2 * z * r, 2));
@@ -3647,8 +3649,8 @@ mkSim('f12', { L: 3, mat: 'ni', shape: 'hotfaces', tt: 0, waves: 40, running: fa
 const CAP = (() => {
   const w = VAR.N1 * 2 * PI / 60, U = w * VAR.D / 2, F = VAR.m * w * w * VAR.rCg, sx = F / VAR.A / 1e6;
   const N2c = crossing(2, VAR.f0, VAR.S), Dopt = Math.cbrt(2 * CAPA / F13.k), g = D => CAPA / (D * D) + F13.k * D;
-  const Nt = Math.pow(.95, 1 / 3) * 100, idle = 100 - (100 - Nt) / Math.exp(-5 / VAR.tc);
-  return { U, mach: U / 340.3, wm: Math.hypot(U, VAR.cx) / 340.3, beta: Math.atan2(U, VAR.cx) / DEG, F: F / 1e3, sx, vm: Math.sqrt(sx * sx + 3 * 50 * 50), N2: N2c, f0need: 1.1 * VAR.N1 / 60 * Math.sqrt(4 - VAR.S), t95: t95(VAR.tc), idle, idleThr: Math.pow(idle / 100, 3) * 100, life: wT(.001, 3, 30000), Dopt, cost: (g(VAR.D) - g(Dopt)) * 1000, costPct: (g(VAR.D) - g(Dopt)) / g(Dopt) * 100, tau: VAR.L * VAR.L / (PI * PI * VAR.alpha), soak: 3 * VAR.L * VAR.L / (PI * PI * VAR.alpha) / 60 };
+  const idle = 100 - (100 - N95) / Math.exp(-5 / VAR.tc);
+  return { U, mach: U / 340.3, wm: Math.hypot(U, VAR.cx) / 340.3, beta: Math.atan2(U, VAR.cx) / DEG, F: F / 1e3, sx, vm: Math.sqrt(sx * sx + 3 * 50 * 50), N2: N2c, f0need: 1.1 * VAR.N1 / 60 * Math.sqrt(4 - VAR.S), t95: t95(VAR.tc), idle, idleThr: thrPct(idle), life: wT(.001, 3, 30000), Dopt, cost: (g(VAR.D) - g(Dopt)) * 1000, costPct: (g(VAR.D) - g(Dopt)) / g(Dopt) * 100, tau: VAR.L * VAR.L / (PI * PI * VAR.alpha), soak: 3 * VAR.L * VAR.L / (PI * PI * VAR.alpha) / 60 };
 })();
 
 /* ---- 20-content-a.js ---- */
@@ -3922,17 +3924,17 @@ L.f4 = {
     sy(1, "How fast it changes depends on where it is now. That one sentence is a _differential equation_, and I obey dozens of them.")
   ],
   intu: [
-    sy(1, "Slam my thrust lever forward. My fuel flow can jump in a fraction of a second. My fan and its shaft, about a tonne of spinning metal, cannot. It chases the target, quickly at first, then ever more slowly as the gap closes."),
+    sy(1, "Slam my thrust lever forward. My fuel flow can jump in a fraction of a second. My fan and its shaft, about a tonne of spinning metal, cannot. It chases the target. On the last stretch it slows more and more as the gap closes: that is the curve on the chart. In a real slam I start slower than the curve, because my fuel computer holds the fuel back."),
     ins(1, 'f4'),
     mini(1, 'quest'),
-    pr(1, { id: 'eighty', ww: true, q: "When my fan reaches 80% of its take-off speed, how much of my take-off thrust do I have?", o: ['About 80%', 'About two-thirds', 'About half'], a: 2, act: 'f4eighty',
-      r: ["About half: 51%.", "Thrust climbs roughly with the cube of fan speed, so most of it arrives in the last stretch. This is why crews keep engines spooled up on the approach: from low idle, the first seconds of a go-around give almost nothing."] })
+    pr(1, { id: 'eighty', ww: true, q: "When my fan reaches 80% of its take-off speed, how much of my take-off thrust do I have?", o: ['About 80%', 'About 60%', 'About 40%'], a: 1, act: 'f4eighty',
+      r: ["About 60%: 59%.", "Near full speed my thrust climbs roughly with fan speed to the power 2.4, so most of it arrives in the last stretch. This is why crews keep engines spooled up on the approach: from low idle, the first seconds of a go-around give almost nothing."] })
   ],
   eng: [
     fa(1, [['5', 's', 'the longest an engine may take from flight idle to 95% of take-off thrust (certification rules: 14 CFR 33.73, EASA CS-E 745)']]),
     sy(2, "The same lazy curve is everywhere in me. A thermocouple reads late because its bead must warm up. A turbine disc takes minutes to heat through, so my tip clearances keep changing long after take-off. Different time constants, one equation."),
     sy(2, `What sets my τ? Spare torque and inertia. To speed the fan up by 500 rpm every second needs ${NUM.J1} kg·m² × 52.4 rad/s² = ${fmt(ENG.J1 * 500 * 2 * PI / 60 / 1000, 1)} kN·m of torque over and above the ${NUM.qfan} kN·m it takes just to keep turning.`),
-    sy(2, "A real engine is not exactly first order: the controller holds fuel back so the compressor does not stall. The simple model still gives the right size of answer.", { small: true })
+    sy(2, "A real engine is not exactly first order: the controller holds fuel back so the compressor does not stall. So a full slam starts slower than this curve and takes longer. The curve fits the last stretch, and gives the shortest time you could hope for.", { small: true })
   ],
   maths: [
     ['steps', 1, [
@@ -3945,14 +3947,14 @@ L.f4 = {
       [3, 'Many equations at once', 'Solutions are e^(λt), with λ the eigenvalues of A.', 'ẋ = A x', "Stable if every λ has a negative real part. Complex λ: it oscillates on the way."],
       [3, 'When there is no formula', "My real torque curves are tables, not algebra. Then we step forward in small time steps: tool 10.", '', '']
     ]],
-    ['worked', 1, 'Would τ = 1.3 s pass certification?', [
-      ['N = 0.95^{1/3} = 98.3%', 'Fan speed needed for 95% thrust.'], ['\\f{100 − 98.3}{100 − 25} = 0.0226', 'Gap left.'], ['t = −τ ln(0.0226)', 'The gap shrinks as e to the power −t/τ. Undo the exponential with a natural log.'], ['= 1.3 × 3.79 = 4.93 s', 'Passes, just.']
+    ['worked', 1, 'Could τ = 1.3 s meet the 5-second rule?', [
+      ['N = 0.95^{1/2.4} = 97.9%', 'Fan speed needed for 95% thrust.'], ['\\f{100 − 97.89}{100 − 25} = 0.0282', 'Gap left.'], ['t = −τ ln(0.0282)', 'The gap shrinks as e to the power −t/τ. Undo the exponential with a natural log.'], ['= 1.3 × 3.57 = 4.64 s', 'Yes, on the simple curve. The fuel limit at the start adds time, so a real engine holds a higher idle on the approach.']
     ]]
   ],
   tries: [
-    { lv: 1, kind: 'stage', q: "On the stage: find the slowest time constant that still meets the 5-second rule. Set τ, press Play, then Check.", unit: 's', ans: 1.32, lo: 1.28, hi: 1.34, read: () => SIM.f4.params.tau,
-      right: "Right. Anything lazier than about 1.3 seconds and I would not be allowed to fly.", hints: ["Watch the 'time to 95% thrust' readout.", "It must read 5.00 s or just under."],
-      how: [['t_{95} = 3.79 τ ≤ 5 s → τ ≤ 1.32 s', '']] },
+    { lv: 1, kind: 'stage', q: "On the stage: on this simple curve, find the slowest time constant that still meets the 5-second rule. Set τ, press Play, then Check.", unit: 's', ans: 1.40, lo: 1.36, hi: 1.42, read: () => SIM.f4.params.tau,
+      right: "Right. Anything lazier than about 1.4 seconds misses the rule, even with no fuel limit in the way.", hints: ["Watch the 'time to 95% thrust' readout.", "It must read 5.00 s or just under."],
+      how: [['t_{95} = 3.57 τ ≤ 5 s → τ ≤ 1.40 s', '']] },
     { lv: 2, q: "Tea at 90 °C in a 20 °C room, time constant 20 minutes. Its temperature after 20 minutes?", unit: '°C', ans: 45.8, abs: .5,
       slips: [[55, .01, "It does not lose half the gap in one time constant. It loses 63% of it."]],
       right: "Right. One time constant: 63% of the 70-degree gap gone.", hints: ["The gap to the room starts at 70 °C.", "After one τ the gap is 70 × e⁻¹ = 25.8 °C."],
@@ -3968,7 +3970,7 @@ L.f4 = {
     { q: "After one time constant, a first-order system has covered…", o: [['50%', "That would be a half-life, which is 0.69 τ."], ['63%', "Right. 1 − e⁻¹."], ['95%', "That takes three time constants."], ['100%', "It never quite arrives."]], a: 1, beat: 3, step: 4 },
     { q: "When is a cup of tea cooling fastest?", o: [['Right after pouring', "Right. The rate follows the gap to room temperature, and the gap is biggest at the start."], ['at the end', "The rate follows the gap to room temperature, and the gap is biggest at the start."], ['at a steady rate throughout', "The rate follows the gap, and the gap shrinks."]], a: 0, beat: 0 },
     { q: "Halve τ. The time to reach 95% is…", o: [['halved', "Right. Every time in the solution is measured in units of τ."], ['unchanged', "Every time in the solution is measured in units of τ."], ['quartered', "Time scales with τ, not τ²."]], a: 0, beat: 1 },
-    { q: "At 80% of take-off fan speed I make about…", o: [['80%', "Thrust is not proportional to speed: it goes roughly with the cube."], ['64%', "That would be speed squared. Thrust goes roughly with the cube."], ['51%', "Right. 0.8³ = 0.51."]], a: 2, beat: 1 },
+    { q: "At 80% of take-off fan speed I make about…", o: [['80%', "Thrust is not proportional to speed: near full speed it goes roughly with speed to the power 2.4."], ['59%', "Right. 0.8^2.4 = 0.59."], ['41%', "That would be speed to the fourth power. It is roughly the power 2.4."]], a: 1, beat: 1 },
     { lv: 3, q: "ẋ = A x settles down if every eigenvalue of A…", o: [['has a negative real part', "Right. Each mode then decays like e^(λt)."], ['is a real number', "Real but positive would grow without limit."], ['is smaller than 1', "That is the test for a step-by-step map, not for a continuous system."]], a: 0, beat: 3, step: 7 }
   ]
 };
@@ -4547,7 +4549,7 @@ const SOURCES = {
   f12: ["Thermal diffusivities are typical values for nickel superalloys and zirconia coatings."]
 };
 /* §7.14 */
-const HOOKS = [['f1', 'A recipe that mixes cups and grams', 'Fan and core spin at very different rpm, yet their tips move at about the same speed'], ['f2', 'Speedometer and odometer', 'Take-off, the thirstiest moment, burns under 2% of the fuel'], ['f5', 'A shopping trolley pushing back; a balloon let go', 'The nozzle is pushed backwards; at full thrust the front mount pulls the engine down'], ['f3', 'Rain hitting your face when you run', `A parked engine's blade tips feel Mach ${NUM.mrel1}`], ['f4', 'A cup of tea cooling', 'Add the milk now for hotter tea later; 80% fan speed is only half the thrust'], ['f6', 'A child on a swing', 'Spin faster, past resonance, and the shaking calms down'], ['f7', 'A weather forecast', 'Armour the places with no bullet holes; a 99% accurate alarm is wrong 10 times in 11'], ['f9', 'A calculator that remembers every step', '0.1 + 0.2 is not 0.3'], ['f10', 'Lego instructions', 'The tightest gap comes after a throttle chop and re-slam, not at full power'], ['f8', 'Tuning a guitar', 'Two right answers; a smaller step can give a worse derivative'], ['f13', 'Walking downhill in fog', 'Steepest is not fastest; the best design sits on a limit; ten million gradients for the price of one'], ['f11', 'Sand that looks smooth from afar', 'Twisted chalk breaks in a 45° spiral; ring stress ignores size'], ['f12', 'Ink spreading in water', 'Twice as thick takes four times as long; the 9% overshoot never goes away']];
+const HOOKS = [['f1', 'A recipe that mixes cups and grams', 'Fan and core spin at very different rpm, yet their tips move at about the same speed'], ['f2', 'Speedometer and odometer', 'Take-off, the thirstiest moment, burns under 2% of the fuel'], ['f5', 'A shopping trolley pushing back; a balloon let go', 'The nozzle is pushed backwards; at full thrust the front mount pulls the engine down'], ['f3', 'Rain hitting your face when you run', `A parked engine's blade tips feel Mach ${NUM.mrel1}`], ['f4', 'A cup of tea cooling', 'Add the milk now for hotter tea later; 80% fan speed is only about 59% of the thrust'], ['f6', 'A child on a swing', 'Spin faster, past resonance, and the shaking calms down'], ['f7', 'A weather forecast', 'Armour the places with no bullet holes; a 99% accurate alarm is wrong 10 times in 11'], ['f9', 'A calculator that remembers every step', '0.1 + 0.2 is not 0.3'], ['f10', 'Lego instructions', 'The tightest gap comes after a throttle chop and re-slam, not at full power'], ['f8', 'Tuning a guitar', 'Two right answers; a smaller step can give a worse derivative'], ['f13', 'Walking downhill in fog', 'Steepest is not fastest; the best design sits on a limit; ten million gradients for the price of one'], ['f11', 'Sand that looks smooth from afar', 'Twisted chalk breaks in a 45° spiral; ring stress ignores size'], ['f12', 'Ink spreading in water', 'Twice as thick takes four times as long; the 9% overshoot never goes away']];
 
 /* §6.7 glossary: one line each, for a 14-year-old */
 const GLOSS = {
@@ -4597,7 +4599,7 @@ const NOTEBOOKS = [
   ['F01_units_and_isa', 'f1 f9', 1, 45, 'Units, f-strings, your first jetlab functions, and the standard atmosphere plotted from 0 to 15 km.', 'import math\nfrom jetlab.units import lbf_to_N, lbh_to_kgs\nprint(lbf_to_N(100_000) / 1000, "kN")'],
   ['F02_calculus_fuel_and_thrust', 'f2', 1, 40, 'Slope and area with NumPy; fuel for the flight three ways and the error of each; thrust from momentum.', `import numpy as np\nt = np.array([0, 120, 120, 1320, 1320, 26520, 26520, 28020])\nflow = np.array([${NUM.mf}, ${NUM.mf}, 2.0, 0.9, ${NUM.mfCr}, ${NUM.mfCr}, 0.2, 0.2])\nprint(np.trapezoid(flow, t), "kg")`],
   ['F03_vectors_velocity_triangles', 'f3', 2, 45, 'Velocity triangles from hub to tip, twist, Euler work, and eigenvectors of two coupled blades.', `import numpy as np\nr = np.linspace(${NUM.rHub3}, ${NUM.rTip}, 8)\nU = ${ENG.N1} * 2 * np.pi / 60 * r\nprint(np.degrees(np.arctan2(U, 170)).round(1))`],
-  ['F04_spool_up_ode', 'f4 f8', 2, 50, 'Euler and RK4 by hand, the spool-up, the stability limit, solve_ivp, the 5-second rule, tea and milk.', 'import numpy as np\ntau = 1.3\nN95 = 0.95 ** (1 / 3) * 100\nprint(-tau * np.log((100 - N95) / 75), "s")'],
+  ['F04_spool_up_ode', 'f4 f8', 2, 50, 'Euler and RK4 by hand, the spool-up, the stability limit, solve_ivp, the 5-second rule, tea and milk.', 'import numpy as np\ntau = 1.3\nN95 = 0.95 ** (1 / 2.4) * 100\nprint(-tau * np.log((100 - N95) / 75), "s")'],
   ['F05_blade_vibration_campbell', 'f6', 2, 50, 'Resonance curves, cantilever frequencies, a Campbell diagram with its crossings, and your own ruler data.', 'import numpy as np\nr = np.linspace(0, 3, 301)\nz = 0.02\nM = 1 / np.sqrt((1 - r**2)**2 + (2 * z * r)**2)\nprint(M.max().round(1))'],
   ['F06_weibull_fleet', 'f7', 2, 60, 'A synthetic fleet: median ranks, a Weibull plot, least squares and maximum likelihood with censoring, Bayes, EGT trend.', 'import numpy as np\nbeta, eta = 3, 20000\nprint(eta * (-np.log(0.9)) ** (1 / beta), "flights (B10)")'],
   ['F07_newton_area_mach', 'f8', 3, 50, 'Newton-Raphson for the area-Mach relation, both branches, basins, the step-size V-curve, brentq, a 2-unknown Newton.', 'def area_ratio(M, g=1.4):\n    return (1 / M) * ((2 / (g + 1)) * (1 + (g - 1) / 2 * M**2)) ** ((g + 1) / (2 * (g - 1)))\nprint(area_ratio(2.0))'],
@@ -4627,8 +4629,8 @@ const CAPCARDS = [
     verdict: 0, line: v => `Von Mises ${fmt(v[1])} MPa against a 300 MPa limit.`, py: 'import math\nsx = 1000.7e3 / 45e-4 / 1e6\nprint(sx, math.sqrt(sx**2 + 3 * 50**2))', how: 'σ = 1,000.7 kN / 0.0045 m² = 222 MPa; σ_vM = √(222² + 3 × 50²) = 239 MPa.' },
   { f: 'f6', pose: 'f6', q: "At what rpm does the blade's note meet the 2-per-turn line? The running range ends at 2,300 rpm. Then: what at-rest frequency puts that crossing 10% above the range?", fields: [['rpm', () => CAP.N2, .01, [[() => CAP.N2 / 60, .02, "That is in turns per second. Multiply by 60 for rpm."]]], ['Hz', () => CAP.f0need, .01, []]],
     verdict: 1, action: true, line: () => '2-per-turn resonance at 1,973 rpm is inside the running range. Stiffen the blade to at least 67 Hz at rest.', py: 'import math\nN = 60 * 52 / math.sqrt(4 - 1.5)\nf0 = 1.1 * 2300 / 60 * math.sqrt(4 - 1.5)\nprint(N, f0)', how: 'N = 60 × 52/√(4 − 1.5) = 1,973 rpm; f₀ = 1.1 × 38.33 × √2.5 = 66.7 Hz.' },
-  { f: 'f4', pose: 'f4', q: "With a 1.5 s time constant, how long from 25% fan speed to 95% thrust? The rule is 5 s. Then: what idle fan speed would make it pass, in %?", fields: [['s', () => CAP.t95, .01, []], ['%', () => CAP.idle, 0, [], 1]],
-    verdict: 1, action: true, line: () => '5.7 s from normal idle. Hold approach idle at 53% fan speed (14% thrust).', note: 'Real engines do exactly this: a higher idle on approach.', py: 'import math\nN95 = 0.95 ** (1 / 3) * 100\nprint(-1.5 * math.log((100 - N95) / 75))\nprint(100 - (100 - N95) / math.exp(-5 / 1.5))', how: 't = −1.5 ln(1.69/75) = 5.68 s. For 5 s: 100 − 1.69/e^(−5/1.5) = 52.5%.' },
+  { f: 'f4', pose: 'f4', q: "With a 1.5 s time constant, how long from 25% fan speed to 95% thrust? Use the simple curve, and thrust as fan speed to the power 2.4. The rule is 5 s. Then: what idle fan speed would make it pass, in %?", fields: [['s', () => CAP.t95, .01, []], ['%', () => CAP.idle, 0, [], 1]],
+    verdict: 1, action: true, line: () => '5.4 s from normal idle. Hold approach idle at 41% fan speed or more (12% thrust).', note: 'Real engines do exactly this: a higher idle on approach.', py: 'import math\nN95 = 0.95 ** (1 / 2.4) * 100\nprint(-1.5 * math.log((100 - N95) / 75))\nprint(100 - (100 - N95) / math.exp(-5 / 1.5))', how: 'N = 100 × 0.95^(1/2.4) = 97.89%. t = −1.5 ln(2.11/75) = 5.35 s. For 5 s: 100 − 2.11/e^(−5/1.5) = 40.7%.' },
   { f: 'f7', pose: 'f7', q: "At how many flights must the blade be retired to keep the chance of failure at 1 in 1,000?", fields: [['flights', () => CAP.life, .02, [[() => wT(.1, 3, 30000), .02, "That is the B10 life. You want the 1-in-1,000 life."]]]],
     verdict: 2, line: () => 'Life limit 3,000 flights; inspect to extend.', py: 'import math\nprint(30000 * (-math.log(1 - 0.001)) ** (1 / 3))', how: 't = 30,000 × (0.0010005)^(1/3) = 3,000 flights.' },
   { f: 'f13', pose: 'f13', q: `Cruise wasted jet power is ${fmt(CAPA, 2)}/D² MW and the size penalty is ${fmt(F13.k, 2)} MW per metre, the same as tool 11. What diameter is best, and how many kW does choosing ${fmt(VAR.D, 1)} m cost?`, fields: [['m', () => CAP.Dopt, 0, [], .02], ['kW', () => CAP.cost, 0, [], 0, Math.round(CAP.cost) - 5, Math.round(CAP.cost) + 3]],
@@ -5432,18 +5434,18 @@ INST.f4 = host => {
   function run() { tick(dt => { if (!host.isConnected) return false; sim.step(dt); upd(); if (P.t >= 10) { P.running = false; return false; } if (!P.running) return false; }); }
   function draw() {
     const x = sim.get(), Nt = x.Nt, N0 = P.N0, tau = P.tau;
-    const tTh = (() => { if (Nt < 100) return null; const N = Math.pow(.95, 1 / 3) * 100; return N0 >= N ? 0 : -tau * Math.log((100 - N) / (100 - N0)); })();
+    const tTh = (() => { if (Nt < 100) return null; return N0 >= N95 ? 0 : t95(tau, N0); })();
     pl.draw((p, g2, c) => {
       p.path([[0, Nt], [10, Nt]], c.ink3, 1.5, [5, 5]);
       p.fn(t => spoolN(t, tau, N0, Nt), 0, 10, c.ink3, 1.5);
-      p.fn(t => 100 * Math.pow(spoolN(t, tau, N0, Nt) / 100, 3), 0, 10, c.desk ? '#b85a0066' : '#ff9a3c55', 1.5);
-      if (P.t > 0) { p.fn(t => spoolN(t, tau, N0, Nt), 0, P.t, c.ink, 2.5); p.fn(t => 100 * Math.pow(spoolN(t, tau, N0, Nt) / 100, 3), 0, P.t, c.warm, 2.5); }
+      p.fn(t => thrPct(spoolN(t, tau, N0, Nt)), 0, 10, c.desk ? '#b85a0066' : '#ff9a3c55', 1.5);
+      if (P.t > 0) { p.fn(t => spoolN(t, tau, N0, Nt), 0, P.t, c.ink, 2.5); p.fn(t => thrPct(spoolN(t, tau, N0, Nt)), 0, P.t, c.warm, 2.5); }
       [[1, '63%'], [2, '86%'], [3, '95%']].forEach(([m, l]) => { const t = m * tau; if (t <= 10) { const v = spoolN(t, tau, N0, Nt); p.ring(t, v, c.ink2, 5); p.label(`${m}τ: ${l}`, p.x(t) + 8, p.y(v) + 14, c.ink2); } });
       if (tTh != null && tTh <= 10) { p.path([[tTh, 0], [tTh, 100]], tTh <= 5 ? c.cold : c.acc, 1.5, [3, 3]); p.label(`95% at ${fmt(tTh, 2)} s`, p.x(tTh) + (tTh > 3 ? -6 : 6), p.y(12), tTh <= 5 ? c.cold : c.accT, tTh > 3 ? 'right' : 'left'); }
       g2.save(); g2.fillStyle = '#ff4f0014'; g2.fillRect(p.x(5), p.y(105), p.x(10) - p.x(5), p.y(0) - p.y(105)); g2.restore(); p.path([[5, 0], [5, 105]], c.acc, 1, [2, 4]); p.label('too slow', p.x(7.5), p.y(50), c.accT, 'center');
       p.dot(P.t, x.N, c.acc, 6);
       p.label('fan speed', p.x(9.9), p.y(spoolN(9.9, tau, N0, Nt)) - 14, c.ink, 'right', { up: true });
-      p.label('thrust', p.x(9.9), p.y(100 * Math.pow(spoolN(9.9, tau, N0, Nt) / 100, 3)) + 14, c.warm, 'right');
+      p.label('thrust', p.x(9.9), p.y(thrPct(spoolN(9.9, tau, N0, Nt))) + 14, c.warm, 'right');
       p.setAlt(`Spool-up with time constant ${fmt(tau, 2)} s: fan speed ${fmt(x.N, 1)}% and thrust ${fmt(x.thrust, 1)}% at ${fmt(P.t, 1)} s. Thrust reaches 95% after ${tTh == null ? 'never' : fmt(tTh, 2) + ' s'}.`);
     });
   }
@@ -6056,7 +6058,7 @@ const QUESTS = {
   f3: [[`Slide the ring down to the hub, ${NUM.rHub3} m. Does the wind come from further round, or more head-on?`, () => SIM.f3.params.r <= +NUM.rHub + .01, () => `More head-on: ${fmt(SIM.f3.get().beta, 1)}° against ${NUM.beta1}° at the tip. Same air, different blade speed, different wind.`],
     ["Find the radius where the blade's own wind turns supersonic: relative Mach 1.00.", () => Math.abs(SIM.f3.get().mach - 1) < .01, () => `About ${fmt(SIM.f3.params.r, 2)} m. Outboard of that, my blade slices supersonic air while the aircraft is parked.`],
     ["Open All controls and push Air speed in to 220 m/s. Does β grow or shrink?", () => SIM.f3.params.c >= 219, () => `It shrinks, to ${fmt(SIM.f3.get().beta, 1)}°: more axial flow swings the wind back towards the axis. A blade is twisted for one flow; away from it, the air meets it at the wrong angle.`]],
-  f4: [["Press Play and watch the orange thrust curve against fan speed.", () => SIM.f4.params.t > 2.5 && SIM.f4.params.lever === 1, () => "Thrust trails behind and then arrives in a rush: it goes roughly with fan speed cubed."],
+  f4: [["Press Play and watch the orange thrust curve against fan speed.", () => SIM.f4.params.t > 2.5 && SIM.f4.params.lever === 1, () => "Thrust trails behind and then arrives in a rush: it goes roughly with fan speed to the power 2.4."],
     ["Mid-way through a spool-up, tap Idle. Does the fan stop at once?", () => SIM.f4.params.lever === 0 && SIM.f4.params.N0 > 30, () => "No: it coasts down along the same lazy curve. Inertia works both ways, which is why you can't brake a fan any faster than you can spin it up."],
     ["Make me lazy: set τ to 3.00 s. How long to 95% thrust now?", () => Math.abs(SIM.f4.params.tau - 3) < .03, () => `${fmt(SIM.f4.get().t95, 2)} s, more than double the 5-second limit. τ is the clock for everything: triple it, and every time triples.`]]
 };
@@ -7884,7 +7886,7 @@ function capDone(k) { const s = capState()[k]; return !!(s && s.ok && s.verdict 
 function signoffLines() { return CAPCARDS.map((c, k) => { const s = capState()[k] || {}; return `${k + 1}. ${C[c.f].short} · ${VERDICTS[c.verdict]}: ${c.line(s.v || [])}`; }); }
 function sheetText() {
   const d = new Date(); const date = d.toISOString().slice(0, 10);
-  return ['DESIGN REVIEW: 3.4 m FAN BLADE', '='.repeat(31), '', ...signoffLines(), '', 'Actions required:', '  1. Stiffen the blade to at least 67 Hz at rest (2-per-turn resonance).', '  2. Hold approach idle at 53% fan speed to meet the 5-second rule.', '', 'Reviewed by: you', 'Date: ' + date].join('\n');
+  return ['DESIGN REVIEW: 3.4 m FAN BLADE', '='.repeat(31), '', ...signoffLines(), '', 'Actions required:', '  1. Stiffen the blade to at least 67 Hz at rest (2-per-turn resonance).', '  2. Hold approach idle at 41% fan speed to meet the 5-second rule.', '', 'Reviewed by: you', 'Date: ' + date].join('\n');
 }
 function renderCapstone(ph, body) {
   ph.innerHTML = `<div class="meta"><span class="lvp">Apply it</span><span>Nine checks · about 40 min</span></div><h1 class="q1" tabindex="-1">The fan-blade design review</h1><p class="eyebrow">Every tool, used for real</p>`;
@@ -7934,7 +7936,7 @@ function renderCapstone(ph, body) {
     sign.innerHTML = '';
     if (all) {
       if (!capState().done) { capState().done = 1; saveFS(); updateCount(); }
-      const so = el('div', 'signoff'); so.innerHTML = `<h3>Design review: 3.4 m fan blade</h3><ol>${signoffLines().map(l => `<li>${esc(l.replace(/^\d+\.\s/, ''))}</li>`).join('')}</ol><p><b>Actions required:</b> stiffen the blade to at least 67 Hz at rest; hold approach idle at 53% fan speed.</p><p class="small">Reviewed by: you · ${new Date().toISOString().slice(0, 10)}</p>`;
+      const so = el('div', 'signoff'); so.innerHTML = `<h3>Design review: 3.4 m fan blade</h3><ol>${signoffLines().map(l => `<li>${esc(l.replace(/^\d+\.\s/, ''))}</li>`).join('')}</ol><p><b>Actions required:</b> stiffen the blade to at least 67 Hz at rest; hold approach idle at 41% fan speed.</p><p class="small">Reviewed by: you · ${new Date().toISOString().slice(0, 10)}</p>`;
       sign.appendChild(so);
       const pre = el('pre', 'sheetout'); pre.textContent = sheetText(); sign.appendChild(pre);
       const r = el('div', 'btnrow'); sign.appendChild(r);
@@ -7991,13 +7993,13 @@ function capStage(cap, k, ph) {
     G.ring0.visible = true; G.ring0.scale.setScalar(RT3); G.ring0.position.set(fx + .02, fy, 0);
     if (!ph || !(done5 || done6)) lab([fx, fy + RT3 * k + .22, 0], 'the 3.40 m fan', 'acc'); if (!ph) lab([fx, fy - RT3 - .2, 0], 'today ' + NUM.D + ' m');
     if (done5) lab([fx + .3, fy + .9 * k, .6], '1 · blade: stiffen to 67 Hz', 'acc');
-    if (done6) lab([1.2 * k, fy - .2, .6], '2 · approach idle 53%', 'acc');
+    if (done6) lab([1.2 * k, fy - .2, .6], '2 · approach idle 41%', 'acc');
     return;
   }
   /* inside a card: the lesson's own labels give way to the variant's givens, and to its answer once the card is signed */
   G.alab.length = 0; hideArrows(0); G.ring.visible = false; G.sonic.visible = false;
   const K = STAGE.st.capK, dn = capDone(K), T = [['1.70 m · 2,300 rpm: tip speed?', `${fmt(CAP.U, 1)} m/s · Mach ${fmt(CAP.mach, 2)}`], ['175 m/s inflow meets the tip', `tip feels Mach ${fmt(CAP.wm, 2)} at ${fmt(CAP.beta, 1)}°`], ['15 kg at 1.15 m, 2,300 rpm: pull?', `root pull ${fmt(CAP.F)} kN, about 100 tonnes`],
-    ['45 cm² root, 50 MPa shear, limit 300', `von Mises ${fmt(CAP.vm)} MPa, under 300`], ['52 Hz at rest, S = 1.5, runs to 2,300 rpm', `fail: crossing at ${fmt(CAP.N2)} rpm · stiffen to 67 Hz`], ['τ = 1.5 s from 25% fan speed · rule 5 s', `fail: ${fmt(CAP.t95, 2)} s · approach idle 53%`],
+    ['45 cm² root, 50 MPa shear, limit 300', `von Mises ${fmt(CAP.vm)} MPa, under 300`], ['52 Hz at rest, S = 1.5, runs to 2,300 rpm', `fail: crossing at ${fmt(CAP.N2)} rpm · stiffen to 67 Hz`], ['τ = 1.5 s from 25% fan speed · rule 5 s', `fail: ${fmt(CAP.t95, 2)} s · approach idle 41%`],
     ['β = 3, η = 30,000 flights: 1 in 1,000?', `retire at ${fmt(CAP.life)} flights`], [`waste ${fmt(CAPA, 2)}/D² + ${fmt(F13.k, 2)} D MW`, `best ${fmt(CAP.Dopt, 2)} m · ${fmt(VAR.D, 1)} m costs ${fmt(CAP.cost)} kW`], ['titanium bore 120 mm, α = 2.9 mm²/s', `τ₁ ${fmt(CAP.tau)} s · soak ${fmt(CAP.soak)} min`]][K];
   if (!T) return; const P = { f1: [fx, fy - RT3 * k - .25, 0], f3: [fx, fy + 1.2 * k, .9], f4: [1.6 * k, fy + .9, .3], f6: [0, 1.45, 4.0], f7: [0, 1.6, 12.5], f11: [6.55, .45, 0], f13: [.45, 1.9, 10], f12: [-6, 1.3, -6] }[cr];
   if (cr === 'f1') { G.ring.visible = true; G.ring.scale.setScalar(RT3 * k); G.ring.position.set(fx, fy, 0); setArrow(0, [fx, fy + RT3 * k, 0], [0, 0, -CAP.U / 200], '#ff4f00', dn ? 'tip speed' : '?', 'acc'); }
@@ -8019,7 +8021,7 @@ const GOLD = [
   ['f2', 'total', 17854.68], ['f2', 'share', 1.7313, .005], ['f2', 'five', 13424.52],
   ['f5', 'A', -111.00, .002], ['f5', 'B', 171.28, .002], ['f5', 'zero', 75.35, .002],
   ['f3', 'w', 419.86], ['f3', 'beta', 66.12], ['f3', 'hub', 34.12], ['f3', 'mid', 301.94],
-  ['f4', 't95', 4.927], ['f4', 'th80', 51.2], ['f4', 'teaNow', 56.73], ['f4', 'teaLater', 56.07],
+  ['f4', 't95', 4.639], ['f4', 'th80', 58.53], ['f4', 'teaNow', 56.73], ['f4', 'teaLater', 56.07],
   ['f6', 'm1', 25], ['f6', 'm2', .3333], ['f6', 'f2600', 80.10], ['f6', 'eo2', 2276.8], ['f6', 'ruler', 13.05, .002],
   ['f7', 'b10', 9446.2], ['f7', 'b001', 2000.3], ['f7', 'bayes', 9.016], ['f7', 'bayes100', 50.0],
   ['f9', 'T', 218.808], ['f9', 'p', 23842], ['f9', 'rho', .37960], ['f9', 'm11', 1.301], ['f9', 'rho5', .7361],
@@ -8051,7 +8053,7 @@ function selfTest() {
     }); add('Lesson completeness', !bad.length, bad.join('; ') || 'all 13 lessons complete'); }
     /* Golden numbers */
     { const bad = []; const G2 = {}; ORDER.forEach(id => { G2[id] = SIM[id].golden(); }); GOLD.forEach(([id, k, v, tol]) => { const got = G2[id][k]; const t = tol == null ? .001 : tol; const ok = t === 0 ? got === v : Math.abs(got - v) <= t * Math.max(Math.abs(v), 1e-9) + (t < 1e-6 ? t : 0); if (!ok) bad.push(`${id}.${k} ${got} vs ${v}`); });
-      [['U', 409.45], ['wm', 1.3085], ['beta', 66.86], ['F', 1000.7], ['sx', 222.4], ['vm', 238.6], ['N2', 1973.3], ['f0need', 66.67], ['t95', 5.684], ['idle', 52.48], ['life', 3000.5], ['Dopt', 3.692], ['cost', 39.18], ['tau', 503.1], ['soak', 25.16]].forEach(([k, v]) => { if (Math.abs(CAP[k] - v) > .002 * Math.abs(v)) bad.push('cap.' + k + ' ' + CAP[k]); });
+      [['U', 409.45], ['wm', 1.3085], ['beta', 66.86], ['F', 1000.7], ['sx', 222.4], ['vm', 238.6], ['N2', 1973.3], ['f0need', 66.67], ['t95', 5.353], ['idle', 40.72], ['life', 3000.5], ['Dopt', 3.692], ['cost', 39.18], ['tau', 503.1], ['soak', 25.16]].forEach(([k, v]) => { if (Math.abs(CAP[k] - v) > .002 * Math.abs(v)) bad.push('cap.' + k + ' ' + CAP[k]); });
       add('Golden numbers', !bad.length, bad.join('; ') || GOLD.length + 15 + ' values'); }
     /* Try-it checkers */
     { const bad = []; ORDER.forEach(id => L[id].tries.forEach((t, k) => {

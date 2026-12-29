@@ -367,11 +367,11 @@ print("rotated by 30 degrees:", Q @ v, "  length kept:", np.linalg.norm(Q @ v))'
 notebook(
     "F04_spool_up_ode", "ODEs: why the engine cannot answer the throttle instantly", "Intermediate", "f4, f8", 50,
     "Why can't I answer the throttle instantly?",
-    "A cup of tea cools fast at first, then ever more slowly, because the rate depends on how far it still has to go. A spool chasing its target speed does exactly the same.",
+    "A cup of tea cools fast at first, then ever more slowly, because the rate depends on how far it still has to go. A spool does the same on the last stretch to its target speed.",
     [
         md("""
 ## The model
-A first-order lag: dN/dt = (N_target - N) / tau. The fan speed N (in % of take-off) chases the target with time constant tau = 1.3 s. Thrust goes roughly as **N cubed**. Exact solution: N(t) = 100 - (100 - N0) e^(-t/tau)."""),
+A first-order lag: dN/dt = (N_target - N) / tau. The fan speed N (in % of take-off) chases the target with time constant tau = 1.3 s. Near full speed, thrust goes roughly as **N to the power 2.4** (ESN 011's own engine model). A real slam starts slower than this curve, because the fuel computer holds the fuel back: the model gives the shortest time you could hope for. Exact solution: N(t) = 100 - (100 - N0) e^(-t/tau)."""),
         code('''
 from jetlab.numerics import euler, rk4
 tau, N0 = 1.3, 25.0
@@ -379,17 +379,17 @@ f = lambda t, N: (100 - N) / tau
 t = np.linspace(0, 8, 81)
 exact = 100 - (100 - N0) * np.exp(-t / tau)
 plt.plot(t, exact, label="fan speed (exact)")
-plt.plot(t, exact ** 3 / 1e4, label="thrust ~ N^3 (%)")
+plt.plot(t, 100 * (exact / 100) ** 2.4, label="thrust ~ N^2.4 (%)")
 plt.plot(t, euler(f, N0, t), "--", label="Euler, dt = 0.1 s")
 plt.axhline(95, color="gray", lw=0.8); plt.xlabel("time (s)"); plt.ylabel("%"); plt.legend(); plt.show()'''),
         task("F04.1", "**Task 1.** From 25% fan speed (idle), how long until **thrust** reaches 95%? (The certification rule is 5 s.)",
              "answer = None   # seconds",
-             "N95 = 100 * 0.95 ** (1 / 3)\nanswer = -tau * np.log((100 - N95) / (100 - N0))",
-             "95% thrust needs 0.95^(1/3) = 98.3% speed. 100 - 75 e^(-t/1.3) = 98.3 gives t = **4.93 s**: just inside the rule."),
+             "N95 = 100 * 0.95 ** (1 / 2.4)\nanswer = -tau * np.log((100 - N95) / (100 - N0))",
+             "95% thrust needs 0.95^(1/2.4) = 97.89% speed. 100 - 75 e^(-t/1.3) = 97.89 gives t = **4.64 s**: inside the rule, on the simple curve."),
         task("F04.2", "**Task 2.** At 80% fan speed, what percentage of take-off thrust do you have?",
              "answer = None",
-             "answer = 0.8 ** 3 * 100",
-             "0.8^3 = **51%**. Four-fifths of the speed is only half the thrust: the last 20% of speed is where the thrust lives, and where the lag hurts most."),
+             "answer = 0.8 ** 2.4 * 100",
+             "0.8^2.4 = **59%**. The last fifth of the speed brings about two-fifths of the thrust, and that is where the lag hurts most."),
         md("""
 ## Breaking Euler on purpose
 Forward Euler multiplies the remaining gap by (1 - dt/tau) each step. Try dt = 0.5, 1.5, 2.5 and 2.7 s."""),
@@ -411,7 +411,7 @@ N_tab = np.array([20, 40, 60, 80, 100.0])
 rate_tab = np.array([30, 45, 40, 22, 0.0])      # % per second available at each speed
 rate = lambda t, N: np.interp(N, N_tab, rate_tab)
 sol = solve_ivp(rate, (0, 8), [25.0], max_step=0.05, rtol=1e-8)
-i95 = np.argmax(sol.y[0] ** 3 / 1e4 >= 95)
+i95 = np.argmax(100 * (sol.y[0] / 100) ** 2.4 >= 95)
 print(f"time to 95% thrust with the torque table: {sol.t[i95]:.2f} s")
 plt.plot(sol.t, sol.y[0], label="table-driven spool"); plt.plot(t, exact, "--", label="first-order lag")
 plt.xlabel("time (s)"); plt.ylabel("fan speed (%)"); plt.legend(); plt.show()'''),
@@ -988,14 +988,14 @@ sheet = []'''),
              "answer = None",
              "answer = 1.1 * N / 60 * np.sqrt(4 - S)",
              "f0 = (1.1 x 2,300 / 60) x sqrt(2.5) = **66.7 Hz**. Action: stiffen the blade to at least 67 Hz at rest."),
-        task("F11.6a", "**Check 6 (f4, f8).** With tau = 1.5 s, seconds from 25% fan speed to 95% thrust? (Rule: 5 s.)",
+        task("F11.6a", "**Check 6 (f4, f8).** With tau = 1.5 s, seconds from 25% fan speed to 95% thrust, on the simple curve, with thrust as speed to the power 2.4? (Rule: 5 s.)",
              "answer = None",
-             "N95 = 100 * 0.95 ** (1 / 3)\nanswer = -tau_spool * np.log((100 - N95) / 75)",
-             "**5.68 s**: **fail**."),
+             "N95 = 100 * 0.95 ** (1 / 2.4)\nanswer = -tau_spool * np.log((100 - N95) / 75)",
+             "**5.35 s**: **fail**."),
         task("F11.6b", "... what idle fan speed (%) would make it pass?",
              "answer = None",
              "from scipy.optimize import brentq\nt95 = lambda N0: -tau_spool * np.log((100 - N95) / (100 - N0))\nanswer = brentq(lambda N0: t95(N0) - 5.0, 10, 95)",
-             "**52.5%** (about 14% thrust). Real engines do exactly this: a higher *approach idle* when landing, so a go-around spools fast enough."),
+             "**40.7%** (about 12% thrust). Real engines do exactly this: a higher *approach idle* when landing, so a go-around spools fast enough."),
         task("F11.7", "**Check 7 (f7).** Retirement life for a 1-in-1,000 chance of failure, flights.",
              "answer = None",
              "answer = eta * (-np.log(1 - 0.001)) ** (1 / beta)",
@@ -1023,7 +1023,7 @@ When your numbers are in, the cell below assembles the review as plain text (the
 import datetime
 U = w * D / 2; F_root = m_bl * w ** 2 * r_cg; sx = F_root / A_root / 1e6
 vm = np.sqrt(sx ** 2 + 3 * tau_root ** 2); N2 = 60 * f0 / np.sqrt(4 - S)
-N95 = 100 * 0.95 ** (1 / 3); t95 = -tau_spool * np.log((100 - N95) / 75)
+N95 = 100 * 0.95 ** (1 / 2.4); t95 = -tau_spool * np.log((100 - N95) / 75)
 life = eta * (-np.log(0.999)) ** (1 / beta); Dopt = (2 * <<capA>> / <<K4>>) ** (1 / 3)
 tau_th = bore ** 2 / (np.pi ** 2 * alpha)
 lines = [
@@ -1032,7 +1032,7 @@ lines = [
     f"3 Root load {F_root / 1e3:,.0f} kN per blade, about {F_root / 9.81 / 1e3:.0f} tonnes.                  PASS",
     f"4 Von Mises {vm:.0f} MPa against a 300 MPa limit.                          PASS",
     f"5 2-per-turn resonance at {N2:,.0f} rpm, inside the range. Stiffen to 67 Hz.  FAIL, ACTION",
-    f"6 {t95:.1f} s from normal idle. Hold approach idle at 53% fan speed.         FAIL, ACTION",
+    f"6 {t95:.1f} s from normal idle. Hold approach idle at 41% fan speed.         FAIL, ACTION",
     f"7 Life limit {life:,.0f} flights; inspect to extend.                         PASS, ACTION",
     f"8 3.4 m is within 1% of the optimum ({Dopt:.2f} m).                         PASS",
     f"9 Allow {3 * tau_th / 60:.0f} minutes of thermal soak before clearance checks.        PASS, ACTION",

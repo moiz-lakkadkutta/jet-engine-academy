@@ -268,17 +268,17 @@ L.f4 = {
     sy(1, "How fast it changes depends on where it is now. That one sentence is a _differential equation_, and I obey dozens of them.")
   ],
   intu: [
-    sy(1, "Slam my thrust lever forward. My fuel flow can jump in a fraction of a second. My fan and its shaft, about a tonne of spinning metal, cannot. It chases the target, quickly at first, then ever more slowly as the gap closes."),
+    sy(1, "Slam my thrust lever forward. My fuel flow can jump in a fraction of a second. My fan and its shaft, about a tonne of spinning metal, cannot. It chases the target. On the last stretch it slows more and more as the gap closes: that is the curve on the chart. In a real slam I start slower than the curve, because my fuel computer holds the fuel back."),
     ins(1, 'f4'),
     mini(1, 'quest'),
-    pr(1, { id: 'eighty', ww: true, q: "When my fan reaches 80% of its take-off speed, how much of my take-off thrust do I have?", o: ['About 80%', 'About two-thirds', 'About half'], a: 2, act: 'f4eighty',
-      r: ["About half: 51%.", "Thrust climbs roughly with the cube of fan speed, so most of it arrives in the last stretch. This is why crews keep engines spooled up on the approach: from low idle, the first seconds of a go-around give almost nothing."] })
+    pr(1, { id: 'eighty', ww: true, q: "When my fan reaches 80% of its take-off speed, how much of my take-off thrust do I have?", o: ['About 80%', 'About 60%', 'About 40%'], a: 1, act: 'f4eighty',
+      r: ["About 60%: 59%.", "Near full speed my thrust climbs roughly with fan speed to the power 2.4, so most of it arrives in the last stretch. This is why crews keep engines spooled up on the approach: from low idle, the first seconds of a go-around give almost nothing."] })
   ],
   eng: [
     fa(1, [['5', 's', 'the longest an engine may take from flight idle to 95% of take-off thrust (certification rules: 14 CFR 33.73, EASA CS-E 745)']]),
     sy(2, "The same lazy curve is everywhere in me. A thermocouple reads late because its bead must warm up. A turbine disc takes minutes to heat through, so my tip clearances keep changing long after take-off. Different time constants, one equation."),
     sy(2, `What sets my τ? Spare torque and inertia. To speed the fan up by 500 rpm every second needs ${NUM.J1} kg·m² × 52.4 rad/s² = ${fmt(ENG.J1 * 500 * 2 * PI / 60 / 1000, 1)} kN·m of torque over and above the ${NUM.qfan} kN·m it takes just to keep turning.`),
-    sy(2, "A real engine is not exactly first order: the controller holds fuel back so the compressor does not stall. The simple model still gives the right size of answer.", { small: true })
+    sy(2, "A real engine is not exactly first order: the controller holds fuel back so the compressor does not stall. So a full slam starts slower than this curve and takes longer. The curve fits the last stretch, and gives the shortest time you could hope for.", { small: true })
   ],
   maths: [
     ['steps', 1, [
@@ -291,14 +291,14 @@ L.f4 = {
       [3, 'Many equations at once', 'Solutions are e^(λt), with λ the eigenvalues of A.', 'ẋ = A x', "Stable if every λ has a negative real part. Complex λ: it oscillates on the way."],
       [3, 'When there is no formula', "My real torque curves are tables, not algebra. Then we step forward in small time steps: tool 10.", '', '']
     ]],
-    ['worked', 1, 'Would τ = 1.3 s pass certification?', [
-      ['N = 0.95^{1/3} = 98.3%', 'Fan speed needed for 95% thrust.'], ['\\f{100 − 98.3}{100 − 25} = 0.0226', 'Gap left.'], ['t = −τ ln(0.0226)', 'The gap shrinks as e to the power −t/τ. Undo the exponential with a natural log.'], ['= 1.3 × 3.79 = 4.93 s', 'Passes, just.']
+    ['worked', 1, 'Could τ = 1.3 s meet the 5-second rule?', [
+      ['N = 0.95^{1/2.4} = 97.9%', 'Fan speed needed for 95% thrust.'], ['\\f{100 − 97.89}{100 − 25} = 0.0282', 'Gap left.'], ['t = −τ ln(0.0282)', 'The gap shrinks as e to the power −t/τ. Undo the exponential with a natural log.'], ['= 1.3 × 3.57 = 4.64 s', 'Yes, on the simple curve. The fuel limit at the start adds time, so a real engine holds a higher idle on the approach.']
     ]]
   ],
   tries: [
-    { lv: 1, kind: 'stage', q: "On the stage: find the slowest time constant that still meets the 5-second rule. Set τ, press Play, then Check.", unit: 's', ans: 1.32, lo: 1.28, hi: 1.34, read: () => SIM.f4.params.tau,
-      right: "Right. Anything lazier than about 1.3 seconds and I would not be allowed to fly.", hints: ["Watch the 'time to 95% thrust' readout.", "It must read 5.00 s or just under."],
-      how: [['t_{95} = 3.79 τ ≤ 5 s → τ ≤ 1.32 s', '']] },
+    { lv: 1, kind: 'stage', q: "On the stage: on this simple curve, find the slowest time constant that still meets the 5-second rule. Set τ, press Play, then Check.", unit: 's', ans: 1.40, lo: 1.36, hi: 1.42, read: () => SIM.f4.params.tau,
+      right: "Right. Anything lazier than about 1.4 seconds misses the rule, even with no fuel limit in the way.", hints: ["Watch the 'time to 95% thrust' readout.", "It must read 5.00 s or just under."],
+      how: [['t_{95} = 3.57 τ ≤ 5 s → τ ≤ 1.40 s', '']] },
     { lv: 2, q: "Tea at 90 °C in a 20 °C room, time constant 20 minutes. Its temperature after 20 minutes?", unit: '°C', ans: 45.8, abs: .5,
       slips: [[55, .01, "It does not lose half the gap in one time constant. It loses 63% of it."]],
       right: "Right. One time constant: 63% of the 70-degree gap gone.", hints: ["The gap to the room starts at 70 °C.", "After one τ the gap is 70 × e⁻¹ = 25.8 °C."],
@@ -314,7 +314,7 @@ L.f4 = {
     { q: "After one time constant, a first-order system has covered…", o: [['50%', "That would be a half-life, which is 0.69 τ."], ['63%', "Right. 1 − e⁻¹."], ['95%', "That takes three time constants."], ['100%', "It never quite arrives."]], a: 1, beat: 3, step: 4 },
     { q: "When is a cup of tea cooling fastest?", o: [['Right after pouring', "Right. The rate follows the gap to room temperature, and the gap is biggest at the start."], ['at the end', "The rate follows the gap to room temperature, and the gap is biggest at the start."], ['at a steady rate throughout', "The rate follows the gap, and the gap shrinks."]], a: 0, beat: 0 },
     { q: "Halve τ. The time to reach 95% is…", o: [['halved', "Right. Every time in the solution is measured in units of τ."], ['unchanged', "Every time in the solution is measured in units of τ."], ['quartered', "Time scales with τ, not τ²."]], a: 0, beat: 1 },
-    { q: "At 80% of take-off fan speed I make about…", o: [['80%', "Thrust is not proportional to speed: it goes roughly with the cube."], ['64%', "That would be speed squared. Thrust goes roughly with the cube."], ['51%', "Right. 0.8³ = 0.51."]], a: 2, beat: 1 },
+    { q: "At 80% of take-off fan speed I make about…", o: [['80%', "Thrust is not proportional to speed: near full speed it goes roughly with speed to the power 2.4."], ['59%', "Right. 0.8^2.4 = 0.59."], ['41%', "That would be speed to the fourth power. It is roughly the power 2.4."]], a: 1, beat: 1 },
     { lv: 3, q: "ẋ = A x settles down if every eigenvalue of A…", o: [['has a negative real part', "Right. Each mode then decays like e^(λt)."], ['is a real number', "Real but positive would grow without limit."], ['is smaller than 1', "That is the test for a step-by-step map, not for a continuous system."]], a: 0, beat: 3, step: 7 }
   ]
 };
