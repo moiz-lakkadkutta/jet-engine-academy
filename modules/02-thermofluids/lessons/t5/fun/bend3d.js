@@ -105,8 +105,9 @@ function frame(c, dt) {
   const vx = R + .2, vy = w ? 0 : -.55; aim(B.push, vx, vy, push(d) * K, 0); aim(B.side, vx, vy, side(d, w) * K, -Math.PI / 2);
   B.push.position.z = B.side.position.z = W2 + .1; return off || (!calm && stir > 0);
 }
-function drawn(c) { const w = c.view.clientWidth, h = c.view.clientHeight, d = now ? now.d : s.d, [ex, ey] = at(2, d), up = d > 135 ? .34 : 0, P_ = push(d) * K;
-  const spot = { arrives: [-IN + .9, .62, 0], leaves: [ex + (d < 90 ? .1 : -.1), ey + .3 + up, 0], push: [R + .3 + P_ / 2, (s.split ? 0 : -.55) - .28, W2] };
+/* the words stand clear of their arrows: "leaves" on the outside of the bend, "push" past its tip while it is short, then under it */
+function drawn(c) { const w = c.view.clientWidth, h = c.view.clientHeight, d = now ? now.d : s.d, t_ = d * RAD, [ex, ey] = at(2, d), L = MV * K * (s.split ? .5 : 1) * .5 + .08, off = .24 + .26 * Math.sin(t_), P_ = push(d) * K, py = s.split ? 0 : -.55;
+  const spot = { arrives: [-IN + .9, .62, 0], leaves: [ex + L * Math.cos(t_) + off * Math.sin(t_), ey + L * Math.sin(t_) - off * Math.cos(t_), 0], push: P_ < .9 ? [R + .55 + P_, py, W2] : [R + .3 + P_ / 2, py - .28, W2] };
   for (const t of B.tags) { const p = B.v3.set(...spot[t.t]).project(c.cam), tw = t.w || (t.w = t.el.offsetWidth), x = Math.min(w - tw / 2 - 4, Math.max(tw / 2 + 4, (p.x + 1) * w / 2)), y = (1 - p.y) * h / 2, ok = y > 9 && y < h - 9 && (t.t !== 'push' || P_ > .12);
     t.el.style.visibility = ok ? '' : 'hidden'; t.el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`; } }
 
