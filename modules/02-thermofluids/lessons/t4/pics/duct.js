@@ -1,0 +1,23 @@
+/* t4 pictures · the narrow place: P.duct (step 10) asks where the pressure is lowest, and shows it after the answer; P.areas (step 11) with speeds and the
+   asked fall; P.limit (step 12) the rule's speed beside the true one at cruise. In P.areas the duct is flat and equally deep, so its height is its area. */
+(function () {
+'use strict';
+const C = window.T4, P = window.T4P, { cue, txt, svg, short, spd, push, ductWall: duct, span, f } = P, A = C.A;
+const LD = 'A duct that gets narrow and then wide again. Air flows through it from left to right. Where is its pressure lowest?', DD = 'The same duct. In the narrow part the arrows are longer, the air is faster, and the pressure bar is the shortest.';
+const pb = (x, y, h, w = 30) => `<rect x="${x - w / 2}" y="${y - h}" width="${w}" height="${h}" class="bar"/>`;
+P.duct = svg(480, 316, LD, `${cue(null, `${duct(8, 472, 226, 70, 34, 190, 290)}<g class="q0"><path class="air slow" d="M16 226H464M16 196H110M16 256H110M370 196H464M370 256H464"/>${['?', '?', '?'].map((t, i) => txt([62, 240, 418][i], 130, t, 'big', 'middle')).join('')}</g>
+  <g class="q1">${spd(30, 84, 226)}${spd(188, 294, 226)}${spd(390, 444, 226)}</g>`)}
+  ${cue(2, `<g class="q1">${pb(62, 140, 104)}${pb(240, 176, 44)}${pb(418, 140, 104)}${txt(240, 120, 'lowest', 'tp b', 'middle')}</g>`)}<g class="q1">${txt(90, 60, 'pressure', 'tp')}${txt(240, 304, 'faster', 'tv b', 'middle')}</g>`, { done: DD });
+P.ductShort = short(105, LD, `${duct(2, 278, 76, 26, 12, 108, 172)}<g class="q0"><path class="air slow" d="M6 76H274"/>${txt(30, 42, '?', 'b', 'middle')}${txt(140, 42, '?', 'b', 'middle')}${txt(250, 42, '?', 'b', 'middle')}</g>
+  <g class="q1">${spd(16, 40, 76)}${spd(112, 162, 76)}${spd(238, 262, 76)}</g>${cue(2, `<g class="q1">${pb(30, 46, 42, 14)}${pb(140, 58, 18, 14)}${pb(250, 46, 42, 14)}${txt(140, 33, 'lowest', 'tp b', 'middle')}</g>`)}<g class="q1">${txt(42, 16, 'pressure', 'tp')}</g>`, { done: DD });
+const LA = `The same duct with numbers. The narrow part has ${f(100 * A.SHARE)} percent of the area. The air runs at ${f(A.V1)} metres per second before it and at ${f(C.V2)} in it. How far does the pressure fall?`, DA = `In the narrow part the pressure is ${f(C.drop)} pascals lower.`;
+P.areas = svg(480, 316, LA, `${cue(0, duct(8, 472, 190, 70, 42, 200, 300))}${cue(1, `<path class="dash" d="M46 120V260M206 148V232"/>${txt(46, 288, 'area 100 %', 'k', 'middle').replace('x="46.0"', 'x="66.0"')}`)}
+  ${cue(2, `${txt(250, 262, `area ${f(100 * A.SHARE)} %`, 'k', 'middle')}${spd(64, 118, 206)}${spd(218, 296, 206)}${txt(60, 182, `${f(A.V1)} m/s`, 'tv b')}${txt(256, 186, `${f(C.V2)} m/s`, 'tv b', 'middle')}`)}
+  ${cue(5, `<rect x="64" y="20" width="34" height="84" class="bar"/><rect x="233" y="64" width="34" height="68" class="bar"/><path class="dash" d="M98 20H292"/><path class="ln2" d="M250 20V60M243 26L250 20L257 26M243 54L250 60L257 54"/><g class="q0">${txt(276, 50, 'fall = ? Pa', 'tp b')}</g><g class="q1">${txt(276, 50, `fall = ${f(C.drop)} Pa`, 'tp b')}</g>`)}`, { done: DA });
+P.areasShort = short(76, LA, `${cue(0, duct(2, 278, 38, 24, 14.4, 108, 172))}${cue(1, `<path class="dash" d="M10 14V62"/>${txt(0, 75, 'area 100 %', 'k')}`)}${cue(2, `<path class="dash" d="M112 24V52"/>${txt(140, 75, `area ${f(100 * A.SHARE)} %`, 'k', 'middle')}${txt(18, 43, `${f(A.V1)} m/s`, 'tv b')}${txt(140, 43, `${f(C.V2)} m/s`, 'tv b', 'middle')}`)}
+  ${cue(5, `<g class="q0">${txt(280, 11, 'fall = ? Pa', 'tp b', 'end')}</g><g class="q1">${txt(280, 11, `fall = ${f(C.drop)} Pa`, 'tp b', 'end')}</g>`)}`, { done: DA });
+const LL = `At cruise the aircraft flies at ${f(C.Vc)} metres per second. The rule makes ${f(C.vRule)} of the tube’s reading: ${f(C.offC)} percent too high.`, k = 1.36, W1 = C.Vc * k, W2 = C.vRule * k;
+P.limit = svg(480, 286, LL, `${cue(1, `<path class="ax" d="M20 40V250"/>`)}${cue(2, `${txt(20, 30, 'at cruise', 'k')}${txt(20, 78, 'true speed')}<rect x="20" y="90" width="${W1.toFixed(1)}" height="30" class="bar2"/>${txt(28 + W1, 113, `${f(C.Vc)} m/s`, 'tv b')}
+  ${txt(20, 172, 'speed by our rule')}<rect x="20" y="184" width="${W2.toFixed(1)}" height="30" class="bar2"/><path class="dash" d="M${(20 + W1).toFixed(1)} 122V232"/>${txt(28 + W2, 207, `${f(C.vRule)} m/s`, 'tv b')}${txt(20 + W1, 254, `${f(C.offC)} % too high`, 'b', 'middle')}`)}`);
+P.limitShort = short(105, LL, `${cue(2, `${txt(0, 12, 'true speed at cruise')}<rect x="0" y="19" width="${(C.Vc * .84).toFixed(1)}" height="14" class="bar2"/>${txt(C.Vc * .84 + 6, 31, `${f(C.Vc)} m/s`, 'tv b')}${txt(0, 57, 'speed by our rule')}<rect x="0" y="64" width="${(C.vRule * .84).toFixed(1)}" height="14" class="bar2"/>${txt(C.vRule * .84 + 6, 76, `${f(C.vRule)} m/s`, 'tv b')}${txt(0, 99, `${f(C.offC)} % too high`, 'b')}`)}`);
+})();

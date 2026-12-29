@@ -28,10 +28,10 @@ const toV = (dp, r, q) => { const v2 = [q(2 * dp / r), q(q(2 * dp) / r), q(2 * q
 const ROUTES = {
   't4.depth': [(g, q) => pa(g[0], g[1])(g, q), (g, q) => { const [h, r, , p0] = g, add = q(q(r * G) * h) / 1000; return { s: [[add], [p0 + q(add)]], a: [p0 + q(add), (p0 * 1000 + q(r * G * h)) / 1000] }; },
     (g, q) => pa(g[0], g[1])(g, q), (g, q) => { const [p] = g, x = [p / G, p * 1000 / q(1000 * G), q(p * 1000 / 1000) / G]; return { s: [[G], x], a: x }; }, (g, q) => { const v = q(1000 * G * g[0]) / 1000; return { s: [[v]], a: [v] }; }],
-  't4.column': [(g, q) => { const m = g[0] / 1000, v = q(1000 * G) * m; return { s: [[m], [v]], a: [v, q(1000 * m) * G] }; },
-    (g, q) => { const m = [q(g[0] * 1000 / q(1000 * G)), q(g[0] / G)]; return { s: [m, m.map(x => x * 1000)], a: m.map(x => x * 1000) }; },
-    (g, q) => { const m = g[0] / 1000, v = [q(q(13600 * G) * m), q(q(13600 * m) * G)]; return { s: [v, v.map(x => x / 1000)], a: v.map(x => x / 1000) }; },
-    (g, q) => { const m = 2 * g[0], v = [1000 * G * m / 1000, 2 * q(1000 * G * g[0] / 1000)]; return { s: [[m], v], a: v }; }],
+  't4.column': [(g, q) => { const m = g[0] / 1000, r = g[1], v = q(r * G) * m; return { s: [[m], [v]], a: [v, q(r * m) * G] }; },
+    (g, q) => { const m = [q(g[0] * 1000 / q(g[1] * G)), q(q(g[0] * 1000 / g[1]) / G)]; return { s: [m, m.map(x => x * 1000)], a: m.map(x => x * 1000) }; },
+    (g, q) => { const m = g[0] / 1000, v = [q(q(g[1] * G) * m), q(q(g[1] * m) * G)]; return { s: [v, v.map(x => x / 1000)], a: v.map(x => x / 1000) }; },
+    (g, q) => { const m = 2 * g[0], v = [q(g[1] * G) * m / 1000, 2 * q(g[1] * G * g[0] / 1000)]; return { s: [[m], v], a: v }; }],
   't4.speed': [(g, q) => { const t = toV(g[0], g[1], q); return { s: [t.v2, t.v], a: t.v }; },
     (g, q) => { const dp = q(1000 * G * g[0] / 1000), t = toV(dp, 1000, q), d = sq(q(2 * G * g[0] / 1000)); return { s: [[dp], t.v2, [...t.v, d]], a: [...t.v, d] }; },
     (g, q) => { const t = toV(g[0], g[1], q); return { s: [t.v2, t.v], a: t.v }; },
@@ -71,7 +71,7 @@ for (const [id, list] of Object.entries(ROUTES)) {
   for (let n = 0; n < 900; n++) { const p = c.JetSkills['t4.derive'].gen(rnd(n * 17 + 1), {}); if (seen[p.expr + p.ask]) continue; seen[p.expr + p.ask] = 1; const same = s => LP.formulaMatch(s, p.expr, p.vars);
     ok(same(p.expr), `derive ${p.ask}: its own answer is refused`); p.traps.forEach(([t, m]) => { let x = false; try { x = same(t); } catch (e) { ok(false, `derive ${p.ask}: ${t} cannot be read: ${e.message}`); } ok(!x, `derive ${p.ask}: the mistake ${t} is the right answer (${m})`); });
     const shown = p.show.replace(/^.*=/, '').replace(/₁/g, '1').replace(/₂/g, '2').replace(/½/g, '0.5'); let y = false; try { y = same(shown); } catch (e) {} ok(y, `derive ${p.ask}: the shown line "${shown}" is not the answer`); }
-  ok(Object.keys(seen).length === 9, `derive: ${Object.keys(seen).length} of 9 formulas came up`);
+  ok(Object.keys(seen).length === 10, `derive: ${Object.keys(seen).length} of 10 formulas came up`);
   ok(/0\.5/.test(c.JetSkills['t4.derive'].formulaHint('½r(V2² − V1²)') || ''), 'derive: a typed ½ gets no hint');
   for (const [expr, alt] of [['sqrt(2*D/r)', '(2*D/r)^0.5'], ['A*sqrt(2*D*r)', 'r*A*sqrt(2*D/r)'], ['V1*A1/A2', 'A1*V1/A2'], ['r*(V2^2 - V1^2)/2', '0.5*r*(V2-V1)*(V2+V1)'], ['r*V1^2*(1/s^2 - 1)/2', 'r/2*((V1/s)^2-V1^2)']]) { let p; for (let n = 0; n < 900 && (!p || p.expr !== expr); n++) p = c.JetSkills['t4.derive'].gen(rnd(n * 31 + 2), {}); if (p.expr !== expr) { ok(false, `derive: no problem has the answer ${expr}`); continue; } ok(LP.formulaMatch(alt, p.expr, p.vars), `derive: the other way ${alt} is refused`); } }
 const F_ = Object.entries(fails); F_.slice(0, 40).forEach(([m, n]) => console.log(`FAIL ${n} × ${m}`)); console.log(`t4 routes: ${checks} checks, ${F_.length} kinds of fault`); process.exit(F_.length ? 1 : 0);
