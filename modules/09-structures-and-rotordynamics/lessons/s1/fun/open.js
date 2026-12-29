@@ -31,21 +31,21 @@ const E = window.S1_ENGINE, ESN = svg('esn', 'ESN 011, the course’s big airlin
 
 /* the one table of times; a recording brings its own */
 const LINES = [
-  { t: 0, scene: 'sky', say: 'It is 1995. A new engine is ready for a big airliner.', moves: { come: .3 } },
-  { t: 4.6, scene: 'fan', say: 'Its fan has 22 blades. And they are special.', moves: { n: .5 } },
-  { t: 8.3, scene: 'fan', say: 'They are made of carbon fibre.', moves: { cf: .6 } },
-  { t: 11, scene: 'pull', say: 'At full speed, each blade pulls hard on the disc that holds it.', moves: { grow: 1.2 } },
-  { t: 15.4, scene: 'pull', say: 'So there is a rule. The disc and the root must hold... twice the highest pull!', moves: { twice: 2.6 } },
-  { t: 21, scene: 'ask', say: 'But how hard does one blade pull?', moves: { q: .5 } },
-  { t: 24, scene: 'esn', say: 'Let’s ask our own engine, ESN 011.', moves: { ours: .5 } }];
+  { t: 0, scene: 'sky', say: 'It is 1995. A new engine is ready for a big airliner.', moves: { come: 2.51 } },
+  { t: 5.18, scene: 'fan', say: 'Its fan has 22 blades. And they are special.', moves: { n: 0.93 } },
+  { t: 9.09, scene: 'fan', say: 'They are made of carbon fibre.', moves: { cf: 1.08 } },
+  { t: 11.71, scene: 'pull', say: 'At full speed, each blade pulls hard on the disc that holds it.', moves: { grow: 1.53 } },
+  { t: 15.74, scene: 'pull', say: 'So there is a rule. The disc and the root must hold... twice the highest pull!', moves: { twice: 3.21 } },
+  { t: 21.25, scene: 'ask', say: 'But how hard does one blade pull?', moves: { q: 0.38 } },
+  { t: 23.66, scene: 'esn', say: 'Let’s ask our own engine, ESN 011.', moves: { ours: 0.43 } }];
 const mix = s => s.split(' ').map(m => { const [n, a, p, b] = m.split(','); return `--jo-${n}:color-mix(in srgb,var(--jo-${a}) ${p}%,var(--jo-${b}))`; }).join(';');
 const CSS = `.jo{${mix('rose,tail,50,high pale,sun,55,text dusk,high,55,top')};--jo-back:linear-gradient(var(--jo-top),var(--jo-dusk) 52%,var(--jo-top))}.jo[data-scene=sky]{--jo-back:var(--jo-top)}
 .jo .spin{animation:jo-turn .7s linear infinite}.jo .slow{animation:jo-turn 5s linear infinite}.jo .whirl{animation:jo-whirl .7s ease-out infinite}
-.jo .come{transform:scale(.62);transition:transform 3.4s cubic-bezier(.2,.4,.3,1)}.m-come .come{transform:none}.jo .grow{transform:scaleY(.05);transition:transform 1s ease-out}.m-grow .grow{transform:none}
+.jo .come{transform:scale(.62);transition:transform 2.4s cubic-bezier(.2,.4,.3,1)}.m-come .come{transform:none}.jo .grow{transform:scaleY(.05);transition:transform 1s ease-out}.m-grow .grow{transform:none}
 @keyframes jo-turn{to{transform:rotate(360deg)}}@keyframes jo-whirl{from{transform:rotate(-14deg);opacity:0}50%{opacity:.6}to{transform:rotate(12deg);opacity:0}}
 @media (prefers-reduced-motion:reduce){.jo :is(.come,.grow){transform:none}}
 @media (max-height:480px) and (min-width:560px){.jo .cut{clip-path:url(#jo-cut)}}`;   // a phone on its side: the words stand beside the sky, not on it
-window.JetOpen.make({ id: 's1', lines: LINES, end: 27, css: CSS, voice: () => window.S1_OPEN_VOICE, safe: { from: 4, to: 4, text: 'The engine passed: it was certified in February 1995.' },
+window.JetOpen.make({ id: 's1', lines: LINES, end: 26.59, css: CSS, voice: () => window.S1_OPEN_VOICE, safe: { from: 4, to: 4, text: 'The engine passed: it was certified in February 1995.' },
   scenes: { sky: SKY, fan: FAN, pull: PULL, ask: ASK, esn: ESN },
   card: { title: 'Meet ESN 011', who: 'This is ESN 011, the airliner engine you help to build and test in this course.',
     can: 'At the end you can work out how hard a spinning blade pulls, what that does to its root, and what holds all the blades. Then you give a blade the shape that holds twice the pull.' } });
