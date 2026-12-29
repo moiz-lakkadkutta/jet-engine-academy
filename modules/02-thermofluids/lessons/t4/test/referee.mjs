@@ -19,12 +19,13 @@ const push = (rho, a, b) => { let v = a, p = 0; const n = 200000, dv = (b - a) /
 const stop = (V, p0, T0) => { let T = T0, lp = Math.log(p0), v = V; const cp = gam * R / (gam - 1), n = 20000, dv = V / n; for (let i = 0; i < n; i++) { const d = (v - dv / 2) * dv / cp; lp += gam / (gam - 1) * d / (T + d / 2); T += d; v -= dv; } return Math.exp(lp) - p0; };
 /* air that starts from a still hall, in the same small steps, until it carries W kg/s through the area A */
 const breathe = (W, A, p0, T0) => { let T = T0, lp = Math.log(p0), v = 0; const cp = gam * R / (gam - 1), dv = .002; for (;;) { const d = (v + dv / 2) * dv / cp; lp -= gam / (gam - 1) * d / (T - d / 2); T -= d; v += dv; if (Math.exp(lp) / (R * T) * v * A >= W) return { dp: p0 - Math.exp(lp), v }; } };
-const judge = ctx => { const C = ctx.T4, A = C.A, out = []; const add = (...a) => out.push(a);
+const judge = ctx => { const C = ctx.T4, A = C.A, out = [], W0 = ctx.LP.ref('esn011.takeoff.W2'); const add = (...a) => out.push(a);
   add('10 m of water, weighed in layers', C.pDeep, weigh(1000, 10), 1e-6); add('the first U-tube', C.p1, weigh(1000, .1), 1e-6); add('the second U-tube', C.p2, weigh(1000, .4), 1e-6);
   add('the river: pushing water from rest to that speed takes its height of water', push(1000, 0, C.vR), weigh(1000, .115), 1e-4); add('the runway: the reading pushes air from rest to that speed', push(1.225, 0, C.vA), 3920, 1e-4);
   add('density of sea-level air', C.rho0, 101325 / (R * 288.15), 5e-4); add('the narrow part: speed', C.V2, 50, 1e-9); add('the fall there, pushed in small steps', C.drop, push(1.225, 30, 50), 1e-4);
   add('cruise speed, beside the engine model', C.Vc, cr.V0, .002); add('the real reading on the runway, stopped in small steps', C.real80, stop(80, 101325, 288.15), 2e-3); add('the real reading at cruise', C.realC, stop(C.Vc, C.pc, C.Tc), 2e-3);
   const v80 = Math.sqrt(2 * stop(80, 101325, 288.15) / 1.225), vc = Math.sqrt(2 * stop(C.Vc, C.pc, C.Tc) / (C.pc / (R * C.Tc))); add('the rule on the runway, percent too high + 1', 1 + C.off80, 1 + 100 * (v80 / 80 - 1), .05); add('the rule at cruise, percent too high', C.offC, 100 * (vc / C.Vc - 1), .02);
+  add('the rule at its limit of 100 m/s in a speed tube, percent too high + 1', 1 + C.offMax, 1 + 100 * (Math.sqrt(2 * stop(100, 101325, 288.15) / 1.225) / 100 - 1), .02); add('the speed in the 3.4 m duct', C.vDo, W0 / 1.225 / (Math.PI * 1.7 ** 2), 1e-6);
   add('cruise pressure, ISO 2533 at 35,000 ft', C.pc, 23842, .003); add('cruise temperature', C.Tc, 218.81, .001);
   const W = ctx.LP.ref('esn011.takeoff.W2'); add('take-off air flow is JetRef’s', C.W, W, 1e-12);
   let best = 0; for (let k = 28; k <= 46; k++) { const D = k / 10, slow = 1.225 * Math.PI * (D / 2) ** 2 * 100 >= W; if (slow && !best) best = D; } add('design task: the narrowest size that keeps 100 m/s', C.ANS, best, 0);

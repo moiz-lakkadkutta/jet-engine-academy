@@ -39,5 +39,6 @@ const squeezed = D => { const f = M => A_.PSL / Math.sqrt(A_.TSL) * Math.sqrt(ga
   const t = 1 + (gam - 1) / 2 * a * a, dp = A_.PSL * (1 - Math.pow(t, -gam / (gam - 1))), v = a * Math.sqrt(gam * R * A_.TSL / t); return { M: a, rho: rho0 / Math.pow(t, 1 / (gam - 1)), dp, v, W: rho0 * area(D) * speed(dp) }; };
 /* a typed number: 1,820 may be read as 1.82 or as 1820; take the reading nearer to the answer */
 const nearest = (raw, ans) => { const n = LP.nums ? LP.nums(raw) : [parseFloat(raw)]; return n.length ? n.reduce((a, b) => Math.abs(b - ans) < Math.abs(a - ans) ? b : a) : NaN; };
-window.T4 = { A: A_, R, gam, rho0, rhoC, pc, Tc, Vc, alt, depth, pDeep, p1, p2, q, speed, pR, vR, vA, V2, drop, tube, real80, v80, realC, vRule, W, Dfan, area, duct, squeezed, sizes, ANS, nearest, vThin: speed(A_.READ, rhoC), off80: 100 * (v80 / A_.VTO - 1), offC: 100 * (vRule / Vc - 1) };
+window.T4 = { A: A_, R, gam, rho0, rhoC, pc, Tc, Vc, alt, depth, pDeep, p1, p2, q, speed, pR, vR, vA, V2, drop, tube, real80, v80, realC, vRule, W, Dfan, area, duct, squeezed, sizes, ANS, nearest, vThin: speed(A_.READ, rhoC), off80: 100 * (v80 / A_.VTO - 1), offC: 100 * (vRule / Vc - 1),
+  /* the same rule at its limit: in a speed tube, and in the measuring duct of the Do */ offMax: 100 * (speed(tube(A_.VMAX, A_.PSL, A_.TSL)) / A_.VMAX - 1), vDo: duct(ANS).v, offDo: 100 * (squeezed(ANS).W / W - 1) };
 })();
