@@ -110,7 +110,7 @@ S['s1.speed'] = {
         return { ctx: `At ${sig(n1)} rpm, the root of ${k[0].replace(/^A /, 'a ')} carries ${sig(s1)} MPa. It may carry at most ${sig(lim)} MPa. What is the highest speed?`,
           givens: [['speed', n1, 'rpm'], ['stress at that speed', s1, 'MPa'], ['limit', lim, 'MPa']],
           steps: [{ label: 'Limit ÷ stress', show: `${sig(lim)} ÷ ${sig(s1)}`, v: q, unit: '' }, { label: 'Highest speed', show: `${sig(n1)} rpm × √${sig(q)}`, v: n2, unit: 'rpm', traps: [[n1 * q, 'The stress grows with the speed squared. Take the square root of the ratio.']] }],
-          ask: 'Highest speed', ans: n2, unit: 'rpm', tol: rel(n2, .012),
+          ask: 'Highest speed', limit: 'max', ans: n2, unit: 'rpm', tol: rel(n2, .012),
           traps: [[n1 * q, 'The stress grows with the speed squared. Take the square root of the ratio.'], [n1 / Math.sqrt(q), 'Inverted: the limit is higher than the stress now, so the speed may rise.'], [n1 / q, 'Inverted, and a square root is missing.'], [n1 * q * q, 'The other way round: take the square root, do not square.']],
           hints: ['Stress and pull change alike: with the speed squared.', 'Highest speed = speed × √(limit ÷ stress).'], sense: 'The speed may rise by less than the stress: a square root is smaller than its ratio.' }; }
     ], o)();

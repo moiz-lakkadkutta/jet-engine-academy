@@ -4501,7 +4501,7 @@ S['s1.speed'] = {
         return { ctx: `At ${sig(n1)} rpm, the root of ${k[0].replace(/^A /, 'a ')} carries ${sig(s1)} MPa. It may carry at most ${sig(lim)} MPa. What is the highest speed?`,
           givens: [['speed', n1, 'rpm'], ['stress at that speed', s1, 'MPa'], ['limit', lim, 'MPa']],
           steps: [{ label: 'Limit ÷ stress', show: `${sig(lim)} ÷ ${sig(s1)}`, v: q, unit: '' }, { label: 'Highest speed', show: `${sig(n1)} rpm × √${sig(q)}`, v: n2, unit: 'rpm', traps: [[n1 * q, 'The stress grows with the speed squared. Take the square root of the ratio.']] }],
-          ask: 'Highest speed', ans: n2, unit: 'rpm', tol: rel(n2, .012),
+          ask: 'Highest speed', limit: 'max', ans: n2, unit: 'rpm', tol: rel(n2, .012),
           traps: [[n1 * q, 'The stress grows with the speed squared. Take the square root of the ratio.'], [n1 / Math.sqrt(q), 'Inverted: the limit is higher than the stress now, so the speed may rise.'], [n1 / q, 'Inverted, and a square root is missing.'], [n1 * q * q, 'The other way round: take the square root, do not square.']],
           hints: ['Stress and pull change alike: with the speed squared.', 'Highest speed = speed × √(limit ÷ stress).'], sense: 'The speed may rise by less than the stress: a square root is smaller than its ratio.' }; }
     ], o)();
@@ -5993,11 +5993,13 @@ Object.assign(P, { INK, INK2, STAGE, mix, r1, cue, q0, q1, txt, svg, arrow: pull
 'use strict';
 const C = window.S1, P = window.S1P, { cue, q0, q1, txt, arrow: pull, disc, neck, blade, fan, two, f, mix, r1, INK, STAGE } = P;
 
+const by = (o, h) => h.replace('<text ', `<text data-by="${o}" `), on = (o, h) => h.replace('<text ', `<text data-on="${o}" `), obj = (o, h) => `<g data-obj="${o}">${h}</g>`;
+
 const plane = `<path class="edge" fill="url(#s1-ti)" d="M0 21C2 11 14 5 32 4H150L174-24H190L184 5C196 6 202 9 202 12C190 21 168 27 148 28H26C9 28 1 26 0 21Z"/><path class="edge" fill="url(#s1-hub)" d="M72 18H112L152 42H136ZM160 9H186L202 0H190Z"/><path class="edge" fill="url(#s1-hub)" d="M82 27H106V38H82Q77 32 82 27Z"/><path d="M30 13H142" style="stroke:${mix(8)};stroke-width:3.5;stroke-dasharray:3.5 4;fill:none"/><path d="M8 13L18 9V14Z" style="fill:${mix(8)}"/>`;
 two('hook', 312, `The fan of ESN 011 from the front, turning, with one of its ${f(C.N)} blades marked. Beside it, the same blade hangs from its root. What mass, hanging from it, would pull just as hard?`, 'The same blade with an airliner of about 80 tonnes hanging from it: that pulls just as hard.', g => { const s = g.short, x = s ? 174 : 354, k = s ? .34 : 1;
-  return `${cue(0, fan(s ? 46 : 112, s ? 48 : 138, s ? 43 : 102))}${s ? '' : cue(2, txt(112, 282, `${f(C.rpm / 60)} turns a second`, 'k', 'middle'))}
-  ${cue(1, `<path class="edge" fill="url(#s1-hub)" d="M${x - 56 * k} ${4 * k}H${x + 56 * k}V${20 * k}H${x - 56 * k}Z"/><g transform="translate(${x} ${20 * k}) rotate(90) scale(${k})">${blade(0, 128, 0, 27)}</g>${txt(x + (s ? 22 : 40), s ? 30 : 70, `${f(C.m)} kg`, 'b')}`)}
-  ${cue(3, `<path class="ln" d="M${x} ${148 * k}V${194 * k}"/>${q0(`<rect x="${x - 48 * k}" y="${194 * k}" width="${96 * k}" height="${76 * k}" rx="${6 * k}" class="edge" fill="url(#s1-hub)"/>${txt(x, s ? 85 : 242, '?', 'big', 'middle')}`)}${q1(`<path class="ln" d="M${x - 30 * k} ${222 * k}L${x} ${194 * k}L${x + 34 * k} ${222 * k}"/><g transform="translate(${x - 100 * k} ${(s ? 214 : 218) * k}) scale(${k})">${plane}</g>${s ? txt(x + 38, 84, 'about 80 t', 'b') : txt(x, 294, 'about 80 tonnes', 'b', 'middle')}`)}`)}`; });
+  return `${cue(0, obj('fan', fan(s ? 46 : 112, s ? 48 : 138, s ? 43 : 102)))}${s ? '' : cue(2, by('fan', txt(112, 282, `${f(C.rpm / 60)} turns a second`, 'k', 'middle')))}
+  ${cue(1, `<path class="edge" fill="url(#s1-hub)" d="M${x - 56 * k} ${4 * k}H${x + 56 * k}V${20 * k}H${x - 56 * k}Z"/><g data-obj="blade" transform="translate(${x} ${20 * k}) rotate(90) scale(${k})">${blade(0, 128, 0, 27)}</g>${by('blade', txt(x + (s ? 22 : 40), s ? 30 : 70, `${f(C.m)} kg`, 'b'))}`)}
+  ${cue(3, `<path class="ln" d="M${x} ${148 * k}V${194 * k}"/>${q0(`<rect data-obj="weight" x="${x - 48 * k}" y="${194 * k}" width="${96 * k}" height="${76 * k}" rx="${6 * k}" class="edge" fill="url(#s1-hub)"/>${on('weight', txt(x, s ? 85 : 242, '?', 'big', 'middle'))}`)}${q1(`<path class="ln" d="M${x - 30 * k} ${222 * k}L${x} ${194 * k}L${x + 34 * k} ${222 * k}"/><g data-obj="airliner" transform="translate(${x - 100 * k} ${(s ? 214 : 218) * k}) scale(${k})">${plane}</g>${by('airliner', s ? txt(x + 38, 84, 'about 80 t', 'b') : txt(x, 294, 'about 80 tonnes', 'b', 'middle'))}`)}`)}`; });
 
 two('turn', 292, 'One blade, its root in a disc. A dashed line shows where the blade would go: straight on. An arc shows where it goes: round. On the blade an arrow points inwards, to the axis. On the disc an arrow points outwards.', '', g => { const s = g.short, y = s ? 52 : 146, R = C.r * g.px, c = g.X(C.r), h = s ? 12 : 23, H = C.hub * g.px, a = s ? .5 : .47, X = v => r1(g.ax + R * Math.cos(v)), Y = v => r1(y - R * Math.sin(v));
   return `${disc(g.ax, y, H)}${blade(g.X(C.hub), g.X(C.tip), y, h)}

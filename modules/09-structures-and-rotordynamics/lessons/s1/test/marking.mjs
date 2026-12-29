@@ -2,7 +2,7 @@
 // full, to 4 and to 3 figures is right; every named mistake is refused and answered with a named mistake (a soft
 // message names none: LP.isSoft). No problem may carry the "keep 4
 // figures" message: s1's tolerances take 3-figure working by every taught route (routes.mjs), so it is not needed.
-// s1 has no problem marked as a limit (c4 has: its check that a limit rounded up is refused stands here still, and runs when one is marked).
+// s1.speed asks for a highest speed: it is a limit, right rounded down and refused rounded up.
 // Run by hand it then plants faults in skills.js (in memory), and must see each.
 //   node modules/09-structures-and-rotordynamics/lessons/s1/test/marking.mjs [problems per variant]     (unit-page.mjs runs it, so the lessons gate does)
 import vm from 'node:vm'; import { readFileSync } from 'node:fs'; import { createRequire } from 'node:module'; import { pathToFileURL } from 'node:url';
