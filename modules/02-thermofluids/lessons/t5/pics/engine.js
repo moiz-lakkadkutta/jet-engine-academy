@@ -25,7 +25,7 @@ P.engine = svg('engine', 460, 208, `ESN 011 from the side, looking left. Vanes t
   ${at(0, side)}${at(1, `${vanes}${out(A.TURN, 60)}${tx(262, 26, `fan air: turned ${f(A.TURN)}°`)}`)}${at(2, `${arrow(338, 104, 402, 104, 'a')}${tx(456, 88, 'core jet', '', 'end')}`)}
   <g class="q1">${arrow(330, 168, 388, 168, 'a')}${tx(456, 202, `${f(-T.seen, 1)} kN backwards`, 'b', 'end')}</g>${at(0, tx(4, 26, 'forwards', 'k') + arrow(48, 40, 6, 40))}`, { css: ANS, done: `With its fan air turned, ESN 011 pulls backwards with ${f(-T.seen, 1)} kilonewtons.` });
 P.far = svg('far', 460, 208, 'A large dashed line around the whole engine. Far in front of it the air is at rest, so nothing arrives with speed. Only the jets cross the line with speed.', `
-  ${at(0, `<g transform="translate(118 30) scale(.7)">${side}${vanes}${out(A.TURN, 60)}${arrow(338, 104, 402, 104, 'a')}</g>`)}${at(1, `<rect x="96" y="6" width="282" height="194" rx="12" class="cv"/>${[[34, 74], [66, 96], [24, 118], [60, 136], [40, 96]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" class="ink"/>`).join('')}${tx(4, 44, 'at rest')}`)}`);
+  ${at(0, `<g transform="translate(118 30) scale(.7)">${side}${vanes}${out(A.TURN, 80)}${arrow(338, 104, 402, 104, 'a')}</g>`)}${at(1, `<rect x="52" y="46" width="326" height="114" rx="12" class="cv"/>${[[30, 74], [76, 92], [24, 118], [72, 132], [98, 68], [38, 96]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5" class="ink"/>`).join('')}${tx(4, 188, 'at rest')}`)}`);
 
 /* ENERGY. Arrow widths are megawatts, to one scale; what the warm air carries is the question */
 const kw = .5, band = (x1, x2, y, v, cls) => rect(x1, y, x2 - x1, v * kw, cls);
@@ -36,7 +36,7 @@ const flow = (id, last, o) => svg(id, 460, 208, `A dashed line around the engine
 P.energy = flow('energy', 1); P.warm = flow('warm', 2, { css: ANS, done: `${f(T.warm, 1)} megawatts warm the air, by ${f(T.dT, 1)} kelvin on average.` });
 
 P.end = svg('end', 460, 190, 'A bucket and an engine, each inside a dashed line. Below: kilograms in are kilograms out. Push is what arrives minus what leaves.', `
-  ${at(0, `<g transform="translate(6 0) scale(.72)">${parts.jet(74, 46, 150)}${parts.nozzle(74)}${parts.cup(140, 74, 48)}<rect x="104" y="14" width="96" height="120" rx="10" class="cv"/></g><g transform="translate(196 -14) scale(.62)">${side}${arrow(338, 104, 402, 104, 'a')}<rect x="44" y="40" width="306" height="128" rx="12" class="cv"/></g>`)}
+  ${at(0, `<g transform="translate(6 0) scale(.72)">${parts.jet(74, 46, 150)}${parts.nozzle(74)}${parts.cup(140, 74, 48)}<rect x="104" y="14" width="96" height="120" rx="10" class="cv"/></g><g transform="translate(214 2) scale(.5)">${side}${vanes}${out(A.TURN, 60)}${arrow(338, 104, 402, 104, 'a')}<rect x="-10" y="28" width="362" height="152" rx="12" class="cv"/></g>`)}
   ${at(1, `${tx(2, 136, 'in = out: kilograms, energy', 'b')}${tx(2, 174, 'push = arrives − leaves', 'b')}`)}`);
 
 /* DO. On the page's own sheet; the pull is a bar with the line at NEED */

@@ -47,7 +47,7 @@ JF.missions({ unit: 't5', list: M, picture, told: () => !!JF.told && JF.told(),
     done: 'The reverser runs!' } });
 
 /* three right answers finish a mission: three types, easy to harder.
-     mass: round pipe, bleed air, heated duct (the wrong belief). turn: bucket, plate with a number it does not need, reverser. bolts: hose nozzle, bend, cone.
+     mass: round pipe, bleed air, heated duct (the wrong belief). turn: bucket, plate with a number it does not need, reverser. bolts: hose nozzle, bend, air nozzle.
      energy: mixing, burner in a duct, engine on the stand. derive: speed from the kilograms, the push from the angle, the nozzle */
-JF.short({ order: { 't5.mass': [0, 1, 3], 't5.turn': [0, 1, 4], 't5.bolts': [0, 1, 2], 't5.energy': [0, 1, 2], 't5.derive': [0, 2, 5] } });
+JF.short({ order: { 't5.mass': [0, 1, 3], 't5.turn': [0, 1, 4], 't5.bolts': [0, 1, 3], 't5.energy': [0, 1, 2], 't5.derive': [0, 2, 5] } });
 })();
