@@ -1430,7 +1430,7 @@ header .hkeys{display:none;font-size:var(--fs-min);color:var(--ink-3)}
     f2: Object.freeze({ id: 'f2', title: 'Two dials, one tank', minutes: 80, skills: Object.freeze(['f2.rate', 'f2.slope', 'f2.area', 'f2.integ', 'f2.chain', 'f2.derive']),
       deep: Object.freeze([]), gate: Object.freeze(['f2.design']),
       page: 'modules/00-foundations/units/f2.html' }),
-    c5: Object.freeze({ id: 'c5', title: 'The price of every squeeze', minutes: 60, skills: Object.freeze(['c5.exit', 'c5.meas', 'c5.poly', 'c5.turb', 'c5.derive']),
+    c5: Object.freeze({ id: 'c5', title: 'The price of every squeeze', minutes: 57, skills: Object.freeze(['c5.exit', 'c5.meas', 'c5.poly', 'c5.turb', 'c5.derive']),
       deep: Object.freeze([]), gate: Object.freeze(['c5.design']),
       page: 'modules/03-cycle-and-performance/units/c5.html' }),
 
@@ -4724,7 +4724,7 @@ S['c5.exit'] = {
           step('After the second', `${sig(a)} + ${sig(rise)}`, T3, 'K')],
         ask: 'Temperature after the second', ans: T3, unit: 'K', tol: rel(T3, 0.005),
         traps: [[d.T + 2 * up1, 'That adds the first rise twice. The second step starts hotter, so its rise is larger.'], [d.T * q * q, 'That is two perfect steps. Divide each rise by the efficiency.'], [a, 'That is after the first. The air goes through a second one.'], [a * d.r, `The temperature rises much less than the pressure: raise ${sig(d.r)} to the power ${AIR.k} first.`], [T3 - 273.15, C]],
-        via: c => { const p = c(q), u = c(c(d.T * p) - d.T), b = c(d.T + c(u / d.h)); return [c(b + c(c(c(b * p) - b) / d.h)), b * c(1 + c(c(p - 1) / d.h))]; },
+        via: c => [c(q), q].flatMap(p => [c(c(d.T * p) - d.T), c(d.T * c(p - 1))].flatMap(u => { const b = c(d.T + c(u / d.h)); return [c(b + c(c(c(b * p) - b) / d.h)), b * c(1 + c(c(p - 1) / d.h))]; })),
         hints: ['Do the first step completely, then start again with its exit temperature.', 'Each step: perfect rise ÷ efficiency = real rise.'], sense: `The second step adds ${sig(rise, 3)} K, the first only ${sig(up1, 3)} K, for the same pressure ratio.` };
     }
     const d = draw(r, UP[key]), Ts = d.T * Math.pow(d.r, AIR.k), up = (Ts - d.T) / d.h, T2 = d.T + up, w = AIR.cp * up;
@@ -4734,12 +4734,12 @@ S['c5.exit'] = {
       steps: [...two, step('Work = cp × real rise', `${sig(AIR.cp, 5)} × ${sig(up)}`, w, 'kJ/kg', [], { tol: rel(w, 0.0022) })],
       ask: 'Work on each kilogram', ans: w, unit: 'kJ/kg', tol: rel(w, 0.0022),
       traps: [[AIR.cp * (Ts - d.T), 'That is the work of a perfect compressor. Divide by the efficiency.'], [AIR.cp * (Ts - d.T) * d.h, 'A real compressor needs more work than a perfect one: divide by the efficiency.'], [up, `That is the rise in kelvin. Multiply it by cp, ${sig(AIR.cp, 5)}.`], [AIR.cp * T2, 'Work follows the rise in temperature, not the temperature itself.'], ...(key === 'core' ? [[w * d.m, 'That is the power for all the air. The question asks for one kilogram.'], [w * d.m / 1000, 'That is the power for all the air, in megawatts. The question asks for one kilogram.']] : [])],
-      via: c => { const p = c(Math.pow(d.r, AIR.k)); return [AIR.cp * c(c(c(d.T * p) - d.T) / d.h), c(AIR.cp * c(c(d.T * p) - d.T)) / d.h, AIR.cp * c(c(d.T * c(p - 1)) / d.h)]; },
+      via: c => [c(Math.pow(d.r, AIR.k)), Math.pow(d.r, AIR.k)].flatMap(p => [AIR.cp * c(c(c(d.T * p) - d.T) / d.h), c(AIR.cp * c(c(d.T * p) - d.T)) / d.h, AIR.cp * c(c(d.T * c(p - 1)) / d.h)]),
       hints: ['Find the perfect rise first, then the real one.', 'Work on each kilogram = cp × real rise.'], sense: `A perfect compressor would need ${sig(AIR.cp * (Ts - d.T), 3)} kJ/kg. The rest is the price of the losses.` };
     return { m, ctx: `${base} How hot does the air leave? Use k = ${AIR.k}.`, givens: [['T₁ in', d.T, 'K'], ['pressure ratio', d.r, ''], ['η', d.h, '', eff(d.h)], ['k', AIR.k, '']],
       steps: [...two, step('Exit T₂ = T₁ + real rise', `${sig(d.T)} + ${sig(up)}`, T2, 'K')], ask: 'Exit temperature T₂', ans: T2, unit: 'K', tol: rel(T2, 0.005),
       traps: [[Ts, 'That is a perfect compressor. A real one heats the air more: divide the rise by the efficiency.'], [d.T + (Ts - d.T) * d.h, 'That is cooler than perfect. Divide the rise by the efficiency, do not multiply.'], [Ts / d.h, 'Divide the rise by the efficiency, not the temperature itself.'], [up, 'That is the rise. Add the temperature going in.'], [d.T * d.r, `The temperature rises much less than the pressure: raise ${sig(d.r)} to the power ${AIR.k} first.`], [T2 - 273.15, C]],
-      via: c => { const p = c(Math.pow(d.r, AIR.k)); return [d.T + c(c(c(d.T * p) - d.T) / d.h), d.T * c(1 + c(c(p - 1) / d.h))]; },
+      via: c => [c(Math.pow(d.r, AIR.k)), Math.pow(d.r, AIR.k)].flatMap(p => [d.T + c(c(c(d.T * p) - d.T) / d.h), d.T + c(c(d.T * c(p - 1)) / d.h), d.T * c(1 + c(c(p - 1) / d.h))]),
       hints: [`Perfect exit: T₁ × (pressure ratio)^${AIR.k}.`, 'Real rise = perfect rise ÷ efficiency. Then add T₁.'], sense: `The real air is ${sig(T2 - Ts, 3)} K hotter than perfect. A real compressor always leaves the air hotter.` };
   }
 };
@@ -4755,12 +4755,12 @@ S['c5.meas'] = {
     if (m === 'extra') { const x = T2 - Ts;
       return { m, ctx: `${see} How many kelvin hotter is the air than after a perfect compressor? Use k = ${G.k}. Keep at least 4 figures.`, givens: giv, steps: [sP, step('Extra = real exit − perfect exit', `${one(T2)} − ${sig(Ts)}`, x, 'K', [], { tol: rel(x, 0.02) })], ask: 'Extra heating', ans: x, unit: 'K', tol: rel(x, 0.02),
         traps: [[a, 'That is the whole rise. Part of it is needed even by a perfect compressor.'], [p, 'That is the perfect rise. How much hotter is the real air?'], [100 * p / a, 'That is the efficiency in percent. The question asks for kelvin.'], [Ts, 'That is the perfect exit temperature. How far is the measured one above it?']],
-        via: c => [T2 - c(d.T * c(Math.pow(d.r, G.k)))], hints: ['Find the perfect exit temperature first.', 'Extra = measured exit − perfect exit.'], sense: `The measured rise is ${sig(a, 4)} K. So about ${sig(100 * x / a, 2)} % of it is the price of the losses.` }; }
+        via: c => [c(Math.pow(d.r, G.k)), Math.pow(d.r, G.k)].map(q => T2 - c(d.T * q)), hints: ['Find the perfect exit temperature first.', 'Extra = measured exit − perfect exit.'], sense: `The measured rise is ${sig(a, 4)} K. So about ${sig(100 * x / a, 2)} % of it is the price of the losses.` }; }
     return { m, ctx: `${see} What is its isentropic efficiency, in percent? Use k = ${G.k}.`, givens: giv,
       steps: [sP, step(tb ? 'Efficiency = real fall ÷ perfect fall' : 'Efficiency = perfect rise ÷ real rise', tb ? `(${sig(d.T)} − ${one(T2)}) ÷ (${sig(d.T)} − ${sig(Ts)}) × 100` : `(${sig(Ts)} − ${sig(d.T)}) ÷ (${one(T2)} − ${sig(d.T)}) × 100`, eta, '%', [], { tol: rel(eta, 0.012) })], ask: 'Isentropic efficiency', ans: eta, unit: '%', tol: rel(eta, 0.012),
       traps: [[1e4 / eta, tb ? 'More than 100 % is not possible. For a turbine: the real fall ÷ the perfect fall.' : 'More than 100 % is not possible. For a compressor: the perfect rise ÷ the real rise.'], [eta / 100, 'That is the share. Multiply by 100 for a percentage.'], [100 * (tb ? T2 / d.T : Ts / T2), `Compare the ${tb ? 'falls' : 'rises'}, not the temperatures themselves.`], [100 * p / (tb ? d.T : T2), `Divide by the ${tb ? 'perfect fall' : 'real rise'}, not by a temperature.`], [100 - eta, 'That is the share lost. The efficiency is the rest.'],
         ...(tb ? [[100 * a / (d.T * (1 - Math.pow(d.r, -AIR.k))), `That used ${AIR.k}, the exponent of cold air. This hot gas has its own: ${G.k}.`]] : [])],
-      via: c => { const t = c(tb ? d.T / c(Math.pow(d.r, G.k)) : d.T * c(Math.pow(d.r, G.k))), P = c(Math.abs(t - d.T)), A = c(a); return [100 * (tb ? A / P : P / A)]; },
+      via: c => [c(Math.pow(d.r, G.k)), Math.pow(d.r, G.k)].flatMap(q => { const t = c(tb ? d.T / q : d.T * q), P = Math.abs(t - d.T); return [[c(P), c(a)], [P, a]].map(([P, A]) => 100 * (tb ? A / P : P / A)); }),
       hints: ['Find the perfect exit temperature first.', tb ? 'A real turbine takes out less work: real fall ÷ perfect fall.' : 'A real compressor needs more work: perfect rise ÷ real rise.'], sense: tb ? `The gas leaves ${sig(T2 - Ts, 3)} K hotter than after a perfect turbine: work that was not taken out.` : `The air leaves ${sig(T2 - Ts, 3)} K hotter than after a perfect compressor.` };
   }
 };
@@ -4787,7 +4787,7 @@ S['c5.poly'] = {
     return { m, ctx: `${d.n} takes in air at ${sig(d.T)} K and raises its pressure ${sig(d.r)} times. Its small-step (polytropic) efficiency is ${eff(d.e)}. How hot does the air leave? Use k = ${k}.`, givens: [['T₁ in', d.T, 'K'], ['pressure ratio', d.r, ''], ['e', d.e, '', eff(d.e)], ['k', k, '']],
       steps: [sx, step('Temperature ratio', `${sig(d.r)}^${sig(x)}`, B, ''), step('Exit T₂', `${sig(d.T)} K × ${sig(B)}`, T2, 'K')], ask: 'Exit temperature T₂', ans: T2, unit: 'K', tol: rel(T2, 0.005),
       traps: [[d.T * A, 'That is a perfect compressor. The efficiency goes into the power: k ÷ e.'], [d.T * (1 + (A - 1) / d.e), `${eff(d.e)} is the efficiency of a small step, not of the whole. It goes into the power: k ÷ e.`], [d.T * Math.pow(d.r, k * d.e), 'That is cooler than perfect. Divide k by e, do not multiply.'], [d.T * A / d.e, 'The efficiency goes into the power, not under the temperature.'], [T2 - d.T, 'That is the rise. The question asks for the exit temperature.'], [T2 - 273.15, C]],
-      via: c => [d.T * c(Math.pow(d.r, c(x)))], hints: ['The efficiency of a small step goes into the power.', 'T₂ = T₁ × (pressure ratio)^(k ÷ e).'], sense: `A perfect compressor would stop at ${sig(d.T * A, 3)} K. The real air must be hotter.` };
+      via: c => [d.T * c(Math.pow(d.r, c(x))), d.T * c(B)], hints: ['The efficiency of a small step goes into the power.', 'T₂ = T₁ × (pressure ratio)^(k ÷ e).'], sense: `A perfect compressor would stop at ${sig(d.T * A, 3)} K. The real air must be hotter.` };
   }
 };
 
@@ -4801,15 +4801,15 @@ S['c5.turb'] = {
         steps: [step('Power, k × e', `${k} × ${eff(d.e)}`, y, '', [[k / d.e, 'That is the compressor’s rule. A real turbine cools the gas less, so the power gets smaller: k × e.']]), step('Temperature ratio', `${sig(d.r)}^${sig(y)}`, B, ''), step('Exit T₂', `${sig(d.T)} K ÷ ${sig(B)}`, X, 'K', [[d.T * B, 'The gas cools as it pushes: divide.']])], ask: 'Exit temperature T₂', ans: X, unit: 'K', tol: rel(X, 0.005),
         traps: [[Ts, 'That is a perfect turbine. The efficiency goes into the power: k × e.'], [d.T / Math.pow(d.r, k / d.e), 'That is colder than perfect. In a turbine the efficiency multiplies the power.'], [d.T - (d.T - Ts) * d.e, `${eff(d.e)} is the efficiency of a small step, not of the whole. It goes into the power: k × e.`], [d.T * B, 'The gas cools as it pushes: divide, do not multiply.'], [d.T - X, 'That is the fall. The question asks for the exit temperature.'], [X - 273.15, C], [d.T / Math.pow(d.r, AIR.k * d.e), `That used ${AIR.k}, the exponent of cold air. This hot gas has its own: ${k}.`]],
         via: c => [d.T / c(Math.pow(d.r, c(y))), d.T * c(Math.pow(d.r, -c(y)))], hints: ['In a turbine the efficiency of a small step multiplies the power.', 'T₂ = T₁ ÷ (pressure in ÷ out)^(k × e).'], sense: `A perfect turbine would cool the gas to ${sig(Ts, 3)} K. The real gas leaves hotter.` }; }
-    const base = `${d.n} takes in hot gas at ${sig(d.T)} K. Its pressure falls to 1/${sig(d.r)}. The isentropic efficiency is ${eff(d.h)}.`, two = [sTd(d.T, d.r, k), step('Real fall, perfect fall × η', `(${sig(d.T)} − ${sig(Ts)}) × ${eff(d.h)}`, dr, 'K', [[(d.T - Ts) / d.h, 'A real turbine takes out less than a perfect one: multiply by the efficiency.'], [d.T - Ts, 'That is the perfect fall. Multiply it by the efficiency.']])];
+    const base = `${d.n} takes in hot gas at ${sig(d.T)} K. Its pressure falls to 1/${sig(d.r)}. The isentropic efficiency is ${eff(d.h)}.`, two = [sTd(d.T, d.r, k), step('Real fall, perfect fall × η', `(${sig(d.T)} − ${sig(Ts)}) × ${eff(d.h)}`, dr, 'K', [[(d.T - Ts) / d.h, 'A real turbine takes out less than a perfect one: multiply by the efficiency.'], [d.T - Ts, 'That is the perfect fall. Multiply it by the efficiency.']], { tol: rel(dr, 0.015) })];
     if (m === 'work') return { m, ctx: `${base} How much work does each kilogram of gas give? Use k = ${k} and cp = ${sig(HOT.cp)} kJ/(kg·K) for this gas.${key === 'hp' ? ` It passes ${sig(d.m)} kg/s.` : ''}`, givens: [['T₁ in', d.T, 'K'], ['pressure in ÷ out', d.r, ''], ['η', d.h, '', eff(d.h)], ['k', k, ''], cpG(HOT.cp), ...(key === 'hp' ? [['gas flow', d.m, 'kg/s']] : [])],
       steps: [...two, step('Work = cp × real fall', `${sig(HOT.cp)} × ${sig(dr)}`, w, 'kJ/kg')], ask: 'Work from each kilogram', ans: w, unit: 'kJ/kg', tol: rel(w, 0.01),
       traps: [[HOT.cp * (d.T - Ts), 'That is a perfect turbine. A real one gives less: multiply by the efficiency.'], [HOT.cp * (d.T - Ts) / d.h, 'A real turbine gives less than a perfect one: multiply by the efficiency, do not divide.'], [dr, `That is the fall in kelvin. Multiply it by cp, ${sig(HOT.cp)}.`], [AIR.cp * dr, `That used the cp of cold air. This hot gas has its own: ${sig(HOT.cp)}.`], [HOT.cp * T2, 'Work follows the fall in temperature, not the temperature itself.'], ...(key === 'hp' ? [[w * d.m, 'That is the power of all the gas. The question asks for one kilogram.'], [w * d.m / 1000, 'That is the power of all the gas, in megawatts. The question asks for one kilogram.']] : [])],
-      via: c => { const p = c(Math.pow(d.r, k)), t = c(d.T - c(d.T / p)); return [HOT.cp * c(t * d.h), c(HOT.cp * t) * d.h]; }, hints: ['Find the perfect fall first, then the real one.', 'Work from each kilogram = cp × real fall.'], sense: `A perfect turbine would give ${sig(HOT.cp * (d.T - Ts), 3)} kJ/kg. The real one must give less.` };
+      via: c => [c(Math.pow(d.r, k)), Math.pow(d.r, k)].flatMap(p => { const t = c(d.T - c(d.T / p)); return [HOT.cp * c(t * d.h), c(HOT.cp * t) * d.h]; }), hints: ['Find the perfect fall first, then the real one.', 'Work from each kilogram = cp × real fall.'], sense: `A perfect turbine would give ${sig(HOT.cp * (d.T - Ts), 3)} kJ/kg. The real one must give less.` };
     return { m, ctx: `${base} How hot does the gas leave? Use k = ${k} for this gas.`, givens: [['T₁ in', d.T, 'K'], ['pressure in ÷ out', d.r, ''], ['η', d.h, '', eff(d.h)], ['k', k, '']],
       steps: [...two, step('Exit T₂ = T₁ − real fall', `${sig(d.T)} − ${sig(dr)}`, T2, 'K')], ask: 'Exit temperature T₂', ans: T2, unit: 'K', tol: rel(T2, 0.005),
       traps: [[Ts, 'That is a perfect turbine. A real one cools the gas less: multiply the fall by the efficiency.'], [d.T - (d.T - Ts) / d.h, 'That is the compressor’s rule. A real turbine takes out less: multiply the fall by the efficiency.'], [dr, 'That is the fall. Take it from the temperature going in.'], [d.T + dr, 'The gas cools as it pushes: subtract the fall.'], [d.T / d.r, `The temperature falls much less than the pressure: raise ${sig(d.r)} to the power ${k} first.`], [T2 - 273.15, C], [d.T - d.T * (1 - Math.pow(d.r, -AIR.k)) * d.h, `That used ${AIR.k}, the exponent of cold air. This hot gas has its own: ${k}.`]],
-      via: c => { const p = c(Math.pow(d.r, k)); return [d.T - c(c(d.T - c(d.T / p)) * d.h)]; }, hints: [`Perfect exit: T₁ ÷ (pressure in ÷ out)^${k}.`, 'Real fall = perfect fall × efficiency. Then subtract it from T₁.'], sense: `The gas leaves ${sig(T2 - Ts, 3)} K hotter than after a perfect turbine.` };
+      via: c => [c(Math.pow(d.r, k)), Math.pow(d.r, k)].map(p => d.T - c(c(d.T - c(d.T / p)) * d.h)), hints: [`Perfect exit: T₁ ÷ (pressure in ÷ out)^${k}.`, 'Real fall = perfect fall × efficiency. Then subtract it from T₁.'], sense: `The gas leaves ${sig(T2 - Ts, 3)} K hotter than after a perfect turbine.` };
   }
 };
 
@@ -4847,8 +4847,8 @@ S['c5.derive'] = {
 const s3 = v => 0.5 * 10 ** (Math.floor(Math.log10(Math.abs(v))) - 2);
 const leaks = p => { const T = Math.max(p.tol, s3(p.ans) * 1.001), hit = (t, v, tol) => Math.abs(t - v) <= 1.5 * tol || Math.abs(figs(3)(t) - v) <= 1.1 * tol; return p.traps.some(([t]) => hit(t, p.ans, T)) || p.steps.some(x => x.traps.some(([t]) => hit(t, x.v, x.tol || Math.abs(x.v) * 0.01))); };
 Object.values(S).forEach(s => { const g0 = s.gen; if (s.kind === 'formula') { s.raw = s.gen; return; }
-  const fresh = (r, o) => { const p = g0(r, o), typed = v => [v, figs(4)(v), figs(3)(v)], off = n => p.via(figs(n)).flatMap(typed); p.keep = [...new Set(off(3).map(figs(12)))].filter(v => Math.abs(v - p.ans) > Math.max(p.tol, s3(p.ans) * 1.001)); p.miss4 = [...off(5), ...off(4)].some(v => Math.abs(v - p.ans) > Math.max(p.tol, s3(p.ans) * 1.001)); return p; };
-  const near = p => p.keep.some(v => p.traps.some(([t]) => Math.abs(v - t) <= Math.max(p.tol, s3(p.ans))));
+  const fresh = (r, o) => { const p = g0(r, o), typed = v => [v, figs(5)(v), figs(4)(v), figs(3)(v)], off = n => p.via(figs(n)).flatMap(typed); p.keep = [...new Set(off(3).map(figs(12)))].filter(v => Math.abs(v - p.ans) > Math.max(p.tol, s3(p.ans) * 1.001)); p.miss4 = [...off(5), ...off(4)].some(v => Math.abs(v - p.ans) > Math.max(p.tol, s3(p.ans) * 1.001)); return p; };
+  const near = p => p.keep.some(v => p.traps.some(([t]) => Math.abs(v - t) <= Math.max(p.tol, s3(p.ans)) || Math.abs(v - t) < Math.abs(v - p.ans) && Math.abs(v - t) <= Math.max(p.tol, t * 0.01)));
   s.gen = s.raw = (r, o) => { let p = fresh(r, o); const again = q => leaks(q) || q.miss4 || near(q); if (again(p)) { PIN = +String(K.LASTV).split(':').pop(); try { for (let n = 0; n < 300 && again(p); n++) p = fresh(r, o); } finally { PIN = null; } } return p; }; });
 K.add(S);
 
@@ -6290,10 +6290,10 @@ put('one', bars(`Air at ${f(X.T1)} kelvin is squeezed ${f(X.r)} times. A perfect
   { n: `perfect, from ${f(X.T1)} K`, v: `to ${K(X.Ts1)}`, s: [[X.T1, X.Ts1, 'pf']] }, { n: `real, η = ${f(X.eta, 2)}`, v: `to ${K(X.T2)}`, q: 'to ? K', s: [[X.T1, X.Ts1, 'pf']], s1: [[X.Ts1, X.T2, 'ex']] }], X.T1, X.T2 * 1.02,
   { done: `The real air leaves at ${f(X.T2, 1)} kelvin, hotter than the perfect ${f(X.Ts1, 1)}.` }));
 put('two', bars(`Two equal steps, one after the other. The first starts at ${f(X.T1)} kelvin and adds ${f(X.rise1, 1)}. The second starts at ${f(X.T2, 1)} kelvin. How much does it add?`, [
-  { n: 'first step', v: `+ ${K(X.rise1)}`, s: [[X.T1, X.Ts1, 'pf'], [X.Ts1, X.T2, 'ex']], at: 0 }, { n: `second, from ${f(X.T2, 1)} K`, v: `+ ${K(X.rise2)}`, q: '+ ? K', s: [[X.T2, X.T2 + 6, 'pf']], s1: [[X.T2, X.T2 * Math.pow(X.r, C.k), 'pf'], [X.T2 * Math.pow(X.r, C.k), X.T3, 'ex']], at: 1 }], X.T1, X.T3,
+  { n: 'first step', v: `+ ${K(X.rise1)}`, s: [[X.T1, X.Ts1, 'pf'], [X.Ts1, X.T2, 'ex']], at: 0 }, { n: `second, from ${f(X.T2, 1)} K`, v: `+ ${K(X.rise2)}`, q: '+ ? K', s: [[X.T2, X.T2 + 6, 'pf']], s1: [[X.T2, X.T2 * Math.pow(X.r, C.k), 'pf'], [X.T2 * Math.pow(X.r, C.k), X.T3, 'ex']], at: 2 }], X.T1, X.T3,
   { done: `The second step adds ${f(X.rise2, 1)} kelvin, the first only ${f(X.rise1, 1)}.` }));
 put('both', bars(`Both steps as one compressor, from ${f(X.T1)} kelvin to ${f(X.r2)} times the pressure. A perfect one adds ${f(X.perfect, 1)} kelvin, the real steps add ${f(X.real, 1)}. How efficient is the whole?`, [
-  { n: 'perfect', v: `+ ${K(X.perfect)}`, s: [[X.T1, X.Ts, 'pf']], at: 0 }, { n: 'both real steps', v: `+ ${K(X.real)}`, s: [[X.T1, X.Ts, 'pf'], [X.Ts, X.T3, 'ex']], at: 1 }, { n: 'the whole', v: pc(X.whole), q: '? %', at: 2 }], X.T1, X.T3,
+  { n: 'perfect', v: `+ ${K(X.perfect)}`, s: [[X.T1, X.Ts, 'pf']], at: 0 }, { n: 'both real steps', v: `+ ${K(X.real)}`, s: [[X.T1, X.Ts, 'pf'], [X.Ts, X.T3, 'ex']], at: 1 }, { n: 'the whole', v: pc(X.whole), q: '? %', at: 3 }], X.T1, X.T3,
   { done: `The whole is ${f(100 * X.whole, 1)} percent efficient, below the ${f(100 * X.eta)} percent of each step.` }));
 put('esn', bars(`ESN 011’s high-pressure compressor. Air goes in at ${f(E.T1, 1)} kelvin and is squeezed ${f(E.r, 2)} times. A perfect one would end at ${f(E.Ts, 1)} kelvin. Each tiny step is ${f(100 * E.e, 1)} percent efficient. Where does the real air end?`, [
   { n: `perfect, from ${f(E.T1, 1)} K`, v: `to ${K(E.Ts)}`, s: [[E.T1, E.Ts, 'pf']] }, { n: `real, e = ${f(E.e, 3)}`, v: `to ${K(E.T2)}`, q: 'to ? K', s: [[E.T1, E.Ts, 'pf']], s1: [[E.Ts, E.T2, 'ex']] }], E.T1, E.T2 * 1.01,
@@ -6312,7 +6312,7 @@ put('turb', bars('A turbine. The gas cools as it pushes. A perfect turbine has t
 
 { const lab = a => `T₂ ÷ T₁ = PR^${a}`, L = 'Two curves of temperature against pressure ratio. The lower one is perfect and has the power k. The upper one is made of very many small real steps. What is its power?', D = 'The upper curve, of small real steps, has the power k divided by e.';
   const make = (W, H, fs, tick) => { const R = X.r2, top = Math.pow(R, C.k / .8), x = r => fs * .5 + (W - fs) * Math.log(r) / Math.log(R), y = t => H - fs * .5 - (t - 1) / (top - 1) * (H - fs * 1.2), cv = p => Array.from({ length: 41 }, (_, i) => { const r = Math.pow(R, i / 40); return `${x(r).toFixed(1)} ${y(Math.pow(r, p)).toFixed(1)}`; }).join('L');
-    return `<path class="ax" d="M${fs * .5} ${fs * .4}V${H - fs * .5}H${W - fs * .5}"/>${cue(1, `<path class="ln" d="M${cv(C.k)}"/>`)}${cue(0, `<path class="exl" d="M${cv(C.k / .8)}"/>${Array.from({ length: 20 }, (_, i) => { const r = Math.pow(R, (i + 1) / 20), Y = y(Math.pow(r, C.k / .8)); return `<path class="ln2" d="M${x(r).toFixed(1)} ${(Y - tick).toFixed(1)}v${2 * tick}"/>`; }).join('')}`)}
+    return `<path class="ax" d="M${fs * .5} ${fs * .4}V${H - fs * .5}H${W - fs * .5}"/><path class="ln" d="M${cv(C.k)}"/>${cue(0, `<path class="exl" d="M${cv(C.k / .8)}"/>${Array.from({ length: 20 }, (_, i) => { const r = Math.pow(R, (i + 1) / 20), Y = y(Math.pow(r, C.k / .8)); return `<path class="ln2" d="M${x(r).toFixed(1)} ${(Y - tick).toFixed(1)}v${2 * tick}"/>`; }).join('')}`)}
       ${txt(fs * 1.1, fs * 1.2, 'small real steps', 'b')}<g class="q0">${txt(fs * 1.1, fs * 2.4, 'power: ?', 'b')}</g><g class="q1">${txt(fs * 1.1, fs * 2.4, 'power: k ÷ e', 'b')}</g>${txt(W - fs * .6, H - fs * .9, 'perfect: power k', '', 'end')}`; };
   P.small = svg(480, 260, L, make(480, 260, 22, 7), { done: D }); P.smallLow = short(82, L, make(280, 82, 14, 3), { done: D }); }
 
@@ -6387,9 +6387,9 @@ window.C5Do = function (el, c) {
 
 
   let shown = 0;
-  const view = (p, also) => { const go = () => { if (!p.isConnected) return; const sc = el.closest('.u-scroll'), seg = sc && sc.querySelector('.u-seg:not([hidden])'), S = sc ? sc.getBoundingClientRect() : { top: 0, bottom: innerHeight }, sl = q('.slider'), cs = getComputedStyle(sl);
+  let rose = false; const view = (p, also) => { const go = () => { if (!p.isConnected) return; const sc = el.closest('.u-scroll'), seg = sc && sc.querySelector('.u-seg:not([hidden])'), S = sc ? sc.getBoundingClientRect() : { top: 0, bottom: innerHeight }, sl = q('.slider'), cs = getComputedStyle(sl);
       let lo = S.top + (seg ? seg.offsetHeight : 0) + 8; if (cs.position === 'sticky' && sl.parentElement.contains(p)) lo = Math.max(lo, S.top + (parseFloat(cs.top) || 0) + sl.offsetHeight + 8);
-      const hi = Math.min(S.bottom, innerHeight) - 12, r = p.getBoundingClientRect(), a = also && also.isConnected ? also.getBoundingClientRect() : r, end = Math.max(r.bottom, a.bottom); let dy = Math.max(0, end - hi);
+      const hi = Math.min(S.bottom, innerHeight) - 12, r = p.getBoundingClientRect(); if (sc && sc.tall && !rose && r.height > hi - lo) { rose = true; sc.tall(true); setTimeout(go, 350); return; } const a = also && also.isConnected ? also.getBoundingClientRect() : r, end = Math.max(r.bottom, a.bottom); let dy = Math.max(0, end - hi);
       if (a.top < r.top && a.top - dy < lo && end - (a.top - lo) <= hi) dy = a.top - lo; if (r.top - dy < lo) dy = r.top - lo;
       if (Math.abs(dy) > 1) (sc || document.scrollingElement).scrollBy({ top: dy, behavior: 'instant' }); };
     clearTimeout(shown); go(); shown = setTimeout(() => { go(); shown = setTimeout(go, 120); }, 30); };
@@ -6407,7 +6407,7 @@ window.C5Do = function (el, c) {
   ask(+rng.value, -1);
   el.querySelectorAll('[data-d]').forEach(b => { b.onclick = () => set(+rng.value + b.dataset.d * c.slider.step); });
   const lock = form => form.querySelectorAll('input, button').forEach(x => { x.disabled = true; });
-  const open = said => { q('.model').hidden = false; set(tenth(pred)); rng.focus({ preventScroll: true }); if (said) { view(said, q('.dz')); return; } q('.model .dh').scrollIntoView({ block: 'start', behavior: 'auto' }); };
+  const open = said => { q('.model').hidden = false; set(tenth(pred) === c.answer && pred !== c.answer ? c.slider.value : tenth(pred)); rng.focus({ preventScroll: true }); if (said) { view(said, q('.dz')); return; } q('.model .dh').scrollIntoView({ block: 'start', behavior: 'auto' }); };
   const st = { strokes: [], text: '', calc: '' }, box = k => q('.panel.' + k); LP.escClose(el);
   const answerIn = () => el.querySelector('.hand form:last-of-type input:not(:disabled), form.predict input:not(:disabled), form.final input:not(:disabled)');
   el.querySelectorAll('.tool').forEach(t => { t.onclick = () => { const k = t.dataset.t, p = box(k), on = p.hidden; p.hidden = !on; t.setAttribute('aria-expanded', String(on));
@@ -6442,7 +6442,7 @@ window.C5Do = function (el, c) {
   q('form.predict').onsubmit = e => { e.preventDefault(); const raw = q('#dpred').value, v = read(raw);
     if (!Number.isFinite(v)) { q('.fbp').textContent = 'Type a number first: your best estimate is fine.'; view(q('.fbp'), q('form.predict')); return; }
     const m = c.predict.check(v, esc(raw.trim())); if (m) { q('.fbp').innerHTML = m; view(q('.fbp'), q('form.predict')); return; }
-    pred = v; lock(q('form.predict')); q('.fbp').innerHTML = `<p><strong>Prediction saved: ${f(v, v % 1 ? 1 : 0)}${c.unit ? ' ' + c.unit : ''}.</strong></p>`; keep({ pred, n: 0 }); hands(c.hand(v), 0, q('.fbp')); };
+    pred = v; lock(q('form.predict')); q('.fbp').innerHTML = `<p><strong>Prediction saved: ${v}${c.unit ? ' ' + c.unit : ''}.</strong></p>`; keep({ pred, n: 0 }); hands(c.hand(v), 0, q('.fbp')); };
   q('form.final').onsubmit = e => { e.preventDefault(); const raw = q('#dans').value, v = read(raw); fb.hidden = false; fb.classList.remove('good', 'ok', 'bad');
     if (!Number.isFinite(v)) { fb.textContent = 'Type a number first.'; view(fb, q('form.final')); return; }
     if (v !== c.answer) { fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> ${c.wrong(v)}`; if (tenth(v) === v && v >= c.slider.min && v <= c.slider.max) set(v); q('#dans').select(); view(fb, q('form.final')); return; }
@@ -6465,7 +6465,7 @@ window.C5Do = function (el, c) {
     go.onclick = () => { if (asked || wrote()) return choose(); asked = true; say(w.querySelector('#dwritef'), '', x.need); go.textContent = x.skip; t.focus({ preventScroll: true }); view(w.querySelector('#dwritef'), go); }; t.focus({ preventScroll: true }); view(fb, w); };
 
   const k0 = kept(), list0 = k0 && Number.isFinite(k0.pred) && !c.predict.check(k0.pred, '') ? c.hand(k0.pred) : null;
-  if (list0) { pred = k0.pred; q('#dpred').value = String(pred); lock(q('form.predict')); q('.fbp').innerHTML = `<p><strong>Your saved prediction: ${f(pred, pred % 1 ? 1 : 0)}${c.unit ? ' ' + c.unit : ''}.</strong> <button type="button" class="mini again">Start again</button></p>`;
+  if (list0) { pred = k0.pred; q('#dpred').value = String(pred); lock(q('form.predict')); q('.fbp').innerHTML = `<p><strong>Your saved prediction: ${pred}${c.unit ? ' ' + c.unit : ''}.</strong> <button type="button" class="mini again">Start again</button></p>`;
     q('.again').onclick = () => { keep(null); window.C5Do(el, c); };
     const n = Math.min(k0.n || 0, list0.length); list0.slice(0, n).forEach(s => { const h = document.createElement('h3'), p = document.createElement('p'); h.className = 'dh'; h.textContent = s.head || s.q; say(p, 'ok', rightOf(s)); q('.hand').append(h, p); }); hands(list0, n); return; }
   q('#dpred').focus();
@@ -6664,7 +6664,7 @@ const M = [
   { key: 'watch', where: 'watch', part: 'bench and shaft', c: '--fun-case', solid: true, name: 'Find the price of a squeeze', can: 'You know why a whole compressor is worse than each of its steps.', icon: 'M2 10H22V14H2ZM5 14H8V21H5ZM16 14H19V21H16Z' },
   { key: 'c5.exit', where: 'practise', part: 'first wheel', c: '--fun-fan', solid: true, name: 'Squeeze the air for real', can: 'You can find how hot a real compressor makes the air.', icon: 'M5 10Q12 9 13 3H18V21H13Q12 15 5 14Z' },
   { key: 'c5.meas', where: 'practise', part: 'thermometers', c: '--fun-meter', name: 'Trust the thermometer', can: 'You can turn two temperatures into an efficiency.', icon: 'M10 4A2 2 0 0 1 14 4V13A4.500 4.500 0 1 1 10 13ZM12 8V16' },
-  { key: 'c5.poly', where: 'practise', part: 'five more wheels', c: '--fun-comp', solid: true, name: 'Wheel after wheel', can: 'You can go from one small step to a whole compressor.', icon: 'M2 5H5V19H2ZM7 6H10V18H7ZM12 7H15V17H12ZM17 8H20V16H17Z' },
+  { key: 'c5.poly', where: 'practise', part: 'other five wheels', c: '--fun-comp', solid: true, name: 'Wheel after wheel', can: 'You can go from one small step to a whole compressor.', icon: 'M2 5H5V19H2ZM7 6H10V18H7ZM12 7H15V17H12ZM17 8H20V16H17Z' },
   { key: 'c5.turb', where: 'practise', part: 'turbine wheel', c: '--fun-turb', solid: true, name: 'Let the hot gas push', can: 'You can find how much a real turbine takes out of hot gas.', icon: 'M19 10Q12 9 11 3H6V21H11Q12 15 19 14Z' },
   { key: 'c5.derive', where: 'practise', part: 'fire', c: '--fun-comb', solid: true, name: 'Light the fire', can: 'You can turn the rules round and derive them yourself.', icon: 'M12 3Q18 9 18 14.500A6 6 0 0 1 6 14.500Q6 11 9 9Q9 12 11 12Q13 8 12 3Z' },
   { key: 'design', where: 'do', part: 'air hose', c: '--fun-tail', name: 'Hot day, same metal', can: 'You can find how hard an engine may squeeze on a hot day.', icon: 'M3 5V9Q3 17 11 17H15M15 14H18L21 16V18L18 20H15Z' }
@@ -6815,6 +6815,8 @@ html.rm .fun-toast button,html.rm .fun-pic *{animation:none!important}
 @keyframes c5-turn{to{stroke-dashoffset:-13.2}}@keyframes c5-go{to{stroke-dashoffset:-24}}@keyframes c5-fire{from{transform:scale(.9,.86)}}
 @media (prefers-reduced-motion:reduce){.c5-turn,.c5-go,.c5-fire{animation:none!important}}
 html.rm :is(.c5-turn,.c5-go,.c5-fire){animation:none!important}
+
+@media (max-width:599.98px){.u-stage:has(> .jv-open:not([hidden])) > .u-chap{opacity:0}}
 </style>
 <script data-src="kit/fun/open.js">
 
@@ -7008,9 +7010,9 @@ const CSS = `.jo{${mix('gold,sun,70,text rose,tail,45,high brown,tail,45,metal-4
 .jo:is([data-scene=shop],[data-scene=run]){--jo-back:var(--jo-wall)}
 .jo .edge{stroke:var(--jo-top);stroke-width:1.2;stroke-linejoin:round}.jo .pipe{fill:none;stroke:var(--jo-metal-3);stroke-width:14}.jo .hose{fill:none;stroke:var(--jo-tail);stroke-width:8;stroke-linecap:round}
 .jo .turn{stroke:var(--jo-top);stroke-width:4;stroke-dasharray:1.6 5;opacity:.7}.jo .flow{fill:none;stroke-width:5;stroke-linecap:round;stroke-dasharray:13 13}
-.jo .sheet{transform-box:fill-box;transform-origin:0 100%}
+.jo .sheet{translate:0 40px;opacity:0;transition:translate .8s,opacity .3s}.m-sheet .sheet{translate:none;opacity:1}
 .jo .grow{transform:scaleX(0);transform-box:fill-box;transform-origin:0 50%;transition:transform 1.1s ease-out}.m-give .g1,.m-need .g2{transform:none}
-.jo :is(.new,.old){transition:opacity .6s,transform .7s}.jo .new{opacity:0;transform:translateY(-34px)}.m-one .n1,.m-two .n2{opacity:1;transform:none}.m-one .old{opacity:0}
+.jo :is(.new,.old){transition:opacity .6s,transform .7s}.jo .new{opacity:0;transform:translateY(-34px)}.m-one .n1,.m-two .n2{opacity:1;transform:none}.m-one .old:has(+ .n1),.m-two .old:has(+ .n2){opacity:0}
 .jo :is(.go1,.go2){opacity:0;transition:opacity .5s}.m-runs :is(.go1,.go2){opacity:1}
 .jo .flow{animation:jo-flow .7s linear infinite}.jo .s-flow .turn,.m-runs .s-run .turn,.m-one .s-both .turn{animation:jo-turn .5s linear infinite}
 @keyframes jo-flow{to{stroke-dashoffset:-26}}@keyframes jo-turn{to{stroke-dashoffset:-13.2}}
@@ -7035,7 +7037,7 @@ const SRC = ['ESN 011 numbers: JetRef (kit/reference/): pressure ratio of the hi
 
 const B = [
 mix(at('hook', true), { ch: 0, tone: ['warmly', null, null, 'curious'],
-  say: `At take-off, ESN 011 squeezes air to more than seventeen times its pressure. A perfect compressor would heat it to ${f(E.Ts)} kelvin. But the real air comes out hotter! How much hotter, and where does the extra heat come from?`,
+  say: `At take-off, the last compressor in ESN 011 squeezes air to more than seventeen times its pressure. A perfect compressor would heat it to ${f(E.Ts)} kelvin. But the real air comes out hotter! How much hotter, and where does the extra heat come from?`,
   more: `This is the high-pressure compressor, the last and hardest squeeze before the fire. Even a perfect one makes the air hot: unit c2 showed how a pressure ratio gives a temperature. “Perfect” means no friction and no disorder in the air. Real blades have both, so they must do more work for the same pressure.` }),
 mix(at('ten'), { ch: 0,
   ask: { guess: true, q: `A compressor has ten steps, one behind the other. Each step is ${f(100 * X.eta)} % efficient. How good is the whole compressor?`, choices: [`Better than ${f(100 * X.eta)} %`, `Exactly ${f(100 * X.eta)} %`, `Worse than ${f(100 * X.eta)} %`], ans: 2,
@@ -7043,7 +7045,7 @@ mix(at('ten'), { ch: 0,
     why: 'The whole is worse than its steps. Why, and by how much? That is what you work out now.' },
   tone: 'encouraging', say: 'Take a guess first. Put many good steps one behind the other. How good is the whole compressor?' }),
 
-mix(at('rises'), { ch: 1,
+mix(at('rises', true), { ch: 1,
   eq: [['n|η|v', 'e|=|o', 'b|perfect rise ÷ real rise|v']], eqAt: { 0: [['n|η|v']], 3: [['n|η|v', 'e|=|o', 'b|perfect rise ÷ real rise|v']] },
   say: 'Two squeezes, from the same start to the same pressure. The perfect one warms the air a little less. The real one must do more work, and all of it ends up as heat. Divide the perfect rise by the real rise: that is the efficiency. It is called isentropic, because the perfect squeeze makes no entropy.',
   more: `Work on each kilogram is cp times the rise in temperature (unit t1). So comparing the rises is the same as comparing the work: the least work that could do it, over the work it really takes. That is why the number can never be more than one. The letter for it is η, the Greek letter eta. Entropy is the count of disorder from unit t2.` }),
@@ -7084,7 +7086,7 @@ mix(at('small'), { ch: 2,
     hints: ['Real air gets hotter, so the power must be larger than k. And e is less than 1.', 'Dividing by e makes k larger. The whole power needs brackets: PR^( … ).'],
     traps: [['PR^k/e', 'Brackets: the whole k ÷ e is the power.'], ['PR^(k*e)', 'That makes the air cooler than perfect. e goes under the line.'], ['PR^(e/k)', 'Turned over: k goes on top.'], ['PR^k', 'That is the perfect squeeze. Losses make the power larger: k ÷ e.'], [`PR^(${KX}/e)`, `Right for air. Write k instead of ${KX}, so that the rule holds for every gas.`]],
     why: `T₂ ÷ T₁ = PR^(k ÷ e). A smaller e makes a larger power, so the air gets hotter. A check: with e = 1 it is the perfect squeeze again.` },
-  tone: [null, null, null, 'encouraging'], say: 'Now make the steps so small that you cannot count them. The efficiency of one tiny step has its own name: polytropic. It goes into the power, under the line, so the air gets hotter. Your turn. Write the temperature ratio.',
+  tone: [null, null, null, 'encouraging'], say: 'Now make the steps so small that you cannot count them. The efficiency of one tiny step has its own name: polytropic. It changes only the power, and the air gets hotter. Your turn. Write the temperature ratio.',
   more: `Why does e go below the k? Take one tiny step. A perfect one warms the air by k times its small share of pressure. A real one warms it by one over e times as much. Add up all the tiny steps, and the same factor stands in the power. Some books write k as one over ${f(G, 1)}. Then the power is one over (${f(G, 1)} times e), which is the same number.` }),
 
 mix(at('esn'), { ch: 3, eq: [['t|T₂|v', 'e|=|o', 'p|T₁ × PR^(k ÷ e)|v']],
@@ -7095,25 +7097,25 @@ mix(at('esn'), { ch: 3, eq: [['t|T₂|v', 'e|=|o', 'p|T₁ × PR^(k ÷ e)|v']],
     why: `${KX} ÷ ${f(E.e, 3)} = ${f(C.k / E.e, 4)}, and ${f(E.r, 2)} to that power is ${f(E.T2 / E.T1, 3)}. Times ${f(E.T1, 1)} K: ${f(E.T2, 1)} K. That is ${f(E.extra, 1)} K hotter than perfect.` },
   tone: ['curious'], say: `So, back to our engine. Each tiny step is ${f(100 * E.e, 1)} percent efficient. How hot does the air leave?`,
   more: `This lesson uses one cp for all temperatures, so that you can work by hand. In real air, cp grows as the air gets hotter: it takes more heat to warm it by one kelvin. The course’s engine model counts that, and gives about ${f(C.T3real)} kelvin here. Both use the same small-step efficiency. The idea is the same, and so is the price of the losses.` }),
-mix(at('turn'), { ch: 3, eq: [['r|PR|v', 'e|=|o', 'p|(T₂ ÷ T₁)^(e ÷ k)|v']], eqAt: { 0: [['t|T₂ ÷ T₁|v', 'e|=|o', 'p|PR^(k ÷ e)|v']], 3: [['r|PR|v', 'e|=|o', 'p|(T₂ ÷ T₁)^(e ÷ k)|v']] },
-  say: 'Now turn the rule round. Often the metal sets the limit: the air may get this hot, and no hotter. Then take the temperature ratio, and raise it to a power: the efficiency, divided by k. Out comes the pressure ratio, the hardest squeeze the metal allows.',
+mix(at('turn', true), { ch: 3, eq: [['r|PR|v', 'e|=|o', 'p|(T₂ ÷ T₁)^(e ÷ k)|v']], eqAt: { 0: [['t|T₂ ÷ T₁|v', 'e|=|o', 'p|PR^(k ÷ e)|v']], 3: [['r|PR|v', 'e|=|o', 'p|(T₂ ÷ T₁)^(e ÷ k)|v']] },
+  say: 'Now turn the rule round. Often the metal sets the limit: the air may get this hot, and no hotter. Then take the temperature ratio, and raise it to a power: the small-step efficiency, divided by k. Out comes the pressure ratio, the hardest squeeze the metal allows.',
   more: `To undo a power, raise to one over it. The power was k ÷ e, so its opposite is e ÷ k. The last disc of the compressor sits in this hot air and turns fast, and no metal keeps its strength when it is too hot. That is why the exit temperature often decides how hard an engine may squeeze.` }),
 mix(at('pair'), { ch: 3,
   ask: { q: `Compressor A squeezes ${f(X.r)} times, and its isentropic efficiency is ${pc(E.four)} %. Compressor B squeezes ${f(E.r, 2)} times, and has ${pc(E.whole)} %. Does A have the better blades?`, choices: ['Yes: its efficiency is higher', 'No: blade for blade they are equally good', 'No: B squeezes harder, so its blades are better'], ans: 1,
     hints: ['Both whole numbers come from many small steps. Which of the two has more of them?'],
-    whyNot: ['As a whole it is. But B passes its waste on through a much longer squeeze. Does that say anything about one blade?', '', 'A harder squeeze needs more steps, not better ones.'],
-    why: `In both, each small step is ${pc(E.e)} % efficient. So the small-step efficiency is the fair way to compare blades.` },
-  tone: [null, null, null, 'curious'], say: 'Two compressors on the test bench. One squeezes gently, one squeezes hard. As a whole, the gentle one scores higher. Does it have better blades?',
+    whyNot: ['As a whole, yes. But B squeezes much longer. What about one blade?', '', 'A harder squeeze needs more steps, not better ones.'],
+    why: `In both, each small step is ${pc(E.e)} % efficient. Compare blades by that number.` },
+  tone: [null, null, null, null, 'curious'], say: 'Two compressors on the test bench. One squeezes gently. One squeezes hard. As a whole, the gentle one scores higher. Does it have better blades?',
   more: `This is why engineers quote the small-step number when they judge blades, and the whole number when they do the sums for an engine. B is ESN 011’s own high-pressure compressor. You can turn one number into the other: find both temperature ratios, take one from each, and divide the perfect by the real.` }),
 mix(at('turb'), { ch: 3, eq: [['n|η|v', 'e|=|o', 'b|real fall ÷ perfect fall|v']], eqAt: { 0: [['n|η|v']], 2: [['n|η|v', 'e|=|o', 'b|real fall ÷ perfect fall|v']], 3: [['t|T₁ ÷ T₂|v', 'e|=|o', 'p|PR^(k × e)|v']] },
   ask: { q: 'A turbine has many small steps, each equally good. The first step wastes a little work, so its gas stays hotter. How good is the whole turbine?', choices: ['Better than one of its steps', 'Just as good as one of its steps', 'Worse than one of its steps, like a compressor'], ans: 0,
     hints: ['Hot gas can still do work. Who gets the gas that the first step leaves too hot?'],
-    whyNot: ['', 'The waste of one step is heat in the gas. Can the next step do nothing with it?', 'In a compressor, hotter air makes the next step dearer. In a turbine, hotter gas is what the next step lives on.'],
+    whyNot: ['', 'That waste is heat in the gas. Is it lost to the next step?', 'But a turbine lives on hot gas.'],
     why: 'The next step gets hotter gas and wins a little of the waste back. So the whole is better than its steps.' },
   tone: [null, null, null, null, 'curious'], say: 'In a turbine, the gas pushes, and cools. A real one takes out less work than a perfect one. So the fraction turns over: the real fall, over the perfect fall. And in tiny steps, the efficiency now multiplies the power. What happens to the waste of the first step?',
   more: `For a turbine, count the pressure ratio as the pressure going in over the pressure coming out, so that it is above one here too. Hot gas has its own k: about ${f(C.kh, 4)}, a little less than cold air. An example: from ${f(1600)} K to a quarter of the pressure, with small steps of ${f(100 * X.eta)} percent. A perfect turbine would end at ${f(C.turbReal(1600, 4, 1), 1)} K, the real one at ${f(C.turbPoly(1600, 4, X.eta), 1)}. As a whole that is ${pc(C.turbWhole(4, X.eta))} percent.` }),
 mix(at('end', true), { ch: 3, card: { kick: 'Next', title: 'Practise, then the hot day', body: 'Compressors and turbines from cars to power stations, with fresh numbers each time. Then find how hard ESN 011 may squeeze on a hot runway.', cta: { href: 'index.html#practise', label: 'Start practising ›' } },
-  tone: [null, null, null, null, 'warmly'], say: 'Every step wastes a little. In a compressor, the next step pays for it. In a turbine, the next step gets some of it back. That is the price of every squeeze. Now practise on other machines, then find how hard you can squeeze on a hot day.' })
+  tone: [null, null, null, null, 'warmly'], say: 'Every step wastes a little. In a compressor, the next step pays for it. In a turbine, the next step gets some of it back. So every squeeze has its price. Now practise on other machines, then find how hard you can squeeze on a hot day.' })
 ];
 
 window.LESSON = {
@@ -8021,7 +8023,7 @@ const model = (n, b) => { const eta = TOY.eta[b], q = 1 + P1 / eta, bars = Array
   return { eta, bars, times: Math.pow(q, n - 1), whole: (Math.pow(R1, C.k * n) - 1) / P1 / sum }; };
 const facts = s => { const m = model(s.n, s.b); return { twice: m.times >= 2, first: m.times >= 2 && (s.n === 1 || model(s.n - 1, s.b).times < 2), gap: m.eta - m.whole, far: m.eta - m.whole >= GAP, last: cost(s.n - 1, s.b) }; };
 const set = (s, c) => { if (c.n != null) s.n = snap(c.n, N); if (c.b != null) s.b = snap(c.b, B3); s.just = 0; return s; };
-const spot = s => { const q = facts(s); return [q.first, s.b === 2 && s.n >= 11 && s.seen > q.last, q.far]; };
+const spot = s => { const q = facts(s); return [q.first, s.b === 2 && s.n >= 11 && s.seen > cost(10, s.b), q.far]; };
 
 const rest = s => { spot(s).forEach((y, i) => { if (y && !s.found[i]) { s.found[i] = true; s.just++; } }); if (s.n >= 11 && s.b < 2) s.seen = Math.max(s.seen, cost(10, s.b)); return s; };
 const steps = n => n === 1 ? 'One step' : `${n} steps`;
@@ -8905,7 +8907,7 @@ html.u-short .u-seg > a{margin-top:var(--sp-3)}
   const P = window.JetPractice, SK = window.JetSkills, M = window.C5, f = window.LP.f;
   const PRE = ['c2.squeeze','t1.work'], SKILLS = ['c5.exit','c5.meas','c5.poly','c5.turb','c5.derive'];
   const $ = s => document.querySelector(s);
-  $('#lede').textContent = `At take-off, ESN 011, this course’s example engine, squeezes air to ${f(M.PR, 2)} times its pressure. No real squeeze is perfect: every step wastes a little, and the next step pays for it. Find out how much, and how engineers count it. Work through the parts in order.`;
+  $('#lede').textContent = `At take-off, the last compressor in ESN 011, this course’s example engine, squeezes air to ${f(M.PR, 2)} times its pressure. No real squeeze is perfect: every step wastes a little, and the next step pays for it. Find out how much, and how engineers count it. Work through the parts in order.`;
   $('#t3real').textContent = f(M.T3real); $('#t2one').textContent = f(M.E.T2);
 
 
@@ -8952,7 +8954,7 @@ html.u-short .u-seg > a{margin-top:var(--sp-3)}
     heading: 'Test it on the live model', digits: 1, near: '0.1', far: '1',
     brief: `A runway in summer: ${f(A.T_HOT - 273.15)} °C. The air now reaches ESN 011’s high-pressure compressor at ${d1(X.T1)} K instead of ${d1(A.T25)} K. In this task, the last disc allows air of <strong>${L} K</strong> at most. The compressor’s small-step efficiency e is ${f(M.e, 3)}, and k = ${k}.</p><p class="ctx"><strong>What is the highest pressure ratio, with one decimal, that keeps the air within the limit?</strong></p><p class="ctx">Predict first. A good guess is fine.`,
     unit: '', vals: [['T₁ in', X.T1, 'K'], ['limit', A.LIMIT, 'K'], ['e', M.e, ''], ['k', +k, '']],
-    predict: { label: 'Your prediction of the pressure ratio', check: v => v < A.R_LO ? `The model starts at ${A.R_LO}. The metal allows more. Predict a bigger number.` : v > A.R_HI ? `The model stops at ${A.R_HI}. Even on a normal day ESN 011 squeezes ${f(M.PR, 2)} times. Predict a smaller number.` : '' },
+    predict: { label: 'Your prediction of the pressure ratio', check: v => v < A.R_LO ? `The model starts at ${A.R_LO}. The metal allows more. Predict a bigger number.` : v > A.R_HI ? `The model stops at ${A.R_HI}. Even on a normal day this compressor squeezes ${f(M.PR, 2)} times. Predict a smaller number.` : '' },
     hand: v => { const tau = X.tau, R = X.rMax, at = +R.toFixed(2), w = 100 * M.whole(at, M.e), a = Math.pow(at, M.k), b = Math.pow(at, M.k / M.e), last = { head: 'How good is the whole compressor there?', given: [['pressure ratio', f(at, 2)], ['e', f(M.e, 3)], ['k', k]], work: `Perfect: ${f(at, 2)}^${k} = ${f(a, 4)}. Real: ${f(at, 2)}^(${k} ÷ ${f(M.e, 3)}) = ${f(b, 4)}. (${f(a, 4)} − 1) ÷ (${f(b, 4)} − 1) × 100 = ${f(w, 1)} %.`, label: `At a pressure ratio of ${f(at, 2)}, what is the isentropic efficiency of the whole? η =`, unit: '%', ans: w, tol: 0.5, help: 'Find both temperature ratios, PR^k and PR^(k ÷ e). Take 1 from each. Then perfect ÷ real.',
         traps: [[100 * M.e, 'That is one small step. The whole is lower.'], [1e4 / w, 'Turned over: the perfect rise goes on top.'], [100 * a / b, 'Take 1 from each ratio first: compare the rises.'], [w / 100, 'That is the share. Multiply by 100 for a percentage.']], right: `${f(w, 1)} %, below the ${f(100 * M.e, 1)} % of each small step. Now the live model: which pressure ratio with one decimal is the highest that keeps the limit?` };
       if (exact(v)) return [last];
