@@ -40,8 +40,8 @@ async function doors(u, w, [mode, from, site]) {
   const count = async (pg, sel) => { const l = pg.locator(sel).first(); return await l.count() && await l.isVisible() ? +(/^\s*(\d+)/.exec(await l.innerText()) || [])[1] : null; };
 
   /* from a module page at the concept: its card, on the step it opens at, or some presses of the page's own Next away */
-  const NEXT = '#pf .nx, #ftNext, #phbar [aria-label^="Next"]', toCard = async pg => { const card = pg.locator(`.ucard a[data-unit="${id}"]`); await pg.locator('.ucard, ' + NEXT).first().waitFor({ state: 'attached', timeout: 20000 }).catch(() => {});
-    for (let i = 0; i < 60 && !(await card.count() && await card.isVisible()); i++) { if (!new RegExp(`[#&](c=)?${id}([&/-]|$)`).test(new URL(pg.url()).hash)) break;   // not at this concept (any more)
+  const NEXT = '#pf .nx, #ftNext, #phbar [aria-label^="Next"], .lfoot .btn-p, #app:not(.sheet-open) #primary, #app.sheet-open #shNext', toCard = async pg => { const card = pg.locator(`.ucard a[data-unit="${id}"]`); await pg.locator('.ucard, ' + NEXT).first().waitFor({ state: 'attached', timeout: 20000 }).catch(() => {});
+    for (let i = 0; i < 60 && !(await card.count() && await card.isVisible()); i++) { if (!new RegExp(`[#&](c=|concept=)?${id}([&/-]|$)`).test(new URL(pg.url()).hash)) break;   // not at this concept (any more)
       const n = pg.locator(NEXT).locator('visible=true').first(); if (!await n.count()) break; await n.click(); await pg.waitForTimeout(60); }
     await card.scrollIntoViewIfNeeded({ timeout: 2000 }).catch(() => {}); return card; };
 

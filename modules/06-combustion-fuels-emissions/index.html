@@ -4307,7 +4307,7 @@ function renderAnalogies(b) {
 
 /* ---------- router ---------- */
 function route() {
-  const r = (location.hash.slice(1).split('&')[0] || 'home').toLowerCase();
+  const r = (location.hash.slice(1).split('&')[0] || 'home').toLowerCase().replace(/^c=/, '');   /* #c=<concept>: the course's concept link (kit/course) */
   card().style.width = '';
   const m = r.match(/^(b\d{1,2})(?:-(\w+))?$/);
   if (m && B.lesson(m[1])) openConcept(m[1], m[2]);

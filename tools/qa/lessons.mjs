@@ -32,6 +32,7 @@
     15c. kit/lesson/test/find-reply.mjs  a lesson whose Watch asks before it tells (find: in lesson.js): after the last answer the whole reply is on the screen (browser)
     15c. kit/lesson/test/reply-quiet.mjs  one voice in a lesson: beside a recording, replies and Explain again are text only (browser)
     16. kit/lesson/test/swipe.mjs       a real finger on a phone: a swipe on the sheet's text raises it, then scrolls, then lowers it (browser)
+    17. kit/lesson/test/module-link.mjs  chapters 06 and 09 opened by the course's link to a concept: the concept, then its lesson's card (browser)
    then lists the steps that are still manual. Browser jobs retry once; a second failure prints the log path and the
    artefact folder (QA_ARTIFACTS: a test may write its trace and screenshots there). The viewport reaches the browser
    tests as QA_VIEWPORT (390 → 390×844, 1280 → 1280×800): the unit page runs at that size, and cues.mjs opens every page at
@@ -104,6 +105,7 @@ export async function run(ARG = {}) {
   /* the golden journey joins the gate when it has nothing pending (golden-journey.mjs IN_GATE, switched with UNIT after P2a) */
   const GJ = await import('./golden-journey-config.mjs');
   if (GJ.IN_GATE) job('golden journey', 'tools/qa/golden-journey.mjs', { browser: true });
+  job('chapters 06 and 09: the link to a concept and its lesson card', 'kit/lesson/test/module-link.mjs', { browser: true });
   const built = JSON.parse(fs.readFileSync(path.join(ROOT, 'tools/pages.json'), 'utf8')).units || [];
   for (const d of units) if (built.some(u => u.unit === name(d))) for (const p of STAGE_PARTS) job(`${name(d)} built unit page (Stage): ${p}`, 'kit/lesson/test/stage-page.mjs', { browser: true, args: [name(d), '--part', p] });
   for (const d of units) if (built.some(u => u.unit === name(d))) job(`${name(d)} the words in Practise`, 'kit/lesson/test/words.mjs', { browser: true, args: [name(d)] });
