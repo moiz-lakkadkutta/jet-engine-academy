@@ -153,6 +153,21 @@ for (const u of units) {
       else if (await pg.locator(VERDICT).count()) { for (let k = 0; k < 6; k++) { const left = pg.locator(VERDICT), was = await pg.locator('#do .hand > *').count(); if (!await left.count()) break; await left.first().click(); await pg.waitForTimeout(120); if (await open() || await pg.locator('#do .hand > *').count() > was) break; } }
       else return [n, await open(), 'no step to answer']; }
     return [n, await open(), '']; };
+  /* a proof by hand after the final answer (.proof: numbers, one after another). Every step: a wrong number is refused twice, the step's own "Show me this step" gives the result, that result is
+     taken, and only then does the next step come, or the reason after the last. Returns what is wrong, or ''. planted, on the first step: a step that takes any number, and one that shows no way out */
+  const PROOF = '#do .proof form:has(input:not(:disabled)):visible';
+  const prove = async () => { const f = pg.locator(PROOF), inp = f.first().locator('input'), locked = () => pg.locator('#do .proof form:has(input:disabled)').count(), was = await locked(), ahead = () => pg.locator('#do .whyq *, #do .endcard').count();
+    if (await f.count() !== 1) return `${await f.count()} steps are open at once`; if (await ahead()) return 'the reason is there before the proof is done';
+    for (let k = 0; k < 2; k++) { await inp.fill('0.0123'); await inp.press('Enter'); await pg.waitForTimeout(80); if (await locked() !== was || await ahead()) return 'a wrong number, 0.0123, is taken'; }
+    const b = pg.locator('#do .proof .show:visible'); if (await b.count() !== 1) return 'no "Show me this step" after two misses'; await b.click();
+    const v = await pg.evaluate(() => { const t = [...document.querySelectorAll('#do .proof .fbs')].filter(e => e.offsetParent && e.textContent.trim()).pop().textContent.replace(/Type the result.*$/, ''), m = t.replace(/(\d),(?=\d{3})/g, '$1').match(/\d+(\.\d+)?/g); return m && m.pop(); }); if (!v) return 'the worked step ends in no number';
+    await inp.fill(v); await inp.press('Enter'); await pg.waitForTimeout(150); return await locked() === was + 1 ? '' : `the worked step's own result, ${v}, is not taken`; };
+  const proven = async () => { let n = 0;
+    await pg.evaluate(() => { window.__any = e => { if (e.target.closest('.proof')) e.target.querySelectorAll('input').forEach(i => { i.disabled = true; }); }; addEventListener('submit', __any, true); }); const any = await prove();
+    await pg.evaluate(() => { removeEventListener('submit', __any, true); document.querySelectorAll('#do .proof input').forEach(i => { i.disabled = false; }); const s = document.createElement('style'); s.id = 'planted-show'; s.textContent = '#do .proof .show { display: none !important; }'; document.head.append(s); }); const none = await prove(); await pg.evaluate(() => document.getElementById('planted-show').remove());
+    ok(/0\.0123, is taken/.test(any) && /no "Show me/.test(none), `${tag} planted: a proof step that takes any number, and one without a way out, are caught (${any} | ${none})`);
+    for (; await pg.locator(PROOF).count(); n++) { if (n > 7) return 'it does not end'; const why = await prove(); if (why) return `step ${n + 1}: ${why}`; }
+    const all = await pg.locator('#do .proof form').count(); if (!n || all !== n) return `${n} of ${all} steps were done`; return await pg.locator('#do .whyq').isVisible() || await pg.locator('#do .endcard').count() ? '' : `after ${n} steps nothing follows`; };
   const design = async () => {
   /* ---- the final design list (D1 to D13) ---- */
   const stageNow = () => pg.evaluate(() => { const eq = document.querySelector('#eq'), svg = [...document.querySelectorAll('#u-ws .pic svg')].find(e => e.getClientRects().length), vis = e => { for (let p = e; p && p.nodeType === 1; p = p.parentElement) { const c = getComputedStyle(p); if (c.display === 'none' || c.visibility === 'hidden' || +c.opacity < .05) return false; } return true; };
@@ -539,6 +554,20 @@ for (const u of units) {
   ok(!await pg.locator('#u-resume').isVisible() && await at() === 1 && await place() === 1, `${tag} Next takes the resume card away and moves on (step ${await at() + 1}, saved ${await place()})`);
   ok(!errs.length, `${tag} the saved place: no page errors (${errs.slice(0, 2).join(' | ')})`);
   await ctx.close();
+  /* the same where step 1 asks a question. Not every lesson does, so here step 1 is given one if it has none. The card is for a learner with a saved place: then › goes past the
+     question, and ‹ comes back to it. On a first visit there is no card, and › still asks for an answer first. planted: the page without its own listener for › while the card is up */
+  { const asks1 = `(() => { let L; Object.defineProperty(window, 'LESSON', { configurable: true, get: () => L, set: v => { L = v; if (!v.steps[0].ask) v.steps[0].ask = { guess: true, q: 'A question for step 1?', choices: ['One', 'Two'], ans: 0, whyNot: ['', 'No.'], why: 'Yes.' }; } }); })();`;
+    const saved = `try { if (!localStorage.getItem('jet-lesson-place')) localStorage.setItem('jet-lesson-place', JSON.stringify({ ${JSON.stringify(id)}: 2 })); } catch (e) {}`;
+    const without = `(() => { const add = EventTarget.prototype.addEventListener; EventTarget.prototype.addEventListener = function (k, f, o) { if (k === 'click' && o === true && /u-resume/.test(f) && /#next/.test(f)) return; return add.call(this, k, f, o); }; })();`;
+    const card = () => pg.locator('#u-resume').isVisible(), note = () => pg.evaluate(() => { const e = document.querySelector('[data-lesson-root] .ask .fb'); return !!e && !e.hidden && /Try to answer first/.test(e.textContent); });
+    const back = async (init, key) => { ({ ctx, pg, errs } = await open(u, '#watch', { init })); await pg.waitForTimeout(300); const up = await card(); if (key) await pg.keyboard.press('ArrowRight'); else await pg.click('#next'); await pg.waitForTimeout(300); const r = { up, card: await card(), at: await at(), saved: await place(), note: await note() };
+      if (r.at === 1) { await pg.click('#prev'); await pg.waitForTimeout(300); r.back = await at(); r.question = await pg.locator('[data-lesson-root] .ask h2').isVisible(); r.again = await card(); } r.errs = errs.length; await ctx.close(); return r; };
+    const right = r => r.up && !r.card && r.at === 1 && r.saved === 1 && !r.note && r.back === 0 && r.question && !r.again && !r.errs;
+    const one = await back(asks1 + saved); ok(right(one), `${tag} where step 1 asks, › with the resume card up takes the card away and goes on, and ‹ comes back to the question (${JSON.stringify(one)})`);
+    const key = await back(asks1 + saved, true); ok(right(key), `${tag} the same with the → key (${JSON.stringify(key)})`);
+    const bad = await back(without + asks1 + saved); ok(bad.up && !right(bad), `${tag} planted: › left to the player while the card is up is caught (${JSON.stringify(bad)})`);
+    ({ ctx, pg, errs } = await open(u, '#watch', { init: asks1 })); await pg.waitForTimeout(300); const first = [await card()]; await pg.click('#next'); await pg.waitForTimeout(300); first.push(await at(), await note()); await pg.click('#next'); await pg.waitForTimeout(300); first.push(await at());
+    ok(String(first) === 'false,0,true,1', `${tag} on a first visit there is no card, and › at a question in step 1 asks for an answer first, then goes on (${first})`); await ctx.close(); }
 
   /* ---- the skip link stays in the current part; #check without a Review opens the home ---- */
   ({ ctx, pg, errs } = await open(u, '#practise'));
@@ -655,7 +684,8 @@ for (const u of units) {
       if (await pg.locator(`${host} form.sense`).count()) { const T = await pg.evaluate(() => ({ hot: T1.hotC, cp: T1.cp, best: T1.wMax })).catch(() => null); if (T) { await send('form.sense', (T.hot + (lo + hi) / 2 * 1000 / T.cp).toFixed(1)); if (await pg.locator(`${host} #dfix:visible`).count()) { await pg.fill(`${host} #dfix`, String(T.best)); await pg.press(`${host} #dfix`, 'Enter'); await pg.waitForTimeout(200); } } }
       if (await pg.locator(HAND).count()) { const g = await hands(); if (!g[1]) { dead.push(`do: the hand steps do not open the model (${g})`); await ctx.close(); continue; } }
       const flips = () => pg.evaluate(() => { const g = document.querySelector('#do input[type=range]'), out = [], s = +g.step || 1, seen = () => [...document.querySelectorAll('#do .dread .rd')].map(e => (e.classList.contains('ok') ? 'y' : e.classList.contains('no') ? 'n' : '')).join(''); let was = null; for (let v = +g.min; v <= +g.max; v += s) { g.value = v; g.dispatchEvent(new Event('input', { bubbles: true })); const n = seen(); if (was !== null && n !== was) out.push(v - s, v); was = n; } return out; });
-      const passed = () => pg.locator(`${host} .whyq button, ${host} .endcard a`).first().isVisible();
+      /* the answer passed: the reason is asked, or the end is there. A task may first ask for a proof by hand below the answer (.proof, s1): then the answer's own box is locked, and the proof's first step is open */
+      const passed = async () => await pg.locator(`${host} .whyq button, ${host} .endcard a`).first().isVisible() || await pg.locator(PROOF).count() > 0 && await pg.locator(`${host} form.final input`).last().isDisabled();
       const alt = await pg.locator('#do .stg button').count(), flip = [];   // the model's other choice, when the answer has two boxes: each in turn
       for (let k = 1; k <= Math.max(1, alt) && !await passed(); k++) { if (alt) { await pg.locator('#do .stg button').nth(k - 1).click(); fillAll.other = k; } const F = await flips(); flip.push(...F); for (const v of F) { if (await passed()) break; await send('form.final', v); }
         /* .dread data-verdict="prediction": the readout compares with the learner's own prediction, so it need not flip at the answer. Only there is every slider step tried, and the mark has a price:
@@ -665,6 +695,7 @@ for (const u of units) {
         if (marked && (F.length || await pg.locator('#do .dread .rd.ok, #do .dread .rd.no').count())) dead.push('do: data-verdict="prediction" is only for a readout without its own right or wrong (.rd.ok, .rd.no)');
         else if (!await passed() && await pg.locator('#do .dread[data-verdict="prediction"]').count()) { let n = 0; for (let v = lo; v <= hi + 1e-9 && !await passed(); v += step, n++) await send('form.final', +v.toFixed(6)); console.log(`NOTE ${tag} Do: the readout compares with the prediction (data-verdict), so every slider step was tried: ${await passed() ? 'passed' : 'none passed'} after ${n}`); if (n === 1 && await passed()) dead.push(`do: the first slider step, ${lo}, passes: the marking may accept anything`); } } fillAll.other = 0;
       if (!await passed()) { dead.push(`do: the task did not pass (tried ${flip})`); await ctx.close(); continue; }
+      if (await pg.locator(PROOF).count()) { const why = await proven(); if (why) { dead.push(`do: the proof by hand: ${why}`); await ctx.close(); continue; } }
       for (let k = 0; k < 8 && !await pg.locator(`${host} .endcard a`).count(); k++) { const q = pg.locator(`${host} .whyq button:not([aria-disabled="true"]):visible`); if (await q.count()) await q.first().click(); await pg.waitForTimeout(200); } }
     const ends = await pg.locator(`${host} .doneall a.btn, ${host} .endcard a`).evaluateAll(A => A.filter(a => a.offsetParent).map(a => [a.textContent.trim(), a.getAttribute('href')]));
     if (!ends.length) dead.push(`${r}: no end button`);
