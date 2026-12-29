@@ -1,5 +1,8 @@
 const fs = require('fs'), path = require('path');
 const src = f => fs.readFileSync(path.join(__dirname, f), 'utf8');
+/* the course's progress (kit/course): inlined so that a concept can show its unit's card; order matters */
+const kit = f => fs.readFileSync(path.join(__dirname, '../../../kit/course', f), 'utf8');
+const KIT = ['../story/story.js', 'concepts.js', 'course.js', 'unit-card.js'].map(f => '<script>\n' + kit(f).replace(/<\/script/gi, '<\\/script').replace(/<!--/g, '<\\!--') + '\n</script>').join('\n');   // as tools/build.mjs safeJs
 const OUT = path.join(__dirname, '..', 'index.html');
 const js = ['phys.js', 'data.js', 'core.js', 'scope.js', 'rig.js', 'conceptsA.js', 'conceptsB.js', 'conceptsC.js', 'rig2d.js', 'rig3d.js', 'boot.js']
   .filter(f => fs.existsSync(path.join(__dirname, f))).map(f => `/* ---- ${f} ---- */\n` + src(f)).join('\n');
@@ -30,7 +33,7 @@ function packData(code) {
   return UNPACK + '\n' + code.slice(0, a) + `const CON = JSON.parse(unpack("${b64}"));` + code.slice(b + 3);
 }
 // IIFE (not a bare block): function declarations stay local, so terser can mangle every top-level name
-let JS = `(() => {\n${packData(js)}\n})();`, CSS = src('style.css'), BODY = src('body.html');
+let JS = `(() => {\n${packData(js)}\n})();`, CSS = src('style.css') + kit('unit-card.css') + '.ucard{--focus:var(--s-focus)}\n', BODY = src('body.html');
 /* shorten CSS custom properties that no script or markup touches (--accent-text -> --F); names set from JS (--f, --sheetH...) are kept */
 function shortVars(css) {
   const other = fs.readdirSync(__dirname).filter(f => /\.(js|html)$/.test(f) && f !== 'build.js').map(src).join('\n');
@@ -67,6 +70,7 @@ ${CSS}
 ${libs}
 </head>
 <body>
+${KIT}
 ${BODY}
 <script>
 ${JS}

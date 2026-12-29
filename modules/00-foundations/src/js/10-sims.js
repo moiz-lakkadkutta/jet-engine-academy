@@ -36,12 +36,14 @@ mkSim('f3', { r: ENG.rTip, rpm: ENG.N1, c: 170 }, p => Object.assign(tri(p.r, p.
 
 /* --- f4 spool-up --- */
 const spoolN = (t, tau, N0 = 25, Nt = 100) => Nt + (N0 - Nt) * Math.exp(-t / tau);
-const t95 = (tau, N0 = 25) => { const N = Math.pow(.95, 1 / 3) * 100; return -tau * Math.log((100 - N) / (100 - N0)); };
+/* thrust against fan speed: ESN 011's own model (knowledge-tree/src/physics-model.js, standing on the ground) follows speed to the power 2.4 from about half speed up; below that it gives less */
+const TPOW = 2.4, thrPct = N => 100 * Math.pow(N / 100, TPOW), N95 = 100 * Math.pow(.95, 1 / TPOW);
+const t95 = (tau, N0 = 25) => -tau * Math.log((100 - N95) / (100 - N0));
 const tea = (now) => { const mix = (Tt, Tm) => (Tt * 200 + Tm * 25) / 225; return now ? 20 + (mix(90, 5) - 20) * Math.exp(-10 / 20) : mix(20 + 70 * Math.exp(-10 / 20), 5); };
 mkSim('f4', { tau: 1.3, lever: 1, t: 0, N0: 25, running: false }, p => {
   const Nt = p.lever ? 100 : 25, N = spoolN(p.t, p.tau, p.N0, Nt);
-  return { N, Nt, thrust: 100 * Math.pow(N / 100, 3), t95: t95(p.tau, p.N0) };
-}, { step(dt) { if (this.params.running) this.params.t = Math.min(this.params.t + dt, 10); }, golden() { return { t95: t95(1.3), th80: 51.2, teaNow: tea(true), teaLater: tea(false) }; } });
+  return { N, Nt, thrust: thrPct(N), t95: t95(p.tau, p.N0) };
+}, { step(dt) { if (this.params.running) this.params.t = Math.min(this.params.t + dt, 10); }, golden() { return { t95: t95(1.3), th80: thrPct(80), teaNow: tea(true), teaLater: tea(false) }; } });
 
 /* --- f6 resonance + Campbell --- */
 const magn = (r, z) => 1 / Math.sqrt(Math.pow(1 - r * r, 2) + Math.pow(2 * z * r, 2));
@@ -173,6 +175,6 @@ mkSim('f12', { L: 3, mat: 'ni', shape: 'hotfaces', tt: 0, waves: 40, running: fa
 const CAP = (() => {
   const w = VAR.N1 * 2 * PI / 60, U = w * VAR.D / 2, F = VAR.m * w * w * VAR.rCg, sx = F / VAR.A / 1e6;
   const N2c = crossing(2, VAR.f0, VAR.S), Dopt = Math.cbrt(2 * CAPA / F13.k), g = D => CAPA / (D * D) + F13.k * D;
-  const Nt = Math.pow(.95, 1 / 3) * 100, idle = 100 - (100 - Nt) / Math.exp(-5 / VAR.tc);
-  return { U, mach: U / 340.3, wm: Math.hypot(U, VAR.cx) / 340.3, beta: Math.atan2(U, VAR.cx) / DEG, F: F / 1e3, sx, vm: Math.sqrt(sx * sx + 3 * 50 * 50), N2: N2c, f0need: 1.1 * VAR.N1 / 60 * Math.sqrt(4 - VAR.S), t95: t95(VAR.tc), idle, idleThr: Math.pow(idle / 100, 3) * 100, life: wT(.001, 3, 30000), Dopt, cost: (g(VAR.D) - g(Dopt)) * 1000, costPct: (g(VAR.D) - g(Dopt)) / g(Dopt) * 100, tau: VAR.L * VAR.L / (PI * PI * VAR.alpha), soak: 3 * VAR.L * VAR.L / (PI * PI * VAR.alpha) / 60 };
+  const idle = 100 - (100 - N95) / Math.exp(-5 / VAR.tc);
+  return { U, mach: U / 340.3, wm: Math.hypot(U, VAR.cx) / 340.3, beta: Math.atan2(U, VAR.cx) / DEG, F: F / 1e3, sx, vm: Math.sqrt(sx * sx + 3 * 50 * 50), N2: N2c, f0need: 1.1 * VAR.N1 / 60 * Math.sqrt(4 - VAR.S), t95: t95(VAR.tc), idle, idleThr: thrPct(idle), life: wT(.001, 3, 30000), Dopt, cost: (g(VAR.D) - g(Dopt)) * 1000, costPct: (g(VAR.D) - g(Dopt)) / g(Dopt) * 100, tau: VAR.L * VAR.L / (PI * PI * VAR.alpha), soak: 3 * VAR.L * VAR.L / (PI * PI * VAR.alpha) / 60 };
 })();

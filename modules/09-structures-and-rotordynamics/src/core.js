@@ -513,6 +513,8 @@ function renderSheet() {
   }
   $('#crumb').innerHTML = crumb;
   b.innerHTML = `<div class="col">${h}</div>`; b.scrollTop = 0;
+  /* the lesson's card: in this sheet, because the sheet opens over the step by itself */
+  if (k === 'deeper' && S.concept) { const uc = window.JetUnitCard.card(S.concept, 'S'); if (uc) $('.col', b).append(uc); }
   paintIcons(b); bindSheet(b);
   renderSheetFoot();
 }
