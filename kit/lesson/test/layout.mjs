@@ -210,7 +210,7 @@ async function labels(u, w, h) {
    home, in Review and in the Watch: wide past every switch, back, narrow, back */
 async function resized(u) {
   const box = pg => pg.evaluate(() => { const s = [...document.querySelectorAll('#u-stage svg')].find(e => e.getClientRects().length); return s ? s.getAttribute('viewBox') : 'none'; }), bad = []; let n = 0;
-  const at = async (r, w, h) => { const pg = await b.newPage({ viewport: { width: w, height: h }, reducedMotion: 'reduce' }); await pg.goto('file://' + ROOT + u.out + r); await pg.waitForTimeout(600); return pg; };
+  const at = async (r, w, h) => { const pg = await b.newPage({ viewport: { width: w, height: h }, reducedMotion: 'reduce' }); await pg.addInitScript(() => { let s = 20261230; Math.random = () => (s = s * 16807 % 2147483647) / 2147483647; }); await pg.goto('file://' + ROOT + u.out + r); await pg.waitForTimeout(600); return pg; };   // Review picks its question at random, and a question can bring its own picture: both pages must show the same one
   for (const r of ['', '#review', '#watch']) { const pg = await at(r, 1280, 800);
     for (const [w, h] of [[2300, 1000], [1280, 800], [960, 800], [1280, 800], [1280, 500]]) { await pg.setViewportSize({ width: w, height: h }); await pg.waitForTimeout(1100); const q = await at(r, w, h), [x, y] = [await box(pg), await box(q)]; await q.close(); n++;
       const X = x.split(' ').map(Number), Y = y.split(' ').map(Number); if (X.length !== Y.length || X.some((v, i) => Math.abs(v - Y[i]) > 6)) bad.push(`${r || 'home'} at ${w}x${h}: ${x}, opened there ${y}`); }
