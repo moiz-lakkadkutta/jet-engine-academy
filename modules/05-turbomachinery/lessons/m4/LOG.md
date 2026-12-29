@@ -25,3 +25,4 @@
 - It is an estimate: nobody has been timed on m4, and 2 minutes a problem is an assumption. **Not counted:** the opening, the 3D view, and practising until it sticks.
 - 29 Dec, own tests: on phones of 360 to 390 px the second miss of steps 8 and 12, step 10's worked solution and the Do's reply after the valve-shut number were too long for one screen; the replies are shorter now. The opening's card said "before the air turns back", which is step 2's answer; it is gone. Two of the opening's moves came 0.6 s before their words; both are later now.
 - Once there is a recording: put its own word times into test/open.mjs (HEARD), as m3 has them. Until then the test estimates them from the word's place in the sentence.
+- 29 Dec, visitor.mjs at 390: one of two full runs missed one spoken sentence of step 4 within 15 s, at a load of about 100; the cause isn't proved. Look at it again in the gate, on a quieter machine: if it comes back, it is a fault.
