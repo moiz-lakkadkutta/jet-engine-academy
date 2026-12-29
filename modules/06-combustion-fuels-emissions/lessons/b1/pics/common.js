@@ -42,7 +42,7 @@ const phone = (tall, low, lean) => (typeof innerHeight !== 'number' ? tall : Mat
 /* ---------- atoms: C, H, O; molecules are centred on (x, y), r is the big atoms' radius ---------- */
 /* the letter in a ball is drawn, not set as text: the page moves and enlarges labels that touch the drawing (kit/lesson/unit.js), and a letter must stay in its ball. The formula beside every molecule is real text */
 const LETTER = { C: 'M.36 -.3A.46 .46 0 1 0 .36 .3', O: 'M0 -.46A.46 .46 0 1 1 0 .46A.46 .46 0 1 1 0 -.46Z', H: 'M-.32 -.44V.44M.32 -.44V.44M-.32 0H.32' };
-const ball = (x, y, r, k) => `<circle class="at at-${k}" cx="${(+x).toFixed(1)}" cy="${(+y).toFixed(1)}" r="${(+r).toFixed(1)}"/>${r >= 6 ? `<path class="l l-${k}" transform="translate(${(+x).toFixed(1)} ${(+y).toFixed(1)}) scale(${(r * .92).toFixed(1)})" d="${LETTER[k]}"/>` : ''}`;
+const ball = (x, y, r, k) => `<circle class="at at-${k}" cx="${(+x).toFixed(1)}" cy="${(+y).toFixed(1)}" r="${(+r).toFixed(1)}"/>${r >= 5.5 ? `<path class="l l-${k}" transform="translate(${(+x).toFixed(1)} ${(+y).toFixed(1)}) scale(${(r * .92).toFixed(1)})" d="${LETTER[k]}"/>` : ''}`;
 const mol = {
   co2: (x, y, r) => ball(x - r * 1.75, y, r, 'O') + ball(x + r * 1.75, y, r, 'O') + ball(x, y, r, 'C'),
   co: (x, y, r) => ball(x + r * .9, y, r, 'O') + ball(x - r * .9, y, r, 'C'),
