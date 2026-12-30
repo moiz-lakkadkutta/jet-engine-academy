@@ -17,7 +17,7 @@ const src = read('kit/lesson/practice.js'), cut = (a, b) => { const i = src.inde
 const world = u => { const ctx = { JetRef: require(ROOT + 'kit/reference/reference.js'), console, document: { readyState: 'loading', addEventListener() {} }, queueMicrotask() {} }; ctx.window = ctx; vm.createContext(ctx);
   vm.runInContext('{ let s = 20261223; Math.random = () => (s = (s * 16807) % 2147483647) / 2147483647; }', ctx);
   for (const f of [...RUNTIME_SCRIPTS.filter(f => /player\.js$|skills-runtime\.js$/.test(f)), ...(u ? ['calc.js', 'skills.js'].map(f => `${u.src}/${f}`).filter(f => existsSync(ROOT + f)) : [])]) vm.runInContext(read(f), ctx, { filename: f });
-  vm.runInContext(`const esc = t => String(t); ${cut('const USES =', '/* items recently')}; window.judge = (P, i, raw) => { const chain = i !== null, keyOnly = false, s = chain ? P.steps[i] : null, last = !chain || i === P.steps.length - 1; ${cut('  const CLOSE =', '  const miss =')}
+  vm.runInContext(`const esc = t => String(t); ${cut('const USES =', '/* items recently')}; ${cut('const WHOLE =', '/* phone number pads')}; window.judge = (P, i, raw) => { const chain = i !== null, keyOnly = false, s = chain ? P.steps[i] : null, last = !chain || i === P.steps.length - 1; ${cut('  const CLOSE =', '  const miss =')}
     return chain && !last ? judgeNum(raw, s.v, s.tol || (s.tol4 ? 6e-4 : s.unit === '°' ? .2 : Math.max(Math.abs(s.v) * .01, 1e-9)), s.traps, s.unit ?? P.unit, false, s.label + ' ' + s.show) : judgeNum(raw, P.ans, P.tol, [...((s && s.traps) || []), ...(P.traps || [])], P.unit, true); };`, ctx);
   return ctx; };
 

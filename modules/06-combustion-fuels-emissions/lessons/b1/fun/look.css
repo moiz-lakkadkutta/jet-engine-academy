@@ -1,0 +1,18 @@
+/* b1, its own colours on top of kit/fun/look.css. The lesson's two sides in two colours: fuel (carbon, hydrogen, a drop, the flame) is gold, air and its oxygen are
+   blue, also in what comes out: carbon dioxide and water show which part came from which. Nitrogen stays grey, soot is the ink. The same on the combustor of the missions. The letters, the words and the shapes say the same. */
+.fun-pic [data-plan]:not(.next){fill:color-mix(in srgb,var(--fun-plan) 14%,var(--fun-sky))}
+.fun-mini .fun-pic .fun-bp{stroke-width:5;stroke-dasharray:none}.fun-mini .fun-pic .fun-bp.next{fill:var(--fun-c)}
+.b1-flow{animation:b1-flow .8s linear infinite}.b1-jet{animation:b1-jet .7s linear infinite}
+.b1-spark{animation:b1-spark 1.6s steps(2) infinite}
+.fun-flies .b1-fire{transform-box:fill-box;transform-origin:0 50%;animation:b1-fire .5s ease-in-out infinite alternate}.fun-flies .b1-core{animation-duration:.34s}
+@keyframes b1-flow{to{stroke-dashoffset:-10}}@keyframes b1-jet{to{stroke-dashoffset:-12}}@keyframes b1-spark{50%{opacity:.2}}@keyframes b1-fire{to{transform:scale(1.03,.92)}}
+@media (max-width:599.98px){.fun-now .fun-pic{height:34px}}
+
+/* the pictures (pics/*.js), on the stage only: there the ground is always dark */
+.u-page .u-stage :is(.pic,.u-fig,.dpic) svg.b1.b1{
+  & :is(.fuel,.at-C){fill:var(--fun-fuel)}
+  & .at-H{fill:color-mix(in srgb,var(--fun-fuel) 38%,var(--stage,var(--surface)))}
+  & :is(.ox,.at-O){fill:var(--fun-fan);fill-opacity:1}
+  & .l-O{stroke:var(--stage,var(--surface))}
+  & .air{stroke:var(--fun-fan)}
+}

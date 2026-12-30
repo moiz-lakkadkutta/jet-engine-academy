@@ -1,0 +1,27 @@
+{
+  "tests": [
+    {"run": "cues.mjs"},
+    {"run": "do-view.mjs"},
+    {"run": "feed3d.mjs", "args": ["--own", "--width", "{width}"]},
+    {"run": "feed3d.mjs", "args": ["--planted", "--width", "{width}"]},
+    {"run": "hidden.mjs", "args": ["--width", "{width}"]},
+    {"run": "keyboard.mjs", "args": ["--width", "{width}"]},
+    {"run": "labels.mjs"},
+    {"run": "marking.mjs"},
+    {"run": "missions.mjs", "args": ["--width", "{width}"]},
+    {"run": "open.mjs", "args": ["--width", "{width}"]},
+    {"run": "quiet.mjs"},
+    {"run": "referee.mjs"},
+    {"run": "short.mjs", "args": ["--own", "--width", "{width}"]},
+    {"run": "short.mjs", "args": ["--planted", "--width", "{width}"]},
+    {"run": "visitor.mjs"}
+  ],
+  "helpers": {
+    "serve.mjs": "the page server and page opener the tests share",
+    "built.mjs": "the unit page built in memory from today's sources, and faults put into a file on its way to the browser; checks nothing",
+    "voiced.mjs": "the built page without and with a recording, for visitor and quiet; checks nothing",
+    "frames.mjs": "takes pictures for a design review; checks nothing",
+    "copy.mjs": "writes copy.md, the list of the lesson's words; checks nothing",
+    "routes.mjs": "run by unit-page.mjs"
+  }
+}
