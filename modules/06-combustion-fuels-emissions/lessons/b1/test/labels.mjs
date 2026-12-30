@@ -47,7 +47,7 @@ const FAULTS = [
   ['a label on another', ['atoms.js', "${txt(58, 96, 'fuel 1', '', 'middle')}${cue(3", "${txt(270, 96, 'fuel 1', '', 'middle')}${cue(3"], /step 5: .*(hidden|moved|overlap): /, () => watch([390, 844], [5])],
   ['the low drawing where there is room', ['common.js', 'lean ? twin(tall, low, LEAN) : low', 'low'], /step 5: the low drawing in a tall stage/, () => watch([375, 667], [5])],
   ['a picture without a word', ['common.js', "const txt = (x, y, s, cls = '', anchor) =>", "const txt = (x, y, s, cls = '', anchor) => '' &&"], /step 9: no labels found/, () => watch([1280, 800], [9])],
-  ['another skill’s figure', ['skills.js', 'window.B1P.sym[id.slice(3)]', "window.B1P.sym.count"], /b1\.weigh: .* beside "An example: one methane/, () => practise([1280, 800], [NEED[1]])],
+  ['another skill’s figure', ['skills.js', 'window.B1P.sym.weighH : sym()', 'window.B1P.sym.count : window.B1P.sym.count'], /b1\.weigh: .* beside "An example: one methane/, () => practise([1280, 800], [NEED[1]])],
   ['a formula beside another formula’s figure', ['skills.js', "F[['phi', 'phi', 'derive', 'weigh',", "F[['phi', 'phi', 'count', 'weigh',"], /derive 3: .* beside "An example: one methane/, () => practise([1280, 800], [NEED[6]])]
 ];
 if (!A.includes('--own') && !only.length && !want.length) { const n = [looks, seen]; bad += await planted(FAULTS, async (f, go) => { FAULT = f; FOUND = []; try { await go(); } finally { FAULT = null; } return FOUND; }); [looks, seen] = n; }
