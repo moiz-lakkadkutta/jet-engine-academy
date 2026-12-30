@@ -43,17 +43,19 @@ const back = async (t, i, how) => { await t.p.evaluate(i => __lesson.go(i), i); 
   const up = await t.still(); await t.p.evaluate(() => { document.querySelector('#u-scroll').scrollTop = 0; }); if (how === 'swipe') await down(t); else await t.p.evaluate(() => document.querySelector('#u-handle').click()); await t.still(); await t.p.waitForTimeout(500); const e = await t.still(), now = await seen(t);
   return { good: a.snap === 'half' && up.snap === 'full' && e.snap === 'half' && now.q >= Math.min(99, was.q) && now.a >= Math.min(99, was.a) && now.a > 0, was, now, a, up, e }; };
 const nextHalf = async (t, i) => { await t.p.evaluate(i => __lesson.go(i), i); await t.set('full'); const a = await t.still(); await t.p.evaluate(() => document.querySelector('#next').click()); const e = await t.still(), n = await t.p.evaluate(() => __lesson.idx()); return { good: a.snap === 'full' && n === i + 1 && e.snap === 'half', a, e, n }; };
+/* for a failure's line: the sheet's height and the text's place after each movement of the finger (swipe t2 was red once, and its end alone did not tell why) */
+const way = r => r.seen.map(s => `${s.h}/${s.y}${s.drag ? '' : ' free'}`).join(' ');
 /* 1, also the one the planted fault must fail */
 const raises = async t => { const a = await t.set('half'), [x, y] = await t.spot(), by = Math.min(150, t.full - a.h - 4), r = await t.swipe(x, y, -by), S = [a, ...r.seen], step = by / 10;
   const jump = S.slice(1).map((s, i) => s.h - S[i].h).filter(d => d < -1 || d > 2 * step + 2), scrolled = r.seen.filter(s => s.y > a.y + 1 && s.h < t.full - 1).length;
-  return { good: r.end.snap === 'full' && r.end.h >= t.full - 1 && !jump.length && !scrolled && S[10].h > a.h + by / 2, a, end: r.end, jump, scrolled }; };
+  return { good: r.end.snap === 'full' && r.end.h >= t.full - 1 && !jump.length && !scrolled && S[10].h > a.h + by / 2, a, end: r.end, jump, scrolled, way: way(r) }; };
 for (const { unit: id, out } of units) {
   await Promise.all([[360, 640], [390, 844]].flatMap(([w, h]) => PARTS.map(async part => { const t = await open(out, w, h, part), m = `${id} ${w}x${h} ${part}: `, { p } = t;
     if (!await p.evaluate(k => { const s = document.querySelector(`.u-part[data-part="${k}"]`); return s && !s.hidden; }, part)) { ok(false, m + 'the part did not open'); await t.c.close(); return; }
     let r = await raises(t); ok(r.good, m + 'a swipe up on the text raises the sheet, without a jump, before the text scrolls', r);
     const room = () => p.evaluate(() => { const s = document.querySelector('#u-scroll'); return s.scrollHeight - s.clientHeight; });
     let a = await t.set('half'), [x, y] = await t.spot(.9); const more = t.full - a.h + 60;
-    r = await t.swipe(x, y, -Math.min(more, y - 4), { n: 16 }); const can = Math.min(more, y - 4) > t.full - a.h + 30 && await room() > 40; ok(r.end.snap === 'full' && (!can || r.end.y > 20), m + 'one long swipe raises the sheet and goes on into the text', r.end);
+    r = await t.swipe(x, y, -Math.min(more, y - 4), { n: 16 }); const can = Math.min(more, y - 4) > t.full - a.h + 30 && await room() > 40; ok(r.end.snap === 'full' && (!can || r.end.y > 20), m + 'one long swipe raises the sheet and goes on into the text', { ...r.end, from: a.h, way: way(r) });
     a = await t.set('half'); [x, y] = await t.spot(.9); if (can) { await t.T('touchStart', [x, y]); for (let i = 1; i <= 8; i++) { await t.T('touchMove', [x, y - i * Math.min(more, y - 4) / 8]); await p.waitForTimeout(12); } await t.T('touchEnd'); await p.waitForTimeout(40); await p.evaluate(() => { document.querySelector('#u-scroll').scrollTop = 0; }); await p.waitForTimeout(500); const e = await t.st(); ok(e.y < 2, m + 'text that runs on after a swipe stops when the page scrolls it itself (a new step)', e); }
     a = await t.set('full'); if (await room() > 80) { [x, y] = await t.spot(.8); r = await t.swipe(x, y, -200); ok(r.end.snap === 'full' && r.end.y > 40, m + 'at full height a swipe scrolls the text', r.end);
       const from = r.end.y; [x, y] = await t.spot(.2); r = await t.swipe(x, y, 40); ok(r.end.snap === 'full' && r.end.y < from, m + 'a swipe down goes back through the text first', { from, end: r.end }); }
