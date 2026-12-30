@@ -1,0 +1,18 @@
+/* m4, its own colours on top of kit/fun/look.css. In the 3D view: air that goes on is blue, and air that turns back is
+   --fun-warn. A word and the way it moves say the same. */
+:root{--fun-dusk:#33506b;--fun-air:#7cc4ff}   /* the horizon: early light over the test stand */
+.fun-pic .fun-far{stroke-width:1;opacity:.5}
+.fun-mini .fun-pic .fun-far{stroke-width:2.500}
+.fun-mini .fun-pic .fun-bp{stroke-width:2}
+.fun-runs .fun-turn{animation:m4-drum .9s linear infinite}.fun-runs .fun-needle{animation:m4-needle 1.6s ease-in-out infinite alternate}
+@keyframes m4-drum{to{stroke-dashoffset:-24}}@keyframes m4-needle{from{transform:rotate(38deg)}to{transform:rotate(58deg)}}
+.fun-pic .fun-needle{transform:rotate(48deg)}
+
+/* on a phone the button of the 3D part has a row of its own above the equation: the chapter's name makes room for it, and where that is not shown, the picture moves down */
+@media (max-width:599.98px){.u-page .u-stage .jv-open{top:6px;left:var(--sp-4);right:auto}
+.u-stage:has(> .jv-open:not([hidden])) > .u-chap{opacity:0}
+.u-page.u-asks .u-stage:has(> .jv-open:not([hidden])) > #u-ws,.u-asks .u-stage:has(> .jv-open:not([hidden])) > #u-ws{padding-top:32px}}
+
+/* the small picture beside the mission's name: on a phone a little higher, so its parts can be told apart */
+@media (max-width:599.98px){.fun-now .fun-pic{height:28px}}
+@media (min-width:380px) and (max-width:599.98px){.fun-now>span:last-child{max-width:112px}}   /* a long name takes two lines and stays off the heading */

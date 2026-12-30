@@ -28,8 +28,8 @@
   "concepts/t7.js": 39033,
   "concepts/t14.js": 37763,
   "stage3d.js": 67884,
-  "index.html": 930095,
-  "index.html.gz": 301680
+  "index.html": 930376,
+  "index.html.gz": 301746
  },
  "checks": {
   "syntax": "ok",
@@ -58,14 +58,14 @@
   "cache": 304
  },
  "minify": {
-  "js_in": 1063985,
-  "js_out": 794779,
+  "js_in": 1064303,
+  "js_out": 795060,
   "module_in": 67884,
   "module_out": 42948,
   "css_in": 97227,
   "css_out": 89343
  },
- "total": 930095,
+ "total": 930376,
  "warnings": [
   "index.html is 908 KB raw, over the 900 KB raw ceiling (BUILD-NOTES.md)"
  ]
