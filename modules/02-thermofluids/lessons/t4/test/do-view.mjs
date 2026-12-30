@@ -1,0 +1,28 @@
+// The design task's replies: after every one, right or wrong, its first line must be in view and not covered (by the parts, the slider or a
+// pinned row). One learner goes through the whole task and gets every kind of reply. unit-page.mjs runs it on the authored page at its own width.
+//   node tools/build-units.mjs t4 && node modules/02-thermofluids/lessons/t4/test/do-view.mjs [--shots folder] [--dark]     (the built page, six sizes)
+import fs from 'node:fs'; import { pathToFileURL } from 'node:url'; import { serve, open, chromium, ROOT } from './serve.mjs';
+/* the first line of the element: its middle, and what the screen shows there */
+const look = sel => { const e = [...document.querySelectorAll(sel)].pop(); if (!e || !e.textContent.trim()) return { bad: 'no reply' }; const w = document.createTreeWalker(e, 4); let t = w.nextNode(); while (t && !t.textContent.trim()) t = w.nextNode();
+  const g = document.createRange(); g.selectNodeContents(t); const r = g.getClientRects()[0], x = r.left + Math.min(12, r.width / 2), at = y => { const h = document.elementFromPoint(x, y); return !!h && e.contains(h); }, b = e.getBoundingClientRect(), sc = e.closest('.u-scroll'), hi = sc ? Math.min(innerHeight, sc.getBoundingClientRect().bottom) : innerHeight;
+  return { bad: at(r.top + 3) && at(r.bottom - 3) ? '' : `first line at ${Math.round(r.top)} to ${Math.round(r.bottom)} of ${Math.round(hi)}`, share: Math.max(0, Math.min(1, (hi - b.top) / b.height)), text: e.textContent.trim().slice(0, 28) }; };
+export const doView = async (pg, shot) => { const out = []; let n = 0;
+  const see = async (name, sel) => { await pg.waitForTimeout(420); const r = await pg.evaluate(look, sel); out.push({ name, ...r }); if (shot) await shot(`${String(++n).padStart(2, '0')}-${name.replace(/\W+/g, '-')}`); };
+  const say = async (sel, v, name, fb) => { await pg.fill(sel, String(v)); await pg.press(sel, 'Enter'); await see(name, fb); };
+  const T = await pg.evaluate(() => { const o = T4.duct(4); return [o.A, o.v, o.dp, o.mm].map(x => +x.toPrecision(4)); });
+  await say('#dpred', '', 'prediction: empty', '#dfbp'); await say('#dpred', '2', 'prediction: too low', '#dfbp'); await say('#dpred', '9', 'prediction: too high', '#dfbp'); await say('#dpred', '4', 'prediction saved', '#dfbp');
+  await say('#dhand0', '', 'step 1: empty', '#dhand0f'); await say('#dhand0', '50.27', 'step 1: the diameter as radius', '#dhand0f'); await say('#dhand0', '99', 'step 1: wrong twice', '#dhand0f'); await pg.click('#dhand0f .show'); await see('step 1: worked', '#dhand0f'); await pg.click('form:has(#dhand0) .hint'); await see('step 1: hint', '#dhand0f'); await say('#dhand0', '12.6 cm', 'step 1: another unit', '#dhand0f'); await say('#dhand0', T[0], 'step 1: right', '#dhand0f');
+  await say('#dhand1', '84.35', 'step 2: no density', '#dhand1f'); await say('#dhand1', '69', 'step 2: 2 figures, free', '#dhand1f'); await say('#dhand1', T[1], 'step 2: right', '#dhand1f');
+  await say('#dhand2', '5808', 'step 3: no half', '#dhand2f'); await say('#dhand2', '2,904', 'step 3: right, with a comma', '#dhand2f');
+  await say('#dhand3', '0.296', 'step 4: metres', '#dhand3f'); await say('#dhand3', T[3], 'step 4: right, the model opens', '#dhand3f');
+  await say('#dans', '', 'answer: empty', '#dfb'); await say('#dans', '3.3', 'answer: too narrow', '#dfb'); await say('#dans', '3.6', 'answer: too wide', '#dfb'); await say('#dans', '3.35', 'answer: between the steps', '#dfb'); await say('#dans', '3.4', 'answer: right', '#dfb');
+  await pg.click('.whyq button'); await see('own words: a sentence first', '#dwritef'); await pg.fill('#dwrite', 'The reading gets very small.'); await pg.click('.whyq button'); await see('the question of the meter', '#whyq');
+  await pg.click('.whyq button[data-k="0"]'); await see('meter: first wrong choice', '.whyq .fbw'); await pg.click('.whyq button[data-k="2"]'); await see('meter: last wrong choice', '.whyq .fbw'); await pg.click('.whyq button[data-k="1"]'); await see('meter: right', '.whyq .fbw');
+  return out; };
+if (import.meta.url === pathToFileURL(process.argv[1]).href) { const A = process.argv, dark = A.includes('--dark'), dir = A.includes('--shots') ? A[A.indexOf('--shots') + 1] : '', PAGE = 'modules/02-thermofluids/units/t4.html';
+  if (!fs.existsSync(ROOT + '/' + PAGE)) { console.log('build the page first: node tools/build-units.mjs t4'); process.exit(1); } if (dir) fs.mkdirSync(dir, { recursive: true });
+  const srv = await serve(), BASE = `http://127.0.0.1:${srv.address().port}/`, b = await chromium.launch(); let bad = 0, n = 0;
+  await Promise.all([[1280, 800], [1024, 768], [900, 768], [390, 844], [390, 664], [360, 640]].map(async ([w, h]) => { const { page: p, ctx, errors } = await open(b, BASE, PAGE + '?mute=1#do', { width: w, height: h, dark }); await p.waitForTimeout(700); const start = p.locator('.u-part:not([hidden]) .mount > button'); if (await start.count() && await start.first().isVisible()) await start.first().click(); await p.waitForTimeout(300);
+    const r = await doView(p, dir && (k => p.screenshot({ path: `${dir}/${w}x${h}-${dark ? 'dark' : 'light'}-${k}.png` }))); n += r.length; const f = r.filter(x => x.bad), whole = r.filter(x => x.share > .99).length; bad += f.length + errors.length;
+    console.log(`${f.length || errors.length ? 'FAIL' : 'ok  '} ${w} x ${h}: ${r.length} replies, ${f.length} with the first line out of view, ${whole} whole${f.length ? ': ' + f.map(x => `${x.name} (${x.bad})`).join('; ') : ''}${errors.length ? '; page errors: ' + errors.join('; ') : ''}`); await ctx.close(); }));
+  await b.close(); srv.close(); console.log(`t4 replies in view: ${n} replies, ${bad} failed`); process.exit(bad ? 1 : 0); }

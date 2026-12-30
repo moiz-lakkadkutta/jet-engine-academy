@@ -1,0 +1,15 @@
+/* t4, its own colours on top of kit/fun/look.css. One colour per quantity, the same in the
+   missions, the Watch and the Do; temperatures keep JetTemp's colours. A word, a tick or a shape always says the same as a colour. */
+.u-page .u-stage,.u-page .jv{--t4-w:var(--fun-fan);--t4-v:var(--fun-fuel);--t4-p:var(--fun-tail)}   /* water blue, speed gold, pressure red: on the dark stage only */
+.fun-mini .fun-pic .fun-bp{stroke-width:7;stroke-dasharray:none}   /* 30 px high beside a heading */
+:root{--fun-dusk:#1d3b52}   /* the horizon: a cool workshop */
+.fun-pic .fun-far{stroke-width:1;opacity:.55}.fun-pic .t4-open.t4-open{fill:none}
+.fun-pic .t4-open.next{stroke-width:3}
+.fun-pic [data-plan]:not(.next):not(.t4-open){fill:color-mix(in srgb,var(--fun-plan) 12%,var(--fun-sky))}
+.fun-pic .t4-room{fill:color-mix(in srgb,var(--fun-fan) 10%,var(--fun-sky));stroke:var(--fun-case);stroke-width:2}
+.fun-mini .fun-pic .fun-far{opacity:.7}.fun-mini .fun-pic .t4-open{stroke-width:9}
+.fun-flies .t4-air path{stroke-dasharray:22 26;animation:t4-air .7s linear infinite}.fun-flies .t4-spin{animation:t4-spin .9s linear infinite}
+.fun-flies .t4-needle{transform-origin:175px 30px;animation:t4-needle 1.6s ease-in-out infinite alternate}
+@keyframes t4-air{to{stroke-dashoffset:-48}}@keyframes t4-spin{to{transform:rotate(360deg)}}@keyframes t4-needle{from{transform:rotate(-7deg)}to{transform:rotate(7deg)}}
+@media (max-width:599.98px){.fun-now .fun-pic{height:34px}}
+@media (max-width:359.98px){.u-page .item .chain form.num-row input{width:118px}}   /* a step's box, its unit and Check on one line, so that the note under them and the line after it stay on the screen */

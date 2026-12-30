@@ -88,6 +88,11 @@
     "t3.mass",
     "t3.meancp",
     "t3.rho",
-    "t3.state"
+    "t3.state",
+    "t4.column",
+    "t4.depth",
+    "t4.derive",
+    "t4.speed",
+    "t4.throat"
   ]
 }
