@@ -65,7 +65,9 @@ const send = async (k, v) => { await pg.fill(`#dh-${k}`, String(v)); await pg.pr
   const miss = []; let shows = 0; for (const [i, h] of H.entries()) {
     if (h.k === 'shut') { for (const v of [1500, 1500]) if (!/only holds?.*Not counted as wrong/.test(await send(h.k, v)) || await pg.locator('#dh-shut-f .show').count()) miss.push('shut: a number with 2 figures counts as a miss'); }
     for (const [t, m] of h.traps) if (!(await send(h.k, +t.toPrecision(4))).includes(m)) miss.push(`${h.k} ${t}`);
-    if (await pg.getAttribute(`#dh-${h.k}`, 'aria-invalid') !== 'true' || !await seen(`#dh-${h.k}-f`)) miss.push(`${h.k}: the box is not marked, or its message is off the screen`);
+    // the page marks the box and scrolls on its next frame: up to 78 ms on a busy Mac (108 of 108 right in the end), so wait for it, a second at most
+    const told = await pg.waitForFunction(k => { const r = document.querySelector(`#dh-${k}-f`).getBoundingClientRect(); return document.querySelector(`#dh-${k}`).getAttribute('aria-invalid') === 'true' && r.top >= -1 && r.bottom <= innerHeight + 1; }, h.k, { timeout: 1000 }).then(() => true, () => false);
+    if (!told) miss.push(`${h.k}: the box is not marked, or its message is off the screen`);
     await pg.click(`#dh-${h.k}-f .show`); shows += /Worked:/.test(await pg.innerText(`#dh-${h.k}-f`));
     if (await model() || await pg.locator('#do .hand form').count() !== i + 1) miss.push(`${h.k}: something opened too early`);
     await send(h.k, +h.v.toPrecision(3));
