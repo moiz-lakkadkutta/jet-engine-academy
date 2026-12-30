@@ -4708,7 +4708,7 @@ const UP = {
   core: { n: 'An airliner engine’s high-pressure compressor', T: [340, 400], r: [10, 20], s: 0.5, h: [0.82, 0.87], e: [0.87, 0.92], m: [40, 110] },
   igt: { n: 'The compressor of a power station’s gas turbine', T: [278, 308], r: [14, 24], s: 0.5, h: [0.82, 0.87], e: [0.87, 0.92], m: [300, 700] },
   heli: { n: 'A helicopter engine’s compressor', T: [270, 305], r: [8, 14], s: 0.5, h: [0.77, 0.83], e: [0.82, 0.88], m: [4, 14] },
-  turbo: { n: 'A car’s turbocharger', T: [288, 312], r: [1.8, 2.8], s: 0.05, h: [0.68, 0.78], m: [0.1, 0.4] },
+  turbo: { n: 'A turbocharger', T: [288, 312], r: [1.8, 2.8], s: 0.05, h: [0.68, 0.78], m: [0.1, 0.4] },
   rig: { n: 'A compressor on a test bench', T: [284, 300], r: [3, 6], s: 0.1, h: [0.8, 0.88], m: [5, 25] },
   fan: { n: 'A fan on a test bench', T: [284, 300], r: [1.5, 1.8], s: 0.01, h: [0.86, 0.92], m: [100, 400] }
 };
@@ -4725,7 +4725,7 @@ const draw = (r, d) => ({ n: d.n, T: span(r, ...d.T, 1), r: +span(r, ...d.r, d.s
 S['c5.exit'] = {
   title: 'Exit temperature of a real compressor', unit: 'c5',
   gen(r, o) {
-    const [m, key] = pv('c5.exit', ['exit:core', 'work:igt', 'two:rig', 'exit:turbo', 'work:heli', 'exit:igt', 'two:lab', 'work:core', 'exit:heli'], o).split(':');
+    const [m, key] = pv('c5.exit', ['exit:turbo', 'work:igt', 'two:rig', 'exit:core', 'work:heli', 'exit:igt', 'two:lab', 'work:core', 'exit:heli'], o).split(':');
     if (m === 'two') {
       const d = { n: key === 'rig' ? 'Two compressor steps stand one behind the other on a test bench.' : 'A laboratory puts two small compressors in line. The air is not cooled between them.', T: span(r, 284, 312, 1), r: +span(r, 2.6, 4.4, 0.1).toFixed(1), h: +span(r, 0.8, 0.9, 0.01).toFixed(2) };
       const q = Math.pow(d.r, AIR.k), a = d.T * (1 + (q - 1) / d.h), rise = a * (q - 1) / d.h, T3 = a + rise, up1 = a - d.T;
@@ -4741,7 +4741,7 @@ S['c5.exit'] = {
     }
     const d = draw(r, UP[key]), Ts = d.T * Math.pow(d.r, AIR.k), up = (Ts - d.T) / d.h, T2 = d.T + up, w = AIR.cp * up;
     const base = `${d.n} takes in air at ${sig(d.T)} K and multiplies its pressure by ${sig(d.r)}. Its isentropic efficiency is ${eff(d.h)}.`, two = [sTs(d.T, d.r, AIR.k), step('Real rise, perfect rise ÷ η', `(${sT(Ts)} − ${sig(d.T)}) ÷ ${eff(d.h)}`, up, 'K', [[(Ts - d.T) * d.h, 'A real compressor heats the air more than a perfect one: divide by the efficiency.'], [Ts / d.h, 'Divide the rise by the efficiency, not the temperature itself.'], [Ts - d.T, 'That is the perfect rise. Divide it by the efficiency.']])];
-    if (m === 'work') return { m, ctx: `${base} How much work does it do on each kilogram of air? Use k = ${AIR.k} and cp = ${sig(AIR.cp, 5)} kJ/(kg·K).${key === 'core' ? ` It passes ${sig(d.m)} kg/s.` : ''} Keep at least 4 figures.`,
+    if (m === 'work') return { m, ctx: `${base} How much work does it do on each kilogram of air? Use k = ${AIR.k} and cp = ${sig(AIR.cp, 5)} kJ/(kg·K).${key === 'core' ? ` It passes ${sig(d.m)} kg/s.` : ''}`,
       givens: [['T₁ in', d.T, 'K'], ['pressure ratio', d.r, ''], ['η', d.h, '', eff(d.h)], ['k', AIR.k, ''], cpG(AIR.cp), ...(key === 'core' ? [['air flow', d.m, 'kg/s']] : [])],
       steps: [...two, step('Work = cp × real rise', `${sig(AIR.cp, 5)} × ${sig(up)}`, w, 'kJ/kg', [], { tol: rel(w, 0.0022) })],
       ask: 'Work on each kilogram', ans: w, unit: 'kJ/kg', tol: rel(w, 0.0022),
@@ -4765,7 +4765,7 @@ S['c5.meas'] = {
     const giv = [['T₁ in', d.T, 'K'], ['T₂ out', T2, 'K', one(T2)], [tb ? 'pressure in ÷ out' : 'pressure ratio', d.r, ''], ['k', G.k, '']], sP = tb ? sTd(d.T, d.r, G.k) : sTs(d.T, d.r, G.k);
     const see = tb ? `${d.n} is measured. Hot gas enters at ${sig(d.T)} K and leaves at ${one(T2)} K. Its pressure falls to 1/${sig(d.r)}.` : `${d.n} is measured. Air enters at ${sig(d.T)} K and leaves at ${one(T2)} K, at ${sig(d.r)} times the pressure.`;
     if (m === 'extra') { const x = T2 - Ts;
-      return { m, ctx: `${see} How many kelvin hotter is the air than after a perfect compressor? Use k = ${G.k} and one cp for all temperatures. Keep at least 4 figures.`, givens: giv, steps: [sP, step('Extra = real exit − perfect exit', `${one(T2)} − ${sT(Ts)}`, x, 'K', [], { tol: rel(x, 0.02) })], ask: 'Extra heating', ans: x, unit: 'K', tol: rel(x, 0.02),
+      return { m, ctx: `${see} How many kelvin hotter is the air than after a perfect compressor? Use k = ${G.k} and one cp for all temperatures.`, givens: giv, steps: [sP, step('Extra = real exit − perfect exit', `${one(T2)} − ${sT(Ts)}`, x, 'K', [], { tol: rel(x, 0.02) })], ask: 'Extra heating', ans: x, unit: 'K', tol: rel(x, 0.02),
         traps: [[a, 'That is the whole rise. Part of it is needed even by a perfect compressor.'], [p, 'That is the perfect rise. How much hotter is the real air?'], [100 * p / a, 'That is the efficiency in percent. The question asks for kelvin.'], [Ts, 'That is the perfect exit temperature. How far is the measured one above it?']],
         via: c => [c(Math.pow(d.r, G.k)), Math.pow(d.r, G.k)].map(q => T2 - c(d.T * q)), hints: ['Find the perfect exit temperature first.', 'Extra = measured exit − perfect exit.'], sense: `The measured rise is ${sig(a, 4)} K. So about ${sig(100 * x / a, 2)} % of it is the price of the losses.` }; }
     const box = key === 'core' ? FINE : 0.012;
@@ -4792,7 +4792,7 @@ S['c5.poly'] = {
         via: c => { const a = c(A), b = c(Math.pow(d.r, c(x))), t = c(d.T * a), u = c(d.T * b); return [100 * c(a - 1) / c(b - 1), 100 * c(t - d.T) / c(u - d.T)]; },
         hints: ['You need two temperature ratios: a perfect one and the real one.', 'A rise is the ratio minus 1, times T₁. T₁ cancels.'], sense: `The whole must be below its steps, ${sig(100 * d.e)} %.` }; }
     if (m === 'limit') { const L = Math.round(T2), tau = L / d.T, y = d.e / k, R = Math.pow(tau, y);
-      return { m, ctx: `${d.n} takes in air at ${sig(d.T)} K. Behind it the air may be at most ${sig(L)} K, or the last disc gets too hot. The small-step (polytropic) efficiency is ${eff(d.e)}. What is the highest pressure ratio? Use k = ${k}. Keep at least 4 figures.`, givens: [['T₁ in', d.T, 'K'], ['T₂ at most', L, 'K'], ['e', d.e, '', eff(d.e)], ['k', k, '']],
+      return { m, ctx: `${d.n} takes in air at ${sig(d.T)} K. Behind it the air may be at most ${sig(L)} K, or the last disc gets too hot. The small-step (polytropic) efficiency is ${eff(d.e)}. What is the highest pressure ratio? Use k = ${k}.`, givens: [['T₁ in', d.T, 'K'], ['T₂ at most', L, 'K'], ['e', d.e, '', eff(d.e)], ['k', k, '']],
         steps: [step('Temperature ratio', `${sig(L)} ÷ ${sig(d.T)}`, tau, '', [[1 / tau, 'Inverted: the hot exit goes on top.']], { tol: Math.max(tau * 0.002, 0.0051) }), step('Exponent', `${eff(d.e)} ÷ ${k}`, y, '', [[k / d.e, 'That is for finding a temperature. Here the temperature is known: turn the exponent over, e ÷ k.'], [1 / k, 'The efficiency belongs in the exponent: e ÷ k.']]), step('Pressure ratio', `${sig(tau)}^${sig(y)}`, R, '', [], { tol: rel(R, 0.014) })],
         ask: 'Highest pressure ratio', limit: 'max', ans: R, unit: '(ratio)', tol: rel(R, 0.014),
         traps: [[Math.pow(tau, 1 / k), 'That is a perfect compressor. Losses heat the air, so it can squeeze less: the exponent is e ÷ k.'], [Math.pow(tau, k / d.e), 'To go from temperature to pressure, turn the exponent over: e ÷ k.'], [Math.pow(1 + (tau - 1) * d.e, 1 / k), `${eff(d.e)} is the efficiency of a small step, not of the whole. It goes into the exponent.`], [tau, 'That is the temperature ratio. Raise it to the power e ÷ k.'], [Math.pow(tau, 1 / (k * d.e)), 'Losses lower the pressure ratio: e goes on top, e ÷ k.']],
@@ -6469,7 +6469,7 @@ window.C5Do = function (el, c) {
     pred = v; lock(q('form.predict')); q('.fbp').innerHTML = `<p><strong>Prediction saved: ${v}${c.unit ? ' ' + c.unit : ''}.</strong></p>`; keep({ pred, n: 0 }); hands(c.hand(v), 0, q('.fbp')); };
   q('form.final').onsubmit = e => { e.preventDefault(); const raw = q('#dans').value, v = read(raw); fb.hidden = false; fb.classList.remove('good', 'ok', 'bad');
     if (!Number.isFinite(v)) { fb.textContent = 'Type a number first.'; view(fb, q('form.final')); return; }
-    if (v !== c.answer) { fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> ${c.wrong(v)}`; if (tenth(v) === v && v >= c.slider.min && v <= c.slider.max) set(v); q('#dans').select(); view(fb, q('form.final')); return; }
+    if (Math.abs(v - c.answer) > 1e-9) { fb.classList.add('bad'); fb.innerHTML = `<strong>Not yet.</strong> ${c.wrong(v)}`; if (tenth(v) === v && v >= c.slider.min && v <= c.slider.max) set(v); q('#dans').select(); view(fb, q('form.final')); return; }
     fb.classList.add('good', 'ok'); fb.innerHTML = `<strong>Right.</strong> ${c.predNote(pred)}`; set(v); lock(q('form.final'));
     const w = q('.whyq'), x = c.explain; w.hidden = false;
     keep(null);
