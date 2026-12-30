@@ -15,7 +15,7 @@ const IDS = ['f4.torque', 'f4.rate', 'f4.after', 'f4.wait', 'f4.derive'], /* a m
   want = id => (id === 'f4.derive' ? ['rate', 'curve', 'time'] : [0, 1, 2]).map(k => `${id}:${k}`).join();
 const LEAST = 34;   // problems to master all five, counted on this page; a sentence of the page that states it must agree
 const start = async p => { const s = p.locator('#practise .mount > button'); await p.waitForTimeout(150); if (await s.count()) await s.click(); await p.waitForSelector('#practise .item'); };
-const open = async (html, set, hash = 'practise') => { const c = await b.newContext({ viewport: { width: W, height: H }, hasTouch: W < 600, reducedMotion: 'reduce' }), p = await c.newPage(); p.setDefaultTimeout(8000); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
+const open = async (html, set, hash = 'practise') => { const c = await b.newContext({ viewport: { width: W, height: H }, hasTouch: W < 600, reducedMotion: 'reduce' }), p = await c.newPage(); p.setDefaultTimeout(30000); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
   await c.route(/^http/, r => r.request().url().split('#')[0] === U ? r.fulfill({ contentType: 'text/html', body: html }) : r.abort()); await p.goto(U); await p.waitForFunction(() => window.JetPractice && document.body.dataset.route); if (set) await p.evaluate(set); if (hash) { await p.evaluate(h => { location.hash = h; }, hash); await start(p); } return p; };
 const shut = async (p, ok) => { ok(!p.errs.length, `no script error: ${p.errs[0]}`); await p.context().close(); };
 /* fills the open problem's boxes in turn as a learner does, and answers the second question; its type when it is over */

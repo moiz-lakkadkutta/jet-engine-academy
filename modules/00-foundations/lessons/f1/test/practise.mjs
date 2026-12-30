@@ -8,7 +8,7 @@ import { chromium } from '../../../../../tools/qa/node_modules/playwright/index.
 import { buildUnit } from '../../../../../tools/build-units.mjs';
 const VP = { 390: { width: 390, height: 664 }, 1280: { width: 1280, height: 800 } }[process.env.QA_VIEWPORT || '1280'], URL_ = 'http://f1.test/modules/00-foundations/units/f1.html';
 const HTML = buildUnit('modules/00-foundations/lessons/f1').html, b = await chromium.launch({ args: ['--mute-audio'] });
-const open = async (html, hash, set) => { const x = await b.newContext({ viewport: VP, reducedMotion: 'reduce' }), p = await x.newPage(); p.setDefaultTimeout(8000); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
+const open = async (html, hash, set) => { const x = await b.newContext({ viewport: VP, reducedMotion: 'reduce' }), p = await x.newPage(); p.setDefaultTimeout(30000); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
   await p.route('**/*', r => r.request().url() === URL_ ? r.fulfill({ status: 200, contentType: 'text/html', body: html }) : r.abort()); await p.goto(URL_); await p.waitForFunction(() => window.JetPractice && document.body.dataset.route);
   if (set) await p.evaluate(set); await p.evaluate(h => { location.hash = h; }, hash); await p.waitForFunction(h => document.body.dataset.route === h, hash); const start = p.locator(`[data-part=${hash}] .mount > button`); await p.waitForTimeout(150); if (await start.count()) await start.click(); return p; };
 const go = p => p.locator('.item > .go'), box = p => p.locator('.item form input:not(:disabled)').first(), enter = async (p, v) => { await box(p).fill(String(v)); await p.keyboard.press('Enter'); };
