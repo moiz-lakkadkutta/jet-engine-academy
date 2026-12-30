@@ -4033,7 +4033,7 @@ reveal(fb,askEl.querySelector('h2'));(askEl.querySelector('.choices button, #num
 }
 go_(idx+1);
 };
-$('#again').onclick=()=>{const b=B[idx];if(!b)return;playing=false;syncPlay();const hint1=b.ask&&b.ask.hints&&b.ask.hints.length?` A first hint: ${b.ask.hints[0]}`:'',t=b.more?(hint1?hint1.trim()+' '+b.more:b.more):hint1?b.say+hint1:b.say;if(recorded())return showAll(t);speak(t,()=>{},0.85);};
+$('#again').onclick=()=>{const b=B[idx];if(!b)return;playing=false;syncPlay();const hint1=b.ask&&b.ask.hints&&b.ask.hints.length?` A first hint: ${b.ask.hints[0]}`:'',t=b.more&&b.ask&&!answered()?(hint1.trim()||b.say)+' The longer explanation opens after your answer.':b.more?(hint1?hint1.trim()+' '+b.more:b.more):hint1?b.say+hint1:b.say;if(recorded())return showAll(t);speak(t,()=>{},0.85);};
 
 
 
