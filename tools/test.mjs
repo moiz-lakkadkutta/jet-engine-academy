@@ -73,6 +73,8 @@ const steps = [
   ['core consumer: Life Lab', ['simulator/life/tests/run.js'], { counted: true }],
   ['core consumer: Shape Lab core bridge', ['simulator/shape-lab/core-bridge.js'], { counted: true }],
   ['core consumer: Shape Lab numbers', ['simulator/shape-lab/tests/numbers.mjs'], { counted: true }],
+  /* module 06 (legacy page, its own checks run in the browser): the same checks in node, its engine beside JetRef, its numbers in words, planted faults */
+  ['module 06 flames and engine numbers', ['modules/06-combustion-fuels-emissions/tools/test/reference.mjs'], { counted: true }],
   /* Transients (simulator/transients): engine, FADEC and scenario tests in node (~1 min) */
   ['Transients node tests', ['simulator/transients/tests.js'], { counted: true }],
   /* QA harness (tools/qa): node-only parts. The determinism shim and the loop probe against fake windows, and the
@@ -108,6 +110,7 @@ const steps = [
   ['lesson tests refuse an unregistered unit', ['kit/lesson/test/units.test.mjs'], { counted: true }],
   ['near values are only near values', ['kit/lesson/test/near.mjs'], { counted: true }],
   ['typed formulas and a unit\'s own first line', ['kit/lesson/test/formula.test.mjs'], { counted: true }],
+  ['a worked example never gives the answer', ['kit/lesson/test/example.test.mjs'], { counted: true }],
   ['what the browser\'s voice says', ['kit/lesson/test/spoken.mjs'], { counted: true }],
   ['unit factory self-test (new-unit.mjs)', ['tools/new-unit.mjs', '--self-test'], { counted: true }],
   ['persona panel runner self-test', ['tools/panel.mjs', '--self-test'], { counted: true }],

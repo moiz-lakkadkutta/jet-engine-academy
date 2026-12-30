@@ -41,7 +41,7 @@ canvas{display:block;width:100%;height:100%}
   const cam = new THREE.PerspectiveCamera(30, 1, 0.05, 300); cam.position.set(-6, 9, 12);
   const ctl = new THREE.OrbitControls(cam, canvas); ctl.target.set(1, 2.5, 0); ctl.enableDamping = true;
   const model = JetCombustor.build(THREE, { tier: 'medium', envMap: env }); scene.add(model.group);
-  const PTS = { idle: { T3: 500, P3: 4.5, far: 0.0113 }, app: { T3: 650, P3: 13, far: 0.0143 }, climb: { T3: 860, P3: 34, far: 0.0267 }, to: { T3: 900, P3: 40, far: 0.0289 } };
+  const PTS = { idle: { T3: 500, P3: 4.5, far: 0.0113 }, app: { T3: 650, P3: 13, far: 0.0143 }, climb: { T3: 860, P3: 34, far: 0.0267 }, to: { T3: 899.6, P3: 40.41, far: 0.0304 } };
   const L = document.getElementById('layers');
   ['air', 'spray', 'flame', 'temperature', 'emissions', 'sound', 'slice'].forEach(n => {
     const lab = document.createElement('label'); lab.innerHTML = `<input type="checkbox" ${n === 'flame' ? 'checked' : ''}> ${n}`; L.appendChild(lab);

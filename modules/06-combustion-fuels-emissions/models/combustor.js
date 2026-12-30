@@ -60,7 +60,7 @@ function linerH(x) { return radiusAt(S.outerLiner, x) - radiusAt(S.innerLiner, x
 
 /* ---------------- the field model (pure; shared by 3D, 2D, rail, charts) ---------------- */
 var FARST = 0.0684;
-function simpleTad(phi, T3) { var far = Math.min(phi, 1) * FARST; var dT = far * 43.2e6 / ((1 + far) * 1300); if (phi > 1) dT *= Math.max(0, 1 - (phi - 1) * 0.55); return T3 + dT * (phi > 0.9 ? 0.9 : 1); }
+function simpleTad(phi, T3) { var far = Math.min(phi, 1) * FARST; var dT = far * 43.1e6 / ((1 + far) * 1300); if (phi > 1) dT *= Math.max(0, 1 - (phi - 1) * 0.55); return T3 + dT * (phi > 0.9 ? 0.9 : 1); }
 function airFrac(x, sp, arch) {
   var a;
   if (arch === 'rql') { a = sp.dome + sp.primary * smooth(85, 105, x) + sp.dilution * smooth(150, 200, x); }
@@ -77,7 +77,7 @@ function filmT(x, T3, Tc) { // film temperature after the last slot
 }
 function field(x, h, s, st) {
   st = st || {};
-  var T3 = st.T3 || 900, P3 = st.P3 || 40, far = st.far == null ? 0.0289 : st.far;
+  var T3 = st.T3 || 900, P3 = st.P3 || 40, far = st.far == null ? 0.0304 : st.far;
   var sp = st.split || { dome: 0.2, primary: 0.2, dilution: 0.32, cooling: 0.28 };
   var tad = st.tad || function (p, t) { return simpleTad(p, t); };
   var phiO = far / FARST, A = airFrac(x, sp, st.arch), phi = phiO / A;
@@ -635,7 +635,7 @@ function build(THREE, opts) {
   A('coolingSlots', 104, 342, 25); A('casing', 120, 520, 85); A('ngv', 320, 455, 5); A('flame', 45, 400, 0); A('exit', 300, 430, 0); A('primary', 45, 400, 0);
 
   /* ---------------- state ---------------- */
-  var ST = { T3: 900, P3: 40, far: 0.0289, split: { dome: 0.2, primary: 0.2, dilution: 0.32, cooling: 0.28 }, lit: true, mode: 'spray', smd: 30, arch: 'conv', tad: null, pf: 0.3, heat: false, phiNudge: 1 };
+  var ST = { T3: 899.6, P3: 40.41, far: 0.0304, split: { dome: 0.2, primary: 0.2, dilution: 0.32, cooling: 0.28 }, lit: true, mode: 'spray', smd: 30, arch: 'conv', tad: null, pf: 0.3, heat: false, phiNudge: 1 };
   var layers = { air: false, spray: false, flame: true, temperature: false, emissions: false, sound: false, slice: false };
   var flameK = 1, flameTarget = 1, sound = { amp: 0, mode: 0, freq: 6 }, explodeK = 0;
   var offsets = { gCasing: [0, 1.6, 0], gInnerCasing: [0, -1.6, 0], gDiffuser: [-1.6, 0, 0], gCowl: [-0.9, 0, 0], gInj: [-1.0, 2.0, 0], gDome: [-0.3, 0, 0], gOuterLiner: [0, 0.7, 0], gInnerLiner: [0, -0.5, 0], gNGV: [1.4, 0, 0], gFx: [0, 0, 0] };

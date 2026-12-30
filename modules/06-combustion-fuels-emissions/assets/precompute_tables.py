@@ -1,14 +1,19 @@
 """Precompute the data tables used by the combustion module page (b-data.json).
 
-Run with Cantera 3.x:  python precompute_tables.py   (about 5 to 15 minutes on 4 cores)
+Run with Cantera 3.x:
+  python precompute_tables.py OUT.json              every table (about 5 to 15 minutes on 4 cores)
+  python precompute_tables.py --flame b-data.json   only eq and no_rate, in that file; tig stays (under a minute)
 
 Tables (see module spec section 8.1):
   eq       adiabatic equilibrium (constant H, P): T_ad, mole fractions, and T_nodiss
   no_rate  initial thermal-NO formation rate in the equilibrium products (gri30), ppm/ms, plus NO_eq
   tig      ignition delay (time to +400 K), constant-pressure reactor, nDodecane_IG, ms
 
-Fuel: n-dodecane (c12h26) from Cantera's shipped nDodecane_Reitz.yaml (phase nDodecane_IG)
-as a stand-in for Jet A (flame temperatures within about 20 K).
+Fuel in eq and no_rate: Jet-A as C12H23, liquid at 298.15 K, as it is sprayed in. Its heat of formation,
+-303.403 kJ/mol, is the entry Jet-A(L) of NASA's program CEA. Only the air comes in at T3.
+The page's self-test compares 66 of these temperatures with CEA itself (sources/cea66.py): at most 1.4 K apart.
+Fuel in tig: n-dodecane vapour (c12h26, Cantera's nDodecane_Reitz.yaml, phase nDodecane_IG), already mixed
+with the air at the start temperature. That is what an ignition delay means.
 """
 import json, math, sys, time
 from multiprocessing import Pool
@@ -23,16 +28,16 @@ TIG_T = list(range(650, 1301, 25))
 TIG_P = [1.0, 4.5, 14.0, 20.0, 40.0]
 TIG_PHI = [0.5, 1.0, 2.0]
 AIR = 'O2:1, N2:3.76'
+C, H = 12, 23                                                   # atoms in one molecule of Jet-A
+W_FUEL = C * 12.011 + H * 1.008                                 # kg/kmol
+H_FUEL = -303.403e6                                             # J/kmol, liquid at 298.15 K (NASA CEA, Jet-A(L))
 
 
 def eq_phase(nitrogen=True):
-    reitz = ct.Solution('nDodecane_Reitz.yaml', 'nDodecane_IG')
-    gri = {s.name: s for s in ct.Species.list_from_file('gri30.yaml')}
     names = ['O2', 'N2', 'CO2', 'H2O', 'CO', 'H2', 'OH', 'O', 'H', 'HO2']
     if nitrogen:
         names += ['NO', 'N', 'NO2', 'N2O']
-    sp = [reitz.species('c12h26')] + [gri[n] for n in names]
-    return ct.Solution(thermo='ideal-gas', species=sp)
+    return gas_subset(names)
 
 
 def gas_subset(names):
@@ -55,58 +60,54 @@ def r3(x):
     return int(v) if v >= 100 else v
 
 
+def mixture(phi, T3, P):
+    """One kmol of liquid fuel and its air at T3: enthalpy per kg, and the same atoms as burnt gas (kmol)."""
+    a = eq_phase(False)
+    n = (C + H / 4) / phi                                       # kmol of O2
+    a.TPX = T3, P * 1e5, {'O2': n, 'N2': 3.76 * n}
+    m_air = n * (a['O2'].molecular_weights[0] + 3.76 * a['N2'].molecular_weights[0])
+    h = (a.enthalpy_mass * m_air + H_FUEL) / (m_air + W_FUEL)
+    o = 2 * n
+    co = min(C, o); o -= co
+    h2o = min(H / 2, o); o -= h2o
+    co2 = min(co, o); o -= co2
+    return h, {'CO': co - co2, 'CO2': co2, 'H2O': h2o, 'H2': H / 2 - h2o, 'O2': o / 2, 'N2': 3.76 * n}
+
+
+def burn(gas, h, P, x):
+    gas.TPX = 2000, P * 1e5, x
+    gas.HP = h, P * 1e5
+    gas.equilibrate('HP')
+    return gas
+
+
 def eq_point(args):
     phi, T3, P = args
-    g = eq_phase(False)
-    g.TP = T3, P * 1e5
-    g.set_equivalence_ratio(phi, 'c12h26', AIR)
-    h = g.enthalpy_mass
-    Y = g.mass_fraction_dict()
-    gf = eq_phase(True)
-    gf.TPY = T3, P * 1e5, Y
-    gf.equilibrate('HP')
-    no_full = gf['NO'].X[0]
+    h, x = mixture(phi, T3, P)
+    no_full = burn(eq_phase(True), h, P, x)['NO'].X[0]
     # Flame temperature: NO formation is far too slow to reach equilibrium inside a flame
     # (milliseconds), so T_ad is taken from the equilibrium WITHOUT nitrogen oxides.
-    # (Including NO at equilibrium lowers T_ad at phi = 1 by only about 15 to 20 K.)
-    g = eq_phase(False)
-    g.TPY = T3, P * 1e5, Y
-    g.equilibrate('HP')
+    # (Including NO at equilibrium lowers T_ad by 16.5 K at most, at phi = 0.8 and 40 bar: sources/cea66.txt.)
+    g = burn(eq_phase(False), h, P, x)
     Tad = g.T
     X = [(g[n].X[0] if n != 'NO' else no_full) for n in EQ_SP]
-    # elemental amounts per kg of mixture
-    nC = g.elemental_mole_fraction('C'); nH = g.elemental_mole_fraction('H')
-    nO = g.elemental_mole_fraction('O'); nN = g.elemental_mole_fraction('N')
     # no dissociation: lean -> CO2,H2O,O2,N2 ; rich -> CO2,H2O,CO,H2,N2 (water-gas shift equilibrium)
-    if phi <= 1.0:
-        p = gas_subset(['CO2', 'H2O', 'O2', 'N2'])
-        comp = {'CO2': nC, 'H2O': nH / 2, 'O2': max(nO - 2 * nC - nH / 2, 0) / 2, 'N2': nN / 2}
-        if phi == 1.0:
-            comp['O2'] = max(comp['O2'], 1e-12)
-    else:
-        p = gas_subset(['CO2', 'H2O', 'CO', 'H2', 'N2'])
-        co = nC; remO = nO - nC
-        h2o = min(remO, nH / 2); remO -= h2o
-        co2 = min(remO, co); co -= co2
-        comp = {'CO': co + 1e-12, 'CO2': co2 + 1e-12, 'H2O': h2o, 'H2': nH / 2 - h2o + 1e-12, 'N2': nN / 2}
-    p.TPX = 2000, P * 1e5, comp
-    p.HP = h, P * 1e5
-    p.equilibrate('HP')
-    Tnd = p.T
+    keep = ['CO2', 'H2O', 'O2', 'N2'] if phi <= 1.0 else ['CO2', 'H2O', 'CO', 'H2', 'N2']
+    Tnd = burn(gas_subset(keep), h, P, {n: x[n] + 1e-12 for n in keep}).T
     return (phi, T3, P, Tad, X, Tnd, g.T, g.P, g.X.copy(), g.species_names)
 
 
 def no_point(args):
+    # The gas here has made its NO before it is taken out, so it is a little cooler than in eq_point, and the rates are
+    # about 20 % lower than from gas burnt without NO. P.ZK.kNO is tuned to this table: change both together.
     phi, T3, P = args
-    g = eq_phase()
-    g.TP = T3, P * 1e5
-    g.set_equivalence_ratio(phi, 'c12h26', AIR)
-    g.equilibrate('HP')
+    h, x = mixture(phi, T3, P)
+    g = burn(eq_phase(True), h, P, x)
     no_eq = g['NO'].X[0] * 1e6
     gri = ct.Solution('gri30.yaml')
     comp = {}
     for n, x in zip(g.species_names, g.X):
-        if n in ('NO', 'N', 'NO2', 'N2O', 'c12h26'):
+        if n in ('NO', 'N', 'NO2', 'N2O'):
             continue
         if n in gri.species_names and x > 0:
             comp[n] = x
@@ -136,10 +137,13 @@ def tig_point(args):
 
 def main():
     t0 = time.time()
+    flame = sys.argv[1:2] == ['--flame']
+    path = sys.argv[2] if flame else sys.argv[1] if len(sys.argv) > 1 else 'b-data.json'
+    kept = json.load(open(path))['tig'] if flame else None
     out = {'meta': {
         'generated': time.strftime('%Y-%m-%d'),
         'cantera': ct.__version__,
-        'fuel': 'n-dodecane (c12h26) from nDodecane_Reitz.yaml, nDodecane_IG phase; products thermo from gri30',
+        'fuel': 'eq and no_rate: Jet-A as C12H23, liquid at 298.15 K, -303.403 kJ/mol (NASA CEA, Jet-A(L)); products thermo from gri30. tig: n-dodecane vapour (c12h26) from nDodecane_Reitz.yaml, nDodecane_IG phase',
         'units': {'T': 'K', 'P': 'bar', 'X': 'mole fraction in ppm (1e4 ppm = 1 %)', 'no_rate': 'ppm/ms (initial, from 0.05 ms in gri30, NO started at zero)', 'no_eq': 'ppm', 'tig': 'ms (time to +400 K)'},
         'layout': 'eq.T[iT3][iP][iphi]; X[species][iT3][iP][iphi]; no_rate/no_eq [iT3][iP][iphi<=1.5]; tig[iphi][iP][iT]'}}
     grid = [(phi, T3, P) for T3 in T3S for P in PS for phi in PHI]
@@ -166,16 +170,19 @@ def main():
         i, j, k = T3S.index(T3), PS.index(P), PHN.index(phi)
         rate[i][j][k] = r4(rt); noeq[i][j][k] = r4(ne)
     out['no_rate'] = {'phi': PHN, 'T3': T3S, 'P': PS, 'rate': rate, 'no_eq': noeq}
-    grid3 = [(T, P, phi) for phi in TIG_PHI for P in TIG_P for T in TIG_T]
-    with Pool(4) as pool:
-        tr = pool.map(tig_point, grid3, chunksize=4)
-    print('tig done', time.time() - t0, flush=True)
-    tig = [[[None] * len(TIG_T) for _ in TIG_P] for _ in TIG_PHI]
-    for T, P, phi, ms in tr:
-        tig[TIG_PHI.index(phi)][TIG_P.index(P)][TIG_T.index(T)] = r4(ms)
-    out['tig'] = {'T': TIG_T, 'P': TIG_P, 'phi': TIG_PHI, 'ms': tig}
+    if flame:
+        out['tig'] = kept
+    else:
+        grid3 = [(T, P, phi) for phi in TIG_PHI for P in TIG_P for T in TIG_T]
+        with Pool(4) as pool:
+            tr = pool.map(tig_point, grid3, chunksize=4)
+        print('tig done', time.time() - t0, flush=True)
+        tig = [[[None] * len(TIG_T) for _ in TIG_P] for _ in TIG_PHI]
+        for T, P, phi, ms in tr:
+            tig[TIG_PHI.index(phi)][TIG_P.index(P)][TIG_T.index(T)] = r4(ms)
+        out['tig'] = {'T': TIG_T, 'P': TIG_P, 'phi': TIG_PHI, 'ms': tig}
     s = json.dumps(out, separators=(',', ':'))
-    with open(sys.argv[1] if len(sys.argv) > 1 else 'b-data.json', 'w') as f:
+    with open(path, 'w') as f:
         f.write(s)
     print('written', len(s), 'bytes in', round(time.time() - t0), 's')
 

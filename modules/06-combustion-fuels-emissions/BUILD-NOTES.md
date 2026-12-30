@@ -38,11 +38,11 @@ Fixed after review: camera stops (close-ups now look square-on at the cut face f
 ## Deviations from the spec, with reasons
 
 - `assets/b-data.json` is 67 KB (target 60 KB): kept the full ignition-delay grid.
-- Flame temperature is the equilibrium without NO (NO forms far too slowly to reach equilibrium in a flame; including it lowers T_ad at phi 1 by only 15 to 20 K). All spec checkpoints are reproduced within 15 K.
+- Flame temperature is the equilibrium without NO (NO forms far too slowly to reach equilibrium in a flame; including it lowers T_ad at phi 1 by only 15 to 20 K). All spec checkpoints are reproduced within 5 K. The fuel is liquid Jet A (C12H23) at 25 °C; the checkpoints come from NASA CEA (`sources/cea66.py`), not from our own table script.
 - The self-test checks "hottest phi between 1.0 and 1.1" at combustor pressures (4 bar and above). At 1 bar and below, Cantera puts the peak near phi 1.13 to 1.15, consistent with the spec's own table (900 K, 1 bar: 2,574 K at 1.1 against 2,569 K at 1.2).
 - The burner-stability constants in the physics core had a wrong factor; the page uses the corrected form (flashback near 0.9 m/s, blow-off near 4.4 m/s for a 5 mm tube at phi 1).
 - Spark strength in the stirred-reactor relight model is 0.75 (relight possible up to about 25,000 ft), a hand-tuned teaching value.
-- Zone model: NOx rate multiplier 0.1176 and a small pressure exponent on the prompt term so the baseline lands inside every calibration target (NOx 5.2 / 9.2 / 34.5 / 38.2 g/kg, CO idle 28.5, Dp/Foo 48.3, SN 5.7). Labelled "teaching model" on the page.
+- Zone model: NOx rate multiplier 0.188, second-zone share 0.4, mixing time 0.75 ms, 12,000 ppm CO entering the first zone, and a small pressure exponent on the prompt term so the baseline lands inside every calibration target (NOx 5.2 / 9.7 / 30.5 / 37.3 g/kg, CO idle 25.4, Dp/Foo 47.7, SN 6.3). These constants are tuned to those targets, so the targets are put in, not predicted. Labelled "teaching model" on the page.
 - The random-design sweep uses the game's slider ranges with default mixing; with unrealistically good mixing a rich-front "conventional" design behaves like RQL and can pass.
 - Laminar flame speed uses a fitted formula (the optional `sl` table was skipped).
 - No separate Canvas-2D proof renderer: real WebGL was available through SwiftShader.
