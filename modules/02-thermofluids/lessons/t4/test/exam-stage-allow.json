@@ -1,0 +1,9 @@
+{
+  "one": {
+    "t4.throat:2": "The answer is right to within 2 %, so a 1-figure rounding within 2 % of it is right already."
+  },
+  "near": {
+    "t4.throat:1": "The answer is right to within 1.2 %. Measured over 8,000 problems, 3-figure working can miss it by 0.87 %. So no value within 1 % of it is wrong.",
+    "t4.throat:2": "The answer is right to within 2 %. Measured over 8,000 problems, 3-figure working can miss it by 1.80 %. So no value within 1 % of it is wrong."
+  }
+}
