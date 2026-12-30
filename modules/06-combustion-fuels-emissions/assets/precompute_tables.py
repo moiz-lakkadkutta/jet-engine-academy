@@ -87,7 +87,7 @@ def eq_point(args):
     no_full = burn(eq_phase(True), h, P, x)['NO'].X[0]
     # Flame temperature: NO formation is far too slow to reach equilibrium inside a flame
     # (milliseconds), so T_ad is taken from the equilibrium WITHOUT nitrogen oxides.
-    # (Including NO at equilibrium lowers T_ad at phi = 1 by only about 15 to 20 K.)
+    # (Including NO at equilibrium lowers T_ad by 16.5 K at most, at phi = 0.8 and 40 bar: sources/cea66.txt.)
     g = burn(eq_phase(False), h, P, x)
     Tad = g.T
     X = [(g[n].X[0] if n != 'NO' else no_full) for n in EQ_SP]
@@ -98,6 +98,8 @@ def eq_point(args):
 
 
 def no_point(args):
+    # The gas here has made its NO before it is taken out, so it is a little cooler than in eq_point, and the rates are
+    # about 20 % lower than from gas burnt without NO. P.ZK.kNO is tuned to this table: change both together.
     phi, T3, P = args
     h, x = mixture(phi, T3, P)
     g = burn(eq_phase(True), h, P, x)

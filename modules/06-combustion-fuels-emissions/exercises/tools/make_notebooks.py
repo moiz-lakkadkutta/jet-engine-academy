@@ -404,7 +404,7 @@ print(f'100 ppm at FAR 0.0304 -> {ei(100, 0.0304):.1f} g/kg;  580 ppm -> {ei(580
 for n in (1, 3, 10):
     no, T = rql(n); print(f'{n:2d} steps: NO {no:6.1f} ppm at the exit ({T:.0f} K)')'''),
     ],
-    '**What you found.** Thermal NO grows about 90 times faster at phi 0.9 than at phi 0.6 and keeps growing with time; the hand formula lands within about a factor of 2 of GRI-Mech. '
+    '**What you found.** Thermal NO grows about 90 times faster at phi 0.9 than at phi 0.6 and keeps growing with time; the hand formula lands within about a factor of 2 of GRI-Mech. The page\'s own rates are about 20 % lower than these: its table starts from gas that has already made its NO, and so is a little cooler. The ratio is the same. Propane comes in here as a hot gas, not as a cold liquid, so tasks 3 and 5 run up to about 60 K hot: trust the comparison, not the exact ppm. '
     'A slow quench lingers near phi 1 and makes far more NO than a fast one. Back to **b8** and **b9**.'))
 
 # ---------------------------------------------------------------- 05
