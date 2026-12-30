@@ -45,6 +45,8 @@ const KEEP = 'Keep full precision, or at least 4 figures, until the last step. G
 /* which story a problem tells: the next one each time the learner has finished a problem since (JetPractice's count) */
 const TOLD = {}, tell = (id, k, o, n) => { if (o && o.story !== undefined) return o.story % n; const J = window.JetPractice, t = J && J.skill ? (J.skill(id) || {}).tries : undefined; if (typeof t !== 'number') return o && o.solo ? 1 % n : 0;
   const key = id + k, a = TOLD[key]; if (!a) TOLD[key] = { t, i: t % n }; else if (a.t !== t) { a.t = t; a.i = (a.i + 1) % n; } return TOLD[key].i; };
+/* 280 for 285.1 is the answer cut off, but it can lie nearer to the slip “without the fuel” or “less the fuel”: then the reply would name the wrong mistake. Such a problem is drawn again */
+const nearFuel = (v, slip) => { const c = Math.trunc(v / 10) * 10; return Math.abs(c - slip) < Math.abs(c - v) && Math.abs(c - slip) <= .011 * slip; };
 const area = d => Math.PI * d * d / 4;
 const areaStep = (mm, label) => { const A = area(mm / 1000); return { label, show: `π × ${sig(mm / 1000)}² ÷ 4`, v: A, unit: 'm²', tol: tl(A), traps: [[4 * A, 'That used the diameter as the radius. Area = π × d² ÷ 4.'], [A * 1e6, 'That is in mm². Turn the diameter into metres first.'], [A * 4 / Math.PI, 'That is a square. A round opening has π × d² ÷ 4.']] }; };
 
@@ -75,7 +77,7 @@ S['t5.mass'] = {
     if (k === 'burner') {
       const W = span(r, 18, 60, 1), fr = span(r, 0.02, 0.032, 0.001), f = r3(W * fr), V = span(r, 250, 420, 5), /* the gas is as hot as this fuel makes it, at the pressure of the outside air */ rho = +(P0 * 1000 / (RG * (288 + (fr * LHV * 1e6 - V * V / 2) / (1 + fr) / CPH))).toFixed(3), out = W + f, A = r3(out / rho / V), v = out / (rho * A), tol = tl(v, FINE);
       return { ctx: say(`A small jet engine takes in ${sig(W)} kg/s of air and burns ${sig(f)} kg/s of fuel. The hot gas leaves through a nozzle of ${sig(A)} m². Its density there is ${sig(rho)} kg/m³. How fast does the gas leave?`,
-          `On a test stand, ${sig(W)} kg of air and ${sig(f)} kg of fuel go into an engine every second. All of it leaves through one round opening of ${sig(A)} m², as gas with a density of ${sig(rho)} kg/m³. What is the speed of that gas?`), redraw: late(2, q => [q(0, out) / q(1, rho * A), q(0, out) / rho / A], v, tol),
+          `On a test stand, ${sig(W)} kg of air and ${sig(f)} kg of fuel go into an engine every second. All of it leaves through one round opening of ${sig(A)} m², as gas with a density of ${sig(rho)} kg/m³. What is the speed of that gas?`), redraw: [W, W - f].some(w => nearFuel(v, w / (rho * A))) || late(2, q => [q(0, out) / q(1, rho * A), q(0, out) / rho / A], v, tol),
         givens: [['air in', W, KG], ['fuel in', f, KG], ['exit area A', A, 'm²'], ['exit density ρ', rho, 'kg/m³']],
         steps: [{ label: 'Gas out', show: `${sig(W)} + ${sig(f)}`, v: out, unit: KG, tol: tl(out, 0.005), traps: [[W - f, 'The fuel goes into the box as well: add it.']] }, { label: 'Exit speed', show: `V = ṁ ÷ (ρA) = ${sig(out)} ÷ (${sig(rho)} × ${sig(A)})`, v, unit: 'm/s', tol }],
         ask: 'Exit speed V', ans: v, unit: 'm/s', tol, multi: true, traps: [[W / (rho * A), 'That leaves out the fuel. It goes in, so it also comes out: add it.'], [(W - f) / (rho * A), 'The fuel goes into the box as well: add it.'], [out / A, 'You left out the density: V = ṁ ÷ (ρA).'], [out * rho * A, 'Divide by ρA: from ṁ = ρAV follows V = ṁ ÷ (ρA).']],
@@ -134,7 +136,7 @@ S['t5.turn'] = {
     }
     if (k === 'hose') {
       const d = span(r, 12, 40, 1), V = span(r, 15, 38, 1), t = [120, 135, 150, 180][Math.floor(r() * 4)], A = area(d / 1000), m = 1000 * A * V, mV = m * V, v = mV * (1 - cosd(t)), tol = tl(v, FINE);
-      return { redraw: late(3, q => [q(1, 1000 * q(0, A) * V) * V * q(2, 1 - cosd(t))], v, tol), ctx: say(`A round jet of water, ${sig(d)} mm across, hits a curved shield at ${sig(V)} m/s. The shield turns it by ${sig(t)}°. Water has 1,000 kg in each cubic metre, and there is no friction. How hard is the shield pushed along the jet?`,
+      return { redraw: V === 25 /* there the slip “one V left out” stands exactly on the edge of what is still taken for it */ || late(3, q => [q(1, 1000 * q(0, A) * V) * V * q(2, 1 - cosd(t))], v, tol), ctx: say(`A round jet of water, ${sig(d)} mm across, hits a curved shield at ${sig(V)} m/s. The shield turns it by ${sig(t)}°. Water has 1,000 kg in each cubic metre, and there is no friction. How hard is the shield pushed along the jet?`,
           `At a science fair, a round nozzle of ${sig(d)} mm shoots water at ${sig(V)} m/s into a smooth bowl. The water comes out turned by ${sig(t)}°, just as fast. Its density is 1,000 kg/m³. What is the push on the bowl along the jet?`),
         givens: [['diameter d', d, 'mm'], ['speed V', V, 'm/s'], ['turned by θ', t, '°'], ['density ρ', 1000, 'kg/m³']],
         steps: [areaStep(d, 'Area of the jet'), { label: 'Kilograms each second', show: `ρAV = 1,000 × ${sig(A)} × ${sig(V)}`, v: m, unit: KG, tol: tl(m), traps: [[m / 1000, 'That is in m³ each second. Multiply by the density.']] }, { label: 'Push', show: `F = ṁV(1 − cos θ) = ${sig(m)} × ${sig(V)} × ${sig(1 - cosd(t))}`, v, unit: 'N', tol }],

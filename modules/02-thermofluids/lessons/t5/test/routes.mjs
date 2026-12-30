@@ -1,6 +1,7 @@
 // The rounding rule, tried in every type of the number skills. A learner sees only the printed givens. Every taught route is worked with its in-between values in full, to 5, 4 and
 // 3 figures, and typed in full and to 5, 4 and 3: all of it must be right. Every trap must be refused, in full and to 3 figures. The routes are written here again, not read from skills.js.
-//   node modules/02-thermofluids/lessons/t5/test/routes.mjs [problems per skill] [--plant tight|loose]        --plant makes the tolerance ten times smaller or larger: the run must then fail
+//   node modules/02-thermofluids/lessons/t5/test/routes.mjs [problems per skill] [--plant tight|loose|wide]        --plant makes the tolerance ten times smaller or larger, or 1 %: the run must then fail
+// The box of a final answer is 0.6 % at most, in every type: a wider one takes wrong values that lie near.
 import { readFileSync } from 'node:fs'; import { createRequire } from 'node:module'; import { pathToFileURL } from 'node:url'; import vm from 'node:vm';
 import { ROOT, RUNTIME_SCRIPTS } from '../../../../../kit/lesson/paths.mjs';
 export const routes = (n = 3000, scale = 1) => {
@@ -19,9 +20,10 @@ export const routes = (n = 3000, scale = 1) => {
     't5.energy:2': (R, g) => ({ rule: R(R(g[1] * g[2]) - g[3]) * 1000 / R(R(g[0] + g[1]) * g[5]) }), 't5.energy:3': (R, g) => ({ rule: R(g[0] * g[4] * R(g[2] - g[1])) / g[3] }) };
   /* kept to 3 figures on the way, a small difference of large numbers can lose more than the page allows: 3 is asked only of the routes that hold it, 4 of all */
   for (const id of ['t5.mass', 't5.turn', 't5.bolts', 't5.energy']) for (let i = 0; i < n; i++) { const p = ctx.JetSkills[id].gen(r, { solo: i % 5 > 0 }), g = p.givens.map(x => x[1]), k = p.variant, tol = p.tol * scale; c.problems++; c.types.add(k); if (!T[k]) { note(k, 'no route written'); continue; }
+    if (tol > 0.0060001 * Math.abs(p.ans)) note(k + ' the box of the answer is wider than 0.6 %', +(100 * tol / Math.abs(p.ans)).toFixed(2));
     for (const f of [0, 5, 4, 3]) for (const [w, v] of Object.entries(T[k](f ? y => sf(y, f) : y => y, g))) for (const t of [v, sf(v, 5), sf(v, 4), sf(v, 3)]) { c.routes++; if (Math.abs(t - p.ans) > tol + 1e-9) note(`${k}: ${w}, ${f || 'all'} figures`, `${t} for ${p.ans} (allowed ${+tol.toPrecision(3)})`); }
     for (const [who, x, a] of [['answer', p, p.ans], ...p.steps.map((x, j) => [`box ${j + 1}`, x, x.v])]) for (const [t, m] of x.traps || []) for (const v of who === 'answer' ? [t, sf(t, 3)] : [t]) { c.traps++; if (Math.abs(v - a) <= (x.tol || Math.abs(a) * .01) * scale) note(`${k}: ${who}, trap let through`, `${v} for ${a}: ${m.slice(0, 50)}`); } }
   for (const k of Object.keys(T)) if (!c.types.has(k)) note(k, 'never drawn');
   return { ...c, types: c.types.size, bad: Object.entries(bad).map(([k, v]) => `${k} × ${v.length} (${v[0]})`) };
 };
-if (import.meta.url === pathToFileURL(process.argv[1]).href) { const P = process.argv.indexOf('--plant'), pl = P > 0 ? process.argv[P + 1] : '', x = routes(+process.argv[2] || 3000, pl === 'tight' ? .1 : pl === 'loose' ? 10 : 1); x.bad.forEach(b => console.log('FAIL ' + b)); console.log(`t5 routes: ${x.problems} problems of ${x.types} types, ${x.routes} routes right, ${x.traps} traps refused, ${x.bad.length} faults`); process.exit(x.bad.length ? 1 : 0); }
+if (import.meta.url === pathToFileURL(process.argv[1]).href) { const P = process.argv.indexOf('--plant'), pl = P > 0 ? process.argv[P + 1] : '', x = routes(+process.argv[2] || 3000, pl === 'tight' ? .1 : pl === 'loose' ? 10 : pl === 'wide' ? 1 / .6 : 1); x.bad.forEach(b => console.log('FAIL ' + b)); console.log(`t5 routes: ${x.problems} problems of ${x.types} types, ${x.routes} routes right, ${x.traps} traps refused, ${x.bad.length} faults`); process.exit(x.bad.length ? 1 : 0); }

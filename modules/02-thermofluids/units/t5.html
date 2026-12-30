@@ -4689,6 +4689,8 @@ const KEEP = 'Keep full precision, or at least 4 figures, until the last step. G
 
 const TOLD = {}, tell = (id, k, o, n) => { if (o && o.story !== undefined) return o.story % n; const J = window.JetPractice, t = J && J.skill ? (J.skill(id) || {}).tries : undefined; if (typeof t !== 'number') return o && o.solo ? 1 % n : 0;
   const key = id + k, a = TOLD[key]; if (!a) TOLD[key] = { t, i: t % n }; else if (a.t !== t) { a.t = t; a.i = (a.i + 1) % n; } return TOLD[key].i; };
+
+const nearFuel = (v, slip) => { const c = Math.trunc(v / 10) * 10; return Math.abs(c - slip) < Math.abs(c - v) && Math.abs(c - slip) <= .011 * slip; };
 const area = d => Math.PI * d * d / 4;
 const areaStep = (mm, label) => { const A = area(mm / 1000); return { label, show: `π × ${sig(mm / 1000)}² ÷ 4`, v: A, unit: 'm²', tol: tl(A), traps: [[4 * A, 'That used the diameter as the radius. Area = π × d² ÷ 4.'], [A * 1e6, 'That is in mm². Turn the diameter into metres first.'], [A * 4 / Math.PI, 'That is a square. A round opening has π × d² ÷ 4.']] }; };
 
@@ -4719,7 +4721,7 @@ S['t5.mass'] = {
     if (k === 'burner') {
       const W = span(r, 18, 60, 1), fr = span(r, 0.02, 0.032, 0.001), f = r3(W * fr), V = span(r, 250, 420, 5),  rho = +(P0 * 1000 / (RG * (288 + (fr * LHV * 1e6 - V * V / 2) / (1 + fr) / CPH))).toFixed(3), out = W + f, A = r3(out / rho / V), v = out / (rho * A), tol = tl(v, FINE);
       return { ctx: say(`A small jet engine takes in ${sig(W)} kg/s of air and burns ${sig(f)} kg/s of fuel. The hot gas leaves through a nozzle of ${sig(A)} m². Its density there is ${sig(rho)} kg/m³. How fast does the gas leave?`,
-          `On a test stand, ${sig(W)} kg of air and ${sig(f)} kg of fuel go into an engine every second. All of it leaves through one round opening of ${sig(A)} m², as gas with a density of ${sig(rho)} kg/m³. What is the speed of that gas?`), redraw: late(2, q => [q(0, out) / q(1, rho * A), q(0, out) / rho / A], v, tol),
+          `On a test stand, ${sig(W)} kg of air and ${sig(f)} kg of fuel go into an engine every second. All of it leaves through one round opening of ${sig(A)} m², as gas with a density of ${sig(rho)} kg/m³. What is the speed of that gas?`), redraw: [W, W - f].some(w => nearFuel(v, w / (rho * A))) || late(2, q => [q(0, out) / q(1, rho * A), q(0, out) / rho / A], v, tol),
         givens: [['air in', W, KG], ['fuel in', f, KG], ['exit area A', A, 'm²'], ['exit density ρ', rho, 'kg/m³']],
         steps: [{ label: 'Gas out', show: `${sig(W)} + ${sig(f)}`, v: out, unit: KG, tol: tl(out, 0.005), traps: [[W - f, 'The fuel goes into the box as well: add it.']] }, { label: 'Exit speed', show: `V = ṁ ÷ (ρA) = ${sig(out)} ÷ (${sig(rho)} × ${sig(A)})`, v, unit: 'm/s', tol }],
         ask: 'Exit speed V', ans: v, unit: 'm/s', tol, multi: true, traps: [[W / (rho * A), 'That leaves out the fuel. It goes in, so it also comes out: add it.'], [(W - f) / (rho * A), 'The fuel goes into the box as well: add it.'], [out / A, 'You left out the density: V = ṁ ÷ (ρA).'], [out * rho * A, 'Divide by ρA: from ṁ = ρAV follows V = ṁ ÷ (ρA).']],
@@ -4778,7 +4780,7 @@ S['t5.turn'] = {
     }
     if (k === 'hose') {
       const d = span(r, 12, 40, 1), V = span(r, 15, 38, 1), t = [120, 135, 150, 180][Math.floor(r() * 4)], A = area(d / 1000), m = 1000 * A * V, mV = m * V, v = mV * (1 - cosd(t)), tol = tl(v, FINE);
-      return { redraw: late(3, q => [q(1, 1000 * q(0, A) * V) * V * q(2, 1 - cosd(t))], v, tol), ctx: say(`A round jet of water, ${sig(d)} mm across, hits a curved shield at ${sig(V)} m/s. The shield turns it by ${sig(t)}°. Water has 1,000 kg in each cubic metre, and there is no friction. How hard is the shield pushed along the jet?`,
+      return { redraw: V === 25  || late(3, q => [q(1, 1000 * q(0, A) * V) * V * q(2, 1 - cosd(t))], v, tol), ctx: say(`A round jet of water, ${sig(d)} mm across, hits a curved shield at ${sig(V)} m/s. The shield turns it by ${sig(t)}°. Water has 1,000 kg in each cubic metre, and there is no friction. How hard is the shield pushed along the jet?`,
           `At a science fair, a round nozzle of ${sig(d)} mm shoots water at ${sig(V)} m/s into a smooth bowl. The water comes out turned by ${sig(t)}°, just as fast. Its density is 1,000 kg/m³. What is the push on the bowl along the jet?`),
         givens: [['diameter d', d, 'mm'], ['speed V', V, 'm/s'], ['turned by θ', t, '°'], ['density ρ', 1000, 'kg/m³']],
         steps: [areaStep(d, 'Area of the jet'), { label: 'Kilograms each second', show: `ρAV = 1,000 × ${sig(A)} × ${sig(V)}`, v: m, unit: KG, tol: tl(m), traps: [[m / 1000, 'That is in m³ each second. Multiply by the density.']] }, { label: 'Push', show: `F = ṁV(1 − cos θ) = ${sig(m)} × ${sig(V)} × ${sig(1 - cosd(t))}`, v, unit: 'N', tol }],
@@ -6308,9 +6310,11 @@ const guard = (x, y) => [-46, 13].map(d => `<rect x="${x}" y="${y + d}" width="6
 const dial = (y, turn) => { const a = (-90 + turn) * Math.PI / 180; return `<circle cx="404" cy="${y}" r="42" class="steel"/><path d="M404 ${y - 41}v10" class="ln"/><circle cx="404" cy="${y}" r="5" class="ink"/>${at(4, `<path d="M404 ${y}L${(404 + 31 * Math.cos(a)).toFixed(1)} ${(y + 31 * Math.sin(a)).toFixed(1)}" class="a" stroke-linecap="round"/>`)}`; };
 
 const by = (o, h) => h.replace('<text ', `<text data-by="${o}" `);
-const rig = (y, b, x, turn, name) => `<g data-obj="${name}">${jet(y, 46, 232)}${nozzle(y)}${guard(164, y)}${b}<path d="M${x} ${y}H362" class="ln" style="stroke-width:6"/><g data-obj="dial">${dial(y, turn)}</g></g>`;
+
+const RUN = 'svg.t5.t5 .run{fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round;stroke-dasharray:9 21;opacity:.6}@media (prefers-reduced-motion:no-preference){svg.t5.t5 .run{animation:t5run .9s linear infinite}}@keyframes t5run{to{stroke-dashoffset:-30}}';
+const rig = (y, b, x, turn, name) => `<g data-obj="${name}">${jet(y, 46, 232)}<path d="M52 ${y}H222" class="run"/>${nozzle(y)}${guard(164, y)}${b}<path d="M${x} ${y}H362" class="ln" style="stroke-width:6"/><g data-obj="dial">${dial(y, turn)}</g></g>`;
 P.hook = svg('hook', 460, 250, 'Two buckets are held still in front of the same jet of water. One is flat, one is deep and round. Behind each a dial shows the push. The round bucket’s needle turns much further. Covers hide where the water goes.',
-  `${at(0, rig(72, flat(228, 72), 239, 90, 'flat') + rig(196, cup(228, 196), 276, 180, 'round'))}${at(1, by('flat', tx(2, 36, 'flat')))}${at(2, by('round', tx(2, 160, 'round')))}${at(4, by('dial', tx(300, 134, 'push', 'k', 'middle')))}`);
+  `${at(0, rig(72, flat(228, 72), 239, 90, 'flat') + rig(196, cup(228, 196), 276, 180, 'round'))}${at(1, by('flat', tx(2, 36, 'flat')))}${at(2, by('round', tx(2, 160, 'round')))}${at(4, by('dial', tx(300, 134, 'push', 'k', 'middle')))}`, { css: RUN });
 
 
 P.box = svg('box', 460, 250, 'A dashed line runs around a bucket. What happens inside is covered. A jet crosses the line. Three things are counted there: kilograms, push and energy.', `
