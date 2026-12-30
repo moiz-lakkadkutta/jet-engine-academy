@@ -1,0 +1,12 @@
+/* s1, its own colours on top of kit/fun/look.css. Two things in two colours: the pull is gold, the stress is red. The same on the test rig of the
+   missions (blades gold, roots red). An arrow is always a pull and a bar is always a stress, so the colour never stands alone. */
+:root{--fun-dusk:#4a2f4a}   /* the horizon: late evening */
+.fun-pic .fun-far{stroke-width:1.4;opacity:.6}
+.fun-pic .s1-wire{fill:none;stroke:color-mix(in srgb,var(--fun-case) 60%,var(--fun-sky));stroke-width:4}
+.fun-mini .fun-pic .fun-bp{stroke-width:5;stroke-dasharray:none}.fun-mini .fun-pic .fun-bp.next{fill:var(--fun-c)}
+.fun-flies .s1-spin{transform-origin:240px 118px;animation:s1-spin 1.6s linear infinite}
+.fun-flies .s1-hand{transform-origin:424px 106px;animation:s1-hand 1.8s ease-in-out infinite alternate}
+@keyframes s1-spin{to{transform:rotate(360deg)}}@keyframes s1-hand{from{transform:rotate(14deg)}to{transform:rotate(34deg)}}
+@media (max-width:599.98px){.fun-now .fun-pic{height:34px}}
+/* the pictures (pics/*.js), on the stage only: there the ground is always dark */
+.u-page .u-stage :is(.pic,.u-fig,.dpic) svg.s1.s1{& .pull{fill:var(--fun-fuel)}& .str{fill:var(--fun-tail)}}
