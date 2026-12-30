@@ -12,7 +12,7 @@
    Then a fault is planted for each and must be caught. The page is built in memory from the sources. No sound. Last line: "m4 phones: N passed, M failed". */
 import { chromium } from './serve.mjs'; import { buildUnit } from '../../../../../tools/build-units.mjs';
 const HTML = buildUnit('modules/05-turbomachinery/lessons/m4').html, W = +(process.env.QA_VIEWPORT || 390), SIZES = W < 600 ? [[390, 664], [375, 667], [360, 640]] : [[1280, 800]], U = 'http://m4.test/m4.html', b = await chromium.launch({ args: ['--mute-audio'] });
-const ASKS = { 2: 'guess', 4: 'type', 6: 'type', 8: 'choice', 9: 'type', 10: 'type', 12: 'choice' }, SKILLS = ['m4.corr', 'm4.margin', 'm4.line', 'm4.fuel', 'm4.derive', 'm4.greitzer'], Q = '.ask:not(#u-mirror)';
+const ASKS = { 2: 'guess', 4: 'type', 5: 'choice', 6: 'type', 8: 'choice', 9: 'type', 10: 'type', 12: 'choice' }, SKILLS = ['m4.corr', 'm4.margin', 'm4.line', 'm4.fuel', 'm4.derive', 'm4.greitzer'], Q = '.ask:not(#u-mirror)';
 const open = async (html, [w, h], hash) => { const c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: w < 600, reducedMotion: 'reduce' }), p = await c.newPage(); p.setDefaultTimeout(30000); p.errs = []; p.on('pageerror', e => p.errs.push(e.message));
   await c.route(/^http/, r => r.request().url().split(/[?#]/)[0] === U ? r.fulfill({ contentType: 'text/html', body: html }) : r.abort()); await p.goto(U + '?mute=1' + hash); await p.waitForFunction(() => window.JetPractice && document.body.dataset.route); await p.waitForTimeout(300); return p; };
 const shut = async (p, ok) => { ok(!p.errs.length, `no script error: ${p.errs[0]}`); await p.context().close(); };
