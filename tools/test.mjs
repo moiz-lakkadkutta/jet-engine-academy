@@ -73,6 +73,8 @@ const steps = [
   ['core consumer: Life Lab', ['simulator/life/tests/run.js'], { counted: true }],
   ['core consumer: Shape Lab core bridge', ['simulator/shape-lab/core-bridge.js'], { counted: true }],
   ['core consumer: Shape Lab numbers', ['simulator/shape-lab/tests/numbers.mjs'], { counted: true }],
+  /* module 06 (legacy page, its own checks run in the browser): the same checks in node, its engine beside JetRef, its numbers in words, planted faults */
+  ['module 06 flames and engine numbers', ['modules/06-combustion-fuels-emissions/tools/test/reference.mjs'], { counted: true }],
   /* Transients (simulator/transients): engine, FADEC and scenario tests in node (~1 min) */
   ['Transients node tests', ['simulator/transients/tests.js'], { counted: true }],
   /* QA harness (tools/qa): node-only parts. The determinism shim and the loop probe against fake windows, and the
