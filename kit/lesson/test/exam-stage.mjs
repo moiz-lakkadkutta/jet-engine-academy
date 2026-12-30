@@ -25,6 +25,9 @@ if (!units.length) { console.log(`FAIL no built unit named ${want.join(', ')}`);
 const SHOTS = process.env.SHOTS || '';
 let fails = 0, passes = 0; const ok = (c, m) => { if (c) passes++; else { fails++; console.log('FAIL ' + m); } };
 const b = await chromium.launch();
+/* the page puts an answer's reply in view in its next animation frame, before that frame is painted. On a busy computer no frame may have come in the time a check waits: so it waits for two frames too, then looks.
+   Not a longer patience: a page that moves later than that, or not at all, still fails */
+const frames = pg => pg.evaluate(() => new Promise(r => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
 /* kinds() counts in a browser of its own, without Chrome's Maglev compiler: that changes the last digits of some draws from some moment on, so a share near the limit was not the same in every run. The player is tested in Chrome as it is */
 const counter = await chromium.launch({ args: ['--js-flags=--no-maglev'] });
 const KINDS = {}, kinds = u => KINDS[u.unit] = KINDS[u.unit] || count(u);   /* counted once a unit */
@@ -81,7 +84,7 @@ async function sentence(u, k, w, h, theme, first) {
     const look = async () => ({ ...await pg.evaluate(SEE), ...await pg.evaluate(t => { const it = [...document.querySelectorAll('.item')].find(e => e.offsetParent), fb = it.querySelector('.fb'), clear = e => { const r = e.getBoundingClientRect(), S = document.querySelector('#u-scroll').getBoundingClientRect(), g = document.querySelector('#u-seg').offsetHeight; return r.top >= S.top + g - 1 && r.bottom <= Math.min(S.bottom, innerHeight) + 1; };
       const all = [...it.querySelectorAll('*')].filter(e => ![...e.children].some(c => c.textContent.includes(t)) && e.textContent.includes(t) && e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) && e.getBoundingClientRect().height > 8 && !e.closest('.vh')), a = document.activeElement, by = a && (a.getAttribute('aria-describedby') || '').split(' ').map(i => document.getElementById(i)).filter(Boolean).map(e => e.textContent).join(' ');
       return { seen: all.length, exact: all.every(e => e.textContent.trim() === t), size: all.length ? parseFloat(getComputedStyle(all[0]).fontSize) : 0, clear: all.length ? clear(all[0]) : false, boxClear: clear([...it.querySelectorAll('form.num-row input')].filter(e => e.offsetParent && !e.closest('.panel')).pop()), below: all.length ? all[0].getBoundingClientRect().top >= fb.getBoundingClientRect().bottom - 1 : false, said: window.__said, twice: !!by && by.includes(t) }; }, BACK) });
-    return { x, pg, look, send: async v => { await box().fill(v); await box().press('Enter'); await pg.waitForTimeout(120); return look(); } }; };
+    return { x, pg, look, send: async v => { await box().fill(v); await box().press('Enter'); await pg.waitForTimeout(120); await frames(pg); return look(); } }; };
   let o = await at(), s = await o.look(); const why = q => `seen ${q.seen}, announced ${q.said}`;
   if (s.kind !== k.kind || (k.multi && s.boxes !== 1)) { ok(false, `${tag} the page shows this type of problem with one box (${s.kind}, ${s.boxes})`); await o.x.ctx.close(); return; }
   ok(!s.seen && !s.said, `${tag} no sentence before a miss (${why(s)})`);
@@ -142,7 +145,7 @@ async function second(u, k, w, h, theme, stage, miss, shot) {
   for (let i = 0; i < 40 && await pg.locator(box).count(); i++) {   // every open box: the exam's are filled, then marked together
     const at = await pg.locator(box).evaluateAll(es => es.map(e => { const li = e.closest('li[data-i]'); return li ? +li.dataset.i : -1; })), v = j => typed(j < 0 ? Q.ans : Q.steps[j]);
     if (at.length > 1) { for (const [n, j] of at.entries()) await pg.locator(box).nth(n).fill(v(j)); } else await pg.locator(box).first().fill(v(at[0]));
-    await pg.evaluate(() => { window.__right = 0; }); await pg.locator(box).first().press('Enter'); await pg.waitForTimeout(120); if (await pg.locator(P + '.jq').count()) break; }
+    await pg.evaluate(() => { window.__right = 0; }); await pg.locator(box).first().press('Enter'); await pg.waitForTimeout(120); await frames(pg); if (await pg.locator(P + '.jq').count()) break; }
   const see = () => pg.evaluate(() => { const it = [...document.querySelectorAll('.item')].find(e => e.offsetParent), j = it.querySelector('.judge'), S = document.querySelector('#u-scroll').getBoundingClientRect(), g = document.querySelector('#u-seg').offsetHeight, vis = e => !!e && !!e.offsetParent, inn = e => { if (!vis(e)) return false; const r = e.getBoundingClientRect(), t = document.elementFromPoint(r.left + Math.min(r.width / 2, 40), r.top + r.height / 2); return r.top >= S.top + g - 1 && r.bottom <= Math.min(S.bottom, innerHeight) + 1 && !!t && (e.contains(t) || t.contains(e)); };
     const said = [...it.querySelectorAll('.fb')].filter(e => vis(e) && e.textContent.trim() === 'Right.'), done = [...it.querySelectorAll('.done > .val')].filter(vis).pop(), q = j && j.querySelector('.jq'), a = document.activeElement;
     return { said: said.length, ok: said.every(e => e.classList.contains('ok')), above: !!said[0] && !!q && !!done && said[0].getBoundingClientRect().bottom <= q.getBoundingClientRect().top + 1 && done.getBoundingClientRect().bottom <= said[0].getBoundingClientRect().top + 1, saidIn: inn(said[0]), doneIn: inn(done), room: !!done && !!q && q.getBoundingClientRect().bottom - done.getBoundingClientRect().top <= Math.min(S.bottom, innerHeight) - S.top - g - 20, qIn: !!q && inn(q.querySelector('p')), choicesIn: !!q && [...q.querySelectorAll('button')].every(inn), done: done ? done.textContent : '', open: [...it.querySelectorAll('form.num-row')].filter(e => vis(e) && !e.closest('.panel')).length, focus: !!q && q.contains(a) && a.matches('button'), live: window.__right, fb: [...it.querySelectorAll('.fb')].filter(vis).map(e => e.textContent.trim()).join(' | '), over: vis(it.querySelector('.go')) }; });
@@ -204,7 +207,7 @@ async function one(u, k, w, first) {
   ok(!/every step/i.test(s.stage), `${tag} the stage's name does not promise steps ("${s.stage}")`);
   if (SHOTS && first) await pg.screenshot({ path: `${SHOTS}/${u.unit}-${w}-1-asked.png` });
   if (s.boxes !== 1) { await x.ctx.close(); return; }
-  const box = () => pg.locator(P + '.item form.num-row input:visible').last(), send = async v => { await box().fill(v); await box().press('Enter'); await pg.waitForTimeout(60); return see(); };
+  const box = () => pg.locator(P + '.item form.num-row input:visible').last(), send = async v => { await box().fill(v); await box().press('Enter'); await pg.waitForTimeout(60); await frames(pg); return see(); };
   const verdicts = async js => { for (let j = 0; j < js.length; j++) await pg.locator(`${P}.jq[data-n="${j}"] button[data-j="${js[j]}"]`).click(); return see(); };
   /* 4: nothing typed, then one figure too few */
   await box().press('Enter'); s = await see(); ok(s.boxes === 1 && !s.bad, `${tag} an empty box brings no steps back`);
@@ -233,7 +236,7 @@ async function one(u, k, w, first) {
 /* 4b: the near notes, each case on a page of its own */
 async function near(u, k, w) {
   const tag = `${u.unit} ${w} ${k.id} ${k.kind}:`, P = '.u-part:not([hidden]) ';
-  const run = async (what, pick, after, need = 'near') => { const x = await open(u, k.id, k.kind, w, false, [need]), pg = x.pg, see = () => pg.evaluate(SEE), box = () => pg.locator(P + '.item form.num-row input:visible').last(), send = async v => { await box().fill(v); await box().press('Enter'); await pg.waitForTimeout(60); return see(); };
+  const run = async (what, pick, after, need = 'near') => { const x = await open(u, k.id, k.kind, w, false, [need]), pg = x.pg, see = () => pg.evaluate(SEE), box = () => pg.locator(P + '.item form.num-row input:visible').last(), send = async v => { await box().fill(v); await box().press('Enter'); await pg.waitForTimeout(60); await frames(pg); return see(); };
     const vals = await pg.evaluate(near => eval(near)(window.__practice.P), `(${NEAR})`);
     if (vals.length < 2) ok(false, `${tag} ${what}: two near values to type (${vals.join(', ')})`);
     else { const typedIn = pick(vals, ONE(...await pg.evaluate(() => [window.__practice.P.ans, window.__practice.P.tol]))), at = []; let s; if (!typedIn.every(Boolean)) { ok(false, `${tag} ${what}: every value to type is there (${typedIn.map(v => v || 'none').join(', ')})`); await x.ctx.close(); return; } for (const v of typedIn) { s = await send(v); at.push(s.boxes); if (s.boxes > 1) break; } const mid = s; s = await send(typed(s.ans)); if (s.judge.length) { for (let j = 0; j < s.judge.length; j++) await pg.locator(`${P}.jq[data-n="${j}"] button[data-j="${s.judge[j]}"]`).click(); s = await see(); } after(s, at, mid, typedIn); }
