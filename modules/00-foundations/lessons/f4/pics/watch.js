@@ -4,7 +4,7 @@
 const M = window.F4, A = M.A, P = window.F4P, { cue, q0, q1, txt, svg, arr, chart, dial, shaft, bar, f } = P;
 /* 0, 1: the levers are forward, the thrust is not there */
 P.hook = svg(212, 'Two dials. The levers are already fully forward, the thrust is still low.',
-  `${dial(94, 92, 66, 100, 'levers')}${dial(266, 92, 66, A.FROM, 'thrust')}${cue(3, txt(180, 204, 'waiting…', 'b', 'middle'))}`);
+  `${dial(94, 92, 66, 100, 'levers')}${dial(266, 92, 66, A.FROM, 'thrust', 1)}${cue(3, txt(180, 204, 'waiting…', 'b', 'middle'))}`);
 P.guess = svg(196, `The thrust dial stands at ${A.FROM} percent. How long until it shows ${A.GOAL} percent?`,
   `${dial(180, 92, 66, A.FROM, 'thrust')}${txt(20, 186, `${A.FROM} %`, 'b')}${arr(76, 179, 274, 179)}${txt(344, 186, `${A.GOAL} %`, 'b', 'end')}`);
 /* 2: two torques on one shaft; what is left over speeds it up */

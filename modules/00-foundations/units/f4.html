@@ -6291,6 +6291,7 @@ svg.f4.f4 .ln{stroke:${INK};stroke-width:3.5;fill:none;stroke-linejoin:round;str
 svg.f4.f4 .ax{stroke:${INK3};stroke-width:2;fill:none}svg.f4.f4 .dash{stroke:${INK2};stroke-width:2;fill:none;stroke-dasharray:6 5}
 svg.f4.f4 .solid{fill:${INK};stroke:none}svg.f4.f4 .soft{fill:${INK};fill-opacity:.16;stroke:none}svg.f4.f4 .mid{fill:${INK};fill-opacity:.42;stroke:none}
 svg.f4.f4 .pt{fill:${STAGE};stroke:${INK};stroke-width:3}
+@media (prefers-reduced-motion:no-preference){svg.f4.f4 .f4-idle{animation:f4idle 1.3s ease-in-out infinite alternate}}@keyframes f4idle{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
 ${J.revealCss('svg.f4.f4', 'f4swell')}`;
 const cue = (at, h) => `<g data-at="${at}">${h}</g>`, q0 = h => `<g class="q0">${h}</g>`, q1 = h => `<g class="q1">${h}</g>`;
 const txt = (x, y, s, cls = '', anchor) => `<text x="${(+x).toFixed(1)}" y="${(+y).toFixed(1)}"${cls ? ` class="${cls}"` : ''}${anchor ? ` text-anchor="${anchor}"` : ''}>${s}</text>`;
@@ -6301,8 +6302,9 @@ const chart = (h, xm, ym, xt, yt, ticksX, ticksY) => { const X = v => 52 + 294 *
   return { X, Y, line, axes: `<path class="ax" d="M52 34V${h - 40}H350"/>${ticksY.map(v => `<path class="ax" d="M46 ${Y(v).toFixed(1)}h6"/>${txt(42, Y(v) + 7, f(v), 'k', 'end')}`).join('')}${ticksX.map(v => `<path class="ax" d="M${X(v).toFixed(1)} ${h - 40}v6"/>${txt(X(v), h - 16, f(v), 'k', 'middle')}`).join('')}${txt(6, 20, yt, 'k')}${txt(350, h - 48, xt, 'k', 'end')}`,
     dot: (x, y) => `<circle class="pt" cx="${X(x).toFixed(1)}" cy="${Y(y).toFixed(1)}" r="6.5"/>` }; };
 
-const dial = (x, y, r, v, name) => { const at = p => { const a = (210 - 2.4 * p) * Math.PI / 180; return [x + r * Math.cos(a), y - r * Math.sin(a)]; }, [a, b] = at(0), [c, d] = at(100), a1 = (210 - 2.4 * v) * Math.PI / 180;
-  return `<g data-obj="${name}-dial"><path class="ax" style="stroke-width:5" d="M${a.toFixed(1)} ${b.toFixed(1)}A${r} ${r} 0 1 1 ${c.toFixed(1)} ${d.toFixed(1)}"/><line class="ln" x1="${x}" y1="${y}" x2="${(x + (r - 10) * Math.cos(a1)).toFixed(1)}" y2="${(y - (r - 10) * Math.sin(a1)).toFixed(1)}"/><circle class="solid" cx="${x}" cy="${y}" r="5"/></g>${txt(x, y + r + 12, name, 'k', 'middle').replace('<text ', `<text data-by="${name}-dial" `)}`; };
+
+const dial = (x, y, r, v, name, idle) => { const at = p => { const a = (210 - 2.4 * p) * Math.PI / 180; return [x + r * Math.cos(a), y - r * Math.sin(a)]; }, [a, b] = at(0), [c, d] = at(100), a1 = (210 - 2.4 * v) * Math.PI / 180;
+  return `<g data-obj="${name}-dial"><path class="ax" style="stroke-width:5" d="M${a.toFixed(1)} ${b.toFixed(1)}A${r} ${r} 0 1 1 ${c.toFixed(1)} ${d.toFixed(1)}"/><line class="ln${idle ? ' f4-idle' : ''}"${idle ? ` style="transform-origin:${x}px ${y}px"` : ''} x1="${x}" y1="${y}" x2="${(x + (r - 10) * Math.cos(a1)).toFixed(1)}" y2="${(y - (r - 10) * Math.sin(a1)).toFixed(1)}"/><circle class="solid" cx="${x}" cy="${y}" r="5"/></g>${txt(x, y + r + 12, name, 'k', 'middle').replace('<text ', `<text data-by="${name}-dial" `)}`; };
 
 const shaft = (y, k = '') => `<rect class="mid" x="62" y="${y - 5}" width="236" height="10" rx="3"/><rect class="soft" x="40" y="${y - 54}" width="22" height="108" rx="5"/><rect class="soft" x="298" y="${y - 34}" width="22" height="68" rx="5"/>${txt(8, y + 78, 'fan', 'k')}${txt(352, y + 78, 'turbine', 'k', 'end')}${k}`;
 const bar = (x, y, w, cls, s) => `<rect class="${cls}" x="${x}" y="${y}" width="${w}" height="20" rx="2"/>${s || ''}`;
@@ -6955,7 +6957,7 @@ window.JetOpen.make({ id: 'f4', lines: LINES, end: 28.6, css: CSS, voice: () => 
 const M = window.F4, A = M.A, P = window.F4P, { cue, q0, q1, txt, svg, arr, chart, dial, shaft, bar, f } = P;
 
 P.hook = svg(212, 'Two dials. The levers are already fully forward, the thrust is still low.',
-  `${dial(94, 92, 66, 100, 'levers')}${dial(266, 92, 66, A.FROM, 'thrust')}${cue(3, txt(180, 204, 'waiting…', 'b', 'middle'))}`);
+  `${dial(94, 92, 66, 100, 'levers')}${dial(266, 92, 66, A.FROM, 'thrust', 1)}${cue(3, txt(180, 204, 'waiting…', 'b', 'middle'))}`);
 P.guess = svg(196, `The thrust dial stands at ${A.FROM} percent. How long until it shows ${A.GOAL} percent?`,
   `${dial(180, 92, 66, A.FROM, 'thrust')}${txt(20, 186, `${A.FROM} %`, 'b')}${arr(76, 179, 274, 179)}${txt(344, 186, `${A.GOAL} %`, 'b', 'end')}`);
 
