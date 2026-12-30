@@ -65,7 +65,7 @@ const RIGHT = 'right = id => Math.min(NEED, sk(id).right || 0)', plants = [
   ['mission', 'one kind all three times', 'const k = ORDER[id][right(id)];', 'const k = ORDER[id][0];', /three kinds/],
   ['mission', 'two problems of a mission changed over', "'t5.mass': [0, 1, 3]", "'t5.mass': [0, 3, 1]", /three kinds/],
   ['first', 'another problem first', "'t5.mass': [0, 1, 3]", "'t5.mass': [1, 0, 3]", /first problem of t5\.mass is/],
-  ['example', 'the worked example is the formula asked', 'own = F && F.aside, avoid', 'own = null, avoid', /worked example is another formula/],
+  ['example', 'the worked example is the formula asked', 'own = F && F.offMission, avoid', 'own = null, avoid', /worked example is another formula/],
   ['mission', 'the rules are back above the problem', '.item.fun-short .meta :is(.streaklab,.streak,.todo),', '', /no rules/],
   ['mission', 'no way to practise more', 'go.nextElementSibling.onclick = run;', 'go.nextElementSibling.remove();', /two ways on/],
   ['not', 'an opened solution counts', RIGHT, 'right = id => Math.min(NEED, sk(id).tries || 0)', /an opened solution/],
