@@ -108,6 +108,11 @@
     "t4.depth",
     "t4.derive",
     "t4.speed",
-    "t4.throat"
+    "t4.throat",
+    "t5.bolts",
+    "t5.derive",
+    "t5.energy",
+    "t5.mass",
+    "t5.turn"
   ]
 }

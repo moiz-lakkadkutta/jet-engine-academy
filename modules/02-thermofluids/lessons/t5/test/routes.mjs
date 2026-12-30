@@ -1,0 +1,29 @@
+// The rounding rule, tried in every type of the number skills. A learner sees only the printed givens. Every taught route is worked with its in-between values in full, to 5, 4 and
+// 3 figures, and typed in full and to 5, 4 and 3: all of it must be right. Every trap must be refused, in full and to 3 figures. The routes are written here again, not read from skills.js.
+//   node modules/02-thermofluids/lessons/t5/test/routes.mjs [problems per skill] [--plant tight|loose|wide]        --plant makes the tolerance ten times smaller or larger, or 1 %: the run must then fail
+// The box of a final answer is 0.6 % at most, in every type: a wider one takes wrong values that lie near.
+import { readFileSync } from 'node:fs'; import { createRequire } from 'node:module'; import { pathToFileURL } from 'node:url'; import vm from 'node:vm';
+import { ROOT, RUNTIME_SCRIPTS } from '../../../../../kit/lesson/paths.mjs';
+export const routes = (n = 3000, scale = 1) => {
+  const ctx = { JetRef: createRequire(import.meta.url)(ROOT + 'kit/reference/reference.js'), console, document: { readyState: 'loading', addEventListener() {} }, queueMicrotask() {} }; ctx.window = ctx; vm.createContext(ctx);
+  for (const f of RUNTIME_SCRIPTS) if (/player\.js$|skills-runtime\.js$/.test(f)) vm.runInContext(readFileSync(ROOT + f, 'utf8'), ctx); for (const f of ['calc.js', 'skills.js']) vm.runInContext(readFileSync(new URL('../' + f, import.meta.url), 'utf8'), ctx);
+  let s = 20261229; const r = () => (s = (s * 16807) % 2147483647) / 2147483647, sf = (v, k) => v ? +v.toPrecision(k) : 0, D = Math.PI / 180, bad = {}, c = { problems: 0, routes: 0, traps: 0, types: new Set() }, note = (k, x) => { (bad[k] = bad[k] || []).push(x); };
+  const A = (R, d) => R(Math.PI * (d / 1000) ** 2 / 4), A2 = (R, d) => R(Math.PI * R(d / 2000) ** 2), k_ = (R, d) => R(1 - R(Math.cos(d * D)));
+  const T = {
+    't5.mass:0': (R, g) => ({ 'π d² ÷ 4': g[2] * A(R, g[0]) * g[1], 'π r²': g[2] * A2(R, g[0]) * g[1], 'litres first': g[2] * R(A(R, g[0]) * g[1]) }), 't5.mass:1': (R, g) => ({ 'what is left': R(g[0] - g[1] - g[2]) / R(g[4] * g[3]), 'density first': R(R(g[0] - g[1] - g[2]) / g[4]) / g[3] }),
+    't5.mass:2': (R, g) => ({ sum: R(g[0] + g[1]) / R(g[2] * g[3]), 'area first': R(R(g[0] + g[1]) / g[2]) / g[3] }), 't5.mass:3': (R, g) => ({ ratio: g[0] * R(g[1] / g[2]), 'per m²': R(g[0] * g[1]) / g[2] }), 't5.mass:4': (R, g) => ({ 'two streams': R(R(g[0] * g[1] * g[2]) + R(g[3] * g[4] * g[5])) / R(g[6] * g[7]) }),
+    't5.turn:0': (R, g) => ({ rule: R(g[0] * g[1]) * k_(R, g[2]), 'arrives − leaves': R(g[0] * g[1]) - R(R(g[0] * g[1]) * R(Math.cos(g[2] * D))) }), 't5.turn:1': (R, g) => ({ rule: g[0] * g[1] }), 't5.turn:2': (R, g) => ({ rule: R(g[0] * g[1]) * k_(R, g[2]) }),
+    't5.turn:3': (R, g) => ({ rule: R(R(g[3] * A(R, g[0]) * g[1]) * g[1]) * k_(R, g[2]), 'ρAV²': R(g[3] * A(R, g[0]) * g[1] ** 2) * k_(R, g[2]) }), 't5.turn:4': (R, g) => ({ rule: R(g[0] * R(-Math.cos(g[2] * D))) - g[1] }),
+    't5.bolts:0': (R, g) => ({ rule: R(1000 * g[1] * A(R, g[0])) - R(g[2] * R(g[4] - g[3])), 'two momenta': R(R(1000 * g[1] * A(R, g[0])) + R(g[2] * g[3])) - R(g[2] * g[4]) }), 't5.bolts:1': (R, g) => ({ 'ρAV²': R(1000 * g[2] * A(R, g[0])) + R(g[3] * A(R, g[0]) * g[1] ** 2), 'ṁ first': R(1000 * g[2] * A(R, g[0])) + R(R(g[3] * A(R, g[0]) * g[1]) * g[1]) }),
+    't5.bolts:2': (R, g) => ({ rule: R(1000 * g[5] * A(R, g[0])) - R(1000 * g[6] * A(R, g[1])) - R(g[2] * R(g[4] - g[3])) }), 't5.bolts:3': (R, g) => ({ rule: R(g[0] * g[1]) - R(g[2] * (g[4] - g[3]) / 1000) }),
+    't5.energy:0': (R, g) => ({ rule: R(R(g[0] * g[1]) + R(g[2] * g[3])) / R(g[0] + g[2]), 'with cp': R(R(1.0045 * g[0] * g[1]) + R(1.0045 * g[2] * g[3])) / R(1.0045 * R(g[0] + g[2])) }), 't5.energy:1': (R, g) => ({ rule: g[1] + R(R(g[2] * g[3]) / R(g[0] * g[4])) }),
+    't5.energy:2': (R, g) => ({ rule: R(R(g[1] * g[2]) - g[3]) * 1000 / R(R(g[0] + g[1]) * g[5]) }), 't5.energy:3': (R, g) => ({ rule: R(g[0] * g[4] * R(g[2] - g[1])) / g[3] }) };
+  /* kept to 3 figures on the way, a small difference of large numbers can lose more than the page allows: 3 is asked only of the routes that hold it, 4 of all */
+  for (const id of ['t5.mass', 't5.turn', 't5.bolts', 't5.energy']) for (let i = 0; i < n; i++) { const p = ctx.JetSkills[id].gen(r, { solo: i % 5 > 0 }), g = p.givens.map(x => x[1]), k = p.variant, tol = p.tol * scale; c.problems++; c.types.add(k); if (!T[k]) { note(k, 'no route written'); continue; }
+    if (tol > 0.0060001 * Math.abs(p.ans)) note(k + ' the box of the answer is wider than 0.6 %', +(100 * tol / Math.abs(p.ans)).toFixed(2));
+    for (const f of [0, 5, 4, 3]) for (const [w, v] of Object.entries(T[k](f ? y => sf(y, f) : y => y, g))) for (const t of [v, sf(v, 5), sf(v, 4), sf(v, 3)]) { c.routes++; if (Math.abs(t - p.ans) > tol + 1e-9) note(`${k}: ${w}, ${f || 'all'} figures`, `${t} for ${p.ans} (allowed ${+tol.toPrecision(3)})`); }
+    for (const [who, x, a] of [['answer', p, p.ans], ...p.steps.map((x, j) => [`box ${j + 1}`, x, x.v])]) for (const [t, m] of x.traps || []) for (const v of who === 'answer' ? [t, sf(t, 3)] : [t]) { c.traps++; if (Math.abs(v - a) <= (x.tol || Math.abs(a) * .01) * scale) note(`${k}: ${who}, trap let through`, `${v} for ${a}: ${m.slice(0, 50)}`); } }
+  for (const k of Object.keys(T)) if (!c.types.has(k)) note(k, 'never drawn');
+  return { ...c, types: c.types.size, bad: Object.entries(bad).map(([k, v]) => `${k} × ${v.length} (${v[0]})`) };
+};
+if (import.meta.url === pathToFileURL(process.argv[1]).href) { const P = process.argv.indexOf('--plant'), pl = P > 0 ? process.argv[P + 1] : '', x = routes(+process.argv[2] || 3000, pl === 'tight' ? .1 : pl === 'loose' ? 10 : pl === 'wide' ? 1 / .6 : 1); x.bad.forEach(b => console.log('FAIL ' + b)); console.log(`t5 routes: ${x.problems} problems of ${x.types} types, ${x.routes} routes right, ${x.traps} traps refused, ${x.bad.length} faults`); process.exit(x.bad.length ? 1 : 0); }
