@@ -36,7 +36,8 @@ const CSS = `.jo .edge{stroke:var(--jo-top);stroke-width:1.2;stroke-linejoin:rou
 .jo .fly{transform:translate(150px,-58px)}.jo.m-fly .fly{transform:none;transition:transform 8.5s linear}
 .jo .lev{transform:rotate(38deg)}.jo.m-push .lev{transform:rotate(-34deg);transition:transform .5s ease-in-out}
 .jo.m-turn .rot{animation:f4-turn 7s cubic-bezier(.5,0,.8,.6) both}@keyframes f4-turn{to{transform:rotate(1500deg)}}
-.jo .up{transform:translate(70px,46px)}.jo.m-up .up{transform:translate(-26px,-22px);transition:transform 4s ease-in}`;
+.jo .up{transform:translate(70px,46px)}.jo.m-up .up{transform:translate(-26px,-22px);transition:transform 4s ease-in}
+@media (max-height:480px) and (min-width:560px){.jo:not(.o-end) .o-words{--pan:color-mix(in srgb,var(--jo-top) 82%,transparent);background:var(--pan);box-shadow:0 0 0 10px var(--pan);border-radius:2px}}`;   /* a phone held sideways: the words stand beside the picture, on the bright evening sky, so they get a dark panel */
 
 window.JetOpen.make({ id: 'f4', lines: LINES, end: 28.6, css: CSS, voice: () => window.F4_OPEN_VOICE, scenes: { down: DOWN, levers: LEVERS, fan: FAN, away: AWAY, ask: ASK },
   safe: { from: 1, to: 4, text: 'Normal and safe. Every crew practises it.' },
