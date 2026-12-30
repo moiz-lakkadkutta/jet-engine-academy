@@ -79,7 +79,7 @@ const S = [
   more: `The simple model gives each carbon one oxygen atom first. What is left goes to the hydrogen, and then to the carbon monoxide. With φ = 2 the same air then gives about ${f(third)} percent less heat than with φ = 1. Carbon monoxide, CO, is a poisonous gas that can still burn. It leaves with energy that the engine never gets.` },
 { ch: 5, pic: P.why, get picNarrow() { return P.phone(P.why, P.whyAskShort); },
   ask: { q: 'An engine takes in more than twice the air its fuel needs, and still makes smoke. How can that be?', choices: ['Not all of the air is where the fuel is', 'So much air cools the fuel, and it cannot burn', 'The fuel is dirty, and the dirt leaves as smoke'], ans: 0,
-    whyNot: ['', 'The fuel does burn: the engine is running. Look at where the air goes in, and where the fuel does.', 'Clean fuel can smoke too: smoke is mostly carbon, and the fuel itself is mostly carbon. Look at where the air goes in, and where the fuel does.'],
+    whyNot: ['', 'The fuel does burn: the engine is running. Look at where the air goes in, and where the fuel does.', 'Clean fuel can smoke too: smoke is mostly carbon, and so is the fuel. Look at where the air goes in.'],
     hints: ['φ counts all the air and all the fuel. Do they all meet at the same place?'],
     why: 'The fuel goes in at the front. Most of the air joins later, further back. So the front can be rich, although the whole combustor is lean.' },
   tone: 'curious', say: 'The old jets left long, black trails of smoke. Smoke is mostly carbon that did not burn. But our engine has more than twice the air it needs... and an engine like that can still smoke. How can that be?',
