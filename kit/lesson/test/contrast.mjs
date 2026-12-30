@@ -44,7 +44,13 @@ async function run(u, w, h, theme) {
   if (J.pre.length) { await open('#review'); await scan('Review'); await begin(); await scan('Review, a question'); await miss(); await scan('Review, a miss'); }
   for (const id of J.skills) for (const stage of [0, 1, 2]) { await open('#practise', seed(id, stage)); await begin(); await scan(`Practise ${id}`);
     await pg.evaluate(() => document.querySelectorAll('.u-part:not([hidden]) .item .tool').forEach(e => e.offsetParent && e.click())); if (await miss()) await scan(`Practise ${id}, a miss`); for (let k = 0; k < 8 && await miss(); k++); await scan(`Practise ${id}, the solution`); }
-  await open('#do'); await scan('Do'); await begin(); { const i = pg.locator('#do form.predict input, .u-part:not([hidden]) form.predict input'); if (await i.count() && await i.first().isVisible()) { await i.first().fill('10'); await i.first().press('Enter'); await pg.waitForTimeout(150); } } await scan('Do, after a prediction');
+  await open('#do'); await scan('Do'); await begin(); {
+    /* a prediction the task takes: the model's middle value in the last box (m2's first box asks for a choice), or one of the choices (m4). Only a locked one counts: a refused value leaves the state after it unread */
+    const box = pg.locator('#do form.predict input'), pick = pg.locator('#do .predict .choices button'), locked = async () => await box.count() ? await box.last().isDisabled() : await pick.count() > 0 && await pick.evaluateAll(B => B.every(b => b.disabled || b.getAttribute('aria-disabled') === 'true'));
+    const n = await box.count(), at = await pg.evaluate(() => { const g = document.querySelector('#do input[type=range]'), m = Math.ceil(document.querySelectorAll('#do .stg button').length / 2) || 1; return g ? { mid: Math.round((+g.min + +g.max) / 2), max: +g.max, m } : null; });
+    if (n && at) for (const v of [at.mid, Math.round(at.max * .95), Math.round(at.max * .8)]) { if (await locked()) break; for (let k = 0; k < n - 1; k++) await box.nth(k).fill(String(at.m)); await box.last().fill(String(v)); await box.last().press('Enter'); await pg.waitForTimeout(150); }
+    else if (await pick.count()) { await pick.first().click(); await pg.waitForTimeout(150); }
+    ok(await locked(), `${u.unit} ${w}x${h} ${theme}: a prediction is saved in the Do (typed or chosen), so the state after it is read`); } await scan('Do, after a prediction');
   await open('', seed(null, 0, Object.fromEntries(['check', 'watch', 'design', 'do'].map(k => [`${J.id}.${k}`, true])))); await scan('home, every skill mastered');
   await open('#watch'); const n = await pg.evaluate(() => LESSON.steps.length); for (let i = 0; i < n; i++) { await pg.evaluate(k => __lesson.go(k), i); await scan(`Watch step ${i + 1}`); }
   await pg.click('#next', { timeout: 2000 }).catch(() => {}); await scan('Watch, after the last step');
