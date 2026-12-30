@@ -282,6 +282,9 @@
     t4: Object.freeze({ id: 't4', title: 'The tube that feels speed', minutes: 60, skills: Object.freeze(['t4.depth', 't4.column', 't4.speed', 't4.throat', 't4.derive']),
       deep: Object.freeze([]), gate: Object.freeze(['t4.design']),
       page: 'modules/02-thermofluids/units/t4.html' }),
+    c5: Object.freeze({ id: 'c5', title: 'The price of every squeeze', minutes: 57, skills: Object.freeze(['c5.exit', 'c5.meas', 'c5.poly', 'c5.turb', 'c5.derive']),
+      deep: Object.freeze([]), gate: Object.freeze(['c5.design']),
+      page: 'modules/03-cycle-and-performance/units/c5.html' }),
     /* f3: title is the unit's h1; minutes the way through it once: its review, its Watch, three right answers for each of its six skills, its Do (counted in its LOG.md) */
     f3: Object.freeze({ id: 'f3', title: 'Push it down, it moves to the side', minutes: 65, skills: Object.freeze(['f3.add', 'f3.rel', 'f3.dot', 'f3.mat', 'f3.eig', 'f3.derive']),
       deep: Object.freeze([]), gate: Object.freeze(['f3.design']),

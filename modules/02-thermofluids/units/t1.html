@@ -1664,6 +1664,9 @@ header .hkeys{display:none;font-size:var(--fs-min);color:var(--ink-3)}
     t4: Object.freeze({ id: 't4', title: 'The tube that feels speed', minutes: 60, skills: Object.freeze(['t4.depth', 't4.column', 't4.speed', 't4.throat', 't4.derive']),
       deep: Object.freeze([]), gate: Object.freeze(['t4.design']),
       page: 'modules/02-thermofluids/units/t4.html' }),
+    c5: Object.freeze({ id: 'c5', title: 'The price of every squeeze', minutes: 57, skills: Object.freeze(['c5.exit', 'c5.meas', 'c5.poly', 'c5.turb', 'c5.derive']),
+      deep: Object.freeze([]), gate: Object.freeze(['c5.design']),
+      page: 'modules/03-cycle-and-performance/units/c5.html' }),
 
     f3: Object.freeze({ id: 'f3', title: 'Push it down, it moves to the side', minutes: 65, skills: Object.freeze(['f3.add', 'f3.rel', 'f3.dot', 'f3.mat', 'f3.eig', 'f3.derive']),
       deep: Object.freeze([]), gate: Object.freeze(['f3.design']),
@@ -4508,6 +4511,8 @@ const tc = v => Math.max(Math.abs(v) * 0.002, s3(v) * 1.001);
 
 const CP1 = 'You used cp = 1 kJ/(kg·K), or the rise alone. Close, but 0.45 % off: use the cp given.';
 
+const RISE = 'That is the rise alone, as if cp were 1 kJ/(kg·K). Multiply it by the cp given: this gas needs more than twice as much work as air.';
+
 S['t1.work'] = {
   title: 'Work per kilogram from a temperature rise', unit: 't1',
   gen(r, o) {
@@ -4532,12 +4537,12 @@ S['t1.work'] = {
     givens = [['in', Tin, u], ['out', Tout, u], ['cp', c, 'J/(kg·K)']];
     const traps = [[c * (dT + K0) / 1000, 'You added 273.15 to the rise. A difference is the same in kelvin and in °C: no conversion.'], [w * 1000, 'That is in J/kg. Divide by 1,000 for kJ/kg.'],
       [c * (Tout + (inC ? K0 : 0)) / 1000, 'That is cp × the exit temperature alone. The work goes with the rise, out minus in.'], [dT * 1000 / c, 'Multiply by cp, do not divide.'],
-      [dT, CP1]];
+      [dT, gas === 'air' ? CP1 : RISE]];
     if (gas === 'air') traps.push([CV * dT / 1000, `That used cv (${sig(CV, 4)} J/(kg·K)). Flowing air also carries the push pv, so it takes cp.`]);
     else traps.push([cp * dT / 1000, 'That used air’s cp. This gas has its own cp, given in the problem.']);
     return { ctx, givens,
       steps: [{ label: 'Temperature rise', show: `ΔT = ${sig(Tout)} − ${sig(Tin)} ${u}`, v: dT, unit: 'K', traps: [[dT + K0, 'A difference needs no conversion: a rise in °C is the same number of kelvin.']] },
-              { label: 'Work per kg', show: `w = cp × ΔT = ${sig(c, 5)} J/(kg·K) × ${sig(dT)} K ÷ 1,000 J/kJ`, v: w, unit: 'kJ/kg', tol: tc(w), traps: [[dT, CP1]] }],
+              { label: 'Work per kg', show: `w = cp × ΔT = ${sig(c, 5)} J/(kg·K) × ${sig(dT)} K ÷ 1,000 J/kJ`, v: w, unit: 'kJ/kg', tol: tc(w), traps: [[dT, gas === 'air' ? CP1 : RISE]] }],
       ask: 'Work w', ans: w, unit: 'kJ/kg', tol: rel(w, 0.002), traps,
       hints: ['First law for steady flow, no heat: w = h₂ − h₁ = cp(T₂ − T₁).', 'Find the rise, multiply by cp, then ÷ 1,000 for kJ/kg.'], sense };
   },

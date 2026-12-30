@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>c5 · The price of every squeeze · unit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../../kit/ui/tokens.css">
+<script src="../../../../kit/lesson/paths.js"></script>
+<script>JetLessonPaths.loadRuntime('player.css');</script>
+<style>
+  body{display:block}
+  .wrap{max-width:880px;margin:0 auto;padding:var(--sp-5) var(--sp-4) var(--sp-6)}
+  .top{display:flex;align-items:baseline;gap:var(--sp-3);flex-wrap:wrap;align-self:stretch}
+  .top h1{font-family:var(--f-serif);font-weight:400;font-size:var(--fs-display);margin:0;flex:1}
+  .top a{color:var(--ink-2);display:inline-flex;align-items:center;min-height:44px}
+  .uid{font-family:var(--f-mono);font-size:.8em;letter-spacing:.02em}
+  .lede{color:var(--ink-2);line-height:1.55;margin:var(--sp-3) 0 var(--sp-4)}
+  .due{display:block;padding:var(--sp-3) var(--sp-4);border-radius:var(--r-m);border:1px solid var(--accent);color:var(--ink);text-decoration:none;margin-bottom:var(--sp-4)}
+  .due[hidden]{display:none}
+  ol.parts{list-style:none;padding:0;margin:0 0 var(--sp-5);display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2);align-self:stretch}
+  ol.parts a{display:block;padding:var(--sp-2) var(--sp-3);border-radius:var(--r-m);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:var(--fs-min);line-height:1.35}
+  ol.parts a b{display:block;font-size:var(--fs-body)}
+  ol.parts a.ok{border-color:var(--ink-2);background:var(--stage-raise)}
+  ol.parts a.ok b::after{content:" ✓";color:var(--accent-text)}
+  @media (max-width:600px){ol.parts{grid-template-columns:1fr 1fr}}
+  section.part{margin:var(--sp-6) 0;scroll-margin-top:var(--sp-4);align-self:stretch}
+  .mount > .btn{text-align:center;padding:10px var(--sp-4);line-height:1.3}   /* a label that wraps on a phone keeps room inside its pill */
+  section.part h2{font-size:var(--fs-h3);font-weight:600;margin:0 0 var(--sp-1)}
+  section.part .why{color:var(--ink-2);margin:0 0 var(--sp-3);font-size:var(--fs-body);line-height:1.5}
+  .mount{display:flex;justify-content:center}
+  .gate{color:var(--ink-2);line-height:1.55;border-top:1px solid var(--line);padding-top:var(--sp-4)}
+  .gate:focus{outline:none;box-shadow:var(--focus-ring);border-radius:6px;padding-left:var(--sp-3);padding-right:var(--sp-3)}   /* reached by a link: focus shows */
+  .gate .gh{font-size:var(--fs-h3);font-weight:600;margin:0 0 var(--sp-2);color:var(--ink)}   /* the same rank as the other sections */
+  .gate .skills{display:grid;gap:6px;margin:var(--sp-3) 0;padding:0;list-style:none}
+  .gate .skills li{display:flex;gap:var(--sp-3);font-size:var(--fs-body)}
+  @media (max-width:700px){.gate .skills li{flex-direction:column;gap:2px}.gate .skills li .st{color:var(--ink-3)}}
+  .gate .skills li span:first-child{flex:1}
+  .opt{font-size:var(--fs-min);font-weight:400;color:var(--ink-3);border:1px solid var(--line);border-radius:var(--r-pill);padding:0 var(--sp-2);margin-left:var(--sp-2)}
+  .key{margin:var(--sp-5) 0;color:var(--ink-2);line-height:1.5;align-self:stretch}
+  .key summary{cursor:pointer;color:var(--ink);font-weight:600}
+  .key dl{display:grid;grid-template-columns:9em 1fr;gap:var(--sp-2) var(--sp-3);margin:var(--sp-3) 0 0;font-size:var(--fs-min)}
+  .key dt{color:var(--ink);font-weight:600}.key dd{margin:0}
+  @media (max-width:600px){.key dl{grid-template-columns:1fr}.key dd{margin-bottom:var(--sp-2)}}
+  .key ol{margin:var(--sp-3) 0;padding-left:1.4em;font-size:var(--fs-body)}.key ol li{margin-bottom:var(--sp-2)}
+  .key h3{font-size:var(--fs-body);color:var(--ink);margin:var(--sp-4) 0 var(--sp-2)}
+  .key .tw{overflow-x:auto}
+  .key table{border-collapse:collapse;font-size:var(--fs-min);min-width:100%}
+  .key th,.key td{text-align:left;padding:var(--sp-1) var(--sp-3) var(--sp-1) 0;border-bottom:1px solid var(--line);vertical-align:top}
+  .key th{color:var(--ink);font-weight:600}
+  .gate .res{margin:var(--sp-3) 0}
+  .mini-link{min-height:44px;background:none;border:none;color:var(--ink-3);text-decoration:underline;cursor:pointer;font:inherit;font-size:var(--fs-min)}
+</style>
+<script src="../../../../kit/story/story.js"></script><script src="../../../../kit/course/concepts.js"></script><script src="../../../../kit/course/course.js"></script>
+<script src="../../../../kit/reference/reference.js"></script>
+<script>JetLessonPaths.loadRuntime('player.js', 'skills-runtime.js'); JetLessonPaths.loadUnit('modules/03-cycle-and-performance/lessons/c2/skills.js', 'modules/02-thermofluids/lessons/t1/skills.js');</script>
+<script src="skills.js"></script>
+<script>JetLessonPaths.loadRuntime('practice.js');</script>
+<script src="calc.js"></script>
+<script src="../../../../kit/ui/temp.js"></script>
+<script src="../../../../kit/lesson/pics.js"></script>
+<script src="pics/common.js"></script><script src="pics/squeeze.js"></script><script src="pics/do.js"></script>
+<script src="do.js"></script>
+<script src="../../../../kit/fun/missions.js"></script><script src="../../../../kit/fun/short.js"></script><script src="fun/machine.js"></script><script src="fun/missions.js"></script>
+<link rel="stylesheet" href="../../../../kit/fun/look.css"><link rel="stylesheet" href="fun/look.css">
+<script src="../../../../kit/fun/open.js"></script><script src="fun/open-voice.js"></script><script src="fun/open.js"></script>
+</head>
+<body>
+<!-- c5 unit page, from the m1 template (tools/new-unit.mjs): Check, Watch, Practise, Do. The numbers come from calc.js. -->
+<a class="skip" href="#parts">Skip to the unit’s parts</a>
+<main class="wrap" id="main">
+  <div class="top"><h1><span class="uid">c5</span> · The price of every squeeze</h1><a data-unit-href="docs/lessons/index.html">All units</a></div>
+  <p class="lede" id="lede"></p>
+  <a class="due" id="due" data-unit-href="docs/lessons/review/index.html" hidden></a>
+  <ol class="parts" id="parts"></ol>
+
+  <section class="part" id="check"><h2>1 · Check what you already know</h2><p class="why">2 questions from earlier units, on your own. About 3 min. If you miss one, you get a link to the lesson that teaches it.</p><div class="mount"></div></section>
+  <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">About 14 min with the questions; 4 min to listen. You find out how hot a real squeeze makes the air, what happens when many steps follow each other, and write the rule that engineers use.</p><div class="mount"><a class="btn primary" href="watch.html">▶ Watch: The price of every squeeze</a></div></section>
+  <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">Five missions, one for each skill. Three right answers finish a mission and build a part of an engine from 1903. A miss costs nothing. Your progress saves on this device, so stop whenever you like: one mission is enough for today. About 30 min for all five, about 6 min each. To master a skill, practise more until it sticks. That is extra. Each skill starts as a worked example, then guided, then on your own. Three clean answers on your own master it, and every type of problem in the skill must be done clean once; a guided one counts too. A right answer on a later try, or with a hint, counts for the mission, but not for mastery.</p><div class="mount"></div></section>
+  <section class="part" id="do"><h2>4 · Do: Hot day, same metal</h2><p class="why">Predict how hard ESN 011 may squeeze on a hot runway, check it by hand, then test it on a live model. About 10 min.</p><div class="mount"></div></section>
+
+  <section class="gate" id="gate" aria-labelledby="gh"></section>
+  <details class="key" id="outcomes"><summary>Learning outcomes, textbook chapters and notation</summary>
+    <h3>When you master this unit, you can</h3>
+    <ol>
+      <li>Find the exit temperature of a real compressor, and the work it takes, from its isentropic efficiency, for one step and for two. <span class="opt">Exit temperature of a real compressor</span></li>
+      <li>Find an efficiency from measured temperatures, for a compressor and for a turbine. <span class="opt">Efficiency from measured temperatures</span></li>
+      <li>Use the small-step (polytropic) efficiency: find an exit temperature, the efficiency of the whole, and the highest pressure ratio that a temperature allows. <span class="opt">From small-step efficiency to the whole</span></li>
+      <li>Find the exit temperature and the work of a real turbine. <span class="opt">Turbine exit temperature with losses</span></li>
+      <li>Rearrange and derive these formulas yourself. <span class="opt">Rearrange and derive</span></li>
+      <li>Use them together: find how hard a compressor may squeeze on a hot day. <span class="opt">Design task</span></li>
+    </ol>
+    <p>How mastery is shown: every skill needs three clean answers on your own (right on the first try, with no hints and no worked solution), on fresh numbers. Every type of problem in the skill must also be done clean once, and a guided one counts too. The unit also needs the design task. Mastered skills come back for review after 1, 3, 10, 30 and 60 days.</p>
+
+    <h3>Where this is in the textbooks</h3>
+    <div class="tw"><table>
+      <thead><tr><th scope="col">Topic</th><th scope="col">Saravanamuttoo et al., Gas Turbine Theory</th></tr></thead>
+      <tbody>
+        <tr><td>Isentropic efficiency of a compressor and a turbine</td><td>ch. 2, methods of accounting for component losses</td></tr>
+        <tr><td>Small-step (polytropic) efficiency, and why the whole differs</td><td>ch. 2, methods of accounting for component losses</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>If your textbook uses other symbols</h3>
+    <div class="tw"><table>
+      <thead><tr><th scope="col">Here</th><th scope="col">In textbooks</th></tr></thead>
+      <tbody>
+        <tr><td>η of the whole</td><td>η with subscript c for a compressor and t for a turbine: isentropic or adiabatic efficiency.</td></tr>
+        <tr><td>e of a small step</td><td>η with subscript ∞, or e with subscripts c and t: polytropic or small-stage efficiency.</td></tr>
+        <tr><td>k</td><td>(γ − 1)/γ. Then k ÷ e is often written (n − 1)/n, and n is called the polytropic index.</td></tr>
+        <tr><td>Ts, the perfect exit</td><td>T₂ with a dash or with an s.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>More about these ideas</h3>
+    <ul>
+      <li>Every temperature in this unit is a total temperature: the one the air has when it is brought to rest without losing heat.</li>
+      <li>This unit keeps cp and k the same at every temperature, so that you can work by hand. In real air cp grows as it gets hotter. That is why the course’s engine model gives about <span id="t3real"></span> K behind the compressor at take-off, and the simple sum here <span id="t2one"></span> K. The small-step efficiency is the same in both.</li>
+      <li>Some machines cool the air between two compressors. Then the second one no longer pays for the waste of the first. An airliner’s engine has no room for such a cooler.</li>
+      <li>Losses in the burner and the ducts, and friction in the bearings, are not in this unit. Unit c6 puts them all together.</li>
+    </ul>
+
+    <h3>Sources</h3>
+    <ul>
+      <li>ESN 011’s numbers come from the course reference engine, JetRef. ESN 011’s numbers on this page and in the lesson are computed from it, never typed in.</li>
+      <li>The air reaches ESN 011’s high-pressure compressor at 377.6 K at take-off: the value of the course engine model, taken as a fixed number here.</li>
+      <li>The limit of 950 K in the design task is made up for the task. It is not a real limit of ESN 011, whose air leaves at about 938 K in this simple sum on a normal day. On the hot runway the air at the compressor’s inlet is hotter in the same proportion as the air outside.</li>
+      <li>The opening: L. E. Bakken and others, “Centenary of the First Gas Turbine to Give Net Power Output: A Tribute to Ægidius Elling”, ASME paper GT2004-53211 (its abstract); the Norwegian encyclopedia <i>Store norske leksikon</i>, “Ægidius Elling”; the magazine <i>Teknisk Ukeblad</i>, 19 February 2003; and the Norwegian University of Science and Technology, NTNU.</li>
+      <li>The textbook in the table above.</li>
+    </ul>
+  </details>
+  <details class="key" id="key"><summary>Symbols and words used in this unit</summary>
+    <dl>
+      <dt>T₁, T₂</dt><dd>the temperature going in and coming out, in kelvin. They are total temperatures.</dd>
+      <dt>Ts</dt><dd>the temperature after a perfect squeeze, or after a perfect turbine, between the same two pressures.</dd>
+      <dt>PR (pressure ratio)</dt><dd>how many times the total pressure changes. Compressor: out ÷ in. Turbine: in ÷ out. So it is always above 1.</dd>
+      <dt>Perfect</dt><dd>no friction, no disorder in the air, and no heat in or out: no entropy is made (unit t2).</dd>
+      <dt>η (eta)</dt><dd>isentropic efficiency: how good the whole machine is, beside a perfect one. Compressor: perfect rise ÷ real rise. Turbine: real fall ÷ perfect fall. Type n.</dd>
+      <dt>e</dt><dd>polytropic efficiency: how good one very small step is.</dd>
+      <dt>k</dt><dd>the exponent that links pressure and temperature: (γ − 1)/γ. About 0.2857 for air and 0.2498 for hot gas. Some books write k for γ itself.</dd>
+      <dt>γ (gamma)</dt><dd>a number of the gas: 1.4 for air, 1.333 for hot gas (unit c2).</dd>
+      <dt>cp</dt><dd>the heat that warms one kilogram by one kelvin at constant pressure: about 1.005 kJ/(kg·K) for air, 1.148 for hot gas.</dd>
+      <dt>w</dt><dd>work for each kilogram, kJ/kg: cp × the change in temperature (unit t1).</dd>
+      <dt>Rise, fall</dt><dd>how many kelvin the temperature goes up or down.</dd>
+      <dt>Step</dt><dd>one part of a longer squeeze. In a real compressor it is a stage: one ring of moving blades and one ring that stands still. The step of 4 times in the example would be several stages.</dd>
+      <dt>High-pressure compressor</dt><dd>the last compressor before the fire.</dd>
+      <dt>Turbocharger</dt><dd>a small compressor and a small turbine on one shaft, on a car’s engine. The exhaust gas drives the turbine, and the turbine drives the compressor.</dd>
+      <dt>Clean answer</dt><dd>right on the first try, with no hints and no worked solution. Three clean answers on your own master a skill. Every type of problem in the skill must also be done clean once, and a guided one counts too.</dd>
+    </dl>
+  </details>
+
+</main>
+<script>
+(function () {
+  const P = window.JetPractice, SK = window.JetSkills, M = window.C5, f = window.LP.f;
+  const PRE = ['c2.squeeze','t1.work'], SKILLS = ['c5.exit','c5.meas','c5.poly','c5.turb','c5.derive'];
+  const $ = s => document.querySelector(s);
+  $('#lede').textContent = `At take-off, the last compressor in ESN 011, this course’s example engine, squeezes air to ${f(M.PR, 2)} times its pressure. No real squeeze is perfect. Find out how much one wastes, and how engineers count it. Work through the parts in order.`;
+  $('#t3real').textContent = f(M.T3real); $('#t2one').textContent = f(M.E.T2);
+
+  // when mastered skills next come back, in words: "tomorrow, 3 skills"
+  const nextReview = () => { const ds = Object.values(P.state().skills).filter(s => s.mastered && s.due).map(s => Math.max(1, Math.round((s.due - Date.now()) / 864e5))); if (!ds.length) return ''; const d = Math.min(...ds), n = ds.filter(x => x === d).length; return `${d === 1 ? 'tomorrow' : 'in ' + d + ' days'}, ${n} skill${n > 1 ? 's' : ''}`; };
+  // the learner's record, in numbers; the clean share leaves out worked examples (their steps are shown)
+  const results = () => {
+    const ss = SKILLS.map(id => P.skill(id)), sum = k => ss.reduce((a, s) => a + (s[k] || 0), 0);
+    const t = sum('tries'), r = sum('right'), n = sum('counted'), c = sum('clean');
+    if (!t) return '';
+    return `<p class="res"><strong>Your results:</strong> ${t} answer${t > 1 ? 's' : ''}, ${r} right in the end. ${n ? `Outside the worked examples, ${c} of ${n} clean (right on the first try, with no hint and no worked solution): ${Math.round(100 * c / n)} %.` : ''}</p>`;
+  };
+  const status = () => {
+    const st = P.state(), m = SKILLS.filter(id => P.skill(id).mastered).length;
+    const parts = [...(PRE.length ? [['check', 'Check', st.done['c5.check'], st.done['c5.check'] ? 'done' : 'earlier skills']] : []), ['watch', 'Watch', st.done['c5.watch'], st.done['c5.watch'] ? 'watched' : '≈ 14 min'], ['practise', 'Practise', m === SKILLS.length, `${m} of ${SKILLS.length} mastered`], ['do', 'Do', st.done['c5.design'], st.done['c5.design'] ? 'passed' : 'design task']];
+    $('#parts').innerHTML = parts.map(([id, t, ok, sub], i) => `<li><a href="#${id}" class="${ok ? 'ok' : ''}"><b>${i + 1} · ${t}</b>${sub}</a></li>`).join('');
+    const due = P.due().length, nr = nextReview();
+    $('#due').hidden = !due && !nr; $('#due').innerHTML = due ? `<strong>${due} to review today</strong>: skills you mastered earlier, mixed. About ${Math.max(2, due)} min ›` : `<strong>Next review: ${nr}</strong>. Come back then: the review page will be ready ›`;
+    const all = m === SKILLS.length && st.done['c5.design'];
+    if (all && !st.done['c5.mastered']) P.mark('c5.mastered');
+    $('#gate').innerHTML = `<h2 class="gh" id="gh">Your progress</h2><p><strong>${all ? 'Unit mastered.' : 'To master this unit'}</strong> ${all ? 'Every skill now comes back for review after 1, 3, 10, 30 and 60 days.' : 'get each skill right three times on your own (right on the first try, no help), and pass the design task. Every type of problem in the skill must also be done clean once, and a guided one counts too.'}</p>
+      <ul class="skills">${SKILLS.map(id => { const s = P.skill(id); return `<li><span>${P.ring(id)}${SK[id].title}<span class="vh">: </span></span><span class="st">${s.mastered ? 'mastered ✓' : ['worked example', SK[id].kind === 'formula' ? 'first step shown' : 'guided', 'on your own'][Math.min(s.stage, 2)] + ` · <span role="img" aria-label="${s.streak} of 3 clean answers on your own">${'●'.repeat(s.streak)}${'○'.repeat(3 - s.streak)}</span>`}${s.counted ? ` · ${s.clean || 0} of ${s.counted} clean` : ''}</span></li>`; }).join('')}<li><span>Design task</span><span>${st.done['c5.design'] ? 'passed ✓' : 'not yet'}</span></li></ul>${results()}
+      <button class="mini-link" id="reset">Reset my progress for all units</button>`;
+    $('#reset').onclick = () => { if (confirmReset()) { P.reset(); C5Do.forget(); location.reload(); } };
+  };
+  // two clicks to reset, no browser dialog
+  let armed = false; const confirmReset = () => { if (armed) return true; armed = true; $('#reset').textContent = 'Click again to wipe all progress'; return false; };
+  P.on(status); status();
+
+  const startBtn = (sel, label, fn) => { const m = $(sel + ' .mount'); if (!m) return; m.innerHTML = `<button class="btn primary">${label}</button>`; m.firstChild.onclick = () => fn(m); };
+  const st0 = P.state().done;
+  if (PRE.length) startBtn('#check', st0['c5.check'] ? 'Check done ✓ · take it again' : 'Start the check', m => P.check(m, PRE, { key: 'c5.check' }));
+  const mm = SKILLS.filter(id => P.skill(id).mastered).length;
+  startBtn('#practise', mm === SKILLS.length ? 'All mastered ✓ · practise again' : mm ? `Continue practising (${mm} of ${SKILLS.length} mastered)` : 'Start practising', m => P.ladder(m, SKILLS, { next: () => P.state().done['c5.design'] ? { href: '#gate', label: 'Unit mastered: see your progress ›' } : { href: '#do', label: 'Next: the design task ›' } }));
+  // a link to a part puts focus in it: its first live control, so the next Tab is there
+  addEventListener('hashchange', () => { if (!/^#(practise|do|gate|check)$/.test(location.hash)) return; const sec = $(location.hash); if (!sec) return; if (location.hash === '#gate') { sec.tabIndex = -1; sec.focus(); return; } const t = ['.endcard a', '.mount .go:not([hidden])', '.mount input:not(:disabled)', '.mount a.btn', '.mount button:not(:disabled)'].map(q => sec.querySelector(q)).find(Boolean); if (t) t.focus(); });
+  // the Symbols link in the lesson header opens the key
+  const openKey = () => { if (location.hash === '#key') { $('#key').open = true; $('#key summary').focus(); } };
+  addEventListener('hashchange', openKey); openKey();
+
+  /* the design task (do.js): the highest pressure ratio, to one decimal, that keeps the air within the metal's limit on the hot day */
+  const A = M.A, X = M.D, ANS = X.ANS, L = f(A.LIMIT), d1 = v => v.toFixed(1), row = (k, v, u, ok) => [k, v, u, ok], T = r => M.poly(X.T1, r, M.e), k = f(M.k, 4), y = M.e / M.k, exact = v => Math.abs(v - X.rMax) < 0.03 || v === ANS;
+  const endHTML = () => { const n = SKILLS.filter(id => P.skill(id).mastered).length, all = n === SKILLS.length, fun = window.JetFun && JetFun.finished, fin = fun ? SKILLS.filter(id => JetFun.finished(id)).length : 0;   /* the lesson's plain page has no missions */
+     return `<p role="status"><strong>Design task passed ✓ ESN 011 may take off.</strong> ${all ? 'Every skill is mastered too: the unit is mastered.' : `${!fun ? '' : fin === SKILLS.length ? 'All five missions are finished too. ' : `Missions finished: ${fin} of ${SKILLS.length}. `}You used the whole unit in one design. If you want more: master the skills in Practise, ${n} of ${SKILLS.length} so far. Your progress is saved.`}</p><p class="ways"><a class="btn primary" href="${all ? '#gate' : '#practise'}">${all ? 'See your progress ›' : 'Back to Practise ›'}</a></p>`; };
+  startBtn('#do', st0['c5.design'] ? 'Design task passed ✓ · open it again' : 'Open the design task', m => C5Do(m, {
+    heading: 'Test it on the live model', digits: 1, near: '0.1', far: '1',
+    brief: `A runway in summer: ${f(A.T_HOT - 273.15)} °C. The air now reaches ESN 011’s high-pressure compressor at ${d1(X.T1)} K instead of ${d1(A.T25)} K. In this task, the last disc allows air of <strong>${L} K</strong> at most: a made-up limit, a little above ESN 011’s normal take-off. The compressor’s small-step efficiency e is ${f(M.e, 3)}, and k = ${k}.</p><p class="ctx"><strong>What is the highest pressure ratio, with one decimal, that keeps the air within the limit?</strong></p><p class="ctx">Predict first. A good guess is fine.`,
+    unit: '', vals: [['T₁ in', X.T1, 'K'], ['limit', A.LIMIT, 'K'], ['e', M.e, ''], ['k', +k, '']],
+    predict: { label: 'Your prediction of the pressure ratio', check: v => v < A.R_LO ? `The model starts at ${A.R_LO}. The metal allows more. Predict a bigger number.` : v > A.R_HI ? `The model stops at ${A.R_HI}. Even on a normal day this compressor squeezes ${f(M.PR, 2)} times. Predict a smaller number.` : '' },
+    hand: v => { const tau = X.tau, R = X.rMax, at = +R.toFixed(2), w = 100 * M.whole(at, M.e), a = Math.pow(at, M.k), b = Math.pow(at, M.k / M.e), last = { head: 'How good is the whole compressor there?', given: [['pressure ratio', f(at, 2)], ['e', f(M.e, 3)], ['k', k]], work: `Perfect: ${f(at, 2)}^${k} = ${f(a, 4)}. Real: ${f(at, 2)}^(${k} ÷ ${f(M.e, 3)}) = ${f(b, 4)}. (${f(a, 4)} − 1) ÷ (${f(b, 4)} − 1) × 100 = ${f(w, 1)} %.`, label: `At a pressure ratio of ${f(at, 2)}, what is the isentropic efficiency of the whole? η =`, unit: '%', ans: w, tol: 0.5, help: 'Find both temperature ratios, PR^k and PR^(k ÷ e). Take 1 from each. Then perfect ÷ real.',
+        traps: [[100 * M.e, 'That is one small step. The whole is lower.'], [1e4 / w, 'Turned over: the perfect rise goes on top.'], [100 * a / b, 'Take 1 from each ratio first: compare the rises.'], [w / 100, 'That is the share. Multiply by 100 for a percentage.']], right: `${f(w, 1)} %, below the ${f(100 * M.e, 1)} % of each small step: the later steps pay for the waste of the earlier ones. Now the live model: which pressure ratio with one decimal is the highest that stays within the limit?` };
+      if (exact(v)) return [last];   // the prediction is the answer already: the first two steps would only find it again
+      return [{ head: 'How much hotter may the air get?', given: [['T₁ in', `${d1(X.T1)} K`], ['limit', `${L} K`]], work: `${L} ÷ ${d1(X.T1)} = ${f(tau, 4)}.`, label: 'What is the highest temperature ratio? T₂ ÷ T₁ =', unit: '', ans: tau, tol: 0.006, help: 'Divide the limit by the temperature going in. Both are in kelvin.',
+          traps: [[1 / tau, 'Turned over: the hot exit goes on top.'], [A.LIMIT / A.T25, `That is a normal day. Today the air comes in at ${d1(X.T1)} K.`], [A.LIMIT - X.T1, 'That is the rise in kelvin. Divide, do not subtract.']], right: `${f(tau, 4)}. Keep 4 figures for the next step.` },
+        { head: 'From temperature to pressure', given: [['T₂ ÷ T₁', f(tau, 4)], ['e', f(M.e, 3)], ['k', k]], work: `${f(M.e, 3)} ÷ ${k} = ${f(y, 4)}, and ${f(tau, 4)}^${f(y, 4)} = ${f(R, 2)}.`, label: 'Which pressure ratio gives exactly that? PR =', unit: '', ans: R, tol: 0.09, help: 'Turn the rule round: PR = (T₂ ÷ T₁)^(e ÷ k).',
+          traps: [[Math.pow(tau, 1 / M.k), 'That is a perfect compressor. Losses heat the air, so it may squeeze less: the exponent is e ÷ k.'], [Math.pow(1 + (tau - 1) * M.e, 1 / M.k), `${f(M.e, 3)} is the efficiency of a small step, not of the whole. It goes into the exponent.`], [Math.pow(tau, 1 / (M.k * M.e)), 'e belongs on top: e ÷ k.'], [Math.pow(tau, M.k / M.e), 'From temperature to pressure the exponent is turned over: e ÷ k.'], [tau * y, 'e ÷ k is an exponent, not a multiplier.']], right: `${f(R, 2)}. That is the exact limit, before rounding down. Use it in the next step.` }, last]; },
+    slider: { label: 'Pressure ratio', min: A.R_LO, max: A.R_HI, step: 0.1, value: 8, unit: '' },
+    model: (r, known) => { const t = T(r), ok = t <= A.LIMIT; return { svg: C5P.doModel(r, known), short: `${d1(t)} K: ${ok ? '✓ within the limit' : '✗ too hot'}`,
+      summary: `The air leaves at ${d1(t)} kelvin, ${ok ? 'within' : 'over'} the limit.`,
+      rows: [row('Real air leaves at', d1(t), 'K', ok), row('A perfect one', d1(M.ideal(X.T1, r)), 'K'), row('Efficiency of the whole', f(100 * M.whole(r, M.e), 1), '%')] }; },
+    ask: 'Highest pressure ratio, with one decimal', answer: ANS,
+    wrong: v => v <= 1 ? 'A compressor raises the pressure: the ratio is above 1.' : Math.abs(v * 10 - Math.round(v * 10)) > 1e-6 ? `Give one decimal.${v > ANS && v < ANS + 0.1 ? ' A highest value is rounded down.' : ''}` : v > X.rMax ? `At ${d1(v)} the air leaves at ${d1(T(v))} K: too hot. Go lower.` : `At ${d1(v)} the air leaves at ${d1(T(v))} K. The metal allows a little more. Go higher.`,
+    predNote: p => { const o = Math.round((p - ANS) * 10) / 10; return `At ${d1(ANS)} the air leaves at ${d1(T(ANS))} K. At ${d1(ANS + 0.1)} it is ${d1(T(ANS + 0.1))} K: too hot. ${!o || exact(p) ? 'Your prediction was right.' : `Your prediction, ${f(p, p % 1 ? 1 : 0)}, was ${f(Math.abs(o), 1)} too ${o > 0 ? 'high' : 'low'}.`}`; },
+    explain: { need: 'Write a sentence first. It is not marked: you compare it with the full answer.', skip: 'Continue without writing', listOnly: 'A full answer names each of these:', list: 'the air starts hotter; a squeeze multiplies the temperature; so the limit comes sooner; and the losses take their share as well.', write: `First, in your own words: on a normal day the same metal allows a pressure ratio of ${d1(X.cool)}. Why less on a hot day? One or two sentences.`, q: `On a normal day the same metal allows ${d1(X.cool)}, on the hot day only ${d1(ANS)}. Why?`, ans: 0,
+      choices: ['The air starts hotter, and a squeeze multiplies that', 'The blades waste more in hot air', 'Hot air has a different k'],
+      whyNot: ['', `The small steps kept their ${f(100 * M.e, 1)} % in this task. What else changed?`, `k stayed at ${k} in this task. What else changed?`],
+      why: `The same pressure ratio multiplies the temperature by the same number. If the air starts ${f(X.T1 - A.T25)} K hotter, it ends much more than ${f(X.T1 - A.T25)} K hotter. So on a hot day an engine must squeeze less, or its metal gets too hot. Less squeeze also means less thrust. Better blades win some of it back: with small steps of ${f(100 * A.E_UP)} %, the hot day would allow ${f(Math.floor(X.better * 10) / 10, 1)}. The limit in this task is made up; a real engine’s limits are the maker’s own.` },
+    end: endHTML, done: () => P.mark('c5.design')
+  }));
+  if (location.hash === '#practise') $('#practise .mount button').click();
+})();
+</script>
+</body>
+</html>
