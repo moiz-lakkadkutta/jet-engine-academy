@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>t4 · The tube that feels speed · unit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../../../kit/ui/tokens.css">
+<script src="../../../../kit/lesson/paths.js"></script>
+<script>JetLessonPaths.loadRuntime('player.css');</script>
+<style>
+  body{display:block}
+  .wrap{max-width:880px;margin:0 auto;padding:var(--sp-5) var(--sp-4) var(--sp-6)}
+  .top{display:flex;align-items:baseline;gap:var(--sp-3);flex-wrap:wrap;align-self:stretch}
+  .top h1{font-family:var(--f-serif);font-weight:400;font-size:var(--fs-display);margin:0;flex:1}
+  .top a{color:var(--ink-2);display:inline-flex;align-items:center;min-height:44px}
+  .uid{font-family:var(--f-mono);font-size:.8em;letter-spacing:.02em}
+  .lede{color:var(--ink-2);line-height:1.55;margin:var(--sp-3) 0 var(--sp-4)}
+  .due{display:block;padding:var(--sp-3) var(--sp-4);border-radius:var(--r-m);border:1px solid var(--ink-2);color:var(--ink);text-decoration:none;margin-bottom:var(--sp-4)}
+  .due[hidden]{display:none}
+  ol.parts{list-style:none;padding:0;margin:0 0 var(--sp-5);align-self:stretch;display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2)}
+  ol.parts a{display:block;padding:var(--sp-2) var(--sp-3);border-radius:var(--r-m);border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:var(--fs-min);line-height:1.35}
+  ol.parts a b{display:block;font-size:var(--fs-body)}
+  ol.parts a.ok{border-color:var(--ink-2);background:var(--stage-raise)}
+  ol.parts a.ok b::after{content:" ✓";color:var(--ink)}
+  @media (max-width:600px){ol.parts{grid-template-columns:1fr 1fr}}
+  section.part{margin:var(--sp-6) 0;scroll-margin-top:var(--sp-4);align-self:stretch}   /* main is a centred flex column (shared player.css): every part keeps the full width, so a short part's heading is not indented */
+  section.part h2{font-size:var(--fs-h3);font-weight:600;margin:0 0 var(--sp-1)}
+  section.part .why{color:var(--ink-2);margin:0 0 var(--sp-3);font-size:var(--fs-body);line-height:1.5}
+  .mount > .btn{text-align:center;padding:10px var(--sp-4);line-height:1.3}   /* a label that wraps on a phone keeps room inside its pill */
+  .mount{display:flex;justify-content:center}
+  .gate{color:var(--ink-2);line-height:1.55;border-top:1px solid var(--line);padding-top:var(--sp-4)}
+  .gate:focus{outline:none;box-shadow:var(--focus-ring);border-radius:6px;padding-left:var(--sp-3);padding-right:var(--sp-3)}   /* reached by a link: focus shows */
+  .gate .gh{font-size:var(--fs-h3);font-weight:600;margin:0 0 var(--sp-2);color:var(--ink)}   /* the same rank as the other sections */
+  .gate .skills{display:grid;gap:6px;margin:var(--sp-3) 0;padding:0;list-style:none}
+  .gate .skills li{display:flex;gap:var(--sp-3);font-size:var(--fs-body)}
+  @media (max-width:700px){.gate .skills li{flex-direction:column;gap:2px}.gate .skills li .st{color:var(--ink-3)}}
+  .gate .skills li span:first-child{flex:1}
+  .opt{font-size:var(--fs-min);font-weight:400;color:var(--ink-3);border:1px solid var(--line);border-radius:var(--r-pill);padding:0 var(--sp-2);margin-left:var(--sp-2)}
+  .key{margin:var(--sp-5) 0;color:var(--ink-2);line-height:1.5;align-self:stretch}
+  .key summary{cursor:pointer;color:var(--ink);font-weight:600}
+  .key dl{display:grid;grid-template-columns:9em 1fr;gap:var(--sp-2) var(--sp-3);margin:var(--sp-3) 0 0;font-size:var(--fs-min)}
+  .key dt{color:var(--ink);font-weight:600}.key dd{margin:0}
+  @media (max-width:600px){.key dl{grid-template-columns:1fr}.key dd{margin-bottom:var(--sp-2)}}
+  .key ol{margin:var(--sp-3) 0;padding-left:1.4em;font-size:var(--fs-body)}.key ol li{margin-bottom:var(--sp-2)}
+  .key h3{font-size:var(--fs-body);color:var(--ink);margin:var(--sp-4) 0 var(--sp-2)}
+  .key .tw{overflow-x:auto}
+  .key table{border-collapse:collapse;font-size:var(--fs-min);min-width:100%}
+  .key th,.key td{text-align:left;padding:var(--sp-1) var(--sp-3) var(--sp-1) 0;border-bottom:1px solid var(--line);vertical-align:top}
+  .key th{color:var(--ink);font-weight:600}
+  .gate .res{margin:var(--sp-3) 0}
+  .item.design .rd.ok,.item.design .rd.no{box-shadow:none}   /* the rows say ✓ under / ✗ over in words */
+  .item.design .dh{font:600 var(--fs-body) var(--f-ui);margin:var(--sp-4) 0 var(--sp-2);line-height:1.35}
+  .item.design label.dh{display:block}
+  .item.design .fbs:empty{display:none}
+  .item.design .choices.judge{display:grid;gap:var(--sp-2)}.item.design .choices.judge button{text-align:left;padding:var(--sp-2) var(--sp-4);line-height:1.4}   /* room above and below a choice of two lines */
+  .item.design .mini.show{display:block;margin-top:var(--sp-2)}
+  .item.design .ways{display:flex;flex-wrap:wrap;gap:var(--sp-3)}
+  .item.design .tools{margin:var(--sp-3) 0}
+  @media (max-width:600px){.item.design .slider{display:grid;grid-template-columns:repeat(4,1fr);gap:var(--sp-2)}.item.design .slider>*{order:1}.item.design .slider label{grid-column:1/-1;order:0}.item.design .slider input[type=range]{grid-column:1/-1;order:5}.item.design .slider .live,.item.design .slider output{grid-column:1/-1;order:6}}
+  .item.design .mini{white-space:nowrap;min-width:48px;min-height:44px;border-radius:var(--r-pill);border:var(--s-border);background:var(--surface);color:var(--s-ink);font:600 var(--fs-min) var(--f-ui)}
+  .item.design input[type=range]{accent-color:var(--s-ink)}
+  @media (min-width:900px){.item.design .slider{position:static;background:transparent}}
+  .hand .choices{display:grid;gap:8px;margin-block:8px}
+  .fam{max-width:480px;margin-block:12px}.fam svg{width:100%;height:auto}
+  .mini-link{min-height:44px;background:none;border:none;padding-inline:0;color:var(--ink-3);text-decoration:underline;cursor:pointer;font:inherit;font-size:var(--fs-min)}
+</style>
+<script src="../../../../kit/story/story.js"></script><script src="../../../../kit/course/concepts.js"></script><script src="../../../../kit/course/course.js"></script>
+<script src="../../../../kit/reference/reference.js"></script>
+<script>JetLessonPaths.loadRuntime('player.js', 'skills-runtime.js'); JetLessonPaths.loadUnit('docs/lessons/foundations/skills.js', 'modules/02-thermofluids/lessons/t3/skills.js');</script>
+<script src="skills.js"></script>
+<script>JetLessonPaths.loadRuntime('practice.js');</script>
+<script src="calc.js"></script>
+<script src="../../../../kit/ui/temp.js"></script>
+<script src="../../../../kit/lesson/pics.js"></script>
+<script src="pics/common.js"></script>
+<script src="pics/hook.js"></script>
+<script src="pics/sym.js"></script>
+<script src="pics/do.js"></script>
+<script src="do.js"></script>
+<script src="../../../../kit/fun/missions.js"></script><script src="../../../../kit/fun/short.js"></script><script src="fun/missions.js"></script>
+<link rel="stylesheet" href="../../../../kit/fun/look.css"><link rel="stylesheet" href="fun/look.css">
+<script src="../../../../kit/fun/open.js"></script><script src="fun/open-voice.js"></script><script src="fun/open.js"></script>
+</head>
+<body>
+<!-- t4 unit page, from the m1 template (tools/new-unit.mjs): Check, Watch, Practise, Do. The numbers come from calc.js. -->
+<a class="skip" href="#parts">Skip to the unit’s parts</a>
+<main class="wrap" id="main">
+  <div class="top"><h1><span class="uid">t4</span> · The tube that feels speed</h1><a data-unit-href="docs/lessons/index.html">All units</a></div>
+  <p class="lede" id="lede"></p>
+  <a class="due" id="due" data-unit-href="docs/lessons/review/index.html" hidden></a>
+  <ol class="parts" id="parts"></ol>
+
+  <section class="part" id="check"><h2>1 · Check what you already know</h2><p class="why">2 questions from earlier units, on your own. About 3 min. If you miss one, you get a link to the lesson that teaches it.</p><div class="mount"></div></section>
+  <section class="part" id="watch"><h2>2 · Watch</h2><p class="why">About 14 min with the questions; 4 min to listen. You read a U-tube, write the formula for the speed yourself, find how fast a river and an aircraft move, and find where a duct has its lowest pressure.</p><div class="mount"><a class="btn primary" href="watch.html">▶ Watch: The tube that feels speed</a></div></section>
+  <section class="part" id="practise"><h2>3 · Practise</h2><p class="why">Five missions, one for each skill. Three right answers finish a mission and build a part of a wind tunnel. A miss costs nothing. Your progress saves on this device, so stop whenever you like: one mission is enough for today. About 30 min for all five, about 6 min each. To master a skill, practise more until it sticks. That is extra. Each skill starts as a worked example, then guided, then on your own. Three clean answers on your own master it, and every type of problem in the skill must be done clean once; a guided one counts too. A right answer on a later try, or with a hint, counts for the mission, but not for mastery.</p><div class="mount"></div></section>
+  <section class="part" id="do"><h2>4 · Do: Measure ESN 011’s breath</h2><p class="why">Predict the duct that measures how much air our engine takes in, check it by hand, then test it on a live model. About 12 min.</p><div class="mount"></div></section>
+
+  <section class="gate" id="gate" aria-labelledby="gh"></section>
+  <details class="key" id="outcomes"><summary>Learning outcomes, textbook chapters and notation</summary>
+    <h3>When you master this unit, you can</h3>
+    <ol>
+      <li>Find the extra pressure below a liquid’s surface, and the depth from a pressure; add the pressure of the air when it is asked for. <span class="opt">Pressure below a surface</span></li>
+      <li>Read a U-tube: from a step in height to a pressure difference, and back. <span class="opt">Read a U-tube, both ways</span></li>
+      <li>Turn a pressure difference into a speed, and a speed into a pressure difference, in air and in water. <span class="opt">Speed from a tube</span></li>
+      <li>Find how far the pressure falls where a duct gets narrow, and use the fall to measure the flow. <span class="opt">The narrow place</span></li>
+      <li>Rearrange and derive these formulas yourself. <span class="opt">Rearrange</span></li>
+      <li>Use them together: choose the duct that measures an engine’s air flow. <span class="opt">Design task</span></li>
+    </ol>
+    <p>How mastery is shown: every skill needs three clean answers on your own (right on the first try, with no hints and no worked solution), on fresh numbers. Every type of problem in the skill must also be done clean once, and a guided one counts too. The unit also needs the design task. Mastered skills come back for review after 1, 3, 10, 30 and 60 days.</p>
+
+    <h3>Where this is in the textbooks</h3>
+    <div class="tw"><table>
+      <thead><tr><th scope="col">Topic</th><th scope="col">White, Fluid Mechanics</th><th scope="col">Anderson, Fundamentals of Aerodynamics</th></tr></thead>
+      <tbody>
+        <tr><td>Pressure below a surface, U-tubes</td><td>the chapter on pressure in a fluid at rest</td><td>the section on fluid statics</td></tr>
+        <tr><td>The Bernoulli equation</td><td>the chapter on integral relations</td><td>the chapter on inviscid, incompressible flow</td></tr>
+        <tr><td>Speed from a tube, flow from a narrow duct</td><td>the section on flow meters</td><td>the sections on the Pitot tube and on flow in a duct</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>If your textbook uses other symbols</h3>
+    <div class="tw"><table>
+      <thead><tr><th scope="col">Here</th><th scope="col">In textbooks</th></tr></thead>
+      <tbody>
+        <tr><td>½ρV²</td><td>dynamic pressure, written q or q with subscript ∞.</td></tr>
+        <tr><td>D, a pressure difference</td><td>Δp.</td></tr>
+        <tr><td>pressure counted from empty space</td><td>absolute pressure.</td></tr>
+        <tr><td>pressure above the outside air</td><td>gauge pressure.</td></tr>
+        <tr><td>p, the pressure in the air that flows past</td><td>static pressure.</td></tr>
+        <tr><td>p + ½ρV²</td><td>total pressure, or stagnation pressure, while the density stays the same: p₀ or pt. Take care: in this unit p₀ is the pressure of the outside air on a water surface.</td></tr>
+        <tr><td>the step in a U-tube</td><td>head, h or Δh. The U-tube is a manometer.</td></tr>
+        <tr><td>the narrow part of a duct</td><td>throat. A measuring duct with a narrow part is a Venturi meter.</td></tr>
+      </tbody>
+    </table></div>
+
+    <h3>More about these ideas</h3>
+    <ul>
+      <li>Bernoulli’s equation has a third term, ρgz, for the height z. It is the same energy for each cubic metre as ρgh below a surface. In this unit the air stays at about one height, so the term is left out.</li>
+      <li>The sum stays the same along one path, in steady flow: at each place the speed does not change with time. It is the same for all paths where the flow comes from one still or even source, as in this unit. It does not hold across a fan, a fire or a layer of air slowed by friction.</li>
+      <li>In a real narrow duct, friction takes a little pressure, and the flow does not fill the duct evenly. So a real meter reads a few percent off, and a factor called the discharge coefficient corrects it.</li>
+      <li>Fast air is squeezed when it stops. The full gas law gives the true reading; you meet it in unit t8. At <span id="v80"></span> m/s our rule is <span id="o80"></span> % too high, at cruise <span id="oc"></span> %.</li>
+      <li>An airliner’s instrument also corrects for the places of its tube and its side holes, which feel the air bent by the nose.</li>
+    </ul>
+
+    <h3>Sources</h3>
+    <ul>
+      <li>ESN 011’s numbers come from the course reference engine, JetRef. ESN 011’s numbers on this page and in the lesson are computed from it, never typed in.</li>
+      <li>Water has 1,000 kg/m³ and gravity is 9.81 m/s² in this unit. The air is that of the International Standard Atmosphere (ISO 2533).</li>
+      <li>The river’s 115 mm, the duct of the Watch and the numbers in Practise are examples, not measurements.</li>
+      <li>The aircraft’s tube and its side holes: FAA, Pilot’s Handbook of Aeronautical Knowledge, chapter 8.</li>
+      <li>The textbooks in the table above.</li>
+    </ul>
+  </details>
+  <details class="key" id="key"><summary>Symbols and words used in this unit</summary>
+    <dl>
+      <dt>p</dt><dd>pressure, in pascals (Pa): newtons on each square metre. 1 kPa is 1,000 Pa. p₁ and p₂: at the first and the second place.</dd>
+      <dt>D</dt><dd>a pressure difference, in Pa. “Above the outside air” or “above the air around it”: how much higher it is than there.</dd>
+      <dt>p₀ (p0)</dt><dd>the pressure of the outside air on a water surface, Pa.</dd>
+      <dt>ρ (rho)</dt><dd>density, kg/m³: the mass in one cubic metre. In typed formulas, r: rV² is r × V². Fresh water: 1,000. Air at sea level on a standard day: 1.225.</dd>
+      <dt>g</dt><dd>the pull of gravity, 9.81 m/s², the same as 9.81 newtons on each kilogram.</dd>
+      <dt>h</dt><dd>height or depth, m. In a U-tube: the whole step between the two surfaces.</dd>
+      <dt>V</dt><dd>speed, m/s. V₁ and V₂: at the first and the second place.</dd>
+      <dt>½ρV²</dt><dd>the energy of motion in one cubic metre of air or water, J/m³, the same as Pa. Many books call it dynamic pressure and write q.</dd>
+      <dt>A</dt><dd>area of a duct, cut straight across, m². A₁ and A₂: at the first and the second place. s: the share of the area that is left.</dd>
+      <dt>ṁ (m dot)</dt><dd>mass flow, kg/s: ρ × A × V.</dd>
+      <dt>R, T</dt><dd>the gas constant of air, 287.05 J/(kg·K), and temperature in kelvin, as in unit t3: ρ = p ÷ (RT).</dd>
+      <dt>U-tube</dt><dd>a bent tube with a liquid in it. The step between its two surfaces shows a pressure difference. Also called a manometer.</dd>
+      <dt>Pitot tube</dt><dd>the tube on the nose: open to the front, so that the air stops in it.</dd>
+      <dt>Clean answer</dt><dd>right on the first try, with no hints and no worked solution. Three clean answers on your own, with every type of problem in the skill done clean once, master a skill.</dd>
+      <dt>ISA</dt><dd>International Standard Atmosphere, sea level 288.15 K, 101,325 Pa.</dd>
+    </dl>
+  </details>
+
+</main>
+<script>
+(function () {
+  const P = window.JetPractice, SK = window.JetSkills, M = window.T4, f = window.LP.f;
+  const PRE = ['f1.units','t3.rho'], SKILLS = ['t4.depth','t4.column','t4.speed','t4.throat','t4.derive'];
+  const $ = s => document.querySelector(s);
+  $('#lede').textContent = `At take-off, ESN 011, this course’s example engine, takes in ${f(M.W)} kg of air every second. No scale can weigh a wind. But a tube, some water and one short rule can measure it, and they also tell an aircraft its speed. Work through the parts in order.`;
+
+  // when mastered skills next come back, in words: "tomorrow, 3 skills"
+  const nextReview = () => { const ds = Object.values(P.state().skills).filter(s => s.mastered && s.due).map(s => Math.max(1, Math.round((s.due - Date.now()) / 864e5))); if (!ds.length) return ''; const d = Math.min(...ds), n = ds.filter(x => x === d).length; return `${d === 1 ? 'tomorrow' : 'in ' + d + ' days'}, ${n} skill${n > 1 ? 's' : ''}`; };
+  // the learner's record, in numbers; the clean share leaves out worked examples (their steps are shown)
+  const results = () => {
+    const ss = SKILLS.map(id => P.skill(id)), sum = k => ss.reduce((a, s) => a + (s[k] || 0), 0);
+    const t = sum('tries'), r = sum('right'), n = sum('counted'), c = sum('clean');
+    if (!t) return '';
+    return `<p class="res"><strong>Your results:</strong> ${t} answer${t > 1 ? 's' : ''}, ${r} right in the end. ${n ? `Outside the worked examples, ${c} of ${n} clean (right on the first try, with no hint and no worked solution): ${Math.round(100 * c / n)} %.` : ''}</p>`;
+  };
+  const status = () => {
+    const st = P.state(), m = SKILLS.filter(id => P.skill(id).mastered).length;
+    const parts = [...(PRE.length ? [['check', 'Check', st.done['t4.check'], st.done['t4.check'] ? 'done' : 'earlier skills']] : []), ['watch', 'Watch', st.done['t4.watch'], st.done['t4.watch'] ? 'watched' : '≈ 14 min'], ['practise', 'Practise', m === SKILLS.length, `${m} of ${SKILLS.length} mastered`], ['do', 'Do', st.done['t4.design'], st.done['t4.design'] ? 'passed' : 'design task']];
+    $('#parts').innerHTML = parts.map(([id, t, ok, sub], i) => `<li><a href="#${id}" class="${ok ? 'ok' : ''}"><b>${i + 1} · ${t}</b>${sub}</a></li>`).join('');
+    const due = P.due().length, nr = nextReview();
+    $('#due').hidden = !due && !nr; $('#due').innerHTML = due ? `<strong>${due} to review today</strong>: skills you mastered earlier, mixed. About ${Math.max(2, due)} min ›` : `<strong>Next review: ${nr}</strong>. Come back then: the review page will be ready ›`;
+    const all = m === SKILLS.length && st.done['t4.design'];
+    if (all && !st.done['t4.mastered']) P.mark('t4.mastered');
+    $('#gate').innerHTML = `<h2 class="gh" id="gh">Your progress</h2><p><strong>${all ? 'Unit mastered.' : 'To master this unit'}</strong> ${all ? 'Every skill now comes back for review after 1, 3, 10, 30 and 60 days.' : 'get each skill right three times on your own (right on the first try, no help), and pass the design task. Every type of problem in the skill must also be done clean once, and a guided one counts too.'}</p>
+      <ul class="skills">${SKILLS.map(id => { const s = P.skill(id); return `<li><span>${P.ring(id)}${SK[id].title}<span class="vh">: </span></span><span class="st">${s.mastered ? 'mastered ✓' : ['worked example', SK[id].kind === 'formula' ? 'first step shown' : 'guided', 'on your own'][Math.min(s.stage, 2)] + ` · <span role="img" aria-label="${s.streak} of 3 clean answers on your own">${'●'.repeat(s.streak)}${'○'.repeat(3 - s.streak)}</span>`}${s.counted ? ` · ${s.clean || 0} of ${s.counted} clean` : ''}</span></li>`; }).join('')}<li><span>Design task</span><span>${st.done['t4.design'] ? 'passed ✓' : 'not yet'}</span></li></ul>${results()}
+      <button class="mini-link" id="reset">Reset my progress for all units</button>`;
+    $('#reset').onclick = () => { if (confirmReset()) { P.reset(); T4Do.forget(); location.reload(); } };
+  };
+  // two clicks to reset, no browser dialog
+  let armed = false; const confirmReset = () => { if (armed) return true; armed = true; const b = $('#reset'), t = b.textContent; b.setAttribute('aria-live', 'polite'); b.textContent = 'Click again to wipe all progress'; b.addEventListener('blur', () => { armed = false; b.textContent = t; }, { once: true }); return false; };   // leaving the button disarms it
+  P.on(status); status();
+  $('#v80').textContent = f(M.A.VTO); $('#o80').textContent = f(M.off80, 1); $('#oc').textContent = f(M.offC);
+
+  const startBtn = (sel, label, fn) => { const m = $(sel + ' .mount'); if (!m) return; m.innerHTML = `<button class="btn primary">${label}</button>`; m.firstChild.onclick = () => fn(m); };
+  const st0 = P.state().done;
+  if (PRE.length) startBtn('#check', st0['t4.check'] ? 'Check done ✓ · take it again' : 'Start the check', m => P.check(m, PRE, { key: 't4.check' }));
+  const mm = SKILLS.filter(id => P.skill(id).mastered).length;
+  startBtn('#practise', mm === SKILLS.length ? 'All mastered ✓ · practise again' : mm ? `Continue practising (${mm} of ${SKILLS.length} mastered)` : 'Start practising', m => P.ladder(m, SKILLS, { next: () => P.state().done['t4.design'] ? { href: '#gate', label: 'Unit mastered: see your progress ›' } : { href: '#do', label: 'Next: the design task ›' } }));
+  // a link to a part puts focus in it: its first live control, so the next Tab is there
+  addEventListener('hashchange', () => { if (!/^#(practise|do|gate|check)$/.test(location.hash)) return; const sec = $(location.hash); if (!sec) return; if (location.hash === '#gate') { sec.tabIndex = -1; sec.focus(); return; } const t = ['.endcard a', '.mount .go:not([hidden])', '.mount input:not(:disabled)', '.mount a.btn', '.mount button:not(:disabled)'].map(q => sec.querySelector(q)).find(Boolean); if (t) t.focus(); });
+  // the Symbols link in the lesson header opens the key
+  const openKey = () => { if (location.hash === '#key') { $('#key').open = true; $('#key summary').focus(); } };
+  addEventListener('hashchange', openKey); openKey();
+
+  /* the design task (do.js): the narrowest duct, in steps of 0.1 m, that keeps ESN 011's take-off air at or under 100 m/s */
+  const A = M.A, ANS = M.ANS, RHO = f(M.rho0, 3), row = (k, v, u, ok) => [k, v, u, ok], d1 = v => f(v, 1), VX = f(A.VMAX);
+  /* the size of the hand sums: the learner's own guess to 0.1 m, but one safe size when that guess is the answer or the one beside it */
+  const own = v => Math.min(A.DMAX, Math.max(A.DMIN, Math.round(v * 10) / 10)), near = v => own(v) >= ANS - 0.11 && own(v) <= ANS + 0.01, at = v => near(v) ? A.DHAND : own(v);
+  const endHTML = () => { const n = SKILLS.filter(id => P.skill(id).mastered).length, all = n === SKILLS.length; return `<p role="status"><strong>Design task passed ✓ You can measure how much air ESN 011 breathes.</strong> ${all ? 'Every skill is mastered too: the unit is mastered.' : `You used the whole unit in one design. ${n ? `${n} of ${SKILLS.length} skills mastered.` : ''} A small next step: ${n ? 'one more' : 'one'} skill, now or tomorrow. Your progress is saved.`}</p><p class="ways"><a class="btn primary" href="${all ? '#gate' : '#practise'}">${all ? 'See your progress ›' : 'Practise one skill ›'}</a></p>`; };
+  startBtn('#do', st0['t4.design'] ? 'Design task passed ✓ · open it again' : 'Open the design task', m => T4Do(m, {
+    heading: 'Test it on the live model', show: d1, at,
+    brief: `ESN 011 stands on a test stand, in front of a large hall of still air. At take-off power it breathes in <strong>${f(M.W)} kg/s</strong>. All of that air comes through a round duct that you build in front of the fan. A small hole in the duct’s wall and a water U-tube show how far the pressure falls below the hall’s air. From that you get the speed, and then the kilograms each second.</p><p class="ctx">The narrower the duct, the larger and clearer the reading. But our rule keeps the density the same. Air that speeds up spreads out and gets thinner, and above ${VX} m/s that is too much for our rule. The hall’s air has ${RHO} kg/m³.</p><p class="ctx"><strong>What is the narrowest duct, in steps of 0.1 m, that keeps the air at ${VX} m/s or less?</strong></p><p class="ctx">Predict first. ESN 011’s fan is ${f(M.Dfan, 2)} m across.`,
+    unit: 'm', vals: [['air flow', M.W, 'kg/s'], ['air ρ', M.rho0, 'kg/m³'], ['water ρ', A.RHOW, 'kg/m³'], ['g', A.G, 'm/s²'], ['highest speed', A.VMAX, 'm/s']],
+    predict: { label: 'Your prediction of the duct’s diameter', check: v => v < A.DMIN ? `The model starts at ${d1(A.DMIN)} m, about the size of the fan. Predict a bigger number.` : v > A.DMAX ? `The model stops at ${d1(A.DMAX)} m. Predict a smaller number.` : '' },
+    hand: p => { const D = at(p), o = M.duct(D), a3 = +o.A.toPrecision(4), v3 = +o.v.toPrecision(4), P3 = +o.dp.toPrecision(3), moved = near(p) ? `Your prediction is close to the limit. Practise the sum on a duct of ${d1(D)} m first, then find the exact size on the model. ` : '', gD = ['diameter', `${d1(D)} m`];
+      return [{ head: `The area of a duct of ${d1(D)} m`, given: [gD], label: `${moved}How large is the duct’s area? Area =`, unit: 'm²', ans: o.A, tol: o.A * .01, help: 'Area of a circle = π × diameter² ÷ 4.', work: `π × ${d1(D)}² ÷ 4 = ${f(a3, 2)} m².`,
+          traps: [[Math.PI * D * D, 'That used the diameter as the radius. Divide by 4.'], ...(Math.abs(D - 4) < .05 ? [] : [[Math.PI * D, 'That is the way round the circle. The area is π × diameter² ÷ 4.']]) /* at 4 m both are the same number */, [Math.PI * D * D / 2, 'Divide by 4, not by 2.'], [D * D, 'That is a square. For a circle, multiply by π ÷ 4.'], [Math.PI * M.Dfan ** 2 / 4, 'That is the fan’s area. Use the duct’s diameter.']], right: `${f(o.A, 2)} m².` },
+        { head: 'The speed of the air in it', given: [['flow', `${f(M.W)} kg/s`], ['area', `${f(o.A, 2)} m²`], ['density ρ', `${RHO} kg/m³`]], label: 'Speed =', unit: 'm/s', ans: o.v, tol: o.v * .01, help: 'Air flow = density × area × speed. So the speed is the air flow ÷ (density × area).', work: `${f(M.W)} ÷ (${RHO} × ${f(o.A, 2)}) = ${f(v3, 1)} m/s.`,
+          traps: [[M.W / o.A, 'You left out the density: divide by it too.'], [M.W * M.rho0 / o.A, 'Divide by the density, do not multiply.'], [M.rho0 * o.A / M.W, 'Turned over: put the air flow on top.'], [M.W / M.rho0, 'That is the volume each second. Divide it by the area.']], right: `${f(o.v, 1)} m/s: ${o.v <= A.VMAX ? 'our rule holds' : 'too fast for our rule'}.` },
+        { head: 'The fall in pressure', given: [['speed', `${f(v3, 1)} m/s`], ['ρ', `${RHO} kg/m³`]], label: 'The hall’s air stood still. Fall =', unit: 'Pa', ans: o.dp, tol: o.dp * .012, help: 'From still air, the whole ½ρV² shows as the fall in pressure.', work: `½ × ${RHO} × ${f(v3, 1)}² = ${f(P3)} Pa.`,
+          traps: [[2 * o.dp, 'Mind the ½.'], [o.dp / M.rho0, 'You left out the density: ½ρV².'], [M.rho0 * o.v / 2, 'Square the speed.'], [o.dp / 1000, 'That is in kPa. Give it in Pa.'], [A.RHOW * o.v * o.v / 2, 'That used the density of water. Here air flows in the duct.']], right: `${f(P3)} Pa below the hall’s air.` },
+        { head: 'What the U-tube shows', given: [['fall in pressure', `${f(P3)} Pa`], ['water', `${f(A.RHOW)} kg/m³`], ['g', `${A.G} m/s²`]], label: 'Step of water =', unit: 'mm', ans: o.mm, tol: o.mm * .015, help: 'Height = pressure difference ÷ (density of water × g). That is in metres: 1 m is 1,000 mm.', work: `${f(P3)} ÷ (${f(A.RHOW)} × ${A.G}) = ${f(P3 / A.RHOW / A.G, 3)} m, and that is ${f(+(P3 / A.G).toPrecision(3))} mm.`,
+          traps: [[o.mm / 1000, 'That is in metres. Multiply by 1,000 for mm.'], [o.mm / 10, 'That is in centimetres. Give it in mm.'], [o.dp / A.RHOW * 1000, 'You left out g: divide by density × g.'], [o.dp / (M.rho0 * A.G) * 1000, 'That used the density of air. The step is made of water.'], [o.mm / 2, 'Give the whole step between the two surfaces.']], right: `${f(o.mm)} mm: easy to read with a ruler.` }]; },
+    slider: { label: 'Duct diameter', min: A.DMIN, max: A.DMAX, step: A.DSTEP, value: 4, unit: 'm' },
+    model: (D, known) => { const o = M.duct(D); return { svg: T4P.doModel(o.D, known), short: `${f(o.v, 1)} m/s: ${o.ok ? `✓ ${VX} or less` : `✗ over ${VX}`}`,
+      summary: `The air runs at ${f(o.v, 1)} metres per second, ${o.ok ? `not over ${VX}` : `over ${VX}`}. The pressure falls by ${f(o.dp)} pascals, and the U-tube shows ${f(o.mm)} millimetres of water.`,
+      rows: [row('Speed in the duct', f(o.v, 1), 'm/s', o.ok), row('Fall in pressure, by our rule', f(o.dp), 'Pa'), row('Step of water', f(o.mm), 'mm'), row('Real fall, by the full gas law', f(M.squeezed(D).dp), 'Pa'), row(`Air flow our rule makes of that (true: ${f(M.W)})`, f(M.squeezed(D).W), 'kg/s')] }; },
+    ask: 'Narrowest duct', answer: ANS,
+    wrong: v => v <= 0 ? 'A diameter is more than 0.' : Math.abs(v * 10 - Math.round(v * 10)) > 1e-9 ? 'Give the size in steps of 0.1 m, so one number after the point.' : v < ANS ? `In a duct of ${d1(v)} m the air runs at ${f(M.duct(v).v, 1)} m/s: over ${VX}. Go wider.` : `In a duct of ${d1(v)} m the air runs at ${f(M.duct(v).v, 1)} m/s. That is allowed, but a narrower duct gives a larger reading. Go narrower.`,
+    predNote: p => { const o = Math.round((p - ANS) * 100) / 100; return `At ${d1(ANS)} m the air runs at ${f(M.duct(ANS).v, 1)} m/s; at ${d1(ANS - .1)} m it runs at ${f(M.duct(ANS - .1).v, 1)}, too fast. ${Math.abs(o) < .05 ? 'Your prediction was right.' : `Your prediction, ${f(p, Math.abs(p * 10 - Math.round(p * 10)) > 1e-9 ? 2 : 1)} m, was ${f(Math.abs(o), Math.abs(o * 10 - Math.round(o * 10)) > 1e-9 ? 2 : 1)} m too ${o > 0 ? 'wide' : 'narrow'}.`}`; },
+    explain: { need: 'Write a sentence first. It is not marked: you compare it with the full answer.', skip: 'Continue without writing', listOnly: 'A full answer names each of these:', list: 'the same kilograms each second; more area, so less speed; the pressure goes with the speed squared; so the reading gets small very fast; and a small reading is hard to read exactly.', write: 'First, in your own words: a much wider duct is safe for our rule. Why is it a poor meter? One or two sentences.', q: `Why not build a duct of ${d1(A.DMAX)} m, where the air is slow and our rule is even better?`, ans: 1,
+      choices: ['Less air would reach the engine', 'The reading would be small, so harder to read exactly', 'The rule needs fast air'],
+      whyNot: [`All ${f(M.W)} kg/s still go through. The air is only slower. What happens to the fall in pressure?`, '', 'The rule is better for slow air: its density hardly changes. What happens to the fall in pressure?'],
+      why: `At ${d1(A.DMAX)} m the pressure falls by only ${f(M.duct(A.DMAX).dp)} Pa, not ${f(M.duct(ANS).dp)}. Read the water 5 mm wrong, and that is ${f(500 / M.duct(A.DMAX).mm, 1)} % of the step, not ${f(500 / M.duct(ANS).mm, 1)} %.`,
+      fold: 'The full answer, and how good our rule is',
+      more: `The kilograms go with the root of the fall, so their error is about half of the reading’s error. A designer looks for the place between: fast enough to read, slow enough for the rule. And how good is our rule at ${d1(ANS)} m? With the full gas law, the air spreads out as it speeds up, and its density falls from ${RHO} to ${f(M.squeezed(ANS).rho, 2)} kg/m³. The air really runs at ${f(M.squeezed(ANS).v, 1)} m/s, only just under ${VX}. The pressure really falls by ${f(M.squeezed(ANS).dp)} Pa, and our rule would report ${f(M.squeezed(ANS).W)} kg/s, ${f(100 * (M.squeezed(ANS).W / M.W - 1), 1)} % too much. A real test stand uses the full gas law, and a mouth shaped like a bell, so that the air comes in smoothly.` },
+    end: endHTML, done: () => P.mark('t4.design')
+  }));
+  if (location.hash === '#practise') $('#practise .mount button').click();
+})();
+</script>
+</body>
+</html>

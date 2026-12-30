@@ -1,0 +1,110 @@
+/* c5 · Watch: "The price of every squeeze". Plan v2: at most 4 minutes to listen, the learner computes the real exit, the second step and the whole,
+   and writes the rule for small steps; every number computed. Numbers: calc.js (JetRef + declared assumptions). check.mjs enforces calc/lit, asserts
+   and the M1C classes; test/referee.mjs checks the results by a second route and against the engine model. */
+(function () {
+'use strict';
+const LP = window.LP, C = window.C5, f = LP.f, P = window.C5P, X = C.EX, E = C.E, KX = f(C.k, 4), G = 1 / C.k, pc = v => f(100 * v, 1), at = (n, lean) => ({ pic: P[n], get picNarrow() { return P.phone(P[n], P[n + 'Low'], lean); } });
+const mix = (o, s) => Object.defineProperties(s, Object.getOwnPropertyDescriptors(o));   // keeps picNarrow asked at every step
+const SRC = ['ESN 011 numbers: JetRef (kit/reference/): pressure ratio of the high-pressure compressor at take-off, its polytropic efficiency, cp and γ of cold air and of hot gas',
+  `Assumptions: one constant cp and γ all the way; total temperatures; ${f(E.T1, 1)} K at the compressor’s inlet (the course engine model at take-off). The example compressor (${f(X.T1)} K, two steps of ${f(X.r)}) is the lesson’s own`,
+  'Saravanamuttoo et al., Gas Turbine Theory, ch. 2 (isentropic and polytropic efficiency)'];
+
+const B = [
+mix(at('hook', true), { ch: 0, tone: ['warmly', null, null, 'curious'],
+  say: `At take-off, the last compressor in ESN 011 squeezes air to more than seventeen times its pressure. A perfect compressor would heat it to ${f(E.Ts)} kelvin. But the real air comes out hotter! How much hotter, and where does the extra heat come from?`,
+  more: `This is the high-pressure compressor, the last and hardest squeeze before the fire. Even a perfect one makes the air hot: unit c2 showed how a pressure ratio gives a temperature. “Perfect” means no friction and no disorder in the air. Real blades have both, so they must do more work for the same pressure. The numbers in this lesson keep the heat capacity cp at one value, so that you can work by hand.` }),
+mix(at('ten'), { ch: 0,
+  ask: { guess: true, q: `A compressor has ten steps, one behind the other. Each step is ${f(100 * X.eta)} % efficient. How good is the whole compressor?`, choices: [`Better than ${f(100 * X.eta)} %`, `Exactly ${f(100 * X.eta)} %`, `Worse than ${f(100 * X.eta)} %`], ans: 2,
+    whyNot: ['It would be good news. But the steps don’t help each other here.', 'That would be fair. But each step gets its air from the one before it.', ''],
+    why: 'The whole is worse than its steps. Why, and by how much? That is what you work out now.' },
+  tone: 'encouraging', say: 'Take a guess first. Put many good steps one behind the other. How good is the whole compressor?' }),
+
+mix(at('rises', true), { ch: 1,
+  eq: [['n|η|v', 'e|=|o', 'b|perfect rise ÷ real rise|v']], eqAt: { 0: [['n|η|v']], 3: [['n|η|v', 'e|=|o', 'b|perfect rise ÷ real rise|v']] },
+  say: 'Two squeezes, from the same start to the same pressure. The perfect one warms the air a little less. The real one must do more work, and all of it warms the air. Divide the perfect rise by the real rise: that is the efficiency. It is called isentropic, because the perfect squeeze makes no entropy.',
+  more: `Work on each kilogram is cp times the rise in temperature (unit t1). So comparing the rises is the same as comparing the work: the least work that could do it, over the work it really takes. That is why the number can never be more than one. (“Perfect” also means that no heat gets in or out: a squeeze with cooling on the way would need less work.) The letter for it is η, the Greek letter eta. Entropy is the count of disorder from unit t2.` }),
+mix(at('one'), { ch: 1, eq: [['n|η|v', 'e|=|o', 'b|perfect rise ÷ real rise|v']],
+  ask: { q: `Air at ${f(X.T1)} K is squeezed to ${f(X.r)} times its pressure. A perfect squeeze ends at ${f(X.Ts1, 1)} K. This one has an efficiency η of ${f(X.eta, 2)}. How hot does the real air leave?`, num: X.T2, tol: 0.75, unit: 'K',
+    vals: [['T₁ in', X.T1, 'K'], ['perfect exit', X.Ts1, 'K'], ['η', X.eta, '']],
+    hints: ['First the perfect rise: perfect exit − T₁.', 'Real rise = perfect rise ÷ η. Then add T₁.'],
+    traps: [[X.T1 + (X.Ts1 - X.T1) * X.eta, 'That is cooler than perfect. Divide the rise by η, do not multiply.'], [X.Ts1 / X.eta, 'Divide the rise by η, not the temperature itself.'], [X.rise1, 'That is the rise. Add the temperature going in.'], [X.T2 - 273.15, 'That is in °C. The question asks for kelvin.'], [X.Ts1 * X.eta, 'That is colder than perfect. Divide the rise by η, not the temperature.']],
+    why: `The perfect rise is ${f(X.Ts1 - X.T1, 1)} K. Divided by ${f(X.eta, 2)}, the real rise is ${f(X.rise1, 1)} K. So the air leaves at ${f(X.T2, 1)} K, ${f(X.T2 - X.Ts1, 1)} K hotter than perfect.` },
+  tone: 'encouraging', say: 'Your turn. The perfect rise is known, and so is the efficiency. How hot does the real air leave?' }),
+
+mix(at('two'), { ch: 2,
+  ask: { q: `The second step is just like the first: ${f(X.r)} times the pressure, η = ${f(X.eta, 2)}. A perfect one multiplies the temperature by ${f(X.r)}^${KX} = ${f(Math.pow(X.r, C.k), 3)}. Its air comes in at ${f(X.T2, 1)} K. By how many kelvin does it warm the air?`, num: X.rise2, tol: 1.2, unit: 'K',
+    vals: [['air in', X.T2, 'K'], ['perfect ratio', Math.pow(X.r, C.k), ''], ['η', X.eta, '']],
+    hints: ['The perfect exit is the air in × the perfect ratio.', 'Then as before: perfect rise ÷ η. The question asks for the rise only.'],
+    traps: [[X.rise1, 'That is what the first step added. This one starts with hotter air.'], [X.T2 * (Math.pow(X.r, C.k) - 1), 'That is a perfect second step. Divide its rise by η.'], [X.T3, 'That is the temperature after it. The question asks how many kelvin it adds.'], [X.T2 * (Math.pow(X.r, C.k) - 1) * X.eta, 'Divide the perfect rise by η, do not multiply.']],
+    why: `The perfect rise is ${f(X.T2 * (Math.pow(X.r, C.k) - 1), 1)} K, and ÷ ${f(X.eta, 2)} makes ${f(X.rise2, 1)} K. The first step added only ${f(X.rise1, 1)} K, for the same pressure ratio.` },
+  tone: [null, null, 'curious'], say: 'Now add a second step. The same squeeze, just as good. But look where it starts: in air that the first step has already warmed. How much does this step add?' }),
+mix(at('both'), { ch: 2,
+  ask: { q: `From ${f(X.T1)} K to ${f(X.r2)} times the pressure, a perfect compressor adds ${f(X.perfect, 1)} K. The two real steps together add ${f(X.real, 1)} K. What is the efficiency η of the whole, in percent?`, num: 100 * X.whole, tol: 0.35, unit: '%',
+    vals: [['perfect rise', X.perfect, 'K'], ['real rise', X.real, 'K']],
+    hints: ['η = perfect rise ÷ real rise.', 'Times 100 for a percentage.'],
+    traps: [[100 * X.eta, 'That is one step. Use the two rises of the whole.'], [100 / X.whole, 'Turned over: the perfect rise goes on top.'], [X.whole, 'That is the share. Multiply by 100 for a percentage.'], [100 * X.eta * X.eta, 'The efficiencies of the steps don’t multiply. Use the two rises.']],
+    why: `${f(X.perfect, 1)} ÷ ${f(X.real, 1)} = ${pc(X.whole)} %. Each step is ${f(100 * X.eta)} %, and the whole is worse.` },
+  more: `The first step leaves the air ${f(X.T2 - X.Ts1, 1)} K hotter than it needed to be. A squeeze multiplies the temperature, so the second step makes that extra larger, and adds its own waste on top. A perfect compressor would also warm the air for its second half. That part is in the perfect rise already. Only the waste counts against the whole.`,
+  say: 'Hot air is harder to squeeze. So the second step pays more, for the same squeeze! Part of that is the waste of the first step, coming back. Now judge both steps together, as one compressor.' }),
+/* the learner says first what more steps do; the line (and "Explain again") waits for that tap: kit/fun/find.js, fun/quiet.js */
+mix(at('many'), { ch: 2, find: 'Your turn first: what do more steps do to the whole? Then you hear the answer.',
+  ask: { q: `The same ${f(X.r2)} times the pressure, now in more and smaller steps. Each step is still ${f(100 * X.eta)} % efficient. What happens to the whole?`, choices: ['It keeps falling, down to nothing', 'It falls a little more, then settles', `It climbs back up to ${f(100 * X.eta)} %`], ans: 1,
+    hints: ['Smaller steps also warm the air less, each one.', 'From one step to two, the whole lost about 2 points. Would the next split cost as much?'],
+    whyNot: ['More steps, but each is smaller and wastes less. Does the loss grow for ever?', '', 'What each step wastes still warms the air for all the steps behind it.'],
+    why: `It settles at ${pc(X.limit)} %. That value belongs to very small steps.` },
+  say: 'The whole gets worse, but it does not fall for ever. It settles. Each step still wastes its own small share, and warms the air for all the steps behind it. That does not mean fewer steps are better! One giant step could never be this good.',
+  more: `The picture keeps every step at ${f(100 * X.eta)} percent, whatever its size. Real blades can’t do that. A single step to ${f(X.r2)} times the pressure would ask far too much of its blades: the air would stop following them, and the efficiency would collapse (unit m3). So real compressors use many gentle steps, because only gentle steps can be good.` }),
+mix(at('small'), { ch: 2,
+  eq: [['t|T₂ ÷ T₁|v', 'e|=|o', 'p|PR^(?)|v']], eqDone: [['t|T₂ ÷ T₁|v', 'e|=|o', 'p|PR^(k ÷ e)|v']], eqAt: { 0: [['t|T₂ ÷ T₁|v', 'e|=|o', 'p|PR^k, if perfect|v']], 3: [['t|T₂ ÷ T₁|v', 'e|=|o', 'p|PR^(?)|v']] },
+  ask: { q: `A perfect squeeze gives T₂ ÷ T₁ = PR^k. PR is the pressure ratio, and k is ${KX} for air. In small real steps of efficiency e, only the exponent changes. Write T₂ ÷ T₁ using PR, k and e.`, expr: 'PR^(k/e)', placeholder: 'your formula', vars: { PR: [3, 30], k: [0.24, 0.29], e: [0.85, 0.95] },
+    hints: ['Real air gets hotter, so the exponent must be larger than k. And e is less than 1.', 'Dividing by e makes k larger. The whole exponent needs brackets: PR^( … ).'],
+    traps: [['PR^k*e', 'e changes the exponent. Divide k by e, inside the brackets.'], ['PR^k/e', 'Brackets: the whole k ÷ e is the exponent.'], ['PR^(k*e)', 'That makes the air cooler than perfect. Divide k by e.'], ['PR^(e/k)', 'Turned over: k goes on top.'], ['PR^k', 'That is the perfect squeeze. Losses make the exponent larger: k ÷ e.'], [`PR^(${KX}/e)`, `Right for air. Write k instead of ${KX}, so that the rule holds for every gas.`]],
+    why: `T₂ ÷ T₁ = PR^(k ÷ e). A smaller e makes a larger exponent, so the air gets hotter. A check: with e = 1 it is the perfect squeeze again.` },
+  tone: [null, null, null, null, 'encouraging'], say: 'Now make the steps so small that you cannot count them. The efficiency of one tiny step has its own name: polytropic. Each real rise is the perfect rise, divided by that efficiency. Added up, only the exponent changes. Your turn. Write the temperature ratio.',
+  more: `Why does e go below the k? Take one tiny step. A perfect one warms the air by k times its small share of pressure. A real one warms it by one over e times as much. Add up all the tiny steps, and the same factor stands in the exponent. Some books write k as one over ${f(G, 1)}. Then the exponent is one over (${f(G, 1)} times e), which is the same number. For readers who know calculus: each tiny step has dT ÷ T = (k ÷ e) × dp ÷ p. Added up, that is ln(T₂ ÷ T₁) = (k ÷ e) × ln PR. Turned round, it gives e from a measurement: e = k × ln PR ÷ ln(T₂ ÷ T₁).` }),
+
+mix(at('esn'), { ch: 3, eq: [['t|T₂|v', 'e|=|o', 'p|T₁ × PR^(k ÷ e)|v']],
+  ask: { q: `ESN 011 at take-off: air at ${f(E.T1, 1)} K, pressure ratio ${f(E.r, 2)}, e = ${f(E.e, 3)}, k = ${KX}. How hot does the air leave the high-pressure compressor?`, num: E.T2, tol: 3, unit: 'K',
+    vals: [['T₁', E.T1, 'K'], ['PR', E.r, ''], ['e', E.e, ''], ['k', +KX, '']],
+    hints: ['First the exponent: k ÷ e. Keep 4 figures.', 'Then PR to that exponent, times T₁.'],
+    traps: [[E.Ts, 'That is the perfect compressor. Put the efficiency into the exponent: k ÷ e.'], [C.real(E.T1, E.r, E.e), `${f(E.e, 3)} is the efficiency of a tiny step, not of the whole. It goes into the exponent.`], [E.T1 * Math.pow(E.r, C.k * E.e), 'That is cooler than perfect. Divide k by e.'], [E.T2 - E.T1, 'That is the rise. The question asks how hot it leaves.'], [E.T2 / E.T1, 'That is the temperature ratio. Multiply by T₁.'], [E.T2 - 273.15, 'That is in °C. The question asks for kelvin.']],
+    why: `${KX} ÷ ${f(E.e, 3)} = ${f(C.k / E.e, 4)}, and ${f(E.r, 2)} to that exponent is ${f(E.T2 / E.T1, 3)}. Times ${f(E.T1, 1)} K: ${f(E.T2, 1)} K. That is ${f(E.extra, 1)} K hotter than perfect.` },
+  tone: ['curious'], say: `So, back to our engine. Each tiny step is ${f(100 * E.e, 1)} percent efficient. How hot does the air leave?`,
+  more: `This lesson uses one cp for all temperatures, so that you can work by hand. In real air, cp grows as the air gets hotter: it takes more heat to warm it by one kelvin. The course’s engine model counts that, and gives about ${f(C.T3real)} kelvin here. Both use the same small-step efficiency. The idea is the same. But the perfect exit is cooler there too, and the losses add a little less than here. So take care with real measurements. Put those ${f(C.T3real)} kelvin into the simple rule with one cp, and the whole seems ${pc((E.Ts - E.T1) / (C.T3real - E.T1))} percent efficient. That is better than its own small steps, so it can’t be true. With this much heat, engineers use a cp that changes.` }),
+mix(at('turn', true), { ch: 3, eq: [['r|PR|v', 'e|=|o', 'p|(T₂ ÷ T₁)^(e ÷ k)|v']], eqAt: { 0: [['t|T₂ ÷ T₁|v', 'e|=|o', 'p|PR^(k ÷ e)|v']], 3: [['r|PR|v', 'e|=|o', 'p|(T₂ ÷ T₁)^(e ÷ k)|v']] },
+  say: 'Now turn the rule round. Often the metal sets the limit: the air may get this hot, and no hotter. Then take the temperature ratio, and give it a new exponent: the small-step efficiency, divided by k, the exponent of the perfect squeeze. Out comes the pressure ratio, the hardest squeeze the metal allows.',
+  more: `To undo an exponent, raise to one over it. The exponent was k ÷ e, so its opposite is e ÷ k. The last disc of the compressor sits in this hot air and turns fast, and no metal keeps its strength when it is too hot. That is why the exit temperature often decides how hard an engine may squeeze.` }),
+mix(at('pair'), { ch: 3,
+  ask: { q: `Compressor A raises the pressure to ${f(X.r)} times its inlet value, and its isentropic efficiency is ${pc(E.four)} %. Compressor B raises it to ${f(E.r, 2)} times, and has ${pc(E.whole)} %. Does A have the better blades?`, choices: ['Yes: its efficiency is higher', 'No: their blades are equally good', 'No: B squeezes harder, so its blades are better'], ans: 1,
+    hints: ['Both whole numbers come from many small steps. Which of the two has more of them?', `Compare them at the same squeeze. If B stopped at ${f(X.r)} times, it would score ${pc(E.four)} % as well.`],
+    whyNot: ['As a whole, yes. But B squeezes much harder. What about one blade?', '', 'A harder squeeze needs more steps, not better ones.'],
+    why: `In both, each small step is ${pc(E.e)} % efficient. Compare blades by that number.` },
+  tone: [null, null, null, null, 'curious'], say: 'Two compressors on the test bench. One squeezes gently. One squeezes hard. As a whole, the gentle one scores higher. Does it have better blades?',
+  more: `This is why engineers quote the small-step number when they judge blades, and the whole number when they do the sums for an engine. B is ESN 011’s own high-pressure compressor. You can turn one number into the other: find both temperature ratios, subtract 1 from each, and divide the perfect by the real.` }),
+mix(at('turb'), { ch: 3, eq: [['n|η|v', 'e|=|o', 'b|real fall ÷ perfect fall|v']], eqDone: [['t|T₁ ÷ T₂|v', 'e|=|o', 'p|PR^(k × e)|v']], eqAt: { 0: [['n|η|v']], 2: [['n|η|v', 'e|=|o', 'b|real fall ÷ perfect fall|v']], 3: [['t|T₁ ÷ T₂|v', 'e|=|o', 'p|PR^(k × e)|v']] },
+  ask: { q: 'A turbine has many small steps, each equally good. The first step wastes a little work, so its gas stays hotter. How good is the whole turbine?', choices: ['Better than one of its steps', 'Just as good as one of its steps', 'Worse than one of its steps, like a compressor'], ans: 0,
+    hints: ['Hot gas can still do work. Who gets the gas that the first step leaves too hot?'],
+    whyNot: ['', 'That waste is heat in the gas. Is it lost to the next step?', 'But hot gas can still push a turbine.'],
+    why: 'The next step gets hotter gas and wins a little of the waste back. So the whole is better than its steps.' },
+  tone: [null, null, null, null, 'curious'], say: 'In a turbine, the gas pushes, and cools. A real one takes out less work than a perfect one. So the fraction turns over: the real fall, over the perfect fall. And in tiny steps, the efficiency now multiplies the exponent. What happens to the waste of the first step?',
+  more: `For a turbine, count the pressure ratio as the pressure going in over the pressure coming out, so that it is above one here too. Hot gas has its own k: about ${f(C.kh, 4)}, a little less than cold air. An example: from ${f(1600)} K to a quarter of the pressure, with small steps of ${f(100 * X.eta)} percent. A perfect turbine would end at Ts = T₁ ÷ PR^k = ${f(C.turbReal(1600, 4, 1), 1)} K, the real one at ${f(C.turbPoly(1600, 4, X.eta), 1)}. As a whole that is ${pc(C.turbWhole(4, X.eta))} percent. As a formula, the whole turbine is (1 − PR^(−k × e)) ÷ (1 − PR^(−k)).` }),
+mix(at('end', true), { ch: 3, card: { kick: 'Next', title: 'Practise, then the hot day', body: 'Compressors and turbines from cars to power stations, with fresh numbers each time. Then find how hard ESN 011 may squeeze on a hot runway.', cta: { href: 'index.html#practise', label: 'Start practising ›' } },
+  tone: [null, null, null, null, 'warmly'], say: 'Every step wastes a little. In a compressor, the next step pays for it. In a turbine, the next step gets some of it back. So every squeeze has its price. Now practise on other machines, then find how hard you can squeeze on a hot day.' })
+];
+
+window.LESSON = {
+  id: 'c5-watch', v: 2, title: 'The price of every squeeze', tag: 'c5 · Watch · 4 min to listen, about 14 with the questions',
+  chapters: ['Hotter than perfect', 'One number for the loss', 'Add the steps up', 'Why engineers use it'], steps: B, sources: SRC, back: 'index.html', backLabel: 'Back to the unit', keyHref: 'index.html#key',
+  recap: ['Isentropic efficiency η of a compressor = perfect rise ÷ real rise. For a turbine it turns over: real fall ÷ perfect fall.',
+    'In a compressor, the waste of each step warms the air for the next. So the whole is worse than its steps.',
+    'Small-step (polytropic) efficiency e goes into the exponent: T₂ = T₁ × PR^(k ÷ e). Turned round: PR = (T₂ ÷ T₁)^(e ÷ k). For a turbine the exponent is k × e.',
+    `ESN 011 at take-off: each small step ${pc(E.e)} %, the whole compressor ${pc(E.whole)} %, and air ${f(E.extra, 1)} K hotter than perfect, all with one cp. Compare blades by e.`],
+  next: { label: 'Next', title: 'start practising', href: 'index.html#practise' },
+  calc: { T1x: X.T1, r: X.r, r2: X.r2, eta: X.eta, etaP: 100 * X.eta, Ts1: X.Ts1, T2x: X.T2, rise1: X.rise1, p1: X.Ts1 - X.T1, ex1: X.T2 - X.Ts1, q: Math.pow(X.r, C.k), rise2: X.rise2, p2: X.T2 * (Math.pow(X.r, C.k) - 1), perfect: X.perfect, real: X.real, whole2: 100 * X.whole, limit: 100 * X.limit, n4: 100 * C.steps(X.r2, 4, X.eta), n16: 100 * C.steps(X.r2, 16, X.eta), k: C.k, G, kh: C.kh,
+    T1: E.T1, PR: E.r, e: E.e, eP: 100 * E.e, Ts: E.Ts, T2: E.T2, extra: E.extra, tau: E.T2 / E.T1, ke: C.k / E.e, ek: E.e / C.k, whole: 100 * E.whole, seems: 100 * (E.Ts - E.T1) / (C.T3real - E.T1), four: 100 * E.four, T3real: C.T3real, tT: 1600, tS: C.turbReal(1600, 4, 1), tP: C.turbPoly(1600, 4, X.eta), tW: 100 * C.turbWhole(4, X.eta) },
+  lit: [0, 1, 2, 4, 8, 16, 86, 90, 100],   // steps and axis ticks
+  asserts: [['more than seventeen times', E.r > 17 && E.r < 18], ['the whole is below its steps', X.whole < X.eta && E.whole < E.e], ['the second step costs more', X.rise2 > X.rise1], ['one step to two costs about 2 points', Math.abs(100 * (X.eta - X.whole) - 2) < 0.2], ['a gentler squeeze scores higher', E.four > E.whole], ['a turbine is better than its steps', C.turbWhole(4, X.eta) > X.eta],
+    ['the rule turned round gives the pressure ratio back', Math.abs(C.back(E.T2 / E.T1, E.e) / E.r - 1) < 1e-9], ['the simple model is hotter than the engine model', E.T2 > C.T3real], ['more steps settle', Math.abs(C.steps(X.r2, 5000, X.eta) - X.limit) < 1e-4]],
+  referee: []   // check.mjs referees at take-off with cp of the engine model: test/referee.mjs compares by hand and says why the values differ
+};
+})();

@@ -93,17 +93,19 @@ Every chapter and simulator here works today. Many aren't linked from [the cours
 </details>
 
 <details>
-<summary><b>See the 13 deep lessons</b></summary>
+<summary><b>See the 20 deep lessons</b></summary>
 <br>
 
 Each one takes a single idea and stays with it until you can use it on your own: watch it, practise it, then design something with it. From about 30 minutes to 2 hours each.
 
 | Chapter | Units |
 |---|---|
-| Foundations | [Every number carries its unit](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/00-foundations/units/f1.html) · [Two dials, one tank](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/00-foundations/units/f2.html) · [Push it down, it moves to the side](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/00-foundations/units/f3.html) |
-| Thermofluids | [Where did the heat come from?](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/02-thermofluids/units/t1.html) · [Why can't we have it all back?](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/02-thermofluids/units/t2.html) · [Where did the air go?](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/02-thermofluids/units/t3.html) |
-| Cycle & performance | [What you throw, minus what you swallow](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/03-cycle-and-performance/units/c1.html) · [Squeeze first, then burn](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/03-cycle-and-performance/units/c2.html) · [Where the fuel goes](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/03-cycle-and-performance/units/c3.html) · [The number airlines buy](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/03-cycle-and-performance/units/c4.html) |
-| Turbomachinery | [One equation runs every fan](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/05-turbomachinery/units/m1.html) · [Three numbers judge any stage](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/05-turbomachinery/units/m2.html) · [Why a compressor needs so many stages](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/05-turbomachinery/units/m3.html) |
+| Foundations | [Every number carries its unit](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/00-foundations/units/f1.html) · [Two dials, one tank](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/00-foundations/units/f2.html) · [Push it down, it moves to the side](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/00-foundations/units/f3.html) · [Why an engine answers slowly](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/00-foundations/units/f4.html) |
+| Thermofluids | [Where did the heat come from?](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/02-thermofluids/units/t1.html) · [Why can't we have it all back?](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/02-thermofluids/units/t2.html) · [Where did the air go?](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/02-thermofluids/units/t3.html) · [The tube that feels speed](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/02-thermofluids/units/t4.html) · [Count what crosses the line](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/02-thermofluids/units/t5.html) |
+| Cycle & performance | [What you throw, minus what you swallow](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/03-cycle-and-performance/units/c1.html) · [Squeeze first, then burn](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/03-cycle-and-performance/units/c2.html) · [Where the fuel goes](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/03-cycle-and-performance/units/c3.html) · [The number airlines buy](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/03-cycle-and-performance/units/c4.html) · [The price of every squeeze](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/03-cycle-and-performance/units/c5.html) |
+| Turbomachinery | [One equation runs every fan](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/05-turbomachinery/units/m1.html) · [Three numbers judge any stage](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/05-turbomachinery/units/m2.html) · [Why a compressor needs so many stages](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/05-turbomachinery/units/m3.html) · [The line a compressor must never cross](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/05-turbomachinery/units/m4.html) |
+| Combustion & fuels | [The recipe for fire](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/06-combustion-fuels-emissions/units/b1.html) |
+| Structures | [The pull on a spinning blade](https://moiz-lakkadkutta.github.io/jet-engine-academy/modules/09-structures-and-rotordynamics/units/s1.html) |
 </details>
 
 ## Is this for me?
