@@ -2,7 +2,7 @@
      node kit/lesson/test/reply-quiet.mjs [unit ...]        QA_VIEWPORT 390 | 1280 (without it 1280)
    A unit with a recorded voice: replies right and wrong, free notes, hints and "Explain again" are text, and the browser's voice reads none of them.
    A reply that comes in the middle of a line stops the line: Play says Play (after the answer: Continue) and goes on from there, the caption is the
-   step's own line, and a screen reader is given the reply. "Explain again" shows its whole text at once, with Captions off too, and to a screen
+   step's own line, and a screen reader is given the reply. "Explain again" shows its text at once (while a question is open only the first hint, see again.mjs), with Captions off too, and to a screen
    reader; the next step puts the caption back. Auto goes on by itself afterwards. When the recording fails, the browser's voice still reads the
    lines, and only the lines. A unit without a recording reads its replies and "Explain again" as before.
    Then faults are planted both ways, and the test fails if it misses one. Voice and sound are stand-ins: nothing is heard.
@@ -50,7 +50,7 @@ async function recorded(html, ok) { await Promise.all([
   (async () => { const p = await visit(html, 'good'), P = await plan(p);
     for (const [i, cc] of [[P.explain, true], [P.explain, false], [P.hinted, false]]) { if (i < 0) continue; await go(p, i); await p.evaluate(on => { const c = document.querySelector('#cc'); if (c.checked !== on) c.click(); }, cc); await tap(p, '#play'); await tap(p, '#again');
       let s = await look(p); const n = `step ${i + 1}, Explain again, Captions ${cc ? 'on' : 'off'}`; ok(!s.said.length && !s.on, `${n}: nothing is read (${list(s.said)}, ${s.on ? 'the line plays on' : 'the line stopped'})`);
-      ok(!s.lit && s.cap.includes(s.more || s.hint1) && s.cap.includes(s.hint1), `${n}: its whole text at once (${s.lit} sentences lit, "${s.cap.slice(0, 50)}")`); ok(s.whole, `${n}: every line can be read (${s.seen ? 'cut' : 'hidden'})`); ok(s.live === 'polite', `${n}: a screen reader is given it (aria-live ${s.live})`); ok(/Play$/.test(s.play), `${n}: Play says "${s.play}"`);
+      ok(!s.lit && s.cap.includes(s.hint1) && (i === P.hinted ? !(s.more && s.cap.includes(s.more)) : s.cap.includes(s.more)), `${n}: its text at once, whole, or the hint alone while the question is open (${s.lit} sentences lit, "${s.cap.slice(0, 50)}")`); ok(s.whole, `${n}: every line can be read (${s.seen ? 'cut' : 'hidden'})`); ok(s.live === 'polite', `${n}: a screen reader is given it (aria-live ${s.live})`); ok(/Play$/.test(s.play), `${n}: Play says "${s.play}"`);
       await p.waitForTimeout(1700); ok((await look(p)).cap === s.cap, `${n}: the text stays`);
       await tap(p, '#play'); s = await look(p); ok(s.on && s.cap === s.line && s.live === 'off' && s.seen === cc, `${n}, then Play: the line plays, the caption is as it was (${s.on}, "${s.cap.slice(0, 30)}", ${s.live}, ${s.seen ? 'seen' : 'not seen'})`); }
     if (P.explain >= 0) { await go(p, P.explain); await p.evaluate(() => { document.querySelector('#again').click(); __lesson.go(__lesson.idx() + 1); }); await p.waitForTimeout(250); const s = await look(p); ok(s.step === P.explain + 2 && s.cap === s.line, `step ${P.explain + 1}, Explain again and the next step in one moment: the caption is the next step's line ("${s.cap.slice(0, 40)}")`); }

@@ -17,7 +17,7 @@
      card    { kick, title, big, body, src } a real-event or headline card
      say     narration (also the caption). Speech-only fixes live in SPEAK below.
      tone    optional emotion tags for the recorded voice only, never shown: 'warmly' (the line) or ['warmly', null, 'curious'] (per sentence)
-     more    the longer explanation for "Explain again"
+     more    the longer explanation for "Explain again"; on a step with a question it opens after the answer (before it: the first hint)
      ask     { q, choices, ans, lines?, guess?, why }          choice (one retry) or guess (never marked)
              { q, num, tol, unit, placeholder, vals, hints, traps, why }   number
              { q, expr, vars: {name: [lo, hi]}, hints, traps, why }        formula, checked at random points
@@ -1219,7 +1219,7 @@ function start() {
     }
     go_(idx + 1);
   };
-  $('#again').onclick = () => { const b = B[idx]; if (!b) return; playing = false; syncPlay(); const hint1 = b.ask && b.ask.hints && b.ask.hints.length ? ` A first hint: ${b.ask.hints[0]}` : '', t = b.more ? (hint1 ? hint1.trim() + ' ' + b.more : b.more) : hint1 ? b.say + hint1 : b.say; /* the hint first: it is what a stuck learner needs */ if (recorded()) return showAll(t); speak(t, () => {}, 0.85); };   // question steps add their first hint
+  $('#again').onclick = () => { const b = B[idx]; if (!b) return; playing = false; syncPlay(); const hint1 = b.ask && b.ask.hints && b.ask.hints.length ? ` A first hint: ${b.ask.hints[0]}` : '', t = b.more && b.ask && !answered() ? (hint1.trim() || b.say) + ' The longer explanation opens after your answer.' /* it may tell the answer */ : b.more ? (hint1 ? hint1.trim() + ' ' + b.more : b.more) : hint1 ? b.say + hint1 : b.say; /* the hint first: it is what a stuck learner needs */ if (recorded()) return showAll(t); speak(t, () => {}, 0.85); };   // question steps add their first hint
   /* the arrow keys on a question step (K3): in the question card (not in a box, the scratch pad or the calculator) ← and →
      work as in the rest of the lesson once the question is answered; before that → says why it waits, on screen and to a
      screen reader, instead of doing nothing */
